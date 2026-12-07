@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, realpath, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Roots, partsOf } from '../../src/backend/workspace/paths';
+import { Roots, partsOf } from '../../src/service/workspace/paths';
 import { refused } from './support';
 
 /* a project and what is beside it: a folder nobody gave the program, with a file in it */

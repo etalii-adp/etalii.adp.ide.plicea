@@ -37,8 +37,8 @@ test('a clone whose lines end as Windows ends them builds the pages a clone on a
 });
 
 test('a page the program serves says that its storage is the program, and is the same page otherwise', async () => {
-  const frame = await readFile('src/common/page.html', 'utf8');
-  const page = put(frame, await readFile('src/login/index.html', 'utf8'), '../');
+  const frame = await readFile('src/client/common/page.html', 'utf8');
+  const page = put(frame, await readFile('src/client/login/index.html', 'utf8'), '../');
   const served = workspacePage(page) as string;
   assert.match(served, /<html lang="en" data-storage="workspace" /);
   assert.equal(served.replace(' data-storage="workspace"', ''), page);
@@ -47,7 +47,7 @@ test('a page the program serves says that its storage is the program, and is the
 });
 
 test('every page of the experiment says what the frame asks of it', async () => {
-  const frame = await readFile('src/common/page.html', 'utf8');
+  const frame = await readFile('src/client/common/page.html', 'utf8');
   for (const [file, root] of [
     ['index.html', ''],
     ['login/index.html', '../'],
@@ -55,7 +55,7 @@ test('every page of the experiment says what the frame asks of it', async () => 
     ['wizard/index.html', '../'],
     ['ide/index.html', '../'],
   ]) {
-    const page = put(frame, await readFile('src/' + file, 'utf8'), root);
+    const page = put(frame, await readFile('src/client/' + file, 'utf8'), root);
     assert.doesNotMatch(page, /\{(page|root|title|styles|script|shows)\}/, file);
     assert.match(page, new RegExp(`<script src="${root.replace(/\./g, '\\.')}common/boot\\.js">`), file);
     assert.equal(page.match(/<title>/g)?.length, 1, file);
@@ -71,7 +71,7 @@ test('the light theme is written once, and repeated for a browser that prefers l
       "    color-scheme: light;\n  }\n}\n:root[data-theme='light'] {\n  --bg: #fff;\n  color-scheme: light;\n}\n",
   );
   assert.throws(() => light(":root[data-theme='light'] {\n  --bg: #fff;\n}\n"), /where it is repeated/);
-  const colours = await readFile('src/common/css/tokens.css', 'utf8');
+  const colours = await readFile('src/client/common/css/tokens.css', 'utf8');
   assert.equal(colours.match(/--bg:/g)?.length, 2, 'the colours are written for dark and for light, once each');
   assert.equal(light(colours).match(/--bg:/g)?.length, 3);
 });

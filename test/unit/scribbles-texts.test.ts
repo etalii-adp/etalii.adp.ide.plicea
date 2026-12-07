@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ALIGNS, FONTS, WEIGHTS } from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { memoBack, WEIGHT_VALUES, writtenAs } from '../../src/tools/adp/knowledge-scribbles/tools-objects.tsx';
+import { ALIGNS, FONTS, WEIGHTS } from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { memoBack, WEIGHT_VALUES, writtenAs } from '../../src/client/tools/adp/knowledge-scribbles/tools-objects.tsx';
 
-const FOLDER = 'src/tools/adp/knowledge-scribbles';
+const FOLDER = 'src/client/tools/adp/knowledge-scribbles';
 const view = readFileSync(`${FOLDER}/tools-view.css`, 'utf8');
 /* the declarations of the rule with a selector, which the file has once */
 function ruleOf(selector: string): string {

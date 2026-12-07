@@ -7,17 +7,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Refused } from '../../src/storage/backend';
-import { Wire } from '../../src/backend/backends/common/wire/client';
-import { noFaults, pair } from '../../src/backend/backends/loopback/pair';
+import { Wire } from '../../src/service/backends/common/wire/client';
+import { noFaults, pair } from '../../src/service/backends/loopback/pair';
 import { Admin, AdminState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Layer, Layers } from '../../src/storage/gen/adp/storage/v1/layers_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { newShortGuid } from '../../src/storage/ids';
-import { attachAdmin, makeAdmin, type AdminPortal } from '../../src/backend/workspace/admin/service';
-import { SetUp } from '../../src/backend/workspace/admin/setup';
-import { makeWorkspace } from '../../src/backend/workspace/service';
+import { attachAdmin, makeAdmin, type AdminPortal } from '../../src/service/workspace/admin/service';
+import { SetUp } from '../../src/service/workspace/admin/setup';
+import { makeWorkspace } from '../../src/service/workspace/service';
 import { account, clock, CODE, page, PASSWORD, PATIENT } from './program';
 
 const made = async (): Promise<{

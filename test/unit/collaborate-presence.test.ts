@@ -4,13 +4,13 @@
    and a stop (FR-001 to FR-004, FR-011, FR-014 to FR-016, FR-019, FR-020, FR-026, FR-027). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../src/common/collaborate/presence';
-import { Hostings, trailOf, type Page } from '../../src/common/collaborate/session';
-import type { Item } from '../../src/common/ide/types';
+import { collaborateOf } from '../../src/client/common/collaborate/presence';
+import { Hostings, trailOf, type Page } from '../../src/client/common/collaborate/session';
+import type { Item } from '../../src/client/common/ide/types';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { linkOf } from '../../src/storage/collaborate/link';
 import type { Participant } from '../../src/storage/collaborate/protocol';
-import { lineOfObject } from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { lineOfObject } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { Room, settle } from './collaborate-wires';
 

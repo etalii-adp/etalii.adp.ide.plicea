@@ -4,7 +4,7 @@
    of the entity types. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
-import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../backend/disk/document';
+import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../service/disk/document';
 import type { EntityContent, OntologyDocument } from '../documents';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';

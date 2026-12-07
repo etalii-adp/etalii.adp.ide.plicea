@@ -2,10 +2,18 @@
    graph of the example with its views and its queries. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { place } from '../../src/common/ide/tools/graph-layout';
-import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../../src/common/ide/tools/graph-query';
+import { place } from '../../src/client/common/ide/tools/graph-layout';
+import {
+  ask,
+  find,
+  loaded,
+  parse,
+  partOf,
+  QueryError,
+  type ReadGraph,
+} from '../../src/client/common/ide/tools/graph-query';
 import { example as seed } from './example-seed';
-import { makeWorld } from '../../src/backend/backends/common/server';
+import { makeWorld } from '../../src/service/backends/common/server';
 import { documentsOf } from './support';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */

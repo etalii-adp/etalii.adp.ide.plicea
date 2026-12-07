@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KnowledgeTableDocument, TableCell, TablePropertyType, TableView } from '../../src/storage/documents';
-import * as on from '../../src/tools/adp/knowledge-designer/tools-operations';
-import type { Named } from '../../src/tools/adp/knowledge-designer/tools-query';
+import * as on from '../../src/client/tools/adp/knowledge-designer/tools-operations';
+import type { Named } from '../../src/client/tools/adp/knowledge-designer/tools-query';
 
 /* a table of risks: a view with nothing of its own, and one with everything a view can have */
 const risks = (): KnowledgeTableDocument => ({

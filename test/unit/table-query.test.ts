@@ -26,7 +26,7 @@ import {
   nestedIn,
   rowsIn,
   type Named,
-} from '../../src/tools/adp/knowledge-designer/tools-query';
+} from '../../src/client/tools/adp/knowledge-designer/tools-query';
 
 /* a table with a property of every type, and rows that have and lack a value for each */
 const risks = (): KnowledgeTableDocument => ({

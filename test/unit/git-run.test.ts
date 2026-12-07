@@ -22,7 +22,7 @@ import {
   tooOld,
   withoutSecrets,
   type GitRow,
-} from '../../src/backend/workspace/git/run';
+} from '../../src/service/workspace/git/run';
 import { commit, tempFolder, write } from './on-disk';
 
 const FILES = { 'a.txt': 'a\n', 'docs/b.txt': 'b\n', 'docs/c.txt': 'c\n' };
@@ -442,16 +442,16 @@ test('the program starts another program in two places, git and the browser it o
       else if (/\.(ts|mjs)$/.test(entry.name)) sources.push([at, await readFile(at, 'utf8')]);
     }
   };
-  await read('src/backend/workspace');
+  await read('src/service/workspace');
   const starting = sources.filter(([, text]) =>
     /node:child_process|\bexecFile|(?<![.\w])(?:spawn|exec|fork)\(/.test(text),
   );
   assert.deepEqual(starting.map(([at]) => at).sort(), [
-    'src/backend/workspace/git/run.ts',
-    'src/backend/workspace/main.ts',
-    'src/backend/workspace/run.mjs',
+    'src/service/workspace/git/run.ts',
+    'src/service/workspace/main.ts',
+    'src/service/workspace/run.mjs',
   ]);
-  const run = sources.find(([at]) => at === 'src/backend/workspace/git/run.ts')![1];
+  const run = sources.find(([at]) => at === 'src/service/workspace/git/run.ts')![1];
   assert.equal(run.match(/execFile\(/g)?.length, 1, 'git is started in one place');
   /* the program itself never has a shell read anything; run.mjs is the script that builds and starts it */
   for (const [at, text] of sources) if (at.endsWith('.ts')) assert.doesNotMatch(text, /shell:|execSync|spawnSync/, at);

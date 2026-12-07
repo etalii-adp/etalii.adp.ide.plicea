@@ -5,7 +5,7 @@
    tool reads) is an error that is repaired in its text. */
 // tag: real git
 import assert from 'node:assert/strict';
-import { SHOWN_WORDS } from '../../src/backend/workspace/stores/catalogue';
+import { SHOWN_WORDS } from '../../src/service/workspace/stores/catalogue';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -21,7 +21,7 @@ import {
 } from '../../src/storage';
 import type { Backend, BackendState } from '../../src/storage/backend';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import { STARTERS } from '../../src/backend/tools/adp/tools-starters';
+import { STARTERS } from '../../src/service/tools/adp/tools-starters';
 import { cloneOfExample } from './on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { refused, soon } from './support';

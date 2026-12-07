@@ -12,19 +12,19 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
-import { AUTHOR_EMAIL, AUTHOR_NAME, BRANCH } from '../../src/clone-worker/published';
-import { browserRunner } from '../../src/clone-worker/runner';
-import { showcase, type CloneState, type Showcase } from '../../src/clone-worker/showcase';
-import { portSocket, type PortSocket } from '../../src/backend/backends/clone/port-socket';
-import { Wire } from '../../src/backend/backends/common/wire/client';
+import { AUTHOR_EMAIL, AUTHOR_NAME, BRANCH } from '../../src/client/clone-worker/published';
+import { browserRunner } from '../../src/client/clone-worker/runner';
+import { showcase, type CloneState, type Showcase } from '../../src/client/clone-worker/showcase';
+import { portSocket, type PortSocket } from '../../src/service/backends/clone/port-socket';
+import { Wire } from '../../src/service/backends/common/wire/client';
 import { Admin, AdminState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
-import { FIRST_WINDOW } from '../../src/backend/backends/_example/gen/examples/window';
-import { useGitRunner } from '../../src/backend/workspace/git/run';
+import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/examples/window';
+import { useGitRunner } from '../../src/service/workspace/git/run';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { hierarchy, wait } from './support';
@@ -195,7 +195,7 @@ test('the administration portal runs on the example data folder of the clone, si
 
 test('the worker reads the author of commits by the keys of the Settings dialog', () => {
   /* the page's module draws, and is read as text here */
-  const page = fs.readFileSync('src/common/ide/layered.ts', 'utf8');
+  const page = fs.readFileSync('src/client/common/ide/layered.ts', 'utf8');
   assert.ok(page.includes(`export const AUTHOR_NAME = '${AUTHOR_NAME}';`));
   assert.ok(page.includes(`export const AUTHOR_EMAIL = '${AUTHOR_EMAIL}';`));
 });

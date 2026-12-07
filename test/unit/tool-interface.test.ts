@@ -1,4 +1,4 @@
-/* The contract between the page and its tools (src/common/tool/): every name of the kit and everything the host
+/* The contract between the page and its tools (src/client/common/tool/): every name of the kit and everything the host
    offers is something a tool uses, so that it says what the tools need of the page and no more. */
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -59,7 +59,7 @@ function offered(contract: string): string[] {
 /* the capabilities a tool's folder asks for, by the folder */
 async function capabilitiesByFolder(): Promise<Record<string, string[]>> {
   const found: Record<string, Set<string>> = {};
-  for (const file of [...(await sources('src/tools/adp')), ...(await sources('src/admin/tools'))]) {
+  for (const file of [...(await sources('src/client/tools/adp')), ...(await sources('src/client/admin/tools'))]) {
     const folder = file.split('/').slice(0, -1).join('/');
     for (const m of (await readFile(file, 'utf8')).matchAll(/\bcapability\('(\w+)'\)/g))
       (found[folder] ??= new Set()).add(m[1]!);
@@ -72,9 +72,9 @@ async function capabilitiesByFolder(): Promise<Record<string, string[]>> {
 }
 
 test('every name of the kit is one a tool uses', async () => {
-  const tools = [...(await sources('src/tools')), ...(await sources('src/admin/tools'))];
+  const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
   const texts = await Promise.all(tools.map(file => readFile(file, 'utf8')));
-  const names = given(await readFile('src/common/tool/kit.ts', 'utf8'));
+  const names = given(await readFile('src/client/common/tool/kit.ts', 'utf8'));
   const used = new Set(texts.flatMap(taken));
   assert.ok(names.length > 0);
   assert.deepEqual(
@@ -85,12 +85,12 @@ test('every name of the kit is one a tool uses', async () => {
 });
 
 test('everything the host offers is something a tool asks for, and a tool asks the host for nothing it lacks', async () => {
-  const tools = [...(await sources('src/tools')), ...(await sources('src/admin/tools'))];
+  const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
   /* the kit's Leads and ItemIcon ask the host for the icon of an item, for the tools that draw them */
-  const text = (await Promise.all([...tools, 'src/common/tool/leads.tsx'].map(file => readFile(file, 'utf8')))).join(
-    '\n',
-  );
-  const offers = offered(await readFile('src/common/tool/contract.ts', 'utf8'));
+  const text = (
+    await Promise.all([...tools, 'src/client/common/tool/leads.tsx'].map(file => readFile(file, 'utf8')))
+  ).join('\n');
+  const offers = offered(await readFile('src/client/common/tool/contract.ts', 'utf8'));
   assert.ok(offers.length > 40, String(offers.length));
   const asked = new Set([...text.matchAll(/\b(?:host|needs)\s*\.(\w+)\s*\.(\w+)/g)].map(m => `${m[1]}.${m[2]}`));
   assert.deepEqual(
@@ -109,12 +109,12 @@ test('everything the host offers is something a tool asks for, and a tool asks t
    name, so that what a tool needs of the page besides the core shows in its own code and here (the second
    architecture review, recommendation 4). A tool that starts to need a capability changes this table with it. */
 test('what a tool needs of the page besides the core it asks for by name, and which tool asks for which is known', async () => {
-  const contract = await readFile('src/common/tool/contract.ts', 'utf8');
+  const contract = await readFile('src/client/common/tool/contract.ts', 'utf8');
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
   assert.deepEqual(core, ['stores', 'window', 'open', 'items', 'catalogue', 'documents', 'tools', 'ui']);
   assert.deepEqual(capabilities, ['toolbox', 'edits', 'graph', 'map', 'clipboard', 'accounts', 'collaborate']);
-  const tools = [...(await sources('src/tools')), ...(await sources('src/admin/tools'))];
+  const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
   for (const file of tools) {
     const text = await readFile(file, 'utf8');
     for (const name of capabilities)
@@ -123,24 +123,24 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     assert.doesNotMatch(text, /\brepaint\(/, `${file} names parts of the page`);
   }
   assert.deepEqual(await capabilitiesByFolder(), {
-    'src/admin/tools/admin-user': ['accounts'],
-    'src/tools/adp/analysis-map': ['map'],
-    'src/tools/adp/data-entity': ['toolbox'],
-    'src/tools/adp/data-geojson': ['map'],
-    'src/tools/adp/data-graph-query': ['graph'],
-    'src/tools/adp/data-graph-view': ['graph'],
-    'src/tools/adp/data-knowledge-graph': ['graph'],
-    'src/tools/adp/data-ontology': ['toolbox'],
-    'src/tools/adp/data-schema': ['toolbox'],
-    'src/tools/adp/knowledge-mind-map': ['collaborate'],
-    'src/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
-    'src/tools/adp/web-page': ['toolbox'],
+    'src/client/admin/tools/admin-user': ['accounts'],
+    'src/client/tools/adp/analysis-map': ['map'],
+    'src/client/tools/adp/data-entity': ['toolbox'],
+    'src/client/tools/adp/data-geojson': ['map'],
+    'src/client/tools/adp/data-graph-query': ['graph'],
+    'src/client/tools/adp/data-graph-view': ['graph'],
+    'src/client/tools/adp/data-knowledge-graph': ['graph'],
+    'src/client/tools/adp/data-ontology': ['toolbox'],
+    'src/client/tools/adp/data-schema': ['toolbox'],
+    'src/client/tools/adp/knowledge-mind-map': ['collaborate'],
+    'src/client/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
+    'src/client/tools/adp/web-page': ['toolbox'],
   });
 });
 
-/* The contract's vocabulary is its own: contract.ts and types.ts import nothing of src/common/ide/, which implements
+/* The contract's vocabulary is its own: contract.ts and types.ts import nothing of src/client/common/ide/, which implements
    them (checks.mjs refuses it too). */
 test('the contract imports nothing of the page', async () => {
-  for (const file of ['src/common/tool/contract.ts', 'src/common/tool/types.ts'])
+  for (const file of ['src/client/common/tool/contract.ts', 'src/client/common/tool/types.ts'])
     assert.doesNotMatch(await readFile(file, 'utf8'), /from '\.\.\/ide\//, file);
 });

@@ -1,10 +1,10 @@
 /* The kinds of document a collaboration shares, and how each is shared (spec 102): how a page's document is held as
    objects with ids (patch.ts), how those objects are made into the document again, the text a guest is welcomed with,
    and the text a guest's page reads the document from. Each tool that is shared says how in the collaborate/ folder of
-   its backend folder (src/backend/tools/<set>/<tool>/collaborate/), and nothing here names one. Nothing here reads a
+   its backend folder (src/service/tools/<set>/<tool>/collaborate/), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
-import type { DocumentIdentity } from '../../backend/disk/identity';
-import { SHARED } from '../../backend/tools/adp/tools-collaborate';
+import type { DocumentIdentity } from '../../service/disk/identity';
+import { SHARED } from '../../service/tools/adp/tools-collaborate';
 import type { Lines, Shared } from './patch';
 
 /* what a text a guest is welcomed with reads as: what identifies the document, and its objects */

@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/backend/backends/common/server';
+import { makeWorld } from '../../src/service/backends/common/server';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
-import type { DocumentIdentity } from '../../src/backend/disk/identity';
-import { readScribbles, writeScribbles } from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
-import { readSettings } from '../../src/backend/disk/settings';
+import type { DocumentIdentity } from '../../src/service/disk/identity';
+import { readScribbles, writeScribbles } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { readSettings } from '../../src/service/disk/settings';
 import {
   DASHES,
   DEFAULTS,
@@ -19,9 +19,9 @@ import {
   PENS,
   ROUTES,
   TEXT_FORMS,
-} from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { PRIMITIVE_GROUPS, primitiveOf } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
-import { reads } from '../../src/tools/adp/knowledge-scribbles/tools-reads';
+} from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { PRIMITIVE_GROUPS, primitiveOf } from '../../src/client/tools/adp/knowledge-scribbles/tools-primitives';
+import { reads } from '../../src/client/tools/adp/knowledge-scribbles/tools-reads';
 import { opened, pageOn } from './support';
 
 /* the three documents: the example each is of, its level, its file and what it is called */

@@ -5,11 +5,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/storage';
-import { administration } from '../../src/backend/backends/_example/admin';
-import { data } from '../../src/backend/backends/_example/gen/data';
-import { InPage } from '../../src/backend/backends/common/in-page';
-import { makeWorld } from '../../src/backend/backends/common/server';
-import type { World } from '../../src/backend/backends/common/server/core';
+import { administration } from '../../src/service/backends/_example/admin';
+import { data } from '../../src/service/backends/_example/gen/data';
+import { InPage } from '../../src/service/backends/common/in-page';
+import { makeWorld } from '../../src/service/backends/common/server';
+import type { World } from '../../src/service/backends/common/server/core';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { named, opened, pageOn, refused, soon, wait } from './support';
 

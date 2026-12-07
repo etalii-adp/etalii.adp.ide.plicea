@@ -1,0 +1,284 @@
+/* What the tools of the document area share: how a tool draws, the curves of a diagram, how a tool shows what was added
+   to it, how a tool changes a document, and the tool that shows a document with what the Properties, the Toolbox and
+   the pointer change of it. */
+import { h, type VNode } from 'preact';
+import { changedShared } from '../../collaborate/hosted';
+import { $maybe, draw } from '../../dom';
+import { KINDS } from '../kinds';
+import { byId, everyItem, lockedWhy, unwritable } from '../model';
+import { inspect, openDoc, uninspect } from '../open';
+import { portal } from '../portal';
+import { repaint } from '../repaint';
+import { state } from '../state';
+import { SETTINGS_FILE } from '../../../../storage/rules';
+import { act, inTurn, project } from '../storage';
+import { toolOffers } from '../toolbox';
+import type { ToolboxGroup } from '../toolbox.tsx';
+import type { Choice, DeepReadonly, DocMode, Item, PropGroup, PropSheet } from '../types';
+import { Unread, Waiting } from './shared.tsx';
+import {
+  choice,
+  onPlane,
+  reveal,
+  type Adding,
+  type Change,
+  type Sheets,
+  type Shown,
+  type Tool,
+} from '../../tool/parts';
+
+/* the parts that hold nothing of the window are in src/client/common/tool/parts.ts, and the page has them from here too */
+export {
+  added,
+  choice,
+  curve,
+  curveLeft,
+  drag,
+  isMonth,
+  monthName,
+  monthOf,
+  monthText,
+  onPlane,
+  removes,
+  reveal,
+  typed,
+  widthOf,
+  zoomOf,
+  type Adding,
+  type Change,
+  type KeptView,
+  type Sheets,
+  type Shown,
+  type Tool,
+} from '../../tool/parts';
+
+/* what a tool shows while the document of its item is on its way */
+export const waiting = (area: HTMLElement, item: Item): void => draw(area, h(Waiting, { key: item.id }));
+/* draws that the file of an item cannot be read by its tool, in the place of the tool */
+export const unreadable = (area: HTMLElement, item: Item): void => draw(area, h(Unread, { key: item.id }));
+
+/* What leads a level higher from the tool of an item: the canvas of the level the item is in, as it is by then. The
+   root has nothing higher. */
+export const higher = (item: Item): (() => void) | undefined =>
+  item.parent
+    ? () => {
+        const parent = byId(item.id)?.parent;
+        if (parent) openDoc(parent, 'canvas');
+      }
+    : undefined;
+/* the element of an item that is marked when the item shows next: what led to the item names it, as a cell that
+   holds a row of another table names that row */
+const led = new Map<string, string>();
+/* opens an item as it is now, with an element of it marked where one is named; one that is gone meanwhile is not
+   opened */
+export const openNow = (item: Item, element?: string): void => {
+  const now = byId(item.id);
+  if (!now) return;
+  if (element !== undefined) led.set(now.id, element);
+  openDoc(now);
+};
+
+/* A tool changes the document of an item: change gets a copy of the document as it is now and changes it, and the copy
+   is written. holder is the item that holds the document when that is not the item itself, as a model holds what its
+   entity types are. The Explorer and the Properties show the item as changed afterwards. The edits have their turn one
+   after the other, with what takes a change back among them, so that each starts from what the one before it left:
+   where that is a real file, which is read again after it was told to have changed, the edit waits until it was. */
+export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: Item = item): Promise<unknown> {
+  return inTurn(async () => {
+    await project.content.settled(holder);
+    const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
+    change(doc);
+    /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
+    if (holder === item && (await changedShared(item, doc, 'Change'))) return repaint('explorer', 'properties');
+    await act(project.content.write(holder, doc, holder === item ? undefined : item));
+    repaint('explorer', 'properties');
+  });
+}
+
+/* A tool changes the documents of several items as one command, which one Undo takes back in all of them (spec 098,
+   research R9). made answers each item with its document as it is to be written, worked out when the edits before
+   it are done, or nothing where there is nothing to write by then. label is what the history calls the command.
+   Answers whether it was written. */
+export function editSeveral(
+  made: () => readonly { item: Item; doc: unknown }[] | undefined,
+  label: string,
+): Promise<boolean> {
+  return inTurn(async () => {
+    await project.content.settled();
+    const writes = made();
+    if (!writes) return false;
+    /* one document that is shared with others is changed by its collaboration, as a step of the host's (spec 102) */
+    if (writes.length === 1 && (await changedShared(writes[0].item, writes[0].doc, label))) {
+      repaint('explorer', 'properties');
+      return true;
+    }
+    const written = await act(project.content.writeSeveral(writes, label));
+    repaint('explorer', 'properties');
+    return !!written;
+  });
+}
+
+/* The way an item shows in, of the row of views of the document area. The row says it and tells it here, so that a
+   tool is handed it without knowing the row. */
+let way: (item: Item) => DocMode | undefined = () => undefined;
+export function showsBy(of: (item: Item) => DocMode | undefined): void {
+  way = of;
+}
+export const shownAs = (item: Item): DocMode | undefined => way(item);
+
+/* what a document that was looked at is refused for, looked at once: a document is another whenever it changed */
+const refused = new WeakMap<object, boolean>();
+/* True where the tool of an item cannot read its file. A real file, which has a version, is read by its tool when it
+   holds a document and the tool's own folder refuses nothing of it (tools-reads.ts): an empty file is none. In the
+   showcase a document nothing was written of yet is an empty one, and only a text that is no document is unread; but
+   a document that is an .adp of its own is read by the form a real one is read by, and is looked at there too. */
+export function unread(item: Item, doc: unknown): boolean {
+  const real = !!project.content.state(item)?.version;
+  if (doc === null) return real || !!project.content.text(item)?.trim();
+  if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) return false;
+  /* a number or a text is JSON too, and no document of any tool */
+  if (typeof doc !== 'object') return !!portal.reads[item.kind]?.(doc);
+  let fault = refused.get(doc);
+  if (fault === undefined) refused.set(doc, (fault = !!portal.reads[item.kind]?.(doc)));
+  return fault;
+}
+/* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as
+   sheet says of it, with the fields that change it; an element that names another item of the project leads to that
+   item. offers is what the Toolbox adds to the tool, and add puts an entry into the document and says which element
+   that is. The document of an item nothing was written of yet is empty(). */
+export function editor<T>(tool: {
+  View: (shown: Shown<T>) => VNode;
+  sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
+  empty: () => T;
+  onto?: string;
+  offers?: readonly ToolboxGroup[];
+  add?: (doc: T, adding: Adding) => string;
+}): Tool {
+  /* the item that shows, the element of it that was clicked, and the sheet the Properties were given for it */
+  let shows = '';
+  let picked = '';
+  let shown: PropSheet | null = null;
+  const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
+  /* shows the marked element in the Properties as it is now; one that is gone is no longer marked */
+  const inspectPicked = (area: HTMLElement, item: Item): void => {
+    const read = (): PropSheet | null => {
+      const now = project.content.doc<T>(item);
+      return picked && now ? tool.sheet(now, picked, sheets(area, item)) : null;
+    };
+    const was = shown;
+    shown = read();
+    /* the Properties read the sheet again when they are drawn again, for as long as it is this element they show */
+    if (shown)
+      inspect(shown, () => {
+        const again = shows === item.id ? read() : null;
+        if (again) shown = again;
+        return again;
+      });
+    else {
+      picked = '';
+      uninspect(was);
+    }
+  };
+  const change =
+    (area: HTMLElement, item: Item): Change<T> =>
+    (by, pick) =>
+      edit(item, tool.empty(), by).then(() => {
+        if (shows !== item.id) return;
+        const to = typeof pick === 'function' ? pick() : pick;
+        if (to !== undefined) picked = to;
+        inspectPicked(area, item);
+        paint(area, item);
+        if (to) reveal(area, `[data-el="${to}"]`);
+      });
+  const sheets = (area: HTMLElement, item: Item): Sheets<T> => ({
+    item,
+    named,
+    change: change(area, item),
+    locked: !!lockedWhy(item) || !!unwritable(item),
+  });
+  const paint = (area: HTMLElement, item: Item): void => {
+    const doc = project.content.doc<T>(item);
+    if (doc === undefined) {
+      waiting(area, item);
+      return;
+    }
+    /* a file its tool cannot read is not shown as a document nothing was written of, nor drawn from what it holds */
+    if (unread(item, doc)) {
+      unreadable(area, item);
+      return;
+    }
+    draw(
+      area,
+      h(tool.View, {
+        key: item.id,
+        item,
+        doc,
+        shows: shownAs(item),
+        picked,
+        named,
+        open: openNow,
+        locked: !!lockedWhy(item) || !!unwritable(item),
+        change: change(area, item),
+        up: higher(item),
+        pick: element => {
+          picked = element;
+          inspectPicked(area, item);
+          paint(area, item);
+        },
+      }),
+    );
+  };
+  return (area, item) => {
+    /* the same item drawn again keeps its marked element for as long as the Properties show it */
+    if (shows !== item.id || !shown || state.inspected !== shown) {
+      picked = '';
+      shown = null;
+    }
+    shows = item.id;
+    /* what led here names an element: it is marked once the document is there to show it in */
+    const to = led.get(item.id);
+    if (to !== undefined && project.content.doc<T>(item) != null) {
+      led.delete(item.id);
+      picked = to;
+      inspectPicked(area, item);
+    }
+    if (tool.offers && tool.add) {
+      const add = tool.add;
+      toolOffers(item, tool.onto ?? 'the diagram', tool.offers, (entry, dropped) => {
+        const plane = $maybe('.dg', area);
+        const at = dropped && plane ? onPlane(plane, dropped) : undefined;
+        let made = '';
+        return change(area, item)(
+          doc => {
+            made = add(doc, { entry, at, picked, item });
+          },
+          () => made,
+        );
+      });
+    }
+    paint(area, item);
+  };
+}
+
+/* The rows that say where an element leads, and change it: any item of the project but the one the element is in. */
+export function leads<T>(
+  link: string | undefined,
+  sheets: Sheets<T>,
+  set: (doc: T, link: string | undefined) => void,
+): PropGroup {
+  const items = everyItem().filter(other => other !== sheets.item && !!other.parent);
+  return [
+    'Link',
+    [
+      [
+        'Leads to',
+        choice(
+          sheets.named(link)?.id ?? '',
+          [['', 'Nothing'], ...items.map((other): Choice => [other.id, other.name])],
+          value => void sheets.change(doc => set(doc, value || undefined)),
+          sheets.locked,
+        ),
+      ],
+    ],
+  ];
+}

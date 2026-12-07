@@ -13,9 +13,9 @@ import {
   type DescService,
 } from '@bufbuild/protobuf';
 import { methodName, Refused } from '../../src/storage/backend';
-import { empty } from '../../src/backend/backends/empty/seed';
+import { empty } from '../../src/service/backends/empty/seed';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/backend/backends/common/server';
+import { makeWorld } from '../../src/service/backends/common/server';
 import * as agent from '../../src/storage/gen/adp/storage/v1/agent_pb';
 import * as catalogue from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import * as common from '../../src/storage/gen/adp/storage/v1/common_pb';

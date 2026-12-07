@@ -3,7 +3,7 @@
    repository's name is made of a project's name. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { projectWizard } from '../../src/backend/backends/common/catalogue';
+import { projectWizard } from '../../src/service/backends/common/catalogue';
 import { addressRefusal, filled, repositoryName } from '../../src/storage/remotes';
 
 test('the wizard offers GitHub, Azure DevOps, GitLab and Bitbucket, each making the address it documents', () => {

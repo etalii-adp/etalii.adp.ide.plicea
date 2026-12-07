@@ -1,6 +1,6 @@
 /* What the text of an item's stored form reads as, per tool. A backend writes these and a tool reads them; in this
    concept every one of them is JSON, except the text an editor shows as it is. The shape of what one tool keeps is in
-   the tools-document.ts of its folder under src/tools/adp; here are the shapes several tools share, and with them
+   the tools-document.ts of its folder under src/client/tools/adp; here are the shapes several tools share, and with them
    every other. */
 
 /* Diagram of a pipeline: steps on a grid, and the arrows between them by index */
@@ -34,4 +34,4 @@ export interface CheckDocument {
 
 /* The tools that each keep a shape of their own. In a tool of knowledge management an element can name another item of
    the project, by its id (link): the element then leads to that item. */
-export type * from '../tools/adp/tools-documents';
+export type * from '../client/tools/adp/tools-documents';

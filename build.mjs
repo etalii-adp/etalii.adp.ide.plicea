@@ -1,5 +1,5 @@
 /* Builds the pages into dist/: the script of each page from its TypeScript modules, each page in the frame every page
-   has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/ as it
+   has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/client/ as it
    is. It writes what is generated again before it builds, and builds nothing when a page reaches past the storage
    boundary (checks.mjs). */
 import { build } from 'esbuild';
@@ -10,7 +10,8 @@ import { checkBoundary } from './checks.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
 import { steps } from './steps.mjs';
 
-const src = 'src';
+/* the pages: everything a browser loads is under src/client/; the storage and the service are built into them */
+const src = 'src/client';
 const out = 'dist';
 /* the script each page loads */
 const pages = [
@@ -54,10 +55,10 @@ if (refused.length) {
 }
 
 await rm(out, { recursive: true, force: true });
-/* the storage has nothing a page loads as a file: its contract and its modules are built into the scripts; and neither
-   has what is behind it (src/backend/, with the declarations of the tools, whose schemas and relations no page reads),
-   nor have the tools, whose style sheets are written as one below */
-const unloaded = [src + '/storage', src + '/backend', src + '/tools', src + '/admin/tools'];
+/* the storage (src/storage/) and what is behind it (src/service/, with the declarations of the tools, whose schemas and
+   relations no page reads) are not under src/client/ and have nothing a page loads as a file: they are built into the
+   scripts; nor have the tools, whose style sheets are written as one below */
+const unloaded = [src + '/tools', src + '/admin/tools'];
 await cp(src, out, {
   recursive: true,
   filter: file =>
@@ -66,7 +67,7 @@ await cp(src, out, {
     file.replaceAll('\\', '/') !== `${src}/${frame}`,
 });
 const text = file => readFile(`${src}/${file}`, 'utf8');
-/* A page with what it includes: a line `<!-- include: file -->` is the text of that file under src/, so what two pages
+/* A page with what it includes: a line `<!-- include: file -->` is the text of that file under src/client/, so what two pages
    show alike is written once (the shell of the IDE page and the administration portal, spec 101). */
 const INCLUDE = /^<!-- include: (\S+) -->\r?\n/gm;
 const included = new Set();
@@ -153,7 +154,7 @@ const result = await build({
 });
 
 /* The worker of the showcase on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
-   of Node answered by src/clone-worker/shims/. A page starts it by its address and imports nothing of it. */
+   of Node answered by src/client/clone-worker/shims/. A page starts it by its address and imports nothing of it. */
 const shims = `${src}/clone-worker/shims`;
 const worker = await build({
   ...shared,
@@ -161,7 +162,7 @@ const worker = await build({
   format: 'esm',
   platform: 'browser',
   inject: [`${shims}/process.ts`],
-  /* the examples are read from the clone, not carried (src/clone-worker/examples.ts) */
+  /* the examples are read from the clone, not carried (src/client/clone-worker/examples.ts) */
   plugins: [
     {
       name: 'examples-of-the-clone',
@@ -250,14 +251,14 @@ for (const file of Object.keys(imports)) {
 
 /* the start page stays light: nothing of the storage but what is kept in this browser, and the few lines on a text
    that a page and the storage share */
-const light = [`${src}/storage/local.ts`, `${src}/storage/text.ts`];
+const light = ['src/storage/local.ts', 'src/storage/text.ts'];
 const heavy = Object.keys(result.metafile.outputs[`${out}/splash/splash.js`].inputs)
   .concat(
     result.metafile.outputs[`${out}/splash/splash.js`].imports.flatMap(i =>
       Object.keys(result.metafile.outputs[i.path]?.inputs ?? {}),
     ),
   )
-  .filter(f => (f.startsWith(`${src}/storage/`) || f.startsWith(`${src}/backend/`)) && !light.includes(f));
+  .filter(f => (f.startsWith('src/storage/') || f.startsWith('src/service/')) && !light.includes(f));
 if (heavy.length) {
   console.error('The start page loads the storage:\n  ' + heavy.join('\n  '));
   process.exit(1);
@@ -292,7 +293,7 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
 }
 await rm(program, { recursive: true, force: true });
 await build({
-  entryPoints: ['src/backend/workspace/adp-workspace.ts'],
+  entryPoints: ['src/service/workspace/adp-workspace.ts'],
   outfile: `${program}/adp-workspace.mjs`,
   bundle: true,
   platform: 'node',

@@ -2,10 +2,10 @@
    wide at every size, a fill that can be none, and the colour, size and stroke type of its line. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ScribblesShape } from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { dashesOf } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
-import { shapeLook } from '../../src/tools/adp/knowledge-scribbles/tools-objects.tsx';
-import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
+import type { ScribblesShape } from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { dashesOf } from '../../src/client/tools/adp/knowledge-scribbles/tools-geometry';
+import { shapeLook } from '../../src/client/tools/adp/knowledge-scribbles/tools-objects.tsx';
+import { primitives, spelled } from '../../src/client/tools/adp/knowledge-scribbles/tools-primitives';
 
 const shape = (primitive: string, more: Partial<ScribblesShape> = {}): ScribblesShape => ({
   id: 'a000000001',

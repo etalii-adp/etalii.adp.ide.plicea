@@ -6,14 +6,14 @@ import * as nodeCrypto from 'node:crypto';
 import * as nodePath from 'node:path';
 import { test } from 'node:test';
 import LightningFS from '@isomorphic-git/lightning-fs';
-import { browserFs } from '../../src/clone-worker/fs';
-import * as crypto from '../../src/clone-worker/shims/crypto';
-import { useFs, written } from '../../src/clone-worker/shims/current';
-import { watch } from '../../src/clone-worker/shims/fs';
-import * as fsp from '../../src/clone-worker/shims/fs-promises';
-import * as path from '../../src/clone-worker/shims/path';
-import { isIP } from '../../src/clone-worker/shims/net';
-import { inflateSync } from '../../src/clone-worker/shims/zlib';
+import { browserFs } from '../../src/client/clone-worker/fs';
+import * as crypto from '../../src/client/clone-worker/shims/crypto';
+import { useFs, written } from '../../src/client/clone-worker/shims/current';
+import { watch } from '../../src/client/clone-worker/shims/fs';
+import * as fsp from '../../src/client/clone-worker/shims/fs-promises';
+import * as path from '../../src/client/clone-worker/shims/path';
+import { isIP } from '../../src/client/clone-worker/shims/net';
+import { inflateSync } from '../../src/client/clone-worker/shims/zlib';
 import { deflateSync } from 'node:zlib';
 import { installLocks } from './locks';
 
@@ -161,7 +161,7 @@ test('the files of node:fs/promises are the browser’s, and watch hears what is
   for await (const entry of await fsp.opendir('/plicea')) names.push(entry.name + (entry.isDirectory() ? '/' : ''));
   assert.deepEqual(names.sort(), ['.git/', 'b.txt']);
   await fsp.access('/plicea/b.txt', fsp.constants.R_OK);
-  /* with recursive, everything below, as git's branches are read (src/backend/workspace/git/status.ts) */
+  /* with recursive, everything below, as git's branches are read (src/service/workspace/git/status.ts) */
   await fsp.writeFile('/plicea/.git/refs/heads/showcase', 'abc\n');
   const below = await fsp.readdir('/plicea/.git/refs', { recursive: true, withFileTypes: true });
   assert.deepEqual(

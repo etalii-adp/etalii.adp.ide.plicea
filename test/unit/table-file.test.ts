@@ -4,12 +4,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KnowledgeTableDocument } from '../../src/storage/documents';
-import { stampDocument as stampTable } from '../../src/backend/disk/document';
+import { stampDocument as stampTable } from '../../src/service/disk/document';
 import {
   readTable,
   writeTable,
   type TableIdentity,
-} from '../../src/backend/tools/adp/knowledge-designer/disk/tools-disk';
+} from '../../src/service/tools/adp/knowledge-designer/disk/tools-disk';
 
 const ID = 'cj8pkwig2c0z648oyjl1ljawa';
 const KIND = 'adp/knowledge-designer@0.0.1';

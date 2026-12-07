@@ -1,0 +1,54 @@
+/* What a page says of itself before the shell is mounted. The IDE page and the administration portal are drawn by the
+   same parts (spec 101, FR-039 to FR-041); what differs between them is said here once, by the page, and asked here
+   by the parts. Which storage a page starts with is said on the first element of its page (frame.mjs), where
+   connect() reads it. */
+import type { connect, Storage } from '../../../storage';
+import type { HostAccounts, HostCollaborate, ToolProperties, ToolReads, ToolViews } from '../tool/contract';
+import type { Language } from '../../tools/language';
+import type { MenuEntry } from '../popups';
+import type { Item, PanelId } from './types';
+
+export interface Portal {
+  /* true where the page shows the one project its storage has, and has no other page for projects; without it the
+     page opens the project the visit remembers, or the one that was open last */
+  single?: boolean;
+  /* the storage in the page that the page starts with where no program served it, where that is not the example of
+     the user portal */
+  inPage?: Parameters<typeof connect>[0];
+  /* the tool windows there are, in the order a menu names them */
+  panels: readonly PanelId[];
+  /* whether a level shows as a canvas */
+  canvas: boolean;
+  /* the gathered views of the page's tools (tools-views.ts) */
+  views: ToolViews;
+  /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
+  properties: ToolProperties;
+  /* the languages a text is highlighted as (tools-languages.ts) */
+  languages: readonly Language[];
+  /* what keeps a tool from reading a document, by its kind (tools-reads.ts) */
+  reads: ToolReads;
+  /* the menus of the title bar as this page has them, from the ones the shell knows: a page leaves out or adds what
+     is of it alone. Without it they are the shell's. */
+  menus?: (menus: Record<string, MenuEntry[]>) => Record<string, MenuEntry[]>;
+  /* the menu of an item in the Explorer as this page has it, from the one the shell knows */
+  itemMenu?: (item: Item, menu: MenuEntry[]) => MenuEntry[];
+  /* what an administrator does to an account, where the page's tools act on accounts (contract.ts, HostAccounts) */
+  accounts?: HostAccounts;
+  /* what the page does once its person signed out, where it has a sign-in of its own; without it the page goes to
+     the login page */
+  signedOut?: () => void;
+  /* The shared view of a collaboration (spec 102, FR-005 to FR-009): the storage it was given, which holds the
+     shared drawing alone; what its tools ask of the collaboration; and that the page shows the canvas, the Toolbox,
+     the Properties, a breadcrumb that leads nowhere and the theme, and nothing else of the IDE. */
+  storage?: () => Storage;
+  /* What the Settings dialog shows here, where it is less than everything: its pages, and the levels its changes can
+     be kept at (layered.ts), from the least specific to the most. The administration portal sets the host instance
+     alone, for every person of the user portal. */
+  settings?: { pages: readonly string[]; levels: readonly ('host' | 'user' | 'workspace' | 'project')[] };
+  collaborate?: HostCollaborate;
+  guest?: boolean;
+}
+
+/* what the page said; a part asks it when it draws, which is after the page said it */
+export let portal: Portal;
+export const says = (said: Portal): void => void (portal = said);

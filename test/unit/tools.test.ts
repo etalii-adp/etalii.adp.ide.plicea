@@ -1,6 +1,6 @@
-/* Every kind of the catalogue is a tool with a backend folder, src/backend/tools/adp/<tool>/, whose disk/ folder says
+/* Every kind of the catalogue is a tool with a backend folder, src/service/tools/adp/<tool>/, whose disk/ folder says
    what the catalogue says of it, the schema of its settings, which are what an .adp file holds, what it can be placed
-   in and hold, and where it has one what a new one starts with. A tool the pages show has a folder in src/tools/adp/
+   in and hold, and where it has one what a new one starts with. A tool the pages show has a folder in src/client/tools/adp/
    too, with its view, its styles, the shape of what it keeps and the language of its files. These tests hold the folders to the catalogue and to the files the example writes. One file
    holds every schema, written from the others: WRITE_TOOLS=1 node test/unit/run.mjs tools writes it again. */
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -10,23 +10,23 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { example } from './example-seed';
-import { KINDS, OPTIONS, WORDS } from '../../src/backend/backends/common/catalogue/kinds';
-import { RECIPES, AREAS } from '../../src/backend/backends/common/catalogue/wizard';
-import { makeWorld } from '../../src/backend/backends/common/server';
-import type { ProjectState, World } from '../../src/backend/backends/common/server/core';
-import { plainFile } from '../../src/backend/backends/common/server/files';
-import { kindOf } from '../../src/backend/backends/common/server/project';
-import { empty } from '../../src/backend/backends/empty/seed';
-import { readSettings, writeSettings, type Settings } from '../../src/backend/disk/settings';
-import { KINDS as SAID } from '../../src/backend/tools/adp/tools-kinds';
-import { LANGUAGES } from '../../src/tools/adp/tools-languages';
-import { STARTERS } from '../../src/backend/tools/adp/tools-starters';
-import type { ToolKind } from '../../src/tools/kind';
+import { KINDS, OPTIONS, WORDS } from '../../src/service/backends/common/catalogue/kinds';
+import { RECIPES, AREAS } from '../../src/service/backends/common/catalogue/wizard';
+import { makeWorld } from '../../src/service/backends/common/server';
+import type { ProjectState, World } from '../../src/service/backends/common/server/core';
+import { plainFile } from '../../src/service/backends/common/server/files';
+import { kindOf } from '../../src/service/backends/common/server/project';
+import { empty } from '../../src/service/backends/empty/seed';
+import { readSettings, writeSettings, type Settings } from '../../src/service/disk/settings';
+import { KINDS as SAID } from '../../src/service/tools/adp/tools-kinds';
+import { LANGUAGES } from '../../src/client/tools/adp/tools-languages';
+import { STARTERS } from '../../src/service/tools/adp/tools-starters';
+import type { ToolKind } from '../../src/client/tools/kind';
 import { pageOn } from './support';
 
-const ROOT = 'src/tools/adp';
+const ROOT = 'src/client/tools/adp';
 /* the backend folders of the tools, and the folder of one tool's declarations */
-const BACK = 'src/backend/tools/adp';
+const BACK = 'src/service/tools/adp';
 const declared = (folder: string): string => `${BACK}/${folder}/disk`;
 const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
@@ -82,7 +82,7 @@ function written(): string {
     $id: BASE + ALL,
     title: 'The settings of every tool',
     description:
-      'Every schema of src/backend/tools/adp in one file: an .adp file is checked with the settings schema of the kind it names. It is written from the separate files, which are under $defs as they are, and is never changed by hand.',
+      'Every schema of src/service/tools/adp in one file: an .adp file is checked with the settings schema of the kind it names. It is written from the separate files, which are under $defs as they are, and is never changed by hand.',
     type: 'object',
     properties: { kind: { enum: KINDS.map(kind => kind.type) } },
     required: ['kind'],
@@ -245,7 +245,9 @@ function sourcesOutside(folder = 'src'): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
     const path = `${folder}/${entry.name}`;
     if (entry.isDirectory())
-      return path === 'src/tools' || path === 'src/backend/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
+      return path === 'src/client/tools' || path === 'src/service/tools' || entry.name === 'gen'
+        ? []
+        : sourcesOutside(path);
     return /\.(tsx?|html|css)$/.test(entry.name) ? [path] : [];
   });
 }

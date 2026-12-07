@@ -1,8 +1,8 @@
 /* The Markdown of a note: what is read of it, and what the buttons and keys of a note do to it while it is typed. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inline, read, tick } from '../../src/common/ide/markdown';
-import { enter, indent, list, wrap, type Typed } from '../../src/common/ide/note-text';
+import { inline, read, tick } from '../../src/client/common/ide/markdown';
+import { enter, indent, list, wrap, type Typed } from '../../src/client/common/ide/note-text';
 
 /* a text with what is selected in it between [ and ], or the caret at | */
 const typed = (marked: string): Typed => {

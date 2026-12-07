@@ -2,8 +2,8 @@
    the program starts in that file is answered by the browser runner on the disk, as the showcase's worker answers it in
    a browser, so that the program's own tests of git say what of it works there. */
 import * as fs from 'node:fs';
-import { browserRunner } from '../../src/clone-worker/runner';
-import { useGitRunner } from '../../src/backend/workspace/git/run';
+import { browserRunner } from '../../src/client/clone-worker/runner';
+import { useGitRunner } from '../../src/service/workspace/git/run';
 import { utcOfGit } from './git-utc';
 
 const utc = utcOfGit();
