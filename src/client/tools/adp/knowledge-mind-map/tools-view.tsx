@@ -227,6 +227,10 @@ export const MindMap = ({
   const [dragging, drag] = useState<{ path: string; to: number; of: object } | null>(null);
   /* the node whose text is typed in place */
   const [renaming, rename] = useState<string | null>(null);
+  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
+     field that follows then names nothing, so that a name is not given twice, nor given at all after Escape */
+  const renamingNow = useRef<string | null>(null);
+  renamingNow.current = renaming;
   /* the marked node takes the focus once it is drawn, after a key or the menu changed what is marked */
   const focusing = useRef(false);
   const plane = useRef<HTMLDivElement>(null);
@@ -315,6 +319,7 @@ export const MindMap = ({
     });
   };
   const typed = (path: string, text: string): void => {
+    renamingNow.current = null;
     rename(null);
     focusing.current = true;
     const was = nodeAt(doc, path)?.text;
@@ -559,11 +564,12 @@ export const MindMap = ({
                         event.preventDefault();
                         event.stopPropagation();
                         focusing.current = true;
+                        renamingNow.current = null;
                         rename(null);
                       }
                     }}
                     onBlur={event => {
-                      if (renaming === path) typed(path, event.currentTarget.value);
+                      if (renamingNow.current === path) typed(path, event.currentTarget.value);
                     }}
                   />
                 ) : (

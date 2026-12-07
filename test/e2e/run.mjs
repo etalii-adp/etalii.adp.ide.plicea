@@ -41,6 +41,10 @@ const only = process.argv[2];
    pages at once; each part reports on its own. The walks are compared with the one on memory, which a part walks
    itself where it does not hold it. */
 const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
+/* E2E_SKIP names, separated by |, the beginnings of the names of tests this run leaves out: the Build workflow leaves
+   the showcase on a clone to the published build, and on a pull request that changed nothing they cover the walks on
+   the backends whose code is the same as on memory */
+const skipped = (process.env.E2E_SKIP ?? '').split('|').filter(Boolean);
 let numbered = 0;
 const site = await serve(resolve('dist'));
 const browser = await chromium.launch();
@@ -70,6 +74,7 @@ const assert = (ok, what) => {
 
 async function test(name, run) {
   if (only && !name.includes(only)) return;
+  if (skipped.some(start => name.startsWith(start))) return;
   if (numbered++ % shards !== shard - 1) return;
   ran++;
   const errors = [];
