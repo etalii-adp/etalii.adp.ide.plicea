@@ -12,12 +12,13 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
-import { BRANCH } from '../../src/clone-worker/published';
+import { AUTHOR_EMAIL, AUTHOR_NAME, BRANCH } from '../../src/clone-worker/published';
 import { browserRunner } from '../../src/clone-worker/runner';
 import { showcase, type CloneState, type Showcase } from '../../src/clone-worker/showcase';
 import { portSocket, type PortSocket } from '../../src/storage/backends/clone/port-socket';
 import { Wire } from '../../src/storage/backends/common/wire/client';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { useGitRunner } from '../../workspace/git/run';
@@ -125,11 +126,32 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   assert.equal(after.commits[0].author, 'Visitor of the showcase');
   const head = await git.resolveRef({ fs, dir: join(into, 'plicea'), ref: BRANCH });
   assert.ok(head.startsWith(after.commits[0].hash));
+  /* with an author on the Settings dialog's page "Git", the next commit is by that author (FR-012) */
+  await one.wire.call(Identity.method.setSettings, {
+    settings: {
+      values: { [AUTHOR_NAME]: JSON.stringify('Ada Visitor'), [AUTHOR_EMAIL]: JSON.stringify('ada@example.org') },
+    },
+  });
+  await one.wire.call(Solution.method.rename, { projectId: atlas.id, itemId: item.id, name: `${item.name} again` });
+  await one.wire.call(Git.method.commit, {
+    projectId: atlas.id,
+    message: 'Rename it again',
+    files: [{ itemId: item.id }],
+  });
+  const authored = await one.wire.call(Git.method.log, { projectId: atlas.id });
+  assert.equal(authored.commits[0].author, 'Ada Visitor');
   /* nothing was sent to the repository */
   assert.ok(!served.standIn.requests.some(request => request.path.includes('receive-pack')));
   one.close();
   two.close();
   await wait(10);
+});
+
+test('the worker reads the author of commits by the keys of the Settings dialog', () => {
+  /* the page's module draws, and is read as text here */
+  const page = fs.readFileSync('src/common/ide/layered.ts', 'utf8');
+  assert.ok(page.includes(`export const AUTHOR_NAME = '${AUTHOR_NAME}';`));
+  assert.ok(page.includes(`export const AUTHOR_EMAIL = '${AUTHOR_EMAIL}';`));
 });
 
 test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a kept clone is worked from', async () => {

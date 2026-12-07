@@ -112,10 +112,20 @@ export class CloneWire extends Wire {
   again(): void {
     this.control.postMessage({ again: true });
   }
-  /** asks the worker to drop the clone and the visitor's work in it, and clone again (FR-021) */
-  startOver(): void {
-    this.control.postMessage({ startOver: true });
+  /** asks the worker to drop the clone and the visitor's work in it, and clone again (FR-021); settles once the worker
+      says how that went */
+  startOver(): Promise<void> {
+    return new Promise(settled => {
+      const stop = this.onClone(state => {
+        if (state.state === 'preparing') return;
+        stop();
+        settled();
+      });
+      this.control.postMessage({ startOver: true });
+    });
   }
+  /* the visitor of the showcase signs in and out of nothing (FR-023) */
+  readonly visitor = true;
 }
 
 /** What the page says where the visitor's work could not be placed on a newer published version (FR-022). */

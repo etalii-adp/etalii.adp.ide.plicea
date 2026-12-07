@@ -18,6 +18,7 @@ export function serveCommit(context: GitContext): void {
     await own(opened, request.root);
     const message = request.message.trim();
     if (!message) throw new Refused('invalid', 'Write a commit message first.');
+    const by = await workspace.commitsAs?.(account);
     return inTurn(opened, async () => {
       const { disk, git } = opened;
       const state = await now(opened);
@@ -25,15 +26,7 @@ export function serveCommit(context: GitContext): void {
       if (request.amend && !state.head) throw new Refused('invalid', 'There is no commit to amend yet.');
       if (!files.length && !request.amend) throw new Refused('invalid', 'Select at least one file to commit.');
       await byGit(() =>
-        commit(
-          git.repository,
-          git.root,
-          files,
-          message,
-          request.amend,
-          join(workspace.folders.data, 'scratch'),
-          workspace.commitsAs?.(account),
-        ),
+        commit(git.repository, git.root, files, message, request.amend, join(workspace.folders.data, 'scratch'), by),
       );
       await listsOf(disk.id).change(account.id, kept => committedWith(kept, message));
       await git.settled();

@@ -11,8 +11,10 @@ import { found } from './search';
 export interface SettingRow {
   key: string;
   label: string;
-  kind: 'choice' | 'toggle' | 'key';
+  kind: 'choice' | 'toggle' | 'key' | 'text';
   options?: readonly (readonly [string, string])[];
+  /* what a text field shows where it is left empty */
+  placeholder?: string;
   value: string | boolean;
   from: string;
   /* whether the level that is chosen sets it, so that it can be taken away there */
@@ -148,6 +150,17 @@ const Control = ({ row, on }: { row: SettingRow; on: SettingsActions }): VNode =
         <option value={value}>{label}</option>
       ))}
     </select>
+  ) : row.kind === 'text' ? (
+    <input
+      class="in"
+      id={'st-' + row.key}
+      value={String(row.value)}
+      placeholder={row.placeholder}
+      aria-label={row.label}
+      autocomplete="off"
+      spellcheck={false}
+      onChange={event => on.change(row.key, event.currentTarget.value.trim())}
+    />
   ) : (
     <input
       class="in mono st-key"

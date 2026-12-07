@@ -10,9 +10,20 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { attach, makeWorkspace } from '../../workspace/service';
 import type { Workspace } from '../../workspace/stores/shared';
+import { ownValues } from '../../workspace/stores/identity';
 import { startedOn } from '../../workspace/stores/projects';
 import { portSocket, sayClosed, sayOpen } from '../storage/backends/clone/port-socket';
-import { bringUp, recordOf, startOver, VISITOR, type CloneRecord, type Outcome, type Published } from './published';
+import {
+  AUTHOR_EMAIL,
+  AUTHOR_NAME,
+  bringUp,
+  recordOf,
+  startOver,
+  VISITOR,
+  type CloneRecord,
+  type Outcome,
+  type Published,
+} from './published';
 
 /** Where the clone stands, as a page is told it. */
 export type CloneState =
@@ -79,6 +90,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       /* the visitor's password is never typed nor asked: a small cost keeps the first visit quick (FR-023) */
       passwordCost: 1024,
     });
+    workspace.commitsAs = account => authorOf(workspace, account);
     return { workspace, session: await visitor(workspace, `${settings.settings}/visitor.json`) };
   };
 
@@ -156,6 +168,26 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     },
     ready: prepare,
   };
+}
+
+/* Who a commit of the visitor is by: the author the Settings dialog's page "Git" names at the person's own level, and
+   the visitor of the showcase where it names none, as git's configuration of the clone says (FR-012). */
+async function authorOf(
+  workspace: Workspace,
+  account: Parameters<NonNullable<Workspace['commitsAs']>>[0],
+): Promise<{ name: string; email: string } | undefined> {
+  const values = await ownValues(workspace, account).catch(() => ({}) as Record<string, string>);
+  const text = (key: string): string => {
+    try {
+      const value = JSON.parse(values[key] ?? '""') as unknown;
+      return typeof value === 'string' ? value.trim() : '';
+    } catch {
+      return '';
+    }
+  };
+  const name = text(AUTHOR_NAME);
+  const email = text(AUTHOR_EMAIL);
+  return name || email ? { name: name || VISITOR.name, email: email || VISITOR.email } : undefined;
 }
 
 /* The visitor's one account (data-model.md, "Showcase account"): made at the first visit with a random password that

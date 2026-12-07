@@ -3,12 +3,19 @@ import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import type { ProjectInfo, UserInfo, WorkspaceInfo } from '../storage';
 
-export const SignedIn = ({ user }: { user: UserInfo }): VNode => (
+/* a visitor of the showcase signs out of nothing, and is offered nothing to (etalii.adp spec 105, FR-023) */
+export const SignedIn = ({ user, signsOut = true }: { user: UserInfo; signsOut?: boolean }): VNode => (
   <>
     <span class="avatar" style="margin:0">
       {user.initials}
     </span>{' '}
-    {user.name} <span>Sign out</span>
+    {user.name}
+    {signsOut ? (
+      <>
+        {' '}
+        <span>Sign out</span>
+      </>
+    ) : null}
   </>
 );
 

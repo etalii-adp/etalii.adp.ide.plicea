@@ -167,6 +167,15 @@ export class Link {
   onNotice(listener: () => void): () => void {
     return this.backend.onNotice?.(listener) ?? (() => undefined);
   }
+  get canStartOver(): boolean {
+    return !!this.backend.startOver;
+  }
+  startOver(): Promise<void> {
+    return this.backend.startOver?.() ?? Promise.resolve();
+  }
+  get visitor(): boolean {
+    return !!this.backend.visitor;
+  }
 
   private route(event: Event): void {
     const apply = this.stores.get(event.store + '/' + event.projectId);

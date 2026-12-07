@@ -113,6 +113,7 @@ function rowsOf(
         label: setting.label,
         kind: setting.kind,
         ...(setting.options ? { options: setting.options } : {}),
+        ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
         value: now.value,
         from: now.from,
         setHere: valueWith(staged, level, setting.key) !== undefined,
@@ -127,7 +128,8 @@ function rowsOf(
 /* the pages and the levels the dialog shows on this page: everything, where the page says nothing less */
 const shownHere = (): { pages: readonly string[]; levels: readonly LevelName[] } =>
   portal.settings ?? {
-    pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration],
+    /* the author of commits is a page of the showcase on a clone alone: elsewhere git's own configuration says it */
+    pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration, ...(storage.visitor ? [PAGES.git] : [])],
     levels: LEVELS,
   };
 

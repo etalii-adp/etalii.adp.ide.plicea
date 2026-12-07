@@ -4,7 +4,7 @@ import { $, draw } from '../dom';
 import { hostings } from '../collaborate/hosted';
 import { ico } from '../icons.tsx';
 import { go } from '../nav';
-import { menu, menuAt, toast, type MenuEntry } from '../popups';
+import { dialog, menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
 import { personal, visit } from '../../storage';
 import { PAGES } from './layered';
@@ -78,6 +78,25 @@ const signOut = (): void => {
   void storage.identity.signOut().catch(() => undefined);
   go('login');
 };
+/* "Start Over…" of the showcase on a clone (etalii.adp spec 105, FR-021): asks first, since what the visitor did is gone
+   after it, then opens the published version afresh */
+const startOver = (): void =>
+  dialog(
+    'Start Over',
+    'Everything you changed in the showcase, your commits and branches included, is removed from this browser, and the newest published version is taken again.',
+    'Start Over',
+    () => {
+      toast('Taking the published version again…');
+      void storage.startOver().then(() => location.reload());
+    },
+  );
+/* the entries a visitor of the showcase gets in place of signing out, who is signed in to nothing (FR-021, FR-023) */
+const leaving = (): MenuEntry[] =>
+  storage.visitor
+    ? storage.canStartOver
+      ? [{ label: 'Start Over…', action: startOver }]
+      : []
+    : [{ label: 'Sign Out', action: signOut }];
 
 /* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
 const GIT = {
@@ -130,7 +149,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     settings('Settings…'),
     '-',
     { label: 'Close Project', action: () => go('projects') },
-    { label: 'Sign Out', action: signOut },
+    ...leaving(),
   ],
   Edit: [
     {
@@ -497,8 +516,7 @@ export function mountTitlebar(): void {
         { heading: `${user.name} · ${user.email}` },
         { label: 'Account Settings…', icon: 'user' },
         ...(portal.single ? [] : [{ label: 'Switch Project…', action: () => go('projects') }]),
-        '-',
-        { label: 'Sign Out', action: signOut },
+        ...(storage.visitor ? [] : ['-' as const, { label: 'Sign Out', action: signOut }]),
       ],
       rect.right - 230,
       rect.bottom + 3,

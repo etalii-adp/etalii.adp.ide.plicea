@@ -64,7 +64,9 @@ export interface Workspace {
   open?: () => boolean;
   /* who a commit of an account is by, where the program says so and not git: the administrator's, at the
      administration portal (spec 101, FR-048) */
-  commitsAs?: (account: Account) => { name: string; email: string };
+  commitsAs?: (
+    account: Account,
+  ) => { name: string; email: string } | undefined | Promise<{ name: string; email: string } | undefined>;
   /* what its projects are where they are no solutions: the data folder, at the administration portal (spec 101) */
   form?: ProjectForm;
   /* the users of the data folder, held together with the accounts, where the program has a data folder (spec 101) */
