@@ -1,7 +1,7 @@
 /* Menus with submenus, toasts and dialogs. */
 import { h, type ComponentChild } from 'preact';
 import { $$, $maybe, clamp, drop, hit, raise } from './dom';
-import { Dialog, Menu, Toast } from './popups.tsx';
+import { Dialog, Menu, Notice, Toast } from './popups.tsx';
 
 /* One line of a menu: its label, and optionally a shortcut, an icon, a check mark, a submenu and what choosing it
    does. disabled takes the line out of use; when it is a text, the text says why. hint is a few words at its end,
@@ -123,6 +123,38 @@ export function toast(message: string, actionLabel?: string, action?: () => void
   );
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => drop(element), actionLabel ? 7000 : 3600);
+}
+
+/* A notice that stays until it is closed or one of its actions is chosen, at the top right under the title bar. One
+   notice of an id shows at a time: a second takes the place of the first. */
+const notices = new Map<string, HTMLElement>();
+export function notice(
+  id: string,
+  title: string,
+  text: string,
+  actions: readonly { label: string; action: () => void }[] = [],
+): void {
+  closeNotice(id);
+  const element: HTMLElement = raise(
+    h(Notice, {
+      title,
+      text,
+      close: () => closeNotice(id),
+      actions: actions.map(({ label, action }) => ({
+        label,
+        act: () => {
+          closeNotice(id);
+          action();
+        },
+      })),
+    }),
+  );
+  element.dataset.notice = id;
+  notices.set(id, element);
+}
+export function closeNotice(id: string): void {
+  drop(notices.get(id));
+  notices.delete(id);
 }
 
 /* what a dialog has beside its two buttons: more ways to confirm it, under an arrow beside the button that does, each

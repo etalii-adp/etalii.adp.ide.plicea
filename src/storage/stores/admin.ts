@@ -40,6 +40,25 @@ export interface UserFacts {
   settings: Record<string, string>;
 }
 
+/* the git the program runs (the Git page of the Settings): the path the administrator set, the git that runs, its
+   version, what is wrong with it, and how git is installed from here ('windows', 'macos' or nothing) */
+export interface GitInfo {
+  path: string;
+  found: string;
+  version: string;
+  problem: string;
+  installer: string;
+  installHint: string;
+}
+const gitInfo = (read: GitInfo): GitInfo => ({
+  path: read.path,
+  found: read.found,
+  version: read.version,
+  problem: read.problem,
+  installer: read.installer,
+  installHint: read.installHint,
+});
+
 /* what a folder takes on disk, as far as it is counted */
 export interface SizeInfo {
   /* gone: its folder is not there, or went while it was counted */
@@ -191,6 +210,24 @@ export class AdminStore {
   async deleteData(id: string): Promise<void> {
     await this.link.call(Admin.method.deleteData, { id });
     this.sizes.delete(id);
+  }
+
+  /* the git the program runs */
+  async readGit(): Promise<GitInfo> {
+    return gitInfo(await this.link.call(Admin.method.readGit, {}));
+  }
+  /* what the git at a path is, or the one the program finds where the path is empty; nothing is kept */
+  async testGit(path: string): Promise<GitInfo> {
+    return gitInfo(await this.link.call(Admin.method.testGit, { path }));
+  }
+  /* keeps the path of the git the program runs; empty: the one it finds */
+  async setGitPath(path: string): Promise<GitInfo> {
+    return gitInfo(await this.link.call(Admin.method.setGitPath, { path }));
+  }
+  /* downloads and installs git, and says what was done and which git runs then; before a sign-in with the start code */
+  async installGit(startCode = ''): Promise<{ message: string; git: GitInfo | undefined }> {
+    const done = await this.link.call(Admin.method.installGit, { startCode });
+    return { message: done.message, git: done.git && gitInfo(done.git) };
   }
 
   /* reads what is known of every user */

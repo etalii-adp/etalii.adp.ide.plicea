@@ -38,6 +38,8 @@ import { serveStatus } from '../stores/status';
 import { administratorEmail, DATA_PROJECT, type DataFolder, type DataUser } from './data-folder';
 import type { Folders } from '../system';
 import { detailsOf } from './repository';
+import { gitNow, lookFor, setGitPath, type GitExecutable } from '../git/executable';
+import { installerOf, installGit, installHint } from '../git/install';
 import type { SetUp } from './setup';
 import { Sizes, type Size } from './sizes';
 import type { Step } from '../write';
@@ -51,6 +53,9 @@ const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(
     Identity.method.read,
     Identity.method.signIn,
     Identity.method.resetPassword,
+    /* what the set-up of a computer without git needs: whether git can be run, and installing it with the start code */
+    Admin.method.readGit,
+    Admin.method.installGit,
   ].map(methodName),
 );
 
@@ -446,6 +451,38 @@ export function makeAdmin(given: {
     }
     await workspace.opened.changed(DATA_PROJECT_ID, paths, call);
     return {};
+  });
+  /* The git the program runs, as the Git page of the Settings shows it (IntelliJ's Settings, Version Control, Git): which
+     git, its version or what is wrong, and how it is installed from here. */
+  const executable = async (
+    git: GitExecutable,
+  ): Promise<GitExecutable & { installer: string; installHint: string }> => ({
+    ...git,
+    installer: installerOf(),
+    installHint: await installHint(),
+  });
+  /* before a sign-in, only whether git can be run and how it is installed: not where it is */
+  server.on(
+    Admin.method.readGit,
+    async (_request, call) => {
+      const git = await executable(await gitNow());
+      return accounts.byId(call.connection?.account ?? '') ? git : { ...git, path: '', found: '', version: '' };
+    },
+    true,
+  );
+  server.on(Admin.method.testGit, async request => executable(await lookFor(request.path.trim())), true);
+  server.on(Admin.method.setGitPath, async request => {
+    const git = await setGitPath(given.folders.settings, request.path);
+    given.says?.(git.problem ? `Git: ${git.problem}\n` : `Git: ${git.found} ${git.version}\n`);
+    return executable(git);
+  });
+  server.on(Admin.method.installGit, async (request, call) => {
+    if (!accounts.byId(call.connection?.account ?? '')) await withCode(request.startCode);
+    const message = await installGit(process.platform, process.arch, text => given.says?.(`Git: ${text}`));
+    /* the git that was installed is looked for where its installer put it */
+    const git = await setGitPath(given.folders.settings, (await gitNow()).path);
+    given.says?.(`Git: ${message}\n`);
+    return { message, git: await executable(git) };
   });
   return { server, setUp, sizes, close: () => workspace.opened.close() };
 }

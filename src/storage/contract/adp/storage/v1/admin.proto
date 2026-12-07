@@ -51,6 +51,54 @@ service Admin {
   // disk with its file and its line. Nothing brings it back, and it is no command of the history. Refused with unknown,
   // and with in-use for the last workspace of a user.
   rpc DeleteData(DeleteDataRequest) returns (Done);
+  // Which git the program runs and which version it is, or why none can be run, and how git is installed from here on
+  // this computer. Answered before a sign-in too, without where git is.
+  rpc ReadGit(ReadGitRequest) returns (GitExecutable);
+  // Asks the git at a path, or the one the program finds where the path is empty, what it is. Nothing is kept.
+  rpc TestGit(GitPathRequest) returns (GitExecutable);
+  // Keeps the path of the git the program runs, in its settings folder; empty: the git the program finds. The program
+  // runs that git from then on.
+  rpc SetGitPath(GitPathRequest) returns (GitExecutable);
+  // Downloads and installs git, as IntelliJ's Download and Install does: Git for Windows on Windows, Apple's Command Line
+  // Tools on macOS. Answered once it is done, with the git the program runs then. Refused with cannot-install on a
+  // system where git is not installed from here, with busy while an installation runs, and with install-failed. Before a
+  // sign-in it takes the start code, and is refused with start-code without it.
+  rpc InstallGit(InstallGitRequest) returns (InstalledGit);
+}
+
+message ReadGitRequest {}
+
+message GitPathRequest {
+  string path = 1;
+}
+
+message InstallGitRequest {
+  // The start code of the program, which installs git before an administrator is signed in, as at the set-up of a
+  // computer that has none; signed in, it is not needed.
+  string start_code = 1;
+}
+
+// The git the program runs.
+message GitExecutable {
+  // The path the administrator set; empty where the program finds git itself.
+  string path = 1;
+  // The git that runs: its path, or "git" for the one on the PATH; empty where none can be run.
+  string found = 2;
+  // Its version, as "2.47.1".
+  string version = 3;
+  // Why no git can be run, or why the one that runs will not do; empty where all is well.
+  string problem = 4;
+  // How git is installed from here: "windows" (Git for Windows), "macos" (Apple's Command Line Tools), or empty where it
+  // is not installed from here.
+  string installer = 5;
+  // How git is installed by hand, in words.
+  string install_hint = 6;
+}
+
+message InstalledGit {
+  // What was done, in words.
+  string message = 1;
+  GitExecutable git = 2;
 }
 
 message ReadAdminRequest {}
