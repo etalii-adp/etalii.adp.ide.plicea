@@ -197,6 +197,10 @@ export const CausalLoops = ({
   const shared = together?.presence() ?? null;
   /* the variable or loop whose name is typed in place */
   const [renaming, rename] = useState<string | null>(null);
+  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
+     field that follows then names nothing, so that a name is not given twice, nor given at all after Escape */
+  const renamingNow = useRef<string | null>(null);
+  renamingNow.current = renaming;
   const plane = useRef<HTMLDivElement>(null);
   /* the element that is marked, by its id, and the document it was marked in */
   const marked = useRef<{ id?: string; doc?: object }>({});
@@ -352,6 +356,7 @@ export const CausalLoops = ({
   };
   /* the name typed in place is the element's name */
   const typed = (element: string, text: string): void => {
+    renamingNow.current = null;
     rename(null);
     const [what, place] = element.split('.');
     const at = Number(place);
@@ -390,11 +395,12 @@ export const CausalLoops = ({
         } else if (event.key === 'Escape') {
           event.preventDefault();
           event.stopPropagation();
+          renamingNow.current = null;
           rename(null);
         }
       }}
       onBlur={event => {
-        if (renaming === element) typed(element, event.currentTarget.value);
+        if (renamingNow.current === element) typed(element, event.currentTarget.value);
       }}
     />
   );

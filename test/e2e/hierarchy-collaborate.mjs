@@ -221,6 +221,10 @@ await test('hierarchy: a document under the area opens at the guest, and a chang
     async () => (await loopsOf(ana)).includes('Renamed by the host'),
     'the rename does not show at the guest',
   );
+  /* Enter names the variable once: the blur of the field that follows names no other one */
+  const names = await loopsOf(host);
+  if (names.filter(name => name === 'Renamed by the host').length !== 1 || names.includes(first))
+    fail(`the rename gave the name to another variable too: ${names.join(', ')}`);
 });
 
 await test('hierarchy: a variable the guest adds shows at the host, and its Undo takes it back', async () => {
