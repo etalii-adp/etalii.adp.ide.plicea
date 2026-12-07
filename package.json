@@ -20,7 +20,8 @@
     "test:large": "node test/e2e/many-files.mjs",
     "test": "npm run test:unit && npm run test:merge && npm run test:workspace && npm run test:e2e",
     "start": "node test/e2e/serve.mjs dist 8080",
-    "workspace": "node src/service/workspace/run.mjs"
+    "service": "node src/service/workspace/run.mjs",
+    "application": "node desktop/run.mjs"
   },
   "devDependencies": {
     "@bufbuild/buf": "1.75.0",

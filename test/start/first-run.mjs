@@ -151,8 +151,8 @@ try {
      branch, which is how this is run before that branch is merged, is given it. */
   if (branch && branch !== 'develop')
     execFileSync('git', ['branch', '--quiet', 'develop', 'origin/develop'], { cwd: hosted, stdio: 'inherit' });
-  const first = await timed('npm run workspace -- <the repository>, until the program says where it is', () =>
-    start(hosted, `npm run workspace -- "${own}"`),
+  const first = await timed('npm run service -- <the repository>, until the program says where it is', () =>
+    start(hosted, `npm run service -- "${own}"`),
   );
   if (first.project) throw new Error(`The program says it opens ${first.project}, in a repository with no project.`);
   if (!first.setUp) throw new Error('A program that was never started does not say where it is set up.');
@@ -195,8 +195,8 @@ try {
   await stop();
 
   console.log('\nThe example');
-  const second = await timed('npm run workspace -- examples/atlas-platform, until the program says where it is', () =>
-    start(hosted, 'npm run workspace -- examples/atlas-platform'),
+  const second = await timed('npm run service -- examples/atlas-platform, until the program says where it is', () =>
+    start(hosted, 'npm run service -- examples/atlas-platform'),
   );
   if (!second.project) throw new Error('The program does not say the project it opens.');
   console.log(`          Project  ${second.project}`);

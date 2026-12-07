@@ -7,7 +7,7 @@ Part of the [README](../README.md) of Plicea.
 A clone is opened from the project overview: "Open" asks for the folder of the clone and, where the project is not at the clone's own root, for its root folder below it, and the row that makes opens in the IDE with a double click. "Clone Repository" makes the clone first: it asks for the address of a repository and the folder to clone it into, and opens the project. A copy of `examples/atlas-platform/` in a clone of its own is the showcase's project from real files.
 
 ```text
-npm run workspace -- [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number> | --admin-on-user-port] [--no-open]
+npm run service -- [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number> | --admin-on-user-port] [--no-open]
 ```
 
 [Start a real workspace](../README.md#start-a-real-workspace) has the steps for somebody new. The command builds the pages and the program where they are not built, and again where a file they are built from was written after them, as a pull, a checkout or a change by hand leaves it (`src/service/workspace/fresh.mjs`; the examples are not asked, because the program writes into the one it is started on), and starts `dist-workspace/adp-workspace.mjs`, one file with the pages inside it that needs Node.js 22 or newer and nothing else. The build reads the pages whatever their lines end with (`frame.mjs`), so a clone on Windows that has them with the line endings of that system builds what a clone on another system builds. The program says where it is and what its start code is, and opens the browser on the sign-in page. Started on a folder that holds a project (the folder itself, the `--root` that is named from the root of its repository, or the one folder below it that holds one) it says that project in a `Project` line, with its repository, its root folder and what is checked out, and whoever signs in or makes an account has it first in their list and open in the IDE; started on anything else it lists the projects:
@@ -87,7 +87,7 @@ Plicea workspace
 
 | Under `src/service/workspace/` | Holds |
 |---|---|
-| `adp-workspace.ts`, `main.ts`, `run.mjs`, `fresh.mjs` | The program as it is started, its arguments and what it writes to its output, what `npm run workspace` runs, and whether the program that was built is behind what it is built from |
+| `adp-workspace.ts`, `main.ts`, `run.mjs`, `fresh.mjs` | The program as it is started, its arguments and what it writes to its output, what `npm run service` runs, and whether the program that was built is behind what it is built from |
 | `http.ts` | The pages and the WebSocket, and what is refused before anything is read |
 | `system.ts` | The folders of the system, and a file that is kept |
 | `accounts.ts` | The accounts, the check of a password, the start code and the sign-ins |

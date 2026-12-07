@@ -51,7 +51,7 @@ export const ADMIN = { name: 'administrator', password: 'pw-of-the-test-administ
    administrator would at the administration portal (spec 101), so that the user portal a test works on is open;
    setUp: false leaves it as it started, for a test of the set-up itself. home is given to start it again on what it
    kept, and env what it finds around it beside what a test's home is. run is a script that starts the program in the place of the
-   program itself, as "npm run workspace" does, and within how long it may take to say where it is, in milliseconds:
+   program itself, as "npm run service" does, and within how long it may take to say where it is, in milliseconds:
    such a script may build first. */
 export async function startProgram({ home, args = [], env = {}, run, within = 15000, setUp = true } = {}) {
   if (!run && !existsSync(PROGRAM)) throw new Error(`${PROGRAM} is not built. Run npm run build first.`);

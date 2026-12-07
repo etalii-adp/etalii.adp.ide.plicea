@@ -7,21 +7,25 @@ import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { connect, visit, visitsClone } from '../../storage';
-import { AccountLinks, CreateAccount, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
+import { connect, visit } from '../../storage';
+import { AccountLinks, CreateAccount, IN_BROWSER, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
 import { say } from '../common/sign-in/say';
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);
 
 async function start(): Promise<void> {
   startPage();
-  /* the showcase's visitor is signed in for good, and the page asks nothing of the repository for it (FR-006) */
-  if (visitsClone()) return go('projects');
   const { identity, projects } = await connect();
   await identity.load();
   /* Where signing in leads: the list of projects, or, on a workspace that was started on a project, that project in
      the IDE. A list that cannot be read leads to the list, which says so. */
   const onward = async (): Promise<void> => {
+    /* the showcase opens Atlas, which it is started on, without waiting here for the clone: the IDE says how the clone
+       stands, and offers to try again where the repository cannot be reached (etalii.adp spec 105, FR-025) */
+    if (identity.inBrowser) {
+      go('ide');
+      return;
+    }
     if (identity.fixedWorkspace) {
       await projects.load().catch(() => undefined);
       if (projects.startedId) {
@@ -145,43 +149,54 @@ async function start(): Promise<void> {
       return;
     }
     field('#lg-ws').readOnly = true;
-    $('#loginForm').append(elementOf(h(AccountLinks, null)));
+    /* the showcase keeps its accounts in this browser: made without a start code, never reset (etalii.adp spec 105,
+       amendment 1) */
+    const inBrowser = identity.inBrowser;
+    $('#loginForm').append(elementOf(h(AccountLinks, { resets: !inBrowser })));
+    if (inBrowser) $('#loginForm').append(elementOf(h('p', { class: 'lg-hint', id: 'lg-in-browser' }, IN_BROWSER)));
     $('.lg').append(
-      elementOf(h(CreateAccount, { first: !identity.accounts })),
-      elementOf(h(ResetPassword, { email: true })),
+      elementOf(h(CreateAccount, { first: !identity.accounts, inBrowser })),
+      ...(inBrowser ? [] : [elementOf(h(ResetPassword, { email: true }))]),
     );
-    /* the program opened the browser with its start code after the #, which is taken from the address at once */
-    const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
-    if (code) history.replaceState(null, '', location.pathname + location.search);
-    field('#cr-code').defaultValue = field('#rs-code').defaultValue = code;
+    if (!inBrowser) {
+      /* the program opened the browser with its start code after the #, which is taken from the address at once */
+      const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
+      if (code) history.replaceState(null, '', location.pathname + location.search);
+      field('#cr-code').defaultValue = field('#rs-code').defaultValue = code;
+    }
 
     $('#createForm').addEventListener('submit', event => {
       event.preventDefault();
       const target = $('#cr-msg');
+      if (inBrowser && field('#cr-pw').value !== field('#cr-pw2').value) {
+        say(target, 'The two passwords differ.', 'bad');
+        return;
+      }
       identity
         .createAccount(
           field('#cr-name').value,
           field('#cr-email').value,
           field('#cr-pw').value,
-          field('#cr-code').value,
+          inBrowser ? '' : field('#cr-code').value,
           field('#cr-keep').checked,
         )
         .then(onward, (error: unknown) => say(target, reason(error), 'bad'));
     });
-    $('#resetForm').addEventListener('submit', event => {
-      event.preventDefault();
-      const email = field('#rs-email').value.trim();
-      identity.resetPassword(email, field('#rs-code').value, field('#rs-pw').value).then(
-        () => {
-          field('#rs-pw').value = '';
-          show('loginForm');
-          field('#lg-email').value = email;
-          say(refused, 'Your new password is set. Sign in with it.');
-          password.focus();
-        },
-        (error: unknown) => say($('#rs-msg'), reason(error), 'bad'),
-      );
-    });
+    if (!inBrowser)
+      $('#resetForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const email = field('#rs-email').value.trim();
+        identity.resetPassword(email, field('#rs-code').value, field('#rs-pw').value).then(
+          () => {
+            field('#rs-pw').value = '';
+            show('loginForm');
+            field('#lg-email').value = email;
+            say(refused, 'Your new password is set. Sign in with it.');
+            password.focus();
+          },
+          (error: unknown) => say($('#rs-msg'), reason(error), 'bad'),
+        );
+      });
     if (!identity.accounts) show('createForm');
   }
   pageReady();
