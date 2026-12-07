@@ -1,11 +1,10 @@
 /* The vocabulary of the contract between the page and its tools (contract.ts): the shapes of the data a tool reads and
    hands back, defined here and implemented by the page, never taken from it. What comes from the storage is defined
    there and named here; the rest is what a tool hands the page: a sheet of the Properties, the entries of the Toolbox,
-   the commands of the Edit menu it takes, and what a query of a knowledge graph found. The shape of what one tool
+   and the commands of the Edit menu it takes. The shape of what one tool
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/client/common/ide/ (the second
    architecture review, recommendation 4). */
 import type { VNode } from 'preact';
-import type { GraphValue } from '../../../storage';
 
 export type {
   CanvasView as View,
@@ -16,25 +15,13 @@ export type {
   FlowDocument,
   FormDocument,
   FormField,
-  GeoDocument,
-  GeoFeature,
-  GeoValue,
-  Geometry,
-  GraphEdge,
-  GraphLayout,
-  GraphNode,
-  GraphValue,
   Item,
   KindInfo,
   KindName,
-  KnowledgeGraphDocument,
-  MapDocument,
-  MapLayer,
   Note,
   NoteBox,
   NoteChange,
   Point,
-  Position,
   Problem,
   Relation,
   RepoLink,
@@ -156,15 +143,3 @@ export const EDITS = [
 ] as const;
 export type EditCommand = (typeof EDITS)[number][0];
 export type Edits = Partial<Record<EditCommand, (() => void) | string>>;
-
-/* a cell of what a query found: what it shows, and the node it is of */
-export interface Cell {
-  value: GraphValue | '';
-  node?: string;
-}
-/* What a query found: a table, and the nodes its rows are made of, by their ids. */
-export interface Found {
-  columns: string[];
-  rows: Cell[][];
-  nodes: string[];
-}

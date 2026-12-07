@@ -23,7 +23,7 @@ export type {
   ToolboxGroup,
 } from './types';
 export type { MenuEntry } from '../popups';
-export type { Collaborator, Doing, Presence, ReadLayer } from './contract';
+export type { Collaborator, Doing, Presence } from './contract';
 
 /* zooming a plane around a point */
 export { wheelFactor, ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
@@ -75,20 +75,12 @@ export { ico } from './icon.tsx';
 /* what a tool draws of a collaboration (spec 102) */
 export { PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 
-/* what the tools of a knowledge graph share: the query language and the drawing */
-export { partOf, WORDS } from './shared/graph-query';
-export type { Found } from './types';
-export { colourOf, Legend, Plane, typesIn } from './shared/graph.tsx';
 export { safeHtml, safeSheet } from './shared/safe-html';
 /* what the rich views of the text documents share (spec 107): a document drawn as its blocks, typed in where it is read */
 export { RichText, type Form, type RichFormat, type ShownNode } from './shared/rich.tsx';
 export { richLinks } from './shared/rich-links';
 /* the widths a page is looked at in: a web page's and an HTML document's */
 export { Widths } from './shared/widths.tsx';
-
-/* what the tools of a map share: the features and the map itself */
-export { boxOf, GEOMETRY, nameOf, propertiesOf } from './shared/geo';
-export { MapPlane, type MapAt } from './shared/map.tsx';
 
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
 export { $, $$, $maybe, draw, escapeHtml } from '../dom';

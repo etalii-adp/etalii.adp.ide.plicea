@@ -34,8 +34,6 @@ import { checkTool } from './tools/check';
 import { codeTool, highlight } from './tools/code';
 import { flowTool } from './tools/flow';
 import { formTool } from './tools/form';
-import { asked, nodeSheet, readSheet } from './tools/graph';
-import { featureSheet, geoItems, readLayers } from './tools/map';
 import {
   edit,
   editor,
@@ -114,8 +112,6 @@ export const toolHost: ToolHost = {
 export const toolCapabilities: ToolCapabilities = {
   toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
   edits: { takes: takesEdits, entries: editEntries },
-  graph: { asked, nodeSheet, readSheet },
-  map: { featureSheet, geoItems, readLayers },
   clipboard: copied,
   get accounts() {
     return portal.accounts ?? noAccounts;

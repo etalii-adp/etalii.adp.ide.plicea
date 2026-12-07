@@ -1,14 +1,23 @@
 /* What the tools of a knowledge graph share in how they read it: the sheet of a node, the graph a view or a query is
-   in, and what a query finds in it. How a part of a graph is drawn is in graph.tsx, the language it is asked in in
-   graph-query.ts, and where its nodes stand in graph-layout.ts. */
+   in, and what a query finds in it, for the knowledge graph and for the tools made of it (its views and queries). How
+   a part of a graph is drawn is in tools-graph.tsx, the language it is asked in in tools-query.ts, and where its
+   nodes stand in tools-layout.ts. */
 import { h, type VNode } from 'preact';
-import { KINDS } from '../kinds';
-import { repaint } from '../repaint';
-import { project } from '../storage';
-import type { Choice, DeepReadonly, GraphValue, Item, KnowledgeGraphDocument, PropSheet } from '../types';
-import { ask, loaded, ready, type Found } from '../../tool/shared/graph-query';
-import { choice, removes, typed, type Sheets } from './shared';
-import { Waiting } from '../../tool/shared/shared.tsx';
+import { host } from '../../../common/tool/host';
+import {
+  choice,
+  removes,
+  typed,
+  Waiting,
+  type Choice,
+  type DeepReadonly,
+  type Item,
+  type PropSheet,
+  type Sheets,
+} from '../../../common/tool/kit';
+import type { GraphValue, KnowledgeGraphDocument } from './tools-document';
+import { kind } from '../../../../service/tools/adp/data-knowledge-graph/disk/tools-kind';
+import { ask, loaded, ready, type Found } from './tools-query';
 
 type Graph = DeepReadonly<KnowledgeGraphDocument>;
 type Doc = Graph;
@@ -125,8 +134,8 @@ export function nodeSheet(
    is in none. */
 export function graphOf(item: Item): { holder: Item; graph: Graph } | null | undefined {
   const holder = item.parent;
-  if (!holder || KINDS[holder.kind].tool !== 'kgraph') return null;
-  const graph = project.content.doc<KnowledgeGraphDocument>(holder);
+  if (!holder || holder.kind !== kind.name) return null;
+  const graph = host.stores.doc<KnowledgeGraphDocument>(holder);
   if (graph === undefined) return undefined;
   return { holder, graph: graph ?? { types: [], relations: [], nodes: [], edges: [] } };
 }
@@ -139,7 +148,7 @@ export function asked(
 ): { waits: VNode } | { graph: Graph | null; holder?: Item; found: Found | { error: string } | null } {
   const of = graphOf(item);
   if (of === undefined || !ready()) {
-    if (!ready()) void loaded().then(() => repaint('editor'));
+    if (!ready()) void loaded().then(() => host.window.redraw());
     return { waits: h(Waiting, { key: item.id }) as VNode };
   }
   if (!of) return { graph: null, found: null };

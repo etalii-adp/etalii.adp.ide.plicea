@@ -3,19 +3,11 @@
    types that show. */
 import type { VNode } from 'preact';
 import type { KnowledgeGraphDocument } from '../data-knowledge-graph/tools-document';
-import type { GraphLayout, GraphViewDocument } from './tools-document';
-import {
-  Legend,
-  LevelHead,
-  Plane,
-  Side,
-  Surface,
-  partOf,
-  typesIn,
-  type DeepReadonly,
-  type Found,
-  type Shown,
-} from '../../../common/tool/kit';
+import type { GraphLayout } from '../data-knowledge-graph/tools-document';
+import type { GraphViewDocument } from './tools-document';
+import { LevelHead, Side, Surface, type DeepReadonly, type Shown } from '../../../common/tool/kit';
+import { Legend, Plane, typesIn } from '../data-knowledge-graph/tools-graph.tsx';
+import { partOf, type Found } from '../data-knowledge-graph/tools-query';
 
 /* what each way of laying a graph out is called */
 export const LAYOUTS: readonly (readonly [GraphLayout, string])[] = [

@@ -1,6 +1,8 @@
 /* Designer of a knowledge graph: the types its nodes are of, the relations it has between them, the nodes, and what
    relates them */
 export type GraphValue = string | number | boolean;
+/* how the nodes of a part of the graph are laid out where it is drawn */
+export type GraphLayout = 'layers' | 'rings' | 'web';
 export interface GraphType {
   name: string;
   colour: string;
