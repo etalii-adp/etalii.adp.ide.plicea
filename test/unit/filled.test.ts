@@ -9,7 +9,7 @@ import { readFile, stat, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Storage } from '../../src/storage';
-import { filled, readFilled, type Clock, type Whole } from '../../src/backend/workspace/filled';
+import { filled, readFilled, type Clock, type Whole } from '../../src/service/workspace/filled';
 import { cloneOfExamples, tempFolder } from './on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { soon } from './support';

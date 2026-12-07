@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "generate": "buf lint src/storage/contract && buf generate && node example.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/backend/workspace && tsc --noEmit -p relay && tsc --noEmit -p src/clone-worker",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/service/workspace && tsc --noEmit -p relay && tsc --noEmit -p src/client/clone-worker",
     "build": "node build.mjs",
     "format": "prettier --write .",
     "check": "npm run generate && npm run typecheck && prettier --check . && npm run build",
@@ -20,7 +20,7 @@
     "test:large": "node test/e2e/many-files.mjs",
     "test": "npm run test:unit && npm run test:merge && npm run test:workspace && npm run test:e2e",
     "start": "node test/e2e/serve.mjs dist 8080",
-    "workspace": "node src/backend/workspace/run.mjs"
+    "workspace": "node src/service/workspace/run.mjs"
   },
   "devDependencies": {
     "@bufbuild/buf": "1.75.0",

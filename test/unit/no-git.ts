@@ -1,10 +1,10 @@
 /* The program of a test that is not about git runs no git: importing this hands it a runner at the level of the git
-   table (src/backend/workspace/git/run.ts) that answers as git does in a folder that is no repository. Every row is still checked
+   table (src/service/workspace/git/run.ts) that answers as git does in a folder that is no repository. Every row is still checked
    against the table first, so a value git would be handed wrongly fails here as it does with git. A test that asks
    anything more of git fails with the name of the row, and belongs with the tests of real git (`real-git: yes`, see
    test/unit/run.mjs). Starting git hundreds of times per file was most of the time these tests took, above all on
    Windows. */
-import { GitRefused, useGitRunner, type Ran } from '../../src/backend/workspace/git/run';
+import { GitRefused, useGitRunner, type Ran } from '../../src/service/workspace/git/run';
 
 const answer = (out: string): Ran => ({ out, bytes: Buffer.from(out), said: '', code: 0 });
 

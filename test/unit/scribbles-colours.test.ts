@@ -1,13 +1,13 @@
-/* The colours of a drawing in both themes (src/common/css/tokens.css): every colour of the palette is a token that
+/* The colours of a drawing in both themes (src/client/common/css/tokens.css): every colour of the palette is a token that
    each theme has a value for, and none of them is the colour of the surface in either, so what is drawn in one theme is
    read in the other. A colour that is not of the palette is drawn as its value. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { PALETTE } from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { colourOf } from '../../src/tools/adp/knowledge-scribbles/tools-objects.tsx';
+import { PALETTE } from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { colourOf } from '../../src/client/tools/adp/knowledge-scribbles/tools-objects.tsx';
 
-/* the token the surface of a drawing has as its colour (.sc in src/tools/adp/knowledge-scribbles/tools.css) */
+/* the token the surface of a drawing has as its colour (.sc in src/client/tools/adp/knowledge-scribbles/tools.css) */
 const SURFACE = 'editor';
 /* how far a colour has to stand out from the surface: what a line of a drawing needs to be seen (WCAG 1.4.11) */
 const LEAST = 3;
@@ -21,7 +21,7 @@ function tokensOf(css: string, selector: string): Map<string, string> {
   for (const [, name, value] of rule.matchAll(/^\s*--([a-z-]+):\s*([^;]+);/gm)) tokens.set(name, value.trim());
   return tokens;
 }
-const css = readFileSync('src/common/css/tokens.css', 'utf8');
+const css = readFileSync('src/client/common/css/tokens.css', 'utf8');
 const dark = tokensOf(css, ':root');
 /* the light theme says only what differs from the dark one */
 const light = new Map([...dark, ...tokensOf(css, ":root[data-theme='light']")]);
@@ -83,7 +83,7 @@ test('no colour of the palette is the colour of the surface in either theme, and
 });
 
 test('the surface of a drawing has the colour the palette is held against', () => {
-  const view = readFileSync('src/tools/adp/knowledge-scribbles/tools-view.css', 'utf8');
+  const view = readFileSync('src/client/tools/adp/knowledge-scribbles/tools-view.css', 'utf8');
   const rule = view.slice(view.indexOf('.sc {'), view.indexOf('}', view.indexOf('.sc {')));
   assert.match(rule, new RegExp(`background(-color)?: var\\(--${SURFACE}\\);`));
 });

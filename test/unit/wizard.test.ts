@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Storage, type Item, type ProjectStorage, type RecipeElementInfo, type TextDocument } from '../../src/storage';
-import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/backend/backends/common/catalogue/wizard';
-import { empty } from '../../src/backend/backends/empty/seed';
+import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/service/backends/common/catalogue/wizard';
+import { empty } from '../../src/service/backends/empty/seed';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/backend/backends/common/server';
-import type { World } from '../../src/backend/backends/common/server/core';
-import { loopback } from '../../src/backend/backends/loopback';
+import { makeWorld } from '../../src/service/backends/common/server';
+import type { World } from '../../src/service/backends/common/server/core';
+import { loopback } from '../../src/service/backends/loopback';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
 import { opened, pageOn, refused, soon } from './support';
 
@@ -43,7 +43,9 @@ async function read<T>(project: ProjectStorage, x: Item): Promise<T | null> {
 }
 /* the icons every page has, by the names in the module that draws them; it draws on a page, so it cannot be loaded
    here */
-const builtIn = new Set([...readFileSync('src/common/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(m => m[1]));
+const builtIn = new Set(
+  [...readFileSync('src/client/common/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(m => m[1]),
+);
 /* an icon is drawn when the catalogue brings its drawing, or every page has it */
 const drawn = (storage: Storage, icon: string): boolean =>
   !!storage.catalogue.icons.drawings[icon] || builtIn.has(icon);

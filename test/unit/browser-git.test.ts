@@ -10,8 +10,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { browserRunner, NOT_HERE, SENDS_NOTHING } from '../../src/clone-worker/runner';
-import { GitRefused, runGit, type GitRow, type Ran } from '../../src/backend/workspace/git/run';
+import { browserRunner, NOT_HERE, SENDS_NOTHING } from '../../src/client/clone-worker/runner';
+import { GitRefused, runGit, type GitRow, type Ran } from '../../src/service/workspace/git/run';
 import { utcOfGit } from './git-utc';
 
 const utc = utcOfGit();
@@ -193,7 +193,7 @@ test('what is ignored is said of each path asked', async () => {
 });
 
 test('the version passes what the program asks of one', async () => {
-  const { tooOld } = await import('../../src/backend/workspace/git/run');
+  const { tooOld } = await import('../../src/service/workspace/git/run');
   const ran = await browserRunner({ fs, address: origin, utc })(repo, 'version', []);
   assert.match(ran.out, /^git version 2\.47\.0 \(isomorphic-git \d+\.\d+\.\d+\)\n$/);
   assert.equal(tooOld(ran.out), '');

@@ -5,10 +5,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Refused } from '../../src/storage';
-import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/backend/backends/clone/port-socket';
-import { makeWorld } from '../../src/backend/backends/common/server';
-import { Wire } from '../../src/backend/backends/common/wire/client';
-import { serve } from '../../src/backend/backends/common/wire/service';
+import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/service/backends/clone/port-socket';
+import { makeWorld } from '../../src/service/backends/common/server';
+import { Wire } from '../../src/service/backends/common/wire/client';
+import { serve } from '../../src/service/backends/common/wire/service';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
@@ -25,7 +25,7 @@ test('calls, refusals and changes cross a port, and the page’s side opens with
     'clone',
     () => {
       const { port1, port2 } = new MessageChannel();
-      /* the worker's side, as src/clone-worker/main.ts makes it */
+      /* the worker's side, as src/client/clone-worker/main.ts makes it */
       serve(world, portSocket(port2, { opened: true }));
       sayOpen(port2, 'token-of-the-visitor');
       const near = portSocket(port1);

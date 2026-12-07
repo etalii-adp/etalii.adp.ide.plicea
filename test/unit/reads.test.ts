@@ -11,12 +11,12 @@ import {
   primitives,
   removePrimitive,
   spelled,
-} from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
-import { KINDS } from '../../src/backend/tools/adp/tools-kinds';
-import { READS } from '../../src/tools/adp/tools-reads';
-import { STARTERS } from '../../src/backend/tools/adp/tools-starters';
+} from '../../src/client/tools/adp/knowledge-scribbles/tools-primitives';
+import { KINDS } from '../../src/service/tools/adp/tools-kinds';
+import { READS } from '../../src/client/tools/adp/tools-reads';
+import { STARTERS } from '../../src/service/tools/adp/tools-starters';
 import { SETTINGS_FILE } from '../../src/storage/rules';
-import type { ToolKind } from '../../src/tools/kind';
+import type { ToolKind } from '../../src/client/tools/kind';
 
 /* The kinds whose tool reads real files that are JSON, and is not the text editor. A document that is an .adp of its
    own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these; nor is a

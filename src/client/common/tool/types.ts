@@ -1,0 +1,171 @@
+/* The vocabulary of the contract between the page and its tools (contract.ts): the shapes of the data a tool reads and
+   hands back, defined here and implemented by the page, never taken from it. What comes from the storage is defined
+   there and named here; the rest is what a tool hands the page: a sheet of the Properties, the entries of the Toolbox,
+   the commands of the Edit menu it takes, and what a query of a knowledge graph found. The shape of what one tool
+   keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/client/common/ide/ (the second
+   architecture review, recommendation 4). */
+import type { VNode } from 'preact';
+import type { GraphValue } from '../../../storage';
+
+export type {
+  CanvasView as View,
+  CheckDocument,
+  DeepReadonly,
+  DocMode,
+  FileOf,
+  FlowDocument,
+  FormDocument,
+  FormField,
+  GeoDocument,
+  GeoFeature,
+  GeoValue,
+  Geometry,
+  GraphEdge,
+  GraphLayout,
+  GraphNode,
+  GraphValue,
+  Item,
+  KindInfo,
+  KindName,
+  KnowledgeGraphDocument,
+  MapDocument,
+  MapLayer,
+  Note,
+  NoteBox,
+  NoteChange,
+  OntologyDocument,
+  Point,
+  Position,
+  Problem,
+  Relation,
+  RepoLink,
+  Severity,
+  StepType,
+  ToolName,
+  ViewMode,
+  Vcs,
+} from '../../../storage';
+
+/* something to choose: what is kept, and what it is called */
+export type Choice = readonly [value: string, label: string];
+/* A field of a part of a tool that can be changed: a text, a longer one (long), a tick (tick, where a text that is
+   not empty is a tick), or one of a list (options). set is told what it holds once it was changed. A field of
+   several things that do not have the same (differs) holds nothing and says that they differ, until one is set for
+   all of them. */
+export interface PropField {
+  field: string;
+  set: (value: string) => void;
+  options?: readonly Choice[];
+  long?: boolean;
+  tick?: boolean;
+  lock?: boolean;
+  differs?: boolean;
+}
+/* several things a part of a tool has, each of which can be taken away, and the ones that can be added */
+export interface PropMany {
+  many: readonly Choice[];
+  options: readonly Choice[];
+  add: (value: string) => void;
+  remove: (value: string) => void;
+  lock?: boolean;
+}
+/* One of a palette, each shown in its colour: what is kept, what it is called, and the colour as a style has it.
+   swatch is the one that is picked; one that is none of them picks none. A palette of several things that do not
+   have the same colour (differs) picks none and says that they differ. */
+export type Swatch = readonly [value: string, label: string, css: string];
+export interface PropSwatches {
+  swatch: string;
+  swatches: readonly Swatch[];
+  set: (value: string) => void;
+  lock?: boolean;
+  differs?: boolean;
+}
+/* something that is done to a part of a tool, as taking it away */
+export interface PropAction {
+  action: string;
+  icon: string;
+  run: () => void;
+}
+/* The Properties tool window shows a sheet: groups of rows, and a row is a label with a text or a control. */
+export type PropControl =
+  | { name: 1; lock: boolean }
+  | { icon: 1; lock: boolean }
+  | { mode: 1 }
+  | { all: 1 }
+  | { ref: 1 }
+  | PropField
+  | PropMany
+  | PropSwatches
+  | PropAction;
+export type PropRow = [label: string, value: string | PropControl, red?: boolean | number];
+export type PropGroup = [title: string, rows: PropRow[]];
+export type Falsy = false | null | undefined | '' | 0;
+export interface PropSheet {
+  icon: string;
+  colour?: string;
+  title: string;
+  subtitle: string;
+  groups: (PropGroup | Falsy)[];
+}
+
+/* something that can be added, or a way to work: an icon in a colour, with square a small square of that colour, as
+   the steps of a diagram have, or a drawing of its own, as a primitive of a drawing has; key is the key that chooses
+   a way */
+export interface ToolboxEntry {
+  readonly id: string;
+  readonly label: string;
+  readonly icon?: string;
+  readonly colour?: string;
+  readonly square?: boolean;
+  readonly drawing?: VNode;
+  readonly key?: string;
+  /* how a way is worked with, where its gestures are not to be seen: said with its name where the pointer rests */
+  readonly hint?: string;
+}
+export interface ToolboxGroup {
+  readonly title: string;
+  readonly entries: readonly ToolboxEntry[];
+  /* a group that shows folded until it is opened, as the less used ones of a large Toolbox do */
+  readonly folded?: boolean;
+  /* a group whose entries are two beside each other, as the ways to work are, and each on a row of its own in a
+     Toolbox that is narrow */
+  readonly two?: boolean;
+}
+
+/* The ways to work on what the document area shows, group by group: which of them is chosen, and what is told when
+   another is. The one who is told says what it offers anew, with the way that is chosen from then on. */
+export interface Ways {
+  readonly groups: readonly ToolboxGroup[];
+  readonly chosen: string;
+  readonly choose: (way: string) => void;
+}
+
+/* the commands, in the order a menu has them, and what each is called; its key is KEYS of its name, as the Keymap has
+   it now. Of two keys of which one is the other with Shift held as well, the one with Shift comes first, as that is
+   the press the other one is too */
+export const EDITS = [
+  ['cut', 'Cut'],
+  ['copy', 'Copy'],
+  ['paste', 'Paste'],
+  ['duplicate', 'Duplicate'],
+  ['selectAll', 'Select All'],
+  ['toFront', 'Bring to Front'],
+  ['forward', 'Bring Forward'],
+  ['toBack', 'Send to Back'],
+  ['backward', 'Send Backward'],
+  ['remove', 'Delete'],
+] as const;
+export type EditCommand = (typeof EDITS)[number][0];
+export type Edits = Partial<Record<EditCommand, (() => void) | string>>;
+
+/* a cell of what a query found: what it shows, and the node it is of */
+export interface Cell {
+  value: GraphValue | '';
+  node?: string;
+}
+/* What a query found: a table, and the nodes its rows are made of, by their ids. */
+export interface Found {
+  columns: string[];
+  rows: Cell[][];
+  nodes: string[];
+}

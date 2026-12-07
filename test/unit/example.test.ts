@@ -4,12 +4,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { example, exampleFiles } from './example-seed';
-import { data } from '../../src/backend/backends/_example/gen/data';
-import { KINDS } from '../../src/backend/backends/common/catalogue/kinds';
-import { makeWorld } from '../../src/backend/backends/common/server';
-import { startFile } from '../../src/backend/backends/common/server/files';
-import { kindOf } from '../../src/backend/backends/common/server/project';
-import { empty } from '../../src/backend/backends/empty/seed';
+import { data } from '../../src/service/backends/_example/gen/data';
+import { KINDS } from '../../src/service/backends/common/catalogue/kinds';
+import { makeWorld } from '../../src/service/backends/common/server';
+import { startFile } from '../../src/service/backends/common/server/files';
+import { kindOf } from '../../src/service/backends/common/server/project';
+import { empty } from '../../src/service/backends/empty/seed';
 
 /* how often each name is an item's in the project that opens: the hierarchy, without the entity types of the models
    in it */

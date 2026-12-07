@@ -1,0 +1,100 @@
+/* While the page waits for its project, every part of the IDE shows a skeleton of what it will show (skeleton.tsx):
+   the tool windows in the places this browser last had them, each with its title and grey rows in the shape of its
+   content, the title bar, the tabs, the breadcrumbs, the document and the status bar. Nothing of it can be clicked. It
+   is taken away in the same moment the parts are mounted, so the first thing drawn of the project replaces it and the
+   page never shows an empty shell. */
+import { h, type ComponentChild } from 'preact';
+import { lastLayout, personal } from '../../../storage';
+import { $, $$, $maybe, draw, elementOf } from '../dom';
+import { Stripe, type StripeGroup } from './docks.tsx';
+import { PANELS } from './docks';
+import { defaultLayout, layoutFrom, PLACE_NAMES, PLACES, PLACES_OF } from './places';
+import { portal } from './portal';
+import {
+  SkeletonCrumbs,
+  SkeletonDocument,
+  SkeletonMenus,
+  SkeletonModes,
+  SkeletonPanel,
+  SkeletonRight,
+  SkeletonStatus,
+  SkeletonTabs,
+} from './skeleton.tsx';
+import type { DockId, PanelId, PlaceId } from './types';
+
+const nothing = (): void => undefined;
+/* puts a skeleton at the end of an element, where there is one */
+const put = (selector: string, what: ComponentChild): void => void $maybe(selector)?.append(elementOf(what));
+
+/* where the tool windows of this page stand while it waits: as this browser last had them, or as a new window has
+   them, and with fewer of them in a narrow window, as the shell opens it */
+function waitingLayout(): [Record<PanelId, PlaceId>, Record<PlaceId, PanelId | null>] {
+  const kept = lastLayout.get();
+  const [docked, shown] = kept ? layoutFrom(kept.docks, kept.active) : defaultLayout();
+  for (const place of PLACES) {
+    const id = shown[place];
+    if (id && !portal.panels.includes(id)) shown[place] = null;
+  }
+  if (innerWidth < 1000) for (const place of PLACES_OF.right) shown[place] = null;
+  if (innerWidth < 700) for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) shown[place] = null;
+  return [docked, shown];
+}
+
+export function showSkeleton(): void {
+  const ide = $maybe('#v-ide');
+  if (!ide) return;
+  ide.classList.add('sk-wait');
+  /* the skeleton shimmers, unless the person turned animation off or asks for less motion */
+  const still = personal.get().anim === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ide.classList.toggle('sk-still', still);
+  ide.inert = true;
+  const [docked, shown] = waitingLayout();
+  for (const dock of Object.keys(PLACES_OF) as DockId[]) {
+    const [one, other] = PLACES_OF[dock];
+    const [up, low] = [!!shown[one], !!shown[other]];
+    $('#dock-' + dock).hidden = !up && !low;
+    $(`[data-split="${dock}"]`).hidden = !up && !low;
+    $(`[data-between="${dock}"]`).hidden = !(up && low);
+    $('#place-' + one).hidden = !up;
+    $('#place-' + other).hidden = !low;
+    for (const place of [one, other]) {
+      const id = shown[place];
+      if (id) put('#place-' + place, h(SkeletonPanel, { id, title: PANELS[id][0] }));
+    }
+  }
+  /* the stripes are what they will be: the buttons of the tool windows, by their place */
+  const group = (place: PlaceId): StripeGroup => ({
+    place,
+    title: PLACE_NAMES[place],
+    buttons: portal.panels
+      .filter(id => docked[id] === place)
+      .map(id => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: shown[place] === id })),
+  });
+  const stripe = (top: PlaceId, split: PlaceId, bottom: PlaceId): ComponentChild =>
+    h(Stripe, {
+      top: group(top),
+      split: group(split),
+      bottom: group(bottom),
+      toggle: nothing,
+      grab: nothing,
+      more: nothing,
+    });
+  draw($('#stripe-l'), stripe('left-top', 'left-bottom', 'bottom-left'));
+  draw($('#stripe-r'), stripe('right-top', 'right-bottom', 'bottom-right'));
+  put('#menus', h(SkeletonMenus, {}));
+  put('#v-ide .titlebar', h(SkeletonRight, {}));
+  put('#tabs', h(SkeletonTabs, {}));
+  put('#dm', h('span', { class: 'sk-part sk-inline' }, h(SkeletonModes, {})));
+  put('#crumbs', h(SkeletonCrumbs, {}));
+  put('#doc', h(SkeletonDocument, {}));
+  put('#status', h(SkeletonStatus, {}));
+}
+
+/* takes the skeleton away; the parts are mounted and drawn right after, before the page is painted again */
+export function dropSkeleton(): void {
+  const ide = $maybe('#v-ide');
+  if (!ide?.classList.contains('sk-wait')) return;
+  for (const part of $$('.sk-part', ide)) part.remove();
+  ide.classList.remove('sk-wait', 'sk-still');
+  ide.inert = false;
+}

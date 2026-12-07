@@ -2,14 +2,14 @@
    document, the files beside the items, the layout, the arrows and the notes of every level. The examples under
    examples/ were written with it once, from the showcase as it was, and the tests hold that a world that starts from
    them is written as the same files again. */
-import { fileOf, keptOf } from '../../src/backend/backends/_example/kept';
-import type { World, ProjectState } from '../../src/backend/backends/common/server/core';
-import { settingsOf, startFile, userSettingsOf, writtenFile } from '../../src/backend/backends/common/server/files';
-import { childrenOf, disk, keptAsAdp, kindOf, startText } from '../../src/backend/backends/common/server/project';
-import { isPlainFile } from '../../src/backend/disk/level';
-import type { Folder, Part } from '../../src/backend/disk/project';
-import { newAttributesFile, newIgnoreFile, ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/backend/disk/root-files';
-import { isNote } from '../../src/backend/disk/settings';
+import { fileOf, keptOf } from '../../src/service/backends/_example/kept';
+import type { World, ProjectState } from '../../src/service/backends/common/server/core';
+import { settingsOf, startFile, userSettingsOf, writtenFile } from '../../src/service/backends/common/server/files';
+import { childrenOf, disk, keptAsAdp, kindOf, startText } from '../../src/service/backends/common/server/project';
+import { isPlainFile } from '../../src/service/disk/level';
+import type { Folder, Part } from '../../src/service/disk/project';
+import { newAttributesFile, newIgnoreFile, ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/service/disk/root-files';
+import { isNote } from '../../src/service/disk/settings';
 import type { Item } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 
 /* moment gives a moment as a file holds it, from the moment the storage in the page has */

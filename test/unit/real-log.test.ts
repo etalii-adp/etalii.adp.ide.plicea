@@ -7,8 +7,8 @@ import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ChangeState, Git, Operation, ResetMode } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { draw, partOfRoots, placeOf, placesOf, type Reader } from '../../src/backend/workspace/git/log';
-import type { CommitRead } from '../../src/backend/workspace/git/update';
+import { draw, partOfRoots, placeOf, placesOf, type Reader } from '../../src/service/workspace/git/log';
+import type { CommitRead } from '../../src/service/workspace/git/update';
 import { commit, write } from './on-disk';
 import { refused } from './support';
 

@@ -1,5 +1,0 @@
-{
-  "extends": "../backend/workspace/tsconfig.json",
-  "include": ["."],
-  "exclude": []
-}

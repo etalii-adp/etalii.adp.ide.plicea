@@ -1,4 +1,4 @@
-/* The geometry of a drawing (src/tools/adp/knowledge-scribbles/tools-geometry.ts): the five pens as data, the stroke
+/* The geometry of a drawing (src/client/tools/adp/knowledge-scribbles/tools-geometry.ts): the five pens as data, the stroke
    types as dash patterns of the width that is drawn, the smooth curve through the points of a stroke, the outline of a
    brush, the box around what a drawing holds, the view that has it in sight, and the order objects lie in; and of
    what is selected: what is under a place and what a frame touches, the frame of one object and of several, and an
@@ -14,8 +14,8 @@ import {
   type ScribblesObject,
   type ScribblesShape,
   type ScribblesStroke,
-} from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
+} from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { primitives, spelled } from '../../src/client/tools/adp/knowledge-scribbles/tools-primitives';
 import {
   amongOf,
   anchorOf,
@@ -59,7 +59,7 @@ import {
   under,
   widthsOf,
   type Measure,
-} from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
+} from '../../src/client/tools/adp/knowledge-scribbles/tools-geometry';
 
 const LIMITS = { least: 0.1, most: 8 };
 const stroke = (over: Partial<ScribblesObject> & { id: string }): ScribblesObject =>

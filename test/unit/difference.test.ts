@@ -2,7 +2,7 @@
    around them, and one line in the place of what is left out. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { difference } from '../../src/common/ide/tools/difference';
+import { difference } from '../../src/client/common/ide/tools/difference';
 
 /* the lines as they show: the mark, and the text */
 const shown = (first: string, second: string): string[] =>

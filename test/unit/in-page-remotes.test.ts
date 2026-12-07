@@ -2,8 +2,8 @@
    goes nowhere yet, and a remote is added, renamed, pointed elsewhere and removed as git would, its branches with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { InPage } from '../../src/backend/backends/common/in-page';
-import { makeWorld } from '../../src/backend/backends/common/server';
+import { InPage } from '../../src/service/backends/common/in-page';
+import { makeWorld } from '../../src/service/backends/common/server';
 import { Git, RefKind } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { example } from './example-seed';

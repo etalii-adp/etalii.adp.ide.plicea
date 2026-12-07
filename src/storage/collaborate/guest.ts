@@ -2,7 +2,7 @@
    is in the link, and answers no other (research R3). It holds the drawing as the host last sent it, with what this
    page drew and the host has not answered yet laid over it, and tells the page what changed. Nothing here draws or
    knows a network: it speaks through a Wire. */
-import type { DocumentIdentity } from '../../backend/disk/identity';
+import type { DocumentIdentity } from '../../service/disk/identity';
 import type { From, Wire } from './channel';
 import { sharedFormOf, type SharedForm } from './forms';
 import { applied, changeFrom, changeOf, isEmpty, patchOf, type Change, type Shared } from './patch';

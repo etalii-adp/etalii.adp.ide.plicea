@@ -19,5 +19,5 @@
     "jsxImportSource": "preact"
   },
   "include": ["src"],
-  "exclude": ["src/clone-worker", "src/backend/workspace"]
+  "exclude": ["src/client/clone-worker", "src/service/workspace"]
 }

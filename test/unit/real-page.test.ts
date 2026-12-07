@@ -7,13 +7,13 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Storage, type Item, type PageDocument } from '../../src/storage';
-import { PAGE_CSS, PAGE_HTML, pageOf } from '../../src/backend/tools/adp/web-page/disk/tools-disk';
-import { readPageHtml } from '../../src/backend/tools/adp/web-page/disk/tools-html';
-import { readSettings } from '../../src/backend/disk/settings';
+import { PAGE_CSS, PAGE_HTML, pageOf } from '../../src/service/tools/adp/web-page/disk/tools-disk';
+import { readPageHtml } from '../../src/service/tools/adp/web-page/disk/tools-html';
+import { readSettings } from '../../src/service/disk/settings';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import { cloneOfExamples, EXAMPLES } from './on-disk';
-import type { Timing } from '../../src/backend/workspace/watch';
+import type { Timing } from '../../src/service/workspace/watch';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { refused, soon } from './support';
 

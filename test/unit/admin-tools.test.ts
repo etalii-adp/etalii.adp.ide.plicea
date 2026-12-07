@@ -1,19 +1,19 @@
 /* Every kind of the administration portal's catalogue (spec 101, T014) has a backend folder in
-   src/backend/tools/admin/, whose disk/ folder holds what the tool declares, as src/backend/tools/adp/ has for the user
-   portal: what the kind is, what it is placed in and takes, and the schema of what its .adp keeps; src/admin/tools/
+   src/service/tools/admin/, whose disk/ folder holds what the tool declares, as src/service/tools/adp/ has for the user
+   portal: what the kind is, what it is placed in and takes, and the schema of what its .adp keeps; src/client/admin/tools/
    has a folder for each that the portal shows. The two catalogues share no kind. */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
-import { adminCatalogue } from '../../src/backend/backends/common/catalogue/admin';
-import { catalogue } from '../../src/backend/backends/common/catalogue';
-import { readSettings } from '../../src/backend/disk/settings';
+import { adminCatalogue } from '../../src/service/backends/common/catalogue/admin';
+import { catalogue } from '../../src/service/backends/common/catalogue';
+import { readSettings } from '../../src/service/disk/settings';
 
-const ROOT = 'src/admin/tools';
+const ROOT = 'src/client/admin/tools';
 /* the backend folders, and the folder of one tool's declarations */
-const BACK = 'src/backend/tools/admin';
+const BACK = 'src/service/tools/admin';
 const declared = (folder: string): string => `${BACK}/${folder}/disk`;
 const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
@@ -23,8 +23,8 @@ type Side = { allowed?: string[]; disallowed?: string[] };
 type Relations = { tool: string; parents: Side; children: Side };
 
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
-schemas.addSchema(JSON.parse(readFileSync('src/backend/tools/adp/tools-settings-common-schema.json', 'utf8')));
-schemas.addSchema(JSON.parse(readFileSync('src/backend/tools/adp/tools-relations-schema.json', 'utf8')));
+schemas.addSchema(JSON.parse(readFileSync('src/service/tools/adp/tools-settings-common-schema.json', 'utf8')));
+schemas.addSchema(JSON.parse(readFileSync('src/service/tools/adp/tools-relations-schema.json', 'utf8')));
 for (const kind of KINDS)
   schemas.addSchema(JSON.parse(readFileSync(`${declared(folderOf(kind.type))}/tools-settings-schema.json`, 'utf8')));
 const wrong = (folder: string, value: unknown): string => {

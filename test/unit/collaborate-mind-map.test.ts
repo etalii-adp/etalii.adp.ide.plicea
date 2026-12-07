@@ -4,10 +4,10 @@
    collaboration of a host's page with two guests, where every page ends with the same mind map. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../src/common/collaborate/presence';
-import { Hostings, type Page } from '../../src/common/collaborate/session';
-import type { Item } from '../../src/common/ide/types';
-import { form as mindMapForm } from '../../src/backend/tools/adp/knowledge-mind-map/collaborate/tools-collaborate';
+import { collaborateOf } from '../../src/client/common/collaborate/presence';
+import { Hostings, type Page } from '../../src/client/common/collaborate/session';
+import type { Item } from '../../src/client/common/ide/types';
+import { form as mindMapForm } from '../../src/service/tools/adp/knowledge-mind-map/collaborate/tools-collaborate';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { linkOf } from '../../src/storage/collaborate/link';
 import {
@@ -19,7 +19,7 @@ import {
   type MindShared,
   type MindTree,
   type MindTreeNode,
-} from '../../src/backend/tools/adp/knowledge-mind-map/collaborate/tools-nodes';
+} from '../../src/service/tools/adp/knowledge-mind-map/collaborate/tools-nodes';
 import { applied, changeOf, Steps } from '../../src/storage/collaborate/patch';
 import { Room, settle } from './collaborate-wires';
 

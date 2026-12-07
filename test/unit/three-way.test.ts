@@ -14,7 +14,7 @@ import {
   take,
   typed,
   waiting,
-} from '../../src/common/ide/tools/three-way';
+} from '../../src/client/common/ide/tools/three-way';
 
 const text = (...lines: string[]): string => lines.map(line => line + '\n').join('');
 const BASE = text('one', 'two', 'three', 'four', 'five', 'six');

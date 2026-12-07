@@ -16,9 +16,9 @@ import {
   UpdateHow,
   type GitSnapshot,
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { listsOf } from '../../src/backend/workspace/git/changelists';
-import { changesOf, changing } from '../../src/backend/workspace/git/run';
-import { parseRefs, parseStatus, WatchedRoot } from '../../src/backend/workspace/git/status';
+import { listsOf } from '../../src/service/workspace/git/changelists';
+import { changesOf, changing } from '../../src/service/workspace/git/run';
+import { parseRefs, parseStatus, WatchedRoot } from '../../src/service/workspace/git/status';
 import { commit, gitIn, tempFolder, write } from './on-disk';
 import { account, SILENT } from './program';
 import { refused } from './support';

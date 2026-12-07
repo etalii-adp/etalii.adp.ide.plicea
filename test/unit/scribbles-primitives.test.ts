@@ -1,17 +1,17 @@
 /* The primitives a shape of a drawing is made of, as descriptions (spec 100, research R10;
-   src/tools/adp/knowledge-scribbles/tools-primitives.ts and one file a group beside it): what the tool offers, and
+   src/client/tools/adp/knowledge-scribbles/tools-primitives.ts and one file a group beside it): what the tool offers, and
    the rules every description keeps, so that one more is one more description and nothing else. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readScribbles, writeScribbles } from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { readScribbles, writeScribbles } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type {
   ScribblesDocument,
   ScribblesLine,
   ScribblesShape,
-} from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { amongOf, endOn, routeOf, under } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
-import { shapeLook } from '../../src/tools/adp/knowledge-scribbles/tools-objects.tsx';
+} from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { amongOf, endOn, routeOf, under } from '../../src/client/tools/adp/knowledge-scribbles/tools-geometry';
+import { shapeLook } from '../../src/client/tools/adp/knowledge-scribbles/tools-objects.tsx';
 import {
   addLine,
   addShape,
@@ -19,7 +19,7 @@ import {
   scale,
   setLook,
   turn,
-} from '../../src/tools/adp/knowledge-scribbles/tools-operations';
+} from '../../src/client/tools/adp/knowledge-scribbles/tools-operations';
 import {
   addPrimitive,
   anchorsAt,
@@ -37,8 +37,8 @@ import {
   SIDES,
   spelled,
   stretched,
-} from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
-import { READS } from '../../src/tools/adp/tools-reads';
+} from '../../src/client/tools/adp/knowledge-scribbles/tools-primitives';
+import { READS } from '../../src/client/tools/adp/tools-reads';
 
 /* what research R10 lists, group by group */
 const LISTED: Record<string, string[]> = {
@@ -447,7 +447,7 @@ test('a primitive that no file of the tool names, described here and handed to t
     objects: [{ id: 'a000000001', type: 'shape', order: 1, x: 0, y: 0, width: 80, height: 120, primitive: name }],
   });
   /* no file of the tool names it */
-  const FOLDER = 'src/tools/adp/knowledge-scribbles';
+  const FOLDER = 'src/client/tools/adp/knowledge-scribbles';
   for (const file of readdirSync(FOLDER))
     assert.ok(!/kite/i.test(readFileSync(`${FOLDER}/${file}`, 'utf8')), `${file} names the kite`);
   /* and before it is handed to the tool there is none: not offered, not dropped, not read */

@@ -7,8 +7,8 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { readSettings } from '../../src/backend/disk/settings';
-import { DataFolder, IGNORED } from '../../src/backend/workspace/admin/data-folder';
+import { readSettings } from '../../src/service/disk/settings';
+import { DataFolder, IGNORED } from '../../src/service/workspace/admin/data-folder';
 import { tempFolder } from './on-disk';
 
 const NOW = '2026-12-05T10:00:00.000Z';

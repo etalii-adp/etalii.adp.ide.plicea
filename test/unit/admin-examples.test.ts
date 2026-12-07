@@ -5,11 +5,11 @@
    exists. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { data } from '../../src/backend/backends/_example/gen/data';
-import { adminCatalogue } from '../../src/backend/backends/common/catalogue/admin';
-import { readProject, writeProject, type Folder, type Part } from '../../src/backend/disk/project';
-import { readSettings } from '../../src/backend/disk/settings';
-import { ATTRIBUTES, IGNORED } from '../../src/backend/workspace/admin/data-folder';
+import { data } from '../../src/service/backends/_example/gen/data';
+import { adminCatalogue } from '../../src/service/backends/common/catalogue/admin';
+import { readProject, writeProject, type Folder, type Part } from '../../src/service/disk/project';
+import { readSettings } from '../../src/service/disk/settings';
+import { ATTRIBUTES, IGNORED } from '../../src/service/workspace/admin/data-folder';
 
 const { administration: files, admin } = data;
 const KINDS = adminCatalogue().kinds;
