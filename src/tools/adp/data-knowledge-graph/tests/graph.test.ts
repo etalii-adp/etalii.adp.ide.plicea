@@ -2,19 +2,11 @@
    graph of the example with its views and its queries. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { place } from '../../src/tools/adp/data-knowledge-graph/client/tools-layout';
-import {
-  ask,
-  find,
-  loaded,
-  parse,
-  partOf,
-  QueryError,
-  type ReadGraph,
-} from '../../src/tools/adp/data-knowledge-graph/client/tools-query';
-import { example as seed } from './example-seed';
-import { makeWorld } from '../../src/service/backends/common/server';
-import { documentsOf } from './support';
+import { place } from '../client/tools-layout';
+import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../client/tools-query';
+import { example as seed } from '../../../../../test/unit/example-seed';
+import { makeWorld } from '../../../../service/backends/common/server';
+import { documentsOf } from '../../../../../test/unit/support';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */
 const graph: ReadGraph = {

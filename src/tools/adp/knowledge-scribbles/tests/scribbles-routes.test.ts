@@ -3,16 +3,8 @@
    begin and at its end, which scales with the thickness; the middle of a route; and how far a place is from one. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LINE_ENDS, ROUTES } from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import {
-  distanceTo,
-  markOf,
-  middleOf,
-  routed,
-  type RouteEnd,
-  STUB,
-  type Vector,
-} from '../../src/tools/adp/knowledge-scribbles/client/tools-routes';
+import { LINE_ENDS, ROUTES } from '../tools-document';
+import { distanceTo, markOf, middleOf, routed, type RouteEnd, STUB, type Vector } from '../client/tools-routes';
 
 const RIGHT: Vector = [1, 0];
 const LEFT: Vector = [-1, 0];

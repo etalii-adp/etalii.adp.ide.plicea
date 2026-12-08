@@ -5,24 +5,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { example } from './example-seed';
-import { makeWorld } from '../../src/service/backends/common/server';
-import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
-import type { DocumentIdentity } from '../../src/service/disk/identity';
-import { readScribbles, writeScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
-import { readSettings } from '../../src/service/disk/settings';
-import {
-  DASHES,
-  DEFAULTS,
-  FONTS,
-  LINE_ENDS,
-  PENS,
-  ROUTES,
-  TEXT_FORMS,
-} from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { PRIMITIVE_GROUPS, primitiveOf } from '../../src/tools/adp/knowledge-scribbles/client/tools-primitives';
-import { reads } from '../../src/tools/adp/knowledge-scribbles/client/tools-reads';
-import { opened, pageOn } from './support';
+import { example } from '../../../../../test/unit/example-seed';
+import { makeWorld } from '../../../../service/backends/common/server';
+import type { ScribblesDocument, ScribblesObject } from '../../../../storage/documents';
+import type { DocumentIdentity } from '../../../../service/disk/identity';
+import { readScribbles, writeScribbles } from '../disk/tools-disk';
+import { readSettings } from '../../../../service/disk/settings';
+import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '../tools-document';
+import { PRIMITIVE_GROUPS, primitiveOf } from '../client/tools-primitives';
+import { reads } from '../client/tools-reads';
+import { opened, pageOn } from '../../../../../test/unit/support';
 
 /* the three documents: the example each is of, its level, its file and what it is called */
 const DRAWINGS = [

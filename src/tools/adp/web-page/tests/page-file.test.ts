@@ -4,20 +4,13 @@
    is wrong with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { exampleFiles } from './example-seed';
-import type { PageDocument } from '../../src/storage/documents';
-import {
-  PAGE_CSS,
-  PAGE_HTML,
-  pageOf,
-  sectionLinesOf,
-  writePageHtml,
-  type HtmlSection,
-} from '../../src/tools/adp/web-page/disk/tools-disk';
-import { readPageHtml } from '../../src/tools/adp/web-page/disk/tools-html';
-import { readSettings, writeSettings, type SectionLine } from '../../src/service/disk/settings';
-import { sectionIdOf } from '../../src/tools/adp/web-page/tools-document';
-import { starter } from '../../src/tools/adp/web-page/disk/tools-starter';
+import { exampleFiles } from '../../../../../test/unit/example-seed';
+import type { PageDocument } from '../../../../storage/documents';
+import { PAGE_CSS, PAGE_HTML, pageOf, sectionLinesOf, writePageHtml, type HtmlSection } from '../disk/tools-disk';
+import { readPageHtml } from '../disk/tools-html';
+import { readSettings, writeSettings, type SectionLine } from '../../../../service/disk/settings';
+import { sectionIdOf } from '../tools-document';
+import { starter } from '../disk/tools-starter';
 
 const A = '0c5f1d3e8a9b47d2a6e0f1b2c';
 const HEADER = '<section id="header"><div class="b-nav"><b>Atlas Energy</b><span>Home</span></div></section>';

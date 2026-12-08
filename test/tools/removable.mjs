@@ -1,7 +1,8 @@
 /* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of ADP's
    set, a copy of the sources without the tool's folder (src/tools/adp/<tool>/, with its client/ and service/ folders),
    with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
-   storage and the program. A tool that fails names a file outside its folder that knows it.
+   storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp/<tool>/tests/) and
+   go with it; a test of test/unit/ that still knows a tool fails here. A tool that fails names a file outside its folder that knows it.
 
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
 
@@ -23,12 +24,32 @@ const SET = 'src/tools/adp';
 /* what is no tool in the folder of the set: the gatherers of each side */
 const SIDES = new Set(['client', 'service']);
 /* what is copied of the repository: what the type check reads */
-const COPIED = ['src', 'tsconfig.json', '.prettierrc.json', 'package.json'];
+/* what the tests of test/unit/ read of the other folders of test/ */
+const TEST_READS = [
+  'test/errors',
+  'test/git',
+  'test/support',
+  'test/git-settings.mjs',
+  'test/temp-folder.mjs',
+  'relay',
+];
+const COPIED = [
+  'src',
+  'tsconfig.json',
+  '.prettierrc.json',
+  'package.json',
+  'test/unit',
+  'test/tsconfig.json',
+  ...TEST_READS,
+];
 /* the type checks of what is left: the pages and the storage, and the program (the worker that clones in a page knows
    no tool) */
 const CHECKS = [
   ['-p', '.'],
   ['-p', 'src/service/workspace'],
+  /* and the tests: those of a tool alone are in its folder (src/tools/<set>/<tool>/tests/) and go with it, so what
+     fails here is a test of test/unit/ that knows the tool */
+  ['-p', 'test'],
 ];
 
 const folders = readdirSync(SET, { withFileTypes: true })
@@ -77,7 +98,7 @@ async function without(folder) {
         failed.push(
           ...String(e.stdout)
             .split('\n')
-            .filter(line => /^src\//.test(line)),
+            .filter(line => /^(src|test)\//.test(line)),
         );
       }
     }

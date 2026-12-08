@@ -4,9 +4,9 @@
    for a machine that is slower than the one they were measured on. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ScribblesObject, ScribblesStroke } from '../../src/storage/documents';
-import { readScribbles, writeScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
-import { IDENTITY, largeDrawing, OBJECTS, POINTS } from './large-drawing';
+import type { ScribblesObject, ScribblesStroke } from '../../../../storage/documents';
+import { readScribbles, writeScribbles } from '../disk/tools-disk';
+import { IDENTITY, largeDrawing, OBJECTS, POINTS } from '../../../../../test/unit/large-drawing';
 
 /* What a run made, and how long this process worked on it, in milliseconds. That is not the time that passed: the test
    files run several at once, more of them than the machine has processors (run.mjs), and while a run waits for a
