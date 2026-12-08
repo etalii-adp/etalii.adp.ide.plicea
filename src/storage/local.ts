@@ -203,6 +203,14 @@ export const updateLater = {
       return false;
     }
   },
+  /* nothing put off: the person asked for what is new (Help, Check for Updates) */
+  clear(): void {
+    try {
+      area('localStorage')?.removeItem(UPDATE_LATER);
+    } catch (error) {
+      log.debug('storage/local', 'An error was let go', error);
+    }
+  },
   skip(version: string): void {
     updateLater.set(version, FOR_GOOD - Date.now());
   },

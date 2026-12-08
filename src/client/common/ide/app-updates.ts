@@ -48,8 +48,14 @@ function show(state: UpdateState): void {
   if (state.state === 'checking' || state.state === 'idle' || !askedForUpdates()) return;
   if (state.state === 'none') toast(`Plicea ${state.current} is the newest version.`);
   else if (state.state === 'failed') toast(`Could not look for updates: ${state.reason ?? 'no answer'}`);
-  else if (state.state === 'ready') toast(updateSaid(state), 'Restart', () => app()?.run('installUpdate'));
-  else toast(updateSaid(state), 'Download', () => app()?.run('installUpdate'));
+  else if (state.version) {
+    /* Help, Check for Updates found one: a version that was put off shows again, with its menu open */
+    updateLater.clear();
+    paint(state);
+    const button = $maybe('#w-update');
+    if (button && !button.hidden && !button.classList.contains('open'))
+      menuAt(button, updateMenu(state, { settings: openUpdates, later: remindLater, skip: skipThis }));
+  }
 }
 
 /* from the moment the title bar is drawn: what the app knows now, and each change of it; settings opens the Updates

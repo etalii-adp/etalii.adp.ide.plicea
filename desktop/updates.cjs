@@ -102,8 +102,8 @@ async function releases() {
 /* looks once; a look that is under way is the one a second ask waits for */
 function check() {
   checking ??= (async () => {
-    /* a new version that is fetched or in place stays what is said */
-    if (state.state === 'downloading' || state.state === 'ready') return;
+    /* a new version that is fetched or in place stays what is said, and is said again to whoever asked */
+    if (state.state === 'downloading' || state.state === 'ready') return void told(state);
     const before = state;
     set({ state: 'checking' });
     try {
