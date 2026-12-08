@@ -5534,6 +5534,7 @@ await test('views: one row at the top right of the document area says how an ite
   const show = async name => {
     await row(page, name).dblclick();
     await page.locator('#tabs .on', { hasText: name }).waitFor();
+    await quiet(page);
     if (
       await row(page, name)
         .locator('.tw')
@@ -5554,6 +5555,7 @@ await test('views: one row at the top right of the document area says how an ite
     text: 'Text',
   };
   const seen = new Set();
+  /* an entity type is no item of the Explorer, where its model is shown from its text (etalii.adp spec 109) */
   for (const [name, row_] of [
     ['Meter readings to Bronze', 'text,diagram*'],
     ['Asset model', 'text,diagram*'],
@@ -5563,7 +5565,6 @@ await test('views: one row at the top right of the document area says how an ite
     ['Regions', 'text,map,table*'],
     ['Grid map', 'text,table,map*'],
     ['Meter reading', 'text,form*'],
-    ['Substation', 'form*'],
     ['Triage golden set', 'text,table*'],
     ['Load forecast overview', 'text,designer*'],
     ['Home', 'text,designer*'],
