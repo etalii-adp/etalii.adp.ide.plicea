@@ -1,16 +1,29 @@
 import { placeAt, STAGES, stageOf, Wardley } from './tools-view.tsx';
 import type { WardleyDocument } from '../tools-document';
 import { host } from '../../../../client/common/tool/host';
-import { choice, removes, typed, type Choice, toolBy, type Tool } from '../../../../client/common/tool/kit';
+import { choice, placesOf, removes, typed, type Choice, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
 /* the middle of each stage of evolution, which a component that is given a stage goes to */
 const MIDDLES: Choice[] = STAGES.map((stage, i) => [String(i / 4 + 0.125), stage]);
 const middleOf = (evolution: number): string => String(Math.min(3, Math.max(0, Math.floor(evolution * 4))) / 4 + 0.125);
 
+/* takes a component away, with what it needs and what needs it; the places of the others after it move up */
+function removeComponent(doc: WardleyDocument, at: number): void {
+  doc.components.splice(at, 1);
+  doc.needs = doc.needs
+    .filter(need => need[0] !== at && need[1] !== at)
+    .map(need => [need[0] - (need[0] > at ? 1 : 0), need[1] - (need[1] > at ? 1 : 0)]);
+}
+
 export const view: Tool = toolBy(() =>
   host.documents.editor<WardleyDocument>({
     View: Wardley,
     empty: () => ({ components: [], needs: [] }),
+    /* several can be selected: every component by Select All, and Delete takes what is selected away */
+    selection: {
+      all: doc => doc.components.map((_, at) => String(at)),
+      remove: (doc, elements) => placesOf(elements).forEach(at => removeComponent(doc, at)),
+    },
     offers: [
       {
         title: 'Value chain',
@@ -120,17 +133,7 @@ export const view: Tool = toolBy(() =>
             ],
           ],
           host.documents.leads(component.link, sheets, (doc, link) => void (doc.components[at].link = link)),
-          removes(
-            'component',
-            () =>
-              void change(doc => {
-                doc.components.splice(at, 1);
-                doc.needs = doc.needs
-                  .filter(need => need[0] !== at && need[1] !== at)
-                  .map(need => [need[0] - (need[0] > at ? 1 : 0), need[1] - (need[1] > at ? 1 : 0)]);
-              }, ''),
-            locked,
-          ),
+          removes('component', () => void change(doc => removeComponent(doc, at), ''), locked),
         ],
       };
     },

@@ -257,6 +257,23 @@
 .surf.panning {
   cursor: grabbing;
 }
+/* a surface whose empty part draws a frame to select with: the frame lies over the diagram, from where it is scrolled */
+.surf {
+  position: relative;
+}
+.surf:focus {
+  outline: none;
+}
+.surf.bands:not(.panning) {
+  cursor: default;
+}
+.sel-band {
+  position: absolute;
+  z-index: 4;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
 /* a diagram is as large as its surface zooms it */
 .surf .dg {
   zoom: var(--zoom, 1);
@@ -272,6 +289,26 @@
   fill: none;
   stroke: var(--muted);
   stroke-width: 1.3;
+}
+/* an arrow of a diagram that is selected, and one that is being drawn (common/tool/shared/relate.tsx) */
+.dg path.on,
+.dg path.band {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.dg path.band {
+  stroke-dasharray: 5 4;
+}
+/* what the pointer selects an arrow of a diagram by: a wider line along it that does not show */
+.dg path.hit {
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+/* drawing an arrow: a thing of the diagram is where one starts */
+.dg.relating [data-var] {
+  cursor: crosshair;
 }
 .dg text {
   fill: var(--muted);

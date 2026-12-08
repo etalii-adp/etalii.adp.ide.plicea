@@ -8,7 +8,7 @@ import {
   Nothing,
   Side,
   Surface,
-  drag,
+  selectingOf,
   widthOf,
   type Shown,
 } from '../../../../client/common/tool/kit';
@@ -65,8 +65,19 @@ export const HypeCycle = ({
     .filter(one => one.trend.at >= 78)
     .sort((a, b) => a.trend.at - b.trend.at)
     .map(one => one.i);
+  /* what is selected, as on every canvas: a trend is dragged along the curve and stays on it, and what is selected
+     with it goes as far along */
+  const selecting = selectingOf({ picked, pick, change, locked }, element => {
+    const trend = doc.trends[Number(element)];
+    if (!trend) return undefined;
+    const to = (dx: number): number => alongAt(x(trend.at) + dx);
+    return {
+      within: dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],
+      by: (doc, dx) => void (doc.trends[Number(element)].at = to(dx)),
+    };
+  });
   return (
-    <div class="tool">
+    <div class="tool" onKeyDown={event => selecting.key(event)}>
       <Side>
         <span class="km-legend hide-s">
           Plateau in
@@ -80,7 +91,7 @@ export const HypeCycle = ({
       </Side>
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id}>
+        <Surface of={item.id} band={locked ? undefined : selecting.band}>
           <div class="dg km-hype" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>
               <line class="ax" x1={PLANE.left} x2={PLANE.left} y1={PLANE.top - 14} y2={PLANE.bottom + 12} />
@@ -129,23 +140,14 @@ export const HypeCycle = ({
                   key={i}
                   class={'kx km-trend ' + where}
                   style={`left:${x(trend.at).toFixed(1)}px;top:${y(trend.at).toFixed(1)}px`}
-                  /* a trend is dragged along the curve, and stays on it */
-                  onPointerDown={event => {
-                    if (locked) return;
-                    const to = (dx: number): number => alongAt(x(trend.at) + dx);
-                    drag(
-                      event,
-                      dx => void change(doc => void (doc.trends[i].at = to(dx)), String(i)),
-                      dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],
-                    );
-                  }}
+                  data-move={i}
+                  onPointerDown={selecting.press(String(i))}
                 >
                   <i class={'km-dot c-' + colour}></i>
                   <button
-                    class={'kn' + (picked === String(i) ? ' on' : '')}
+                    class={'kn' + (selecting.on(String(i)) ? ' on' : '')}
                     data-el={i}
                     title={trend.note ?? undefined}
-                    onClick={() => pick(String(i))}
                   >
                     <span>{trend.name}</span>
                   </button>

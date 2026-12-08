@@ -3,7 +3,13 @@
    right click opens the context menu of a variable, of a loop, or of the diagram as a whole beside them; F2 or a double
    click renames a variable or a loop in place, and Delete takes it away. While the diagram is shared with others (spec
    102), their pointers and what they marked show on it, with the row of who takes part at the bottom, and a click on
-   one of them follows where that one looks. */
+   one of them follows where that one looks.
+
+   It is selected in and drawn on as every canvas is (common/tool/shared/select.tsx, relate.tsx): with Select a click
+   selects a variable, a loop or an arrow alone, Shift or Ctrl adds it or takes it out, a drag from the empty surface
+   selects what its frame touches, and a drag of what is selected moves all of it. With Relation a drag from one
+   variable to another draws the arrow of a cause between them, which raises what it leads to until it is said
+   otherwise; an arrow that is selected alone has its two ends as handles, which lead it to another variable. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CausalLoopDocument } from '../tools-document';
@@ -13,24 +19,34 @@ import {
   below,
   elementOfId,
   idOfElement,
+  moveElement,
+  removeElements,
   removeLoop,
   removeVariable,
   setCause,
+  setEnd,
 } from './tools-operations';
 import { host } from '../../../../client/common/tool/host';
 import {
   Arrow,
+  ArrowEnds,
   Leads,
   LevelHead,
   Nothing,
   PointerMark,
   PresenceRow,
+  RELATION,
+  relationWays,
+  relate,
   SelectionFrame,
   Surface,
-  drag,
   middleOf,
   onPlane,
   showMiddle,
+  thingAt,
+  useHeldSelect,
+  selectingOf,
+  wayOfKey,
   widthOf,
   type DeepReadonly,
   type Doing,
@@ -50,12 +66,21 @@ export interface Together {
   follow(id: string | null): void;
 }
 
+/* the ways to work on a causal loop diagram: select and move, or draw the arrows of the causes between its variables */
+export const WAYS = relationWays(
+  'Click a variable, a loop or an arrow to select it, Shift-click to add to the selection, drag over the empty diagram to select with a frame, and drag what is selected to move it',
+  'Drag from one variable to another to draw the arrow of a cause between them; drag an end of a selected arrow to another variable to change it',
+);
+
 /* how high a variable is, and the margin around the diagram */
 const BOX = { height: 30, margin: 28 } as const;
 
-/* one arrow as it is drawn: its path, where its sign goes, and the strokes of a change that comes late */
+/* one arrow as it is drawn: its path, where it starts and ends, where its sign goes, and the strokes of a change that
+   comes late */
 interface Drawn {
   d: string;
+  start: Point;
+  end: Point;
   sign: [x: number, y: number];
   late: string;
   /* how far its bend takes it: the point halfway along it */
@@ -111,6 +136,8 @@ function arrow(from: Box, to: Box, around: readonly Point[], both: boolean): Dra
   };
   return {
     d: `M${start[0].toFixed(1)} ${start[1].toFixed(1)}Q${bend.x.toFixed(1)} ${bend.y.toFixed(1)} ${end[0].toFixed(1)} ${end[1].toFixed(1)}`,
+    start: { x: start[0], y: start[1] },
+    end: { x: end[0], y: end[1] },
     sign: [near[0] + ny * 11 * side, near[1] - nx * 11 * side],
     late: stroke(-2.5) + stroke(2.5),
     reach: half,
@@ -189,6 +216,8 @@ export const CausalLoops = ({
   locked,
   change,
   up,
+  way,
+  choose,
   together,
 }: Shown<CausalLoopDocument> & { together?: Together }): VNode => {
   /* drawn again whenever what the others are doing changed */
@@ -204,6 +233,22 @@ export const CausalLoops = ({
   const plane = useRef<HTMLDivElement>(null);
   /* the element that is marked, by its id, and the document it was marked in */
   const marked = useRef<{ id?: string; doc?: object }>({});
+  /* the arrow that is being drawn, from a variable to the pointer, as the svg draws it */
+  const [band, drawBand] = useState<string | null>(null);
+  const relating = way === RELATION && !locked;
+  /* Shift held chooses Select for as long as it is, where Relation is chosen */
+  const held = useHeldSelect(() => ({
+    way: way ?? '',
+    locked,
+    busy: !!renamingNow.current || band !== null,
+    choose: to => choose?.(to),
+  }));
+  /* what is selected, and how it is selected and moved: a variable and a loop move, an arrow follows them */
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    element => (element.startsWith('l.') ? undefined : { by: (doc, dx, dy) => moveElement(doc, element, dx, dy) }),
+    { nudge: true, held },
+  );
   useLayoutEffect(() => {
     const field = renaming ? plane.current?.querySelector<HTMLInputElement>('.km-edit') : null;
     if (field && document.activeElement !== field) {
@@ -212,10 +257,11 @@ export const CausalLoops = ({
     }
   });
   /* what this page marked, told to the others while the diagram is shared */
-  const markedNow = doc ? idOfElement(doc, picked) : undefined;
+  const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
+  const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
-    if (shared) together?.report({ selection: markedNow ? [markedNow] : [] });
-  }, [!!shared, markedNow]);
+    if (shared) together?.report({ selection: markedAll });
+  }, [!!shared, markedAll.join(' ')]);
   /* what is marked stays marked where another's change gave it another place, as a variable taken away before it */
   useLayoutEffect(() => {
     if (!shared || !doc) return;
@@ -322,10 +368,56 @@ export const CausalLoops = ({
         },
       ];
     });
-  /* what can be done to a variable or a loop, for its context menu */
+  /* what can be done to a variable, a loop or an arrow, for its context menu; to several that are selected, Delete */
   const actions = (element: string): MenuEntry[] => {
     const [what, place] = element.split('.');
     const at = Number(place);
+    if (selecting.ids.length > 1 && selecting.on(element)) {
+      const all = selecting.ids;
+      return [
+        {
+          label: `Delete ${all.length} selected`,
+          shortcut: 'Del',
+          icon: 'trash',
+          disabled: no,
+          action: () => run(d => removeElements(d, all)),
+        },
+        ...offered(),
+      ];
+    }
+    if (what === 'l') {
+      const link = doc.links[at];
+      if (!link) return [];
+      return [
+        {
+          label: 'Raises it (+)',
+          checked: link.sign === '+',
+          disabled: no,
+          action: () => run(d => ((d.links[at].sign = '+'), element)),
+        },
+        {
+          label: 'Lowers it (−)',
+          checked: link.sign === '-',
+          disabled: no,
+          action: () => run(d => ((d.links[at].sign = '-'), element)),
+        },
+        {
+          label: 'Comes late',
+          checked: !!link.delay,
+          disabled: no,
+          action: () => run(d => ((d.links[at].delay = !d.links[at].delay || undefined), element)),
+        },
+        '-',
+        {
+          label: 'Delete',
+          shortcut: 'Del',
+          icon: 'trash',
+          disabled: no,
+          action: () => run(d => removeElements(d, [element])),
+        },
+        ...offered(),
+      ];
+    }
     if (what === 'o') {
       const loop = doc.loops[at];
       if (!loop) return [];
@@ -366,18 +458,23 @@ export const CausalLoops = ({
     if (locked || was === undefined || name === was) return;
     void change(d => void ((what === 'o' ? d.loops : d.variables)[at].name = name));
   };
+  /* the keys: a way by its key, Escape and the arrows for what is selected, and F2 renames what is selected alone;
+     Delete is the Edit menu's */
   const key = (event: KeyboardEvent): void => {
     if (renaming || (event.target as Element).closest('input,textarea,select')) return;
+    const to = locked ? undefined : wayOfKey(event, WAYS);
+    if (to) {
+      event.preventDefault();
+      choose?.(to);
+      return;
+    }
+    if (selecting.key(event)) return;
     const [what, place] = picked.split('.');
     const at = Number(place);
     if (!(what === 'v' ? doc.variables[at] : what === 'o' ? doc.loops[at] : undefined)) return;
     if (event.key === 'F2') {
       event.preventDefault();
       if (!locked) rename(picked);
-    } else if (event.key === 'Delete') {
-      event.preventDefault();
-      event.stopPropagation();
-      run(d => (what === 'o' ? removeLoop(d, at) : removeVariable(d, at)));
     }
   };
   /* the field a name is typed in, in place of an element */
@@ -404,18 +501,58 @@ export const CausalLoops = ({
       }}
     />
   );
-  /* a variable or the mark of a loop is dragged to another place */
-  const moves =
-    (list: 'variables' | 'loops', at: number, element: string) =>
-    (event: PointerEvent): void => {
-      if (locked || renaming === element) return;
-      drag(event, (dx, dy) => {
-        void change(doc => {
-          doc[list][at].x += Math.round(dx);
-          doc[list][at].y += Math.round(dy);
-        }, element);
-      });
+  /* where a point of the page is on the diagram, as the arrows are drawn */
+  const drawnAt = (x: number, y: number): Point => {
+    const on = plane.current ? onPlane(plane.current, { x, y }) : { x: 0, y: 0 };
+    return { x: on.x - moved.x, y: on.y - moved.y };
+  };
+  /* Draws an arrow from a variable (anchor) to the pointer, or from the pointer to it (towards), and once it is let go
+     over another variable makes it: a new arrow, or the one that was (was) led there instead. */
+  const relateFrom = (event: PointerEvent, anchor: number, towards: boolean, was?: number): void => {
+    const surface = plane.current;
+    if (!surface || locked) return;
+    event.stopPropagation();
+    event.preventDefault();
+    /* the keys of the diagram are heard from here on, Delete for the arrow that is drawn among them */
+    surface.closest<HTMLElement>('.surf')?.focus({ preventScroll: true });
+    relate(event, event.currentTarget as HTMLElement, String(anchor), {
+      targetAt: (x, y) => thingAt(surface, x, y, 'data-var'),
+      draw: to => {
+        if (!to) {
+          drawBand(null);
+          return;
+        }
+        const at = drawnAt(to.x, to.y);
+        const pointer = { ...at, w: 0, h: 0 };
+        drawBand((towards ? arrow(pointer, boxes[anchor], [], false) : arrow(boxes[anchor], pointer, [], false)).d);
+      },
+      click: () => {
+        if (was === undefined) pick(`v.${anchor}`);
+      },
+      done: target => {
+        const other = Number(target);
+        const [from, to] = towards ? [other, anchor] : [anchor, other];
+        let at = -1;
+        void change(
+          d => void (at = setEnd(d, was, from, to)),
+          () => (at >= 0 ? `l.${at}` : picked),
+        );
+      },
+    });
+  };
+  /* a press on a variable: with Relation it starts an arrow, and otherwise selects it and moves what is selected */
+  const pressVariable = (at: number) => {
+    const press = selecting.press(`v.${at}`);
+    return (event: PointerEvent): void => {
+      if (renaming === `v.${at}`) return;
+      if (relating && !event.shiftKey && !event.ctrlKey && !event.metaKey) relateFrom(event, at, false);
+      else press(event);
     };
+  };
+  /* the arrow that is selected alone, which has its ends as handles */
+  const lone = selecting.ids.length === 1 && selecting.ids[0].startsWith('l.') ? Number(selecting.ids[0].slice(2)) : -1;
+  const loneLink = lone >= 0 && !locked ? doc.links[lone] : undefined;
+  const loneDrawn = loneLink ? arrows[lone] : null;
   /* the box of what another marked, where it shows */
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
     const variable = doc.variables.findIndex(one => one.id === id);
@@ -428,7 +565,7 @@ export const CausalLoops = ({
   };
   const others = shared?.others ?? [];
   return (
-    <div class="tool" onKeyDown={key}>
+    <div class="tool" onKeyDown={key} onPointerEnter={() => held.over(true)} onPointerLeave={() => held.over(false)}>
       <div
         class="tbody"
         onPointerDown={event => {
@@ -442,15 +579,16 @@ export const CausalLoops = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          band={locked ? undefined : selecting.band}
           menu={event => {
-            const on = (event.target as Element).closest<HTMLElement>('[data-el]');
-            const element = on?.dataset.el;
-            if (element) pick(element);
+            const on = (event.target as Element).closest('[data-el],[data-link]');
+            const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
+            if (element && !selecting.on(element)) pick(element);
             host.ui.menu(element ? actions(element) : everything(placeOf(event)), event.clientX, event.clientY);
           }}
         >
           <div
-            class="dg km-loops"
+            class={'dg km-loops' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
             onPointerMove={event => {
@@ -467,9 +605,15 @@ export const CausalLoops = ({
                 {doc.links.map((link, i) => {
                   const drawn = arrows[i];
                   if (!drawn) return '';
+                  const on = selecting.on(`l.${i}`);
                   return (
                     <>
-                      <path key={i} marker-end="url(#ar)" d={drawn.d} />
+                      <path
+                        key={i}
+                        class={on ? 'on' : undefined}
+                        marker-end={on ? 'url(#ar-on)' : 'url(#ar)'}
+                        d={drawn.d}
+                      />
                       {link.delay ? <path class="late" d={drawn.late} /> : ''}
                       <text
                         class={link.sign === '+' ? 'plus' : 'minus'}
@@ -482,22 +626,33 @@ export const CausalLoops = ({
                     </>
                   );
                 })}
+                {band ? <path class="band" marker-end="url(#ar-on)" d={band} /> : ''}
+                {/* what the pointer selects an arrow by: a wider line along it that does not show */}
+                {doc.links.map((_, i) => {
+                  const drawn = arrows[i];
+                  return drawn ? (
+                    <path class="hit" data-link={`l.${i}`} d={drawn.d} onPointerDown={selecting.press(`l.${i}`)} />
+                  ) : (
+                    ''
+                  );
+                })}
               </g>
             </svg>
             {doc.variables.map((variable, i) => (
               <div
                 key={variable.id ?? 'v' + i}
                 class="kx"
+                data-move={`v.${i}`}
+                data-var={i}
                 style={`left:${(moved.x + boxes[i].x - boxes[i].w).toFixed(1)}px;top:${(moved.y + boxes[i].y - boxes[i].h).toFixed(1)}px;width:${boxes[i].width}px;height:${BOX.height}px`}
-                onPointerDown={moves('variables', i, `v.${i}`)}
+                onPointerDown={pressVariable(i)}
               >
                 {renaming === `v.${i}` ? (
                   field(`v.${i}`, variable.name)
                 ) : (
                   <button
-                    class={'kn' + (picked === `v.${i}` ? ' on' : '')}
+                    class={'kn' + (selecting.on(`v.${i}`) ? ' on' : '')}
                     data-el={`v.${i}`}
-                    onClick={() => pick(`v.${i}`)}
                     onDblClick={() => !locked && rename(`v.${i}`)}
                   >
                     <span>{variable.name}</span>
@@ -509,18 +664,39 @@ export const CausalLoops = ({
             {doc.loops.map((loop, i) => (
               <button
                 key={loop.id ?? 'o' + i}
-                class={'km-loop ' + loop.type + (picked === `o.${i}` ? ' on' : '')}
+                class={'km-loop ' + loop.type + (selecting.on(`o.${i}`) ? ' on' : '')}
                 data-el={`o.${i}`}
+                data-move={`o.${i}`}
                 style={`left:${(moved.x + loop.x).toFixed(1)}px;top:${(moved.y + loop.y).toFixed(1)}px`}
                 title={loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop'}
-                onPointerDown={moves('loops', i, `o.${i}`)}
-                onClick={() => pick(`o.${i}`)}
+                onPointerDown={event => {
+                  if (renaming !== `o.${i}`) selecting.press(`o.${i}`)(event);
+                }}
                 onDblClick={() => !locked && rename(`o.${i}`)}
               >
                 <b>{loop.type}</b>
                 {renaming === `o.${i}` ? field(`o.${i}`, loop.name) : <span>{loop.name}</span>}
               </button>
             ))}
+            {loneLink && loneDrawn ? (
+              <div
+                class="km-ends"
+                onPointerDown={event => {
+                  const end = (event.target as HTMLElement).closest<HTMLElement>('.cv-end')?.dataset.end;
+                  if (end === 'to') relateFrom(event, loneLink.from, false, lone);
+                  else if (end === 'from') relateFrom(event, loneLink.to, true, lone);
+                }}
+              >
+                <ArrowEnds
+                  ends={[
+                    { x: moved.x + loneDrawn.start.x, y: moved.y + loneDrawn.start.y },
+                    { x: moved.x + loneDrawn.end.x, y: moved.y + loneDrawn.end.y },
+                  ]}
+                />
+              </div>
+            ) : (
+              ''
+            )}
             {shared ? (
               <svg class="km-others" id="co-others">
                 {others.map(who => {

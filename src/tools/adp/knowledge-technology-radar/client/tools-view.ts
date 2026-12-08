@@ -2,7 +2,7 @@
 import { alongAt, HypeCycle, phaseOf, PLATEAUS } from './tools-view.tsx';
 import type { HypeCycleDocument, Plateau } from '../tools-document';
 import { host } from '../../../../client/common/tool/host';
-import { choice, removes, typed, toolBy, type Tool } from '../../../../client/common/tool/kit';
+import { choice, placesOf, removes, typed, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
 /* how far along the curve a trend that is added by a double click starts: at the peak */
 const PEAK = 22;
@@ -11,6 +11,11 @@ export const view: Tool = toolBy(() =>
   host.documents.editor<HypeCycleDocument>({
     View: HypeCycle,
     empty: () => ({ trends: [] }),
+    /* several can be selected: every trend by Select All, and Delete takes what is selected away */
+    selection: {
+      all: doc => doc.trends.map((_, at) => String(at)),
+      remove: (doc, elements) => placesOf(elements).forEach(at => void doc.trends.splice(at, 1)),
+    },
     offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', colour: 'orange' }] }],
     add: (doc, { at }) => {
       const along = at ? alongAt(at.x) : PEAK;
