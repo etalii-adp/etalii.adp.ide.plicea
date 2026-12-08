@@ -3,9 +3,9 @@
    examples/ were written with it once, from the showcase as it was, and the tests hold that a world that starts from
    them is written as the same files again. */
 import { fileOf, keptOf } from '../../src/service/backends/_example/kept';
-import type { World, ProjectState } from '../../src/service/backends/common/server/core';
+import type { World, ProjectState } from '../../src/service/common/core';
 import { settingsOf, startFile, userSettingsOf, writtenFile } from '../../src/service/backends/common/server/files';
-import { childrenOf, disk, keptAsAdp, kindOf, startText } from '../../src/service/backends/common/server/project';
+import { childrenOf, disk, keptAsAdp, kindOf, startText } from '../../src/service/common/project';
 import { isPlainFile } from '../../src/service/disk/level';
 import type { Folder, Part } from '../../src/service/disk/project';
 import { newAttributesFile, newIgnoreFile, ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/service/disk/root-files';

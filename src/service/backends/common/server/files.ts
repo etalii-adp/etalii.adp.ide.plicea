@@ -20,9 +20,9 @@ import {
 } from '../../../disk/settings';
 import { shortGuidOf } from '../../../../storage/ids';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../storage/rules';
-import type { ProjectState, World } from './core';
-import { childrenOf, disk, exampleOf, folderOf, keptAsAdp, kindOf, levelOf, startText } from './project';
-import { starterOf } from './starters';
+import type { ProjectState, World } from '../../../common/core';
+import { childrenOf, disk, exampleOf, folderOf, keptAsAdp, kindOf, levelOf, startText } from '../../../common/project';
+import { starterOf } from '../../../common/starters';
 import { toolOf as typeOf } from '../../../../tools/kind';
 
 /* a child as the .adp of its level enters it: a folder by its name, a file with its name and kind as well, and a file

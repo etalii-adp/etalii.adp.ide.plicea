@@ -12,8 +12,8 @@ import {
 import { methodName, StateSignal, type Backend, type BackendState, type CallOptions } from '../../../storage/backend';
 import type { Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
 import { newCallId } from '../../../storage/ids';
-import type { World } from './server/core';
-import { Connection } from './server/open-levels';
+import type { World } from '../../common/core';
+import { Connection } from '../../common/open-levels';
 
 export class InPage implements Backend {
   protected readonly signal = new StateSignal();

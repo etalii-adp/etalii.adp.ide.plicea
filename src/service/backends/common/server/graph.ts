@@ -1,7 +1,7 @@
 /* What the commits of an example say of each other: what a commit has behind it, what one has that another has not,
    and where the repository is checked out. There is no repository behind it: the log is all there is. */
 import type { GitCommit, GitRef, GitRoot } from '../../../../storage/gen/adp/storage/v1/git_pb';
-import type { ProjectState } from './core';
+import type { ProjectState } from '../../../common/core';
 
 export const refOf = (root: GitRoot, name: string): GitRef | undefined => root.refs.find(ref => ref.name === name);
 /* the commits a commit has behind it, itself included */

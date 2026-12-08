@@ -20,7 +20,7 @@ import { empty } from '../../src/service/backends/empty/seed';
 import { example, exampleFiles } from './example-seed';
 import { InPage } from '../../src/service/backends/common/in-page';
 import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
+import type { World } from '../../src/service/common/core';
 import { sectionLinesOf, writePageHtml } from '../../src/tools/adp/web-page/disk/tools-disk';
 import { readPageHtml } from '../../src/tools/adp/web-page/disk/tools-html';
 import { readScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';

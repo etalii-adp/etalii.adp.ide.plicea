@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 import { Agent } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/storage/v1/workbench_pb';
 import { readKept, writeKept } from '../system';

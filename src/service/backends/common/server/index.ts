@@ -13,7 +13,7 @@ import { catalogue, icons } from '../catalogue';
 import { serveAdmin } from './admin';
 import { serveAgent, settleAgent } from './agent';
 import { serveContent } from './content';
-import { World } from './core';
+import { World } from '../../../common/core';
 import { serveCreate, tellProjects } from './create';
 import { serveGit } from '../../../../git/simulated/git';
 import { serveHistory } from './history';

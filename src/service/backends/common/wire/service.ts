@@ -4,8 +4,8 @@ import { create, fromBinary, toBinary, type MessageInitShape } from '@bufbuild/p
 import { log } from '../../../../log';
 import { Refused } from '../../../../storage/backend';
 import { EnvelopeSchema, type Envelope, type Hello } from '../../../../storage/gen/adp/storage/v1/envelope_pb';
-import type { Server, World } from '../server/core';
-import { Connection } from '../server/open-levels';
+import type { Server, World } from '../../../common/core';
+import { Connection } from '../../../common/open-levels';
 import { PROTOCOL } from './client';
 import type { Socket } from './socket';
 

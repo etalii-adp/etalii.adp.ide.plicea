@@ -21,9 +21,9 @@ import {
 import { ItemSchema, type Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import { newGitHash, newShortGuid } from '../../../../storage/ids';
 import { projectWizard } from '../catalogue';
-import type { Call, World } from './core';
+import type { Call, World } from '../../../common/core';
 import type { Example } from './seed';
-import { planOf, projectName, type Planned } from './wizard-plan';
+import { planOf, projectName, type Planned } from '../../../common/wizard-plan';
 import { slug } from '../../../../storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../../../storage/text';
 

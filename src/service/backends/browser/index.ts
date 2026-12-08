@@ -7,11 +7,11 @@ import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } fro
 import { readsOnly, type CallOptions } from '../../../storage/backend';
 import { InPage } from '../common/in-page';
 import { adoptAgent } from '../common/server/agent';
-import type { World } from '../common/server/core';
+import type { World } from '../../common/core';
 import { tellProjects } from '../common/server/create';
 import { putBack } from '../common/server/history';
 import { makeWorld } from '../common/server';
-import { sealHistory } from '../common/server/project';
+import { sealHistory } from '../../common/project';
 import type { Seed } from '../common/server/seed';
 
 const DATABASE = 'plicea';

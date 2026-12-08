@@ -29,9 +29,9 @@ import type { Shared } from '../../../storage/collaborate/patch';
 import type { Crumb } from '../../../storage/collaborate/protocol';
 import { InPage } from '../common/in-page';
 import { makeWorld } from '../common/server';
-import type { Call, World } from '../common/server/core';
+import type { Call, World } from '../../common/core';
 import { plainFile } from '../common/server/files';
-import { documentOf } from '../common/server/project';
+import { documentOf } from '../../common/project';
 import type { Seed } from '../common/server/seed';
 import { keepDocument } from '../common/server/solution';
 

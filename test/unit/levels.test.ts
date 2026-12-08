@@ -14,7 +14,7 @@ import type { CallOptions } from '../../src/storage/backend';
 import { example } from './example-seed';
 import { InPage } from '../../src/service/backends/common/in-page';
 import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
+import type { World } from '../../src/service/common/core';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';

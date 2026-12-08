@@ -7,7 +7,7 @@ import {
   SolutionChangesSchema,
   type ChildrenSchema,
   type Item,
-} from '../../../../storage/gen/adp/storage/v1/solution_pb';
+} from '../../storage/gen/adp/storage/v1/solution_pb';
 import type { Call, ProjectState, World } from './core';
 import { childrenOf, linkOf, parentOf, pathOf, subtree } from './project';
 

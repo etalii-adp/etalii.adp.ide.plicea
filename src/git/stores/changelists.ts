@@ -1,5 +1,5 @@
 /* Changelists: a person's own, so only what that person is told changes, as the program answers it: a part of the git store (context.ts). */
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import { ChangeState, Git } from '../../storage/gen/adp/storage/v1/git_pb';
 import { add, move, prune, remove, rename, setActive } from '../program/changelists';
 import type { RootRead } from '../program/status';

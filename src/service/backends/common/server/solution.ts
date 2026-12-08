@@ -10,8 +10,8 @@ import { placedIn } from '../../../../tools/relations';
 import { gitHashOf, newShortGuid } from '../../../../storage/ids';
 import { ICON_COLOURS } from '../../../../storage/rules';
 import { INHERITS } from '../catalogue/kinds';
-import type { ProjectState, World } from './core';
-import { childrenSent, collapse, levelsTo, sent, tellSolution } from './open-levels';
+import type { ProjectState, World } from '../../../common/core';
+import { childrenSent, collapse, levelsTo, sent, tellSolution } from '../../../common/open-levels';
 import {
   childrenOf,
   inSentence,
@@ -32,8 +32,8 @@ import {
   tellStatus,
   unmark,
   writable,
-} from './project';
-import { keptStarterOf } from './starters';
+} from '../../../common/project';
+import { keptStarterOf } from '../../../common/starters';
 
 /* why a name cannot be given to an item; nothing is thrown when it can */
 function nameable(state: ProjectState, item: Item, name: string): void {

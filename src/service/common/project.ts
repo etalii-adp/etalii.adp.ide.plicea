@@ -1,12 +1,12 @@
 /* What the calls on a project share: finding items, the names things have on disk, what git says of an item, telling
    what changed, and the steps that can be taken back. */
 import { clone, create, toBinary, type DescMessage, type MessageShape } from '@bufbuild/protobuf';
-import { Refused } from '../../../../storage/backend';
-import type { Kind } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { emptyDocument, stampDocument, writeDocument } from '../../../disk/document';
-import { folderFormOf } from '../../../disk/folder';
-import type { FolderForm } from '../../../../tools/disk';
-import { ContentChangesSchema, DocumentSchema, type Document } from '../../../../storage/gen/adp/storage/v1/content_pb';
+import { Refused } from '../../storage/backend';
+import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
+import { emptyDocument, stampDocument, writeDocument } from '../disk/document';
+import { folderFormOf } from '../disk/folder';
+import type { FolderForm } from '../../tools/disk';
+import { ContentChangesSchema, DocumentSchema, type Document } from '../../storage/gen/adp/storage/v1/content_pb';
 import {
   ChangedFileSchema,
   ChangeGroupSchema,
@@ -17,25 +17,20 @@ import {
   type GitRoot,
   type GitSnapshot,
   type ItemGit,
-} from '../../../../storage/gen/adp/storage/v1/git_pb';
+} from '../../storage/gen/adp/storage/v1/git_pb';
 import {
   HistoryEntrySchema,
   HistorySnapshotSchema,
   type HistorySnapshot,
-} from '../../../../storage/gen/adp/storage/v1/history_pb';
-import { KeptProjectSchema } from '../../../../storage/gen/adp/storage/v1/kept_pb';
-import {
-  LevelSchema,
-  LevelsSnapshotSchema,
-  ViewMode,
-  type Level,
-} from '../../../../storage/gen/adp/storage/v1/levels_pb';
-import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import { StatusSnapshotSchema } from '../../../../storage/gen/adp/storage/v1/status_pb';
-import * as rules from '../../../../storage/rules';
+} from '../../storage/gen/adp/storage/v1/history_pb';
+import { KeptProjectSchema } from '../../storage/gen/adp/storage/v1/kept_pb';
+import { LevelSchema, LevelsSnapshotSchema, ViewMode, type Level } from '../../storage/gen/adp/storage/v1/levels_pb';
+import type { Item } from '../../storage/gen/adp/storage/v1/solution_pb';
+import { StatusSnapshotSchema } from '../../storage/gen/adp/storage/v1/status_pb';
+import * as rules from '../../storage/rules';
 import type { Call, ProjectState, World } from './core';
-import { headOf, refOf, without } from './graph';
-import type { Example } from './seed';
+import { headOf, refOf, without } from '../backends/common/server/graph';
+import type { Example } from '../backends/common/server/seed';
 
 /* how many steps can be taken back */
 const STEPS = 60;

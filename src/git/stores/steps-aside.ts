@@ -1,7 +1,7 @@
 /* Setting the changes of a project aside on the shelf and bringing them back, as an update, a checkout and whatever
    else moves the files of a repository do before and after (steps.ts hands them to every part of the git store). */
 import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { newShortGuid } from '../../storage/ids';
 import { inFull, plural } from '../../storage/text';

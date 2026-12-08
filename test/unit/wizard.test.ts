@@ -9,7 +9,7 @@ import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/service/backends/com
 import { empty } from '../../src/service/backends/empty/seed';
 import { example } from './example-seed';
 import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
+import type { World } from '../../src/service/common/core';
 import { loopback } from './world-loopback';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
 import { opened, pageOn, refused, soon } from './support';

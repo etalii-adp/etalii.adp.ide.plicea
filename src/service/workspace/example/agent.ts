@@ -23,7 +23,7 @@ import { newShortGuid, shortGuidOf } from '../../../storage/ids';
 import * as rules from '../../../storage/rules';
 import { plural, whenOf } from '../../../storage/text';
 import { git } from '../../../git/port';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 import type { Opened } from '../stores/opened';
 import type { AgentPart, Workspace } from '../stores/shared';
 import { elementAt, problemsOf } from '../stores/status';

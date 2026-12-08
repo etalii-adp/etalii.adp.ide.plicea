@@ -6,7 +6,7 @@ import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { Refused, Storage, Unreachable, type BackendState } from '../../src/storage';
 import { example } from './example-seed';
 import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
+import type { World } from '../../src/service/common/core';
 import { PROTOCOL, Wire, type WireOptions } from '../../src/service/backends/common/wire/client';
 import { serve } from '../../src/service/backends/common/wire/service';
 import type { Socket } from '../../src/service/backends/common/wire/socket';

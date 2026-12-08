@@ -2,17 +2,12 @@
    hierarchy of the project. Each recipe puts its elements in an area, and a group two recipes share is made once.
    Nothing in such a project is written yet, but a brief of what the wizard was told and what a tool starts a new item
    with. Nothing here keeps or writes a project: a backend makes its own of the plan. */
-import { Refused } from '../../../../storage/backend';
-import type {
-  ProjectWizard,
-  Recipe,
-  RecipeElement,
-  SolutionSize,
-} from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { answersOf, fits } from '../../../../storage/rules';
-import { markdownText } from '../../../../storage/text';
+import { Refused } from '../../storage/backend';
+import type { ProjectWizard, Recipe, RecipeElement, SolutionSize } from '../../storage/gen/adp/storage/v1/catalogue_pb';
+import { answersOf, fits } from '../../storage/rules';
+import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
-import { BRIEF_KIND, DEFAULT_ACCEPTS } from '../catalogue/kinds';
+import { BRIEF_KIND, DEFAULT_ACCEPTS } from '../backends/common/catalogue/kinds';
 
 /* an element of a project that is to be made */
 export interface Planned {

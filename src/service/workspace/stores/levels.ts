@@ -6,9 +6,9 @@
    A note that is added, changed or removed is a command: it is carried out as one change to the .adp and can be taken
    back. What a person set for themselves is written and is no command, as in any backend. */
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
-import { flowsAfter } from '../../backends/common/server/flows';
-import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../backends/common/server/notes';
+import type { Call } from '../../common/core';
+import { flowsAfter } from '../../common/flows';
+import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../common/notes';
 import { settingsPath, userSettingsPath } from '../../disk/errors';
 import {
   isFlow,

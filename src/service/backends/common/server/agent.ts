@@ -19,8 +19,8 @@ import { KeptProjectSchema } from '../../../../storage/gen/adp/storage/v1/kept_p
 import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import { RunState, Severity } from '../../../../storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../../storage/ids';
-import type { Call, ProjectState, World } from './core';
-import { childrenOf, gitOf, inSentence, kindOf, ownRoot, parentOf, subtree } from './project';
+import type { Call, ProjectState, World } from '../../../common/core';
+import { childrenOf, gitOf, inSentence, kindOf, ownRoot, parentOf, subtree } from '../../../common/project';
 import { plural, whenOf } from '../../../../storage/text';
 
 /* how much of a question is its conversation's title, and how much of a message a list shows */

@@ -5,11 +5,22 @@ import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import { FlowSchema } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import { Levels, NoteSchema, PlaceSchema, ViewMode, type Note } from '../../../../storage/gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../../../storage/ids';
-import type { Call, ProjectState, World } from './core';
-import { tellSolution } from './open-levels';
-import { flowsAfter } from './flows';
-import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from './notes';
-import { itemOf, levelOf, linkOf, mark, parentOf, step, tellContent, tellGit, tellLevels, viewOf } from './project';
+import type { Call, ProjectState, World } from '../../../common/core';
+import { tellSolution } from '../../../common/open-levels';
+import { flowsAfter } from '../../../common/flows';
+import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../../common/notes';
+import {
+  itemOf,
+  levelOf,
+  linkOf,
+  mark,
+  parentOf,
+  step,
+  tellContent,
+  tellGit,
+  tellLevels,
+  viewOf,
+} from '../../../common/project';
 
 /* the level a note is on: one that holds items, and is not read from another repository */
 function noteLevel(state: ProjectState, id: string): Item {

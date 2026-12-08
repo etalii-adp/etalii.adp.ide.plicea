@@ -13,10 +13,10 @@ import {
   type GitCommit,
 } from '../../storage/gen/adp/storage/v1/git_pb';
 import type { Item } from '../../storage/gen/adp/storage/v1/solution_pb';
-import type { ProjectState, World } from '../../service/backends/common/server/core';
+import type { ProjectState, World } from '../../service/common/core';
 import { startFile, writtenFile } from '../../service/backends/common/server/files';
 import { behind, commitAt, headOf } from '../../service/backends/common/server/graph';
-import { filesOf, itemOf, ownRoot, startText, subtree, textNow } from '../../service/backends/common/server/project';
+import { filesOf, itemOf, ownRoot, startText, subtree, textNow } from '../../service/common/project';
 
 /* how many commits a part of a history holds where nobody says */
 const PART = 200;

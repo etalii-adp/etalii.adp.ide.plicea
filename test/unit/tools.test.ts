@@ -14,9 +14,9 @@ import { example } from './example-seed';
 import { KINDS, OPTIONS, WORDS } from '../../src/service/backends/common/catalogue/kinds';
 import { RECIPES, AREAS } from '../../src/service/backends/common/catalogue/wizard';
 import { makeWorld } from '../../src/service/backends/common/server';
-import type { ProjectState, World } from '../../src/service/backends/common/server/core';
+import type { ProjectState, World } from '../../src/service/common/core';
 import { plainFile } from '../../src/service/backends/common/server/files';
-import { kindOf } from '../../src/service/backends/common/server/project';
+import { kindOf } from '../../src/service/common/project';
 import { empty } from '../../src/service/backends/empty/seed';
 import { readSettings, writeSettings, type Settings } from '../../src/service/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
@@ -787,7 +787,7 @@ test('what is shared by the tools names no kind: what a kind does differently, i
      are laid out, the showcase's example and the empty project */
   const CONTENT = [
     'src/service/backends/common/catalogue/wizard.ts',
-    'src/service/backends/common/server/wizard-plan.ts',
+    'src/service/common/wizard-plan.ts',
     'src/service/backends/_example/',
     'src/service/backends/empty/',
     'src/client/wizard/',

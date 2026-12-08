@@ -10,7 +10,7 @@ import type { KeptProjectSchema } from '../../../../storage/gen/adp/storage/v1/k
 import type { ViewMode } from '../../../../storage/gen/adp/storage/v1/levels_pb';
 import type { Project, ProjectSchema } from '../../../../storage/gen/adp/storage/v1/projects_pb';
 import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import type { ProjectState, World } from './core';
+import type { ProjectState, World } from '../../../common/core';
 
 /* what a repository that is linked in brings: an icon, the branches and tags it has, and its items */
 export interface Repository {

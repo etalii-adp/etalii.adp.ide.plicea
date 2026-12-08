@@ -6,7 +6,7 @@ import { ignored } from '../../../log';
 import { join } from 'node:path';
 import { adminCatalogue } from '../../backends/common/catalogue/admin';
 import { icons } from '../../backends/common/catalogue';
-import { Server } from '../../backends/common/server/core';
+import { Server } from '../../common/core';
 import { serveOn } from '../../backends/common/wire/service';
 import type { Socket } from '../../backends/common/wire/socket';
 import { methodName, Refused } from '../../../storage/backend';
@@ -44,7 +44,7 @@ import { installerOf, installGit, installHint } from '../../../git/program/insta
 import type { SetUp } from './setup';
 import { Sizes, type Size } from './sizes';
 import type { Step } from '../write';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 
 /* the calls a connection is answered before the administrator signed in over it */
 const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(

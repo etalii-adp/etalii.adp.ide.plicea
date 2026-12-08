@@ -2,7 +2,7 @@
    who a call is made by. */
 import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
-import type { Call, Server } from '../../backends/common/server/core';
+import type { Call, Server } from '../../common/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
 import type { Links } from '../links';
 import type { ProjectForm } from '../nodes';

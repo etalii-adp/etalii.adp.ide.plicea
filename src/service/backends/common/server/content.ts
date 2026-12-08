@@ -4,7 +4,7 @@ import { Refused } from '../../../../storage/backend';
 import { Content, type Document } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { ChangeState } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import type { ProjectState, World } from './core';
+import type { ProjectState, World } from '../../../common/core';
 import { startFile, writtenFiles } from './files';
 import {
   documentOf,
@@ -18,7 +18,7 @@ import {
   tellContent,
   tellGit,
   writable,
-} from './project';
+} from '../../../common/project';
 import { pictureOf, picturePath } from '../../../../storage/pictures';
 import { keepDocument } from './solution';
 

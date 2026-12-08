@@ -70,7 +70,7 @@ test('the form of a project on disk imports its own modules, the rules, the ids 
     'node:fs',
     'node:path',
     'fs',
-    '../backends/common/server/project',
+    '../common/project',
     '../../storage/gen/adp/storage/v1/solution_pb',
     '../../storage/stores/solution',
     '../../client/ide/model',

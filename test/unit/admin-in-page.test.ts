@@ -9,7 +9,7 @@ import { administration } from '../../src/service/backends/_example/admin';
 import { data } from '../../src/service/backends/_example/gen/data';
 import { InPage } from '../../src/service/backends/common/in-page';
 import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
+import type { World } from '../../src/service/common/core';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { named, opened, pageOn, refused, soon, wait } from './support';
 

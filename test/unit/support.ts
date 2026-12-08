@@ -2,7 +2,7 @@
 import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';
 import type { Backend } from '../../src/storage/backend';
 import { InPage } from '../../src/service/backends/common/in-page';
-import type { World } from '../../src/service/backends/common/server/core';
+import type { World } from '../../src/service/common/core';
 import type { Seed } from '../../src/service/backends/common/server/seed';
 import { Solution, type SolutionSnapshot } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 

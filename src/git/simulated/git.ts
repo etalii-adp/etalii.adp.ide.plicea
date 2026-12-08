@@ -28,7 +28,7 @@ import { KeptShelvedSchema, type KeptShelved } from '../../storage/gen/adp/stora
 import { newGitHash, newShortGuid } from '../../storage/ids';
 import { addressRefusal, remoteNameRefusal } from '../../storage/remotes';
 import { plural } from '../../storage/text';
-import type { ProjectState, World } from '../../service/backends/common/server/core';
+import type { ProjectState, World } from '../../service/common/core';
 import { serveGitFiles } from './git-file';
 import { behind, commitAt, headOf, refOf, without } from '../../service/backends/common/server/graph';
 import {
@@ -42,7 +42,7 @@ import {
   pathOf,
   sealHistory,
   tellGit,
-} from '../../service/backends/common/server/project';
+} from '../../service/common/project';
 
 /* how many commits a part of the log holds where nobody says */
 const PART = 200;

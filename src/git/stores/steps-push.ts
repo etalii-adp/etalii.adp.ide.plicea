@@ -1,7 +1,7 @@
 /* Pushing the branch that is checked out: where it goes, and sending it (steps.ts hands them to every part of the
    git store). */
 import { methodName, Refused } from '../../storage/backend';
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import { Git, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { REJECTED } from '../../storage/changes';
 import { plural } from '../../storage/text';

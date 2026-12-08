@@ -8,7 +8,7 @@ import { data } from '../../src/service/backends/_example/gen/data';
 import { KINDS } from '../../src/service/backends/common/catalogue/kinds';
 import { makeWorld } from '../../src/service/backends/common/server';
 import { startFile } from '../../src/service/backends/common/server/files';
-import { kindOf } from '../../src/service/backends/common/server/project';
+import { kindOf } from '../../src/service/common/project';
 import { empty } from '../../src/service/backends/empty/seed';
 
 /* what the web page's example/tools-example.yaml says, where the tool is there: the items and kinds it names */

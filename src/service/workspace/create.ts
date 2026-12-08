@@ -4,9 +4,9 @@
    root has the .gitignore and .gitattributes a project needs for git. Nothing here writes a file. */
 import { keptOf } from '../backends/_example/kept';
 import { catalogue } from '../backends/common/catalogue';
-import { folderOf } from '../backends/common/server/project';
-import { starterOf } from '../backends/common/server/starters';
-import { planOf, type Plan, type Planned } from '../backends/common/server/wizard-plan';
+import { folderOf } from '../common/project';
+import { starterOf } from '../common/starters';
+import { planOf, type Plan, type Planned } from '../common/wizard-plan';
 import { newDiskName } from '../disk/names';
 import { writeProject, type Folder, type Part } from '../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../disk/root-files';

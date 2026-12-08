@@ -1,9 +1,9 @@
 /* What a note on a level's canvas can be, the same for every backend: its place and size, its colour and its text, and
    what a change to one is called. */
 import { create } from '@bufbuild/protobuf';
-import { Refused } from '../../../../storage/backend';
-import { NoteBoxSchema, type NoteBox } from '../../../../storage/gen/adp/storage/v1/levels_pb';
-import { OPTIONS } from '../catalogue/kinds';
+import { Refused } from '../../storage/backend';
+import { NoteBoxSchema, type NoteBox } from '../../storage/gen/adp/storage/v1/levels_pb';
+import { OPTIONS } from '../backends/common/catalogue/kinds';
 
 /* how small and how large a note can be, and how long its text */
 const SMALLEST = { width: 120, height: 72 };

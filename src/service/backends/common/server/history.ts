@@ -3,9 +3,18 @@ import { Refused } from '../../../../storage/backend';
 import { create } from '@bufbuild/protobuf';
 import { ContentChangesSchema, DocumentSchema } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { History } from '../../../../storage/gen/adp/storage/v1/history_pb';
-import type { Call, ProjectState, World } from './core';
-import { tellSolution } from './open-levels';
-import { documentNow, historyOf, picture, startText, tellGit, tellHistory, tellLevels, tellStatus } from './project';
+import type { Call, ProjectState, World } from '../../../common/core';
+import { tellSolution } from '../../../common/open-levels';
+import {
+  documentNow,
+  historyOf,
+  picture,
+  startText,
+  tellGit,
+  tellHistory,
+  tellLevels,
+  tellStatus,
+} from '../../../common/project';
 
 /* puts a project back as a step holds it, and tells every store */
 export function putBack(world: World, state: ProjectState, bytes: Uint8Array, call: Call): ProjectState {

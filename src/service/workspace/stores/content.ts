@@ -7,8 +7,8 @@
 import type { Stats } from 'node:fs';
 import { access, constants, readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
-import { folderOf } from '../../backends/common/server/project';
+import type { Call } from '../../common/core';
+import { folderOf } from '../../common/project';
 import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../disk/errors';
 import type { FolderForm } from '../../../tools/disk';
 import { folderReaderOf } from '../../../tools/readers';

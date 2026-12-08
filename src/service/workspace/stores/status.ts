@@ -4,7 +4,7 @@
    program on a computer has none. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 import type { DiskError, ErrorCode } from '../../disk/errors';
 import { ChangeState } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/storage/v1/status_pb';

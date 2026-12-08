@@ -19,8 +19,8 @@ import { ChangeState } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { ItemSchema, type Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import { newShortGuid } from '../../../../storage/ids';
 import { slug } from '../../../../storage/rules';
-import type { Call, ProjectState, World } from './core';
-import { tellSolution } from './open-levels';
+import type { Call, ProjectState, World } from '../../../common/core';
+import { tellSolution } from '../../../common/open-levels';
 import {
   childrenOf,
   itemOf,
@@ -33,7 +33,7 @@ import {
   tellContent,
   tellGit,
   unmark,
-} from './project';
+} from '../../../common/project';
 import type { AdminSeed } from './seed';
 import { keepDocument } from './solution';
 

@@ -7,8 +7,8 @@ import { example } from './example-seed';
 import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/service/backends/_example/kept';
 import { makeWorld } from '../../src/service/backends/common/server';
 import { catalogue } from '../../src/service/backends/common/catalogue';
-import { kindOf } from '../../src/service/backends/common/server/project';
-import { starterOf } from '../../src/service/backends/common/server/starters';
+import { kindOf } from '../../src/service/common/project';
+import { starterOf } from '../../src/service/common/starters';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 /* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
 const k = (tool: string) => ({ tool, storedSuffix: '' });

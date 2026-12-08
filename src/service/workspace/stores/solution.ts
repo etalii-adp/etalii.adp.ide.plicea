@@ -5,7 +5,7 @@
 import { ignored } from '../../../log';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 import { Solution, type ChildrenSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { add, link, move, remove, rename, setColour, setIcon, setRef, type Worked } from '../hierarchy';
 import type { DiskProject } from '../project';

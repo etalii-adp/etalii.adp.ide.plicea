@@ -30,9 +30,9 @@ import type { SharedItem } from '../../../storage/collaborate/protocol';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { InPage } from '../common/in-page';
 import { makeWorld } from '../common/server';
-import type { ProjectState, World } from '../common/server/core';
-import { tellSolution } from '../common/server/open-levels';
-import { documentOf, levelOf, tellLevels } from '../common/server/project';
+import type { ProjectState, World } from '../../common/core';
+import { tellSolution } from '../../common/open-levels';
+import { documentOf, levelOf, tellLevels } from '../../common/project';
 import { keepDocument } from '../common/server/solution';
 import { ALLOWED, HOST_CALL, ONLY_DRAWN, ONLY_LOOKED_AT, PROJECT, seedWith } from '.';
 

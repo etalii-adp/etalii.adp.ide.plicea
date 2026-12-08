@@ -3,7 +3,7 @@
    names the item it leads to by that item's id. What is around it is in the YAML files of knowledge/. */
 import { withoutGone } from '../../disk/document';
 import { plainFile } from '../common/server/files';
-import { keptAsAdp, kindOf } from '../common/server/project';
+import { keptAsAdp, kindOf } from '../../common/project';
 import type { Example } from '../common/server/seed';
 import type { ExampleFiles } from './bundle';
 import { data } from './gen/data';

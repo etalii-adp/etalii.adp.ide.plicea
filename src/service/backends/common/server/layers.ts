@@ -11,7 +11,7 @@ import {
   type LayersSnapshot,
 } from '../../../../storage/gen/adp/storage/v1/layers_pb';
 import { HOST_LOCKED } from '../../../../storage/stores/layers';
-import type { Call, ProjectState, World } from './core';
+import type { Call, ProjectState, World } from '../../../common/core';
 
 /* the revision of what is told of the levels: one for every project, as a change of a workspace is one of each */
 let revision = 0;

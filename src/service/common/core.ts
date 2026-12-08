@@ -10,22 +10,22 @@ import {
   type MessageInitShape,
   type MessageShape,
 } from '@bufbuild/protobuf';
-import { methodName, Refused } from '../../../../storage/backend';
-import type { CatalogueSnapshot, IconsSnapshot, Kind } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { EventSchema, type Event } from '../../../../storage/gen/adp/storage/v1/envelope_pb';
-import type { HistoryEntry } from '../../../../storage/gen/adp/storage/v1/history_pb';
-import { KeptProjectSchema, type KeptProject } from '../../../../storage/gen/adp/storage/v1/kept_pb';
+import { methodName, Refused } from '../../storage/backend';
+import type { CatalogueSnapshot, IconsSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
+import { EventSchema, type Event } from '../../storage/gen/adp/storage/v1/envelope_pb';
+import type { HistoryEntry } from '../../storage/gen/adp/storage/v1/history_pb';
+import { KeptProjectSchema, type KeptProject } from '../../storage/gen/adp/storage/v1/kept_pb';
 import {
   ProjectsSnapshotSchema,
   WorkspaceSchema,
   type Project,
   type ProjectsSnapshot,
-} from '../../../../storage/gen/adp/storage/v1/projects_pb';
-import type { Document } from '../../../../storage/gen/adp/storage/v1/content_pb';
-import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import type { Settings } from '../../../disk/settings';
+} from '../../storage/gen/adp/storage/v1/projects_pb';
+import type { Document } from '../../storage/gen/adp/storage/v1/content_pb';
+import type { Item } from '../../storage/gen/adp/storage/v1/solution_pb';
+import type { Settings } from '../disk/settings';
 import { Connection } from './open-levels';
-import type { Seed } from './seed';
+import type { Seed } from '../backends/common/server/seed';
 
 /* one call: its id, the user it is made for, and the connection it came over, where it came over one */
 export interface Call {

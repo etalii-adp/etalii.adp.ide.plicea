@@ -1,6 +1,6 @@
 /* What an arrow between two children of a level can be, the same for every backend: from one child to another, one
    arrow for each pair, and what a change to one is called. */
-import { Refused } from '../../../../storage/backend';
+import { Refused } from '../../storage/backend';
 
 export type Pair = readonly [from: string, to: string];
 /* what is asked: the arrow that was, where one was, and the one it is from now on, where it stays */

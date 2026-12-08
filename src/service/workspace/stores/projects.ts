@@ -9,8 +9,8 @@ import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import { addressRefusal } from '../../../storage/remotes';
 import { projectWizard } from '../../backends/common/catalogue';
-import type { Call } from '../../backends/common/server/core';
-import { projectName } from '../../backends/common/server/wizard-plan';
+import type { Call } from '../../common/core';
+import { projectName } from '../../common/wizard-plan';
 import { readSettings } from '../../disk/settings';
 import { Catalogue, type ProjectWizard } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import {

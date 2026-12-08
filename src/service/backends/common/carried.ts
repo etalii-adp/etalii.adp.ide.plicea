@@ -3,7 +3,7 @@
    What is changed in it afterwards lasts as long as the page, like every other change here. */
 import { visit } from '../../../storage/local';
 import { makeWorld } from './server';
-import type { World } from './server/core';
+import type { World } from '../../common/core';
 import type { Seed } from './server/seed';
 
 const toText = (bytes: Uint8Array): string => {

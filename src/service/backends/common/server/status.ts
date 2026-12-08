@@ -3,8 +3,8 @@ import { create } from '@bufbuild/protobuf';
 import { RunSchema, RunScope, RunState, Severity, Status } from '../../../../storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../../storage/ids';
 import { QUEUED_RUNS } from '../catalogue/kinds';
-import type { World } from './core';
-import { itemOf, kindOf, tellStatus } from './project';
+import type { World } from '../../../common/core';
+import { itemOf, kindOf, tellStatus } from '../../../common/project';
 
 export function serveStatus(world: World): void {
   world.on(Status.method.read, state => state.kept.status!);

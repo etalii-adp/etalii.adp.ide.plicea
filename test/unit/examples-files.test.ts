@@ -15,7 +15,7 @@ import { aroundOf } from '../../src/service/backends/_example/reading';
 import { catalogue } from '../../src/service/backends/common/catalogue';
 import { makeWorld } from '../../src/service/backends/common/server';
 import { enteredFiles } from '../../src/service/backends/common/server/files';
-import { kindOf } from '../../src/service/backends/common/server/project';
+import { kindOf } from '../../src/service/common/project';
 import { isPlainFile } from '../../src/service/disk/level';
 import { readProject, writeProject, type Files, type Part } from '../../src/service/disk/project';
 import { rootWarnings } from '../../src/service/disk/root-files';
