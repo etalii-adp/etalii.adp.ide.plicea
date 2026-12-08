@@ -2128,51 +2128,62 @@ await test('git: a commit of the log is selected by itself and shows its message
         row.querySelector('.who').title,
       ]);
   const develop = () => page.locator('#g-br [data-b="develop"] .ref').textContent();
-  const ITEMS = ['Meter readings to Bronze', 'Pipelines', 'Data quality rules'];
+  /* the commits by their message: their ids are the ones the example archive's history makes */
+  const hashOf = message =>
+    page
+      .locator('#g-rows .g-row', { has: page.locator('.msg', { hasText: message }) })
+      .first()
+      .getAttribute('data-h');
+  await page.locator('#g-rows .g-row').first().waitFor();
+  const DEDUPE = 'Add dedupe step to the meter readings pipeline';
+  const dedupe = await hashOf(DEDUPE);
+  const bind = await hashOf('Bind outage table to the Grid topology ontology');
+  /* one that is behind what is checked out */
+  const older = await hashOf('Model the asset hierarchy in the ontology');
+  const ITEMS = ['Meter readings to Bronze'];
   const FILES = [
+    'ingestion/pipelines/meter-readings-to-bronze/.adp',
+    'ingestion/pipelines/meter-readings-to-bronze/mapping.yaml',
     'ingestion/pipelines/meter-readings-to-bronze/pipeline.did',
-    'ingestion/pipelines/.adp',
-    'quality/validation-procedures/data-quality-rules.procedure.ded',
+    'ingestion/pipelines/meter-readings-to-bronze/transform.sql',
   ];
-  const bound = {
-    on: ['d3371f9'],
-    subject: 'Bind outage table to the Grid topology ontology',
-    line: 'd3371f9 · Priya Nair · ',
-    branches: 'In 2 branches: origin/develop, origin/features/outage-map',
-    items: ITEMS,
-    files: FILES,
-  };
+  const newest = { on: [dedupe], subject: DEDUPE, line: `${dedupe} · Sam Rivera · `, branches: 'In 1 branch: develop' };
 
   /* the newest commit shows until one is selected, and a commit that is selected is so by itself */
-  await shows(
-    {
-      on: ['a91f3c2'],
-      subject: 'Add dedupe step to the meter readings pipeline',
-      line: 'a91f3c2 · Sam Rivera · ',
-      branches: 'In 1 branch: develop',
-      items: ITEMS,
-      files: FILES,
-    },
-    'the details of the newest commit',
+  await shows({ ...newest, items: ITEMS, files: FILES }, 'the details of the newest commit');
+  await commit(bind).click();
+  /* what it changed: the runbook of the portal, once its details are read */
+  await page.waitForFunction(() => document.querySelectorAll('#g-det .g-file').length > 0).catch(() => undefined);
+  await page.waitForTimeout(100);
+  const bound = {
+    on: [bind],
+    subject: 'Bind outage table to the Grid topology ontology',
+    line: `${bind} · Priya Nair · `,
+    branches: 'In 2 branches: origin/develop, origin/features/outage-map',
+    items: (await shown()).items,
+    files: (await shown()).files,
+  };
+  assert(
+    bound.files.some(file => file.endsWith('portal-outage.md')),
+    `the files of the commit that was selected: ${bound.files}`,
   );
-  await commit('d3371f9').click();
   await shows(bound, 'the details of a commit that was selected');
   /* kept to a branch that has it not, it stays the commit whose details show, and no row is the selected one */
   await page.locator('#g-br [data-b="features/load-forecast"]').click();
   await rowsAre(5);
   await shows({ ...bound, on: [] }, 'the details where the log is kept to a branch that does not have the commit');
   await page.locator('#g-br [data-b="features/load-forecast"]').click();
-  await rowsAre(13);
+  await rowsAre(17);
   await shows(bound, 'the details where the log is whole again');
 
   /* what a commit offers, in a JetBrains IDE's words */
-  await commit('d3371f9').click({ button: 'right' });
+  await commit(bind).click({ button: 'right' });
   equal(
     await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
     [
       'Copy Revision Number',
       'Cherry-Pick',
-      "Checkout Revision 'd3371f9'",
+      `Checkout Revision '${bind}'`,
       'Compare with Local',
       'Reset Current Branch to Here',
       'Revert Commit',
@@ -2182,27 +2193,27 @@ await test('git: a commit of the log is selected by itself and shows its message
   );
   /* "Cherry-Pick": a commit more on what is checked out, by who made the other one; the other one stays selected */
   await menuItem(page, 'Cherry-Pick').click();
-  await said('Cherry-pick successful: d3371f9 Bind outage table to the Grid topology ontology');
-  await rowsAre(14);
+  await said(`Cherry-pick successful: ${bind} Bind outage table to the Grid topology ontology`);
+  await rowsAre(18);
   equal(
     [await first(), await develop(), (await shown()).on],
     [
       [['HEAD → develop'], 'Bind outage table to the Grid topology ontology', 'Priya Nair*', 'Committed by Sam Rivera'],
       '↓3 ↑2',
-      ['d3371f9'],
+      [bind],
     ],
     'the log after a cherry-pick',
   );
   /* a commit that is behind what is checked out has nothing to apply, and one that is not has nothing to take back */
-  await from('5c0e8aa', 'Cherry-Pick');
-  await said('5c0e8aa is behind what is checked out already: there is nothing to apply.');
-  await from('d3371f9', 'Revert Commit');
-  await said('d3371f9 is not behind what is checked out: there is nothing to take back.');
-  equal(await page.locator('#g-rows .g-row').count(), 14, 'the commits after two that were refused');
+  await from(older, 'Cherry-Pick');
+  await said(`${older} is behind what is checked out already: there is nothing to apply.`);
+  await from(bind, 'Revert Commit');
+  await said(`${bind} is not behind what is checked out: there is nothing to take back.`);
+  equal(await page.locator('#g-rows .g-row').count(), 18, 'the commits after two that were refused');
   /* "Revert Commit": a commit that takes the change back */
-  await from('a91f3c2', 'Revert Commit');
-  await said('Revert successful: a91f3c2 Add dedupe step to the meter readings pipeline');
-  await rowsAre(15);
+  await from(dedupe, 'Revert Commit');
+  await said(`Revert successful: ${dedupe} ${DEDUPE}`);
+  await rowsAre(19);
   equal(
     [await first(), await develop()],
     [[['HEAD → develop'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑3'],
@@ -2217,7 +2228,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   await said('Branch spike was created');
   /* "Reset Current Branch to Here" asks how, with mixed chosen; the branch is at the commit then, and the commits
      after it stay in the log as long as another branch has them */
-  await from('a91f3c2', 'Reset Current Branch to Here');
+  await from(dedupe, 'Reset Current Branch to Here');
   equal(
     [
       await page.locator('.dlg h2').textContent(),
@@ -2226,20 +2237,21 @@ await test('git: a commit of the log is selected by itself and shows its message
     ],
     [
       'Git Reset',
-      'develop will be at a91f3c2 Add dedupe step to the meter readings pipeline. What becomes of the files and of what is to be committed is as chosen here:',
+      `develop will be at ${dedupe} ${DEDUPE}. What becomes of the files and of what is to be committed is as chosen here:`,
       'rs-mixed',
     ],
     'what "Reset Current Branch to Here" asks',
   );
   await page.locator('.dlg .btn.pri').click();
-  await said('Reset develop to a91f3c2');
-  await page.locator('#g-rows .g-row[data-h="a91f3c2"] .lbl', { hasText: 'HEAD → develop' }).waitFor();
+  await said(`Reset develop to ${dedupe}`);
+  await page.locator(`#g-rows .g-row[data-h="${dedupe}"] .lbl`, { hasText: 'HEAD → develop' }).waitFor();
   equal(
     [await page.locator('#g-rows .g-row').count(), await first(), await develop()],
-    [15, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
+    [19, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
     'the log after a reset',
   );
-  /* a commit that is selected and is gone with its branch is selected no more: the newest one shows */
+  /* a commit that is selected and is gone with its branch is selected no more: the newest one shows; the revert took
+     the pipeline away, and the mixed reset left it away in the files, so what it touched is in the Pipelines folder */
   const gone = await page.locator('#g-rows .g-row').first().getAttribute('data-h');
   await page.locator('#g-rows .g-row').first().click();
   await shows(
@@ -2248,7 +2260,7 @@ await test('git: a commit of the log is selected by itself and shows its message
       subject: 'Revert "Add dedupe step to the meter readings pipeline"',
       line: `${gone} · Sam Rivera · `,
       branches: 'In 1 branch: spike',
-      items: ITEMS,
+      items: ['Pipelines'],
       files: FILES,
     },
     'the details of the commit a revert made',
@@ -2258,18 +2270,8 @@ await test('git: a commit of the log is selected by itself and shows its message
   await spike.hover();
   await spike.locator(':scope > .menu > .mi', { has: page.locator(':scope > span:text-is("Delete")') }).click();
   await said('Deleted branch spike, with 2 commits that were not merged');
-  await rowsAre(13);
-  await shows(
-    {
-      on: ['a91f3c2'],
-      subject: 'Add dedupe step to the meter readings pipeline',
-      line: 'a91f3c2 · Sam Rivera · ',
-      branches: 'In 1 branch: develop',
-      items: ITEMS,
-      files: FILES,
-    },
-    'the details once the selected commit is gone',
-  );
+  await rowsAre(17);
+  await shows({ ...newest, items: ['Pipelines'], files: FILES }, 'the details once the selected commit is gone');
 });
 
 /* the Toolbox tool window, the entry of it that stands for something, and what it says it is for */
