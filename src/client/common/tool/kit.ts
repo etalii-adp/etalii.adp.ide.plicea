@@ -82,6 +82,7 @@ export {
   selectEntry,
   toggled,
   useHeldSelect,
+  useLive,
   selectingOf,
   wayOfKey,
 } from './shared/select.tsx';

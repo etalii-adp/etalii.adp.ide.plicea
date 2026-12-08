@@ -7449,9 +7449,19 @@ await test('diagrams: the causal loop diagram has Select and Relation; Relation 
     await variables.nth(1).boundingBox(),
   ];
   const [sx, sy] = await middleOfEl(variables.nth(0));
+  const arrowsNow = () =>
+    page.$$eval('#doc .km-loops path', paths => paths.map(path => path.getAttribute('d')).join('|'));
+  const arrowsWere = await arrowsNow();
   await page.mouse.move(sx, sy);
   await page.mouse.down();
   await page.mouse.move(sx + 40, sy + 30, { steps: 4 });
+  /* what hangs on what is dragged follows it before it is let go */
+  assert((await arrowsNow()) !== arrowsWere, 'the arrows do not follow the variables while they are dragged');
+  const midway = await variables.nth(2).boundingBox();
+  assert(
+    Math.abs(midway.x - was[1].x - 40) < 2 && Math.abs(midway.y - was[1].y - 30) < 2,
+    'a selected variable does not move while another is dragged',
+  );
   await page.mouse.up();
   await page.waitForTimeout(200);
   const now = [

@@ -13,6 +13,7 @@ import {
   curve,
   monthName,
   selectingOf,
+  useLive,
   monthOf,
   monthText,
   type DeepReadonly,
@@ -54,7 +55,7 @@ export const placeAt = (doc: DeepReadonly<TimelineDocument>, at: Point): { month
 
 export const Timeline = ({
   item,
-  doc,
+  doc: kept,
   picked,
   pick,
   named,
@@ -63,6 +64,8 @@ export const Timeline = ({
   change,
   up,
 }: Shown<TimelineDocument>): VNode => {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<TimelineDocument>(kept);
   if (!doc?.elements.length)
     return (
       <Nothing says="This timeline has no elements yet. The Toolbox adds one.">
@@ -82,18 +85,22 @@ export const Timeline = ({
   }));
   /* What is selected, as on every canvas: an element is dragged to another time and another row, a month and a row at
      a time, and what is selected with it goes as far. */
-  const selecting = selectingOf({ picked, pick, change, locked }, selected => {
-    const element = doc.elements[Number(selected)];
-    if (!element) return undefined;
-    const to = (dx: number, dy: number): [months: number, rows: number] => [
-      Math.round(dx / wide),
-      Math.max(-element.row, Math.round(dy / GRID.row)),
-    ];
-    return {
-      within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
-      by: (doc, dx, dy) => moveBy(doc.elements[Number(selected)], ...to(dx, dy)),
-    };
-  });
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    selected => {
+      const element = doc.elements[Number(selected)];
+      if (!element) return undefined;
+      const to = (dx: number, dy: number): [months: number, rows: number] => [
+        Math.round(dx / wide),
+        Math.max(-element.row, Math.round(dy / GRID.row)),
+      ];
+      return {
+        within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
+        by: (doc, dx, dy) => moveBy(doc.elements[Number(selected)], ...to(dx, dy)),
+      };
+    },
+    { live },
+  );
   return (
     <div class="tool" onKeyDown={event => selecting.key(event)}>
       <div class="tbody">
