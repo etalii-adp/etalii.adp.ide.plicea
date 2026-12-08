@@ -27,6 +27,11 @@ export interface SharedForm {
   /* The items whose documents a document shows besides its own, by their ids, as the GeoJSON data of the layers of a
      map view: a collaboration of the document shares them with it, as one of a hierarchy shares what is under it. */
   companions?(doc: unknown): readonly string[];
+  /* The files of the item's level a document shows besides its own text, of the paths of that level's files, as a
+     Spec Kit shows the files of its project. Where a form says them, the document it shares is { text, files }: the
+     page's document and the text of each file by its path, null where it is not shared; the host's page reads and
+     saves the files (src/client/common/collaborate/session.ts). */
+  files?(doc: unknown, paths: readonly string[]): readonly string[];
   /* the text a guest is welcomed with, and what it reads as */
   welcomeText(identity: DocumentIdentity, shared: Shared): string;
   welcomed(text: string): Welcomed;

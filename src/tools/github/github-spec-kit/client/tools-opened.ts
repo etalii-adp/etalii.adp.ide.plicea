@@ -3,11 +3,12 @@
    of each while it is read again, and saves a tick of a task as one save of its tasks.md. Where a person was in it is
    kept as the page keeps the look of a document. */
 import { h } from 'preact';
-import { host } from '../../../../client/common/tool/host';
+import { capability, host } from '../../../../client/common/tool/host';
 import { draw, type Item, type Tool } from '../../../../client/common/tool/kit';
 import type { SpecKitDocument } from '../tools-document';
 import { ticked } from './tools-tasks';
-import { NO_LOOK, SpecKitView, type Look, type Read } from './tools-view.tsx';
+import { sharedOfText, sharedText, type SharedSpecKit } from '../shared';
+import { NO_LOOK, SpecKitView, type Look, type Read, type Together } from './tools-view.tsx';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */
@@ -54,24 +55,63 @@ async function tick(owner: Item, path: string, lines: readonly number[], done: b
   host.window.redraw();
 }
 
+/* a Spec Kit item can be shared with others (spec 102) */
+const collaborate = capability('collaborate');
+const togetherOf = (item: Item): Together => ({
+  offer: () => collaborate.offer(item),
+  presence: () => collaborate.presence(item),
+  watch: changed => collaborate.watch(item, changed),
+  report: what => collaborate.report(item, what),
+  follow: id => collaborate.follow(item, id),
+});
+
+/* A Spec Kit item as a guest's page holds it, where it is shared: its files are those the host sent, and a tick is a
+   change of its document, which the host saves. */
+function sharedPage(item: Item, shared: SharedSpecKit, locked: string | null) {
+  const read = (path: string): Read | null =>
+    typeof shared.files[path] === 'string'
+      ? { text: shared.files[path], version: '', writable: !locked && !shared.unwritable.includes(path) }
+      : null;
+  return {
+    text: shared.text,
+    paths: Object.keys(shared.files),
+    read,
+    locked,
+    tick: (path: string, lines: readonly number[], done: boolean) => {
+      const was = read(path);
+      if (!was) return;
+      const text = ticked(was.text, lines, done);
+      if (text === was.text) return;
+      const doc = sharedText({ ...shared, files: { ...shared.files, [path]: text } });
+      void host.documents.editSeveral(() => [{ item, doc }], done ? 'Tick tasks' : 'Untick tasks');
+    },
+  };
+}
+
 export const view: Tool = (area, item) => {
   const doc = host.stores.doc<SpecKitDocument>(item);
   if (doc === undefined) {
     host.documents.waiting(area, item);
     return;
   }
+  const shared = typeof doc === 'string' ? sharedOfText(doc) : undefined;
   const owner = item.parent;
-  if (!owner) return;
+  if (!shared && !owner) return;
   draw(
     area,
     h(SpecKitView, {
       key: item.id,
       page: {
-        text: typeof doc === 'string' ? doc : '',
-        paths: owner.files ?? [],
-        read: path => readOf(owner, path),
-        locked: host.items.lockedWhy(owner) ?? host.items.unwritable(item),
-        tick: (path, lines, done) => void tick(owner, path, lines, done),
+        ...(shared
+          ? sharedPage(item, shared, host.items.unwritable(item))
+          : {
+              text: typeof doc === 'string' ? doc : '',
+              paths: owner!.files ?? [],
+              read: (path: string) => readOf(owner!, path),
+              locked: host.items.lockedWhy(owner!) ?? host.items.unwritable(item),
+              tick: (path: string, lines: readonly number[], done: boolean) => void tick(owner!, path, lines, done),
+            }),
+        together: togetherOf(item),
         menu: host.ui.menu,
         toast: message => host.ui.toast(message),
         clipboard: text => navigator.clipboard.writeText(text),

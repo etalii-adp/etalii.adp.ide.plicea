@@ -420,7 +420,7 @@ export const QueueView = (page: QueuePage): VNode => {
   /* the context menu of the queue outside its rows: Collaborate, where the page offers it; in a field the browser's own */
   const menuOfQueue = (event: MouseEvent): void => {
     const target = event.target as Element | null;
-    if (event.defaultPrevented || target?.closest('input,textarea,select,.pq-row')) return;
+    if (target?.closest('input,textarea,select,.pq-row')) return;
     const entry = together?.offer();
     if (!entry) return;
     event.preventDefault();
