@@ -25,6 +25,7 @@ import {
   viewOf,
   wayOf,
 } from './scribbles-walk.mjs';
+import { quiet } from './page.mjs';
 
 /* the shapes the lines are drawn between: the primitive, its name, and where the walk lets it go, as a place of the
    drawing that is in sight in the smallest window a walk is made in */
@@ -223,6 +224,8 @@ export async function connects(page, { read } = {}) {
   const made = [];
   for (const [primitive, name, place] of SHAPES) {
     await panel(page, 'toolbox');
+    /* once the storage wrote the shape before, as a Toolbox that is drawn again lets go of a drag */
+    await quiet(page);
     await page.locator('#tx-q').fill(name);
     await entry(page, primitive).scrollIntoViewIfNeeded();
     const from = await entry(page, primitive).boundingBox();

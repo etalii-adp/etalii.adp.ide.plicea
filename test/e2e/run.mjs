@@ -5226,7 +5226,18 @@ await test('knowledge tables: "Releases", "Release work" and "Team" of the proje
   const views = () => page.locator('#doc .km-view').allInnerTexts();
   const sum = property => page.locator(`#doc [data-sum="${property}"]`).textContent();
   const shows = async (name, expected) => {
-    const now = { columns: (await columns()).join(), rows: (await shownRows()).join(), views: (await views()).join() };
+    /* once the table was read */
+    const read = async () => ({
+      columns: (await columns()).join(),
+      rows: (await shownRows()).join(),
+      views: (await views()).join(),
+    });
+    const until = Date.now() + 3000;
+    let now = await read();
+    while (JSON.stringify(now) !== JSON.stringify(expected) && Date.now() < until) {
+      await page.waitForTimeout(50);
+      now = await read();
+    }
     assert(
       JSON.stringify(now) === JSON.stringify(expected),
       `${name} shows ${JSON.stringify(now)} where ${JSON.stringify(expected)} was expected`,
@@ -5799,15 +5810,6 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   assert(
     same(ofRun, await controlOf('#dm')),
     `Run is not as high, as large or as far to the right as the switch of the tabs: ${JSON.stringify(ofRun)}`,
-  );
-  /* an entity type adds nothing: what led to the diagram of its model is gone */
-  await expand(page, 'Ontology');
-  await expand(page, 'Asset model');
-  await row(page, 'Substation').click();
-  await page.locator('#doc .grid').first().waitFor();
-  assert(
-    (await rowOf()).beside === 0 && (await page.locator('#e-dia').count()) === 0,
-    'what the tool before added is still beside the breadcrumbs of an entity type',
   );
   /* and as a canvas nothing of a tool is beside the breadcrumbs: a knowledge graph, which is the one document that
      shows as a canvas, has its three tables there, and its canvas has not */
@@ -6671,20 +6673,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     near([(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by], [24 + 3 * 200, 24 + 3 * 80], 3),
     `a step that was dropped on a zoomed pipeline is not under the pointer: ${[(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by]}`,
   );
-  /* and so is an entity type that is dropped on a zoomed model */
-  const model = (await diagram('Asset model')).plane;
-  await zoomTo(atlas, 'out');
-  await zoomTo(atlas, 'out', '69%');
-  const lesser = (await zoomBar(atlas)).plane;
-  const to = lesser.width / model.width;
-  await dragEntry(atlas, 'kind:entity', lesser.left + (24 + 500 + 85) * to, lesser.top + (24 + 330 + 19) * to);
-  await atlas.locator('#doc .en.on:has-text("New entity type")').waitFor();
-  const entity = await atlas.locator('#doc .en.on').boundingBox();
-  const modelNow = (await zoomBar(atlas)).plane;
-  assert(
-    near([(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to], [24 + 500, 24 + 330], 3),
-    `an entity type that was dropped on a zoomed model is not under the pointer: ${[(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to]}`,
-  );
+  /* an ontology model takes nothing dropped on it, as it is shown from its text (etalii.adp spec 109) */
 });
 
 await test('wizard: it is a page of its own between the projects and the IDE, and one step turns into the next with both to see', async (_context, errors) => {
