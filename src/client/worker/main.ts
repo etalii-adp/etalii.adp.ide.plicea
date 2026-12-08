@@ -90,7 +90,15 @@ const made = () =>
     forgetTokens: () => credentials.forgetAll(),
     start,
     /* the examples, and a workspace without a project, are opened as the examples' person with nobody signing in */
-    ...(start === 'published' ? {} : { person: EXAMPLE_PERSON, passwordCost: 1024 }),
+    /* a page that names its person, as the guest of a shared view does, is opened as that one */
+    ...(start === 'published'
+      ? {}
+      : {
+          person: given.get('person')
+            ? { ...EXAMPLE_PERSON, name: given.get('person')!, email: 'guest@plicea.invalid' }
+            : EXAMPLE_PERSON,
+          passwordCost: 1024,
+        }),
     ...(start === 'examples'
       ? {
           archive: () => fetched(new URL('../examples.bin', self.location.href).href),

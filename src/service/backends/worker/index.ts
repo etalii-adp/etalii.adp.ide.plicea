@@ -194,6 +194,51 @@ export function clone(portal: Portal = 'user', worker = '../worker/main.js'): Cl
   return new CloneWire(workerPort(url.href), CLONING, portal);
 }
 
+/** The files a page writes into a worker that started on nothing, and reads back from it, over its control port
+    (src/client/worker/showcase.ts): what the guest of a shared view holds (etalii.adp spec 109, research R10). */
+export function filesOver(control: MessagePort): {
+  files(changes: readonly (readonly [path: string, text: string | null])[]): Promise<string>;
+  read(paths: readonly string[]): Promise<(string | null)[]>;
+} {
+  type Answer = { filed?: number; read?: number; folder?: string; texts?: (string | null)[]; error?: string };
+  let last = 0;
+  const waiting = new Map<number, { done: (answer: Answer) => void; failed: (error: Error) => void }>();
+  control.addEventListener('message', (event: MessageEvent) => {
+    const answer = event.data as Answer | undefined;
+    const id = answer && typeof answer === 'object' ? (answer.filed ?? answer.read) : undefined;
+    const asked = id === undefined ? undefined : waiting.get(id);
+    if (!asked) return;
+    waiting.delete(id!);
+    if (answer!.error) asked.failed(new Error(answer!.error));
+    else asked.done(answer!);
+  });
+  const ask = (word: (id: number) => object): Promise<Answer> =>
+    new Promise((done, failed) => {
+      const id = ++last;
+      waiting.set(id, { done, failed });
+      control.postMessage(word(id));
+    });
+  return {
+    files: async changes => (await ask(id => ({ files: changes, id }))).folder ?? '',
+    read: async paths => (await ask(id => ({ read: paths, id }))).texts ?? [],
+  };
+}
+
+/** The worker of a guest's page: one of the page's own that started on nothing and keeps its files in memory, whose
+    person is the guest. */
+export function guestServer(worker = '../worker/main.js'): {
+  backend: CloneWire;
+  files(changes: readonly (readonly [path: string, text: string | null])[]): Promise<string>;
+  read(paths: readonly string[]): Promise<(string | null)[]>;
+} {
+  const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
+  url.searchParams.set('start', 'nothing');
+  url.searchParams.set('keep', 'memory');
+  url.searchParams.set('person', 'Guest');
+  const control = workerPort(url.href, true);
+  return { backend: new CloneWire(control, CLONING, 'user', 'guest', true, false), ...filesOver(control) };
+}
+
 /** What a worker starts on, and where it keeps its files (etalii.adp spec 109, contracts/backends.md). */
 export type Start = 'examples' | 'nothing';
 export type Keep = 'memory' | `database:${string}`;

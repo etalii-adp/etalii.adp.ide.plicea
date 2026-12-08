@@ -57,7 +57,7 @@ export type ControlWord =
   | { startOver: true }
   /* of a worker that started on nothing alone (the guest of a shared view, etalii.adp spec 109, research R10): the
      files the page writes into it and takes out of it, each by its path from the worker's folder, a text or null for
-     one that goes; and the files it reads back. Each is answered under its `id`, with `filed` or with `texts`. */
+     one that goes; and the files it reads back. Each is answered under its `id`: with `filed` and the worker's `folder`, or with `texts`. */
   | { files: [path: string, text: string | null][]; id: number }
   | { read: string[]; id: number };
 /** The portal a connection is to: the user portal, or the administration portal (T028). */
@@ -355,7 +355,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         else if ('startOver' in word) void fresh();
         else if ('files' in word)
           void filed(word.files).then(
-            () => control.postMessage({ filed: word.id }),
+            () => control.postMessage({ filed: word.id, folder: settings.dir }),
             (error: unknown) => control.postMessage({ filed: word.id, error: String(error) }),
           );
         else if ('read' in word)

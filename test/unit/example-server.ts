@@ -21,6 +21,7 @@ import { isAnswer } from '../../src/service/backends/loopback';
 import { faulty, type Faults } from '../../src/service/backends/loopback/pair';
 import { Wire, type WireOptions } from '../../src/service/backends/common/wire/client';
 import { portSocket, type PortSocket } from '../../src/service/backends/worker/port-socket';
+import { filesOver } from '../../src/service/backends/worker';
 import { pack } from '../../src/service/examples-archive';
 import { makeExamples, readHistory, REMOTES, REPOSITORY } from '../../src/service/examples-history';
 import { exampleAgent } from '../../src/service/workspace/example/agent';
@@ -193,6 +194,23 @@ export async function exampleServer(start: 'examples' | 'nothing' = 'examples', 
     },
     async close(): Promise<void> {
       for (const one of pages) one.close();
+      await shown.close();
+      await rm(folder, { recursive: true, force: true });
+    },
+  };
+}
+
+/** The worker a guest's page has (src/service/backends/guest): one that started on nothing, in a folder of its own
+    that goes when it is closed, with the files the page writes into it. */
+export async function guestServer() {
+  const folder = await mkdtemp(join(tmpdir(), 'guest-server-'));
+  const shown = workerOn(folder, 'nothing');
+  const page = pageOf(shown);
+  return {
+    folder,
+    server: { backend: page.wire, ...filesOver(page.control) },
+    async close() {
+      page.close();
       await shown.close();
       await rm(folder, { recursive: true, force: true });
     },

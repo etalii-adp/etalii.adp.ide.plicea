@@ -249,3 +249,4 @@ function chosen(inPage?: BackendName): string {
    the page draws as any project; and the backend that is handed what the host sends from then on. */
 export { GuestBackend, type GuestPort, type Welcomed } from '../service/backends/guest';
 export { ScopeGuestBackend, type ScopePort } from '../service/backends/guest/scope';
+export { guestServer } from '../service/backends/worker';

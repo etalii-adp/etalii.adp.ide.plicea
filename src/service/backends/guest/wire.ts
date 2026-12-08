@@ -1,0 +1,203 @@
+/* What stands between a guest's page and the worker that holds the shared project (etalii.adp spec 102; spec 109,
+   contracts/backends.md): it refuses what a guest may not ask, hands a change of the guest on to the host, and says of
+   Undo and Redo what the host says, since the steps are the host's. Every other call is the program's to answer. */
+import {
+  clone,
+  create,
+  fromBinary,
+  toBinary,
+  type DescMessage,
+  type DescMethodUnary,
+  type MessageInitShape,
+  type MessageShape,
+} from '@bufbuild/protobuf';
+import { methodName, type Backend, type BackendState, type CallOptions } from '../../../storage/backend';
+import {
+  ContentChangesSchema,
+  DocumentSchema,
+  type ContentChanges,
+  type Document,
+} from '../../../storage/gen/adp/storage/v1/content_pb';
+import { EventSchema, type Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
+import { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
+import type { GuestProject, GuestServer } from './project';
+
+/* what refuses everything a guest's page may not do */
+export const ONLY_DRAWN = 'A shared drawing can only be drawn on.';
+/* why a guest that may only look does not change the drawing (FR-031) */
+export const ONLY_LOOKED_AT = 'You can look at this document; the host decides who changes it.';
+/* what a guest's page may ask: what it reads to draw the drawing, its own layout, the drawing's writes, and Undo */
+export const ALLOWED = new Set([
+  'Agent.Read',
+  'Catalogue.Read',
+  'Catalogue.ReadIcons',
+  'Identity.Read',
+  'Identity.SetSettings',
+  'Projects.Read',
+  'Projects.Open',
+  'Solution.Read',
+  'Solution.Expand',
+  'Solution.Collapse',
+  'Solution.Reveal',
+  'Solution.Find',
+  'Levels.Read',
+  'Levels.SetView',
+  'Content.Read',
+  'Content.Write',
+  'Content.WriteSeveral',
+  'Git.Read',
+  'History.Read',
+  'History.Undo',
+  'History.Redo',
+  'Status.Read',
+  'Workbench.Read',
+  'Workbench.Write',
+]);
+/* the call the host's changes are told under: no page made it */
+const HOST = 'host';
+
+/** The service and the method of a call, as Content.Write. */
+export const nameOf = (method: { parent: { typeName: string }; name: string }): string =>
+  methodName(method).split('.').at(-1)!.replace('/', '.');
+
+export abstract class GuestWire implements Backend {
+  readonly name = 'guest';
+  /* whether this guest may only look, as the host last said (FR-031) */
+  protected looking = false;
+  private readonly watchers = new Set<(event: Event) => void>();
+  private unwatch: (() => void) | undefined;
+  /* the changes of the documents are numbered here: the program's, and the ones this says itself */
+  private contentRevision = 0;
+  private historyRevision = 1;
+
+  constructor(
+    protected readonly server: GuestServer,
+    protected readonly project: GuestProject,
+  ) {}
+
+  get projectId(): string {
+    return this.project.id;
+  }
+  /** settles once the project is there */
+  get ready(): Promise<void> {
+    return this.project.ready;
+  }
+
+  async call<I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    options?: CallOptions,
+  ): Promise<MessageShape<O>> {
+    await this.project.ready;
+    const name = nameOf(method);
+    if (name === 'History.Read') return create(method.output, this.history() as unknown as MessageInitShape<O>);
+    const answer = await this.answer(name, method, request, options);
+    return name === 'Content.Read'
+      ? (this.marked(answer as unknown as Document) as unknown as MessageShape<O>)
+      : answer;
+  }
+  /* what a call is answered with, where it is not refused */
+  protected abstract answer<I extends DescMessage, O extends DescMessage>(
+    name: string,
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    options?: CallOptions,
+  ): Promise<MessageShape<O>>;
+  /* the program's answer */
+  protected asked<I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    options?: CallOptions,
+  ): Promise<MessageShape<O>> {
+    return this.server.backend.call(method, request, options);
+  }
+
+  watch(listener: (event: Event) => void): () => void {
+    this.watchers.add(listener);
+    this.unwatch ??= this.server.backend.watch(event => this.heard(event));
+    return () => void this.watchers.delete(listener);
+  }
+  /* what the program tells: the history of the project is not the guest's, and a document a guest only looks at is
+     told as not written */
+  private heard(event: Event): void {
+    if (event.projectId !== this.project.id || !this.project.id) return this.tell(event);
+    if (event.store === 'History') return;
+    if (event.store !== 'Content') return this.tell(event);
+    const changes = fromBinary(ContentChangesSchema, event.changes);
+    changes.written = changes.written.map(doc => this.marked(doc));
+    this.tellContent(changes, event.cause, event.user);
+  }
+  private tell(event: Event): void {
+    for (const watcher of [...this.watchers]) watcher(event);
+  }
+  private tellContent(
+    changes: MessageInitShape<typeof ContentChangesSchema> | ContentChanges,
+    cause = HOST,
+    user = '',
+  ) {
+    this.tell(
+      create(EventSchema, {
+        store: 'Content',
+        projectId: this.project.id,
+        revision: ++this.contentRevision,
+        cause,
+        user,
+        changes: toBinary(ContentChangesSchema, create(ContentChangesSchema, changes)),
+      }),
+    );
+  }
+  /* documents that read differently now, as when the host gave this guest another access */
+  protected stale(ids: readonly string[] | 'all'): void {
+    this.tellContent(ids === 'all' ? { allStale: true } : { stale: [...ids] });
+  }
+
+  /* whether a document is one the guest draws on */
+  protected abstract shared(itemId: string): boolean;
+  /* a document as this guest is shown it: one it only looks at is not written */
+  private marked(doc: Document): Document {
+    if (!this.looking || !this.shared(doc.itemId)) return doc;
+    const told = clone(DocumentSchema, doc);
+    told.readOnly = true;
+    told.editable = false;
+    told.notWritten = ONLY_LOOKED_AT;
+    /* a document is said to be not written only where it was read in a version */
+    told.version ||= `shared-${told.revision}`;
+    return told;
+  }
+
+  /* the labels of this guest's own Undo and Redo, as the host says them */
+  protected abstract labels(): { undo: string; redo: string };
+  protected tellHistory(): void {
+    this.historyRevision++;
+    this.tell(
+      create(EventSchema, {
+        store: 'History',
+        projectId: this.project.id,
+        revision: this.historyRevision,
+        cause: HOST,
+        user: '',
+        changes: toBinary(HistorySnapshotSchema, create(HistorySnapshotSchema, this.history())),
+      }),
+    );
+  }
+  private history() {
+    const { undo, redo } = this.labels();
+    return { revision: this.historyRevision, entries: [], undoLabel: undo, redoLabel: redo };
+  }
+
+  get state(): BackendState {
+    return this.server.backend.state;
+  }
+  onState(listener: (state: BackendState) => void): () => void {
+    return this.server.backend.onState(listener);
+  }
+  /** Forgets what was shared: nothing of it stays in the page once the guest left (FR-013). */
+  forget(): void {
+    void this.project.forget().finally(() => this.close());
+  }
+  close(): void {
+    this.unwatch?.();
+    this.unwatch = undefined;
+    this.server.backend.close();
+  }
+}
