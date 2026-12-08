@@ -6,7 +6,9 @@
    with a parser that is for Node, so the pages are read here, into the document the page tool is handed, and no page
    of the concept reads HTML. */
 import { build } from 'esbuild';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import * as fs from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
@@ -85,6 +87,45 @@ export { readSettings } from './src/service/disk/settings';`,
       await rm(outfile, { force: true });
     }
   })());
+
+/* The example archive (etalii.adp spec 109, src/service/examples-archive.ts): the examples as a git repository with
+   its remote beside it, as examples/history.yaml says their history, in one file a worker writes into its file
+   system. It is made in a folder of its own on this computer, which is taken away again; names, addresses and times
+   are the history's, so the same files give the same bytes. */
+export async function examplesArchive() {
+  const outfile = join('node_modules', '.cache', 'adp-hosted', `examples-archive-${process.pid}.mjs`);
+  await build({
+    stdin: {
+      contents: `export { pack } from './src/service/examples-archive';
+export { makeExamples, readHistory, REPOSITORY, REMOTES } from './src/service/examples-history';`,
+      resolveDir: '.',
+      loader: 'ts',
+    },
+    outfile,
+    bundle: true,
+    packages: 'external',
+    format: 'esm',
+    platform: 'node',
+    target: 'node22',
+    logLevel: 'warning',
+  });
+  const made = await mkdtemp(join(tmpdir(), 'plicea-examples-'));
+  try {
+    const { pack, makeExamples, readHistory, REPOSITORY, REMOTES } = await import(pathToFileURL(outfile).href);
+    const history = readHistory(
+      await readFile(join(examples, 'history.yaml'), 'utf8'),
+      JSON.parse(await readFile(join(examples, 'history.schema.json'), 'utf8')),
+    );
+    const files = new Map();
+    for (const path of await ownFiles(examples)) files.set(path, new Uint8Array(await readFile(join(examples, path))));
+    const at = made.replaceAll('\\', '/');
+    await makeExamples(fs, history, files, at);
+    return await pack(fs, [REPOSITORY, REMOTES], at);
+  } finally {
+    await rm(outfile, { force: true });
+    await rm(made, { recursive: true, force: true });
+  }
+}
 
 /* The elements among the files of the examples whose documents are the files of their folders (a web page), each as
    the document its tool is handed, by the id of the element. One that cannot be read stops the build with what is

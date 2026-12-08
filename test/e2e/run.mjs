@@ -1430,8 +1430,8 @@ const cardsAt = page =>
 const arrowsOf = page => page.locator('#cv-e path').evaluateAll(list => list.map(p => p.getAttribute('d')).join(' '));
 const near = (a, b, by = 1.5) => Math.abs(a[0] - b[0]) <= by && Math.abs(a[1] - b[1]) <= by;
 /* every card is where it was, moved by so much; but names the one that is not asked about */
-const allAt = (was, now, dx = 0, dy = 0, but = '') =>
-  Object.keys(was).every(name => name === but || near(now[name], [was[name][0] + dx, was[name][1] + dy]));
+const allAt = (was, now, dx = 0, dy = 0, ...but) =>
+  Object.keys(was).every(name => but.includes(name) || near(now[name], [was[name][0] + dx, was[name][1] + dy]));
 const rootCanvas = async page => {
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
@@ -1450,7 +1450,6 @@ await test('canvas: a card follows the pointer with its arrows while it is dragg
   await rootCanvas(page);
   const was = await cardsAt(page);
   const drawn = await arrowsOf(page);
-  const selected = await selectedRow(page);
   const [x, y] = was.Ontology;
   /* the cards are shown smaller than they are, so a card that keeps up with the pointer shows that the zoom is reckoned
      with */
@@ -1486,9 +1485,10 @@ await test('canvas: a card follows the pointer with its arrows while it is dragg
     near(left.Ontology, [x + 120, y + 8]) && allAt(was, left, 0, 0, 'Ontology'),
     `the card is not where it was let go: ${left.Ontology} for ${[x + 120, y + 8]}`,
   );
+  /* a card that is dragged is selected alone, as an object of a drawing is */
   assert(
-    (await selectedRow(page)) === selected && (await page.locator('#doc .card.on').count()) === 0,
-    'dragging a card selected it',
+    (await selectedRow(page)) === 'Ontology' && (await page.locator('#doc .card.on').count()) === 1,
+    'dragging a card did not select it alone',
   );
   /* another card that is clicked is selected, and the page that is drawn for that leaves the cards where they are */
   await page.mouse.click(left.Schemas[0] + 20, left.Schemas[1] + 12);
@@ -1615,7 +1615,52 @@ await test('canvas: Update shared layout makes the own layout of a person the sh
   assert((await pressed()) !== before, 'Animate Moving Between Levels of the View menu does not change the button');
 });
 
-await test('canvas: the plane moves with the pointer and zooms around it, and Fit shows every card again', async (context, errors) => {
+await test('canvas: Shift adds a card to what is selected, a frame drawn on the empty plane selects the cards it touches, a drag of a selected card moves all of them, and Escape selects none', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const was = await cardsAt(page);
+  const selectedCards = () =>
+    page.locator('#doc .card.on .ch b').evaluateAll(list => list.map(one => one.textContent.trim()).sort());
+  await page.mouse.click(was.Ontology[0] + 30, was.Ontology[1] + 12);
+  await page.locator('#doc .card.on .ch b:text-is("Ontology")').waitFor();
+  await page.keyboard.down('Shift');
+  await page.mouse.click(was.Schemas[0] + 30, was.Schemas[1] + 12);
+  await page.keyboard.up('Shift');
+  assert(
+    JSON.stringify(await selectedCards()) === JSON.stringify(['Ontology', 'Schemas']),
+    `Shift does not add a card to what is selected: ${await selectedCards()}`,
+  );
+  /* a drag of one of them moves both, and no other card */
+  await page.mouse.move(was.Ontology[0] + 30, was.Ontology[1] + 12);
+  await page.mouse.down();
+  await page.mouse.move(was.Ontology[0] + 70, was.Ontology[1] + 42, { steps: 4 });
+  await page.mouse.up();
+  await page.locator('#cv-reset').waitFor();
+  const moved = await cardsAt(page);
+  assert(
+    near(moved.Ontology, [was.Ontology[0] + 40, was.Ontology[1] + 30]) &&
+      near(moved.Schemas, [was.Schemas[0] + 40, was.Schemas[1] + 30]) &&
+      allAt(was, moved, 0, 0, 'Ontology', 'Schemas'),
+    'a drag of a selected card does not move every selected card, and only those',
+  );
+  /* a frame from the empty plane over every card selects them all, a click there selects none */
+  const cv = await page.locator('#doc .cv').boundingBox();
+  await page.keyboard.press('Escape');
+  await page.mouse.move(cv.x + 4, cv.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(cv.x + cv.width - 4, cv.y + cv.height - 4, { steps: 5 });
+  assert((await page.locator('#doc .cv .sel-band').count()) === 1, 'no frame shows while it is drawn');
+  await page.mouse.up();
+  assert(
+    (await selectedCards()).length === Object.keys(was).length,
+    `the frame does not select every card it touches: ${await selectedCards()}`,
+  );
+  assert(allAt(moved, await cardsAt(page)), 'drawing a frame moved the plane or a card');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('#doc .card.on'));
+});
+
+await test('canvas: the plane moves with the middle button and zooms around the pointer, and Fit shows every card again', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
   const was = await cardsAt(page);
@@ -1624,11 +1669,11 @@ await test('canvas: the plane moves with the pointer and zooms around it, and Fi
   const px = cv.x + 8;
   const py = cv.y + cv.height / 2;
   await page.mouse.move(px, py);
-  await page.mouse.down();
+  await page.mouse.down({ button: 'middle' });
   await page.mouse.move(px + 40, py + 25, { steps: 3 });
   assert((await page.locator('#doc .cv.pan').count()) === 1, 'the plane does not show that it is being moved');
   assert(allAt(was, await cardsAt(page), 40, 25), 'the cards do not move with the plane');
-  await page.mouse.up();
+  await page.mouse.up({ button: 'middle' });
   const moved = await cardsAt(page);
   assert(
     (await page.locator('#doc .cv.pan').count()) === 0 &&
@@ -7339,6 +7384,184 @@ await test('walk on a clone: every step works but the ones the clone refuses for
 });
 await test('relay: the pages on another backend ask nothing of a relay', async (context, errors) => {
   await noRelay(context, site.url, one => newPage(one, errors), await standing());
+});
+
+/* what a diagram has selected, by the names of its elements, and the middle of an element by its place */
+const selectedIn = page =>
+  page.locator('#doc .dg [data-el].on').evaluateAll(list => list.map(one => one.textContent.trim()).sort());
+const middleOfEl = async locator => {
+  const box = await locator.boundingBox();
+  return [box.x + box.width / 2, box.y + box.height / 2];
+};
+
+await test('diagrams: the causal loop diagram has Select and Relation; Relation draws the arrow of a cause between two variables, whose ends lead it elsewhere, and Select selects with Shift and a frame, moves what is selected and deletes it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Data quality dynamics').dblclick();
+  await page.locator('#doc .km-loops').waitFor();
+  const variables = page.locator('#doc .km-loops .kn');
+  const arrows = () => page.locator('#doc .km-loops path.hit').count();
+  const toolbox = page.locator('[data-panel="toolbox"]');
+  if (await toolbox.isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  /* the Toolbox offers both ways, Relation chosen there; a drag from one variable to another draws an arrow */
+  await toolbox.locator('button, [data-id]', { hasText: 'Relation' }).first().click();
+  await page.locator('#doc .km-loops.relating').waitFor();
+  const before = await arrows();
+  const [ax, ay] = await middleOfEl(variables.nth(0));
+  const [bx, by] = await middleOfEl(variables.nth(3));
+  await page.mouse.move(ax, ay);
+  await page.mouse.down();
+  await page.mouse.move((ax + bx) / 2, (ay + by) / 2, { steps: 4 });
+  assert(
+    (await page.locator('#doc .km-loops path.band').count()) === 1,
+    'no arrow follows the pointer while it is drawn',
+  );
+  await page.mouse.move(bx, by, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForFunction(n => document.querySelectorAll('#doc .km-loops path.hit').length === n + 1, before);
+  await page.locator('#doc .km-loops .cv-end[data-end="to"]').waitFor();
+  assert(
+    (await page.locator('#p-name, [data-panel="properties"]').first().innerText()).includes('Cause'),
+    'the Properties do not show the new cause',
+  );
+  /* its end is led to another variable */
+  const [ex, ey] = await middleOfEl(page.locator('#doc .km-loops .cv-end[data-end="to"]'));
+  const [cx, cy] = await middleOfEl(variables.nth(5));
+  await page.mouse.move(ex, ey);
+  await page.mouse.down();
+  await page.mouse.move(cx, cy, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  assert((await arrows()) === before + 1, 'leading an end elsewhere did not keep one arrow');
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(n => document.querySelectorAll('#doc .km-loops path.hit').length === n, before);
+  /* Select: Shift adds a variable, a drag moves both, a frame selects everything, Delete takes what is selected away */
+  await page.keyboard.press('v');
+  await page.locator('#doc .km-loops.relating').waitFor({ state: 'detached' });
+  await variables.nth(0).click();
+  await variables.nth(2).click({ modifiers: ['Shift'] });
+  assert((await selectedIn(page)).length === 2, `Shift does not add to what is selected: ${await selectedIn(page)}`);
+  const was = [
+    await variables.nth(0).boundingBox(),
+    await variables.nth(2).boundingBox(),
+    await variables.nth(1).boundingBox(),
+  ];
+  const [sx, sy] = await middleOfEl(variables.nth(0));
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  await page.mouse.move(sx + 40, sy + 30, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const now = [
+    await variables.nth(0).boundingBox(),
+    await variables.nth(2).boundingBox(),
+    await variables.nth(1).boundingBox(),
+  ];
+  assert(
+    now.slice(0, 2).every((box, i) => Math.abs(box.x - was[i].x - 40) < 2 && Math.abs(box.y - was[i].y - 30) < 2) &&
+      Math.abs(now[2].x - was[2].x) < 2,
+    'a drag of a selected variable does not move every selected one, and only those',
+  );
+  const room = await page.locator('#doc .surf').boundingBox();
+  await page.mouse.move(room.x + 6, room.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(room.x + room.width - 6, room.y + room.height - 6, { steps: 5 });
+  assert((await page.locator('#doc .surf .sel-band').count()) === 1, 'no frame shows while it is drawn');
+  await page.mouse.up();
+  const all = await page.locator('#doc .km-loops [data-el]').count();
+  assert(
+    (await selectedIn(page)).length === all,
+    `the frame does not select everything it touches: ${(await selectedIn(page)).length} of ${all}`,
+  );
+  await page.keyboard.press('Escape');
+  assert((await selectedIn(page)).length === 0, 'Escape does not select nothing');
+  await variables.nth(0).click();
+  await variables.nth(1).click({ modifiers: ['Shift'] });
+  const left = await variables.count();
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(n => document.querySelectorAll('#doc .km-loops .kn').length === n - 2, left);
+});
+
+await test('diagrams: the Wardley map, the timeline, the technology radar and the hype cycle graph select as a drawing does: Shift adds, a frame selects what it touches, a drag moves what is selected, and Delete takes it away', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page);
+  for (const name of ['Charging value chain', 'Rollout roadmap', 'Global technology radar', 'Technology hype cycle']) {
+    await row(page, name).dblclick();
+    await page.locator('#doc .dg [data-el]').first().waitFor();
+    const elements = page.locator('#doc .dg [data-el]');
+    const count = await elements.count();
+    /* two elements that show whole in the room, of a diagram that may be larger than its room */
+    const room = await page.locator('#doc .surf').boundingBox();
+    const [first, second] = await elements.evaluateAll(
+      (list, box) =>
+        list.flatMap((one, i) => {
+          const at = one.getBoundingClientRect();
+          return at.left >= box.x &&
+            at.left + 20 <= box.x + box.width - 120 &&
+            at.top >= box.y + 40 &&
+            at.bottom <= box.y + box.height - 60
+            ? [i]
+            : [];
+        }),
+      room,
+    );
+    assert(second !== undefined, `${name}: fewer than two elements show whole`);
+    await elements.nth(first).click({ position: { x: 8, y: 8 } });
+    await elements.nth(second).click({ position: { x: 8, y: 8 }, modifiers: ['Shift'] });
+    assert((await selectedIn(page)).length === 2, `${name}: Shift does not add to what is selected`);
+    assert(
+      (await page.locator('[data-panel="properties"]').innerText()).includes('2 selected'),
+      `${name}: the Properties do not say that two are selected`,
+    );
+    /* a drag of one of them moves both further along */
+    const was = [(await elements.nth(first).boundingBox()).x, (await elements.nth(second).boundingBox()).x];
+    const at = await elements.nth(first).boundingBox();
+    const [x, y] = [at.x + 8, at.y + 8];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 70, y, { steps: 5 });
+    await page.mouse.up();
+    await page
+      .waitForFunction(
+        ([one, two, i, j]) => {
+          const list = document.querySelectorAll('#doc .dg [data-el]');
+          return list[i].getBoundingClientRect().x > one + 10 && list[j].getBoundingClientRect().x > two + 10;
+        },
+        [...was, first, second],
+      )
+      .catch(async () => {
+        const now = [(await elements.nth(first).boundingBox()).x, (await elements.nth(second).boundingBox()).x];
+        assert(false, `${name}: a drag of a selected element does not move both: ${was} to ${now}`);
+      });
+    assert((await selectedIn(page)).length === 2, `${name}: moving what is selected changed what is selected`);
+    /* Delete takes what is selected away */
+    await page.keyboard.press('Delete');
+    await page
+      .waitForFunction(n => document.querySelectorAll('#doc .dg [data-el]').length === n - 2, count)
+      .catch(async () =>
+        assert(false, `${name}: Delete does not take two away: ${await elements.count()} of ${count} are left`),
+      );
+    /* from the empty top right corner of the room to its bottom left */
+    await page.mouse.move(room.x + room.width - 4, room.y + 4);
+    await page.mouse.down();
+    await page.mouse.move(room.x + 4, room.y + room.height - 4, { steps: 5 });
+    await page.mouse.up();
+    /* every element that shows in the room, of a diagram that may be larger than its room */
+    const shows = await elements.evaluateAll((list, box) => {
+      return list.filter(one => {
+        const at = one.getBoundingClientRect();
+        return at.right >= box.x && at.left <= box.x + box.width && at.bottom >= box.y && at.top <= box.y + box.height;
+      }).length;
+    }, room);
+    assert(
+      (await selectedIn(page)).length === shows && shows >= 2,
+      `${name}: the frame does not select every element it touches: ${(await selectedIn(page)).length} of ${shows}`,
+    );
+    await page.keyboard.press('Escape');
+    assert((await selectedIn(page)).length === 0, `${name}: Escape does not select nothing`);
+  }
 });
 
 await stand?.close();

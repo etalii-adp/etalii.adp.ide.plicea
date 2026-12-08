@@ -95,3 +95,33 @@ export async function writeConflict(
   out.set(sha1(out.subarray(0, size)), size);
   await fs.promises.writeFile(`${gitdir}/index`, out);
 }
+
+/* The index of files that are all as they were committed, written whole: every entry with its mode, its size and
+   the id of its content, and no time or number of the file system, so the same files give the same bytes wherever
+   it is written. git and the browser's git compare a file's content where its times say nothing. */
+export async function writeIndex(
+  fs: RunnerFs,
+  gitdir: string,
+  files: Array<{ path: string; mode: number; oid: string; size: number }>,
+): Promise<void> {
+  const ordered = files
+    .map(file => ({ ...file, named: encoder.encode(file.path) }))
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const size = 12 + ordered.reduce((sum, file) => sum + ((62 + file.named.length + 8) & ~7), 0);
+  const out = new Uint8Array(size + 20);
+  const view = new DataView(out.buffer);
+  out.set(encoder.encode('DIRC'), 0);
+  view.setUint32(4, 2);
+  view.setUint32(8, ordered.length);
+  let at = 12;
+  for (const file of ordered) {
+    view.setUint32(at + 24, file.mode);
+    view.setUint32(at + 36, file.size);
+    for (let n = 0; n < 20; n++) out[at + 40 + n] = parseInt(file.oid.slice(2 * n, 2 * n + 2), 16);
+    view.setUint16(at + 60, Math.min(file.named.length, 0xfff));
+    out.set(file.named, at + 62);
+    at += (62 + file.named.length + 8) & ~7;
+  }
+  out.set(sha1(out.subarray(0, size)), size);
+  await fs.promises.writeFile(`${gitdir}/index`, out);
+}

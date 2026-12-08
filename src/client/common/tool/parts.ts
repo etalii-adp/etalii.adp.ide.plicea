@@ -67,6 +67,9 @@ export interface Shown<T> {
   locked: boolean;
   change: Change<T>;
   up: (() => void) | undefined;
+  /* the way to work that is chosen, where the tool offers ways (Select, Relation), and how another is chosen */
+  way?: string;
+  choose?: (way: string) => void;
 }
 /* Changes the document of the tool. Afterwards the tool shows it as it is now, and marks an element: the one that is
    named, or that pick answers once the change is made, none for '', and the one that was marked when nothing is
