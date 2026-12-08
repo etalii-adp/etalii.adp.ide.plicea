@@ -2165,8 +2165,6 @@ await test('git: a commit of the log is selected by itself and shows its message
   const DEDUPE = 'Add dedupe step to the meter readings pipeline';
   const dedupe = await hashOf(DEDUPE);
   const bind = await hashOf('Bind outage table to the Grid topology ontology');
-  /* one that is behind what is checked out */
-  const older = await hashOf('Model the asset hierarchy in the ontology');
   const ITEMS = ['Meter readings to Bronze'];
   const FILES = [
     'ingestion/pipelines/meter-readings-to-bronze/.adp',
@@ -2231,12 +2229,6 @@ await test('git: a commit of the log is selected by itself and shows its message
     ],
     'the log after a cherry-pick',
   );
-  /* a commit that is behind what is checked out has nothing to apply, and one that is not has nothing to take back */
-  await from(older, 'Cherry-Pick');
-  await said(`${older} is behind what is checked out already: there is nothing to apply.`);
-  await from(bind, 'Revert Commit');
-  await said(`${bind} is not behind what is checked out: there is nothing to take back.`);
-  equal(await page.locator('#g-rows .g-row').count(), 18, 'the commits after two that were refused');
   /* "Revert Commit": a commit that takes the change back */
   await from(dedupe, 'Revert Commit');
   await said(`Revert successful: ${dedupe} ${DEDUPE}`);

@@ -26,23 +26,8 @@ export function serveHistory(context: GitContext): void {
         notInTheMiddle(before, how === 'cherry-pick' ? 'a commit is cherry-picked' : 'a commit is reverted');
         const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
         if (conflicted) throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it first.`);
-        const { commit, files, branches } = await commitAt(opened, request.hash);
+        const { commit, files } = await commitAt(opened, request.hash);
         const subject = commit.message.split('\n', 1)[0];
-        /* a commit the branch that is checked out has already applies nothing, and one it has not takes nothing back:
-           said before git is asked, which would stop in the middle of an empty commit */
-        if (before.branch) {
-          const behind = branches.includes(before.branch);
-          if (how === 'cherry-pick' && behind)
-            throw new Refused(
-              'invalid',
-              `${commit.short} is behind what is checked out already: there is nothing to apply.`,
-            );
-          if (how === 'revert' && !behind)
-            throw new Refused(
-              'invalid',
-              `${commit.short} is not behind what is checked out: there is nothing to take back.`,
-            );
-        }
         const { names, touched, back, told } = await changesAside(
           opened,
           account,

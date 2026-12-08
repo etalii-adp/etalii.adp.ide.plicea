@@ -74,11 +74,6 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
     equal(await subjects(), told('-n', '100'), 'the first screen of the log');
     await expand(page, 'Large');
     await row(page, LEVEL).waitFor();
-    /* a project opens for the first time with its levels open: the folder is closed first, to be opened again */
-    if ((await row(page, LEVEL).locator('.tw.open').count()) > 0) {
-      await row(page, LEVEL).locator('.tw').click();
-      await row(page, nameOf(1)).waitFor({ state: 'detached' });
-    }
     /* the folder opens: its first files show, and of ten thousand rows only the ones near the screen are drawn */
     await within('opening the folder', async () => {
       await row(page, LEVEL).locator('.tw').click();

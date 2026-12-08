@@ -74,7 +74,7 @@ export function serveOthers(workspace: Workspace, opensOnLevel = false): void {
 export const windowFileOf = (workspace: Workspace, accountId: string, projectId: string): string =>
   join(workspace.folders.data, 'accounts', accountId, 'projects', projectId, 'window.yaml');
 
-/* the window of a project a person opens for the first time: the project selected and showing, with its levels open,
+/* the window of a project a person opens for the first time: the project selected and showing, with its root open,
    as a project opens in a JetBrains IDE; or its first level showing, where that is what the project is for. A project
    that has every item the named window has a tab of opens as that window (shared.ts, parts.firstWindow). */
 async function firstWindowOf(opened: Opened, onLevel: boolean, named?: NamedWindow) {
@@ -105,9 +105,11 @@ async function firstWindowOf(opened: Opened, onLevel: boolean, named?: NamedWind
       ? children.find(child => child.found.name === BRIEF && disk.kind(child)?.name === BRIEF_KIND)
       : undefined;
   return create(WorkbenchSnapshotSchema, {
-    selectedId: shown.id,
+    /* the root is what is selected, so a click on the level that shows selects it rather than closing it */
+    selectedId: disk.root.id,
     documentId: shown.id,
     tabIds: brief ? [shown.id, brief.id] : [shown.id],
-    expandedIds: [disk.root.id, ...levels.map(level => level.id)],
+    /* the root open; where the window opens on a level, its levels too, as the administration portal shows its users */
+    expandedIds: onLevel ? [disk.root.id, ...levels.map(level => level.id)] : [disk.root.id],
   });
 }

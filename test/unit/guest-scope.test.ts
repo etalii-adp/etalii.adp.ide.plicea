@@ -112,12 +112,23 @@ test('a document is there once the host sent it, what the host sends later shows
     changes.map(change => [change.doc, change.label]),
     [[SKETCH, 'Change']],
   );
-  /* Undo is the host's, of the document that shows: the area, which opens */
+  /* Undo is the host's, of the document this guest changed last while the one that shows showed: the drawing, while
+     the area, which opens, shows; once that has no step left, of the area itself */
   backend.told(SKETCH, { undo: 'Delete shape', redo: '' });
   backend.told(AREA, { undo: 'Move', redo: '' });
-  await until(() => project.history.undoLabel === 'Move', 'the label of Undo is not the host’s');
+  await until(() => project.history.undoLabel === 'Delete shape', 'the label of Undo is not the host’s');
   await project.history.undo();
-  assert.deepEqual(undos, [[false, AREA]]);
+  assert.deepEqual(undos, [[false, SKETCH]]);
+  backend.told(SKETCH, { undo: '', redo: 'Delete shape' });
+  await until(
+    () => project.history.undoLabel === 'Move',
+    'the label of Undo is not the area’s once the drawing has none',
+  );
+  await project.history.undo();
+  assert.deepEqual(undos, [
+    [false, SKETCH],
+    [false, AREA],
+  ]);
 });
 
 test('the canvas of a level is the host’s; a card the guest moves, an arrow and a note go to the host as the canvas after them', async () => {

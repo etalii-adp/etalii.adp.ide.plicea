@@ -340,12 +340,9 @@ test('the window’s state is a person’s own, kept per project in the data fol
   const before = { moments: await moments(folder), status: git('status', '--porcelain', '--ignored') };
   const { workspace, home, page, projectId, close } = await opened(folder);
   const read = (from: Page) => from.wire.call(Workbench.method.read, { projectId });
-  /* a window nobody kept yet opens on the project, its levels expanded under it */
+  /* a window nobody kept yet opens on the project, which is open */
   const first = await read(page);
-  assert.deepEqual(
-    [first.selectedId, first.tabIds, first.expandedIds],
-    ['root0000', ['root0000'], ['root0000', 'docs0000']],
-  );
+  assert.deepEqual([first.selectedId, first.tabIds, first.expandedIds], ['root0000', ['root0000'], ['root0000']]);
   await page.wire.call(Workbench.method.write, {
     projectId,
     workbench: {
