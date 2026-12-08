@@ -26,6 +26,7 @@ import {
   viewOf,
   wayOf,
 } from './scribbles-walk.mjs';
+import { quiet } from './page.mjs';
 
 /* where the label is clicked, the box of the memo that is drawn, where a memo is clicked, where the shape is let go
    and where the line that is on no shape is drawn: places of the drawing that are in sight in the smallest window a
@@ -578,6 +579,7 @@ export async function writes(page, { read } = {}) {
 
   /* ---- a shape carries a text of its own, typed after a double click, which goes where it goes (FR-035) ---- */
   await panel(page, 'toolbox');
+  await quiet(page);
   await page.locator('#tx-q').fill('Rectangle');
   const entry = page.locator('#toolbox [data-entry="shape:basic/rectangle"]');
   await entry.scrollIntoViewIfNeeded();

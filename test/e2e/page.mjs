@@ -24,6 +24,13 @@ export const errorsTo = (page, list, quiet = /Failed to load resource/) => {
     if (m.type() === 'error' && !quiet.test(m.text())) list.push('console error: ' + m.text());
   });
 };
+/* until no call to the storage is on its way and its worker is done with its files: what it tells afterwards draws
+   parts of the page again, which a gesture that is under way would lose */
+export const quiet = page =>
+  page.waitForFunction(() => {
+    const root = document.documentElement;
+    return !root.hasAttribute('data-storage-waiting') && !root.hasAttribute('data-storage-working');
+  });
 /* the row of the Explorer that has a name */
 export const row = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).first();
 /* opens a row by its twisty, unless it is open */
