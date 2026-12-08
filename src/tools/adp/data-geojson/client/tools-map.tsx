@@ -1,12 +1,40 @@
 /* What a map looks like: the tiles of OpenStreetMap, in the colours of the application, and over them the features of
    its layers, an area as its outline, a line as a line and a point as a dot, each in the colour of its layer. The map
    is dragged to another place and zoomed with the wheel around the pointer, by a double click and with its buttons.
-   The map view draws its layers with it, and GeoJSON data its features. */
+   The map view draws its layers with it, and GeoJSON data its features. Where features can be changed, the ways of the
+   Toolbox draw new ones on it, and move and reshape the one that is selected (tools-draw.ts). */
 import type { ComponentChildren, VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { GeoFeature, Position } from '../tools-document';
+import type { GeoFeature, Geometry, Position } from '../tools-document';
 import { boxOf, fit, namedAt, nameOf, standInsFor, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './tools-geo';
-import { drag, ZoomBar, type DeepReadonly } from '../../../../client/common/tool/kit';
+import {
+  drag,
+  follow,
+  idsOf,
+  pickedOf,
+  SELECT,
+  still,
+  toggled,
+  ZoomBar,
+  type DeepReadonly,
+} from '../../../../client/common/tool/kit';
+import {
+  AREA,
+  betweenOf,
+  drawn as drawnOf,
+  ERASE,
+  isDrawing,
+  LEAST,
+  LINE,
+  moved,
+  POINT,
+  ringsOf,
+  rounded,
+  withCorner,
+  withNewCorner,
+  withoutCorner,
+  type Corner,
+} from './tools-draw';
 
 type Feature = DeepReadonly<GeoFeature>;
 
@@ -46,11 +74,34 @@ export interface DrawnLayer {
   faded?: ReadonlySet<string>;
 }
 
+/* What a map that changes its features is told: the way of the Toolbox that is chosen, whether the features of a layer
+   can be changed (by its key), and what is done with a drawing that is finished, with a feature that was moved or
+   reshaped (by what it is called as an element) and with one that is clicked to be taken away. */
+export interface MapEdit {
+  way: string;
+  can: (layer: string) => boolean;
+  draw: (geometry: Geometry) => void;
+  reshape: (element: string, geometry: Geometry) => void;
+  erase: (element: string) => void;
+}
+/* how near, in pixels, a click is to a place of a drawing to be that place again */
+const NEAR = 8;
+/* the click that follows letting go is not one on what is under the pointer */
+const swallowClick = (): void => {
+  const swallow = (event: Event): void => {
+    event.stopPropagation();
+    event.preventDefault();
+  };
+  addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => removeEventListener('click', swallow, true), 0);
+};
+
 /* The map. layers are drawn the first over the others. where is where the map is, null for a map that shows
    everything it has; move is told where a person took it, and null when it should show everything again. picked is
    the feature that is marked, as its layer's key and its id, and pick is told the one that is clicked. What is handed
    in as children is drawn over the map, as the box of the layers is; clear is how wide that is at the right of the
-   map, which a map that shows everything keeps free. */
+   map, which a map that shows everything keeps free. edit is what changes the features, where they can be; several
+   says that Shift-click selects more than one. */
 export const MapPlane = ({
   layers,
   where,
@@ -58,6 +109,8 @@ export const MapPlane = ({
   picked,
   pick,
   clear = 0,
+  edit,
+  several = false,
   children,
 }: {
   layers: readonly DrawnLayer[];
@@ -66,6 +119,8 @@ export const MapPlane = ({
   picked: string;
   pick: (element: string) => void;
   clear?: number;
+  edit?: MapEdit;
+  several?: boolean;
   children?: ComponentChildren;
 }): VNode => {
   const room = useRef<HTMLDivElement>(null);
@@ -88,6 +143,17 @@ export const MapPlane = ({
     },
     [],
   );
+  /* the places of a line or an area that is being drawn, and where the pointer is meanwhile */
+  const [sketch, sketched] = useState<Position[]>([]);
+  const [pointer, hover] = useState<Position | null>(null);
+  /* a feature as it is dragged, by what it is called as an element, drawn in the place of what it is */
+  const [live, show] = useState<{ element: string; geometry: Geometry; of: Feature } | null>(null);
+  const way = edit?.way ?? SELECT;
+  /* another way stops what was being drawn */
+  useLayoutEffect(() => {
+    sketched([]);
+    hover(null);
+  }, [way]);
   const [size, measure] = useState<{ width: number; height: number } | null>(null);
   useLayoutEffect(() => {
     const element = room.current;
@@ -190,24 +256,202 @@ export const MapPlane = ({
     const box = room.current?.getBoundingClientRect();
     return [event.clientX - (box?.left ?? 0), event.clientY - (box?.top ?? 0)];
   };
+  /* the place under the pointer */
+  const placeOf = (event: MouseEvent): Position => {
+    const [x, y] = within(event);
+    return rounded(toPlace(left + x, top + y, shown?.zoom ?? 0));
+  };
+  /* where the map is stays where it is while its features change, rather than fitting them again */
+  const keep = (): void => {
+    if (!where && shown) move(shown);
+  };
+
+  /* drawing: a click puts a point, or a place of a line or an area, which is finished on its last place, an area also
+     on its first */
+  const drawing = isDrawing(way) && !!edit;
+  const finish = (places: readonly Position[] = sketch): void => {
+    if (!edit || (way !== LINE && way !== AREA)) return;
+    const geometry = drawnOf(way, places);
+    sketched([]);
+    hover(null);
+    if (!geometry) return;
+    keep();
+    edit.draw(geometry);
+  };
+  const near = (a: Readonly<Position>, b: Readonly<Position>): boolean => {
+    const [p, q] = [point(a), point(b)];
+    return Math.hypot(p.x - q.x, p.y - q.y) <= NEAR;
+  };
+  const drawAt = (event: MouseEvent): void => {
+    if (!edit || !shown) return;
+    const place = placeOf(event);
+    if (way === POINT) {
+      keep();
+      edit.draw({ type: 'Point', coordinates: place });
+      return;
+    }
+    if (way !== LINE && way !== AREA) return;
+    if (way === AREA && sketch.length >= LEAST[AREA] && near(place, sketch[0])) return finish();
+    if (sketch.length >= LEAST[way] && near(place, sketch[sketch.length - 1])) return finish();
+    sketched([...sketch, place]);
+  };
+  /* the keys while a line or an area is being drawn: Enter finishes it, Backspace takes its last place back and Escape
+     stops it */
+  useLayoutEffect(() => {
+    if (!sketch.length) return;
+    const key = (event: KeyboardEvent): void => {
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))
+        return;
+      if (event.key === 'Enter') finish();
+      else if (event.key === 'Escape') {
+        sketched([]);
+        hover(null);
+      } else if (event.key === 'Backspace') sketched(sketch.slice(0, -1));
+      else return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  });
+
+  /* Dragging a feature that can be changed, or a corner of it: the feature is drawn where the pointer has it, and what
+     it is once let go is what it becomes. A press that does not move is a click. */
+  const dragging = (
+    event: PointerEvent,
+    element: string,
+    of: Feature,
+    to: (dx: number, dy: number, at: Position) => Geometry | null,
+  ): void => {
+    if (event.button || !edit) return;
+    event.stopPropagation();
+    let made: Geometry | null = null;
+    follow(event, event.currentTarget as HTMLElement, {
+      move: (dx, dy, at) => {
+        if (!made && still(dx, dy)) return;
+        made = to(dx, dy, placeOf(at));
+        if (made) show({ element, geometry: made, of });
+      },
+      up: () => {
+        const geometry = made;
+        if (!geometry) return;
+        swallowClick();
+        keep();
+        /* the feature is drawn as it was dragged until the document has it anew */
+        edit.reshape(element, geometry);
+      },
+      cancel: () => show(null),
+    });
+  };
   /* how a feature is told apart: what it is called as an element, whether it is marked or not what is looked for,
      and what a click on it asks for */
   const mark = (
     layer: DrawnLayer,
     feature: Feature,
-  ): { state: string; is: { 'data-el': string; onClick: () => void } } => {
-    const element = `${layer.key}.${feature.id}`;
-    return {
-      state: (picked === element ? ' on' : '') + (layer.faded?.has(feature.id) ? ' faded' : ''),
-      is: { 'data-el': element, onClick: () => pick(element) },
+  ): {
+    state: string;
+    is: {
+      'data-el': string;
+      onClick: (event: MouseEvent) => void;
+      onPointerDown?: (event: PointerEvent) => void;
     };
+  } => {
+    const element = `${layer.key}.${feature.id}`;
+    const changes = !!edit && edit.can(layer.key);
+    return {
+      state: (ids.includes(element) ? ' on' : '') + (layer.faded?.has(feature.id) ? ' faded' : ''),
+      is: {
+        'data-el': element,
+        onClick: event => {
+          if (way === ERASE && changes) edit.erase(element);
+          else if (several && event.shiftKey) pick(pickedOf(toggled(ids, element)));
+          else pick(element);
+        },
+        ...(changes && way === SELECT
+          ? {
+              onPointerDown: (event: PointerEvent) =>
+                dragging(event, element, feature, (dx, dy) =>
+                  moved(feature.geometry as Geometry, dx, dy, shown?.zoom ?? 0),
+                ),
+            }
+          : {}),
+      },
+    };
+  };
+  /* what is selected, and a feature as it is drawn: where it is dragged, there */
+  const ids = idsOf(picked);
+  const isLive = (element: string, feature: Feature): boolean => live?.element === element && live.of === feature;
+  const drawnFeature = (layer: DrawnLayer, feature: Feature): Feature =>
+    live && isLive(`${layer.key}.${feature.id}`, feature)
+      ? { ...feature, geometry: live.geometry as Feature['geometry'] }
+      : feature;
+  /* the one feature that is selected, where it can be reshaped: a line or an area of a layer that can be changed */
+  const shaped = (() => {
+    if (!edit || way !== SELECT || ids.length !== 1) return null;
+    for (const layer of layers) {
+      if (!ids[0].startsWith(`${layer.key}.`) || !edit.can(layer.key)) continue;
+      const feature = layer.features.find(one => `${layer.key}.${one.id}` === ids[0]);
+      if (feature && feature.geometry.type !== 'Point') return { element: ids[0], feature };
+    }
+    return null;
+  })();
+  /* The corners of the line or area that is selected, each dragged to put it somewhere else and double-clicked to take
+     it away, and between two corners a dot that is dragged to put a corner in there. */
+  const handles = (element: string, feature: Feature): VNode => {
+    const geometry = feature.geometry as Geometry;
+    const shownAs = (live && isLive(element, feature) ? live.geometry : geometry) as Geometry;
+    const corner = (place: Readonly<Position>, at: Corner): VNode => {
+      const { x, y } = point(place);
+      return (
+        <span
+          key={`c${at.ring}.${at.at}`}
+          class="gm-handle"
+          data-corner={`${at.ring}.${at.at}`}
+          title="Drag to move this place; double-click to take it away"
+          style={`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`}
+          onPointerDown={event => dragging(event, element, feature, (_dx, _dy, to) => withCorner(geometry, at, to))}
+          onDblClick={event => {
+            event.stopPropagation();
+            const fewer = withoutCorner(geometry, at);
+            if (fewer && edit) {
+              keep();
+              edit.reshape(element, fewer);
+            }
+          }}
+        />
+      );
+    };
+    return (
+      <>
+        {betweenOf(shownAs).map(({ after, at }) => {
+          const { x, y } = point(at);
+          return (
+            <span
+              key={`m${after.ring}.${after.at}`}
+              class="gm-handle gm-between"
+              data-between={`${after.ring}.${after.at}`}
+              title="Drag to add a place here"
+              style={`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`}
+              onPointerDown={event =>
+                dragging(event, element, feature, (_dx, _dy, to) => withNewCorner(geometry, after, to))
+              }
+            />
+          );
+        })}
+        {ringsOf(shownAs).flatMap((ring, index) => ring.map((place, at) => corner(place, { ring: index, at })))}
+      </>
+    );
   };
   /* the first layer is drawn last, over the others */
   const drawn = [...layers].reverse();
   return (
     <div
-      class="gm-map"
+      class={'gm-map' + (drawing ? ' drawing' : '') + (way === ERASE && edit ? ' erasing' : '')}
       ref={room}
+      tabIndex={edit ? 0 : undefined}
+      onPointerMove={event => {
+        if (sketch.length) hover(placeOf(event));
+      }}
       onWheel={event => {
         event.preventDefault();
         if (event.timeStamp - wheeled.current < WHEEL_PACE || !event.deltaY) return;
@@ -215,7 +459,12 @@ export const MapPlane = ({
         zoom(event.deltaY < 0 ? WHEEL_STEP : -WHEEL_STEP, ...within(event));
       }}
       onDblClick={event => {
-        if (!(event.target as Element).closest('.gm-over')) zoom(1, ...within(event));
+        if ((event.target as Element).closest('.gm-over, .gm-handle')) return;
+        if (drawing) {
+          if (way !== POINT) finish();
+          return;
+        }
+        zoom(1, ...within(event));
       }}
     >
       {shown && size ? (
@@ -224,11 +473,15 @@ export const MapPlane = ({
           onPointerDown={event =>
             drag(event, (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }))
           }
+          onClick={event => {
+            if (drawing) drawAt(event);
+          }}
         >
           <div class="gm-tiles">{drawnTiles.sort(byKey).map(image)}</div>
           <svg class="gm-shapes" width={size.width} height={size.height}>
             {drawn.flatMap(layer =>
-              layer.features.map(feature => {
+              layer.features.map(one => {
+                const feature = drawnFeature(layer, one);
                 const { geometry } = feature;
                 if (geometry.type === 'Point') return '';
                 const { state, is } = mark(layer, feature);
@@ -247,12 +500,31 @@ export const MapPlane = ({
                 );
               }),
             )}
+            {sketch.length ? (
+              <g class="gm-sketch">
+                <path
+                  d={
+                    path(pointer ? [...sketch, pointer] : sketch) +
+                    (way === AREA && sketch.length > 1
+                      ? `L${point(sketch[0]).x.toFixed(1)} ${point(sketch[0]).y.toFixed(1)}`
+                      : '')
+                  }
+                />
+                {sketch.map((place, at) => {
+                  const { x, y } = point(place);
+                  return <circle key={at} cx={x.toFixed(1)} cy={y.toFixed(1)} r={at ? 3.5 : 5} />;
+                })}
+              </g>
+            ) : (
+              ''
+            )}
           </svg>
           {drawn.flatMap(layer =>
-            layer.features.map(feature => {
+            layer.features.map(one => {
+              const feature = drawnFeature(layer, one);
               const { geometry } = feature;
               const { state, is } = mark(layer, feature);
-              const named = layer.labels || picked === is['data-el'];
+              const named = layer.labels || ids.includes(is['data-el']);
               if (geometry.type !== 'Point') {
                 const at = point(namedAt(feature));
                 return named ? (
@@ -282,6 +554,7 @@ export const MapPlane = ({
               );
             }),
           )}
+          {shaped ? handles(shaped.element, shaped.feature) : ''}
         </div>
       ) : (
         ''

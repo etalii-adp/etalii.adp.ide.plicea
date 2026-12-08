@@ -1,31 +1,51 @@
 /* What the designer of GeoJSON data looks like: its features as a table or on a map, as the row of views says, with
    the search of them beside the breadcrumbs. A feature that is clicked shows in the Properties, which change it. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GeoDocument, GeoFeature } from '../tools-document';
-import { LevelHead, Search, Side, ico, type DeepReadonly, type Shown } from '../../../../client/common/tool/kit';
+import {
+  LevelHead,
+  Search,
+  Side,
+  ico,
+  wayOfKey,
+  type DeepReadonly,
+  type Shown,
+} from '../../../../client/common/tool/kit';
 import { GEOMETRY, nameOf, propertiesOf } from './tools-geo';
 import { MapPlane, type MapAt } from './tools-map';
+import { addDrawn, DRAW_WAYS, erase, isDrawing, reshape } from './tools-draw';
 
 /* whether a feature says what is looked for, in any of its properties */
 export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean =>
   !looked ||
   [feature.id, ...Object.values(feature.properties)].some(value => String(value).toLowerCase().includes(looked));
 
-/* add is what the button under the table does: it adds a point */
+/* add is what the button under the table does: it adds a point; showMap shows the data on the map, where a way to draw
+   is chosen while its table shows */
 export const GeoData = ({
   doc,
   shows,
   picked,
   pick,
   locked,
+  change,
+  way,
+  choose,
   colour,
   add,
+  showMap,
   up,
-}: Shown<GeoDocument> & { colour: string; add: () => void }): VNode => {
+}: Shown<GeoDocument> & { colour: string; add: () => void; showMap: () => void }): VNode => {
   const mode = shows === 'map' ? 'map' : 'table';
   const [search, find] = useState('');
   const [where, move] = useState<MapAt | null>(null);
+  /* a way to draw that is chosen while the table shows shows the map, where it draws */
+  const chosen = useRef(way);
+  useEffect(() => {
+    if (chosen.current !== way && isDrawing(way) && mode === 'table' && !locked) setTimeout(showMap, 0);
+    chosen.current = way;
+  }, [way]);
   if (!doc) return <div class="tool"></div>;
   const looked = search.trim().toLowerCase();
   const properties = propertiesOf(doc.features).filter(property => property !== 'name');
@@ -85,7 +105,17 @@ export const GeoData = ({
           </table>
         </div>
       ) : (
-        <div class="tbody">
+        <div
+          class="tbody"
+          onKeyDown={event => {
+            if ((event.target as Element).closest('input,textarea,select')) return;
+            const to = locked ? undefined : wayOfKey(event, DRAW_WAYS);
+            if (to) {
+              event.preventDefault();
+              choose?.(to);
+            }
+          }}
+        >
           <MapPlane
             layers={[
               {
@@ -100,6 +130,25 @@ export const GeoData = ({
             move={move}
             picked={picked}
             pick={pick}
+            several
+            edit={
+              locked
+                ? undefined
+                : {
+                    way: way ?? '',
+                    can: () => true,
+                    draw: geometry => {
+                      let made = '';
+                      void change(
+                        doc => void (made = `f.${addDrawn(doc, geometry)}`),
+                        () => made,
+                      );
+                    },
+                    reshape: (element, geometry) => void change(doc => reshape(doc, element.slice(2), geometry)),
+                    erase: element =>
+                      void change(doc => erase(doc, [element.slice(2)]), picked === element ? '' : undefined),
+                  }
+            }
           >
             <LevelHead up={up} />
           </MapPlane>
