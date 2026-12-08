@@ -5,7 +5,7 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GeoFeature, Position } from '../tools-document';
-import { boxOf, fit, levelOf, namedAt, nameOf, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './tools-geo';
+import { boxOf, fit, namedAt, nameOf, standInsFor, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './tools-geo';
 import { drag, ZoomBar, type DeepReadonly } from '../../../../client/common/tool/kit';
 
 type Feature = DeepReadonly<GeoFeature>;
@@ -24,6 +24,12 @@ const EARTH: MapAt = { at: [0, 25], zoom: ZOOM.least };
 /* the wheel zooms by so much, once at most in so many milliseconds */
 const WHEEL_STEP = 0.5;
 const WHEEL_PACE = 120;
+
+/* The tiles in an order that does not change while they stay on the map, so that none is moved in the page, which
+   would draw it anew; which is over which is said by its z-index. */
+/* how long a tile takes to fade in, as tools-view.css has it, and a little more */
+const FADE = 250;
+const byKey = (a: Tile, b: Tile): number => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 /* where a map is: the place in its middle, and how close it is */
 export interface MapAt {
@@ -64,12 +70,24 @@ export const MapPlane = ({
 }): VNode => {
   const room = useRef<HTMLDivElement>(null);
   const wheeled = useRef(0);
-  /* The tiles that were there before a zoom to another level of tiles stay under the new ones until every one of
-     those has come: without them the map was empty for a moment at each such zoom, and flickered. Only a tile that
-     has come is drawn under, so that nothing more is asked for than the map shows. */
+  /* Which of the tiles on the map have come, as Leaflet keeps them: a tile of the level the map shows that has not
+     come yet is stood in for by one of another level that is still on the map and has (standInsFor), so that a zoom
+     never shows an empty map, and a tile shows only once it has come, fading in over what stands in for it. Every
+     tile is drawn in one layer, keyed by itself, so that a tile stays the same image while it goes from being the
+     level the map shows to standing in for it: an image that is made anew is empty until it is decoded again, which
+     was the flicker. Only the tiles on the map are remembered. */
   const came = useRef(new Set<string>());
-  const levels = useRef<{ now: number | null; under: number | null }>({ now: null, under: null });
+  const faded = useRef(new Set<string>());
+  const pending = useRef(0);
+  const standing = useRef({ any: false, live: true });
   const [, settled] = useState(0);
+  useLayoutEffect(
+    () => () => {
+      standing.current.live = false;
+      cancelAnimationFrame(pending.current);
+    },
+    [],
+  );
   const [size, measure] = useState<{ width: number; height: number } | null>(null);
   useLayoutEffect(() => {
     const element = room.current;
@@ -97,36 +115,54 @@ export const MapPlane = ({
   };
   const shown = size && size.width > 0 && size.height > 0 ? (where ?? everything()) : null;
   const tiles: Tile[] = shown && size ? tilesFor(shown.at, shown.zoom, size.width, size.height) : [];
-  if (shown) {
-    const level = levelOf(shown.zoom);
-    const was = levels.current;
-    if (was.now !== null && was.now !== level) was.under = was.now;
-    was.now = level;
-    if (tiles.every(tile => came.current.has(tile.key))) was.under = null;
-  }
-  const under =
-    shown && size && levels.current.under !== null
-      ? tilesFor(shown.at, shown.zoom, size.width, size.height, undefined, levels.current.under).filter(tile =>
-          came.current.has(tile.key),
+  const standIns =
+    shown && size
+      ? standInsFor(
+          tiles,
+          key => faded.current.has(key),
+          key => came.current.has(key),
+          shown.at,
+          shown.zoom,
+          size.width,
+          size.height,
         )
       : [];
-  /* a tile has come: once all of them have, what was under them goes */
-  const come = (key: string): void => {
-    came.current.add(key);
-    if (levels.current.under !== null && tiles.every(tile => came.current.has(tile.key))) {
-      levels.current.under = null;
-      settled(count => count + 1);
+  const drawnTiles = [...standIns, ...tiles];
+  standing.current.any = standIns.length > 0;
+  const onMap = new Set(drawnTiles.map(tile => tile.key));
+  for (const known of [came.current, faded.current]) for (const key of known) if (!onMap.has(key)) known.delete(key);
+  /* A tile has come, or failed to: it fades in, and once it has, what stood in for it goes. A tile that fails is not
+     waited for, as Leaflet does not, so that what stands in for it does not stay for ever. */
+  const come = (key: string, image: HTMLImageElement | null): void => {
+    if (image) {
+      image.classList.add('loaded');
+      came.current.add(key);
     }
+    setTimeout(
+      () => {
+        faded.current.add(key);
+        if (!standing.current.any || !standing.current.live || pending.current) return;
+        pending.current = requestAnimationFrame(() => {
+          pending.current = 0;
+          settled(count => count + 1);
+        });
+      },
+      image ? FADE : 0,
+    );
   };
-  const image = (tile: Tile, own: boolean): VNode => (
+  /* the nearest level is drawn over the further ones, and the level the map shows over all of them */
+  const level = tiles[0]?.level ?? 0;
+  const image = (tile: Tile): VNode => (
     <img
       key={tile.key}
+      class={came.current.has(tile.key) ? 'loaded' : undefined}
       src={`${TILES}/${tile.level}/${tile.x}/${tile.y}.png`}
       referrerpolicy={REFERRER}
-      style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px`}
+      style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px;z-index:${ZOOM.tiles - Math.abs(tile.level - level)}`}
       alt=""
       draggable={false}
-      onLoad={own ? () => come(tile.key) : undefined}
+      onLoad={event => come(tile.key, event.currentTarget)}
+      onError={() => come(tile.key, null)}
     />
   );
   const middle = shown ? toPlane(shown.at, shown.zoom) : { x: 0, y: 0 };
@@ -189,8 +225,7 @@ export const MapPlane = ({
             drag(event, (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }))
           }
         >
-          {under.length ? <div class="gm-tiles">{under.map(tile => image(tile, false))}</div> : ''}
-          <div class="gm-tiles">{tiles.map(tile => image(tile, true))}</div>
+          <div class="gm-tiles">{drawnTiles.sort(byKey).map(image)}</div>
           <svg class="gm-shapes" width={size.width} height={size.height}>
             {drawn.flatMap(layer =>
               layer.features.map(feature => {

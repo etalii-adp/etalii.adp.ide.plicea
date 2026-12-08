@@ -1,0 +1,158 @@
+# The history of the examples as a git repository (etalii.adp spec 109): the build makes one repository of this folder
+# (`examples/` in its root, as Plicea's own repository has it) and a repository beside it that is its remote, with
+# these commits, so that the log, the branches, the tag, what is ahead and behind and what is not committed yet are
+# git's own. Names, addresses and times are fixed here: the same files give the same commit ids wherever it is built.
+# A path is a file or a folder of examples/. history.schema.json says what may be written here.
+
+# the day every time is counted back from
+date: 2026-11-27
+people:
+  Sam Rivera: sam.rivera@atlas.example
+  Priya Nair: priya.nair@atlas.example
+  Jonas Weber: jonas.weber@atlas.example
+  Mei Tanaka: mei.tanaka@atlas.example
+
+# what is checked out, the branch of the remote it follows, and the remote
+branch: develop
+upstream: develop
+remote: { name: origin, folder: atlas-platform.git }
+
+# In order: a commit follows commits before it (`parents`, by `id`; none for the first, two for a merge). It brings
+# every file under its paths that no commit claims with a longer path, so `.` brings what nobody else does. A commit
+# that only the remote has (`only: remote`) writes text of its own at the end of a file (`appends`) and brings nothing,
+# because the files here are as the checked-out branch has them.
+commits:
+  - id: release-pipelines
+    message: Add staging and production release pipelines
+    author: Sam Rivera
+    daysAgo: 15
+    time: "14:12"
+    parents: []
+    brings: [ . ]
+  - id: release-0.8.0
+    message: Release 0.8.0
+    author: Jonas Weber
+    daysAgo: 13
+    time: "16:40"
+    parents: [ release-pipelines ]
+    brings:
+      - atlas-platform/documentation/release-notes.html
+      - atlas-platform/documentation/release-banner.png
+    tag: v0.8.0
+  - id: asset-hierarchy
+    message: Model the asset hierarchy in the ontology
+    author: Mei Tanaka
+    daysAgo: 9
+    time: "11:05"
+    parents: [ release-0.8.0 ]
+    brings: [ atlas-platform/ontology/asset-model ]
+  - id: weather-enrichment
+    message: Add weather enrichment pipeline
+    author: Jonas Weber
+    daysAgo: 7
+    time: "15:22"
+    parents: [ asset-hierarchy ]
+    brings:
+      - atlas-platform/ingestion/pipelines/weather-enrichment
+      - atlas-platform/ingestion/sources/weather-feed.source.yaml
+  - id: design-system-develop
+    message: Switch Design system to develop
+    author: Sam Rivera
+    daysAgo: 5
+    time: "09:48"
+    parents: [ weather-enrichment ]
+    brings: [ atlas-platform/components/design-system ]
+  - id: load-forecast
+    message: Tune load forecast model and add the 2025 backtest
+    author: Mei Tanaka
+    daysAgo: 4
+    time: "13:30"
+    parents: [ weather-enrichment ]
+    brings: [ atlas-platform/ai/models/load-forecast ]
+    branch: features/load-forecast
+  - id: merge-load-forecast
+    message: "Merge pull request #207 from features/load-forecast"
+    author: Jonas Weber
+    daysAgo: 3
+    time: "10:15"
+    parents: [ design-system-develop, load-forecast ]
+  - id: outage-map-page
+    message: Add Outage map page with the Map component
+    author: Priya Nair
+    daysAgo: 3
+    time: "14:50"
+    parents: [ merge-load-forecast ]
+    only: remote
+    appends:
+      - path: atlas-platform/documentation/architecture-overview.md
+        text: |
+
+          ## The outage map
+
+          The portal's Outage map page shows open outages on the Map component, which is linked from its own repository.
+  - id: ontology-conformance
+    message: Add ontology conformance procedure
+    author: Mei Tanaka
+    daysAgo: 1
+    time: "11:31"
+    parents: [ merge-load-forecast ]
+    brings: [ atlas-platform/quality/validation-procedures/ontology-conformance.procedure.ded ]
+  - id: outage-table
+    message: Bind outage table to the Grid topology ontology
+    author: Priya Nair
+    daysAgo: 1
+    time: "16:05"
+    parents: [ outage-map-page ]
+    only: remote
+    remoteBranch: features/outage-map
+    appends:
+      - path: atlas-platform/documentation/runbooks/portal-outage.md
+        text: |
+
+          ## Where the outage map reads from
+
+          The outage table is bound to the Grid topology ontology: check the binding before the table itself.
+  - id: identity-and-access
+    message: Pin Identity and access to develop for the access review
+    author: Jonas Weber
+    daysAgo: 1
+    time: "17:20"
+    parents: [ ontology-conformance ]
+    brings: [ atlas-platform/components/identity-and-access ]
+  - id: merge-outage-map
+    message: "Merge pull request #214 from features/outage-map"
+    author: Priya Nair
+    daysAgo: 0
+    time: "09:58"
+    parents: [ identity-and-access, outage-table ]
+    only: remote
+    remoteBranch: develop
+  - id: dedupe-step
+    message: Add dedupe step to the meter readings pipeline
+    author: Sam Rivera
+    daysAgo: 0
+    time: "10:42"
+    parents: [ identity-and-access ]
+    only: local
+    brings: [ atlas-platform/ingestion/pipelines/meter-readings-to-bronze ]
+    branch: develop
+
+# What differs from the last commit when the examples are opened, so that there is something to commit: a file whose
+# `line` the commit has as `was` (or does not have, without `was`), and files and folders no commit has (`added`).
+changed:
+  - path: atlas-platform/ingestion/pipelines/meter-readings-to-bronze/pipeline.did
+    line: '"n": "Deduplicate",'
+    was: '"n": "Dedupe",'
+  - path: atlas-platform/ingestion/pipelines/meter-readings-to-bronze/transform.sql
+    line: where quality = 'ok'
+  - path: atlas-platform/ingestion/sources/smart-meter-readings.source.yaml
+    line: '"Every 15 minutes"'
+    was: '"Every 30 minutes"'
+  - path: atlas-platform/ontology/asset-model/model.did
+    line: '"ratedCurrent: A"'
+    was: '"ratedCurrent: ampere"'
+  - path: atlas-platform/ingestion/pipelines/.adp
+    line: 'name: "Pipelines"'
+    was: 'name: "Pipeline"'
+  - { path: atlas-platform/ontology/vocabularies/tariff-classes.skos.ttl, added: true }
+  - { path: atlas-platform/portal/pages/outage-map, added: true }

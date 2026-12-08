@@ -13,13 +13,16 @@ import { state } from '../state';
 import { mergedText } from '../../../../storage';
 import { SETTINGS_FILE } from '../../../../storage/rules';
 import { act, inTurn, project } from '../storage';
+import { takesEdits } from '../edits';
 import { toolOffers } from '../toolbox';
 import type { ToolboxGroup } from '../toolbox.tsx';
-import type { Choice, DeepReadonly, DocMode, Item, PropGroup, PropSheet } from '../types';
+import { idsOf, pickedOf, SELECT } from '../../tool/shared/select.tsx';
+import type { Choice, DeepReadonly, DocMode, Edits, Item, PropGroup, PropSheet } from '../types';
 import { Unread, Waiting } from '../../tool/shared/shared.tsx';
 import {
   choice,
   onPlane,
+  removes,
   reveal,
   type Adding,
   type Change,
@@ -172,7 +175,11 @@ export function unread(item: Item, doc: unknown): boolean {
 /* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as
    sheet says of it, with the fields that change it; an element that names another item of the project leads to that
    item. offers is what the Toolbox adds to the tool, and add puts an entry into the document and says which element
-   that is. The document of an item nothing was written of yet is empty(). */
+   that is. The document of an item nothing was written of yet is empty(). A tool with ways offers them in the Toolbox
+   (Select, Relation) and is told which is chosen. A tool with a selection has several elements selected at once
+   (select.tsx), kept in picked separated by a space: it says what all of them are (all) and how they are taken away
+   (remove), which the Edit menu's Select All and Delete do, and the Properties show what several selected have in
+   common, and that they can be removed. */
 export function editor<T>(tool: {
   View: (shown: Shown<T>) => VNode;
   sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
@@ -180,17 +187,49 @@ export function editor<T>(tool: {
   onto?: string;
   offers?: readonly ToolboxGroup[];
   add?: (doc: T, adding: Adding) => string;
+  ways?: readonly ToolboxGroup[];
+  selection?: {
+    all: (doc: DeepReadonly<T>) => string[];
+    remove: (doc: T, elements: readonly string[]) => void;
+  };
 }): Tool {
   /* the item that shows, the element of it that was clicked, and the sheet the Properties were given for it */
   let shows = '';
   let picked = '';
   let shown: PropSheet | null = null;
+  /* the way to work that is chosen, of the tool's ways */
+  let way = tool.ways?.[0]?.entries[0]?.id ?? SELECT;
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
+  /* the elements that are selected, of those the document still has */
+  const selectedIn = (now: DeepReadonly<T>, item: Item, area: HTMLElement): string[] =>
+    idsOf(picked).filter(element => tool.sheet(now, element, sheets(area, item)));
+  /* the sheet of several elements selected at once: how many, and that they can be removed */
+  const several = (elements: readonly string[], area: HTMLElement, item: Item): PropSheet => {
+    const { locked, change: changes } = sheets(area, item);
+    return {
+      icon: 'cursor',
+      title: `${elements.length} selected`,
+      subtitle: 'Selection',
+      groups: [
+        removes(
+          `the ${elements.length} selected`,
+          () => void changes(doc => tool.selection?.remove(doc, elements), ''),
+          locked,
+        ),
+      ],
+    };
+  };
   /* shows the marked element in the Properties as it is now; one that is gone is no longer marked */
   const inspectPicked = (area: HTMLElement, item: Item): void => {
     const read = (): PropSheet | null => {
       const now = project.content.doc<T>(item);
-      return picked && now ? tool.sheet(now, picked, sheets(area, item)) : null;
+      if (!picked || !now) return null;
+      if (tool.selection) {
+        const elements = selectedIn(now, item, area);
+        if (elements.length > 1) return several(elements, area, item);
+        return elements.length ? tool.sheet(now, elements[0], sheets(area, item)) : null;
+      }
+      return tool.sheet(now, picked, sheets(area, item));
     };
     const was = shown;
     shown = read();
@@ -234,6 +273,8 @@ export function editor<T>(tool: {
       unreadable(area, item);
       return;
     }
+    const locked = !!lockedWhy(item) || !!unwritable(item);
+    if (tool.selection) takesEdits(() => editsOf(area, item));
     draw(
       area,
       h(tool.View, {
@@ -241,6 +282,8 @@ export function editor<T>(tool: {
         item,
         doc,
         shows: shownAs(item),
+        way: tool.ways && !locked ? way : SELECT,
+        choose,
         picked,
         named,
         open: openNow,
@@ -253,6 +296,57 @@ export function editor<T>(tool: {
           paint(area, item);
         },
       }),
+    );
+  };
+  /* another way to work is chosen: the Toolbox and the tool show it */
+  const choose = (to: string): void => {
+    if (to === way || !tool.ways?.some(group => group.entries.some(entry => entry.id === to))) return;
+    way = to;
+    repaint('editor');
+  };
+  /* What the Edit menu does to what is selected: Select All selects every element, and Delete takes the selected ones
+     away, as one command. */
+  const editsOf = (area: HTMLElement, item: Item): Edits => {
+    const why = lockedWhy(item) || unwritable(item) || '';
+    const now = project.content.doc<T>(item);
+    const elements = now ? selectedIn(now, item, area) : [];
+    const select = (to: readonly string[]): void => {
+      picked = pickedOf(to);
+      inspectPicked(area, item);
+      paint(area, item);
+    };
+    return {
+      selectAll: now && tool.selection?.all(now).length ? () => select(tool.selection!.all(now)) : 'Nothing to select',
+      remove:
+        why ||
+        (elements.length
+          ? () => void change(area, item)(doc => tool.selection?.remove(doc, elements), '')
+          : 'Nothing is selected'),
+    };
+  };
+  /* what the Toolbox offers for the tool: what it adds, and its ways where it can be changed */
+  const offer = (area: HTMLElement, item: Item): void => {
+    if (!(tool.offers && tool.add) && !tool.ways) return;
+    const add = tool.add;
+    const locked = !!lockedWhy(item) || !!unwritable(item);
+    toolOffers(
+      item,
+      tool.onto ?? 'the diagram',
+      tool.offers ?? [],
+      (entry, dropped) => {
+        if (!add) return undefined;
+        const plane = $maybe('.dg', area);
+        const at = dropped && plane ? onPlane(plane, dropped) : undefined;
+        let made = '';
+        return change(area, item)(
+          doc => {
+            made = add(doc, { entry, at, picked, item });
+          },
+          () => made,
+        );
+      },
+      undefined,
+      tool.ways && !locked ? { groups: tool.ways, chosen: way, choose } : undefined,
     );
   };
   return (area, item) => {
@@ -269,20 +363,7 @@ export function editor<T>(tool: {
       picked = to;
       inspectPicked(area, item);
     }
-    if (tool.offers && tool.add) {
-      const add = tool.add;
-      toolOffers(item, tool.onto ?? 'the diagram', tool.offers, (entry, dropped) => {
-        const plane = $maybe('.dg', area);
-        const at = dropped && plane ? onPlane(plane, dropped) : undefined;
-        let made = '';
-        return change(area, item)(
-          doc => {
-            made = add(doc, { entry, at, picked, item });
-          },
-          () => made,
-        );
-      });
-    }
+    offer(area, item);
     paint(area, item);
   };
 }
