@@ -27,6 +27,17 @@
   position: absolute;
   max-width: none;
   pointer-events: none;
+  /* a tile shows once it has come, fading in over what stands in for it, as Leaflet's tiles do */
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+.gm-tiles img.loaded {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-tiles img {
+    transition: none;
+  }
 }
 .gm-shapes {
   position: absolute;

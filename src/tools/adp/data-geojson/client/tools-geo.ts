@@ -37,6 +37,8 @@ export interface Tile {
   level: number;
   x: number;
   y: number;
+  /* its column before the earth is gone round, which the tiles above and below it on other levels are reckoned from */
+  column: number;
   left: number;
   top: number;
   size: number;
@@ -44,8 +46,7 @@ export interface Tile {
 /* The tiles that cover a room so wide and high with a place in its middle, and so much around it, so that a map that
    is dragged a little has something to show. A zoom between two levels of tiles shows the tiles of the nearest level,
    drawn larger or smaller; a tile is drawn a pixel over its neighbours, so that no gap shows between them. Across the
-   earth goes round; over the poles there is nothing. level is the level of tiles to draw, where it is not the nearest:
-   the level a map showed before it was zoomed, which stays under the new one until that is there. */
+   earth goes round; over the poles there is nothing. level is the level of tiles to draw, where it is not the nearest. */
 export const levelOf = (zoom: number): number => Math.max(0, Math.min(ZOOM.tiles, Math.round(zoom)));
 export function tilesFor(
   at: Place,
@@ -59,21 +60,74 @@ export function tilesFor(
   const middle = toPlane(at, zoom);
   const left = middle.x - width / 2;
   const top = middle.y - height / 2;
-  const count = 2 ** level;
   const tiles: Tile[] = [];
   for (let y = Math.floor((top - around) / size); y * size < top + height + around; y++)
     for (let x = Math.floor((left - around) / size); x * size < left + width + around; x++)
-      if (y >= 0 && y < count)
-        tiles.push({
-          key: `${level}/${x}/${y}`,
-          level,
-          x: ((x % count) + count) % count,
-          y,
-          left: Math.floor(x * size - left),
-          top: Math.floor(y * size - top),
-          size: Math.ceil(size) + 1,
-        });
+      if (y >= 0 && y < 2 ** level) tiles.push(placed(level, x, y, zoom, left, top));
   return tiles;
+}
+/* a tile of a level, by its column and row, in a room whose top left is at left and top of the plane at zoom */
+const placed = (level: number, column: number, y: number, zoom: number, left: number, top: number): Tile => {
+  const size = TILE * 2 ** (zoom - level);
+  const count = 2 ** level;
+  return {
+    key: `${level}/${column}/${y}`,
+    level,
+    x: ((column % count) + count) % count,
+    y,
+    column,
+    left: Math.floor(column * size - left),
+    top: Math.floor(y * size - top),
+    size: Math.ceil(size) + 1,
+  };
+};
+/* A map does what Leaflet does (GridLayer's _pruneTiles, as OpenStreetMap and OpenStreetBrowser show it): a tile of
+   the level the map shows that has not come yet is stood in for by a tile that has, from a coarser level up to so many
+   levels above it, or else from finer levels down to so many below, so that a zoom never shows an empty map while the
+   new level comes. */
+export const STAND_IN = { above: 5, below: 2 } as const;
+/* The tiles that stand in for the ones of tiles that are not done yet, from those that are ready to, as the two say of
+   a key, placed in the room of a map at a place and a zoom as tilesFor places them; the furthest level first, so that
+   the nearest is drawn over it. A tile is ready once it has come, and done once it has also faded in. */
+export function standInsFor(
+  tiles: readonly Tile[],
+  done: (key: string) => boolean,
+  ready: (key: string) => boolean,
+  at: Place,
+  zoom: number,
+  width: number,
+  height: number,
+): Tile[] {
+  const middle = toPlane(at, zoom);
+  const left = middle.x - width / 2;
+  const top = middle.y - height / 2;
+  const kept = new Map<string, Tile>();
+  const keep = (level: number, column: number, y: number): boolean => {
+    const key = `${level}/${column}/${y}`;
+    if (!ready(key)) return false;
+    if (!kept.has(key)) kept.set(key, placed(level, column, y, zoom, left, top));
+    return true;
+  };
+  const finer = (level: number, column: number, y: number, deepest: number): void => {
+    for (let i = 2 * column; i < 2 * column + 2; i++)
+      for (let j = 2 * y; j < 2 * y + 2; j++)
+        if (!keep(level + 1, i, j) && level + 1 < deepest) finer(level + 1, i, j, deepest);
+  };
+  for (const tile of tiles) {
+    if (done(tile.key)) continue;
+    let column = tile.column;
+    let y = tile.y;
+    let found = false;
+    for (let level = tile.level - 1; level >= Math.max(0, tile.level - STAND_IN.above) && !found; level--) {
+      column = Math.floor(column / 2);
+      y = Math.floor(y / 2);
+      found = keep(level, column, y);
+    }
+    if (!found && tile.level < ZOOM.tiles)
+      finer(tile.level, tile.column, tile.y, Math.min(ZOOM.tiles, tile.level + STAND_IN.below));
+  }
+  const level = tiles[0]?.level ?? 0;
+  return [...kept.values()].sort((a, b) => Math.abs(b.level - level) - Math.abs(a.level - level));
 }
 
 /* every place a geometry goes through */
