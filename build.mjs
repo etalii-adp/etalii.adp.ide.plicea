@@ -373,9 +373,9 @@ const served = {};
 for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())) {
   const path = `${file.parentPath}/${file.name}`.replaceAll('\\', '/').slice(out.length + 1);
   const ending = path.slice(path.lastIndexOf('.') + 1);
-  /* the program has its files on the computer: the worker that runs it in a browser is the showcase's alone, and so
-     is what that worker starts on */
-  if (ending === 'map' || path.startsWith('worker/') || path === 'examples.bin') continue;
+  /* the program has its files on the computer, so what the showcase's worker starts on is not served; the worker is,
+     since a guest's page of a shared view keeps what it is shown in one that starts on nothing */
+  if (ending === 'map' || path === 'examples.bin') continue;
   let body = await readFile(`${out}/${path}`);
   if (ending === 'html')
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));
