@@ -1548,7 +1548,8 @@ await test('canvas: the Relation tool draws an arrow from one item to another, a
   );
   assert((await arrows()).length === before.length + 1, 'drawing an arrow added another number of arrows');
   await page.locator('#doc .cv-end[data-end="to"]').waitFor();
-  /* the end of the selected arrow is dragged to another card */
+  /* the end of the selected arrow is dragged to another card, once the storage wrote the arrow */
+  await quiet(page);
   const end = await page.locator('#doc .cv-end[data-end="to"]').boundingBox();
   await drag([end.x + end.width / 2, end.y + end.height / 2], await middle('Delivery'));
   await page.waitForFunction(
@@ -1559,6 +1560,8 @@ await test('canvas: the Relation tool draws an arrow from one item to another, a
   /* back to Select: a click on an arrow selects it, and Delete takes it away */
   await page.locator('#toolbox [data-way="select"]').click();
   await page.locator('#doc .cv.relating').waitFor({ state: 'detached' });
+  /* Escape is the canvas's, once it has the keys again */
+  await page.locator('#doc .cv').focus();
   await page.keyboard.press('Escape');
   await page.locator('#doc .cv-end').first().waitFor({ state: 'detached' });
   /* a point of the arrow, on its line, where no card lies over it */
@@ -3911,9 +3914,12 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
       .evaluateAll(list => list.map(one => one.dataset.colour + (one.classList.contains('on') ? '*' : '')).join());
   /* the .adp of the level, which is where an item that is one file has its name, kind, icon and colour */
   const kept = async () => {
+    /* what is kept, once the storage wrote it */
+    await quiet(page);
     await open('Validation procedures');
     await page.locator('#dm [data-dm="text"]').click();
     await page.locator('#doc .code').waitFor();
+    await quiet(page);
     const text = await shownText(page);
     await page.locator('#dm [data-dm="canvas"]').click();
     await page.locator('#doc .card').first().waitFor();
