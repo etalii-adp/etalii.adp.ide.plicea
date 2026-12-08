@@ -70,6 +70,71 @@
 .km-sheet th.drag {
   opacity: 0.5;
 }
+/* A tab, a line or a row that is dragged is lifted out of its place and follows the pointer, over the others, which
+   move aside to open the gap it lands in; let go, it slides into that gap. */
+.km-lifted,
+.km-landing {
+  position: relative;
+  z-index: 4;
+  cursor: grabbing;
+}
+.km-lifted {
+  box-shadow: var(--shadow);
+  opacity: 0.96;
+}
+.km-landing,
+.km-aside {
+  transition: transform 150ms ease;
+}
+.km-sheet tbody tr.km-lifted td,
+.km-sheet tbody tr.km-landing td {
+  background: linear-gradient(var(--sel), var(--sel)), var(--editor);
+}
+.km-line.km-lifted,
+.km-view.km-lifted {
+  background: var(--editor);
+}
+@media (prefers-reduced-motion: reduce) {
+  .km-landing,
+  .km-aside {
+    transition: none;
+  }
+}
+/* a row another participant has picked, framed in that one's colour with the name in its corner (spec 102) */
+.km-sheet tbody tr.co-picked td {
+  box-shadow:
+    inset 0 1.5px 0 var(--av),
+    inset 0 -1.5px 0 var(--av);
+}
+.km-sheet tbody tr.co-picked td:first-child:not(.km-frozen) {
+  position: relative;
+}
+.km-sheet tbody tr.co-picked td:first-child {
+  box-shadow:
+    inset 3px 0 0 var(--av),
+    inset 0 1.5px 0 var(--av),
+    inset 0 -1.5px 0 var(--av);
+}
+.km-sheet tbody tr.co-picked td:last-child {
+  box-shadow:
+    inset -1.5px 0 0 var(--av),
+    inset 0 1.5px 0 var(--av),
+    inset 0 -1.5px 0 var(--av);
+}
+.km-sheet .co-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  padding: 0 4px;
+  border-radius: 0 0 3px 0;
+  background: var(--av);
+  color: var(--editor);
+  font-size: 9px;
+  line-height: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
 /* what the view that shows is kept to and sorted by */
 .km-views .chip {
   flex: none;

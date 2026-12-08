@@ -24,6 +24,8 @@ export interface KindInfo {
   readonly text?: boolean;
   /* an item of it can be started: the Run menu lists the items of such kinds */
   readonly runs?: boolean;
+  /* an item of it adds nothing to its folder but holds items: a plain folder of a level can be made into one */
+  readonly inherits?: boolean;
 }
 
 /* modified, or added and not committed */

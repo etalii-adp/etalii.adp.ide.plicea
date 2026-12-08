@@ -150,6 +150,9 @@ message AddItemRequest {
   string project_id = 1;
   string parent_id = 2;
   string kind = 3;
+  // Where it is not empty: a plain folder of the parent, by its name, that the new item is made of. Its settings are
+  // written in that folder, and the item keeps the folder's name and its files. Only for a kind that inherits.
+  string folder = 4;
 }
 
 message ItemAdded {

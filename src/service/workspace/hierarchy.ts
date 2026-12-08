@@ -14,7 +14,7 @@
    - A file an error touches is not written, moved or removed (FR-025).
 
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
 import { INHERITS } from '../backends/common/catalogue/kinds';
 import { starterOf } from '../backends/common/server/starters';
@@ -262,6 +262,54 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
   }
   steps.push(...written(sheet));
   return { label: `Add ${name}`, steps, answer: { itemId: id } };
+}
+
+/* A plain folder of a level made into an element of a kind that adds nothing to its folder but holds items, as a
+   group: its .adp is written in it, it keeps its name and its files, and its level gets its entry. What is in the
+   folder is read as the elements and files of the new level from then on. */
+export async function convert(
+  disk: DiskProject,
+  parent: Node,
+  kindName: string,
+  folder: string,
+): Promise<Worked<{ itemId: string }>> {
+  const kind = disk.kindNamed(kindName);
+  if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${kindName}.`);
+  levelOf(disk, parent);
+  if (!INHERITS.has(kind.name)) throw invalid(`A folder cannot be converted to ${inSentence(kind.label)}.`);
+  const holder = disk.kind(parent);
+  if (holder && !placedIn(holder.type, kind.type))
+    throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);
+  if (!folder || /[\\/]/.test(folder) || folder === '.' || folder === '..')
+    throw invalid(`"${folder}" is not a folder of ${parent.found.name}.`);
+  const path = join(parent.path, folder);
+  disk.writable(path);
+  const found = await stat(await disk.absolute(path)).catch(() => null);
+  if (!found?.isDirectory()) throw invalid(`${parent.found.name} has no folder "${folder}".`);
+  const own = await stat(await disk.absolute(settingsPath(path))).catch(() => null);
+  if (own || (await disk.children(parent)).some(child => child.found.disk === folder))
+    throw invalid(`"${folder}" is ${inSentence(kind.label)} or another element already.`);
+  await nameFree(disk, parent, folder);
+  const sheet = await sheetOf(disk, parent);
+  const id = newShortGuid();
+  const settings: Settings = {
+    header: [SHARED_HEADER],
+    id,
+    name: folder,
+    kind: kind.type,
+    children: [],
+    canvas: [],
+  };
+  if (sheet.settings.accepts) settings.accepts = [...sheet.settings.accepts];
+  sheet.settings.children.push({ id, folder });
+  return {
+    label: `Convert ${folder} to ${inSentence(kind.label)}`,
+    steps: [
+      { do: 'write', path: settingsPath(path), bytes: text.fresh(writeSettings(settings)), base: null },
+      ...written(sheet),
+    ],
+    answer: { itemId: id },
+  };
 }
 
 /* a name as it was typed, refused where it is none an element has */

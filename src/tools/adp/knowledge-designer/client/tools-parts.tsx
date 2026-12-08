@@ -11,8 +11,10 @@ import {
   ico,
   still,
   type DeepReadonly,
+  type Doing,
   type Item,
   type MenuEntry,
+  type Presence,
   type Shown,
 } from '../../../../client/common/tool/kit';
 
@@ -58,6 +60,16 @@ export const colourOf = (property: Property, id: string): string => {
   if (!option) return COLOURS[id.length % COLOURS.length];
   return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
 };
+/* what a knowledge table asks of a collaboration, for the table it shows (spec 102, contracts/tool-contract.md) */
+export interface Together {
+  /* the entry "Collaborate" of its context menu, where the page offers one */
+  offer(): MenuEntry | null;
+  presence(): Presence | null;
+  watch(changed: () => void): () => void;
+  report(what: Doing): void;
+  follow(id: string | null): void;
+}
+
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows
    of, with the item that holds it (the document is undefined while it is on its way), the other knowledge tables of
    the project, which a relation can name rows of, what the table names outside itself is called, the items a link
@@ -66,7 +78,8 @@ export const colourOf = (property: Property, id: string): string => {
    writes nothing, and any other is one change, after which the element pick answers is marked. does answers whether
    the operation was done, which is not when it was refused. makes makes a row with a title in the table a relation
    names rows of and relates it in a cell of a row here, as one step over both tables, and answers the id of the row
-   it made. remove deletes rows, and asks first where rows of other tables relate to them. */
+   it made. remove deletes rows, and asks first where rows of other tables relate to them. together is what a
+   collaboration on the table asks, where the page offers one. */
 export interface TableShown extends Shown<KnowledgeTableDocument> {
   view: number;
   names: Named;
@@ -79,15 +92,25 @@ export interface TableShown extends Shown<KnowledgeTableDocument> {
   does: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => boolean;
   makes: (property: Property, row: string, title: string) => string | undefined;
   remove: (rows: readonly string[], then?: () => void) => void;
+  together?: Together;
 }
 
 /* True right after something was dragged to another place: the click that ends the drag is no press. */
 let dragged = false;
 export const wasDragged = (): boolean => dragged;
+/* how long a line that is let go takes to come to its place, and the others to make room, in milliseconds */
+const SETTLES = 150;
+const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* A press on one of several things that stand beside each other (across) or under each other, which becomes a drag
-   once the pointer moves: mine is the one that is pressed, and the others are what stands with it and has a key. While
-   it is dragged the one it would come after is marked, or the first where it would be first, and letting go tells
-   done the key of the one it comes after, or nothing for the first place. */
+   once the pointer moves: mine is the one that is pressed, and the others are what stands with it and has a key (a row
+   among the rows of its own group). While it is dragged, the one it would come after is known, or none where it would
+   be first, and letting go tells done the key of that one, or nothing for the first place.
+
+   What is dragged is seen to move: it is lifted out of its place and follows the pointer, and the others move aside,
+   as they will stand once it is let go, so that the gap it will land in shows; let go, it slides into that gap before
+   the order changes. A header of a column, whose cells under it stay where they are, is not lifted: the place it would
+   land is marked instead. */
 export function dragAmong(
   event: PointerEvent,
   mine: HTMLElement | null,
@@ -95,35 +118,102 @@ export function dragAmong(
   done: (after: string | undefined) => void,
 ): void {
   const all = [...(mine?.parentElement?.children ?? [])].filter(
-    (one): one is HTMLElement => one instanceof HTMLElement && one.dataset.key !== undefined,
+    (one): one is HTMLElement =>
+      one instanceof HTMLElement &&
+      one.dataset.key !== undefined &&
+      one.dataset.in === mine?.dataset.in &&
+      one.getAttribute('aria-level') === mine?.getAttribute('aria-level'),
   );
   if (event.button !== 0 || !mine || all.length < 2) return;
+  const lifts = mine.tagName !== 'TH';
+  const at = all.indexOf(mine);
   let after: string | undefined;
   let moving = false;
-  const clear = (): void => all.forEach(one => one.classList.remove('to', 'tof', 'drag'));
+  /* where each stood when the drag began, along the way they stand, and how far the others move aside */
+  let boxes: { start: number; end: number }[] = [];
+  let room = 0;
+  let from = 0;
+  const startOf = (box: DOMRect): number => (across ? box.left : box.top);
+  const endOf = (box: DOMRect): number => (across ? box.right : box.bottom);
+  const move = (one: HTMLElement, by: number): void => {
+    one.style.transform = by ? (across ? `translateX(${by}px)` : `translateY(${by}px)`) : '';
+  };
+  const clear = (): void =>
+    all.forEach(one => {
+      one.classList.remove('to', 'tof', 'drag', 'km-lifted', 'km-aside');
+      one.style.transform = '';
+    });
+  /* the place of the one it comes after, among all, or -1 for the first place */
+  const placeOfAfter = (): number => (after === undefined ? -1 : all.findIndex(one => one.dataset.key === after));
+  /* how far mine is from the gap it lands in */
+  const landing = (): number => {
+    const place = placeOfAfter();
+    if (place >= at) return boxes[place].end - boxes[at].end;
+    const next = place + 1;
+    return next === at ? 0 : boxes[next].start - boxes[at].start;
+  };
   follow(event, event.currentTarget as HTMLElement, {
-    move(dx, dy, at) {
+    move(dx, dy, pointer) {
       if (!moving && still(dx, dy)) return;
-      moving = true;
-      clear();
-      mine.classList.add('drag');
-      const point = across ? at.clientX : at.clientY;
+      if (!moving) {
+        moving = true;
+        boxes = all.map(one => {
+          const box = one.getBoundingClientRect();
+          return { start: startOf(box), end: endOf(box) };
+        });
+        const next = boxes[at + 1] ?? boxes[at - 1];
+        const gap = at + 1 < all.length ? next.start - boxes[at].end : boxes[at].start - next.end;
+        room = boxes[at].end - boxes[at].start + Math.max(0, gap);
+        from = across ? pointer.clientX - dx : pointer.clientY - dy;
+        if (lifts) {
+          mine.classList.add('km-lifted');
+          all.forEach(one => one !== mine && one.classList.add('km-aside'));
+        }
+      }
+      const point = across ? pointer.clientX : pointer.clientY;
       const others = all.filter(one => one !== mine);
       const last = others
         .filter(one => {
-          const box = one.getBoundingClientRect();
-          return (across ? box.left + box.width / 2 : box.top + box.height / 2) < point;
+          const box = boxes[all.indexOf(one)];
+          return (box.start + box.end) / 2 < point;
         })
         .pop();
       after = last?.dataset.key;
-      (last ?? others[0]).classList.add(last ? 'to' : 'tof');
+      if (!lifts) {
+        all.forEach(one => one.classList.remove('to', 'tof', 'drag'));
+        mine.classList.add('drag');
+        (last ?? others[0]).classList.add(last ? 'to' : 'tof');
+        return;
+      }
+      /* mine follows the pointer, kept between the first and the last; the others between its place and the one it
+         lands in move aside by its size */
+      const lowest = boxes[0].start - boxes[at].start;
+      const highest = boxes[all.length - 1].end - boxes[at].end;
+      move(mine, Math.min(highest, Math.max(lowest, point - from)));
+      const place = placeOfAfter();
+      all.forEach((one, index) => {
+        if (one === mine) return;
+        move(one, index > at && index <= place ? -room : index < at && index > place ? room : 0);
+      });
     },
     up() {
-      clear();
-      if (!moving) return;
+      if (!moving) return clear();
       dragged = true;
       setTimeout(() => (dragged = false));
-      done(after);
+      const chosen = after;
+      if (!lifts || calm()) {
+        clear();
+        return done(chosen);
+      }
+      /* it slides into its gap, and then the order changes */
+      mine.classList.remove('km-lifted');
+      mine.classList.add('km-landing');
+      move(mine, landing());
+      setTimeout(() => {
+        mine.classList.remove('km-landing');
+        clear();
+        done(chosen);
+      }, SETTLES);
     },
     cancel: clear,
   });

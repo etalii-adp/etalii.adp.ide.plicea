@@ -70,6 +70,7 @@ export class CatalogueStore {
         ...(kind.files ? { files: true } : {}),
         ...(kind.text ? { text: true } : {}),
         ...(kind.runs ? { runs: true } : {}),
+        ...(kind.inherits ? { inherits: true } : {}),
       };
       if (kind.takes.length) this.takes[kind.name] = kind.takes;
     }

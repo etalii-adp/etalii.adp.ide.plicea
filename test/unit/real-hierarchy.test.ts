@@ -110,7 +110,8 @@ async function shop(files: Record<string, string> = FILES) {
   };
   const undo = () => call(History.method.undo, { projectId });
   const redo = () => call(History.method.redo, { projectId });
-  const add = (parentId: string, kind: string) => call(Solution.method.add, { projectId, parentId, kind });
+  const add = (parentId: string, kind: string, folder = '') =>
+    call(Solution.method.add, { projectId, parentId, kind, folder });
   const rename = (itemId: string, name: string) => call(Solution.method.rename, { projectId, itemId, name });
   const remove = (itemId: string, id?: string) =>
     call(Solution.method.delete, { projectId, itemId }, id ? { id } : undefined);
@@ -363,6 +364,40 @@ test('a file nobody entered at the path of one that was entered and moved is ent
   const now = (await Promise.all(all.map(onDisk))).flatMap(ids);
   assert.equal(new Set(now).size, now.length, `An id is entered twice: ${now.join(', ')}`);
   assert.equal((await items()).filter(item => item.includes('/fresh.md | fresh | ')).length, 3);
+});
+
+test('Add of a plain folder makes it a group: its .adp is written in it, it keeps its name and its files, and Undo takes it back', async () => {
+  const { onDisk, there, items, lines, add, undo, history } = await shop({
+    ...FILES,
+    'docs/Plain Notes/memo.md': '# Memo\n',
+    'docs/Plain Notes/more/deeper.md': '# Deeper\n',
+  });
+  const group = await add('docs0000', 'group', 'Plain Notes');
+  assert.equal(
+    await onDisk('docs/Plain Notes/.adp'),
+    `${HEADER}id: ${group.itemId}\nname: "Plain Notes"\nkind: adp/structure-group@0.0.1\naccepts: [adp/document-markdown, adp/structure-group, adp/data-pipeline]\n`,
+  );
+  assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${group.itemId}, folder: "Plain Notes" }`);
+  assert.ok((await items()).includes(`docs/Plain Notes | Plain Notes | ${group.itemId}`));
+  /* what the folder holds stays where it is, and is read as what the new level holds */
+  assert.equal(await onDisk('docs/Plain Notes/memo.md'), '# Memo\n');
+  assert.ok((await items()).some(item => item.startsWith('docs/Plain Notes/memo.md | ')));
+  assert.deepEqual((await history())[0], 'Convert Plain Notes to group');
+
+  await undo();
+  assert.equal(await there('docs/Plain Notes/.adp'), false);
+  assert.equal(await onDisk('docs/Plain Notes/memo.md'), '# Memo\n');
+  assert.ok(!(await items()).some(item => item.endsWith(group.itemId)));
+});
+
+test('Add of a plain folder is refused for a kind that is no group, for a folder that is an element already, and for one that is not there', async () => {
+  const { git, add, history } = await shop({ ...FILES, 'docs/plain/memo.md': '# Memo\n' });
+  const pipeline = await refused(add('docs0000', 'pipeline', 'plain'));
+  assert.deepEqual([pipeline.code, pipeline.message], ['invalid', 'A folder cannot be converted to data pipeline.']);
+  for (const folder of ['unlisted', 'deep', 'nothing', '../side', '..'])
+    assert.equal((await refused(add('docs0000', 'group', folder))).code, 'invalid', folder);
+  assert.equal(git('status', '--porcelain'), '');
+  assert.deepEqual(await history(), ['', '', []]);
 });
 
 test('Add is refused for a kind nobody knows, in what holds no items, and for what is no item of a level', async () => {
