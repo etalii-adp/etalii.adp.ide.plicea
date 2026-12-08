@@ -37,6 +37,17 @@ Set it up once (a name and a password for the administrator, and the data folder
 | `--admin-on-user-port` | Both portals on one port, where a proxy in front of it reaches one port alone |
 | `--no-open` | Opens no browser |
 
+## As one command on Windows
+
+The same program comes as one executable for Windows, with Node.js inside it, so only git is needed: `plicea-service-{{version}}-win-x64.exe` of the release, or with winget, which installs git with it where there is none:
+
+```text
+winget install EtAlii.Adp.Plicea.Service
+plicea-service C:\git\my-repository
+```
+
+`EtAlii.Adp.Plicea.Service.Preview` has the previews. It takes the arguments above, and `plicea-service --version` says which version it is.
+
 ## On a server, behind a proxy
 
 On its own, the program answers the computer it runs on alone: it listens on `127.0.0.1` and answers only requests for its own address. To host it for others, put a proxy that signs people in (HTTPS, and who may reach it) in front of it, and tell the program where it is reached with these variables:
