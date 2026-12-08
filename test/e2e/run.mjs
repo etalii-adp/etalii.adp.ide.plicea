@@ -578,11 +578,14 @@ await test('slow storage: an answer that comes after another tab was shown is ke
       sides: [...document.querySelectorAll('#doc .diff thead th')].map(one => one.textContent),
       count: document.querySelector('#doc #df-count')?.textContent,
     }));
-  const ADDED = { tab: 'Diff: tariff-classes.skos.ttl', sides: ['a91f3c2 (no such file)', 'Current version'] };
+  /* the commit the file is not in is the one that is checked out: the newest of the examples' history */
+  const ADDED = { tab: 'Diff: tariff-classes.skos.ttl', sides: ['', 'Current version'] };
 
   /* the difference of one file is there */
   await file('tariff-classes.skos.ttl').dblclick();
-  await page.locator('#doc .diff thead th', { hasText: ADDED.sides[0] }).waitFor();
+  await page.locator('#doc .diff thead th', { hasText: '(no such file)' }).waitFor();
+  ADDED.sides[0] = await page.locator('#doc .diff thead th', { hasText: '(no such file)' }).innerText();
+  assert(/^[0-9a-f]{7} \(no such file\)$/.test(ADDED.sides[0]), `the side that is not there: ${ADDED.sides[0]}`);
   const { count } = await shows();
   /* the difference of another is asked for when its tab opens, and the first one is shown again before the answer is
      there: the document area is one for every tab */
@@ -1588,6 +1591,8 @@ await test('canvas: Update shared layout makes the own layout of a person the sh
   await rootCanvas(page);
   const was = await cardsAt(page);
   const drag = async (name, dx, dy) => {
+    /* once the storage wrote what was done before, as a card that is drawn again lets go of a drag */
+    await quiet(page);
     const [x, y] = (await cardsAt(page))[name];
     await page.mouse.move(x + 30, y + 12);
     await page.mouse.down();
@@ -3308,13 +3313,14 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   /* the note the project starts with: who and when under it, and its Markdown as what it stands for */
   assert(
     (await first.locator('.nwho').innerText()) === 'Priya Nair' &&
-      /^Yesterday 16:05$/.test(await first.locator('time').innerText()),
+      /* the time it was added, 30 November 2026 at 16:05 UTC, as the examples have it */
+      /^30 Nov( 2026)?$/.test(await first.locator('time').innerText()),
     `the note does not say who added it and when: ${await first.locator('.nf').innerText()}`,
   );
   const when = await first.locator('time').getAttribute('datetime');
-  const ago = (Date.now() - new Date(when).getTime()) / 36e5;
   assert(
-    ago > 0 && ago < 48 && /^\d{1,2} \w{3} \d{4}, 16:05$/.test(await first.locator('time').getAttribute('title')),
+    when === '2026-11-30T16:05:00.000Z' &&
+      /^30 Nov 2026, \d\d:05$/.test(await first.locator('time').getAttribute('title')),
     `the moment the note was added is not kept in full: ${when}`,
   );
   assert(
@@ -3342,6 +3348,8 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   assert(!(await root()), 'the project shows as changed before anything was');
   await first.locator('.md-check input').nth(1).click();
   await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 2);
+  /* once git told what it reads of the .adp that was written */
+  await page.locator('#tree .row').first().locator('.nm.vM').waitFor().catch(() => undefined);
   assert(await root(), 'ticking a checkbox of a note did not change its level');
   await page.locator('#doc .cv').focus();
   await page.keyboard.press('Control+z');
@@ -4443,7 +4451,8 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
 
 await test('examples: the wizard makes a project as a copy of an example, without the steps between, and the tools of the copy lead to each other', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'projects/index.html');
+  /* in the browser, where the copy is still there on the next page */
+  await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
   const opens = await page.locator('.pj-row .pj-t b').first().innerText();
   await wizard(page);
@@ -4471,10 +4480,11 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     'the steps an example is not asked can be gone to, or count as done',
   );
   assert(
-    (await page.locator('#wz-name').inputValue()) === 'Smart Charging Strategy' &&
+    /* after its example, which the list of projects has already: the next free name */
+    (await page.locator('#wz-name').inputValue()) === 'Smart Charging Strategy 2' &&
       (await page.locator('#wz-branch').isDisabled()) &&
       (await page.locator('#wz-branch').inputValue()) === 'main',
-    'the copy is not named after its example, or its branch can be chosen',
+    `the copy is not named after its example, or its branch can be chosen: ${await page.locator('#wz-name').inputValue()} ${await page.locator('#wz-branch').isDisabled()} ${await page.locator('#wz-branch').inputValue()}`,
   );
   /* back is the first step again, with the example still chosen; a kind of solution takes its place */
   await page.locator('.wz [data-back]').click();
@@ -4500,7 +4510,7 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await page.waitForURL(/ide/);
   await ready(page);
   assert(
-    (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy',
+    (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy 2',
     'the copy does not open',
   );
   for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
@@ -4522,6 +4532,7 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   const ledTo = new Set();
   for (const name of tools) {
     await openTool(page, name);
+    await page.locator('#doc [data-el]').nth(4).waitFor().catch(() => undefined);
     assert((await page.locator('#doc [data-el]').count()) >= 5, `${name} shows fewer than five elements`);
     assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
     const links = page.locator('#doc .kl');
@@ -4554,10 +4565,12 @@ await test('examples: the wizard makes a project as a copy of an example, withou
 
   /* a copy of the project that opens gets a name of its own, and opens as that project does */
   await page.goto(site.url + 'projects/index.html');
+  await page.locator('.pj-row').first().waitFor();
   await ready(page);
   assert(
-    (await page.locator('.pj-row .pj-t b').first().innerText()) === 'Smart Charging Strategy',
-    'the copy is not listed first',
+    /* listed where the program lists what was added: after what was there */
+    (await page.locator('.pj-row .pj-t b').allInnerTexts()).at(-1) === 'Smart Charging Strategy 2',
+    `the copy is not listed: ${await page.locator('.pj-row .pj-t b').allInnerTexts()}`,
   );
   await wizard(page);
   await page.locator('[data-example="atlas"]').dblclick();
@@ -4576,7 +4589,7 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     (await page.locator('#tree .row .nm').first().innerText()) === `${opens} 2`,
     'the copy of the project that opens does not open',
   );
-  assert((await page.locator('#tabs .tab').count()) >= 3, 'the copy does not open with the tabs of its example');
+  assert((await page.locator('#tabs .tab').count()) >= 3, `the copy does not open with the tabs of its example: ${await page.locator('#tabs .tab').allInnerTexts()}`);
 });
 
 /* a copy of the knowledge management example, open in the IDE with its areas unfolded; kept says where the storage

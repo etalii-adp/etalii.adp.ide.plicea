@@ -70,9 +70,10 @@ async function fromExamples(name: BackendName, how: string): Promise<Backend> {
   switch (name) {
     case 'browser':
       return served('browser', 'examples', 'database:plicea-examples');
+    /* kept in this browser, as a project it makes is there on the page that is gone to next */
     case 'slow': {
       const { Slow } = await import('./slow');
-      return new Slow(served('memory', 'examples', 'memory'), {
+      return new Slow(served('slow', 'examples', 'database:plicea-slow'), {
         delayMs: Number(how) || 700,
         offline: how === 'offline',
         refuseCommands: how === 'read-only',

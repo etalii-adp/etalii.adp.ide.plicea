@@ -10,7 +10,7 @@ import { Agent } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/storage/v1/workbench_pb';
 import { readKept, writeKept } from '../system';
 import type { Opened } from './opened';
-import { accountOf, type Workspace } from './shared';
+import { accountOf, type NamedWindow, type Workspace } from './shared';
 
 export const NOT_CONNECTED = 'not-connected';
 
@@ -32,12 +32,12 @@ export function serveOthers(workspace: Workspace, opensOnLevel = false): void {
       const account = accountOf(workspace, call);
       const project = await opened(request, call);
       const kept = await readKept(windowFile(account.id, request.projectId));
-      if (!kept) return firstWindowOf(project, opensOnLevel);
+      if (!kept) return firstWindowOf(project, opensOnLevel, workspace.parts?.firstWindow);
       try {
         return fromJson(WorkbenchSnapshotSchema, parse(kept) as JsonValue, { ignoreUnknownFields: true });
       } catch {
         /* a file somebody changed by hand into what no window kept: the window opens as a new one */
-        return firstWindowOf(project, opensOnLevel);
+        return firstWindowOf(project, opensOnLevel, workspace.parts?.firstWindow);
       }
     },
     true,
@@ -74,9 +74,27 @@ export const windowFileOf = (workspace: Workspace, accountId: string, projectId:
   join(workspace.folders.data, 'accounts', accountId, 'projects', projectId, 'window.yaml');
 
 /* the window of a project a person opens for the first time: the project selected and showing, with its levels open,
-   as a project opens in a JetBrains IDE; or its first level showing, where that is what the project is for */
-async function firstWindowOf(opened: Opened, onLevel: boolean) {
+   as a project opens in a JetBrains IDE; or its first level showing, where that is what the project is for. A project
+   that has every item the named window has a tab of opens as that window (shared.ts, parts.firstWindow). */
+async function firstWindowOf(opened: Opened, onLevel: boolean, named?: NamedWindow) {
   const { disk } = opened;
+  if (named) {
+    await disk.whole();
+    const ids = new Map<string, string>();
+    /* the root by the name it has in the window, the first that is open, as a copy is named otherwise */
+    if (named.expanded[0]) ids.set(named.expanded[0], disk.root.id);
+    for (const item of await disk.items(disk.all()))
+      if (item.name && item.id && !ids.has(item.name)) ids.set(item.name, item.id);
+    if (named.tabs.every(name => ids.has(name)) && ids.has(named.selected) && ids.has(named.document)) {
+      const known = (names: readonly string[]): string[] => names.flatMap(name => ids.get(name) ?? []);
+      return create(WorkbenchSnapshotSchema, {
+        selectedId: ids.get(named.selected),
+        documentId: ids.get(named.document),
+        tabIds: known(named.tabs),
+        expandedIds: known(named.expanded),
+      });
+    }
+  }
   const levels = (await disk.children(disk.root)).filter(child => disk.isLevel(child));
   const shown = (onLevel ? levels[0] : undefined) ?? disk.root;
   return create(WorkbenchSnapshotSchema, {

@@ -101,7 +101,18 @@ export interface Workspace {
     /* every kind that keeps a document opens in its own tool, which reads the file as it is and writes what it
        writes, where the files are examples: a kind whose tool was not made for real files is not held to them */
     ownTools?: boolean;
+    /* the window a project whose items have these names opens with the first time, by the names of its items: the
+       showcase's examples and every copy of them (its tabs, what is selected and shows, and the levels that are open) */
+    firstWindow?: NamedWindow;
   };
+}
+
+/** A window by the names of the items it holds. */
+export interface NamedWindow {
+  selected: string;
+  document: string;
+  tabs: readonly string[];
+  expanded: readonly string[];
 }
 
 /** An agent that is connected to a workspace: it answers the calls of the Agent store itself, on the workspace's

@@ -4,6 +4,7 @@
    page that connects. The page that starts it names, in the worker's address, the version it was published from
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
+import { FIRST_WINDOW } from '../../service/backends/_example/gen/window';
 import http from 'isomorphic-git/http/web';
 import { useCredentials } from '../../git/program/run';
 import { useGit } from '../../git/port';
@@ -112,7 +113,12 @@ const made = () =>
       ? {
           archive: () => fetched(new URL('../examples.bin', self.location.href).href),
           beside: ['/remotes'],
-          parts: { environment: exampleEnvironment(parts), agent: exampleAgent(parts), ownTools: true },
+          parts: {
+            environment: exampleEnvironment(parts),
+            agent: exampleAgent(parts),
+            ownTools: true,
+            firstWindow: FIRST_WINDOW,
+          },
         }
       : start === 'nothing'
         ? /* the example agent answers from whatever is made there */
