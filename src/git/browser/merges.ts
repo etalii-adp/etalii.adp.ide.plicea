@@ -48,6 +48,12 @@ export function merges(r: Repository, w: Work): Answering {
       );
     const message = cleaned((await readOwn(dir, 'MERGE_MSG')) ?? `${what}\n`);
     const tree = await writeTree(dir, await indexTree(dir));
+    /* a cherry-pick or a revert that leaves nothing to commit makes no empty commit: git says so, and is still in it */
+    if (kept !== 'MERGE_HEAD' && tree === (await git.readCommit({ ...at(dir), oid: head })).commit.tree)
+      return refuse(
+        `On branch ${branch}\nYou are currently ${what === 'revert' ? 'reverting' : 'cherry-picking'} commit ${short(theirs)}.\n\nnothing to commit`,
+        1,
+      );
     const committer = await person(dir);
     const picked = kept === 'CHERRY_PICK_HEAD' ? await commitOf(dir, theirs, new Set()) : undefined;
     const oid = await makeCommit(

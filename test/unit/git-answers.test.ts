@@ -90,6 +90,8 @@ const ACTING: GitRow[] = [
   'branchDelete',
   'cherryPick',
   'cherryPickGoing',
+  'revert',
+  'revertGoing',
   'reset',
   'apply',
   'resolveWith',
@@ -102,8 +104,6 @@ const ACTING: GitRow[] = [
 const REFUSED: Asked[] = [
   ['rebase', 'side'],
   ['rebaseGoing', 'abort'],
-  ['revert', '#first'],
-  ['revertGoing', 'abort'],
   ['blame', 'HEAD', 'notes.md'],
   ['mergePreview', 'develop', 'side'],
 ];
