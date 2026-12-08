@@ -915,8 +915,20 @@ await test('a .speckit.yaml file of a level that does not take a Spec Kit is add
       .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("File System")') })
       .first()
       .click();
-    if (!(await row(page, 'release-banner.png').isVisible())) await expand(page, 'Documentation');
-    await row(page, 'release-banner.png').waitFor();
+    /* the File System view shows the files of Documentation, the new one among them once the program has seen it */
+    /* switching the view opens Documentation by itself, after a moment; where it does not, it is opened */
+    const shown = () =>
+      row(page, 'release-banner.png')
+        .waitFor({ timeout: 5000 })
+        .then(
+          () => true,
+          () => false,
+        );
+    if (!(await shown())) {
+      await expand(page, 'Documentation');
+      await row(page, 'release-banner.png').waitFor({ timeout: 15000 });
+    }
+    await row(page, 'plans.speckit.yaml').waitFor({ timeout: 15000 });
     await row(page, 'plans.speckit.yaml').click({ button: 'right' });
     /* no other file is offered it */
     await menuItem(page, 'Add as Spec Kit').click();
