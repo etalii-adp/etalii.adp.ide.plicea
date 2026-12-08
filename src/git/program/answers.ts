@@ -13,7 +13,7 @@ import {
   type RemoteRead,
   type StatusRead,
 } from '../port';
-import { GitRefused, runGit, runWith, type GitRow, type GitRunner, type Ran, type RowValues } from './run';
+import { GitRefused, ROWS, runGit, tracked, type GitRow, type Ran, type RowValues } from './run';
 
 export { git } from '../port';
 
@@ -292,17 +292,27 @@ const orNone =
       throw error;
     });
 
-/** A git that answers every question by what runs its row: git itself, or in the place of it a runner that answers as
-    git writes (the browser's, until it answers a question itself; a test's). */
-export function answering(by?: GitRunner): Git {
+/** A git that answers every question by running its row and reading what git wrote. */
+function answering(): Git {
   const asked = <N extends GitRow>(name: N): Git[N] =>
-    ((within: string, ...values: RowValues<N>) =>
-      (by ? runWith(by, within, name, values) : runGit(within, name, ...values)).then(READ[name])) as Git[N];
+    ((within: string, ...values: RowValues<N>) => runGit(within, name, ...values).then(READ[name])) as Git[N];
   return {
     ...(Object.fromEntries((Object.keys(READ) as GitRow[]).map(name => [name, asked(name)])) as unknown as Git),
     fileAt: orNone(asked('fileAt'), NO_SUCH_FILE),
     conflictSide: orNone(asked('conflictSide'), NOT_AT_STAGE),
   };
+}
+
+/** A git that another than git answers, asked as the program asks git: what a question takes is what the table takes
+    for its row, checked there first, and every question is counted and timed as a start of git is. */
+export function checked(given: Git): Git {
+  const asked = <N extends GitRow>(name: N): Git[N] =>
+    ((within: string, ...values: RowValues<N>) =>
+      tracked(name, values, () => {
+        const ask = given[name] as ((within: string, ...values: RowValues<N>) => Promise<unknown>) | undefined;
+        return ask ? ask(within, ...values) : Promise.reject(new GitRefused('git is not asked that here.', 1));
+      })) as Git[N];
+  return Object.fromEntries(ROWS.map(name => [name, asked(name)])) as unknown as Git;
 }
 
 /** The git of the computer. */

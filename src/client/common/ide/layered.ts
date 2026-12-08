@@ -35,6 +35,8 @@ export interface Setting {
   readonly fallback: string | boolean;
   /* the person's own other settings it is kept as, where it was one before the dialog had levels */
   readonly own?: 'theme' | '--fs' | '--row' | 'anim';
+  /* the key of the setting whose row it is drawn on, beside that setting's own field, where it has no row of its own */
+  readonly beside?: string;
 }
 
 export const PAGES = {
@@ -170,7 +172,7 @@ const FIXED: readonly Setting[] = [
   })),
 ];
 /* every setting: the fixed ones, and two for the tool of each kind that opens in a tool of its own, as the catalogue
-   the page read has them: whether it is used, and at which version */
+   the page read has them: whether it is used, and at which version, drawn on one row */
 export const settings = (): readonly Setting[] => [
   ...FIXED,
   ...toolKinds().flatMap((kind): Setting[] => [
@@ -188,6 +190,7 @@ export const settings = (): readonly Setting[] => [
       kind: 'choice',
       options: TOOL_VERSIONS,
       fallback: TOOL_VERSIONS[0][0],
+      beside: TOOL_KEY + kind.name,
     },
   ]),
 ];

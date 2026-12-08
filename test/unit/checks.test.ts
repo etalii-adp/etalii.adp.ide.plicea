@@ -414,11 +414,6 @@ test('every backend has a folder of its own, beside what they share and the exam
 });
 
 test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone nothing of the IDE's window", () => {
-  assert.equal(
-    find('src/git/browser/runner.ts', "import { runGit } from '../program/run';").length,
-    0,
-    'it runs the program',
-  );
   assert.equal(find('relay/worker.ts', "import { relay } from './handler';").length, 0);
   assert.equal(
     find('relay/handler.ts', "const a = await fetch('https://github.com');").length,
@@ -480,16 +475,39 @@ test('a page reaches what is behind the storage only through the gatherers of th
   assert.ok(find(page, 'const socket = new WebSocket(address);').length >= 1);
 });
 
-test('git is run and read in the folders of git alone', () => {
+test('git is run and what it wrote is read in two files alone', () => {
   const runs = "import { changing, runGit } from '../../git/program/run';\nawait runGit(folder, 'refs');";
   const asked = find('src/service/workspace/links.ts', runs);
   assert.equal(asked.length, 1);
-  assert.match(asked[0], /^src\/service\/workspace\/links\.ts:1: git is run outside src\/git\//);
-  /* the folders of git run it, and whoever is elsewhere may wait for a change of a repository and read a refusal */
-  assert.equal(find('src/git/program/repository.ts', "import { runGit } from './run';").length, 0);
-  assert.equal(find('src/git/stores/steps.ts', "import { runGit } from '../program/run';").length, 0);
+  assert.match(
+    asked[0],
+    /^src\/service\/workspace\/links\.ts:1: runGit is imported outside src\/git\/program\/run\.ts/,
+  );
+  /* in the folders of git as well: the modules of the program's git ask the port */
+  assert.equal(find('src/git/program/repository.ts', "import { runGit } from './run';").length, 1);
+  assert.equal(find('src/git/stores/steps.ts', "import { type Ran } from '../program/run';").length, 1);
+  assert.equal(find('src/git/program/log.ts', "import { parseCommits } from './answers';").length, 1);
+  /* the two files that read git, and whoever waits for a change of a repository or reads a refusal */
+  assert.equal(find('src/git/program/answers.ts', "import { runGit, type Ran } from './run';").length, 0);
+  assert.equal(find('src/git/program/log.ts', "import { git } from './answers';").length, 0);
   assert.equal(
     find('src/service/workspace/links.ts', "import { changing, GitRefused } from '../../git/program/run';").length,
     0,
   );
+});
+
+test("isomorphic-git answers in the browser's git and the worker of the clone alone", () => {
+  const uses = "import git from 'isomorphic-git';";
+  assert.equal(find('src/service/backends/browser/index.ts', uses).length, 1);
+  assert.equal(find('src/git/program/log.ts', "import http from 'isomorphic-git/http/web';").length, 1);
+  assert.equal(find('src/git/browser/reads.ts', uses).length, 0);
+  assert.equal(find('src/client/clone-worker/published.ts', uses).length, 0);
+});
+
+test("the browser's git knows the program's git by its types and its refusal alone", () => {
+  const found = find('src/git/browser/reads.ts', "import { GitRefused, tracked, type GitRow } from '../program/run';");
+  assert.equal(found.length, 1);
+  assert.match(found[0], /the browser's git imports tracked of the program's git/);
+  assert.equal(find('src/git/browser/reads.ts', "import { GitRefused, type GitRow } from '../program/run';").length, 0);
+  assert.equal(find('src/git/browser/index.ts', "import type { GitRow, RowValues } from '../program/run';").length, 0);
 });

@@ -1,7 +1,7 @@
 /* The difference of two texts as `git diff` prints it (etalii.adp spec 105, contracts/browser-git.md, rows `patch` and
    `apply`): the lines of each, the shortest way from one to the other (Myers' algorithm, as git's own), cut into hunks
    with three lines around each change, and a hunk's header with the line git names it by. The program shelves a
-   change as such a patch and brings it back with `apply`, which the browser runner answers with what this module
+   change as such a patch and brings it back with `apply`, which the browser's git answers with what this module
    reads back. */
 
 import { linesOf, steps } from './lines';

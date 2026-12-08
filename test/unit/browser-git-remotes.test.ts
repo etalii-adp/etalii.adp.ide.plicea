@@ -1,7 +1,7 @@
-/* The remote rows of the browser runner against git itself (etalii.adp spec 106, T006): two copies of one repository,
-   the one changed by git and the other by the runner, row by row; after every row git itself reads both and finds
+/* The remote questions of the browser's git against git itself (etalii.adp spec 106, T006): two copies of one repository,
+   the one changed by git and the other by the browser's git, one by one; after each git itself reads both and finds
    their remotes, their configuration of remotes and branches, and their branches the same, and where git refuses, the
-   runner refuses with the same code. */
+   browser's git refuses with the same code. */
 // tag: real git
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -10,15 +10,17 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { browserRunner, NOT_HERE } from '../../src/git/browser/runner';
-import { GitRefused, runGit, type GitRow, type Ran } from '../../src/git/program/run';
+import { browserGit, NOT_HERE } from '../../src/git/browser';
+import { programGit } from '../../src/git/program/answers';
+import type { GitRow } from '../../src/git/program/run';
+import { ask, said } from './git-asking';
 import { utcOfGit } from './git-utc';
 
 const top = mkdtempSync(join(tmpdir(), 'browser-remotes-'));
 after(() => rmSync(top, { recursive: true, force: true }));
 const A = join(top, 'git');
-const B = join(top, 'runner');
-const runner = browserRunner({ fs, address: 'https://example.test/repo.git', now: () => new Date(), utc: utcOfGit() });
+const B = join(top, 'browser');
+const browser = browserGit({ fs, address: 'https://example.test/repo.git', now: () => new Date(), utc: utcOfGit() });
 
 const plain = (dir: string, ...args: string[]): string => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
 const quiet = (dir: string, ...args: string[]): string => {
@@ -28,7 +30,7 @@ const quiet = (dir: string, ...args: string[]): string => {
     return '';
   }
 };
-/* what git reads of a copy's remotes: each line sorted, as a section the runner writes anew is last in the file */
+/* what git reads of a copy's remotes: each line sorted, as a section the browser's git writes anew is last in the file */
 const stateOf = (dir: string): string =>
   [
     plain(dir, 'remote', '-v'),
@@ -36,25 +38,16 @@ const stateOf = (dir: string): string =>
     plain(dir, 'for-each-ref', '--format=%(refname) %(objectname) %(symref)'),
   ].join('\n--\n');
 
-const said = async (asking: () => Promise<Ran>): Promise<{ code: number | null; refused: boolean; out: string }> => {
-  try {
-    const ran = await asking();
-    return { code: ran.code, refused: false, out: ran.out };
-  } catch (error) {
-    if (!(error instanceof GitRefused)) throw error;
-    return { code: error.code, refused: true, out: error.words };
-  }
-};
-/* one row on both copies: by git in the one, by the runner in the other */
-async function both(name: GitRow, ...values: unknown[]): Promise<string> {
-  const fromGit = await said(() => (runGit as (...a: unknown[]) => Promise<Ran>)(A, name, ...values));
-  const fromRunner = await said(() => runner(B, name, values));
-  const both = `${name}(${JSON.stringify(values)}): git ${JSON.stringify(fromGit)}, runner ${JSON.stringify(fromRunner)}`;
-  assert.deepEqual([fromRunner.refused, fromRunner.code], [fromGit.refused, fromGit.code], both);
-  if (fromGit.refused) assert.equal(fromRunner.out.trim(), fromGit.out.trim(), both);
-  else assert.equal(fromRunner.out, fromGit.out, both);
+/* one question on both copies: to git in the one, to the browser's git in the other */
+async function both(name: GitRow, ...values: unknown[]): Promise<unknown> {
+  const fromGit = await said(() => ask(programGit, A, name, values));
+  const fromBrowser = await said(() => ask(browser, B, name, values));
+  const both = `${name}(${JSON.stringify(values)}): git ${JSON.stringify(fromGit)}, browser ${JSON.stringify(fromBrowser)}`;
+  assert.deepEqual([fromBrowser.refused, fromBrowser.code], [fromGit.refused, fromGit.code], both);
+  if (fromGit.refused) assert.equal(String(fromBrowser.answer).trim(), String(fromGit.answer).trim(), both);
+  else assert.deepEqual(fromBrowser.answer, fromGit.answer, both);
   assert.equal(stateOf(B), stateOf(A), both);
-  return fromGit.out;
+  return fromGit.answer;
 }
 
 test('the remote rows leave a repository as git leaves it, and refuse what git refuses', async () => {
@@ -69,15 +62,14 @@ test('the remote rows leave a repository as git leaves it, and refuse what git r
   plain(A, 'branch', 'feature');
   cpSync(A, B, { recursive: true });
 
-  assert.equal(await both('remotesWithAddresses'), '');
+  assert.deepEqual(await both('remotesWithAddresses'), []);
   await both('remoteAdd', 'origin', 'https://example.org/shop.git');
   await both('remoteAdd', 'origin', 'https://example.org/other.git');
   await both('remoteAdd', 'mirror', 'git@example.org:shop.git');
-  assert.equal(
-    await both('remotesWithAddresses'),
-    'mirror\tgit@example.org:shop.git (fetch)\nmirror\tgit@example.org:shop.git (push)\n' +
-      'origin\thttps://example.org/shop.git (fetch)\norigin\thttps://example.org/shop.git (push)\n',
-  );
+  assert.deepEqual(await both('remotesWithAddresses'), [
+    { name: 'mirror', address: 'git@example.org:shop.git', pushAddress: '' },
+    { name: 'origin', address: 'https://example.org/shop.git', pushAddress: '' },
+  ]);
 
   /* branches of a remote, as a fetch leaves them, and branches that follow them */
   for (const dir of [A, B]) {
@@ -98,7 +90,7 @@ test('the remote rows leave a repository as git leaves it, and refuse what git r
   await both('remoteRemove', 'nope');
   await both('remoteRemove', 'upstream');
   await both('remoteRemove', 'mirror');
-  assert.equal(await both('remotesWithAddresses'), '');
+  assert.deepEqual(await both('remotesWithAddresses'), []);
 });
 
 test('the clone of the published examples keeps its remotes as the showcase made them', async () => {
@@ -112,8 +104,8 @@ test('the clone of the published examples keeps its remotes as the showcase made
     ['remoteSetUrl', ['origin', 'https://example.org/mine.git']],
     ['remoteRemove', ['origin']],
   ] as const) {
-    const refused = await said(() => runner(C, row, values));
-    assert.deepEqual([refused.refused, refused.out], [true, NOT_HERE], row);
+    const refused = await said(() => ask(browser, C, row, values));
+    assert.deepEqual([refused.refused, refused.answer], [true, NOT_HERE], row);
   }
   assert.equal(
     plain(C, 'remote', '-v'),

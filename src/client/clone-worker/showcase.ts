@@ -1,6 +1,6 @@
 /* The showcase's program, in its worker (etalii.adp spec 105, T019, research R2, R7): the clone is brought to the
    page's published version (published.ts), the program's own service is made on the browser's file system with the
-   browser runner in place of git, and every connection a page asks for is served by that service, as the program
+   browser's git in place of git, and every connection a page asks for is served by that service, as the program
    serves a window over a WebSocket. People make accounts and sign in on the sign-in page, as on a computer, and the
    accounts are kept in this browser (amendment 1); the clone is brought up at the first call that is not of signing in,
    so that the sign-in page fetches nothing of the repository (research R13).

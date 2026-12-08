@@ -21,7 +21,7 @@ import {
   VISITOR,
   type Published,
 } from '../../src/client/clone-worker/published';
-import { browserRunner } from '../../src/git/browser/runner';
+import { browserGit } from '../../src/git/browser';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 
@@ -43,10 +43,10 @@ const commitInSource = async (files: Record<string, string>, message: string): P
 const inClone = (name: string) => readFile(join(p.dir, name), 'utf8');
 const visitorCommits = async (files: Record<string, string>, message: string) => {
   for (const [name, text] of Object.entries(files)) await writeFile(join(p.dir, name), text);
-  await p.run(p.dir, 'add', [Object.keys(files)]);
+  await p.git.add(p.dir, Object.keys(files));
   const file = join(into, 'message.txt');
   await writeFile(file, message + '\n');
-  await p.run(p.dir, 'commit', [file, false, Object.keys(files)]);
+  await p.git.commit(p.dir, file, false, Object.keys(files));
 };
 
 before(async () => {
@@ -57,14 +57,14 @@ before(async () => {
   for (const n of [1, 2, 3])
     commits.push(await commitInSource({ 'notes.md': `version ${n}\n`, 'other.md': 'other\n' }, `version ${n}`));
   const headers = { Origin: ORIGIN };
-  const run = browserRunner({ fs, http, address: ADDRESS, through: served.url, headers });
+  const git = browserGit({ fs, http, address: ADDRESS, through: served.url, headers });
   p = {
     fs,
     http,
     address: ADDRESS,
     through: served.url,
     headers,
-    run,
+    git,
     dir: join(into, 'plicea'),
     record: join(into, 'settings', 'showcase.json'),
   };

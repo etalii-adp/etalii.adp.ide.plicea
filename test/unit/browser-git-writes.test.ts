@@ -1,6 +1,6 @@
-/* The writing rows of the browser runner against git itself (etalii.adp spec 105, T012 and T014): two copies of one
-   repository, the one changed by git and the other by the runner, row by row, with the same times; after every row
-   git itself reads both and finds them the same, commits included, and where git refuses, the runner refuses too. */
+/* The questions of the browser's git that change a repository, against git itself (etalii.adp spec 105, T012 and T014): two copies of one
+   repository, the one changed by git and the other by the browser's git, one by one, with the same times; after each
+   git itself reads both and finds them the same, commits included, and where git refuses, the browser's git does too. */
 // tag: real git
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -10,17 +10,19 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { browserRunner } from '../../src/git/browser/runner';
-import { GitRefused, runGit, type GitRow, type Ran } from '../../src/git/program/run';
+import { browserGit } from '../../src/git/browser';
+import { programGit } from '../../src/git/program/answers';
+import type { GitRow } from '../../src/git/program/run';
+import { ask, said, type Said } from './git-asking';
 import { utcOfGit } from './git-utc';
 
 process.env.TZ = 'UTC';
 const top = mkdtempSync(join(tmpdir(), 'browser-writes-'));
 after(() => rmSync(top, { recursive: true, force: true }));
 const A = join(top, 'git');
-const B = join(top, 'runner');
+const B = join(top, 'browser');
 let time = Date.parse('2026-02-01T09:00:00Z') / 1000;
-const runner = browserRunner({
+const browser = browserGit({
   fs,
   address: 'https://example.test/repo.git',
   now: () => new Date(time * 1000),
@@ -83,36 +85,22 @@ function stateOf(dir: string): string {
   ].join('\n');
 }
 
-interface Said {
-  code: number | null;
-  refused: boolean;
-  out?: string;
-}
-const said = async (asking: () => Promise<Ran>): Promise<Said> => {
-  try {
-    const ran = await asking();
-    return { code: ran.code, refused: false };
-  } catch (error) {
-    if (!(error instanceof GitRefused)) throw error;
-    return { code: error.code, refused: true, out: error.words };
-  }
-};
-/* one row on both copies: by git in the one, by the runner in the other */
+/* one row on both copies: by git in the one, by the browser's git in the other */
 async function both(name: GitRow, ...values: unknown[]): Promise<Said> {
   time += 60;
   process.env.GIT_AUTHOR_DATE = `${time} +0000`;
   process.env.GIT_COMMITTER_DATE = `${time} +0000`;
-  const fromGit = await said(() => (runGit as (...a: unknown[]) => Promise<Ran>)(A, name, ...values));
-  const fromRunner = await said(() => runner(B, name, values));
+  const fromGit = await said(() => ask(programGit, A, name, values));
+  const fromRunner = await said(() => ask(browser, B, name, values));
   assert.equal(
     fromRunner.refused,
     fromGit.refused,
-    `${name}: git ${JSON.stringify(fromGit)}, runner ${JSON.stringify(fromRunner)}`,
+    `${name}: git ${JSON.stringify(fromGit)}, browser ${JSON.stringify(fromRunner)}`,
   );
   assert.equal(
     fromRunner.code,
     fromGit.code,
-    `${name}: git ${JSON.stringify(fromGit)}, runner ${JSON.stringify(fromRunner)}`,
+    `${name}: git ${JSON.stringify(fromGit)}, browser ${JSON.stringify(fromRunner)}`,
   );
   if (process.env.SHOW_FILE && stateOf(B) !== stateOf(A))
     for (const dir of [A, B])
@@ -254,38 +242,38 @@ test('the rows that change a repository leave it as git leaves it', async () => 
   await both('restore', ['docs/a.md']);
 });
 
-/* the shelved patches of each copy applied to it, git's to the one and the runner's to the other */
+/* the shelved patches of each copy applied to it, git's to the one and the browser's to the other */
 async function ask2(name: 'apply'): Promise<Said> {
   time += 60;
   process.env.GIT_AUTHOR_DATE = `${time} +0000`;
   process.env.GIT_COMMITTER_DATE = `${time} +0000`;
-  const fromGit = await said(() => (runGit as (...a: unknown[]) => Promise<Ran>)(A, name, join(top, 'a.patch')));
-  const fromRunner = await said(() => runner(B, name, [join(top, 'b.patch')]));
+  const fromGit = await said(() => programGit[name](A, join(top, 'a.patch')));
+  const fromRunner = await said(() => browser[name](B, join(top, 'b.patch')));
   assert.equal(
     fromRunner.refused,
     fromGit.refused,
-    `git ${JSON.stringify(fromGit)}, runner ${JSON.stringify(fromRunner)}`,
+    `git ${JSON.stringify(fromGit)}, browser ${JSON.stringify(fromRunner)}`,
   );
   assert.equal(stateOf(B), stateOf(A));
   return fromGit;
 }
 
 test('a shelved change comes back, merged with what changed meanwhile', async () => {
-  for (const [dir, ask] of [
-    [A, (name: GitRow, ...values: unknown[]) => (runGit as (...a: unknown[]) => Promise<Ran>)(A, name, ...values)],
-    [B, (name: GitRow, ...values: unknown[]) => runner(B, name, values)],
+  for (const [dir, git] of [
+    [A, programGit],
+    [B, browser],
   ] as const) {
     writeFileSync(join(dir, 'notes.md'), `${fs.readFileSync(join(dir, 'notes.md'), 'utf8')}shelved\n`);
     writeFileSync(join(dir, 'fresh.md'), 'fresh\n');
-    await ask('add', ['fresh.md']);
-    const patch = await ask('patch', ['notes.md', 'fresh.md']);
-    writeFileSync(join(top, `${dir === A ? 'a' : 'b'}.patch`), patch.out);
-    await ask('restore', ['notes.md']);
-    await ask('forget', ['fresh.md']);
-    await ask('clean', ['fresh.md']);
+    await git.add(dir, ['fresh.md']);
+    const patch = await git.patch(dir, ['notes.md', 'fresh.md']);
+    writeFileSync(join(top, `${dir === A ? 'a' : 'b'}.patch`), patch);
+    await git.restore(dir, ['notes.md']);
+    await git.forget(dir, ['fresh.md']);
+    await git.clean(dir, ['fresh.md']);
   }
   assert.equal(stateOf(B), stateOf(A));
-  /* changed meanwhile and not committed: git refuses, and so does the runner */
+  /* changed meanwhile and not committed: git refuses, and so does the browser's git */
   write('notes.md', `top\n${fs.readFileSync(join(A, 'notes.md'), 'utf8')}`);
   const refused = await both('apply', join(top, 'a.patch'));
   assert.equal(refused.refused, true);
@@ -299,5 +287,5 @@ test('a shelved change comes back, merged with what changed meanwhile', async ()
   await both('commit', message('Clash\n'), false, ['notes.md']);
   const clashed = await ask2('apply');
   assert.equal(clashed.refused, true);
-  assert.match(clashed.out ?? '', /with conflicts/);
+  assert.match(String(clashed.answer), /with conflicts/);
 });
