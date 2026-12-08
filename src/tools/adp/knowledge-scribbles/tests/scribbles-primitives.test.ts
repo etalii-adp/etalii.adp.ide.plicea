@@ -4,22 +4,11 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readScribbles, writeScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
-import type {
-  ScribblesDocument,
-  ScribblesLine,
-  ScribblesShape,
-} from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { amongOf, endOn, routeOf, under } from '../../src/tools/adp/knowledge-scribbles/client/tools-geometry';
-import { shapeLook } from '../../src/tools/adp/knowledge-scribbles/client/tools-objects.tsx';
-import {
-  addLine,
-  addShape,
-  move,
-  scale,
-  setLook,
-  turn,
-} from '../../src/tools/adp/knowledge-scribbles/client/tools-operations';
+import { readScribbles, writeScribbles } from '../disk/tools-disk';
+import type { ScribblesDocument, ScribblesLine, ScribblesShape } from '../tools-document';
+import { amongOf, endOn, routeOf, under } from '../client/tools-geometry';
+import { shapeLook } from '../client/tools-objects.tsx';
+import { addLine, addShape, move, scale, setLook, turn } from '../client/tools-operations';
 import {
   addPrimitive,
   anchorsAt,
@@ -37,8 +26,8 @@ import {
   SIDES,
   spelled,
   stretched,
-} from '../../src/tools/adp/knowledge-scribbles/client/tools-primitives';
-import { READS } from '../../src/tools/adp/tools-reads';
+} from '../client/tools-primitives';
+import { READS } from '../../tools-reads';
 
 /* what research R10 lists, group by group */
 const LISTED: Record<string, string[]> = {

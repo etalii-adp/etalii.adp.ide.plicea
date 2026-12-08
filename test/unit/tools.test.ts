@@ -205,9 +205,10 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(folders.sort(), KINDS.map(folderOf).sort());
   for (const kind of KINDS) {
     const folder = folderOf(kind);
-    /* the folder of a tool holds its form on disk and the shape of its document, and what each side reads of it */
+    /* the folder of a tool holds its form on disk and the shape of its document, what each side reads of it, and
+       the tests of the tool alone, which go with it when it is taken away */
     assert.deepEqual(
-      readdirSync(`${BACK}/${folder}`).filter(one => !['disk', 'tools-document.ts', ...SIDES].includes(one)),
+      readdirSync(`${BACK}/${folder}`).filter(one => !['disk', 'tools-document.ts', 'tests', ...SIDES].includes(one)),
       [],
       `${folder} holds what is of neither side and of both`,
     );

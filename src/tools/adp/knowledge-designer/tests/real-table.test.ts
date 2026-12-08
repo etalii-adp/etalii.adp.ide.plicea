@@ -5,19 +5,19 @@
    the lines that changed, as one command, on the file as it was read. A file that cannot be read as a table is an
    error in the words of the form: the table is disabled, no command and no tool changes it, it is repaired as text,
    and the error is gone when it reads again. */
-import './no-git';
+import '../../../../../test/unit/no-git';
 import assert from 'node:assert/strict';
 import { chmod, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { Item, KnowledgeTableDocument } from '../../src/storage';
-import { Refused } from '../../src/storage/backend';
-import { readTable, writeTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
-import { ContentStore } from '../../src/storage/stores/content';
-import { STARTERS } from '../../src/tools/adp/tools-starters';
-import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
-import { onProject, until } from './on-project';
-import { refused } from './support';
+import type { Item, KnowledgeTableDocument } from '../../../../storage';
+import { Refused } from '../../../../storage/backend';
+import { readTable, writeTable } from '../disk/tools-disk';
+import { ContentStore } from '../../../../storage/stores/content';
+import { STARTERS } from '../../tools-starters';
+import { adp, cloneOfExample, commit, moments, tempFolder, write } from '../../../../../test/unit/on-disk';
+import { onProject, until } from '../../../../../test/unit/on-project';
+import { refused } from '../../../../../test/unit/support';
 
 const TABLE = 'adp/knowledge-designer@0.0.1';
 const LINE = '*.adp text eol=lf merge=union';

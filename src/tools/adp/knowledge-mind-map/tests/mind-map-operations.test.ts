@@ -2,7 +2,7 @@
    document and names the node that is marked afterwards. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { MindMapDocument } from '../../src/tools/adp/knowledge-mind-map/tools-document';
+import type { MindMapDocument } from '../tools-document';
 import {
   addChild,
   addSibling,
@@ -13,8 +13,8 @@ import {
   nodeAt,
   remove,
   toggleFold,
-} from '../../src/tools/adp/knowledge-mind-map/client/tools-operations';
-import { READS } from '../../src/tools/adp/tools-reads';
+} from '../client/tools-operations';
+import { READS } from '../../tools-reads';
 
 const map = (): MindMapDocument => ({
   root: {

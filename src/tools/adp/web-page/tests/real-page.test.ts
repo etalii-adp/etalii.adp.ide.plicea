@@ -6,16 +6,16 @@ import assert from 'node:assert/strict';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Storage, type Item, type PageDocument } from '../../src/storage';
-import { PAGE_CSS, PAGE_HTML, pageOf } from '../../src/tools/adp/web-page/disk/tools-disk';
-import { readPageHtml } from '../../src/tools/adp/web-page/disk/tools-html';
-import { readSettings } from '../../src/service/disk/settings';
-import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import { SETTINGS_FILE } from '../../src/storage/rules';
-import { cloneOfExamples, EXAMPLES } from './on-disk';
-import type { Timing } from '../../src/service/workspace/watch';
-import { CODE, page, PASSWORD, program, SILENT } from './program';
-import { refused, soon } from './support';
+import { Storage, type Item, type PageDocument } from '../../../../storage';
+import { PAGE_CSS, PAGE_HTML, pageOf } from '../disk/tools-disk';
+import { readPageHtml } from '../disk/tools-html';
+import { readSettings } from '../../../../service/disk/settings';
+import { Content } from '../../../../storage/gen/adp/storage/v1/content_pb';
+import { SETTINGS_FILE } from '../../../../storage/rules';
+import { cloneOfExamples, EXAMPLES } from '../../../../../test/unit/on-disk';
+import type { Timing } from '../../../../service/workspace/watch';
+import { CODE, page, PASSWORD, program, SILENT } from '../../../../../test/unit/program';
+import { refused, soon } from '../../../../../test/unit/support';
 
 /* the pages of the Atlas Platform example: where each is in the project, and where its files are from there */
 const PAGES: Record<string, string> = {

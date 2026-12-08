@@ -17,7 +17,7 @@ async function sources(dir: string): Promise<string[]> {
 /* the files of the tools that the page reads: of a tool's client/ folder and beside it, and the gatherers and
    contracts of the page (src/tools/<set>/client/, src/tools/client/) */
 const toolSources = async (): Promise<string[]> =>
-  (await sources('src/tools')).filter(file => !/\/(service|disk)\//.test(file));
+  (await sources('src/tools')).filter(file => !/\/(service|disk|tests)\//.test(file));
 /* the names a module of the interface gives, from its export statements */
 const given = (text: string): string[] =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m =>

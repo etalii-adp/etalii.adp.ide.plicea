@@ -5,7 +5,7 @@
    for the area eraser how large its circle is, and for a label and a memo how they are written. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PENS, ROUTES, SIZES, TEXT_SIZES } from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { PENS, ROUTES, SIZES, TEXT_SIZES } from '../tools-document';
 import {
   AREA_ERASER,
   chooseWay,
@@ -32,7 +32,7 @@ import {
   unchosen,
   WAY_KEYS,
   WAYS,
-} from '../../src/tools/adp/knowledge-scribbles/client/tools-ways';
+} from '../client/tools-ways';
 
 test('the ways are Select, the five pens and the two erasers in one group, a connection line of each route in another and a label and a memo in a third, each with a name and an icon', () => {
   assert.deepEqual(
