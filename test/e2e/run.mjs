@@ -5640,7 +5640,7 @@ await test('views: one row at the top right of the document area says how an ite
     ['Grid map', 'text,table,map*'],
     ['Meter reading', 'text,form*'],
     ['Triage golden set', 'text,table*'],
-    ['Load forecast overview', 'text,designer*'],
+    ['Load forecast overview', 'table*'],
     ['Home', 'text,designer*'],
     ['Architecture overview', 'text,rich*'],
     ['Asset types', 'text*'],
