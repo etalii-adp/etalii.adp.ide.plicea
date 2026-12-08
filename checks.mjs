@@ -312,6 +312,14 @@ export function findingsIn(file, source, names) {
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}; pages read through storage/index`);
     }
   }
+  /* what git writes is read in the folders of git alone: a row of the table is run there, and whoever is elsewhere is
+     handed what it said as what it is (src/git/program/repository.ts) */
+  if (!file.startsWith(git))
+    for (const m of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s+'[^']*git\/program\/run'/g))
+      if (/\brunGit\b/.test(m[1]))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: git is run outside ${git}; a row is run and read in ${git}program/, which hands on what it said`,
+        );
   if (isForm(file) || file === DISK_CONTRACT + '.ts')
     for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))
       if (!formMay(file, m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))

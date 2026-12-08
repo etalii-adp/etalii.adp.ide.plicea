@@ -25,8 +25,16 @@ import type { Account } from '../accounts';
 import { DEFAULT_WORKSPACE, type DataFolder, type DataUser, type DataWorkspace } from '../admin/data-folder';
 import { newProject } from '../create';
 import { exampleCopy, exampleOffers } from '../examples';
-import { GitRefused, runGit } from '../../../git/program/run';
-import { parseRemotes, readRoot, type RootRead } from '../../../git/program/status';
+import {
+  addRemoteTo,
+  branchNameTaken,
+  clone,
+  init,
+  remoteAddresses,
+  remoteNames,
+} from '../../../git/program/repository';
+import { GitRefused } from '../../../git/program/run';
+import { readRoot, type RootRead } from '../../../git/program/status';
 import { isWithin, localPathOf, refOf, repositoryOf } from '../where';
 import { SOLUTION } from '../nodes';
 import { readKept, writeKept } from '../system';
@@ -123,10 +131,7 @@ const CLONE: MadeIn = {
 /* Whether a branch can have a name, as git says; where there is no git to ask, the name is taken, and the project is
    made in no repository. */
 const branchNamed = (name: string): Promise<boolean> =>
-  runGit(homedir(), 'checkName', name).then(
-    ran => ran.code === 0,
-    error => error instanceof GitRefused && error.missing,
-  );
+  branchNameTaken(homedir(), name).catch((error: unknown) => error instanceof GitRefused && error.missing);
 
 export function serveProjects(workspace: Workspace): void {
   const { server } = workspace;
@@ -447,11 +452,16 @@ export function serveProjects(workspace: Workspace): void {
     const refusal = remote ? addressRefusal(remote) : '';
     if (refusal) throw new Refused('invalid', refusal);
     await writeNew(folder, files);
-    const made = !repository && (await runGit(folder, 'init', branch).then(Boolean, () => false));
+    const made =
+      !repository &&
+      (await init(folder, branch).then(
+        () => true,
+        () => false,
+      ));
     if (!repository && !made) workspace.says(`git made no repository in ${folder}: the new project is in none.`);
     /* the repository it was made in goes to origin; one that was there keeps the remotes it has (FR-007) */
-    if (remote && (made || (repository && !(await runGit(repository, 'remotes')).out.trim())))
-      await runGit(repository ?? folder, 'remoteAdd', 'origin', remote);
+    if (remote && (made || (repository && !(await remoteNames(repository)).length)))
+      await addRemoteTo(repository ?? folder, 'origin', remote);
     return enter(account, folder, copy?.root ?? '', call);
   });
 
@@ -476,10 +486,7 @@ export function serveProjects(workspace: Workspace): void {
       return {};
     const repository = holding(place, folder) ? null : await repositoryOf(folder);
     if (!repository) return {};
-    const remotes = await runGit(repository, 'remotesWithAddresses').then(
-      ran => parseRemotes(ran.out).map(({ name, address }) => ({ name, address })),
-      () => [],
-    );
+    const remotes = await remoteAddresses(repository).catch(() => []);
     return { folder: repository, remotes };
   });
 
@@ -503,7 +510,7 @@ export function serveProjects(workspace: Workspace): void {
     const local = await localPathOf(from, homedir());
     if (local) await confined(account, local, 'A repository on this computer is cloned from one of them.');
     try {
-      await runGit(homedir(), 'clone', from, folder, at);
+      await clone(homedir(), from, folder, at);
     } catch (error) {
       if (error instanceof GitRefused) throw new Refused(error.missing ? 'unavailable' : 'git', error.words);
       throw error;

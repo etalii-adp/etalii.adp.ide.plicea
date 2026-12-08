@@ -38,7 +38,7 @@ import { serveSolution } from '../stores/solution';
 import { serveStatus } from '../stores/status';
 import { administratorEmail, DATA_PROJECT, type DataFolder, type DataUser } from './data-folder';
 import type { Folders } from '../system';
-import { detailsOf } from './repository';
+import { detailsOf } from '../../../git/program/details';
 import { gitNow, lookFor, setGitPath, type GitExecutable } from '../../../git/program/executable';
 import { installerOf, installGit, installHint } from '../../../git/program/install';
 import type { SetUp } from './setup';
