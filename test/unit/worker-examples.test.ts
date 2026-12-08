@@ -63,6 +63,18 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
   assert.equal(me.user?.name, PERSON.name);
   const atlas = await atlasOf(page);
   assert.match(atlas.name, /Atlas/);
+  /* what the person sets of how a collaboration connects is kept with their other settings, for every page of theirs */
+  const set = {
+    theme: 'dark',
+    collaborate: { relays: ['wss://relay.example.org', 'wss://other.example.org'], stun: [] },
+  };
+  await page.wire.call(Identity.method.setSettings, { settings: set });
+  const second = pageOf(shown);
+  const kept = (await second.wire.call(Identity.method.read, {})).settings;
+  second.close();
+  assert.deepEqual([kept?.theme, kept?.collaborate?.relays], ['dark', set.collaborate.relays]);
+  await page.wire.call(Identity.method.setSettings, { settings: {} });
+  assert.equal((await page.wire.call(Identity.method.read, {})).settings?.collaborate, undefined);
   assert.deepEqual(page.states.at(-1), { state: 'ready', outcome: 'examples', record: {} });
   assert.equal(fetches, 1);
   const solution = await hierarchy(page.wire, atlas.id);
