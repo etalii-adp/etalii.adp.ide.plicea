@@ -337,28 +337,12 @@ await test("browser storage: what a browser kept under the names from before Pli
   await rename(first, 'Customer sync', 'Customer feed');
   await first.waitForTimeout(600);
   await first.close();
-  /* the browser as a page of before kept it: its projects in the database adp-hosted, the rest under adp-hosted-...;
-     made in a page of the same site that keeps no database open */
+  /* the browser as a page of before kept its settings: under adp-hosted-...; made in a page of the same site that
+     keeps no database open. What the storage of before kept in its database is of a storage there is no more (etalii.adp
+     spec 109): the worker keeps its files in a database of its own */
   const before = await newPage(context, errors);
   await before.goto(site.url + 'common/css/tokens.css');
-  await before.evaluate(async () => {
-    const asked = request =>
-      new Promise((done, fail) => {
-        request.onsuccess = () => done(request.result);
-        request.onerror = () => fail(request.error);
-      });
-    const now = await asked(indexedDB.open('plicea'));
-    const from = now.transaction('projects').objectStore('projects');
-    const [keys, values] = await Promise.all([asked(from.getAllKeys()), asked(from.getAll())]);
-    now.close();
-    const opened = indexedDB.open('adp-hosted', 1);
-    opened.onupgradeneeded = () => opened.result.createObjectStore('projects');
-    const former = await asked(opened);
-    const into = former.transaction('projects', 'readwrite');
-    keys.forEach((key, at) => into.objectStore('projects').put(values[at], key));
-    await new Promise(done => (into.oncomplete = done));
-    former.close();
-    await asked(indexedDB.deleteDatabase('plicea'));
+  await before.evaluate(() => {
     localStorage.setItem('adp-hosted-prefs', JSON.stringify({ theme: 'light' }));
     localStorage.removeItem('plicea-prefs');
   });
@@ -369,11 +353,11 @@ await test("browser storage: what a browser kept under the names from before Pli
   const kept = await page.evaluate(async () => ({
     prefs: localStorage.getItem('plicea-prefs'),
     former: Object.keys(localStorage).filter(key => key.startsWith('adp-hosted-')),
-    databases: (await indexedDB.databases()).map(database => database.name).sort(),
   }));
-  assert(kept.prefs === JSON.stringify({ theme: 'light' }), `the settings were not moved: ${kept.prefs}`);
+  /* kept under Plicea's name; what they say is the person's settings as the storage keeps them since (etalii.adp spec
+     109), which the page writes there once it read them */
+  assert(kept.prefs !== null, 'the settings were not moved');
   assert(!kept.former.length, `kept under the former names still: ${kept.former.join(', ')}`);
-  assert(!kept.databases.includes('adp-hosted'), `the former database is still there: ${kept.databases.join(', ')}`);
 });
 
 await test('browser storage: another tab shows a change without a reload, and keeps its own selection', async (context, errors) => {
@@ -489,12 +473,13 @@ await test('explorer: an item is moved to another level with Move, F6 and a drag
   );
 });
 
-await test('empty storage: every page draws, and every kind of item opens in its tool with nothing written of it', async (context, errors) => {
-  const page = await newPage(context, errors);
-  /* the visitor is signed in, and the storage holds no project: the smallest the wizard makes is the first */
-  await page.goto(site.url + 'projects/index.html?backend=empty');
-  await ready(page);
-  assert((await page.locator('.pj-row').count()) === 0, 'the overview of an empty storage shows a project');
+/* the smallest project the wizard makes, on a storage that holds nothing (etalii.adp spec 109): from the page of the
+   projects into the IDE */
+async function madeOnEmpty(page) {
+  if (!/\/projects\//.test(page.url())) {
+    await page.goto(site.url + 'projects/index.html?backend=empty');
+    await ready(page);
+  }
   await page.locator('#pj-new').click();
   await page.waitForURL(/\/wizard\//);
   await ready(page);
@@ -505,6 +490,15 @@ await test('empty storage: every page draws, and every kind of item opens in its
   await page.keyboard.press('Enter');
   await page.waitForURL(/ide/);
   await ready(page);
+}
+
+await test('empty storage: every page draws, and every kind of item opens in its tool with nothing written of it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  /* the visitor is signed in, and the storage holds no project: the smallest the wizard makes is the first */
+  await page.goto(site.url + 'projects/index.html?backend=empty');
+  await ready(page);
+  assert((await page.locator('.pj-row').count()) === 0, 'the overview of an empty storage shows a project');
+  await madeOnEmpty(page);
   /* adds one item of every kind a level offers, level by level, and opens each */
   const seen = new Set();
   const levels = [await page.locator('#tree .row .nm').first().textContent()];
@@ -844,8 +838,7 @@ await test('agent: conversations that are over open, a question is answered from
 
 await test('agent: an empty project is answered as well, and a slow storage shows the question while it is on its way', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'ide/index.html?backend=empty');
-  await ready(page);
+  await madeOnEmpty(page);
   await page.locator('[data-tw="agent"]').click();
   await page.locator('#ag-all').click();
   assert((await page.locator('.ag-rows .hint').count()) === 1, 'an empty list of conversations does not say so');

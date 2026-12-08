@@ -114,7 +114,10 @@ const made = () =>
           beside: ['/remotes'],
           parts: { environment: exampleEnvironment(parts), agent: exampleAgent(parts), ownTools: true },
         }
-      : {}),
+      : start === 'nothing'
+        ? /* the example agent answers from whatever is made there */
+          { parts: { agent: exampleAgent(parts) } }
+        : {}),
   });
 
 /* A SharedWorker serves every tab of the site. Where the browser has none, each tab has a worker of its own. Either way
