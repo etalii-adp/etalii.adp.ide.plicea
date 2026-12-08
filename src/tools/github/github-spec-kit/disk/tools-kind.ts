@@ -15,6 +15,7 @@ export const kind = {
   adopts: true,
   files: true,
   text: true,
+  everywhere: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue: after the kinds of ADP's own set */

@@ -13,6 +13,7 @@ export const kind = {
   word: 'Designer',
   files: true,
   text: true,
+  everywhere: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the prompt */
