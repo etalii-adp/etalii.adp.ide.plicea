@@ -19,7 +19,7 @@
 import '../git-settings.mjs';
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 
 const given = process.argv.slice(2);
@@ -27,19 +27,37 @@ const only = given.find(arg => !arg.startsWith('--'));
 const set = given.includes('--fast') ? 'fast' : given.includes('--slow') ? 'slow' : 'both';
 const browserGit = given.includes('--browser-git');
 const out = 'test/out/unit';
-const slow = f => /^\/\/ tag: real git$/m.test(readFileSync(`test/unit/${f}`, 'utf8'));
-const tests = readdirSync('test/unit').filter(
-  f =>
-    f.endsWith('.test.ts') &&
-    (!only || f.includes(only)) &&
-    (set === 'both' || (set === 'slow') === slow(f)) &&
-    (!browserGit || f.startsWith('real-git')),
-);
+/* where the tests are: test/unit/, and the tests/ folder of each tool (src/tools/<set>/<tool>/tests/), which holds the
+   tests of that tool alone and goes with it when the tool is taken away. A test is named by its file, in whichever
+   folder it is, so no two have one name. */
+const SETS = 'src/tools';
+const folders = [
+  'test/unit',
+  ...readdirSync(SETS, { withFileTypes: true })
+    .filter(set => set.isDirectory())
+    .flatMap(set =>
+      readdirSync(`${SETS}/${set.name}`, { withFileTypes: true })
+        .filter(tool => tool.isDirectory() && existsSync(`${SETS}/${set.name}/${tool.name}/tests`))
+        .map(tool => `${SETS}/${set.name}/${tool.name}/tests`),
+    ),
+];
+const slow = file => /^\/\/ tag: real git$/m.test(readFileSync(file, 'utf8'));
+const tests = folders
+  .flatMap(folder => readdirSync(folder).map(f => ({ name: f.replace(/\.ts$/, ''), file: `${folder}/${f}` })))
+  .filter(
+    ({ name, file }) =>
+      file.endsWith('.test.ts') &&
+      (!only || name.includes(only)) &&
+      (set === 'both' || (set === 'slow') === slow(file)) &&
+      (!browserGit || name.startsWith('real-git')),
+  );
+const twice = tests.map(one => one.name).filter((name, at, all) => all.indexOf(name) !== at);
+if (twice.length) throw new Error(`Two tests are named ${twice.join(', ')}`);
 const concurrency = Number(process.env.TEST_CONCURRENCY) || Math.min(2 * availableParallelism(), 8);
 const timeout = Number(process.env.TEST_TIMEOUT) || 300_000;
 rmSync(out, { recursive: true, force: true });
 await build({
-  entryPoints: tests.map(f => `test/unit/${f}`),
+  entryPoints: Object.fromEntries(tests.map(one => [one.name, one.file])),
   outdir: out,
   bundle: true,
   resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
@@ -59,7 +77,7 @@ const run = spawnSync(
     `--test-concurrency=${concurrency}`,
     `--test-timeout=${timeout}`,
     '--enable-source-maps',
-    ...tests.map(f => `${out}/${f.replace(/\.ts$/, '.mjs')}`),
+    ...tests.map(one => `${out}/${one.name}.mjs`),
   ],
   { stdio: 'inherit' },
 );

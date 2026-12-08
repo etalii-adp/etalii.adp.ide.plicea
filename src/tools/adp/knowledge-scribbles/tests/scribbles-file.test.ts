@@ -6,11 +6,11 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
-import type { ScribblesDocument, ScribblesLine, ScribblesObject, ScribblesStroke } from '../../src/storage/documents';
-import type { DocumentIdentity } from '../../src/service/disk/identity';
-import { readScribbles, writeScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
-import * as form from '../../src/tools/adp/knowledge-scribbles/disk/tools-values';
-import * as tool from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import type { ScribblesDocument, ScribblesLine, ScribblesObject, ScribblesStroke } from '../../../../storage/documents';
+import type { DocumentIdentity } from '../../../../service/disk/identity';
+import { readScribbles, writeScribbles } from '../disk/tools-disk';
+import * as form from '../disk/tools-values';
+import * as tool from '../tools-document';
 
 const ID = '5v0e2a6k1m9q3s7u4w8y0b2d4';
 const KIND = 'adp/knowledge-scribbles@0.0.1';

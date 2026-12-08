@@ -2,21 +2,12 @@
    distances and areas, the language a layer is filtered in, and the GeoJSON data and the map views of the example. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  boxOf,
-  fit,
-  inside,
-  kmBetween,
-  tilesFor,
-  TILE,
-  toPlace,
-  toPlane,
-} from '../../src/tools/adp/data-geojson/client/tools-geo';
-import { keep, loaded, parse } from '../../src/tools/adp/analysis-map/client/tools-filter';
-import { example } from './example-seed';
-import { makeWorld } from '../../src/service/backends/common/server';
-import type { GeoFeature, Position } from '../../src/storage';
-import { documentsOf } from './support';
+import { boxOf, fit, inside, kmBetween, tilesFor, TILE, toPlace, toPlane } from '../../data-geojson/client/tools-geo';
+import { keep, loaded, parse } from '../client/tools-filter';
+import { example } from '../../../../../test/unit/example-seed';
+import { makeWorld } from '../../../../service/backends/common/server';
+import type { GeoFeature, Position } from '../../../../storage';
+import { documentsOf } from '../../../../../test/unit/support';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({
   type: 'Feature',

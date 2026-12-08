@@ -14,8 +14,8 @@ import {
   type ScribblesObject,
   type ScribblesShape,
   type ScribblesStroke,
-} from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/client/tools-primitives';
+} from '../tools-document';
+import { primitives, spelled } from '../client/tools-primitives';
 import {
   amongOf,
   anchorOf,
@@ -59,7 +59,7 @@ import {
   under,
   widthsOf,
   type Measure,
-} from '../../src/tools/adp/knowledge-scribbles/client/tools-geometry';
+} from '../client/tools-geometry';
 
 const LIMITS = { least: 0.1, most: 8 };
 const stroke = (over: Partial<ScribblesObject> & { id: string }): ScribblesObject =>

@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ALIGNS, FONTS, WEIGHTS } from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { memoBack, WEIGHT_VALUES, writtenAs } from '../../src/tools/adp/knowledge-scribbles/client/tools-objects.tsx';
+import { ALIGNS, FONTS, WEIGHTS } from '../tools-document';
+import { memoBack, WEIGHT_VALUES, writtenAs } from '../client/tools-objects.tsx';
 
 const FOLDER = 'src/tools/adp/knowledge-scribbles/client';
 const view = readFileSync(`${FOLDER}/tools-view.css`, 'utf8');

@@ -3,8 +3,8 @@
    what another changed since stays. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lineOfObject } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
-import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
+import { lineOfObject } from '../disk/tools-disk';
+import type { ScribblesDocument, ScribblesObject } from '../../../../storage/documents';
 import {
   applied,
   changeFrom,
@@ -13,8 +13,8 @@ import {
   patchOf,
   Steps,
   type Change,
-} from '../../src/storage/collaborate/patch';
-import { LINES } from '../../src/tools/adp/knowledge-scribbles/service/collaborate/tools-collaborate';
+} from '../../../../storage/collaborate/patch';
+import { LINES } from '../service/collaborate/tools-collaborate';
 
 const shape = (id: string, more: Partial<ScribblesObject> = {}): ScribblesObject =>
   ({

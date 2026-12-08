@@ -3,9 +3,9 @@
    what the definition says the gesture leaves. An operation that is refused changes nothing and says why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { KnowledgeTableDocument, TableCell, TablePropertyType, TableView } from '../../src/storage/documents';
-import * as on from '../../src/tools/adp/knowledge-designer/client/tools-operations';
-import type { Named } from '../../src/tools/adp/knowledge-designer/client/tools-query';
+import type { KnowledgeTableDocument, TableCell, TablePropertyType, TableView } from '../../../../storage/documents';
+import * as on from '../client/tools-operations';
+import type { Named } from '../client/tools-query';
 
 /* a table of risks: a view with nothing of its own, and one with everything a view can have */
 const risks = (): KnowledgeTableDocument => ({

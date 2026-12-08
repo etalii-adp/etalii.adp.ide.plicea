@@ -3,7 +3,7 @@
    says (definitions/designers/knowledge.md, "Values" and "Views"). What names a property that is gone is left out,
    and nothing is removed. */
 import assert from 'node:assert/strict';
-import { fromEtaliiAdp } from './etalii-adp';
+import { fromEtaliiAdp } from '../../../../../test/unit/etalii-adp';
 import { test } from 'node:test';
 import type {
   KnowledgeTableDocument,
@@ -13,7 +13,7 @@ import type {
   TablePropertyType,
   TableSort,
   TableView,
-} from '../../src/storage/documents';
+} from '../../../../storage/documents';
 import {
   calculated,
   calculationsOf,
@@ -26,7 +26,7 @@ import {
   nestedIn,
   rowsIn,
   type Named,
-} from '../../src/tools/adp/knowledge-designer/client/tools-query';
+} from '../client/tools-query';
 
 /* a table with a property of every type, and rows that have and lack a value for each */
 const risks = (): KnowledgeTableDocument => ({

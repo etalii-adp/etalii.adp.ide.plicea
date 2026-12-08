@@ -15,21 +15,16 @@
    another size of its letters, measured by what the caller hands. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  objectLines,
-  objectsOf,
-  readScribbles,
-  writeScribbles,
-} from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { objectLines, objectsOf, readScribbles, writeScribbles } from '../disk/tools-disk';
 import type {
   ScribblesDocument,
   ScribblesObject,
   ScribblesShape,
   ScribblesStroke,
   ScribblesText,
-} from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/client/tools-primitives';
-import { amongOf, endAt, routeOf, type Measure } from '../../src/tools/adp/knowledge-scribbles/client/tools-geometry';
+} from '../tools-document';
+import { primitives, spelled } from '../client/tools-primitives';
+import { amongOf, endAt, routeOf, type Measure } from '../client/tools-geometry';
 import {
   addLabel,
   addLine,
@@ -58,7 +53,7 @@ import {
   toBack,
   toFront,
   turn,
-} from '../../src/tools/adp/knowledge-scribbles/client/tools-operations';
+} from '../client/tools-operations';
 
 const EMPTY: ScribblesDocument = { objects: [] };
 const KIND = 'adp/knowledge-scribbles@0.0.1';

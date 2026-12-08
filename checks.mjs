@@ -31,12 +31,17 @@ const example = 'src/service/backends/_example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
 
+/* the tests of one tool, in the tests/ folder of its folder (src/tools/<set>/<tool>/tests/): they are no part of the
+   pages, the storage or the program, and are held to none of their rules, as the tests of test/ are not */
+const TOOL_TESTS = /^src\/tools\/[\w-]+\/[\w-]+\/tests$/;
+
 async function files(dir) {
   const found = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = dir + '/' + entry.name;
-    if (entry.isDirectory()) found.push(...(await files(path)));
-    else if (/\.(tsx?|html|css)$/.test(entry.name)) found.push(path);
+    if (entry.isDirectory()) {
+      if (!TOOL_TESTS.test(path)) found.push(...(await files(path)));
+    } else if (/\.(tsx?|html|css)$/.test(entry.name)) found.push(path);
   }
   return found;
 }
