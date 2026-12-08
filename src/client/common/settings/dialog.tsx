@@ -20,6 +20,10 @@ export interface SettingRow {
   /* whether the level that is chosen sets it, so that it can be taken away there */
   setHere: boolean;
   clashes: readonly string[];
+  /* the key of the setting whose row it is drawn on, where it has no row of its own */
+  besideOf?: string;
+  /* the setting drawn on this row beside its own field, as a tool's version beside whether it is used */
+  beside?: SettingRow;
 }
 /* a level the changes can be kept at: its name, where it is kept, and why it cannot be written here, where it cannot */
 export interface LevelChoice {
@@ -131,12 +135,13 @@ export const LevelPicker = ({
   </div>
 );
 
-const Control = ({ row, on }: { row: SettingRow; on: SettingsActions }): VNode =>
+const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
   row.kind === 'toggle' ? (
     <input
       type="checkbox"
       id={'st-' + row.key}
       checked={row.value === true}
+      disabled={off}
       onChange={event => on.change(row.key, event.currentTarget.checked)}
     />
   ) : row.kind === 'choice' ? (
@@ -144,6 +149,8 @@ const Control = ({ row, on }: { row: SettingRow; on: SettingsActions }): VNode =
       class="in"
       id={'st-' + row.key}
       value={String(row.value)}
+      aria-label={row.label}
+      disabled={off}
       onChange={event => on.change(row.key, event.currentTarget.value)}
     >
       {(row.options ?? []).map(([value, label]) => (
@@ -184,39 +191,63 @@ export const SettingRowShown = ({
   row,
   on,
   levelName,
+  order = [],
 }: {
   row: SettingRow;
   on: SettingsActions;
   levelName: string;
-}): VNode => (
-  <div class="st-row" data-key={row.key}>
-    <label for={'st-' + row.key}>{row.label}</label>
-    <Control row={row} on={on} />
-    <span class={'st-from' + (row.from === 'Default' ? '' : ' set')} title={`Set by: ${row.from}`}>
-      {row.from}
-    </span>
-    {row.setHere ? (
-      <button
-        type="button"
-        class="ib st-reset"
-        title={`Take it away from ${levelName}`}
-        aria-label={`Take ${row.label} away from ${levelName}`}
-        onClick={() => on.change(row.key, undefined)}
+  /* the names of the levels, from the least specific to the most */
+  order?: readonly string[];
+}): VNode => {
+  const beside = row.beside;
+  /* the settings of the row, and the level that says each; the row says the more specific of the levels where they
+     differ, and its title says both */
+  const all = beside ? [row, beside] : [row];
+  const from = all.map(one => one.from).reduce((most, one) => (order.indexOf(one) > order.indexOf(most) ? one : most));
+  const here = all.filter(one => one.setHere);
+  return (
+    <div class={'st-row' + (beside ? ' st-pair' : '')} data-key={row.key}>
+      <label for={'st-' + row.key}>{row.label}</label>
+      {beside ? (
+        <div class="st-both" data-key={beside.key}>
+          <Control row={row} on={on} />
+          {/* a tool that is not used has no version to choose */}
+          <Control row={beside} on={on} off={row.kind === 'toggle' && row.value !== true} />
+        </div>
+      ) : (
+        <Control row={row} on={on} />
+      )}
+      <span
+        class={'st-from' + (from === 'Default' ? '' : ' set')}
+        title={all.map(one => `${one.label} set by: ${one.from}`).join('\n')}
+        data-from={row.from}
+        data-from-beside={beside?.from}
       >
-        ✕
-      </button>
-    ) : (
-      <span class="st-reset" />
-    )}
-    {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
-  </div>
-);
+        {from}
+      </span>
+      {here.length ? (
+        <button
+          type="button"
+          class="ib st-reset"
+          title={`Take it away from ${levelName}`}
+          aria-label={`Take ${row.label} away from ${levelName}`}
+          onClick={() => here.forEach(one => on.change(one.key, undefined))}
+        >
+          ✕
+        </button>
+      ) : (
+        <span class="st-reset" />
+      )}
+      {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
+    </div>
+  );
+};
 
 export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: SettingsActions }): VNode => {
   const level = shown.levels.find(one => one.id === shown.level);
   const seeking = !!shown.sought;
   const rows = seeking
-    ? shown.rows.filter(row => found(shown.sought, [row.label, row.page]))
+    ? shown.rows.filter(row => found(shown.sought, [row.label, row.page, ...(row.beside ? [row.beside.label] : [])]))
     : shown.rows.filter(row => row.page === shown.page);
   /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */
   const sections = shown.sections.filter(section =>
@@ -237,7 +268,14 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
         {shown.about && !own ? <p class="set-about st-about">{shown.about}</p> : ''}
         <div class="st-rows" hidden={own}>
           {rows.length ? (
-            rows.map(row => <SettingRowShown row={row} on={on} levelName={level?.name ?? ''} />)
+            rows.map(row => (
+              <SettingRowShown
+                row={row}
+                on={on}
+                levelName={level?.name ?? ''}
+                order={shown.levels.map(one => one.name)}
+              />
+            ))
           ) : (
             <div class="hint">{`No setting is called "${shown.sought}".`}</div>
           )}

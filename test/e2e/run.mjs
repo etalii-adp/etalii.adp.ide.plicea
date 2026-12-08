@@ -7139,10 +7139,19 @@ await test('settings: the version of each tool is Latest unless a level says oth
     await page.locator('.st-page[data-page="Tools"]').click();
   };
   const version = page.locator('[id="st-toolVersions.mindmap"]');
-  const from = page.locator('.st-row[data-key="toolVersions.mindmap"] .st-from');
+  /* the version is chosen on the row of the switch of the mind map, beside it */
+  const from = page.locator('.st-row[data-key="tools.mindmap"] .st-from');
+  const versionFrom = async () => from.getAttribute('data-from-beside');
   await open();
+  await page.locator('.st-row[data-key="tools.mindmap"] [id="st-toolVersions.mindmap"]').waitFor();
   equal(await version.inputValue(), 'latest', 'the version of the mind map where no level sets it');
-  equal(await from.innerText(), 'Default', 'where the version of the mind map comes from where no level sets it');
+  equal(await versionFrom(), 'Default', 'where the version of the mind map comes from where no level sets it');
+  equal(await from.innerText(), 'Default', 'what the row of the mind map says it comes from where no level sets it');
+  /* a tool that is switched off has no version to choose */
+  await page.locator('[id="st-tools.mindmap"]').setChecked(false);
+  assert(await version.isDisabled(), 'the version of the mind map can be chosen while the mind map is switched off');
+  await page.locator('[id="st-tools.mindmap"]').setChecked(true);
+  assert(await version.isEnabled(), 'the version of the mind map cannot be chosen once it is switched on again');
   const choices = await version.locator('option').allInnerTexts();
   assert(choices.includes('Latest') && choices.includes('Latest preview'), `the versions offered are ${choices}`);
   await version.selectOption('latest-preview');
@@ -7150,12 +7159,13 @@ await test('settings: the version of each tool is Latest unless a level says oth
   await page.locator('#settings').waitFor({ state: 'detached' });
   await open();
   equal(await version.inputValue(), 'latest-preview', 'the version of the mind map once the project sets it');
-  equal(await from.innerText(), 'Project', 'where the version of the mind map comes from once the project sets it');
+  equal(await versionFrom(), 'Project', 'where the version of the mind map comes from once the project sets it');
+  equal(await from.innerText(), 'Project', 'what the row of the mind map says it comes from once the project sets it');
   /* the field that searches finds every version by its word */
   await page.locator('#st-q').fill('version');
-  await page.locator('.st-row[data-key="toolVersions.mindmap"]').waitFor();
+  await page.locator('.st-both[data-key="toolVersions.mindmap"]').waitFor();
   await page.locator('#st-q').fill('');
-  await page.locator('.st-row[data-key="toolVersions.mindmap"] .st-reset').click();
+  await page.locator('.st-row[data-key="tools.mindmap"] .st-reset').click();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await open();
