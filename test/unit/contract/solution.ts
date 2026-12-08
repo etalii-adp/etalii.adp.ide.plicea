@@ -1,5 +1,5 @@
-/* The contract of the hierarchy, as every backend has to answer it (research R5, R20): the storage in the page from
-   what it holds, and the program from a folder on disk. A backend is handed in as a subject: a connection with the
+/* The contract of the hierarchy, as every backend has to answer it (research R5, R20): the program from a folder
+   on disk, on a clone and on the examples. A backend is handed in as a subject: a connection with the
    Atlas example open, and a way for somebody else to give an item another name. What the two cannot have in common is
    in the tests of each. */
 import assert from 'node:assert/strict';

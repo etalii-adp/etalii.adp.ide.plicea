@@ -192,7 +192,6 @@ const CAPABILITIES: Record<string, string[]> = {
     'tools-html.ts',
   ],
   collaborate: ['tools-collaborate.ts', 'tools-nodes.ts', 'tools-objects.ts'],
-  example: ['tools-example.ts', 'tools-example.yaml'],
   inside: ['tools-inside.ts'],
 };
 
@@ -249,7 +248,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-starters.ts',
   ]);
   assert.deepEqual(filesIn(`${BACK}/client`), ['tools-languages.ts', 'tools-properties.ts', 'tools-views.ts']);
-  assert.deepEqual(filesIn(`${BACK}/service`), ['tools-collaborate.ts', 'tools-examples.ts', 'tools-inside.ts']);
+  assert.deepEqual(filesIn(`${BACK}/service`), ['tools-collaborate.ts', 'tools-inside.ts']);
 });
 
 test('a tool the pages show has a folder of the pages with its view, and no folder is of another', () => {

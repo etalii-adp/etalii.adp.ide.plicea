@@ -8,7 +8,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
-import { exampleData } from './example.mjs';
+import { exampleData, exampleNamed } from './example.mjs';
 
 const src = 'src';
 const storage = 'src/storage/';
@@ -27,7 +27,7 @@ const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|client\/[\w-]+)(\.ts)?$/
    service and the program */
 const service = 'src/service/';
 /* git, in every way Plicea has it (src/git/): the program's git on a computer (program/), the Git store over it
-   (stores/), the same rows answered in a browser (browser/), the repository the example data draws (simulated/), and
+   (stores/), the same rows answered in a browser (browser/), and
    the differences and merges of texts all of them and the pages share (diff/), which holds nothing of where it runs */
 const git = 'src/git/';
 const gitDiff = git + 'diff/';
@@ -92,13 +92,12 @@ const OPEN = new Set([
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML
    files */
 export async function exampleNames() {
-  const { workspace, git, knowledge, examples, administration } = await exampleData();
-  const names = new Set([...workspace.projects.map(p => p.name), ...git.people, ...knowledge.project.git.people]);
+  const [{ workspace }, { people, settings }] = await Promise.all([exampleData(), exampleNamed()]);
+  const names = new Set([...workspace.projects.map(p => p.name), workspace.user.name, ...people]);
   /* an item is named by the .adp of its folder, or by the entry of its file in the .adp of the folder it is in */
-  for (const [path, text] of [...Object.entries(examples), ...Object.entries(administration)]) {
-    if (path !== '.adp' && !path.endsWith('/.adp')) continue;
-    const settings = parse(text, { uniqueKeys: false }) ?? {};
-    for (const named of [settings, ...(settings.children ?? [])]) if (named.name) names.add(named.name);
+  for (const text of Object.values(settings)) {
+    const read = parse(text, { uniqueKeys: false }) ?? {};
+    for (const named of [read, ...(read.children ?? [])]) if (named.name) names.add(named.name);
   }
   /* a name of one common word says nothing about where it came from */
   return [...names].filter(n => /\s/.test(n));
@@ -122,8 +121,8 @@ const DRAWN = /\.(innerHTML|outerHTML|insertAdjacentHTML)\b/g;
    state and changes none: not the state of the page, not the storage, not what is open or drawn. */
 const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repaint|open)'/gm;
 
-/* The form of a project on disk is read and written by the storage in the page and by the program on a computer
-   alike, so its modules know neither: they import each other, the rules and the ids both sides go by, and the reader
+/* The form of a project on disk is read and written by the program on a computer and by the program in a worker
+   of a page alike, so its modules know neither: they import each other, the rules and the ids both sides go by, and the reader
    of YAML. Nothing of Node, of a browser's page or of a backend. The shape of a document that is kept in the form
    itself (a knowledge table) is the shape its tool has, so that one may be imported, as a type and as nothing else.
 
@@ -221,7 +220,7 @@ const WORKER_READS = new Set([
   'service/backends/_example/gen/hosting',
   'service/backends/_example/gen/projects',
   'service/backends/_example/gen/parts',
-  'service/backends/_example/gen/examples/window',
+  'service/backends/_example/gen/window',
   'storage/gen/adp/storage/v1/workbench_pb',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by
@@ -377,7 +376,7 @@ export function findingsIn(file, source, names) {
 }
 
 /* The storage reads what a tool declares of itself (its kind, the shape of its document, what a new item starts with)
-   in the storage in the page and in the program alike, so a declaration that the storage reaches imports nothing of a
+   in a page and in the program alike, so a declaration that the storage reaches imports nothing of a
    page: nothing of src/client/common/ and no Preact, its types aside, which are gone once it is built. Each is followed from
    the storage through every file it reaches in a tool's folder. */
 const PAGE_ONLY = /^(preact)(\/|$)/;

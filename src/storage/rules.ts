@@ -1,4 +1,4 @@
-/* The rules of the hierarchy that a page and the storage in the page both go by, each written once: the name an element
+/* The rules of the hierarchy that a page and the program's service both go by, each written once: the name an element
    has on disk and its path, the linked repository it is in, a setting a level has from the level above, how a kind
    reads inside a sentence, and what the New Project wizard offers and was told. Each side has its own form of an item,
    so a rule is handed how to read one. Nothing here keeps anything or knows a backend. */

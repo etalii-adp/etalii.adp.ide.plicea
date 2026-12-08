@@ -1,13 +1,14 @@
-/* Picks the backend a visit uses. Every backend has a folder of its own here; what more than one of them uses is in
-   common/, and the example data most of them start from is in _example/. Whatever is picked, the stores ask it the same
-   calls; nothing else in the page knows which one it is. */
+/* Picks the backend a visit uses. A backend that is code of its own has a folder here; those the worker serves
+   (worker/) say only what the worker starts on and where its files are kept. What more than one of them uses is in
+   common/, and what is said around the examples in _example/. Whatever is picked, the stores ask it the same calls;
+   nothing else in the page knows which one it is. */
 import type { Backend } from '../../storage/backend';
 import { admin } from './admin';
 import { hosted } from './hosted';
 import { workspace } from './workspace';
 
 /* whether the pages are the published showcase (build.mjs, PLICEA_PUBLISH=1; etalii.adp spec 105, FR-002): its pages
-   start on a clone, and the backends that start from the examples bundled in the page are not in them */
+   start on a clone, and the backends that start from the example archive are not in them */
 declare const PLICEA_PUBLISH: boolean | undefined;
 /* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow, hosted,
    workspace, admin, administration or clone. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is

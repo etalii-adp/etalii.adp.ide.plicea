@@ -1,5 +1,5 @@
 /* What a remote of a repository may be called and where it may go (spec 106, FR-016, FR-017), the same wherever git
-   is asked: by the program, by git in a browser and by the in-page example. Each says why a value is refused, or
+   is asked: by the program and by git in a browser. Each says why a value is refused, or
    nothing where it is taken. */
 
 /* a remote's name: letters, digits and . _ -, not first a dot or a dash, and nothing git reads as a range */

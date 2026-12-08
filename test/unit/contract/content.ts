@@ -1,5 +1,5 @@
 /* The contract of writing several documents as one command, as every backend has to answer it (spec 098, research R9):
-   the storage in the page, which counts revisions, and the program on a clone, which gives every file a version. Each
+   the program, which gives every file a version. Each
    document is named with what it was read as; all of them are written or none is, and one Undo takes all of them back. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

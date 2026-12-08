@@ -101,12 +101,12 @@ test('a name of the example data is found outside its YAML files, as a whole nam
     0,
   );
   assert.equal(
-    find('src/service/backends/_example/index.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/backends/_example/kept.ts', 'const a = "Atlas Platform";', names).length,
     1,
     'the code beside the YAML files names none of it either',
   );
   assert.equal(
-    find('src/service/backends/_example/gen/data.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/backends/_example/gen/parts.ts', 'const a = "Atlas Platform";', names).length,
     0,
     'what the build writes from the YAML files',
   );
@@ -396,8 +396,10 @@ test('the pages as they are pass', async () => {
 
 test('every backend has a folder of its own, beside what they share and the example data', async () => {
   const dir = 'src/service/backends/';
-  /* the clone is the worker's, as every backend the worker serves is */
-  const FOLDERS = [...BACKENDS, ...MADE_BY_PAGES].map(name => (name === 'clone' ? 'worker' : name));
+  /* a backend the worker serves (etalii.adp spec 109) has no code of its own: what it starts the worker on and where
+     its files are kept is said where a backend is picked */
+  const SERVED = new Set(['memory', 'browser', 'empty', 'administration', 'clone']);
+  const FOLDERS = [...new Set([...BACKENDS, ...MADE_BY_PAGES].map(name => (SERVED.has(name) ? 'worker' : name)))];
   const entries = await readdir(dir, { withFileTypes: true });
   assert.deepEqual(
     entries
@@ -460,7 +462,7 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
 test('a page reaches what is behind the storage only through the gatherers of the tools, and a tool its declarations', () => {
   const page = 'src/client/common/ide/explorer.ts';
   /* a backend, and a file of a tool's form on disk that no gatherer is */
-  assert.ok(find(page, "import { x } from '../../../service/backends/memory';").length >= 1);
+  assert.ok(find(page, "import { x } from '../../../service/backends/slow';").length >= 1);
   assert.ok(find(page, "import { kind } from '../../../tools/adp/web-page/disk/tools-kind';").length >= 1);
   /* the gatherer of the forms on disk: a page asks a form by the kind, and hands no tool's form on to the tools */
   assert.ok(

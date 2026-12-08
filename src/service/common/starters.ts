@@ -23,8 +23,7 @@ export const starterOf = (kind: string, name: string): string | undefined =>
 
 /* a web page, by the name of its kind */
 const PAGE = 'page';
-/* What the storage in the page keeps of a new item: the starter of its kind, and nothing of a web page. A page nothing
-   was written of shows as its seed says, as the showcase starts one with a header and an empty section, or else as a
-   new page; its three files are written from that (files.ts). */
+/* What the wizard's plan gives a new item: the starter of its kind, and nothing for a web page, whose files are
+   written from its folder form as a new page. */
 export const keptStarterOf = (kind: string, name: string): string | undefined =>
   kind === PAGE ? undefined : starterOf(kind, name);

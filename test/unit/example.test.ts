@@ -3,7 +3,7 @@
    finds one item of the project, and every item's document is one its tool can read. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/examples/window';
+import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/window';
 import { parts } from '../../src/service/backends/_example/gen/parts';
 import { catalogue } from '../../src/service/backends/common/catalogue';
 import { KINDS } from '../../src/service/backends/common/catalogue/kinds';

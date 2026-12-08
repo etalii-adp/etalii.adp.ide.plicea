@@ -1,7 +1,6 @@
 /* The examples as projects on disk (examples/): each is a project of the form (project-format.md) that reads without
-   an error and is written again as the same files, every .adp in them is what the schema of its kind allows, and the
-   world the showcase starts from, written as files, is the files of the example again. Nothing is kept twice: the
-   build reads the examples and writes nothing into them. */
+   an error and is written again as the same files, every .adp in them is what the schema of its kind allows. Nothing
+   is kept twice: the build reads the examples and writes nothing into them. */
 import Ajv2020 from 'ajv/dist/2020.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

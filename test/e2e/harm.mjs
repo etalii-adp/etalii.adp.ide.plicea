@@ -82,3 +82,37 @@ export const harmfulPage = harm => ({
     { name: '<section>', binding: '', refresh: '', html: `<section><p>Nothing is known of it</p></section>` },
   ],
 });
+
+/* the files of a page a tool is handed as a document: page.html in the form a program writes, page.css, and the
+   lines of the sections for its .adp */
+export function filesOf(name, made) {
+  const lines = made.sections
+    .filter(section => section.id)
+    .map(section => {
+      const said = [`id: ${section.id}`, `name: ${JSON.stringify(section.name)}`];
+      if (section.component) said.push(`component: ${section.component}`);
+      if (section.binding) said.push(`binding: ${JSON.stringify(section.binding)}`);
+      if (section.refresh) said.push(`refresh: ${JSON.stringify(section.refresh)}`);
+      return `  - { ${said.join(', ')} }`;
+    });
+  return {
+    'page.html':
+      [
+        '<!doctype html>',
+        '<html lang="en">',
+        '<head>',
+        '<meta charset="utf-8">',
+        `<title>${name}</title>`,
+        '<link rel="stylesheet" href="page.css">',
+        '</head>',
+        '<body>',
+        ...made.sections.map(section => section.html),
+        '</body>',
+        '</html>',
+      ].join('\n') + '\n',
+    'page.css': made.css + '\n',
+    sections: ['sections:', ...lines].join('\n') + '\n',
+  };
+}
+/* the .adp of a page with other lines of sections */
+export const withSections = (adp, sections) => adp.slice(0, adp.indexOf('sections:')) + sections;

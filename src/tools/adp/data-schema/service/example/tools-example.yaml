@@ -1,8 +1,0 @@
-# The fields a data schema that nobody wrote yet starts with: name, type, required, constraint, and the attribute of the ontology it maps to.
-# settings stand beside the fields.
-
-otherwise: [ [ id, string, true, unique, "" ], [ recordedAt, datetime, true, "", "" ], [ value, decimal, false, "", "" ] ]
-settings:
-  format: JSON
-  version: "3"
-  compat: Backward

@@ -1,10 +1,10 @@
 /* The tests in a browser: node test/e2e/run.mjs [name]. They walk the built pages on every backend and compare the
    walks, and they show what the pages do with a storage that is in the browser, empty, slow, away, or behind a real
    WebSocket. */
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { harmfulPage } from './harm.mjs';
+import { filesOf, harmfulPage, withSections } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
@@ -147,13 +147,9 @@ await test('walk: the same against a service behind a real WebSocket', async con
       service.connections >= 3,
       `only ${service.connections} pages reached the service: the choice of backend was not kept for the visit`,
     );
-    const state = [...service.world.opened()].map(id => service.world.project(id))[0];
-    assert(
-      [...state.items.values()].some(x => x.name === 'Billing export'),
-      'what the walk added did not reach the service',
-    );
+    assert(await service.holds('Billing export'), 'what the walk added did not reach the service');
   } finally {
-    await service.stop();
+    await service.end();
   }
 });
 
@@ -718,7 +714,7 @@ await test('hosted storage: two pages hear of each other, and a page lives throu
     await rename(one, 'Weather enrichment', 'Weather join');
     await row(two, 'Weather join').waitFor();
   } finally {
-    await service.stop();
+    await service.end();
   }
 });
 
@@ -3974,14 +3970,14 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
 await test('page: a web page made to do harm runs nothing, loads nothing, and leaves the IDE around it as it was', async (context, errors) => {
   const harm = site.url + 'harm/';
   const made = harmfulPage(harm);
-  /* the Home page of the example is the page made to do harm, wherever a document nobody wrote is asked for */
-  const home = of => (state, item, world) =>
-    item.kind === 'page' && item.name === 'Home' ? JSON.stringify(made) : of.document(state, item, world);
-  const service = await startService(seed => ({
-    ...seed,
-    document: home(seed),
-    examples: seed.examples.map(example => ({ ...example, document: home(example) })),
-  }));
+  /* the Home page of the example is the page made to do harm, as the files of its folder */
+  const service = await startService(async repository => {
+    const home = join(repository, 'examples/atlas-platform/portal/pages/home');
+    const files = filesOf('Home', made);
+    await writeFile(join(home, 'page.html'), files['page.html']);
+    await writeFile(join(home, 'page.css'), files['page.css']);
+    await writeFile(join(home, '.adp'), withSections(await readFile(join(home, '.adp'), 'utf8'), files.sections));
+  });
   try {
     const page = await newPage(context, errors);
     page.setDefaultTimeout(15000);
@@ -4196,7 +4192,7 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
     await page.locator('#doc .bk .bl:text-is("Live outage map")').waitFor({ state: 'attached' });
     assert((await around()) === before, `the IDE around the page changed:\n${before}\n${await around()}`);
   } finally {
-    await service.stop();
+    await service.end();
   }
 });
 
