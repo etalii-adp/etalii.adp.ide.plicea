@@ -1,3 +1,6 @@
 # Every file of the experiment has LF on every computer: the formatter, the files the build writes and what the tests
 # compare count on it, and Git for Windows checks a file out with CRLF where nothing says otherwise.
 * text=auto eol=lf
+# The settings of a folder that Plicea reads (project-format.md, section 7): two people who each change one merge
+# without a conflict.
+*.adp text eol=lf merge=union

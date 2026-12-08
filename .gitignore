@@ -26,3 +26,7 @@ Thumbs.db
 # the desktop app as electron-builder writes it, and the download to host as hosting/package.mjs writes it
 desktop/out/
 out/
+
+# what one person set for themselves in Plicea, and what a tool keeps to show a folder faster
+.user.adp
+preview.cache
