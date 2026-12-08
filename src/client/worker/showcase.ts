@@ -51,7 +51,15 @@ export type CloneState =
   | { state: 'failed'; reason: string };
 
 /** What a page sends over its control port. */
-export type ControlWord = { connect: MessagePort; portal?: Portal } | { again: true } | { startOver: true };
+export type ControlWord =
+  | { connect: MessagePort; portal?: Portal }
+  | { again: true }
+  | { startOver: true }
+  /* of a worker that started on nothing alone (the guest of a shared view, etalii.adp spec 109, research R10): the
+     files the page writes into it and takes out of it, each by its path from the worker's folder, a text or null for
+     one that goes; and the files it reads back. Each is answered under its `id`, with `filed` or with `texts`. */
+  | { files: [path: string, text: string | null][]; id: number }
+  | { read: string[]; id: number };
 /** The portal a connection is to: the user portal, or the administration portal (T028). */
 export type Portal = 'user' | 'admin';
 
@@ -302,6 +310,33 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     await prepare();
   };
 
+  /* the files a page writes into a worker that started on nothing, under its folder; nothing leaves that folder */
+  const inside = (path: string): string => {
+    if (settings.start !== 'nothing') throw new Error('Only a worker that started on nothing is written into.');
+    if (!path || path.startsWith('/') || path.split('/').some(part => part === '..' || part === ''))
+      throw new Error(`${path} is no path in the worker's folder.`);
+    return `${settings.dir}/${path}`;
+  };
+  const filed = async (files: readonly [string, string | null][]): Promise<void> => {
+    for (const [path, text] of files) {
+      const at = inside(path);
+      if (text === null) await settings.fs.promises.rm(at, { recursive: true, force: true });
+      else {
+        await settings.fs.promises.mkdir(at.slice(0, at.lastIndexOf('/')), { recursive: true });
+        await settings.fs.promises.writeFile(at, new TextEncoder().encode(text));
+      }
+    }
+  };
+  const readBack = (paths: readonly string[]): Promise<(string | null)[]> =>
+    Promise.all(
+      paths.map(path =>
+        settings.fs.promises
+          .readFile(inside(path), 'utf8')
+          .then(read => (typeof read === 'string' ? read : new TextDecoder().decode(read)))
+          .catch(() => null),
+      ),
+    );
+
   return {
     serve(control) {
       controls.add(control);
@@ -318,6 +353,16 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         if ('connect' in word) void connect(word.connect, word.portal);
         else if ('again' in word) void again();
         else if ('startOver' in word) void fresh();
+        else if ('files' in word)
+          void filed(word.files).then(
+            () => control.postMessage({ filed: word.id }),
+            (error: unknown) => control.postMessage({ filed: word.id, error: String(error) }),
+          );
+        else if ('read' in word)
+          void readBack(word.read).then(
+            texts => control.postMessage({ read: word.id, texts }),
+            (error: unknown) => control.postMessage({ read: word.id, texts: [], error: String(error) }),
+          );
       };
       control.start();
       control.postMessage(now);

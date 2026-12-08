@@ -62,6 +62,61 @@ export interface NewProject {
   files: Map<string, string>;
 }
 
+/* An element as it is given to be written: what it is, the kinds it takes, the document it starts with (else the one
+   its tool starts a new one with), what is on its canvas, and the elements it holds. `disk` is its name on disk, where
+   that is not made from its name. */
+export interface Given {
+  id: string;
+  name: string;
+  /* its kind, by name */
+  kind: string;
+  icon?: string;
+  colour?: string;
+  disk?: string;
+  accepts?: readonly string[];
+  document?: string;
+  canvas?: Settings['canvas'];
+  children: readonly Given[];
+}
+
+/* The part an element that is given is written as, with the parts it holds: a level is a folder with its .adp, every
+   other element the file or the folder its kind is kept as. */
+export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Kind>): Part {
+  const kind = kinds.get(given.kind)!;
+  const part: Part = { id: given.id, name: given.name, kind: kind.type, disk, entered: true };
+  if (given.icon) part.icon = given.icon;
+  if (given.colour) part.colour = given.colour;
+  if (!asFolder(kind)) {
+    part.text = keptAs(kind.name, given.document ?? '');
+    /* a kind that is kept as an .adp of its own says its id, name, kind and icon in that file */
+    if (kind.storedSuffix === SETTINGS_FILE) part.adp = true;
+    return part;
+  }
+  const settings: Settings = {
+    header: [SHARED_HEADER],
+    id: part.id,
+    name: part.name,
+    kind: kind.type,
+    children: [],
+    canvas: [...(given.canvas ?? [])],
+  };
+  const accepts = (given.accepts ?? []).flatMap(taken => kinds.get(taken)?.type ?? []).map(typeOf);
+  if (accepts.length) settings.accepts = accepts;
+  /* the document of a kind that is kept as the files of a folder is the first of them, and a web page is its three */
+  const started = startedAs(kind, given.name, given.document);
+  Object.assign(settings, started.keys);
+  const folder: Folder = { settings, parts: [], beside: started.files };
+  const taken = [...kind.storedFiles];
+  for (const child of given.children) {
+    const of = kinds.get(child.kind)!;
+    const named = child.disk || newDiskName(child.name, asFolder(of) ? '' : of.storedSuffix, taken);
+    taken.push(named);
+    folder.parts.push(partOf(child, named, kinds));
+  }
+  part.folder = folder;
+  return part;
+}
+
 /* the files of a project the wizard makes, of the kinds a real workspace has */
 export function newProject(
   wizard: ProjectWizard,
@@ -71,41 +126,17 @@ export function newProject(
 ): NewProject {
   const kinds = new Map(real.kinds.map(kind => [kind.name, kind]));
   const plan = planOf(wizard, kind => kinds.get(kind), name, request);
-  const partOf = (planned: Planned, disk: string): Part => {
-    const kind = kinds.get(planned.kind)!;
-    const part: Part = { id: newShortGuid(), name: planned.name, kind: kind.type, disk, entered: true };
-    if (planned.icon) part.icon = planned.icon;
-    if (!asFolder(kind)) {
-      part.text = keptAs(kind.name, planned.document ?? '');
-      /* a kind that is kept as an .adp of its own says its id, name, kind and icon in that file */
-      if (kind.storedSuffix === SETTINGS_FILE) part.adp = true;
-      return part;
-    }
-    const settings: Settings = {
-      header: [SHARED_HEADER],
-      id: part.id,
-      name: part.name,
-      kind: kind.type,
-      children: [],
-      canvas: [],
-    };
-    const accepts = planned.accepts.flatMap(taken => kinds.get(taken)?.type ?? []).map(typeOf);
-    if (accepts.length) settings.accepts = accepts;
-    /* the document of a kind that is kept as the files of a folder is the first of them, and a web page is its three */
-    const started = startedAs(kind, planned.name, planned.document);
-    Object.assign(settings, started.keys);
-    const folder: Folder = { settings, parts: [], beside: started.files };
-    const taken = [...kind.storedFiles];
-    for (const child of planned.children) {
-      const of = kinds.get(child.kind)!;
-      const named = child.file || newDiskName(child.name, asFolder(of) ? '' : of.storedSuffix, taken);
-      taken.push(named);
-      folder.parts.push(partOf(child, named));
-    }
-    part.folder = folder;
-    return part;
-  };
-  const root = partOf(plan.root, '');
+  const given = (planned: Planned): Given => ({
+    id: newShortGuid(),
+    name: planned.name,
+    kind: planned.kind,
+    icon: planned.icon,
+    disk: planned.file,
+    accepts: planned.accepts,
+    document: planned.document,
+    children: planned.children.map(given),
+  });
+  const root = partOf(given(plan.root), '', kinds);
   root.folder!.beside.set(IGNORE_FILE, newIgnoreFile());
   root.folder!.beside.set(ATTRIBUTES_FILE, newAttributesFile());
   return { plan, files: writeProject(root) };
