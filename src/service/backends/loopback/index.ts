@@ -1,14 +1,14 @@
-/* The loopback backend: every call crosses a connection as an encoded envelope and comes back as one, to a service that
-   runs in this page. It shows and tests the wire without anything hosted. */
+/* The loopback backend (etalii.adp spec 109, T031): the worker on the examples in memory, with what can go wrong on a
+   connection put around each connection to it. It shows and tests the wire without anything hosted: a message lost
+   on the way, an answer lost on the way back, a connection that is cut. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { EnvelopeSchema } from '../../../storage/gen/adp/storage/v1/envelope_pb';
-import type { World } from '../common/server/core';
-import { Wire, type WireOptions } from '../common/wire/client';
-import { serve } from '../common/wire/service';
-import { noFaults, pair, type Faults } from './pair';
+import type { Wire } from '../common/wire/client';
+import { served } from '../worker';
+import { faulty, noFaults, type Faults } from './pair';
 
-/* whether what goes over the wire is a response */
-const isAnswer = (data: Uint8Array): boolean => {
+/** whether what goes over the wire is a response */
+export const isAnswer = (data: Uint8Array): boolean => {
   try {
     return fromBinary(EnvelopeSchema, data).kind.case === 'response';
   } catch {
@@ -16,14 +16,6 @@ const isAnswer = (data: Uint8Array): boolean => {
   }
 };
 
-export function loopback(world: World, options: Partial<WireOptions> = {}, faults: Faults = noFaults()): Wire {
-  return new Wire(
-    'loopback',
-    () => {
-      const [near, far] = pair(faults, isAnswer);
-      serve(world, far);
-      return near;
-    },
-    options,
-  );
+export function loopback(faults: Faults = noFaults(), worker?: string): Wire {
+  return served('loopback', 'examples', 'memory', 'user', worker, socket => faulty(socket, faults, isAnswer));
 }

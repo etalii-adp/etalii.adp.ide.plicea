@@ -23,6 +23,8 @@ import { useGit } from '../../src/git/port';
 import { checked } from '../../src/git/program/answers';
 import { parts } from '../../src/service/backends/_example/gen/parts';
 import { listed } from '../../src/service/backends/_example/gen/projects';
+import { isAnswer } from '../../src/service/backends/loopback';
+import { faulty, noFaults, type Faults } from '../../src/service/backends/loopback/pair';
 import { Wire } from '../../src/service/backends/common/wire/client';
 import { portSocket, type PortSocket } from '../../src/service/backends/worker/port-socket';
 import { pack } from '../../src/service/examples-archive';
@@ -35,6 +37,7 @@ import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { RunScope, RunState, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { Unreachable } from '../../src/storage';
 import { installLocks } from './locks';
 import { hierarchy, refused, wait } from './support';
 
@@ -103,7 +106,7 @@ function worker(folder: string, start: 'examples' | 'nothing'): Showcase {
 }
 
 /* a page of the worker: it signs in with what the worker tells its connection, as the page of the examples does */
-function pageOf(of: Showcase) {
+function pageOf(of: Showcase, faults?: Faults) {
   const { port1: control, port2 } = new MessageChannel();
   const states: CloneState[] = [];
   control.onmessage = event => states.push(event.data as CloneState);
@@ -116,9 +119,10 @@ function pageOf(of: Showcase) {
     () => {
       const { port1, port2: theirs } = new MessageChannel();
       control.postMessage({ connect: theirs }, [theirs]);
-      return (socket = portSocket(port1));
+      socket = portSocket(port1);
+      return faults ? faulty(socket, faults, isAnswer) : socket;
     },
-    { ...PATIENT, session: () => (signedOut ? '' : (socket?.session ?? '')) },
+    { ...(faults ? { ...PATIENT, limitMs: 300 } : PATIENT), session: () => (signedOut ? '' : (socket?.session ?? '')) },
   );
   return {
     wire,
@@ -272,6 +276,27 @@ test('a worker that starts on nothing has a workspace without a project, and no 
   assert.deepEqual(projects.projects, []);
   assert.deepEqual(page.states.at(-1), { state: 'ready', outcome: 'nothing', record: {} });
   assert.equal(fs.existsSync(join(into, 'three', REPOSITORY)), false);
+  page.close();
+  await wait(10);
+});
+
+test('with the loopback’s faults around its connection, a lost question and a lost answer are said, and a cut is got over', async () => {
+  const shown = worker(join(into, 'four'), 'nothing');
+  const faults = noFaults();
+  const page = pageOf(shown, faults);
+  const name = async (): Promise<string | undefined> => (await page.wire.call(Identity.method.read, {})).user?.name;
+  assert.equal(await name(), PERSON.name);
+  /* a question that is lost, and an answer that is lost, are a storage that does not answer; asked again, it does */
+  faults.loseRequests = 1;
+  await assert.rejects(name(), Unreachable);
+  assert.equal(faults.loseRequests, 0);
+  assert.equal(await name(), PERSON.name);
+  faults.loseAnswers = 1;
+  await assert.rejects(name(), Unreachable);
+  assert.equal(faults.loseAnswers, 0);
+  assert.equal(await name(), PERSON.name);
+  faults.cut();
+  assert.equal(await name(), PERSON.name, 'a new connection is asked of the worker');
   page.close();
   await wait(10);
 });

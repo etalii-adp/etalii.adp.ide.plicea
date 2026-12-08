@@ -11,6 +11,7 @@ import { shortGuidOf } from '../../../storage/ids';
 import { session, visit } from '../../../storage/local';
 import { listed } from '../_example/gen/projects';
 import { Wire, type WireOptions } from '../common/wire/client';
+import type { Socket } from '../common/wire/socket';
 import { CLONE_FAILED, portSocket, type PortSocket } from './port-socket';
 import { workerPort } from './tabs';
 
@@ -46,12 +47,14 @@ function wireOver(
   portal: Portal,
   name: string,
   asPerson: boolean,
-): [string, () => PortSocket, Partial<WireOptions>] {
+  around: Around | undefined,
+): [string, () => Socket, Partial<WireOptions>] {
   let socket: PortSocket | undefined;
   const connect = () => {
     const { port1, port2 } = new MessageChannel();
     control.postMessage({ connect: port2, portal }, [port2]);
-    return (socket = portSocket(port1));
+    socket = portSocket(port1);
+    return around ? around(socket) : socket;
   };
   /* the user portal signs in over the connection, and keeps its sign-in as the program's pages do (amendment 1); the
      administration portal is signed in by the worker */
@@ -62,6 +65,9 @@ function wireOver(
 }
 /* what a tab keeps once somebody signed out of the examples in it */
 const SIGNED_OUT = 'signed-out';
+
+/** What stands between the page and a connection to the worker: the loopback backend's faults. */
+export type Around = (socket: Socket) => Socket;
 
 export class CloneWire extends Wire {
   private said: CloneState = { state: 'preparing' };
@@ -74,8 +80,10 @@ export class CloneWire extends Wire {
     private readonly asPerson = false,
     /* whether the other projects of the example workspace are listed beside the one that opens */
     private readonly others = true,
+    /* what a connection to the worker is put in, where something stands between the page and the worker */
+    around?: Around,
   ) {
-    super(...wireOver(control, options, portal, name, asPerson));
+    super(...wireOver(control, options, portal, name, asPerson, around));
     control.addEventListener('message', (event: MessageEvent) => {
       const data = event.data as CloneState | { newer: true } | undefined;
       /* a worker of a newer published version waits: this page loads again, and so becomes of that version */
@@ -198,9 +206,18 @@ export function served(
   keep: Keep,
   portal: Portal = 'user',
   worker = '../worker/main.js',
+  around?: Around,
 ): CloneWire {
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
   url.searchParams.set('start', start);
   url.searchParams.set('keep', keep);
-  return new CloneWire(workerPort(url.href, keep === 'memory'), CLONING, portal, name, true, start === 'examples');
+  return new CloneWire(
+    workerPort(url.href, keep === 'memory'),
+    CLONING,
+    portal,
+    name,
+    true,
+    start === 'examples',
+    around,
+  );
 }

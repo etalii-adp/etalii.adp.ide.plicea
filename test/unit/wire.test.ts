@@ -10,7 +10,7 @@ import type { World } from '../../src/service/backends/common/server/core';
 import { PROTOCOL, Wire, type WireOptions } from '../../src/service/backends/common/wire/client';
 import { serve } from '../../src/service/backends/common/wire/service';
 import type { Socket } from '../../src/service/backends/common/wire/socket';
-import { loopback } from '../../src/service/backends/loopback';
+import { loopback } from './world-loopback';
 import { noFaults, pair, type Faults } from '../../src/service/backends/loopback/pair';
 import { EnvelopeSchema, type Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';

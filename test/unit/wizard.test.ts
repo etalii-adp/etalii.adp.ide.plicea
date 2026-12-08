@@ -10,7 +10,7 @@ import { empty } from '../../src/service/backends/empty/seed';
 import { example } from './example-seed';
 import { makeWorld } from '../../src/service/backends/common/server';
 import type { World } from '../../src/service/backends/common/server/core';
-import { loopback } from '../../src/service/backends/loopback';
+import { loopback } from './world-loopback';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
 import { opened, pageOn, refused, soon } from './support';
 

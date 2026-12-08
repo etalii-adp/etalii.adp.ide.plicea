@@ -79,6 +79,8 @@ async function fromExamples(name: BackendName, how: string): Promise<Backend> {
        folder */
     case 'administration':
       return served('administration', 'examples', 'memory', 'admin');
+    case 'loopback':
+      return (await import('./loopback')).loopback();
     default:
       return served('memory', 'examples', 'memory');
   }
