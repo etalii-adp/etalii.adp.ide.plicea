@@ -24,6 +24,11 @@ export const KINDS = new Proxy({} as Record<KindName, KindInfo>, {
     return off.has(kind.name) && kind.tool && kind.tool !== 'code' ? { ...kind, tool: 'code', files: false } : kind;
   },
 });
+/* the kinds an item of which can be started, in the order of the catalogue: the Run menu lists their items */
+export const startedKinds = (): readonly KindName[] =>
+  Object.values(storage.catalogue.kinds)
+    .filter(kind => kind.runs)
+    .map(kind => kind.name);
 /* the kinds that open in a tool of their own, which a project can switch off, by their labels */
 export const toolKinds = (): readonly KindInfo[] =>
   Object.values(storage.catalogue.kinds)

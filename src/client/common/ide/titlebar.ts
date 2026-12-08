@@ -19,7 +19,7 @@ import { askCommit, rollbackSelected } from './commit';
 import { editEntries, editKey } from './edits';
 import { askPush, askUpdate, updateProject } from './git';
 import { KEYS, pressed } from './keys';
-import { KINDS } from './kinds';
+import { KINDS, startedKinds } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
@@ -443,9 +443,7 @@ export function mountTitlebar(): void {
   $('#w-run').onclick = async event => {
     const button = at(event);
     /* the kinds that say an item of them can be started, in the order of the catalogue */
-    const started = Object.values(KINDS)
-      .filter(kind => kind.runs)
-      .map(kind => kind.name);
+    const started = startedKinds();
     await readOfKind(...started);
     menuAt(button, started.flatMap(runs));
   };
