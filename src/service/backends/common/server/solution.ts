@@ -8,7 +8,7 @@ import { ItemSchema, Solution, type Item } from '../../../../storage/gen/adp/sto
 import { insideFormOf } from '../../../../tools/service/insides';
 import { placedIn } from '../../../../tools/relations';
 import { gitHashOf, newShortGuid } from '../../../../storage/ids';
-import { ICON_COLOURS } from '../../../../storage/rules';
+import { ICON_COLOURS, slug } from '../../../../storage/rules';
 import { INHERITS } from '../catalogue/kinds';
 import type { ProjectState, World } from './core';
 import { childrenSent, collapse, levelsTo, sent, tellSolution } from './open-levels';
@@ -65,6 +65,48 @@ function put(state: ProjectState, item: Item, parent: Item): void {
   parent.children.push(item.id);
 }
 
+/* A plain folder of a level made into an element of a kind that adds nothing to its folder but holds items, as a group:
+   it keeps its name and its files, which are the files of the new level from then on. */
+function convert(
+  world: World,
+  state: ProjectState,
+  request: { parentId: string; kind: string; folder: string },
+  call: Parameters<typeof step>[2],
+): { itemId: string } {
+  const parent = itemOf(state, request.parentId);
+  const kind = world.kinds.get(request.kind);
+  if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${request.kind}.`);
+  if (!parent.container) throw new Refused('invalid', `${parent.name} does not hold items.`);
+  if (!INHERITS.has(kind.name)) throw new Refused('invalid', `A folder cannot be converted to ${inSentence(kind)}.`);
+  writable(state, parent);
+  if (!placedIn(kindOf(world, parent).type, kind.type))
+    throw new Refused('invalid', `${inSentence(kind)} cannot be placed in ${inSentence(kindOf(world, parent))}.`);
+  const { folder } = request;
+  const under = parent.files.filter(file => file.startsWith(folder + '/'));
+  if (!under.length) throw new Refused('invalid', `${parent.name} has no folder "${folder}".`);
+  if (childrenOf(state, parent).some(sibling => sibling.name.toLowerCase() === folder.toLowerCase()))
+    throw new Refused('taken', `"${folder}" already exists in ${parent.name}.`);
+  const item = create(ItemSchema, {
+    id: newShortGuid(),
+    name: folder,
+    kind: kind.name,
+    parentId: parent.id,
+    container: true,
+    accepts: [...parent.accepts],
+    file: slug(folder) === folder ? '' : folder,
+    files: under.map(file => file.slice(folder.length + 1)),
+    fresh: true,
+  });
+  return step(world, state, call, `Convert ${folder} to ${inSentence(kind)}`, () => {
+    parent.files = parent.files.filter(file => !under.includes(file));
+    put(state, item, parent);
+    mark(world, state, item, ChangeState.ADDED);
+    tellSolution(world, state, call, [item, parent]);
+    tellGit(world, state, call);
+    return { itemId: item.id };
+  });
+}
+
 export function serveSolution(world: World): void {
   /* the root and its children; the root's level is open for whoever read it */
   world.on(Solution.method.read, (state, _request, call) => {
@@ -115,6 +157,7 @@ export function serveSolution(world: World): void {
   });
 
   world.on(Solution.method.add, (state, request, call) => {
+    if (request.folder) return convert(world, state, request, call);
     const parent = itemOf(state, request.parentId);
     const kind = world.kinds.get(request.kind);
     if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${request.kind}.`);
