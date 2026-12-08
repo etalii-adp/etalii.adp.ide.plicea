@@ -26,7 +26,7 @@ import {
   type CanvasLine,
   type PlaceLine,
 } from '../../disk/settings';
-import { asFolder, partOf, type Given } from '../../workspace/create';
+import { asFolder, partOf, type Given } from '../../common/given';
 import { catalogue } from '../common/catalogue';
 
 /** The worker a guest's page has: the program's service in it, and the files the page writes into it. */

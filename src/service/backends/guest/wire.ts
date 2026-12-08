@@ -92,6 +92,8 @@ export abstract class GuestWire implements Backend {
     const name = nameOf(method);
     if (name === 'History.Read') return create(method.output, this.history() as unknown as MessageInitShape<O>);
     const answer = await this.answer(name, method, request, options);
+    /* a guest's settings are its browser's own: the worker keeps none of them, and is gone with the page */
+    if (name === 'Identity.Read') (answer as unknown as { settings?: unknown }).settings = undefined;
     return name === 'Content.Read'
       ? (this.marked(answer as unknown as Document) as unknown as MessageShape<O>)
       : answer;
