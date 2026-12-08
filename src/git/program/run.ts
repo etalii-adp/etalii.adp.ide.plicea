@@ -316,6 +316,8 @@ const TABLE = {
 } satisfies Record<string, (...values: never[]) => Row>;
 
 export type GitRow = keyof typeof TABLE;
+/* what a row takes */
+export type RowValues<N extends GitRow> = Parameters<(typeof TABLE)[N]>;
 
 /* ---- running a row ----------------------------------------------------------------------------------------------- */
 
@@ -409,6 +411,15 @@ export function runGit<N extends GitRow>(
   name: N,
   ...values: Parameters<(typeof TABLE)[N]>
 ): Promise<Ran> {
+  return runWith(runner, within, name, values);
+}
+/* the same, by a runner that is named: the one that was handed in, git itself where it is none */
+export function runWith<N extends GitRow>(
+  by: GitRunner | undefined,
+  within: string,
+  name: N,
+  values: Parameters<(typeof TABLE)[N]>,
+): Promise<Ran> {
   if (!Object.hasOwn(TABLE, name)) return Promise.reject(invalid('git is not asked that here.'));
   let row: Row;
   try {
@@ -420,7 +431,7 @@ export function runGit<N extends GitRow>(
   starts[name] = (starts[name] ?? 0) + 1;
   const began = Date.now();
   if (!row.reads) writes.begun++;
-  return (runner ? runner(within, name, values) : execute(within, row)).finally(() => {
+  return (by ? by(within, name, values) : execute(within, row)).finally(() => {
     if (!row.reads) writes.ended++;
     gitTrace?.(`git ${name} ${Date.now() - began} ms`);
   });

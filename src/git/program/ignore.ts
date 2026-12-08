@@ -4,18 +4,6 @@
    one file or one folder of the project and nothing else, and "Remove from .gitignore" takes such a line out again: a
    line that names more than that is somebody's own, and is changed by hand. */
 
-/* Reads what `status --porcelain=v2 -z --ignored=matching` says is ignored. An entry of a file that has another name
-   is followed by where it was, which is no entry, whatever it reads as. */
-export function parseIgnored(out: string): string[] {
-  const ignored: string[] = [];
-  const parts = out.split('\0');
-  for (let at = 0; at < parts.length; at++) {
-    if (parts[at].startsWith('! ')) ignored.push(parts[at].slice(2));
-    else if (parts[at].startsWith('2 ')) at++;
-  }
-  return ignored;
-}
-
 /* whether git ignores a path, by what it said it ignores: the path itself, or a folder it is in */
 export const ignoredIn = (ignored: readonly string[], path: string): boolean =>
   ignored.some(entry => entry === path || (entry.endsWith('/') && (path + '/').startsWith(entry)));

@@ -9,7 +9,7 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ChangeState, RefKind } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { parseIgnored } from '../../src/git/program/ignore';
+import { parseIgnored } from '../../src/git/program/answers';
 import { readCommit } from '../../src/git/program/log';
 import { gitStarts, runGit } from '../../src/git/program/run';
 import { readRoot, WatchedRoot, type RootRead } from '../../src/git/program/status';

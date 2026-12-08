@@ -6,20 +6,14 @@ import { dirname } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { Operation } from '../../storage/gen/adp/storage/v1/git_pb';
 import { NONE, onDisk, placed, sideOf, type Side } from './file';
-import { changing, GitRefused, runGit } from './run';
+import { changing } from './run';
+import { git } from './answers';
 
 /* a side as git names it: what both started from, what is checked out, and what is brought in */
 type Stage = 'base' | 'ours' | 'theirs';
-/* git's words for a file a side does not have: one side deleted it, or both added it and there is no base */
-const NOT_AT_STAGE = /^fatal: path '.*' (?:is in the index, but not at stage \d|does not exist)/;
-
 async function staged(repository: string, stage: Stage, file: string): Promise<Side> {
-  try {
-    return sideOf((await runGit(repository, 'conflictSide', stage, file)).bytes);
-  } catch (error) {
-    if (error instanceof GitRefused && NOT_AT_STAGE.test(error.words)) return NONE;
-    throw error;
-  }
+  const bytes = await git().conflictSide(repository, stage, file);
+  return bytes ? sideOf(bytes) : NONE;
 }
 
 /* Which of git's sides is the person's. In a rebase git checks out what the branch is rebased onto and brings the
@@ -54,7 +48,7 @@ export async function resolve(repository: string, file: string, text: string): P
   await changing(repository, async () => {
     await mkdir(dirname(at), { recursive: true });
     await writeFile(at, text);
-    await runGit(repository, 'add', [file]);
+    await git().add(repository, [file]);
   });
 }
 
@@ -64,8 +58,8 @@ export async function accept(repository: string, files: readonly string[], side:
   await changing(repository, async () => {
     for (const file of files) {
       if ((await staged(repository, side, file)).missing) await rm(await placed(repository, file), { force: true });
-      else await runGit(repository, 'resolveWith', side, file);
-      await runGit(repository, 'add', [file]);
+      else await git().resolveWith(repository, side, file);
+      await git().add(repository, [file]);
     }
   });
 }
@@ -80,5 +74,5 @@ const GOING = {
 export async function going(repository: string, operation: Operation, how: 'continue' | 'abort'): Promise<void> {
   const row = GOING[operation as keyof typeof GOING];
   if (!row) throw new Refused('invalid', 'The repository is in the middle of nothing.');
-  await changing(repository, () => runGit(repository, row, how));
+  await changing(repository, () => git()[row](repository, how));
 }

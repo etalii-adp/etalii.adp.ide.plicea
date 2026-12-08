@@ -167,7 +167,8 @@ const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s
 const program = 'src/service/workspace';
 /* the program's git, its Git store, and the runner that answers git's rows in the worker of a clone are the program's
    too */
-const PROGRAM_GIT = [git + 'program', git + 'stores', git + 'browser'];
+/* the port is the program's too: what git is asked, by whatever answers it (etalii.adp spec 109) */
+const PROGRAM_GIT = [git + 'program', git + 'stores', git + 'browser', git + 'port', git + 'port.ts'];
 const programs = [program, ...PROGRAM_GIT];
 const isProgram = file => programs.some(folder => file === folder || file.startsWith(folder + '/'));
 
