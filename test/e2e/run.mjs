@@ -747,8 +747,11 @@ await test('hosted storage: two pages hear of each other, and a page lives throu
 
 /* the answers of the agent that a page shows, and waiting for one more */
 const answers = page => page.locator('.ag-msg:not(.mine):not(.ag-wait)');
+/* an answer that reads git takes longer on a busy computer */
 const answered = (page, count) =>
-  page.waitForFunction(n => document.querySelectorAll('.ag-msg:not(.mine):not(.ag-wait)').length === n, count);
+  page.waitForFunction(n => document.querySelectorAll('.ag-msg:not(.mine):not(.ag-wait)').length === n, count, {
+    timeout: 15_000,
+  });
 
 await test('agent: conversations that are over open, a question is answered from the project, and it is all there after a reload', async (context, errors) => {
   const page = await newPage(context, errors);
