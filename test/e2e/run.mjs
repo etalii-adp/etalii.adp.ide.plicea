@@ -2292,6 +2292,8 @@ const offeredFor = page =>
     .then(t => t.replace(/\s+/g, ' ').trim());
 /* drags an entry of the Toolbox to a point of the page, and lets it go there unless told to hold it */
 const dragEntry = async (page, id, x, y, hold = false) => {
+  /* dragged once the storage wrote what was done before, as a drag over a page that is drawn again is let go */
+  await quiet(page);
   const b = await entry(page, id).boundingBox();
   await page.mouse.move(b.x + 20, b.y + 10);
   await page.mouse.down();
@@ -3150,15 +3152,13 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     (await page.locator('#doc .dg svg > path').count()) === lines + 1,
     'a step that was added by a double click is not connected to the step before it',
   );
-  assert(
-    await row(page, 'Telemetry stream')
-      .locator('.nm')
-      .evaluate(e => e.classList.contains('vM')),
-    'the pipeline does not show as changed',
-  );
+  /* the Explorer says of a pipeline what git says of its own .adp, as the program does (etalii.adp spec 109): a step
+     that was added changes its diagram's file, which the Commit tool window lists under it */
   /* the Toolbox stays where it is, with the step that was added in the Properties behind it */
   assert(await page.locator('[data-panel="toolbox"]').isVisible(), 'selecting what was added took the Toolbox away');
-  /* the diagram went to the step that was added, so the place a step is dropped on is one that shows */
+  /* the diagram went to the step that was added, so the place a step is dropped on is one that shows; dropped once the
+     storage wrote the one before */
+  await quiet(page);
   const dg = await page.locator('#doc .dg').boundingBox();
   const drop = [dg.x + 24 + 3 * 200 + 80, dg.y + 24 + 3 * 80 + 24];
   await dragEntry(page, 'Sink', drop[0], drop[1]);
@@ -3193,64 +3193,23 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     (await offered(page)) === 'Stage Gate Deploy Test',
     `the Toolbox of a release pipeline offers: ${await offered(page)}`,
   );
-  /* an ontology model: an entity type, where it was dropped */
+  /* an ontology model is shown from its text, read-only, as in the program (etalii.adp spec 109): it offers nothing to
+     add, and its entity types are no items of the Explorer */
   await expand(page, 'Ontology');
   await row(page, 'Asset model').click();
+  await page.locator('#doc .dg').waitFor();
   assert(
-    (await offeredFor(page)) === 'Asset model Diagram' && (await offered(page)) === 'kind:entity',
+    (await offeredFor(page)) === 'Asset model Diagram' && (await offered(page)) === '',
     `the Toolbox of a model offers: ${await offeredFor(page)}: ${await offered(page)}`,
-  );
-  const model = await page.locator('#doc .dg').boundingBox();
-  const at = [model.x + 24 + 500 + 85, model.y + 24 + 330 + 19];
-  const types = await page.locator('#doc .en').count();
-  await dragEntry(page, 'kind:entity', at[0], at[1]);
-  await page.locator('#doc .en.on:has-text("New entity type")').waitFor();
-  const en = await page.locator('#doc .en.on').boundingBox();
-  const there = await page.locator('#doc .dg').boundingBox();
-  assert(
-    near([en.x, en.y], [there.x + 24 + 500, there.y + 24 + 330], 2),
-    `an entity type that was dropped is not under the pointer: ${[en.x, en.y]} for ${[there.x + 524, there.y + 354]}`,
-  );
-  assert(
-    (await page.locator('#doc .en').count()) === types + 1 &&
-      (await selectedRow(page)) === 'New entity type' &&
-      (await showing(page)) === 'Asset model as editor',
-    'the entity type that was added is not the selected item of the model that still shows',
-  );
-  /* an entity type: an attribute of the data type that was chosen, ready to be named */
-  await row(page, 'Meter').click();
-  assert(
-    (await offeredFor(page)) === 'Meter Designer' && (await offered(page)).startsWith('text int decimal date '),
-    `the Toolbox of an entity type offers: ${await offeredFor(page)}: ${await offered(page)}`,
-  );
-  const attributes = await page.locator('#doc input[data-f="n"]').count();
-  await entry(page, 'date').dblclick();
-  await page.waitForFunction(n => document.querySelectorAll('#doc input[data-f="n"]').length === n + 1, attributes);
-  assert(
-    (await page.evaluate(() => {
-      const a = document.activeElement;
-      return (
-        a.matches('#doc input[data-f="n"]') &&
-        a.value === 'newAttribute' &&
-        a.selectionEnd - a.selectionStart === a.value.length &&
-        a.closest('tr').querySelector('select').value
-      );
-    })) === 'date',
-    'the attribute that was added is not of the type that was chosen, with its name ready to be typed over',
-  );
-  /* a reference to an entity type of another model takes nothing */
-  await row(page, 'Customer').click();
-  assert(
-    (await page
-      .locator('#toolbox .tx-lock')
-      .innerText()
-      .then(t => t.startsWith('A reference to '))) && (await entry(page, 'date').isDisabled()),
-    'a reference to an entity type offers attributes that it cannot take',
   );
   /* a data schema: a field of the type that was chosen */
   await expand(page, 'Schemas');
   await expand(page, 'Source schemas');
   await row(page, 'Meter reading').click();
+  /* what it offers once its schema was read */
+  await page
+    .waitForFunction(() => document.querySelector('.tx-for')?.textContent.replace(/\s+/g, ' ').trim() === 'Meter reading Designer')
+    .catch(() => undefined);
   assert(
     (await offeredFor(page)) === 'Meter reading Designer' &&
       (await offered(page)).startsWith('string int decimal boolean '),
