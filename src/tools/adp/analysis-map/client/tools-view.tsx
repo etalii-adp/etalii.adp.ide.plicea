@@ -6,7 +6,7 @@ import { says } from '../../data-geojson/client/tools-view.tsx';
 import type { MapDocument } from '../tools-document';
 import { Leads, LevelHead, Nothing, Search, Side, ico, wayOfKey, type Shown } from '../../../../client/common/tool/kit';
 import { GEOMETRY, nameOf, propertiesOf } from '../../data-geojson/client/tools-geo';
-import { MapPlane, type MapAt, type MapEdit } from '../../data-geojson/client/tools-map';
+import { MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../data-geojson/client/tools-map';
 import { DRAW_WAYS } from '../../data-geojson/client/tools-draw';
 import type { BaseLayer } from '../../data-geojson/client/tools-bases';
 import type { ReadLayer } from './tools-layers';
@@ -25,6 +25,9 @@ export interface MapShown extends Shown<MapDocument> {
   edit?: MapEdit;
   base: BaseLayer;
   chooseBase: (x: number, y: number) => void;
+  /* what the map shows of the others while it is shared (spec 102), and its context menu */
+  together?: MapTogether;
+  menu?: (x: number, y: number) => void;
 }
 
 export const MapView = ({
@@ -43,6 +46,8 @@ export const MapView = ({
   choose,
   base,
   chooseBase,
+  together,
+  menu,
 }: MapShown): VNode => {
   const [at, take] = useState<MapAt | null>(where);
   const [search, find] = useState('');
@@ -133,6 +138,8 @@ export const MapView = ({
             edit={edit}
             base={base}
             chooseBase={locked ? undefined : chooseBase}
+            together={together}
+            menu={menu}
           >
             <LevelHead up={up} />
             <div class="gm-layers" id="gm-layers">

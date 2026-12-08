@@ -24,6 +24,9 @@ export interface SharedForm {
   docOf(shared: Shared): unknown;
   /* whether a page's document is to be written once before it is shared, as a mind map whose nodes have no ids */
   rewrite?(doc: unknown): boolean;
+  /* The items whose documents a document shows besides its own, by their ids, as the GeoJSON data of the layers of a
+     map view: a collaboration of the document shares them with it, as one of a hierarchy shares what is under it. */
+  companions?(doc: unknown): readonly string[];
   /* the text a guest is welcomed with, and what it reads as */
   welcomeText(identity: DocumentIdentity, shared: Shared): string;
   welcomed(text: string): Welcomed;

@@ -88,14 +88,20 @@ export function drawn(way: DrawWay, places: readonly Position[]): Geometry | nul
 
 /* what a feature that is drawn is called at first */
 const CALLED: Record<Geometry['type'], string> = { Point: 'New point', LineString: 'New line', Polygon: 'New area' };
-/* Adds a feature that was drawn to a collection, with an id no other feature has, and answers that id. */
-export function addDrawn(doc: GeoDocument, geometry: Geometry): string {
+const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
+/* Adds a feature that was drawn to a collection, with an id no other feature has, and answers that id. While the data
+   is shared with others (spec 102) the id ends in a few letters at random, so that two who draw at once do not both
+   make the same id. */
+export function addDrawn(doc: GeoDocument, geometry: Geometry, shared = false): string {
   const ids = new Set(doc.features.map(feature => feature.id));
+  const tail = shared
+    ? '-' + [...crypto.getRandomValues(new Uint8Array(5))].map(byte => DIGITS[byte % DIGITS.length]).join('')
+    : '';
   let number = doc.features.length + 1;
-  while (ids.has(`f${number}`)) number++;
+  while (ids.has(`f${number}${tail}`)) number++;
   const feature: GeoFeature = {
     type: 'Feature',
-    id: `f${number}`,
+    id: `f${number}${tail}`,
     geometry,
     properties: { name: CALLED[geometry.type] },
   };

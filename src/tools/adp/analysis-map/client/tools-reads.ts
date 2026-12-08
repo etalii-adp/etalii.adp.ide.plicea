@@ -16,6 +16,7 @@ import {
 
 const layer = object((members, at) =>
   first(
+    maybe(members.id, `${at}.id`, text),
     needed(members.name, `${at}.name`, text),
     needed(members.colour, `${at}.colour`, text),
     maybe(members.data, `${at}.data`, text),

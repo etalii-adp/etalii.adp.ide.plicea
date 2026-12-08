@@ -4,6 +4,8 @@
 import type { Position } from '../data-geojson/tools-document';
 
 export interface MapLayer {
+  /* what the layer is known by while the map view is shared with others (spec 102); a layer without one gets one */
+  id?: string;
   name: string;
   /* the id of the item that holds the GeoJSON data */
   data?: string;
@@ -24,3 +26,11 @@ export interface MapDocument {
   /* the base layer it is drawn over (data-geojson/client/tools-bases.ts); without it, the one the Settings say */
   base?: string;
 }
+
+/* what an id of a layer may be: letters, digits, - and _, short enough that the id of its object is one of the
+   protocol (spec 102) */
+export const LAYER_ID = /^[A-Za-z0-9_-]{1,62}$/;
+const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
+/* a new id of a layer, at random */
+export const newLayerId = (): string =>
+  [...crypto.getRandomValues(new Uint8Array(12))].map(byte => DIGITS[byte % DIGITS.length]).join('');

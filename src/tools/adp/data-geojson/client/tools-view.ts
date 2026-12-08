@@ -4,8 +4,9 @@
 import { h, type VNode } from 'preact';
 import type { GeoDocument, Position } from '../tools-document';
 import { GeoData } from './tools-view.tsx';
-import { host } from '../../../../client/common/tool/host';
-import { type Shown, toolBy, type Tool } from '../../../../client/common/tool/kit';
+import { capability, host } from '../../../../client/common/tool/host';
+import { type Item, type MenuEntry, type Shown, toolBy, type Tool } from '../../../../client/common/tool/kit';
+import type { MapTogether } from './tools-map';
 import { featureSheet } from './tools-feature';
 import { boxOf } from './tools-geo';
 import { addDrawn, DRAW_WAYS, erase } from './tools-draw';
@@ -13,11 +14,26 @@ import { BASE_SETTINGS, baseFor, basesMenu } from './tools-bases';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button
    under the table adds. A collection that has nothing gets it where longitude and latitude are 0. */
-function addPoint(doc: GeoDocument): string {
+function addPoint(doc: GeoDocument, shared: boolean): string {
   const box = boxOf(doc.features);
   const at: Position = box ? [(box.west + box.east) / 2, (box.south + box.north) / 2] : [0, 0];
-  return `f.${addDrawn(doc, { type: 'Point', coordinates: at })}`;
+  return `f.${addDrawn(doc, { type: 'Point', coordinates: at }, shared)}`;
 }
+
+/* what this tool needs of the page besides the core of the contract: GeoJSON data can be shared with others (spec
+   102), and its map then shows what they do */
+const collaborate = capability('collaborate');
+const togetherOf = (item: Item): MapTogether => ({
+  presence: () => collaborate.presence(item),
+  watch: changed => collaborate.watch(item, changed),
+  report: what => collaborate.report(item, what),
+  follow: id => collaborate.follow(item, id),
+});
+/* the context menu of the map: Collaborate, where the page offers it */
+const menuOf = (item: Item): ((x: number, y: number) => void) | undefined => {
+  const offer: MenuEntry | null = collaborate.offer(item);
+  return offer ? (x, y) => host.ui.menu([offer], x, y) : undefined;
+};
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<GeoDocument>({
@@ -25,6 +41,9 @@ export const view: Tool = toolBy(() =>
       h(GeoData, {
         ...shown,
         colour: host.catalogue.kind(shown.item.kind).colour,
+        together: togetherOf(shown.item),
+        menu: menuOf(shown.item),
+        shared: !!collaborate.presence(shown.item),
         showMap: () => host.open.openDoc(shown.item, 'map'),
         /* the base layer GeoJSON data shows is chosen in this browser alone: the data is GeoJSON and keeps nothing else */
         base: baseFor(host.window.looked(baseLook(shown.item.id)) as string | undefined),
@@ -43,7 +62,7 @@ export const view: Tool = toolBy(() =>
           let made = '';
           void shown.change(
             doc => {
-              made = addPoint(doc);
+              made = addPoint(doc, !!collaborate.presence(shown.item));
             },
             () => made,
           );

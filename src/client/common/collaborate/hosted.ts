@@ -87,6 +87,7 @@ export const ide: Page = {
     await act(project.content.write(item, doc, undefined, true));
   },
   now: item => byId(item.id),
+  byId,
   onArrive: listener => project.content.onArrive(listener),
   repaint: () => repaint('editor', 'explorer', 'properties'),
   wire: async room => (await import('../../../storage/collaborate/channel')).wireOf(room, connectingNow()),
