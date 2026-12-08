@@ -44,7 +44,9 @@ const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
 /* the folders of the tool sets (src/tools/<set>/), with a folder for every tool, and where the pages load the style
    sheet of each set from: those of ADP, and those of the administration portal */
-const toolSets = { 'src/tools/adp': 'tools/adp', 'src/tools/admin': 'admin/tools' };
+/* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
+   GitHub set (etalii.adp spec 112) */
+const toolSets = { 'tools/adp': ['src/tools/adp', 'src/tools/github'], 'admin/tools': ['src/tools/admin'] };
 
 /* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
    and the example data (npm run generate). Neither is in the repository, so what an earlier state of the sources left
@@ -87,15 +89,21 @@ await writeFile(`${out}/${colours}`, themed(await text(colours)));
 /* what each tool draws is styled in its own client/ folder (tools-view.css); a page loads them as one sheet of each
    set, folder by folder */
 const sheet = 'tools-view.css';
-for (const [set, served] of Object.entries(toolSets)) {
-  const styled = (await readdir(set, { recursive: true }))
-    .map(file => file.replaceAll('\\', '/'))
-    .filter(file => file.endsWith('/client/' + sheet))
-    .sort();
+for (const [served, sets] of Object.entries(toolSets)) {
+  const styled = (
+    await Promise.all(
+      sets.map(async set =>
+        (await readdir(set, { recursive: true }))
+          .map(file => `${set}/${file.replaceAll('\\', '/')}`)
+          .filter(file => file.endsWith('/client/' + sheet))
+          .sort(),
+      ),
+    )
+  ).flat();
   await mkdir(`${out}/${served}`, { recursive: true });
   await writeFile(
     `${out}/${served}/tools-views.css`,
-    (await Promise.all(styled.map(file => readFile(`${set}/${file}`, 'utf8')))).join('\n'),
+    (await Promise.all(styled.map(file => readFile(file, 'utf8')))).join('\n'),
   );
 }
 

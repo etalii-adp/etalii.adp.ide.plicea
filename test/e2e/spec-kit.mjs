@@ -1,0 +1,140 @@
+/* The GitHub Spec Kit designer in a browser (etalii.adp spec 112, T018): node test/e2e/spec-kit.mjs
+
+   The example's Spec Kit item opens on its Overview with the counts of its features and tasks; Features lists every
+   feature with its stage; a feature opens on its tabs, its spec reads as Markdown and its Tasks tab lists its tasks by
+   phase; Copy prompt puts the task and where it is on the clipboard; the showcase, which writes no file, lets no box
+   be ticked and says why (ticking is tested on real files in spec-kit-real.test.ts); the Constitution reads. It needs dist/ (npm run build). */
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { errorsTo, row } from './page.mjs';
+import { serve } from './serve.mjs';
+
+const ITEM = 'Feature specs';
+const site = await serve(resolve('dist'));
+const browser = await chromium.launch();
+let failed = 0;
+const assert = (ok, message) => {
+  if (!ok) throw new Error(message);
+};
+
+async function test(name, body) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site.url });
+  const errors = [];
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  try {
+    await body(page);
+    assert(!errors.length, errors.join('\n'));
+    console.log(`ok - ${name}`);
+  } catch (error) {
+    failed++;
+    console.log(
+      `not ok - ${name}\n  ${String(error?.stack ?? error)
+        .split('\n')
+        .join('\n  ')}`,
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+const opened = async page => {
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await row(page, ITEM).click();
+  await page.locator('#doc .sk-tiles').waitFor();
+};
+const view = (page, name) => page.locator(`#doc [data-view="${name}"]`).click();
+const feature = async (page, folder) => {
+  await view(page, 'features');
+  await page.locator(`#doc .sk-card[data-feature="${folder}"]`).click();
+  await page.locator(`#doc .sk-detail[data-open="${folder}"]`).waitFor();
+};
+const tab = (page, name) => page.locator('#doc .sk-tabs [role="tab"]', { hasText: name }).first().click();
+const menuItem = (page, text) =>
+  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
+const tileOf = async (page, name) => (await page.locator(`#doc .sk-tile[data-tile="${name}"] b`).innerText()).trim();
+
+await test('the Overview counts the features and the tasks of the example', async page => {
+  await opened(page);
+  assert((await tileOf(page, 'features')) === '4', `features: ${await tileOf(page, 'features')}`);
+  assert((await tileOf(page, 'tasks')) === '9/13', `tasks: ${await tileOf(page, 'tasks')}`);
+  assert((await page.locator('#doc .sk-card').count()) === 4, 'four latest features');
+});
+
+await test('Features shows each feature at its stage', async page => {
+  await opened(page);
+  await view(page, 'features');
+  const stages = await page
+    .locator('#doc .sk-card')
+    .evaluateAll(cards =>
+      Object.fromEntries(
+        cards.map(card => [card.dataset.feature, card.querySelector('[data-stage]')?.getAttribute('data-stage')]),
+      ),
+    );
+  const wanted = {
+    'specs/001-outage-map': 'done',
+    'specs/002-tariff-classes': 'implementing',
+    'specs/003-load-forecast-backtest': 'planned',
+    'specs/004-meter-alerts': 'specified',
+  };
+  for (const [folder, stage] of Object.entries(wanted))
+    assert(stages[folder] === stage, `${folder} is ${stages[folder]}, not ${stage}: ${JSON.stringify(stages)}`);
+});
+
+await test('a feature reads its spec, and its Tasks tab lists the tasks by phase', async page => {
+  await opened(page);
+  await feature(page, 'specs/002-tariff-classes');
+  await page.locator('#doc .sk-reading .sk-h').first().waitFor();
+  await tab(page, 'Tasks');
+  await page.locator('#doc .sk-task').first().waitFor();
+  assert((await page.locator('#doc .sk-task').count()) === 7, 'seven tasks');
+  assert((await page.locator('#doc .sk-phase').count()) >= 2, 'tasks by phase');
+});
+
+await test('Copy prompt puts the task and its feature on the clipboard', async page => {
+  await opened(page);
+  await feature(page, 'specs/002-tariff-classes');
+  await tab(page, 'Tasks');
+  const task = page.locator('#doc .sk-task').last();
+  const id = await task.getAttribute('data-task');
+  await task.locator('.sk-task-text').click({ button: 'right' });
+  await menuItem(page, 'Copy prompt').click();
+  await page.waitForTimeout(300);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert(copied.startsWith(`Implement task ${id} of the Spec Kit feature specs/002-tariff-classes/`), copied);
+  assert(copied.includes(`\n\n${id} `), copied);
+});
+
+await test('the showcase keeps the files of the Spec Kit as they are, and its boxes say so', async page => {
+  await opened(page);
+  await feature(page, 'specs/002-tariff-classes');
+  await tab(page, 'Tasks');
+  await page.locator('#doc .sk-task').first().waitFor();
+  /* ticking writes one character of tasks.md where the files can be written: in a project on a person's computer
+     (spec-kit-real.test.ts); the showcase writes none, so no box can be ticked and the list says why */
+  const boxes = page.locator('#doc .sk-task input[type="checkbox"]');
+  assert((await boxes.count()) === 7, 'a box a task');
+  for (const box of await boxes.all()) assert(await box.isDisabled(), 'a box that cannot be ticked is disabled');
+  assert(await page.locator('#doc .sk-kept').isVisible(), 'the list says why its boxes cannot be ticked');
+  await page.locator('#doc .sk-task .sk-task-text').first().click({ button: 'right' });
+  assert(
+    await menuItem(page, 'Mark done').evaluate(item => item.classList.contains('dis')),
+    'Mark done is not offered',
+  );
+  await page.keyboard.press('Escape');
+});
+
+await test('the Constitution reads', async page => {
+  await opened(page);
+  await view(page, 'constitution');
+  await page.locator('#doc .sk-reading .sk-h').first().waitFor();
+});
+
+await site.close?.();
+await browser.close();
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);

@@ -64,7 +64,8 @@
         "adp/source-file@0.0.1",
         "adp/platform-data-store@0.0.1",
         "adp/platform-channel@0.0.1",
-        "adp/platform-service@0.0.1"
+        "adp/platform-service@0.0.1",
+        "adp/github-spec-kit@0.0.1"
       ]
     }
   },
@@ -767,6 +768,18 @@
       "then": {
         "$ref": "platform-service/tools-settings-schema.json"
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/github-spec-kit@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "github-spec-kit/tools-settings-schema.json"
+      }
     }
   ],
   "$defs": {
@@ -846,7 +859,8 @@
             "adp/source-file",
             "adp/platform-data-store",
             "adp/platform-channel",
-            "adp/platform-service"
+            "adp/platform-service",
+            "adp/github-spec-kit"
           ]
         },
         "kind": {
@@ -1286,7 +1300,8 @@
               "adp/structure-link",
               "adp/document-markdown",
               "adp/document-html",
-              "adp/ai-prompt-queue"
+              "adp/ai-prompt-queue",
+              "adp/github-spec-kit"
             ]
           }
         }
@@ -1370,7 +1385,8 @@
               "adp/platform-data-store",
               "adp/platform-channel",
               "adp/platform-service",
-              "adp/ai-prompt-queue"
+              "adp/ai-prompt-queue",
+              "adp/github-spec-kit"
             ]
           }
         }
@@ -3545,6 +3561,30 @@
           "type": "string",
           "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
           "pattern": "\\.service\\.yaml$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "github-spec-kit": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://plicea.net/tools/adp/github-spec-kit/tools-settings-schema.json",
+      "title": "Spec Kit",
+      "description": "The settings of a Spec Kit item, as the .adp file of its level keeps them: its file, *.speckit.yaml, names the folder of a GitHub Spec Kit project and holds nothing else, so it has no folder of its own and its id and name are its entry in the level.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/github-spec-kit@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .speckit.yaml.",
+          "type": "string",
+          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.speckit\\.yaml$"
         }
       },
       "unevaluatedProperties": false
