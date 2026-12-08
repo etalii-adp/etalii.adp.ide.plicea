@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "import"
+  ],
+  "categories": {
+    "correctness": "off"
+  },
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      {
+        "considerDefaultExhaustiveForUnions": true
+      }
+    ],
+    "import/no-cycle": "error",
+    "no-console": "error",
+    "no-empty": "error",
+    "no-debugger": "error",
+    "eqeqeq": [
+      "error",
+      "smart"
+    ]
+  },
+  "ignorePatterns": [
+    "**/gen/**",
+    "dist/**",
+    "dist-workspace/**",
+    "test/out/**",
+    "node_modules/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ]
+}

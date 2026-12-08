@@ -1,5 +1,6 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import pages from 'adp-pages';
+import { startLogging } from './logging';
 import { start } from './main';
 import { VERSION } from '../version';
 
@@ -8,6 +9,8 @@ if (process.argv.includes('--version')) {
   process.stdout.write(`Plicea ${VERSION}\n`);
   process.exit(0);
 }
+
+startLogging();
 
 const built = new Map(Object.entries(pages));
 const started = await start(

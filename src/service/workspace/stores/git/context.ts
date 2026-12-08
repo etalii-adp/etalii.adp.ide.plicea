@@ -1,6 +1,7 @@
 /* What the parts of the git store share: the changelists and the shelves of the accounts of a project, what git says
    of a project as one account is told it, telling every window of it, and the project, the linked repository and the
    files a call names. Each part (read.ts, commit.ts, branches.ts and the others beside this file) is handed it. */
+import { ignored } from '../../../../log';
 import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
@@ -335,7 +336,7 @@ export function gitContext(workspace: Workspace) {
      project: whoever asks while a folder is read again for a file waits for that, and does not take the file, which
      is asked for already, for one the levels know. */
   const known = (opened: Opened): Promise<void> =>
-    (opened.knowing = opened.knowing.catch(() => undefined).then(() => learnt(opened)));
+    (opened.knowing = opened.knowing.catch(ignored('workspace/stores/git/context')).then(() => learnt(opened)));
   const learnt = async (opened: Opened): Promise<void> => {
     const { disk } = opened;
     await disk.levelsRead();
@@ -386,7 +387,7 @@ export function gitContext(workspace: Workspace) {
       workspace.opened.tellStatus(opened, call);
     }
   };
-  workspace.opened.gitChanged = opened => void tell(opened).catch(() => undefined);
+  workspace.opened.gitChanged = opened => void tell(opened).catch(ignored('workspace/stores/git/context'));
 
   const project = (request: { projectId: string }, call: Call): Promise<Opened> =>
     workspace.opened.of(call, request.projectId);

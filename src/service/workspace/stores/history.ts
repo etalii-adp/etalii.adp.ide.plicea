@@ -2,6 +2,7 @@
    this session, the last of which Undo takes back from its journal and Redo carries out again. A command of another
    person, or of a session that is over, is not taken back from here. Undo is refused with `changed` and the file
    where a file the command touched is no longer as the command left it. */
+import { ignored } from '../../../log';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../backends/common/server/core';
@@ -105,7 +106,7 @@ export function tellHistory(workspace: Workspace, opened: Opened, call: Call): v
 /* One command on a project's files at a time: each is worked out from the files as the one before it left them. */
 export function inTurn<T>(opened: Opened, run: () => Promise<T>): Promise<T> {
   const next = opened.turn.then(run, run);
-  opened.turn = next.catch(() => undefined);
+  opened.turn = next.catch(ignored('workspace/stores/history'));
   return next;
 }
 

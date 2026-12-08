@@ -14,6 +14,7 @@
      (GIT_OPTIONAL_LOCKS=0), so that opening and browsing change nothing.
    - What git says when it refuses is what the page shows, with an address that holds a name and a password cut to its
      host. */
+import { ignored, log } from '../../../log';
 import { execFile } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { Refused } from '../../../storage/backend';
@@ -362,8 +363,9 @@ export const gitTrace: ((said: string) => void) | undefined = traceTo
   ? said => {
       try {
         appendFileSync(traceTo, `${Date.now()} ${said}\n`);
-      } catch {
+      } catch (error) {
         /* a trace that cannot be written stops nothing */
+        log.debug('workspace/git/run', 'An error was let go', error);
       }
     }
   : undefined;
@@ -485,7 +487,7 @@ export function changing<T>(repository: string, change: () => Promise<T>): Promi
     }
   };
   const turn = before.then(counted, counted);
-  const settled = turn.catch(() => undefined);
+  const settled = turn.catch(ignored('workspace/git/run'));
   turns.set(repository, settled);
   void settled.then(() => {
     if (turns.get(repository) === settled) turns.delete(repository);

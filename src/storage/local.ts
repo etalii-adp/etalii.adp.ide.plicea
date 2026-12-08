@@ -1,3 +1,4 @@
+import { log } from '../log';
 /* What is kept in this browser and nowhere else, and can be read before the first paint: the visit (which page was
    left, which backend the visit uses, which project is open, which projects were made in it), a person's own
    settings (theme, sizes, animation), and the token of a sign-in. Both answer at once, so the script in the head of every page can use them;
@@ -69,8 +70,9 @@ export function moveFormerNames(): void {
         if (store.getItem(now) === null && value !== null) store.setItem(now, value);
         store.removeItem(key);
       }
-    } catch {
+    } catch (error) {
       /* storage is off, or full: what was kept stays where it was */
+      log.debug('storage/local', 'An error was let go', error);
     }
 }
 moveFormerNames();
@@ -87,8 +89,9 @@ export const visit = {
   set(key: VisitKey, value: string): void {
     try {
       area('sessionStorage')?.setItem(VISIT + key, value);
-    } catch {
+    } catch (error) {
       /* nothing to remember it in: the next page starts without it */
+      log.debug('storage/local', 'An error was let go', error);
     }
   },
 };
@@ -99,14 +102,16 @@ function read(): Personal {
   let found: Personal = {};
   try {
     found = (JSON.parse(store?.getItem(PERSONAL) ?? 'null') as Personal | null) ?? {};
-  } catch {
+  } catch (error) {
     /* unreadable: the defaults stand */
+    log.debug('storage/local', 'An error was let go', error);
   }
   try {
     const kept = store?.getItem(LEGACY_ANIM);
     if (found.anim === undefined && kept != null) found.anim = kept === '1';
-  } catch {
+  } catch (error) {
     /* storage is off */
+    log.debug('storage/local', 'An error was let go', error);
   }
   return found;
 }
@@ -114,8 +119,9 @@ function read(): Personal {
 const keep = (): void => {
   try {
     area('localStorage')?.setItem(PERSONAL, JSON.stringify(known));
-  } catch {
+  } catch (error) {
     /* storage is off: the choice lasts as long as the page */
+    log.debug('storage/local', 'An error was let go', error);
   }
 };
 /* who is told of a setting the person changed here, and who of settings that arrived from the storage */
@@ -171,8 +177,9 @@ export const lastLayout = {
   set(layout: LastLayout): void {
     try {
       area('localStorage')?.setItem(LAYOUT, JSON.stringify(layout));
-    } catch {
+    } catch (error) {
       /* storage is off: the next window starts as a new one does */
+      log.debug('storage/local', 'An error was let go', error);
     }
   },
 };
@@ -200,16 +207,18 @@ export const session = {
     session.clear();
     try {
       area(stay ? 'localStorage' : 'sessionStorage')?.setItem(SESSION, token);
-    } catch {
+    } catch (error) {
       /* nothing to keep it in: the sign-in lasts as long as the page */
+      log.debug('storage/local', 'An error was let go', error);
     }
   },
   clear(): void {
     for (const name of ['sessionStorage', 'localStorage'] as const)
       try {
         area(name)?.removeItem(SESSION);
-      } catch {
+      } catch (error) {
         /* nothing was kept */
+        log.debug('storage/local', 'An error was let go', error);
       }
   },
   /* the storage says nobody is signed in any more: the token is dropped, and the page is told */
@@ -255,8 +264,9 @@ export const copied = {
     try {
       const kept: unknown = JSON.parse(area('localStorage')?.getItem(COPIED) ?? 'null');
       if (isCopied(kept)) found = kept;
-    } catch {
+    } catch (error) {
       /* nothing that can be read is kept: what the window copied stands */
+      log.debug('storage/local', 'An error was let go', error);
     }
     return found?.of === of ? found : null;
   },
@@ -264,8 +274,9 @@ export const copied = {
     copiedHere = what;
     try {
       area('localStorage')?.setItem(COPIED, JSON.stringify(what));
-    } catch {
+    } catch (error) {
       /* nothing to keep it in: it is pasted in this window alone */
+      log.debug('storage/local', 'An error was let go', error);
     }
   },
 };

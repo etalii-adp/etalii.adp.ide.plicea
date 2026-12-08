@@ -3,6 +3,7 @@
    the parameters beside it so that they can be raised later. A sign-in is a random token the page holds; kept here is
    only its SHA-256, in memory, and in the data folder for a sign-in that is kept on the computer: the accounts in
    accounts.yaml, the kept sign-ins in sessions.yaml (contracts/workspace-service.md). */
+import { ignored } from '../../log';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
@@ -182,7 +183,7 @@ export class Accounts {
     const of = key(email);
     const before = this.trying.get(of) ?? Promise.resolve();
     const tried = before.then(() => this.tried(of, password));
-    const settled = tried.catch(() => undefined);
+    const settled = tried.catch(ignored('workspace/accounts'));
     this.trying.set(of, settled);
     void settled.then(() => {
       if (this.trying.get(of) === settled) this.trying.delete(of);
@@ -306,7 +307,7 @@ export class Accounts {
         ),
       ),
     );
-    this.writing = written.catch(() => undefined);
+    this.writing = written.catch(ignored('workspace/accounts'));
     return written;
   }
 }

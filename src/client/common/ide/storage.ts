@@ -1,5 +1,6 @@
 /* The stores the IDE page reads, once they are open: storage for what every page shares, project for the project the
    page shows. With them, the one way the page carries out a command and says what came of it. */
+import { ignored } from '../../../log';
 import { reason } from '../reason';
 import { toast } from '../popups';
 import { connect, Refused, visit, type Done, type ProjectStorage, type Storage } from '../../../storage';
@@ -59,7 +60,7 @@ export function refused(error: unknown): void {
 let turns: Promise<unknown> = Promise.resolve();
 export function inTurn<T>(run: () => Promise<T>): Promise<T> {
   const done = turns.then(run);
-  turns = done.catch(() => undefined);
+  turns = done.catch(ignored('client/common/ide/storage'));
   return done;
 }
 

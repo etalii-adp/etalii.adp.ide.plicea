@@ -3,6 +3,7 @@
    on the clone's file system, and printed as git itself prints it for the row's arguments, so that every reader of
    git's output in src/service/workspace/git/ stays as it is. A row the browser cannot do is refused in words, and nothing is ever
    sent to the repository. */
+import { ignored as letGo } from '../../log';
 import { sha1 } from '@noble/hashes/legacy.js';
 import ignore from 'ignore';
 import git from 'isomorphic-git';
@@ -481,12 +482,13 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
   /* a branch, a tag, HEAD or a commit, as the commit it names */
   const commitNamed = async (dir: string, name: string): Promise<string> => {
     let oid: string | undefined;
-    if (/^[0-9a-f]{4,40}$/.test(name)) oid = await git.expandOid({ ...at(dir), oid: name }).catch(() => undefined);
+    if (/^[0-9a-f]{4,40}$/.test(name))
+      oid = await git.expandOid({ ...at(dir), oid: name }).catch(letGo('client/clone-worker/runner'));
     if (!oid)
       for (const full of name === 'HEAD'
         ? ['HEAD']
         : [name, `refs/heads/${name}`, `refs/tags/${name}`, `refs/remotes/${name}`])
-        if ((oid = await git.resolveRef({ ...at(dir), ref: full }).catch(() => undefined))) break;
+        if ((oid = await git.resolveRef({ ...at(dir), ref: full }).catch(letGo('client/clone-worker/runner')))) break;
     if (!oid) return refuse(`fatal: ambiguous argument '${name}': unknown revision or path not in the working tree.`);
     /* a tag with a message names its commit */
     for (;;) {
@@ -496,7 +498,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     }
   };
   const headOf = (dir: string): Promise<string | undefined> =>
-    git.resolveRef({ ...at(dir), ref: 'HEAD' }).catch(() => undefined);
+    git.resolveRef({ ...at(dir), ref: 'HEAD' }).catch(letGo('client/clone-worker/runner'));
   const branchOf = (dir: string): Promise<string | undefined> =>
     git.currentBranch({ ...at(dir), fullname: false, test: true }).then(branch => branch || undefined);
 
@@ -677,7 +679,9 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       const upstream = await upstreamOf(dir, branch);
       if (upstream) {
         out += `# branch.upstream ${upstream.name}\0`;
-        const theirs = await git.resolveRef({ ...at(dir), ref: upstream.ref }).catch(() => undefined);
+        const theirs = await git
+          .resolveRef({ ...at(dir), ref: upstream.ref })
+          .catch(letGo('client/clone-worker/runner'));
         if (theirs && head) {
           const [ahead, behind] = await apart(dir, head, theirs);
           out += `# branch.ab +${ahead} -${behind}\0`;
@@ -828,7 +832,9 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       const followed = await upstreamOf(dir, branch);
       if (followed) {
         upstream = followed.name;
-        const theirs = await git.resolveRef({ ...at(dir), ref: followed.ref }).catch(() => undefined);
+        const theirs = await git
+          .resolveRef({ ...at(dir), ref: followed.ref })
+          .catch(letGo('client/clone-worker/runner'));
         if (!theirs) track = 'gone';
         else {
           const [ahead, behind] = await apart(dir, object, theirs);
@@ -1021,7 +1027,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       return answer(`${ahead}\t${behind}\n`);
     },
     where: async dir => {
-      const top = await git.findRoot({ fs, filepath: dir }).catch(() => undefined);
+      const top = await git.findRoot({ fs, filepath: dir }).catch(letGo('client/clone-worker/runner'));
       if (!top) return refuse('fatal: not a git repository (or any of the parent directories): .git');
       return answer(`${top}\n${top}/.git\n${top === dir ? '.git' : `${top}/.git`}\n`);
     },
@@ -1325,9 +1331,12 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
   ];
   const own = (dir: string, name: string) => `${dir}/.git/${name}`;
   const readOwn = async (dir: string, name: string): Promise<string | undefined> =>
-    ((await fs.promises.readFile(own(dir, name), 'utf8').catch(() => undefined)) as string | undefined)?.trim();
+    (
+      (await fs.promises.readFile(own(dir, name), 'utf8').catch(letGo('client/clone-worker/runner'))) as
+        string | undefined
+    )?.trim();
   const removeOwn = async (dir: string, ...names: string[]): Promise<void> => {
-    for (const name of names) await fs.promises.unlink(own(dir, name)).catch(() => undefined);
+    for (const name of names) await fs.promises.unlink(own(dir, name)).catch(letGo('client/clone-worker/runner'));
   };
   /* git marks the side that is checked out HEAD in a conflict, isomorphic-git by its branch */
   const markedAsGit = async (dir: string, ours: string | undefined, theirs?: [string, string]): Promise<void> => {
@@ -1395,13 +1404,15 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     branch: async (dir, [name, from]) => {
       const oid = from ? await commitNamed(dir, String(from)) : await headOf(dir);
       if (!oid) return refuse(`fatal: not a valid object name: '${(await branchOf(dir)) ?? 'HEAD'}'`);
-      if (await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(() => undefined))
+      if (await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(letGo('client/clone-worker/runner')))
         return refuse(`fatal: a branch named '${name}' already exists`);
       await git.writeRef({ ...at(dir), ref: `refs/heads/${name}`, value: oid });
       return answer();
     },
     switch: async (dir, [name]) => {
-      let oid = await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(() => undefined);
+      let oid = await git
+        .resolveRef({ ...at(dir), ref: `refs/heads/${name}` })
+        .catch(letGo('client/clone-worker/runner'));
       const branch = String(name);
       if (!oid) {
         /* a branch of a remote of the same name is followed by a new branch, as git does */
@@ -1409,7 +1420,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
         for (const remote of remotes) {
           const theirs = await git
             .resolveRef({ ...at(dir), ref: `refs/remotes/${remote.remote}/${branch}` })
-            .catch(() => undefined);
+            .catch(letGo('client/clone-worker/runner'));
           if (!theirs) continue;
           await moveFiles(dir, await headOf(dir), theirs);
           await git.writeRef({ ...at(dir), ref: `refs/heads/${branch}`, value: theirs });
@@ -1438,9 +1449,9 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     },
     branchRename: async (dir, [from, to]) => {
       const [a, b] = [String(from), String(to)];
-      if (!(await git.resolveRef({ ...at(dir), ref: `refs/heads/${a}` }).catch(() => undefined)))
+      if (!(await git.resolveRef({ ...at(dir), ref: `refs/heads/${a}` }).catch(letGo('client/clone-worker/runner'))))
         return refuse(`error: refname refs/heads/${a} not found\nfatal: branch rename failed`);
-      if (await git.resolveRef({ ...at(dir), ref: `refs/heads/${b}` }).catch(() => undefined))
+      if (await git.resolveRef({ ...at(dir), ref: `refs/heads/${b}` }).catch(letGo('client/clone-worker/runner')))
         return refuse(`fatal: a branch named '${b}' already exists`);
       await git.renameBranch({ ...at(dir), oldref: a, ref: b });
       for (const key of ['remote', 'merge']) {
@@ -1453,14 +1464,17 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     },
     branchDelete: async (dir, [name, unmergedToo]) => {
       const branch = String(name);
-      const oid = await git.resolveRef({ ...at(dir), ref: `refs/heads/${branch}` }).catch(() => undefined);
+      const oid = await git
+        .resolveRef({ ...at(dir), ref: `refs/heads/${branch}` })
+        .catch(letGo('client/clone-worker/runner'));
       if (!oid) return refuse(`error: branch '${branch}' not found`, 1);
       if ((await branchOf(dir)) === branch)
         return refuse(`error: cannot delete branch '${branch}' used by worktree at '${dir}'`, 1);
       if (!unmergedToo) {
         const upstream = await upstreamOf(dir, branch);
         const against =
-          (upstream && (await git.resolveRef({ ...at(dir), ref: upstream.ref }).catch(() => undefined))) ||
+          (upstream &&
+            (await git.resolveRef({ ...at(dir), ref: upstream.ref }).catch(letGo('client/clone-worker/runner')))) ||
           (await headOf(dir));
         if (!against || !(await reachable(dir, against)).has(oid))
           return refuse(
@@ -1498,9 +1512,9 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       const name = String(theirs);
       const what = /^[0-9a-f]{4,40}$/.test(name)
         ? `commit '${name}'`
-        : (await git.resolveRef({ ...at(dir), ref: `refs/tags/${name}` }).catch(() => undefined))
+        : (await git.resolveRef({ ...at(dir), ref: `refs/tags/${name}` }).catch(letGo('client/clone-worker/runner')))
           ? `tag '${name}'`
-          : (await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(() => undefined))
+          : (await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(letGo('client/clone-worker/runner')))
             ? `branch '${name}'`
             : `remote-tracking branch '${name}'`;
       const message = `Merge ${what} into ${branch}\n`;
@@ -1639,7 +1653,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     );
   /* every file below `from` that is not below `to` yet, copied there: git's objects never change once written */
   const copyMissing = async (from: string, to: string): Promise<void> => {
-    await fs.promises.mkdir(to, { recursive: true }).catch(() => undefined);
+    await fs.promises.mkdir(to, { recursive: true }).catch(letGo('client/clone-worker/runner'));
     for (const name of await fs.promises.readdir(from)) {
       const [source, target] = [`${from}/${name}`, `${to}/${name}`];
       if ((await fs.promises.stat(source)).isDirectory()) await copyMissing(source, target);
@@ -1729,7 +1743,8 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       (await branchOf(dir)) ??
       (head
         ? undefined
-        : (await git.currentBranch({ ...at(dir), fullname: false }).catch(() => undefined)) || undefined);
+        : (await git.currentBranch({ ...at(dir), fullname: false }).catch(letGo('client/clone-worker/runner'))) ||
+          undefined);
     const previous = head ? await commitOf(dir, head, await shallowOf(dir)) : undefined;
     if (amend && !previous) return refuse('fatal: You have nothing to amend.');
     const committed = await treeFiles(dir, head);
@@ -1887,7 +1902,10 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     const row = rows[name];
     if (!row) return refuse(NOT_HERE, 1);
     /* as git: every row but those that make a repository or ask where one is needs one around it */
-    if (!OUTSIDE.has(name) && !(await git.findRoot({ fs, filepath: within }).catch(() => undefined)))
+    if (
+      !OUTSIDE.has(name) &&
+      !(await git.findRoot({ fs, filepath: within }).catch(letGo('client/clone-worker/runner')))
+    )
       return refuse('fatal: not a git repository (or any of the parent directories): .git');
     return row(within, values);
   };

@@ -6,6 +6,7 @@
    backend tells what changes among them; when nobody holds a level any more the backend is told, and tells no more of
    it. An item another store or a document names is revealed: the levels down to it are read, and none of them is held
    open. The items of a kind, wherever they are, are found the same way. */
+import { ignored, log } from '../../log';
 import { fromBinary } from '@bufbuild/protobuf';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import {
@@ -105,7 +106,7 @@ export class SolutionStore {
   load(): Promise<void> {
     this.loads++;
     const loading = this.readAll();
-    this.loading = loading.catch(() => undefined);
+    this.loading = loading.catch(ignored('storage/stores/solution'));
     return loading;
   }
   private async readAll(): Promise<void> {
@@ -133,7 +134,7 @@ export class SolutionStore {
       .map(id => this.live.get(id))
       .filter((level): level is Live => !!level)
       .sort((a, b) => depth(a) - depth(b));
-    for (const level of held) await this.read(level).catch(() => undefined);
+    for (const level of held) await this.read(level).catch(ignored('storage/stores/solution'));
     this.news = true;
     this.settle();
   }
@@ -210,7 +211,7 @@ export class SolutionStore {
     read.sort((a, b) => (a.level ? depth(a.level) : 0) - (b.level ? depth(b.level) : 0));
     for (const { children, level } of read) {
       if (!level?.children) {
-        void this.ask(Solution.method.collapse, { itemId: children.itemId }).catch(() => undefined);
+        void this.ask(Solution.method.collapse, { itemId: children.itemId }).catch(ignored('storage/stores/solution'));
         continue;
       }
       let holders = this.holders.get(level.id);
@@ -379,7 +380,7 @@ export class SolutionStore {
       const one = this.live.get(id);
       if (!one || within(one, top)) this.open.delete(id);
     }
-    void this.ask(Solution.method.collapse, { itemId: top.id }).catch(() => undefined);
+    void this.ask(Solution.method.collapse, { itemId: top.id }).catch(ignored('storage/stores/solution'));
   }
   private heldBelow(level: Item): boolean {
     for (const id of this.holders.keys()) {
@@ -401,8 +402,9 @@ export class SolutionStore {
     try {
       await this.reveal(ids);
       read = true;
-    } catch {
+    } catch (error) {
       /* asked again when somebody names them again */
+      log.debug('storage/stores/solution', 'An error was let go', error);
     }
     let tell = false;
     for (const id of ids) {
@@ -427,7 +429,7 @@ export class SolutionStore {
         kinds: [...(search.query.kinds ?? [])],
         links: !!search.query.links,
       });
-      asked.catch(() => undefined);
+      asked.catch(ignored('storage/stores/solution'));
       await this.loading;
       const found = await asked;
       for (const level of found.levels) this.level(level);

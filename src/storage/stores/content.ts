@@ -2,6 +2,7 @@
    document is asked for when a tool first needs it and kept until the backend says it changed. The documents of the
    ontology models are read with the project, because the hierarchy shows what they hold: the attributes and the places
    of the entity types. */
+import { ignored, log } from '../../log';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
 import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../service/disk/document';
@@ -43,8 +44,9 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
   if (form === 'json' && doc.text)
     try {
       parsed = JSON.parse(doc.text);
-    } catch {
+    } catch (error) {
       /* not a document a tool can read: it shows as empty */
+      log.debug('storage/stores/content', 'An error was let go', error);
     }
   if (form === 'plain') parsed = doc.text;
   if (form === 'adp') {
@@ -357,7 +359,7 @@ export class ContentStore {
     if (this.asked.has(key)) return;
     this.asked.add(key);
     const here = run()
-      .catch(() => undefined)
+      .catch(ignored('storage/stores/content'))
       .finally(() => {
         this.asked.delete(key);
         this.onItsWay.delete(key);

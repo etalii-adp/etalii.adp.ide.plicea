@@ -11,6 +11,7 @@
 
    git's work is done by the browser runner's own rows (cherry-pick, reset, patch and apply), so the replay is what the
    program would do with git; only the clone and the fetch by a commit's id are isomorphic-git's calls of their own. */
+import { ignored } from '../../log';
 import git from 'isomorphic-git';
 import type { GitRow, GitRunner } from '../../service/workspace/git/run';
 import type { RunnerFs, RunnerSettings } from './runner';
@@ -74,7 +75,7 @@ export async function recordOf(p: Published): Promise<CloneRecord | undefined> {
 }
 async function keep(p: Published, record: CloneRecord): Promise<CloneRecord> {
   const folder = p.record.slice(0, p.record.lastIndexOf('/'));
-  if (folder) await p.fs.promises.mkdir(folder, { recursive: true }).catch(() => undefined);
+  if (folder) await p.fs.promises.mkdir(folder, { recursive: true }).catch(ignored('client/clone-worker/published'));
   await p.fs.promises.writeFile(p.record, JSON.stringify(record, null, 2) + '\n');
   return record;
 }
@@ -148,7 +149,7 @@ async function replayOn(
   if (patch) await p.fs.promises.writeFile(patchFile, patch);
   const putBack = async () => {
     if (!patch) return;
-    await row(p, 'apply', patchFile).catch(() => undefined);
+    await row(p, 'apply', patchFile).catch(ignored('client/clone-worker/published'));
     await p.fs.promises.rm(patchFile, { force: true });
   };
   await row(p, 'reset', 'hard', head);
@@ -158,7 +159,7 @@ async function replayOn(
       await row(p, 'cherryPick', oid);
     } catch {
       /* a conflict: everything goes back as it was, and the record says the visitor's work differs */
-      await row(p, 'cherryPickGoing', 'abort').catch(() => undefined);
+      await row(p, 'cherryPickGoing', 'abort').catch(ignored('client/clone-worker/published'));
       await row(p, 'switch', BRANCH);
       await row(p, 'reset', 'hard', head);
       await putBack();

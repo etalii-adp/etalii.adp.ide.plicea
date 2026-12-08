@@ -2,6 +2,7 @@
    own and nothing of git's: a person's, of one project, kept in the data folder of the system and in no repository.
    There is always one, exactly one is active, and a changed file that was put in none is in the active one. Beside
    them: the messages the person committed with, and the branches the person checked out, the last one first. */
+import { log } from '../../../log';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import { CHANGES, RECENT_BRANCHES, RECENT_MESSAGES } from '../../../storage/changes';
@@ -31,8 +32,9 @@ export function listsOf(kept: string | null): Lists {
   let read: Partial<Lists> | null = null;
   try {
     read = kept ? (parse(kept) as Partial<Lists> | null) : null;
-  } catch {
+  } catch (error) {
     /* a file nobody can read is as no file */
+    log.debug('workspace/git/changelists', 'An error was let go', error);
   }
   if (!read || typeof read !== 'object') return start();
   const changelists: Changelist[] = [];
