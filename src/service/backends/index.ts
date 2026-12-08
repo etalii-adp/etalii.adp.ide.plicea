@@ -38,8 +38,10 @@ export const DEFAULT_BACKEND: BackendName =
 export async function backendFor(choice: string, service: string): Promise<Backend> {
   const [name, how = ''] = choice.split(':');
   switch (name as BackendName) {
+    /* nothing to start from: whatever is tried is made first, and kept in this browser, since it has to be there on
+       the page that is gone to next */
     case 'empty':
-      return (await import('./worker')).served('empty', 'nothing', 'memory');
+      return (await import('./worker')).served('empty', 'nothing', 'database:plicea-empty');
     case 'hosted':
       return hosted(service);
     case 'workspace':

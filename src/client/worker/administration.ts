@@ -10,7 +10,6 @@ import { makeWorkspace } from '../../service/workspace/service';
 import { SetUp } from '../../service/workspace/admin/setup';
 import { commitOwn, init } from '../../git/program/repository';
 import { newShortGuid } from '../../storage/ids';
-import { Admin } from '../../storage/gen/adp/storage/v1/admin_pb';
 import type { ShowcaseSettings } from './showcase';
 
 /** Who the administrator of the showcase is, as the example data folder names its administrator. */
@@ -69,11 +68,9 @@ export async function administration(
     userPortal: () => userPortal,
     says: settings.says,
     users: () => users,
+    /* the showcase runs no program: its git is the browser's, which is always there, at no path that can be set */
+    git: { path: '', found: 'git in the browser', version: '', problem: '' },
   });
-  /* the showcase runs no program: its git is the browser's, which is always there, at no path that can be set */
-  const browsersGit = { path: '', found: 'git in the browser', version: '', problem: '', installer: '', installHint: '' };
-  portal.server.on(Admin.method.readGit, () => browsersGit, true);
-  portal.server.on(Admin.method.testGit, () => browsersGit, true);
   await users.users!.sync();
   const close = portal.close;
   portal.close = () => {

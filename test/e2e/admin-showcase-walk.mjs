@@ -64,7 +64,11 @@ export async function adminShowcase(page, site) {
     'the table of the users',
   );
   /* none of the example's users signed in to the showcase */
-  equal((await cells(page)).map(line => line[4] === 'Never').filter(Boolean).length, USERS.length, 'users that never signed in');
+  equal(
+    (await cells(page)).map(line => line[4] === 'Never').filter(Boolean).length,
+    USERS.length,
+    'users that never signed in',
+  );
 
   /* the two views of the Explorer: the logical one, and the folders and files of the data folder */
   await row(page, 'Administration').click();

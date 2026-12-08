@@ -482,17 +482,18 @@ await test('explorer: an item is moved to another level with Move, F6 and a drag
 
 await test('empty storage: every page draws, and every kind of item opens in its tool with nothing written of it', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'login/index.html?backend=empty');
+  /* the visitor is signed in, and the storage holds no project: the smallest the wizard makes is the first */
+  await page.goto(site.url + 'projects/index.html?backend=empty');
   await ready(page);
-  await page.fill('#lg-pw', 'anything');
-  await page.locator('#loginForm [type=submit]').click();
-  await page.waitForURL(/projects/);
+  assert((await page.locator('.pj-row').count()) === 0, 'the overview of an empty storage shows a project');
+  await page.locator('#pj-new').click();
+  await page.waitForURL(/\/wizard\//);
   await ready(page);
-  assert(
-    (await page.locator('.pj-row').count()) === 1,
-    'the overview of an empty storage shows other than its one project',
-  );
-  await page.locator('.pj-row').first().click();
+  await page.locator('[data-size="console"]').click();
+  for (let step = 0; step < 4; step++) await page.locator('.wz [data-next]').click();
+  await page.locator('#wz-name').fill('Nothing yet');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
   await page.waitForURL(/ide/);
   await ready(page);
   /* adds one item of every kind a level offers, level by level, and opens each */
@@ -535,7 +536,7 @@ await test('empty storage: every page draws, and every kind of item opens in its
           const doc = document.querySelector('#doc');
           /* what stays over the document area while it tweens, as the bar that zooms, is part of what it says */
           const over = document.querySelector('#doc-over')?.textContent ?? '';
-          return (doc.textContent + over).trim().length > 0 || !!doc.querySelector('.code > div');
+          return (doc.textContent + over).trim().length > 0 || !!doc.querySelector('.code > div, .code .lines > div');
         })
         .catch(() => {
           throw new Error(`${kind} opens without a word, and not as an editor with a first line`);
@@ -1250,7 +1251,7 @@ await test('wizard: every kind of solution makes a project that opens, from a co
       );
     await page.goto(site.url + 'projects/index.html');
     await ready(page);
-    assert((await page.locator('.pj-row').count()) === i + 2, `the overview lost a project after ${size}`);
+    assert((await page.locator('.pj-row').count()) === i + 1, `the overview lost a project after ${size}`);
   }
   assert(
     counts[0] < counts[1] && counts[1] < counts[4] && counts[4] < counts[5],

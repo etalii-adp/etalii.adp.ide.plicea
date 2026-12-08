@@ -90,6 +90,8 @@ export function makeAdmin(given: {
   watching?: Workspace['watching'];
   /* the user portal, once there is one: its accounts are the users' */
   users?: () => Workspace | undefined;
+  /* the git there is where no program is run, as in the showcase: answered as it is, and never looked for */
+  git?: GitExecutable;
 }): AdminPortal {
   const server = new Server();
   const { setUp } = given;
@@ -469,12 +471,12 @@ export function makeAdmin(given: {
   server.on(
     Admin.method.readGit,
     async (_request, call) => {
-      const git = await executable(await gitNow());
+      const git = await executable(given.git ?? (await gitNow()));
       return accounts.byId(call.connection?.account ?? '') ? git : { ...git, path: '', found: '', version: '' };
     },
     true,
   );
-  server.on(Admin.method.testGit, async request => executable(await lookFor(request.path.trim())), true);
+  server.on(Admin.method.testGit, async request => executable(given.git ?? (await lookFor(request.path.trim()))), true);
   server.on(Admin.method.setGitPath, async request => {
     const git = await setGitPath(given.folders.settings, request.path);
     given.says?.(git.problem ? `Git: ${git.problem}\n` : `Git: ${git.found} ${git.version}\n`);

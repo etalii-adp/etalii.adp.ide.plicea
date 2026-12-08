@@ -23,7 +23,12 @@ export function examplesInFolder(folder: string): ExampleSource {
   return async () => {
     const files = new Map<string, Uint8Array>();
     const top = folder.replace(/[\\/]+$/, '');
-    for (const entry of await readdir(top, { recursive: true, withFileTypes: true }))
+    /* a worker that started on nothing has no examples */
+    const entries = await readdir(top, { recursive: true, withFileTypes: true }).catch((error: unknown) => {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw error;
+    });
+    for (const entry of entries)
       if (entry.isFile()) {
         const path = `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/');
         const read = await readFile(path);
