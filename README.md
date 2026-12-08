@@ -163,7 +163,7 @@ So that every file reads the same way:
 
 ## The storage
 
-The storage contract, the backends that answer it in the page, the showcase on a clone and the example data. It is described in [docs/storage.md](docs/storage.md).
+The storage contract, the backends, the one server that answers it (the program's service, in a worker of the page or on a computer), the showcase on a clone and the example data. It is described in [docs/storage.md](docs/storage.md).
 
 ## The program
 
