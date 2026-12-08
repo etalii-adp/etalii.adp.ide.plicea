@@ -139,6 +139,20 @@
   justify-self: start;
   margin: 0;
 }
+/* a row with two fields, as a tool's switch and its version: the switch, then the choice beside it */
+.st-both {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.st-both .in {
+  flex: 1;
+  min-width: 0;
+}
+.st-both .in:disabled {
+  opacity: 0.5;
+}
 .st-key {
   cursor: pointer;
 }
