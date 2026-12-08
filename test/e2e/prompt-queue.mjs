@@ -9,7 +9,7 @@
    change writes the lines of what changed alone, as the Text view shows. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText } from './page.mjs';
+import { errorsTo, expand, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist'));
@@ -266,6 +266,58 @@ await test('the filter by status and type and the search keep their rows, act on
   await page.keyboard.type('readme');
   await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the search');
   same(await textOf(page), before, 'the file after filtering');
+});
+
+/* T026: a person new to Plicea, from the start of the showcase: they find the example queue in the Explorer, add an
+   entry and type it, copy it with its state set to Processing from its context menu, and find it marked; and a queue
+   they start themselves says what to do first */
+await test('a new user finds the example queue, adds an entry, copies it with Copy + Set state to "Processing" and finds it marked; a new queue says how to start', async page => {
+  const started = Date.now();
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await expand(page, 'AI');
+  await expand(page, 'Prompts');
+  await row(page, QUEUE).click();
+  await page.locator('#doc #pq-add').click();
+  await page.waitForFunction(() => document.activeElement?.matches('#doc .pq-row[data-at="5"] .pq-prompt'));
+  await page.keyboard.type('Summarise the open pull requests.');
+  await entry(page, 5).locator('.pq-type').click();
+  await page.keyboard.type('Review');
+  await page.keyboard.press('Enter');
+  await entry(page, 5).locator('.pq-grip').click({ button: 'right' });
+  await page.locator('body > .menu > .mi', { hasText: 'Copy + Set state to' }).click();
+  await settled(
+    page,
+    () => document.querySelector('#doc .pq-row[data-at="5"]')?.dataset.state === 'processing',
+    'the new entry marked as Processing',
+  );
+  same(await clipboard(page), 'Summarise the open pull requests.', 'what was copied');
+  same(
+    await entry(page, 5).locator('.pq-state').getAttribute('aria-label'),
+    'Processing',
+    'the state the new entry shows',
+  );
+  const took = Date.now() - started;
+  assert(took < 60000, `the walk took ${took} ms`);
+  /* a queue of their own starts empty, and says how to add the first prompt */
+  await row(page, 'Prompts').click({ button: 'right' });
+  await menuItem(page, 'New').click();
+  await menuItem(page, 'New')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Prompt queue")') })
+    .first()
+    .click();
+  await typed(page, 'Mine');
+  await page.keyboard.press('Enter');
+  await row(page, 'Mine').click();
+  same(
+    (await page.locator('#doc [data-hint]').innerText()).trim(),
+    'Press Add entry or Ctrl+Enter to add your first prompt',
+    'the hint of an empty queue',
+  );
+  await page.locator('#doc .pq').focus();
+  await page.keyboard.press('Control+Enter');
+  await page.waitForFunction(() => document.activeElement?.matches('#doc .pq-row[data-at="0"] .pq-prompt'));
+  same(await page.locator('#doc [data-hint]').count(), 0, 'the hint once there is an entry');
 });
 
 await browser.close();

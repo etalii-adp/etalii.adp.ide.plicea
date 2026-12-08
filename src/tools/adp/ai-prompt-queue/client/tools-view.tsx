@@ -752,6 +752,13 @@ export const QueueView = (page: QueuePage): VNode => {
           </div>
           {rows}
           {shownKeys.size === 0 && queue.entries.length ? <div class="pq-none">No entry matches the filter.</div> : ''}
+          {queue.entries.length === 0 && !locked ? (
+            <div class="pq-none" data-hint>
+              Press Add entry or Ctrl+Enter to add your first prompt
+            </div>
+          ) : (
+            ''
+          )}
           {locked ? (
             ''
           ) : (

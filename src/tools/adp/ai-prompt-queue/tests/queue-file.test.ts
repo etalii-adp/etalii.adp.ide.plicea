@@ -148,7 +148,7 @@ test('a field is changed, written in several lines, taken out and added', () => 
   const gone = changedField(EXAMPLE, 'Target', '');
   assert.ok(!gone.includes('Target'));
   assert.equal(readQueue(gone).fields.length, 2);
-  const fresh = changedField(starter('Q'), 'Target', 'Claude');
+  const fresh = changedField(starter('Q') + '\n', 'Target', 'Claude');
   assert.ok(fresh.includes('-->\n\n- Target: Claude\n\n## Prompts\n'), fresh);
   assert.equal(fieldOf(readQueue(fresh), 'Target'), 'Claude');
   const second = changedField(fresh, 'Description', 'Why');
