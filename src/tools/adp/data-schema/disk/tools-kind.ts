@@ -15,6 +15,7 @@ export const kind = {
     'schema-formats': ['JSON', 'Avro', 'Parquet', 'CSV'],
     'schema-compatibility': ['Backward', 'Forward', 'Full', 'None'],
   },
+  shownFromText: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

@@ -442,8 +442,12 @@ export function mountTitlebar(): void {
   /* what can be started is anywhere in the project: it is read before the menu lists it */
   $('#w-run').onclick = async event => {
     const button = at(event);
-    await readOfKind('release', 'testsuite');
-    menuAt(button, [...runs('release'), ...runs('testsuite')]);
+    /* the kinds that say an item of them can be started, in the order of the catalogue */
+    const started = Object.values(KINDS)
+      .filter(kind => kind.runs)
+      .map(kind => kind.name);
+    await readOfKind(...started);
+    menuAt(button, started.flatMap(runs));
   };
   draw($('#w-go'), ico('play'));
   $('#w-go').onclick = () => {

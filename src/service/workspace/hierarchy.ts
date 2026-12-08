@@ -16,6 +16,7 @@
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
 import { readFile } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
+import { INHERITS } from '../backends/common/catalogue/kinds';
 import { starterOf } from '../backends/common/server/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../disk/errors';
 import { PLAIN_FILE } from '../disk/level';
@@ -242,7 +243,7 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
       ...started.keys,
     };
     /* a group takes what its level takes, and a kind that names what it takes says so in its own .adp */
-    if (kind.name === 'group' && sheet.settings.accepts) own.accepts = [...sheet.settings.accepts];
+    if (INHERITS.has(kind.name) && sheet.settings.accepts) own.accepts = [...sheet.settings.accepts];
     else if (kind.takes.length)
       own.accepts = kind.takes.flatMap(taken => disk.kindNamed(taken)?.type ?? []).map(typeOf);
     steps.push({ do: 'folder', path });

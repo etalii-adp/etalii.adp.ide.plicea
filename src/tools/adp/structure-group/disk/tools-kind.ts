@@ -8,6 +8,7 @@ export const kind = {
   icon: 'folder',
   colour: 'muted',
   everywhere: true,
+  inherits: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

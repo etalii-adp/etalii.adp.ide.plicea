@@ -2,6 +2,7 @@
 import { create } from '@bufbuild/protobuf';
 import { RunSchema, RunScope, RunState, Severity, Status } from '../../../../storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../../storage/ids';
+import { QUEUED_RUNS } from '../catalogue/kinds';
 import type { World } from './core';
 import { itemOf, kindOf, tellStatus } from './project';
 
@@ -35,12 +36,12 @@ export function serveStatus(world: World): void {
     };
     let message: string;
     if (request.scope === RunScope.TEST_SUITES) {
-      const suites = [...state.items.values()].filter(item => item.kind === 'testsuite');
+      const suites = [...state.items.values()].filter(item => QUEUED_RUNS.has(item.kind));
       for (const suite of suites) start(suite.id, suite.name, true);
       message = `${suites.length} test suites queued on ${on}`;
     } else {
       const target = itemOf(state, request.itemId);
-      const queued = kindOf(world, target).tool === 'check';
+      const queued = QUEUED_RUNS.has(target.kind);
       start(target.id, target.name, queued);
       message =
         request.scope === RunScope.TARGET

@@ -37,6 +37,8 @@ message Kind {
   bool files = 11;
   // True where the document its tool reads is the text of its file as it is, as a Markdown or HTML document's is.
   bool text = 12;
+  // True where an item of the kind can be started: the Run menu lists the items of such kinds.
+  bool runs = 13;
 }
 
 message OptionList {

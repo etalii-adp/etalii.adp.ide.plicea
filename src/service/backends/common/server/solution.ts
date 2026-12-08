@@ -9,6 +9,7 @@ import { insideFormOf } from '../../../../tools/service/insides';
 import { placedIn } from '../../../../tools/relations';
 import { gitHashOf, newShortGuid } from '../../../../storage/ids';
 import { ICON_COLOURS } from '../../../../storage/rules';
+import { INHERITS } from '../catalogue/kinds';
 import type { ProjectState, World } from './core';
 import { childrenSent, collapse, levelsTo, sent, tellSolution } from './open-levels';
 import {
@@ -128,7 +129,7 @@ export function serveSolution(world: World): void {
     let i = 2;
     while (siblings.some(sibling => sibling.name === name)) name = base + ' ' + i++;
     const item = create(ItemSchema, { id: newShortGuid(), name, kind: kind.name, parentId: parent.id, fresh: true });
-    if (kind.name === 'group') {
+    if (INHERITS.has(kind.name)) {
       item.container = true;
       item.accepts = [...parent.accepts];
     }

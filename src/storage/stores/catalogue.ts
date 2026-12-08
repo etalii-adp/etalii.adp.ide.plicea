@@ -69,6 +69,7 @@ export class CatalogueStore {
         tool: (kind.tool || undefined) as ToolName | undefined,
         ...(kind.files ? { files: true } : {}),
         ...(kind.text ? { text: true } : {}),
+        ...(kind.runs ? { runs: true } : {}),
       };
       if (kind.takes.length) this.takes[kind.name] = kind.takes;
     }

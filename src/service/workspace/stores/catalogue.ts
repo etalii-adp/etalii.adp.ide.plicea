@@ -4,27 +4,18 @@
    does not show until the tool of that file is enabled. */
 import { clone, create } from '@bufbuild/protobuf';
 import { catalogue } from '../../backends/common/catalogue';
+import { SHOWN_FROM_TEXT } from '../../backends/common/catalogue/kinds';
 import {
   CatalogueSnapshotSchema,
   KindSchema,
   type CatalogueSnapshot,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 
-/* The kinds whose tool shows here what their text holds, and changes nothing: their document is the JSON their tool
-   reads, so it is drawn from the file as it is on disk, read-only, and its text is a way it shows in as well. What
-   changes such an item is its text, in its file. */
-export const SHOWN_FROM_TEXT: ReadonlySet<string> = new Set([
-  'kgraph',
-  'graphview',
-  'graphquery',
-  'pipeline',
-  'release',
-  'testsuite',
-  'schema',
-  'ontology',
-  'agent',
-  'model',
-]);
+/* The kinds whose tool shows here what their text holds, and changes nothing, are those that say so themselves
+   (shownFromText in the tools-kind.ts of their folder): their document is the JSON their tool reads, so it is drawn
+   from the file as it is on disk, read-only, and its text is a way it shows in as well. What changes such an item is
+   its text, in its file. */
+export { SHOWN_FROM_TEXT };
 export const SHOWN_WORDS = 'Shown from its text here, read-only. Its file is changed as text.';
 
 /* the tool that shows text, and the kind of a file that is of no other */

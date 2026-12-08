@@ -10,6 +10,7 @@ export const kind = {
   stored: '.gql',
   tool: 'graphquery',
   word: 'Editor',
+  shownFromText: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */
