@@ -6,16 +6,12 @@
 import { isScalar, LineCounter, parseDocument, type Node } from 'yaml';
 import type {
   KnowledgeTableDocument,
-  TableCalculation,
   TableCell,
-  TableCellKey,
   TableColumn,
   TableCondition,
   TableFilter,
-  TableOperator,
   TableOption,
   TableProperty,
-  TablePropertyType,
   TableRow,
   TableSort,
   TableView,
@@ -35,91 +31,13 @@ import {
   word,
 } from '../../../../service/disk/settings';
 import type { DiskForm } from '../../../disk';
+import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from './tools-words';
 
 /* what identifies a table: what identifies every document that is an .adp of its own */
 export type TableIdentity = DocumentIdentity;
 /* what a file read as: what identifies the table and the table; or why it cannot be read */
 export type TableRead = { identity: TableIdentity; table: KnowledgeTableDocument } | { error: string };
 
-const TYPES: readonly TablePropertyType[] = [
-  'text',
-  'number',
-  'checkbox',
-  'date',
-  'dateTime',
-  'time',
-  'selection',
-  'multipleSelection',
-  'relation',
-  'link',
-];
-/* the definition's ten, and teal, which the concept draws; gray, brown and pink are kept and drawn as default */
-const COLOURS: readonly string[] = [
-  'default',
-  'gray',
-  'brown',
-  'orange',
-  'yellow',
-  'green',
-  'blue',
-  'purple',
-  'pink',
-  'red',
-  'teal',
-];
-const OPERATORS: readonly TableOperator[] = [
-  'is',
-  'is-not',
-  'contains',
-  'does-not-contain',
-  'starts-with',
-  'ends-with',
-  'equals',
-  'does-not-equal',
-  'greater-than',
-  'less-than',
-  'at-least',
-  'at-most',
-  'is-checked',
-  'is-not-checked',
-  'is-before',
-  'is-after',
-  'is-on-or-before',
-  'is-on-or-after',
-  'is-empty',
-  'is-not-empty',
-];
-const CALCULATIONS: readonly TableCalculation[] = [
-  'count-all',
-  'count-values',
-  'count-unique',
-  'count-empty',
-  'count-not-empty',
-  'percent-empty',
-  'percent-not-empty',
-  'earliest',
-  'latest',
-  'date-range',
-  'sum',
-  'average',
-  'median',
-  'min',
-  'max',
-  'range',
-];
-/* the keys a cell holds its value under, in the order they are written */
-const VALUES: readonly TableCellKey[] = [
-  'text',
-  'number',
-  'checked',
-  'date',
-  'dateTime',
-  'time',
-  'option',
-  'options',
-  'rows',
-  'item',
-];
 /* the smallest width a column has, in pixels */
 export const MIN_WIDTH = 32;
 /* how deep the conditions of a filter nest, counting the view's own list */
