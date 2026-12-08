@@ -16,8 +16,10 @@ import {
   still,
   toggled,
   ZoomBar,
+  ico,
   type DeepReadonly,
 } from '../../../../client/common/tool/kit';
+import { BASES, type BaseLayer } from './tools-bases';
 import {
   AREA,
   betweenOf,
@@ -38,15 +40,14 @@ import {
 
 type Feature = DeepReadonly<GeoFeature>;
 
-/* Where the tiles come from, and whose they are. They are asked for as the tile usage policy of OpenStreetMap asks
-   (https://operations.osmfoundation.org/policies/tiles/): only the tiles a map shows and the ones right beside
-   them, at the address of the tile itself so that the browser keeps each for as long as its answer says, with whose
-   they are named on the map, and with the site that asks for them (REFERRER). */
-const TILES = 'https://tile.openstreetmap.org';
+/* Where the tiles come from, and whose they are, is the base layer's (tools-bases.ts). They are asked for as the tile
+   usage policy of OpenStreetMap asks (https://operations.osmfoundation.org/policies/tiles/), and so of every base
+   layer: only the tiles a map shows and the ones right beside them, at the address of the tile itself so that the
+   browser keeps each for as long as its answer says, with whose they are named on the map, and with the site that
+   asks for them (REFERRER). */
 /* A tile says which site asks for it, and no more than the site: the policy refuses a tile to a page that does not.
    It is said on the tile itself, since a page may tell other sites nothing, as the pages of the local program do. */
 const REFERRER = 'strict-origin-when-cross-origin';
-const CREDIT = 'https://www.openstreetmap.org/copyright';
 /* a map with nothing on it shows most of the earth */
 const EARTH: MapAt = { at: [0, 25], zoom: ZOOM.least };
 /* the wheel zooms by so much, once at most in so many milliseconds */
@@ -101,7 +102,8 @@ const swallowClick = (): void => {
    the feature that is marked, as its layer's key and its id, and pick is told the one that is clicked. What is handed
    in as children is drawn over the map, as the box of the layers is; clear is how wide that is at the right of the
    map, which a map that shows everything keeps free. edit is what changes the features, where they can be; several
-   says that Shift-click selects more than one. */
+   says that Shift-click selects more than one. base is the base layer it is drawn over, and chooseBase, where another
+   can be chosen, shows the choice at a point of the page. */
 export const MapPlane = ({
   layers,
   where,
@@ -111,6 +113,8 @@ export const MapPlane = ({
   clear = 0,
   edit,
   several = false,
+  base = BASES[0],
+  chooseBase,
   children,
 }: {
   layers: readonly DrawnLayer[];
@@ -121,8 +125,12 @@ export const MapPlane = ({
   clear?: number;
   edit?: MapEdit;
   several?: boolean;
+  base?: BaseLayer;
+  chooseBase?: (x: number, y: number) => void;
   children?: ComponentChildren;
 }): VNode => {
+  /* the closest a map comes: as close as its base layer has tiles */
+  const most = Math.min(ZOOM.most, base.most);
   const room = useRef<HTMLDivElement>(null);
   const wheeled = useRef(0);
   /* Which of the tiles on the map have come, as Leaflet keeps them: a tile of the level the map shows that has not
@@ -179,8 +187,9 @@ export const MapPlane = ({
     const middle = toPlane(fitted.at, fitted.zoom);
     return { at: toPlace(middle.x + beside / 2, middle.y, fitted.zoom), zoom: fitted.zoom };
   };
-  const shown = size && size.width > 0 && size.height > 0 ? (where ?? everything()) : null;
-  const tiles: Tile[] = shown && size ? tilesFor(shown.at, shown.zoom, size.width, size.height) : [];
+  const asked = size && size.width > 0 && size.height > 0 ? (where ?? everything()) : null;
+  const shown = asked && asked.zoom > most ? { at: asked.at, zoom: most } : asked;
+  const tiles: Tile[] = shown && size && base.tile ? tilesFor(shown.at, shown.zoom, size.width, size.height) : [];
   const standIns =
     shown && size
       ? standInsFor(
@@ -222,7 +231,7 @@ export const MapPlane = ({
     <img
       key={tile.key}
       class={came.current.has(tile.key) ? 'loaded' : undefined}
-      src={`${TILES}/${tile.level}/${tile.x}/${tile.y}.png`}
+      src={base.tile?.(tile.level, tile.x, tile.y)}
       referrerpolicy={REFERRER}
       style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px;z-index:${ZOOM.tiles - Math.abs(tile.level - level)}`}
       alt=""
@@ -247,7 +256,7 @@ export const MapPlane = ({
   /* zooms in or out by a step, keeping the place at a point of the room where it is; the middle without one */
   const zoom = (by: number, x = (size?.width ?? 0) / 2, y = (size?.height ?? 0) / 2): void => {
     if (!shown || !size) return;
-    const to = Math.max(ZOOM.least, Math.min(ZOOM.most, shown.zoom + by));
+    const to = Math.max(ZOOM.least, Math.min(most, shown.zoom + by));
     if (to === shown.zoom) return;
     const under = toPlane(toPlace(left + x, top + y, shown.zoom), to);
     move({ at: toPlace(under.x - x + size.width / 2, under.y - y + size.height / 2, to), zoom: to });
@@ -477,7 +486,9 @@ export const MapPlane = ({
             if (drawing) drawAt(event);
           }}
         >
-          <div class="gm-tiles">{drawnTiles.sort(byKey).map(image)}</div>
+          <div class={'gm-tiles' + (base.tinted ? '' : ' gm-own')} data-base={base.id}>
+            {drawnTiles.sort(byKey).map(image)}
+          </div>
           <svg class="gm-shapes" width={size.width} height={size.height}>
             {drawn.flatMap(layer =>
               layer.features.map(one => {
@@ -564,13 +575,37 @@ export const MapPlane = ({
         <ZoomBar
           id="gm"
           out={shown?.zoom === ZOOM.least ? undefined : () => zoom(-1)}
-          into={shown?.zoom === ZOOM.most ? undefined : () => zoom(1)}
+          into={shown && shown.zoom >= most ? undefined : () => zoom(1)}
           fit={() => move(null)}
           fits="Show everything on the map"
-        />
-        <a class="gm-credit" href={CREDIT} target="_blank" rel="noreferrer">
-          © OpenStreetMap contributors
-        </a>
+        >
+          {chooseBase ? (
+            <button
+              class="ib"
+              id="gm-base"
+              title="Base layer"
+              onClick={event => {
+                const box = event.currentTarget.getBoundingClientRect();
+                chooseBase(box.left, box.top);
+              }}
+            >
+              {ico('map')}
+            </button>
+          ) : (
+            ''
+          )}
+        </ZoomBar>
+        {base.credit ? (
+          base.credit.href ? (
+            <a class="gm-credit" href={base.credit.href} target="_blank" rel="noreferrer">
+              {base.credit.text}
+            </a>
+          ) : (
+            <span class="gm-credit">{base.credit.text}</span>
+          )
+        ) : (
+          ''
+        )}
       </div>
     </div>
   );

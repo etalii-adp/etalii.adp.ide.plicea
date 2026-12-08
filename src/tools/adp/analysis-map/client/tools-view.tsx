@@ -8,6 +8,7 @@ import { Leads, LevelHead, Nothing, Search, Side, ico, wayOfKey, type Shown } fr
 import { GEOMETRY, nameOf, propertiesOf } from '../../data-geojson/client/tools-geo';
 import { MapPlane, type MapAt, type MapEdit } from '../../data-geojson/client/tools-map';
 import { DRAW_WAYS } from '../../data-geojson/client/tools-draw';
+import type { BaseLayer } from '../../data-geojson/client/tools-bases';
 import type { ReadLayer } from './tools-layers';
 
 /* the colours a layer can have; the layers of a map get them by turns */
@@ -22,6 +23,8 @@ export interface MapShown extends Shown<MapDocument> {
   where: MapAt | null;
   remember: (where: MapAt | null) => void;
   edit?: MapEdit;
+  base: BaseLayer;
+  chooseBase: (x: number, y: number) => void;
 }
 
 export const MapView = ({
@@ -38,6 +41,8 @@ export const MapView = ({
   remember,
   edit,
   choose,
+  base,
+  chooseBase,
 }: MapShown): VNode => {
   const [at, take] = useState<MapAt | null>(where);
   const [search, find] = useState('');
@@ -126,6 +131,8 @@ export const MapView = ({
             pick={pick}
             clear={LAYERS_WIDE}
             edit={edit}
+            base={base}
+            chooseBase={locked ? undefined : chooseBase}
           >
             <LevelHead up={up} />
             <div class="gm-layers" id="gm-layers">

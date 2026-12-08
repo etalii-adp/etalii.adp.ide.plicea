@@ -24,6 +24,7 @@ import { featureSheet } from '../../data-geojson/client/tools-feature';
 import type { MapAt, MapEdit } from '../../data-geojson/client/tools-map';
 import { addDrawn, DRAW_WAYS, emptyCollection, erase, reshape } from '../../data-geojson/client/tools-draw';
 import type { GeoDocument } from '../../data-geojson/tools-document';
+import { baseFor, basesMenu } from '../../data-geojson/client/tools-bases';
 import type { ReadLayer } from './tools-layers';
 import { geoItems, readLayers } from './tools-layers';
 
@@ -100,6 +101,14 @@ export const view: Tool = toolBy(() =>
         ...shown,
         layers,
         edit: editOf(shown, layers),
+        base: baseFor(doc?.base),
+        /* the base layer is the map view's own, kept in it, where it chooses one */
+        chooseBase: (x: number, y: number) =>
+          host.ui.menu(
+            basesMenu(baseFor(doc?.base), doc?.base, id => void shown.change(doc => void (doc.base = id))),
+            x,
+            y,
+          ),
         where: left.has(item.id) ? (left.get(item.id) ?? null) : opens,
         remember: where => void left.set(item.id, where),
       }) as VNode;

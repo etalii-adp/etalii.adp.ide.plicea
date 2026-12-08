@@ -10,6 +10,7 @@ import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from './keys';
 import { switchOff, toolKinds } from './kinds';
+import { portal } from './portal';
 import { repaint } from './repaint';
 import { state } from './state';
 import { project } from './storage';
@@ -67,6 +68,8 @@ export const AUTHOR_EMAIL = 'git.authorEmail';
 export const TOOL_KEY = 'tools.';
 /* the key of the setting that says which version of the tool of a kind is used */
 export const TOOL_VERSION_KEY = 'toolVersions.';
+/* the key of a setting a tool has of its own (ToolSetting), after the kind of the tool: toolSettings.<kind>.<key> */
+export const TOOL_SETTING_KEY = 'toolSettings.';
 /* the versions a tool can be chosen at: its newest release, or its newest preview. Every tool comes with Plicea and has
    one version, so both are that one until tools have versions of their own; each version a tool has is added here
    then. */
@@ -193,7 +196,36 @@ export const settings = (): readonly Setting[] => [
       beside: TOOL_KEY + kind.name,
     },
   ]),
+  ...toolSettings(),
 ];
+/* the settings the tools have of their own, each on the page it names, or on Tools */
+const toolSettings = (): Setting[] =>
+  toolKinds().flatMap(kind =>
+    (portal?.views.settingsOf?.(kind.name) ?? []).map((one): Setting => ({
+      key: `${TOOL_SETTING_KEY}${kind.name}.${one.key}`,
+      page: one.page ?? PAGES.tools,
+      label: one.label,
+      kind: one.kind,
+      ...(one.options ? { options: one.options } : {}),
+      ...(one.placeholder ? { placeholder: one.placeholder } : {}),
+      fallback: one.fallback,
+    })),
+  );
+/* the pages of the dialog the tools' own settings add, in the order of the tools */
+export const toolPages = (): string[] => [
+  ...new Set(
+    toolSettings()
+      .map(setting => setting.page)
+      .filter(page => page !== PAGES.tools),
+  ),
+];
+/* what holds of a setting a tool has of its own; undefined where the tool has no such setting */
+export function toolSetting(kind: string, key: string): string | boolean | undefined {
+  const setting = settingOf(`${TOOL_SETTING_KEY}${kind}.${key}`);
+  return setting ? resolved(setting).value : undefined;
+}
+/* what the tools' own settings held when they were last put in place, so that a tool is drawn again once one changed */
+let toolSettingsWere = '';
 export const settingOf = (key: string): Setting | undefined => settings().find(one => one.key === key);
 /* the version of the tool of a kind that holds: what the most specific level says, or Latest */
 export function toolVersion(kind: string): string {
@@ -291,6 +323,11 @@ export function applyLayered(): void {
   /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
   document.documentElement.classList.toggle('no-grid', resolved(settingOf('appearance.grid')!).value === false);
   updateEvery(Number(resolved(settingOf(UPDATE_EVERY)!).value));
+  const toolSettingsAre = JSON.stringify(toolSettings().map(setting => resolved(setting).value));
+  if (toolSettingsAre !== toolSettingsWere) {
+    if (toolSettingsWere) repaint('editor');
+    toolSettingsWere = toolSettingsAre;
+  }
   const animate = resolved(settingOf('appearance.animate')!);
   if (animate.from !== 'default') state.animated = animate.value === true;
 }

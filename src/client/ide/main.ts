@@ -8,13 +8,21 @@ import { startShell } from '../common/ide/shell';
 import { LANGUAGES } from '../../tools/adp/client/tools-languages';
 import { linkedOf, propertiesOf } from '../../tools/adp/client/tools-properties';
 import { READS } from '../../tools/adp/tools-reads';
-import { keptOf, ownTextOf, showsOf, textFileOf, thumbOf, viewOf } from '../../tools/adp/client/tools-views';
+import {
+  keptOf,
+  ownTextOf,
+  settingsOf,
+  showsOf,
+  textFileOf,
+  thumbOf,
+  viewOf,
+} from '../../tools/adp/client/tools-views';
 
 /* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
 says({
   panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git'],
   canvas: true,
-  views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf },
+  views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
   properties: { linkedOf, propertiesOf },
   languages: LANGUAGES,
   reads: READS,

@@ -286,3 +286,7 @@
 .gm-map:focus {
   outline: none;
 }
+/* a base layer that is drawn in its own colours, as a topographic map, keeps them */
+.gm-tiles.gm-own {
+  filter: none;
+}

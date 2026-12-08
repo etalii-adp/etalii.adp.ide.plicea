@@ -9,6 +9,7 @@ import { type Shown, toolBy, type Tool } from '../../../../client/common/tool/ki
 import { featureSheet } from './tools-feature';
 import { boxOf } from './tools-geo';
 import { addDrawn, DRAW_WAYS, erase } from './tools-draw';
+import { BASE_SETTINGS, baseFor, basesMenu } from './tools-bases';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button
    under the table adds. A collection that has nothing gets it where longitude and latitude are 0. */
@@ -25,6 +26,19 @@ export const view: Tool = toolBy(() =>
         ...shown,
         colour: host.catalogue.kind(shown.item.kind).colour,
         showMap: () => host.open.openDoc(shown.item, 'map'),
+        /* the base layer GeoJSON data shows is chosen in this browser alone: the data is GeoJSON and keeps nothing else */
+        base: baseFor(host.window.looked(baseLook(shown.item.id)) as string | undefined),
+        chooseBase: (x: number, y: number) => {
+          const chose = host.window.looked(baseLook(shown.item.id)) as string | undefined;
+          host.ui.menu(
+            basesMenu(baseFor(chose), chose, id => {
+              host.window.look(baseLook(shown.item.id), id ?? null);
+              host.window.redraw();
+            }),
+            x,
+            y,
+          );
+        },
         add: () => {
           let made = '';
           void shown.change(
@@ -51,6 +65,10 @@ export const view: Tool = toolBy(() =>
     sheet: (doc, element, sheets) => (element.startsWith('f.') ? featureSheet(doc, element.slice(2), sheets) : null),
   }),
 );
+
+/* the settings of maps, which a map view reads too: the base layer, and the tiles of a person's own */
+export const settings = BASE_SETTINGS;
+const baseLook = (id: string): string => `geodata.base.${id}`;
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'map', 'table'] as const;

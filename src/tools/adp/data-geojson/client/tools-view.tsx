@@ -15,6 +15,7 @@ import {
 import { GEOMETRY, nameOf, propertiesOf } from './tools-geo';
 import { MapPlane, type MapAt } from './tools-map';
 import { addDrawn, DRAW_WAYS, erase, isDrawing, reshape } from './tools-draw';
+import type { BaseLayer } from './tools-bases';
 
 /* whether a feature says what is looked for, in any of its properties */
 export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean =>
@@ -35,8 +36,16 @@ export const GeoData = ({
   colour,
   add,
   showMap,
+  base,
+  chooseBase,
   up,
-}: Shown<GeoDocument> & { colour: string; add: () => void; showMap: () => void }): VNode => {
+}: Shown<GeoDocument> & {
+  colour: string;
+  add: () => void;
+  showMap: () => void;
+  base: BaseLayer;
+  chooseBase: (x: number, y: number) => void;
+}): VNode => {
   const mode = shows === 'map' ? 'map' : 'table';
   const [search, find] = useState('');
   const [where, move] = useState<MapAt | null>(null);
@@ -130,6 +139,8 @@ export const GeoData = ({
             move={move}
             picked={picked}
             pick={pick}
+            base={base}
+            chooseBase={chooseBase}
             several
             edit={
               locked

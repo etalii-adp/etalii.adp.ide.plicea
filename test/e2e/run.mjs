@@ -6431,6 +6431,67 @@ await test('maps: on a map view the Toolbox draws a point into the data of the l
   await page.locator('#toolbox [data-way="select"]').click();
 });
 
+await test("maps: a map view chooses its base layer, which it keeps, and the Settings choose the base layer of every other map, tiles of a person's own among them", async (context, errors) => {
+  const page = await newPage(context, errors);
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const asked = new Set();
+  for (const tiles of [
+    'https://tile.openstreetmap.org/**',
+    'https://tile.opentopomap.org/**',
+    'https://tiles.example.org/**',
+  ])
+    await page.route(tiles, route => {
+      asked.add(new URL(route.request().url()).host);
+      return route.fulfill({ contentType: 'image/png', body: pixel });
+    });
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Data analysis');
+  await expand(page, 'Maps');
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-tiles[data-base="osm"] img').first().waitFor();
+  /* the button beside the zoom chooses another base layer for this map view, which shows its own credit */
+  await page.locator('#gm-base').click();
+  await menuItem(page, 'OpenTopoMap').click();
+  await page.locator('#doc .gm-tiles.gm-own[data-base="topo"] img').first().waitFor();
+  assert(
+    (await page.locator('#doc .gm-credit').innerText()).includes('OpenTopoMap'),
+    'a map over OpenTopoMap does not say whose it is',
+  );
+  await page.waitForFunction(() => document.querySelector('#doc .gm-tiles img')?.src.includes('opentopomap'));
+  /* it is kept in the map view */
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  assert((await shownText(page)).includes('"base": "topo"'), 'the map view does not keep its base layer');
+  await page.locator('#dm [data-dm="map"]').click();
+  /* the Settings name tiles of a person's own, which every map that chose none shows, with their credit */
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Maps"]').click();
+  await page.locator('[id="st-toolSettings.geodata.tiles"]').fill('https://tiles.example.org/{z}/{x}/{y}.png');
+  await page.locator('[id="st-toolSettings.geodata.credit"]').fill('© Example tiles');
+  await page.locator('[id="st-toolSettings.geodata.credit"]').press('Tab');
+  await page.locator('[id="st-toolSettings.geodata.base"]').selectOption('own');
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await expand(page, 'Map data');
+  await openTool(page, 'Transformers');
+  await page.locator('#dm [data-dm="map"]').click();
+  await page.locator('#doc .gm-tiles[data-base="own"] img').first().waitFor();
+  assert(
+    (await page.locator('#doc .gm-credit').innerText()) === '© Example tiles',
+    "tiles of a person's own do not show their credit",
+  );
+  await page.waitForFunction(() =>
+    document.querySelector('#doc .gm-tiles img')?.src.startsWith('https://tiles.example.org/'),
+  );
+  /* and the map view keeps the one it chose */
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-tiles[data-base="topo"]').waitFor();
+});
+
 await test('diagrams: a diagram has the header of a canvas, which leads a level higher, it is in the middle of its surface, and a bar and a search of a tool are as high as the rows over them', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
