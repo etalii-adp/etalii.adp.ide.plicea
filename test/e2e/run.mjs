@@ -4843,6 +4843,9 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
 
   /* a hype cycle graph: trends as banners of their phases over the years, triggers, and the influences between them */
   await openTool(page, 'Technology hype cycle');
+  /* drawn once its document is read, a moment after the tool shows */
+  for (const until = Date.now() + 3000; Date.now() < until; await page.waitForTimeout(50))
+    if ((await graphOf(page)) === '8 trends, 2 triggers, 7 influences') break;
   assert(
     (await graphOf(page)) === '8 trends, 2 triggers, 7 influences',
     `the hype cycle graph draws: ${await graphOf(page)}`,
