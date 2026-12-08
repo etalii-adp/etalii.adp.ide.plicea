@@ -21,4 +21,6 @@ export interface MapDocument {
   zoom?: number;
   /* whether what the layers keep shows as a map or as a table */
   shows?: 'map' | 'table';
+  /* the base layer it is drawn over (data-geojson/client/tools-bases.ts); without it, the one the Settings say */
+  base?: string;
 }

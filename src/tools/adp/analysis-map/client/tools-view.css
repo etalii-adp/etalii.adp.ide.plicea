@@ -234,3 +234,59 @@
 .gm-ask input.gm-bad {
   border-color: var(--red);
 }
+/* drawing on the map: a cross where a click puts a place, what is being drawn dashed in the colour of the selection,
+   and nothing of what is drawn already in the way of the clicks */
+.gm-map.drawing .gm-move {
+  cursor: crosshair;
+}
+.gm-map.drawing .gm-hit,
+.gm-map.drawing .gm-point {
+  pointer-events: none;
+}
+.gm-map.erasing .gm-hit,
+.gm-map.erasing .gm-point {
+  cursor: not-allowed;
+}
+.gm-sketch path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.gm-sketch circle {
+  fill: var(--editor);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+/* the corners of a line or an area that is selected, and the dots between them that add a corner */
+.gm-handle {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 2px;
+  background: var(--editor);
+  border: 2px solid var(--accent);
+  cursor: move;
+  touch-action: none;
+}
+.gm-handle.gm-between {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  border-width: 1.5px;
+  opacity: 0.75;
+  cursor: copy;
+}
+.gm-handle.gm-between:hover {
+  opacity: 1;
+}
+.gm-map:focus {
+  outline: none;
+}
+/* a base layer that is drawn in its own colours, as a topographic map, keeps them */
+.gm-tiles.gm-own {
+  filter: none;
+}

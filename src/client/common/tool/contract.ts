@@ -26,6 +26,7 @@ import type {
   StepType,
   ToolboxEntry,
   ToolboxGroup,
+  ToolSetting,
   ToolName,
   View,
   Ways,
@@ -90,6 +91,9 @@ export interface HostWindow {
      makes of the item's id, and keeping it (null forgets it); it is never written into a file */
   looked(name: string): unknown;
   look(name: string, look: unknown): void;
+  /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
+     default; undefined for a setting the tool does not have */
+  setting(kind: string, key: string): string | boolean | undefined;
 }
 
 /* opening and selecting items, and the Properties */
@@ -353,6 +357,8 @@ export interface ToolViews {
   textFileOf: (kind: string) => string | undefined;
   /* the small picture on the card of an item on a canvas, where its tool draws one of its own */
   thumbOf: (kind: string) => (() => VNode) | undefined;
+  /* the settings of the tool of a kind, where it has any; a page whose tools have none says nothing */
+  settingsOf?: (kind: string) => readonly ToolSetting[];
 }
 /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
 export interface ToolProperties {

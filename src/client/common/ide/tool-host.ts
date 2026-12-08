@@ -25,6 +25,7 @@ import {
 } from './model';
 import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
+import { toolSetting } from './layered';
 import { repaint } from './repaint';
 import { undo } from './undo';
 import { keep, state } from './state';
@@ -88,6 +89,7 @@ export const toolHost: ToolHost = {
     shownAs,
     looked: name => looks.get(name),
     look: (name, look) => looks.set(name, look),
+    setting: toolSetting,
   },
   open: { openDoc, openNow, pick, higher, inspect, uninspect },
   items: { byId, byPath, everyItem, ofKind, ofTool, modelNamed, repositoryOf, lockedWhy, readOnlyBy, unwritable },

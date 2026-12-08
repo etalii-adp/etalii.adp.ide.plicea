@@ -4,9 +4,11 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { says } from '../../data-geojson/client/tools-view.tsx';
 import type { MapDocument } from '../tools-document';
-import { Leads, LevelHead, Nothing, Search, Side, ico, type Shown } from '../../../../client/common/tool/kit';
+import { Leads, LevelHead, Nothing, Search, Side, ico, wayOfKey, type Shown } from '../../../../client/common/tool/kit';
 import { GEOMETRY, nameOf, propertiesOf } from '../../data-geojson/client/tools-geo';
-import { MapPlane, type MapAt } from '../../data-geojson/client/tools-map';
+import { MapPlane, type MapAt, type MapEdit } from '../../data-geojson/client/tools-map';
+import { DRAW_WAYS } from '../../data-geojson/client/tools-draw';
+import type { BaseLayer } from '../../data-geojson/client/tools-bases';
 import type { ReadLayer } from './tools-layers';
 
 /* the colours a layer can have; the layers of a map get them by turns */
@@ -14,11 +16,15 @@ export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', '
 /* how wide the box of the layers is on the map, with the room at its sides */
 const LAYERS_WIDE = 284;
 /* layers is what the layers of the map hold and keep, where is where the map was left, null for a map that shows
-   everything it has, and remember is told where it is taken */
+   everything it has, and remember is told where it is taken; edit changes the features in the data of the layers, where
+   it can */
 export interface MapShown extends Shown<MapDocument> {
   layers: readonly ReadLayer[];
   where: MapAt | null;
   remember: (where: MapAt | null) => void;
+  edit?: MapEdit;
+  base: BaseLayer;
+  chooseBase: (x: number, y: number) => void;
 }
 
 export const MapView = ({
@@ -33,6 +39,10 @@ export const MapView = ({
   up,
   where,
   remember,
+  edit,
+  choose,
+  base,
+  chooseBase,
 }: MapShown): VNode => {
   const [at, take] = useState<MapAt | null>(where);
   const [search, find] = useState('');
@@ -88,7 +98,21 @@ export const MapView = ({
         />
       </div>
       {mode === 'map' ? (
-        <div class="tbody">
+        <div
+          class="tbody"
+          onKeyDown={event => {
+            if ((event.target as Element).closest('input,textarea,select')) return;
+            const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
+            if (to) {
+              event.preventDefault();
+              choose?.(to);
+            } else if (edit && (event.key === 'Delete' || event.key === 'Backspace') && picked.startsWith('f.')) {
+              /* a feature that is marked is taken out of its data */
+              event.preventDefault();
+              edit.erase(picked);
+            }
+          }}
+        >
           <MapPlane
             layers={layers
               .filter(one => !one.layer.hidden)
@@ -106,6 +130,9 @@ export const MapView = ({
             picked={picked}
             pick={pick}
             clear={LAYERS_WIDE}
+            edit={edit}
+            base={base}
+            chooseBase={locked ? undefined : chooseBase}
           >
             <LevelHead up={up} />
             <div class="gm-layers" id="gm-layers">

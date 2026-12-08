@@ -31,5 +31,6 @@ export const reads = document(doc =>
     maybe(doc.at, 'at', place),
     maybe(doc.zoom, 'zoom', number),
     maybe(doc.shows, 'shows', oneOf('map', 'table')),
+    maybe(doc.base, 'base', text),
   ),
 );
