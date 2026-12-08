@@ -335,7 +335,11 @@ export function serveProjects(workspace: Workspace): void {
     if (others) {
       const named = new Set(projects.map(project => project.name));
       const after = projects.findIndex(project => project.name === others.after) + 1;
-      projects.splice(after, 0, ...others.projects.filter(other => !named.has(other.name)).map(other => ({ ...other })));
+      projects.splice(
+        after,
+        0,
+        ...others.projects.filter(other => !named.has(other.name)).map(other => ({ ...other })),
+      );
     }
     return {
       revision,

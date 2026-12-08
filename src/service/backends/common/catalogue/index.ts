@@ -11,7 +11,7 @@ import {
   type ProjectWizard,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from './icon-library';
-import { BRIEF_KIND, DEFAULT_ACCEPTS, KINDS, OPTIONS, WORDS } from './kinds';
+import { BRIEF, BRIEF_KIND, DEFAULT_ACCEPTS, KINDS, OPTIONS, WORDS } from './kinds';
 import { AREAS, QUESTIONS, RECIPES, SIZES, WIZARD_VERSION } from './wizard';
 import { hosting } from '../../_example/gen/hosting';
 
@@ -47,7 +47,7 @@ export const projectWizard = (): ProjectWizard =>
     questions: QUESTIONS,
     recipes: RECIPES,
     areas: AREAS,
-    brief: 'Project brief',
+    brief: BRIEF,
     briefKind: BRIEF_KIND,
     hosting: hosting.map(service => ({
       id: service.id,

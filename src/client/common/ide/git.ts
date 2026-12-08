@@ -604,7 +604,8 @@ export function renderGit(): void {
      selected stays so where the log is kept to something it is not part of: its details are what was read of it. */
   /* one that is not listed and that no branch has any more was gone with its branch: git still reads it, as nothing
      takes a commit away at once, but it is selected no more and the newest one shows */
-  const isListed = (commit: Listed & { root: string }) => commit.hash === log.selected && commit.root === log.selectedOf;
+  const isListed = (commit: Listed & { root: string }) =>
+    commit.hash === log.selected && commit.root === log.selectedOf;
   if (
     log.selected &&
     !commits.some(isListed) &&

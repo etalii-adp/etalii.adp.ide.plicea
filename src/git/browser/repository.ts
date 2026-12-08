@@ -49,11 +49,7 @@ export const NOT_HERE = 'This is not available in the showcase: it keeps its rep
 /** What would send something to the repository (FR-019). */
 export const SENDS_NOTHING = 'The showcase keeps its commits in this browser and sends nothing to the repository.';
 
-export const NOT_AVAILABLE: readonly GitRow[] = [
-  'rebase',
-  'rebaseGoing',
-  'mergePreview',
-];
+export const NOT_AVAILABLE: readonly GitRow[] = ['rebase', 'rebaseGoing', 'mergePreview'];
 
 export const refuse = (words: string, code = 128): never => {
   throw new GitRefused(words, code);

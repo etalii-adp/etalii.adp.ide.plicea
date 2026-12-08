@@ -8,7 +8,19 @@ export const OTHERS = new Map(
     .filter(project => project.name !== listed.opens)
     .map(project => {
       const id = shortGuidOf('project/' + project.name);
-      return [id, { ...project, id, workspaceId: 'examples', errors: 0, $typeName: 'adp.storage.v1.Project' as const }];
+      return [
+        id,
+        {
+          ...project,
+          id,
+          workspaceId: 'examples',
+          errors: 0,
+          repository: '',
+          ref: '',
+          root: '',
+          $typeName: 'adp.storage.v1.Project' as const,
+        },
+      ];
     }),
 );
 

@@ -277,15 +277,7 @@ export function served(
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
   url.searchParams.set('start', start);
   url.searchParams.set('keep', keep);
-  const wire = new CloneWire(
-    workerPort(url.href, keep === 'memory'),
-    CLONING,
-    portal,
-    name,
-    true,
-    false,
-    around,
-  );
+  const wire = new CloneWire(workerPort(url.href, keep === 'memory'), CLONING, portal, name, true, false, around);
   wire.forgets = keep === 'memory';
   return wire;
 }

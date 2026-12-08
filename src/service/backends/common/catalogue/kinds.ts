@@ -84,6 +84,8 @@ export const QUEUED_RUNS: ReadonlySet<string> = new Set(
 
 /* the kind of the document a new project starts with, which says what the New Project wizard was told */
 export const BRIEF_KIND: string = TOOLS.find(tool => tool.brief)?.name ?? '';
+/* and its name */
+export const BRIEF = 'Project brief';
 
 /* whether the document of a kind is the text of its file as it is */
 export const isText = (name: string): boolean => !!TOOLS.find(tool => tool.name === name)?.text;

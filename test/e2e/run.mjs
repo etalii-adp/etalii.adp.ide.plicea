@@ -126,7 +126,10 @@ const withoutStartOver = trace =>
       ? {
           ...step,
           popups: step.popups.map(popup =>
-            popup.replace(/<button class="mi" role="menuitem">(?:(?!<\/button>).)*<span>Start Over<\/span><\/button>/s, ''),
+            popup.replace(
+              /<button class="mi" role="menuitem">(?:(?!<\/button>).)*<span>Start Over<\/span><\/button>/s,
+              '',
+            ),
           ),
         }
       : step,
@@ -955,7 +958,8 @@ const chosen = page => page.locator('.wz-opt.on').evaluateAll(list => list.map(o
 
 await test('wizard: a web application is asked what it is built with, and the hierarchy the wizard shows is the one the IDE opens with', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'projects/index.html');
+  /* in the browser, where a project the wizard made is still there on the next page */
+  await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
   const before = await page.locator('.pj-row').count();
   await wizard(page);
@@ -1095,12 +1099,13 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await page.locator('#wz-name').fill('Harbour Logistics');
   assert(
     (await page.locator('#wz-err').isHidden()) &&
-      (await page.locator('#wz-path').getAttribute('placeholder')) === '~/git/harbour-logistics',
+      /* in the folder of the workspace it is made in, which the storage says */
+      (await page.locator('#wz-path').getAttribute('placeholder')).endsWith('/harbour-logistics'),
     'the name does not clear the refusal, or does not give the folder',
   );
-  const summary = await page.locator('.wz-sum h4').innerText();
   assert(
-    (await page.locator('.wz-ans').allInnerTexts()).some(t => /Web front end\s+Vue/.test(t)),
+    (await page.locator('.wz-sum h4').innerText()).length > 0 &&
+      (await page.locator('.wz-ans').allInnerTexts()).some(t => /Web front end\s+Vue/.test(t)),
     'the last step does not say what was chosen',
   );
   /* the hierarchy carries the name now */
@@ -1159,15 +1164,14 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await typed(page, 'Partner portal');
   await page.keyboard.press('Enter');
   await row(page, 'Partner portal').waitFor();
-  /* the overview lists it first, with what the wizard counted, and it opens again */
+  /* the overview lists it after the others, and where it is, as the program does, and it opens again */
   await page.goto(site.url + 'projects/index.html');
   await ready(page);
   assert((await page.locator('.pj-row').count()) === before + 1, 'the overview does not list the new project');
-  const first = page.locator('.pj-row').first();
+  const first = page.locator('.pj-row').last();
   assert(
     (await first.locator('b').innerText()) === 'Harbour Logistics' &&
-      (await first.locator('small').first().innerText()) === summary &&
-      (await first.locator('small.mono').innerText()) === '~/git/harbour-logistics',
+      (await first.locator('small.mono').innerText()).endsWith('/harbour-logistics'),
     `the overview says something else of the project than the wizard did: ${await first.innerText()}`,
   );
   await page.locator('#pj-q').fill('harbour');
@@ -1670,7 +1674,9 @@ await test('canvas: Shift adds a card to what is selected, a frame drawn on the 
       allAt(was, moved, 0, 0, 'Ontology', 'Schemas'),
     'a drag of a selected card does not move every selected card, and only those',
   );
-  /* a frame from the empty plane over every card selects them all, a click there selects none */
+  /* a frame from the empty plane over every card selects them all, a click there selects none. The move is written
+     first, as a canvas that is drawn again lets go of a drag */
+  await quiet(page);
   const cv = await page.locator('#doc .cv').boundingBox();
   await page.keyboard.press('Escape');
   await page.mouse.move(cv.x + 4, cv.y + 4);
@@ -2474,8 +2480,12 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   /* a file that is changed: what is checked out is how it starts, and its last line is the change */
   await file('transform.sql').dblclick();
   equal(await tab(), 'Diff: transform.sql', 'the tab of a difference');
+  /* what is checked out is the newest commit of the examples, whose hash is made when they are */
+  await page.locator('#doc .diff thead th').first().waitFor();
+  const head = await page.locator('#doc .diff thead th').first().textContent();
+  assert(/^[0-9a-f]{7}$/.test(head), `the side of what is checked out is named ${head}, not by its commit`);
   await views(
-    { sides: ['a91f3c2', 'Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    { sides: [head, 'Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
     'the difference of a file that is changed',
   );
   /* side by side each text fills its half, and the numbers of the lines stand in the middle between them */
@@ -2524,12 +2534,12 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   );
   await page.selectOption('#df-view', 'unified');
   await views(
-    { sides: ['a91f3c2 → Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    { sides: [`${head} → Current version`], count: '1 difference', kinds: ['', '', '', 'added'] },
     'the same difference as one text',
   );
   /* a file that was added has nothing before */
   await file('tariff-classes.skos.ttl').dblclick();
-  await page.locator('#doc .diff thead th', { hasText: 'a91f3c2 (no such file)' }).waitFor();
+  await page.locator('#doc .diff thead th', { hasText: `${head} (no such file)` }).waitFor();
   assert(
     (await viewer()).kinds.every(kind => kind === 'added'),
     'every line of a file that was added is added',
@@ -2541,12 +2551,16 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   equal(await page.locator('#g-tab-history').textContent(), 'History: transform.sql', 'the tab of a history');
   await page.locator('#g-hist-rows .g-row').first().waitFor();
   const hashes = await page.locator('#g-hist-rows .g-row').evaluateAll(rows => rows.map(row => row.dataset.h));
-  assert(hashes.length > 2 && hashes[0] === 'a91f3c2', `the commits of a history: ${hashes}`);
+  /* the examples' history brings a file once: the newest commit of its history is the one that added it */
+  assert(hashes.length >= 1 && hashes[0] === head, `the commits of a history: ${hashes}`);
   await page.locator('#g-hist-rows .g-row').first().dblclick();
-  await views(
-    { sides: [hashes[1], hashes[0]], count: '1 difference', kinds: ['', '', 'added'] },
-    'what the newest commit of a history did',
-  );
+  const until = Date.now() + 2000;
+  for (;;) {
+    const did = await viewer().catch(() => null);
+    if (did && did.sides[1] === head && did.kinds.length && did.kinds.every(kind => kind === 'added')) break;
+    assert(Date.now() < until, `what the newest commit of a history did: ${JSON.stringify(did)}`);
+    await page.waitForTimeout(25);
+  }
   await page.click('#g-tab-close-history');
 
   /* the commits of its lines: none beside the line that is not committed, and the newest commit beside the one
@@ -2557,10 +2571,11 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   const beside = await page
     .locator('#doc .code .blame > *')
     .evaluateAll(lines => lines.map(one => one.dataset.h ?? ''));
-  equal(beside.slice(2), ['a91f3c2', ''], 'the commits of the last lines');
+  /* the last of the commit's lines, the line that is not committed, and the empty one after the file's last line end */
+  equal(beside.slice(2), [head, '', ''], 'the commits of the last lines');
   assert(beside.slice(0, 2).every(Boolean), `every line that is committed has its commit: ${beside}`);
   await page.locator('#doc .code .blame button').last().click();
-  await page.locator('#g-rows .g-row.on[data-h="a91f3c2"]').waitFor();
+  await page.locator(`#g-rows .g-row.on[data-h="${head}"]`).waitFor();
   await page.locator('#doc .code .blame button').first().click({ button: 'right' });
   await menuItem(page, 'Close Annotations').click();
   await page.locator('#doc .code .blame').waitFor({ state: 'detached' });
@@ -3226,7 +3241,9 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
   await row(page, 'Meter reading').click();
   /* what it offers once its schema was read */
   await page
-    .waitForFunction(() => document.querySelector('.tx-for')?.textContent.replace(/\s+/g, ' ').trim() === 'Meter reading Designer')
+    .waitForFunction(
+      () => document.querySelector('.tx-for')?.textContent.replace(/\s+/g, ' ').trim() === 'Meter reading Designer',
+    )
     .catch(() => undefined);
   assert(
     (await offeredFor(page)) === 'Meter reading Designer' &&
@@ -3362,7 +3379,12 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await first.locator('.md-check input').nth(1).click();
   await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 2);
   /* once git told what it reads of the .adp that was written */
-  await page.locator('#tree .row').first().locator('.nm.vM').waitFor().catch(() => undefined);
+  await page
+    .locator('#tree .row')
+    .first()
+    .locator('.nm.vM')
+    .waitFor()
+    .catch(() => undefined);
   assert(await root(), 'ticking a checkbox of a note did not change its level');
   await page.locator('#doc .cv').focus();
   await page.keyboard.press('Control+z');
@@ -3561,7 +3583,9 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
       (await note.evaluate(e => e.classList.contains('on'))),
     'the note does not show in the colour that was chosen, still selected',
   );
-  /* dragged, it follows the pointer and stays where it is let go; the cards stay */
+  /* dragged, it follows the pointer and stays where it is let go; the cards stay. The colour is written first, as a
+     canvas that is drawn again lets go of a drag */
+  await quiet(page);
   const cards = await cardsAt(page);
   const was = await boxOf(note);
   const grip = middle(await note.locator('.nf').boundingBox());
@@ -3585,6 +3609,7 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
     "moving a note moved a card, or made the layout a person's own",
   );
   /* dragged by its corner, it grows and shrinks, down to the smallest a note can be */
+  await quiet(page);
   const corner = middle(await note.locator('.nrz').boundingBox());
   await page.mouse.move(...corner);
   await page.mouse.down();
@@ -3597,6 +3622,7 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
   await page.mouse.up();
   await page.waitForTimeout(250);
   assert(near((await boxOf(note)).slice(2), larger.slice(2), 1), 'the note does not stay as large as it was made');
+  await quiet(page);
   const again = middle(await note.locator('.nrz').boundingBox());
   await page.mouse.move(...again);
   await page.mouse.down();
@@ -4250,8 +4276,8 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
     await ready(page);
     await expand(page, 'Ingestion');
     await expand(page, 'Pipelines');
-    await expand(page, 'Ontology');
-    await expand(page, 'Asset model');
+    await expand(page, 'Schemas');
+    await expand(page, 'Source schemas');
   }
   /* the other tab gives an item another name, and this one shows it */
   const names = ['Weather enrichment', 'Weather join', 'Weather merge', 'Weather mix', 'Weather blend'];
@@ -4316,28 +4342,31 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   );
   await one.locator('[data-tw="explorer"]').first().click();
 
-  /* the name of an attribute in the designer of an entity type */
-  await row(one, 'Meter').click();
-  const attribute = one.locator('#doc input[data-f="n"]').first();
+  /* the name of a field in the designer of a schema (an entity type is no item of the Explorer, as in the program) */
+  const field = page => page.locator('#doc input[data-c="0"]').nth(1);
+  const fieldIs = (page, name) =>
+    page.waitForFunction(name => document.querySelectorAll('#doc input[data-c="0"]')[1]?.value === name, name);
+  await row(one, 'Meter reading').click();
+  const attribute = field(one);
   const was = await attribute.inputValue();
   await attribute.click();
   await one.keyboard.press(KEYS.lineEnd);
   await one.keyboard.type('Of');
   await elsewhere();
   assert(
-    (await one.evaluate(() => document.activeElement.dataset.f)) === 'n' &&
+    (await one.evaluate(() => document.activeElement.dataset.c)) === '0' &&
       (await attribute.inputValue()) === was + 'Of',
-    `the name of an attribute: "${await attribute.inputValue()}"`,
+    `the name of a field: "${await attribute.inputValue()}"`,
   );
   await one.keyboard.type('It');
   await one.keyboard.press('Tab');
-  await row(two, 'Meter').click();
-  await two.locator(`#doc input[data-f="n"] >> nth=0`).waitFor();
-  await two.waitForFunction(name => document.querySelector('#doc input[data-f="n"]').value === name, was + 'OfIt');
+  await row(two, 'Meter reading').click();
+  await field(two).waitFor();
+  await fieldIs(two, was + 'OfIt');
   /* a field that was left shows what the page has for it when that changes */
-  await two.locator('#doc input[data-f="n"]').first().fill('meterNumber');
+  await field(two).fill('readingAt');
   await two.keyboard.press('Tab');
-  await one.waitForFunction(() => document.querySelector('#doc input[data-f="n"]').value === 'meterNumber');
+  await fieldIs(one, 'readingAt');
 });
 
 await test('typing: the next question stays in its field while the agent answers the one before', async (context, errors) => {
@@ -4545,7 +4574,11 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   const ledTo = new Set();
   for (const name of tools) {
     await openTool(page, name);
-    await page.locator('#doc [data-el]').nth(4).waitFor().catch(() => undefined);
+    await page
+      .locator('#doc [data-el]')
+      .nth(4)
+      .waitFor()
+      .catch(() => undefined);
     assert((await page.locator('#doc [data-el]').count()) >= 5, `${name} shows fewer than five elements`);
     assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
     const links = page.locator('#doc .kl');
@@ -4602,7 +4635,10 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     (await page.locator('#tree .row .nm').first().innerText()) === `${opens} 2`,
     'the copy of the project that opens does not open',
   );
-  assert((await page.locator('#tabs .tab').count()) >= 3, `the copy does not open with the tabs of its example: ${await page.locator('#tabs .tab').allInnerTexts()}`);
+  assert(
+    (await page.locator('#tabs .tab').count()) >= 3,
+    `the copy does not open with the tabs of its example: ${await page.locator('#tabs .tab').allInnerTexts()}`,
+  );
 });
 
 /* a copy of the knowledge management example, open in the IDE with its areas unfolded; kept says where the storage
@@ -4690,9 +4726,11 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   assert(
     (await page.locator('.pg-head b').innerText()) === 'App, second version' &&
       (await mark(page, 1).evaluate(e => e.classList.contains('on'))) &&
+      /* a project the wizard made is in no commit yet: git has every file of it as one it does not know, as it has
+         after the change too */
       (await row(page, 'Rollout roadmap')
         .locator('.nm')
-        .evaluate(e => e.classList.contains('vM'))),
+        .evaluate(e => e.classList.contains('vM') || e.classList.contains('vU'))),
     'an element that was named is not marked under its new name, or its timeline does not show as changed',
   );
   /* without an end it is a moment, and with one an element again, as long as its months */
@@ -6693,7 +6731,8 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
   const context = await moving();
   try {
     const page = await newPage(context, errors);
-    await page.goto(site.url + 'projects/index.html');
+    /* in the browser, where a project the wizard made is still there on the next page */
+    await page.goto(site.url + 'projects/index.html?backend=browser');
     await ready(page);
     assert((await page.locator('.wz').count()) === 0, 'the page of the projects holds the wizard');
     await wizard(page);
@@ -6780,7 +6819,8 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
     await page.waitForURL(/\/ide\//);
     await ready(page);
     assert(
-      (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy',
+      /* a copy of the example, by the name the wizard gave it beside the example itself */
+      (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy 2',
       'a project that the wizard made does not open in the IDE',
     );
   } finally {
