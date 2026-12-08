@@ -9,12 +9,16 @@
 
    What it knows is a state, which main.cjs sends to the page: idle, checking, none, available, downloading, ready or
    failed, with the version found and where its release is. */
+const { appendFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { app, net, shell } = require('electron');
 const { isPreview, newest } = require('./releases.cjs');
 
 const REPOSITORY = 'etalii-adp/etalii.adp.ide.plicea';
 const RELEASES = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=50`;
 const FIRST_CHECK_AFTER = 10_000;
+/* where the files of one release are downloaded from */
+const RELEASE_FILES = version => `https://github.com/${REPOSITORY}/releases/download/v${version}`;
 
 let state = { state: 'idle', current: app.getVersion() };
 let told = () => {};
@@ -41,9 +45,9 @@ function installer() {
   }
   /* every release carries latest*.yml whatever its suffix (package.json, detectUpdateChannel); a preview of the app
      looks at previews as well, and the channel setter allows a downgrade, which is taken back */
-  updater.channel = 'latest';
   updater.allowPrerelease = isPreview(app.getVersion());
   updater.allowDowngrade = false;
+  updater.logger = logger();
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
   updater.on('download-progress', progress =>
@@ -51,11 +55,41 @@ function installer() {
   );
   /* a release without the files for this app (older than the updater) is downloaded by hand */
   updater.on('update-not-available', () => set({ ...state, state: 'available', installs: false }));
+  updater.on('update-available', info => log('info', `electron-updater found ${info?.version}`));
   updater.on('update-downloaded', info => set({ ...state, state: 'ready', version: info.version ?? state.version }));
-  updater.on('error', error =>
-    set({ ...state, state: 'available', failed: `It could not be installed here: ${error?.message ?? error}` }),
-  );
+  updater.on('error', error => {
+    log('error', error);
+    set({
+      ...state,
+      state: 'available',
+      installs: false,
+      failed: `It could not be installed here: ${error?.message ?? error}`,
+    });
+  });
   return updater;
+}
+
+/* what the updater did, in updates.log of the app's data folder, so that an update that did not happen can be told */
+function log(level, ...said) {
+  try {
+    const line = said.map(one => (one instanceof Error ? (one.stack ?? one.message) : String(one))).join(' ');
+    appendFileSync(join(app.getPath('userData'), 'updates.log'), `${new Date().toISOString()} ${level} ${line}\n`);
+  } catch {
+    /* nowhere to write: the update goes on unlogged */
+  }
+}
+const logger = () => ({
+  info: (...said) => log('info', ...said),
+  warn: (...said) => log('warn', ...said),
+  error: (...said) => log('error', ...said),
+  debug: () => {},
+});
+
+/* The updater is pointed at the files of the release releases.cjs chose, rather than left to find one on GitHub
+   itself: its GitHub provider takes a prerelease only where the tag's label is the updater's channel ("latest"), so
+   it found no preview ("No published versions on GitHub"). Every release carries latest.yml and latest-linux.yml. */
+function feedOf(own, version) {
+  own.setFeedURL({ provider: 'generic', url: RELEASE_FILES(version), channel: 'latest' });
 }
 
 async function releases() {
@@ -69,6 +103,7 @@ function check() {
   checking ??= (async () => {
     /* a new version that is fetched or in place stays what is said */
     if (state.state === 'downloading' || state.state === 'ready') return;
+    const before = state;
     set({ state: 'checking' });
     try {
       const found = newest(await releases(), app.getVersion());
@@ -76,8 +111,19 @@ function check() {
       const { version, url, preview } = found;
       const own = installs() && installer();
       set({ state: own ? 'downloading' : 'available', version, url, preview, installs: !!own, checked: Date.now() });
-      if (own) await own.checkForUpdates();
+      if (!own) return;
+      try {
+        feedOf(own, version);
+        await own.checkForUpdates();
+      } catch (error) {
+        /* the new version is still there to be downloaded by hand: the dot stays, and the menu offers its release */
+        log('error', error);
+        set({ ...state, state: 'available', installs: false, failed: String(error?.message ?? error) });
+      }
     } catch (error) {
+      log('error', error);
+      /* a look that failed leaves a newer version that was found before as it was said */
+      if (before.version) return set(before);
       set({ state: 'failed', reason: String(error?.message ?? error), checked: Date.now() });
     }
   })().finally(() => {
@@ -96,8 +142,10 @@ function every(minutes) {
 /* the new version in place where it was fetched, else its release in the browser */
 function install() {
   if (state.state === 'ready' && updater) {
+    log('info', `installing ${state.version}`);
     app.isQuitting = true;
-    updater.quitAndInstall();
+    /* silent, and the new version started after it */
+    updater.quitAndInstall(true, true);
   } else if (state.url) shell.openExternal(state.url);
 }
 

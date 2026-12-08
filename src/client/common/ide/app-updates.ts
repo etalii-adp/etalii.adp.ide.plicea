@@ -22,9 +22,10 @@ export function updateSaid(state: UpdateState | undefined): string {
 }
 
 function show(state: UpdateState): void {
-  now = state;
+  /* a look under way changes nothing of what was said: a newer version found before keeps its dot meanwhile */
+  if (state.state !== 'checking') now = state;
   const gear = $maybe('#w-gear');
-  if (gear) {
+  if (gear && state.state !== 'checking') {
     const said = updateSaid(state);
     gear.classList.toggle('has-update', !!said);
     gear.title = said ? `${said}\n${GEAR_TITLE}` : GEAR_TITLE;
