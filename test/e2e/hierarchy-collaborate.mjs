@@ -183,11 +183,14 @@ await test("hierarchy: a card the guest moves on the area's canvas moves at the 
   await ana.mouse.down();
   await ana.mouse.move(box.x + 90, box.y + 70, { steps: 6 });
   await ana.mouse.up();
-  const moved = await placeOf(ana, 'Platform map');
+  /* the place is the one the host keeps, in whole pixels, which the guest is told of in turn */
   await until(
-    async () => (await placeOf(host, 'Platform map')) === moved,
+    async () => {
+      const there = await placeOf(host, 'Platform map');
+      return there !== before && there === (await placeOf(ana, 'Platform map'));
+    },
     async () =>
-      `the card is at ${await placeOf(host, 'Platform map')} at the host (${before} before), ${moved} at the guest`,
+      `the card is at ${await placeOf(host, 'Platform map')} at the host (${before} before), ${await placeOf(ana, 'Platform map')} at the guest`,
   );
 });
 
