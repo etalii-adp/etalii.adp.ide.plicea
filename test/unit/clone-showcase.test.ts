@@ -13,7 +13,7 @@ import { after, before, test } from 'node:test';
 import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
 import { AUTHOR_EMAIL, AUTHOR_NAME, BRANCH } from '../../src/client/clone-worker/published';
-import { browserRunner } from '../../src/git/browser/runner';
+import { browserGit } from '../../src/git/browser';
 import { showcase, type CloneState, type Showcase } from '../../src/client/clone-worker/showcase';
 import { portSocket, type PortSocket } from '../../src/service/backends/clone/port-socket';
 import { Wire } from '../../src/service/backends/common/wire/client';
@@ -24,7 +24,8 @@ import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
 import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/examples/window';
-import { useGitRunner } from '../../src/git/program/run';
+import { useGit } from '../../src/git/port';
+import { checked } from '../../src/git/program/answers';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { hierarchy, wait } from './support';
@@ -88,15 +89,15 @@ before(async () => {
   published = run('rev-parse', 'HEAD').trim();
   served = await relayed(source);
   const headers = { Origin: ORIGIN };
-  const run_ = browserRunner({ fs, http, address: ADDRESS, through: served.url, headers });
-  useGitRunner(run_);
+  const browser = browserGit({ fs, http, address: ADDRESS, through: served.url, headers });
+  useGit(checked(browser));
   shown = showcase({
     fs,
     http,
     address: ADDRESS,
     through: served.url,
     headers,
-    run: run_,
+    git: browser,
     dir: join(into, 'plicea'),
     settings: join(into, 'settings'),
     opens: 'examples/atlas-platform',
@@ -437,7 +438,7 @@ const settingsOf = (_: Showcase) => ({
   address: ADDRESS,
   through: served.url,
   headers: { Origin: ORIGIN },
-  run: browserRunner({ fs, http, address: ADDRESS, through: served.url, headers: { Origin: ORIGIN } }),
+  git: browserGit({ fs, http, address: ADDRESS, through: served.url, headers: { Origin: ORIGIN } }),
   dir: join(into, 'plicea'),
   settings: join(into, 'settings'),
   opens: 'examples/atlas-platform',

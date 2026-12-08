@@ -18,7 +18,7 @@ import { ignored, log } from '../../log';
 import { execFile } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { Refused } from '../../storage/backend';
-import { gitCommand, NO_GIT, onGitChanged, tooOld } from './executable';
+import { gitCommand, NO_GIT } from './executable';
 import { addressRefusal, remoteNameRefusal } from '../../storage/remotes';
 
 /* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
@@ -385,7 +385,7 @@ const starts: Record<string, number> = {};
 /* how many times git itself was started for each row since the program began: a start is what a read of git costs,
    on Windows above all, and a test counts them */
 export const gitStarts = (): Readonly<Record<string, number>> => starts;
-/* The showcase's tokens (etalii.adp spec 106, FR-020): where a runner pushes for a visitor, the token given with a push
+/* The showcase's tokens (etalii.adp spec 106, FR-020): where the browser's git pushes for a visitor, the token given with a push
    is lent to it for that push, and it forgets the ones it keeps on "Forget Credentials". git itself is never handed
    one: the program's credentials are the person's own, with git's credential helper. */
 export interface PushCredentials {
@@ -411,15 +411,17 @@ export function runGit<N extends GitRow>(
   name: N,
   ...values: Parameters<(typeof TABLE)[N]>
 ): Promise<Ran> {
-  return runWith(runner, within, name, values);
+  return tracked(name, values, row => (runner ? runner(within, name, values) : execute(within, row)));
 }
-/* the same, by a runner that is named: the one that was handed in, git itself where it is none */
-export function runWith<N extends GitRow>(
-  by: GitRunner | undefined,
-  within: string,
+/* every question of the table, by its name */
+export const ROWS = Object.keys(TABLE) as GitRow[];
+/* What every answer to a question goes through, whoever gives it: a question that is not in the table is refused, as
+   is a value that is not what its row takes, and the question is counted and timed. */
+export function tracked<N extends GitRow, T>(
   name: N,
   values: Parameters<(typeof TABLE)[N]>,
-): Promise<Ran> {
+  answer: (row: Row) => Promise<T>,
+): Promise<T> {
   if (!Object.hasOwn(TABLE, name)) return Promise.reject(invalid('git is not asked that here.'));
   let row: Row;
   try {
@@ -427,11 +429,11 @@ export function runWith<N extends GitRow>(
   } catch (error) {
     return Promise.reject(error);
   }
-  /* a row a runner answers counts as a start as well: in the showcase's worker, every row is answered so */
+  /* a question another than git answers counts as a start as well: in the showcase's worker, every one is answered so */
   starts[name] = (starts[name] ?? 0) + 1;
   const began = Date.now();
   if (!row.reads) writes.begun++;
-  return (by ? by(within, name, values) : execute(within, row)).finally(() => {
+  return answer(row).finally(() => {
     if (!row.reads) writes.ended++;
     gitTrace?.(`git ${name} ${Date.now() - began} ms`);
   });
@@ -504,23 +506,4 @@ export function changing<T>(repository: string, change: () => Promise<T>): Promi
     if (turns.get(repository) === settled) turns.delete(repository);
   });
   return turn;
-}
-
-/* ---- which git --------------------------------------------------------------------------------------------------- */
-
-let asked: { at: number; why: Promise<string> } | undefined;
-/* a git that is run from now on is asked anew */
-onGitChanged(() => {
-  asked = undefined;
-});
-/* Why git cannot be asked, in words for the git views; empty where it can. It is looked at again after a minute, so
-   that a git that was installed meanwhile is found without starting the program again. */
-export function gitMissing(now = Date.now()): Promise<string> {
-  if (asked && now - asked.at < 60_000) return asked.why;
-  const why = runGit(process.cwd(), 'version').then(
-    ran => tooOld(ran.out),
-    (error: unknown) => (error instanceof GitRefused ? error.words : String(error)),
-  );
-  asked = { at: now, why };
-  return why;
 }

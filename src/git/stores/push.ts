@@ -47,7 +47,7 @@ export function servePush(context: GitContext): void {
         await byGit(() => addRemote(opened.git.repository, define.name, define.address));
         await opened.git.settled();
       }
-      /* the showcase's token for this push (FR-020): lent to the runner that pushes for a visitor, never to git */
+      /* the showcase's token for this push (FR-020): lent to the browser's git that pushes for a visitor, never to git */
       const lending = pushCredentials();
       if (lending && request.credential) {
         const state = await now(opened);

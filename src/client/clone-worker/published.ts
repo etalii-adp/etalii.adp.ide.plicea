@@ -9,12 +9,12 @@
    - differs: a replay met a conflict, so the visitor's branch stays exactly as it was and the record says so, until a
      later replay succeeds or the visitor starts over.
 
-   git's work is done by the browser runner's own rows (cherry-pick, reset, patch and apply), so the replay is what the
+   git's work is done by the browser's git (cherry-pick, reset, patch and apply), so the replay is what the
    program would do with git; only the clone and the fetch by a commit's id are isomorphic-git's calls of their own. */
 import { ignored } from '../../log';
 import git from 'isomorphic-git';
-import type { GitRow, GitRunner } from '../../git/program/run';
-import type { RunnerFs, RunnerSettings } from '../../git/browser/runner';
+import type { Git } from '../../git/port';
+import type { BrowserGitSettings, RunnerFs } from '../../git/browser';
 
 /** The visitor's branch (data-model.md). */
 export const BRANCH = 'showcase';
@@ -45,14 +45,14 @@ export interface Published {
       rm(path: string, options?: { recursive?: boolean; force?: boolean }): Promise<void>;
     };
   };
-  http: NonNullable<RunnerSettings['http']>;
+  http: NonNullable<BrowserGitSettings['http']>;
   /** the repository's address, which the clone's `origin` names */
   address: string;
   /** the relay that reaches it */
   through: string;
   headers?: Record<string, string>;
-  /** the browser runner on the same file system */
-  run: GitRunner;
+  /** the browser's git on the same file system */
+  git: Git;
   /** the folder of the clone */
   dir: string;
   /** the file of the record */
@@ -81,7 +81,6 @@ async function keep(p: Published, record: CloneRecord): Promise<CloneRecord> {
 }
 
 const at = (p: Published) => ({ fs: p.fs as never, dir: p.dir, http: p.http, url: p.through, headers: p.headers });
-const row = (p: Published, name: GitRow, ...values: unknown[]) => p.run(p.dir, name, values);
 
 /** Brings the clone to `commit`, the version the page was published from. */
 export async function bringUp(p: Published, commit: string): Promise<{ outcome: Outcome; record: CloneRecord }> {
@@ -144,24 +143,24 @@ async function replayOn(
   const mine = await visitorsCommits(p, record.published);
   /* what was not committed, set aside as a patch, as the program's shelf does */
   const changed = await uncommitted(p);
-  const patch = changed.length ? (await row(p, 'patch', changed)).out : '';
+  const patch = changed.length ? await p.git.patch(p.dir, changed) : undefined;
   const patchFile = `${p.record}.patch`;
-  if (patch) await p.fs.promises.writeFile(patchFile, patch);
+  if (patch?.length) await p.fs.promises.writeFile(patchFile, patch);
   const putBack = async () => {
-    if (!patch) return;
-    await row(p, 'apply', patchFile).catch(ignored('client/clone-worker/published'));
+    if (!patch?.length) return;
+    await p.git.apply(p.dir, patchFile).catch(ignored('client/clone-worker/published'));
     await p.fs.promises.rm(patchFile, { force: true });
   };
-  await row(p, 'reset', 'hard', head);
-  await row(p, 'switchDetached', commit);
+  await p.git.reset(p.dir, 'hard', head);
+  await p.git.switchDetached(p.dir, commit);
   for (const oid of mine) {
     try {
-      await row(p, 'cherryPick', oid);
+      await p.git.cherryPick(p.dir, oid);
     } catch {
       /* a conflict: everything goes back as it was, and the record says the visitor's work differs */
-      await row(p, 'cherryPickGoing', 'abort').catch(ignored('client/clone-worker/published'));
-      await row(p, 'switch', BRANCH);
-      await row(p, 'reset', 'hard', head);
+      await p.git.cherryPickGoing(p.dir, 'abort').catch(ignored('client/clone-worker/published'));
+      await p.git.switch(p.dir, BRANCH);
+      await p.git.reset(p.dir, 'hard', head);
       await putBack();
       return { outcome: 'differs', record: await keep(p, { ...record, differs: true }) };
     }
