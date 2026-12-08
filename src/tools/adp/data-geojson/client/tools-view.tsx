@@ -13,7 +13,7 @@ import {
   type Shown,
 } from '../../../../client/common/tool/kit';
 import { GEOMETRY, nameOf, propertiesOf } from './tools-geo';
-import { MapPlane, type MapAt } from './tools-map';
+import { MapPlane, type MapAt, type MapTogether } from './tools-map';
 import { addDrawn, DRAW_WAYS, erase, isDrawing, reshape } from './tools-draw';
 import type { BaseLayer } from './tools-bases';
 
@@ -38,6 +38,9 @@ export const GeoData = ({
   showMap,
   base,
   chooseBase,
+  together,
+  menu,
+  shared,
   up,
 }: Shown<GeoDocument> & {
   colour: string;
@@ -45,6 +48,10 @@ export const GeoData = ({
   showMap: () => void;
   base: BaseLayer;
   chooseBase: (x: number, y: number) => void;
+  together?: MapTogether;
+  menu?: (x: number, y: number) => void;
+  /* whether the data is shared with others now (spec 102) */
+  shared?: boolean;
 }): VNode => {
   const mode = shows === 'map' ? 'map' : 'table';
   const [search, find] = useState('');
@@ -141,6 +148,8 @@ export const GeoData = ({
             pick={pick}
             base={base}
             chooseBase={chooseBase}
+            together={together}
+            menu={menu}
             several
             edit={
               locked
@@ -151,7 +160,7 @@ export const GeoData = ({
                     draw: geometry => {
                       let made = '';
                       void change(
-                        doc => void (made = `f.${addDrawn(doc, geometry)}`),
+                        doc => void (made = `f.${addDrawn(doc, geometry, shared)}`),
                         () => made,
                       );
                     },

@@ -4,7 +4,7 @@
    The map view draws its layers with it, and GeoJSON data its features. Where features can be changed, the ways of the
    Toolbox draw new ones on it, and move and reshape the one that is selected (tools-draw.ts). */
 import type { ComponentChildren, VNode } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GeoFeature, Geometry, Position } from '../tools-document';
 import { boxOf, fit, namedAt, nameOf, standInsFor, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './tools-geo';
 import {
@@ -17,7 +17,12 @@ import {
   toggled,
   ZoomBar,
   ico,
+  PointerMark,
+  PresenceRow,
+  SelectionFrame,
   type DeepReadonly,
+  type Doing,
+  type Presence,
 } from '../../../../client/common/tool/kit';
 import { BASES, type BaseLayer } from './tools-bases';
 import {
@@ -85,6 +90,20 @@ export interface MapEdit {
   reshape: (element: string, geometry: Geometry) => void;
   erase: (element: string) => void;
 }
+/* What a map that is shared with others (spec 102) draws of them and tells them: what they do, which it draws as
+   their pointers, the frames of what they selected and the row of who takes part, what this page does, with a place as
+   its longitude (x) and latitude (y), and whom it follows. */
+export interface MapTogether {
+  presence(): Presence | null;
+  watch(changed: () => void): () => void;
+  report(what: Doing): void;
+  follow(id: string | null): void;
+}
+/* how high the line is that says whose the tiles are */
+const CREDIT = 20;
+/* the most an id of what is selected may be, as the protocol carries it */
+const MOST_ID = 64;
+
 /* how near, in pixels, a click is to a place of a drawing to be that place again */
 const NEAR = 8;
 /* the click that follows letting go is not one on what is under the pointer */
@@ -103,7 +122,8 @@ const swallowClick = (): void => {
    in as children is drawn over the map, as the box of the layers is; clear is how wide that is at the right of the
    map, which a map that shows everything keeps free. edit is what changes the features, where they can be; several
    says that Shift-click selects more than one. base is the base layer it is drawn over, and chooseBase, where another
-   can be chosen, shows the choice at a point of the page. */
+   can be chosen, shows the choice at a point of the page. together is what the map draws and tells of the others while
+   it is shared, and menu opens its context menu at a point of the page. */
 export const MapPlane = ({
   layers,
   where,
@@ -115,6 +135,8 @@ export const MapPlane = ({
   several = false,
   base = BASES[0],
   chooseBase,
+  together,
+  menu,
   children,
 }: {
   layers: readonly DrawnLayer[];
@@ -127,6 +149,8 @@ export const MapPlane = ({
   several?: boolean;
   base?: BaseLayer;
   chooseBase?: (x: number, y: number) => void;
+  together?: MapTogether;
+  menu?: (x: number, y: number) => void;
   children?: ComponentChildren;
 }): VNode => {
   /* the closest a map comes: as close as its base layer has tiles */
@@ -451,6 +475,45 @@ export const MapPlane = ({
       </>
     );
   };
+  /* While it is shared: where this page looks and what it selected are told the others, and a page that follows another
+     goes where that one looks. */
+  const [, again] = useState(0);
+  const watched = !!together;
+  useEffect(() => together?.watch(() => again(times => times + 1)), [watched]);
+  const shared = together?.presence() ?? null;
+  const looks = shown ? `${shown.at[0]},${shown.at[1]},${shown.zoom}` : '';
+  useEffect(() => {
+    if (shared && shown) together?.report({ view: { x: shown.at[0], y: shown.at[1], zoom: shown.zoom } });
+  }, [looks, !!shared]);
+  const selected = ids.filter(id => id.length <= MOST_ID).join('\n');
+  useEffect(() => {
+    if (shared) together?.report({ selection: selected ? selected.split('\n') : [] });
+  }, [selected, !!shared]);
+  const followed = shared?.following?.view;
+  useEffect(() => {
+    if (followed) move({ at: [followed.x, followed.y], zoom: followed.zoom });
+  }, [followed?.x, followed?.y, followed?.zoom]);
+  /* the box, in the room of the map, of what another selected */
+  const boxOfElement = (element: string): { x: number; y: number; width: number; height: number } | null => {
+    for (const layer of layers)
+      for (const feature of layer.features) {
+        if (`${layer.key}.${feature.id}` !== element) continue;
+        const { geometry } = feature;
+        const places =
+          geometry.type === 'Point'
+            ? [geometry.coordinates]
+            : geometry.type === 'LineString'
+              ? geometry.coordinates
+              : geometry.coordinates.flat();
+        const points = places.map(point);
+        if (!points.length) return null;
+        const xs = points.map(one => one.x);
+        const ys = points.map(one => one.y);
+        const [x, y] = [Math.min(...xs), Math.min(...ys)];
+        return { x: x - 4, y: y - 4, width: Math.max(...xs) - x + 8, height: Math.max(...ys) - y + 8 };
+      }
+    return null;
+  };
   /* the first layer is drawn last, over the others */
   const drawn = [...layers].reverse();
   return (
@@ -460,6 +523,18 @@ export const MapPlane = ({
       tabIndex={edit ? 0 : undefined}
       onPointerMove={event => {
         if (sketch.length) hover(placeOf(event));
+        if (shared && shown) {
+          const [x, y] = placeOf(event);
+          together?.report({ pointer: { x, y } });
+        }
+      }}
+      onPointerLeave={() => {
+        if (shared) together?.report({ pointer: null });
+      }}
+      onContextMenu={event => {
+        if (!menu || (event.target as Element).closest('.gm-over')) return;
+        event.preventDefault();
+        menu(event.clientX, event.clientY);
       }}
       onWheel={event => {
         event.preventDefault();
@@ -479,9 +554,11 @@ export const MapPlane = ({
       {shown && size ? (
         <div
           class="gm-move"
-          onPointerDown={event =>
-            drag(event, (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }))
-          }
+          onPointerDown={event => {
+            /* a page that moves its map itself follows no one */
+            if (shared?.following && !event.button) together?.follow(null);
+            drag(event, (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }));
+          }}
           onClick={event => {
             if (drawing) drawAt(event);
           }}
@@ -566,6 +643,23 @@ export const MapPlane = ({
             }),
           )}
           {shaped ? handles(shaped.element, shaped.feature) : ''}
+          {shared?.others.length ? (
+            <svg class="gm-others" width={size.width} height={size.height}>
+              {shared.others.flatMap(who =>
+                who.selection.flatMap(element => {
+                  const box = boxOfElement(element);
+                  return box ? [<SelectionFrame key={`${who.id}:${element}`} who={who} box={box} k={1} />] : [];
+                }),
+              )}
+              {shared.others.map(who =>
+                who.pointer ? (
+                  <PointerMark key={who.id} who={{ ...who, pointer: point([who.pointer.x, who.pointer.y]) }} k={1} />
+                ) : null,
+              )}
+            </svg>
+          ) : (
+            ''
+          )}
         </div>
       ) : (
         ''
@@ -607,6 +701,12 @@ export const MapPlane = ({
           ''
         )}
       </div>
+      {/* the row of who takes part stands over whose the tiles are */}
+      {shared ? (
+        <PresenceRow presence={shared} follow={id => together?.follow(id)} lift={base.credit ? CREDIT : 0} />
+      ) : (
+        ''
+      )}
     </div>
   );
 };

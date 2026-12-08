@@ -39,7 +39,8 @@
     transition: none;
   }
 }
-.gm-shapes {
+.gm-shapes,
+.gm-others {
   position: absolute;
   left: 0;
   top: 0;
@@ -289,4 +290,9 @@
 /* a base layer that is drawn in its own colours, as a topographic map, keeps them */
 .gm-tiles.gm-own {
   filter: none;
+}
+
+/* the pointers of the others and the frames of what they selected, while the map is shared, over its features */
+.gm-others {
+  z-index: 3;
 }
