@@ -184,6 +184,29 @@ export const lastLayout = {
   },
 };
 
+/* How a person looks at an item in this browser, which a tool keeps here and nowhere else, as the filter of a prompt
+   queue (etalii.adp spec 111, FR-037): under a name the tool makes of the item's id, as plain data. Nothing, null or
+   storage that is off is no look. */
+const LOOKS = `${KEPT_UNDER}look-`;
+export const looks = {
+  get(name: string): unknown {
+    try {
+      return JSON.parse(area('localStorage')?.getItem(LOOKS + name) ?? 'null') as unknown;
+    } catch {
+      return null;
+    }
+  },
+  set(name: string, look: unknown): void {
+    try {
+      if (look === null || look === undefined) area('localStorage')?.removeItem(LOOKS + name);
+      else area('localStorage')?.setItem(LOOKS + name, JSON.stringify(look));
+    } catch (error) {
+      /* storage is off: the look lasts as long as the page */
+      log.debug('storage/local', 'An error was let go', error);
+    }
+  },
+};
+
 /* The version of the desktop app the person put off, and until when (app-updates.ts): a day with "Remind Me Later",
    for good with "Skip This Update". It is kept in this browser, so that the app's next start keeps it out of sight
    too; a newer version shows at once. */

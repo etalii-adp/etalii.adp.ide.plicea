@@ -232,7 +232,7 @@ export const Selected = ({
   rows: readonly string[];
   clear: () => void;
 }): VNode => (
-  <div class="km-line km-selected" role="toolbar" aria-label="The rows that are selected">
+  <div class="fb-line km-selected" role="toolbar" aria-label="The rows that are selected">
     <b id="km-count">
       {rows.length} {rows.length === 1 ? 'row' : 'rows'} selected
     </b>

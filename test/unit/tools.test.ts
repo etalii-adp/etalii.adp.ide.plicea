@@ -159,6 +159,7 @@ const OWN = [
   'tools-map.tsx',
   'tools-feature.ts',
   'tools-filter.ts',
+  'tools-queue.ts',
   'tools-layers.ts',
   'tools-reads.ts',
   'tools-language.ts',

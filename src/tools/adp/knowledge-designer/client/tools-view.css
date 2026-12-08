@@ -59,14 +59,14 @@
 .km-sheet th.tof {
   box-shadow: inset 2px 0 0 var(--accent);
 }
-.km-line.to {
+.fb-line.to {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
-.km-line.tof {
+.fb-line.tof {
   box-shadow: inset 0 2px 0 var(--accent);
 }
 .km-view.drag,
-.km-line.drag,
+.fb-line.drag,
 .km-sheet th.drag {
   opacity: 0.5;
 }
@@ -90,7 +90,7 @@
 .km-sheet tbody tr.km-landing td {
   background: linear-gradient(var(--sel), var(--sel)), var(--editor);
 }
-.km-line.km-lifted,
+.fb-line.km-lifted,
 .km-view.km-lifted {
   background: var(--editor);
 }
@@ -135,89 +135,14 @@
   pointer-events: none;
   white-space: nowrap;
 }
-/* what the view that shows is kept to and sorted by */
-.km-views .chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 4px;
-}
-.km-views .chip .i {
-  width: 13px;
-  height: 13px;
-}
-/* an item of the bar: what it says opens its editor, and its × takes it away */
-.km-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-}
-.km-item:hover {
-  color: var(--fg);
-}
-.km-views .chip .km-x {
-  width: 16px;
-  height: 16px;
-}
-.km-views .chip .km-x .i {
-  width: 10px;
-  height: 10px;
-}
-.km-views .find {
-  width: 180px;
-}
-/* the editor of a view, under the bar: a panel of the sheet, with a line for each thing it lists */
-.km-editor {
-  flex: none;
-  max-height: 50%;
-  overflow: auto;
-  padding: 4px 10px 8px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-}
-.km-list,
-.km-conds {
+.km-list {
   display: flex;
   flex-direction: column;
   max-width: 720px;
 }
-/* a group of conditions stands in from the list it is in */
-.km-conds.nested {
-  margin: 2px 0 2px 12px;
-  padding-left: 10px;
-  border-left: 2px solid var(--line);
-}
-.km-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  white-space: nowrap;
-}
 .km-editor-h b {
   color: var(--fg);
   font-weight: 600;
-}
-.km-line .in {
-  height: 24px;
-}
-.km-line select.in {
-  padding: 0 4px;
-}
-.km-line .in.num {
-  width: 90px;
-  text-align: right;
-}
-.km-line .i {
-  width: 13px;
-  height: 13px;
-  flex: none;
-}
-.km-line .lnk:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 .km-what {
   display: inline-flex;

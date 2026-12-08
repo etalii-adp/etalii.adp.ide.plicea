@@ -69,7 +69,8 @@
           "adp/application-project",
           "adp/platform-data-store",
           "adp/platform-channel",
-          "adp/platform-service"
+          "adp/platform-service",
+          "adp/ai-prompt-queue"
         ]
       }
     }
