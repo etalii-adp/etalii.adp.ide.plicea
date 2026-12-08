@@ -89,10 +89,10 @@ await test('the four links of the example show what they lead to, as the showcas
       `The project lacks ${JSON.stringify(missing)} and has ${JSON.stringify(more)} beside the showcase.`,
     );
     equal(found, expected, 'the order of the items');
-    /* the showcase has one repository, and its git views say nothing of another */
+    /* the showcase's git views know its links as the program's do, so its log is filtered by repository as well (etalii.adp spec 109) */
     equal(
       [await showcase.locator('#g-fb').count(), await showcase.locator('#g-fr').count()],
-      [1, 0],
+      [1, await page.locator('#g-fr').count()],
       'the filters of the log of the showcase: of the branch, and of the repository',
     );
 
