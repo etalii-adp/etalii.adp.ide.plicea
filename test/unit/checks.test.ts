@@ -197,6 +197,28 @@ test('a tool provides the form of its documents in the disk folder of its backen
   );
 });
 
+test('a call of the storage contract is answered by the program alone', () => {
+  const answered = (file: string) =>
+    find(file, 'server.on(Solution.method.rename, request => rename(request));').filter(found =>
+      /one server answers the storage contract/.test(found),
+    );
+  for (const file of [
+    'src/service/backends/slow/index.ts',
+    'src/service/backends/guest/wire.ts',
+    'src/service/common/core.ts',
+    'src/client/worker/showcase.ts',
+    'src/client/ide/part.ts',
+  ])
+    assert.equal(answered(file).length, 1, file);
+  /* the program's stores, its example parts and its Git store answer */
+  for (const file of [
+    'src/service/workspace/stores/solution.ts',
+    'src/service/workspace/example/agent.ts',
+    'src/git/stores/branches.ts',
+  ])
+    assert.equal(answered(file).length, 0, file);
+});
+
 test('no page imports from the program, wherever the page is and however it imports', () => {
   for (const [file, named] of [
     ['src/client/ide/part.ts', '../../service/workspace/accounts'],

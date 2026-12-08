@@ -175,6 +175,11 @@ const PROGRAM_GIT = [git + 'program', git + 'stores', git + 'browser', git + 'po
 const EXAMPLE_ARCHIVE = ['src/service/examples-archive.ts', 'src/service/examples-history.ts'];
 const programs = [program, ...PROGRAM_GIT, ...EXAMPLE_ARCHIVE];
 const isProgram = file => programs.some(folder => file === folder || file.startsWith(folder + '/'));
+/* One server answers the storage contract (etalii.adp spec 109, FR-026, contracts/backends.md): a call of it is
+   answered where the program registers it, in the program's stores and its Git store, and nowhere else. A backend
+   carries calls there; it answers none itself. */
+const ANSWERS = /\.on\(\s*([A-Z]\w*)\.method\.(\w+)/g;
+const answersCalls = file => file.startsWith(program + '/') || file.startsWith(git + 'stores/');
 
 /* The administration portal is drawn by what the user portal is drawn by (spec 101, SC-008): what both use is in a
    common folder, and the portal's own folder holds what is its own. So nothing there imports from a page of the user
@@ -359,6 +364,11 @@ export function findingsIn(file, source, names) {
         found.push(
           `${file}:${lineOf(text, m.index)}: the form of a project on disk imports ${m[1] ?? m[2]}; it knows neither Node nor a page`,
         );
+  if (file.startsWith('src/') && !answersCalls(file))
+    for (const m of text.matchAll(ANSWERS))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: ${m[1]}.${m[2]} is answered here; one server answers the storage contract, the program's (src/service/workspace/)`,
+      );
   if (file.endsWith('.ts') && !behind(file))
     for (const m of text.matchAll(DRAWN))
       found.push(`${file}:${lineOf(text, m.index)}: a script sets ${m[1]}; what it draws belongs in its template file`);
