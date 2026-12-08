@@ -290,8 +290,10 @@ export class SolutionStore {
     return search;
   }
 
-  async add(parent: Item, kind: string): Promise<Added> {
-    const added = await this.call(Solution.method.add, { parentId: parent.id, kind });
+  /* a new item of a kind as the last of a level; or, where a folder is named, one made of that plain folder of the
+     level, which keeps its name and its files */
+  async add(parent: Item, kind: string, folder = ''): Promise<Added> {
+    const added = await this.call(Solution.method.add, { parentId: parent.id, kind, folder });
     return { item: await this.need(added.itemId), message: added.message };
   }
   rename(item: Item, name: string): Promise<Done> {
