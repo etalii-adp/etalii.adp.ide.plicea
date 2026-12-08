@@ -60,7 +60,7 @@ export const STAGES: Readonly<Record<Stage, string>> = {
   done: 'Done',
 };
 
-export { rootOf } from '../shared';
+export { rootOf } from '../tools-document';
 
 const FEATURE = /^(\d+)-(.+)$/;
 const NAMED: Readonly<Record<string, Tab>> = {

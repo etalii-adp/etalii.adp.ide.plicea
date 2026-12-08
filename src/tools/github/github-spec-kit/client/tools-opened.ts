@@ -7,7 +7,7 @@ import { capability, host } from '../../../../client/common/tool/host';
 import { draw, type Item, type Tool } from '../../../../client/common/tool/kit';
 import type { SpecKitDocument } from '../tools-document';
 import { ticked } from './tools-tasks';
-import { sharedOfText, sharedText, type SharedSpecKit } from '../shared';
+import { sharedOfText, sharedText, type SharedSpecKit } from '../tools-document';
 import { NO_LOOK, SpecKitView, type Look, type Read, type Together } from './tools-view.tsx';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a

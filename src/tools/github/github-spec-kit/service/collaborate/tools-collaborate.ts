@@ -8,7 +8,7 @@ import type { SharedForm } from '../../../../../storage/collaborate/forms';
 import { jsonForm } from '../../../../../storage/collaborate/json-form';
 import type { Lines, Shared } from '../../../../../storage/collaborate/patch';
 import { mergedText } from '../../../../../storage/collaborate/text';
-import { isShared, projectFiles, rootOf, sharedOfText, sharedText, type SharedSpecKit } from '../../shared';
+import { isShared, projectFiles, rootOf, sharedOfText, sharedText, type SharedSpecKit } from '../../tools-document';
 
 /* the item's own text, or a file of its project by its path; null is a file whose text is not shared */
 interface Part {
