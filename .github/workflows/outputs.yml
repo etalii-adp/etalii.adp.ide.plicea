@@ -2,7 +2,9 @@
 # - hostable: the program of a real workspace as one file with the pages inside it, its README and a Dockerfile, as a
 #   .zip and a .tar.gz (hosting/), started from its own folder and in a container before it is kept;
 # - desktop: that program in a window of its own, an Electron app (desktop/) with an installer for Windows (NSIS), a disk
-#   image for macOS (Apple silicon and Intel) and an AppImage and a .tar.gz for Linux, each started once before it is kept.
+#   image for macOS (Apple silicon and Intel) and an AppImage and a .tar.gz for Linux, each started once before it is kept;
+# - service: that program as one executable for Windows, with Node.js inside it (hosting/service-exe.mjs), which winget
+#   installs as the command plicea-service (winget.yml), started once before it is kept.
 # Build runs it on every pull request and every change to develop, where the downloads are artifacts of the run;
 # Release runs it on a vX.Y.Z tag and attaches them to the GitHub release of that tag.
 name: Outputs
@@ -83,6 +85,47 @@ jobs:
             out/plicea-*.tar.gz
           if-no-files-found: error
 
+  service:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      PLICEA_VERSION: ${{ needs.version.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # Node.js 25.5 or newer builds a single executable from a module (--build-sea), and the executable carries it
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - run: npm ci
+      - name: Build the pages and the program
+        run: npm run build
+      - name: Make the program one executable
+        run: node hosting/service-exe.mjs "$VERSION"
+      - name: Start the executable once
+        run: node test/hosting/smoke.mjs --exe "out/plicea-service-$VERSION-win-x64.exe" "$VERSION"
+      # the manifests winget.yml submits for a release, written for this executable and checked by winget where the
+      # runner has it
+      - name: Write and check the winget manifests
+        shell: pwsh
+        run: |
+          $folder = node winget.mjs service $env:VERSION "out/plicea-service-$env:VERSION-win-x64.exe" "$env:RUNNER_TEMP/winget"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest $folder
+            exit $LASTEXITCODE
+          }
+          Write-Output "winget is not on this runner"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plicea-service-windows
+          path: out/plicea-service-*.exe
+          if-no-files-found: error
+
   desktop:
     name: desktop (${{ matrix.os }})
     needs: version
@@ -138,6 +181,19 @@ jobs:
           else
             node test/desktop/smoke.mjs "${{ steps.files.outputs.app }}"
           fi
+      # the manifests winget.yml submits for a release, written for this installer and checked by winget where the
+      # runner has it, so a change that breaks them is seen before a release
+      - name: Write and check the winget manifests
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          $folder = node winget.mjs desktop $env:VERSION (Get-Item desktop/out/Plicea-*.exe).FullName "$env:RUNNER_TEMP/winget"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest $folder
+            exit $LASTEXITCODE
+          }
+          Write-Output "winget is not on this runner"
       - uses: actions/upload-artifact@v7
         with:
           name: plicea-desktop-${{ matrix.os }}
