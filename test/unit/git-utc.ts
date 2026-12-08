@@ -1,5 +1,5 @@
 /* How the git of this computer ends a time in UTC in `%aI`: git 2.43 prints "+00:00", git 2.56 prints "Z". The
-   browser runner is told the same, so that its rows can be compared with git's word for word. */
+   browser's git is told the same, so that its answers can be compared with git's. */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

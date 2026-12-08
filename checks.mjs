@@ -31,6 +31,9 @@ const service = 'src/service/';
    the differences and merges of texts all of them and the pages share (diff/), which holds nothing of where it runs */
 const git = 'src/git/';
 const gitDiff = git + 'diff/';
+const GIT_BROWSER = git + 'browser/';
+/* where a row of git is run and what it wrote is read */
+const GIT_READ = new Set([git + 'program/run.ts', git + 'program/answers.ts']);
 const behind = file =>
   file.startsWith(storage) || file.startsWith(service) || file.startsWith(git) || isBackendTool(file);
 const example = 'src/service/backends/_example/';
@@ -313,14 +316,45 @@ export function findingsIn(file, source, names) {
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}; pages read through storage/index`);
     }
   }
-  /* what git writes is read in the folders of git alone: a row of the table is run there, and whoever is elsewhere is
-     handed what it said as what it is (src/git/program/repository.ts) */
-  if (!file.startsWith(git))
-    for (const m of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s+'[^']*git\/program\/run'/g))
-      if (/\brunGit\b/.test(m[1]))
+  /* What git writes is read in two files alone (etalii.adp spec 109, contracts/git-questions.md): a row of the table is
+     run and its text read in src/git/program/run.ts and answers.ts, and whoever is elsewhere asks a question of the
+     port and is handed what it is. */
+  if (!GIT_READ.has(file))
+    for (const m of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s+'([^']*)'/g)) {
+      const reached = m[2].startsWith('.') ? posix.join(posix.dirname(file), m[2]).replace(/\.ts$/, '') : m[2];
+      if (!GIT_READ.has(reached + '.ts')) continue;
+      const read = m[1].split(',').map(
+        name =>
+          name
+            .replace(/^\s*type\s+/, '')
+            .trim()
+            .split(/\s+as\s+/)[0],
+      );
+      const wrong = read.find(name => name === 'runGit' || name === 'Ran' || /^parse[A-Z]/.test(name));
+      if (wrong)
         found.push(
-          `${file}:${lineOf(text, m.index)}: git is run outside ${git}; a row is run and read in ${git}program/, which hands on what it said`,
+          `${file}:${lineOf(text, m.index)}: ${wrong} is imported outside ${git}program/run.ts and answers.ts; git is asked through the port (${git}port.ts), which hands on what it said as what it is`,
         );
+    }
+  /* isomorphic-git answers in the browser's git alone, and in the worker that clones for it */
+  if (!file.startsWith(GIT_BROWSER) && !file.startsWith(CLONE_WORKER) && !file.startsWith(RELAY))
+    for (const m of text.matchAll(/from\s+'isomorphic-git(?:\/[^']*)?'/g))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: isomorphic-git is imported outside ${GIT_BROWSER} and the worker of the clone`,
+      );
+  /* the browser's git knows the program's git by its types and its refusal alone: it runs nothing and reads no text */
+  if (file.startsWith(GIT_BROWSER))
+    for (const m of text.matchAll(/import\s*(type\s*)?\{([^}]*)\}\s*from\s+'\.\.\/program\/[^']*'/g)) {
+      if (m[1]) continue;
+      const wrong = m[2]
+        .split(',')
+        .map(name => name.trim())
+        .find(name => name && !name.startsWith('type ') && name !== 'GitRefused');
+      if (wrong)
+        found.push(
+          `${file}:${lineOf(text, m.index)}: the browser's git imports ${wrong} of the program's git; it may know its types and GitRefused`,
+        );
+    }
   if (isForm(file) || file === DISK_CONTRACT + '.ts')
     for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))
       if (!formMay(file, m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))

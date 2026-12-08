@@ -1,5 +1,5 @@
-/* `node:child_process` in the worker of the showcase: nothing is started there. git's rows are answered by the browser
-   runner (useGitRunner), so this is reached only by a mistake, which says so. */
+/* `node:child_process` in the worker of the showcase: nothing is started there. git's questions are answered by the
+   browser's git (useGit), so this is reached only by a mistake, which says so. */
 const none = (): never => {
   throw new Error('The showcase starts no program.');
 };
