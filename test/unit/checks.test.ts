@@ -479,3 +479,17 @@ test('a page reaches what is behind the storage only through the gatherers of th
   assert.equal(find('src/service/backends/hosted/web-socket.ts', 'const socket = new WebSocket(address);').length, 0);
   assert.ok(find(page, 'const socket = new WebSocket(address);').length >= 1);
 });
+
+test('git is run and read in the folders of git alone', () => {
+  const runs = "import { changing, runGit } from '../../git/program/run';\nawait runGit(folder, 'refs');";
+  const asked = find('src/service/workspace/links.ts', runs);
+  assert.equal(asked.length, 1);
+  assert.match(asked[0], /^src\/service\/workspace\/links\.ts:1: git is run outside src\/git\//);
+  /* the folders of git run it, and whoever is elsewhere may wait for a change of a repository and read a refusal */
+  assert.equal(find('src/git/program/repository.ts', "import { runGit } from './run';").length, 0);
+  assert.equal(find('src/git/stores/steps.ts', "import { runGit } from '../program/run';").length, 0);
+  assert.equal(
+    find('src/service/workspace/links.ts', "import { changing, GitRefused } from '../../git/program/run';").length,
+    0,
+  );
+});

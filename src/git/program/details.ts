@@ -4,7 +4,7 @@
    branches. The configuration of a repository is never read as text and never listed, and no credential is asked
    for; every address goes through shownAddress, which takes out of it what authenticates (FR-034, FR-035). */
 import { realpath } from 'node:fs/promises';
-import { GitRefused, runGit } from '../../../git/program/run';
+import { GitRefused, runGit } from './run';
 
 export interface Remote {
   readonly name: string;

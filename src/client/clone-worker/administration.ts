@@ -8,7 +8,7 @@ import { StartCode, type Clock } from '../../service/workspace/accounts';
 import { makeAdmin, type AdminPortal } from '../../service/workspace/admin/service';
 import { makeWorkspace } from '../../service/workspace/service';
 import { SetUp } from '../../service/workspace/admin/setup';
-import { runGit } from '../../git/program/run';
+import { commitOwn, init } from '../../git/program/repository';
 import { newShortGuid } from '../../storage/ids';
 import type { ShowcaseSettings } from './showcase';
 
@@ -44,9 +44,8 @@ export async function administration(
       `The example data folder of the showcase, as ${EXAMPLE_DATA} of ${settings.commit} has it\n`,
     );
     const names = (await readdir(folders.data)).filter(name => name !== '.git');
-    await runGit(folders.data, 'init', BRANCH);
-    await runGit(folders.data, 'add', names);
-    await runGit(folders.data, 'commitAs', message, ADMINISTRATOR, `${ADMINISTRATOR}@example.com`, names);
+    await init(folders.data, BRANCH);
+    await commitOwn(folders.data, message, ADMINISTRATOR, `${ADMINISTRATOR}@example.com`, names);
     await rm(message, { force: true });
   }
   const setUp = await SetUp.open(folders.program, clock, newShortGuid, 1024);

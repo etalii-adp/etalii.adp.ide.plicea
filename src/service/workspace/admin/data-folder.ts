@@ -20,7 +20,8 @@ import {
 } from '../../disk/settings';
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../disk/root-files';
 import { SETTINGS_FILE, slug } from '../../../storage/rules';
-import { changing, runGit } from '../../../git/program/run';
+import { commitOwn, init } from '../../../git/program/repository';
+import { changing } from '../../../git/program/run';
 import { versionOf } from '../text';
 import { writeWhole, type Step } from '../write';
 import { toolOf } from '../../../tools/kind';
@@ -168,7 +169,7 @@ export class DataFolder {
       );
     else
       await data.enter('', { id: usersId, folder: USERS_FOLDER }).then(changed => changed && wrote.push(SETTINGS_FILE));
-    if (!(await isFolder(join(root, '.git')))) await runGit(root, 'init', BRANCH);
+    if (!(await isFolder(join(root, '.git')))) await init(root, BRANCH);
     /* what the computer had before is taken in with the same commit: the users' folder as a whole */
     if (await fill(data)) wrote.push(USERS_FOLDER);
     if (wrote.length) {
@@ -176,10 +177,7 @@ export class DataFolder {
       const message = join(scratch, `data-folder-${process.pid}.txt`);
       await writeFile(message, FIRST_COMMIT + '\n', { mode: 0o600 });
       try {
-        await changing(root, async () => {
-          await runGit(root, 'add', wrote);
-          await runGit(root, 'commitAs', message, administrator, administratorEmail(administrator), wrote);
-        });
+        await changing(root, () => commitOwn(root, message, administrator, administratorEmail(administrator), wrote));
       } finally {
         await rm(message, { force: true });
       }

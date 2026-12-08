@@ -37,13 +37,12 @@ import {
   UpdateTab,
   type CommitShown,
   type GitTab,
-  type Graph,
   type IncomingRow,
   type MoreTab,
   type OutgoingFolder,
-  type RefLabel,
   type RefRow,
 } from './git.tsx';
+import { commitKey, graphOf, labelsOf } from './git-graph';
 import { byId, linkedRepos } from './model';
 import { openDoc } from './open';
 import { KEYS } from './keys';
@@ -58,8 +57,6 @@ import { hostOf, PLICEA_REPOSITORY } from '../../../storage/remotes';
 import { diffOfCommit, diffWithLocal } from './tools/diff';
 import { inFull, plural, whenOf } from '../../../storage/text';
 
-/* the colour of each lane of the graph */
-const LANE_COLOURS = ['blue', 'green', 'orange'];
 /* the ages the log can be kept to, in days */
 const DAYS: readonly (readonly [days: number | null, label: string])[] = [
   [null, 'Any time'],
@@ -468,11 +465,10 @@ export const offerOnCommit = (menu: typeof offered): void => {
   offered = menu;
 };
 
-export function renderGit(): void {
-  const log = state.git;
+/* The tabs beside the log, which are there while there is something an update brought in, a history of a file, or
+   something that was compared; nothing where there is none. A tab that is gone gives way to the log. */
+function moreTabs(): ComponentChild {
   const git = project.git;
-  const commits = git.commits;
-  const now = new Date();
   /* the tabs are there while there is something an update brought in, or something that was compared */
   const info = git.updateInfo;
   const more: MoreTab[] = [];
@@ -508,7 +504,7 @@ export function renderGit(): void {
       },
     });
   if (!more.some(one => one.id === tab)) tab = 'log';
-  const tabs = more.length
+  return more.length
     ? h(GitTabs, {
         tab,
         more,
@@ -518,6 +514,50 @@ export function renderGit(): void {
         },
       })
     : null;
+}
+
+/* The branches or the tags under the folders their names have. The branch that is checked out says how far it is
+   from the one it follows, and another one does where it is not where that one is. */
+function refRows(kind: string, icon = 'branch'): RefRow[] {
+  const git = project.git;
+  const log = state.git;
+  const sync = `${git.behind ? '↓' + git.behind : ''}${git.ahead ? ' ↑' + git.ahead : ''}${!git.behind && !git.ahead ? 'in sync' : ''}`;
+  return inFolders<RefRow>(
+    kind,
+    git.refs.filter(ref => ref.kind === kind),
+    (ref, depth, label) => ({
+      name: ref.name,
+      kind,
+      label,
+      icon,
+      depth,
+      current: ref.name === git.branch,
+      selected: log.branch === ref.name,
+      note: kind !== 'local' ? undefined : ref.name === git.branch ? sync : syncOf(ref) || undefined,
+    }),
+    (key, label, depth) => ({
+      name: key,
+      label,
+      icon: 'folder',
+      depth,
+      folder: true,
+      open: !closed.has(key),
+      current: false,
+      selected: false,
+    }),
+    /* what is in a folder that is closed does not show: a folder is named by its heading and the folders it is in */
+  ).filter(row => {
+    const key = row.folder ? row.name : `${kind}/${row.name}`;
+    return ![...closed].some(folder => key.startsWith(folder + '/'));
+  });
+}
+
+export function renderGit(): void {
+  const log = state.git;
+  const git = project.git;
+  const commits = git.commits;
+  const now = new Date();
+  const tabs = moreTabs();
   if (tab === 'update') return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
   if (tab === 'compare') return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
   if (tab === 'history') return draw(body('git'), h(Fragment, null, tabs, history(now)));
@@ -541,123 +581,19 @@ export function renderGit(): void {
     days: log.days ?? 0,
   });
   if (kept) void kept.then(() => repaint('git'));
-  /* a commit is found by its repository and its hash: two repositories may have a commit by one hash */
-  const keyOf = (root: string, hash: string): string => `${root} ${hash}`;
-  const at = new Map(commits.map((commit, i) => [keyOf(commit.root, commit.hash), i]));
-  /* where a parent is in the log, as far as it is read, among the commits of its repository: git may abbreviate a
-     parent shorter or longer than its own commit says its hash */
-  const rowOf = (root: string, parent: string): number | undefined => {
-    const exact = at.get(keyOf(root, parent));
-    if (exact !== undefined) return exact;
-    const found = commits.findIndex(
-      commit => commit.root === root && (commit.hash.startsWith(parent) || parent.startsWith(commit.hash)),
-    );
-    return found < 0 ? undefined : found;
-  };
   const again = (): void => {
     renderGit();
     keep();
   };
-  const sync = `${git.behind ? '↓' + git.behind : ''}${git.ahead ? ' ↑' + git.ahead : ''}${!git.behind && !git.ahead ? 'in sync' : ''}`;
-  /* The branches and the tags under the folders their names have. The branch that is checked out says how far it is
-     from the one it follows, and another one does where it is not where that one is. */
-  const of = (kind: string, icon = 'branch'): RefRow[] =>
-    inFolders<RefRow>(
-      kind,
-      git.refs.filter(ref => ref.kind === kind),
-      (ref, depth, label) => ({
-        name: ref.name,
-        kind,
-        label,
-        icon,
-        depth,
-        current: ref.name === git.branch,
-        selected: log.branch === ref.name,
-        note: kind !== 'local' ? undefined : ref.name === git.branch ? sync : syncOf(ref) || undefined,
-      }),
-      (key, label, depth) => ({
-        name: key,
-        label,
-        icon: 'folder',
-        depth,
-        folder: true,
-        open: !closed.has(key),
-        current: false,
-        selected: false,
-      }),
-      /* what is in a folder that is closed does not show: a folder is named by its heading and the folders it is in */
-    ).filter(row => {
-      const key = row.folder ? row.name : `${kind}/${row.name}`;
-      return ![...closed].some(folder => key.startsWith(folder + '/'));
-    });
   /* whole says that every commit of what the log is kept to shows: all of them, or all a branch has behind it */
   const whole = !(log.search || log.user || log.days);
-  const ROW_HEIGHT = 26;
-  const laneX = (lane: number) => 14 + lane * 14;
-  const rowY = (row: number) => row * ROW_HEIGHT + 13;
-  const colourOf = (lane: number): string => `var(--${LANE_COLOURS[lane % LANE_COLOURS.length]})`;
-  const height = commits.length * ROW_HEIGHT;
-  const lines: Graph['lines'][number][] = [];
-  let lanes = 1;
-  /* A line goes from a commit to each of its parents. It leaves the commit into the lane the storage says it runs
-     in, which is the one further out of the two where the storage says none, and comes into the lane of the parent
-     just above it; a parent that is not read yet has its line run on to the end of what is read. They are drawn while
-     the log is whole: kept to a user, a time or a text, a commit shows without its parents, and there is nothing to
-     connect. */
-  if (whole)
-    commits.forEach((commit, row) => {
-      const lane = commit.lane;
-      lanes = Math.max(lanes, lane + 1);
-      commit.parents.forEach((parent, nth) => {
-        const parentRow = rowOf(commit.root, parent);
-        if (parentRow === undefined && !git.more) return;
-        const parentLane = parentRow === undefined ? lane : commits[parentRow].lane;
-        const via = commit.parentLanes[nth] ?? Math.max(lane, parentLane);
-        lanes = Math.max(lanes, via + 1);
-        const [x, y, viaX] = [laneX(lane), rowY(row), laneX(via)];
-        const out = via === lane ? '' : `C${x} ${y + 13} ${viaX} ${y + 13} ${viaX} ${y + ROW_HEIGHT}`;
-        let d: string;
-        if (parentRow === undefined) d = `M${x} ${y}${out}L${viaX} ${height}`;
-        else {
-          const [toX, toY] = [laneX(parentLane), rowY(parentRow)];
-          if (via === parentLane) d = `M${x} ${y}${out}L${viaX} ${toY}`;
-          else if (via !== lane && parentRow === row + 1)
-            /* no row between them for the lane it runs in: straight from the one into the other */
-            d = `M${x} ${y}C${x} ${y + 13} ${toX} ${y + 13} ${toX} ${toY}`;
-          else d = `M${x} ${y}${out}L${viaX} ${toY - ROW_HEIGHT}C${viaX} ${toY - 13} ${toX} ${toY - 13} ${toX} ${toY}`;
-        }
-        lines.push({ colour: colourOf(via), d });
-      });
-    });
-  const graph: Graph = {
-    lines,
-    dots: commits.map((commit, row) => ({
-      x: laneX(whole ? commit.lane : 0),
-      y: rowY(row),
-      colour: colourOf(whole ? commit.lane : 0),
-    })),
-    width: Math.max(64, laneX(lanes - 1) + 22),
-    height,
-  };
-  /* the branches and tags that are at a commit, by its repository and its hash: those of the project's own
-     repository, and of a linked one what its link follows and the branches and tags there */
-  const labels = new Map<string, RefLabel[]>();
-  const label = (root: string, refs: readonly GitRef[], head: string): void => {
-    for (const ref of refs) {
-      const key = keyOf(root, ref.hash);
-      labels.set(key, [
-        ...(labels.get(key) ?? []),
-        {
-          name: ref.name,
-          head: ref.name === head,
-          colour:
-            ref.name === head ? 'green' : ref.kind === 'tag' ? 'yellow' : ref.kind === 'remote' ? 'purple' : 'blue',
-        },
-      ]);
-    }
-  };
-  if (!linked) label('', git.refs, git.branch);
-  for (const one of linked ? [linked] : every ? git.linked : []) label(one.id, one.refs, one.at);
+  const graph = graphOf(commits, whole, git.more);
+  /* the branches and tags that are at a commit: those of the project's own repository, and of a linked one what its
+     link follows and the branches and tags there */
+  const labels = labelsOf([
+    ...(linked ? [] : [{ root: '', refs: git.refs, head: git.branch }]),
+    ...(linked ? [linked] : every ? git.linked : []).map(one => ({ root: one.id, refs: one.refs, head: one.at })),
+  ]);
   /* Near the end of what is read, the next commits are read: as the list is scrolled, and where what is read does not
      fill it, as of a log that is kept to a text few commits have. A list that does not show reads nothing. */
   const readOn = (rows: HTMLElement): void => {
@@ -691,9 +627,9 @@ export function renderGit(): void {
               selected: log.branch === git.branch,
             }
           : null,
-        local: of('local'),
-        remote: of('remote'),
-        tags: of('tag', 'tagi'),
+        local: refRows('local'),
+        remote: refRows('remote'),
+        tags: refRows('tag', 'tagi'),
         linked: linkedRepos(),
         filters: {
           ...(git.linked.length ? { repository: linked ? linked.name : every ? ALL : OWN } : {}),
@@ -707,7 +643,7 @@ export function renderGit(): void {
           commit,
           when: whenOf(commit.at, now),
           selected: commit === listed,
-          labels: labels.get(keyOf(commit.root, commit.hash)) ?? [],
+          labels: labels.get(commitKey(commit.root, commit.hash)) ?? [],
           /* the repository a commit is of is said where the log has those of several */
           ...(every
             ? {

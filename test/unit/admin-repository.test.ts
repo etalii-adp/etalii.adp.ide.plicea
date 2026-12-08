@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { detailsOf, shownAddress } from '../../src/service/workspace/admin/repository';
+import { detailsOf, shownAddress } from '../../src/git/program/details';
 import { commit, gitIn, tempFolder, write } from './on-disk';
 
 /* made for the run, so that no file of the repository holds what looks like a secret */

@@ -18,8 +18,9 @@ import { isAbsolute, join, resolve, sep } from 'node:path';
 import { Refused } from '../../storage/backend';
 import type { KeptLink } from '../disk/settings';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { changing, GitRefused, runGit } from '../../git/program/run';
-import { parseRefs, type RefRead } from '../../git/program/status';
+import { addTree, cloneBare, fetchAll, headCommit, refsOf, switchTreeTo } from '../../git/program/repository';
+import { changing, GitRefused } from '../../git/program/run';
+import type { RefRead } from '../../git/program/status';
 import { localPathOf } from './where';
 
 /* the repository a link's own file is in, as a link names it */
@@ -118,7 +119,7 @@ async function headAt(tree: string): Promise<string> {
 /* the commit that is checked out in a clone, asked of git; empty where there is none */
 async function checkedOut(tree: string): Promise<string> {
   try {
-    return (await runGit(tree, 'log', 1, 0, 'HEAD', '')).out.split('\x1f', 1)[0];
+    return await headCommit(tree);
   } catch {
     return '';
   }
@@ -191,16 +192,15 @@ export class Links {
         if (failed && this.now() - failed.at < NOT_AGAIN_MS && !update) throw new NotFollowed(failed.why);
         await mkdir(home, { recursive: true, mode: 0o700 });
         try {
-          await this.git(() => runGit(home, 'cloneBare', address, clone), `${who} cannot be cloned.`);
+          await this.git(() => cloneBare(home, address, clone), `${who} cannot be cloned.`);
           this.failed.delete(address);
         } catch (error) {
           if (error instanceof NotFollowed) this.failed.set(address, { at: this.now(), why: error.message });
           throw error;
         }
       }
-      const read = async (): Promise<RefRead[]> =>
-        parseRefs((await this.git(() => runGit(clone, 'refs'), `${who} cannot be read.`)).out);
-      const fetch = (): Promise<unknown> => this.git(() => runGit(clone, 'fetch', ''), `${who} cannot be fetched.`);
+      const read = (): Promise<RefRead[]> => this.git(() => refsOf(clone), `${who} cannot be read.`);
+      const fetch = (): Promise<unknown> => this.git(() => fetchAll(clone), `${who} cannot be fetched.`);
       /* several links of one update that read the same repository ask its remote once */
       if (update && !this.asked?.has(clone)) {
         await fetch();
@@ -227,14 +227,11 @@ export class Links {
       let before = '';
       if (!(await exists(join(tree, '.git')))) {
         await mkdir(join(home, 'trees'), { recursive: true, mode: 0o700 });
-        await this.git(() => runGit(clone, 'worktree', tree, found.full), `${ref} of ${who} cannot be checked out.`);
+        await this.git(() => addTree(clone, tree, found.full), `${ref} of ${who} cannot be checked out.`);
       } else {
         before = await headAt(tree);
         if (update && before !== found.full)
-          await this.git(
-            () => runGit(tree, 'switchDetached', found.full),
-            `${ref} of ${who} cannot be brought up to date.`,
-          );
+          await this.git(() => switchTreeTo(tree, found.full), `${ref} of ${who} cannot be brought up to date.`);
       }
       return {
         tree,
@@ -265,10 +262,7 @@ export class Links {
     const ours = repository === through[0].repository;
     let at: Read;
     if (own && !ref) {
-      const refs = await runGit(from.tree, 'refs').then(
-        ran => parseRefs(ran.out),
-        () => [],
-      );
+      const refs = await refsOf(from.tree).catch((): RefRead[] => []);
       at = {
         tree: from.tree,
         commit: from.commit,
