@@ -702,9 +702,12 @@ export async function connects(page, { read } = {}) {
   await selected('two shapes and the line between them are selected', [a, c, curve]);
   await page.keyboard.press('Control+d');
   await holds('two shapes and their line are duplicated', 11);
-  const copies = await selectedOf(page);
-  if (copies.length !== 3 || copies.some(id => [a, c, curve].includes(id)))
-    fail(`what is selected after Duplicate is ${JSON.stringify(copies)}`);
+  /* the copies are selected once the page drew them, which can be a moment after their lines are in the file */
+  await shows(
+    'what is selected after Duplicate',
+    () => selectedOf(page),
+    copies => copies.length === 3 && !copies.some(id => [a, c, curve].includes(id)),
+  );
   const [copyA, copyC] = (await shapesOf(page)).slice(-2).map(each => each.id);
   drawn = await drawnLines(page);
   const copied = drawn[drawn.length - 1].id;

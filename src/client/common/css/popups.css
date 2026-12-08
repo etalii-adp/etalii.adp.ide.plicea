@@ -32,6 +32,26 @@
 .mi.open {
   background: var(--sel);
 }
+/* a line with a second, smaller line under its label; the one a menu is for has its icon in the accent colour */
+.mi.two {
+  height: auto;
+  min-height: 26px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  align-items: flex-start;
+}
+.mi-two {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mi-two small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mi.primary .lead {
+  color: var(--accent);
+}
 .mi.dis {
   color: var(--dim);
   cursor: default;

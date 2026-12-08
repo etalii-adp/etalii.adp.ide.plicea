@@ -207,6 +207,46 @@ export const looks = {
   },
 };
 
+/* The version of the desktop app the person put off, and until when (app-updates.ts): a day with "Remind Me Later",
+   for good with "Skip This Update". It is kept in this browser, so that the app's next start keeps it out of sight
+   too; a newer version shows at once. */
+const UPDATE_LATER = `${KEPT_UNDER}update-later`;
+/* the last moment a Date holds */
+const FOR_GOOD = 8.64e15;
+export const updateLater = {
+  /* whether this version is put off now */
+  holds(version: string): boolean {
+    try {
+      const kept = JSON.parse(area('localStorage')?.getItem(UPDATE_LATER) ?? 'null') as {
+        version?: string;
+        until?: number;
+      } | null;
+      return kept?.version === version && (kept.until ?? 0) > Date.now();
+    } catch {
+      return false;
+    }
+  },
+  /* nothing put off: the person asked for what is new (Help, Check for Updates) */
+  clear(): void {
+    try {
+      area('localStorage')?.removeItem(UPDATE_LATER);
+    } catch (error) {
+      log.debug('storage/local', 'An error was let go', error);
+    }
+  },
+  skip(version: string): void {
+    updateLater.set(version, FOR_GOOD - Date.now());
+  },
+  set(version: string, forMs: number): void {
+    try {
+      area('localStorage')?.setItem(UPDATE_LATER, JSON.stringify({ version, until: Date.now() + forMs }));
+    } catch (error) {
+      /* nothing to keep it in: it shows again at the next start */
+      log.debug('storage/local', 'An error was let go', error);
+    }
+  },
+};
+
 /* A page of the administration portal keeps the administrator's sign-in, under a name of its own: the two portals can
    be one address, and a sign-in of one is nothing to the other (spec 101). Such a page says on its first element that
    its storage is the administration portal's. */
