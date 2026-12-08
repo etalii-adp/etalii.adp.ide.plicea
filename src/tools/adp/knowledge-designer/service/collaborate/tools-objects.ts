@@ -6,7 +6,7 @@
    object carries what it was before (`was`), and the host sets of it only the members that change changed. The
    properties, views and rows keep their order by a number each (order.ts). Nothing here draws. */
 import type { KnowledgeTableDocument, TableCell, TableProperty, TableRow, TableView } from '../../tools-document';
-import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../disk/tools-words';
+import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../tools-document';
 import { ordersOf } from '../../../../../storage/collaborate/order';
 import type { Lines, Shared } from '../../../../../storage/collaborate/patch';
 

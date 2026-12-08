@@ -31,7 +31,7 @@ import {
   word,
 } from '../../../../service/disk/settings';
 import type { DiskForm } from '../../../disk';
-import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from './tools-words';
+import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../tools-document';
 
 /* what identifies a table: what identifies every document that is an .adp of its own */
 export type TableIdentity = DocumentIdentity;

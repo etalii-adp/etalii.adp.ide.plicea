@@ -79,7 +79,7 @@
   cursor: grabbing;
 }
 .km-lifted {
-  box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+  box-shadow: var(--shadow);
   opacity: 0.96;
 }
 .km-landing,
