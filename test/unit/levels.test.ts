@@ -51,6 +51,9 @@ class Heard implements Backend {
   onState(listener: (state: BackendState) => void): () => void {
     return this.inner.onState(listener);
   }
+  close(): void {
+    this.inner.close();
+  }
   call<I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
     request: MessageInitShape<I>,

@@ -281,5 +281,4 @@ test('a computer without git says so', async () => {
     process.env.PATH = kept;
   }
   assert.equal(await there(into), false);
-
 });

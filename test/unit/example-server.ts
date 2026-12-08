@@ -67,7 +67,18 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
     promises: {
       ...fs.promises,
       mkdir: (path: string, how?: fs.MakeDirectoryOptions) => fs.promises.mkdir(under(path), how),
-      writeFile: (path: string, data: Uint8Array) => fs.promises.writeFile(under(path), data),
+      /* the address of the examples' remote is a folder at the root of the worker's file system: here, under the folder */
+      writeFile: (path: string, data: Uint8Array) =>
+        fs.promises.writeFile(
+          under(path),
+          path.endsWith('/.git/config')
+            ? Buffer.from(
+                Buffer.from(data)
+                  .toString('utf8')
+                  .replaceAll(`= ${REMOTES}/`, `= ${join(folder, REMOTES)}/`),
+              )
+            : data,
+        ),
     },
   } as unknown as typeof fs;
   const browser = browserGit({ fs, http, address: ADDRESS, through: '', identity: PERSON });

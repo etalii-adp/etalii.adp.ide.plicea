@@ -12,7 +12,7 @@ import { folderOf } from '../../common/project';
 import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../disk/errors';
 import type { FolderForm } from '../../../tools/disk';
 import { folderReaderOf } from '../../../tools/readers';
-import { readSettings } from '../../disk/settings';
+import { readSettings, writeSettings, type Settings } from '../../disk/settings';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { inSentence, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
@@ -123,7 +123,13 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
    is of all of them, so it is another when any of them is. One whose files cannot be read as one has no document, and
    says why: a file of it is not there, is not opened, is empty or holds a conflict, or they do not agree. None is
    made of a part of them (FR-017). */
-async function folderAt(disk: DiskProject, node: Node, kind: Kind, form: FolderForm<unknown>): Promise<Answered> {
+async function folderAt(
+  disk: DiskProject,
+  node: Node,
+  kind: Kind,
+  form: FolderForm<unknown>,
+  written = false,
+): Promise<Answered> {
   const reader = folderReaderOf(kind.type);
   const names = [...form.files, SETTINGS_FILE];
   const files = await Promise.all(
@@ -135,7 +141,10 @@ async function folderAt(disk: DiskProject, node: Node, kind: Kind, form: FolderF
     ),
   );
   const version = text.versionOf(Buffer.from(files.map(file => file?.version ?? '').join('\n'), 'utf8'));
-  const shown = { version, readOnly: true, editable: false, notWritten: shownWords(kind) };
+  /* where the files are examples its tool writes them (parts.ownTools): it is shown, and changed */
+  const shown = written
+    ? { version, readOnly: false, editable: false, notWritten: '' }
+    : { version, readOnly: true, editable: false, notWritten: shownWords(kind) };
   const none = (why: string): Answered => ({ text: '', notText: why, ...shown });
   const a = inSentence(kind.label);
   for (const [at, file] of files.entries()) {
@@ -234,6 +243,50 @@ async function save(
   return { version };
 }
 
+/* Writes the document of an element kept as the files of its folder: each file its tool's folder form writes of the
+   document, and the lines of its .adp the form keeps of it, over the version the document was read as. The steps are
+   one command. */
+async function saveFolder(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  node: Node,
+  form: FolderForm<unknown>,
+  base: string,
+  written: string,
+): Promise<{ version: string }> {
+  const { disk } = opened;
+  const kind = disk.kind(node)!;
+  const before = await folderAt(disk, node, kind, form, true);
+  if (before.version !== base)
+    throw new Refused(CONFLICT, `${node.path} changed on disk since it was opened here. Nothing was written.`);
+  let document: unknown;
+  try {
+    document = JSON.parse(written);
+  } catch {
+    throw new Refused('invalid', `What was written of ${node.found.name} is not its document.`);
+  }
+  const texts = form.write(node.found.name, document);
+  const adpPath = join(node.path, SETTINGS_FILE);
+  const adp = await fileAt(disk, adpPath);
+  const settings = readSettings(adp.text);
+  if ('error' in settings) throw new Refused('invalid', settings.error);
+  const kept: Settings = { ...settings.settings };
+  for (const [key, value] of Object.entries(form.settings(document)) as [keyof Settings, never][])
+    if (value === undefined) delete kept[key];
+    else kept[key] = value;
+  const steps: Step[] = [];
+  for (const name of form.files) {
+    const path = join(node.path, name);
+    const { step } = await saving(opened, path, (await fileAt(disk, path)).version, texts[name] ?? '', true);
+    if (step) steps.push(step);
+  }
+  const { step } = await saving(opened, adpPath, adp.version, writeSettings(kept), true);
+  if (step) steps.push(step);
+  if (steps.length) await carryOut(workspace, opened, call, `Edit ${node.found.name}`, steps);
+  return { version: (await folderAt(disk, node, kind, form, true)).version };
+}
+
 /* where the document of an item is written by its tool, and whether it is written as a tool writes */
 function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boolean } {
   const path = documentOf(disk, node);
@@ -268,7 +321,12 @@ export function serveContent(workspace: Workspace): void {
       const kind = disk.kind(node);
       /* an element kept as the files of its folder is several files, and no file is its document as the tool reads it */
       const form = kind && folderOf(kind);
-      if (kind && form) return { itemId: node.id, revision: 1, ...(await folderAt(disk, node, kind, form)) };
+      if (kind && form)
+        return {
+          itemId: node.id,
+          revision: 1,
+          ...(await folderAt(disk, node, kind, form, !!workspace.parts?.ownTools)),
+        };
       /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
       if (kind && SHOWN_FROM_TEXT.has(kind.name) && !workspace.parts?.ownTools)
         return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
@@ -320,6 +378,11 @@ export function serveContent(workspace: Workspace): void {
        typed in: that is written as its file as text is, which is a file beside it. A document that is an .adp of its
        own and cannot be read does not say which kind it is: it is an element of no kind, which shows as its text and
        is repaired there by a person. */
+    /* an element kept as the files of its folder, where the files are examples: its tool's document is written to
+       each of them and to what its .adp keeps of it, as one command */
+    const form = project.disk.kind(node) && folderOf(project.disk.kind(node)!);
+    if (form && workspace.parts?.ownTools && !request.typed)
+      return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
     const { path, byTool } = writtenTo(project.disk, node);
     /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
     const kind = project.disk.kind(node);

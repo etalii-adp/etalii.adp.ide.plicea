@@ -10,9 +10,10 @@ import { ChangeState, Git, Operation, ResetMode } from '../../src/storage/gen/ad
 import { draw, partOfRoots, placeOf, placesOf, type Reader } from '../../src/git/program/log';
 import type { CommitRead } from '../../src/git/program/update';
 import { commit, write } from './on-disk';
+import { Storage } from '../../src/storage';
 import { refused } from './support';
 
-import { lines, opened, shop } from './real-shop';
+import { lines, opened, shop, until } from './real-shop';
 
 test('the commits of a log are drawn in lanes, each line clear of the commits it passes, and a part goes on where the one before ended', () => {
   const one = (hash: string, ...parents: string[]): CommitRead => ({
@@ -802,4 +803,32 @@ test('a file is compared between commits and with what is on disk, has the commi
   const above = { projectId: within.projectId, file: { path: 'up/above.md' } };
   assert.equal((await refused(within.call(Git.method.diff, above))).code, 'outside');
   within.close();
+});
+
+test('a page reads the next part of a log that is longer than a part when it is asked for, once however often that is, and a log that is kept to something else meanwhile is what it is kept to', async () => {
+  const { folder, git } = await shop('git-log-parts');
+  git('tag', 'first');
+  for (let made = 0; made < 105; made++) git('commit', '--quiet', '--allow-empty', '-m', `Step ${made}`);
+  const { page, projectId } = await opened(folder);
+  const storage = new Storage(page.wire);
+  await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
+  const log = (await storage.open(projectId)).git;
+  const said = (): string[] => log.commits.map(commit => commit.hash);
+  await until('the log is read', () => log.commits.length > 0);
+  assert.deepEqual([said().length, log.more], [100, true]);
+  await Promise.all([log.moreLog(), log.moreLog()]);
+  assert.deepEqual([said().length, log.more, log.commits.at(-1)!.message], [106, false, 'As it was written']);
+  assert.equal(new Set(said()).size, 106);
+  await log.moreLog();
+  assert.equal(log.commits.length, 106);
+  /* kept to something else while the next part is on its way, the log is what it is kept to */
+  await log.keepLogTo({ branch: 'main', author: '', text: '', days: 0 });
+  assert.deepEqual([log.commits.length, log.more], [100, true]);
+  const further = log.moreLog();
+  await log.keepLogTo({ branch: 'first', author: '', text: '', days: 0 });
+  await further;
+  assert.deepEqual(
+    log.commits.map(commit => commit.message),
+    ['As it was written'],
+  );
 });
