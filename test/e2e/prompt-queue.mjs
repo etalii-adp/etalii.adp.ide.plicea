@@ -255,8 +255,13 @@ await test('the filter by status and type and the search keep their rows, act on
   await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the type filter');
   await page.locator('#doc [data-match=""]').selectOption('any');
   await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'any of the two');
+  /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
+     Text and Designer may bring the queue back as Text: what is checked here is the filter, in the Designer view */
   await page.reload();
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
+  const designer = page.locator('#dm button[data-dm="designer"]');
+  if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
   await page.locator('#doc .pq-row[data-at]').first().waitFor();
   same((await page.locator('#doc [data-count]').innerText()).trim(), '3 of 5', 'the filter after a reload');
   await page.locator('#doc .fb-bar [data-says="filter"][data-at="0"] .fb-x').click();
