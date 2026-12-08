@@ -1,5 +1,5 @@
 /* `node:fs/promises` in the worker of the showcase (etalii.adp spec 105, research R2): the browser's file system of
-   src/client/clone-worker/fs.ts, with a file's bytes as a Buffer where Node gives one, and the handles the program opens. */
+   src/client/worker/fs.ts, with a file's bytes as a Buffer where Node gives one, and the handles the program opens. */
 import { Buffer } from 'buffer';
 import type { Entry, Stats } from '../fs';
 import { current } from './current';

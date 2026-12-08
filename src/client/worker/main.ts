@@ -1,5 +1,5 @@
 /* The worker of the showcase (etalii.adp spec 105, T019, research R2, R7): one for every tab of the site where the
-   browser has SharedWorker, else one per tab of which the tabs elect one (src/service/backends/clone/tabs.ts). It keeps
+   browser has SharedWorker, else one per tab of which the tabs elect one (src/service/backends/worker/tabs.ts). It keeps
    the clone in the browser's database, runs the program's own service on it with git in the browser, and serves every
    page that connects. The page that starts it names, in the worker's address, the version it was published from
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page

@@ -75,7 +75,7 @@ export async function recordOf(p: Published): Promise<CloneRecord | undefined> {
 }
 async function keep(p: Published, record: CloneRecord): Promise<CloneRecord> {
   const folder = p.record.slice(0, p.record.lastIndexOf('/'));
-  if (folder) await p.fs.promises.mkdir(folder, { recursive: true }).catch(ignored('client/clone-worker/published'));
+  if (folder) await p.fs.promises.mkdir(folder, { recursive: true }).catch(ignored('client/worker/published'));
   await p.fs.promises.writeFile(p.record, JSON.stringify(record, null, 2) + '\n');
   return record;
 }
@@ -148,7 +148,7 @@ async function replayOn(
   if (patch?.length) await p.fs.promises.writeFile(patchFile, patch);
   const putBack = async () => {
     if (!patch?.length) return;
-    await p.git.apply(p.dir, patchFile).catch(ignored('client/clone-worker/published'));
+    await p.git.apply(p.dir, patchFile).catch(ignored('client/worker/published'));
     await p.fs.promises.rm(patchFile, { force: true });
   };
   await p.git.reset(p.dir, 'hard', head);
@@ -158,7 +158,7 @@ async function replayOn(
       await p.git.cherryPick(p.dir, oid);
     } catch {
       /* a conflict: everything goes back as it was, and the record says the visitor's work differs */
-      await p.git.cherryPickGoing(p.dir, 'abort').catch(ignored('client/clone-worker/published'));
+      await p.git.cherryPickGoing(p.dir, 'abort').catch(ignored('client/worker/published'));
       await p.git.switch(p.dir, BRANCH);
       await p.git.reset(p.dir, 'hard', head);
       await putBack();

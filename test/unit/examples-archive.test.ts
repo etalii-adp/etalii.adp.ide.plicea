@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 // @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../own-files.mjs';
-import { memoryFs } from '../../src/client/clone-worker/memory-fs';
+import { memoryFs } from '../../src/client/worker/memory-fs';
 import type { RunnerFs } from '../../src/git/browser/file-system';
 import { pack, unpack } from '../../src/service/examples-archive';
 import {

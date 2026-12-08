@@ -43,7 +43,7 @@ export function portSocket(
       }
       sending = sending
         .then(kept)
-        .catch(ignored('service/backends/clone/port-socket'))
+        .catch(ignored('service/backends/worker/port-socket'))
         .then(() => {
           if (!closed) port.postMessage(data);
         });

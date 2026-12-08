@@ -172,23 +172,23 @@ const result = await build({
 });
 
 /* The worker of the showcase on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
-   of Node answered by src/client/clone-worker/shims/. A page starts it by its address and imports nothing of it. */
-const shims = `${src}/clone-worker/shims`;
+   of Node answered by src/client/worker/shims/. A page starts it by its address and imports nothing of it. */
+const shims = `${src}/worker/shims`;
 const worker = await build({
   ...shared,
-  entryPoints: [`${src}/clone-worker/main.ts`],
+  entryPoints: [`${src}/worker/main.ts`],
   format: 'esm',
   platform: 'browser',
   inject: [`${shims}/process.ts`],
   define: versioned,
-  /* the examples are read from the clone, not carried (src/client/clone-worker/examples.ts) */
+  /* the examples are read from the clone, not carried (src/client/worker/examples.ts) */
   plugins: [
     {
       name: 'examples-of-the-clone',
       setup(built) {
         built.onResolve({ filter: /^\.\/gen\/examples$/ }, found =>
           found.importer.replaceAll('\\', '/').endsWith('/_example/load.ts')
-            ? { path: `${process.cwd()}/${src}/clone-worker/examples.ts` }
+            ? { path: `${process.cwd()}/${src}/worker/examples.ts` }
             : undefined,
         );
       },
@@ -380,7 +380,7 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
   const ending = path.slice(path.lastIndexOf('.') + 1);
   /* the program has its files on the computer: the worker that runs it in a browser is the showcase's alone, and so
      is what that worker starts on */
-  if (ending === 'map' || path.startsWith('clone-worker/') || path === 'examples.bin') continue;
+  if (ending === 'map' || path.startsWith('worker/') || path === 'examples.bin') continue;
   let body = await readFile(`${out}/${path}`);
   if (ending === 'html')
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));

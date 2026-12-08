@@ -1,6 +1,6 @@
 /* The showcase's worker, from a page (etalii.adp spec 105, T021, research R7): one SharedWorker for every tab of the
    site where the browser has it; elsewhere a worker of this tab's own, of which only the one holding the lock runs the
-   program (src/client/clone-worker/main.ts). Either way the page holds one control port to it. */
+   program (src/client/worker/main.ts). Either way the page holds one control port to it. */
 
 /** The control port of the worker at `url`. */
 export function workerPort(url: string): MessagePort {

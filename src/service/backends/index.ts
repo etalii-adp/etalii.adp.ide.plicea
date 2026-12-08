@@ -49,14 +49,14 @@ export async function backendFor(choice: string, service: string): Promise<Backe
     /* the showcase on a real clone of Plicea's repository, in a worker of the page (etalii.adp spec 105): loaded only
        by a visit that asks for it */
     case 'clone':
-      return (await import('./clone')).clone(how === 'admin' ? 'admin' : 'user');
+      return (await import('./worker')).clone(how === 'admin' ? 'admin' : 'user');
     default:
     /* the others start from the examples, below */
   }
   /* the published showcase has no backend that starts from bundled examples: whatever else is asked is the clone. The
      test names what the build writes in, so that the build leaves the others out of the code (build.mjs) */
   return typeof PLICEA_PUBLISH !== 'undefined' && PLICEA_PUBLISH
-    ? (await import('./clone')).clone(name === 'administration' ? 'admin' : 'user')
+    ? (await import('./worker')).clone(name === 'administration' ? 'admin' : 'user')
     : fromExamples(name as BackendName, how);
 }
 

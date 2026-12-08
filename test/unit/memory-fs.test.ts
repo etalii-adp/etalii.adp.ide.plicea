@@ -3,7 +3,7 @@
    the browser's database. That it does so in a worker of a browser as well was shown once (record.md of the spec). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { memoryFs } from '../../src/client/clone-worker/memory-fs';
+import { memoryFs } from '../../src/client/worker/memory-fs';
 import { browserGit } from '../../src/git/browser';
 import { installLocks } from './locks';
 

@@ -17,7 +17,7 @@ import { workerPort } from './tabs';
 declare const PLICEA_COMMIT: string | undefined;
 declare const PLICEA_RELAY: string | undefined;
 
-/** Where the clone stands, as the worker says it (src/client/clone-worker/showcase.ts). */
+/** Where the clone stands, as the worker says it (src/client/worker/showcase.ts). */
 export type CloneState =
   | { state: 'preparing' }
   | { state: 'ready'; outcome: string; record: { differs?: boolean } }
@@ -165,7 +165,7 @@ const CLONING: Partial<WireOptions> = { limitMs: 120_000, retryMs: [500, 1000, 2
 export type Portal = 'user' | 'admin';
 
 /** The backend of the showcase on a clone, of one of its portals; `worker` is the address of the worker's script. */
-export function clone(portal: Portal = 'user', worker = '../clone-worker/main.js'): CloneWire {
+export function clone(portal: Portal = 'user', worker = '../worker/main.js'): CloneWire {
   const { commit, relay } = published();
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
   url.searchParams.set('commit', commit);

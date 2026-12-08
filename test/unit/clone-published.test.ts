@@ -20,7 +20,7 @@ import {
   startOver,
   VISITOR,
   type Published,
-} from '../../src/client/clone-worker/published';
+} from '../../src/client/worker/published';
 import { browserGit } from '../../src/git/browser';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';

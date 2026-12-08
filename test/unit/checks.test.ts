@@ -431,25 +431,25 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
     ),
   );
   assert.ok(
-    find('src/client/clone-worker/main.ts', "import { x } from '../common/ide/shell';").some(found =>
+    find('src/client/worker/main.ts', "import { x } from '../common/ide/shell';").some(found =>
       /the worker of a clone/.test(found),
     ),
   );
   assert.ok(
-    find('src/client/clone-worker/main.ts', "import { x } from '../../tools/adp/scribbles/client/draw';").some(found =>
+    find('src/client/worker/main.ts', "import { x } from '../../tools/adp/scribbles/client/draw';").some(found =>
       /the worker of a clone/.test(found),
     ),
   );
   /* it keeps the clone in the browser's database, and holds the worker's end of the wire's connection over a port */
   assert.equal(
     find(
-      'src/client/clone-worker/showcase.ts',
-      "import { portSocket } from '../../service/backends/clone/port-socket';\nvoid navigator.locks.request('x', () => 1);",
+      'src/client/worker/showcase.ts',
+      "import { portSocket } from '../../service/backends/worker/port-socket';\nvoid navigator.locks.request('x', () => 1);",
     ).length,
     0,
   );
   assert.ok(
-    find('src/client/clone-worker/showcase.ts', "import { x } from '../../service/backends/hosted';").some(found =>
+    find('src/client/worker/showcase.ts', "import { x } from '../../service/backends/hosted';").some(found =>
       /pages read through storage\/index/.test(found),
     ),
   );
@@ -501,7 +501,7 @@ test("isomorphic-git answers in the browser's git and the worker of the clone al
   assert.equal(find('src/service/backends/browser/index.ts', uses).length, 1);
   assert.equal(find('src/git/program/log.ts', "import http from 'isomorphic-git/http/web';").length, 1);
   assert.equal(find('src/git/browser/reads.ts', uses).length, 0);
-  assert.equal(find('src/client/clone-worker/published.ts', uses).length, 0);
+  assert.equal(find('src/client/worker/published.ts', uses).length, 0);
 });
 
 test("the browser's git knows the program's git by its types and its refusal alone", () => {

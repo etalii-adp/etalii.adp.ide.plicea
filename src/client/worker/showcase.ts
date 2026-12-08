@@ -25,7 +25,7 @@ import { readKept, writeKept } from '../../service/workspace/system';
 import { FIRST_WINDOW } from '../../service/backends/_example/gen/examples/window';
 import { WorkbenchSnapshotSchema } from '../../storage/gen/adp/storage/v1/workbench_pb';
 import { startedOn } from '../../service/workspace/stores/projects';
-import { CLONE_FAILED, portSocket, sayClosed, sayOpen } from '../../service/backends/clone/port-socket';
+import { CLONE_FAILED, portSocket, sayClosed, sayOpen } from '../../service/backends/worker/port-socket';
 import { Refused } from '../../storage';
 import {
   AUTHOR_EMAIL,
@@ -167,7 +167,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         tell({ state: 'ready', outcome, record });
         return workspace;
       } catch (error) {
-        log.error('clone-worker', 'The clone could not be brought up', error);
+        log.error('worker', 'The clone could not be brought up', error);
         const kept = await recordOf(published);
         if (kept) {
           await opens();
@@ -223,9 +223,9 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     await prepare();
   };
   const fresh = async () => {
-    (await program?.catch(ignored('client/clone-worker/showcase')))?.opened.close();
+    (await program?.catch(ignored('client/worker/showcase')))?.opened.close();
     windowed.clear();
-    (await admin?.catch(ignored('client/clone-worker/showcase')))?.portal.close();
+    (await admin?.catch(ignored('client/worker/showcase')))?.portal.close();
     program = undefined;
     preparing = undefined;
     admin = undefined;
@@ -281,12 +281,12 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     },
     ready: prepare,
     async close() {
-      (await program?.catch(ignored('client/clone-worker/showcase')))?.opened.close();
-      (await admin?.catch(ignored('client/clone-worker/showcase')))?.portal.close();
+      (await program?.catch(ignored('client/worker/showcase')))?.opened.close();
+      (await admin?.catch(ignored('client/worker/showcase')))?.portal.close();
     },
     async retire() {
       await this.close();
-      await settings.kept?.().catch(ignored('client/clone-worker/showcase'));
+      await settings.kept?.().catch(ignored('client/worker/showcase'));
       for (const control of controls) control.postMessage(NEWER);
     },
   };
@@ -324,7 +324,7 @@ async function adopted(
 ): Promise<Account | undefined> {
   const kept = await readFile(file, 'utf8')
     .then(text => JSON.parse(String(text)) as { session?: string })
-    .catch(ignored('client/clone-worker/showcase'));
+    .catch(ignored('client/worker/showcase'));
   if (!kept) return undefined;
   const visitor =
     (kept.session ? workspace.accounts.who(kept.session) : undefined) ??
