@@ -138,6 +138,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     'src/tools/adp/document-html': ['collaborate'],
     'src/tools/adp/document-markdown': ['collaborate'],
     'src/tools/adp/knowledge-causal-loop': ['collaborate'],
+    'src/tools/adp/knowledge-designer': ['collaborate'],
     'src/tools/adp/knowledge-mind-map': ['collaborate'],
     'src/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
     'src/tools/adp/web-page': ['toolbox'],
