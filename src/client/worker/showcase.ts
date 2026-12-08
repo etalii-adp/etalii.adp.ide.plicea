@@ -231,16 +231,18 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     })());
 
   /* the accounts whose first window of the project that opens is written */
-  const windowed = new Set<string>();
+  const windowed = new Map<string, Promise<void>>();
   /* what a call other than signing in waits for: the clone, and the account's first window of Atlas */
   const cloneFor = async (account: string) => {
     const workspace = await prepare();
     /* the page says it as a storage that cannot be reached, with Try Again (FR-025, FR-027); the connection stays,
        since signing in needs no clone */
     if (!workspace) throw new Refused(CLONE_FAILED, now.state === 'failed' ? now.reason : 'The showcase is not ready.');
-    if (account && !windowed.has(account)) {
-      await firstWindow(workspace, account);
-      windowed.add(account);
+    /* once for an account: the calls a page sends together wait for the one making of it */
+    if (account) {
+      let made = windowed.get(account);
+      if (!made) windowed.set(account, (made = firstWindow(workspace, account)));
+      await made;
     }
   };
 
