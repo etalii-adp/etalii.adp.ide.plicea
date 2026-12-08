@@ -54,6 +54,8 @@ import { capability, host } from '../../../../client/common/tool/host';
 import {
   $maybe,
   choice,
+  idsOf,
+  pickedOf,
   typed,
   type DeepReadonly,
   type Edits,
@@ -105,8 +107,7 @@ const namedIn = (
 const called = (objects: readonly DeepReadonly<ScribblesObject>[]): string =>
   objects.length === 1 ? kindOf(objects[0]) : `${objects.length} objects`;
 /* the selection as the document area keeps it, in the one text it has for what is marked, and back */
-const SEPARATES = ' ';
-const idsOf = (picked: string): string[] => (picked ? picked.split(SEPARATES) : []);
+
 const DASH_NAMES: Record<ScribblesDash, string> = {
   solid: 'Solid',
   dashed: 'Dashed',
@@ -543,7 +544,7 @@ const middleInSight = (): [number, number] | undefined => onSurface()?.place;
 /* what is selected from here on: Select is chosen for it, so that it is moved and not drawn over */
 function select(shown: Shown<ScribblesDocument>, to: readonly string[]): void {
   choose(SELECT);
-  shown.pick(to.join(SEPARATES));
+  shown.pick(pickedOf(to));
 }
 /* Writes what adds objects to a drawing, as one command, and selects what was added once it is written; then is
    told that it was. Answers whether it was written. */
@@ -725,7 +726,7 @@ const tool: Tool = toolBy(() =>
         },
         /* what is selected is what the document area has marked: the ids of its objects, in one text */
         selected: idsOf(shown.picked),
-        select: ids => shown.pick(ids.join(SEPARATES)),
+        select: ids => shown.pick(pickedOf(ids)),
         did: (what, ids, by) => written(shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
         asks: (x, y) => selectionMenu(shown.item, x, y),
         /* what the others are doing while the drawing is shared, and what this page is doing (spec 102) */
@@ -747,11 +748,7 @@ const tool: Tool = toolBy(() =>
           const what = !object ? 'text' : object.type === 'text' ? kindOf(object) : `text of ${kindOf(object)}`;
           return written(shown.item, `${emptied ? 'Delete' : 'Edit'} ${what}`, by).then(done => {
             if (done && emptied && object?.type === 'text')
-              shown.pick(
-                idsOf(shown.picked)
-                  .filter(one => one !== id)
-                  .join(SEPARATES),
-              );
+              shown.pick(pickedOf(idsOf(shown.picked).filter(one => one !== id)));
             return done;
           });
         },

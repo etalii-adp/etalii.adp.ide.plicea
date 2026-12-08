@@ -1,6 +1,14 @@
-import { CausalLoops, placeAt } from './tools-view.tsx';
+import { CausalLoops, placeAt, WAYS } from './tools-view.tsx';
 import type { CausalLoopDocument } from '../tools-document';
-import { addLoop, addVariable, below, removeLoop, removeVariable } from './tools-operations';
+import {
+  addLoop,
+  addVariable,
+  below,
+  elementsOf,
+  removeElements,
+  removeLoop,
+  removeVariable,
+} from './tools-operations';
 import { capability, host } from '../../../../client/common/tool/host';
 import {
   choice,
@@ -42,6 +50,9 @@ export const view: Tool = toolBy(() =>
         ],
       },
     ],
+    ways: WAYS,
+    /* several can be selected: everything by Select All, and Delete takes what is selected away */
+    selection: { all: elementsOf, remove: removeElements },
     /* what is dropped goes where it was dropped; otherwise under everything there is */
     add: (doc, { entry, at }) => {
       const place = at ? placeAt(doc, at) : below(doc);
@@ -51,6 +62,49 @@ export const view: Tool = toolBy(() =>
       const [what, place] = element.split('.');
       const at = Number(place);
       const { change, locked } = sheets;
+      if (what === 'l') {
+        const link = doc.links[at];
+        const [from, to] = link ? [doc.variables[link.from], doc.variables[link.to]] : [];
+        return link && from && to
+          ? {
+              icon: 'relation',
+              title: `${from.name} → ${to.name}`,
+              subtitle: 'Cause',
+              groups: [
+                [
+                  'Cause',
+                  [
+                    ['From', from.name],
+                    ['To', to.name],
+                    [
+                      'Effect',
+                      choice(
+                        link.sign,
+                        [
+                          ['+', `Raises it: more ${from.name} makes more ${to.name}`],
+                          ['-', `Lowers it: more ${from.name} makes less ${to.name}`],
+                        ],
+                        sign => void change(doc => void (doc.links[at].sign = sign === '-' ? '-' : '+')),
+                        locked,
+                      ),
+                    ],
+                    [
+                      'Late',
+                      {
+                        field: link.delay ? 'true' : '',
+                        tick: true,
+                        lock: locked,
+                        set: on => void change(doc => void (doc.links[at].delay = !!on || undefined)),
+                      },
+                    ],
+                    ['In', sheets.item.name],
+                  ],
+                ],
+                removes('cause', () => void change(doc => removeElements(doc, [element]), ''), locked),
+              ],
+            }
+          : null;
+      }
       if (what === 'o') {
         const loop = doc.loops[at];
         return loop
