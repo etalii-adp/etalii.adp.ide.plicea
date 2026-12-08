@@ -13,6 +13,7 @@ import {
   Side,
   Surface,
   selectingOf,
+  useLive,
   isMonth,
   monthName,
   monthOf,
@@ -103,7 +104,7 @@ const bent = (x1: number, y1: number, x2: number, y2: number): string =>
 
 export const HypeGraph = ({
   item,
-  doc,
+  doc: kept,
   picked,
   pick,
   named,
@@ -112,6 +113,8 @@ export const HypeGraph = ({
   change,
   up,
 }: Shown<HypeGraphDocument>): VNode => {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<HypeGraphDocument>(kept);
   /* the tags the trends are filtered by, and whether a trend needs all of them or any */
   const [chosen, choose] = useState<readonly string[]>([]);
   const [all, setAll] = useState(false);
@@ -133,21 +136,25 @@ export const HypeGraph = ({
   const phases = doc.trends.map(phasesOf);
   /* What is selected, as on every canvas: a banner, a dot and the name beside either are dragged to another time and
      another row, a month and a row at a time, and what is selected with it goes as far. */
-  const selecting = selectingOf({ picked, pick, change, locked }, element => {
-    const [what, place] = element.split('.');
-    const at = Number(place);
-    const row = what === 't' ? doc.trends[at]?.row : what === 'g' ? doc.triggers[at]?.row : undefined;
-    if (row === undefined) return undefined;
-    const to = (dx: number, dy: number): [months: number, rows: number] => [
-      Math.round(dx / wide),
-      Math.max(-row, Math.round(dy / GRID.row)),
-    ];
-    return {
-      within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
-      by: (doc, dx, dy) =>
-        what === 't' ? moveTrend(doc.trends[at], ...to(dx, dy)) : moveTrigger(doc.triggers[at], ...to(dx, dy)),
-    };
-  });
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    element => {
+      const [what, place] = element.split('.');
+      const at = Number(place);
+      const row = what === 't' ? doc.trends[at]?.row : what === 'g' ? doc.triggers[at]?.row : undefined;
+      if (row === undefined) return undefined;
+      const to = (dx: number, dy: number): [months: number, rows: number] => [
+        Math.round(dx / wide),
+        Math.max(-row, Math.round(dy / GRID.row)),
+      ];
+      return {
+        within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
+        by: (doc, dx, dy) =>
+          what === 't' ? moveTrend(doc.trends[at], ...to(dx, dy)) : moveTrigger(doc.triggers[at], ...to(dx, dy)),
+      };
+    },
+    { live },
+  );
   return (
     <div class="tool" onKeyDown={event => selecting.key(event)}>
       <Side>
