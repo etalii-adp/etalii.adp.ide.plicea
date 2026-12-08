@@ -51,8 +51,11 @@ const signOut = (): void => {
   void hostings.stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */
   if (portal.signedOut) return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
-  void storage.identity.signOut().catch(ignored('client/common/ide/titlebar'));
-  go('login');
+  /* the login page shows once the sign-in ended, so that it does not load with the old token and lead on again */
+  void storage.identity
+    .signOut()
+    .catch(ignored('client/common/ide/titlebar'))
+    .finally(() => go('login'));
 };
 /* "Start Over" of the showcase on a clone (etalii.adp spec 105, FR-021): asks first, since what the visitor did is gone
    after it, then opens the published version afresh */

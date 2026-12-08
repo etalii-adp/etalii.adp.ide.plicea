@@ -25,8 +25,13 @@ async function start(): Promise<void> {
   const search = $<HTMLInputElement>('#pj-q');
   $('#pj-ver').textContent = catalogue.product;
   draw($('#pj-me'), h(SignedIn, { user: identity.user }));
+  /* the sign-in page shows once the storage ended the sign-in and the page dropped its token: going there sooner
+     carries the old token along, and the sign-in page would lead on as signed in */
   $('#pj-me').onclick = () => {
-    void identity.signOut().catch(ignored('client/projects/projects'));
+    void identity
+      .signOut()
+      .catch(ignored('client/projects/projects'))
+      .finally(() => go('login'));
   };
 
   /* the IDE page opens the project the visit remembers */

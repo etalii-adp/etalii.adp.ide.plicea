@@ -372,9 +372,23 @@ export async function showcaseAccounts(context, site, newPage, stand) {
     own.some(name => name.includes('Smart Charging Strategy 2')),
     'the copy is in its list: ' + own.join(', '),
   );
-  /* signed out, the pages lead to the sign-in page */
+  /* signed out, the pages lead to the sign-in page, which shows once the sign-in ended: the token is gone by then, so
+     the sign-in page does not lead on as signed in */
+  /* the storage in the worker answers slowly, as on a busy computer: a page that went on before the sign-in ended
+     would take its token along */
+  await page.evaluate(() => {
+    const post = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (...message) {
+      setTimeout(() => post.apply(this, message), 1000);
+    };
+  });
   await page.locator('#pj-me').click();
-  await page.waitForURL(/\/login\//);
+  await page.waitForURL(/\/login\//, { timeout: 15000 });
+  equal(
+    await page.evaluate(() => [sessionStorage.getItem('plicea-session'), localStorage.getItem('plicea-session')]),
+    [null, null],
+    'what the browser keeps of the sign-in once the sign-in page shows',
+  );
   /* a second account of the same browser has Atlas, and not the first one's project */
   await signedUp(page, stand, site, { name: 'Grace Hopper', email: 'grace@example.org' });
   const theirs = await names();
