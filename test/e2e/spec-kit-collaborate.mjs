@@ -89,7 +89,7 @@ async function joined(link) {
   return guest;
 }
 
-await test('spec kit: in the showcase a guest reads the project the host shares, and ticks no box the host cannot save', async () => {
+await test('spec kit: in the showcase a guest reads the project the host shares, and a task the guest ticks shows at the host', async () => {
   const host = await pageOf({ width: 1440, height: 900 });
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
   await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
@@ -108,10 +108,19 @@ await test('spec kit: in the showcase a guest reads the project the host shares,
   await feature(ana, 'specs/002-tariff-classes');
   await tab(ana, 'Specification');
   await ana.locator('#doc .sk-detail h1, #doc .sk-detail h2').first().waitFor();
-  await tab(ana, 'Tasks');
-  await ana.locator('#doc .sk-task').first().waitFor();
-  if (!(await ana.locator('#doc .sk-task input').first().isDisabled()))
-    fail('the guest can tick a box the showcase cannot save');
+  /* the showcase saves a tick as the program does (etalii.adp spec 109): the guest's shows at the host */
+  for (const page of [host, ana]) {
+    if (page === host) await feature(page, 'specs/002-tariff-classes');
+    await tab(page, 'Tasks');
+    await page.locator('#doc .sk-task').first().waitFor();
+  }
+  const open = (await boxesOf(host)).filter(one => one.endsWith(' ')).map(one => one.split(':')[0]);
+  if (!open.length) fail('the feature has no open task');
+  await ana.locator(`#doc .sk-task[data-task="${open[0]}"] input`).click();
+  await until(
+    async () => (await boxesOf(host)).includes(`${open[0]}:x`),
+    async () => `the guest's tick does not show at the host: ${(await boxesOf(host)).join(' ')}`,
+  );
   await host.context().close();
   await ana.context().close();
 });

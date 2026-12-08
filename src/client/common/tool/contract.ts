@@ -137,8 +137,6 @@ export interface HostCatalogue {
   kind(name: KindName): KindInfo;
   /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
   itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
-  /* the kinds a level takes */
-  acceptsOf(level: { accepts?: readonly KindName[] }): readonly KindName[];
 }
 
 /* what the Toolbox offers while the tool shows */
