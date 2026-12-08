@@ -19,6 +19,7 @@ import type {
   RunScope,
 } from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { DiskProject } from '../project';
+import type { ProjectSchema } from '../../../storage/gen/adp/storage/v1/projects_pb';
 
 /* a project as an account's list keeps it */
 export interface Listed {
@@ -104,7 +105,17 @@ export interface Workspace {
     /* the window a project whose items have these names opens with the first time, by the names of its items: the
        showcase's examples and every copy of them (its tabs, what is selected and shows, and the levels that are open) */
     firstWindow?: NamedWindow;
+    /* projects that are listed and do not open, as the showcase lists the other projects of its example workspace:
+       right after the one named, and refused in the words given when one is opened */
+    others?: OtherProjects;
   };
+}
+
+/** Projects a list shows that do not open. */
+export interface OtherProjects {
+  after: string;
+  closed: string;
+  projects: readonly (MessageInitShape<typeof ProjectSchema> & { id: string; name: string })[];
 }
 
 /** A window by the names of the items it holds. */

@@ -2,6 +2,8 @@
    page, on the example archive written into a folder of this computer, with the browser's git and the example parts.
    A page of it is the examples' person without signing in, as a page of the examples is. Node's file system stands
    in for the worker's, as in clone-showcase. */
+import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/window';
+import { otherProjects } from '../../src/service/backends/_example/others';
 import * as fs from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -105,7 +107,13 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       ? {
           archive: options.archive ?? exampleArchive,
           beside: [join(folder, REMOTES)],
-          parts: { environment: exampleEnvironment(words), agent: exampleAgent(words), ownTools: true },
+          parts: {
+            environment: exampleEnvironment(words),
+            agent: exampleAgent(words),
+            ownTools: true,
+            firstWindow: FIRST_WINDOW,
+            others: otherProjects(),
+          },
         }
       : {}),
   });

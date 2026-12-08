@@ -226,6 +226,7 @@ const WORKER_READS = new Set([
   'service/backends/_example/gen/projects',
   'service/backends/_example/gen/parts',
   'service/backends/_example/gen/window',
+  'service/backends/_example/others',
   'storage/gen/adp/storage/v1/workbench_pb',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by

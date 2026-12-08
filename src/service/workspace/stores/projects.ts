@@ -16,6 +16,7 @@ import { Catalogue, type ProjectWizard } from '../../../storage/gen/adp/storage/
 import {
   Projects,
   ProjectsSnapshotSchema,
+  type ProjectSchema,
   type WorkspaceSchema,
 } from '../../../storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../../storage/ids';
@@ -326,10 +327,20 @@ export function serveProjects(workspace: Workspace): void {
         folder: one.path,
         repositories: await place!.data.repositoryCount(place!.user, one),
       });
+    const projects: MessageInitShape<typeof ProjectSchema>[] = await Promise.all(
+      kept.projects.map(listed => projectOf(listed, place)),
+    );
+    /* the projects that are listed and do not open, right after the one they are listed after (shared.ts) */
+    const others = workspace.parts?.others;
+    if (others) {
+      const named = new Set(projects.map(project => project.name));
+      const after = projects.findIndex(project => project.name === others.after) + 1;
+      projects.splice(after, 0, ...others.projects.filter(other => !named.has(other.name)).map(other => ({ ...other })));
+    }
     return {
       revision,
       workspaces,
-      projects: await Promise.all(kept.projects.map(listed => projectOf(listed, place))),
+      projects,
       lastOpenedId: kept.lastOpenedId,
       folders: true,
       startedId: kept.projects.some(project => project.id === started) ? started : '',
@@ -376,6 +387,9 @@ export function serveProjects(workspace: Workspace): void {
   /* Opens a project of the account's list: its root folder is read, and from then on what changes in it is told. A
      folder that holds no project any more is refused in words, and stays in the list. */
   server.on(Projects.method.open, async (request, call) => {
+    const others = workspace.parts?.others;
+    if (others?.projects.some(other => other.id === request.projectId))
+      throw new Refused('unavailable', others.closed.replace('{{name}}', others.after));
     const account = accountOf(workspace, call);
     const kept = await listOf(account);
     const listed = kept.projects.find(project => project.id === request.projectId);

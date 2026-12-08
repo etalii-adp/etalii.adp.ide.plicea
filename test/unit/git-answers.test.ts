@@ -26,6 +26,11 @@ after(() => example.remove());
 type Asked = [GitRow, ...unknown[]];
 /* the questions that read, with what each is asked; `#name` is a commit of the example */
 const ASKED: Asked[] = [
+  ['blame', 'HEAD', 'notes.md'],
+  ['blame', 'HEAD', 'docs/a.md'],
+  ['blame', 'HEAD', 'side.md'],
+  ['blame', '#first', 'notes.md'],
+  ['blame', 'HEAD', 'nothing.md'],
   ['remotes'],
   ['remoteAddress', 'origin', false],
   ['remoteAddress', 'origin', true],
@@ -104,7 +109,6 @@ const ACTING: GitRow[] = [
 const REFUSED: Asked[] = [
   ['rebase', 'side'],
   ['rebaseGoing', 'abort'],
-  ['blame', 'HEAD', 'notes.md'],
   ['mergePreview', 'develop', 'side'],
 ];
 /* Asked apart: git itself refuses `check-ignore` with the literal paths the program starts it with, and the two gits

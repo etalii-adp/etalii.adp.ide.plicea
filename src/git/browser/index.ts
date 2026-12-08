@@ -9,6 +9,7 @@ import type { Answers, Git } from '../port';
 import type { GitRow, RowValues } from '../program/run';
 import { refuse, OUTSIDE, repository, type BrowserGitSettings, type Answering } from './repository';
 import { reads } from './reads';
+import { blame } from './blame';
 import { changes } from './changes';
 import { branches } from './branches';
 import { merges } from './merges';
@@ -26,6 +27,7 @@ export function browserGit(settings: BrowserGitSettings): Git {
   const w = work(r);
   const rows: Answering = {
     ...reads(r),
+    ...blame(r),
     ...changes(r, w),
     ...branches(r, w),
     ...merges(r, w),

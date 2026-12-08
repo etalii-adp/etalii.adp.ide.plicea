@@ -1,0 +1,16 @@
+/* The other projects of the example workspace, which are listed and do not open: by the id the showcase in the page
+   gives them, in the workspace Examples with the project that opens (spec 105, amendment 2). */
+import { shortGuidOf } from '../../../storage/ids';
+import { listed } from './gen/projects';
+
+export const OTHERS = new Map(
+  listed.projects
+    .filter(project => project.name !== listed.opens)
+    .map(project => {
+      const id = shortGuidOf('project/' + project.name);
+      return [id, { ...project, id, workspaceId: 'examples', errors: 0, $typeName: 'adp.storage.v1.Project' as const }];
+    }),
+);
+
+/** As a service on the examples lists them (src/service/workspace/stores/shared.ts, parts.others). */
+export const otherProjects = () => ({ after: listed.opens, closed: listed.closed, projects: [...OTHERS.values()] });

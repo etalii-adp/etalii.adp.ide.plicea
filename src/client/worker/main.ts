@@ -5,6 +5,7 @@
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
 import { FIRST_WINDOW } from '../../service/backends/_example/gen/window';
+import { otherProjects } from '../../service/backends/_example/others';
 import http from 'isomorphic-git/http/web';
 import { useCredentials } from '../../git/program/run';
 import { useGit } from '../../git/port';
@@ -118,6 +119,7 @@ const made = () =>
             agent: exampleAgent(parts),
             ownTools: true,
             firstWindow: FIRST_WINDOW,
+            others: otherProjects(),
           },
         }
       : start === 'nothing'

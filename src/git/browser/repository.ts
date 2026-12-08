@@ -52,7 +52,6 @@ export const SENDS_NOTHING = 'The showcase keeps its commits in this browser and
 export const NOT_AVAILABLE: readonly GitRow[] = [
   'rebase',
   'rebaseGoing',
-  'blame',
   'mergePreview',
 ];
 

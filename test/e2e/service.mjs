@@ -3,6 +3,7 @@
    and can be stopped and started again to show what a page does meanwhile. A page that reaches it is the examples'
    person, as a page of the examples is: the service puts that person's sign-in into the page's hello. */
 import { build } from 'esbuild';
+import { readFileSync } from 'node:fs';
 import { readdir, readFile, rm, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -27,6 +28,8 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
     platform: 'node',
     format: 'esm',
     target: 'node22',
+    /* the version of the pages it serves, which the build wrote beside them (build.mjs) */
+    define: { PLICEA_VERSION: JSON.stringify(readFileSync('dist/VERSION', 'utf8').trim()) },
     logLevel: 'warning',
   });
   const { workerOn, connects, EnvelopeSchema, fromBinary, toBinary } = await import(pathToFileURL(resolve(out)).href);
@@ -36,10 +39,14 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
   const repository = join(folder, 'plicea');
   await written(repository);
   const reached = connects(shown);
-  /* the page's hello with the sign-in of the examples' person, where the page brought none */
+  /* the page's hello with the sign-in of the examples' person, where the page brought none, until somebody signed out:
+     from then on the sign-in is the page's own, as in a tab of the examples (CloneWire) */
+  let signedOut = false;
   const signedIn = (data, session) => {
     const envelope = fromBinary(EnvelopeSchema, data);
-    if (envelope.kind.case !== 'hello' || envelope.kind.value.session) return data;
+    if (envelope.kind.case === 'request' && envelope.kind.value.method === 'adp.storage.v1.Identity/SignOut')
+      signedOut = true;
+    if (envelope.kind.case !== 'hello' || envelope.kind.value.session || signedOut) return data;
     envelope.kind.value.session = session;
     return toBinary(EnvelopeSchema, envelope);
   };

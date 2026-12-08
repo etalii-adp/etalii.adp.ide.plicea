@@ -15,9 +15,9 @@ import { Refused, Unreachable, type CallOptions } from '../../../storage/backend
 import { Identity } from '../../../storage/gen/adp/storage/v1/identity_pb';
 import type { Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
 import { Projects, ProjectsSnapshotSchema } from '../../../storage/gen/adp/storage/v1/projects_pb';
-import { shortGuidOf } from '../../../storage/ids';
 import { session, visit } from '../../../storage/local';
 import { listed } from '../_example/gen/projects';
+import { OTHERS } from '../_example/others';
 import { Wire, type WireOptions } from '../common/wire/client';
 import type { Socket } from '../common/wire/socket';
 import { CLONE_FAILED, portSocket, type PortSocket } from './port-socket';
@@ -200,17 +200,6 @@ export class CloneWire extends Wire {
 export const DIFFERS =
   'Your work here differs from the newest published version of the showcase. File › Start Over takes that version.';
 
-/* the projects of the example workspace that do not open, by the id the showcase in the page gives them */
-const OTHERS = new Map(
-  listed.projects
-    .filter(project => project.name !== listed.opens)
-    .map(project => {
-      const id = shortGuidOf('project/' + project.name);
-      /* in the workspace Examples, with the project that opens (spec 105, amendment 2) */
-      return [id, { ...project, id, workspaceId: 'examples', errors: 0, $typeName: 'adp.storage.v1.Project' as const }];
-    }),
-);
-
 /* a first clone takes longer than a call: the page waits for it rather than counting the storage as offline */
 const CLONING: Partial<WireOptions> = { limitMs: 120_000, retryMs: [500, 1000, 2000, 4000, 8000] };
 
@@ -294,7 +283,7 @@ export function served(
     portal,
     name,
     true,
-    start === 'examples',
+    false,
     around,
   );
   wire.forgets = keep === 'memory';

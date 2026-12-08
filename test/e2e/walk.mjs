@@ -90,7 +90,7 @@ export async function walk(page, base, { backend, through } = {}) {
 
   /* a step is over when the page has drawn and nothing in it has changed for a moment: an answer of the storage may
      come a little later than the click that asked for it */
-  const settle = () =>
+  const settled = () =>
     page.evaluate(
       () =>
         new Promise(done => {
@@ -120,6 +120,15 @@ export async function walk(page, base, { backend, through } = {}) {
           setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(quiet)), 0);
         }),
     );
+  /* a page of a hosted service is not told that the service works on after an answer, as the worker of a page tells it
+     (data-storage-working): what that work changes, such as what git says has changed, is given the time it takes */
+  const hosted = backend?.startsWith('hosted');
+  const settle = async () => {
+    await settled();
+    if (!hosted) return;
+    await page.waitForTimeout(500);
+    await settled();
+  };
   const typed = text => on.typed(page, text);
   const step = async (label, fn) => {
     try {
@@ -856,6 +865,9 @@ export function normalise(trace) {
       /* and a workspace by its id, which a storage that is kept in memory makes anew for every page */
       .replace(/data-ws=\\"[^"\\]*\\"/g, 'data-ws')
       .replace(going, '$1')
+      /* the folder a hosted service for the tests keeps its files in is made anew for each (test/e2e/service.mjs), where a
+         worker of the page keeps them at its root */
+      .replace(/[^"<>\s]*hosted-service-\w+/g, '')
       .replace(/ id=\\"pj-(ver|me)\\"/g, '')
       .replace(/(?<![0-9a-z])[0-9a-z]{25}(?![0-9a-z])/g, v => name('ID', v))
       .replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b)

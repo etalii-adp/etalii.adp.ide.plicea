@@ -119,6 +119,19 @@ const same = (a, b, name) => {
   );
 };
 
+/* File's Start Over drops what a visitor did in the showcase (spec 105, FR-021): a page of a hosted service has none */
+const withoutStartOver = trace =>
+  trace.map(step =>
+    step.popups
+      ? {
+          ...step,
+          popups: step.popups.map(popup =>
+            popup.replace(/<button class="mi" role="menuitem">(?:(?!<\/button>).)*<span>Start Over<\/span><\/button>/s, ''),
+          ),
+        }
+      : step,
+  );
+
 let memory = null;
 const reference = async context => (memory ??= await walked(context));
 
@@ -145,7 +158,7 @@ await test('walk: the same against a service behind a real WebSocket', async con
   const service = await startService();
   try {
     same(
-      await reference(await newContext()),
+      withoutStartOver(await reference(await newContext())),
       await walked(context, 'hosted&service=' + encodeURIComponent(service.url)),
       'hosted',
     );
