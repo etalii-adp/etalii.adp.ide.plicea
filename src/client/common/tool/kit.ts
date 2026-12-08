@@ -21,6 +21,7 @@ export type {
   Relation,
   Edits,
   ToolboxGroup,
+  ToolSetting,
 } from './types';
 export type { MenuEntry } from '../popups';
 export type { Collaborator, Doing, Presence } from './contract';

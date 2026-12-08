@@ -304,7 +304,7 @@ ${inside.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as InsideForm<unkn
     `import type { KINDS } from '../tools-kinds';
 ${views.map(one => `import * as ${one.id} from '${one.from}';`).join('\n')}
 import type { VNode } from 'preact';
-import { type DocMode, type KeptView, type Tool } from '../../../client/common/tool/kit';
+import { type DocMode, type KeptView, type Tool, type ToolSetting } from '../../../client/common/tool/kit';
 
 /* the kinds that open in a tool */
 type Opening = Extract<(typeof KINDS)[number], { tool: string }>['name'];
@@ -321,6 +321,8 @@ interface Shows {
   textFile?: string;
   /* the small picture on the card of an item of it on a canvas, where the tool draws one of its own */
   thumb?: () => VNode;
+  /* the settings of its own, which the Settings dialog shows */
+  settings?: readonly ToolSetting[];
 }
 
 const VIEWS: Record<Opening, Shows> = {
@@ -340,6 +342,8 @@ export const ownTextOf = (kind: string): boolean => !!of(kind)?.ownText;
 export const textFileOf = (kind: string): string | undefined => of(kind)?.textFile;
 /* the small picture of a kind's tool on the card of an item on a canvas, where the tool draws one */
 export const thumbOf = (kind: string): (() => VNode) | undefined => of(kind)?.thumb;
+/* the settings the tool of a kind has of its own, where it has any */
+export const settingsOf = (kind: string): readonly ToolSetting[] => of(kind)?.settings ?? [];
 `,
   );
 

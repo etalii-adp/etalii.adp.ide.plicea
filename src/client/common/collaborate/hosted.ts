@@ -87,6 +87,7 @@ export const ide: Page = {
     await act(project.content.write(item, doc, undefined, true));
   },
   now: item => byId(item.id),
+  byId,
   onArrive: listener => project.content.onArrive(listener),
   repaint: () => repaint('editor', 'explorer', 'properties'),
   wire: async room => (await import('../../../storage/collaborate/channel')).wireOf(room, connectingNow()),
@@ -100,6 +101,18 @@ export const ide: Page = {
   release: holder => project.solution.release(holder),
   canvas: canvasOf,
   writeCanvas,
+  file: (owner, path) => {
+    const read = project.content.file(owner, path);
+    return (
+      read && {
+        text: read.text,
+        version: read.version,
+        notText: read.notText,
+        writable: read.editable && !read.readOnly,
+      }
+    );
+  },
+  saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
   onChanged: listener => {
     const unrepainted = onRepainted(listener);
     const unarrived = project.solution.onArrived(listener);

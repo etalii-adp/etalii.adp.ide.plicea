@@ -6137,18 +6137,65 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   await typeIn(page, 'rating', '315');
   await page.locator('#doc [data-el="f.t-1003"] td', { hasText: '315' }).waitFor();
   await typeIn(page, 'Latitude', '52.12');
-  /* the button under the table adds a point, the Toolbox a point, a line or an area; what is added is marked */
+  /* the button under the table adds a point; what is added is marked */
   await page.locator('#doc #gd-new').click();
   await titled('New point');
   await typeIn(page, 'Name', 'T-1004');
   await page.locator('#doc #gd-features td', { hasText: 'T-1004' }).waitFor();
+  /* a way to draw chosen in the Toolbox while the table shows shows the map, where an area is drawn by clicking its
+     corners and its first corner again; what is drawn is marked */
   await toolbox(page);
-  await entry(page, 'area').dblclick();
-  await page.locator('#doc #gd-features tbody tr').nth(13).waitFor();
+  await page.locator('#toolbox [data-way="area"]').click();
+  await page.locator('#doc .gm-map.drawing .gm-point').first().waitFor();
+  const room = await page.locator('#doc .gm-map').boundingBox();
+  const [mx, my] = [room.x + room.width / 2, room.y + room.height / 2];
+  for (const [dx, dy] of [
+    [-90, -60],
+    [-30, -60],
+    [-30, 0],
+    [-90, -60],
+  ])
+    await page.mouse.click(mx + dx, my + dy);
+  await titled('New area');
+  /* a line is drawn place by place, and a double click finishes it */
+  await page.locator('#toolbox [data-way="line"]').click();
+  await page.mouse.click(mx + 40, my + 80);
+  await page.mouse.click(mx + 120, my + 80);
+  await page.mouse.dblclick(mx + 120, my + 140);
+  await titled('New line');
+  await page.locator('#doc .gm-line').waitFor();
+  /* with Select, the line that is marked shows its places: one is dragged elsewhere, one is added by dragging the dot
+     between two, and a double click takes one away */
+  await page.locator('#toolbox [data-way="select"]').click();
+  const corners = () => page.locator('#doc .gm-handle[data-corner]').count();
+  await page.locator('#doc .gm-handle[data-corner="0.0"]').waitFor();
   assert(
-    (await page.locator('#doc #gd-features tbody tr').nth(13).locator('td').nth(1).innerText()) === 'Area',
-    'the Toolbox does not add an area',
+    (await corners()) === 3 && (await page.locator('#doc .gm-handle.gm-between').count()) === 2,
+    `a line of three places shows ${await corners()} corners`,
   );
+  await page.mouse.move(mx + 40, my + 80);
+  await page.mouse.down();
+  await page.mouse.move(mx + 50, my + 70, { steps: 4 });
+  await page.mouse.move(mx + 40, my + 50, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForFunction(() => {
+    const corner = document.querySelector('#doc .gm-handle[data-corner="0.0"]')?.getBoundingClientRect();
+    const room = document.querySelector('#doc .gm-map').getBoundingClientRect();
+    return corner && Math.abs(corner.y + corner.height / 2 - (room.y + room.height / 2 + 50)) < 2;
+  });
+  const between = await page.locator('#doc .gm-handle[data-between="0.0"]').boundingBox();
+  await page.mouse.move(between.x + between.width / 2, between.y + between.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(mx + 80, my + 30, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .gm-handle[data-corner]').length === 4);
+  await page.locator('#doc .gm-handle[data-corner="0.1"]').dblclick();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .gm-handle[data-corner]').length === 3);
+  /* with Delete, a feature that is clicked is taken away */
+  await page.locator('#toolbox [data-way="erase"]').click();
+  await page.mouse.click(mx + 120, my + 110);
+  await page.waitForFunction(() => !document.querySelector('#doc .gm-line'));
+  await page.locator('#toolbox [data-way="select"]').click();
   /* on the map every feature is drawn: a point as a dot, an area as its outline; the tiles are those of
      OpenStreetMap, which is named as whose they are */
   await page.locator('#dm [data-dm="map"]').click();
@@ -6383,6 +6430,123 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   await page.locator('#dm [data-dm="table"]').click();
   await page.locator('#doc #gd-features').waitFor();
   assert((await rows('#gd-features')) === 14, `the data is kept with ${await rows('#gd-features')} features, not 14`);
+});
+
+await test('maps: on a map view the Toolbox draws a point into the data of the layer that is marked, moves it, and takes it away again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await page.route('https://tile.openstreetmap.org/**', route =>
+    route.fulfill({ contentType: 'image/png', body: pixel }),
+  );
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Data analysis');
+  await expand(page, 'Maps');
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-map .gm-point').first().waitFor();
+  /* the layer of the substations is marked: what is drawn goes into its data */
+  const layer = page.locator('#doc #gm-layers .gm-layer', { hasText: 'Substations' });
+  await layer.locator('.gm-called').click();
+  const key = (await layer.getAttribute('data-el')).replace(/^l\./, 'f.');
+  const count = () => page.locator(`#doc .gm-map [data-el^="${key}."]`).count();
+  const had = await count();
+  await toolbox(page);
+  await page.locator('#toolbox [data-way="point"]').click();
+  const room = await page.locator('#doc .gm-map').boundingBox();
+  const [x, y] = [room.x + 120, room.y + room.height - 120];
+  await page.mouse.click(x, y);
+  await page.waitForFunction(
+    ([key, had]) => document.querySelectorAll(`#doc .gm-map [data-el^="${key}."]`).length === had + 1,
+    [key, had],
+  );
+  const sheet = await properties(page);
+  await sheet.locator('.pg-head b', { hasText: 'New point' }).waitFor();
+  /* with Select, the point is dragged elsewhere */
+  await page.locator('#toolbox [data-way="select"]').click();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y - 10, { steps: 4 });
+  await page.mouse.move(x + 40, y - 30, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForFunction(
+    ([x, y]) => {
+      const on = document.querySelector('#doc .gm-point.on')?.getBoundingClientRect();
+      return on && Math.abs(on.x + on.width / 2 - x) < 2 && Math.abs(on.y + on.height / 2 - y) < 2;
+    },
+    [x + 40, y - 30],
+  );
+  /* with Delete, it is clicked away */
+  await page.locator('#toolbox [data-way="erase"]').click();
+  await page.mouse.click(x + 40, y - 30);
+  await page.waitForFunction(
+    ([key, had]) => document.querySelectorAll(`#doc .gm-map [data-el^="${key}."]`).length === had,
+    [key, had],
+  );
+  await page.locator('#toolbox [data-way="select"]').click();
+});
+
+await test("maps: a map view chooses its base layer, which it keeps, and the Settings choose the base layer of every other map, tiles of a person's own among them", async (context, errors) => {
+  const page = await newPage(context, errors);
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const asked = new Set();
+  for (const tiles of [
+    'https://tile.openstreetmap.org/**',
+    'https://tile.opentopomap.org/**',
+    'https://tiles.example.org/**',
+  ])
+    await page.route(tiles, route => {
+      asked.add(new URL(route.request().url()).host);
+      return route.fulfill({ contentType: 'image/png', body: pixel });
+    });
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Data analysis');
+  await expand(page, 'Maps');
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-tiles[data-base="osm"] img').first().waitFor();
+  /* the button beside the zoom chooses another base layer for this map view, which shows its own credit */
+  await page.locator('#gm-base').click();
+  await menuItem(page, 'OpenTopoMap').click();
+  await page.locator('#doc .gm-tiles.gm-own[data-base="topo"] img').first().waitFor();
+  assert(
+    (await page.locator('#doc .gm-credit').innerText()).includes('OpenTopoMap'),
+    'a map over OpenTopoMap does not say whose it is',
+  );
+  await page.waitForFunction(() => document.querySelector('#doc .gm-tiles img')?.src.includes('opentopomap'));
+  /* it is kept in the map view */
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  assert((await shownText(page)).includes('"base": "topo"'), 'the map view does not keep its base layer');
+  await page.locator('#dm [data-dm="map"]').click();
+  /* the Settings name tiles of a person's own, which every map that chose none shows, with their credit */
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Maps"]').click();
+  await page.locator('[id="st-toolSettings.geodata.tiles"]').fill('https://tiles.example.org/{z}/{x}/{y}.png');
+  await page.locator('[id="st-toolSettings.geodata.credit"]').fill('© Example tiles');
+  await page.locator('[id="st-toolSettings.geodata.credit"]').press('Tab');
+  await page.locator('[id="st-toolSettings.geodata.base"]').selectOption('own');
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await expand(page, 'Map data');
+  await openTool(page, 'Transformers');
+  await page.locator('#dm [data-dm="map"]').click();
+  await page.locator('#doc .gm-tiles[data-base="own"] img').first().waitFor();
+  assert(
+    (await page.locator('#doc .gm-credit').innerText()) === '© Example tiles',
+    "tiles of a person's own do not show their credit",
+  );
+  await page.waitForFunction(() =>
+    document.querySelector('#doc .gm-tiles img')?.src.startsWith('https://tiles.example.org/'),
+  );
+  /* and the map view keeps the one it chose */
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-tiles[data-base="topo"]').waitFor();
 });
 
 await test('diagrams: a diagram has the header of a canvas, which leads a level higher, it is in the middle of its surface, and a bar and a search of a tool are as high as the rows over them', async (context, errors) => {

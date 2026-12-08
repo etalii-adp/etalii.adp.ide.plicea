@@ -90,12 +90,18 @@ const STARTING = ['processed Fix', 'processing Docs', 'prepared Feature', 'prepa
 await test('the queue opens with its header and a row for each entry, in its states', async page => {
   await opened(page);
   same(await rows(page), STARTING, 'the rows');
+  /* the header shows its title line alone until it is unfolded, and folds again */
+  same(await page.locator('#doc .pq-head [data-field]').count(), 0, 'the fields of a folded header');
+  await page.locator('#doc .pq-head [data-fold]').click();
+  same(await page.locator('#doc .pq-head [data-fold]').getAttribute('aria-expanded'), 'true', 'the unfolded header');
   same(
     await page.locator('#doc .pq-head [data-field="target"]').inputValue(),
     'Claude Code in the Atlas Platform repository',
     'the target',
   );
   same(await page.locator('#doc .pq-title').inputValue(), 'Next for the agent', 'the title');
+  await page.locator('#doc .pq-head [data-fold]').click();
+  same(await page.locator('#doc .pq-head [data-field]').count(), 0, 'the fields of a header folded again');
   same((await page.locator('#doc [data-count]').innerText()).trim(), '5 entries', 'the count');
   same(
     await page.locator('#doc .pq-state').evaluateAll(list => list.map(one => one.getAttribute('aria-label'))),

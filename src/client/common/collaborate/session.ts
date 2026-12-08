@@ -24,6 +24,9 @@ import type { Item } from '../ide/types';
 export const isShared = (kind: string): boolean => SHARED_KINDS.includes(kind);
 /* whether an item is shared with what is under it: one that holds items, as an area or a group */
 export const sharesHierarchy = (item: Item): boolean => isShared(item.kind) && !!item.children;
+/* whether an item is shared with the items its document shows besides, as a map view with the GeoJSON data of its
+   layers */
+const sharesCompanions = (item: Item): boolean => !!sharedFormOf(item.kind)?.companions;
 /* how often the host looks at who is away */
 const TICK_MS = 5_000;
 
@@ -35,6 +38,8 @@ export interface Page {
   write(item: Item, doc: unknown): Promise<void>;
   /* the item as it is now, which a rename or a move changed */
   now(item: Item): Item | undefined;
+  /* an item the page knows, by its id */
+  byId?(id: string): Item | undefined;
   /* tells the page that a document it holds may have changed; answers how to stop */
   onArrive(listener: () => void): () => void;
   /* draws the document again, once it changed */
@@ -51,6 +56,29 @@ export interface Page {
   canvas?(level: Item, shown: ReadonlySet<string>): CanvasDocument;
   writeCanvas?(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void>;
   onChanged?(listener: () => void): () => void;
+  /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
+     it was read as: what a document whose form shares files of its level needs (forms.ts, `files`). */
+  file?(owner: Item, path: string): SharedFile | undefined;
+  saveFile?(owner: Item, path: string, text: string, version: string): Promise<unknown>;
+}
+/* a file of a level as a collaboration reads it */
+export interface SharedFile {
+  text: string;
+  version: string;
+  /* why it is not shared as text: it is none, or it could not be read */
+  notText: string;
+  /* whether the page can save it */
+  writable: boolean;
+}
+/* the most of the files of a level one document shares, in characters: what a message of the protocol can carry
+   besides the rest; a file past it is shared as one whose text is not */
+export const MOST_SHARED_FILES = 1_500_000;
+/* a document with the files of its level it shares (forms.ts, `files`) */
+interface WithFiles {
+  text: unknown;
+  files: Record<string, string | null>;
+  /* the files the host's page cannot save, which nobody changes */
+  unwritable: string[];
 }
 
 /* A relay of one's own that an address names, as a test or a program on one network names one: the pages then meet
@@ -131,6 +159,8 @@ export class Hosting {
      known and the objects keep what the page's document does not hold, as the order of a node among its siblings */
   private seenDoc: unknown;
   private seen: Shared | undefined;
+  /* the document with its files, as last made, which stays the same object while nothing of it changed */
+  private withFiles: { key: string; doc: WithFiles } | undefined;
   private readonly unarrive: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
 
@@ -147,7 +177,7 @@ export class Hosting {
     const side: HostSide = {
       form: this.form,
       drawing: () => {
-        const doc = this.page.doc(this.item);
+        const doc = this.docNow();
         if (doc === undefined) return undefined;
         return { identity: this.identity(), drawing: this.sharedOf(doc) };
       },
@@ -155,13 +185,14 @@ export class Hosting {
         const doc = this.form.docOf(drawing);
         this.seen = drawing;
         this.seenDoc = doc;
-        await this.page.write(this.item, doc);
+        if (this.form.files) await this.writeWithFiles(doc as WithFiles);
+        else await this.page.write(this.item, doc);
         this.page.repaint();
       },
       trail: () => trailOf(this.item),
     };
     this.collaboration = new HostCollaboration(wire, side, name, room);
-    const doc = this.page.doc(item);
+    const doc = this.docNow();
     if (doc !== undefined) {
       const shared = this.sharedOf(doc);
       /* a document whose objects its file does not tell apart, as a mind map whose nodes have no ids, is written with
@@ -172,6 +203,47 @@ export class Hosting {
     this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
     /* the look at who is away keeps no program running by itself */
     (this.ticking as { unref?: () => void }).unref?.();
+  }
+
+  /* The document as the page holds it, with the files of its level it shares where its form says them: undefined
+     while any of it is on its way. A file past what a collaboration carries is shared as one whose text is not. */
+  private docNow(): unknown {
+    const doc = this.page.doc(this.item);
+    if (doc === undefined || !this.form.files) return doc;
+    const owner = this.item.parent;
+    const files: Record<string, string | null> = {};
+    const unwritable: string[] = [];
+    if (owner && this.page.file) {
+      let waiting = false;
+      let size = 0;
+      for (const path of this.form.files(doc, owner.files ?? [])) {
+        const read = this.page.file(owner, path);
+        if (read === undefined) {
+          waiting = true;
+          continue;
+        }
+        const shared = !read.notText && size + read.text.length <= MOST_SHARED_FILES;
+        files[path] = shared ? read.text : null;
+        if (!read.writable) unwritable.push(path);
+        if (shared) size += read.text.length;
+      }
+      if (waiting) return undefined;
+    }
+    const key = JSON.stringify([doc, files, unwritable]);
+    if (this.withFiles?.key !== key) this.withFiles = { key, doc: { text: doc, files, unwritable } };
+    return this.withFiles.doc;
+  }
+  /* writes what a collaboration changed of a document with files: its own text, and each file another changed, saved
+     over the version the page read it as */
+  private async writeWithFiles(doc: WithFiles): Promise<void> {
+    if (doc.text !== this.page.doc(this.item)) await this.page.write(this.item, doc.text);
+    const owner = this.item.parent;
+    if (!owner || !this.page.file || !this.page.saveFile) return;
+    for (const [path, text] of Object.entries(doc.files)) {
+      const read = this.page.file(owner, path);
+      if (text === null || !read || read.notText || read.text === text) continue;
+      await this.page.saveFile(owner, path, text, read.version);
+    }
   }
 
   private identity() {
@@ -199,7 +271,7 @@ export class Hosting {
       this.item = now;
       this.collaboration.trailChanged();
     } else if (now) this.item = now;
-    const doc = this.page.doc(this.item);
+    const doc = this.docNow();
     if (doc === undefined || !this.seen || doc === this.seenDoc) return;
     const before = this.seen;
     this.collaboration.outside(before, this.sharedOf(doc));
@@ -232,6 +304,8 @@ export class ScopeHosting {
   private open = new Map<string, Item>();
   /* each document as the page held it when it was last seen, and its objects then */
   private readonly seen = new Map<string, { doc: unknown; shared: Shared }>();
+  /* the documents that were written once with the ids their file lacked */
+  private readonly rewritten = new Set<string>();
   private readonly unarrive: () => void;
   private readonly unchanged: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
@@ -255,6 +329,11 @@ export class ScopeHosting {
     };
     this.collaboration = new HostCollaboration(wire, side, name, room);
     this.items();
+    /* a document whose file lacks the ids of its parts is written with them at once (sharedOf) */
+    for (const [id, item] of this.open) {
+      const doc = sharedFormOf(item.kind)?.rewrite ? this.docOf(item) : undefined;
+      if (doc !== undefined) this.sharedOf(id, doc);
+    }
     this.unarrive = this.page.onArrive(() => this.look());
     this.unchanged = this.page.onChanged?.(() => this.look()) ?? (() => undefined);
     this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
@@ -304,6 +383,31 @@ export class ScopeHosting {
       return false;
     };
     walk(this.root, above.at(-1)?.id ?? '');
+    /* the items the documents show besides, as the GeoJSON data of a map view, with the items above them */
+    const listed = new Set(items.map(one => one.id));
+    for (const item of [...open.values()]) {
+      const companions = sharedFormOf(item.kind)?.companions;
+      const doc = companions && this.page.doc(item);
+      if (!companions || doc === undefined) continue;
+      for (const id of companions(doc)) {
+        const companion = this.page.byId?.(id);
+        if (!companion || open.has(id) || !isShared(companion.kind)) continue;
+        const path: Item[] = [];
+        for (let at: Item | null = companion; at && !listed.has(at.id); at = at.parent) path.unshift(at);
+        for (const one of path) {
+          const opens = one === companion;
+          items.push(shared(one, one.parent?.id ?? '', opens));
+          listed.add(one.id);
+          if (opens) open.set(one.id, one);
+        }
+        if (!path.includes(companion)) {
+          /* listed already, above the item that is shared: it opens now */
+          const at = items.findIndex(one => one.id === id);
+          items[at] = { ...items[at], open: true };
+          open.set(id, companion);
+        }
+      }
+    }
     this.open = open;
     return items;
   }
@@ -353,6 +457,12 @@ export class ScopeHosting {
     const form = sharedFormOf(this.open.get(id)!.kind)!;
     const shared = form.sharedOf(doc, was?.shared);
     this.seen.set(id, { doc, shared });
+    /* a document whose objects its file does not tell apart, as a map view whose layers have no ids, is written with
+       them once, so that the host's own changes are known by them */
+    if (!this.rewritten.has(id) && form.rewrite?.(doc)) {
+      this.rewritten.add(id);
+      void this.side(id)?.write(shared);
+    }
     return shared;
   }
 
@@ -455,9 +565,10 @@ export class Hostings {
       await wire.close();
       return { hosting: meanwhile, link: meanwhile.address(meanwhile.collaboration.links[0]) };
     }
-    const hosting = sharesHierarchy(item)
-      ? new ScopeHosting(item, choice.name, this.page, wire, room)
-      : new Hosting(item, choice.name, this.page, wire, room);
+    const hosting =
+      sharesHierarchy(item) || sharesCompanions(item)
+        ? new ScopeHosting(item, choice.name, this.page, wire, room)
+        : new Hosting(item, choice.name, this.page, wire, room);
     this.running.set(item.id, hosting);
     if (hosting instanceof ScopeHosting) hosting.onItems = () => this.tell(item.id);
     const told = hosting.collaboration.watch(() => {

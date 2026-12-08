@@ -60,19 +60,7 @@ export const STAGES: Readonly<Record<Stage, string>> = {
   done: 'Done',
 };
 
-/* The folder an item's file names, from the level's folder: its `root`, or the folder of the file itself. A folder
-   that leads out of the level is not followed. */
-export function rootOf(text: string): string {
-  const said = /^root:[ \t]*(.*?)[ \t]*(#.*)?$/m.exec(text)?.[1] ?? '';
-  const plain = said.replace(/^(['"])(.*)\1$/, '$2');
-  const parts: string[] = [];
-  for (const part of plain.split('/')) {
-    if (!part || part === '.') continue;
-    if (part === '..') return '';
-    parts.push(part);
-  }
-  return parts.join('/');
-}
+export { rootOf } from '../tools-document';
 
 const FEATURE = /^(\d+)-(.+)$/;
 const NAMED: Readonly<Record<string, Tab>> = {

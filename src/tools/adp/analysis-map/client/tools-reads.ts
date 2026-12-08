@@ -16,6 +16,7 @@ import {
 
 const layer = object((members, at) =>
   first(
+    maybe(members.id, `${at}.id`, text),
     needed(members.name, `${at}.name`, text),
     needed(members.colour, `${at}.colour`, text),
     maybe(members.data, `${at}.data`, text),
@@ -31,5 +32,6 @@ export const reads = document(doc =>
     maybe(doc.at, 'at', place),
     maybe(doc.zoom, 'zoom', number),
     maybe(doc.shows, 'shows', oneOf('map', 'table')),
+    maybe(doc.base, 'base', text),
   ),
 );

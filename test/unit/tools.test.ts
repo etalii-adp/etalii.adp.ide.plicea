@@ -163,6 +163,8 @@ const OWN = [
   'tools-lark.ts',
   'tools-geo.ts',
   'tools-map.tsx',
+  'tools-draw.ts',
+  'tools-bases.ts',
   'tools-feature.ts',
   'tools-filter.ts',
   'tools-queue.ts',

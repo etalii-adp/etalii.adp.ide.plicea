@@ -97,6 +97,19 @@ export interface PropSheet {
 /* something that can be added, or a way to work: an icon in a colour, with square a small square of that colour, as
    the steps of a diagram have, or a drawing of its own, as a primitive of a drawing has; key is the key that chooses
    a way */
+/* A setting of a tool, which the Settings dialog shows at every level and the tool reads as what holds
+   (host.window.setting): what it is called among the tool's settings, its label, whether it is a choice, a toggle or a
+   text, what can be chosen, what it is where nothing sets it, and the page of the dialog it is on, which is Tools where
+   it names none. */
+export interface ToolSetting {
+  readonly key: string;
+  readonly label: string;
+  readonly kind: 'choice' | 'toggle' | 'text';
+  readonly options?: readonly (readonly [string, string])[];
+  readonly placeholder?: string;
+  readonly fallback: string | boolean;
+  readonly page?: string;
+}
 export interface ToolboxEntry {
   readonly id: string;
   readonly label: string;
