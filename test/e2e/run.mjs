@@ -191,17 +191,23 @@ await test('projects: the projects are under their workspace, and a workspace is
       ]),
     );
   const rows = await page.locator('.pj-row').count();
-  const said = JSON.stringify(await headers());
+  const first = await headers();
+  const said = JSON.stringify(first);
+  /* the examples, which every account lists, and the person's own workspace in the data folder, empty */
   assert(
-    said === JSON.stringify([['Default', '~/git', rows]]),
-    'the one workspace of the example is not over its projects: ' + said,
+    first.length === 2 &&
+      JSON.stringify(first[0]) === JSON.stringify(['Examples', '/plicea', rows]) &&
+      first[1][0] === 'Default' &&
+      first[1][1].endsWith('/default') &&
+      first[1][2] === 0,
+    'the workspaces of the example are not the examples and the own one: ' + said,
   );
   const choose = async (workspace, entry) => {
     await page.locator(`.pj-ws-more[aria-label="Workspace ${workspace}"]`).click();
     await page.locator('.mi', { hasText: entry }).click();
   };
-  /* the only workspace stays */
-  await page.locator('.pj-ws-more').click();
+  /* the only workspace of the person's own stays */
+  await page.locator('.pj-ws-more[aria-label="Workspace Default"]').click();
   assert(await page.locator('.mi.dis', { hasText: 'Delete' }).count(), 'the only workspace can be deleted');
   await page.locator('.mi', { hasText: 'New Workspace' }).click();
   await page.fill('#ws-name', 'Client work');
@@ -210,14 +216,14 @@ await test('projects: the projects are under their workspace, and a workspace is
   const two = JSON.stringify(await headers());
   assert(
     two ===
-      JSON.stringify([
-        ['Default', '~/git', rows],
-        ['Client work', '~/client-work', 0],
-      ]),
+      JSON.stringify([...first, ['Client work', first[1][1].replace(/default$/, 'client-work'), 0]]),
     'the new workspace is not listed with its folder: ' + two,
   );
   assert(
-    (await page.locator('section', { hasText: 'Client work' }).locator('.hint').textContent()) ===
+    (await page
+      .locator('#pj-list section', { has: page.locator('.pj-ws b:text-is("Client work")') })
+      .locator('.hint')
+      .textContent()) ===
       'Nothing is in this workspace yet.',
     'an empty workspace does not say that it is empty',
   );
@@ -240,6 +246,8 @@ await test('projects: the projects are under their workspace, and a workspace is
     (await page.locator('#ws-goes').textContent()) === 'Clients holds nothing. Its folder is deleted.',
     'the dialog does not say what is deleted',
   );
+  /* what is kept in this browser alone is deleted for good once its name is typed */
+  await page.fill('#ws-confirm', 'Clients');
   await page.click('.dlg .btn.pri');
   await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor({ state: 'detached' });
   assert(JSON.stringify(await headers()) === said, 'the workspaces are not as they were');

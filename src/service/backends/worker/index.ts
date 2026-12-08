@@ -3,10 +3,18 @@
    wire's envelopes as it does to the program on a computer, through a MessagePort instead of a WebSocket. What the
    worker says of the clone (preparing, ready, working from what is kept, failed and why) the backend holds, so that a
    page can say it, and it can ask the worker to try again or to start over. */
-import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
+import {
+  fromBinary,
+  toBinary,
+  type DescMessage,
+  type DescMethodUnary,
+  type MessageInitShape,
+  type MessageShape,
+} from '@bufbuild/protobuf';
 import { Refused, Unreachable, type CallOptions } from '../../../storage/backend';
 import { Identity } from '../../../storage/gen/adp/storage/v1/identity_pb';
-import { Projects } from '../../../storage/gen/adp/storage/v1/projects_pb';
+import type { Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
+import { Projects, ProjectsSnapshotSchema } from '../../../storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../../storage/ids';
 import { session, visit } from '../../../storage/local';
 import { listed } from '../_example/gen/projects';
@@ -18,6 +26,18 @@ import { workerPort } from './tabs';
 /* what the build of the published website writes in (research R9); a build that names none leaves them out */
 declare const PLICEA_COMMIT: string | undefined;
 declare const PLICEA_RELAY: string | undefined;
+
+/* the other projects of the example workspace, right after the project that opens, as the showcase in the page lists
+   them, where a list of the projects has them not */
+function withOthers(snapshot: { projects: { id: string; name: string }[] }): void {
+  const named = new Set(snapshot.projects.map(project => project.name));
+  const after = snapshot.projects.findIndex(project => project.name === listed.opens) + 1;
+  snapshot.projects.splice(
+    after,
+    0,
+    ...[...OTHERS.values()].filter(other => !named.has(other.name)).map(other => ({ ...other })),
+  );
+}
 
 /** Where the clone stands, as the worker says it (src/client/worker/showcase.ts). */
 export type CloneState =
@@ -125,18 +145,19 @@ export class CloneWire extends Wire {
     /* somebody who signs in again where the worker is gone with the page is the examples' person from the next page
        on, as before they signed out: a sign-in of their own would be unknown to that page's worker */
     if (this.asPerson && this.forgets && method === (Identity.method.signIn as unknown)) visit.set(SIGNED_OUT, '');
-    if (this.others && method === (Projects.method.read as unknown)) {
-      const snapshot = answer as unknown as { projects: { id: string; name: string }[] };
-      const named = new Set(snapshot.projects.map(project => project.name));
-      /* right after the project that opens, as the showcase in the page lists them */
-      const after = snapshot.projects.findIndex(project => project.name === listed.opens) + 1;
-      snapshot.projects.splice(
-        after,
-        0,
-        ...[...OTHERS.values()].filter(other => !named.has(other.name)).map(other => ({ ...other })),
-      );
-    }
+    /* the list of the projects, as it is read and as a change of it answers */
+    if (this.others && method.output.typeName === ProjectsSnapshotSchema.typeName)
+      withOthers(answer as unknown as { projects: { id: string; name: string }[] });
     return answer;
+  }
+  /* and so does the list a change of it tells */
+  override watch(listener: (event: Event) => void): () => void {
+    return super.watch(event => {
+      if (!this.others || event.store !== 'Projects') return listener(event);
+      const told = fromBinary(ProjectsSnapshotSchema, event.changes);
+      withOthers(told as unknown as { projects: { id: string; name: string }[] });
+      listener({ ...event, changes: toBinary(ProjectsSnapshotSchema, told) });
+    });
   }
   /** what the worker last said of the clone */
   get clone(): CloneState {

@@ -228,6 +228,10 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
     (amendment 1). */
 export const visitsClone = (): boolean => chosen().split(':')[0] === 'clone';
 
+/** Whether this visit's storage is served in the page, by its worker (etalii.adp spec 109): what it deletes is gone
+    for good, as on a clone, since nothing outside the browser keeps it. */
+export const servedInPage = (): boolean => !['workspace', 'admin', 'hosted'].includes(chosen().split(':')[0]);
+
 /** Where the commits of a repository with no remote stay, as the status bar's warning says it (etalii.adp spec 106,
     FR-010): on the computer the program runs on, on the server of a hosted service, or in this browser. */
 export const commitsStay = (): string => {
