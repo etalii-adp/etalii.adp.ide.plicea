@@ -67,9 +67,11 @@ async function test(name, run) {
 const host = await pageOf({ width: 1440, height: 900 });
 let ana;
 let link;
-/* every item under the area is of a kind that collaborates: the Markdown and HTML documents too (spec 107) */
+/* every item under the area is of a kind that collaborates: the Markdown and HTML documents too (spec 107), and the
+   knowledge table */
 const SHARED = [
   'Documentation',
+  'Team',
   'Architecture overview',
   'Onboarding guide',
   'Release notes',
@@ -153,7 +155,7 @@ await test('hierarchy: the host sees which items are shared in its Explorer, and
     async () => `the host's Explorer marks ${(await markedOf(host)).join(', ')} as shared`,
   );
   const marked = await markedOf(host);
-  for (const name of ['Team', 'Atlas Platform'])
+  for (const name of ['Atlas Platform'])
     if (marked.includes(name)) fail(`the host's Explorer marks ${name} as shared, which is not`);
   if ((await markedOf(ana)).length) fail("the guest's Explorer marks items as shared");
   await row(host, 'Documentation').dblclick();
@@ -314,7 +316,6 @@ await test('hierarchy: the project is shared from its root, with every shared it
     },
     async () => `the guest of the project's Explorer shows ${(await rowsOf(bo)).join(', ')}`,
   );
-  if ((await rowsOf(bo)).includes('Team')) fail('the guest of the project sees a knowledge table no tool shares');
   /* the root opens as the project's canvas, with the cards of its areas */
   await until(
     async () => (await cardsOf(bo)).includes('Documentation'),

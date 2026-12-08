@@ -44,6 +44,7 @@ import {
   ROOT,
   showAll,
   storedAsFiles,
+  tabOf,
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
 import { portal } from './portal';
@@ -541,6 +542,40 @@ function collaborateEntry(item: Item): MenuEntry[] {
   const entry = toolCapabilities.collaborate.offer(item);
   return entry ? [entry] : [];
 }
+/* The entries that make a plain folder of the File System view into an element that holds items, one for each kind
+   that adds nothing to its folder but holds items (a group): its .adp is written in the folder, which keeps its name
+   and its files. Only a folder right under a level can be; one in such a folder waits for that one first. */
+function convertEntries(folder: Item): MenuEntry[] {
+  if (!folder.entries || tabOf(folder)) return [];
+  const level = folder.parent!;
+  const why = folder.ignored
+    ? 'Git ignores this folder'
+    : level.pseudo
+      ? 'Convert the folder it is in first'
+      : !level.children
+        ? 'The files of this folder belong to its item'
+        : level.link
+          ? 'Read-only, from a linked repository'
+          : lockedWhy(level);
+  return Object.values(storage.catalogue.kinds)
+    .filter(kind => kind.inherits)
+    .map(kind => ({
+      label: 'Convert to ' + kind.label,
+      icon: kind.icon,
+      disabled:
+        why ?? (acceptsOf(level).includes(kind.name) ? null : `${level.name} does not take ${inSentence(kind.name)}`),
+      action: () => void convert(level, folder, kind.name),
+    }));
+}
+/* makes a plain folder of a level into an element of a kind, and opens that in the place of the folder */
+async function convert(level: Item, folder: Item, kind: KindName): Promise<void> {
+  const made = await act(project.solution.add(level, kind, folder.name));
+  if (!made) return;
+  state.tabs = state.tabs.filter(tab => tab !== folder);
+  state.expanded.add(level.id);
+  state.expanded.add(made.item.id);
+  openDoc(made.item);
+}
 /* the context menu of an item: what it offers depends on the item */
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
 export const contextMenu = (item: Item): MenuEntry[] =>
@@ -549,6 +584,7 @@ function shellMenu(item: Item): MenuEntry[] {
   if (item.pseudo)
     return [
       { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },
+      ...convertEntries(item),
       '-',
       {
         label: 'Git',
