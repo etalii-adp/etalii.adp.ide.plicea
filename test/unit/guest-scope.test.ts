@@ -1,0 +1,180 @@
+/* The backend of the shared view where a hierarchy is shared (spec 102, Collaborate on an area; spec 109, T033): the
+   items the host sends are a project in a worker that started on nothing, with the items above the shared ones; a
+   document is there once the host sent it, and a write of it goes to the host; the canvas of a level is the host's,
+   and a card the guest moves, an arrow and a note go to the host as the canvas after them; items that are renamed,
+   added and taken away show; every other command is refused. */
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { Storage, type Item } from '../../src/storage';
+import { ScopeGuestBackend } from '../../src/service/backends/guest/scope';
+import { ONLY_DRAWN } from '../../src/service/backends/guest';
+import type { CanvasDocument } from '../../src/storage/collaborate/canvas';
+import { sharedFormOf } from '../../src/storage/collaborate/forms';
+import type { SharedItem } from '../../src/storage/collaborate/protocol';
+import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
+import { guestServer } from './example-server';
+import { soon } from './support';
+
+const [ROOT, AREA, SKETCH, NOTES, PAGE, LATER] = ['root', 'area', 'sket', 'note', 'page', 'late'].map(
+  name => name + '0'.repeat(21),
+);
+const ITEMS: SharedItem[] = [
+  { id: ROOT, parent: '', name: 'Atlas Platform', kind: 'solution', open: false },
+  { id: AREA, parent: ROOT, name: 'Ingestion', kind: 'area', icon: 'inbox', open: true },
+  { id: SKETCH, parent: AREA, name: 'Sketch', kind: 'scribbles', open: true },
+  { id: NOTES, parent: AREA, name: 'Field notes', kind: 'doc', open: true },
+  { id: PAGE, parent: AREA, name: 'Outage map', kind: 'page', open: false },
+];
+const shape = (id: string, x = 0): ScribblesObject =>
+  ({ id, type: 'shape', order: 1, x, y: 0, width: 40, height: 20, primitive: 'basic/rectangle' }) as ScribblesObject;
+const identityOf = (id: string, name: string, kind: string) => ({ header: [], id, name, kind });
+const [scribbles, text, area] = [sharedFormOf('scribbles')!, sharedFormOf('doc')!, sharedFormOf('area')!];
+const CANVAS: CanvasDocument = {
+  places: [
+    { item: SKETCH, x: 40, y: 60 },
+    { item: NOTES, x: 300, y: 60 },
+  ],
+  flows: [[SKETCH, NOTES]],
+  notes: [],
+};
+
+const workers: Awaited<ReturnType<typeof guestServer>>[] = [];
+after(async () => {
+  for (const worker of workers) await worker.close();
+});
+async function until(holds: () => boolean, what: string): Promise<void> {
+  for (let tries = 0; tries < 600 && !holds(); tries++) await soon();
+  assert.ok(holds(), what);
+}
+
+async function opened() {
+  const changes: { doc: string; label: string; after: unknown }[] = [];
+  const undos: [boolean, string][] = [];
+  const worker = await guestServer();
+  workers.push(worker);
+  const backend = new ScopeGuestBackend(
+    ITEMS,
+    {
+      changed: (after, label, doc) => void changes.push({ doc, label, after }),
+      undo: (redo, doc) => void undos.push([redo, doc]),
+    },
+    worker.server,
+  );
+  const storage = new Storage(backend);
+  await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
+  const project = await storage.open(backend.projectId);
+  const found = async (id: string): Promise<Item> => {
+    const [item] = await project.solution.reveal([id]);
+    assert.ok(item, `${id} is no item of the project`);
+    return item;
+  };
+  return { backend, storage, project, found, changes, undos };
+}
+
+test('the items the host shares are a project with the items above them, and only the shared ones open', async () => {
+  const { backend, project, found } = await opened();
+  const areaItem = await found(AREA);
+  await project.solution.expand(areaItem, {});
+  assert.equal(project.solution.root.name, 'Atlas Platform');
+  assert.deepEqual([areaItem.name, areaItem.kind, areaItem.icon], ['Ingestion', 'area', 'inbox']);
+  assert.deepEqual(
+    (areaItem.children ?? []).map(item => [item.id, item.name, item.kind]),
+    [
+      [SKETCH, 'Sketch', 'scribbles'],
+      [NOTES, 'Field notes', 'doc'],
+      [PAGE, 'Outage map', 'page'],
+    ],
+  );
+  assert.deepEqual(
+    [ROOT, AREA, SKETCH, NOTES, PAGE].map(id => backend.opens(id)),
+    [false, true, true, true, false],
+  );
+});
+
+test('a document is there once the host sent it, what the host sends later shows, and a write of it goes to the host', async () => {
+  const { backend, project, found, changes, undos } = await opened();
+  const [sketch, notes] = [await found(SKETCH), await found(NOTES)];
+  backend.shown({ objects: [shape('aaaaaaaaaa')] }, identityOf(SKETCH, 'Sketch', scribbles.fileKind), scribbles);
+  backend.shown(text.sharedOf('# Field notes\n\nFirst line.\n'), identityOf(NOTES, 'Field notes', text.fileKind), text);
+  const ids = (): string[] =>
+    ((project.content.doc(sketch) as ScribblesDocument | null)?.objects ?? []).map(object => object.id);
+  await until(() => ids().length === 1, 'the drawing did not arrive');
+  await until(() => String(project.content.doc(notes) ?? '').includes('First line.'), 'the text did not arrive');
+  backend.shown(
+    { objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 60)] },
+    identityOf(SKETCH, 'Sketch', scribbles.fileKind),
+    scribbles,
+  );
+  await until(() => ids().length === 2, 'what the host drew does not show');
+  await project.content.write(sketch, { objects: [shape('bbbbbbbbbb', 60)] });
+  assert.deepEqual(ids(), ['bbbbbbbbbb']);
+  assert.deepEqual(
+    changes.map(change => [change.doc, change.label]),
+    [[SKETCH, 'Change']],
+  );
+  /* Undo is the host's, of the document that shows: the area, which opens */
+  backend.told(SKETCH, { undo: 'Delete shape', redo: '' });
+  backend.told(AREA, { undo: 'Move', redo: '' });
+  await until(() => project.history.undoLabel === 'Move', 'the label of Undo is not the host’s');
+  await project.history.undo();
+  assert.deepEqual(undos, [[false, AREA]]);
+});
+
+test('the canvas of a level is the host’s; a card the guest moves, an arrow and a note go to the host as the canvas after them', async () => {
+  const { backend, project, found, changes } = await opened();
+  const level = await found(AREA);
+  await project.solution.expand(level, {});
+  backend.shown(area.sharedOf(CANVAS), identityOf(AREA, 'Ingestion', area.fileKind), area);
+  await until(() => level.shared?.get(NOTES)?.x === 300, 'the places of the host do not show');
+  assert.deepEqual(level.shared?.get(SKETCH), { x: 40, y: 60 });
+  await project.levels.setLayout(level, new Map([[SKETCH, { x: 120, y: 200 }]]));
+  const last = (): CanvasDocument => changes.at(-1)!.after as CanvasDocument;
+  assert.deepEqual([changes.at(-1)!.doc, changes.at(-1)!.label], [AREA, 'Move']);
+  assert.deepEqual(last().places, [
+    { item: SKETCH, x: 120, y: 200 },
+    { item: NOTES, x: 300, y: 60 },
+  ]);
+  assert.deepEqual(last().flows, [[SKETCH, NOTES]]);
+  /* the host carried it out: the card is where the host has it, for everybody */
+  backend.shown(area.sharedOf(last()), identityOf(AREA, 'Ingestion', area.fileKind), area);
+  await until(() => level.shared?.get(SKETCH)?.x === 120 && !level.own?.size, 'the card is not where the host put it');
+  const added = await project.levels.addNote(level, { x: 10, y: 10, width: 160, height: 90 }, 'yellow', 'Check this');
+  assert.equal(changes.at(-1)!.label, 'Add a note');
+  assert.deepEqual(
+    last().notes.map(note => [note.id, note.text, note.colour]),
+    [[added.note.id, 'Check this', 'yellow']],
+  );
+  await project.levels.setFlow(level, [SKETCH, NOTES], null);
+  assert.deepEqual(last().flows, []);
+});
+
+test('items the host renames, adds and takes away show, with what they hold', async () => {
+  const { backend, project, found } = await opened();
+  const level = await found(AREA);
+  await project.solution.expand(level, {});
+  backend.shown({ objects: [shape('aaaaaaaaaa')] }, identityOf(SKETCH, 'Sketch', scribbles.fileKind), scribbles);
+  const sketch = await found(SKETCH);
+  const ids = (): string[] =>
+    ((project.content.doc(sketch) as ScribblesDocument | null)?.objects ?? []).map(object => object.id);
+  await until(() => ids().length === 1, 'the drawing did not arrive');
+  backend.items([
+    ...ITEMS.filter(item => item.id !== NOTES).map(item => (item.id === SKETCH ? { ...item, name: 'Overview' } : item)),
+    { id: LATER, parent: AREA, name: 'Later', kind: 'scribbles', open: true },
+  ]);
+  const names = (): string[] => (level.children ?? []).map(item => item.name);
+  await until(() => names().join() === 'Overview,Outage map,Later', `the items show as ${names().join()}`);
+  /* the drawing that was renamed is the drawing it was */
+  await until(() => ids().join() === 'aaaaaaaaaa', 'the renamed drawing lost what it held');
+});
+
+test('every other command is refused', async () => {
+  const { project, found } = await opened();
+  const level = await found(AREA);
+  await project.solution.expand(level, {});
+  for (const refused of [
+    () => project.solution.add(level, 'note'),
+    () => project.solution.rename(level, 'Other'),
+    () => project.git.commit('Commit', [], false),
+  ])
+    await assert.rejects(refused, (error: Error) => error.message === ONLY_DRAWN);
+});
