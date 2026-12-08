@@ -587,6 +587,11 @@ button.st:hover {
   white-space: nowrap;
   font-size: 12px;
 }
+/* the capitals sit in the middle, as the eye reads the label, rather than the line with its descenders */
+#w-update > span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
 #w-update:hover,
 #w-update.open {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
