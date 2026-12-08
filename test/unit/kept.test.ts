@@ -2,14 +2,14 @@
    file is text that ends in a line end, JSON is written over several lines, a text document is its text, and the file
    of an ontology model names its entity types. */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { example } from './example-seed';
+import { after, test } from 'node:test';
 import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/service/backends/_example/kept';
-import { makeWorld } from '../../src/service/backends/common/server';
 import { catalogue } from '../../src/service/backends/common/catalogue';
-import { kindOf } from '../../src/service/common/project';
 import { starterOf } from '../../src/service/common/starters';
+import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { SETTINGS_FILE } from '../../src/storage/rules';
+import { exampleServer, hierarchy } from './support';
 /* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
 const k = (tool: string) => ({ tool, storedSuffix: '' });
 
@@ -71,20 +71,27 @@ test('the file of an ontology model names its entity types, which no file of the
   assert.equal(readOf(model, file), text);
 });
 
-test('every document of the example is kept and read back as what its tool read', () => {
-  const world = makeWorld(example);
-  const state = world.project(example.lastOpenedId);
-  const nameOf = (id: string): string => state.items.get(id)?.name ?? '';
+test('every document of the example is kept and read back as what its tool read', async () => {
+  const server = await exampleServer();
+  after(() => server.close());
+  const { wire } = server.page();
+  const { lastOpenedId: projectId } = await wire.call(Projects.method.read, {});
+  await wire.call(Projects.method.open, { projectId });
+  const { items } = await hierarchy(wire, projectId);
+  const nameOf = (id: string): string => items.find(item => item.id === id)?.name ?? '';
+  const kinds = new Map(catalogue().kinds.map(kind => [kind.name, kind]));
   const tools = new Set<string>();
-  for (const item of state.items.values()) {
-    const kind = kindOf(world, item);
-    const tool = kind.tool;
-    const text = example.document(state, item, world);
+  for (const item of items) {
+    const kind = kinds.get(item.kind);
+    if (!kind?.tool) continue;
+    const { text } = await wire.call(Content.method.read, { projectId, itemId: item.id });
     if (!text) continue;
-    tools.add(tool);
-    const file = keptOf(kind, text, nameOf);
+    tools.add(kind.tool);
+    /* the service answers with the file's own text: what its tool reads of it is kept and read back as the same */
+    const read = readOf(kind, fileOf(text));
+    const file = keptOf(kind, read, nameOf);
     assert.ok(file.endsWith('\n') && !file.includes('\r'), `${item.name}: its file does not end in one line end`);
-    assert.equal(readOf(kind, file), text, `${item.name}: its document is not what was kept`);
+    assert.equal(readOf(kind, file), read, `${item.name}: its document is not what was kept`);
   }
   for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'markdown', 'code'])
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
