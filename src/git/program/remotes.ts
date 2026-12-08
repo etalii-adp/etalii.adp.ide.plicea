@@ -3,30 +3,31 @@
    token in it, and git keeps credentials elsewhere. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { RefKind, type GitRemoteSchema } from '../../storage/gen/adp/storage/v1/git_pb';
-import { changing, runGit } from './run';
+import { changing } from './run';
 import type { RootRead } from './status';
+import { git } from './answers';
 
 export function addRemote(repository: string, name: string, address: string): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'remoteAdd', name, address);
+    await git().remoteAdd(repository, name, address);
   });
 }
 
 export function renameRemote(repository: string, from: string, to: string): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'remoteRename', from, to);
+    await git().remoteRename(repository, from, to);
   });
 }
 
 export function setRemoteAddress(repository: string, name: string, address: string): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'remoteSetUrl', name, address);
+    await git().remoteSetUrl(repository, name, address);
   });
 }
 
 export function removeRemote(repository: string, name: string): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'remoteRemove', name);
+    await git().remoteRemove(repository, name);
   });
 }
 

@@ -13,9 +13,10 @@
    it. */
 import { PROTECTED_BRANCHES } from '../../storage/changes';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { changing, runGit } from './run';
+import { changing } from './run';
 import type { RootRead } from './status';
-import { commitsOf, filesBetween, parseCommits, type CommitRead, type FileRead } from './update';
+import { commitsOf, filesBetween, type CommitRead, type FileRead } from './update';
+import { git } from './answers';
 
 /* the tree with no file in it, as every git has it: what a commit without a parent is compared with */
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
@@ -80,7 +81,7 @@ export async function outgoing(repository: string, state: RootRead, target: Targ
     if (others.length) {
       const left = await Promise.all(others.map(other => commitsOf(repository, other, state.branch)));
       commits = left.reduce((fewest, one) => (one.length < fewest.length ? one : fewest));
-    } else commits = parseCommits((await runGit(repository, 'log', MOST, 0, state.branch, '')).out);
+    } else commits = await git().log(repository, MOST, 0, state.branch, '');
   }
   const going: Going[] = [];
   for (let at = 0; at < commits.length; at += AT_ONCE)
@@ -103,7 +104,7 @@ export const missing = async (repository: string, state: RootRead, target: Targe
    remote is not as the last fetch left it. */
 export function push(repository: string, state: RootRead, target: Target, force: boolean): Promise<void> {
   return changing(repository, async () => {
-    if (!state.upstream) await runGit(repository, 'pushNew', target.remote, state.branch);
-    else await runGit(repository, 'push', target.remote, state.branch, target.branch, force);
+    if (!state.upstream) await git().pushNew(repository, target.remote, state.branch);
+    else await git().push(repository, target.remote, state.branch, target.branch, force);
   });
 }

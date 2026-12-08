@@ -4,7 +4,9 @@
    branches. The configuration of a repository is never read as text and never listed, and no credential is asked
    for; every address goes through shownAddress, which takes out of it what authenticates (FR-034, FR-035). */
 import { realpath } from 'node:fs/promises';
-import { GitRefused, runGit } from './run';
+import { GitRefused } from './run';
+import { git } from './answers';
+import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 
 export interface Remote {
   readonly name: string;
@@ -70,28 +72,11 @@ export function shownAddress(address: string): string {
   return given;
 }
 
-/* the first line of what git wrote */
-const line = (out: string): string => out.split('\n')[0].trim();
-/* how many files a status names: one for each entry, where a renamed file is one entry with two paths */
-function changed(status: string): number {
-  const parts = status.split('\0');
-  let count = 0;
-  for (let at = 0; at < parts.length; at++) {
-    const kind = parts[at].slice(0, 2);
-    if (kind === '1 ' || kind === 'u ' || kind === '? ') count++;
-    else if (kind === '2 ') {
-      count++;
-      at++;
-    }
-  }
-  return count;
-}
-
 /* What git says of the repository whose folder this is. A folder that is none, that is not there, or that is only a
    folder in a repository around it, holds no repository; so does a computer without git. */
 export async function detailsOf(folder: string): Promise<RepositoryDetails> {
   try {
-    const top = line((await runGit(folder, 'where')).out);
+    const { top } = await git().where(folder);
     if ((await realpath(top)) !== (await realpath(folder))) return { repository: false };
   } catch (error) {
     /* a folder that is not there cannot be started in, which is no refusal of git's */
@@ -104,13 +89,15 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
      about 70 ms on Windows, and ten of them one after the other were most of the two seconds a workspace has to show
      its repositories in (record of spec 101, section 6). */
   const remotesOf = async (): Promise<Remote[]> => {
-    const names = (await runGit(folder, 'remotes')).out.split('\n').filter(Boolean).sort();
+    const names = (await git().remotes(folder)).sort();
     /* a name the table does not take as a remote's is shown with no address rather than handed to git */
     const address = (name: string, push: boolean): Promise<string> =>
-      runGit(folder, 'remoteAddress', name, push).then(
-        ran => shownAddress(line(ran.out)),
-        () => '',
-      );
+      git()
+        .remoteAddress(folder, name, push)
+        .then(
+          address => shownAddress(address),
+          () => '',
+        );
     return Promise.all(
       names.map(async name => {
         const [fetch, push] = await Promise.all([address(name, false), address(name, true)]);
@@ -118,47 +105,38 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
       }),
     );
   };
-  const [remotes, lastRan, branchRan, refsRan, statusRan] = await Promise.all([
+  const [remotes, last, branch, refs, status] = await Promise.all([
     remotesOf(),
-    runGit(folder, 'lastCommit'),
-    runGit(folder, 'headBranch'),
-    runGit(folder, 'refs'),
-    runGit(folder, 'status', ''),
+    git().lastCommit(folder),
+    git().headBranch(folder),
+    git().refs(folder),
+    git().status(folder, ''),
   ]);
 
-  const last = lastRan.out.trim().split('\x1f');
-  const lastCommit: LastCommit | undefined =
-    last.length === 5 ? { hash: last[0], author: last[2], date: last[3], subject: last[4] } : undefined;
+  const lastCommit: LastCommit | undefined = last
+    ? { hash: last.hash, author: last.author, date: last.date, subject: last.subject }
+    : undefined;
 
-  const branch = line(branchRan.out);
-  const tag = branch || !lastCommit ? '' : line((await runGit(folder, 'headTag')).out);
+  const tag = branch || !lastCommit ? '' : await git().headTag(folder);
   const checkedOut = branch
     ? ({ kind: 'branch', name: branch } as const)
     : tag
       ? ({ kind: 'tag', name: tag } as const)
-      : ({ kind: 'commit', name: lastCommit ? last[1] : '' } as const);
+      : ({ kind: 'commit', name: last?.short ?? '' } as const);
 
   /* the branches, and the one the checked-out branch follows */
-  const branches: string[] = [];
-  let upstream = '';
-  for (const entry of refsRan.out.split('\n').filter(Boolean)) {
-    const [name, , , , follows, , head] = entry.split('\0');
-    if (!name.startsWith('refs/heads/')) continue;
-    branches.push(name.slice('refs/heads/'.length));
-    if (head === '*') upstream = follows;
-  }
+  const branches = refs.filter(ref => ref.kind === RefKind.LOCAL).map(ref => ref.name);
+  let upstream = refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === branch)?.upstream ?? '';
   branches.sort();
   let [ahead, behind] = [0, 0];
   if (upstream)
     try {
-      [ahead, behind] = line((await runGit(folder, 'aheadBehind', upstream)).out)
-        .split(/\s+/)
-        .map(Number);
+      ({ ahead, behind } = await git().aheadBehind(folder, upstream));
     } catch {
       /* the branch it follows is gone from the clone: it is ahead of and behind nothing */
       upstream = '';
     }
 
-  const changedFiles = changed(statusRan.out);
+  const changedFiles = status.changed.length;
   return { repository: true, remotes, checkedOut, lastCommit, upstream, ahead, behind, changedFiles, branches };
 }
