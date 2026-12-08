@@ -127,7 +127,10 @@ test('the canvas of a level is the host’s; a card the guest moves, an arrow an
   backend.shown(area.sharedOf(CANVAS), identityOf(AREA, 'Ingestion', area.fileKind), area);
   await until(() => level.shared?.get(NOTES)?.x === 300, 'the places of the host do not show');
   assert.deepEqual(level.shared?.get(SKETCH), { x: 40, y: 60 });
-  await project.levels.setLayout(level, new Map([[SKETCH, { x: 120, y: 200 }]]));
+  await project.levels.setLayout(level, new Map([[SKETCH, { x: 119.6, y: 200.4 }]]));
+  /* the card is where the host will have it, on whole numbers, at the guest as well */
+  await until(() => level.own?.get(SKETCH)?.x === 120, 'the card is not on whole numbers at the guest');
+  assert.deepEqual(level.own?.get(SKETCH), { x: 120, y: 200 });
   const last = (): CanvasDocument => changes.at(-1)!.after as CanvasDocument;
   assert.deepEqual([changes.at(-1)!.doc, changes.at(-1)!.label], [AREA, 'Move']);
   assert.deepEqual(last().places, [
