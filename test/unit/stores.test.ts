@@ -144,7 +144,7 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   const project = await opened(storage, made.id);
   const risks = named(project, 'Risks');
   project.content.doc(risks);
-  await soon();
+  await until(() => project.content.doc(risks) !== undefined, 'the table did not arrive');
   /* the tool is handed the table, and nothing of what identifies it */
   const table = project.content.doc<KnowledgeTableDocument>(risks)!;
   assert.deepEqual(Object.keys(table).sort(), ['properties', 'rows', 'views']);
@@ -193,7 +193,7 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   assert.doesNotMatch(await level(), /name: "Open risks"|icon: shield/);
   /* a table the tool writes after that still says the name and the icon the element has */
   project.content.doc(risks);
-  await soon();
+  await until(() => project.content.doc(risks) !== undefined, 'the table did not arrive');
   changed.rows.pop();
   await project.content.write(risks, changed);
   assert.equal(
@@ -231,7 +231,7 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
   );
   /* the tool is handed the drawing, and nothing of what identifies it */
   project.content.doc(sketch);
-  await soon();
+  await until(() => project.content.doc(sketch) !== undefined, 'the drawing did not arrive');
   assert.deepEqual(project.content.doc<ScribblesDocument>(sketch), { objects: [] });
 
   /* what the tool writes is one line an object, after the lines that say what the document is */
@@ -470,7 +470,7 @@ test('a branch is made, checked out, renamed, compared, merged, deleted and rest
   assert.equal((await git.createBranch('features/spike', '', true)).message, 'Branch features/spike was created');
   assert.deepEqual([git.branch, git.recent, git.upstream], ['features/spike', ['develop'], '']);
   assert.equal(of('features/spike')!.hash, of('develop')!.hash);
-  await soon();
+  await until(() => two.project.git.branch === 'features/spike', 'the second page does not hear of the checkout');
   assert.deepEqual([two.project.git.branch, two.project.git.recent], ['features/spike', ['develop']]);
   /* made at another branch, and not checked out */
   assert.equal((await git.createBranch('trial', 'origin/develop')).message, 'Branch trial was created');
