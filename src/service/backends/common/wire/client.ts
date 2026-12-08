@@ -55,6 +55,14 @@ interface Waiting {
   timer: ReturnType<typeof setTimeout>;
 }
 
+/* how many calls of a page wait for their answer; while any does, the page's root says so (data-storage-waiting),
+   which is how a test knows that what it reads is what the storage answered */
+let asked = 0;
+function waitingFor(by: number): void {
+  asked += by;
+  if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-storage-waiting', asked > 0);
+}
+
 export class Wire implements Backend {
   private readonly signal = new StateSignal('connecting');
   private readonly listeners = new Listeners<[event: Event]>();
@@ -93,6 +101,7 @@ export class Wire implements Backend {
         limitMs,
       },
     });
+    waitingFor(1);
     return new Promise<Uint8Array>((done, fail) => {
       const timer = setTimeout(() => {
         this.waiting.delete(id);
@@ -101,7 +110,9 @@ export class Wire implements Backend {
       }, limitMs);
       this.waiting.set(id, { bytes, done, fail, timer });
       if (this.greeted) this.socket?.send(bytes);
-    }).then(answer => fromBinary(method.output, answer));
+    })
+      .finally(() => waitingFor(-1))
+      .then(answer => fromBinary(method.output, answer));
   }
   watch(listener: (event: Event) => void): () => void {
     return this.listeners.add(listener);

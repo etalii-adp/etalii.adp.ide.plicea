@@ -71,6 +71,8 @@ export type Around = (socket: Socket) => Socket;
 
 export class CloneWire extends Wire {
   private said: CloneState = { state: 'preparing' };
+  /** whether the worker is this page's own and gone with it: a sign-in it took is not known to the next page's */
+  forgets = false;
   private readonly cloneListeners = new Set<(state: CloneState) => void>();
   constructor(
     private readonly control: MessagePort,
@@ -85,7 +87,13 @@ export class CloneWire extends Wire {
   ) {
     super(...wireOver(control, options, portal, name, asPerson, around));
     control.addEventListener('message', (event: MessageEvent) => {
-      const data = event.data as CloneState | { newer: true } | undefined;
+      const data = event.data as CloneState | { newer: true } | { working: boolean } | undefined;
+      /* the worker works on its files, or left them alone: said at the page's root, where a test reads it */
+      if (data && typeof data === 'object' && 'working' in data) {
+        if (typeof document !== 'undefined')
+          document.documentElement.toggleAttribute('data-storage-working', data.working);
+        return;
+      }
       /* a worker of a newer published version waits: this page loads again, and so becomes of that version */
       if (data && typeof data === 'object' && 'newer' in data) {
         if (typeof location !== 'undefined') location.reload();
@@ -114,6 +122,9 @@ export class CloneWire extends Wire {
       if (error instanceof Refused && error.code === CLONE_FAILED) throw new Unreachable(error.message);
       throw error;
     });
+    /* somebody who signs in again where the worker is gone with the page is the examples' person from the next page
+       on, as before they signed out: a sign-in of their own would be unknown to that page's worker */
+    if (this.asPerson && this.forgets && method === (Identity.method.signIn as unknown)) visit.set(SIGNED_OUT, '');
     if (this.others && method === (Projects.method.read as unknown)) {
       const snapshot = answer as unknown as { projects: { id: string; name: string }[] };
       const named = new Set(snapshot.projects.map(project => project.name));
@@ -256,7 +267,7 @@ export function served(
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
   url.searchParams.set('start', start);
   url.searchParams.set('keep', keep);
-  return new CloneWire(
+  const wire = new CloneWire(
     workerPort(url.href, keep === 'memory'),
     CLONING,
     portal,
@@ -265,4 +276,6 @@ export function served(
     start === 'examples',
     around,
   );
+  wire.forgets = keep === 'memory';
+  return wire;
 }

@@ -104,11 +104,20 @@ export interface BrowserFs {
   };
 }
 
+/** Told when the file system starts to be worked on, and when it has been left alone for a moment. */
+export type Working = (now: boolean) => void;
+/* how long nothing is asked of the files before they count as left alone: longer than a change takes to be told
+   (workspace/watch.ts settles in 100 ms) */
+const RESTS_AFTER = 180;
+
 /**
  * The file system named `name` (one IndexedDB database), telling `written` of every change. `db` replaces IndexedDB
  * (the tests keep it in memory).
  */
-export function browserFs(name: string, { written, db }: { written?: Written; db?: unknown } = {}): BrowserFs {
+export function browserFs(
+  name: string,
+  { written, db, working }: { written?: Written; db?: unknown; working?: Working } = {},
+): BrowserFs {
   /* the browser's database, in the store lightning-fs names itself, with writes that can be gathered */
   const kept: Gathering | undefined = db ? undefined : gathering(idbBackend(name, `${name}_files`));
   const lightning = new LightningFS(name, { db: db ?? kept } as LightningFS.Options).promises;
@@ -263,5 +272,29 @@ export function browserFs(name: string, { written, db }: { written?: Written; db
       return made;
     },
   };
-  return { promises };
+  if (!working) return { promises };
+  /* told while anything is asked of the files, and until a moment after: what the program does on after it answered,
+     as reading git's state again, is work too */
+  let asked = 0;
+  let rests: ReturnType<typeof setTimeout> | undefined;
+  let busy = false;
+  const begun = () => {
+    asked++;
+    clearTimeout(rests);
+    if (!busy) working((busy = true));
+  };
+  const ended = () => {
+    asked--;
+    if (!asked) rests = setTimeout(() => working((busy = false)), RESTS_AFTER);
+  };
+  const counted = Object.fromEntries(
+    Object.entries(promises).map(([call, run]) => [
+      call,
+      (...given: unknown[]) => {
+        begun();
+        return (run as (...all: unknown[]) => Promise<unknown>)(...given).finally(ended);
+      },
+    ]),
+  ) as unknown as BrowserFs['promises'];
+  return { promises: counted };
 }

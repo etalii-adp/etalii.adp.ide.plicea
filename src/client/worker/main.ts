@@ -41,14 +41,23 @@ const database = keep.startsWith('database:') ? keep.slice('database:'.length) |
 /* whether something was written since the browser's database last kept it all: an answer waits until it has (the
    worker may be gone a moment after the page that asked went elsewhere) */
 let unkept = false;
+/* the pages of this worker are told while it works on its files, also after it answered: a page that is read by a
+   test says so at its root (data-storage-working) */
+const pages = new Set<MessagePort>();
+let works = false;
+const working = (now: boolean): void => {
+  works = now;
+  for (const page of pages) page.postMessage({ working: now });
+};
 const fs = database
   ? browserFs(database, {
       written: (path, gone) => {
         unkept = true;
         written(path, gone);
       },
+      working,
     })
-  : memoryFs(written);
+  : memoryFs(written, working);
 const kept = async (): Promise<void> => {
   if (!unkept) return;
   unkept = false;
@@ -118,11 +127,16 @@ const scope = self as unknown as {
 };
 const waiting: MessagePort[] = [];
 let serve: (control: MessagePort) => void = control => void waiting.push(control);
-if ('onconnect' in self) scope.onconnect = event => serve(event.ports[0]);
+const page = (control: MessagePort): void => {
+  pages.add(control);
+  if (works) control.postMessage({ working: true });
+  serve(control);
+};
+if ('onconnect' in self) scope.onconnect = event => page(event.ports[0]);
 else
   scope.onmessage = event => {
     if (event.data && typeof event.data === 'object' && 'control' in event.data)
-      serve(event.data.control as MessagePort);
+      page(event.data.control as MessagePort);
   };
 /* A worker of another published version, which a page of it started while a page of this one is still open, waits
    for the lock and says so: the one that holds it hands over, tells its pages to load again (which brings them the

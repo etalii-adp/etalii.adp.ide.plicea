@@ -689,7 +689,8 @@ const on: CanvasActions = {
     if (level)
       project.levels.resetLayout(level).then(() => {
         delete state.views[level.id];
-        repaint('editor');
+        /* the Properties say where the settings are from, which is its .adp alone from now on */
+        repaint('editor', 'properties');
       }, refused);
   },
   share: () => {

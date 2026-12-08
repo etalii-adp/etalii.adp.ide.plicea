@@ -95,11 +95,17 @@ export async function walk(page, base, { backend, through } = {}) {
       () =>
         new Promise(done => {
           let timer;
+          const from = Date.now();
           const quiet = () => {
             clearTimeout(timer);
-            /* a tool that is still being loaded draws the document area once it is there */
+            /* a tool that is still being loaded draws the document area once it is there, and a call that waits for
+               its answer may draw with it, as may what the storage tells while it works on after an answer; one that
+               takes seconds is not waited for */
             timer = setTimeout(() => {
-              if (document.documentElement.hasAttribute('data-tools-loading')) return quiet();
+              const root = document.documentElement;
+              if (root.hasAttribute('data-tools-loading')) return quiet();
+              const works = root.hasAttribute('data-storage-waiting') || root.hasAttribute('data-storage-working');
+              if (works && Date.now() - from < 2500) return quiet();
               watch.disconnect();
               done();
             }, 40);
@@ -751,13 +757,19 @@ export async function walk(page, base, { backend, through } = {}) {
       await page.fill('#lg-pw', 'wrong');
       await page.locator('#loginForm [type=submit]').click();
     });
-    await step('login: sign in', async () => {
+    /* signing in leads on, and the page it leads to stays one that is signed in. What that page shows is not read: a
+       storage that is kept shows what the walk made, and one in memory the examples as they were */
+    try {
       await page.fill('#lg-email', 'sam.rivera@example.com');
       await page.fill('#lg-pw', '42!');
       await page.locator('#loginForm [type=submit]').click();
       await page.waitForURL(/\/(projects|ide)\//);
       await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
-    });
+      await settle();
+      if (!/\/(projects|ide)\//.test(page.url())) throw new Error('the page that signing in led to is signed out');
+    } catch (e) {
+      problems.push(`step "login: sign in" failed: ${e.message.split('\n')[0]}`);
+    }
   }
   return { trace, problems };
 }
@@ -792,9 +804,37 @@ export function normalise(trace) {
       panels: { ...step.panels, commit: { ...commit, controls: step.controls.slice(start, end) } },
     };
   });
+  /* in what order an element has its attributes depends on whether it was made with them or was given one later,
+     which a page that draws once more than another does; neither shows */
+  const ATTRIBUTE = /[^\s=>/"]+(?:="[^"]*")?/g;
+  /* and so does whether it has one that says nothing */
+  const EMPTY = new Set(['title=""', 'class=""', 'style=""']);
+  const ordered = text =>
+    text.replace(
+      /<([a-zA-Z][\w:-]*)((?:\s+[^\s=>/"]+(?:="[^"]*")?){2,})\s*(\/?)>/g,
+      (_all, tag, attributes, closed) =>
+        `<${tag} ${attributes
+          .match(ATTRIBUTE)
+          .filter(one => !EMPTY.has(one))
+          .sort()
+          .join(' ')}${closed}>`,
+    );
+  const inOrder = value =>
+    typeof value === 'string'
+      ? value.includes('<')
+        ? ordered(value)
+        : value
+      : Array.isArray(value)
+        ? value.map(inOrder)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(Object.entries(value).map(([key, one]) => [key, inOrder(one)]))
+          : value;
+  trace = inOrder(trace);
+  /* each kind is counted by itself: a walk that meets an id more than another names its hashes as the other does */
   const seen = new Map();
+  const counted = {};
   const name = (kind, v) => {
-    if (!seen.has(v)) seen.set(v, `${kind}${seen.size}`);
+    if (!seen.has(v)) seen.set(v, `${kind}${(counted[kind] = (counted[kind] ?? 0) + 1)}`);
     return seen.get(v);
   };
   /* who last changed an item is worked out from its id, so for a new item it differs per visit */
@@ -813,12 +853,17 @@ export function normalise(trace) {
       .replace(moment, '$1>$2')
       .replace(added, '$1$2$3')
       .replace(project, 'data-p')
+      /* and a workspace by its id, which a storage that is kept in memory makes anew for every page */
+      .replace(/data-ws=\\"[^"\\]*\\"/g, 'data-ws')
       .replace(going, '$1')
       .replace(/ id=\\"pj-(ver|me)\\"/g, '')
       .replace(/(?<![0-9a-z])[0-9a-z]{25}(?![0-9a-z])/g, v => name('ID', v))
       .replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b)
       /* a commit of the log is found by its hash, which for a commit that was made during the visit is the visit's */
-      .replace(/( data-h=\\")([0-9a-f]{7})(\\")/g, (_a, a, v, b) => a + name('HASH', v) + b),
+      .replace(/( data-h=\\")([0-9a-f]{7})(\\")/g, (_a, a, v, b) => a + name('HASH', v) + b)
+      /* and so are the commits an update brought in, in their list and in what is said of it */
+      .replace(/(role=\\"listitem\\" title=\\")([0-9a-f]{7})(\\")/g, (_a, a, v, b) => a + name('HASH', v) + b)
+      .replace(/( updated to )([0-9a-f]{7})( of )/g, (_a, a, v, b) => a + name('HASH', v) + b),
   );
 }
 
