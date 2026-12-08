@@ -58,3 +58,36 @@ export function pair(faults: Faults, isAnswer: (data: Uint8Array) => boolean): [
   });
   return [near, far];
 }
+
+/* A connection with the faults in front of it: what the page sends may be lost before it reaches `inner`, and an
+   answer of `inner` may be lost on its way back. The loopback backend puts the connection to the worker in one. */
+export function faulty(inner: Socket, faults: Faults, isAnswer: (data: Uint8Array) => boolean): Socket {
+  let open = true;
+  const near: Socket = {
+    onopen: null,
+    onmessage: null,
+    onclose: null,
+    send(data) {
+      if (!open || (faults.loseRequests > 0 && faults.loseRequests-- > 0)) return;
+      inner.send(data);
+    },
+    close() {
+      if (!open) return;
+      open = false;
+      inner.close();
+      queueMicrotask(() => near.onclose?.());
+    },
+  };
+  inner.onopen = () => near.onopen?.();
+  inner.onmessage = data => {
+    if (!open || (faults.loseAnswers > 0 && isAnswer(data) && faults.loseAnswers-- > 0)) return;
+    near.onmessage?.(data);
+  };
+  inner.onclose = () => {
+    if (!open) return;
+    open = false;
+    near.onclose?.();
+  };
+  faults.cut = () => near.close();
+  return near;
+}

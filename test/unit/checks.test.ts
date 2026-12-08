@@ -70,7 +70,7 @@ test('the form of a project on disk imports its own modules, the rules, the ids 
     'node:fs',
     'node:path',
     'fs',
-    '../backends/common/server/project',
+    '../common/project',
     '../../storage/gen/adp/storage/v1/solution_pb',
     '../../storage/stores/solution',
     '../../client/ide/model',
@@ -101,12 +101,12 @@ test('a name of the example data is found outside its YAML files, as a whole nam
     0,
   );
   assert.equal(
-    find('src/service/backends/_example/index.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/backends/_example/kept.ts', 'const a = "Atlas Platform";', names).length,
     1,
     'the code beside the YAML files names none of it either',
   );
   assert.equal(
-    find('src/service/backends/_example/gen/data.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/backends/_example/gen/parts.ts', 'const a = "Atlas Platform";', names).length,
     0,
     'what the build writes from the YAML files',
   );
@@ -195,6 +195,28 @@ test('a tool provides the form of its documents in the disk folder of its backen
       .length,
     0,
   );
+});
+
+test('a call of the storage contract is answered by the program alone', () => {
+  const answered = (file: string) =>
+    find(file, 'server.on(Solution.method.rename, request => rename(request));').filter(found =>
+      /one server answers the storage contract/.test(found),
+    );
+  for (const file of [
+    'src/service/backends/slow/index.ts',
+    'src/service/backends/guest/wire.ts',
+    'src/service/common/core.ts',
+    'src/client/worker/showcase.ts',
+    'src/client/ide/part.ts',
+  ])
+    assert.equal(answered(file).length, 1, file);
+  /* the program's stores, its example parts and its Git store answer */
+  for (const file of [
+    'src/service/workspace/stores/solution.ts',
+    'src/service/workspace/example/agent.ts',
+    'src/git/stores/branches.ts',
+  ])
+    assert.equal(answered(file).length, 0, file);
 });
 
 test('no page imports from the program, wherever the page is and however it imports', () => {
@@ -396,21 +418,24 @@ test('the pages as they are pass', async () => {
 
 test('every backend has a folder of its own, beside what they share and the example data', async () => {
   const dir = 'src/service/backends/';
+  /* a backend the worker serves (etalii.adp spec 109) has no code of its own: what it starts the worker on and where
+     its files are kept is said where a backend is picked */
+  const SERVED = new Set(['memory', 'browser', 'empty', 'administration', 'clone']);
+  const FOLDERS = [...new Set([...BACKENDS, ...MADE_BY_PAGES].map(name => (SERVED.has(name) ? 'worker' : name)))];
   const entries = await readdir(dir, { withFileTypes: true });
   assert.deepEqual(
     entries
       .filter(e => e.isDirectory())
       .map(e => e.name)
       .sort(),
-    [...BACKENDS, ...MADE_BY_PAGES, '_example', 'common'].sort(),
+    [...FOLDERS, '_example', 'common'].sort(),
   );
   assert.deepEqual(
     entries.filter(e => !e.isDirectory()).map(e => e.name),
     ['index.ts'],
     'beside the folders there is only the module that picks a backend',
   );
-  for (const name of [...BACKENDS, ...MADE_BY_PAGES])
-    assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
+  for (const name of FOLDERS) assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
 });
 
 test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone nothing of the IDE's window", () => {
@@ -431,25 +456,25 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
     ),
   );
   assert.ok(
-    find('src/client/clone-worker/main.ts', "import { x } from '../common/ide/shell';").some(found =>
+    find('src/client/worker/main.ts', "import { x } from '../common/ide/shell';").some(found =>
       /the worker of a clone/.test(found),
     ),
   );
   assert.ok(
-    find('src/client/clone-worker/main.ts', "import { x } from '../../tools/adp/scribbles/client/draw';").some(found =>
+    find('src/client/worker/main.ts', "import { x } from '../../tools/adp/scribbles/client/draw';").some(found =>
       /the worker of a clone/.test(found),
     ),
   );
   /* it keeps the clone in the browser's database, and holds the worker's end of the wire's connection over a port */
   assert.equal(
     find(
-      'src/client/clone-worker/showcase.ts',
-      "import { portSocket } from '../../service/backends/clone/port-socket';\nvoid navigator.locks.request('x', () => 1);",
+      'src/client/worker/showcase.ts',
+      "import { portSocket } from '../../service/backends/worker/port-socket';\nvoid navigator.locks.request('x', () => 1);",
     ).length,
     0,
   );
   assert.ok(
-    find('src/client/clone-worker/showcase.ts', "import { x } from '../../service/backends/hosted';").some(found =>
+    find('src/client/worker/showcase.ts', "import { x } from '../../service/backends/hosted';").some(found =>
       /pages read through storage\/index/.test(found),
     ),
   );
@@ -459,7 +484,7 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
 test('a page reaches what is behind the storage only through the gatherers of the tools, and a tool its declarations', () => {
   const page = 'src/client/common/ide/explorer.ts';
   /* a backend, and a file of a tool's form on disk that no gatherer is */
-  assert.ok(find(page, "import { x } from '../../../service/backends/memory';").length >= 1);
+  assert.ok(find(page, "import { x } from '../../../service/backends/slow';").length >= 1);
   assert.ok(find(page, "import { kind } from '../../../tools/adp/web-page/disk/tools-kind';").length >= 1);
   /* the gatherer of the forms on disk: a page asks a form by the kind, and hands no tool's form on to the tools */
   assert.ok(
@@ -501,7 +526,7 @@ test("isomorphic-git answers in the browser's git and the worker of the clone al
   assert.equal(find('src/service/backends/browser/index.ts', uses).length, 1);
   assert.equal(find('src/git/program/log.ts', "import http from 'isomorphic-git/http/web';").length, 1);
   assert.equal(find('src/git/browser/reads.ts', uses).length, 0);
-  assert.equal(find('src/client/clone-worker/published.ts', uses).length, 0);
+  assert.equal(find('src/client/worker/published.ts', uses).length, 0);
 });
 
 test("the browser's git knows the program's git by its types and its refusal alone", () => {

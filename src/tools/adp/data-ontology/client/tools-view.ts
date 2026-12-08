@@ -134,7 +134,9 @@ export const view: Tool = (area, item) => {
   needs.toolbox.offers(
     item,
     'the diagram',
-    [{ title: 'Model', entries: needs.toolbox.kindEntries(host.catalogue.acceptsOf(item)) }],
+    /* a model takes what its .adp says it takes, and never what every level takes where it says nothing, as where its
+       entity types are no items that can be made */
+    [{ title: 'Model', entries: needs.toolbox.kindEntries(item.accepts ?? []) }],
     (entry, at) => add(area, item, entry, at),
   );
   paint(area, item);

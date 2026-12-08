@@ -313,6 +313,8 @@ interface Live {
   edges: Edge[];
   /* the arrow that is picked, by its key, and the curve of the arrow that is being drawn or changed */
   picked: string | null;
+  /* an arrow that was drawn or changed and is picked before the storage has it: picked still once it is there */
+  coming?: string | null;
   band: string | null;
   /* ends the watch of the level's collaboration, where it is shared */
   unwatch?: () => void;
@@ -438,7 +440,9 @@ function paint(): void {
   const drawn = (list: Edge[]): string => list.map(edge => edge.key + edge.d).join('|');
   if (drawn(now) !== drawn(canvas.edges)) {
     canvas.edges = now;
-    if (canvas.picked && !now.some(edge => edge.key === canvas.picked)) canvas.picked = null;
+    if (canvas.coming && now.some(edge => edge.key === canvas.coming)) canvas.coming = null;
+    if (canvas.picked && canvas.picked !== canvas.coming && !now.some(edge => edge.key === canvas.picked))
+      canvas.picked = null;
     show();
   }
 }
@@ -552,11 +556,22 @@ function relate(
       const other = Number(target);
       const pair =
         moving === 'to' ? [canvas.items[anchor], canvas.items[other]] : [canvas.items[other], canvas.items[anchor]];
-      canvas.picked = keyOf(pair[0], pair[1]);
-      paint();
+      /* the level may have been drawn again while the arrow was drawn, as once the storage told of a change: the arrow
+         is picked where it is drawn now */
+      const shown = (): Live => (live?.level.id === canvas.level.id ? live : canvas);
+      const key = keyOf(pair[0], pair[1]);
+      shown().picked = shown().coming = key;
+      shown().band = null;
+      if (live === shown()) paint();
       const before = was ? ([was[0].id, was[1].id] as const) : null;
-      void act(project.levels.setFlow(canvas.level, before, [pair[0].id, pair[1].id])).then(() => {
-        if (live === canvas) paint();
+      void act(project.levels.setFlow(canvas.level, before, [pair[0].id, pair[1].id])).then(done => {
+        const now = shown();
+        /* refused: it does not come */
+        if (!done && now.coming === key) {
+          if (now.picked === key) now.picked = null;
+          now.coming = null;
+        }
+        if (live === now) paint();
       });
     },
   });
@@ -801,7 +816,8 @@ const on: CanvasActions = {
     if (level)
       project.levels.resetLayout(level).then(() => {
         delete state.views[level.id];
-        repaint('editor');
+        /* the Properties say where the settings are from, which is its .adp alone from now on */
+        repaint('editor', 'properties');
       }, refused);
   },
   share: () => {
@@ -826,6 +842,9 @@ function chooseWay(way: string): void {
    every card fits. */
 export function renderCanvas(area: HTMLElement, level: Item): void {
   const kept = state.views[level.id];
+  /* the arrow that is picked stays so where the same level is drawn again, as once the storage told of a change */
+  const again = carried?.level === level.id ? carried : undefined;
+  carried = null;
   const canvas: Live = (live = {
     area,
     level,
@@ -834,7 +853,8 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
     view: kept ?? { x: 0, y: 0, k: 1 },
     panning: false,
     edges: [],
-    picked: null,
+    picked: again?.picked ?? null,
+    coming: again?.coming ?? null,
     band: null,
   });
   showNotes({
@@ -883,7 +903,9 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
   }
 }
 /* the document area shows something else from here on, or with next the canvas of that level, drawn afresh */
+let carried: { level: string; picked: string | null; coming?: string | null } | null = null;
 export function leaveCanvas(next: Item | null = null): void {
+  carried = live && next?.id === live.level.id ? { level: next.id, picked: live.picked, coming: live.coming } : null;
   live?.unwatch?.();
   live = null;
   unheld?.();

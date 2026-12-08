@@ -7,6 +7,7 @@
    history, and a drag that is given up or that took nothing is none. Where the document is a file, read gives what
    the file holds: a stroke that is taken is its line gone, a stroke that is cut is its own line changed, and each
    further part of it is one line added at the end. */
+import { quiet } from './page.mjs';
 import {
   allOf,
   chooseWay,
@@ -184,6 +185,8 @@ export async function erases(page, { read } = {}) {
   }
   const [across, down, slanted, away] = ids;
   await panel(page, 'toolbox');
+  /* once the storage wrote the strokes, as a Toolbox that is drawn again lets go of a drag */
+  await quiet(page);
   await page.locator('#tx-q').fill('Rectangle');
   const entry = page.locator('#toolbox [data-entry="shape:basic/rectangle"]');
   await entry.scrollIntoViewIfNeeded();

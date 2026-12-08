@@ -95,9 +95,10 @@ await test('every item of the showcase is in a clone under its name, kind and ic
       item.link ? `${item.depth} ${item.name} | ${realKinds[at]} | ${item.link}` : line(item, realKinds[at]),
     );
     assert(expected.length > 100, `The showcase shows ${expected.length} items, which is not all of it.`);
+    /* the showcase is the program on the examples (etalii.adp spec 109): it shows no item kept inside a file either */
     assert(
-      shown.some(item => item.link) && shownKinds.some(kind => INSIDE.includes(kind)),
-      'The showcase lost its links or its entities, and this test with them.',
+      shown.some(item => item.link),
+      'The showcase lost its links, and this test with them.',
     );
     const missing = expected.filter(one => !found.includes(one));
     const more = found.filter(one => !expected.includes(one));

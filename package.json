@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "generate": "buf lint src/storage/contract && buf generate && node tools.mjs && node example.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/service/workspace && tsc --noEmit -p relay && tsc --noEmit -p src/client/clone-worker",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/service/workspace && tsc --noEmit -p relay && tsc --noEmit -p src/client/worker",
     "build": "node build.mjs",
     "format": "prettier --write .",
     "lint": "oxlint --type-aware src relay desktop",

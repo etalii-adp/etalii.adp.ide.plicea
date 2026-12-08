@@ -30,17 +30,17 @@ The diagrams are Mermaid, which GitHub draws. A diagram names folders and module
 
 ### The two forms
 
-The same pages run in two forms. In the showcase the storage lives in the page and starts from the example data; in a real workspace the program on a person's computer serves the pages and answers their storage from the files of a clone and the git of that computer.
+The same pages run in two forms. In the showcase the program's service runs in a worker of the page, on the examples as a git repository in the worker's own file system; in a real workspace the program on a person's computer serves the pages and answers their storage from the files of a clone and the git of that computer.
 
 ```mermaid
 flowchart LR
   subgraph showcase["Showcase (plicea.net)"]
     direction TB
     pagesA["Pages<br/>dist/"]
-    inpage["Storage in the page<br/>memory · browser · empty · slow · loopback"]
-    seed["Example data<br/>examples/ + backends/_example/*.yaml"]
-    idb[("IndexedDB<br/>(browser backend)")]
-    pagesA --> inpage
+    inpage["The program's service in a worker<br/>memory · browser · empty · slow · loopback · clone"]
+    seed["The example archive<br/>examples/ as a git repository, with its remote"]
+    idb[("IndexedDB<br/>(browser and clone backends)")]
+    pagesA -- "the same messages over a port" --> inpage
     inpage --> seed
     inpage -.-> idb
   end
@@ -240,59 +240,60 @@ flowchart LR
 
 ### The backends
 
-`?backend=` picks a backend for the visit. Every backend that lives in the page is built on one `Server` that answers every call of the contract from state in memory (`backends/common/server/`), started from a `Seed`. `loopback`, `hosted` and `workspace` send every call as bytes through the `Wire` client; the program runs the same `Server` with its own handlers.
+`?backend=` picks a backend for the visit. One server answers every call of the storage contract: the program's service (`src/service/workspace/`), on a person's computer or in a worker of the page (etalii.adp spec 109). A backend only carries calls to it. `memory`, `browser`, `empty`, `administration` and `clone` are the worker, and differ in what it starts on (the example archive, nothing, or a clone of this repository) and where its files are kept (in memory, or in this browser's database); `slow` and `loopback` put delays and faults around a connection to it; `hosted` and `workspace` reach a service over a WebSocket; and the guest of a shared view has a worker of its own that started on nothing.
 
 ```mermaid
 flowchart TB
   backendI{{"interface Backend<br/>call · watch · state · onState · close"}}
 
-  subgraph inpageFamily["In the page"]
-    memory["memory (default)<br/>InPage"]
-    browser["browser<br/>Browser extends InPage<br/>IndexedDB, tabs hear each other"]
-    empty["empty<br/>InPage on an empty seed"]
-    slow["slow[:ms|offline|read-only]<br/>Slow wraps another backend"]
+  subgraph workerFamily["Served by the worker (backends/worker/)"]
+    memory["memory (default)<br/>the examples, in memory"]
+    browser["browser<br/>the examples, in IndexedDB;<br/>tabs share one worker"]
+    empty["empty<br/>nothing, in memory"]
+    administration["administration<br/>the example data folder, in memory"]
+    cloneB["clone<br/>a clone of this repository, in IndexedDB"]
   end
 
-  subgraph wireFamily["Over the wire"]
-    loopback["loopback<br/>Wire ⇄ service in the same page"]
-    hosted["hosted<br/>Wire over a WebSocket to &service="]
-    workspaceB["workspace<br/>Wire over a WebSocket to the program"]
+  subgraph around["Around a connection to the worker"]
+    slow["slow[:ms|offline|read-only]<br/>Slow wraps another backend"]
+    loopback["loopback<br/>faults on the way"]
+    guest["guest<br/>what a host shares, as the files<br/>of one project in a worker of its own"]
+  end
+
+  subgraph wireFamily["Over a WebSocket"]
+    hosted["hosted<br/>to &service="]
+    workspaceB["workspace<br/>to the program that served the page"]
   end
 
   subgraph common["backends/common/"]
-    server["server/<br/>Server · World · open-levels · files ·<br/>starters · git-file · create · wizard-plan"]
-    wire["wire/<br/>client (Wire) · service (serve) · socket"]
+    wire["wire/<br/>client (Wire) · service (serveOn) · socket"]
     cat["catalogue/<br/>kinds from tools-kind.ts · icon library · wizard"]
-    carried["carried.ts<br/>projects the wizard made, from page to page"]
   end
 
-  example["_example/<br/>seed from examples/ and the YAML files"]
-  emptySeed["empty/seed.ts"]
+  worker["src/client/worker/<br/>the program's service, the browser's git,<br/>a file system of its own"]
+  archive["the example archive<br/>dist/examples.bin"]
   program["src/service/workspace/ program"]
 
-  memory & browser & empty & slow & loopback & hosted & workspaceB -. implements .-> backendI
-  slow --> memory
-  memory & browser & empty --> server
-  memory & empty --> carried
-  loopback --> wire
-  loopback --> server
+  memory & browser & empty & administration & cloneB & slow & loopback & guest & hosted & workspaceB -. implements .-> backendI
+  memory & browser & empty & administration & cloneB -- "MessagePort" --> worker
+  slow & loopback & guest --> worker
+  memory & browser & administration --> archive
   hosted & workspaceB --> wire
+  worker --> wire
   workspaceB -- WebSocket --> program
-  server --> cat
-  memory & browser --> example
-  empty --> emptySeed
+  worker --> program
 ```
 
 ### The showcase on a clone
 
-The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is the browser's git (`src/git/browser/`), which answers the questions of the git port (`src/git/port.ts`) with isomorphic-git as what each asks for, as the computer's git answers them, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). People make accounts and sign in on the sign-in page as on a computer, without a start code; the accounts are kept in that browser only, and the clone is brought up at the first call that is not of signing in, so the sign-in page fetches nothing of the repository (spec 105, amendment 1). Each account has workspaces, as a user of the program's data folder has (spec 101): the worker keeps a data folder in the browser with a user per account and its workspace Default, and the program lists the clone itself as the workspace Examples, which is never renamed, deleted or made in. Deleting a workspace names every project whose work is on no remote, and is refused unless the workspace's name is typed (spec 105, amendment 2). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
+The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is the browser's git (`src/git/browser/`), which answers the questions of the git port (`src/git/port.ts`) with isomorphic-git as what each asks for, as the computer's git answers them, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). People make accounts and sign in on the sign-in page as on a computer, without a start code; the accounts are kept in that browser only, and the clone is brought up at the first call that is not of signing in, so the sign-in page fetches nothing of the repository (spec 105, amendment 1). Each account has workspaces, as a user of the program's data folder has (spec 101): the worker keeps a data folder in the browser with a user per account and its workspace Default, and the program lists the clone itself as the workspace Examples, which is never renamed, deleted or made in. Deleting a workspace names every project whose work is on no remote, and is refused unless the workspace's name is typed (spec 105, amendment 2). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
 
 ```mermaid
 flowchart LR
   subgraph browser["The visitor's browser"]
     tab1["Tab: IDE page<br/>clone backend (Wire)"]
     tab2["Tab: projects / admin page<br/>clone backend (Wire)"]
-    subgraph worker["SharedWorker src/client/clone-worker/"]
+    subgraph worker["SharedWorker src/client/worker/"]
       service["src/service/workspace/ service<br/>stores, projects, admin"]
       runner["src/git/browser/<br/>the port's questions, isomorphic-git"]
       fs[("lightning-fs<br/>IndexedDB")]
@@ -343,7 +344,7 @@ sequenceDiagram
 
 ### The program
 
-`src/service/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It reuses the in-page `Server` and the wire service, with handlers of its own per store that work on real files and real git. It shares `src/service/disk/` with the storage in the page, so both read and write the same form.
+`src/service/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It registers the handlers of each store on a `Server` (`src/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/service/disk/`).
 
 ```mermaid
 flowchart TB
@@ -407,7 +408,7 @@ flowchart TB
 
 ### The administration portal
 
-The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on a port of its own (the first free one after the user portal's, or the one `--admin-port` names), so that its pages are of another origin than the user portal's, or on the user portal's port with `--admin-on-user-port`, with the data folder as its one project. In the showcase the backend `administration` answers the same calls in the page, from the example data folder.
+The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on a port of its own (the first free one after the user portal's, or the one `--admin-port` names), so that its pages are of another origin than the user portal's, or on the user portal's port with `--admin-on-user-port`, with the data folder as its one project. In the showcase the worker runs the same administration service in the page, on a copy of the example data folder.
 
 ```mermaid
 flowchart TB
@@ -432,10 +433,9 @@ flowchart TB
   end
 
   subgraph inPageA["The showcase (in the page)"]
-    backendA["backends/administration/"]
-    serveA["common/server/admin.ts<br/>serveAdmin"]
-    seedA["_example/admin.ts · admin.yaml"]
-    exampleA[("examples/administration/")]
+    backendA["backends/worker/<br/>administration · clone:admin"]
+    serveA["src/client/worker/<br/>the same service, in a worker"]
+    exampleA[("a copy of examples/administration/<br/>in the worker's file system")]
   end
 
   kept[("the system's data folder<br/>admin/: the administrator's account, admin.yaml<br/>what is kept of passwords and sign-ins")]
@@ -453,7 +453,8 @@ flowchart TB
   dataFolder & usersA --> folder
   repoA -- "git, for what is shown" --> clones
   sizesA -- "sizes of files" --> clones
-  backendA --> serveA --> seedA --> exampleA
+  backendA --> serveA --> exampleA
+  serveA --> serviceA
 ```
 
 What authenticates is in the system's data folder alone, and no arrow leads from it to the page: no call of `Admin` answers it, and nothing of it is written into the data folder (`test/safety/admin-secrets.mjs`). Of a user's repository git is asked for what is shown and the sizes of its files are counted; no file of it is read.
@@ -509,7 +510,7 @@ flowchart TB
 | A TURN credential of a collaboration | A signed-in account, made for twelve hours from the secret the TURN server shares | `deployment.ts` (`turnFor`), `stores/identity.ts` |
 | The administrator's account and what authenticates | The administration portal alone; no call answers it | The system's data folder, `admin/` |
 
-In the showcase every project is in the page's own backend, so the only tenant is the tab: the browser keeps what it keeps under `plicea-` and the database `plicea`, and a collaboration's guest sees only what its host shares.
+In the showcase every project is in the browser's own worker, so the only tenant is the browser: the browser keeps what it keeps under `plicea-` and the database `plicea`, and a collaboration's guest sees only what its host shares.
 
 ### A tool's folder
 
@@ -564,7 +565,7 @@ A tool's view reaches the page through the contract of `src/client/common/tool/`
 
 ### A tool's service
 
-What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/`, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, which the pages read too, and under `service/` the folders `collaborate/`, `inside/` where its document holds the items under one of its items (an ontology model its entity types), and `example/` with what the showcase's example data asks of it. The gatherers of a set are the only modules that name a tool's folder, but that a view of a tool may import its own declarations.
+What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/`, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, which the pages read too, and under `service/` the folders `collaborate/` and `inside/`, where its document holds the items under one of its items (an ontology model its entity types). The gatherers of a set are the only modules that name a tool's folder, but that a view of a tool may import its own declarations.
 
 ```mermaid
 flowchart LR
@@ -572,7 +573,6 @@ flowchart LR
     declF["disk/tools-kind.ts · tools-starter.ts<br/>tools-settings-schema.json · tools-relations.yml"]
     diskF["disk/tools-disk.ts<br/>DiskForm: read, write, empty"]
     collabF["service/collaborate/tools-collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
-    exampleF["service/example/tools-example.ts · tools-example.yaml<br/>ToolExample: unwritten, now"]
   end
 
   subgraph gatherB2["src/tools/adp/ (and admin/)"]
@@ -580,15 +580,12 @@ flowchart LR
     gDisk["tools-disk.ts"]
     gHtml["tools-html.ts"]
     gCollab["service/tools-collaborate.ts"]
-    gExample["service/tools-examples.ts"]
   end
 
   declF --> gDeclared
   gDeclared --> catalogueB["the catalogue and the starters of the backends"]
   diskF --> gDisk & gHtml
   collabF --> gCollab
-  exampleF --> gExample
-  gExample --> exampleData["src/service/backends/_example/<br/>the showcase's example data"]
   gDisk --> document["src/service/disk/document.ts<br/>the form by the kind a file names"]
   gDisk --> others["backends · the program · the kit"]
   gHtml --> program["the program and the build, no page"]
@@ -609,7 +606,7 @@ A collaboration shares one Scribbles drawing, mind map, causal loop diagram or k
 | Forms | `src/storage/collaborate/forms.ts`, and `service/collaborate/tools-collaborate.ts` in the folder of each tool that is shared (`src/tools/adp/knowledge-scribbles/`, `knowledge-mind-map/`, with its nodes in `tools-nodes.ts`, `knowledge-causal-loop/`, with its objects in `tools-objects.ts`, `knowledge-designer/`, with its objects in `tools-objects.ts`) | The kinds that are shared and how each is held as objects with ids: a drawing as the objects of its file; a mind map as its nodes, each with the id of its parent and an order among its siblings that only a node that is added or moved changes, so that moves of two people among the same siblings both hold. A branch whose node another deleted is gone everywhere (`settled`). A causal loop diagram as its variables and loops, each with the id its file keeps, and its links, each known by the two variables it joins; a link to a variable another deleted is gone everywhere. A knowledge table as the table itself, each property, each view and each row, a property and a view with its members and a row with each cell a member, and each with an order (`order.ts`) that only one that is added or moved changes; a change carries what the object was, and the host sets only the members it changed, so that two cells of one row changed at once are both kept. The canvas of an area or a group (`canvas.ts`) as the place of each card, known by its item, each arrow, known by the two it joins, and each note. The guest's kind is the kind of the last crumb of the trail, or that of each item where a hierarchy is shared |
 | Host | `src/storage/collaborate/host.ts` | The one place the drawing changes: checks each join (code, time, banned keys, room), refuses what a look-only guest sends, carries out a change and sends it to everyone, keeps who is away and gone, links, access and disconnects |
 | Guest | `src/storage/collaborate/guest.ts` | Listens to the host's key alone, holds the drawing as the host sent it with its own changes laid over until answered |
-| Guest backend | `src/service/backends/guest/` | The storage of the shared view: a world of one project, the path to the drawing and the drawing, which the stores draw as any project. Every call but reading and writing the drawing and Undo is refused; a look-only guest's writes too. Where a hierarchy is shared, `scope.ts` holds its items, the canvas of each area and group in the levels, written through them as the IDE writes a canvas, and the documents as they arrive |
+| Guest backend | `src/service/backends/guest/` | The storage of the shared view: a worker that started on nothing, in memory, into which the page writes what the host shares as the files of one project, which the stores draw as any project. Every call but reading and writing what is shared and Undo is refused; a look-only guest's writes too. Where a hierarchy is shared, `scope.ts` holds its items, the canvas of each area and group in the levels, written through them as the IDE writes a canvas, and the documents as they arrive |
 | IDE side | `src/client/common/collaborate/` | `session.ts` starts and stops a page's collaborations (`Hostings`), `hosted.ts` binds them to the IDE's stores, `panel.ts(x)` is the host's panel, `presence.ts` and `guest.ts` hand a tool the others (`HostCollaborate` of the tool contract) |
 
 Where an area or a group is shared (`ScopeHosting` in `session.ts`), the host sends a guest the items (`items`: the ones above it, which open nothing, and under it every one whose tool collaborates, with the ones that lead to them), and then each document in a message of its own (`document`); a change, an Undo and a presence name the document they are of (`doc`), and each document has its own steps. Whenever the page draws again or reads something anew, what changed of the items or of a document goes to the guests; a canvas a guest changed is written as the host's own layout, its arrows and its notes.
@@ -788,49 +785,26 @@ classDiagram
     onState(listener)
     close()
   }
-  class InPage
-  class Browser
   class Wire
   class Slow
-  Backend <|.. InPage
-  InPage <|-- Browser
+  class GuestWire
   Backend <|.. Wire
   Backend <|.. Slow
+  Backend <|.. GuestWire
   Slow o-- Backend : answers late, not at all or read-only
+  GuestWire o-- Backend : a worker that started on nothing
 
-  class World {
-    seed: Seed
-    catalogue
-    icons
-    kinds
-    projects
-    project(id) ProjectState
-  }
   class Server {
     on(method, handler)
-    user
+    handle(method, request, id, connection)
+    watch(listener, connection)
   }
-  class ProjectState {
-    id
-    kept: KeptProject
-    items
-    documents
-    steps / undone: Step[]
+  class Connection {
+    account
+    holds(project, item)
   }
-  class Seed {
-    workspace, user, projects
-    examples: Example[]
-    project() document() file()
-  }
-  class Example {
-    id, name, about
-    opened() document() file()
-  }
-  InPage *-- World
-  World *-- Server
-  World o-- Seed
-  Seed o-- Example
-  World *-- ProjectState
+  Wire ..> Server : envelopes over a port or a WebSocket
+  Server o-- Connection
 
   class Storage {
     catalogue: CatalogueStore
@@ -968,7 +942,7 @@ classDiagram
 
 ### The form on disk
 
-What `src/service/disk/` reads and writes, used by the storage in the page and by the program alike: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
+What `src/service/disk/` reads and writes, used by the program wherever it runs: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
 
 ```mermaid
 classDiagram

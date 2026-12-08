@@ -7,9 +7,6 @@ import assert from 'node:assert/strict';
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { example } from './example-seed';
-import { InPage } from '../../src/service/backends/common/in-page';
-import { makeWorld } from '../../src/service/backends/common/server';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { cloneFolderName } from '../../src/storage/rules';
 import { NO_GIT } from '../../src/git/program/run';
@@ -270,7 +267,7 @@ test('what git refuses is answered in git’s words and leaves no folder; a clon
   assert.equal(added.project!.name, 'Shop');
 });
 
-test('a computer without git says so, and the storage in the page clones nothing', async () => {
+test('a computer without git says so', async () => {
   const from = await origin('clone-no-git-from');
   const page = await workspaceOf();
   const into = join(await tempFolder('clone-no-git'), 'new');
@@ -283,18 +280,5 @@ test('a computer without git says so, and the storage in the page clones nothing
   } finally {
     process.env.PATH = kept;
   }
-  assert.equal(await there(into), false);
-
-  const showcase = new InPage('memory', makeWorld(example));
-  const before = (await showcase.call(Projects.method.read, {})).projects.map(one => one.id);
-  const here = await refused(showcase.call(Projects.method.clone, { address: from.repository, folder: into }));
-  assert.deepEqual(
-    [here.code, here.message],
-    ['not-here', 'A repository is cloned to a computer with the Plicea workspace program.'],
-  );
-  assert.deepEqual(
-    (await showcase.call(Projects.method.read, {})).projects.map(one => one.id),
-    before,
-  );
   assert.equal(await there(into), false);
 });

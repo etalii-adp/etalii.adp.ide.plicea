@@ -1,17 +1,23 @@
-/* The example data folder (examples/administration) and what the showcase is told beside it (admin.yaml): spec 101,
-   FR-050, T052. The folder is a data folder as its contract has it (contracts/data-folder.md): it reads without an
-   error with the kinds a data folder is made of, is written back as it is, and holds nothing that authenticates;
-   admin.yaml says something of every user and repository of it and of nothing else; and it names no address that
-   exists. */
+/* The example data folder (examples/administration): spec 101, FR-050, T052. The folder is a data folder as its
+   contract has it (contracts/data-folder.md): it reads without an error with the kinds a data folder is made of, is
+   written back as it is, and holds nothing that authenticates; and it names no address that exists. */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { data } from '../../src/service/backends/_example/gen/data';
+// @ts-expect-error a script of the build, without types
+import { ownFiles } from '../../own-files.mjs';
 import { adminCatalogue } from '../../src/service/backends/common/catalogue/admin';
 import { readProject, writeProject, type Folder, type Part } from '../../src/service/disk/project';
 import { readSettings } from '../../src/service/disk/settings';
 import { ATTRIBUTES, IGNORED } from '../../src/service/workspace/admin/data-folder';
 
-const { administration: files, admin } = data;
+const FOLDER = 'examples/administration/';
+const files: Record<string, string> = Object.fromEntries(
+  ((await ownFiles(FOLDER)) as string[]).map(path => [
+    path,
+    readFileSync(FOLDER + path, 'utf8').replace(/\r\n/g, '\n'),
+  ]),
+);
 const KINDS = adminCatalogue().kinds;
 const read = (): Part => {
   const project = readProject(new Map(Object.entries(files)), KINDS, []);
@@ -80,29 +86,4 @@ test('no file of the example holds what authenticates, or a file of a clone', ()
     if (path.endsWith('.adp') && path !== '.adp' && !path.endsWith('/.adp')) continue;
     if (path.endsWith('.adp')) assert.ok('settings' in readSettings(text), `${path} cannot be read`);
   }
-});
-
-test('admin.yaml says something of every user and every repository of the example, and of nothing else', () => {
-  const users = held(held(read()).parts[0]).parts;
-  assert.deepEqual(Object.keys(admin.users).sort(), users.map(user => user.disk).sort());
-  const clones = users.flatMap(user =>
-    held(user).parts.flatMap(workspace =>
-      held(workspace).parts.map(
-        repository => `${user.disk}/${workspace.disk}/${repository.disk.replace(/\.adp$/, '')}`,
-      ),
-    ),
-  );
-  assert.deepEqual(Object.keys(admin.repositories).sort(), clones.sort());
-  const people = new Set([...users.map(user => user.name), admin.administrator.name]);
-  for (const [path, said] of Object.entries(admin.repositories)) {
-    /* an address is of example.com, which is nobody's, and holds no name, password or token */
-    if (said.remote)
-      assert.match(said.remote, /^(https:\/\/git\.example\.com\/|git@git\.example\.com:)[a-z/-]+\.git$/, path);
-    assert.ok(said.branches.includes(said.checkedOut), `${path} has ${said.checkedOut} checked out`);
-    assert.ok(people.has(said.last.author), `${said.last.author} is nobody of the example`);
-    assert.ok(said.size.bytes > 0 && said.size.files > 0);
-  }
-  for (const said of Object.values(admin.users))
-    assert.ok(said.lastSignIn === '' ? said.openSignIns === 0 : !Number.isNaN(Date.parse(said.lastSignIn)));
-  for (const commit of admin.git.commits) assert.ok(people.has(commit.author));
 });

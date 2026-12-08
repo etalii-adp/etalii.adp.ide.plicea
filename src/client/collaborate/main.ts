@@ -15,7 +15,7 @@ import { says, type Portal } from '../common/ide/portal';
 import type { Item } from '../common/ide/types';
 import { repaint } from '../common/ide/repaint';
 import { startShell } from '../common/ide/shell';
-import { personal, Storage, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage';
+import { guestServer, personal, Storage, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage';
 import { DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
@@ -84,10 +84,14 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     docLabels: (doc, labels) => scope?.told(doc, labels),
     items: items => {
       if (scope) return scope.items(items);
-      const made = new ScopeGuestBackend(items, {
-        changed: (after, label, doc) => guest.changed(after, label, doc),
-        undo: (redo, doc) => guest.undo(redo, doc),
-      });
+      const made = new ScopeGuestBackend(
+        items,
+        {
+          changed: (after, label, doc) => guest.changed(after, label, doc),
+          undo: (redo, doc) => guest.undo(redo, doc),
+        },
+        guestServer(),
+      );
       scope = made;
       made.access(guest.access);
       storage = new Storage(made);
@@ -110,10 +114,14 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       if (scope) return scope.shown(drawing, identity, form);
       if (backend) return backend.shown(drawing);
       const welcomed: Welcomed = { identity, drawing, trail, form };
-      backend = new GuestBackend(welcomed, {
-        changed: (after, label) => guest.changed(after, label),
-        undo: redo => guest.undo(redo),
-      });
+      backend = new GuestBackend(
+        welcomed,
+        {
+          changed: (after, label) => guest.changed(after, label),
+          undo: redo => guest.undo(redo),
+        },
+        guestServer(),
+      );
       backend.access(guest.access);
       storage = new Storage(backend);
       shown = true;

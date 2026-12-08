@@ -9,8 +9,10 @@ import type { FlowDocument, Item, Point, StepType } from '../types';
 import { Flow, GRID, TYPE_COLOURS } from './flow.tsx';
 import { added, edit, higher, onPlane, waiting, type Tool } from './shared';
 
-/* the step that was clicked, by its place; a diagram that is drawn afresh starts with none */
+/* the step that was clicked, by its place, and the item it is of: a diagram of another item starts with none, and the
+   same one drawn again, as once the storage told of a change, keeps it */
 let picked = -1;
+let pickedIn = '';
 
 /* draws the diagram of an item, or that its document is on its way */
 function paint(area: HTMLElement, item: Item): void {
@@ -101,7 +103,8 @@ function add(area: HTMLElement, item: Item, type: StepType, at?: Point): Promise
 export const flowTool =
   (types: readonly StepType[]): Tool =>
   (area, item) => {
-    picked = -1;
+    if (pickedIn !== item.id) picked = -1;
+    pickedIn = item.id;
     toolOffers(
       item,
       'the diagram',

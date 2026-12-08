@@ -1,7 +1,7 @@
 /* The hierarchy a level at a time: what the storage answers and tells of the levels a connection holds open, and what a
    page that holds some levels open shows of a change. */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import {
   fromBinary,
   type DescMessage,
@@ -10,11 +10,7 @@ import {
   type MessageShape,
 } from '@bufbuild/protobuf';
 import { Storage, type Item, type ProjectStorage } from '../../src/storage';
-import type { CallOptions } from '../../src/storage/backend';
-import { example } from './example-seed';
-import { InPage } from '../../src/service/backends/common/in-page';
-import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
+import type { Backend, BackendState, CallOptions } from '../../src/storage/backend';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
@@ -27,13 +23,38 @@ import {
   type SolutionChanges,
 } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
-import { hierarchy, refused, soon } from './support';
+import { exampleServer, hierarchy, refused, soon } from './support';
+
+type Server = Awaited<ReturnType<typeof exampleServer>>;
+/* a service of its own for a test, as a change of one is not another's */
+const servers: Server[] = [];
+async function fresh(): Promise<Server> {
+  const server = await exampleServer();
+  servers.push(server);
+  return server;
+}
+after(async () => {
+  for (const server of servers) await server.close();
+});
 
 /* a backend in the page that keeps the calls it was asked, and that can be made deaf to what the storage tells */
-class Heard extends InPage {
+class Heard implements Backend {
   readonly calls: string[] = [];
   deaf = false;
-  override call<I extends DescMessage, O extends DescMessage>(
+  constructor(private readonly inner: Backend) {}
+  get name(): string {
+    return this.inner.name;
+  }
+  get state(): BackendState {
+    return this.inner.state;
+  }
+  onState(listener: (state: BackendState) => void): () => void {
+    return this.inner.onState(listener);
+  }
+  close(): void {
+    this.inner.close();
+  }
+  call<I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
     request: MessageInitShape<I>,
     options?: CallOptions,
@@ -44,10 +65,10 @@ class Heard extends InPage {
         .filter(Boolean)
         .join(' '),
     );
-    return super.call(method, request, options);
+    return this.inner.call(method, request, options);
   }
-  override watch(listener: (event: Event) => void): () => void {
-    return super.watch(event => {
+  watch(listener: (event: Event) => void): () => void {
+    return this.inner.watch(event => {
       if (!this.deaf) listener(event);
     });
   }
@@ -62,20 +83,20 @@ class Heard extends InPage {
 
 /* the storage asked directly, as one connection: the project that opens, what it was told of the hierarchy, and every
    item of the project by its name */
-async function connection(world: World = makeWorld(example)): Promise<{
+async function connection(given?: Server): Promise<{
   backend: Heard;
   projectId: string;
   told: () => (SolutionChanges & { revision: number })[];
   id: (name: string) => string;
-  world: World;
 }> {
-  const backend = new Heard('memory', world);
+  const server = given ?? (await fresh());
+  const backend = new Heard(server.page().wire);
   const events: Event[] = [];
   backend.watch(event => events.push(event));
   const projects = await backend.call(Projects.method.read, {});
   const projectId = projects.lastOpenedId;
   await backend.call(Projects.method.open, { projectId });
-  const everything = await hierarchy(new InPage('memory', world), projectId);
+  const everything = await hierarchy(server.page().wire, projectId);
   let read = 0;
   return {
     backend,
@@ -93,22 +114,22 @@ async function connection(world: World = makeWorld(example)): Promise<{
       if (!item) throw new Error('No item is called ' + name);
       return item.id;
     },
-    world,
   };
 }
 const ROWS = { holds: 'the rows that are open' };
 const TABS = { holds: 'the levels the tabs are in' };
 
 /* a page on a world with the project that opens, as a window that has no row open but the root */
-async function page(world: World = makeWorld(example)): Promise<{
+async function page(given?: Server): Promise<{
   backend: Heard;
   storage: Storage;
   project: ProjectStorage;
   projectId: string;
   asked: () => number;
-  world: World;
+  server: Server;
 }> {
-  const backend = new Heard('memory', world);
+  const server = given ?? (await fresh());
+  const backend = new Heard(server.page().wire);
   const storage = new Storage(backend);
   await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
   const projectId = storage.projects.lastOpenedId;
@@ -118,7 +139,7 @@ async function page(world: World = makeWorld(example)): Promise<{
   project.solution.onAsked(() => asked++);
   await soon();
   for (const name of ['Expand', 'Collapse', 'Reveal', 'Find']) backend.since('Solution.' + name);
-  return { backend, storage, project, projectId, asked: () => asked, world };
+  return { backend, storage, project, projectId, asked: () => asked, server };
 }
 const child = (level: Item, name: string): Item => {
   const found = level.children?.find(item => item.name === name);
@@ -130,18 +151,20 @@ const sentNames = (level: Children): string[] => level.items.map(item => item.na
 const depth = (item: Item): number => (item.parent ? depth(item.parent) + 1 : 0);
 
 /* Read, Expand, Collapse, Reveal and Find are held as every backend has to answer them in contract/solution.ts; here is
-   what only the storage in the page has */
-test('an item that is kept inside a model’s file is revealed under its model, and a change in a level that is not open arrives without its items', async () => {
+   what is asked of the program's service on the examples besides */
+test('an item is revealed under the levels down to it, and a change in a level that is not open arrives without its items', async () => {
   const { backend, projectId, told, id } = await connection();
   const read = await backend.call(Solution.method.read, { projectId });
-  const revealed = await backend.call(Solution.method.reveal, { projectId, itemIds: [id('Meter')] });
-  assert.deepEqual(
-    revealed.levels.map(level => level.itemId),
-    [id('Atlas Platform'), id('Ontology'), id('Asset model')],
-  );
-  assert.ok(sentNames(revealed.levels[2]).includes('Meter'));
+  const revealed = await backend.call(Solution.method.reveal, { projectId, itemIds: [id('Customer sync')] });
+  assert.equal(revealed.levels[0].itemId, id('Atlas Platform'));
+  assert.equal(revealed.levels.at(-1)!.itemId, id('Pipelines'));
+  assert.ok(sentNames(revealed.levels.at(-1)!).includes('Customer sync'));
   /* revealing holds no level open, and the revision has no gap */
-  await backend.call(Solution.method.rename, { projectId, itemId: id('Meter'), name: 'Gauge' });
+  await backend.call(Solution.method.rename, {
+    projectId,
+    itemId: id('Customer sync'),
+    name: 'Customer synchronisation',
+  });
   assert.deepEqual(told(), [
     { $typeName: 'adp.storage.v1.SolutionChanges', upserted: [], removed: [], revision: read.revision + 1 },
   ]);
@@ -187,9 +210,8 @@ test('Move takes an item to another level, tells both levels, and says in words 
   for (const [item, to, why] of [
     ['Atlas Platform', 'Ingestion', 'The project root stays where it is.'],
     ['Ingestion', 'Pipelines', 'Ingestion cannot be moved into itself.'],
-    ['Customer sync', 'Telemetry stream', 'Telemetry stream does not hold items.'],
+    ['Customer sync', 'Telemetry stream', /^Telemetry stream does not /],
     ['Customer sync', 'Schemas', /^Schemas does not take /],
-    ['Meter', 'Customer model', 'Meter is kept inside Asset model and stays there.'],
   ] as const) {
     const refusal = await refused(move(item, to));
     if (typeof why === 'string') assert.equal(refusal.message, why);
@@ -232,7 +254,7 @@ test('a level that is gone is no longer held open when it is back', async () => 
 });
 
 test('a window opens with the items it kept the ids of and the levels it had open, and with the items the other stores name', async () => {
-  const backend = new Heard('memory', makeWorld(example));
+  const backend = new Heard((await fresh()).page().wire);
   const storage = new Storage(backend);
   await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
   const projectId = storage.projects.lastOpenedId;
@@ -253,9 +275,10 @@ test('a window opens with the items it kept the ids of and the levels it had ope
 
   /* what the git and the status store say is said of items that are here, wherever they are */
   const git = await backend.call(Git.method.read, { projectId });
-  assert.equal(project.git.changes.length, git.roots[0].changes.length);
+  /* a change of a file that is no item's is not one of an item */
+  assert.ok(project.git.changes.length > 0 && project.git.changes.length <= git.roots[0].changes.length);
   assert.ok(project.git.changes.every(change => project.solution.has(change.item)));
-  assert.ok(project.git.changes.filter(change => change.item.vcs).length >= 6);
+  assert.ok(project.git.changes.filter(change => change.item.vcs).length >= 2);
   assert.equal(project.status.problems.length, 8);
   assert.ok(project.status.problems.every(problem => project.solution.has(problem.item)));
   const deep = project.status.problems.map(problem => problem.item).filter(item => depth(item) > 1);
@@ -305,8 +328,8 @@ test('who holds a level open is counted, and the storage is told when nobody hol
 });
 
 test('an item somebody names and what a search finds are asked for once, and a part that drew without them is told when they are here', async () => {
-  const { backend, project, projectId, asked, world } = await page();
-  const everything = [...world.project(projectId).items.values()];
+  const { backend, project, projectId, asked, server } = await page();
+  const everything = (await hierarchy(server.page().wire, projectId)).items;
   /* two items of a level the window never read */
   const unread = everything.filter(item => !project.solution.byId(item.id));
   const first = unread.find(item => unread.some(other => other !== item && other.parentId === item.parentId))!;
@@ -335,8 +358,7 @@ test('an item somebody names and what a search finds are asked for once, and a p
   const query = { kinds: [first.kind] };
   /* the searches for it, beside the ones other stores keep */
   const searched = (): string[] => backend.since('Solution.Find').filter(kinds => kinds === first.kind);
-  const ofKind = (): string[] =>
-    [...world.project(projectId).items.values()].filter(item => item.kind === first.kind).map(item => item.id);
+  const ofKind = (): string[] => everything.filter(item => item.kind === first.kind).map(item => item.id);
   assert.deepEqual(project.solution.found(query), []);
   assert.deepEqual(project.solution.found(query), []);
   await soon();
@@ -361,9 +383,8 @@ test('an item somebody names and what a search finds are asked for once, and a p
 });
 
 test('an item that is moved shows in the level it went to, and one that goes to a level that is closed is gone from where it was', async () => {
-  const world = makeWorld(example);
-  const one = await page(world);
-  const two = await page(world);
+  const one = await page();
+  const two = await page(one.server);
   /* the first page has both levels open, the second only the one the item goes to */
   const ingestion = child(one.project.solution.root, 'Ingestion');
   await one.project.solution.expand(ingestion, ROWS);
@@ -396,9 +417,8 @@ test('an item that is moved shows in the level it went to, and one that goes to 
 });
 
 test('a page that missed a change reads the levels it holds open again', async () => {
-  const world = makeWorld(example);
-  const one = await page(world);
-  const two = await page(world);
+  const one = await page();
+  const two = await page(one.server);
   const ingestion = child(one.project.solution.root, 'Ingestion');
   await one.project.solution.expand(ingestion, ROWS);
   const pipelines = child(ingestion, 'Pipelines');

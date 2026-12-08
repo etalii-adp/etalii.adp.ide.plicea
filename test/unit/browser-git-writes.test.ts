@@ -73,7 +73,7 @@ function stateOf(dir: string): string {
     }
   };
   walk('');
-  const own = ['MERGE_HEAD', 'CHERRY_PICK_HEAD'].filter(name => fs.existsSync(join(dir, '.git', name)));
+  const own = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD'].filter(name => fs.existsSync(join(dir, '.git', name)));
   return [
     plain(dir, 'status', '--porcelain=v2', '--branch', '--untracked-files=all'),
     plain(dir, 'for-each-ref', '--format=%(refname) %(objectname)'),
@@ -209,6 +209,24 @@ test('the rows that change a repository leave it as git leaves it', async () => 
   await both('cherryPick', picked);
   await both('cherryPick', clash);
   await both('cherryPickGoing', 'abort');
+
+  /* reverts: one that takes a commit back, one in conflict that is given up, one that is left with nothing to commit,
+     and one in conflict that is continued */
+  await both('revert', head());
+  const four = plain(A, 'log', '--format=%H', '-1', '--grep=^For$').trim();
+  write('notes.md', 'one\n2\nthree\nfour?\n');
+  await both('commit', message('Again\n'), false, ['notes.md']);
+  await both('revert', four);
+  await both('revertGoing', 'abort');
+  await both('revert', four);
+  await both('resolveWith', 'ours', 'notes.md');
+  await both('add', ['notes.md']);
+  await both('revertGoing', 'continue');
+  await both('revertGoing', 'abort');
+  await both('revert', four);
+  await both('resolveWith', 'theirs', 'notes.md');
+  await both('add', ['notes.md']);
+  await both('revertGoing', 'continue');
 
   /* reset, detached, rename and delete */
   const before = head();

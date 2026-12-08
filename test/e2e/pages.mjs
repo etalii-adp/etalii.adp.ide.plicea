@@ -10,7 +10,7 @@ import { open as openFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../own-files.mjs';
-import { harmfulPage } from './harm.mjs';
+import { filesOf, harmfulPage, withSections } from './harm.mjs';
 import { expand, fromEdit, row, shownText } from './page.mjs';
 import { assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
@@ -466,40 +466,6 @@ await test('a page that is opened while its page.html is being written where it 
     await program.stop();
   }
 });
-
-/* the files of a page a tool is handed as a document: page.html in the form a program writes, page.css, and the
-   lines of the sections for its .adp */
-function filesOf(name, made) {
-  const lines = made.sections
-    .filter(section => section.id)
-    .map(section => {
-      const said = [`id: ${section.id}`, `name: ${JSON.stringify(section.name)}`];
-      if (section.component) said.push(`component: ${section.component}`);
-      if (section.binding) said.push(`binding: ${JSON.stringify(section.binding)}`);
-      if (section.refresh) said.push(`refresh: ${JSON.stringify(section.refresh)}`);
-      return `  - { ${said.join(', ')} }`;
-    });
-  return {
-    'page.html':
-      [
-        '<!doctype html>',
-        '<html lang="en">',
-        '<head>',
-        '<meta charset="utf-8">',
-        `<title>${name}</title>`,
-        '<link rel="stylesheet" href="page.css">',
-        '</head>',
-        '<body>',
-        ...made.sections.map(section => section.html),
-        '</body>',
-        '</html>',
-      ].join('\n') + '\n',
-    'page.css': made.css + '\n',
-    sections: ['sections:', ...lines].join('\n') + '\n',
-  };
-}
-/* the .adp of a page with other lines of sections */
-const withSections = (adp, sections) => adp.slice(0, adp.indexOf('sections:')) + sections;
 
 await test('a page of a clone that is made to do harm runs nothing and loads nothing, and leaves the IDE around it as it was', async ({
   another,

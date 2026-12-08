@@ -24,9 +24,6 @@
    src/tools/adp/<tool>/service/collaborate/tools-collaborate.ts  form, how a collaboration shares its document
    src/tools/adp/<tool>/service/inside/tools-inside.ts            form, how its document holds the items under one of
                                                                   its items (an ontology model its entity types)
-   src/tools/adp/<tool>/service/example/tools-example.ts          example, what the showcase's example data asks of it
-                                                                  (with tools-example.yaml beside it, which example.mjs
-                                                                  reads)
    src/tools/adp/<tool>/client/tools-view.ts                      view, shows, and what else the page knows before it
                                                                   opens
    src/tools/adp/<tool>/client/tools-reads.ts                     reads, what keeps it from reading a document
@@ -295,20 +292,6 @@ ${imports(inside, 'form')}
 
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = {
 ${inside.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as InsideForm<unknown>,`).join('\n')}
-};
-`,
-  );
-
-  const examples = having(all, 'service/example/tools-example.ts', 'example', 'service');
-  service(
-    'tools-examples.ts',
-    `/* What each tool of this set provides to the showcase's example data, by the type of its kind: from the example/
-   folder of its tool (src/tools/service/example.ts). The example data (src/service/backends/_example/) reads them. */
-import type { ToolExample } from '../../service/example';
-${imports(examples, 'example')}
-
-export const EXAMPLES: Readonly<Record<string, ToolExample<any>>> = {
-${byType(examples)}
 };
 `,
   );

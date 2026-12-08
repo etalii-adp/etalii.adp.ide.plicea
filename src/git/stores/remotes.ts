@@ -6,7 +6,7 @@ import { addRemote, removeRemote, renameRemote, setRemoteAddress } from '../prog
 import { pushCredentials } from '../program/run';
 import { inTurn } from '../../service/workspace/stores/history';
 import type { Opened } from '../../service/workspace/stores/opened';
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import type { GitContext } from './steps';
 
 export const named = (name: string): string => {

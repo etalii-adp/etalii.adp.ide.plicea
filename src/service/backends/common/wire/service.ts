@@ -1,11 +1,11 @@
-/* The far end of the wire: serves a world over a connection, one envelope in and one out. A hosted service does the
-   same behind a WebSocket; here it runs in the page, so the wire can be shown and tested without one. */
+/* The far end of the wire: serves what answers the calls over a connection, one envelope in and one out, whether the
+   connection is a WebSocket of the program on a computer or a port of the worker in a page. */
 import { create, fromBinary, toBinary, type MessageInitShape } from '@bufbuild/protobuf';
 import { log } from '../../../../log';
 import { Refused } from '../../../../storage/backend';
 import { EnvelopeSchema, type Envelope, type Hello } from '../../../../storage/gen/adp/storage/v1/envelope_pb';
-import type { Server, World } from '../server/core';
-import { Connection } from '../server/open-levels';
+import type { Server } from '../../../common/core';
+import { Connection } from '../../../common/open-levels';
 import { PROTOCOL } from './client';
 import type { Socket } from './socket';
 
@@ -16,10 +16,6 @@ export interface Serving {
   greeted?: (hello: Hello, connection: Connection) => void;
   allow?: (method: string, connection: Connection) => void | Promise<void>;
 }
-
-export const serve = (world: World, socket: Socket): void => {
-  serveOn(world.server, socket, { peer: 'in-page service' });
-};
 
 /* serves what answers the calls over one connection, and gives that connection */
 export function serveOn(server: Server, socket: Socket, serving: Serving): Connection {

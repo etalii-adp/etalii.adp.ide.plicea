@@ -5,8 +5,8 @@ import { ignored } from '../../../log';
 import { join } from 'node:path';
 import type { DescMessage, MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
-import type { Connection } from '../../backends/common/server/open-levels';
+import type { Call } from '../../common/core';
+import type { Connection } from '../../common/open-levels';
 import { ContentChangesSchema } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { LevelsSnapshotSchema } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import { SolutionChangesSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
@@ -18,7 +18,7 @@ import { watch } from '../watch';
 import { Changes } from '../write';
 import { Commands } from './history';
 import { accountOf, type Workspace } from './shared';
-import { problemsOf } from './status';
+import { problemsOf, statusOf } from './status';
 
 /* the repositories the links of a project read from clones the program keeps, as far as git says something of them */
 const linkedOf = (disk: DiskProject): string =>
@@ -136,7 +136,7 @@ export class OpenProjects {
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole();
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
-        this.tellStatus(opened);
+        await this.tellStatus(opened);
       })
       .catch(ignored('workspace/stores/opened'));
     const unwatch = watch(
@@ -232,8 +232,8 @@ export class OpenProjects {
   }
 
   /* what is wrong is told as it is now: the errors of the files, and the files git says are in conflict */
-  tellStatus(opened: Opened, call: Call = NOBODY): void {
-    const told = { revision: opened.revisions.status + 1, problems: problemsOf(opened.disk, opened.conflicted) };
+  async tellStatus(opened: Opened, call: Call = NOBODY): Promise<void> {
+    const told = { revision: opened.revisions.status + 1, ...(await statusOf(this.workspace, opened)) };
     this.emit(opened, 'Status', StatusSnapshotSchema, () => told, call);
   }
 
@@ -296,7 +296,7 @@ export class OpenProjects {
       const told = { revision: opened.revisions.levels + 1, levels: disk.levels() };
       this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told, call);
     }
-    if (differs.errors) this.tellStatus(opened, call);
+    if (differs.errors) await this.tellStatus(opened, call);
     await this.workspace.touched?.(projectId);
   }
 }

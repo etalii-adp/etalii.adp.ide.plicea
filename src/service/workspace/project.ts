@@ -14,7 +14,7 @@ import { open, readFile, stat } from 'node:fs/promises';
 import { join as onDisk } from 'node:path';
 
 import { Refused } from '../../storage/backend';
-import { folderOf } from '../backends/common/server/project';
+import { folderOf } from '../common/project';
 import {
   conflictError,
   duplicateIds,

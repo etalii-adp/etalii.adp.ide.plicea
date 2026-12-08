@@ -75,6 +75,9 @@ const settled = (page, check, what) =>
   });
 /* the text of the queue as its Text view shows it, and back to the Designer view */
 const textOf = async page => {
+  /* what was just changed is on its way to the storage, which the Text view reads: the page says while it waits for
+     an answer (etalii.adp spec 109) */
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-storage-waiting'));
   await page.locator('#dm button[data-dm="text"]').click();
   await page.locator('#doc .code').waitFor();
   const text = await shownText(page);

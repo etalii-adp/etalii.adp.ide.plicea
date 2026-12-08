@@ -1,6 +1,6 @@
 /* What a tool provides to the form of a project on disk (project-format.md, section 11), in the disk/ folder of its
    folder: how a document that is an .adp of its own is read from its text and written back, and what a
-   document nothing was written of yet holds. The storage in the page and the program both use it, so it knows
+   document nothing was written of yet holds. A page and the program both use it, so it knows
    neither: nothing here reads a disk. src/service/disk/document.ts finds a tool's form through the gatherers of the
    tool sets (src/tools/<set>/tools-disk.ts), by the type of the kind a file names. */
 import type { DocumentIdentity } from '../service/disk/identity';

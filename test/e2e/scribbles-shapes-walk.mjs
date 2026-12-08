@@ -22,6 +22,7 @@ import {
   viewOf,
   wayOf,
 } from './scribbles-walk.mjs';
+import { quiet } from './page.mjs';
 
 /* the groups the Toolbox offers the primitives in, and how many each has */
 const GROUPS = [
@@ -93,6 +94,7 @@ const offeredOf = page =>
   });
 const entry = (page, primitive) => page.locator(`#toolbox [data-entry="shape:${primitive}"]`);
 const seek = async (page, text) => {
+  await quiet(page);
   await page.locator('#tx-q').fill(text);
 };
 

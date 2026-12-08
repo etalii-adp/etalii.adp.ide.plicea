@@ -23,7 +23,9 @@ export const SHOWN_WORDS = 'Shown from its text here, read-only. Its file is cha
 const TEXT = 'code';
 const PLAIN_FILE = 'adp/structure-file';
 
-export function realCatalogue(all: CatalogueSnapshot = catalogue()): CatalogueSnapshot {
+/** The catalogue of a workspace. `ownTools` leaves a kind that keeps a document in its own tool, where the service is
+    told that the files it serves are examples (shared.ts, `parts.ownTools`). */
+export function realCatalogue(all: CatalogueSnapshot = catalogue(), ownTools = false): CatalogueSnapshot {
   const inside = new Set(all.kinds.filter(kind => kind.storedInside).map(kind => kind.name));
   const kinds = all.kinds
     .filter(kind => !kind.storedInside)
@@ -33,7 +35,7 @@ export function realCatalogue(all: CatalogueSnapshot = catalogue()): CatalogueSn
       if (kind.files || SHOWN_FROM_TEXT.has(kind.name)) return made;
       if (kind.storedFiles.length) made.tool = '';
       /* a file of no kind a tool here knows is shown as text where it is text */
-      else if (kind.tool || toolOf(kind.type) === PLAIN_FILE) made.tool = TEXT;
+      else if ((kind.tool && !ownTools) || toolOf(kind.type) === PLAIN_FILE) made.tool = TEXT;
       return made;
     });
   const tools = new Set(kinds.map(kind => kind.tool));

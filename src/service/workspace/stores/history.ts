@@ -5,7 +5,7 @@
 import { ignored } from '../../../log';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 import { History, HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { Done, Step } from '../write';
 import type { Opened } from './opened';

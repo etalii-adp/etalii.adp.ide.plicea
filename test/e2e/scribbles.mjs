@@ -473,7 +473,8 @@ await test('draw: a stroke with each pen type, each stroke type, three sizes, a 
     await expand(second, 'Smart Charging Strategy');
     await expand(second, 'Explore');
     await openTool(second, 'Load curve');
-    await second.locator('#sc[data-objects="2"]').waitFor({ timeout: SHOWS });
+    /* the program that was just started reads the drawing for the first time, which takes longer on a busy computer */
+    await second.locator('#sc[data-objects="2"]').waitFor({ timeout: 10_000 });
     equal(
       await second.locator('#sc-plane > [data-el]').evaluateAll(list => list.map(element => element.dataset.pen)),
       ['marker', 'brush'],

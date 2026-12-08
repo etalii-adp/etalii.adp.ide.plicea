@@ -2,7 +2,6 @@
   "analysis-map": "test/unit/real-tools.test.ts reads its documents in a real workspace beside those of other tools",
   "data-geojson": "test/unit/real-tools.test.ts reads its documents in a real workspace beside those of other tools",
   "data-knowledge-graph": "test/unit/real-tools.test.ts reads the documents of the tools that are made of it",
-  "data-ontology": "test/unit/stores.test.ts reads an ontology model through the stores",
   "data-schema": "test/unit/stores.test.ts reads a data schema through the stores",
   "document-html": "test/unit/text-documents.test.ts is of the HTML document and the Markdown document at once",
   "document-markdown": "test/unit/text-documents.test.ts is of both text documents, and test/unit/examples-files.test.ts reads the examples with its blocks",

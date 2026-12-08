@@ -90,16 +90,22 @@ export async function walk(page, base, { backend, through } = {}) {
 
   /* a step is over when the page has drawn and nothing in it has changed for a moment: an answer of the storage may
      come a little later than the click that asked for it */
-  const settle = () =>
+  const settled = () =>
     page.evaluate(
       () =>
         new Promise(done => {
           let timer;
+          const from = Date.now();
           const quiet = () => {
             clearTimeout(timer);
-            /* a tool that is still being loaded draws the document area once it is there */
+            /* a tool that is still being loaded draws the document area once it is there, and a call that waits for
+               its answer may draw with it, as may what the storage tells while it works on after an answer; one that
+               takes seconds is not waited for */
             timer = setTimeout(() => {
-              if (document.documentElement.hasAttribute('data-tools-loading')) return quiet();
+              const root = document.documentElement;
+              if (root.hasAttribute('data-tools-loading')) return quiet();
+              const works = root.hasAttribute('data-storage-waiting') || root.hasAttribute('data-storage-working');
+              if (works && Date.now() - from < 2500) return quiet();
               watch.disconnect();
               done();
             }, 40);
@@ -114,6 +120,15 @@ export async function walk(page, base, { backend, through } = {}) {
           setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(quiet)), 0);
         }),
     );
+  /* a page of a hosted service is not told that the service works on after an answer, as the worker of a page tells it
+     (data-storage-working): what that work changes, such as what git says has changed, is given the time it takes */
+  const hosted = backend?.startsWith('hosted');
+  const settle = async () => {
+    await settled();
+    if (!hosted) return;
+    await page.waitForTimeout(500);
+    await settled();
+  };
   const typed = text => on.typed(page, text);
   const step = async (label, fn) => {
     try {
@@ -164,28 +179,15 @@ export async function walk(page, base, { backend, through } = {}) {
   await page.goto(base + 'index.html' + (backend ? '?backend=' + backend : ''));
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
 
-  /* login */
+  /* login: a page of the examples is the examples' person without signing in (etalii.adp spec 109), so the sign-in
+     page goes straight on to the IDE; the walk signs in on it at its end, after it signed out */
   const signIn = async () => {
-    await visit('login', 'login/index.html');
-    await step('login: no password', () => page.locator('#loginForm [type=submit]').click());
-    await step('login: wrong password', async () => {
-      await page.fill('#lg-pw', 'wrong');
-      await page.locator('#loginForm [type=submit]').click();
-    });
-    await step('login: single sign-on', () => page.locator('[data-step="ssoForm"]').click());
-    await step('login: single sign-on asks', () => page.locator('#ssoForm [type=submit]').click());
-    await step('login: single sign-on answers', () => page.waitForTimeout(1100));
-    await step('login: back', () => page.locator('#ssoForm [data-step="loginForm"]').click());
-    await step('login: git provider', () => page.locator('[data-step="gitStep"]').click());
-    await step('login: git provider asks', () => page.locator('[data-provider="GitLab"]').click());
-    await step('login: git provider answers', () => page.waitForTimeout(1100));
-    await step('login: back again', () => page.locator('#gitStep [data-step="loginForm"]').click());
-    await step('login: sign in', async () => {
-      await page.fill('#lg-pw', '42!');
-      await page.locator('#loginForm [type=submit]').click();
-      await page.waitForURL(/projects/);
+    await step('login: goes on as the person of the examples', async () => {
+      await page.goto(base + 'login/index.html' + (backend ? '?backend=' + backend : ''));
+      await page.waitForURL(/\/ide\//);
       await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
     });
+    await visit('projects', 'projects/index.html');
   };
   /* login: on a clone a person makes an account, kept in this browser (etalii.adp spec 105, amendment 1), and the
      projects page waits for the clone at the first visit */
@@ -757,6 +759,27 @@ export async function walk(page, base, { backend, through } = {}) {
     await page.waitForURL(/login/);
     await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   });
+  /* signed out, the tab signs in as on a computer: with the account of the examples' person */
+  if (!through) {
+    await step('login: no password', () => page.locator('#loginForm [type=submit]').click());
+    await step('login: wrong password', async () => {
+      await page.fill('#lg-pw', 'wrong');
+      await page.locator('#loginForm [type=submit]').click();
+    });
+    /* signing in leads on, and the page it leads to stays one that is signed in. What that page shows is not read: a
+       storage that is kept shows what the walk made, and one in memory the examples as they were */
+    try {
+      await page.fill('#lg-email', 'sam.rivera@example.com');
+      await page.fill('#lg-pw', '42!');
+      await page.locator('#loginForm [type=submit]').click();
+      await page.waitForURL(/\/(projects|ide)\//);
+      await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+      await settle();
+      if (!/\/(projects|ide)\//.test(page.url())) throw new Error('the page that signing in led to is signed out');
+    } catch (e) {
+      problems.push(`step "login: sign in" failed: ${e.message.split('\n')[0]}`);
+    }
+  }
   return { trace, problems };
 }
 
@@ -790,9 +813,37 @@ export function normalise(trace) {
       panels: { ...step.panels, commit: { ...commit, controls: step.controls.slice(start, end) } },
     };
   });
+  /* in what order an element has its attributes depends on whether it was made with them or was given one later,
+     which a page that draws once more than another does; neither shows */
+  const ATTRIBUTE = /[^\s=>/"]+(?:="[^"]*")?/g;
+  /* and so does whether it has one that says nothing */
+  const EMPTY = new Set(['title=""', 'class=""', 'style=""']);
+  const ordered = text =>
+    text.replace(
+      /<([a-zA-Z][\w:-]*)((?:\s+[^\s=>/"]+(?:="[^"]*")?){2,})\s*(\/?)>/g,
+      (_all, tag, attributes, closed) =>
+        `<${tag} ${attributes
+          .match(ATTRIBUTE)
+          .filter(one => !EMPTY.has(one))
+          .sort()
+          .join(' ')}${closed}>`,
+    );
+  const inOrder = value =>
+    typeof value === 'string'
+      ? value.includes('<')
+        ? ordered(value)
+        : value
+      : Array.isArray(value)
+        ? value.map(inOrder)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(Object.entries(value).map(([key, one]) => [key, inOrder(one)]))
+          : value;
+  trace = inOrder(trace);
+  /* each kind is counted by itself: a walk that meets an id more than another names its hashes as the other does */
   const seen = new Map();
+  const counted = {};
   const name = (kind, v) => {
-    if (!seen.has(v)) seen.set(v, `${kind}${seen.size}`);
+    if (!seen.has(v)) seen.set(v, `${kind}${(counted[kind] = (counted[kind] ?? 0) + 1)}`);
     return seen.get(v);
   };
   /* who last changed an item is worked out from its id, so for a new item it differs per visit */
@@ -811,12 +862,20 @@ export function normalise(trace) {
       .replace(moment, '$1>$2')
       .replace(added, '$1$2$3')
       .replace(project, 'data-p')
+      /* and a workspace by its id, which a storage that is kept in memory makes anew for every page */
+      .replace(/data-ws=\\"[^"\\]*\\"/g, 'data-ws')
       .replace(going, '$1')
+      /* the folder a hosted service for the tests keeps its files in is made anew for each (test/e2e/service.mjs), where a
+         worker of the page keeps them at its root */
+      .replace(/[^"<>\s]*hosted-service-\w+/g, '')
       .replace(/ id=\\"pj-(ver|me)\\"/g, '')
       .replace(/(?<![0-9a-z])[0-9a-z]{25}(?![0-9a-z])/g, v => name('ID', v))
       .replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b)
       /* a commit of the log is found by its hash, which for a commit that was made during the visit is the visit's */
-      .replace(/( data-h=\\")([0-9a-f]{7})(\\")/g, (_a, a, v, b) => a + name('HASH', v) + b),
+      .replace(/( data-h=\\")([0-9a-f]{7})(\\")/g, (_a, a, v, b) => a + name('HASH', v) + b)
+      /* and so are the commits an update brought in, in their list and in what is said of it */
+      .replace(/(role=\\"listitem\\" title=\\")([0-9a-f]{7})(\\")/g, (_a, a, v, b) => a + name('HASH', v) + b)
+      .replace(/( updated to )([0-9a-f]{7})( of )/g, (_a, a, v, b) => a + name('HASH', v) + b),
   );
 }
 

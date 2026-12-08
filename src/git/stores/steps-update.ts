@@ -1,7 +1,7 @@
 /* Updating a project: its own repository, by a merge or a rebase with its changes set aside, and the repositories
    its links follow (steps.ts hands them to every part of the git store). */
 import { methodName, Refused } from '../../storage/backend';
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import { ChangeState, Git, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { plural } from '../../storage/text';
 import type { Account } from '../../service/workspace/accounts';

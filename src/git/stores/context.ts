@@ -6,7 +6,7 @@ import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import {
   ChangeState,
   GitSnapshotSchema,
@@ -384,7 +384,7 @@ export function gitContext(workspace: Workspace) {
     const conflicted = conflictedIn(state);
     if (conflicted.join('\n') !== opened.conflicted.join('\n')) {
       opened.conflicted = conflicted;
-      workspace.opened.tellStatus(opened, call);
+      await workspace.opened.tellStatus(opened, call);
     }
   };
   workspace.opened.gitChanged = opened => void tell(opened).catch(ignored('git/stores/context'));

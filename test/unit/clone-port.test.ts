@@ -3,31 +3,36 @@
    loopback's connection; the page's side opens only when the worker says so, with the visitor's token; a connection the
    worker closes is made again; and one the worker cannot serve says why. */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { Refused } from '../../src/storage';
-import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/service/backends/clone/port-socket';
-import { makeWorld } from '../../src/service/backends/common/server';
+import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/service/backends/worker/port-socket';
 import { Wire } from '../../src/service/backends/common/wire/client';
-import { serve } from '../../src/service/backends/common/wire/service';
+import { attach } from '../../src/service/workspace/service';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { example } from './example-seed';
-import { hierarchy, wait } from './support';
+import { PERSON } from './example-server';
+import { exampleServer, hierarchy, wait } from './support';
 
-const quick = { limitMs: 500, retryMs: [5, 5, 5], pingMs: 0 };
+const quick = { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0 };
 
 test('calls, refusals and changes cross a port, and the page’s side opens with the token the worker gives', async () => {
-  const world = makeWorld(example);
+  const server = await exampleServer();
+  after(() => server.close());
+  const workspace = (await server.shown.ready())!;
+  const token = await workspace.accounts.signIn(
+    workspace.accounts.all.find(account => account.email === PERSON.email)!,
+    false,
+  );
   const sockets: PortSocket[] = [];
   let tokenSeen = '';
   const wire = new Wire(
     'clone',
     () => {
       const { port1, port2 } = new MessageChannel();
-      /* the worker's side, as src/client/clone-worker/main.ts makes it */
-      serve(world, portSocket(port2, { opened: true }));
-      sayOpen(port2, 'token-of-the-visitor');
+      /* the worker's side, as src/client/worker/main.ts makes it */
+      attach(workspace, portSocket(port2, { opened: true }));
+      sayOpen(port2, token);
       const near = portSocket(port1);
       sockets.push(near);
       return near;
@@ -37,7 +42,7 @@ test('calls, refusals and changes cross a port, and the page’s side opens with
   const events: Event[] = [];
   wire.watch(e => events.push(e));
   const projects = await wire.call(Projects.method.read, {});
-  assert.equal(tokenSeen, 'token-of-the-visitor');
+  assert.equal(tokenSeen, token);
   await wire.call(Projects.method.open, { projectId: projects.lastOpenedId });
   const solution = await hierarchy(wire, projects.lastOpenedId);
   const pipelines = solution.items.find(x => x.name === 'Pipelines')!.id;

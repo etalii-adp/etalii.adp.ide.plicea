@@ -44,7 +44,8 @@ export async function openAdmin(page, site) {
 
 export async function adminShowcase(page, site) {
   /* no set-up and no sign-in: the page opens on the data folder, with "Users" as its document */
-  equal(await openAdmin(page, site), '~/adp/data', 'the data folder the shell says it shows');
+  /* the program in the page keeps the data folder among the showcase's own settings, which Start Over clears */
+  equal(await openAdmin(page, site), '/settings/admin-data', 'the data folder the shell says it shows');
   equal(await page.locator('#ad-step form').count(), 0, 'the forms of a set-up or a sign-in');
   equal(
     await page.locator('#menus [data-m]').allTextContents(),
@@ -57,12 +58,17 @@ export async function adminShowcase(page, site) {
     USERS.map(name => [
       name,
       name.toLowerCase().replace(' ', '.') + '@example.com',
-      name === 'Mei Tanaka' ? 'Locked out' : 'Active',
+      /* the example's users have no password in the showcase: none has an account to sign in with */
+      name === 'Mei Tanaka' ? 'Locked out' : 'No password',
     ]),
     'the table of the users',
   );
-  /* every user of the example signed in once but one, and the sign-ins are days of the past */
-  equal((await cells(page)).map(line => line[4] === 'Never').filter(Boolean).length, 1, 'users that never signed in');
+  /* none of the example's users signed in to the showcase */
+  equal(
+    (await cells(page)).map(line => line[4] === 'Never').filter(Boolean).length,
+    USERS.length,
+    'users that never signed in',
+  );
 
   /* the two views of the Explorer: the logical one, and the folders and files of the data folder */
   await row(page, 'Administration').click();
@@ -112,27 +118,20 @@ export async function adminShowcase(page, site) {
   await expand(page, 'Noor Haddad');
   await row(page, 'Default').waitFor();
 
-  /* a size is counted when it is asked for: what the example says, with its files */
+  /* the repositories of a workspace, as the data folder names them: the showcase clones none of them, so none is
+     checked out and none has a size yet */
   await expand(page, 'Sam Rivera');
   await row(page, 'Shared').click();
   const line = name => page.locator('#doc tbody tr', { hasText: name });
   await line('design-system').waitFor();
-  equal(
-    (await cells(page)).map(([name, checkedOut, , size]) => [name, checkedOut, size]),
+  await becomes(
+    async () => (await cells(page)).map(([name, checkedOut, , size]) => [name, checkedOut, size]),
     [
-      ['design-system', 'main', 'Not calculated'],
-      ['identity-and-access', 'release/2.x', 'Not calculated'],
+      ['design-system', 'No repository', 'Not calculated'],
+      ['identity-and-access', 'No repository', 'Not calculated'],
     ],
     'the repositories of a workspace',
   );
-  await line('design-system').locator('[data-count]').click();
-  await becomes(async () => (await cells(page))[0][3], '8.5 MB in 344 files', 'the size of a repository');
-  /* and a repository says what git says of it */
-  await expand(page, 'Shared');
-  await row(page, 'identity-and-access').click();
-  await page.locator('#dm [data-dm="form"]').click();
-  await becomes(() => page.locator('#ar-checked-out').innerText(), 'release/2.x', 'what is checked out');
-  equal(await page.locator('#ar-upstream').innerText(), 'origin/release/2.x', 'the upstream');
 
   /* a commit: both changes with a message, by the administrator, first in the log */
   for (const box of await commit(page).locator('.cm-f input').all()) await box.setChecked(true);

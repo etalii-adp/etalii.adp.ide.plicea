@@ -49,6 +49,10 @@ async function showcaseOfCharging(another, errors) {
   await page.locator('.wz [data-next]').click();
   await page.waitForURL(/ide/);
   await drawn(page);
+  /* the examples of the showcase hold the knowledge example already, so its copy is named with a number after it
+     (etalii.adp spec 109): its root is opened by the name it has */
+  const root = (await page.locator('#tree .row .nm').first().innerText()).trim();
+  await expand(page, root);
   return page;
 }
 /* a real workspace: a program of its own with a clone of an example open in the IDE */

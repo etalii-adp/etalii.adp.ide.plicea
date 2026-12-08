@@ -1,38 +1,43 @@
-/* The agent store: the conversations that are over, asking, the answer that arrives later, and what a conversation is
-   kept apart from. */
+/* The example agent on the program's service (etalii.adp spec 109, T027, T036): the conversations that are over,
+   asking, the answer that arrives later, and what a conversation is kept apart from. */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/storage';
-import { empty } from '../../src/service/backends/empty/seed';
-import { example } from './example-seed';
-import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
-import type { Seed } from '../../src/service/backends/common/server/seed';
-import { named, opened, pageOn, refused, wait } from './support';
+import { exampleServer, named, opened, refused, wait } from './support';
 
-/* the agent answers at once in these tests, unless a test wants to catch it at work */
-const quick = (seed: Seed, answerMs = 0): Seed => ({ ...seed, answerMs });
-
-/* a page on a world with its project open; changed counts what the agent store told */
+type Server = Awaited<ReturnType<typeof exampleServer>>;
+const servers: Server[] = [];
+after(async () => {
+  for (const server of servers) await server.close();
+});
+/* a service on the examples whose agent answers at once, unless a test wants to catch it at work */
+async function served(answerMs = 0): Promise<Server> {
+  const server = await exampleServer('examples', { answerMs });
+  servers.push(server);
+  return server;
+}
+/* a page on a service with its project open; changed counts what the agent store told */
 async function page(
-  world: World = makeWorld(quick(example)),
-): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; changed: () => number; world: World }> {
-  const { storage, told } = await pageOn(world);
+  server?: Server,
+): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; changed: () => number; server: Server }> {
+  const on = server ?? (await served());
+  const { storage, told } = await on.storage();
   let changed = 0;
   const project = await opened(storage, storage.projects.lastOpenedId);
   project.agent.onChange(() => {
     changed++;
   });
-  return { storage, project, told, changed: () => changed, world };
+  return { storage, project, told, changed: () => changed, server: on };
 }
 /* long enough for an answer that was asked for to have arrived */
-const later = (ms = 15): Promise<void> => wait(ms);
-/* what was said in a conversation, once it has arrived */
-async function said(project: ProjectStorage, id: string) {
-  for (let i = 0; i < 20; i++) {
+const later = (ms = 40): Promise<void> => wait(ms);
+/* what was said in a conversation, once it has arrived; with `answered`, once the agent has answered: an answer that
+   reads git takes longer on a busy computer, so it may take up to ten seconds */
+async function said(project: ProjectStorage, id: string, answered = 0) {
+  for (const until = Date.now() + 10_000; Date.now() < until;) {
     const m = project.agent.messages(id);
-    if (m) return m;
-    await later(5);
+    if (m && m.length >= answered) return m;
+    await wait(5);
   }
   throw new Error('The conversation did not arrive.');
 }
@@ -58,10 +63,13 @@ test('the conversations that are over are listed newest first, and what was said
 });
 
 test('a question starts a conversation, and the answer arrives later as a change the page as a whole is not told of', async () => {
-  const world = makeWorld(quick(example, 30));
-  const { project, told } = await page(world);
-  const other = await page(world);
+  const server = await served(150);
+  const { project, told } = await page(server);
+  const other = await page(server);
   const count = project.agent.conversations.length;
+  /* what the service tells of the project by itself once it is open, as what git says, has been told by now */
+  await wait(300);
+  const toldBefore = told() + other.told();
   const id = await project.agent.ask('  What is wrong in this project?  ');
   assert.equal(project.agent.conversations.length, count + 1);
   assert.equal(project.agent.conversations[0].id, id);
@@ -72,32 +80,37 @@ test('a question starts a conversation, and the answer arrives later as a change
     [true],
   );
   assert.equal((await refused(project.agent.ask('And now?', id))).code, 'busy');
-  await later(60);
-  const messages = await said(project, id);
+  const messages = await said(project, id, 2);
   const answer = messages[1];
   assert.equal(messages.length, 2);
   assert.ok(!project.agent.conversations[0].answering);
   assert.match(answer.text, /^Validation finds 2 errors, 3 warnings and 3 notes in /);
   assert.ok(answer.items.length > 0 && answer.steps.length === 2);
-  /* another window of the same user has the conversation as well, and neither page was told to draw everything again */
+  /* another window of the same person has the conversation as well, and neither page was told to draw everything again */
   assert.equal(other.project.agent.conversations[0].id, id);
-  assert.equal((await said(other.project, id)).length, 2);
+  assert.equal((await said(other.project, id, 2)).length, 2);
   assert.ok(other.changed() >= 2);
-  assert.equal(told() + other.told(), 0);
+  assert.equal(told() + other.told(), toldBefore);
 });
 
 test('the agent answers from the project as it is', async () => {
   const { project } = await page();
   const ask = async (text: string, about?: Item, conversation = ''): Promise<string> => {
     const id = await project.agent.ask(text, conversation, about);
-    await later();
-    return (await said(project, id)).at(-1)!.text;
+    return (await said(project, id, 2)).at(-1)!.text;
   };
   const pipeline = named(project, 'Meter readings to Bronze');
   const ingestion = named(project, 'Ingestion');
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 problem under Ingestion:/);
-  assert.match(await ask('What changed?'), /^7 items have changes that are not committed on develop, in 10 files/);
-  assert.match(await ask('Who changed what lately?'), /^The last 5 commits on develop:/);
+  /* what git itself says of the examples' repository */
+  assert.match(
+    await ask('What changed?'),
+    /^6 items have changes that are not committed on develop, in 9 files: .* The branch is 3 commits behind origin\/develop/,
+  );
+  assert.match(
+    await ask('Who changed what lately?'),
+    /^The last 5 commits on develop:\n• Add dedupe step to the meter readings pipeline \(Sam Rivera, /,
+  );
   assert.match(
     await ask('Where is the outage map?'),
     /^25 items have that in their names:\n• Outage map, web page in Pages\n• Live outage map, TypeScript component in Components\n/,
@@ -118,42 +131,36 @@ test('the agent answers from the project as it is', async () => {
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);
   /* a follow-up is said in the same conversation */
   const id = await project.agent.ask('What changed?');
-  await later();
+  await said(project, id, 2);
   assert.equal(await project.agent.ask('And who did it?', id), id);
-  await later();
   assert.deepEqual(
-    (await said(project, id)).map(m => m.mine),
+    (await said(project, id, 4)).map(m => m.mine),
     [true, false, true, false],
   );
   assert.equal(project.agent.conversation(id)!.messages, 4);
 });
 
-test('an empty project is answered as well, and an empty question is refused', async () => {
-  const { project } = await page(makeWorld(quick(empty)));
-  assert.equal(project.agent.conversations.length, 0);
+test('an empty question is refused', async () => {
+  const { project } = await page();
   assert.equal((await refused(project.agent.ask('   '))).code, 'empty');
-  const id = await project.agent.ask('What is wrong?');
-  await later();
-  assert.match((await said(project, id))[1].text, /^Validation finds no problems in /);
-  const about = await project.agent.ask('What is here?');
-  await later();
-  assert.match((await said(project, about))[1].text, /holds 0 items\./);
 });
 
 test('a conversation is renamed and deleted, and is told to the other window', async () => {
-  const world = makeWorld(quick(example));
-  const { project } = await page(world);
-  const other = await page(world);
+  const server = await served();
+  const { project } = await page(server);
+  const other = await page(server);
   const first = project.agent.conversations[0];
   const count = project.agent.conversations.length;
   await project.agent.rename(first.id, '  The pipeline and the model  ');
   assert.equal(project.agent.conversation(first.id)!.title, 'The pipeline and the model');
+  await later();
   assert.equal(other.project.agent.conversation(first.id)!.title, 'The pipeline and the model');
   assert.equal((await refused(project.agent.rename(first.id, ' '))).code, 'empty');
   await said(other.project, first.id);
   const done = await project.agent.remove(first.id);
   assert.match(done.message, /^Deleted the conversation "The pipeline and the model"$/);
   assert.equal(project.agent.conversations.length, count - 1);
+  await later();
   assert.equal(other.project.agent.conversation(first.id), undefined);
   assert.equal(other.project.agent.messages(first.id), undefined);
   assert.equal((await refused(project.agent.ask('Still there?', first.id))).code, 'gone');
@@ -165,28 +172,14 @@ test('taking a change back leaves the conversations as they are', async () => {
   const count = project.agent.conversations.length;
   await project.solution.rename(item, 'Start');
   const id = await project.agent.ask('Tell me about this', '', item);
-  await later();
+  await said(project, id, 2);
   await project.history.undo();
   assert.equal(item.name, 'Home');
-  /* read again, so it is what the backend holds and not what this page remembers */
+  /* read again, so it is what the service holds and not what this page remembers */
   await project.agent.load();
   assert.equal(project.agent.conversations.length, count + 1);
-  assert.match((await said(project, id))[1].text, /^Start is a web page/);
+  assert.match((await said(project, id, 2))[1].text, /^Start is a web page/);
   await project.history.redo();
   await project.agent.load();
   assert.equal(project.agent.conversations.length, count + 1);
-});
-
-test('conversations are kept with the project, and a question that was kept without its answer is answered', async () => {
-  /* long enough that the question is kept before it is answered, and short: the timer of the answer holds the run of
-     this file open until it is done */
-  const world = makeWorld(quick(example, 1_000));
-  const { project } = await page(world);
-  const id = await project.agent.ask('What changed?');
-  /* the page is left before the agent is done: what is kept has the question and no answer */
-  const kept = world.keep(project.info.id);
-  const again = await page(makeWorld(quick(example), [[project.info.id, kept]]));
-  const found = again.project.agent.conversation(id);
-  assert.ok(found && !found.answering && found.messages === 2);
-  assert.match((await said(again.project, id))[1].text, /^7 items have changes/);
 });

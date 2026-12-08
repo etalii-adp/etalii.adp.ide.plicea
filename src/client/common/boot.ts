@@ -44,9 +44,14 @@ addEventListener('pageshow', event => {
    storage that is still loading what it starts from after the page loaded, as the storage in the page loads the
    examples, says so with the class loading (connect in storage/index.ts), and the page waits for it, up to a limit. */
 const LOADING_AT_MOST_MS = 10_000;
+/* how long a page that has not drawn itself is waited for where no storage is loading: a storage in a worker answers
+   a moment after the page loaded, and a page that showed before it was drawn and wired took no key yet */
+const DRAWN_WITHIN_MS = 3000;
 const loaded = Date.now();
 const show = (): void => {
-  if (root.classList.contains('loading') && Date.now() - loaded < LOADING_AT_MOST_MS) setTimeout(show, 30);
-  else setTimeout(() => root.classList.add('ready'), 60);
+  const since = Date.now() - loaded;
+  if (root.classList.contains('drawn')) return;
+  if (root.classList.contains('loading') ? since < LOADING_AT_MOST_MS : since < DRAWN_WITHIN_MS) setTimeout(show, 30);
+  else root.classList.add('ready');
 };
 addEventListener('load', show);

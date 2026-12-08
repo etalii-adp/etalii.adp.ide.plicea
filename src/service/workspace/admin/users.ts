@@ -36,19 +36,35 @@ const key = (email: string): string => email.trim().toLowerCase();
    per key) is kept there as one setting per key, `values.<key>`, and read back as the group (etalii.adp spec 105,
    FR-012: the author of the showcase's commits is one of them). */
 const VALUES = 'values.';
+/* how a collaboration connects (spec 102, R11) is kept the same way, one setting per part: the relays and the STUN
+   servers each as one text with a space between the addresses, which hold none */
+const COLLABORATE = 'collaborate.';
+const LISTS = ['relays', 'stun'];
 const flat = (settings: Record<string, unknown>): Record<string, unknown> => {
-  const { values, ...rest } = settings;
-  if (!values || typeof values !== 'object') return rest;
-  for (const [name, value] of Object.entries(values)) if (typeof value === 'string') rest[VALUES + name] = value;
+  const { values, collaborate, ...rest } = settings;
+  if (values && typeof values === 'object')
+    for (const [name, value] of Object.entries(values)) if (typeof value === 'string') rest[VALUES + name] = value;
+  if (collaborate && typeof collaborate === 'object')
+    for (const [name, value] of Object.entries(collaborate))
+      if (typeof value === 'string') rest[COLLABORATE + name] = value;
+      else if (Array.isArray(value)) rest[COLLABORATE + name] = value.join(' ');
   return rest;
 };
 const grouped = (settings: KeptSettings): KeptSettings => {
   const values: Record<string, string> = {};
+  const collaborate: Record<string, string | string[]> = {};
   const rest: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(settings))
     if (name.startsWith(VALUES) && typeof value === 'string') values[name.slice(VALUES.length)] = value;
-    else rest[name] = value;
-  return (Object.keys(values).length ? { ...rest, values } : rest) as KeptSettings;
+    else if (name.startsWith(COLLABORATE) && typeof value === 'string') {
+      const part = name.slice(COLLABORATE.length);
+      collaborate[part] = LISTS.includes(part) ? value.split(' ').filter(Boolean) : value;
+    } else rest[name] = value;
+  return {
+    ...rest,
+    ...(Object.keys(values).length ? { values } : {}),
+    ...(Object.keys(collaborate).length ? { collaborate } : {}),
+  } as KeptSettings;
 };
 /* the settings that say something: a text that is empty says nothing, and is not kept */
 const saying = (settings: Record<string, unknown>): KeptSettings =>

@@ -17,7 +17,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
 import { INHERITS } from '../backends/common/catalogue/kinds';
-import { starterOf } from '../backends/common/server/starters';
+import { starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../disk/errors';
 import { PLAIN_FILE } from '../disk/level';
 import { newDiskName, refusedIn } from '../disk/names';

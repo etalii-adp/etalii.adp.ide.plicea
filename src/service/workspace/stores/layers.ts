@@ -6,7 +6,7 @@
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 import { Layer, Layers, LayersSnapshotSchema } from '../../../storage/gen/adp/storage/v1/layers_pb';
 import { HOST_LOCKED } from '../../../storage/stores/layers';
 import { readKept, writeKept } from '../system';

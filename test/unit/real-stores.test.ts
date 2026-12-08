@@ -340,8 +340,9 @@ test('the window’s state is a person’s own, kept per project in the data fol
   const before = { moments: await moments(folder), status: git('status', '--porcelain', '--ignored') };
   const { workspace, home, page, projectId, close } = await opened(folder);
   const read = (from: Page) => from.wire.call(Workbench.method.read, { projectId });
+  /* a window nobody kept yet opens on the project, which is open */
   const first = await read(page);
-  assert.deepEqual([first.selectedId, first.tabIds, first.expandedIds], ['', [], []]);
+  assert.deepEqual([first.selectedId, first.tabIds, first.expandedIds], ['root0000', ['root0000'], ['root0000']]);
   await page.wire.call(Workbench.method.write, {
     projectId,
     workbench: {
@@ -380,14 +381,14 @@ test('the window’s state is a person’s own, kept per project in the data fol
     'unknown',
   );
   await other.wire.call(Projects.method.add, { folder });
-  assert.equal((await read(other)).selectedId, '');
+  assert.equal((await read(other)).selectedId, 'root0000');
   await other.wire.call(Workbench.method.write, { projectId, workbench: { selectedId: 'note0000' } });
   assert.equal((await read(page)).selectedId, 'guid0000');
   /* a file somebody changed into what no window kept: the window opens as a new one */
   await writeFile(file, 'selectedId: [\n');
-  assert.equal((await read(page)).selectedId, '');
+  assert.equal((await read(page)).selectedId, 'root0000');
   await writeFile(file, 'tabIds: 7\n');
-  assert.deepEqual((await read(page)).tabIds, []);
+  assert.deepEqual((await read(page)).tabIds, ['root0000']);
 
   /* and nothing of it is in the project's folder */
   assert.deepEqual(await moments(folder), before.moments);

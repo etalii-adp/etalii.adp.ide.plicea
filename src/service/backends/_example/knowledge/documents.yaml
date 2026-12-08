@@ -1,7 +1,0 @@
-# What a documentation page of the knowledge management example that nobody wrote yet starts as, as its Markdown.
-# {{name}} is the item's name.
-
-otherwise: |-
-  # {{name}}
-
-  Start writing…

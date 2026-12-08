@@ -1,0 +1,226 @@
+/* The program's service in the test's own process (etalii.adp spec 109, T035, research R11): what a worker runs in a
+   page, on the example archive written into a folder of this computer, with the browser's git and the example parts.
+   A page of it is the examples' person without signing in, as a page of the examples is. Node's file system stands
+   in for the worker's, as in clone-showcase. */
+import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/window';
+import { otherProjects } from '../../src/service/backends/_example/others';
+import * as fs from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import http from 'isomorphic-git/http/node';
+// @ts-expect-error a script of the build, without types
+import { ownFiles } from '../../own-files.mjs';
+import { memoryFs } from '../../src/client/worker/memory-fs';
+import { showcase, type CloneState, type Showcase } from '../../src/client/worker/showcase';
+import { browserGit } from '../../src/git/browser';
+import type { RunnerFs } from '../../src/git/browser/file-system';
+import { useGit } from '../../src/git/port';
+import { checked } from '../../src/git/program/answers';
+import { parts } from '../../src/service/backends/_example/gen/parts';
+import { listed } from '../../src/service/backends/_example/gen/projects';
+import { isAnswer } from '../../src/service/backends/loopback';
+import { faulty, type Faults } from '../../src/service/backends/loopback/pair';
+import { Wire, type WireOptions } from '../../src/service/backends/common/wire/client';
+import { portSocket, type PortSocket } from '../../src/service/backends/worker/port-socket';
+import { filesOver } from '../../src/service/backends/worker';
+import { pack } from '../../src/service/examples-archive';
+import { makeExamples, readHistory, REMOTES, REPOSITORY } from '../../src/service/examples-history';
+import { exampleAgent } from '../../src/service/workspace/example/agent';
+import { exampleEnvironment } from '../../src/service/workspace/example/environment';
+import { examplesInFolder, useExamples } from '../../src/service/workspace/examples';
+import { Storage } from '../../src/storage';
+import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
+import { installLocks } from './locks';
+
+process.env.TZ = 'UTC';
+installLocks();
+const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
+const PATIENT: Partial<WireOptions> = { limitMs: 60_000, retryMs: [5, 5, 5], pingMs: 0 };
+/** Who a page of the examples is. */
+export const PERSON = listed.person;
+
+/* the archive the build writes, made here as the build makes it, once for the tests of a file */
+let archived: Promise<Uint8Array> | undefined;
+export const exampleArchive = (): Promise<Uint8Array> =>
+  (archived ??= (async () => {
+    const schema = JSON.parse(await readFile('examples/history.schema.json', 'utf8')) as object;
+    const history = readHistory(await readFile('examples/history.yaml', 'utf8'), schema);
+    const files = new Map<string, Uint8Array>();
+    for (const path of (await ownFiles('examples')) as string[])
+      files.set(path, new Uint8Array(await readFile(join('examples', path))));
+    const memory = memoryFs() as unknown as RunnerFs;
+    await makeExamples(memory, history, files);
+    return pack(memory, [REPOSITORY, REMOTES]);
+  })());
+
+export interface WorkerOptions {
+  /* the archive it is given when it asks for one; the examples' where nothing is said */
+  archive?: () => Promise<Uint8Array>;
+  /* how long the example agent takes to answer; no time where nothing is said */
+  answerMs?: number;
+}
+
+/** A worker's showcase on a folder of this computer: what the archive writes at the root of the worker's file system
+    is written under that folder. */
+export function workerOn(folder: string, start: 'examples' | 'nothing', options: WorkerOptions = {}): Showcase {
+  const under = (path: string): string => (path.startsWith(folder) ? path : join(folder, path));
+  const files = {
+    ...fs,
+    promises: {
+      ...fs.promises,
+      mkdir: (path: string, how?: fs.MakeDirectoryOptions) => fs.promises.mkdir(under(path), how),
+      /* the address of the examples' remote is a folder at the root of the worker's file system: here, under the folder */
+      writeFile: (path: string, data: Uint8Array) =>
+        fs.promises.writeFile(
+          under(path),
+          path.endsWith('/.git/config')
+            ? Buffer.from(
+                Buffer.from(data)
+                  .toString('utf8')
+                  .replaceAll(`= ${REMOTES}/`, `= ${join(folder, REMOTES)}/`),
+              )
+            : data,
+        ),
+    },
+  } as unknown as typeof fs;
+  const browser = browserGit({ fs, http, address: ADDRESS, through: '', identity: PERSON });
+  useGit(checked(browser));
+  if (start === 'examples') useExamples(examplesInFolder(join(folder, REPOSITORY, 'examples')));
+  const words = { ...parts, answerMs: options.answerMs ?? 0 };
+  return showcase({
+    fs: files,
+    http,
+    address: ADDRESS,
+    through: '',
+    git: browser,
+    dir: join(folder, REPOSITORY),
+    settings: join(folder, 'settings'),
+    opens: 'examples/atlas-platform',
+    examples: ['examples/smart-charging-strategy'],
+    commit: '',
+    userPortal: '../',
+    start,
+    person: PERSON,
+    passwordCost: 1024,
+    ...(start === 'examples'
+      ? {
+          archive: options.archive ?? exampleArchive,
+          beside: [join(folder, REMOTES)],
+          parts: {
+            environment: exampleEnvironment(words),
+            agent: exampleAgent(words),
+            ownTools: true,
+            firstWindow: FIRST_WINDOW,
+            others: otherProjects(),
+          },
+        }
+      : {}),
+  });
+}
+
+/** What a page has of a worker: its control port, what the worker told it of where it stands, and a connection each
+    time one is asked for. */
+export function connects(of: Showcase): { control: MessagePort; states: CloneState[]; connect: () => PortSocket } {
+  const { port1: control, port2 } = new MessageChannel();
+  const states: CloneState[] = [];
+  control.onmessage = event => states.push(event.data as CloneState);
+  control.start();
+  of.serve(port2);
+  return {
+    control,
+    states,
+    connect: () => {
+      const { port1, port2: theirs } = new MessageChannel();
+      control.postMessage({ connect: theirs }, [theirs]);
+      return portSocket(port1);
+    },
+  };
+}
+
+/** A page of a worker: it is signed in with what the worker tells its connection, as a page of the examples is. */
+export function pageOf(of: Showcase, faults?: Faults, options: Partial<WireOptions> = {}) {
+  const { control, states, connect } = connects(of);
+  let socket: PortSocket | undefined;
+  let signedOut = false;
+  const wire = new Wire(
+    'clone',
+    () => {
+      socket = connect();
+      return faults ? faulty(socket, faults, isAnswer) : socket;
+    },
+    {
+      ...PATIENT,
+      ...(faults ? { limitMs: 300 } : {}),
+      ...options,
+      session: () => (signedOut ? '' : (socket?.session ?? '')),
+    },
+  );
+  return {
+    wire,
+    states,
+    control,
+    signOut: async () => {
+      await wire.call(Identity.method.signOut, {});
+      signedOut = true;
+    },
+    close: () => (wire.close(), control.close()),
+  };
+}
+
+/** The program's service on the examples (or on nothing), in a folder of its own that goes when it is closed. */
+export async function exampleServer(start: 'examples' | 'nothing' = 'examples', options: WorkerOptions = {}) {
+  const folder = await mkdtemp(join(tmpdir(), 'example-server-'));
+  const shown = workerOn(folder, start, options);
+  const pages: ReturnType<typeof pageOf>[] = [];
+  const page = (faults?: Faults, wire: Partial<WireOptions> = {}): ReturnType<typeof pageOf> => {
+    const one = pageOf(shown, faults, wire);
+    pages.push(one);
+    return one;
+  };
+  return {
+    shown,
+    folder,
+    /** where the examples' repository is */
+    repository: join(folder, REPOSITORY),
+    page,
+    /** a page's storage with what every page reads first, and how often it was told of a change it did not make */
+    async storage(...also: ('icons' | 'wizard')[]): Promise<{ storage: Storage; told: () => number }> {
+      const storage = new Storage(page().wire);
+      let told = 0;
+      storage.onForeign(() => {
+        told++;
+      });
+      await Promise.all([
+        storage.catalogue.load(),
+        ...(also.includes('icons') ? [storage.catalogue.loadIcons()] : []),
+        ...(also.includes('wizard') ? [storage.catalogue.loadWizard()] : []),
+        storage.identity.load(),
+        storage.projects.load(),
+      ]);
+      return { storage, told: () => told };
+    },
+    async close(): Promise<void> {
+      for (const one of pages) one.close();
+      await shown.close();
+      await rm(folder, { recursive: true, force: true });
+    },
+  };
+}
+
+/** The worker a guest's page has (src/service/backends/guest): one that started on nothing, in a folder of its own
+    that goes when it is closed, with the files the page writes into it. */
+export async function guestServer() {
+  const folder = await mkdtemp(join(tmpdir(), 'guest-server-'));
+  const shown = workerOn(folder, 'nothing');
+  const page = pageOf(shown);
+  return {
+    folder,
+    server: { backend: page.wire, ...filesOver(page.control) },
+    async close() {
+      page.close();
+      await shown.close();
+      await rm(folder, { recursive: true, force: true });
+    },
+  };
+}

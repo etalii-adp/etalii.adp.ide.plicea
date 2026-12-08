@@ -109,22 +109,27 @@ await test('Copy prompt puts the task and its feature on the clipboard', async p
   assert(copied.includes(`\n\n${id} `), copied);
 });
 
-await test('the showcase keeps the files of the Spec Kit as they are, and its boxes say so', async page => {
+await test('a task is ticked in the showcase as on a computer, and Mark done is offered', async page => {
   await opened(page);
   await feature(page, 'specs/002-tariff-classes');
   await tab(page, 'Tasks');
   await page.locator('#doc .sk-task').first().waitFor();
-  /* ticking writes one character of tasks.md where the files can be written: in a project on a person's computer
-     (spec-kit-real.test.ts); the showcase writes none, so no box can be ticked and the list says why */
+  /* ticking writes one character of tasks.md (spec-kit-real.test.ts); the showcase is the program on the examples
+     (etalii.adp spec 109), so its boxes are ticked as a project's on a person's computer are */
   const boxes = page.locator('#doc .sk-task input[type="checkbox"]');
   assert((await boxes.count()) === 7, 'a box a task');
-  for (const box of await boxes.all()) assert(await box.isDisabled(), 'a box that cannot be ticked is disabled');
-  assert(await page.locator('#doc .sk-kept').isVisible(), 'the list says why its boxes cannot be ticked');
-  await page.locator('#doc .sk-task .sk-task-text').first().click({ button: 'right' });
-  assert(
-    await menuItem(page, 'Mark done').evaluate(item => item.classList.contains('dis')),
-    'Mark done is not offered',
+  for (const box of await boxes.all()) assert(await box.isEnabled(), 'a box can be ticked');
+  assert((await page.locator('#doc .sk-kept').count()) === 0, 'nothing says the boxes cannot be ticked');
+  const open = page.locator('#doc .sk-task input[type="checkbox"]:not(:checked)');
+  const before = await open.count();
+  assert(before > 0, 'a task of the example is open');
+  await open.first().click();
+  await page.waitForFunction(
+    left => document.querySelectorAll('#doc .sk-task input[type="checkbox"]:not(:checked)').length === left,
+    before - 1,
   );
+  await page.locator('#doc .sk-task .sk-task-text').last().click({ button: 'right' });
+  assert((await menuItem(page, 'Mark done').count()) === 1, 'Mark done is in the menu');
   await page.keyboard.press('Escape');
 });
 

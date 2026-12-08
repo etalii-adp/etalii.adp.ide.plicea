@@ -2,7 +2,7 @@
    who a call is made by. */
 import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
-import type { Call, Server } from '../../backends/common/server/core';
+import type { Call, Server } from '../../common/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
 import type { Links } from '../links';
 import type { ProjectForm } from '../nodes';
@@ -11,6 +11,15 @@ import type { Users } from '../admin/users';
 import type { CatalogueSnapshot } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import type { Timing, Watcher } from '../watch';
 import type { OpenProjects } from './opened';
+import type { MessageInitShape } from '@bufbuild/protobuf';
+import type {
+  EnvironmentSchema,
+  ProblemSchema,
+  RunSchema,
+  RunScope,
+} from '../../../storage/gen/adp/storage/v1/status_pb';
+import type { DiskProject } from '../project';
+import type { ProjectSchema } from '../../../storage/gen/adp/storage/v1/projects_pb';
 
 /* a project as an account's list keeps it */
 export interface Listed {
@@ -85,6 +94,54 @@ export interface Workspace {
   signedOut?: (account: Account) => void;
   /* told after files of one of its projects changed, whoever changed them (the administration portal, spec 101) */
   touched?: (projectId: string) => Promise<void>;
+  /* what is connected to the workspace besides its files (etalii.adp spec 109, research R9): an environment things are
+     started on, and an agent that answers. Without one, the store that would ask it says that nothing is connected */
+  parts?: {
+    environment?: EnvironmentPart;
+    agent?: AgentPart;
+    /* every kind that keeps a document opens in its own tool, which reads the file as it is and writes what it
+       writes, where the files are examples: a kind whose tool was not made for real files is not held to them */
+    ownTools?: boolean;
+    /* the window a project whose items have these names opens with the first time, by the names of its items: the
+       showcase's examples and every copy of them (its tabs, what is selected and shows, and the levels that are open) */
+    firstWindow?: NamedWindow;
+    /* projects that are listed and do not open, as the showcase lists the other projects of its example workspace:
+       right after the one named, and refused in the words given when one is opened */
+    others?: OtherProjects;
+  };
+}
+
+/** Projects a list shows that do not open. */
+export interface OtherProjects {
+  after: string;
+  closed: string;
+  projects: readonly (MessageInitShape<typeof ProjectSchema> & { id: string; name: string })[];
+}
+
+/** A window by the names of the items it holds. */
+export interface NamedWindow {
+  selected: string;
+  document: string;
+  tabs: readonly string[];
+  expanded: readonly string[];
+}
+
+/** An agent that is connected to a workspace: it answers the calls of the Agent store itself, on the workspace's
+    server, once, when the workspace is made. */
+export type AgentPart = (workspace: Workspace) => void;
+
+/** An environment that is connected to a workspace: what the Status of a project says of it, and what it starts. */
+export interface EnvironmentPart {
+  /* the environments, what was started (newest first), what the run button starts and what the environment finds
+     wrong with items (which the Problems show after what is wrong in the files), of one project */
+  status(disk: DiskProject): Promise<{
+    problems?: MessageInitShape<typeof ProblemSchema>[];
+    environments: MessageInitShape<typeof EnvironmentSchema>[];
+    runs: MessageInitShape<typeof RunSchema>[];
+    defaultRunId: string;
+  }>;
+  /* starts an item, or every test suite; answers what the page says of it */
+  run(disk: DiskProject, itemId: string, scope: RunScope): Promise<string>;
 }
 
 /* what every call of the user portal is refused with until the administration portal is set up */

@@ -14,10 +14,8 @@ import {
   toPlane,
 } from '../../data-geojson/client/tools-geo';
 import { keep, loaded, parse } from '../client/tools-filter';
-import { example } from '../../../../../test/unit/example-seed';
-import { makeWorld } from '../../../../service/backends/common/server';
 import type { GeoFeature, Position } from '../../../../storage';
-import { documentsOf } from '../../../../../test/unit/support';
+import { documentsOf, exampleProject } from '../../../../../test/unit/support';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({
   type: 'Feature',
@@ -308,10 +306,12 @@ test('the maps of the example are whole: every layer has its data, and every fil
   /* the GeoJSON data and the map views as the files of the example hold them; a layer names its data by its id */
   type Layer = { name: string; data?: string; filter?: string };
   type Graph = { nodes: { id: string; name: string }[]; edges: [string, string, string][] };
-  const world = makeWorld(example);
-  const held = documentsOf<{ type: string; features: GeoFeature[] }>(example, world, 'geodata');
+  const { project, close } = await exampleProject();
+  const held = await documentsOf<{ type: string; features: GeoFeature[] }>(project, 'geodata');
   const sets = held.byName;
-  const maps = documentsOf<{ layers: Layer[] }>(example, world, 'geomap').byName;
+  const maps = (await documentsOf<{ layers: Layer[] }>(project, 'geomap')).byName;
+  const graph = Object.values((await documentsOf<Graph>(project, 'kgraph')).byName)[0];
+  await close();
   assert.ok(Object.keys(sets).length >= 5 && Object.keys(maps).length >= 4, 'the example has fewer maps than it had');
   const all = Object.values(sets).flatMap(set => set.features);
   const called = (name: string): GeoFeature | undefined =>
@@ -353,7 +353,6 @@ test('the maps of the example are whole: every layer has its data, and every fil
   }
   /* the data says what the knowledge graph says: a substation is in the region that contains it, a feeder starts at
      the substation that feeds it and goes through the transformers it supplies */
-  const graph = Object.values(documentsOf<Graph>(example, world, 'kgraph').byName)[0];
   const nameOf = (id: string): string => graph.nodes.find(node => node.id === id)!.name;
   for (const [from, relation, to] of graph.edges) {
     const [a, b] = [called(nameOf(from)), called(nameOf(to))];

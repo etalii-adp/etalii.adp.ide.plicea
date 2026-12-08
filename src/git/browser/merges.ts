@@ -1,4 +1,5 @@
-/* Merging and cherry-picking, a conflict resolved, continued or given up, and what the browser's git does not do. */
+/* Merging, cherry-picking and reverting, a conflict resolved, continued or given up, and what the browser's git does
+   not do. */
 import { ignored as letGo } from '../../log';
 import { indexOf } from './index-file';
 import { refuse, short, NOT_HERE, NOT_AVAILABLE, type Answering, type Repository } from './repository';
@@ -24,15 +25,15 @@ export function merges(r: Repository, w: Work): Answering {
     conflictWords,
   } = w;
 
-  /* `merge` or `cherry-pick` with `--abort` or `--continue` */
-  const going = async (dir: string, kept: 'MERGE_HEAD' | 'CHERRY_PICK_HEAD', how: string): Promise<void> => {
+  /* `merge`, `cherry-pick` or `revert` with `--abort` or `--continue` */
+  const going = async (dir: string, kept: 'MERGE_HEAD' | 'CHERRY_PICK_HEAD' | 'REVERT_HEAD', how: string) => {
     const theirs = await readOwn(dir, kept);
-    const what = kept === 'MERGE_HEAD' ? 'merge' : 'cherry-pick';
+    const what = kept === 'MERGE_HEAD' ? 'merge' : kept === 'CHERRY_PICK_HEAD' ? 'cherry-pick' : 'revert';
     if (!theirs)
       return refuse(
         kept === 'MERGE_HEAD'
           ? 'fatal: There is no merge to abort (MERGE_HEAD missing).'
-          : 'error: no cherry-pick or revert in progress\nfatal: cherry-pick failed',
+          : `error: no cherry-pick or revert in progress\nfatal: ${what} failed`,
       );
     const head = (await headOf(dir)) as string;
     const branch = await branchOf(dir);
@@ -47,6 +48,12 @@ export function merges(r: Repository, w: Work): Answering {
       );
     const message = cleaned((await readOwn(dir, 'MERGE_MSG')) ?? `${what}\n`);
     const tree = await writeTree(dir, await indexTree(dir));
+    /* a cherry-pick or a revert that leaves nothing to commit makes no empty commit: git says so, and is still in it */
+    if (kept !== 'MERGE_HEAD' && tree === (await git.readCommit({ ...at(dir), oid: head })).commit.tree)
+      return refuse(
+        `On branch ${branch}\nYou are currently ${what === 'revert' ? 'reverting' : 'cherry-picking'} commit ${short(theirs)}.\n\nnothing to commit`,
+        1,
+      );
     const committer = await person(dir);
     const picked = kept === 'CHERRY_PICK_HEAD' ? await commitOf(dir, theirs, new Set()) : undefined;
     const oid = await makeCommit(
@@ -141,6 +148,44 @@ export function merges(r: Repository, w: Work): Answering {
       }
     },
     cherryPickGoing: async (dir, [how]) => going(dir, 'CHERRY_PICK_HEAD', String(how)),
+    /* isomorphic-git has no revert: a commit that turns the reverted one's tree back into its parent's, made on top of
+       the reverted one, is cherry-picked instead, which is the same three-way merge (the reverted commit as base, what
+       is checked out as ours, its parent as theirs), by the person who reverts */
+    revert: async (dir, [hash]) => {
+      const head = await headOf(dir);
+      const branch = await branchOf(dir);
+      const oid = await commitNamed(dir, String(hash));
+      if (!head) return refuse(NOT_HERE, 1);
+      const { commit } = await git.readCommit({ ...at(dir), oid });
+      if (commit.parent.length > 1) return refuse(`error: commit ${oid} is a merge but no -m option was given.`, 1);
+      if (!commit.parent.length) return refuse(NOT_HERE, 1);
+      const { commit: parent } = await git.readCommit({ ...at(dir), oid: commit.parent[0] });
+      const me = await person(dir);
+      const subject = commit.message.split('\n')[0];
+      const message = `Revert "${subject}"\n\nThis reverts commit ${oid}.\n`;
+      const back = await makeCommit(dir, parent.tree, [oid], message, me, me);
+      try {
+        const made = await git.cherryPick({
+          ...at(dir),
+          oid: back,
+          noUpdateBranch: true,
+          abortOnConflict: false,
+          committer: me,
+        });
+        await moveFiles(dir, head, made);
+        await pointHead(dir, branch, made);
+      } catch (error) {
+        if ((error as { code?: string }).code !== 'MergeConflictError') throw error;
+        await fs.promises.writeFile(own(dir, 'REVERT_HEAD'), `${oid}\n`);
+        await fs.promises.writeFile(own(dir, 'MERGE_MSG'), message);
+        await markedAsGit(dir, branch, [short(back), `parent of ${short(oid)} (${subject})`]);
+        return refuse(
+          `error: could not revert ${short(oid)}... ${subject}\nhint: After resolving the conflicts, mark them with\nhint: "git add/rm <pathspec>", then run\nhint: "git revert --continue".`,
+          1,
+        );
+      }
+    },
+    revertGoing: async (dir, [how]) => going(dir, 'REVERT_HEAD', String(how)),
     resolveWith: async (dir, [side, file]) => {
       const stage = side === 'ours' ? 2 : 3;
       const entry = (await indexOf(fs, `${dir}/.git`)).find(found => found.path === file && found.stage === stage);

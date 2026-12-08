@@ -180,28 +180,15 @@ const result = await build({
 });
 
 /* The worker of the showcase on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
-   of Node answered by src/client/clone-worker/shims/. A page starts it by its address and imports nothing of it. */
-const shims = `${src}/clone-worker/shims`;
+   of Node answered by src/client/worker/shims/. A page starts it by its address and imports nothing of it. */
+const shims = `${src}/worker/shims`;
 const worker = await build({
   ...shared,
-  entryPoints: [`${src}/clone-worker/main.ts`],
+  entryPoints: [`${src}/worker/main.ts`],
   format: 'esm',
   platform: 'browser',
   inject: [`${shims}/process.ts`],
   define: versioned,
-  /* the examples are read from the clone, not carried (src/client/clone-worker/examples.ts) */
-  plugins: [
-    {
-      name: 'examples-of-the-clone',
-      setup(built) {
-        built.onResolve({ filter: /^\.\/gen\/examples$/ }, found =>
-          found.importer.replaceAll('\\', '/').endsWith('/_example/load.ts')
-            ? { path: `${process.cwd()}/${src}/clone-worker/examples.ts` }
-            : undefined,
-        );
-      },
-    },
-  ],
   alias: {
     'node:path': `./${shims}/path.ts`,
     'node:fs/promises': `./${shims}/fs-promises.ts`,
@@ -358,8 +345,8 @@ console.log(`Open-source software: ${listed} listed`);
 
 /* The examples as one file the worker starts on (etalii.adp spec 109, contracts/backends.md); the published showcase
    carries no example data and gets none. */
+const archive = await examplesArchive();
 if (!publish) {
-  const archive = await examplesArchive();
   await writeFile(`${out}/examples.bin`, archive);
   console.log(`The example archive: ${(archive.length / 1024).toFixed(0)} KB`);
 }
@@ -386,13 +373,16 @@ const served = {};
 for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())) {
   const path = `${file.parentPath}/${file.name}`.replaceAll('\\', '/').slice(out.length + 1);
   const ending = path.slice(path.lastIndexOf('.') + 1);
-  /* the program has its files on the computer: the worker that runs it in a browser is the showcase's alone, and so
-     is what that worker starts on */
-  if (ending === 'map' || path.startsWith('clone-worker/') || path === 'examples.bin') continue;
+  /* the program has its files on the computer, so what the showcase's worker starts on is not served; the worker is,
+     since a guest's page of a shared view keeps what it is shown in one that starts on nothing */
+  if (ending === 'map' || path === 'examples.bin') continue;
   let body = await readFile(`${out}/${path}`);
   if (ending === 'html')
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }
+/* the program has the example archive inside it, for the examples its New Project wizard offers a copy of; it serves
+   it to nobody (src/service/workspace/adp-workspace.ts) */
+served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
 await build({ ...programBuild, plugins: [pagesOf(served)] });

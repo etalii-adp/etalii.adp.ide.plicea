@@ -1,13 +1,15 @@
-/* The backend of the shared view (spec 102, T016): a world of one project seeded from the host's welcome, drawn by the
-   stores as any project; a write of the drawing answered at once and handed on as a change with its label; what the
-   host sends written into the world; Undo and its labels the host's; every other command refused; nothing of the
-   drawing kept once the guest left (FR-010 to FR-013, FR-019, FR-045). */
+/* The backend of the shared view (spec 102, T016; spec 109, T033): a project of the host's welcome in a worker that
+   started on nothing, drawn by the stores as any project; a write of the drawing written there and handed on as a
+   change with its label; what the host sends written there too; Undo and its labels the host's; every other command
+   refused; nothing of the drawing kept once the guest left (FR-010 to FR-013, FR-019, FR-045). */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { after, test } from 'node:test';
 import { Storage, type Item } from '../../src/storage';
 import { GuestBackend, ONLY_DRAWN, ONLY_LOOKED_AT, type Welcomed } from '../../src/service/backends/guest';
 import { form as scribblesForm } from '../../src/tools/adp/knowledge-scribbles/service/collaborate/tools-collaborate';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
+import { guestServer } from './example-server';
 import { soon } from './support';
 
 const shape = (id: string, x = 0): ScribblesObject =>
@@ -24,19 +26,31 @@ const WELCOMED: Welcomed = {
 };
 const ids = (doc: unknown): string[] => ((doc as ScribblesDocument | null)?.objects ?? []).map(object => object.id);
 
+/* the workers of the tests, each closed when all are done */
+const workers: Awaited<ReturnType<typeof guestServer>>[] = [];
+after(async () => {
+  for (const worker of workers) await worker.close();
+});
+
 async function opened() {
   const told = { changes: [] as { ids: string[]; label: string }[], undos: [] as boolean[] };
-  const backend = new GuestBackend(WELCOMED, {
-    changed: (after, label) => void told.changes.push({ ids: ids(after), label }),
-    undo: redo => void told.undos.push(redo),
-  });
+  const worker = await guestServer();
+  workers.push(worker);
+  const backend = new GuestBackend(
+    WELCOMED,
+    {
+      changed: (after, label) => void told.changes.push({ ids: ids(after), label }),
+      undo: redo => void told.undos.push(redo),
+    },
+    worker.server,
+  );
   const storage = new Storage(backend);
   await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
   const project = await storage.open(backend.projectId);
   const [item] = await project.solution.reveal([backend.documentId]);
   assert.ok(item, 'the drawing is an item of the project');
-  for (let tries = 0; project.content.doc(item) == null && tries < 100; tries++) await soon();
-  return { backend, project, item: item as Item, told };
+  for (let tries = 0; ids(project.content.doc(item)).length < 1 && tries < 400; tries++) await soon();
+  return { backend, project, item: item as Item, told, worker };
 }
 
 test('the drawing is the one item the project leads to, under the path the host named, and reads as the host sent it', async () => {
@@ -64,7 +78,7 @@ test('a write of the drawing is answered at once and handed on with its label; o
 test('what the host sends is written into the world and shows; the labels of Undo are the host’s, and Undo goes there', async () => {
   const { backend, project, item, told } = await opened();
   backend.shown({ objects: [shape('aaaaaaaaaa'), shape('cccccccccc', 90)] });
-  for (let tries = 0; ids(project.content.doc(item)).length < 2 && tries < 100; tries++) await soon();
+  for (let tries = 0; ids(project.content.doc(item)).length < 2 && tries < 400; tries++) await soon();
   assert.deepEqual(ids(project.content.doc(item)), ['aaaaaaaaaa', 'cccccccccc']);
   backend.told({ undo: 'Add shape', redo: '' });
   for (let tries = 0; !project.history.undoLabel && tries < 100; tries++) await soon();
@@ -102,11 +116,15 @@ test('every other command is refused, and nothing changes', async () => {
   assert.equal(item.name, 'Sketch');
 });
 
-test('once the guest left, nothing of the drawing is held by the world', async () => {
-  const { backend } = await opened();
+test('once the guest left, nothing of the drawing is held by the worker', async () => {
+  const { backend, worker } = await opened();
+  const shared = `${worker.folder}/plicea/shared`;
+  const files = readdirSync(shared, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile());
+  assert.ok(
+    files.some(file => readFileSync(`${file.parentPath}/${file.name}`, 'utf8').includes('aaaaaaaaaa')),
+    'the drawing is a file of the worker while the guest is there',
+  );
   backend.forget();
-  const state = (
-    backend as unknown as { world: { project(id: string): { documents: Map<string, unknown> } } }
-  ).world.project(backend.projectId);
-  assert.equal(state.documents.size, 0);
+  for (let tries = 0; existsSync(shared) && tries < 400; tries++) await soon();
+  assert.ok(!existsSync(shared), 'the files of the project are still there');
 });

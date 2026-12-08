@@ -1,25 +1,144 @@
-/* The examples in a real workspace: the New Project wizard offers them as the showcase does, and a copy of one is the
-   files of the example, written into the folder that was named, as any new project is. The files are those of the
-   module of the example that the build wrote (src/service/backends/_example/gen/examples/), which the program loads
-   only when the wizard is opened; the showcase loads the same modules. Nothing here writes a file. */
-import { exampleSeed } from '../backends/_example';
-import { examplesIn } from '../backends/_example/load';
-import { data } from '../backends/_example/gen/data';
-import { exampleInfo } from '../backends/common/server/create';
-import type { Example } from '../backends/common/server/seed';
+/* The examples in a real workspace (etalii.adp spec 109, T029, FR-012): the New Project wizard offers them, and a
+   copy of one is the files of the example, written into the folder that was named, as any new project is. The files
+   are those of the examples' working tree: the folder examples/ of the repository a worker has in its file system,
+   the same folder inside the example archive the build put in the program, or examples/ of a clone where the program
+   runs unbuilt. examples/examples.yaml says which folders are offered and what the wizard shows of each. Nothing
+   here writes a file. */
+import { readdir, readFile } from 'node:fs/promises';
+import { create } from '@bufbuild/protobuf';
+import { parse } from 'yaml';
 import { Refused } from '../../storage/backend';
+import { pictureType } from '../../storage';
 import { readSettings, writeSettings } from '../disk/settings';
-import type { ProjectExample } from '../../storage/gen/adp/storage/v1/catalogue_pb';
+import { ProjectExampleSchema, type ProjectExample } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { SETTINGS_FILE, slug } from '../../storage/rules';
+import { unpack } from '../examples-archive';
+import type { RunnerFs } from '../../git/browser/file-system';
 
-/* what a link of an example that leads into the repository it is in names its root from: the folder of the examples */
-const IN_REPOSITORY = data.workspace.examples.inRepository;
+/** The files of the examples, each by its path from their folder, read when the wizard first asks. */
+export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
 
-/* the examples, as the seed of the showcase has them */
-const examples = async (): Promise<Example[]> => (await exampleSeed()).examples;
+/** The examples in a folder of the file system: a clone's examples/, or the worker's. */
+export function examplesInFolder(folder: string): ExampleSource {
+  return async () => {
+    const files = new Map<string, Uint8Array>();
+    const top = folder.replace(/[\\/]+$/, '');
+    /* a worker that started on nothing has no examples */
+    const entries = await readdir(top, { recursive: true, withFileTypes: true }).catch((error: unknown) => {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw error;
+    });
+    for (const entry of entries)
+      if (entry.isFile()) {
+        const path = `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/');
+        const read = await readFile(path);
+        files.set(path.slice(top.length + 1), typeof read === 'string' ? new TextEncoder().encode(read) : read);
+      }
+    return files;
+  };
+}
 
-/* the examples as the wizard offers them */
-export const exampleOffers = async (): Promise<ProjectExample[]> => (await examples()).map(exampleInfo);
+/** The examples in the example archive, where their folder is `folder` in it. */
+export function examplesInArchive(archive: Uint8Array, folder: string): ExampleSource {
+  return async () => {
+    const files = new Map<string, Uint8Array>();
+    const under = folder.replace(/\/+$/, '') + '/';
+    await unpack(archive, {
+      promises: {
+        mkdir: () => Promise.resolve(),
+        writeFile: (path: string, data: Uint8Array) => {
+          if (path.startsWith(under)) files.set(path.slice(under.length), data);
+          return Promise.resolve();
+        },
+      },
+    } as unknown as RunnerFs);
+    return files;
+  };
+}
+
+let source: ExampleSource = examplesInFolder('examples');
+let loading: Promise<Map<string, Uint8Array>> | undefined;
+/** Says where the examples are; the program says it once, when it starts. */
+export function useExamples(from: ExampleSource): void {
+  source = from;
+  loading = undefined;
+}
+const all = (): Promise<Map<string, Uint8Array>> =>
+  (loading ??= source().catch((error: unknown) => {
+    loading = undefined;
+    throw error;
+  }));
+const textOf = (bytes: Uint8Array): string => new TextDecoder().decode(bytes).replace(/\r\n/g, '\n');
+
+/* what examples/examples.yaml says */
+interface Listed {
+  inRepository: string;
+  examples: {
+    id: string;
+    folder: string;
+    about: string;
+    icon: string;
+    parts: string[];
+    summary: string;
+    branch: string;
+  }[];
+}
+const LIST = 'examples.yaml';
+async function listed(): Promise<{ files: Map<string, Uint8Array>; list: Listed }> {
+  const files = await all();
+  const text = files.get(LIST);
+  if (!text) return { files, list: { inRepository: 'examples', examples: [] } };
+  const list = parse(textOf(text)) as Listed;
+  return { files, list: { inRepository: list.inRepository || 'examples', examples: list.examples ?? [] } };
+}
+/* the name the project of a folder has */
+function nameOf(files: Map<string, Uint8Array>, folder: string): string {
+  const settings = files.get(`${folder}/${SETTINGS_FILE}`);
+  const found = settings ? readSettings(textOf(settings)) : undefined;
+  return found && !('error' in found) ? (found.settings.name ?? folder) : folder;
+}
+
+/* the examples as the wizard offers them; one whose folder is not there is not offered */
+export async function exampleOffers(): Promise<ProjectExample[]> {
+  const { files, list } = await listed();
+  return list.examples
+    .filter(example => files.has(`${example.folder}/${SETTINGS_FILE}`))
+    .map(example =>
+      create(ProjectExampleSchema, {
+        id: example.id,
+        name: nameOf(files, example.folder),
+        about: example.about,
+        icon: example.icon,
+        parts: example.parts,
+        branch: example.branch,
+        summary: example.summary,
+      }),
+    );
+}
+
+/* the folder of the examples a link of an example leads into, where it leads into the repository the example is in */
+function leadOf(text: string, inRepository: string): string | undefined {
+  const found = readSettings(text);
+  if ('error' in found) return undefined;
+  const link = found.settings.link;
+  if (link?.repository !== '.' || !link.root?.startsWith(inRepository + '/')) return undefined;
+  return link.root.slice(inRepository.length + 1).split('/')[0];
+}
+/* a folder of the examples and every folder its links lead into, through the links of those as well */
+function withLeads(files: Map<string, Uint8Array>, folder: string, inRepository: string): Set<string> {
+  const folders = new Set<string>();
+  const add = (one: string): void => {
+    if (folders.has(one)) return;
+    folders.add(one);
+    for (const [path, bytes] of files)
+      if (path.startsWith(one + '/') && path.split('/').pop() === SETTINGS_FILE) {
+        const lead = leadOf(textOf(bytes), inRepository);
+        if (lead) add(lead);
+      }
+  };
+  add(folder);
+  return folders;
+}
 
 /* what a copy of an example is: its files, by their path from the folder it is written into, and the project's root
    folder among them, where that is not the folder itself; and the branch the example is on */
@@ -33,16 +152,21 @@ export interface Copy {
 /* An .adp of a copy with what it says changed: the name of the root, and each link into the repository the example is
    in led to where the copy has what it leads to. Such a link follows no branch: it is read as the folder is checked
    out, since a new repository has no commit and no branch to follow yet. */
-function adapted(text: string, named: string | undefined, linkRoot: (root: string) => string): string {
+function adapted(
+  text: string,
+  named: string | undefined,
+  linkRoot: (root: string) => string,
+  inRepository: string,
+): string {
   const read = readSettings(text);
   if ('error' in read) return text;
   const { settings } = read;
   const link = settings.link;
-  const linked = link?.repository === '.' && !!link.root?.startsWith(IN_REPOSITORY + '/');
+  const linked = link?.repository === '.' && !!link.root?.startsWith(inRepository + '/');
   if (named === undefined && !linked) return text;
   if (named !== undefined) settings.name = named;
   if (link && linked) {
-    settings.link = { repository: link.repository, root: linkRoot(link.root!.slice(IN_REPOSITORY.length + 1)) };
+    settings.link = { repository: link.repository, root: linkRoot(link.root!.slice(inRepository.length + 1)) };
   }
   return writeSettings(settings);
 }
@@ -55,27 +179,31 @@ function adapted(text: string, named: string | undefined, linkRoot: (root: strin
    as the examples are beside each other. A link may not lead into the project's own root folder, so they cannot be in
    it. An example without such links is the folder itself. */
 export async function exampleCopy(exampleId: string, name: string, inRepository: string): Promise<Copy> {
-  const example = (await examples()).find(one => one.id === exampleId);
-  if (!example) throw new Refused('invalid', 'That example is not here.');
-  const { files, pictures = {} } = await examplesIn([example.folder]);
+  const { files: every, list } = await listed();
+  const example = list.examples.find(one => one.id === exampleId);
+  if (!example || !every.has(`${example.folder}/${SETTINGS_FILE}`))
+    throw new Refused('invalid', 'That example is not here.');
+  const folders = withLeads(every, example.folder, list.inRepository);
   const own = example.folder + '/';
-  const linksOut = Object.keys(files).some(path => !path.startsWith(own));
+  const linksOut = folders.size > 1;
   const root = linksOut ? slug(name) || example.folder : '';
   const under = (path: string): string => (root ? root + '/' + path : path);
   const linkRoot = (path: string): string => (inRepository ? inRepository + '/' : '') + path;
   const copy = new Map<string, string | Uint8Array>();
-  for (const [path, text] of Object.entries(files)) {
+  for (const [path, bytes] of every) {
+    if (!folders.has(path.split('/')[0]) || !path.includes('/')) continue;
     const at = path.startsWith(own) ? under(path.slice(own.length)) : path;
+    /* a picture of the example is written as the bytes it is (spec 107) */
+    if (pictureType(bytes)) {
+      copy.set(at, bytes);
+      continue;
+    }
+    const text = textOf(bytes);
     const isSettings = at.split('/').pop() === SETTINGS_FILE;
-    copy.set(at, isSettings ? adapted(text, at === under(SETTINGS_FILE) ? name : undefined, linkRoot) : text);
-  }
-  /* a picture of the example is written as the bytes it is (spec 107) */
-  for (const [path, base64] of Object.entries(pictures)) {
-    const at = path.startsWith(own) ? under(path.slice(own.length)) : path;
     copy.set(
       at,
-      Uint8Array.from(atob(base64), character => character.charCodeAt(0)),
+      isSettings ? adapted(text, at === under(SETTINGS_FILE) ? name : undefined, linkRoot, list.inRepository) : text,
     );
   }
-  return { files: copy, root, branch: example.opened().git?.roots?.[0]?.branch || 'main' };
+  return { files: copy, root, branch: example.branch || 'main' };
 }

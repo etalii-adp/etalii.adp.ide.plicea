@@ -5,8 +5,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { example } from '../../../../../test/unit/example-seed';
-import { makeWorld } from '../../../../service/backends/common/server';
 import type { ScribblesDocument, ScribblesObject } from '../../../../storage/documents';
 import type { DocumentIdentity } from '../../../../service/disk/identity';
 import { readScribbles, writeScribbles } from '../disk/tools-disk';
@@ -14,7 +12,7 @@ import { readSettings } from '../../../../service/disk/settings';
 import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '../tools-document';
 import { PRIMITIVE_GROUPS, primitiveOf } from '../client/tools-primitives';
 import { reads } from '../client/tools-reads';
-import { opened, pageOn } from '../../../../../test/unit/support';
+import { exampleServer, opened } from '../../../../../test/unit/support';
 
 /* the three documents: the example each is of, its level, its file and what it is called */
 const DRAWINGS = [
@@ -185,7 +183,8 @@ test('no example drawing says of itself that it is an example, and each says wha
    read every document but a text and a table as JSON, to follow the items it names: a drawing names none and is no
    JSON, so reading one threw, and the page asked for it again and again without an end. */
 test('a copy of each example gives its drawings to the tool as their files hold them, under the id and name the copy has', async () => {
-  const { storage } = await pageOn(makeWorld({ ...example, answerMs: 0 }), 'wizard');
+  const server = await exampleServer();
+  const { storage } = await server.storage('wizard');
   const found: string[] = [];
   for (const one of storage.catalogue.examples) {
     const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
@@ -210,4 +209,5 @@ test('a copy of each example gives its drawings to the tool as their files hold 
     DRAWINGS.map(drawing => drawing[3]).sort(),
     'a drawing is in no example of the showcase',
   );
+  await server.close();
 });

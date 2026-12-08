@@ -1,6 +1,6 @@
 /* Conflicts: their sides, resolving them, and concluding or giving up what stopped at them, as the program answers it: a part of the git store (context.ts). */
 import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import { Git, type FileRef } from '../../storage/gen/adp/storage/v1/git_pb';
 import { plural } from '../../storage/text';
 import { accept, conflictOf, going, resolve, sidesIn } from '../program/conflicts';

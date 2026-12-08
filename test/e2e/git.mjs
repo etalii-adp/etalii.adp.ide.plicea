@@ -1764,11 +1764,14 @@ await test('the log shows the commits of the repository a part at a time with th
     await logs(page, everything.slice(0, 100), 'the log with no text to keep it to');
 
     /* kept to a person, and to a time */
+    /* everyone, me, and every other author of a commit the log showed */
     await page.click('#g-fu');
-    equal(
-      await page.locator('.menu > .mi:visible > span:nth-child(2)').allTextContents(),
-      ['Everyone', 'Me'],
-      'the people the log is kept to',
+    const people = await page.locator('.menu > .mi:visible > span:nth-child(2)').allTextContents();
+    const authors = new Set(told(clone, '--all', '--format=%an'));
+    equal(people.slice(0, 2), ['Everyone', 'Me'], 'the people the log is kept to');
+    assert(
+      people.slice(2).every(person => authors.has(person) && person !== 'Dana Lee'),
+      `the people the log is kept to are not its authors: ${people}`,
     );
     await menuItem(page, 'Me').click();
     await logs(page, told(clone, '--all', '--author=Dana Lee', '--format=%s'), 'the log kept to the person');

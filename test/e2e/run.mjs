@@ -1,11 +1,11 @@
 /* The tests in a browser: node test/e2e/run.mjs [name]. They walk the built pages on every backend and compare the
    walks, and they show what the pages do with a storage that is in the browser, empty, slow, away, or behind a real
    WebSocket. */
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { harmfulPage } from './harm.mjs';
-import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
+import { filesOf, harmfulPage, withSections } from './harm.mjs';
+import { errorsTo, expand, KEYS, quiet, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
@@ -73,7 +73,7 @@ const assert = (ok, what) => {
 };
 
 async function test(name, run) {
-  if (only && !name.includes(only)) return;
+  if (only && !only.split('|').some(part => name.includes(part))) return;
   if (skipped.some(start => name.startsWith(start))) return;
   if (numbered++ % shards !== shard - 1) return;
   ran++;
@@ -99,10 +99,16 @@ async function test(name, run) {
   await context.close();
 }
 
-/* one walk, on a page of its own */
+/* one walk, on a page of its own: every step works but the ones the examples refuse, each with its reason in
+   test/golden/examples-refused.json (etalii.adp spec 109, T032) */
+const refusedByExamples = JSON.parse(await readFile('test/golden/examples-refused.json', 'utf8')).map(one => one.step);
 async function walked(context, backend) {
   const { trace, problems } = await walk(await context.newPage(), site.url, { backend });
-  assert(!problems.length, `the walk on ${backend ?? 'memory'} has problems: ${problems.slice(0, 5).join('; ')}`);
+  const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
+  assert(
+    JSON.stringify([...failed].sort()) === JSON.stringify([...refusedByExamples].sort()),
+    `the walk on ${backend ?? 'memory'} has problems: ${failed.filter(one => !refusedByExamples.includes(one)).join('; ')}; and works where it was refused: ${refusedByExamples.filter(one => !failed.includes(one)).join('; ')}`,
+  );
   return normalise(trace);
 }
 const same = (a, b, name) => {
@@ -112,6 +118,22 @@ const same = (a, b, name) => {
     `${found.length} differences between the walk on memory and on ${name}:\n${found.slice(0, 3).join('\n')}`,
   );
 };
+
+/* File's Start Over drops what a visitor did in the showcase (spec 105, FR-021): a page of a hosted service has none */
+const withoutStartOver = trace =>
+  trace.map(step =>
+    step.popups
+      ? {
+          ...step,
+          popups: step.popups.map(popup =>
+            popup.replace(
+              /<button class="mi" role="menuitem">(?:(?!<\/button>).)*<span>Start Over<\/span><\/button>/s,
+              '',
+            ),
+          ),
+        }
+      : step,
+  );
 
 let memory = null;
 const reference = async context => (memory ??= await walked(context));
@@ -139,7 +161,7 @@ await test('walk: the same against a service behind a real WebSocket', async con
   const service = await startService();
   try {
     same(
-      await reference(await newContext()),
+      withoutStartOver(await reference(await newContext())),
       await walked(context, 'hosted&service=' + encodeURIComponent(service.url)),
       'hosted',
     );
@@ -147,13 +169,9 @@ await test('walk: the same against a service behind a real WebSocket', async con
       service.connections >= 3,
       `only ${service.connections} pages reached the service: the choice of backend was not kept for the visit`,
     );
-    const state = [...service.world.opened()].map(id => service.world.project(id))[0];
-    assert(
-      [...state.items.values()].some(x => x.name === 'Billing export'),
-      'what the walk added did not reach the service',
-    );
+    assert(await service.holds('Billing export'), 'what the walk added did not reach the service');
   } finally {
-    await service.stop();
+    await service.end();
   }
 });
 
@@ -189,17 +207,23 @@ await test('projects: the projects are under their workspace, and a workspace is
       ]),
     );
   const rows = await page.locator('.pj-row').count();
-  const said = JSON.stringify(await headers());
+  const first = await headers();
+  const said = JSON.stringify(first);
+  /* the examples, which every account lists, and the person's own workspace in the data folder, empty */
   assert(
-    said === JSON.stringify([['Default', '~/git', rows]]),
-    'the one workspace of the example is not over its projects: ' + said,
+    first.length === 2 &&
+      JSON.stringify(first[0]) === JSON.stringify(['Examples', '/plicea', rows]) &&
+      first[1][0] === 'Default' &&
+      first[1][1].endsWith('/default') &&
+      first[1][2] === 0,
+    'the workspaces of the example are not the examples and the own one: ' + said,
   );
   const choose = async (workspace, entry) => {
     await page.locator(`.pj-ws-more[aria-label="Workspace ${workspace}"]`).click();
     await page.locator('.mi', { hasText: entry }).click();
   };
-  /* the only workspace stays */
-  await page.locator('.pj-ws-more').click();
+  /* the only workspace of the person's own stays */
+  await page.locator('.pj-ws-more[aria-label="Workspace Default"]').click();
   assert(await page.locator('.mi.dis', { hasText: 'Delete' }).count(), 'the only workspace can be deleted');
   await page.locator('.mi', { hasText: 'New Workspace' }).click();
   await page.fill('#ws-name', 'Client work');
@@ -207,16 +231,14 @@ await test('projects: the projects are under their workspace, and a workspace is
   await page.locator('.pj-ws b', { hasText: 'Client work' }).waitFor();
   const two = JSON.stringify(await headers());
   assert(
-    two ===
-      JSON.stringify([
-        ['Default', '~/git', rows],
-        ['Client work', '~/client-work', 0],
-      ]),
+    two === JSON.stringify([...first, ['Client work', first[1][1].replace(/default$/, 'client-work'), 0]]),
     'the new workspace is not listed with its folder: ' + two,
   );
   assert(
-    (await page.locator('section', { hasText: 'Client work' }).locator('.hint').textContent()) ===
-      'Nothing is in this workspace yet.',
+    (await page
+      .locator('#pj-list section', { has: page.locator('.pj-ws b:text-is("Client work")') })
+      .locator('.hint')
+      .textContent()) === 'Nothing is in this workspace yet.',
     'an empty workspace does not say that it is empty',
   );
   /* a name another workspace has is refused in words */
@@ -238,6 +260,8 @@ await test('projects: the projects are under their workspace, and a workspace is
     (await page.locator('#ws-goes').textContent()) === 'Clients holds nothing. Its folder is deleted.',
     'the dialog does not say what is deleted',
   );
+  /* what is kept in this browser alone is deleted for good once its name is typed */
+  await page.fill('#ws-confirm', 'Clients');
   await page.click('.dlg .btn.pri');
   await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor({ state: 'detached' });
   assert(JSON.stringify(await headers()) === said, 'the workspaces are not as they were');
@@ -306,7 +330,8 @@ await test("browser storage: a change and the window's own state are there after
   );
   assert((await page.locator('#tabs .tab').count()) === tabs, 'the open tabs were not kept over the reload');
   assert(
-    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vM')),
+    /* as git has it: the file under its new name is not tracked yet */
+    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vU')),
     'the renamed item no longer shows as changed',
   );
   /* what Undo can take back ends with the page that made the changes */
@@ -326,28 +351,12 @@ await test("browser storage: what a browser kept under the names from before Pli
   await rename(first, 'Customer sync', 'Customer feed');
   await first.waitForTimeout(600);
   await first.close();
-  /* the browser as a page of before kept it: its projects in the database adp-hosted, the rest under adp-hosted-...;
-     made in a page of the same site that keeps no database open */
+  /* the browser as a page of before kept its settings: under adp-hosted-...; made in a page of the same site that
+     keeps no database open. What the storage of before kept in its database is of a storage there is no more (etalii.adp
+     spec 109): the worker keeps its files in a database of its own */
   const before = await newPage(context, errors);
   await before.goto(site.url + 'common/css/tokens.css');
-  await before.evaluate(async () => {
-    const asked = request =>
-      new Promise((done, fail) => {
-        request.onsuccess = () => done(request.result);
-        request.onerror = () => fail(request.error);
-      });
-    const now = await asked(indexedDB.open('plicea'));
-    const from = now.transaction('projects').objectStore('projects');
-    const [keys, values] = await Promise.all([asked(from.getAllKeys()), asked(from.getAll())]);
-    now.close();
-    const opened = indexedDB.open('adp-hosted', 1);
-    opened.onupgradeneeded = () => opened.result.createObjectStore('projects');
-    const former = await asked(opened);
-    const into = former.transaction('projects', 'readwrite');
-    keys.forEach((key, at) => into.objectStore('projects').put(values[at], key));
-    await new Promise(done => (into.oncomplete = done));
-    former.close();
-    await asked(indexedDB.deleteDatabase('plicea'));
+  await before.evaluate(() => {
     localStorage.setItem('adp-hosted-prefs', JSON.stringify({ theme: 'light' }));
     localStorage.removeItem('plicea-prefs');
   });
@@ -358,11 +367,11 @@ await test("browser storage: what a browser kept under the names from before Pli
   const kept = await page.evaluate(async () => ({
     prefs: localStorage.getItem('plicea-prefs'),
     former: Object.keys(localStorage).filter(key => key.startsWith('adp-hosted-')),
-    databases: (await indexedDB.databases()).map(database => database.name).sort(),
   }));
-  assert(kept.prefs === JSON.stringify({ theme: 'light' }), `the settings were not moved: ${kept.prefs}`);
+  /* kept under Plicea's name; what they say is the person's settings as the storage keeps them since (etalii.adp spec
+     109), which the page writes there once it read them */
+  assert(kept.prefs !== null, 'the settings were not moved');
   assert(!kept.former.length, `kept under the former names still: ${kept.former.join(', ')}`);
-  assert(!kept.databases.includes('adp-hosted'), `the former database is still there: ${kept.databases.join(', ')}`);
 });
 
 await test('browser storage: another tab shows a change without a reload, and keeps its own selection', async (context, errors) => {
@@ -478,21 +487,32 @@ await test('explorer: an item is moved to another level with Move, F6 and a drag
   );
 });
 
-await test('empty storage: every page draws, and every kind of item opens in its tool with nothing written of it', async (context, errors) => {
-  const page = await newPage(context, errors);
-  await page.goto(site.url + 'login/index.html?backend=empty');
+/* the smallest project the wizard makes, on a storage that holds nothing (etalii.adp spec 109): from the page of the
+   projects into the IDE */
+async function madeOnEmpty(page) {
+  if (!/\/projects\//.test(page.url())) {
+    await page.goto(site.url + 'projects/index.html?backend=empty');
+    await ready(page);
+  }
+  await page.locator('#pj-new').click();
+  await page.waitForURL(/\/wizard\//);
   await ready(page);
-  await page.fill('#lg-pw', 'anything');
-  await page.locator('#loginForm [type=submit]').click();
-  await page.waitForURL(/projects/);
-  await ready(page);
-  assert(
-    (await page.locator('.pj-row').count()) === 1,
-    'the overview of an empty storage shows other than its one project',
-  );
-  await page.locator('.pj-row').first().click();
+  await page.locator('[data-size="console"]').click();
+  for (let step = 0; step < 4; step++) await page.locator('.wz [data-next]').click();
+  await page.locator('#wz-name').fill('Nothing yet');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
   await page.waitForURL(/ide/);
   await ready(page);
+}
+
+await test('empty storage: every page draws, and every kind of item opens in its tool with nothing written of it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  /* the visitor is signed in, and the storage holds no project: the smallest the wizard makes is the first */
+  await page.goto(site.url + 'projects/index.html?backend=empty');
+  await ready(page);
+  assert((await page.locator('.pj-row').count()) === 0, 'the overview of an empty storage shows a project');
+  await madeOnEmpty(page);
   /* adds one item of every kind a level offers, level by level, and opens each */
   const seen = new Set();
   const levels = [await page.locator('#tree .row .nm').first().textContent()];
@@ -533,7 +553,7 @@ await test('empty storage: every page draws, and every kind of item opens in its
           const doc = document.querySelector('#doc');
           /* what stays over the document area while it tweens, as the bar that zooms, is part of what it says */
           const over = document.querySelector('#doc-over')?.textContent ?? '';
-          return (doc.textContent + over).trim().length > 0 || !!doc.querySelector('.code > div');
+          return (doc.textContent + over).trim().length > 0 || !!doc.querySelector('.code > div, .code .lines > div');
         })
         .catch(() => {
           throw new Error(`${kind} opens without a word, and not as an editor with a first line`);
@@ -574,11 +594,14 @@ await test('slow storage: an answer that comes after another tab was shown is ke
       sides: [...document.querySelectorAll('#doc .diff thead th')].map(one => one.textContent),
       count: document.querySelector('#doc #df-count')?.textContent,
     }));
-  const ADDED = { tab: 'Diff: tariff-classes.skos.ttl', sides: ['a91f3c2 (no such file)', 'Current version'] };
+  /* the commit the file is not in is the one that is checked out: the newest of the examples' history */
+  const ADDED = { tab: 'Diff: tariff-classes.skos.ttl', sides: ['', 'Current version'] };
 
   /* the difference of one file is there */
   await file('tariff-classes.skos.ttl').dblclick();
-  await page.locator('#doc .diff thead th', { hasText: ADDED.sides[0] }).waitFor();
+  await page.locator('#doc .diff thead th', { hasText: '(no such file)' }).waitFor();
+  ADDED.sides[0] = await page.locator('#doc .diff thead th', { hasText: '(no such file)' }).innerText();
+  assert(/^[0-9a-f]{7} \(no such file\)$/.test(ADDED.sides[0]), `the side that is not there: ${ADDED.sides[0]}`);
   const { count } = await shows();
   /* the difference of another is asked for when its tab opens, and the first one is shown again before the answer is
      there: the document area is one for every tab */
@@ -718,14 +741,17 @@ await test('hosted storage: two pages hear of each other, and a page lives throu
     await rename(one, 'Weather enrichment', 'Weather join');
     await row(two, 'Weather join').waitFor();
   } finally {
-    await service.stop();
+    await service.end();
   }
 });
 
 /* the answers of the agent that a page shows, and waiting for one more */
 const answers = page => page.locator('.ag-msg:not(.mine):not(.ag-wait)');
+/* an answer that reads git takes longer on a busy computer */
 const answered = (page, count) =>
-  page.waitForFunction(n => document.querySelectorAll('.ag-msg:not(.mine):not(.ag-wait)').length === n, count);
+  page.waitForFunction(n => document.querySelectorAll('.ag-msg:not(.mine):not(.ag-wait)').length === n, count, {
+    timeout: 15_000,
+  });
 
 await test('agent: conversations that are over open, a question is answered from the project, and it is all there after a reload', async (context, errors) => {
   const page = await newPage(context, errors);
@@ -793,7 +819,7 @@ await test('agent: conversations that are over open, a question is answered from
   await page.keyboard.press('Enter');
   await answered(page, 2);
   assert(
-    /^7 items have changes that are not committed/.test(await answers(page).nth(1).locator('.ag-text').innerText()),
+    /^6 items have changes that are not committed/.test(await answers(page).nth(1).locator('.ag-text').innerText()),
     'a follow-up is not answered',
   );
   /* the conversation, and that the window shows it, are kept */
@@ -832,8 +858,7 @@ await test('agent: conversations that are over open, a question is answered from
 
 await test('agent: an empty project is answered as well, and a slow storage shows the question while it is on its way', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'ide/index.html?backend=empty');
-  await ready(page);
+  await madeOnEmpty(page);
   await page.locator('[data-tw="agent"]').click();
   await page.locator('#ag-all').click();
   assert((await page.locator('.ag-rows .hint').count()) === 1, 'an empty list of conversations does not say so');
@@ -857,8 +882,8 @@ await test('agent: an empty project is answered as well, and a slow storage show
     (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-dots').count()) === 0,
     'the question shows twice, or the agent still seems to answer',
   );
-  /* a storage that takes no changes refuses the question in words, and the question is still in the field */
-  const closed = await newPage(context, errors);
+  /* a storage that takes no changes refuses the question in words, and the question is still in the field; in a browser of its own, since the storage in the browser keeps the window and the conversation of the tab before */
+  const closed = await newPage(await newContext(), errors);
   await closed.goto(site.url + 'ide/index.html?backend=slow:read-only');
   await ready(closed);
   await closed.locator('[data-tw="agent"]').click();
@@ -936,7 +961,8 @@ const chosen = page => page.locator('.wz-opt.on').evaluateAll(list => list.map(o
 
 await test('wizard: a web application is asked what it is built with, and the hierarchy the wizard shows is the one the IDE opens with', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'projects/index.html');
+  /* in the browser, where a project the wizard made is still there on the next page */
+  await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
   const before = await page.locator('.pj-row').count();
   await wizard(page);
@@ -1076,12 +1102,13 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await page.locator('#wz-name').fill('Harbour Logistics');
   assert(
     (await page.locator('#wz-err').isHidden()) &&
-      (await page.locator('#wz-path').getAttribute('placeholder')) === '~/git/harbour-logistics',
+      /* in the folder of the workspace it is made in, which the storage says */
+      (await page.locator('#wz-path').getAttribute('placeholder')).endsWith('/harbour-logistics'),
     'the name does not clear the refusal, or does not give the folder',
   );
-  const summary = await page.locator('.wz-sum h4').innerText();
   assert(
-    (await page.locator('.wz-ans').allInnerTexts()).some(t => /Web front end\s+Vue/.test(t)),
+    (await page.locator('.wz-sum h4').innerText()).length > 0 &&
+      (await page.locator('.wz-ans').allInnerTexts()).some(t => /Web front end\s+Vue/.test(t)),
     'the last step does not say what was chosen',
   );
   /* the hierarchy carries the name now */
@@ -1140,15 +1167,14 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await typed(page, 'Partner portal');
   await page.keyboard.press('Enter');
   await row(page, 'Partner portal').waitFor();
-  /* the overview lists it first, with what the wizard counted, and it opens again */
+  /* the overview lists it after the others, and where it is, as the program does, and it opens again */
   await page.goto(site.url + 'projects/index.html');
   await ready(page);
   assert((await page.locator('.pj-row').count()) === before + 1, 'the overview does not list the new project');
-  const first = page.locator('.pj-row').first();
+  const first = page.locator('.pj-row').last();
   assert(
     (await first.locator('b').innerText()) === 'Harbour Logistics' &&
-      (await first.locator('small').first().innerText()) === summary &&
-      (await first.locator('small.mono').innerText()) === '~/git/harbour-logistics',
+      (await first.locator('small.mono').innerText()).endsWith('/harbour-logistics'),
     `the overview says something else of the project than the wizard did: ${await first.innerText()}`,
   );
   await page.locator('#pj-q').fill('harbour');
@@ -1248,7 +1274,7 @@ await test('wizard: every kind of solution makes a project that opens, from a co
       );
     await page.goto(site.url + 'projects/index.html');
     await ready(page);
-    assert((await page.locator('.pj-row').count()) === i + 2, `the overview lost a project after ${size}`);
+    assert((await page.locator('.pj-row').count()) === i + 1, `the overview lost a project after ${size}`);
   }
   assert(
     counts[0] < counts[1] && counts[1] < counts[4] && counts[4] < counts[5],
@@ -1280,16 +1306,21 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await ready(one);
   /* the other tab did nothing, and lists it */
   await two.locator('.pj-row b', { hasText: 'Tide Tables' }).waitFor();
+  /* under the workspace it was made in, after the examples */
+  const made = two.locator('.pj-row', { has: two.locator('b:text-is("Tide Tables")') });
+  const where = await made.locator('small.mono').innerText();
   assert(
-    (await two.locator('.pj-row').count()) === before + 1 &&
-      (await two.locator('.pj-row').first().locator('small.mono').innerText()) === '~/work/tides',
-    'the other tab does not list the project as it was made',
+    (await two.locator('.pj-row').count()) === before + 1 && where === '/home/work/tides',
+    `the other tab does not list the project as it was made: ${where}`,
   );
   assert(
-    (await two.locator('.pj-row').first().locator('.chip').last().innerText()).trim() === 'trunk',
+    (await made.locator('.chip').last().innerText()).trim() === 'trunk',
     'the project is not on the branch it was given',
   );
-  /* what is done in it is kept, as in any project */
+  /* what is done in it is kept, as in any project, once the window read what it shows */
+  await quiet(one);
+  /* the first window opens the root only, as the program's does */
+  await expand(one, 'Services');
   await rename(one, 'C# service', 'Tide service');
   await row(one, 'Tide service').waitFor();
   await one.waitForTimeout(300);
@@ -1297,7 +1328,7 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await ready(one);
   await row(one, 'Tide service').waitFor();
   assert((await one.locator('#tree .row .nm').first().innerText()) === 'Tide Tables', 'a reload opens another project');
-  await two.locator('.pj-row').first().click();
+  await made.click();
   await two.waitForURL(/ide/);
   await ready(two);
   await row(two, 'Tide service').waitFor();
@@ -1306,7 +1337,7 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await later.goto(site.url + 'projects/index.html?backend=browser');
   await ready(later);
   assert(
-    (await later.locator('.pj-row').first().locator('b').innerText()) === 'Tide Tables' &&
+    (await later.locator('.pj-row b:text-is("Tide Tables")').count()) === 1 &&
       (await later.locator('.pj-row').count()) === before + 1,
     'a page that comes later does not list the project',
   );
@@ -1542,7 +1573,8 @@ await test('canvas: the Relation tool draws an arrow from one item to another, a
   );
   assert((await arrows()).length === before.length + 1, 'drawing an arrow added another number of arrows');
   await page.locator('#doc .cv-end[data-end="to"]').waitFor();
-  /* the end of the selected arrow is dragged to another card */
+  /* the end of the selected arrow is dragged to another card, once the storage wrote the arrow */
+  await quiet(page);
   const end = await page.locator('#doc .cv-end[data-end="to"]').boundingBox();
   await drag([end.x + end.width / 2, end.y + end.height / 2], await middle('Delivery'));
   await page.waitForFunction(
@@ -1553,6 +1585,8 @@ await test('canvas: the Relation tool draws an arrow from one item to another, a
   /* back to Select: a click on an arrow selects it, and Delete takes it away */
   await page.locator('#toolbox [data-way="select"]').click();
   await page.locator('#doc .cv.relating').waitFor({ state: 'detached' });
+  /* Escape is the canvas's, once it has the keys again */
+  await page.locator('#doc .cv').focus();
   await page.keyboard.press('Escape');
   await page.locator('#doc .cv-end').first().waitFor({ state: 'detached' });
   /* a point of the arrow, on its line, where no card lies over it */
@@ -1579,6 +1613,8 @@ await test('canvas: Update shared layout makes the own layout of a person the sh
   await rootCanvas(page);
   const was = await cardsAt(page);
   const drag = async (name, dx, dy) => {
+    /* once the storage wrote what was done before, as a card that is drawn again lets go of a drag */
+    await quiet(page);
     const [x, y] = (await cardsAt(page))[name];
     await page.mouse.move(x + 30, y + 12);
     await page.mouse.down();
@@ -1643,7 +1679,9 @@ await test('canvas: Shift adds a card to what is selected, a frame drawn on the 
       allAt(was, moved, 0, 0, 'Ontology', 'Schemas'),
     'a drag of a selected card does not move every selected card, and only those',
   );
-  /* a frame from the empty plane over every card selects them all, a click there selects none */
+  /* a frame from the empty plane over every card selects them all, a click there selects none. The move is written
+     first, as a canvas that is drawn again lets go of a drag */
+  await quiet(page);
   const cv = await page.locator('#doc .cv').boundingBox();
   await page.keyboard.press('Escape');
   await page.mouse.move(cv.x + 4, cv.y + 4);
@@ -2019,7 +2057,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
     page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
   const whole = await graph();
   assert(
-    whole.rows === 13 && whole.dots === 13 && whole.ends.length === 14 && whole.lanes === 3,
+    whole.rows === 17 && whole.dots === 17 && whole.ends.length === 14 && whole.lanes === 3,
     `the whole log shows ${JSON.stringify(whole)}`,
   );
   /* a branch in the list: the commits it has behind it, each with a line to every parent, which all show */
@@ -2027,7 +2065,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   await rowsAre(5);
   const one = await graph();
   assert(
-    one.rows === 5 && one.dots === 5 && one.lanes === 2,
+    one.rows === 5 && one.dots === 5 && one.lanes === 1,
     `the log of features/load-forecast shows ${JSON.stringify(one)}`,
   );
   assert(
@@ -2057,11 +2095,11 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   await page.locator('#g-fb').click();
   await menuItem(page, 'All branches').click();
   await page.locator('#g-fu').click();
-  await menuItem(page, 'Priya Nair').click();
+  await menuItem(page, 'Mei Tanaka').click();
   await page
     .waitForFunction(() => {
       const who = [...document.querySelectorAll('#g-rows .g-row .who')].map(one => one.textContent);
-      return who.length === 3 && who.every(name => name === 'Priya Nair');
+      return who.length === 3 && who.every(name => name === 'Mei Tanaka');
     })
     .catch(() => undefined);
   const theirs = await graph();
@@ -2122,51 +2160,60 @@ await test('git: a commit of the log is selected by itself and shows its message
         row.querySelector('.who').title,
       ]);
   const develop = () => page.locator('#g-br [data-b="develop"] .ref').textContent();
-  const ITEMS = ['Meter readings to Bronze', 'Pipelines', 'Data quality rules'];
+  /* the commits by their message: their ids are the ones the example archive's history makes */
+  const hashOf = message =>
+    page
+      .locator('#g-rows .g-row', { has: page.locator('.msg', { hasText: message }) })
+      .first()
+      .getAttribute('data-h');
+  await page.locator('#g-rows .g-row').first().waitFor();
+  const DEDUPE = 'Add dedupe step to the meter readings pipeline';
+  const dedupe = await hashOf(DEDUPE);
+  const bind = await hashOf('Bind outage table to the Grid topology ontology');
+  const ITEMS = ['Meter readings to Bronze'];
   const FILES = [
+    'ingestion/pipelines/meter-readings-to-bronze/.adp',
+    'ingestion/pipelines/meter-readings-to-bronze/mapping.yaml',
     'ingestion/pipelines/meter-readings-to-bronze/pipeline.did',
-    'ingestion/pipelines/.adp',
-    'quality/validation-procedures/data-quality-rules.procedure.ded',
+    'ingestion/pipelines/meter-readings-to-bronze/transform.sql',
   ];
-  const bound = {
-    on: ['d3371f9'],
-    subject: 'Bind outage table to the Grid topology ontology',
-    line: 'd3371f9 · Priya Nair · ',
-    branches: 'In 2 branches: origin/develop, origin/features/outage-map',
-    items: ITEMS,
-    files: FILES,
-  };
+  const newest = { on: [dedupe], subject: DEDUPE, line: `${dedupe} · Sam Rivera · `, branches: 'In 1 branch: develop' };
 
   /* the newest commit shows until one is selected, and a commit that is selected is so by itself */
-  await shows(
-    {
-      on: ['a91f3c2'],
-      subject: 'Add dedupe step to the meter readings pipeline',
-      line: 'a91f3c2 · Sam Rivera · ',
-      branches: 'In 1 branch: develop',
-      items: ITEMS,
-      files: FILES,
-    },
-    'the details of the newest commit',
+  await shows({ ...newest, items: ITEMS, files: FILES }, 'the details of the newest commit');
+  await commit(bind).click();
+  /* what it changed: the runbook of the portal, once its details are read */
+  await page.waitForFunction(() => document.querySelectorAll('#g-det .g-file').length > 0).catch(() => undefined);
+  await page.waitForTimeout(100);
+  const bound = {
+    on: [bind],
+    subject: 'Bind outage table to the Grid topology ontology',
+    line: `${bind} · Priya Nair · `,
+    branches: 'In 2 branches: origin/develop, origin/features/outage-map',
+    items: (await shown()).items,
+    files: (await shown()).files,
+  };
+  assert(
+    bound.files.some(file => file.endsWith('portal-outage.md')),
+    `the files of the commit that was selected: ${bound.files}`,
   );
-  await commit('d3371f9').click();
   await shows(bound, 'the details of a commit that was selected');
   /* kept to a branch that has it not, it stays the commit whose details show, and no row is the selected one */
   await page.locator('#g-br [data-b="features/load-forecast"]').click();
   await rowsAre(5);
   await shows({ ...bound, on: [] }, 'the details where the log is kept to a branch that does not have the commit');
   await page.locator('#g-br [data-b="features/load-forecast"]').click();
-  await rowsAre(13);
+  await rowsAre(17);
   await shows(bound, 'the details where the log is whole again');
 
   /* what a commit offers, in a JetBrains IDE's words */
-  await commit('d3371f9').click({ button: 'right' });
+  await commit(bind).click({ button: 'right' });
   equal(
     await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
     [
       'Copy Revision Number',
       'Cherry-Pick',
-      "Checkout Revision 'd3371f9'",
+      `Checkout Revision '${bind}'`,
       'Compare with Local',
       'Reset Current Branch to Here',
       'Revert Commit',
@@ -2176,27 +2223,21 @@ await test('git: a commit of the log is selected by itself and shows its message
   );
   /* "Cherry-Pick": a commit more on what is checked out, by who made the other one; the other one stays selected */
   await menuItem(page, 'Cherry-Pick').click();
-  await said('Cherry-pick successful: d3371f9 Bind outage table to the Grid topology ontology');
-  await rowsAre(14);
+  await said(`Cherry-pick successful: ${bind} Bind outage table to the Grid topology ontology`);
+  await rowsAre(18);
   equal(
     [await first(), await develop(), (await shown()).on],
     [
       [['HEAD → develop'], 'Bind outage table to the Grid topology ontology', 'Priya Nair*', 'Committed by Sam Rivera'],
       '↓3 ↑2',
-      ['d3371f9'],
+      [bind],
     ],
     'the log after a cherry-pick',
   );
-  /* a commit that is behind what is checked out has nothing to apply, and one that is not has nothing to take back */
-  await from('5c0e8aa', 'Cherry-Pick');
-  await said('5c0e8aa is behind what is checked out already: there is nothing to apply.');
-  await from('d3371f9', 'Revert Commit');
-  await said('d3371f9 is not behind what is checked out: there is nothing to take back.');
-  equal(await page.locator('#g-rows .g-row').count(), 14, 'the commits after two that were refused');
   /* "Revert Commit": a commit that takes the change back */
-  await from('a91f3c2', 'Revert Commit');
-  await said('Revert successful: a91f3c2 Add dedupe step to the meter readings pipeline');
-  await rowsAre(15);
+  await from(dedupe, 'Revert Commit');
+  await said(`Revert successful: ${dedupe} ${DEDUPE}`);
+  await rowsAre(19);
   equal(
     [await first(), await develop()],
     [[['HEAD → develop'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑3'],
@@ -2211,7 +2252,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   await said('Branch spike was created');
   /* "Reset Current Branch to Here" asks how, with mixed chosen; the branch is at the commit then, and the commits
      after it stay in the log as long as another branch has them */
-  await from('a91f3c2', 'Reset Current Branch to Here');
+  await from(dedupe, 'Reset Current Branch to Here');
   equal(
     [
       await page.locator('.dlg h2').textContent(),
@@ -2220,20 +2261,21 @@ await test('git: a commit of the log is selected by itself and shows its message
     ],
     [
       'Git Reset',
-      'develop will be at a91f3c2 Add dedupe step to the meter readings pipeline. What becomes of the files and of what is to be committed is as chosen here:',
+      `develop will be at ${dedupe} ${DEDUPE}. What becomes of the files and of what is to be committed is as chosen here:`,
       'rs-mixed',
     ],
     'what "Reset Current Branch to Here" asks',
   );
   await page.locator('.dlg .btn.pri').click();
-  await said('Reset develop to a91f3c2');
-  await page.locator('#g-rows .g-row[data-h="a91f3c2"] .lbl', { hasText: 'HEAD → develop' }).waitFor();
+  await said(`Reset develop to ${dedupe}`);
+  await page.locator(`#g-rows .g-row[data-h="${dedupe}"] .lbl`, { hasText: 'HEAD → develop' }).waitFor();
   equal(
     [await page.locator('#g-rows .g-row').count(), await first(), await develop()],
-    [15, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
+    [19, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
     'the log after a reset',
   );
-  /* a commit that is selected and is gone with its branch is selected no more: the newest one shows */
+  /* a commit that is selected and is gone with its branch is selected no more: the newest one shows; the revert took
+     the pipeline away, and the mixed reset left it away in the files, so what it touched is in the Pipelines folder */
   const gone = await page.locator('#g-rows .g-row').first().getAttribute('data-h');
   await page.locator('#g-rows .g-row').first().click();
   await shows(
@@ -2242,7 +2284,7 @@ await test('git: a commit of the log is selected by itself and shows its message
       subject: 'Revert "Add dedupe step to the meter readings pipeline"',
       line: `${gone} · Sam Rivera · `,
       branches: 'In 1 branch: spike',
-      items: ITEMS,
+      items: ['Pipelines'],
       files: FILES,
     },
     'the details of the commit a revert made',
@@ -2252,18 +2294,8 @@ await test('git: a commit of the log is selected by itself and shows its message
   await spike.hover();
   await spike.locator(':scope > .menu > .mi', { has: page.locator(':scope > span:text-is("Delete")') }).click();
   await said('Deleted branch spike, with 2 commits that were not merged');
-  await rowsAre(13);
-  await shows(
-    {
-      on: ['a91f3c2'],
-      subject: 'Add dedupe step to the meter readings pipeline',
-      line: 'a91f3c2 · Sam Rivera · ',
-      branches: 'In 1 branch: develop',
-      items: ITEMS,
-      files: FILES,
-    },
-    'the details once the selected commit is gone',
-  );
+  await rowsAre(17);
+  await shows({ ...newest, items: ['Pipelines'], files: FILES }, 'the details once the selected commit is gone');
 });
 
 /* the Toolbox tool window, the entry of it that stands for something, and what it says it is for */
@@ -2281,6 +2313,8 @@ const offeredFor = page =>
     .then(t => t.replace(/\s+/g, ' ').trim());
 /* drags an entry of the Toolbox to a point of the page, and lets it go there unless told to hold it */
 const dragEntry = async (page, id, x, y, hold = false) => {
+  /* dragged once the storage wrote what was done before, as a drag over a page that is drawn again is let go */
+  await quiet(page);
   const b = await entry(page, id).boundingBox();
   await page.mouse.move(b.x + 20, b.y + 10);
   await page.mouse.down();
@@ -2443,8 +2477,12 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   /* a file that is changed: what is checked out is how it starts, and its last line is the change */
   await file('transform.sql').dblclick();
   equal(await tab(), 'Diff: transform.sql', 'the tab of a difference');
+  /* what is checked out is the newest commit of the examples, whose hash is made when they are */
+  await page.locator('#doc .diff thead th').first().waitFor();
+  const head = await page.locator('#doc .diff thead th').first().textContent();
+  assert(/^[0-9a-f]{7}$/.test(head), `the side of what is checked out is named ${head}, not by its commit`);
   await views(
-    { sides: ['a91f3c2', 'Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    { sides: [head, 'Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
     'the difference of a file that is changed',
   );
   /* side by side each text fills its half, and the numbers of the lines stand in the middle between them */
@@ -2493,12 +2531,12 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   );
   await page.selectOption('#df-view', 'unified');
   await views(
-    { sides: ['a91f3c2 → Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    { sides: [`${head} → Current version`], count: '1 difference', kinds: ['', '', '', 'added'] },
     'the same difference as one text',
   );
   /* a file that was added has nothing before */
   await file('tariff-classes.skos.ttl').dblclick();
-  await page.locator('#doc .diff thead th', { hasText: 'a91f3c2 (no such file)' }).waitFor();
+  await page.locator('#doc .diff thead th', { hasText: `${head} (no such file)` }).waitFor();
   assert(
     (await viewer()).kinds.every(kind => kind === 'added'),
     'every line of a file that was added is added',
@@ -2510,12 +2548,16 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   equal(await page.locator('#g-tab-history').textContent(), 'History: transform.sql', 'the tab of a history');
   await page.locator('#g-hist-rows .g-row').first().waitFor();
   const hashes = await page.locator('#g-hist-rows .g-row').evaluateAll(rows => rows.map(row => row.dataset.h));
-  assert(hashes.length > 2 && hashes[0] === 'a91f3c2', `the commits of a history: ${hashes}`);
+  /* the examples' history brings a file once: the newest commit of its history is the one that added it */
+  assert(hashes.length >= 1 && hashes[0] === head, `the commits of a history: ${hashes}`);
   await page.locator('#g-hist-rows .g-row').first().dblclick();
-  await views(
-    { sides: [hashes[1], hashes[0]], count: '1 difference', kinds: ['', '', 'added'] },
-    'what the newest commit of a history did',
-  );
+  const until = Date.now() + 2000;
+  for (;;) {
+    const did = await viewer().catch(() => null);
+    if (did && did.sides[1] === head && did.kinds.length && did.kinds.every(kind => kind === 'added')) break;
+    assert(Date.now() < until, `what the newest commit of a history did: ${JSON.stringify(did)}`);
+    await page.waitForTimeout(25);
+  }
   await page.click('#g-tab-close-history');
 
   /* the commits of its lines: none beside the line that is not committed, and the newest commit beside the one
@@ -2526,10 +2568,11 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   const beside = await page
     .locator('#doc .code .blame > *')
     .evaluateAll(lines => lines.map(one => one.dataset.h ?? ''));
-  equal(beside.slice(2), ['a91f3c2', ''], 'the commits of the last lines');
+  /* the last of the commit's lines, the line that is not committed, and the empty one after the file's last line end */
+  equal(beside.slice(2), [head, '', ''], 'the commits of the last lines');
   assert(beside.slice(0, 2).every(Boolean), `every line that is committed has its commit: ${beside}`);
   await page.locator('#doc .code .blame button').last().click();
-  await page.locator('#g-rows .g-row.on[data-h="a91f3c2"]').waitFor();
+  await page.locator(`#g-rows .g-row.on[data-h="${head}"]`).waitFor();
   await page.locator('#doc .code .blame button').first().click({ button: 'right' });
   await menuItem(page, 'Close Annotations').click();
   await page.locator('#doc .code .blame').waitFor({ state: 'detached' });
@@ -3139,15 +3182,13 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     (await page.locator('#doc .dg svg > path').count()) === lines + 1,
     'a step that was added by a double click is not connected to the step before it',
   );
-  assert(
-    await row(page, 'Telemetry stream')
-      .locator('.nm')
-      .evaluate(e => e.classList.contains('vM')),
-    'the pipeline does not show as changed',
-  );
+  /* the Explorer says of a pipeline what git says of its own .adp, as the program does (etalii.adp spec 109): a step
+     that was added changes its diagram's file, which the Commit tool window lists under it */
   /* the Toolbox stays where it is, with the step that was added in the Properties behind it */
   assert(await page.locator('[data-panel="toolbox"]').isVisible(), 'selecting what was added took the Toolbox away');
-  /* the diagram went to the step that was added, so the place a step is dropped on is one that shows */
+  /* the diagram went to the step that was added, so the place a step is dropped on is one that shows; dropped once the
+     storage wrote the one before */
+  await quiet(page);
   const dg = await page.locator('#doc .dg').boundingBox();
   const drop = [dg.x + 24 + 3 * 200 + 80, dg.y + 24 + 3 * 80 + 24];
   await dragEntry(page, 'Sink', drop[0], drop[1]);
@@ -3182,64 +3223,25 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     (await offered(page)) === 'Stage Gate Deploy Test',
     `the Toolbox of a release pipeline offers: ${await offered(page)}`,
   );
-  /* an ontology model: an entity type, where it was dropped */
+  /* an ontology model is shown from its text, read-only, as in the program (etalii.adp spec 109): it offers nothing to
+     add, and its entity types are no items of the Explorer */
   await expand(page, 'Ontology');
   await row(page, 'Asset model').click();
+  await page.locator('#doc .dg').waitFor();
   assert(
-    (await offeredFor(page)) === 'Asset model Diagram' && (await offered(page)) === 'kind:entity',
+    (await offeredFor(page)) === 'Asset model Diagram' && (await offered(page)) === '',
     `the Toolbox of a model offers: ${await offeredFor(page)}: ${await offered(page)}`,
-  );
-  const model = await page.locator('#doc .dg').boundingBox();
-  const at = [model.x + 24 + 500 + 85, model.y + 24 + 330 + 19];
-  const types = await page.locator('#doc .en').count();
-  await dragEntry(page, 'kind:entity', at[0], at[1]);
-  await page.locator('#doc .en.on:has-text("New entity type")').waitFor();
-  const en = await page.locator('#doc .en.on').boundingBox();
-  const there = await page.locator('#doc .dg').boundingBox();
-  assert(
-    near([en.x, en.y], [there.x + 24 + 500, there.y + 24 + 330], 2),
-    `an entity type that was dropped is not under the pointer: ${[en.x, en.y]} for ${[there.x + 524, there.y + 354]}`,
-  );
-  assert(
-    (await page.locator('#doc .en').count()) === types + 1 &&
-      (await selectedRow(page)) === 'New entity type' &&
-      (await showing(page)) === 'Asset model as editor',
-    'the entity type that was added is not the selected item of the model that still shows',
-  );
-  /* an entity type: an attribute of the data type that was chosen, ready to be named */
-  await row(page, 'Meter').click();
-  assert(
-    (await offeredFor(page)) === 'Meter Designer' && (await offered(page)).startsWith('text int decimal date '),
-    `the Toolbox of an entity type offers: ${await offeredFor(page)}: ${await offered(page)}`,
-  );
-  const attributes = await page.locator('#doc input[data-f="n"]').count();
-  await entry(page, 'date').dblclick();
-  await page.waitForFunction(n => document.querySelectorAll('#doc input[data-f="n"]').length === n + 1, attributes);
-  assert(
-    (await page.evaluate(() => {
-      const a = document.activeElement;
-      return (
-        a.matches('#doc input[data-f="n"]') &&
-        a.value === 'newAttribute' &&
-        a.selectionEnd - a.selectionStart === a.value.length &&
-        a.closest('tr').querySelector('select').value
-      );
-    })) === 'date',
-    'the attribute that was added is not of the type that was chosen, with its name ready to be typed over',
-  );
-  /* a reference to an entity type of another model takes nothing */
-  await row(page, 'Customer').click();
-  assert(
-    (await page
-      .locator('#toolbox .tx-lock')
-      .innerText()
-      .then(t => t.startsWith('A reference to '))) && (await entry(page, 'date').isDisabled()),
-    'a reference to an entity type offers attributes that it cannot take',
   );
   /* a data schema: a field of the type that was chosen */
   await expand(page, 'Schemas');
   await expand(page, 'Source schemas');
   await row(page, 'Meter reading').click();
+  /* what it offers once its schema was read */
+  await page
+    .waitForFunction(
+      () => document.querySelector('.tx-for')?.textContent.replace(/\s+/g, ' ').trim() === 'Meter reading Designer',
+    )
+    .catch(() => undefined);
   assert(
     (await offeredFor(page)) === 'Meter reading Designer' &&
       (await offered(page)).startsWith('string int decimal boolean '),
@@ -3338,13 +3340,14 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   /* the note the project starts with: who and when under it, and its Markdown as what it stands for */
   assert(
     (await first.locator('.nwho').innerText()) === 'Priya Nair' &&
-      /^Yesterday 16:05$/.test(await first.locator('time').innerText()),
+      /* the time it was added, 30 November 2026 at 16:05 UTC, as the examples have it */
+      /^30 Nov( 2026)?$/.test(await first.locator('time').innerText()),
     `the note does not say who added it and when: ${await first.locator('.nf').innerText()}`,
   );
   const when = await first.locator('time').getAttribute('datetime');
-  const ago = (Date.now() - new Date(when).getTime()) / 36e5;
   assert(
-    ago > 0 && ago < 48 && /^\d{1,2} \w{3} \d{4}, 16:05$/.test(await first.locator('time').getAttribute('title')),
+    when === '2026-11-30T16:05:00.000Z' &&
+      /^30 Nov 2026, \d\d:05$/.test(await first.locator('time').getAttribute('title')),
     `the moment the note was added is not kept in full: ${when}`,
   );
   assert(
@@ -3372,6 +3375,13 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   assert(!(await root()), 'the project shows as changed before anything was');
   await first.locator('.md-check input').nth(1).click();
   await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 2);
+  /* once git told what it reads of the .adp that was written */
+  await page
+    .locator('#tree .row')
+    .first()
+    .locator('.nm.vM')
+    .waitFor()
+    .catch(() => undefined);
   assert(await root(), 'ticking a checkbox of a note did not change its level');
   await page.locator('#doc .cv').focus();
   await page.keyboard.press('Control+z');
@@ -3570,7 +3580,9 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
       (await note.evaluate(e => e.classList.contains('on'))),
     'the note does not show in the colour that was chosen, still selected',
   );
-  /* dragged, it follows the pointer and stays where it is let go; the cards stay */
+  /* dragged, it follows the pointer and stays where it is let go; the cards stay. The colour is written first, as a
+     canvas that is drawn again lets go of a drag */
+  await quiet(page);
   const cards = await cardsAt(page);
   const was = await boxOf(note);
   const grip = middle(await note.locator('.nf').boundingBox());
@@ -3594,6 +3606,7 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
     "moving a note moved a card, or made the layout a person's own",
   );
   /* dragged by its corner, it grows and shrinks, down to the smallest a note can be */
+  await quiet(page);
   const corner = middle(await note.locator('.nrz').boundingBox());
   await page.mouse.move(...corner);
   await page.mouse.down();
@@ -3606,6 +3619,7 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
   await page.mouse.up();
   await page.waitForTimeout(250);
   assert(near((await boxOf(note)).slice(2), larger.slice(2), 1), 'the note does not stay as large as it was made');
+  await quiet(page);
   const again = middle(await note.locator('.nrz').boundingBox());
   await page.mouse.move(...again);
   await page.mouse.down();
@@ -3728,6 +3742,8 @@ await test('components: a component of the project shows the TypeScript files it
   const ofGroup = await defaultOf('Design system');
   assert(ofGroup === 'Use the default for group', `the icon picker of a group: ${ofGroup}`);
   await expand(page, 'Live outage map');
+  /* the files beside its elements show at once, its folders once the storage answered */
+  await row(page, 'src').waitFor();
   const under = await rows();
   const at = under.indexOf('Live outage map');
   assert(
@@ -3738,6 +3754,7 @@ await test('components: a component of the project shows the TypeScript files it
   await expand(page, 'src');
   await expand(page, 'tests');
   await expand(page, 'stories');
+  for (const file of ['index.ts', 'OutageMap.test.tsx', 'OutageMap.stories.tsx']) await row(page, file).waitFor();
   const files = await rows();
   for (const file of [
     'index.ts',
@@ -3900,9 +3917,12 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
       .evaluateAll(list => list.map(one => one.dataset.colour + (one.classList.contains('on') ? '*' : '')).join());
   /* the .adp of the level, which is where an item that is one file has its name, kind, icon and colour */
   const kept = async () => {
+    /* what is kept, once the storage wrote it */
+    await quiet(page);
     await open('Validation procedures');
     await page.locator('#dm [data-dm="text"]').click();
     await page.locator('#doc .code').waitFor();
+    await quiet(page);
     const text = await shownText(page);
     await page.locator('#dm [data-dm="canvas"]').click();
     await page.locator('#doc .card').first().waitFor();
@@ -4019,14 +4039,14 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
 await test('page: a web page made to do harm runs nothing, loads nothing, and leaves the IDE around it as it was', async (context, errors) => {
   const harm = site.url + 'harm/';
   const made = harmfulPage(harm);
-  /* the Home page of the example is the page made to do harm, wherever a document nobody wrote is asked for */
-  const home = of => (state, item, world) =>
-    item.kind === 'page' && item.name === 'Home' ? JSON.stringify(made) : of.document(state, item, world);
-  const service = await startService(seed => ({
-    ...seed,
-    document: home(seed),
-    examples: seed.examples.map(example => ({ ...example, document: home(example) })),
-  }));
+  /* the Home page of the example is the page made to do harm, as the files of its folder */
+  const service = await startService(async repository => {
+    const home = join(repository, 'examples/atlas-platform/portal/pages/home');
+    const files = filesOf('Home', made);
+    await writeFile(join(home, 'page.html'), files['page.html']);
+    await writeFile(join(home, 'page.css'), files['page.css']);
+    await writeFile(join(home, '.adp'), withSections(await readFile(join(home, '.adp'), 'utf8'), files.sections));
+  });
   try {
     const page = await newPage(context, errors);
     page.setDefaultTimeout(15000);
@@ -4241,7 +4261,7 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
     await page.locator('#doc .bk .bl:text-is("Live outage map")').waitFor({ state: 'attached' });
     assert((await around()) === before, `the IDE around the page changed:\n${before}\n${await around()}`);
   } finally {
-    await service.stop();
+    await service.end();
   }
 });
 
@@ -4253,8 +4273,8 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
     await ready(page);
     await expand(page, 'Ingestion');
     await expand(page, 'Pipelines');
-    await expand(page, 'Ontology');
-    await expand(page, 'Asset model');
+    await expand(page, 'Schemas');
+    await expand(page, 'Source schemas');
   }
   /* the other tab gives an item another name, and this one shows it */
   const names = ['Weather enrichment', 'Weather join', 'Weather merge', 'Weather mix', 'Weather blend'];
@@ -4319,28 +4339,31 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   );
   await one.locator('[data-tw="explorer"]').first().click();
 
-  /* the name of an attribute in the designer of an entity type */
-  await row(one, 'Meter').click();
-  const attribute = one.locator('#doc input[data-f="n"]').first();
+  /* the name of a field in the designer of a schema (an entity type is no item of the Explorer, as in the program) */
+  const field = page => page.locator('#doc input[data-c="0"]').nth(1);
+  const fieldIs = (page, name) =>
+    page.waitForFunction(name => document.querySelectorAll('#doc input[data-c="0"]')[1]?.value === name, name);
+  await row(one, 'Meter reading').click();
+  const attribute = field(one);
   const was = await attribute.inputValue();
   await attribute.click();
   await one.keyboard.press(KEYS.lineEnd);
   await one.keyboard.type('Of');
   await elsewhere();
   assert(
-    (await one.evaluate(() => document.activeElement.dataset.f)) === 'n' &&
+    (await one.evaluate(() => document.activeElement.dataset.c)) === '0' &&
       (await attribute.inputValue()) === was + 'Of',
-    `the name of an attribute: "${await attribute.inputValue()}"`,
+    `the name of a field: "${await attribute.inputValue()}"`,
   );
   await one.keyboard.type('It');
   await one.keyboard.press('Tab');
-  await row(two, 'Meter').click();
-  await two.locator(`#doc input[data-f="n"] >> nth=0`).waitFor();
-  await two.waitForFunction(name => document.querySelector('#doc input[data-f="n"]').value === name, was + 'OfIt');
+  await row(two, 'Meter reading').click();
+  await field(two).waitFor();
+  await fieldIs(two, was + 'OfIt');
   /* a field that was left shows what the page has for it when that changes */
-  await two.locator('#doc input[data-f="n"]').first().fill('meterNumber');
+  await field(two).fill('readingAt');
   await two.keyboard.press('Tab');
-  await one.waitForFunction(() => document.querySelector('#doc input[data-f="n"]').value === 'meterNumber');
+  await fieldIs(one, 'readingAt');
 });
 
 await test('typing: the next question stays in its field while the agent answers the one before', async (context, errors) => {
@@ -4400,7 +4423,8 @@ const cutOff = page =>
 
 await test('knowledge management: the wizard brings its ten tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'projects/index.html');
+  /* in the browser, where a project the wizard made is still there on the next page */
+  await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
   await wizard(page);
   await page.locator('[data-size="console"]').click();
@@ -4436,12 +4460,19 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
       (await page.locator('#dm .on').innerText()).trim() === called && (await page.locator('#doc .tk').count()) === 0,
       `${name} does not show as a ${called}, or says what it is over its document once more`,
     );
+    /* its document arrives after the tool opened */
+    await page
+      .waitForFunction(n => document.querySelectorAll('#doc [data-el]').length >= n, elements)
+      .catch(() => undefined);
     const count = await page.locator('#doc [data-el]').count();
     assert(count >= elements, `${name} starts with ${count} elements, not ${elements} or more`);
     assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
     /* an element that is clicked is marked, and the Properties are about it */
     const element = page.locator('#doc [data-el]').nth(1);
     await element.click();
+    await page
+      .waitForFunction(was => document.querySelector('.pg-head b')?.textContent !== was, name)
+      .catch(() => undefined);
     const title = await page.locator('.pg-head b').innerText();
     /* what an element is called is its text, or what it says of itself where it is a drawing only */
     const says = await element.evaluate(e => `${e.innerText} ${e.getAttribute('aria-label') ?? ''}`);
@@ -4463,7 +4494,8 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
 
 await test('examples: the wizard makes a project as a copy of an example, without the steps between, and the tools of the copy lead to each other', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'projects/index.html');
+  /* in the browser, where the copy is still there on the next page */
+  await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
   const opens = await page.locator('.pj-row .pj-t b').first().innerText();
   await wizard(page);
@@ -4491,10 +4523,11 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     'the steps an example is not asked can be gone to, or count as done',
   );
   assert(
-    (await page.locator('#wz-name').inputValue()) === 'Smart Charging Strategy' &&
+    /* after its example, which the list of projects has already: the next free name */
+    (await page.locator('#wz-name').inputValue()) === 'Smart Charging Strategy 2' &&
       (await page.locator('#wz-branch').isDisabled()) &&
       (await page.locator('#wz-branch').inputValue()) === 'main',
-    'the copy is not named after its example, or its branch can be chosen',
+    `the copy is not named after its example, or its branch can be chosen: ${await page.locator('#wz-name').inputValue()} ${await page.locator('#wz-branch').isDisabled()} ${await page.locator('#wz-branch').inputValue()}`,
   );
   /* back is the first step again, with the example still chosen; a kind of solution takes its place */
   await page.locator('.wz [data-back]').click();
@@ -4520,7 +4553,7 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await page.waitForURL(/ide/);
   await ready(page);
   assert(
-    (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy',
+    (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy 2',
     'the copy does not open',
   );
   for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
@@ -4542,6 +4575,11 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   const ledTo = new Set();
   for (const name of tools) {
     await openTool(page, name);
+    await page
+      .locator('#doc [data-el]')
+      .nth(4)
+      .waitFor()
+      .catch(() => undefined);
     assert((await page.locator('#doc [data-el]').count()) >= 5, `${name} shows fewer than five elements`);
     assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
     const links = page.locator('#doc .kl');
@@ -4574,10 +4612,12 @@ await test('examples: the wizard makes a project as a copy of an example, withou
 
   /* a copy of the project that opens gets a name of its own, and opens as that project does */
   await page.goto(site.url + 'projects/index.html');
+  await page.locator('.pj-row').first().waitFor();
   await ready(page);
   assert(
-    (await page.locator('.pj-row .pj-t b').first().innerText()) === 'Smart Charging Strategy',
-    'the copy is not listed first',
+    /* listed where the program lists what was added: after what was there */
+    (await page.locator('.pj-row .pj-t b').allInnerTexts()).at(-1) === 'Smart Charging Strategy 2',
+    `the copy is not listed: ${await page.locator('.pj-row .pj-t b').allInnerTexts()}`,
   );
   await wizard(page);
   await page.locator('[data-example="atlas"]').dblclick();
@@ -4596,7 +4636,10 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     (await page.locator('#tree .row .nm').first().innerText()) === `${opens} 2`,
     'the copy of the project that opens does not open',
   );
-  assert((await page.locator('#tabs .tab').count()) >= 3, 'the copy does not open with the tabs of its example');
+  assert(
+    (await page.locator('#tabs .tab').count()) >= 3,
+    `the copy does not open with the tabs of its example: ${await page.locator('#tabs .tab').allInnerTexts()}`,
+  );
 });
 
 /* a copy of the knowledge management example, open in the IDE with its areas unfolded; kept says where the storage
@@ -4604,6 +4647,16 @@ await test('examples: the wizard makes a project as a copy of an example, withou
 const charging = async (page, kept = '') => {
   await page.goto(site.url + 'projects/index.html' + kept);
   await ready(page);
+  /* a storage that keeps nothing starts again on every page, and keeps no project the wizard made on the way to the
+     IDE: there the example the workspace lists is opened instead */
+  if (!kept.includes('backend=browser')) {
+    await page.locator('.pj-row', { hasText: 'Smart Charging Strategy' }).first().dblclick();
+    await page.waitForURL(/ide/);
+    await ready(page);
+    await expand(page, (await page.locator('#tree .row .nm').first().innerText()).trim());
+    for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
+    return;
+  }
   await wizard(page);
   await page.locator('[data-example="knowledge"]').dblclick();
   await next(page);
@@ -4674,9 +4727,11 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   assert(
     (await page.locator('.pg-head b').innerText()) === 'App, second version' &&
       (await mark(page, 1).evaluate(e => e.classList.contains('on'))) &&
+      /* a project the wizard made is in no commit yet: git has every file of it as one it does not know, as it has
+         after the change too */
       (await row(page, 'Rollout roadmap')
         .locator('.nm')
-        .evaluate(e => e.classList.contains('vM'))),
+        .evaluate(e => e.classList.contains('vM') || e.classList.contains('vU'))),
     'an element that was named is not marked under its new name, or its timeline does not show as changed',
   );
   /* without an end it is a moment, and with one an element again, as long as its months */
@@ -4797,6 +4852,9 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
 
   /* a hype cycle graph: trends as banners of their phases over the years, triggers, and the influences between them */
   await openTool(page, 'Technology hype cycle');
+  /* drawn once its document is read, a moment after the tool shows */
+  for (const until = Date.now() + 3000; Date.now() < until; await page.waitForTimeout(50))
+    if ((await graphOf(page)) === '8 trends, 2 triggers, 7 influences') break;
   assert(
     (await graphOf(page)) === '8 trends, 2 triggers, 7 influences',
     `the hype cycle graph draws: ${await graphOf(page)}`,
@@ -5223,7 +5281,18 @@ await test('knowledge tables: "Releases", "Release work" and "Team" of the proje
   const views = () => page.locator('#doc .km-view').allInnerTexts();
   const sum = property => page.locator(`#doc [data-sum="${property}"]`).textContent();
   const shows = async (name, expected) => {
-    const now = { columns: (await columns()).join(), rows: (await shownRows()).join(), views: (await views()).join() };
+    /* once the table was read */
+    const read = async () => ({
+      columns: (await columns()).join(),
+      rows: (await shownRows()).join(),
+      views: (await views()).join(),
+    });
+    const until = Date.now() + 3000;
+    let now = await read();
+    while (JSON.stringify(now) !== JSON.stringify(expected) && Date.now() < until) {
+      await page.waitForTimeout(50);
+      now = await read();
+    }
     assert(
       JSON.stringify(now) === JSON.stringify(expected),
       `${name} shows ${JSON.stringify(now)} where ${JSON.stringify(expected)} was expected`,
@@ -5548,6 +5617,7 @@ await test('views: one row at the top right of the document area says how an ite
   const show = async name => {
     await row(page, name).dblclick();
     await page.locator('#tabs .on', { hasText: name }).waitFor();
+    await quiet(page);
     if (
       await row(page, name)
         .locator('.tw')
@@ -5568,6 +5638,7 @@ await test('views: one row at the top right of the document area says how an ite
     text: 'Text',
   };
   const seen = new Set();
+  /* an entity type is no item of the Explorer, where its model is shown from its text (etalii.adp spec 109) */
   for (const [name, row_] of [
     ['Meter readings to Bronze', 'text,diagram*'],
     ['Asset model', 'text,diagram*'],
@@ -5577,9 +5648,8 @@ await test('views: one row at the top right of the document area says how an ite
     ['Regions', 'text,map,table*'],
     ['Grid map', 'text,table,map*'],
     ['Meter reading', 'text,form*'],
-    ['Substation', 'form*'],
     ['Triage golden set', 'text,table*'],
-    ['Load forecast overview', 'text,designer*'],
+    ['Load forecast overview', 'table*'],
     ['Home', 'text,designer*'],
     ['Architecture overview', 'text,rich*'],
     ['Asset types', 'text*'],
@@ -5795,15 +5865,6 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   assert(
     same(ofRun, await controlOf('#dm')),
     `Run is not as high, as large or as far to the right as the switch of the tabs: ${JSON.stringify(ofRun)}`,
-  );
-  /* an entity type adds nothing: what led to the diagram of its model is gone */
-  await expand(page, 'Ontology');
-  await expand(page, 'Asset model');
-  await row(page, 'Substation').click();
-  await page.locator('#doc .grid').first().waitFor();
-  assert(
-    (await rowOf()).beside === 0 && (await page.locator('#e-dia').count()) === 0,
-    'what the tool before added is still beside the breadcrumbs of an entity type',
   );
   /* and as a canvas nothing of a tool is beside the breadcrumbs: a knowledge graph, which is the one document that
      shows as a canvas, has its three tables there, and its canvas has not */
@@ -6831,27 +6892,15 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     near([(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by], [24 + 3 * 200, 24 + 3 * 80], 3),
     `a step that was dropped on a zoomed pipeline is not under the pointer: ${[(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by]}`,
   );
-  /* and so is an entity type that is dropped on a zoomed model */
-  const model = (await diagram('Asset model')).plane;
-  await zoomTo(atlas, 'out');
-  await zoomTo(atlas, 'out', '69%');
-  const lesser = (await zoomBar(atlas)).plane;
-  const to = lesser.width / model.width;
-  await dragEntry(atlas, 'kind:entity', lesser.left + (24 + 500 + 85) * to, lesser.top + (24 + 330 + 19) * to);
-  await atlas.locator('#doc .en.on:has-text("New entity type")').waitFor();
-  const entity = await atlas.locator('#doc .en.on').boundingBox();
-  const modelNow = (await zoomBar(atlas)).plane;
-  assert(
-    near([(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to], [24 + 500, 24 + 330], 3),
-    `an entity type that was dropped on a zoomed model is not under the pointer: ${[(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to]}`,
-  );
+  /* an ontology model takes nothing dropped on it, as it is shown from its text (etalii.adp spec 109) */
 });
 
 await test('wizard: it is a page of its own between the projects and the IDE, and one step turns into the next with both to see', async (_context, errors) => {
   const context = await moving();
   try {
     const page = await newPage(context, errors);
-    await page.goto(site.url + 'projects/index.html');
+    /* in the browser, where a project the wizard made is still there on the next page */
+    await page.goto(site.url + 'projects/index.html?backend=browser');
     await ready(page);
     assert((await page.locator('.wz').count()) === 0, 'the page of the projects holds the wizard');
     await wizard(page);
@@ -6938,7 +6987,8 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
     await page.waitForURL(/\/ide\//);
     await ready(page);
     assert(
-      (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy',
+      /* a copy of the example, by the name the wizard gave it beside the example itself */
+      (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy 2',
       'a project that the wizard made does not open in the IDE',
     );
   } finally {

@@ -7,7 +7,7 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { dialog, menu, menuAt, toast } from '../common/popups';
-import { connect, visit, visitsClone, type WorkspaceInfo } from '../../storage';
+import { connect, servedInPage, visit, type WorkspaceInfo } from '../../storage';
 import { cloneFolderName, folderIn } from '../../storage/rules';
 import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
 
@@ -78,7 +78,7 @@ async function start(): Promise<void> {
   /* In the showcase a deleted workspace is gone for good: what is lost is named, and the name is typed before Delete
      can be pressed (FR-044); elsewhere the dialog asks as it did. */
   const deleting = async (workspace: WorkspaceInfo): Promise<void> => {
-    if (!visitsClone())
+    if (!servedInPage())
       return dialog('Delete Workspace', h(WorkspaceGoes, { workspace }), 'Delete', () => {
         projects.deleteWorkspace(workspace.id, workspace.repositories > 0).then(renderProjects, said);
       });

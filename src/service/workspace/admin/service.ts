@@ -6,7 +6,7 @@ import { ignored } from '../../../log';
 import { join } from 'node:path';
 import { adminCatalogue } from '../../backends/common/catalogue/admin';
 import { icons } from '../../backends/common/catalogue';
-import { Server } from '../../backends/common/server/core';
+import { Server } from '../../common/core';
 import { serveOn } from '../../backends/common/wire/service';
 import type { Socket } from '../../backends/common/wire/socket';
 import { methodName, Refused } from '../../../storage/backend';
@@ -44,7 +44,7 @@ import { installerOf, installGit, installHint } from '../../../git/program/insta
 import type { SetUp } from './setup';
 import { Sizes, type Size } from './sizes';
 import type { Step } from '../write';
-import type { Call } from '../../backends/common/server/core';
+import type { Call } from '../../common/core';
 
 /* the calls a connection is answered before the administrator signed in over it */
 const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(
@@ -90,6 +90,8 @@ export function makeAdmin(given: {
   watching?: Workspace['watching'];
   /* the user portal, once there is one: its accounts are the users' */
   users?: () => Workspace | undefined;
+  /* the git there is where no program is run, as in the showcase: answered as it is, and never looked for */
+  git?: GitExecutable;
 }): AdminPortal {
   const server = new Server();
   const { setUp } = given;
@@ -135,7 +137,8 @@ export function makeAdmin(given: {
   serveHistory(workspace);
   serveLevels(workspace);
   serveGit(workspace);
-  serveOthers(workspace);
+  /* the data folder opens on its users */
+  serveOthers(workspace, true);
   /* the settings of the host instance, which the user portal reads from the program's settings folder */
   serveHostLayer(server, join(given.folders.settings, HOST_SETTINGS));
   /* Projects: the one there is, read and opened; nothing is added to the list, cloned, made or taken off it */
@@ -468,12 +471,12 @@ export function makeAdmin(given: {
   server.on(
     Admin.method.readGit,
     async (_request, call) => {
-      const git = await executable(await gitNow());
+      const git = await executable(given.git ?? (await gitNow()));
       return accounts.byId(call.connection?.account ?? '') ? git : { ...git, path: '', found: '', version: '' };
     },
     true,
   );
-  server.on(Admin.method.testGit, async request => executable(await lookFor(request.path.trim())), true);
+  server.on(Admin.method.testGit, async request => executable(given.git ?? (await lookFor(request.path.trim()))), true);
   server.on(Admin.method.setGitPath, async request => {
     const git = await setGitPath(given.folders.settings, request.path);
     given.says?.(git.problem ? `Git: ${git.problem}\n` : `Git: ${git.found} ${git.version}\n`);

@@ -1,7 +1,7 @@
 /* The contract: every message of it survives the trip as bytes and as JSON, and every call of it is answered by the
-   backend in the page. */
+   program's service on the examples. */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import {
   create,
   equals,
@@ -10,12 +10,10 @@ import {
   toBinary,
   toJson,
   type DescMessage,
+  type DescMethodUnary,
   type DescService,
 } from '@bufbuild/protobuf';
 import { methodName, Refused } from '../../src/storage/backend';
-import { empty } from '../../src/service/backends/empty/seed';
-import { example } from './example-seed';
-import { makeWorld } from '../../src/service/backends/common/server';
 import * as agent from '../../src/storage/gen/adp/storage/v1/agent_pb';
 import * as catalogue from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import * as common from '../../src/storage/gen/adp/storage/v1/common_pb';
@@ -31,6 +29,7 @@ import * as projects from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import * as solution from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import * as status from '../../src/storage/gen/adp/storage/v1/status_pb';
 import * as workbench from '../../src/storage/gen/adp/storage/v1/workbench_pb';
+import { exampleServer } from './support';
 
 const files = [
   agent,
@@ -90,57 +89,45 @@ test('an empty message of every kind survives both trips', () => {
 });
 
 test('every call is answered, and what it answers with survives both trips', async () => {
-  for (const seed of [example, empty]) {
-    const world = makeWorld({ ...seed, answerMs: 0 });
-    const server = world.server;
-    const listed = fromBinary(
-      projects.ProjectsSnapshotSchema,
-      await server.handle(methodName(projects.Projects.method.read), new Uint8Array(), 'read-projects'),
-    );
-    const projectId = listed.lastOpenedId || listed.projects[0].id;
-    await server.handle(
-      methodName(projects.Projects.method.open),
-      toBinary(projects.Projects.method.open.input, create(projects.Projects.method.open.input, { projectId })),
-      'open',
-    );
-    const told: envelope.Event[] = [];
-    server.watch(event => told.push(event));
-    let answered = 0;
-    for (const service of services)
-      for (const method of service.methods) {
-        /* what a call names is given the project and its root, where it has a field for them; whatever else it needs is
-           left empty, and may be refused for it */
-        const init: Record<string, unknown> = {};
-        for (const field of method.input.fields) {
-          if (field.localName === 'projectId') init.projectId = projectId;
-          if (field.localName === 'itemId' || field.localName === 'parentId' || field.localName === 'ownerId')
-            init[field.localName] = world.project(projectId).kept.solution!.rootId;
-        }
-        try {
-          trips(
-            method.output,
-            await server.handle(
-              methodName(method),
-              toBinary(method.input, create(method.input, init)),
-              `${seed.version}/${methodName(method)}`,
-            ),
-          );
-          answered++;
-        } catch (e) {
-          assert.ok(e instanceof Refused, `${methodName(method)}: ${e instanceof Error ? e.message : String(e)}`);
-        }
+  const server = await exampleServer();
+  after(() => server.close());
+  const { wire } = server.page();
+  const listed = await wire.call(projects.Projects.method.read, {});
+  const projectId = listed.lastOpenedId;
+  await wire.call(projects.Projects.method.open, { projectId });
+  const rootId = (await wire.call(solution.Solution.method.read, { projectId })).rootId;
+  const told: envelope.Event[] = [];
+  wire.watch(event => told.push(event));
+  let answered = 0;
+  for (const service of services)
+    for (const method of service.methods) {
+      /* signing out, and deleting the account, end what the calls after them could say */
+      if (/Identity\/(SignOut|DeleteAccount)$/i.test(methodName(method))) continue;
+      /* what a call names is given the project and its root, where it has a field for them; whatever else it needs is
+         left empty, and may be refused for it */
+      const init: Record<string, unknown> = {};
+      for (const field of method.input.fields) {
+        if (field.localName === 'projectId') init.projectId = projectId;
+        if (field.localName === 'itemId' || field.localName === 'parentId' || field.localName === 'ownerId')
+          init[field.localName] = rootId;
       }
-    assert.ok(answered > 20, 'most calls answer even when asked with next to nothing');
-    assert.ok(told.length > 5);
-    for (const event of told) {
-      trips(envelope.EventSchema, toBinary(envelope.EventSchema, event));
-      const schema =
-        messages.find(m => m.typeName === `adp.storage.v1.${event.store}Changes`) ??
-        messages.find(m => m.typeName === `adp.storage.v1.${event.store}Snapshot`);
-      assert.ok(schema, 'what the ' + event.store + ' store tells is a message of the contract');
-      trips(schema, event.changes);
+      try {
+        const answer = await wire.call(method as DescMethodUnary, init);
+        trips(method.output, toBinary(method.output, answer));
+        answered++;
+      } catch (e) {
+        assert.ok(e instanceof Refused, `${methodName(method)}: ${e instanceof Error ? e.message : String(e)}`);
+      }
     }
-    trips(kept.KeptProjectSchema, world.keep(projectId));
+  assert.ok(answered > 20, `most calls answer even when asked with next to nothing: ${answered}`);
+  assert.ok(told.length > 5);
+  for (const event of told) {
+    trips(envelope.EventSchema, toBinary(envelope.EventSchema, event));
+    const schema =
+      messages.find(m => m.typeName === `adp.storage.v1.${event.store}Changes`) ??
+      messages.find(m => m.typeName === `adp.storage.v1.${event.store}Snapshot`);
+    assert.ok(schema, 'what the ' + event.store + ' store tells is a message of the contract');
+    trips(schema, event.changes);
   }
 });
 

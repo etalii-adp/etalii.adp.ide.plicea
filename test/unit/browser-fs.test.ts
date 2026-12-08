@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import LightningFS from '@isomorphic-git/lightning-fs';
 import git from 'isomorphic-git';
-import { browserFs, normal, type Written } from '../../src/client/clone-worker/fs';
+import { browserFs, normal, type Written } from '../../src/client/worker/fs';
 import { installLocks } from './locks';
 
 installLocks();
@@ -163,4 +163,21 @@ test('isomorphic-git works on it, and what it writes is told too', async () => {
   assert.deepEqual(await git.statusMatrix({ fs: { promises: fs }, dir }), [['notes.md', 1, 1, 1]]);
   assert.ok(seen.has('/repo/.git/refs/heads/develop'));
   assert.ok(seen.has('/repo/.git/index'));
+});
+
+test('it is told while the files are worked on, and once they were left alone for a moment', async () => {
+  const told: boolean[] = [];
+  const fs = browserFs(`test-${made++}`, {
+    db: new (LightningFS as unknown as { MemoryBackend: new () => unknown }).MemoryBackend(),
+    working: now => void told.push(now),
+  }).promises;
+  await fs.mkdir('/a');
+  await fs.writeFile('/a/one.txt', 'one');
+  assert.equal(await fs.readFile('/a/one.txt', 'utf8'), 'one');
+  assert.deepEqual(told, [true], 'worked on, and not left alone between two calls');
+  await new Promise(after => setTimeout(after, 400));
+  assert.deepEqual(told, [true, false]);
+  await assert.rejects(fs.readFile('/a/none.txt'));
+  await new Promise(after => setTimeout(after, 400));
+  assert.deepEqual(told, [true, false, true, false], 'a call that fails is over too');
 });

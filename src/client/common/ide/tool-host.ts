@@ -10,7 +10,7 @@ import { provideHost } from '../tool/host';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
-import { acceptsOf, iconColour, KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import {
   byId,
   byPath,
@@ -96,7 +96,6 @@ export const toolHost: ToolHost = {
   catalogue: {
     kind: name => KINDS[name],
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
-    acceptsOf,
   },
   documents: {
     editor,

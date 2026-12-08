@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 // @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../own-files.mjs';
-import { memoryFs } from '../../src/client/clone-worker/memory-fs';
+import { memoryFs } from '../../src/client/worker/memory-fs';
 import type { RunnerFs } from '../../src/git/browser/file-system';
 import { pack, unpack } from '../../src/service/examples-archive';
 import {
@@ -23,6 +23,7 @@ import {
   REPOSITORY,
   type History,
 } from '../../src/service/examples-history';
+import { exampleCopy, exampleOffers, examplesInArchive, useExamples } from '../../src/service/workspace/examples';
 import { installLocks } from './locks';
 
 process.env.TZ = 'UTC';
@@ -195,4 +196,39 @@ test('an archive that is cut short is refused', async () => {
   const memory = memoryFs() as unknown as RunnerFs;
   await assert.rejects(unpack(first.bytes.subarray(0, first.bytes.length - 1), memory), /cannot be read/);
   await assert.rejects(unpack(new Uint8Array(3), memory), /cannot be read/);
+});
+
+test('the New Project wizard’s examples are the working tree the archive holds', async () => {
+  const read = await examplesInArchive(first.bytes, `${REPOSITORY}/examples`)();
+  assert.deepEqual([...read.keys()].sort(), [...files.keys()].sort());
+  for (const [path, bytes] of files) assert.ok(Buffer.from(bytes).equals(Buffer.from(read.get(path)!)), path);
+  useExamples(examplesInArchive(first.bytes, `${REPOSITORY}/examples`));
+  after(() => useExamples(async () => files));
+  const offers = await exampleOffers();
+  assert.deepEqual(
+    offers.map(offer => [offer.id, offer.name, offer.branch]),
+    [
+      ['atlas', 'Atlas Platform', 'develop'],
+      ['knowledge', 'Smart Charging Strategy', 'main'],
+    ],
+  );
+  assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));
+  /* a copy of an example that links folders beside it holds them, and its links lead to where the copy has them */
+  const atlas = await exampleCopy('atlas', 'Our Platform', 'work');
+  assert.equal(atlas.root, 'our-platform');
+  assert.equal(atlas.branch, 'develop');
+  assert.match(String(atlas.files.get('our-platform/.adp')), /name: "?Our Platform"?/);
+  assert.ok([...atlas.files.keys()].some(path => path.startsWith('components/')));
+  assert.ok(![...atlas.files.keys()].some(path => path.startsWith('smart-charging-strategy/')));
+  const linked = [...atlas.files].filter(
+    ([path, text]) => path.endsWith('/.adp') && typeof text === 'string' && /repository: "?\.\"?/.test(text),
+  );
+  assert.ok(linked.length > 0);
+  for (const [path, text] of linked) assert.match(String(text), /root: "?work\/components\//, path);
+  /* one without such links is the folder itself */
+  const knowledge = await exampleCopy('knowledge', 'Charging', '');
+  assert.equal(knowledge.root, '');
+  assert.ok(knowledge.files.has('.adp'));
+  assert.ok([...knowledge.files.keys()].every(path => !path.startsWith('smart-charging-strategy/')));
+  await assert.rejects(exampleCopy('nothing', 'A name', ''), /not here/);
 });

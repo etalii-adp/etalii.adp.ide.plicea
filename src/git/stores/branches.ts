@@ -1,6 +1,6 @@
 /* Branches: making, checking out, renaming, deleting, merging, rebasing and comparing them, as the program answers it: a part of the git store (context.ts). */
 import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/backends/common/server/core';
+import type { Call } from '../../service/common/core';
 import { ChangeState, Git, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { IN_THE_WAY } from '../../storage/changes';
 import { plural } from '../../storage/text';

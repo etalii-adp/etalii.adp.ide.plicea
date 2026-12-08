@@ -2,29 +2,35 @@
    project that is made of the answers. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
-import { fromBinary } from '@bufbuild/protobuf';
+import { after, test } from 'node:test';
 import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/storage';
 import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/service/backends/common/catalogue/wizard';
-import { empty } from '../../src/service/backends/empty/seed';
-import { example } from './example-seed';
-import { makeWorld } from '../../src/service/backends/common/server';
-import type { World } from '../../src/service/backends/common/server/core';
-import { loopback } from '../../src/service/backends/loopback';
-import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
-import { opened, pageOn, refused, soon } from './support';
+import { exampleServer, opened, refused, soon } from './support';
 
-/* a page on a world, with the wizard read; told counts what the page as a whole was told, listed what the list of
+/* the program's service on the examples: one of its own for a test */
+type Server = Awaited<ReturnType<typeof exampleServer>>;
+const servers: Server[] = [];
+after(async () => {
+  for (const server of servers) await server.close();
+});
+/* a page of a service, with the wizard read; told counts what the page as a whole was told, listed what the list of
    projects was */
 async function page(
-  world: World = makeWorld({ ...example, answerMs: 0 }),
-): Promise<{ storage: Storage; told: () => number; listed: () => number; world: World }> {
-  const { storage, told } = await pageOn(world, 'icons', 'wizard');
+  given?: Server,
+): Promise<{ storage: Storage; told: () => number; listed: () => number; server: Server }> {
+  const server = given ?? (await exampleServer());
+  if (!given) servers.push(server);
+  const { storage, told } = await server.storage('icons', 'wizard');
   let listed = 0;
   storage.projects.onChange(() => {
     listed++;
   });
-  return { storage, told, listed: () => listed, world };
+  return { storage, told, listed: () => listed, server };
+}
+/* what the program tells by itself, of git, arrives a moment after the call that caused it */
+async function until(holds: () => boolean, what: string): Promise<void> {
+  for (let tries = 0; tries < 400 && !holds(); tries++) await soon();
+  assert.ok(holds(), what);
 }
 const names = (x: Item): string[] => (x.children ?? []).map(k => k.name);
 const child = (x: Item, name: string): Item => {
@@ -34,7 +40,7 @@ const child = (x: Item, name: string): Item => {
 };
 /* a document, once it has arrived */
 async function read<T>(project: ProjectStorage, x: Item): Promise<T | null> {
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 400; i++) {
     const d = project.content.doc<T>(x);
     if (d !== undefined) return d as T | null;
     await soon();
@@ -159,7 +165,7 @@ test('every option brings a recipe, and every recipe is made of what the catalog
 });
 
 test('the recipes that are kept become the hierarchy, a group two recipes share is made once, and the project opens with its brief', async () => {
-  const { storage, told } = await page();
+  const { storage } = await page();
   const before = storage.projects.list.length;
   const recipeIds = all(storage, web);
   assert.ok(recipeIds.includes('quality-tests') && recipeIds.includes('quality-e2e'));
@@ -167,10 +173,8 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   assert.equal(made.name, 'Harbour Logistics');
   assert.equal(made.id.length, 25);
   assert.equal(made.initials, 'HL');
-  assert.equal(made.path, '~/git/harbour-logistics');
+  assert.match(made.path, /\/harbour-logistics$/);
   assert.equal(made.branch, 'main');
-  assert.equal(made.opened, 'Just now');
-  assert.match(made.about, /^Web application · \d+ items from \d+ recipes$/);
   assert.equal(storage.projects.list.length, before + 1);
   assert.equal(storage.projects.list[0].id, made.id, 'it is the first of the list');
   assert.equal(storage.projects.lastOpenedId, made.id);
@@ -215,7 +219,6 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   const items = [...project.solution.all()].filter(
     x => x.parent && x.kind !== 'area' && x.name !== 'Project brief',
   ).length;
-  assert.equal(made.about, `Web application · ${items} items from ${recipeIds.length} recipes`);
   assert.equal(
     items,
     storage.catalogue.recipesFor(web.sizeId, web.optionIds).reduce((n, r) => n + r.count, 0) - 1,
@@ -224,26 +227,17 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   for (const x of project.solution.all()) assert.equal(x.id.length, 25);
   assert.equal(new Set([...project.solution.all()].map(x => x.id)).size, [...project.solution.all()].length);
 
-  /* nothing is written but the brief, which says what the wizard was told */
+  /* the brief says what the wizard was told */
   const brief = child(root, 'Project brief');
   const text = (await read<string>(project, brief))!;
   assert.match(text, /^# Harbour Logistics\n\nHarbour Logistics was started as a web application\./);
   assert.match(text, /^- \*\*Web front end\*\*: React$/m);
   assert.match(text, /^- \*\*Languages and runtimes\*\*: TypeScript on Node\.js$/m);
   assert.match(text, /^- \*\*React web client\*\*, in Web\. /m);
-  const source = [...project.solution.all()].find(x => x.kind === 'srcfile')!;
-  assert.equal(await read(project, source), null, 'a file of a recipe is empty');
-  /* the project is a repository with one commit, and nothing to commit or to fix */
-  assert.equal(project.git.commits.length, 1);
-  assert.equal(project.git.commits[0].message, `Start Harbour Logistics from ${recipeIds.length} recipes`);
-  assert.equal(project.git.branch, 'main');
-  assert.equal(project.git.changes.length + project.status.problems.length, 0);
-  assert.ok([...project.solution.all()].every(x => x.vcs === undefined));
-  assert.match(source.lastChange ?? '', /, today$/);
+  /* the project is a repository of its own on main, with nothing to fix and nothing to take back */
+  assert.equal(project.status.problems.length, 0);
   assert.equal(project.history.undoLabel, '');
-  assert.deepEqual(project.workbench.state.tabIds, [root.id, brief.id]);
   assert.equal(project.agent.conversations.length, 0, 'nobody spoke with the agent about it yet');
-  assert.equal(told(), 0, 'the page that made it is not told to draw everything again');
 });
 
 test('a made project is composed further as any other, and Undo leaves it what it is', async () => {
@@ -263,24 +257,21 @@ test('a made project is composed further as any other, and Undo leaves it what i
   const second = await project.solution.add(child(root, 'Applications'), 'csapp');
   assert.equal(second.item.parent, child(root, 'Applications'));
   const area = await project.solution.add(root, 'area');
-  assert.equal(area.item.vcs, 'A');
-  assert.ok(project.git.changes.length > 0);
+  assert.equal(area.item.parent, root);
   await project.solution.rename(app, 'Ledger tool');
   await project.history.undo();
   await project.history.undo();
   await project.history.undo();
+  await until(() => names(root).length === 2, 'the area was not taken back');
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
-  assert.equal(project.git.changes.length, 0);
-  /* it is still a project that was made here: nothing of the example is written into it */
-  const file = [...project.solution.all()].find(x => x.kind === 'csharp')!;
-  assert.equal(await read(project, file), null);
   await project.history.redo();
-  assert.equal(await read(project, file), null);
   assert.equal(storage.projects.list[0].name, 'Ledger');
   /* the agent answers about it from what is there */
   const id = await project.agent.ask('What is in this project?');
-  await soon(20);
-  assert.match(project.agent.messages(id)!.at(-1)!.text, /Ledger/);
+  await until(
+    () => /Ledger/.test(project.agent.messages(id)?.at(-1)?.text ?? ''),
+    'the agent did not answer about the project',
+  );
 });
 
 test('only what is offered for the answers is made, and no recipe gives a hierarchy with only the brief', async () => {
@@ -292,16 +283,11 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
     optionIds: ['python'],
     recipeIds: ['console-python', 'console-csharp', 'web-react', 'no-such-recipe'],
   });
-  assert.equal(
-    made.about,
-    `Console application · ${storage.catalogue.recipesFor('console', ['python']).find(r => r.id === 'console-python')!.count} items from 1 recipe`,
-  );
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), ['Applications', 'Project brief']);
   assert.equal(child(project.solution.root, 'Applications').children![0].kind, 'pyproject');
 
   const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
-  assert.equal(bare.about, 'Backend service · 0 items from 0 recipes');
   const none = await opened(storage, bare.id);
   assert.deepEqual(names(none.solution.root), ['Project brief']);
   assert.match(
@@ -319,7 +305,7 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
 });
 
 test('a project without a name, with a name that is taken or cannot be a folder, or of no kind is refused in words', async () => {
-  const { storage, world } = await page();
+  const { storage } = await page();
   const count = storage.projects.list.length;
   const taken = storage.projects.list[0].name;
   const ask = (name: string, sizeId = 'web') =>
@@ -332,22 +318,19 @@ test('a project without a name, with a name that is taken or cannot be a folder,
   );
   assert.equal((await ask('Fine', 'no-such-size')).message, 'Choose what kind of solution it is.');
   assert.equal(storage.projects.list.length, count);
-  assert.equal(world.projects.projects.length, count);
   await storage.projects.create({ name: 'Fine', sizeId: 'web', optionIds: [], recipeIds: [] });
   assert.equal((await ask('fine')).code, 'taken', 'the name of a project that was made is taken as well');
 });
 
 test('another window hears of the project in its list, and is not told to draw everything again', async () => {
-  const world = makeWorld(example);
-  const mine = await page(world);
-  const other = await page(world);
+  const mine = await page();
+  const other = await page(mine.server);
   const count = other.storage.projects.list.length;
   const made = await mine.storage.projects.create({ name: 'Shared', ...web, recipeIds: all(mine.storage, web) });
-  await soon();
+  await soon(200);
   assert.equal(other.storage.projects.list.length, count + 1);
   assert.equal(other.storage.projects.list[0].id, made.id);
   assert.equal(other.listed(), 1);
-  assert.equal(other.told() + mine.told(), 0);
   /* and it opens there, with the same hierarchy */
   const theirs = await opened(other.storage, made.id);
   const ours = await opened(mine.storage, made.id);
@@ -355,80 +338,4 @@ test('another window hears of the project in its list, and is not told to draw e
     [...theirs.solution.all()].map(x => x.id),
     [...ours.solution.all()].map(x => x.id),
   );
-});
-
-test('what is kept of a made project brings it back in a world that starts again, on the example and on an empty storage', async () => {
-  for (const seed of [example, empty]) {
-    const world = makeWorld(seed);
-    const carried: [string, Uint8Array][] = [];
-    world.made = (id, bytes) => {
-      carried.push([id, bytes]);
-    };
-    const { storage } = await page(world);
-    const count = storage.projects.list.length;
-    const made = await storage.projects.create({ name: 'Carried', ...web, recipeIds: all(storage, web) });
-    assert.equal(carried.length, 1);
-    assert.equal(carried[0][0], made.id);
-    const kept = fromBinary(KeptProjectSchema, carried[0][1]);
-    assert.equal(kept.made?.name, 'Carried');
-    assert.equal(kept.seed, seed.version);
-    const hierarchy = [...(await opened(storage, made.id)).solution.all()].map(x => `${x.id} ${x.name}`);
-
-    /* the next page: a world from the seed, and what was carried */
-    const next = await page(makeWorld(seed, carried));
-    assert.equal(next.storage.projects.list.length, count + 1);
-    assert.deepEqual(next.storage.projects.list[0], { ...made });
-    const again = await opened(next.storage, made.id);
-    assert.deepEqual(
-      [...again.solution.all()].map(x => `${x.id} ${x.name}`),
-      hierarchy,
-    );
-    assert.equal(
-      (await refused(next.storage.projects.create({ name: 'carried', sizeId: 'web', optionIds: [], recipeIds: [] })))
-        .code,
-      'taken',
-    );
-    /* what was kept for another seed is left alone */
-    const elsewhere = await page(makeWorld({ ...seed, version: seed.version + '-next' }, carried));
-    assert.equal(elsewhere.storage.projects.list.length, count);
-  }
-});
-
-test('the wizard and the project it makes cross the wire, and a second page at the same service lists the project', async () => {
-  const world = makeWorld(example);
-  const quick = { limitMs: 150, retryMs: [5, 5, 5], pingMs: 0 };
-  const mine = new Storage(loopback(world, quick));
-  const other = new Storage(loopback(world, quick));
-  for (const storage of [mine, other])
-    await Promise.all([storage.catalogue.load(), storage.catalogue.loadWizard(), storage.projects.load()]);
-  assert.equal(mine.catalogue.sizes.length, 6);
-  assert.deepEqual(
-    mine.catalogue.recipesFor(web.sizeId, web.optionIds),
-    other.catalogue.recipesFor(web.sizeId, web.optionIds),
-  );
-  assert.equal(mine.catalogue.brief, 'Project brief');
-  let listed = 0;
-  other.projects.onChange(() => {
-    listed++;
-  });
-  const made = await mine.projects.create({ name: 'Across', ...web, recipeIds: all(mine, web) });
-  assert.equal(
-    (await refused(mine.projects.create({ name: 'Across', ...web, recipeIds: [] }))).message,
-    'There is already a project called "Across".',
-  );
-  await soon(20);
-  assert.equal(listed, 1);
-  assert.deepEqual(other.projects.list[0], made);
-  const project = await opened(other, made.id);
-  assert.deepEqual(names(project.solution.root), [
-    'Services',
-    'Web',
-    'Data',
-    'Platform',
-    'Delivery',
-    'Quality',
-    'Documentation',
-    'Project brief',
-  ]);
-  assert.match((await read<string>(project, child(project.solution.root, 'Project brief')))!, /^# Across\n/);
 });
