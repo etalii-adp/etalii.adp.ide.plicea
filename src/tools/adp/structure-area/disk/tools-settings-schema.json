@@ -70,7 +70,8 @@
           "adp/platform-data-store",
           "adp/platform-channel",
           "adp/platform-service",
-          "adp/ai-prompt-queue"
+          "adp/ai-prompt-queue",
+          "adp/github-spec-kit"
         ]
       }
     }

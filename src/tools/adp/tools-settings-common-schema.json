@@ -74,7 +74,8 @@
         "adp/source-file",
         "adp/platform-data-store",
         "adp/platform-channel",
-        "adp/platform-service"
+        "adp/platform-service",
+        "adp/github-spec-kit"
       ]
     },
     "kind": {
