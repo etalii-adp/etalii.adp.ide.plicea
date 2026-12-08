@@ -13,9 +13,28 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { Operation, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../storage/text';
 import { TIMING, watch, type Timing, type Watcher } from '../../service/workspace/watch';
-import { changesOf, gitMissing, GitRefused, gitTrace, gitWrites } from './run';
+import { changesOf, GitRefused, gitTrace, gitWrites } from './run';
+import { onGitChanged, tooOld } from './executable';
 import { git } from './answers';
 import { type Changed, type RefRead, type RemoteRead } from '../port';
+
+/* ---- which git --------------------------------------------------------------------------------------------------- */
+
+let asked: { at: number; why: Promise<string> } | undefined;
+/* a git that is run from now on is asked anew */
+onGitChanged(() => {
+  asked = undefined;
+});
+/* Why git cannot be asked, in words for the git views; empty where it can. It is looked at again after a minute, so
+   that a git that was installed meanwhile is found without starting the program again. */
+export function gitMissing(now = Date.now()): Promise<string> {
+  if (asked && now - asked.at < 60_000) return asked.why;
+  const why = git()
+    .version(process.cwd())
+    .then(tooOld, (error: unknown) => (error instanceof GitRefused ? error.words : String(error)));
+  asked = { at: now, why };
+  return why;
+}
 
 export type { Changed, RefRead, RemoteRead, StatusRead } from '../port';
 

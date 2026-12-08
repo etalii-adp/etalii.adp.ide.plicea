@@ -15,7 +15,7 @@
    took longer, as files do on a computer that is busy with many at once.
 
    --browser-git runs the files of real git (real-git*.test.ts) once more with every row of git answered by the
-   showcase's browser runner (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
+   showcase's browser's git (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
 import '../git-settings.mjs';
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';

@@ -285,7 +285,7 @@ flowchart TB
 
 ### The showcase on a clone
 
-The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `src/git/program/run.ts` as the computer's git would, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). People make accounts and sign in on the sign-in page as on a computer, without a start code; the accounts are kept in that browser only, and the clone is brought up at the first call that is not of signing in, so the sign-in page fetches nothing of the repository (spec 105, amendment 1). Each account has workspaces, as a user of the program's data folder has (spec 101): the worker keeps a data folder in the browser with a user per account and its workspace Default, and the program lists the clone itself as the workspace Examples, which is never renamed, deleted or made in. Deleting a workspace names every project whose work is on no remote, and is refused unless the workspace's name is typed (spec 105, amendment 2). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
+The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is the browser's git (`src/git/browser/`), which answers the questions of the git port (`src/git/port.ts`) with isomorphic-git as what each asks for, as the computer's git answers them, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). People make accounts and sign in on the sign-in page as on a computer, without a start code; the accounts are kept in that browser only, and the clone is brought up at the first call that is not of signing in, so the sign-in page fetches nothing of the repository (spec 105, amendment 1). Each account has workspaces, as a user of the program's data folder has (spec 101): the worker keeps a data folder in the browser with a user per account and its workspace Default, and the program lists the clone itself as the workspace Examples, which is never renamed, deleted or made in. Deleting a workspace names every project whose work is on no remote, and is refused unless the workspace's name is typed (spec 105, amendment 2). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
 
 ```mermaid
 flowchart LR
@@ -294,7 +294,7 @@ flowchart LR
     tab2["Tab: projects / admin page<br/>clone backend (Wire)"]
     subgraph worker["SharedWorker src/client/clone-worker/"]
       service["src/service/workspace/ service<br/>stores, projects, admin"]
-      runner["runner.ts<br/>isomorphic-git"]
+      runner["src/git/browser/<br/>the port's questions, isomorphic-git"]
       fs[("lightning-fs<br/>IndexedDB")]
     end
   end
@@ -377,7 +377,9 @@ flowchart TB
     links["links.ts<br/>Links"]
   end
 
+  port["src/git/port.ts<br/>the questions of git, typed answers"]
   subgraph gitP["src/git/program/"]
+    answers["answers.ts<br/>reads what git wrote"]
     run["run.ts<br/>runs git, GitRefused"]
     gstatus["status.ts<br/>WatchedRoot"]
     others["log · commit · branches · update · push ·<br/>shelf · changelists · conflicts · file · ignore"]
@@ -400,7 +402,7 @@ flowchart TB
   write --> diskShared
   sProj --> createP
   diskProject & write --> fs
-  gitP --> run --> gitBin
+  gitP -- "asks" --> port --> answers --> run --> gitBin
 ```
 
 ### The administration portal

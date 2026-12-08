@@ -4,10 +4,12 @@
    Every question is in one of three lists here, compared, acting or refused, and one that is in none fails the test. */
 // tag: real git
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { browserRunner, NOT_HERE } from '../../src/git/browser/runner';
-import { answering, programGit } from '../../src/git/program/answers';
+import { browserGit, NOT_HERE, SENDS_NOTHING } from '../../src/git/browser';
+import { programGit } from '../../src/git/program/answers';
 import { GitRefused, type GitRow } from '../../src/git/program/run';
 import type { Git } from '../../src/git/port';
 import { gitExample, type GitExample } from './git-example';
@@ -17,7 +19,7 @@ let example: GitExample;
 let browser: Git;
 before(() => {
   example = gitExample();
-  browser = answering(browserRunner({ fs, address: example.origin, utc: utcOfGit() }));
+  browser = browserGit({ fs, address: example.origin, utc: utcOfGit() });
 });
 after(() => example.remove());
 
@@ -154,6 +156,8 @@ test('every question is compared, acts or is refused', () => {
     [...listed].filter(name => !(name in programGit)),
     [],
   );
+  /* and the browser's git has an answer or a refusal for each */
+  assert.deepEqual(Object.keys(browser).sort(), Object.keys(programGit).sort());
 });
 
 test('what the browser cannot do is refused in its words', async () => {
@@ -172,4 +176,42 @@ test('what is ignored is said of each path asked', async () => {
 test("the browser's version passes what the program asks of one", async () => {
   const { tooOld } = await import('../../src/git/program/run');
   assert.equal(tooOld(await browser.version(example.repo)), '');
+});
+
+test('nothing is sent to the repository the examples came from', async () => {
+  const there = () => execFileSync('git', ['for-each-ref'], { cwd: example.origin, encoding: 'utf8' });
+  const before = there();
+  const sendsNothing = (error: GitRefused) => error.words === SENDS_NOTHING;
+  await assert.rejects(browser.push(example.repo, 'origin', 'develop', 'develop', false), sendsNothing);
+  await assert.rejects(browser.pushNew(example.repo, 'origin', 'develop'), sendsNothing);
+  assert.equal(there(), before);
+});
+
+/* A file changed to the same size in the second the index was written keeps the time the index has of it (racily
+   clean, as git calls it): git compares its content and says it is modified, and so does the browser's git, as when a
+   user of the showcase's administration portal is locked out at once (`state: active` becomes `state: locked`). */
+test('a file changed to the same size in the second of the index is modified', async () => {
+  const racy = join(example.top, 'racy');
+  fs.mkdirSync(racy);
+  const here = (...args: string[]) =>
+    execFileSync('git', ['-c', 'user.name=A', '-c', 'user.email=a@example.test', ...args], {
+      cwd: racy,
+      encoding: 'utf8',
+    });
+  here('init', '--quiet', '--initial-branch=develop');
+  const file = join(racy, 'user.adp');
+  const second = new Date(Math.floor(Date.now() / 1000) * 1000);
+  fs.writeFileSync(file, 'state: active\n');
+  fs.utimesSync(file, second, second);
+  here('add', '.');
+  here('commit', '--quiet', '-m', 'first');
+  fs.writeFileSync(file, 'state: locked\n');
+  fs.utimesSync(file, second, second);
+  fs.utimesSync(join(racy, '.git', 'index'), second, second);
+  const fromGit = await programGit.status(racy, '');
+  assert.deepEqual(
+    fromGit.changed.map(change => change.path),
+    ['user.adp'],
+  );
+  assert.deepEqual(await browser.status(racy, ''), fromGit);
 });
