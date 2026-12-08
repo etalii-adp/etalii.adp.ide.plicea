@@ -2,7 +2,7 @@
 id: 254ll6xynbjob57rdy600pnw4
 name: "Atlas Platform"
 kind: adp/structure-solution@0.0.1
-accepts: [adp/structure-group]
+accepts: [adp/structure-group, adp/github-spec-kit]
 children:
   - { id: 0bi8o9am0axw43r5kmxiutm9x, folder: ingestion }
   - { id: 0mccl2f35hnt9u0ajmxz0d6ge, folder: schemas }
@@ -15,6 +15,7 @@ children:
   - { id: 9j9ec87b8m5qmi6nprw8efqt0, folder: delivery }
   - { id: envzv3i4b3y1bt0qlpkc0s503, folder: quality }
   - { id: 412udvm22k0yc8b4i2md7ny14, folder: documentation }
+  - { id: t93cstytzkddalzj14d6nliu0, file: spec-kit.speckit.yaml, name: "Feature specs", kind: adp/github-spec-kit@0.0.1 }
 canvas:
   - { place: 0bi8o9am0axw43r5kmxiutm9x, x: 0, y: 95 }
   - { place: 0mccl2f35hnt9u0ajmxz0d6ge, x: 0, y: -75 }

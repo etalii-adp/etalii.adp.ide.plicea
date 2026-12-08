@@ -1,0 +1,61 @@
+/* The GitHub Spec Kit designer in a real workspace (etalii.adp spec 112, User Story 7): the files of a Spec Kit beside
+   the items are read and can be written, and ticking a task writes one character of its tasks.md and nothing else. */
+// tag: real git
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { Storage, type Item } from '../../../../storage';
+import { cloneOfExamples } from '../../../../../test/unit/on-disk';
+import { CODE, page, PASSWORD, program, SILENT } from '../../../../../test/unit/program';
+import { soon } from '../../../../../test/unit/support';
+import { readTasks, ticked } from '../client/tools-tasks';
+
+const TASKS = 'specs/002-tariff-classes/tasks.md';
+
+async function until<T>(what: string, is: () => T | undefined): Promise<T> {
+  for (let tries = 0; ; tries++) {
+    const found = is();
+    if (found !== undefined) return found;
+    assert.ok(tries < 600, `${what} did not come about.`);
+    await soon();
+  }
+}
+
+test('a task of a Spec Kit in a clone is ticked by writing one character of its tasks.md', async () => {
+  const clone = await cloneOfExamples('atlas-platform');
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const storage = new Storage(page(workspace).wire);
+  await storage.identity.load();
+  await storage.identity.createAccount('Dana Lee', 'dana@example.test', PASSWORD, CODE.text, false);
+  await Promise.all([storage.catalogue.load(), storage.projects.load()]);
+  const project = await storage.open((await storage.projects.add(clone.folder)).id);
+  try {
+    /* the example's Spec Kit is a file of its top level, and its folders are beside it */
+    const owner: Item = project.solution.root;
+    assert.ok(
+      owner.children?.some(one => one.kind === 'speckit'),
+      'the top level holds a Spec Kit item',
+    );
+    assert.ok(owner.files?.includes(TASKS), `${TASKS} is a file of the level: ${owner.files?.slice(0, 8).join(', ')}`);
+
+    const read = await until('tasks.md', () => project.content.file(owner, TASKS));
+    assert.equal(read.notText, '');
+    assert.ok(read.editable && !read.readOnly, 'a file of a clone can be written');
+    const open = readTasks(read.text).tasks.find(task => !task.done);
+    assert.ok(open, 'the example has an open task');
+
+    const text = ticked(read.text, [open.line], true);
+    const before = await readFile(join(clone.folder, TASKS), 'utf8');
+    await project.content.save(owner, text, read.version, { owner, path: TASKS });
+    const after = await readFile(join(clone.folder, TASKS), 'utf8');
+    /* one character changed, the one of the box of that task, and the line endings of the file are as they were */
+    assert.equal(after.length, before.length);
+    const changed = [...after].flatMap((one, at) => (one === before[at] ? [] : [at]));
+    assert.equal(changed.length, 1, `${changed.length} characters changed`);
+    assert.equal(after[changed[0]], 'x');
+    assert.ok(readTasks(after).tasks.find(task => task.id === open.id)?.done, `${open.id} is done on disk`);
+  } finally {
+    workspace.opened.close();
+  }
+});

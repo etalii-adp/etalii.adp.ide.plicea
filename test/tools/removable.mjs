@@ -1,5 +1,5 @@
-/* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of ADP's
-   set, a copy of the sources without the tool's folder (src/tools/adp/<tool>/, with its client/ and service/ folders),
+/* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of the
+   user portal's sets (ADP's, src/tools/adp/, and the GitHub set, src/tools/github/), a copy of the sources without the tool's folder (src/tools/adp/<tool>/, with its client/ and service/ folders),
    with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
    storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp/<tool>/tests/) and
    go with it; a test of test/unit/ that still knows a tool fails here. A tool that fails names a file outside its folder that knows it.
@@ -20,7 +20,8 @@ import { writeGatherers } from '../../tools.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
-const SET = 'src/tools/adp';
+/* the sets of the user portal, whose gatherers tools.mjs writes */
+const SETS = ['src/tools/adp', 'src/tools/github'];
 /* what is no tool in the folder of the set: the gatherers of each side */
 const SIDES = new Set(['client', 'service']);
 /* what is copied of the repository: what the type check reads */
@@ -52,14 +53,21 @@ const CHECKS = [
   ['-p', 'test'],
 ];
 
-const folders = readdirSync(SET, { withFileTypes: true })
-  .filter(one => one.isDirectory() && !SIDES.has(one.name))
-  .map(one => one.name)
-  .sort();
+/* the set of each tool, by its folder */
+const setOf = new Map(
+  SETS.flatMap(set =>
+    existsSync(set)
+      ? readdirSync(set, { withFileTypes: true })
+          .filter(one => one.isDirectory() && !SIDES.has(one.name))
+          .map(one => [one.name, set])
+      : [],
+  ),
+);
+const folders = [...setOf.keys()].sort();
 /* the tools each tool is made of, as its tools-kind.ts says */
 const needs = new Map(
   folders.map(folder => {
-    const text = readFileSync(join(SET, folder, 'disk/tools-kind.ts'), 'utf8');
+    const text = readFileSync(join(setOf.get(folder), folder, 'disk/tools-kind.ts'), 'utf8');
     const list = text.match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '';
     return [folder, [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1])];
   }),
@@ -84,7 +92,7 @@ async function without(folder) {
   try {
     for (const one of COPIED) cpSync(join(ROOT, one), join(copy, one), { recursive: true });
     symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
-    for (const one of gone) rmSync(join(copy, SET, one), { recursive: true, force: true });
+    for (const one of gone) rmSync(join(copy, setOf.get(one), one), { recursive: true, force: true });
     await writeGatherers({ root: copy });
     const failed = [];
     for (const check of CHECKS) {
@@ -109,7 +117,7 @@ async function without(folder) {
 }
 
 const asked = process.argv.slice(2);
-for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SET}`);
+for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SETS.join(' or ')}`);
 const queue = [...(asked.length ? asked : folders)];
 const atOnce = Number(process.env.TOOLS_AT_ONCE) || Math.max(1, Math.min(4, cpus().length));
 const results = [];
