@@ -11,7 +11,7 @@ import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/s
 import type { RootRead } from '../../../git/program/status';
 import type { DiskProject } from '../project';
 import type { Opened } from './opened';
-import type { Workspace } from './shared';
+import type { EnvironmentPart, Workspace } from './shared';
 
 type ProblemInit = MessageInitShape<typeof ProblemSchema>;
 
@@ -80,6 +80,16 @@ export const problemsOf = (disk: DiskProject, conflicted: readonly string[] = []
   ...disk.notices.map((message): ProblemInit => ({ severity: Severity.WARNING, message, itemId: disk.root.id })),
 ];
 
+/** What the Status of a project says: what is wrong in its files and what git has in conflict, then what an
+    environment that is connected finds wrong, with its environments and what was started on it. */
+export async function statusOf(
+  workspace: Workspace,
+  project: Pick<Opened, 'disk' | 'conflicted'>,
+): Promise<{ problems: ProblemInit[] } & Partial<Awaited<ReturnType<EnvironmentPart['status']>>>> {
+  const of = await workspace.parts?.environment?.status(project.disk);
+  return { ...of, problems: [...problemsOf(project.disk, project.conflicted), ...(of?.problems ?? [])] };
+}
+
 export function serveStatus(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
@@ -93,11 +103,7 @@ export function serveStatus(workspace: Workspace): void {
       /* of a large project this is what its levels say; what its files say follows when they were looked at */
       await disk.ready();
       project.conflicted = await project.git.state().then(conflictedIn, () => []);
-      return {
-        revision: revisions.status,
-        problems: problemsOf(disk, project.conflicted),
-        ...(await workspace.parts?.environment?.status(disk)),
-      };
+      return { revision: revisions.status, ...(await statusOf(workspace, project)) };
     },
     true,
   );
@@ -114,7 +120,7 @@ export function serveStatus(workspace: Workspace): void {
         disk.id,
         levels.map(node => (node.path ? node.path + '/.' : '.')),
       );
-      const found = problemsOf(disk, project.conflicted);
+      const { problems: found } = await statusOf(workspace, project);
       const count = (severity: Severity): number => found.filter(problem => problem.severity === severity).length;
       return {
         message: `Read ${disk.all().length - 1} items again: ${count(Severity.ERROR)} errors, ${count(Severity.WARNING)} warnings`,

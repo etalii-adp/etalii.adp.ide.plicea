@@ -12,7 +12,12 @@ import type { CatalogueSnapshot } from '../../../storage/gen/adp/storage/v1/cata
 import type { Timing, Watcher } from '../watch';
 import type { OpenProjects } from './opened';
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import type { EnvironmentSchema, RunSchema, RunScope } from '../../../storage/gen/adp/storage/v1/status_pb';
+import type {
+  EnvironmentSchema,
+  ProblemSchema,
+  RunSchema,
+  RunScope,
+} from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { DiskProject } from '../project';
 
 /* a project as an account's list keeps it */
@@ -99,8 +104,10 @@ export type AgentPart = (workspace: Workspace) => void;
 
 /** An environment that is connected to a workspace: what the Status of a project says of it, and what it starts. */
 export interface EnvironmentPart {
-  /* the environments, what was started (newest first) and what the run button starts, of one project */
+  /* the environments, what was started (newest first), what the run button starts and what the environment finds
+     wrong with items (which the Problems show after what is wrong in the files), of one project */
   status(disk: DiskProject): Promise<{
+    problems?: MessageInitShape<typeof ProblemSchema>[];
     environments: MessageInitShape<typeof EnvironmentSchema>[];
     runs: MessageInitShape<typeof RunSchema>[];
     defaultRunId: string;

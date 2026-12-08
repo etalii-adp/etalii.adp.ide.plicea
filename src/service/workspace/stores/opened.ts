@@ -18,7 +18,7 @@ import { watch } from '../watch';
 import { Changes } from '../write';
 import { Commands } from './history';
 import { accountOf, type Workspace } from './shared';
-import { problemsOf } from './status';
+import { problemsOf, statusOf } from './status';
 
 /* the repositories the links of a project read from clones the program keeps, as far as git says something of them */
 const linkedOf = (disk: DiskProject): string =>
@@ -233,12 +233,7 @@ export class OpenProjects {
 
   /* what is wrong is told as it is now: the errors of the files, and the files git says are in conflict */
   async tellStatus(opened: Opened, call: Call = NOBODY): Promise<void> {
-    const of = await this.workspace.parts?.environment?.status(opened.disk);
-    const told = {
-      revision: opened.revisions.status + 1,
-      problems: problemsOf(opened.disk, opened.conflicted),
-      ...of,
-    };
+    const told = { revision: opened.revisions.status + 1, ...(await statusOf(this.workspace, opened)) };
     this.emit(opened, 'Status', StatusSnapshotSchema, () => told, call);
   }
 

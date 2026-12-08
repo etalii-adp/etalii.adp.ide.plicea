@@ -26,7 +26,7 @@ import { git } from '../../../git/port';
 import type { Call } from '../../common/core';
 import type { Opened } from '../stores/opened';
 import type { AgentPart, Workspace } from '../stores/shared';
-import { elementAt, problemsOf } from '../stores/status';
+import { elementAt, statusOf } from '../stores/status';
 
 export interface AgentWords {
   /* how long the agent takes to answer */
@@ -190,7 +190,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
       const childrenOf = (item: Item): Item[] => all.filter(child => child.parentId === item.id);
       const subtree = (item: Item): Item[] => [item, ...childrenOf(item).flatMap(subtree)];
       const state = await project.git.state();
-      const problems = problemsOf(disk, project.conflicted)
+      const problems = (await statusOf(workspace, project)).problems
         .filter(problem => byId.has(problem.itemId ?? ''))
         .sort((a, b) => (a.severity ?? 0) - (b.severity ?? 0));
       const count = (severity: Severity): number => problems.filter(problem => problem.severity === severity).length;

@@ -237,7 +237,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
      Run starts, and the conversations and words of the agent. The worker carries it where it starts on the examples. */
   await writeFile(
     dir + 'gen/parts.ts',
-    `/* Written by example.mjs from status.yaml, workspace.yaml and agent.yaml. Change those, not this. */\nimport type { Data } from '../shape';\n\nexport const parts: { environment: string; environments: Data['status']['environments']; defaultRun: string; answerMs: number; conversations: Data['agent']['conversations'] } = ${JSON.stringify({ environment: data.workspace.environment, environments: data.status.environments, defaultRun: data.status.defaultRun, answerMs: data.workspace.answerMs, conversations: data.agent.conversations }, null, 1)};\n`,
+    `/* Written by example.mjs from status.yaml, workspace.yaml and agent.yaml. Change those, not this. */\nimport type { Data } from '../shape';\n\nexport const parts: { environment: string; environments: Data['status']['environments']; defaultRun: string; problems: Data['status']['problems']; answerMs: number; conversations: Data['agent']['conversations'] } = ${JSON.stringify({ environment: data.workspace.environment, environments: data.status.environments, defaultRun: data.status.defaultRun, problems: data.status.problems, answerMs: data.workspace.answerMs, conversations: data.agent.conversations }, null, 1)};\n`,
   );
   /* One module per folder of the examples, which a page loads only where its storage starts from the example data,
      and the program only where a copy of an example is made: so the examples are in no script every page loads. */

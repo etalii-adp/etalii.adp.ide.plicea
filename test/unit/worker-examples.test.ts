@@ -85,6 +85,11 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
   const target = solution.items.find(item => item.id === status.defaultRunId);
   assert.equal(target?.name, parts.defaultRun);
   assert.deepEqual(status.runs, []);
+  /* what the environment finds wrong shows in the Problems, each on the item it names */
+  assert.deepEqual(
+    status.problems.map(problem => [problem.message, solution.items.find(item => item.id === problem.itemId)?.name]),
+    parts.problems.map(problem => [problem.message, problem.item]),
+  );
   await page.wire.call(Status.method.run, { projectId: atlas.id, itemId: target!.id, scope: RunScope.TARGET });
   const ran = await page.wire.call(Status.method.read, { projectId: atlas.id });
   assert.deepEqual(

@@ -1,8 +1,8 @@
 /* The example environment (etalii.adp spec 109, T028, research R9): a part the program's service is given where it
-   runs on the examples. It answers what the Status store asks of an environment: which there are, what the run button
-   starts, and starting something, which it only notes, newest first, for as long as the service runs. Its words are
+   runs on the examples. It answers what the Status store asks of an environment: which there are, what it finds wrong
+   with items, what the run button starts, and starting something, which it only notes, newest first, for as long as the service runs. Its words are
    the example's (src/service/backends/_example/status.yaml). A service without the part starts nothing. */
-import { RunScope, RunState } from '../../../storage/gen/adp/storage/v1/status_pb';
+import { RunScope, RunState, Severity } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../storage/ids';
 import { Refused } from '../../../storage/backend';
 import { QUEUED_RUNS } from '../../backends/common/catalogue/kinds';
@@ -15,8 +15,11 @@ export interface EnvironmentWords {
   environments: { name: string; healthy: boolean; note: string }[];
   /* the name of the item the run button starts */
   defaultRun: string;
+  /* what the environment finds wrong, each with the name of the item it is about */
+  problems: { severity: 'error' | 'warning' | 'info'; message: string; item: string }[];
 }
 type Started = Awaited<ReturnType<EnvironmentPart['status']>>['runs'];
+const SEVERITY = { error: Severity.ERROR, warning: Severity.WARNING, info: Severity.INFO } as const;
 /* how many of what was started a project keeps */
 const KEPT = 20;
 
@@ -29,8 +32,14 @@ export function exampleEnvironment(words: EnvironmentWords): EnvironmentPart {
   };
   return {
     async status(disk) {
-      const target = (await itemsOf(disk)).find(item => item.name === words.defaultRun);
+      const items = await itemsOf(disk);
+      const target = items.find(item => item.name === words.defaultRun);
       return {
+        /* of the items that are there: one that was removed or renamed has nothing said of it */
+        problems: words.problems.flatMap(problem => {
+          const about = items.find(item => item.name === problem.item);
+          return about ? [{ severity: SEVERITY[problem.severity], message: problem.message, itemId: about.id }] : [];
+        }),
         environments: words.environments,
         runs: started.get(disk.id) ?? [],
         defaultRunId: target?.id ?? '',
