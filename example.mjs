@@ -231,7 +231,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
      its clone, as the showcase in the page does (etalii.adp spec 105), without loading the rest of the example data. */
   await writeFile(
     dir + 'gen/projects.ts',
-    `/* Written by example.mjs from workspace.yaml. Change that, not this. */\nexport const listed: { opens: string; closed: string; projects: { name: string; initials: string; colour: string; path: string; branch: string; about: string; opened: string; asset: boolean }[] } = ${JSON.stringify({ opens: data.workspace.opens, closed: data.workspace.closed, projects: data.workspace.projects }, null, 1)};\n`,
+    `/* Written by example.mjs from workspace.yaml. Change that, not this. */\nexport const listed: { opens: string; closed: string; person: { name: string; email: string; password: string }; projects: { name: string; initials: string; colour: string; path: string; branch: string; about: string; opened: string; asset: boolean }[] } = ${JSON.stringify({ opens: data.workspace.opens, closed: data.workspace.closed, person: { name: data.workspace.user.name, email: data.workspace.user.email, password: data.workspace.password }, projects: data.workspace.projects }, null, 1)};\n`,
   );
   /* One module per folder of the examples, which a page loads only where its storage starts from the example data,
      and the program only where a copy of an example is made: so the examples are in no script every page loads. */

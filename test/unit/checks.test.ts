@@ -396,21 +396,22 @@ test('the pages as they are pass', async () => {
 
 test('every backend has a folder of its own, beside what they share and the example data', async () => {
   const dir = 'src/service/backends/';
+  /* the clone is the worker's, as every backend the worker serves is */
+  const FOLDERS = [...BACKENDS, ...MADE_BY_PAGES].map(name => (name === 'clone' ? 'worker' : name));
   const entries = await readdir(dir, { withFileTypes: true });
   assert.deepEqual(
     entries
       .filter(e => e.isDirectory())
       .map(e => e.name)
       .sort(),
-    [...BACKENDS, ...MADE_BY_PAGES, '_example', 'common'].sort(),
+    [...FOLDERS, '_example', 'common'].sort(),
   );
   assert.deepEqual(
     entries.filter(e => !e.isDirectory()).map(e => e.name),
     ['index.ts'],
     'beside the folders there is only the module that picks a backend',
   );
-  for (const name of [...BACKENDS, ...MADE_BY_PAGES])
-    assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
+  for (const name of FOLDERS) assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
 });
 
 test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone nothing of the IDE's window", () => {

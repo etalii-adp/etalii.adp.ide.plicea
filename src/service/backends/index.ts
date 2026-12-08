@@ -3,7 +3,6 @@
    calls; nothing else in the page knows which one it is. */
 import type { Backend } from '../../storage/backend';
 import { admin } from './admin';
-import { emptyBackend } from './empty';
 import { hosted } from './hosted';
 import { workspace } from './workspace';
 
@@ -39,7 +38,7 @@ export async function backendFor(choice: string, service: string): Promise<Backe
   const [name, how = ''] = choice.split(':');
   switch (name as BackendName) {
     case 'empty':
-      return emptyBackend();
+      return (await import('./worker')).served('empty', 'nothing', 'memory');
     case 'hosted':
       return hosted(service);
     case 'workspace':
@@ -60,28 +59,27 @@ export async function backendFor(choice: string, service: string): Promise<Backe
     : fromExamples(name as BackendName, how);
 }
 
-/* the backends that start from the examples bundled in the page, each loaded only when a visit asks for it */
+/* The backends whose server is the worker (etalii.adp spec 109, contracts/backends.md): the program's own service on
+   the example archive, each loaded only when a visit asks for it. What a name starts the worker on and where its
+   files are kept is all a backend says. */
 async function fromExamples(name: BackendName, how: string): Promise<Backend> {
-  const { exampleSeed: example } = await import('./_example');
+  const { served } = await import('./worker');
   switch (name) {
     case 'browser':
-      return (await import('./browser')).browserBackend(await example());
-    case 'loopback': {
-      const [{ loopback }, { carried }] = await Promise.all([import('./loopback'), import('./common/carried')]);
-      return loopback(carried(await example()));
-    }
+      return served('browser', 'examples', 'database:plicea-examples');
     case 'slow': {
-      const [{ Slow }, { memory }] = await Promise.all([import('./slow'), import('./memory')]);
-      return new Slow(memory(await example()), {
+      const { Slow } = await import('./slow');
+      return new Slow(served('memory', 'examples', 'memory'), {
         delayMs: Number(how) || 700,
         offline: how === 'offline',
         refuseCommands: how === 'read-only',
       });
     }
-    /* the administration portal of the showcase: a world in the page that starts from the example data folder */
+    /* the administration portal of the showcase: the worker in the administration portal's mode, on the example data
+       folder */
     case 'administration':
-      return (await import('./administration')).administration();
+      return served('administration', 'examples', 'memory', 'admin');
     default:
-      return (await import('./memory')).memory(await example());
+      return served('memory', 'examples', 'memory');
   }
 }

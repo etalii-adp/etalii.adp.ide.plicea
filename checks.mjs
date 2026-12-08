@@ -215,10 +215,13 @@ const RELAY = 'relay/';
 const CLONE_WORKER = 'src/client/worker/';
 /* what the worker of a clone holds of the storage: the one end of the wire's connection over a port, what each
    folder of the examples is, whose files it reads from its clone (src/client/worker/examples.ts), and the
-   hosting services a visitor pushes to, with the name a token goes by on each (spec 106) */
+   hosting services a visitor pushes to, with the name a token goes by on each (spec 106), and the example archive
+   it starts on (spec 109) */
 const WORKER_READS = new Set([
+  'service/examples-archive',
   'service/backends/worker/port-socket',
   'service/backends/_example/gen/hosting',
+  'service/backends/_example/gen/projects',
   'service/backends/_example/bundle',
   'service/backends/_example/gen/examples/folders',
   'service/backends/_example/gen/examples/window',

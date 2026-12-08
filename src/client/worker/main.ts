@@ -9,27 +9,42 @@ import { useCredentials } from '../../git/program/run';
 import { useGit } from '../../git/port';
 import { checked } from '../../git/program/answers';
 import { browserTokens, Credentials } from '../../git/browser/credentials';
+import { listed } from '../../service/backends/_example/gen/projects';
 import { browserFs } from './fs';
+import { memoryFs } from './memory-fs';
+import { fetched } from './examples-start';
 import { browserGit } from '../../git/browser';
 import { VISITOR } from './published';
-import { showcase } from './showcase';
+import { showcase, type Start } from './showcase';
 import { useFs, written } from './shims/current';
 
 /** The repository the showcase is a clone of. */
 export const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
 const PATH = '/etalii-adp/etalii.adp.ide.plicea.git';
+/** Who the examples are opened as, and who their commits are by: the person of the example workspace. */
+export const EXAMPLE_PERSON = listed.person;
 
 const given = new URL(self.location.href).searchParams;
 const relay = (given.get('relay') ?? '').replace(/\/+$/, '');
+/* What this worker starts on and where it keeps its files, as the page that started it names them in its address
+   (etalii.adp spec 109, data-model.md): `start` is `published` (a clone of Plicea's repository through the relay),
+   `examples` (the example archive) or `nothing`; `keep` is `database:<name>` (the browser's database of that name) or
+   `memory`. A page of the published showcase names neither, and gets the clone in `plicea-showcase`. */
+const start: Start =
+  (['published', 'examples', 'nothing'] as const).find(one => one === given.get('start')) ?? 'published';
+const keep = given.get('keep') ?? 'database:plicea-showcase';
+const database = keep.startsWith('database:') ? keep.slice('database:'.length) || 'plicea-showcase' : '';
 /* whether something was written since the browser's database last kept it all: an answer waits until it has (the
    worker may be gone a moment after the page that asked went elsewhere) */
 let unkept = false;
-const fs = browserFs('plicea-showcase', {
-  written: (path, gone) => {
-    unkept = true;
-    written(path, gone);
-  },
-});
+const fs = database
+  ? browserFs(database, {
+      written: (path, gone) => {
+        unkept = true;
+        written(path, gone);
+      },
+    })
+  : memoryFs(written);
 const kept = async (): Promise<void> => {
   if (!unkept) return;
   unkept = false;
@@ -46,7 +61,7 @@ const browser = browserGit({
   through: relay + PATH,
   relay,
   credentials,
-  identity: VISITOR,
+  identity: start === 'published' ? VISITOR : EXAMPLE_PERSON,
 });
 /* asked as the program asks git: what a question takes is checked first */
 useGit(checked(browser));
@@ -67,6 +82,12 @@ const made = () =>
     /* the administration portal's page is a folder beside the user portal's, as the program serves them */
     userPortal: '../',
     forgetTokens: () => credentials.forgetAll(),
+    start,
+    /* the examples, and a workspace without a project, are opened as the examples' person with nobody signing in */
+    ...(start === 'published' ? {} : { person: EXAMPLE_PERSON, passwordCost: 1024 }),
+    ...(start === 'examples'
+      ? { archive: () => fetched(new URL('../examples.bin', self.location.href).href), beside: ['/remotes'] }
+      : {}),
   });
 
 /* A SharedWorker serves every tab of the site. Where the browser has none, each tab has a worker of its own. Either way
@@ -91,7 +112,7 @@ else
    answer. */
 const mine = given.get('commit') ?? '';
 const RETIRE_WITHIN = 3000;
-const versions = new BroadcastChannel('plicea-showcase');
+const versions = new BroadcastChannel(database || 'plicea-memory');
 let holds = false;
 const beaten = new Set<string>();
 versions.onmessage = (event: MessageEvent) => {
@@ -100,30 +121,38 @@ versions.onmessage = (event: MessageEvent) => {
 };
 const asking = setInterval(() => versions.postMessage({ waiting: mine }), 1000);
 versions.postMessage({ waiting: mine });
-void navigator.locks.request(
-  'plicea-showcase',
-  () =>
-    new Promise<void>(release => {
-      clearInterval(asking);
-      holds = true;
-      const shown = made();
-      serve = control => shown.serve(control);
-      for (const control of waiting.splice(0)) serve(control);
-      versions.onmessage = (event: MessageEvent) => {
-        const said = event.data as { waiting?: unknown; retired?: unknown; for?: unknown } | null;
-        /* a version that handed over to this one does not take it back: its pages load the newest version */
-        if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
-        const other = said?.waiting;
-        if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) return;
-        holds = false;
-        versions.postMessage({ retired: mine, for: other });
-        /* what is still being made or kept may never end (a clone half fetched, a program still starting): the lock
+/* a worker that keeps its files in memory is one page's own: nobody else writes there, and it serves at once */
+if (!database) {
+  clearInterval(asking);
+  versions.close();
+  const shown = made();
+  serve = control => shown.serve(control);
+  for (const control of waiting.splice(0)) serve(control);
+} else
+  void navigator.locks.request(
+    database,
+    () =>
+      new Promise<void>(release => {
+        clearInterval(asking);
+        holds = true;
+        const shown = made();
+        serve = control => shown.serve(control);
+        for (const control of waiting.splice(0)) serve(control);
+        versions.onmessage = (event: MessageEvent) => {
+          const said = event.data as { waiting?: unknown; retired?: unknown; for?: unknown } | null;
+          /* a version that handed over to this one does not take it back: its pages load the newest version */
+          if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
+          const other = said?.waiting;
+          if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) return;
+          holds = false;
+          versions.postMessage({ retired: mine, for: other });
+          /* what is still being made or kept may never end (a clone half fetched, a program still starting): the lock
            goes after a few seconds whatever it does, or the newer version waits for good */
-        void Promise.race([shown.retire(), new Promise(after => setTimeout(after, RETIRE_WITHIN))]).finally(() => {
-          versions.close();
-          release();
-          self.close();
-        });
-      };
-    }),
-);
+          void Promise.race([shown.retire(), new Promise(after => setTimeout(after, RETIRE_WITHIN))]).finally(() => {
+            versions.close();
+            release();
+            self.close();
+          });
+        };
+      }),
+  );

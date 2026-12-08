@@ -39,11 +39,12 @@ import {
   type Published,
 } from './published';
 import { adminFolders, administration } from './administration';
+import { examplesStart } from './examples-start';
 
 /** Where the clone stands, as a page is told it. */
 export type CloneState =
   | { state: 'preparing' }
-  | { state: 'ready'; outcome: Outcome; record: CloneRecord }
+  | { state: 'ready'; outcome: Outcome | 'examples' | 'nothing'; record: Partial<CloneRecord> }
   /* the network failed, and the page works from what this browser keeps (FR-026) */
   | { state: 'kept'; reason: string; record: CloneRecord }
   /* the network failed and nothing is kept: the page says why and offers to try again (FR-025) */
@@ -54,7 +55,20 @@ export type ControlWord = { connect: MessagePort; portal?: Portal } | { again: t
 /** The portal a connection is to: the user portal, or the administration portal (T028). */
 export type Portal = 'user' | 'admin';
 
+/** What a worker starts on (etalii.adp spec 109, data-model.md): a clone of Plicea's repository at the published
+    commit, the example archive, or no project. */
+export type Start = 'published' | 'examples' | 'nothing';
+
 export interface ShowcaseSettings extends Omit<Published, 'record'> {
+  /** what it starts on; the published clone where nothing is said */
+  start?: Start;
+  /** the bytes of the example archive, asked for where it starts on the examples and has none yet */
+  archive?: () => Promise<Uint8Array>;
+  /** the folders the archive writes beside `dir` (the remote of the examples), which go with it at Start Over */
+  beside?: readonly string[];
+  /** who the examples are opened as: an account that is there from the start, and that every connection of the user
+      portal is told a sign-in of, so that a page opens without anybody signing in */
+  person?: { name: string; email: string; password: string };
   /** the version the page was published from */
   commit: string;
   /** the folder of the program's settings and data (the record of the clone is kept there too) */
@@ -141,9 +155,17 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       made => workspace.users!.takeIn(made),
     );
     await workspace.users!.sync();
+    const { person } = settings;
+    if (person && !workspace.accounts.all.some(account => account.email === person.email))
+      await workspace.users!.created(await workspace.accounts.create(person.name, person.email, person.password));
     return workspace;
   };
   const accounts = () => (program ??= made());
+  /* a sign-in of the examples' person, for a connection that brings none of its own */
+  const asPerson = async (workspace: Workspace): Promise<string> => {
+    const account = workspace.accounts.all.find(found => found.email === settings.person?.email);
+    return account ? workspace.accounts.signIn(account, false) : '';
+  };
 
   const prepare = () =>
     (preparing ??= (async () => {
@@ -162,11 +184,28 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         workspace.examples = { folder: settings.dir, also };
       };
       try {
+        /* no project: a workspace that holds nothing yet */
+        if (settings.start === 'nothing') {
+          tell({ state: 'ready', outcome: 'nothing', record: {} });
+          return workspace;
+        }
+        if (settings.start === 'examples') {
+          await examplesStart(settings.fs, settings.dir, settings.archive!);
+          await opens();
+          tell({ state: 'ready', outcome: 'examples', record: {} });
+          return workspace;
+        }
         const { outcome, record } = await bringUp(published, settings.commit);
         await opens();
         tell({ state: 'ready', outcome, record });
         return workspace;
       } catch (error) {
+        if (settings.start && settings.start !== 'published') {
+          log.error('worker', 'The examples could not be written', error);
+          tell({ state: 'failed', reason: error instanceof Error ? error.message : String(error) });
+          preparing = undefined;
+          return undefined;
+        }
         log.error('worker', 'The clone could not be brought up', error);
         const kept = await recordOf(published);
         if (kept) {
@@ -214,8 +253,9 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       return sayOpen(port, made.session);
     }
     /* the user portal is open at once, signed in to nothing: the page signs in over it (amendment 1) */
-    attach(await accounts(), portSocket(port, { opened: true, kept: settings.kept }), cloneFor);
-    sayOpen(port, '');
+    const workspace = await accounts();
+    attach(workspace, portSocket(port, { opened: true, kept: settings.kept }), cloneFor);
+    sayOpen(port, await asPerson(workspace));
   };
 
   const again = async () => {
@@ -247,7 +287,11 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       ])
         await settings.fs.promises.rm(folder, { recursive: true, force: true });
       await settings.forgetTokens?.();
-      await startOver(published, settings.commit);
+      if (settings.start === 'examples' || settings.start === 'nothing') {
+        /* the examples are written again from their archive */
+        for (const folder of [settings.dir, ...(settings.beside ?? [])])
+          await settings.fs.promises.rm(folder, { recursive: true, force: true });
+      } else await startOver(published, settings.commit);
     } catch (error) {
       tell({ state: 'failed', reason: reasonOf(error) });
       return;

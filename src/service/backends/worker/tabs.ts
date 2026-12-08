@@ -2,9 +2,9 @@
    site where the browser has it; elsewhere a worker of this tab's own, of which only the one holding the lock runs the
    program (src/client/worker/main.ts). Either way the page holds one control port to it. */
 
-/** The control port of the worker at `url`. */
-export function workerPort(url: string): MessagePort {
-  if (typeof SharedWorker !== 'undefined') {
+/** The control port of the worker at `url`; `alone` asks for a worker of this page alone, which ends with it. */
+export function workerPort(url: string, alone = false): MessagePort {
+  if (!alone && typeof SharedWorker !== 'undefined') {
     const shared = new SharedWorker(url, { type: 'module', name: 'plicea-showcase' });
     shared.port.start();
     return shared.port;

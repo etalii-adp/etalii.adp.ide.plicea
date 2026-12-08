@@ -5,6 +5,7 @@
    page can say it, and it can ask the worker to try again or to start over. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { Refused, Unreachable, type CallOptions } from '../../../storage/backend';
+import { Identity } from '../../../storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../../storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../../storage/ids';
 import { session, visit } from '../../../storage/local';
@@ -43,6 +44,8 @@ function wireOver(
   control: MessagePort,
   options: Partial<WireOptions>,
   portal: Portal,
+  name: string,
+  asPerson: boolean,
 ): [string, () => PortSocket, Partial<WireOptions>] {
   let socket: PortSocket | undefined;
   const connect = () => {
@@ -52,8 +55,13 @@ function wireOver(
   };
   /* the user portal signs in over the connection, and keeps its sign-in as the program's pages do (amendment 1); the
      administration portal is signed in by the worker */
-  return ['clone', connect, { session: portal === 'admin' ? () => socket?.session ?? '' : session.get, ...options }];
+  /* on the examples the worker signs every connection in as the examples' person, until somebody signs out in this
+     tab: from then on the sign-in is the page's own, as on a computer */
+  const own = portal === 'admin' || (asPerson && !visit.get(SIGNED_OUT)) ? () => socket?.session ?? '' : session.get;
+  return [name, connect, { session: own, ...options }];
 }
+/* what a tab keeps once somebody signed out of the examples in it */
+const SIGNED_OUT = 'signed-out';
 
 export class CloneWire extends Wire {
   private said: CloneState = { state: 'preparing' };
@@ -62,8 +70,12 @@ export class CloneWire extends Wire {
     private readonly control: MessagePort,
     options: Partial<WireOptions> = {},
     private readonly portal: Portal = 'user',
+    name = 'clone',
+    private readonly asPerson = false,
+    /* whether the other projects of the example workspace are listed beside the one that opens */
+    private readonly others = true,
   ) {
-    super(...wireOver(control, options, portal));
+    super(...wireOver(control, options, portal, name, asPerson));
     control.addEventListener('message', (event: MessageEvent) => {
       const data = event.data as CloneState | { newer: true } | undefined;
       /* a worker of a newer published version waits: this page loads again, and so becomes of that version */
@@ -84,8 +96,9 @@ export class CloneWire extends Wire {
     options?: CallOptions,
   ): Promise<MessageShape<O>> {
     if (this.portal === 'admin') return super.call(method, request, options);
+    if (this.asPerson && method === (Identity.method.signOut as unknown)) visit.set(SIGNED_OUT, '1');
     const asked = (request as { projectId?: string }).projectId;
-    if (method === (Projects.method.open as unknown) && asked && OTHERS.has(asked))
+    if (this.others && method === (Projects.method.open as unknown) && asked && OTHERS.has(asked))
       throw new Refused('unavailable', listed.closed.replace('{{name}}', listed.opens));
     const answer = await super.call(method, request, options).catch((error: unknown) => {
       /* the worker could not reach the repository and keeps no clone: the page says why (FR-025, FR-027) */
@@ -93,7 +106,7 @@ export class CloneWire extends Wire {
       if (error instanceof Refused && error.code === CLONE_FAILED) throw new Unreachable(error.message);
       throw error;
     });
-    if (method === (Projects.method.read as unknown)) {
+    if (this.others && method === (Projects.method.read as unknown)) {
       const snapshot = answer as unknown as { projects: { id: string; name: string }[] };
       const named = new Set(snapshot.projects.map(project => project.name));
       /* right after the project that opens, as the showcase in the page lists them */
@@ -171,4 +184,23 @@ export function clone(portal: Portal = 'user', worker = '../worker/main.js'): Cl
   url.searchParams.set('commit', commit);
   url.searchParams.set('relay', relay);
   return new CloneWire(workerPort(url.href), CLONING, portal);
+}
+
+/** What a worker starts on, and where it keeps its files (etalii.adp spec 109, contracts/backends.md). */
+export type Start = 'examples' | 'nothing';
+export type Keep = 'memory' | `database:${string}`;
+
+/** A backend whose server is the worker, started on the examples or on nothing: `name` is the name the visit asked
+    for it by. One that keeps its files in memory is this page's own, and is gone with the page. */
+export function served(
+  name: string,
+  start: Start,
+  keep: Keep,
+  portal: Portal = 'user',
+  worker = '../worker/main.js',
+): CloneWire {
+  const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
+  url.searchParams.set('start', start);
+  url.searchParams.set('keep', keep);
+  return new CloneWire(workerPort(url.href, keep === 'memory'), CLONING, portal, name, true, start === 'examples');
 }
