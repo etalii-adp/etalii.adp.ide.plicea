@@ -14,7 +14,9 @@ import { accountOf, type Workspace } from './shared';
 
 export const NOT_CONNECTED = 'not-connected';
 
-export function serveOthers(workspace: Workspace): void {
+/** `opensOnLevel`: a project opens for the first time on its first level, as the administration portal opens on its
+    users, rather than on its root. */
+export function serveOthers(workspace: Workspace, opensOnLevel = false): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
     workspace.opened.of(call, request.projectId);
@@ -28,14 +30,14 @@ export function serveOthers(workspace: Workspace): void {
     Workbench.method.read,
     async (request, call) => {
       const account = accountOf(workspace, call);
-      await opened(request, call);
+      const project = await opened(request, call);
       const kept = await readKept(windowFile(account.id, request.projectId));
-      if (!kept) return {};
+      if (!kept) return firstWindowOf(project, opensOnLevel);
       try {
         return fromJson(WorkbenchSnapshotSchema, parse(kept) as JsonValue, { ignoreUnknownFields: true });
       } catch {
         /* a file somebody changed by hand into what no window kept: the window opens as a new one */
-        return {};
+        return firstWindowOf(project, opensOnLevel);
       }
     },
     true,
@@ -70,3 +72,17 @@ export function serveOthers(workspace: Workspace): void {
 /** Where a person's window of one project is kept, on this computer. */
 export const windowFileOf = (workspace: Workspace, accountId: string, projectId: string): string =>
   join(workspace.folders.data, 'accounts', accountId, 'projects', projectId, 'window.yaml');
+
+/* the window of a project a person opens for the first time: the project selected and showing, with its levels open,
+   as a project opens in a JetBrains IDE; or its first level showing, where that is what the project is for */
+async function firstWindowOf(opened: Opened, onLevel: boolean) {
+  const { disk } = opened;
+  const levels = (await disk.children(disk.root)).filter(child => disk.isLevel(child));
+  const shown = (onLevel ? levels[0] : undefined) ?? disk.root;
+  return create(WorkbenchSnapshotSchema, {
+    selectedId: shown.id,
+    documentId: shown.id,
+    tabIds: [shown.id],
+    expandedIds: [disk.root.id, ...levels.map(level => level.id)],
+  });
+}

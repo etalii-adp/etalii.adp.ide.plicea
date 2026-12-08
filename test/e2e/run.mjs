@@ -73,7 +73,7 @@ const assert = (ok, what) => {
 };
 
 async function test(name, run) {
-  if (only && !name.includes(only)) return;
+  if (only && !only.split('|').some(part => name.includes(part))) return;
   if (skipped.some(start => name.startsWith(start))) return;
   if (numbered++ % shards !== shard - 1) return;
   ran++;
@@ -4606,6 +4606,16 @@ await test('examples: the wizard makes a project as a copy of an example, withou
 const charging = async (page, kept = '') => {
   await page.goto(site.url + 'projects/index.html' + kept);
   await ready(page);
+  /* a storage that keeps nothing starts again on every page, and keeps no project the wizard made on the way to the
+     IDE: there the example the workspace lists is opened instead */
+  if (!kept.includes('backend=browser')) {
+    await page.locator('.pj-row', { hasText: 'Smart Charging Strategy' }).first().dblclick();
+    await page.waitForURL(/ide/);
+    await ready(page);
+    await expand(page, (await page.locator('#tree .row .nm').first().innerText()).trim());
+    for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
+    return;
+  }
   await wizard(page);
   await page.locator('[data-example="knowledge"]').dblclick();
   await next(page);
