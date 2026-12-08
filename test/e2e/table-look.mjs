@@ -94,8 +94,8 @@ const ready = () => page.waitForFunction(() => document.documentElement.classLis
 const look = {};
 let failed = '';
 try {
-  /* a copy of the example, made with the wizard as a person makes one */
-  await page.goto(site.url + 'projects/index.html');
+  /* a copy of the example, made with the wizard as a person makes one, in the storage in the browser, which keeps it across the pages as the program does */
+  await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready();
   await page.locator('#pj-new').click();
   await page.waitForURL(/\/wizard\//);
