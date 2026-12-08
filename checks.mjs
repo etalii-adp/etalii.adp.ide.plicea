@@ -172,7 +172,9 @@ const program = 'src/service/workspace';
    too */
 /* the port is the program's too: what git is asked, by whatever answers it (etalii.adp spec 109) */
 const PROGRAM_GIT = [git + 'program', git + 'stores', git + 'browser', git + 'port', git + 'port.ts'];
-const programs = [program, ...PROGRAM_GIT];
+/* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
+const EXAMPLE_ARCHIVE = ['src/service/examples-archive.ts', 'src/service/examples-history.ts'];
+const programs = [program, ...PROGRAM_GIT, ...EXAMPLE_ARCHIVE];
 const isProgram = file => programs.some(folder => file === folder || file.startsWith(folder + '/'));
 
 /* The administration portal is drawn by what the user portal is drawn by (spec 101, SC-008): what both use is in a
