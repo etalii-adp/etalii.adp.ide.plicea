@@ -5,10 +5,12 @@
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
 import http from 'isomorphic-git/http/web';
-import { useCredentials, useGitRunner } from '../../git/program/run';
+import { useCredentials } from '../../git/program/run';
+import { useGit } from '../../git/port';
+import { checked } from '../../git/program/answers';
 import { browserTokens, Credentials } from '../../git/browser/credentials';
 import { browserFs } from './fs';
-import { browserRunner } from '../../git/browser/runner';
+import { browserGit } from '../../git/browser';
 import { VISITOR } from './published';
 import { showcase } from './showcase';
 import { useFs, written } from './shims/current';
@@ -37,7 +39,7 @@ useFs(fs);
 /* the tokens a visitor pushes their own repositories with (spec 106): remembered only where they ask */
 const credentials = new Credentials(browserTokens());
 useCredentials(credentials);
-const run = browserRunner({
+const browser = browserGit({
   fs,
   http,
   address: ADDRESS,
@@ -46,7 +48,8 @@ const run = browserRunner({
   credentials,
   identity: VISITOR,
 });
-useGitRunner(run);
+/* asked as the program asks git: what a question takes is checked first */
+useGit(checked(browser));
 
 const made = () =>
   showcase({
@@ -54,7 +57,7 @@ const made = () =>
     http,
     address: ADDRESS,
     through: relay + PATH,
-    run,
+    git: browser,
     dir: '/plicea',
     settings: '/settings',
     opens: 'examples/atlas-platform',

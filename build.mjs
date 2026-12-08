@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { checkBoundary } from './checks.mjs';
+import { examplesArchive } from './example.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
 import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
 import { steps } from './steps.mjs';
@@ -347,6 +348,14 @@ const listed = await writeOpenSource(
 );
 console.log(`Open-source software: ${listed} listed`);
 
+/* The examples as one file the worker starts on (etalii.adp spec 109, contracts/backends.md); the published showcase
+   carries no example data and gets none. */
+if (!publish) {
+  const archive = await examplesArchive();
+  await writeFile(`${out}/examples.bin`, archive);
+  console.log(`The example archive: ${(archive.length / 1024).toFixed(0)} KB`);
+}
+
 /* A page names its scripts and style sheets by addresses that stay the same from version to version, and GitHub Pages
    lets a browser keep any file for ten minutes: a page could start the scripts of the version before, or keep them
    longer where a browser guesses. Each address in a page carries what it was built from, so a new page asks for its own
@@ -369,8 +378,9 @@ const served = {};
 for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())) {
   const path = `${file.parentPath}/${file.name}`.replaceAll('\\', '/').slice(out.length + 1);
   const ending = path.slice(path.lastIndexOf('.') + 1);
-  /* the program has its files on the computer: the worker that runs it in a browser is the showcase's alone */
-  if (ending === 'map' || path.startsWith('clone-worker/')) continue;
+  /* the program has its files on the computer: the worker that runs it in a browser is the showcase's alone, and so
+     is what that worker starts on */
+  if (ending === 'map' || path.startsWith('clone-worker/') || path === 'examples.bin') continue;
   let body = await readFile(`${out}/${path}`);
   if (ending === 'html')
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));
