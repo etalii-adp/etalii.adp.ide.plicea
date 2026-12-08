@@ -14,6 +14,7 @@ import { data } from './gen/data';
 import { keptOf, readOf, textOf } from './kept';
 import type { Around, Started } from './project';
 import { at, fill } from './start';
+import { toolOf as bareType } from '../../../tools/kind';
 
 const { workspace, files, tools } = data;
 
@@ -57,7 +58,6 @@ const toldOf = (item: Item): ExampleItem => ({
   ...(item.link ? { ref: item.link.ref } : {}),
 });
 /* the type of a kind without its version, as the gatherers name it */
-const bareType = (type: string): string => type.replace(/@.*$/, '');
 /* what a tool provides to the example data, for the kind of an item */
 export const exampleOf = (world: World, item: Item): ToolExample | undefined => {
   const type = bareType(kindOf(world, item).type);

@@ -3,14 +3,14 @@
    The program and the server of the example ask this before an element is added to a level or moved into one, so a
    level never holds what its tool does not allow, whatever its .adp says it takes. */
 import { CHILDREN as ADP } from './adp/tools-relations';
+import { toolOf } from './kind';
 
 const CHILDREN: Readonly<Record<string, readonly string[]>> = { ...ADP };
-const bare = (type: string): string => type.replace(/@.*$/, '');
 
 /* whether an element of one tool can be placed in an element of another, by the types of their kinds with or without
    a version. A tool that no set names is held to nothing here: what it is placed in is not this catalogue's to say. */
 export function placedIn(parent: string, child: string): boolean {
-  const [holder, held] = [bare(parent), bare(child)];
+  const [holder, held] = [toolOf(parent), toolOf(child)];
   if (!Object.hasOwn(CHILDREN, holder) || !Object.hasOwn(CHILDREN, held)) return true;
   return CHILDREN[holder].includes(held);
 }

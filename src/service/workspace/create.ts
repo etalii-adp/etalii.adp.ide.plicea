@@ -14,8 +14,7 @@ import { SHARED_HEADER, type Settings } from '../disk/settings';
 import type { CatalogueSnapshot, Kind, ProjectWizard } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { newShortGuid } from '../../storage/ids';
 import { SETTINGS_FILE } from '../../storage/rules';
-
-const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
+import { toolOf as typeOf } from '../../tools/kind';
 
 /* A kind with a tool and no files of its own is kept as one file; any other is a folder. */
 export const asFolder = (kind: Pick<Kind, 'storedSuffix' | 'storedFiles' | 'tool'>): boolean =>

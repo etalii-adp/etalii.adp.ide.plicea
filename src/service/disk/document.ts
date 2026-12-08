@@ -8,6 +8,7 @@ import { FORMS as ADMIN } from '../../tools/admin/tools-disk';
 import { FORMS as ADP, UNNAMED } from '../../tools/adp/tools-disk';
 import type { DiskForm, FormRead } from '../../tools/disk';
 import type { DocumentIdentity } from './identity';
+import { toolOf } from '../../tools/kind';
 
 export type { DocumentIdentity } from './identity';
 /* what such a file holds beside what identifies it: the document of the tool whose form reads it, which only that tool
@@ -34,7 +35,7 @@ const TABLE: Form = (UNNAMED !== undefined && FORMS[UNNAMED]) || NONE;
 /* the kind a file names on a line of its own, before anything of it is read */
 const KIND = /^kind:[ \t]*["']?([^\s"'#]+)/m;
 const formOf = (kind: string): Form => {
-  const type = kind.replace(/@.*$/, '');
+  const type = toolOf(kind);
   return Object.hasOwn(FORMS, type) ? FORMS[type] : TABLE;
 };
 

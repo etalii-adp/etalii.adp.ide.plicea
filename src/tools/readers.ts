@@ -3,11 +3,12 @@
    is for Node, so the program, the worker of a clone and the build import this, and no page does (checks.mjs). */
 import { READERS as ADP } from './adp/tools-html';
 import type { FolderReader } from './disk';
+import { toolOf } from './kind';
 
 const READERS: Readonly<Record<string, FolderReader<unknown>>> = { ...ADP };
 
 /* the reader of a kind, by its type with or without a version; none for a kind kept any other way */
 export function folderReaderOf(type: string): FolderReader<unknown> | undefined {
-  const bare = type.replace(/@.*$/, '');
+  const bare = toolOf(type);
   return Object.hasOwn(READERS, bare) ? READERS[bare] : undefined;
 }

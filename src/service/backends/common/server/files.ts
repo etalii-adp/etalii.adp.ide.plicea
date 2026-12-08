@@ -23,6 +23,7 @@ import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../storage/rules';
 import type { ProjectState, World } from './core';
 import { childrenOf, disk, exampleOf, folderOf, keptAsAdp, kindOf, levelOf, startText } from './project';
 import { starterOf } from './starters';
+import { toolOf as typeOf } from '../../../../tools/kind';
 
 /* a child as the .adp of its level enters it: a folder by its name, a file with its name and kind as well, and a file
    that is an .adp of its own by its name alone. What is kept inside the file of its parent is not entered */
@@ -38,7 +39,6 @@ function entryOf(world: World, child: Item): Entry[] {
 }
 const placed = (places: readonly Place[]): PlaceLine[] =>
   places.map(place => ({ place: place.itemId, x: place.x, y: place.y }));
-const typeOf = (type: string): string => type.replace(/@.*$/, '');
 /* the kind the .adp of a link is of */
 const LINK = 'adp/structure-link';
 const wordOf = (view: ViewMode): View => (view === ViewMode.FILES ? 'files' : 'logical');

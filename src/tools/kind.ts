@@ -56,3 +56,7 @@ export interface ToolOffer {
   readonly item: string;
   readonly itemAbout: string;
 }
+
+/* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
+   Whatever asks what tool a type is of asks here, so a type is read in one way. */
+export const toolOf = (type: string): string => type.replace(/@.*$/, '');

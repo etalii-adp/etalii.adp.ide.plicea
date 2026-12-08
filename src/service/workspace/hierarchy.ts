@@ -42,6 +42,7 @@ import { type DiskProject } from './project';
 import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
+import { toolOf as typeOf } from '../../tools/kind';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -60,7 +61,6 @@ export interface Sheet {
   settings: Settings;
 }
 
-const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 const onDisk = (entry: Entry): string => entry.folder ?? entry.file ?? '';
 const invalid = (why: string): Refused => new Refused('invalid', why);
 

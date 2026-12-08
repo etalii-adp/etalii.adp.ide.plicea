@@ -14,6 +14,7 @@ import {
   type UserSettings,
 } from './settings';
 import { readDocument, stampDocument } from './document';
+import { toolOf as typeOf } from '../../tools/kind';
 
 /* the text of every file of a project, by its path from the project's root with / between its parts */
 export type Files = ReadonlyMap<string, string>;
@@ -54,7 +55,6 @@ export interface ProjectRead {
   errors: DiskError[];
 }
 
-const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 /* The types a level takes: what its .adp says, or else what its kind names, or else what any folder takes. A kind that
    is kept as the files of a folder and names none takes none. */
 export function takenBy(

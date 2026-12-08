@@ -10,6 +10,7 @@ import {
   KindSchema,
   type CatalogueSnapshot,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { toolOf } from '../../../tools/kind';
 
 /* The kinds whose tool shows here what their text holds, and changes nothing, are those that say so themselves
    (shownFromText in the tools-kind.ts of their folder): their document is the JSON their tool reads, so it is drawn
@@ -32,7 +33,7 @@ export function realCatalogue(all: CatalogueSnapshot = catalogue()): CatalogueSn
       if (kind.files || SHOWN_FROM_TEXT.has(kind.name)) return made;
       if (kind.storedFiles.length) made.tool = '';
       /* a file of no kind a tool here knows is shown as text where it is text */
-      else if (kind.tool || kind.type.replace(/@.*$/, '') === PLAIN_FILE) made.tool = TEXT;
+      else if (kind.tool || toolOf(kind.type) === PLAIN_FILE) made.tool = TEXT;
       return made;
     });
   const tools = new Set(kinds.map(kind => kind.tool));
