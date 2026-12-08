@@ -18,7 +18,7 @@
    showcase's browser's git (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
 import '../git-settings.mjs';
 import { build } from 'esbuild';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 
@@ -70,7 +70,7 @@ await build({
   outExtension: { '.js': '.mjs' },
   ...(browserGit ? { inject: ['test/unit/browser-runner.ts'] } : {}),
 });
-const run = spawnSync(
+const run = spawn(
   process.execPath,
   [
     '--test',
@@ -81,4 +81,28 @@ const run = spawnSync(
   ],
   { stdio: 'inherit' },
 );
-process.exit(run.status ?? 1);
+/* A file whose tests are done but whose process does not end (a worker, a watcher or a socket left open) holds the
+   whole run without a word until CI's limit cancels it. Past TEST_HANG_MS the run says which files still run, and
+   fails. */
+const hang = Number(process.env.TEST_HANG_MS) || 20 * 60_000;
+const watchdog = setTimeout(() => {
+  let running = [];
+  try {
+    running = execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' })
+      .split('\n')
+      .flatMap(line => [...line.matchAll(/[\w./-]+\.mjs/g)].map(match => match[0]))
+      .filter(file => file.includes(`${out}/`));
+  } catch {
+    /* no ps where this runs: the names stay unknown */
+  }
+  const names = [...new Set(running)].map(file => file.slice(file.lastIndexOf('/') + 1).replace(/\.mjs$/, ''));
+  console.error(
+    `The unit tests did not end within ${hang / 60_000} minutes; still running: ${names.join(', ') || 'unknown'}.`,
+  );
+  run.kill('SIGKILL');
+  process.exit(1);
+}, hang);
+run.on('exit', code => {
+  clearTimeout(watchdog);
+  process.exit(code ?? 1);
+});
