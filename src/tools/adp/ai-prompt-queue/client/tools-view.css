@@ -11,6 +11,31 @@
   max-width: 900px;
   padding: 14px 16px 10px;
 }
+.pq-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pq-line .pq-title {
+  flex: 1;
+}
+.pq-fold {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pq-fold svg {
+  transition: transform 0.12s;
+}
+.pq-head.open .pq-fold svg {
+  transform: rotate(90deg);
+}
 .pq-title.in {
   height: 30px;
   font-size: 16px;

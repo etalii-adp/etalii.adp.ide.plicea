@@ -253,6 +253,8 @@ const Condition = ({
 export const QueueView = (page: QueuePage): VNode => {
   /* what this view wrote last, from the text it had then: shown until the page hands the text again */
   const [own, wrote] = useState<{ from: string; text: string } | null>(null);
+  /* the header shows its title line alone until it is opened (Peter, 2026-12-08) */
+  const [unfolded, unfold] = useState(false);
   const text = own && own.from === page.text ? own.text : page.text;
   const queue: Queue = readQueue(text);
   const locked = !!page.locked;
@@ -615,34 +617,49 @@ export const QueueView = (page: QueuePage): VNode => {
   return (
     <div class="tool pq" tabIndex={-1} onKeyDown={keys} onPaste={paste}>
       <div class="scroll" ref={list}>
-        <div class="pq-head">
-          <Typed
-            class="in pq-title"
-            aria-label="Title"
-            placeholder="Title"
-            readOnly={locked}
-            value={queue.title}
-            commit={to => write(changedTitle(now.current, to), 'Rename queue')}
-          />
-          {FIELDS.map((name: FieldName) => (
-            <HeaderField
-              key={name}
-              name={name.toLowerCase()}
-              label={name === 'Preamble' ? 'Copy preamble' : name}
-              value={fieldOf(queue, name)}
-              many={name === 'Preamble'}
-              locked={locked}
-              set={to => write(changedField(now.current, name, to), `Change ${name.toLowerCase()}`)}
+        <div class={'pq-head' + (unfolded ? ' open' : '')}>
+          <div class="pq-line">
+            <button
+              class="pq-fold"
+              data-fold=""
+              aria-expanded={unfolded}
+              title={
+                unfolded ? 'Hide the description, target and preamble' : 'Show the description, target and preamble'
+              }
+              onClick={() => unfold(!unfolded)}
+            >
+              {ico('chev')}
+            </button>
+            <Typed
+              class="in pq-title"
+              aria-label="Title"
+              placeholder="Title"
+              readOnly={locked}
+              value={queue.title}
+              commit={to => write(changedTitle(now.current, to), 'Rename queue')}
             />
-          ))}
-          {queue.fields
-            .filter(field => !field.known)
-            .map(field => (
-              <div class="pq-field pq-kept" title="Kept as it is in the file">
-                <span class="pq-label">{field.name}</span>
-                <span>{field.value}</span>
-              </div>
+          </div>
+          {unfolded &&
+            FIELDS.map((name: FieldName) => (
+              <HeaderField
+                key={name}
+                name={name.toLowerCase()}
+                label={name === 'Preamble' ? 'Copy preamble' : name}
+                value={fieldOf(queue, name)}
+                many={name === 'Preamble'}
+                locked={locked}
+                set={to => write(changedField(now.current, name, to), `Change ${name.toLowerCase()}`)}
+              />
             ))}
+          {unfolded &&
+            queue.fields
+              .filter(field => !field.known)
+              .map(field => (
+                <div class="pq-field pq-kept" title="Kept as it is in the file">
+                  <span class="pq-label">{field.name}</span>
+                  <span>{field.value}</span>
+                </div>
+              ))}
           {page.locked ? (
             <div class="pq-locked">
               {ico('lock')}
