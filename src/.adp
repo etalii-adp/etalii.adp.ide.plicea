@@ -2,3 +2,4 @@
 id: ddqtijddkexl9t3dkx0lbc1zo
 name: "src"
 kind: adp/structure-group@0.0.1
+icon: code
