@@ -5,8 +5,8 @@
    over the canvas chooses Select for as long as it is held, where another way is chosen. Space held, or the middle
    button, moves the surface instead of drawing a frame. What is selected is kept as one text, the ids of what it is
    separated by a space, as the document area keeps what is marked. */
-import { useEffect, useRef } from 'preact/hooks';
-import type { Point, ToolboxEntry, ToolboxGroup } from '../types';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { DeepReadonly, Point, ToolboxEntry, ToolboxGroup } from '../types';
 import type { Shown } from '../parts';
 import { take } from '../../drag';
 
@@ -172,6 +172,20 @@ export function useHeldSelect(now: () => HeldState): HeldSelect {
   return held.current;
 }
 
+/* The document as a canvas draws it while what is selected is dragged: the document with what is dragged where the
+   pointer has it, so that what hangs on it (an arrow, a line, a label) follows at once, and the document itself once
+   the drag ended or the document changed meanwhile. A canvas draws what this answers first, and hands the second to
+   selectingOf as live. */
+export interface Live<T> {
+  doc: DeepReadonly<T> | null;
+  show: (doc: T | null) => void;
+}
+export function useLive<T>(doc: DeepReadonly<T> | null): [DeepReadonly<T> | null, Live<T>] {
+  const [draft, show] = useState<{ of: DeepReadonly<T> | null; doc: T } | null>(null);
+  const drawn = draft && draft.of === doc ? (draft.doc as DeepReadonly<T>) : doc;
+  return [drawn, { doc, show: to => show(to ? { of: doc, doc: to } : null) }];
+}
+
 /* How something that is selected moves with a drag: as far as within lets it go on the plane while it is dragged, and
    what letting it go there changes of the document, by how far the pointer went. */
 export interface Mover<T> {
@@ -197,17 +211,29 @@ export interface Selecting {
 export function selectingOf<T>(
   shown: Pick<Shown<T>, 'picked' | 'pick' | 'change' | 'locked'>,
   mover: (element: string) => Mover<T> | undefined,
-  options: { nudge?: boolean; held?: HeldSelect } = {},
+  options: { nudge?: boolean; held?: HeldSelect; live?: Live<T> } = {},
 ): Selecting {
   const ids = idsOf(shown.picked);
   const select = (to: readonly string[]): void => {
     options.held?.picked(to.length > 0);
     if (pickedOf(to) !== shown.picked) shown.pick(pickedOf(to));
   };
-  const moveAll = (moving: readonly string[], dx: number, dy: number): void =>
-    void shown.change(doc => {
+  const moveAll = (moving: readonly string[], dx: number, dy: number): Promise<void> =>
+    shown.change(doc => {
       for (const id of moving) mover(id)?.by(doc, dx, dy);
     }, pickedOf(moving));
+  /* the document with what is dragged moved as far as the pointer went, drawn in its place while it is dragged */
+  const live = options.live;
+  const drafted = (moving: readonly string[], dx: number, dy: number): void => {
+    if (!live?.doc) return;
+    const draft = structuredClone(live.doc) as T;
+    for (const id of moving) {
+      const one = mover(id);
+      const [x, y] = one?.within ? one.within(dx, dy) : [dx, dy];
+      one?.by(draft, x, y);
+    }
+    live.show(draft);
+  };
   const press =
     (element: string) =>
     (event: PointerEvent): void => {
@@ -239,6 +265,11 @@ export function selectingOf<T>(
         if (shown.locked || !parts.length) return;
         if (!went && !among) select([element]);
         went = [dx, dy];
+        if (live?.doc) {
+          drafted(moving, dx, dy);
+          for (const part of parts) part.node.classList.add('dragged');
+          return;
+        }
         for (const part of parts) {
           const [px, py] = part.within ? part.within(dx, dy) : [dx, dy];
           part.node.style.translate = `${px}px ${py}px`;
@@ -248,12 +279,16 @@ export function selectingOf<T>(
       const end = (): void => {
         removeEventListener('pointermove', move, true);
         removeEventListener('pointerup', up, true);
-        removeEventListener('pointercancel', end, true);
+        removeEventListener('pointercancel', cancel, true);
         for (const part of parts) {
           part.node.style.translate = '';
           part.node.classList.remove('dragged');
         }
         options.held?.ended();
+      };
+      const cancel = (): void => {
+        end();
+        if (went) live?.show(null);
       };
       const up = (): void => {
         const by = went;
@@ -264,11 +299,12 @@ export function selectingOf<T>(
           return;
         }
         swallowClick();
-        moveAll(moving, by[0], by[1]);
+        /* the draft is drawn until the document moved there is */
+        void moveAll(moving, by[0], by[1]).finally(() => live?.show(null));
       };
       addEventListener('pointermove', move, true);
       addEventListener('pointerup', up, true);
-      addEventListener('pointercancel', end, true);
+      addEventListener('pointercancel', cancel, true);
     };
   const band = (elements: readonly string[], adds: boolean): void => {
     options.held?.ended();
@@ -285,7 +321,7 @@ export function selectingOf<T>(
     if (arrow && options.nudge && !shown.locked && ids.some(id => mover(id))) {
       event.preventDefault();
       const far = event.shiftKey ? 10 : 1;
-      moveAll(ids, arrow[0] * far, arrow[1] * far);
+      void moveAll(ids, arrow[0] * far, arrow[1] * far);
       return true;
     }
     return false;

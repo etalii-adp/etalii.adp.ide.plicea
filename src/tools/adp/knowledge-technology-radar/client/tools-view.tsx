@@ -9,6 +9,7 @@ import {
   Side,
   Surface,
   selectingOf,
+  useLive,
   widthOf,
   type Shown,
 } from '../../../../client/common/tool/kit';
@@ -44,7 +45,7 @@ const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(
 
 export const HypeCycle = ({
   item,
-  doc,
+  doc: kept,
   picked,
   pick,
   named,
@@ -53,6 +54,8 @@ export const HypeCycle = ({
   change,
   up,
 }: Shown<HypeCycleDocument>): VNode => {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<HypeCycleDocument>(kept);
   if (!doc?.trends.length)
     return (
       <Nothing says="This technology radar has no trends yet. The Toolbox adds one.">
@@ -67,15 +70,19 @@ export const HypeCycle = ({
     .map(one => one.i);
   /* what is selected, as on every canvas: a trend is dragged along the curve and stays on it, and what is selected
      with it goes as far along */
-  const selecting = selectingOf({ picked, pick, change, locked }, element => {
-    const trend = doc.trends[Number(element)];
-    if (!trend) return undefined;
-    const to = (dx: number): number => alongAt(x(trend.at) + dx);
-    return {
-      within: dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],
-      by: (doc, dx) => void (doc.trends[Number(element)].at = to(dx)),
-    };
-  });
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    element => {
+      const trend = doc.trends[Number(element)];
+      if (!trend) return undefined;
+      const to = (dx: number): number => alongAt(x(trend.at) + dx);
+      return {
+        within: dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],
+        by: (doc, dx) => void (doc.trends[Number(element)].at = to(dx)),
+      };
+    },
+    { live },
+  );
   return (
     <div class="tool" onKeyDown={event => selecting.key(event)}>
       <Side>
