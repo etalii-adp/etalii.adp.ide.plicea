@@ -48,6 +48,12 @@ export interface HostStores {
   held: ProjectStorage['content']['held'];
   /* calls back whenever a document arrives; answers how to stop */
   onArrive: ProjectStorage['content']['onArrive'];
+  /* the text of a file beside the elements of a level, by the level and the file's path from its folder: undefined
+     while it is on its way, and asked for again when the project changed (etalii.adp spec 112) */
+  file: ProjectStorage['content']['file'];
+  /* saves the text of such a file over the version it was read as, as a person's save of it, one step of Undo, and
+     answers the version it is now; refused with conflict where the file changed meanwhile */
+  saveFile(owner: Item, path: string, text: string, version: string): Promise<string>;
   /* adds an item of a kind under another, as a command to carry out with act */
   add: ProjectStorage['solution']['add'];
   /* a list the catalogue offers a choice from, by its name */

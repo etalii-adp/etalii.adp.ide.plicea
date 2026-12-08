@@ -63,6 +63,8 @@ export const toolHost: ToolHost = {
     state: item => project.content.state(item),
     held: item => project.content.held(item),
     onArrive: listener => project.content.onArrive(listener),
+    file: (owner, path) => project.content.file(owner, path),
+    saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
     add: (parent, kind) => project.solution.add(parent, kind),
     options: name => storage.catalogue.options(name),
     act,
