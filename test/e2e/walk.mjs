@@ -164,28 +164,15 @@ export async function walk(page, base, { backend, through } = {}) {
   await page.goto(base + 'index.html' + (backend ? '?backend=' + backend : ''));
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
 
-  /* login */
+  /* login: a page of the examples is the examples' person without signing in (etalii.adp spec 109), so the sign-in
+     page goes straight on to the IDE; the walk signs in on it at its end, after it signed out */
   const signIn = async () => {
-    await visit('login', 'login/index.html');
-    await step('login: no password', () => page.locator('#loginForm [type=submit]').click());
-    await step('login: wrong password', async () => {
-      await page.fill('#lg-pw', 'wrong');
-      await page.locator('#loginForm [type=submit]').click();
-    });
-    await step('login: single sign-on', () => page.locator('[data-step="ssoForm"]').click());
-    await step('login: single sign-on asks', () => page.locator('#ssoForm [type=submit]').click());
-    await step('login: single sign-on answers', () => page.waitForTimeout(1100));
-    await step('login: back', () => page.locator('#ssoForm [data-step="loginForm"]').click());
-    await step('login: git provider', () => page.locator('[data-step="gitStep"]').click());
-    await step('login: git provider asks', () => page.locator('[data-provider="GitLab"]').click());
-    await step('login: git provider answers', () => page.waitForTimeout(1100));
-    await step('login: back again', () => page.locator('#gitStep [data-step="loginForm"]').click());
-    await step('login: sign in', async () => {
-      await page.fill('#lg-pw', '42!');
-      await page.locator('#loginForm [type=submit]').click();
-      await page.waitForURL(/projects/);
+    await step('login: goes on as the person of the examples', async () => {
+      await page.goto(base + 'login/index.html' + (backend ? '?backend=' + backend : ''));
+      await page.waitForURL(/\/ide\//);
       await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
     });
+    await visit('projects', 'projects/index.html');
   };
   /* login: on a clone a person makes an account, kept in this browser (etalii.adp spec 105, amendment 1), and the
      projects page waits for the clone at the first visit */
@@ -757,6 +744,21 @@ export async function walk(page, base, { backend, through } = {}) {
     await page.waitForURL(/login/);
     await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   });
+  /* signed out, the tab signs in as on a computer: with the account of the examples' person */
+  if (!through) {
+    await step('login: no password', () => page.locator('#loginForm [type=submit]').click());
+    await step('login: wrong password', async () => {
+      await page.fill('#lg-pw', 'wrong');
+      await page.locator('#loginForm [type=submit]').click();
+    });
+    await step('login: sign in', async () => {
+      await page.fill('#lg-email', 'sam.rivera@example.com');
+      await page.fill('#lg-pw', '42!');
+      await page.locator('#loginForm [type=submit]').click();
+      await page.waitForURL(/\/(projects|ide)\//);
+      await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    });
+  }
   return { trace, problems };
 }
 

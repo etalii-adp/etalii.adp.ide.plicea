@@ -4,6 +4,7 @@
    every write, since a browser has no watcher of a folder. isomorphic-git and the program use the same object, so a
    write of git's is told as one of the program's is. */
 import LightningFS from '@isomorphic-git/lightning-fs';
+import { gathering, idbBackend, type Gathering } from './gathered';
 
 /** What the program and isomorphic-git ask of a file's or a folder's state. */
 export interface Stats {
@@ -98,6 +99,8 @@ export interface BrowserFs {
     chmod(path: string, mode: number): Promise<void>;
     /** waits until what was written is kept in IndexedDB */
     flush(): Promise<void>;
+    /** runs something that writes many files, and keeps what it wrote in IndexedDB at once when it is over */
+    gathered<T>(run: () => Promise<T>): Promise<T>;
   };
 }
 
@@ -106,7 +109,9 @@ export interface BrowserFs {
  * (the tests keep it in memory).
  */
 export function browserFs(name: string, { written, db }: { written?: Written; db?: unknown } = {}): BrowserFs {
-  const lightning = new LightningFS(name, db ? ({ db } as LightningFS.Options) : {}).promises;
+  /* the browser's database, in the store lightning-fs names itself, with writes that can be gathered */
+  const kept: Gathering | undefined = db ? undefined : gathering(idbBackend(name, `${name}_files`));
+  const lightning = new LightningFS(name, { db: db ?? kept } as LightningFS.Options).promises;
   const told = (path: string, gone = false) => written?.(path, gone);
   const exists = (path: string) =>
     lightning.lstat(path).then(
@@ -246,7 +251,17 @@ export function browserFs(name: string, { written, db }: { written?: Written; db
       await lightning.chmod(at, mode);
       told(at);
     },
-    flush: () => lightning.flush(),
+    async flush() {
+      await kept?.settled();
+      await lightning.flush();
+    },
+    async gathered(run) {
+      if (!kept) return run();
+      const made = await kept.gather(run);
+      /* the tree as it is after it, which lightning-fs keeps a moment after a write otherwise */
+      await lightning.flush();
+      return made;
+    },
   };
   return { promises };
 }

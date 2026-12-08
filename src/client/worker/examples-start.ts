@@ -12,7 +12,10 @@ export async function examplesStart(fs: RunnerFs, dir: string, archive: () => Pr
     () => false,
   );
   if (there) return false;
-  await unpack(await archive(), fs);
+  const bytes = await archive();
+  /* over a thousand files: kept in the browser's database at once, where the file system can */
+  const gathered = (fs.promises as { gathered?: <T>(run: () => Promise<T>) => Promise<T> }).gathered;
+  await (gathered ? gathered(() => unpack(bytes, fs)) : unpack(bytes, fs));
   return true;
 }
 
