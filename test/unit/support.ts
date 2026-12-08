@@ -87,3 +87,6 @@ export function documentsOf<T>(
   }
   return { byName, byId };
 }
+
+/* the program's service on the examples in the test's own process (etalii.adp spec 109, research R11) */
+export { exampleServer } from './example-server';

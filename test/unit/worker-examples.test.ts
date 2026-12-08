@@ -8,133 +8,34 @@
 // tag: real git
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import http from 'isomorphic-git/http/node';
-// @ts-expect-error a script of the build, without types
-import { ownFiles } from '../../own-files.mjs';
-import { memoryFs } from '../../src/client/worker/memory-fs';
-import { showcase, type CloneState, type Showcase } from '../../src/client/worker/showcase';
-import { browserGit } from '../../src/git/browser';
-import type { RunnerFs } from '../../src/git/browser/file-system';
-import { useGit } from '../../src/git/port';
-import { checked } from '../../src/git/program/answers';
+import type { Showcase } from '../../src/client/worker/showcase';
 import { parts } from '../../src/service/backends/_example/gen/parts';
-import { listed } from '../../src/service/backends/_example/gen/projects';
-import { isAnswer } from '../../src/service/backends/loopback';
-import { faulty, noFaults, type Faults } from '../../src/service/backends/loopback/pair';
-import { Wire } from '../../src/service/backends/common/wire/client';
-import { portSocket, type PortSocket } from '../../src/service/backends/worker/port-socket';
-import { pack } from '../../src/service/examples-archive';
-import { makeExamples, readHistory, REMOTES, REPOSITORY } from '../../src/service/examples-history';
-import { exampleAgent } from '../../src/service/workspace/example/agent';
-import { exampleEnvironment } from '../../src/service/workspace/example/environment';
+import { noFaults } from '../../src/service/backends/loopback/pair';
+import { REPOSITORY } from '../../src/service/examples-history';
+import { Unreachable } from '../../src/storage';
 import { Agent, Author } from '../../src/storage/gen/adp/storage/v1/agent_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { RunScope, RunState, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
-import { Unreachable } from '../../src/storage';
-import { installLocks } from './locks';
+import { exampleArchive, pageOf, PERSON, workerOn } from './example-server';
 import { hierarchy, refused, wait } from './support';
 
-process.env.TZ = 'UTC';
-installLocks();
-const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
-const PATIENT = { limitMs: 60_000, retryMs: [5, 5, 5], pingMs: 0 };
-const PERSON = listed.person;
 let into: string;
 let archive: Uint8Array;
 let fetches = 0;
 const made: Showcase[] = [];
-
-/* the archive the build writes, made here as the build makes it */
-async function archived(): Promise<Uint8Array> {
-  const schema = JSON.parse(await readFile('examples/history.schema.json', 'utf8')) as object;
-  const history = readHistory(await readFile('examples/history.yaml', 'utf8'), schema);
-  const files = new Map<string, Uint8Array>();
-  for (const path of (await ownFiles('examples')) as string[])
-    files.set(path, new Uint8Array(await readFile(join('examples', path))));
-  const memory = memoryFs() as unknown as RunnerFs;
-  await makeExamples(memory, history, files);
-  return pack(memory, [REPOSITORY, REMOTES]);
-}
-
-/* a worker's showcase on a folder of this computer: what the archive writes at the root of the worker's file system
-   is written under that folder */
-function worker(folder: string, start: 'examples' | 'nothing'): Showcase {
-  const under = (path: string): string => (path.startsWith(folder) ? path : join(folder, path));
-  const files = {
-    ...fs,
-    promises: {
-      ...fs.promises,
-      mkdir: (path: string, options?: fs.MakeDirectoryOptions) => fs.promises.mkdir(under(path), options),
-      writeFile: (path: string, data: Uint8Array) => fs.promises.writeFile(under(path), data),
-    },
-  } as unknown as typeof fs;
-  const browser = browserGit({ fs, http, address: ADDRESS, through: '', identity: PERSON });
-  useGit(checked(browser));
-  const words = { ...parts, answerMs: 0 };
-  const shown = showcase({
-    fs: files,
-    http,
-    address: ADDRESS,
-    through: '',
-    git: browser,
-    dir: join(folder, REPOSITORY),
-    settings: join(folder, 'settings'),
-    opens: 'examples/atlas-platform',
-    examples: ['examples/smart-charging-strategy'],
-    commit: '',
-    userPortal: '../',
-    start,
-    person: PERSON,
-    passwordCost: 1024,
-    ...(start === 'examples'
-      ? {
-          archive: async () => (fetches++, archive),
-          beside: [join(folder, REMOTES)],
-          parts: { environment: exampleEnvironment(words), agent: exampleAgent(words) },
-        }
-      : {}),
-  });
+const worker = (folder: string, start: 'examples' | 'nothing'): Showcase => {
+  const shown = workerOn(folder, start, { archive: async () => (fetches++, archive) });
   made.push(shown);
   return shown;
-}
+};
 
-/* a page of the worker: it signs in with what the worker tells its connection, as the page of the examples does */
-function pageOf(of: Showcase, faults?: Faults) {
-  const { port1: control, port2 } = new MessageChannel();
-  const states: CloneState[] = [];
-  control.onmessage = event => states.push(event.data as CloneState);
-  control.start();
-  of.serve(port2);
-  let socket: PortSocket | undefined;
-  let signedOut = false;
-  const wire = new Wire(
-    'clone',
-    () => {
-      const { port1, port2: theirs } = new MessageChannel();
-      control.postMessage({ connect: theirs }, [theirs]);
-      socket = portSocket(port1);
-      return faults ? faulty(socket, faults, isAnswer) : socket;
-    },
-    { ...(faults ? { ...PATIENT, limitMs: 300 } : PATIENT), session: () => (signedOut ? '' : (socket?.session ?? '')) },
-  );
-  return {
-    wire,
-    states,
-    control,
-    signOut: async () => {
-      await wire.call(Identity.method.signOut, {});
-      signedOut = true;
-    },
-    close: () => (wire.close(), control.close()),
-  };
-}
 async function atlasOf(page: ReturnType<typeof pageOf>) {
   const projects = await page.wire.call(Projects.method.read, {});
   const atlas = projects.projects.find(project => project.id === projects.lastOpenedId);
@@ -145,7 +46,7 @@ async function atlasOf(page: ReturnType<typeof pageOf>) {
 
 before(async () => {
   into = await mkdtemp(join(tmpdir(), 'worker-examples-'));
-  archive = await archived();
+  archive = await exampleArchive();
 });
 after(async () => {
   for (const shown of made) await shown.close();
