@@ -34,7 +34,7 @@ const later = (ms = 40): Promise<void> => wait(ms);
 /* what was said in a conversation, once it has arrived; with `answered`, once the agent has answered: an answer that
    reads git takes longer on a busy computer, so it may take up to ten seconds */
 async function said(project: ProjectStorage, id: string, answered = 0) {
-  for (const until = Date.now() + 10_000; Date.now() < until; ) {
+  for (const until = Date.now() + 10_000; Date.now() < until;) {
     const m = project.agent.messages(id);
     if (m && m.length >= answered) return m;
     await wait(5);
