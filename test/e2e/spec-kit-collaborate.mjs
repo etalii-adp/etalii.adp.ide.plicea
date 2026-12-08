@@ -35,7 +35,7 @@ async function pageOf(size, bypassCSP = false) {
 }
 const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
-const view = (page, name) => page.locator(`#doc [data-view="${name}"]`).click();
+const view = (page, name) => page.locator(`#doc-over [data-view="${name}"]`).click();
 const tileOf = async (page, name) => (await page.locator(`#doc .sk-tile[data-tile="${name}"] b`).innerText()).trim();
 const feature = async (page, folder) => {
   await view(page, 'features');

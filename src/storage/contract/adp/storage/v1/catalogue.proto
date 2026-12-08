@@ -42,6 +42,9 @@ message Kind {
   // True where an item of the kind adds nothing to its folder but holds items, and takes what its level takes: a plain
   // folder of a level can be made into one, and keeps its name and its files.
   bool inherits = 14;
+  // True where a plain file of a level whose name ends in the kind's suffix can be made an item of the kind from its
+  // context menu: it keeps its file, and its name is the file's without the suffix.
+  bool adopts = 15;
 }
 
 message OptionList {

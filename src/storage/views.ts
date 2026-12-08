@@ -26,6 +26,8 @@ export interface KindInfo {
   readonly runs?: boolean;
   /* an item of it adds nothing to its folder but holds items: a plain folder of a level can be made into one */
   readonly inherits?: boolean;
+  /* a plain file of a level whose name ends in its stored ending can be made an item of it, keeping the file */
+  readonly adopts?: boolean;
 }
 
 /* modified, or added and not committed */

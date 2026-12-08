@@ -153,6 +153,9 @@ message AddItemRequest {
   // Where it is not empty: a plain folder of the parent, by its name, that the new item is made of. Its settings are
   // written in that folder, and the item keeps the folder's name and its files. Only for a kind that inherits.
   string folder = 4;
+  // Where it is not empty: a plain file of the parent, by its name, that the new item is made of. It keeps the file,
+  // and its name is the file's without the suffix of its kind. Only for a kind that adopts.
+  string file = 5;
 }
 
 message ItemAdded {

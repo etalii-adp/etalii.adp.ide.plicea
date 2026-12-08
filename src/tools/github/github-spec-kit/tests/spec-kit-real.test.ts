@@ -2,13 +2,13 @@
    the items are read and can be written, and ticking a task writes one character of its tasks.md and nothing else. */
 // tag: real git
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Storage, type Item } from '../../../../storage';
 import { cloneOfExamples } from '../../../../../test/unit/on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from '../../../../../test/unit/program';
-import { soon } from '../../../../../test/unit/support';
+import { refused, soon } from '../../../../../test/unit/support';
 import { readTasks, ticked } from '../client/tools-tasks';
 
 const TASKS = 'specs/002-tariff-classes/tasks.md';
@@ -55,6 +55,44 @@ test('a task of a Spec Kit in a clone is ticked by writing one character of its 
     assert.equal(changed.length, 1, `${changed.length} characters changed`);
     assert.equal(after[changed[0]], 'x');
     assert.ok(readTasks(after).tasks.find(task => task.id === open.id)?.done, `${open.id} is done on disk`);
+  } finally {
+    workspace.opened.close();
+  }
+});
+
+test('a plain .speckit.yaml file of a level of a clone is added as a Spec Kit, and keeps its file', async () => {
+  const clone = await cloneOfExamples('atlas-platform');
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const storage = new Storage(page(workspace).wire);
+  await storage.identity.load();
+  await storage.identity.createAccount('Dana Lee', 'dana@example.test', PASSWORD, CODE.text, false);
+  await Promise.all([storage.catalogue.load(), storage.projects.load()]);
+  const project = await storage.open((await storage.projects.add(clone.folder)).id);
+  try {
+    assert.equal(storage.catalogue.kinds.speckit?.adopts, true, 'the Spec Kit kind adopts files');
+    const text = '# Another Spec Kit\nroot: ..\n';
+    /* Documentation does not take a Spec Kit, so a file of its ending is a plain file there until it is added */
+    await writeFile(join(clone.folder, 'documentation', 'plans.speckit.yaml'), text);
+    await writeFile(join(clone.folder, 'documentation', 'plans.yaml'), text);
+    await workspace.opened.changed(project.info.id, ['documentation/plans.speckit.yaml', 'documentation/plans.yaml']);
+    const level = await project.solution.revealPath('documentation');
+    assert.ok(level, 'Documentation');
+    await project.solution.expand(level, {});
+    assert.ok(level.children?.length, 'what Documentation holds is read');
+    assert.ok(!level.children.some(one => one.kind === 'speckit'), 'no Spec Kit in Documentation before it is added');
+    /* a file whose name does not end in the kind's ending is refused, and changes nothing */
+    assert.equal((await refused(project.solution.add(level, 'speckit', '', 'plans.yaml'))).code, 'invalid');
+    const { item } = await project.solution.add(level, 'speckit', '', 'plans.speckit.yaml');
+    assert.equal(item.kind, 'speckit');
+    assert.equal(item.name, 'plans');
+    const at = join(clone.folder, 'documentation');
+    assert.equal(await readFile(join(at, 'plans.speckit.yaml'), 'utf8'), text, 'the file stays as it was');
+    assert.match(
+      await readFile(join(at, '.adp'), 'utf8'),
+      /file: plans\.speckit\.yaml, name: "plans", kind: adp\/github-spec-kit@0\.0\.1/,
+    );
+    /* and once it is an element, it is not added again */
+    assert.equal((await refused(project.solution.add(level, 'speckit', '', 'plans.speckit.yaml'))).code, 'invalid');
   } finally {
     workspace.opened.close();
   }
