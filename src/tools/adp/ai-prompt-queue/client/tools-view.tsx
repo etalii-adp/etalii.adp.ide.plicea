@@ -251,9 +251,15 @@ const Condition = ({
 );
 
 export const QueueView = (page: QueuePage): VNode => {
-  /* what this view wrote last, from the text it had then: shown until the page hands the text again */
-  const [own, wrote] = useState<{ from: string; text: string } | null>(null);
-  const text = own && own.from === page.text ? own.text : page.text;
+  /* what this view wrote last, with the texts the page may still hand before it: the one it had then, and what this
+     view wrote in between, which a storage that answers a moment later hands one after the other. It is shown until
+     the page hands a text that is none of them */
+  const [own, wrote] = useState<{ before: readonly string[]; text: string } | null>(null);
+  const text = own?.before.includes(page.text) ? own.text : page.text;
+  /* once the page hands what was written, a text from before it is the page's again, as after Undo */
+  useEffect(() => {
+    if (own && page.text === own.text) wrote(null);
+  }, [own, page.text]);
   const queue: Queue = readQueue(text);
   const locked = !!page.locked;
   const [filter, filterWith] = useState<QueueFilter>(page.kept);
@@ -281,7 +287,11 @@ export const QueueView = (page: QueuePage): VNode => {
     const from = now.current;
     if (locked || next === from) return;
     now.current = next;
-    wrote({ from: page.text, text: next });
+    wrote(last =>
+      last?.before.includes(page.text)
+        ? { before: [...last.before, last.text], text: next }
+        : { before: [page.text], text: next },
+    );
     page.write(next, label, from);
   };
   /* an entry changed in its place: what was selected or kept in sight at a place still is, by the entry there now */
