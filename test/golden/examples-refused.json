@@ -1,0 +1,66 @@
+[
+  {
+    "step": "entity: rename an attribute",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: change a type",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: required",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: add an attribute",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: name the new attribute",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: remove an attribute",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: a relation",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: a reference",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "entity: to its model",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "add: an entity type",
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+  },
+  {
+    "step": "applications: a folder git ignores",
+    "why": "the examples are a real repository (etalii.adp spec 109), where the walk expects what the simulated server made up: a change to roll back on an item the walk renamed, a folder that git ignores"
+  },
+  {
+    "step": "link: follow another tag",
+    "why": "a link of the examples follows a branch of the one repository and has no tags of its own to follow, update or unlink, and Link Repository suggests no repository (etalii.adp spec 109, record.md section 3)"
+  },
+  {
+    "step": "link: update",
+    "why": "a link of the examples follows a branch of the one repository and has no tags of its own to follow, update or unlink, and Link Repository suggests no repository (etalii.adp spec 109, record.md section 3)"
+  },
+  {
+    "step": "link: read-only inside",
+    "why": "a link of the examples follows a branch of the one repository and has no tags of its own to follow, update or unlink, and Link Repository suggests no repository (etalii.adp spec 109, record.md section 3)"
+  },
+  {
+    "step": "link: unlink",
+    "why": "a link of the examples follows a branch of the one repository and has no tags of its own to follow, update or unlink, and Link Repository suggests no repository (etalii.adp spec 109, record.md section 3)"
+  },
+  {
+    "step": "git: rollback",
+    "why": "the examples are a real repository (etalii.adp spec 109), where the walk expects what the simulated server made up: a change to roll back on an item the walk renamed, a folder that git ignores"
+  }
+]

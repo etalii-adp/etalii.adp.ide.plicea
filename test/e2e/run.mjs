@@ -99,10 +99,16 @@ async function test(name, run) {
   await context.close();
 }
 
-/* one walk, on a page of its own */
+/* one walk, on a page of its own: every step works but the ones the examples refuse, each with its reason in
+   test/golden/examples-refused.json (etalii.adp spec 109, T032) */
+const refusedByExamples = JSON.parse(await readFile('test/golden/examples-refused.json', 'utf8')).map(one => one.step);
 async function walked(context, backend) {
   const { trace, problems } = await walk(await context.newPage(), site.url, { backend });
-  assert(!problems.length, `the walk on ${backend ?? 'memory'} has problems: ${problems.slice(0, 5).join('; ')}`);
+  const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
+  assert(
+    JSON.stringify([...failed].sort()) === JSON.stringify([...refusedByExamples].sort()),
+    `the walk on ${backend ?? 'memory'} has problems: ${failed.filter(one => !refusedByExamples.includes(one)).join('; ')}; and works where it was refused: ${refusedByExamples.filter(one => !failed.includes(one)).join('; ')}`,
+  );
   return normalise(trace);
 }
 const same = (a, b, name) => {
