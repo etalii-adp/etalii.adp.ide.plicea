@@ -7,6 +7,7 @@ import {
   monthName,
   monthOf,
   monthText,
+  placesOf,
   removes,
   typed,
   type Choice,
@@ -15,6 +16,18 @@ import {
   type Tool,
 } from '../../../../client/common/tool/kit';
 
+/* takes an element away: what named it no longer does, and what came after it is one place up */
+function removeElement(doc: TimelineDocument, at: number): void {
+  doc.elements.splice(at, 1);
+  doc.relations = doc.relations
+    .filter(relation => relation.from !== at && relation.to !== at)
+    .map(relation => ({
+      ...relation,
+      from: relation.from - (relation.from > at ? 1 : 0),
+      to: relation.to - (relation.to > at ? 1 : 0),
+    }));
+}
+
 /* how many months an element that is added lasts */
 const LASTS = 3;
 
@@ -22,6 +35,11 @@ export const view: Tool = toolBy(() =>
   host.documents.editor<TimelineDocument>({
     View: Timeline,
     empty: () => ({ elements: [], relations: [] }),
+    /* several can be selected: every element by Select All, and Delete takes what is selected away */
+    selection: {
+      all: doc => doc.elements.map((_, at) => String(at)),
+      remove: (doc, elements) => placesOf(elements).forEach(at => removeElement(doc, at)),
+    },
     offers: [
       {
         title: 'Timeline',
@@ -169,22 +187,7 @@ export const view: Tool = toolBy(() =>
             ],
           ],
           host.documents.leads(shown.link, sheets, (doc, link) => void (doc.elements[at].link = link)),
-          removes(
-            shown.end ? 'element' : 'moment',
-            () =>
-              void change(doc => {
-                doc.elements.splice(at, 1);
-                /* what named the element no longer does, and what came after it is one place up */
-                doc.relations = doc.relations
-                  .filter(relation => relation.from !== at && relation.to !== at)
-                  .map(relation => ({
-                    ...relation,
-                    from: relation.from - (relation.from > at ? 1 : 0),
-                    to: relation.to - (relation.to > at ? 1 : 0),
-                  }));
-              }, ''),
-            locked,
-          ),
+          removes(shown.end ? 'element' : 'moment', () => void change(doc => removeElement(doc, at), ''), locked),
         ],
       };
     },

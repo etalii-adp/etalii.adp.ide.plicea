@@ -38,6 +38,7 @@ const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Po
     <div
       class={'card' + (selected ? ' on' : '')}
       data-id={item.id}
+      data-el={item.id}
       data-i={place}
       style={`left:${at.x}px;top:${at.y}px`}
     >
@@ -94,6 +95,7 @@ export const Picture = (): VNode => <div class="doc zoom-from" aria-hidden="true
 /* what the canvas asks for: what the pointer, the wheel and the keys do on the plane get the event, for where it
    happened and with what; the buttons say what they are for */
 export interface CanvasActions {
+  hover: (inside: boolean) => void;
   press: (event: PointerEvent) => void;
   wheel: (event: WheelEvent) => void;
   menu: (event: MouseEvent) => void;
@@ -133,7 +135,7 @@ export const Canvas = ({
   panning,
   arrows,
   relating,
-  selected,
+  chosen,
   notes,
   colours,
   noteOn,
@@ -148,7 +150,8 @@ export const Canvas = ({
   panning: boolean;
   arrows: Arrows;
   relating: boolean;
-  selected: Item | null;
+  /* the items whose cards are selected, by their ids */
+  chosen: ReadonlySet<string>;
   notes: readonly NoteView[];
   colours: readonly string[];
   noteOn: NoteActions;
@@ -164,6 +167,8 @@ export const Canvas = ({
       aria-label={`Canvas of ${level.name}`}
       style={{ backgroundSize: `${24 * view.k}px ${24 * view.k}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
       onPointerDown={on.press}
+      onPointerEnter={() => on.hover(true)}
+      onPointerLeave={() => on.hover(false)}
       onWheel={on.wheel}
       onContextMenu={on.menu}
       onKeyDown={on.key}
@@ -194,7 +199,7 @@ export const Canvas = ({
           )}
         </svg>
         {items.map((item, i) => (
-          <Card key={item.id} item={item} place={i} at={at[i]} selected={item === selected} />
+          <Card key={item.id} item={item} place={i} at={at[i]} selected={chosen.has(item.id)} />
         ))}
         {/* the ends of the arrow that is picked, over the cards, to drag to another card */}
         {arrows.ends

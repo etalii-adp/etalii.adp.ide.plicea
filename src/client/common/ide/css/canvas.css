@@ -5,7 +5,8 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
-  cursor: grab;
+  /* the empty plane draws a frame to select with; Space held or the middle button moves it */
+  cursor: default;
   touch-action: none;
   outline: 0;
   background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);

@@ -161,6 +161,13 @@ export interface HostDocuments {
     onto?: string;
     offers?: readonly ToolboxGroup[];
     add?: (doc: T, adding: Adding) => string;
+    /* the ways to work it offers (Select, Relation), and that several of its elements can be selected at once: what
+       Select All selects, and how Delete takes what is selected away */
+    ways?: readonly ToolboxGroup[];
+    selection?: {
+      all: (doc: DeepReadonly<T>) => string[];
+      remove: (doc: T, elements: readonly string[]) => void;
+    };
   }): Tool;
   /* changes the document of an item (held by holder where that is another), one command */
   edit<T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item): Promise<unknown>;
