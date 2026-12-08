@@ -132,7 +132,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   assert.deepEqual(await capabilitiesByFolder(), {
     'src/tools/admin/admin-repository': ['administration'],
     'src/tools/admin/admin-user': ['accounts', 'administration'],
-    'src/tools/adp/ai-prompt-queue': ['edits'],
+    'src/tools/adp/ai-prompt-queue': ['collaborate', 'edits'],
     'src/tools/adp/analysis-map': ['collaborate'],
     'src/tools/adp/data-entity': ['toolbox'],
     'src/tools/adp/data-geojson': ['collaborate'],
@@ -145,6 +145,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     'src/tools/adp/knowledge-mind-map': ['collaborate'],
     'src/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
     'src/tools/adp/web-page': ['toolbox'],
+    'src/tools/github/github-spec-kit': ['collaborate'],
   });
 });
 
