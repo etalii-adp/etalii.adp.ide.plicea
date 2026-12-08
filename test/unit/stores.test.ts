@@ -301,7 +301,11 @@ test('a second page hears of a change once, and a write on what is no longer the
   const theirs = named(two.project, 'Meter reading');
   one.project.content.doc(schema);
   two.project.content.doc(theirs);
-  await soon();
+  /* both are read from the service, which takes as long as it takes */
+  await until(
+    () => !!one.project.content.doc(schema) && !!two.project.content.doc(theirs),
+    'the schema was not read on both pages',
+  );
   const doc = structuredClone(one.project.content.doc<SchemaDocument>(schema)) as SchemaDocument;
   doc.fields[0][0] = 'meterNumber';
   await one.project.content.write(schema, doc);
@@ -508,18 +512,22 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
   const whole = said();
   const by = new Map(git.commits.map(commit => [commit.hash, commit]));
   const kept = (holds: (commit: Commit) => boolean, of = whole): string[] => of.filter(hash => holds(by.get(hash)!));
-  assert.deepEqual([whole.length, git.more, whole[0]], [13, false, '8ce6876']);
+  /* the last commit of the examples is the build's, made of what the examples hold, so its hash changes with them */
+  const head = whole[0];
+  /* origin/develop: the merge of the outage map */
+  const merged = git.commits.find(commit => commit.message.startsWith('Merge pull request #214'))?.hash ?? '';
+  assert.deepEqual([whole.length, git.more, /^[0-9a-f]{7}$/.test(head)], [13, false, true]);
   assert.ok(git.commits.every(commit => commit.full.startsWith(commit.hash) && !commit.committer));
 
   /* kept to a branch, an author, a text and the last days; asked for what it is kept to already, nothing is read */
   await git.keepLogTo({ branch: 'features/load-forecast', author: '', text: '', days: 0 });
   const forecast = said();
-  assert.deepEqual(forecast, ['20b76ea', '256e9c8', '06bd46f', '00d7c6c', '1cab90c']);
+  assert.deepEqual(forecast, ['851bfa5', 'ebc04cf', 'd2c3ef5', '8098a74', '9856e6c']);
   assert.equal(git.keepLogTo({ branch: 'features/load-forecast', author: '', text: '', days: 0 }), null);
   await git.keepLogTo({ branch: 'features/load-forecast', author: 'mei', text: '', days: 0 });
-  assert.deepEqual(said(), ['20b76ea', '06bd46f']);
+  assert.deepEqual(said(), ['851bfa5', 'd2c3ef5']);
   await git.keepLogTo({ branch: '', author: '', text: 'ONTOLOGY', days: 0 });
-  assert.deepEqual(said(), ['23c222a', 'dea8c67', '06bd46f']);
+  assert.deepEqual(said(), ['f2a0fdb', '6e73971', 'd2c3ef5']);
   await git.keepLogTo({ branch: '', author: '', text: 'outage', days: 0 });
   assert.deepEqual(
     said(),
@@ -563,11 +571,11 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
   await back;
 
   /* a commit by itself: its files with the items they are of, and the branches that have it */
-  const read = await git.readCommit('23c222a');
+  const read = await git.readCommit('f2a0fdb');
   assert.deepEqual(
     [read.hash, read.message, read.author, read.branches],
     [
-      '23c222a',
+      'f2a0fdb',
       'Bind outage table to the Grid topology ontology',
       'Priya Nair',
       ['origin/develop', 'origin/features/outage-map'],
@@ -578,8 +586,8 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
     [['Portal outage', 'M', 'documentation/runbooks/portal-outage.md']],
   );
   /* of a commit with many files the first ones are read, and it says how many it has */
-  const many = await git.readCommit('1cab90c');
-  const few = await git.readCommit('1cab90c', 2);
+  const many = await git.readCommit('9856e6c');
+  const few = await git.readCommit('9856e6c', 2);
   assert.ok(many.fileCount > 2);
   assert.deepEqual([few.files.length, few.fileCount], [2, many.fileCount]);
   assert.equal((await refused(git.readCommit('nope'))).message, '"nope" is not a commit.');
@@ -591,7 +599,7 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
     false,
   );
   const work = git.commits[0].hash;
-  assert.match((await git.cherryPick('23c222a')).message, /^Cherry-pick successful: 23c222a /);
+  assert.match((await git.cherryPick('f2a0fdb')).message, /^Cherry-pick successful: f2a0fdb /);
   assert.deepEqual(
     [git.commits.length, git.commits[0].author, git.commits[0].committer, git.commits[0].parents, git.ahead],
     [15, 'Priya Nair', one.storage.identity.user.name, [work], 3],
@@ -599,18 +607,18 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
   const picked = git.commits[0].hash;
   await until(() => two.project.git.commits[0].hash === picked, 'the second page did not hear of the commit');
   assert.deepEqual(
-    [(await git.readCommit(picked)).committer, (await git.readCommit('23c222a')).committer],
+    [(await git.readCommit(picked)).committer, (await git.readCommit('f2a0fdb')).committer],
     [one.storage.identity.user.name, ''],
   );
   /* reset: the branch is at the commit, and what was on top of it is gone from the log */
-  assert.equal((await git.reset('8ce6876', 'mixed')).message, 'Reset develop to 8ce6876');
+  assert.equal((await git.reset(head, 'mixed')).message, `Reset develop to ${head}`);
   assert.deepEqual([said().includes(picked), said().includes(work), git.ahead, git.behind], [false, false, 1, 3]);
   assert.ok(git.changes.length > 0);
-  await git.reset('8ce6876', 'hard');
+  await git.reset(head, 'hard');
   assert.equal(git.changes.length, 0);
-  await git.reset('1b5165f', 'soft');
-  assert.deepEqual([git.ahead, git.behind, said()[0]], [0, 0, '1b5165f']);
-  await until(() => two.project.git.commits[0].hash === '1b5165f', 'the second page did not hear of the reset');
+  await git.reset(merged, 'soft');
+  assert.deepEqual([git.ahead, git.behind, said()[0]], [0, 0, merged]);
+  await until(() => two.project.git.commits[0].hash === merged, 'the second page did not hear of the reset');
 });
 
 test('validation and runs answer in words, and the window keeps its state', async () => {

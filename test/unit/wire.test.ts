@@ -84,7 +84,8 @@ test('a call crosses the wire and back, a refusal arrives as one, and a change i
     .call(Solution.method.rename, { projectId, itemId: added.itemId, name: 'Customer sync' })
     .catch((e: unknown) => e);
   assert.ok(no instanceof Refused && no.message === '"Customer sync" already exists in Pipelines.');
-  const push = await wire.call(Git.method.push, { projectId }).catch((e: unknown) => e);
+  /* git asks the remote before it refuses, which takes longer than the short time of the other calls on a runner */
+  const push = await wire.call(Git.method.push, { projectId }, { limitMs: 20_000 }).catch((e: unknown) => e);
   assert.ok(
     push instanceof Refused && push.actionLabel === 'Update Project' && push.actionMethod.endsWith('/Update'),
     'what a refusal offers crosses with it',
