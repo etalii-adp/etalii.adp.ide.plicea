@@ -681,7 +681,7 @@ await test('each map view of a clone draws what the showcase draws with the leve
   }
 });
 
-await test('GeoJSON data of a clone gets a point, a line and an area from the Toolbox, a name and a value are typed and a feature is removed, each in its file within a second, and Undo takes them back', async ({
+await test('GeoJSON data of a clone gets a point, a line and an area drawn with the Toolbox, a name and a value are typed and a feature is removed, each in its file within a second, and Undo takes them back', async ({
   another,
   errors,
 }) => {
@@ -693,18 +693,45 @@ await test('GeoJSON data of a clone gets a point, a line and an area from the To
     await openTool(page, 'Transformers');
     await page.locator('#doc #gd-features').waitFor();
     equal(await countOf(page, '#gd-features tbody tr'), 12, 'how many features the table has');
+    /* a way to draw chosen while the table shows shows the map, where each is drawn */
     await toolbox(page);
-    for (const [what, id, geometry] of [
-      ['point', 'f13', 'Point'],
-      ['line', 'f14', 'LineString'],
-      ['area', 'f15', 'Polygon'],
+    await page.locator('#toolbox [data-way="point"]').click();
+    await page.locator('#doc .gm-map.drawing').waitFor();
+    const room = await page.locator('#doc .gm-map').boundingBox();
+    const [mx, my] = [room.x + room.width / 2, room.y + room.height / 2];
+    for (const [what, id, geometry, clicks] of [
+      ['point', 'f13', 'Point', [[mx - 80, my + 60]]],
+      [
+        'line',
+        'f14',
+        'LineString',
+        [
+          [mx - 40, my + 60],
+          [mx + 40, my + 60],
+          [mx + 40, my + 60],
+        ],
+      ],
+      [
+        'area',
+        'f15',
+        'Polygon',
+        [
+          [mx - 40, my - 80],
+          [mx + 20, my - 80],
+          [mx + 20, my - 30],
+          [mx - 40, my - 80],
+        ],
+      ],
     ]) {
-      await toolbox(page);
-      await entry(page, what).dblclick();
-      await page.locator(`#doc [data-el="f.${id}"].on`, { hasText: `New ${what}` }).waitFor();
+      await page.locator(`#toolbox [data-way="${what}"]`).click();
+      for (const [x, y] of clicks) await page.mouse.click(x, y);
       const now = await onDisk(clone, DATA, now => now.includes(`"id": "${id}"`), SOON);
       equal(JSON.parse(now).features.at(-1).geometry.type, geometry, `the geometry of a new ${what}`);
+      await page.locator(`#doc [data-el="f.${id}"]`).first().waitFor({ state: 'attached' });
     }
+    await page.locator('#toolbox [data-way="select"]').click();
+    await page.locator('#dm [data-dm="table"]').click();
+    await page.locator('#doc #gd-features').waitFor();
     equal(await countOf(page, '#gd-features tbody tr'), 15, 'how many features the table has with three more');
     /* the point gets a name and a value, and the line is removed */
     await mark(page, 'f.f13').click();
