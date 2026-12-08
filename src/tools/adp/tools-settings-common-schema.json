@@ -34,6 +34,7 @@
         "adp/analysis-map",
         "adp/ai-model",
         "adp/ai-prompt",
+        "adp/ai-prompt-queue",
         "adp/ai-agent",
         "adp/ai-evaluation-set",
         "adp/analysis-view",

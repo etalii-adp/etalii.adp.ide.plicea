@@ -41,6 +41,7 @@ import {
   type Compared,
   type Outcome,
 } from './tools-operations';
+import { Conditions as SharedConditions, ConditionLine, FilterItem, FindBox } from '../../../client/filter-bar.tsx';
 import { Cell, sheetKeys, start } from './tools-cells.tsx';
 import { Headers, looksOf, Options, placeFrozen } from './tools-columns.tsx';
 import { RowLead, Selected, Sums } from './tools-rows.tsx';
@@ -338,31 +339,19 @@ const Items = ({ shown, doc, view, edit }: Of & { edit: (editor: Editing) => voi
     icon: string,
     words: string,
     remove: (table: KnowledgeTableDocument) => Outcome,
-  ): VNode =>
-    locked ? (
-      <span class="chip" data-says={says} data-at={at}>
-        {ico(icon)}
-        {words}
-      </span>
-    ) : (
-      <span class="chip" data-says={says} data-at={at}>
-        <button
-          class="km-item"
-          title={says === 'sort' ? 'Change the sorts' : 'Change the filter'}
-          onClick={() => edit(says)}
-        >
-          {ico(icon)}
-          {words}
-        </button>
-        <button
-          class="ib km-x"
-          title={says === 'sort' ? 'Remove this sort' : 'Remove this condition'}
-          onClick={() => act(remove)}
-        >
-          {ico('x')}
-        </button>
-      </span>
-    );
+  ): VNode => (
+    <FilterItem
+      says={says}
+      at={at}
+      icon={icon}
+      words={words}
+      locked={!!locked}
+      open={() => edit(says)}
+      remove={() => act(remove)}
+      openTitle={says === 'sort' ? 'Change the sorts' : 'Change the filter'}
+      removeTitle={says === 'sort' ? 'Remove this sort' : 'Remove this condition'}
+    />
+  );
   return (
     <>
       {(view.filter ?? []).map((one, i) => {
@@ -388,7 +377,7 @@ const Columns = ({ shown, doc, view }: Of): VNode => (
       const hidden =
         !property.title && !!view.columns?.some(one => one.property === property.id && one.visible === false);
       return (
-        <label key={property.id} class="km-line" title={property.title ? TITLE_STAYS : undefined}>
+        <label key={property.id} class="fb-line" title={property.title ? TITLE_STAYS : undefined}>
           <input
             type="checkbox"
             data-shows={property.id}
@@ -416,23 +405,12 @@ const Condition = ({
   const { act } = shown;
   const key = at.join('.');
   const property = doc.properties.find(one => one.id === condition.property);
-  const remove = (
-    <button
-      class="ib"
-      title="Remove this condition"
-      data-drop={key}
-      onClick={() => act(table => removeCondition(table, view.id, at))}
-    >
-      {ico('x')}
-    </button>
-  );
+  const remove = (): void => void act(table => removeCondition(table, view.id, at));
   if (!property)
     return (
-      <div class="km-line km-cond" data-cond={key}>
+      <ConditionLine at={key} remove={remove}>
         <span class="km-none">{GONE_PROPERTY}</span>
-        <span class="sp"></span>
-        {remove}
-      </div>
+      </ConditionLine>
     );
   const value = held(condition, property.type);
   const first = listOf(value)[0] ?? '';
@@ -459,7 +437,7 @@ const Condition = ({
         : undefined;
   const label = `What ${property.name} is compared with`;
   return (
-    <div class="km-line km-cond" data-cond={key}>
+    <ConditionLine at={key} remove={remove}>
       <select
         class="in"
         aria-label="Property"
@@ -550,9 +528,7 @@ const Condition = ({
           onChange={event => set(event.currentTarget.value.trim())}
         />
       )}
-      <span class="sp"></span>
-      {remove}
-    </div>
+    </ConditionLine>
   );
 };
 /* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
@@ -568,37 +544,50 @@ const Conditions = ({
   const { act } = shown;
   const key = path.join('.');
   return (
-    <div class={'km-conds' + (path.length ? ' nested' : '')} data-conds={key}>
-      <div class="km-line">
-        <span>{path.length ? 'Rows that match' : 'Show the rows that match'}</span>
-        <select
-          class="in"
-          aria-label="All or any"
-          data-match={key}
-          value={match}
-          onChange={event => {
-            const to = event.currentTarget.value === 'any' ? 'any' : 'all';
-            act(table => setMatch(table, view.id, path, to));
-          }}
-        >
-          <option value="all">all</option>
-          <option value="any">any</option>
-        </select>
-        <span>of these</span>
-        <span class="sp"></span>
-        {path.length ? (
+    <SharedConditions
+      at={key}
+      match={match}
+      setMatch={to => act(table => setMatch(table, view.id, path, to))}
+      remove={path.length ? () => act(table => removeCondition(table, view.id, path)) : undefined}
+      adds={
+        <>
           <button
-            class="ib"
-            title="Remove this group"
-            data-drop={key}
-            onClick={() => act(table => removeCondition(table, view.id, path))}
+            class="lnk"
+            data-add="condition"
+            data-into={key}
+            onClick={event =>
+              menuUnder(
+                event.currentTarget,
+                propertiesAs(doc.properties, property =>
+                  act(table =>
+                    addCondition(table, view.id, path, {
+                      property: property.id,
+                      operator: comparisonsOf(property.type)[0],
+                    }),
+                  ),
+                ),
+              )
+            }
           >
-            {ico('x')}
+            {ico('plus')}
+            Condition
           </button>
-        ) : (
-          ''
-        )}
-      </div>
+          {path.length < 2 ? (
+            <button
+              class="lnk"
+              data-add="group"
+              data-into={key}
+              onClick={() => act(table => addFilterGroup(table, view.id, path))}
+            >
+              {ico('plus')}
+              Group
+            </button>
+          ) : (
+            ''
+          )}
+        </>
+      }
+    >
       {list.map((one, i) =>
         'conditions' in one ? (
           <Conditions
@@ -614,43 +603,7 @@ const Conditions = ({
           <Condition key={i} shown={shown} doc={doc} view={view} at={[...path, i]} condition={one} />
         ),
       )}
-      <div class="km-line">
-        <button
-          class="lnk"
-          data-add="condition"
-          data-into={key}
-          onClick={event =>
-            menuUnder(
-              event.currentTarget,
-              propertiesAs(doc.properties, property =>
-                act(table =>
-                  addCondition(table, view.id, path, {
-                    property: property.id,
-                    operator: comparisonsOf(property.type)[0],
-                  }),
-                ),
-              ),
-            )
-          }
-        >
-          {ico('plus')}
-          Condition
-        </button>
-        {path.length < 2 ? (
-          <button
-            class="lnk"
-            data-add="group"
-            data-into={key}
-            onClick={() => act(table => addFilterGroup(table, view.id, path))}
-          >
-            {ico('plus')}
-            Group
-          </button>
-        ) : (
-          ''
-        )}
-      </div>
-    </div>
+    </SharedConditions>
   );
 };
 
@@ -665,7 +618,7 @@ const Sorts = ({ shown, doc, view }: Of): VNode => {
       {sorts.map((sort, i) => {
         const property = doc.properties.find(one => one.id === sort.property);
         return (
-          <div key={i} class="km-line km-sort" data-key={i} data-sort={i}>
+          <div key={i} class="fb-line km-sort" data-key={i} data-sort={i}>
             <Handle
               done={after => act(table => moveSort(table, view.id, i, after === undefined ? undefined : Number(after)))}
               lines={() => [
@@ -716,7 +669,7 @@ const Sorts = ({ shown, doc, view }: Of): VNode => {
           </div>
         );
       })}
-      <div class="km-line">
+      <div class="fb-line">
         <button
           class="lnk"
           data-add="sort"
@@ -772,7 +725,7 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
   const keys = (groups ?? []).map(group => group.key);
   return (
     <div class="km-list">
-      <label class="km-line">
+      <label class="fb-line">
         <span>Group by</span>
         <select
           class="in"
@@ -791,7 +744,7 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
       </label>
       {groups ? (
         <>
-          <label class="km-line">
+          <label class="fb-line">
             <input
               type="checkbox"
               id="km-hide-empty"
@@ -803,7 +756,7 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
           {groups.map(group => {
             const [up, down] = [moveAmong(of, groups, group, false), moveAmong(of, groups, group, true)];
             return (
-              <div key={group.key} class="km-line km-grp" data-key={group.key}>
+              <div key={group.key} class="fb-line km-grp" data-key={group.key}>
                 <Handle
                   done={after => act(table => moveGroup(table, view.id, group.key, keys, after))}
                   lines={() => [
@@ -825,7 +778,7 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
               </div>
             );
           })}
-          <div class="km-line">
+          <div class="fb-line">
             <button
               class="lnk"
               id="km-show-all"
@@ -845,7 +798,7 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
           </div>
         </>
       ) : by?.type === 'relation' && by.parent ? (
-        <div class="km-line c-muted" id="km-nests">
+        <div class="fb-line c-muted" id="km-nests">
           The rows show under the row they name in {by.name}.
         </div>
       ) : (
@@ -1255,35 +1208,11 @@ export const Table = (shown: TableShown): VNode => {
   };
   return (
     <div class="tool km-table" onContextMenu={onContextMenu}>
-      <div class="tb km-views km-wraps">
+      <div class="tb km-views km-wraps fb-bar">
         <Tabs shown={shown} doc={doc} naming={naming} name={name} />
         <span class="sp"></span>
         <Items {...of} edit={editWith} />
-        {finding || search ? (
-          <label class="find">
-            {ico('search')}
-            <input
-              autocomplete="off"
-              class="in"
-              placeholder="Search"
-              aria-label="Search this table"
-              ref={typedIn()}
-              value={search}
-              onInput={event => find(event.currentTarget.value)}
-              onKeyDown={event => {
-                if (event.key !== 'Escape') return;
-                event.stopPropagation();
-                find('');
-                seek(false);
-              }}
-              onBlur={event => event.currentTarget.value || seek(false)}
-            />
-          </label>
-        ) : (
-          <button class="ib" id="km-find" title="Search this table" onClick={() => seek(true)}>
-            {ico('search')}
-          </button>
-        )}
+        <FindBox id="km-find" title="Search this table" search={search} finding={finding} find={find} seek={seek} />
         {locked ? (
           ''
         ) : (
@@ -1308,8 +1237,8 @@ export const Table = (shown: TableShown): VNode => {
         )}
       </div>
       {open ? (
-        <div class="km-editor" data-editor={open}>
-          <div class="km-line km-editor-h">
+        <div class="km-editor fb-editor" data-editor={open}>
+          <div class="fb-line km-editor-h">
             <b>{options ? `Options of ${options.name}` : EDITORS.find(([editor]) => editor === open)?.[1]}</b>
             <span class="sp"></span>
             <button class="ib" id="km-editor-x" title="Close" onClick={() => editWith('')}>

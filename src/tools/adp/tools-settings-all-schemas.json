@@ -24,6 +24,7 @@
         "adp/analysis-map@0.0.1",
         "adp/ai-model@0.0.1",
         "adp/ai-prompt@0.0.1",
+        "adp/ai-prompt-queue@0.0.1",
         "adp/ai-agent@0.0.1",
         "adp/ai-evaluation-set@0.0.1",
         "adp/analysis-view@0.0.1",
@@ -274,6 +275,18 @@
       },
       "then": {
         "$ref": "ai-prompt/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/ai-prompt-queue@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ai-prompt-queue/tools-settings-schema.json"
       }
     },
     {
@@ -806,6 +819,7 @@
             "adp/analysis-map",
             "adp/ai-model",
             "adp/ai-prompt",
+            "adp/ai-prompt-queue",
             "adp/ai-agent",
             "adp/ai-evaluation-set",
             "adp/analysis-view",
@@ -1286,6 +1300,7 @@
               "adp/structure-link",
               "adp/document-markdown",
               "adp/document-html",
+              "adp/ai-prompt-queue",
               "adp/github-spec-kit"
             ]
           }
@@ -1370,6 +1385,7 @@
               "adp/platform-data-store",
               "adp/platform-channel",
               "adp/platform-service",
+              "adp/ai-prompt-queue",
               "adp/github-spec-kit"
             ]
           }
@@ -1801,6 +1817,30 @@
           "type": "string",
           "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
           "pattern": "\\.prompt\\.md$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ai-prompt-queue": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://plicea.net/tools/adp/ai-prompt-queue/tools-settings-schema.json",
+      "title": "Prompt queue",
+      "description": "The settings of a prompt queue, as the .adp file of its level keeps them: its file, *.prompts.md, is one queue and holds only its Markdown, so it has no folder of its own and its id and name are its entry in the level.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/ai-prompt-queue@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .prompts.md.",
+          "type": "string",
+          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.prompts\\.md$"
         }
       },
       "unevaluatedProperties": false

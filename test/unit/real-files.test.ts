@@ -356,6 +356,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'knowledgetable in table',
       'mindmap in mind',
       'page in page',
+      'promptqueue in queue',
       'scribbles in scribbles',
       'speckit in speckit',
     ],

@@ -132,6 +132,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   assert.deepEqual(await capabilitiesByFolder(), {
     'src/tools/admin/admin-repository': ['administration'],
     'src/tools/admin/admin-user': ['accounts', 'administration'],
+    'src/tools/adp/ai-prompt-queue': ['edits'],
     'src/tools/adp/data-entity': ['toolbox'],
     'src/tools/adp/data-ontology': ['toolbox'],
     'src/tools/adp/data-schema': ['toolbox'],

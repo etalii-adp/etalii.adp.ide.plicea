@@ -86,6 +86,10 @@ export interface HostWindow {
   setView(id: string, view: View): void;
   /* the way an item shows in, of the row of views of the document area */
   shownAs(item: Item): DocMode | undefined;
+  /* how a person looks at an item in this browser alone, as the filter of a list: what a tool kept under a name it
+     makes of the item's id, and keeping it (null forgets it); it is never written into a file */
+  looked(name: string): unknown;
+  look(name: string, look: unknown): void;
 }
 
 /* opening and selecting items, and the Properties */

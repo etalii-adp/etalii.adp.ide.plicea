@@ -28,6 +28,7 @@
           "adp/structure-link",
           "adp/document-markdown",
           "adp/document-html",
+          "adp/ai-prompt-queue",
           "adp/github-spec-kit"
         ]
       }

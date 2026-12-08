@@ -1,7 +1,7 @@
 /* The GitHub Spec Kit designer (etalii.adp spec 112): the item's file names the folder of a Spec Kit project, whose
    files are files of the item's level; the designer (tools-view.tsx) reads them through the page, keeps the last text
    of each while it is read again, and saves a tick of a task as one save of its tasks.md. Where a person was in it is
-   kept for this page. */
+   kept as the page keeps the look of a document. */
 import { h } from 'preact';
 import { host } from '../../../../client/common/tool/host';
 import { draw, type Item, type Tool } from '../../../../client/common/tool/kit';
@@ -12,8 +12,10 @@ import { NO_LOOK, SpecKitView, type Look, type Read } from './tools-view.tsx';
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */
 const lastRead = new Map<string, Read>();
-/* where a person was in each item */
-const looks = new Map<string, Look>();
+/* where a person was in an item, kept as the page keeps the look of a document */
+const LOOK = (id: string): string => `spec-kit-look-${id}`;
+const lookOf = (kept: unknown): Look =>
+  kept && typeof kept === 'object' ? { ...NO_LOOK, ...(kept as Partial<Look>) } : NO_LOOK;
 
 /* a file of a level as the page has it now, or as it was last read */
 function readOf(owner: Item, path: string): Read | null | undefined {
@@ -74,8 +76,8 @@ export const view: Tool = (area, item) => {
         toast: message => host.ui.toast(message),
         clipboard: text => navigator.clipboard.writeText(text),
         highlight: text => host.tools.highlight(text),
-        kept: looks.get(item.id) ?? NO_LOOK,
-        keep: look => void looks.set(item.id, look),
+        kept: lookOf(host.window.looked(LOOK(item.id))),
+        keep: look => host.window.look(LOOK(item.id), look),
       },
     }),
   );
