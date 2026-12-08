@@ -1,8 +1,10 @@
-# Makes a release of Plicea installable with winget (Peter, 2026-12-08): writes the manifests of the release's Windows
-# installer (desktop/winget.mjs), checks them with winget where the runner has it, keeps them as an artifact, and
-# submits them to microsoft/winget-pkgs as a pull request from Peter's fork, through the secret WINGET_TOKEN (a classic
-# token of Peter's with the public_repo scope). Without that secret nothing is submitted, and the job only writes and
-# checks the manifests. A preview becomes a version of EtAlii.Plicea.Preview, a release one of EtAlii.Plicea.
+# Makes a release of Plicea installable with winget (Peter, 2026-12-08), as two products: the desktop app from its Windows
+# installer, and the service from its executable (winget.mjs). For each it writes the manifests of the release, checks
+# them with winget where the runner has it, keeps them as an artifact, and submits them to microsoft/winget-pkgs as a
+# pull request from Peter's fork, through the secret WINGET_TOKEN (a classic token of Peter's with the public_repo
+# scope). Without that secret nothing is submitted, and the job only writes and checks the manifests. A preview becomes
+# a version of EtAlii.Adp.Plicea.Desktop.Preview and EtAlii.Adp.Plicea.Service.Preview, a release one of
+# EtAlii.Adp.Plicea.Desktop and EtAlii.Adp.Plicea.Service.
 # release.yml calls it after each release; started by hand it takes the tag of a release made before.
 name: Winget
 
@@ -27,24 +29,35 @@ permissions:
 
 jobs:
   winget:
+    name: winget (${{ matrix.product }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - product: desktop
+            asset: Plicea-{0}-win-x64.exe
+          - product: service
+            asset: plicea-service-{0}-win-x64.exe
     defaults:
       run:
         shell: pwsh
     env:
       TAG: ${{ inputs.tag }}
+      PRODUCT: ${{ matrix.product }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Write the manifests of the release's Windows installer
+      - name: Write the manifests of the release's ${{ matrix.product }}
         id: manifests
         run: |
           $version = $env:TAG -replace '^v', ''
-          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern "Plicea-$version-win-x64.exe" --dir installer
-          $folder = node desktop/winget.mjs $version "installer/Plicea-$version-win-x64.exe" winget
+          $asset = '${{ matrix.asset }}' -f $version
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern $asset --dir release
+          $folder = node winget.mjs $env:PRODUCT $version "release/$asset" winget
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem $folder | ForEach-Object { Write-Output "--- $($_.Name)"; Get-Content $_.FullName }
           "folder=$folder" >> $env:GITHUB_OUTPUT
@@ -58,7 +71,7 @@ jobs:
           Write-Output "winget is not on this runner; wingetcreate checks the manifests when it submits them"
       - uses: actions/upload-artifact@v7
         with:
-          name: winget-manifests
+          name: winget-manifests-${{ matrix.product }}
           path: winget
       - name: Submit them to microsoft/winget-pkgs
         env:
