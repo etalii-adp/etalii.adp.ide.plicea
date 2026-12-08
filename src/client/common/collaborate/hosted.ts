@@ -101,6 +101,18 @@ export const ide: Page = {
   release: holder => project.solution.release(holder),
   canvas: canvasOf,
   writeCanvas,
+  file: (owner, path) => {
+    const read = project.content.file(owner, path);
+    return (
+      read && {
+        text: read.text,
+        version: read.version,
+        notText: read.notText,
+        writable: read.editable && !read.readOnly,
+      }
+    );
+  },
+  saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
   onChanged: listener => {
     const unrepainted = onRepainted(listener);
     const unarrived = project.solution.onArrived(listener);
