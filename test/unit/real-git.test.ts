@@ -18,7 +18,8 @@ import {
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { listsOf } from '../../src/git/program/changelists';
 import { changesOf, changing } from '../../src/git/program/run';
-import { parseRefs, parseStatus, WatchedRoot } from '../../src/git/program/status';
+import { parseRefs, parseStatus } from '../../src/git/program/answers';
+import { WatchedRoot } from '../../src/git/program/status';
 import { commit, gitIn, tempFolder, write } from './on-disk';
 import { account, SILENT } from './program';
 import { refused } from './support';

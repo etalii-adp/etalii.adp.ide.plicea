@@ -9,8 +9,9 @@ import { parse, stringify } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { readKept, writeKept } from '../../service/workspace/system';
-import { changing, GitRefused, runGit } from './run';
+import { changing, GitRefused } from './run';
 import type { Changed } from './status';
+import { git } from './answers';
 
 export interface ShelvedFile {
   /* from the project's root folder */
@@ -140,11 +141,11 @@ export async function shelve(
   await mkdir(folder, { recursive: true, mode: 0o700 });
   return changing(repository, async () => {
     const unversioned = files.filter(file => file.state === ChangeState.UNVERSIONED).map(file => named(file.path));
-    if (unversioned.length) await runGit(repository, 'add', unversioned);
+    if (unversioned.length) await git().add(repository, unversioned);
     const shelved: ShelvedFile[] = [];
     for (const file of files) {
       const paths = [file.path, ...(file.previous ? [file.previous] : [])].map(named);
-      const { bytes } = await runGit(repository, 'patch', paths);
+      const bytes = await git().patch(repository, paths);
       if (!bytes.length) continue;
       const patch = `${shelved.length + 1}.patch`;
       await writeFile(join(folder, patch), bytes, { mode: 0o600 });
@@ -161,10 +162,10 @@ export async function shelve(
       .filter(file => file.state !== ChangeState.ADDED)
       .flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])])
       .map(named);
-    if (others.length) await runGit(repository, 'restore', others);
+    if (others.length) await git().restore(repository, others);
     if (added.length) {
-      await runGit(repository, 'forget', added);
-      await runGit(repository, 'clean', added);
+      await git().forget(repository, added);
+      await git().clean(repository, added);
     }
     return shelved;
   });
@@ -186,7 +187,7 @@ export async function unshelve(repository: string, folder: string, files: readon
   await changing(repository, async () => {
     for (const file of files) {
       try {
-        await runGit(repository, 'apply', join(folder, file.patch));
+        await git().apply(repository, join(folder, file.patch));
         done.applied.push(file);
       } catch (error) {
         if (!(error instanceof GitRefused) || error.missing) throw error;

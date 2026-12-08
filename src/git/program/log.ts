@@ -6,8 +6,9 @@
    The log is kept to an author, a text or a moment here, and not by git: what a page sends is then never a pattern git
    reads, and the row of the log stays the one it is. */
 import { ResetMode } from '../../storage/gen/adp/storage/v1/git_pb';
-import { changing, runGit } from './run';
-import { filesBetween, parseCommits, parseFiles, type CommitRead, type FileRead } from './update';
+import { changing } from './run';
+import { filesBetween, type CommitRead, type FileRead } from './update';
+import { git } from './answers';
 
 /* how many commits a part has where none is asked for, and at most */
 export const PART = 100;
@@ -94,12 +95,9 @@ export async function logPart(repository: string, ask: LogAsk): Promise<LogRead 
   if (!place) return null;
   const limit = Math.min(ask.limit || PART, MOST);
   const read = async (count: number, skip: number): Promise<CommitRead[]> =>
-    parseCommits(
-      (ask.from
-        ? await runGit(repository, 'log', count, skip, ask.from, ask.within)
-        : await runGit(repository, 'logAll', count, skip, ask.within)
-      ).out,
-    );
+    ask.from
+      ? git().log(repository, count, skip, ask.from, ask.within)
+      : git().logAll(repository, count, skip, ask.within);
   const author = ask.author.trim().toLowerCase();
   const text = ask.text.trim().toLowerCase();
   const since = ask.since ? Date.parse(ask.since) : NaN;
@@ -281,12 +279,9 @@ export function logOfRoots(
       (root): Reader =>
         async (count, skip) =>
           root
-            ? parseCommits(
-                (root.from
-                  ? await runGit(root.repository, 'log', count, skip, root.from, root.within)
-                  : await runGit(root.repository, 'logAll', count, skip, root.within)
-                ).out,
-              )
+            ? root.from
+              ? await git().log(root.repository, count, skip, root.from, root.within)
+              : await git().logAll(root.repository, count, skip, root.within)
             : [],
     ),
     ask,
@@ -310,15 +305,14 @@ async function commitWithFiles(
   hash: string,
   root: string,
 ): Promise<Pick<CommitDetailsRead, 'commit' | 'files'> | null> {
-  const out = (await runGit(repository, 'show', hash, root)).out;
-  const end = out.indexOf('\0');
-  const [commit] = parseCommits(end < 0 ? out : out.slice(0, end + 1));
+  const shown = await git().show(repository, hash, root);
+  const { commit } = shown;
   if (!commit) return null;
   const inside = root ? root + '/' : '';
   const files = commit.parents.length
     ? await filesBetween(repository, commit.parents[0], commit.hash, root)
     : /* git was asked for the files of the root alone */
-      parseFiles(out.slice(end + 1).replace(/^\n+/, '')).map((file): FileRead => ({
+      shown.files.map((file): FileRead => ({
         path: file.path.slice(inside.length),
         state: file.state,
       }));
@@ -336,23 +330,20 @@ export async function readCommit(repository: string, hash: string, root: string)
     if (commitsRead.size >= COMMITS_KEPT) commitsRead.delete(commitsRead.keys().next().value!);
     commitsRead.set(key, read);
   }
-  const branches = (await runGit(repository, 'containing', commit.hash)).out.split('\n').flatMap(name => {
-    const found = /^refs\/(?:heads|remotes)\/(.+)$/.exec(name.trim());
-    return found && !found[1].endsWith('/HEAD') ? [found[1]] : [];
-  });
+  const branches = await git().containing(repository, commit.hash);
   return { commit, files, branches };
 }
 
 /* applies the change of a commit on top of what is checked out, as a commit of its own */
 export function cherryPick(repository: string, hash: string): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'cherryPick', hash);
+    await git().cherryPick(repository, hash);
   });
 }
 /* takes the change of a commit back, as a commit of its own */
 export function revert(repository: string, hash: string): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'revert', hash);
+    await git().revert(repository, hash);
   });
 }
 
@@ -366,6 +357,6 @@ export const modeOf = (mode: ResetMode): 'soft' | 'mixed' | 'hard' | undefined =
    leaves the files, and hard leaves neither: every change that is not committed is gone. */
 export function reset(repository: string, hash: string, mode: 'soft' | 'mixed' | 'hard'): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'reset', mode, hash);
+    await git().reset(repository, mode, hash);
   });
 }

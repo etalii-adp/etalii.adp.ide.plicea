@@ -5,8 +5,9 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
-import { changing, runGit } from './run';
+import { changing } from './run';
 import type { Changed } from './status';
+import { git } from './answers';
 
 let written = 0;
 
@@ -39,9 +40,9 @@ export async function commit(
   await writeFile(file, message + '\n', { mode: 0o600 });
   try {
     await changing(repository, async () => {
-      if (unversioned.length) await runGit(repository, 'add', unversioned);
-      if (by) await runGit(repository, 'commitAs', file, by.name, by.email, paths, amend);
-      else await runGit(repository, 'commit', file, amend, paths);
+      if (unversioned.length) await git().add(repository, unversioned);
+      if (by) await git().commitAs(repository, file, by.name, by.email, paths, amend);
+      else await git().commit(repository, file, amend, paths);
     });
   } finally {
     await rm(file, { force: true });
@@ -53,9 +54,8 @@ export async function commit(
 export async function add(repository: string, root: string, files: readonly Changed[]): Promise<void> {
   const named = inRepository(root);
   await changing(repository, async () => {
-    await runGit(
+    await git().add(
       repository,
-      'add',
       files.map(file => named(file.path)),
     );
   });
@@ -78,8 +78,8 @@ export async function rollback(
     .flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])])
     .map(named);
   await changing(repository, async () => {
-    if (others.length) await runGit(repository, 'restore', others);
-    if (added.length) await runGit(repository, 'forget', added);
-    if (added.length && deleteAdded) await runGit(repository, 'clean', added);
+    if (others.length) await git().restore(repository, others);
+    if (added.length) await git().forget(repository, added);
+    if (added.length && deleteAdded) await git().clean(repository, added);
   });
 }

@@ -10,37 +10,15 @@ import { ignored, log } from '../../log';
 import { watch as watchFolder } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
-import { ChangeState, Operation, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
+import { Operation, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../storage/text';
 import { TIMING, watch, type Timing, type Watcher } from '../../service/workspace/watch';
-import { parseIgnored } from './ignore';
-import { changesOf, gitMissing, GitRefused, gitTrace, gitWrites, runGit } from './run';
+import { changesOf, gitMissing, GitRefused, gitTrace, gitWrites } from './run';
+import { git } from './answers';
+import { type Changed, type RefRead, type RemoteRead } from '../port';
 
-/* a file that is changed, by its path from the project's root folder */
-export interface Changed {
-  path: string;
-  state: ChangeState;
-  /* where a file that was renamed was, from the project's root folder */
-  previous?: string;
-}
-export interface RefRead {
-  name: string;
-  label: string;
-  kind: RefKind;
-  /* the commit it points at, abbreviated and whole */
-  hash: string;
-  full: string;
-  /* for a branch: the branch it follows, and how many commits each has that the other has not */
-  upstream: string;
-  ahead: number;
-  behind: number;
-}
-/* a remote of the repository: its name and its fetch address, and its push address where that is another (spec 106) */
-export interface RemoteRead {
-  name: string;
-  address: string;
-  pushAddress: string;
-}
+export type { Changed, RefRead, RemoteRead, StatusRead } from '../port';
+
 export interface RootRead {
   /* the branch that is checked out, or the tag or the commit where none is */
   branch: string;
@@ -90,115 +68,18 @@ const unavailable = (why: string): RootRead => ({
   unavailable: why,
 });
 
-/* ---- what git says, read ----------------------------------------------------------------------------------------- */
-
-/* The state of one entry of `status --porcelain=v2`, by its two letters: what is staged, then what is in the folder. A
-   file that is gone is deleted whatever was staged of it; one that git was told of and has no commit of is added. */
-function stateOf(xy: string): ChangeState {
-  if (xy.includes('D')) return ChangeState.DELETED;
-  if (xy.includes('A')) return ChangeState.ADDED;
-  if (xy.includes('R') || xy.includes('C')) return ChangeState.RENAMED;
-  return ChangeState.MODIFIED;
-}
-export interface StatusRead {
-  head: string;
-  /* empty where no branch is checked out */
-  branch: string;
-  upstream: string;
-  ahead: number;
-  behind: number;
-  /* every change by its path from the repository's folder */
-  changed: Changed[];
-}
-/* reads `status --porcelain=v2 -z --branch`: its headers, and an entry for every file, each ended by a NUL */
-export function parseStatus(out: string): StatusRead {
-  const read: StatusRead = { head: '', branch: '', upstream: '', ahead: 0, behind: 0, changed: [] };
-  const parts = out.split('\0');
-  for (let at = 0; at < parts.length; at++) {
-    const part = parts[at];
-    if (part.startsWith('# branch.oid ')) read.head = part.slice(13) === '(initial)' ? '' : part.slice(13);
-    else if (part.startsWith('# branch.head ')) read.branch = part.slice(14) === '(detached)' ? '' : part.slice(14);
-    else if (part.startsWith('# branch.upstream ')) read.upstream = part.slice(18);
-    else if (part.startsWith('# branch.ab ')) {
-      const [, ahead, behind] = /^\+(\d+) -(\d+)$/.exec(part.slice(12)) ?? [];
-      read.ahead = Number(ahead) || 0;
-      read.behind = Number(behind) || 0;
-    } else if (part.startsWith('? ')) read.changed.push({ path: part.slice(2), state: ChangeState.UNVERSIONED });
-    else if (part.startsWith('1 ')) {
-      /* 1 XY sub mH mI mW hH hI path: the path is what follows the eighth space, and may hold spaces itself */
-      const fields = part.split(' ');
-      read.changed.push({ path: fields.slice(8).join(' '), state: stateOf(fields[1]) });
-    } else if (part.startsWith('2 ')) {
-      /* 2 XY sub mH mI mW hH hI Xscore path, and where it was as the next part */
-      const fields = part.split(' ');
-      read.changed.push({ path: fields.slice(9).join(' '), state: ChangeState.RENAMED, previous: parts[++at] });
-    } else if (part.startsWith('u ')) {
-      /* u XY sub m1 m2 m3 mW h1 h2 h3 path */
-      read.changed.push({ path: part.split(' ').slice(10).join(' '), state: ChangeState.CONFLICTED });
-    }
-  }
-  return read;
-}
-
-const KINDS: [prefix: string, kind: RefKind][] = [
-  ['refs/heads/', RefKind.LOCAL],
-  ['refs/remotes/', RefKind.REMOTE],
-  ['refs/tags/', RefKind.TAG],
-];
-/* reads `for-each-ref` in the format of the table: a line for each branch and tag */
-export function parseRefs(out: string): RefRead[] {
-  const refs: RefRead[] = [];
-  for (const line of out.split('\n')) {
-    const [name, object, short, peeled, upstream = '', track = ''] = line.split('\0');
-    const found = KINDS.find(([prefix]) => name?.startsWith(prefix));
-    if (!found || !object) continue;
-    const named = name.slice(found[0].length);
-    /* the branch a remote has checked out is no branch of its own */
-    if (found[1] === RefKind.REMOTE && (named.endsWith('/HEAD') || !named.includes('/'))) continue;
-    /* a tag with a message names its commit */
-    const full = peeled || object;
-    refs.push({
-      name: named,
-      label: found[1] === RefKind.REMOTE ? named.slice(named.indexOf('/') + 1) : named,
-      kind: found[1],
-      hash: full.slice(0, short.length),
-      full,
-      upstream: found[1] === RefKind.LOCAL ? upstream : '',
-      ahead: Number(/ahead (\d+)/.exec(track)?.[1] ?? 0),
-      behind: Number(/behind (\d+)/.exec(track)?.[1] ?? 0),
-    });
-  }
-  return refs;
-}
-
-/* reads `remote -v`: a line for the fetch address and one for the push address of each remote */
-export function parseRemotes(out: string): RemoteRead[] {
-  const remotes = new Map<string, RemoteRead>();
-  for (const line of out.split('\n')) {
-    const found = /^(\S+)\t(.*) \((fetch|push)\)$/.exec(line);
-    if (!found) continue;
-    const [, name, address, which] = found;
-    const remote = remotes.get(name) ?? { name, address: '', pushAddress: '' };
-    if (which === 'fetch') remote.address = address;
-    else remote.pushAddress = address;
-    remotes.set(name, remote);
-  }
-  return [...remotes.values()].map(remote => ({
-    ...remote,
-    pushAddress: remote.pushAddress === remote.address ? '' : remote.pushAddress,
-  }));
-}
-
 /* ---- the repository ---------------------------------------------------------------------------------------------- */
 
 /* the folders of the repository a folder is in; null where it is in none */
 export async function foldersOf(folder: string): Promise<GitFolders | null> {
-  const ran = await runGit(folder, 'where').catch((error: unknown) => {
-    if (error instanceof GitRefused && !error.missing) return null;
-    throw error;
-  });
-  if (!ran) return null;
-  const [top, own, common] = ran.out.split('\n');
+  const where = await git()
+    .where(folder)
+    .catch((error: unknown) => {
+      if (error instanceof GitRefused && !error.missing) return null;
+      throw error;
+    });
+  if (!where) return null;
+  const { top, own, common } = where;
   return {
     top: resolve(top),
     own: resolve(own),
@@ -301,7 +182,7 @@ async function refsOf(
 ): Promise<RefRead[]> {
   const mark = kept && (await marked);
   if (kept?.refs && mark !== undefined && mark === kept.refsMark) return kept.refs;
-  const refs = parseRefs((await runGit(repository, 'refs')).out);
+  const refs = await git().refs(repository);
   if (kept) Object.assign(kept, { refs, refsMark: mark });
   return refs;
 }
@@ -315,7 +196,7 @@ async function remotesOf(repository: string, kept: Kept | undefined, folders: Gi
       ).join(' ')
     : undefined;
   if (kept?.remotes && mark === kept.remotesMark) return kept.remotes;
-  const remotes = parseRemotes((await runGit(repository, 'remotesWithAddresses')).out);
+  const remotes = await git().remotesWithAddresses(repository);
   if (kept) Object.assign(kept, { remotes, remotesMark: mark });
   return remotes;
 }
@@ -346,21 +227,19 @@ export async function readRoot(repository: string, root: string, now = new Date(
     const refsMark = kept ? refsMarkOf(folders) : Promise.resolve(undefined);
     if (kept) Object.assign(kept, { folders, ownMark: await ownMarkOf(folders, refsMark) });
     /* one run says what changed and what is ignored: an entry of the one is no entry of the other */
-    const [ran, refs, remotes, operation, fetched] = await Promise.all([
-      runGit(repository, 'status', root),
+    const [status, refs, remotes, operation, fetched] = await Promise.all([
+      git().status(repository, root),
       refsOf(repository, kept, refsMark),
       remotesOf(repository, kept, folders),
       operationOf(folders.own),
       fetchedOf(folders.common, now),
     ]);
-    const status = parseStatus(ran.out);
-    const ignored = parseIgnored(ran.out);
+    const { ignored } = status;
     /* the commit that is checked out, whatever it changed: its message is the last field of the one commit read */
     let lastMessage = '';
     if (status.head && kept?.head === status.head) lastMessage = kept.lastMessage ?? '';
     else if (status.head) {
-      const last = (await runGit(repository, 'log', 1, 0, status.head, '')).out;
-      lastMessage = last.slice(last.lastIndexOf('\x1f') + 1).replace(/[\0\n]+$/, '');
+      lastMessage = (await git().log(repository, 1, 0, status.head, ''))[0]?.message ?? '';
       if (kept) Object.assign(kept, { head: status.head, lastMessage });
     }
     const inside = root ? root + '/' : '';

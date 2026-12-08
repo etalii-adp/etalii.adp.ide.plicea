@@ -7,9 +7,10 @@
    the other. */
 import { ChangeState, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { rollback } from './commit';
-import { changing, runGit } from './run';
+import { changing } from './run';
 import type { Changed, RootRead } from './status';
 import { commitsOf, filesBetween, type CommitRead, type FileRead } from './update';
+import { git } from './answers';
 
 /* where a checkout goes */
 export interface Destination {
@@ -49,8 +50,8 @@ export async function inTheWay(repository: string, state: RootRead, at: string, 
 
 export function checkout(repository: string, to: Destination): Promise<void> {
   return changing(repository, async () => {
-    if (to.branch) await runGit(repository, 'switch', to.branch);
-    else await runGit(repository, 'switchDetached', to.detached);
+    if (to.branch) await git().switch(repository, to.branch);
+    else await git().switchDetached(repository, to.detached);
   });
 }
 
@@ -68,30 +69,30 @@ export async function giveUp(repository: string, root: string, way: readonly Cha
     .map(change => (root ? root + '/' : '') + change.path);
   if (loose.length)
     await changing(repository, async () => {
-      await runGit(repository, 'clean', loose);
+      await git().clean(repository, loose);
     });
 }
 
 /* makes a branch at a branch, a tag or a commit, or at what is checked out, and checks it out where that is asked */
 export function createBranch(repository: string, name: string, at: string, checkedOut: boolean): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'checkName', name);
-    await runGit(repository, 'branch', name, at);
-    if (checkedOut) await runGit(repository, 'switch', name);
+    await git().checkName(repository, name);
+    await git().branch(repository, name, at);
+    if (checkedOut) await git().switch(repository, name);
   });
 }
 
 export function renameBranch(repository: string, name: string, to: string): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'checkName', to);
-    await runGit(repository, 'branchRename', name, to);
+    await git().checkName(repository, to);
+    await git().branchRename(repository, name, to);
   });
 }
 
 /* deletes a branch; one with commits that are not merged only where that is said */
 export function deleteBranch(repository: string, name: string, unmerged: boolean): Promise<void> {
   return changing(repository, async () => {
-    await runGit(repository, 'branchDelete', name, unmerged);
+    await git().branchDelete(repository, name, unmerged);
   });
 }
 
