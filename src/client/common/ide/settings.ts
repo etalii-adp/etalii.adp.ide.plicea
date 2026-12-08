@@ -104,35 +104,41 @@ function rowsOf(
       const value = holds(setting.key).value;
       if (typeof value === 'string' && value) keys.set(value, [...(keys.get(value) ?? []), setting.label]);
     }
-  return (
-    settings()
-      /* the author of commits is the showcase's alone: a page of its own named Git, as the administration portal's, does
+  const shown = settings()
+    /* the author of commits is the showcase's alone: a page of its own named Git, as the administration portal's, does
        not show it */
-      .filter(
-        setting =>
-          pages.includes(setting.page) &&
-          (setting.page !== PAGES.git || visitsClone()) &&
-          (setting.page !== PAGES.updates || inApp()),
-      )
-      .map(setting => {
-        const now = holds(setting.key);
-        return {
-          key: setting.key,
-          page: setting.page,
-          label: setting.label,
-          kind: setting.kind,
-          ...(setting.options ? { options: setting.options } : {}),
-          ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
-          value: now.value,
-          from: now.from,
-          setHere: valueWith(staged, level, setting.key) !== undefined,
-          clashes:
-            setting.kind === 'key' && typeof now.value === 'string'
-              ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
-              : [],
-        };
-      })
-  );
+    .filter(
+      setting =>
+        pages.includes(setting.page) &&
+        (setting.page !== PAGES.git || visitsClone()) &&
+        (setting.page !== PAGES.updates || inApp()),
+    )
+    .map(setting => {
+      const now = holds(setting.key);
+      return {
+        key: setting.key,
+        page: setting.page,
+        label: setting.label,
+        kind: setting.kind,
+        ...(setting.options ? { options: setting.options } : {}),
+        ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
+        value: now.value,
+        from: now.from,
+        setHere: valueWith(staged, level, setting.key) !== undefined,
+        clashes:
+          setting.kind === 'key' && typeof now.value === 'string'
+            ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
+            : [],
+        ...(setting.beside ? { besideOf: setting.beside } : {}),
+      };
+    });
+  /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row */
+  return shown
+    .filter(one => !one.besideOf)
+    .map(one => {
+      const beside = shown.find(other => other.besideOf === one.key);
+      return beside ? { ...one, beside } : one;
+    });
 }
 
 /* the pages and the levels the dialog shows on this page: everything, where the page says nothing less */
