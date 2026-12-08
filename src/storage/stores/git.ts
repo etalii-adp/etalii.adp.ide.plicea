@@ -105,8 +105,10 @@ export class GitStore {
   /* the log as far as it is read, newest first, kept to what keepLogTo said, and whether it has more */
   commits: readonly Commit[] = [];
   more = false;
-  /* the people who commit to the project */
+  /* the people who commit to the project: who the storage says, and every author of a commit the log showed */
   people: readonly string[] = [];
+  private said: readonly string[] = [];
+  private readonly authors = new Set<string>();
   /* the files that are changed, by the item they are of, and the files git does not track */
   changes: readonly Change[] = [];
   unversioned: readonly Change[] = [];
@@ -501,7 +503,8 @@ export class GitStore {
     this.fetched = root?.fetched ?? '';
     this.unavailable = root?.unavailable ?? '';
     this.lastMessage = root?.lastMessage ?? '';
-    this.people = snapshot.people;
+    this.said = snapshot.people;
+    this.people = this.everyone();
     this.suggestedMessage = snapshot.suggestedMessage;
     this.recentMessages = snapshot.recentMessages;
     this.gitMissing = snapshot.gitMissing;
@@ -615,6 +618,11 @@ export class GitStore {
   /* the commits as the page reads them; an item a commit touched is asked for where it is not here */
   private show(): void {
     this.commits = this.log.map(commit => this.listed(commit));
+    for (const commit of this.log) if (commit.author) this.authors.add(commit.author);
+    this.people = this.everyone();
+  }
+  private everyone(): readonly string[] {
+    return [...new Set([...this.said, ...this.authors])];
   }
   private listed(commit: GitCommit): Commit {
     return {

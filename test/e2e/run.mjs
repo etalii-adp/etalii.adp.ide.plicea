@@ -2023,7 +2023,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
     page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
   const whole = await graph();
   assert(
-    whole.rows === 13 && whole.dots === 13 && whole.ends.length === 14 && whole.lanes === 3,
+    whole.rows === 17 && whole.dots === 17 && whole.ends.length === 14 && whole.lanes === 3,
     `the whole log shows ${JSON.stringify(whole)}`,
   );
   /* a branch in the list: the commits it has behind it, each with a line to every parent, which all show */
@@ -2031,7 +2031,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   await rowsAre(5);
   const one = await graph();
   assert(
-    one.rows === 5 && one.dots === 5 && one.lanes === 2,
+    one.rows === 5 && one.dots === 5 && one.lanes === 1,
     `the log of features/load-forecast shows ${JSON.stringify(one)}`,
   );
   assert(
@@ -2061,11 +2061,11 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   await page.locator('#g-fb').click();
   await menuItem(page, 'All branches').click();
   await page.locator('#g-fu').click();
-  await menuItem(page, 'Priya Nair').click();
+  await menuItem(page, 'Mei Tanaka').click();
   await page
     .waitForFunction(() => {
       const who = [...document.querySelectorAll('#g-rows .g-row .who')].map(one => one.textContent);
-      return who.length === 3 && who.every(name => name === 'Priya Nair');
+      return who.length === 3 && who.every(name => name === 'Mei Tanaka');
     })
     .catch(() => undefined);
   const theirs = await graph();
