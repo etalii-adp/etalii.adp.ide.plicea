@@ -77,7 +77,7 @@ test('a new project is written into a folder that is not there yet, in a reposit
   const root = await readFile(join(folder, '.adp'), 'utf8');
   assert.match(
     root,
-    /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/document-markdown\]\nchildren:\n/,
+    /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/ai-prompt-queue, adp\/document-markdown, adp\/github-spec-kit\]\nchildren:\n/,
   );
   assert.equal(await readFile(join(folder, '.gitignore'), 'utf8'), '.user.adp\npreview.cache\n');
   assert.equal(await readFile(join(folder, '.gitattributes'), 'utf8'), '*.adp text eol=lf merge=union\n');
