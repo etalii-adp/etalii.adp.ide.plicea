@@ -3,6 +3,7 @@
    how far a download is, or "Restart to Update" once it is in), whose menu fetches it, opens what is new in it, looks
    again or opens the Updates page of the Settings, and puts it off for a day. After Help, Check for Updates, what was
    found or that nothing was is said. It also tells the app how often to look, from the Updates page of the Settings. */
+import { h } from 'preact';
 import { $maybe, draw } from '../dom';
 import { menuAt, toast } from '../popups';
 import { updateLater } from '../../../storage';
@@ -35,7 +36,7 @@ function paint(state: UpdateState): void {
   const shown = !!label && (state.state !== 'available' || !updateLater.holds(state.version ?? ''));
   button.hidden = !shown;
   if (!shown) return;
-  draw(button, label);
+  draw(button, h('span', null, label));
   button.title = updateSaid(state);
 }
 
