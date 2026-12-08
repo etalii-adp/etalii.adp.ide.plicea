@@ -18,7 +18,8 @@ type Command =
   | 'source'
   | 'quit'
   | 'checkUpdates'
-  | 'installUpdate';
+  | 'installUpdate'
+  | 'whatsNew';
 
 /* what the app knows of a newer version of Plicea (desktop/updates.cjs) */
 export interface UpdateState {

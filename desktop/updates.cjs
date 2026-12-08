@@ -3,8 +3,9 @@
    when the person asks (Help, Check for Updates). A preview of the app is told of previews too (releases.cjs).
 
    Where the app can put a new version in its own place, the Windows installer's app and the AppImage, it fetches the
-   new version as soon as it is found (electron-updater, from the files the release carries: latest.yml,
-   latest-linux.yml) and puts it in place when the app is quit or restarted for it. Elsewhere (macOS, whose app is not
+   new version when the person asks for it ("Download Update" of the title bar's Update Plicea button; electron-updater,
+   from the files the release carries: latest.yml, latest-linux.yml) and puts it in place when the app is quit or
+   restarted for it. Elsewhere (macOS, whose app is not
    signed, the tar.gz, an app started from a clone) it says where the new version is to be downloaded.
 
    What it knows is a state, which main.cjs sends to the page: idle, checking, none, available, downloading, ready or
@@ -48,7 +49,7 @@ function installer() {
   updater.allowPrerelease = isPreview(app.getVersion());
   updater.allowDowngrade = false;
   updater.logger = logger();
-  updater.autoDownload = true;
+  updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
   updater.on('download-progress', progress =>
     set({ ...state, state: 'downloading', percent: Math.round(progress.percent ?? 0) }),
@@ -110,9 +111,10 @@ function check() {
       if (!found) return set({ state: 'none', checked: Date.now() });
       const { version, url, preview } = found;
       const own = installs() && installer();
-      set({ state: own ? 'downloading' : 'available', version, url, preview, installs: !!own, checked: Date.now() });
+      set({ state: 'available', version, url, preview, installs: !!own, checked: Date.now() });
       if (!own) return;
       try {
+        /* the updater learns of the version here, and fetches it when it is asked to (download) */
         feedOf(own, version);
         await own.checkForUpdates();
       } catch (error) {
@@ -139,8 +141,26 @@ function every(minutes) {
   if (Number.isFinite(each) && each > 0) timer = setInterval(check, each * 60_000);
 }
 
-/* the new version in place where it was fetched, else its release in the browser */
+/* fetches the new version where the app can put it in place; the state says how far it is, and ready when it is */
+async function download() {
+  if (state.state !== 'available' || !state.installs || !updater) return;
+  set({ ...state, state: 'downloading', percent: 0 });
+  try {
+    await updater.downloadUpdate();
+  } catch (error) {
+    log('error', error);
+    set({ ...state, state: 'available', installs: false, failed: String(error?.message ?? error) });
+  }
+}
+
+/* the release of the new version, with what is new in it, in the browser */
+function whatsNew() {
+  if (state.url) void shell.openExternal(state.url);
+}
+
+/* the new version in place where it was fetched, fetched where it can be, else its release in the browser */
 function install() {
+  if (state.state === 'available' && state.installs && updater) return void download();
   if (state.state === 'ready' && updater) {
     log('info', `installing ${state.version}`);
     app.isQuitting = true;
@@ -155,4 +175,4 @@ function start(onState, minutes = 15) {
   setTimeout(check, FIRST_CHECK_AFTER).unref?.();
 }
 
-module.exports = { check, every, install, start, state: () => state };
+module.exports = { check, every, install, start, whatsNew, state: () => state };

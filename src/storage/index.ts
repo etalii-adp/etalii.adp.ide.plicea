@@ -29,7 +29,7 @@ import type { Done, ProjectInfo } from './views';
 
 export { Refused, Unreachable } from './backend';
 export type { BackendState } from './backend';
-export { copied, lastLayout, personal, visit } from './local';
+export { copied, lastLayout, personal, updateLater, visit } from './local';
 export type { Copied } from './local';
 /* the call a refusal names where it offers "Push": the page shows what goes out before it pushes */
 export const PUSH_ACTION = methodName(Git.method.push);

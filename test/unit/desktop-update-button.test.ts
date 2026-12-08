@@ -1,0 +1,83 @@
+/* A newer version of the desktop app shows as a button outlined in the accent colour beside the settings button, as a
+   JetBrains IDE shows its own (Peter, 2026-12-08), whose menu fetches the new version, opens what is new in it, holds
+   the options and puts it off (src/client/common/ide/app-updates.ts). */
+import assert from 'node:assert/strict';
+import { afterEach, test } from 'node:test';
+import type { MenuEntry, MenuItem } from '../../src/client/common/popups';
+import type { UpdateState } from '../../src/client/common/ide/app';
+import { updateLabel, updateMenu } from '../../src/client/common/ide/app-update-menu';
+
+const holder = globalThis as unknown as { window?: { pliceaApp?: unknown } };
+const ran: string[] = [];
+const state = (more: Partial<UpdateState>): UpdateState => ({
+  state: 'available',
+  current: '0.1.3-preview.5',
+  version: '0.1.3-preview.6',
+  url: 'https://github.com/etalii-adp/etalii.adp.ide.plicea/releases/tag/v0.1.3-preview.6',
+  preview: true,
+  installs: true,
+  ...more,
+});
+const lines = (entries: MenuEntry[]): MenuItem[] =>
+  entries.filter((entry): entry is MenuItem => !!entry && entry !== '-' && 'label' in entry);
+
+afterEach(() => {
+  delete holder.window;
+  ran.length = 0;
+});
+
+test('the button says what can be done with the new version, and is not there without one', () => {
+  assert.equal(updateLabel(state({})), 'Update Plicea');
+  assert.equal(updateLabel(state({ state: 'downloading', percent: 42 })), 'Downloading 42%');
+  assert.equal(updateLabel(state({ state: 'ready' })), 'Restart to Update');
+  assert.equal(updateLabel(state({ state: 'none', version: undefined })), '');
+  assert.equal(updateLabel(state({ state: 'checking', version: undefined })), '');
+  assert.equal(updateLabel(undefined), '');
+});
+
+test('its menu starts with what is done with the new version, from the version one has to the new one', () => {
+  holder.window = { pliceaApp: { platform: 'win32', run: (command: string) => ran.push(command) } };
+  const settings: string[] = [];
+  const menu = lines(
+    updateMenu(state({}), { settings: () => settings.push('updates'), later: () => {}, skip: () => {} }),
+  );
+  assert.deepEqual(
+    menu.map(line => line.label),
+    ['Download Update', "What's New", 'Options', 'Remind Me Later'],
+  );
+  assert.equal(menu[0].sub, '0.1.3-preview.5 → 0.1.3-preview.6');
+  assert.equal(menu[0].primary, true);
+  assert.ok(
+    menu.every(line => !line.label.endsWith('…')),
+    'a line of the menu ends in an ellipsis',
+  );
+  menu[0].action?.();
+  menu[1].action?.();
+  assert.deepEqual(ran, ['installUpdate', 'whatsNew']);
+  const options = lines(menu[2].submenu ?? []);
+  assert.deepEqual(
+    options.map(line => line.label),
+    ['Skip This Update', 'Configure Updates'],
+  );
+  options[1].action?.();
+  assert.deepEqual(settings, ['updates']);
+  const skipped: string[] = [];
+  lines(
+    lines(updateMenu(state({}), { settings: () => {}, later: () => {}, skip: () => skipped.push('skip') }))[2]
+      .submenu ?? [],
+  )[0].action?.();
+  assert.deepEqual(skipped, ['skip']);
+});
+
+test('while it is downloaded the first line says how far, and once it is in it restarts to put it in place', () => {
+  const downloading = lines(
+    updateMenu(state({ state: 'downloading', percent: 30 }), { settings: () => {}, later: () => {}, skip: () => {} }),
+  )[0];
+  assert.equal(downloading.label, 'Downloading Update');
+  assert.ok(downloading.disabled);
+  const ready = lines(
+    updateMenu(state({ state: 'ready' }), { settings: () => {}, later: () => {}, skip: () => {} }),
+  )[0];
+  assert.equal(ready.label, 'Restart to Update');
+  assert.equal(ready.primary, true);
+});
