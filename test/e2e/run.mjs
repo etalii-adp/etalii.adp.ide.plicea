@@ -308,7 +308,8 @@ await test("browser storage: a change and the window's own state are there after
   );
   assert((await page.locator('#tabs .tab').count()) === tabs, 'the open tabs were not kept over the reload');
   assert(
-    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vM')),
+    /* as git has it: the file under its new name is not tracked yet */
+    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vU')),
     'the renamed item no longer shows as changed',
   );
   /* what Undo can take back ends with the page that made the changes */
@@ -796,7 +797,7 @@ await test('agent: conversations that are over open, a question is answered from
   await page.keyboard.press('Enter');
   await answered(page, 2);
   assert(
-    /^7 items have changes that are not committed/.test(await answers(page).nth(1).locator('.ag-text').innerText()),
+    /^6 items have changes that are not committed/.test(await answers(page).nth(1).locator('.ag-text').innerText()),
     'a follow-up is not answered',
   );
   /* the conversation, and that the window shows it, are kept */

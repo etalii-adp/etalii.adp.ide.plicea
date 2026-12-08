@@ -3,9 +3,11 @@
    project. It reads the project as the stores have it, the hierarchy, what is wrong in its files, what git says and
    what the environment says, and answers from that in words; it changes nothing. Its answer comes a moment after the
    question, as a change. The conversations that are over when the examples are opened are the example's
-   (src/service/backends/_example/agent.yaml); they are kept as long as the service runs. A service without the part
+   (src/service/backends/_example/agent.yaml); what is said after is kept in the data folder of the service, as the
+   window's state is, so that a page loaded again has it where the files are kept. A service without the part
    answers that no agent is connected (stores/others.ts). */
-import { create, type MessageInitShape } from '@bufbuild/protobuf';
+import { join } from 'node:path';
+import { create, fromJson, toJson, type JsonValue, type MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
 import {
   Agent,
@@ -27,6 +29,8 @@ import type { Call } from '../../common/core';
 import type { Opened } from '../stores/opened';
 import type { AgentPart, Workspace } from '../stores/shared';
 import { elementAt, statusOf } from '../stores/status';
+import { readKept, writeKept } from '../system';
+import { ignored } from '../../../log';
 
 export interface AgentWords {
   /* how long the agent takes to answer */
@@ -109,6 +113,9 @@ export function exampleAgent(words: AgentWords): AgentPart {
   return (workspace: Workspace): void => {
     const { server } = workspace;
     const talks = new Map<string, Promise<Talk>>();
+    /* where the conversations of a project are kept */
+    const writing = new Map<string, Promise<void>>();
+    const keptOf = (projectId: string): string => join(workspace.folders.data, 'agent', `${projectId}.json`);
     const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
       workspace.opened.of(call, request.projectId);
     const itemsOf = async (project: Opened): Promise<Item[]> => {
@@ -122,6 +129,16 @@ export function exampleAgent(words: AgentWords): AgentPart {
       let talk = talks.get(id);
       if (!talk) {
         talk = (async () => {
+          const kept = await readKept(keptOf(id));
+          if (kept)
+            try {
+              const conversations = (JSON.parse(kept) as JsonValue[]).map(one =>
+                fromJson(ConversationSchema, one, { ignoreUnknownFields: true }),
+              );
+              return { revision: 1, conversations };
+            } catch {
+              /* what nobody could have kept: the example's conversations, as at the start */
+            }
           const byName = new Map<string, string>();
           for (const item of await itemsOf(project))
             if (item.name && item.id && !byName.has(item.name)) byName.set(item.name, item.id);
@@ -170,6 +187,12 @@ export function exampleAgent(words: AgentWords): AgentPart {
        which one is gone */
     const tell = (project: Opened, talk: Talk, call: Call, spoken?: Conversation, deletedId = ''): void => {
       const { disk } = project;
+      const all = JSON.stringify(talk.conversations.map(conversation => toJson(ConversationSchema, conversation)));
+      const before = writing.get(disk.id) ?? Promise.resolve();
+      writing.set(
+        disk.id,
+        before.then(() => writeKept(keptOf(disk.id), all)).catch(ignored('the conversations with the agent')),
+      );
       server.emit('Agent', disk.id, ++talk.revision, call, AgentChangesSchema, connection =>
         connection.holds(disk.id, disk.root.id)
           ? { conversations: talk.conversations.map(conversation => conversation.about!), spoken, deletedId }
