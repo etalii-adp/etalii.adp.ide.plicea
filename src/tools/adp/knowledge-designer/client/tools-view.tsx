@@ -4,7 +4,7 @@
    heading of its group where the view has groups, with every cell shown as its type asks and changed in its place, a
    row that adds one, and under each column what it comes to. */
 import type { VNode } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type {
   KnowledgeTableDocument,
   TableCell,
@@ -75,7 +75,14 @@ import {
   type TableGroup,
   type TableValue,
 } from './tools-query';
-import { ico, type DeepReadonly, type MenuEntry } from '../../../../client/common/tool/kit';
+import { host } from '../../../../client/common/tool/host';
+import {
+  ico,
+  PresenceRow,
+  type Collaborator,
+  type DeepReadonly,
+  type MenuEntry,
+} from '../../../../client/common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -922,6 +929,23 @@ export const Table = (shown: TableShown): VNode => {
     if (edit) start(cell);
   });
   const lineOf = useRef<(element: string) => number>(() => -1);
+  /* A table shared with others (spec 102): this page draws again whenever what the others do changes, tells them what
+     it has picked and how far it is scrolled, and scrolls as far as the one it follows. A page that is scrolled by
+     its person follows no one. */
+  const { together } = shown;
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [shown.item.id]);
+  const shared = together?.presence() ?? null;
+  useEffect(() => {
+    if (shared) together?.report({ selection: picked ? [picked] : [] });
+  }, [picked, !!shared]);
+  const followed = shared?.following?.view;
+  useEffect(() => {
+    const scroller = sheet.current?.parentElement;
+    if (!followed || !scroller) return;
+    scroller.scrollLeft = followed.x;
+    scroller.scrollTop = followed.y;
+  }, [followed?.x, followed?.y]);
   const doc = shown.doc;
   const view = doc?.views[shown.view] as View | undefined;
   if (!doc || !view) return <div class="tool"></div>;
@@ -986,6 +1010,10 @@ export const Table = (shown: TableShown): VNode => {
     );
   };
   const look = looksOf(view, properties);
+  /* the rows the others have picked, each with the first who has */
+  const pickedBy = new Map<string, Collaborator>();
+  for (const other of shared?.others ?? [])
+    for (const one of other.selection) if (!pickedBy.has(one)) pickedBy.set(one, other);
   /* one thing is open under the bar at a time: an editor of the view, or the options of a selection */
   const options = locked ? undefined : doc.properties.find(property => property.id === opted && property.options);
   const open = locked ? '' : options ? 'options' : editing;
@@ -1001,52 +1029,68 @@ export const Table = (shown: TableShown): VNode => {
     tick(on ? [...new Set([...selected, ...ids])] : selected.filter(id => !ids.includes(id)));
   /* a row that is added: the one the table did not have */
   const madeIn = (after: Doc): string => after.rows.find(row => !doc.rows.some(was => was.id === row.id))?.id ?? '';
-  const line = (row: Row, key: string, among: readonly Row[], group?: string, under?: NestedRow): VNode => (
-    <tr
-      key={key}
-      role="row"
-      class={'clk' + (picked === `r.${row.id}` ? ' on' : '') + (chosen.has(row.id) ? ' sel' : '')}
-      data-el={`r.${row.id}`}
-      data-key={row.id}
-      data-in={group}
-      aria-level={under ? under.depth + 1 : undefined}
-      aria-selected={chosen.has(row.id)}
-      onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
-    >
-      {properties.map((property, at) => {
-        const drawn = look(property);
-        const value = <Cell shown={shown} property={property} row={row} />;
-        const cell = under && property === foldIn ? nest(under, value) : value;
-        return (
-          <td
-            key={property.id}
-            role="gridcell"
-            tabIndex={-1}
-            class={'t-' + (property.title ? 'title' : property.type) + drawn.class}
-            data-col={property.id}
-            data-sized={drawn.class.includes(' sized') ? '1' : undefined}
-            style={drawn.style}
-          >
-            {/* the first cell of a row has its handle and the box that selects it before its value */}
-            {at || locked ? (
-              cell
-            ) : (
-              <div class="km-first">
-                <RowLead
-                  of={of}
-                  row={row}
-                  among={among}
-                  selected={chosen.has(row.id)}
-                  select={on => select([row.id], on)}
-                />
-                {cell}
-              </div>
-            )}
-          </td>
-        );
-      })}
-    </tr>
-  );
+  const line = (row: Row, key: string, among: readonly Row[], group?: string, under?: NestedRow): VNode => {
+    const other = pickedBy.get(`r.${row.id}`);
+    return (
+      <tr
+        key={key}
+        role="row"
+        class={
+          'clk' +
+          (picked === `r.${row.id}` ? ' on' : '') +
+          (chosen.has(row.id) ? ' sel' : '') +
+          (other ? ' co-picked' : '')
+        }
+        style={other ? `--av:var(--${other.colour})` : undefined}
+        data-picked-by={other?.id}
+        data-el={`r.${row.id}`}
+        data-key={row.id}
+        data-in={group}
+        aria-level={under ? under.depth + 1 : undefined}
+        aria-selected={chosen.has(row.id)}
+        onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
+      >
+        {properties.map((property, at) => {
+          const drawn = look(property);
+          const value = <Cell shown={shown} property={property} row={row} />;
+          const cell = under && property === foldIn ? nest(under, value) : value;
+          return (
+            <td
+              key={property.id}
+              role="gridcell"
+              tabIndex={-1}
+              class={'t-' + (property.title ? 'title' : property.type) + drawn.class}
+              data-col={property.id}
+              data-sized={drawn.class.includes(' sized') ? '1' : undefined}
+              style={drawn.style}
+            >
+              {/* the first cell of a row has its handle and the box that selects it before its value, and the name
+               of another who has picked the row */}
+              {!at && other ? (
+                <span class="co-tag" data-id={other.id}>
+                  {other.name}
+                </span>
+              ) : null}
+              {at || locked ? (
+                cell
+              ) : (
+                <div class="km-first">
+                  <RowLead
+                    of={of}
+                    row={row}
+                    among={among}
+                    selected={chosen.has(row.id)}
+                    select={on => select([row.id], on)}
+                  />
+                  {cell}
+                </div>
+              )}
+            </td>
+          );
+        })}
+      </tr>
+    );
+  };
   /* the line that adds a row: at the end of the table, and at the end of every group, where the row gets the value
      that puts it in that group */
   const adds = (group?: TableGroup): VNode => (
@@ -1200,8 +1244,17 @@ export const Table = (shown: TableShown): VNode => {
       <td colSpan={properties.length} style={{ height: `${height}px` }}></td>
     </tr>
   );
+  /* the context menu of the table: Collaborate, where the page offers it; in a field the browser's own */
+  const onContextMenu = (event: MouseEvent): void => {
+    const target = event.target as Element | null;
+    if (target?.closest('input,textarea,select,[contenteditable="true"]')) return;
+    const entry = together?.offer();
+    if (!entry) return;
+    event.preventDefault();
+    host.ui.menu([entry], event.clientX, event.clientY);
+  };
   return (
-    <div class="tool">
+    <div class="tool km-table" onContextMenu={onContextMenu}>
       <div class="tb km-views km-wraps">
         <Tabs shown={shown} doc={doc} naming={naming} name={name} />
         <span class="sp"></span>
@@ -1281,8 +1334,13 @@ export const Table = (shown: TableShown): VNode => {
       {selected.length ? <Selected of={of} rows={selected} clear={() => tick([])} /> : ''}
       <div
         class="scroll"
+        onWheel={() => shared?.following && together?.follow(null)}
+        onPointerDown={event => {
+          if (shared?.following && !(event.target as Element).closest('.co-row')) together?.follow(null);
+        }}
         onScroll={event => {
-          const { scrollTop: top, clientHeight: height } = event.currentTarget;
+          const { scrollTop: top, clientHeight: height, scrollLeft: left } = event.currentTarget;
+          if (shared) together?.report({ view: { x: left, y: top, zoom: 1 } });
           const next = drawnOf(talls.current, top, height);
           if (next?.first !== part.current?.first || next?.last !== part.current?.last) see({ top, height });
         }}
@@ -1324,6 +1382,7 @@ export const Table = (shown: TableShown): VNode => {
           </tfoot>
         </table>
       </div>
+      {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
     </div>
   );
 };

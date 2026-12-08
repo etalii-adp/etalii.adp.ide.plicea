@@ -27,7 +27,7 @@ import {
 } from './tools-operations';
 import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './tools-query';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
+import { capability, host } from '../../../../client/common/tool/host';
 import {
   choice,
   removes,
@@ -49,11 +49,11 @@ const emptyTable = (): KnowledgeTableDocument => ({
   views: [{ id: 'all', name: 'All' }],
   rows: [],
 });
-/* The view that shows of a table that cannot be changed, by the id of its item: the view such a table is left in is
-   not written, so it is of the window. */
+/* The view that shows of a table that cannot be changed, or that is shared with others, by the id of its item: the
+   view such a table is left in is not written, so it is of the window. */
 const showing = new Map<string, string>();
 /* The place of the view of a table that shows: the view the table was left in, which the table keeps, and for a
-   table that cannot be changed the one that was last chosen in this window. */
+   table that cannot be changed or is shared the one that was last chosen in this window. */
 const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number => {
   if (!doc) return 0;
   const chosen = locked ? showing.get(item.id) : undefined;
@@ -63,6 +63,17 @@ const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number
     doc.views.findIndex(one => one.id === id),
   );
 };
+
+/* what this tool needs of the page besides the core of the contract: a knowledge table can be shared with others
+   (spec 102) */
+const collaborate = capability('collaborate');
+const togetherOf = (item: Item): NonNullable<TableShown['together']> => ({
+  offer: () => collaborate.offer(item),
+  presence: () => collaborate.presence(item),
+  watch: changed => collaborate.watch(item, changed),
+  report: what => collaborate.report(item, what),
+  follow: id => collaborate.follow(item, id),
+});
 
 /* the tables of the project: the items a relation can name rows of */
 const tables = (): readonly Item[] => host.items.ofTool('table');
@@ -297,7 +308,11 @@ export const view: Tool = toolBy(() =>
     /* a table nothing was written of yet shows as an empty one, which a row can be added to */
     View: (shown: Shown<KnowledgeTableDocument>): VNode => {
       const doc = shown.doc ?? emptyTable();
-      const view = viewOf(shown.item, doc, shown.locked);
+      /* while the table is shared, which view shows is of each page's own, as of a table that cannot be changed: one
+         person who looks at another view takes no one else there */
+      const together = togetherOf(shown.item);
+      const own = shown.locked || !!together.presence();
+      const view = viewOf(shown.item, doc, own);
       /* An operation is tried on the table as it is by now: a list that stays open under a cell does one after another,
        each on what the one before it left. While operations before it are still on their way to the storage, that is
        the table as they leave it, so that one that builds on them, as taking away what was just added, is not
@@ -403,12 +418,13 @@ export const view: Tool = toolBy(() =>
         does,
         makes,
         remove,
+        together,
         /* the view a table is left in is kept with it, so showing another view is a change as any other */
         show: id => {
           const at = doc.views.findIndex(one => one.id === id);
           if (at < 0) return;
-          if (shown.locked) showing.set(shown.item.id, id);
-          if (shown.locked || activeView(doc) === id) shown.pick(`v.${at}`);
+          if (own) showing.set(shown.item.id, id);
+          if (own || activeView(doc) === id) shown.pick(`v.${at}`);
           else
             act(
               table => switchView(table, id),
