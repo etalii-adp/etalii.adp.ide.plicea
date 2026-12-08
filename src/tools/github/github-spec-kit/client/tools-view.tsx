@@ -5,8 +5,15 @@
    handed to an agent with Copy prompt; and the constitution. It reads the files the page hands it, and writes nothing
    but a tick. */
 import type { ComponentChildren, VNode } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
-import { ico, Steady, type MenuEntry } from '../../../../client/common/tool/kit';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import {
+  ico,
+  PresenceRow,
+  Steady,
+  type Doing,
+  type MenuEntry,
+  type Presence,
+} from '../../../../client/common/tool/kit';
 import { headingsOf, Markdown, treeOf } from './tools-markdown.tsx';
 import {
   companionOf,
@@ -79,6 +86,18 @@ export interface SpecKitPage {
   /* the look this browser kept for the item, and keeping it */
   kept: Look;
   keep: (look: Look) => void;
+  /* the collaboration on the item, where the page offers one (spec 102) */
+  together?: Together;
+}
+
+/* what the page offers of a collaboration on the item: the entry "Collaborate" of its context menu, what the others
+   are doing, and telling them what this page does */
+export interface Together {
+  offer(): MenuEntry | null;
+  presence(): Presence | null;
+  watch(changed: () => void): () => void;
+  report(what: Doing): void;
+  follow(id: string | null): void;
 }
 
 const VIEWS = [
@@ -300,6 +319,19 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     path: '',
     lines: [],
   });
+  /* the others, where the item is shared: drawn again as they come and go */
+  const { together } = page;
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
+  const shared = together?.presence() ?? null;
+  /* the context menu of the designer outside what has one of its own: Collaborate, where the page offers it */
+  const menuOfDesigner = (event: MouseEvent): void => {
+    if ((event.target as Element | null)?.closest('input,textarea,select,.sk-task')) return;
+    const entry = together?.offer();
+    if (!entry) return;
+    event.preventDefault();
+    page.menu([entry], event.clientX, event.clientY);
+  };
   const setLook = (next: Partial<Look>): void => {
     const now = { ...look, ...next };
     setLookNow(now);
@@ -578,6 +610,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             icon: 'file',
             action: () => open(one.feature.folder, 'Tasks', { source: true, line: task.line }),
           },
+          ...((entry: MenuEntry | null | undefined): ('-' | MenuEntry)[] => (entry ? ['-', entry] : []))(
+            together?.offer(),
+          ),
         ],
         event.clientX,
         event.clientY,
@@ -907,7 +942,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
   };
 
   return (
-    <div class="tool sk" tabIndex={-1} onKeyDown={keys}>
+    <div class="tool sk" tabIndex={-1} onKeyDown={keys} onContextMenu={menuOfDesigner}>
       {/* the bar of the views stays where it is while the document area tweens, over the document as the controls of a
          canvas are */}
       <div class="sk-bar-room">
@@ -941,6 +976,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
         </Steady>
       </div>
       <div class="scroll">{shown}</div>
+      {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
     </div>
   );
 }

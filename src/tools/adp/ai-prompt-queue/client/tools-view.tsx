@@ -6,7 +6,15 @@
    entries. Every change is a splice of the file's text (tools-queue.ts), written as one step of Undo. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ico, type Edits, type MenuEntry } from '../../../../client/common/tool/kit';
+import {
+  ico,
+  PresenceRow,
+  type Collaborator,
+  type Doing,
+  type Edits,
+  type MenuEntry,
+  type Presence,
+} from '../../../../client/common/tool/kit';
 import { ConditionLine, Conditions, FilterItem, FindBox } from '../../../client/filter-bar.tsx';
 import {
   comparesNothing,
@@ -58,6 +66,18 @@ export interface QueuePage {
   keep: (filter: QueueFilter) => void;
   /* says what the Edit menu and its keys do while the queue shows */
   edits: (edits: () => Edits) => void;
+  /* the collaboration on the queue, where the page offers one (spec 102) */
+  together?: Together;
+}
+
+/* what the page offers of a collaboration on the queue: the entry "Collaborate" of its context menu, what the others
+   are doing, and telling them what this page does */
+export interface Together {
+  offer(): MenuEntry | null;
+  presence(): Presence | null;
+  watch(changed: () => void): () => void;
+  report(what: Doing): void;
+  follow(id: string | null): void;
 }
 
 /* the icon, the colour and the name of each state */
@@ -65,6 +85,17 @@ const LOOKS: Record<EntryState, { icon: string; colour: string }> = {
   prepared: { icon: 'clock', colour: 'c-muted' },
   processing: { icon: 'play', colour: 'c-orange' },
   processed: { icon: 'check', colour: 'c-green' },
+};
+/* What names an entry to the others where the queue is shared: its key, which is read alike from alike texts, made a
+   word of letters and digits as the collaboration's ids are (FNV-1a, two rounds). */
+const sharedId = (key: string): string => {
+  let one = 0x811c9dc5;
+  let two = 0x01000193;
+  for (let at = 0; at < key.length; at++) {
+    one = Math.imul(one ^ key.charCodeAt(at), 0x01000193) >>> 0;
+    two = Math.imul(two ^ key.charCodeAt(at), 0x811c9dc5) >>> 0;
+  }
+  return `e${one.toString(36)}${two.toString(36)}`;
 };
 const prompts = (count: number): string => `${count} ${count === 1 ? 'prompt' : 'prompts'}`;
 const entries = (count: number): string => `${count} ${count === 1 ? 'entry' : 'entries'}`;
@@ -269,6 +300,18 @@ export const QueueView = (page: QueuePage): VNode => {
   const [dragged, drag] = useState<readonly number[] | null>(null);
   const [over, overAt] = useState<number | null>(null);
   const list = useRef<HTMLDivElement>(null);
+  /* the others, where the queue is shared: drawn again as they come and go, told what this page selects */
+  const { together } = page;
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
+  const shared = together?.presence() ?? null;
+  useEffect(() => {
+    if (shared) together?.report({ selection: selected.map(sharedId) });
+  }, [selected, !!shared]);
+  /* the rows the others have selected, each with the first who has */
+  const pickedBy = new Map<string, Collaborator>();
+  for (const other of shared?.others ?? [])
+    for (const one of other.selection) if (!pickedBy.has(one)) pickedBy.set(one, other);
 
   const shown = shownOf(queue, filter, kept);
   const shownKeys = new Set(shown.map(entry => entry.key));
@@ -369,6 +412,21 @@ export const QueueView = (page: QueuePage): VNode => {
     anchor.current = entry.key;
   };
 
+  /* Collaborate, where the page offers it, at the end of a context menu */
+  const collaborateEntry = (): ('-' | MenuEntry)[] => {
+    const entry = together?.offer();
+    return entry ? ['-', entry] : [];
+  };
+  /* the context menu of the queue outside its rows: Collaborate, where the page offers it; in a field the browser's own */
+  const menuOfQueue = (event: MouseEvent): void => {
+    const target = event.target as Element | null;
+    if (target?.closest('input,textarea,select,.pq-row')) return;
+    const entry = together?.offer();
+    if (!entry) return;
+    event.preventDefault();
+    page.menu([entry], event.clientX, event.clientY);
+  };
+
   /* the context menu of a row: on what is selected where the row is, and on the row alone where it is not */
   const menuOf = (entry: Entry, event: MouseEvent): void => {
     event.preventDefault();
@@ -417,6 +475,7 @@ export const QueueView = (page: QueuePage): VNode => {
         },
         '-',
         { label: 'Delete', shortcut: 'Delete', disabled: why, action: () => remove(on) },
+        ...collaborateEntry(),
       ],
       event.clientX,
       event.clientY,
@@ -505,18 +564,22 @@ export const QueueView = (page: QueuePage): VNode => {
   const row = (entry: Entry): VNode => {
     const look = LOOKS[entry.state];
     const on = selected.includes(entry.key);
+    const other = pickedBy.get(sharedId(entry.key));
     return (
       <div
         key={`e.${entry.at}`}
         class={
           'pq-row' +
           (on ? ' on' : '') +
+          (other ? ' co-picked' : '') +
           (over === entry.at && dragged && !dragged.includes(entry.at) ? ' to' : '') +
           (dragged?.includes(entry.at) ? ' drag' : '')
         }
         role="row"
         aria-selected={on}
         data-key={entry.key}
+        style={other ? `--av:var(--${other.colour})` : undefined}
+        data-picked-by={other?.id}
         data-at={entry.at}
         data-state={entry.state}
         onMouseDown={event => {
@@ -615,7 +678,7 @@ export const QueueView = (page: QueuePage): VNode => {
       );
 
   return (
-    <div class="tool pq" tabIndex={-1} onKeyDown={keys} onPaste={paste}>
+    <div class="tool pq" tabIndex={-1} onKeyDown={keys} onPaste={paste} onContextMenu={menuOfQueue}>
       <div class="scroll" ref={list}>
         <div class={'pq-head' + (unfolded ? ' open' : '')}>
           <div class="pq-line">
@@ -804,6 +867,7 @@ export const QueueView = (page: QueuePage): VNode => {
           )}
         </div>
       </div>
+      {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
     </div>
   );
 };
