@@ -576,6 +576,47 @@ async function convert(level: Item, folder: Item, kind: KindName): Promise<void>
   state.expanded.add(made.item.id);
   openDoc(made.item);
 }
+/* The entries that make a plain file of the File System view into an element of a kind that adopts files, one for each
+   such kind whose ending its name has: the file stays as it is, and its level gets an entry for it. A file with such an
+   ending is an element by itself where its level takes the kind, so these are the files of a level that does not take
+   it; the entry makes it one all the same. Only a file right under a level can be. */
+function adoptEntries(file: Item): MenuEntry[] {
+  if (file.entries || tabOf(file)) return [];
+  const level = file.parent;
+  if (!level) return [];
+  const kinds = Object.values(storage.catalogue.kinds).filter(
+    kind =>
+      kind.adopts &&
+      typeof kind.stored === 'string' &&
+      kind.stored !== '@' &&
+      file.name.endsWith(kind.stored) &&
+      file.name !== kind.stored,
+  );
+  if (!kinds.length) return [];
+  const why = file.ignored
+    ? 'Git ignores this file'
+    : level.pseudo
+      ? 'Convert the folder it is in first'
+      : !level.children
+        ? 'The files of this folder belong to its item'
+        : level.link
+          ? 'Read-only, from a linked repository'
+          : lockedWhy(level);
+  return kinds.map(kind => ({
+    label: 'Add as ' + kind.label,
+    icon: kind.icon,
+    disabled: why,
+    action: () => void adopt(level, file, kind.name),
+  }));
+}
+/* makes a plain file of a level into an element of a kind, and opens that */
+async function adopt(level: Item, file: Item, kind: KindName): Promise<void> {
+  const made = await act(project.solution.add(level, kind, '', file.name));
+  if (!made) return;
+  state.tabs = state.tabs.filter(tab => tab !== file);
+  state.expanded.add(level.id);
+  openDoc(made.item);
+}
 /* the context menu of an item: what it offers depends on the item */
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
 export const contextMenu = (item: Item): MenuEntry[] =>
@@ -585,6 +626,7 @@ function shellMenu(item: Item): MenuEntry[] {
     return [
       { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },
       ...convertEntries(item),
+      ...adoptEntries(item),
       '-',
       {
         label: 'Git',

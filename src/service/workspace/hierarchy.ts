@@ -312,6 +312,37 @@ export async function convert(
   };
 }
 
+/* A plain file of a level made into an element of a kind that adopts files, as a Spec Kit: the file stays as it is,
+   and its level gets an entry that names it, with the file's name without the kind's ending as the element's. */
+export async function adopt(
+  disk: DiskProject,
+  parent: Node,
+  kindName: string,
+  file: string,
+): Promise<Worked<{ itemId: string }>> {
+  const kind = disk.kindNamed(kindName);
+  if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${kindName}.`);
+  levelOf(disk, parent);
+  if (!kind.adopts || !kind.storedSuffix) throw invalid(`A file cannot be added as ${inSentence(kind.label)}.`);
+  const holder = disk.kind(parent);
+  if (holder && !placedIn(holder.type, kind.type))
+    throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);
+  if (!file || /[\\/]/.test(file) || !file.endsWith(kind.storedSuffix) || file === kind.storedSuffix)
+    throw invalid(`"${file}" is no file of ${inSentence(kind.label)}: its name ends in ${kind.storedSuffix}.`);
+  const path = join(parent.path, file);
+  disk.writable(path);
+  const found = await stat(await disk.absolute(path)).catch(() => null);
+  if (!found?.isFile()) throw invalid(`${parent.found.name} has no file "${file}".`);
+  const sheet = await sheetOf(disk, parent);
+  if (sheet.settings.children.some(entry => 'file' in entry && entry.file === file))
+    throw invalid(`"${file}" is an element already.`);
+  const name = file.slice(0, -kind.storedSuffix.length);
+  await nameFree(disk, parent, name);
+  const id = newShortGuid();
+  sheet.settings.children.push({ id, file, name, kind: kind.type });
+  return { label: `Add ${name} as ${inSentence(kind.label)}`, steps: written(sheet), answer: { itemId: id } };
+}
+
 /* a name as it was typed, refused where it is none an element has */
 function named(given: string): string {
   const name = given.trim();

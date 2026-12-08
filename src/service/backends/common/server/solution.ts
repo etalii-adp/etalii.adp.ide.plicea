@@ -158,6 +158,12 @@ export function serveSolution(world: World): void {
 
   world.on(Solution.method.add, (state, request, call) => {
     if (request.folder) return convert(world, state, request, call);
+    /* the files of this storage are made from its items, so no file of it is a plain file to be made into one */
+    if (request.file)
+      throw new Refused(
+        'read-only',
+        `${request.file} is kept as it is here: add it in a project on your own computer.`,
+      );
     const parent = itemOf(state, request.parentId);
     const kind = world.kinds.get(request.kind);
     if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${request.kind}.`);

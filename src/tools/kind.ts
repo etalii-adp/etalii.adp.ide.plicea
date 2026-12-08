@@ -32,6 +32,9 @@ export interface ToolKind {
   shownFromText?: boolean;
   /* true where a new item of the kind takes what the level it is added to takes, as a group does */
   inherits?: boolean;
+  /* true where a plain file of a level whose name ends in the kind's stored ending can be made an item of it from the
+     file's context menu, keeping the file */
+  adopts?: boolean;
   /* where an item of the kind can be started (the Run menu lists it): 'started' where a run of it starts at once, and
      'queued' where it waits for its turn, as a suite of tests does; the kinds that are queued are what Run All Tests
      runs */
