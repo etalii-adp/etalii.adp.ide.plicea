@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { PALETTE } from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
-import { colourOf } from '../../src/client/tools/adp/knowledge-scribbles/tools-objects.tsx';
+import { PALETTE } from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { colourOf } from '../../src/tools/adp/knowledge-scribbles/client/tools-objects.tsx';
 
-/* the token the surface of a drawing has as its colour (.sc in src/client/tools/adp/knowledge-scribbles/tools.css) */
+/* the token the surface of a drawing has as its colour (.sc in src/tools/adp/knowledge-scribbles/client/tools.css) */
 const SURFACE = 'editor';
 /* how far a colour has to stand out from the surface: what a line of a drawing needs to be seen (WCAG 1.4.11) */
 const LEAST = 3;
@@ -83,7 +83,7 @@ test('no colour of the palette is the colour of the surface in either theme, and
 });
 
 test('the surface of a drawing has the colour the palette is held against', () => {
-  const view = readFileSync('src/client/tools/adp/knowledge-scribbles/tools-view.css', 'utf8');
+  const view = readFileSync('src/tools/adp/knowledge-scribbles/client/tools-view.css', 'utf8');
   const rule = view.slice(view.indexOf('.sc {'), view.indexOf('}', view.indexOf('.sc {')));
   assert.match(rule, new RegExp(`background(-color)?: var\\(--${SURFACE}\\);`));
 });

@@ -5,7 +5,7 @@ import { Refused } from '../../../../storage/backend';
 import { DocumentSchema } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { ChangeState } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { ItemSchema, Solution, type Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import { insideFormOf } from '../../../tools/insides';
+import { insideFormOf } from '../../../../tools/service/insides';
 import { gitHashOf, newShortGuid } from '../../../../storage/ids';
 import { ICON_COLOURS } from '../../../../storage/rules';
 import type { ProjectState, World } from './core';

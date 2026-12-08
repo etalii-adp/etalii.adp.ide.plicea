@@ -1,0 +1,27 @@
+/* A mind map, as the catalogue has it. */
+import type { ToolKind } from '../../../kind';
+
+export const kind = {
+  name: 'mindmap',
+  called: 'knowledge-mind-map',
+  label: 'Mind map',
+  icon: 'mindmap',
+  colour: 'purple',
+  stored: '.mm',
+  tool: 'mind',
+  word: 'Diagram',
+  files: true,
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'mindmap',
+    option: 'Mind map diagram',
+    about: 'Ideas that branch out from one topic',
+    item: 'Mind map',
+    itemAbout: 'A mind map to collect ideas in, around one topic.',
+  },
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 350;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 1;

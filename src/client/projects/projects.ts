@@ -1,4 +1,5 @@
 /* The project overview: search, the two lists, and opening a project. */
+import { ignored } from '../../log';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, draw, drop, hit, raise, redraw } from '../common/dom';
 import { go, pageReady } from '../common/nav';
@@ -25,7 +26,7 @@ async function start(): Promise<void> {
   $('#pj-ver').textContent = catalogue.product;
   draw($('#pj-me'), h(SignedIn, { user: identity.user }));
   $('#pj-me').onclick = () => {
-    void identity.signOut().catch(() => undefined);
+    void identity.signOut().catch(ignored('client/projects/projects'));
   };
 
   /* the IDE page opens the project the visit remembers */

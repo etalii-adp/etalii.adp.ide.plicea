@@ -1,4 +1,5 @@
 /* Identity: the workspace, who is signed in, the ways to sign in, and a person's settings that belong to no project. */
+import { ignored } from '../../log';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
 import {
@@ -106,13 +107,15 @@ export class IdentityStore {
           session.end();
         }
       },
-      () => this.load().catch(() => undefined),
+      () => this.load().catch(ignored('storage/stores/identity')),
       true,
     );
     /* a setting the person changes is kept by the storage, where somebody is signed in to one that keeps them */
     personal.onSet(kept => {
       if (this.signedIn && this.keepsSettings)
-        void this.link.call(Identity.method.setSettings, { settings: settingsOf(kept) }).catch(() => undefined);
+        void this.link
+          .call(Identity.method.setSettings, { settings: settingsOf(kept) })
+          .catch(ignored('storage/stores/identity'));
     });
   }
 

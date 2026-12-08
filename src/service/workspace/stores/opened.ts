@@ -1,6 +1,7 @@
 /* The projects that are open in the program: each is read from its folder when somebody of whose list it is asks for it
    first, and from then on what changes in its folder is told to the connections that have it open, each what is in
    the levels it holds open (research R5, R11). */
+import { ignored } from '../../../log';
 import { join } from 'node:path';
 import type { DescMessage, MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
@@ -137,7 +138,7 @@ export class OpenProjects {
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
         this.tellStatus(opened);
       })
-      .catch(() => undefined);
+      .catch(ignored('workspace/stores/opened'));
     const unwatch = watch(
       disk.folder,
       {
@@ -211,7 +212,7 @@ export class OpenProjects {
   }
   /* stops watching every folder, when the program stops */
   close(): void {
-    for (const opened of this.open.values()) opened.then(one => one.stop()).catch(() => undefined);
+    for (const opened of this.open.values()) opened.then(one => one.stop()).catch(ignored('workspace/stores/opened'));
     this.open.clear();
   }
 
@@ -241,12 +242,12 @@ export class OpenProjects {
      are other ones. forGit is for the one who tells what git says, who asks before it does: git named the paths, which
      is not to say that a file changed just now, and what git says is the asker's own to tell. */
   async changed(projectId: string, paths: Iterable<string>, call: Call = NOBODY, forGit = false): Promise<void> {
-    const opened = await this.open.get(projectId)?.catch(() => undefined);
+    const opened = await this.open.get(projectId)?.catch(ignored('workspace/stores/opened'));
     if (!opened) return;
     const { disk } = opened;
     /* a file that changed is a change git may say something else of; paths git itself named were read from its
        state a moment ago */
-    if (!forGit) void opened.git.refresh().catch(() => undefined);
+    if (!forGit) void opened.git.refresh().catch(ignored('workspace/stores/opened'));
     const differs = await disk.refresh(paths);
     this.watchLinks(opened);
     /* a link that is new or gone, or that reads another commit, is another repository in what git says (FR-041) */

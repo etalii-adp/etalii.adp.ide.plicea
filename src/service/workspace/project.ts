@@ -8,6 +8,7 @@
    A link is followed when its level is asked for (links.ts): what shows under it is the project in the folder it
    leads to, read as the project itself is and never written (FR-039, FR-040). A path under a link is a path from the
    project's root all the same, and is read from the folder the link leads to. */
+import { ignored } from '../../log';
 import type { Stats } from 'node:fs';
 import { open, readFile, stat } from 'node:fs/promises';
 import { join as onDisk } from 'node:path';
@@ -25,7 +26,7 @@ import {
   type DiskError,
 } from '../disk/errors';
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../disk/level';
-import { folderReaderOf } from '../tools/readers';
+import { folderReaderOf } from '../../tools/readers';
 import { takenBy } from '../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../disk/root-files';
 import { readDocument, type DocumentRead } from '../disk/document';
@@ -52,7 +53,7 @@ import {
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
 } from '../../storage/rules';
-import { READS } from '../../client/tools/adp/tools-reads';
+import { READS } from '../../tools/adp/tools-reads';
 import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
@@ -170,7 +171,7 @@ export class DiskProject {
   /* one thing at a time: a level is not read while the same level is read again for a change */
   private alone<T>(run: () => Promise<T>): Promise<T> {
     const next = this.queue.then(run, run);
-    this.queue = next.catch(() => undefined);
+    this.queue = next.catch(ignored('workspace/project'));
     return next;
   }
   /* The folder a path from the project's root is read from, and the path from there: the folder a link leads to for
@@ -565,7 +566,7 @@ export class DiskProject {
     const paths = form.files.map(name => join(node.path, name));
     const files = await Promise.all(
       paths.map(async path => {
-        const file = await this.absolute(path).catch(() => undefined);
+        const file = await this.absolute(path).catch(ignored('workspace/project'));
         const about = file === undefined ? null : await stat(file).catch(() => null);
         return { path, file, about: about?.isFile() ? about : null };
       }),
@@ -721,7 +722,7 @@ export class DiskProject {
     await this.alone(() => this.check(node));
     const children = node.held?.children ?? [];
     const files = children.filter(child => !child.found.folder);
-    const folder = files.length ? await this.holding(node.path).catch(() => undefined) : undefined;
+    const folder = files.length ? await this.holding(node.path).catch(ignored('workspace/project')) : undefined;
     for (let from = 0; from < files.length; from += SIDE_BY_SIDE)
       await this.alone(() => Promise.all(files.slice(from, from + SIDE_BY_SIDE).map(file => this.check(file, folder))));
     for (const child of children) if (child.found.folder) await this.deepFiles(child);

@@ -2,6 +2,7 @@
    of the contract for the pages under admin/. The administrator signs in through Identity, answered from accounts
    that hold the administrator alone, so a sign-in of the user portal is nothing here and the other way around. Admin
    answers how far the program is set up, and sets it up. */
+import { ignored } from '../../../log';
 import { join } from 'node:path';
 import { adminCatalogue } from '../../backends/common/catalogue/admin';
 import { icons } from '../../backends/common/catalogue';
@@ -224,7 +225,7 @@ export function makeAdmin(given: {
     const user = given.users?.();
     if (!user?.users || !setUp.data) throw new Refused('not-set-up', 'This portal has no data folder yet.');
     /* what changes of a user without a file changing, as a sign-in, is told to the administrator's windows too */
-    user.users.changed = () => void inLine().catch(() => undefined);
+    user.users.changed = () => void inLine().catch(ignored('workspace/admin/service'));
     return { users: user.users, user, data: setUp.data };
   };
   const found = async (data: DataFolder, id: string): Promise<DataUser> => {
@@ -248,7 +249,7 @@ export function makeAdmin(given: {
         accounts.byId(connection.account) ? { users: { users, gone } } : null,
       );
     });
-    telling = told.catch(() => undefined);
+    telling = told.catch(ignored('workspace/admin/service'));
     return told;
   };
   workspace.touched = () => inLine();

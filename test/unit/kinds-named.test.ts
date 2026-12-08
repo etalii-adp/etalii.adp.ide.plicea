@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 const NAMES = ['doc', 'htmldoc'];
 /* folders of the tools, which say what their kinds are */
-const TOOLS = ['src/client/tools/adp/', 'src/service/tools/adp/'];
+const TOOLS = ['src/tools/adp/', 'src/tools/adp/'];
 /* a line that names a kind as data: the elements of a recipe */
 const DATA = /^\s*elements: \[/;
 /* the icon of the Rich text view, which is no kind */

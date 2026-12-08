@@ -50,6 +50,8 @@ export async function backendFor(choice: string, service: string): Promise<Backe
        by a visit that asks for it */
     case 'clone':
       return (await import('./clone')).clone(how === 'admin' ? 'admin' : 'user');
+    default:
+    /* the others start from the examples, below */
   }
   /* the published showcase has no backend that starts from bundled examples: whatever else is asked is the clone. The
      test names what the build writes in, so that the build leaves the others out of the code (build.mjs) */

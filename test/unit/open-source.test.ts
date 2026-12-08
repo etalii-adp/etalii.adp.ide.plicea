@@ -58,6 +58,14 @@ test('a package links to its homepage, else to its repository as a page, else to
   assert.equal(websiteOf({ name: 'x', homepage: 'https://x.dev', repository: 'a/b' }), 'https://x.dev');
   assert.equal(websiteOf({ name: 'x', repository: 'a/b' }), 'https://github.com/a/b');
   assert.equal(websiteOf({ name: '@s/x' }), 'https://www.npmjs.com/package/@s/x');
+  /* plicea.net links only to https: an http homepage gives way to the repository, an http code host is asked at https */
+  assert.equal(websiteOf({ name: 'x', homepage: 'http://x.net/proj', repository: 'a/b' }), 'https://github.com/a/b');
+  assert.equal(websiteOf({ name: 'x', homepage: 'http://github.com/a/b' }), 'https://github.com/a/b');
+  assert.equal(repositoryPage('http://github.com/a/b.git'), 'https://github.com/a/b');
+  assert.equal(
+    websiteOf({ name: 'x', homepage: 'http://x.net', repository: 'http://x.net/git' }),
+    'https://www.npmjs.com/package/x',
+  );
 });
 
 test('the desktop app carries what its lock file does not mark for development, and Electron', () => {

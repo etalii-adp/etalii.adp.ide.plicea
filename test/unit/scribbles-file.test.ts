@@ -8,9 +8,9 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import type { ScribblesDocument, ScribblesLine, ScribblesObject, ScribblesStroke } from '../../src/storage/documents';
 import type { DocumentIdentity } from '../../src/service/disk/identity';
-import { readScribbles, writeScribbles } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
-import * as form from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-values';
-import * as tool from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { readScribbles, writeScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
+import * as form from '../../src/tools/adp/knowledge-scribbles/disk/tools-values';
+import * as tool from '../../src/tools/adp/knowledge-scribbles/tools-document';
 
 const ID = '5v0e2a6k1m9q3s7u4w8y0b2d4';
 const KIND = 'adp/knowledge-scribbles@0.0.1';
@@ -470,7 +470,7 @@ test('the values the form on disk reads a file by are the ones the tool has', ()
    are held to the same files: what the reader reads the schema allows, and what the reader refuses the schema
    refuses, but for what no schema can say. */
 test('the schema of the tool allows the files the reader reads, and refuses the ones it refuses', () => {
-  const folder = 'src/service/tools/adp';
+  const folder = 'src/tools/adp';
   const json = (path: string): object => JSON.parse(readFileSync(`${folder}/${path}`, 'utf8')) as object;
   const ajv = new Ajv2020({ allErrors: true, strictTypes: true });
   ajv.addSchema(json('tools-settings-common-schema.json'));

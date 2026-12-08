@@ -5,7 +5,7 @@ import { Refused } from '../../../../storage/backend';
 import type { Kind } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { emptyDocument, stampDocument, writeDocument } from '../../../disk/document';
 import { folderFormOf } from '../../../disk/folder';
-import type { FolderForm } from '../../../tools/disk';
+import type { FolderForm } from '../../../../tools/disk';
 import { ContentChangesSchema, DocumentSchema, type Document } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import {
   ChangedFileSchema,

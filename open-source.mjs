@@ -1,4 +1,4 @@
-/* The open-source software Plicea is made of, as the page dist/open-source/ lists it: every third-party package, with
+/* The open-source software Plicea is made of, as the page dist/docs/open-source/ lists it: every third-party package, with
    its website, its license (linked to its own text), its version and what it is. Nothing of it is written by hand but
    what no package manager knows of (open-source.vendored.json): the list follows from what the build bundled, from
    what the desktop app installs, and from what Plicea is built and tested with, so it is current with every build.
@@ -45,6 +45,17 @@ export const licenseOf = manifest => {
   return 'Unknown';
 };
 
+/* a page at an https address: one of a code host at http is asked for at https, which each of them answers; any other
+   http address is left out, since plicea.net links only to https addresses */
+const secure = url =>
+  typeof url !== 'string'
+    ? ''
+    : url.startsWith('https://')
+      ? url
+      : /^http:\/\/(www\.)?(github\.com|gitlab\.com|bitbucket\.org|npmjs\.com)\//.test(url)
+        ? url.replace(/^http:/, 'https:')
+        : '';
+
 /* a repository as a page a browser opens: git+https://github.com/a/b.git and github:a/b are https://github.com/a/b */
 export const repositoryPage = repository => {
   const url = typeof repository === 'string' ? repository : repository?.url;
@@ -61,14 +72,13 @@ export const repositoryPage = repository => {
     .replace(/#.*$/, '');
   /* a package in a folder of a larger repository says so */
   const folder = typeof repository === 'object' && repository.directory ? repository.directory : '';
-  return /^https?:\/\//.test(page) ? (folder && /github\.com/.test(page) ? `${page}/tree/HEAD/${folder}` : page) : '';
+  const shown = secure(page);
+  return shown && folder && /github\.com/.test(shown) ? `${shown}/tree/HEAD/${folder}` : shown;
 };
 
-/* the page of a package: its homepage, else its repository, else its page on the npm registry */
+/* the page of a package: its homepage, else its repository, else its page on the npm registry, each at https */
 export const websiteOf = manifest =>
-  (typeof manifest.homepage === 'string' && /^https?:\/\//.test(manifest.homepage) && manifest.homepage) ||
-  repositoryPage(manifest.repository) ||
-  `https://www.npmjs.com/package/${manifest.name}`;
+  secure(manifest.homepage) || repositoryPage(manifest.repository) || `https://www.npmjs.com/package/${manifest.name}`;
 
 /* the file of a package's own license text, where it has one */
 const LICENSE_FILE = /^(licen[cs]e|copying|unlicense)(\.[\w-]+)?$/i;
@@ -197,6 +207,7 @@ const table = (id, title, about, list) => `<section id="${id}">
 <h2>${escaped(title)} <span class="count">${list.length}</span></h2>
 <p>${about}</p>
 <table>
+<colgroup><col class="c-package"><col class="c-version"><col class="c-license"><col class="c-description"></colgroup>
 <thead><tr><th>Package</th><th>Version</th><th>License</th><th>Description</th></tr></thead>
 <tbody>
 ${list.map(row).join('\n')}
@@ -204,10 +215,10 @@ ${list.map(row).join('\n')}
 </table>
 </section>`;
 
-/* The page and the license texts, written into out/open-source/. version is Plicea's own; vendored is what Plicea
+/* The page and the license texts, written into out/docs/open-source/. version is Plicea's own; vendored is what Plicea
    carries or loads that no package manager lists (open-source.vendored.json). */
 export async function writeOpenSource(out, lists, version, vendored) {
-  const folder = join(out, 'open-source');
+  const folder = join(out, 'docs', 'open-source');
   await mkdir(join(folder, 'licenses'), { recursive: true });
   const all = [...lists.inPlicea, ...lists.inApp, ...lists.tools, ...vendored];
   for (const one of all) if (one.text) await writeFile(join(folder, 'licenses', textFileOf(one)), one.text);
@@ -217,12 +228,12 @@ export async function writeOpenSource(out, lists, version, vendored) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Open-source software · Plicea</title>
-<script src="../common/boot.js"></script>
-<link rel="stylesheet" href="../common/css/tokens.css">
+<script src="../../common/boot.js"></script>
+<link rel="stylesheet" href="../../common/css/tokens.css">
 <link rel="stylesheet" href="open-source.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="../">Plicea</a><a href="https://plicea.net/docs/">Documentation</a></header>
+<header class="top"><a class="brand" href="../../">Plicea</a><a href="https://plicea.net/docs/">Documentation</a></header>
 <main>
 <h1>Open-source software</h1>
 <p class="lead">Plicea ${escaped(version)} is built on the open-source software below. Each package links to its website, and each license to its own text. The build writes these lists from what Plicea is made of, so they always match this version.</p>

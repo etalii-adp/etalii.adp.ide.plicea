@@ -3,6 +3,7 @@
    is one connection. Besides an envelope, a port carries two words of its own: `open`, with the token of the sign-in
    the worker made for the visitor, which the page's side waits for before it counts as open, and `closed`, with why,
    where the worker could not serve it. */
+import { ignored } from '../../../log';
 import type { Socket } from '../common/wire/socket';
 
 /** What the worker refuses a call with that needs the clone where it could not be brought up: the page says it as a
@@ -42,7 +43,7 @@ export function portSocket(
       }
       sending = sending
         .then(kept)
-        .catch(() => undefined)
+        .catch(ignored('service/backends/clone/port-socket'))
         .then(() => {
           if (!closed) port.postMessage(data);
         });

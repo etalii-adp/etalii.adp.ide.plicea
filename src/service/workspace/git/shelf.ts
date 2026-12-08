@@ -2,6 +2,7 @@
    the files, as a JetBrains IDE has it. It is the IDE's own and nothing of git's: a person's, of one project, kept in
    the data folder of the system as a patch per file, and in no repository. A shelved change that was unshelved or
    deleted is listed as deleted until it is restored or deleted for good. */
+import { log } from '../../../log';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
@@ -42,8 +43,9 @@ export function shelfOf(kept: string | null): Shelf {
   let read: Partial<Shelf> | null = null;
   try {
     read = kept ? (parse(kept) as Partial<Shelf> | null) : null;
-  } catch {
+  } catch (error) {
     /* a file nobody can read is as no file */
+    log.debug('workspace/git/shelf', 'An error was let go', error);
   }
   const shelved: Shelved[] = [];
   for (const one of read && typeof read === 'object' && Array.isArray(read.shelved) ? read.shelved : []) {

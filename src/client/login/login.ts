@@ -1,6 +1,7 @@
 /* The login page. An email with the password signs in. Single sign-on and a git provider are asked as well, where the
    storage offers them; the identity store says what each of them answers. A workspace on a person's own computer has
    its accounts made here, and a forgotten password set anew, each with the start code of the program. */
+import { ignored } from '../../log';
 import { h } from 'preact';
 import { $, $$, draw, elementOf, hit } from '../common/dom';
 import { go, pageReady } from '../common/nav';
@@ -27,7 +28,7 @@ async function start(): Promise<void> {
       return;
     }
     if (identity.fixedWorkspace) {
-      await projects.load().catch(() => undefined);
+      await projects.load().catch(ignored('client/login/login'));
       if (projects.startedId) {
         visit.set('project', projects.startedId);
         go('ide');

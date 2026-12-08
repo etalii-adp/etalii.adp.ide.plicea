@@ -1,7 +1,7 @@
-/* Every kind of the administration portal's catalogue (spec 101, T014) has a backend folder in
-   src/service/tools/admin/, whose disk/ folder holds what the tool declares, as src/service/tools/adp/ has for the user
-   portal: what the kind is, what it is placed in and takes, and the schema of what its .adp keeps; src/client/admin/tools/
-   has a folder for each that the portal shows. The two catalogues share no kind. */
+/* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/admin/, whose disk/
+   folder holds what the tool declares, as src/tools/adp/ has for the user portal: what the kind is, what it is placed
+   in and takes, and the schema of what its .adp keeps; the folder of each that the portal shows has a client/ folder
+   too. The two catalogues share no kind. */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
@@ -11,9 +11,9 @@ import { adminCatalogue } from '../../src/service/backends/common/catalogue/admi
 import { catalogue } from '../../src/service/backends/common/catalogue';
 import { readSettings } from '../../src/service/disk/settings';
 
-const ROOT = 'src/client/admin/tools';
-/* the backend folders, and the folder of one tool's declarations */
-const BACK = 'src/service/tools/admin';
+/* the folder of the set, with the folders of its tools and the gatherers of the page in its client/ folder */
+const BACK = 'src/tools/admin';
+const ROOT = `${BACK}/client`;
 const declared = (folder: string): string => `${BACK}/${folder}/disk`;
 const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
@@ -23,8 +23,8 @@ type Side = { allowed?: string[]; disallowed?: string[] };
 type Relations = { tool: string; parents: Side; children: Side };
 
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
-schemas.addSchema(JSON.parse(readFileSync('src/service/tools/adp/tools-settings-common-schema.json', 'utf8')));
-schemas.addSchema(JSON.parse(readFileSync('src/service/tools/adp/tools-relations-schema.json', 'utf8')));
+schemas.addSchema(JSON.parse(readFileSync('src/tools/adp/tools-settings-common-schema.json', 'utf8')));
+schemas.addSchema(JSON.parse(readFileSync('src/tools/adp/tools-relations-schema.json', 'utf8')));
 for (const kind of KINDS)
   schemas.addSchema(JSON.parse(readFileSync(`${declared(folderOf(kind.type))}/tools-settings-schema.json`, 'utf8')));
 const wrong = (folder: string, value: unknown): string => {
@@ -48,9 +48,19 @@ test('the administration portal has five kinds, each a folder with what its tool
       .filter(entry => entry.isFile())
       .map(entry => entry.name)
       .sort();
-  assert.deepEqual(folders(BACK), KINDS.map(kind => folderOf(kind.type)).sort());
-  /* a folder of the portal is of one of its kinds */
-  for (const folder of folders(ROOT)) assert.ok(folders(BACK).includes(folder), `${folder} is of no kind`);
+  assert.deepEqual(
+    folders(BACK).filter(folder => folder !== 'client'),
+    KINDS.map(kind => folderOf(kind.type)).sort(),
+  );
+  /* a folder of a tool holds its declarations, and what the portal shows of it */
+  for (const kind of KINDS) {
+    const folder = folderOf(kind.type);
+    assert.deepEqual(
+      folders(`${BACK}/${folder}`).filter(one => one !== 'disk' && one !== 'client'),
+      [],
+      `${folder} holds a folder of neither`,
+    );
+  }
   /* what gathers the folders: in the backend the kinds for the catalogue and the forms on disk; for the page the
      views, what the Properties say and the size of a repository counted from its menu */
   assert.deepEqual(files(BACK), ['tools-disk.ts', 'tools-kinds.ts']);

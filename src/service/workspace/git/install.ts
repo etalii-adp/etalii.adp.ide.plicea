@@ -12,6 +12,7 @@
      since it needs a person with the rights to run it.
 
    One installation runs at a time. */
+import { ignored } from '../../../log';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -132,7 +133,7 @@ async function installForWindows(arch: string, says: (text: string) => void): Pr
       },
     );
   } finally {
-    await rm(folder, { recursive: true, force: true }).catch(() => undefined);
+    await rm(folder, { recursive: true, force: true }).catch(ignored('workspace/git/install'));
   }
   return `Git for Windows ${release.tag_name ?? ''} is installed.`.replace('  ', ' ');
 }

@@ -11,8 +11,8 @@ import {
   TILE,
   toPlace,
   toPlane,
-} from '../../src/client/tools/adp/data-geojson/tools-geo';
-import { keep, loaded, parse } from '../../src/client/tools/adp/analysis-map/tools-filter';
+} from '../../src/tools/adp/data-geojson/client/tools-geo';
+import { keep, loaded, parse } from '../../src/tools/adp/analysis-map/client/tools-filter';
 import { example } from './example-seed';
 import { makeWorld } from '../../src/service/backends/common/server';
 import type { GeoFeature, Position } from '../../src/storage';

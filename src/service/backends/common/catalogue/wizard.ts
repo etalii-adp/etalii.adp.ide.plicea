@@ -9,8 +9,8 @@ import type {
   SolutionSizeSchema,
   WizardQuestionSchema,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { KINDS, OFFERED } from '../../../tools/adp/tools-kinds';
-import type { ToolKind } from '../../../../client/tools/kind';
+import { KINDS, OFFERED } from '../../../../tools/adp/tools-kinds';
+import type { ToolKind } from '../../../../tools/kind';
 
 type Size = MessageInitShape<typeof SolutionSizeSchema>;
 type Question = MessageInitShape<typeof WizardQuestionSchema>;
@@ -164,7 +164,7 @@ const AI = options(
   ['ml', 'Machine learning models', 'Models that are trained and evaluated'],
 );
 /* knowledge management: one option for each of the ADP tools a team thinks with, as each tool offers itself
-   (src/service/tools/adp/tools-kinds.ts, OFFERED) */
+   (src/tools/adp/tools-kinds.ts, OFFERED) */
 const KNOWLEDGE = options(
   ...OFFERED.map(({ offer }): [string, string, string] => [`km-${offer.id}`, offer.option, offer.about]),
 );
