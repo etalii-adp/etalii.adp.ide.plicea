@@ -186,6 +186,75 @@ await test('a map view of a clone opens as a map and its data as a table, read f
   }
 });
 
+await test('a map that is zoomed in and out, also again before the tiles of the last zoom have come, never shows a place of it without a tile', async ({
+  another,
+  errors,
+}) => {
+  const { program, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Data analysis');
+    await expand(page, 'Maps');
+    await openTool(page, 'Loaded transformers');
+    await page.locator('#doc .gm-map .gm-point').first().waitFor();
+    /* the first tiles come, and from here on every tile takes a while, as one from far away does */
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('#doc .gm-tiles img')].some(image => image.complete && image.naturalWidth),
+    );
+    await page.waitForTimeout(400);
+    await page.unroute('https://tile.openstreetmap.org/**');
+    await page.route('https://tile.openstreetmap.org/**', async route => {
+      await new Promise(next => setTimeout(next, 500));
+      return route.fulfill({ contentType: 'image/png', body: PIXEL }).catch(() => {});
+    });
+    /* At every frame a grid of places on the map is looked at: each must lie on a tile that has come and shows. A tile
+       that is drawn anew, or a level that goes before the next has come, leaves a place bare: the flicker. */
+    await page.evaluate(() => {
+      window.bare = [];
+      window.watching = true;
+      const look = () => {
+        const map = document.querySelector('#doc .gm-map')?.getBoundingClientRect();
+        if (map) {
+          const shown = [...document.querySelectorAll('#doc .gm-tiles img')]
+            .filter(image => image.complete && image.naturalWidth && Number(getComputedStyle(image).opacity) > 0.5)
+            .map(image => image.getBoundingClientRect());
+          for (let i = 1; i < 6; i++)
+            for (let j = 1; j < 6; j++) {
+              const x = map.left + (map.width * i) / 6;
+              const y = map.top + (map.height * j) / 6;
+              if (!shown.some(box => box.left <= x && x <= box.right && box.top <= y && y <= box.bottom))
+                window.bare.push(`${Math.round(performance.now())}: ${i},${j}`);
+            }
+        }
+        if (window.watching) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    const into = page.locator('#gm-in');
+    const out = page.locator('#gm-out');
+    await into.click();
+    await page.waitForTimeout(1000);
+    await out.click();
+    await page.waitForTimeout(1000);
+    /* twice before anything of the first has come, and back */
+    await into.click();
+    await page.waitForTimeout(100);
+    await into.click();
+    await page.waitForTimeout(1000);
+    await out.click();
+    await page.waitForTimeout(100);
+    await out.click();
+    await page.waitForTimeout(1000);
+    const bare = await page.evaluate(() => {
+      window.watching = false;
+      return window.bare;
+    });
+    equal(bare.slice(0, 5).join('; '), '', 'places of the map without a tile while it was zoomed');
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('the text of GeoJSON data that is typed in is that change in its file as a person makes it: the table follows, Undo takes back all that was typed, and a text its tool cannot read is typed on until it is right', async ({
   another,
   errors,
