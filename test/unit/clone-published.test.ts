@@ -21,7 +21,7 @@ import {
   VISITOR,
   type Published,
 } from '../../src/client/clone-worker/published';
-import { browserRunner } from '../../src/client/clone-worker/runner';
+import { browserRunner } from '../../src/git/browser/runner';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 

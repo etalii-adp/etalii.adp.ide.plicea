@@ -8,7 +8,7 @@ import { openDoc } from '../open';
 import { state } from '../state';
 import { project } from '../storage';
 import { plural } from '../../../../storage/text';
-import { compared } from './difference';
+import { compared } from '../../../../git/diff/difference';
 import { Difference, type DiffRow } from './diff.tsx';
 import type { Tool } from './shared';
 

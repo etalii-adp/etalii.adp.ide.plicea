@@ -15,7 +15,7 @@ import { attach, makeWorkspace } from './service';
 import { startedOn } from './stores/projects';
 import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from './deployment';
 import { foldersOf, type Folders } from './system';
-import { readGitPath, useGitPath } from './git/executable';
+import { readGitPath, useGitPath } from '../../git/program/executable';
 import { VERSION } from '../version';
 
 export interface Arguments {

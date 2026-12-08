@@ -15,7 +15,7 @@ import { serveAgent, settleAgent } from './agent';
 import { serveContent } from './content';
 import { World } from './core';
 import { serveCreate, tellProjects } from './create';
-import { serveGit } from './git';
+import { serveGit } from '../../../../git/simulated/git';
 import { serveHistory } from './history';
 import { serveLayers } from './layers';
 import { serveLevels } from './levels';

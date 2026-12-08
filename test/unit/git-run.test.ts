@@ -22,7 +22,7 @@ import {
   tooOld,
   withoutSecrets,
   type GitRow,
-} from '../../src/service/workspace/git/run';
+} from '../../src/git/program/run';
 import { commit, tempFolder, write } from './on-disk';
 
 const FILES = { 'a.txt': 'a\n', 'docs/b.txt': 'b\n', 'docs/c.txt': 'c\n' };
@@ -443,24 +443,25 @@ test('the program starts another program where it runs git, asks git its version
     }
   };
   await read('src/service/workspace');
+  await read('src/git');
   const starting = sources.filter(([, text]) =>
     /node:child_process|\bexecFile|(?<![.\w])(?:spawn|exec|fork)\(/.test(text),
   );
   assert.deepEqual(starting.map(([at]) => at).sort(), [
-    'src/service/workspace/git/executable.ts',
-    'src/service/workspace/git/install.ts',
-    'src/service/workspace/git/run.ts',
+    'src/git/program/executable.ts',
+    'src/git/program/install.ts',
+    'src/git/program/run.ts',
     'src/service/workspace/main.ts',
     'src/service/workspace/run.mjs',
   ]);
-  const run = sources.find(([at]) => at === 'src/service/workspace/git/run.ts')![1];
+  const run = sources.find(([at]) => at === 'src/git/program/run.ts')![1];
   assert.equal(run.match(/execFile\(/g)?.length, 1, 'git is started in one place');
   /* where git is looked for it is asked its version and nothing else (git4idea's GitExecutableManager), and an
      installation starts the installer of Git for Windows it checked, or Apple's xcode-select, in one place */
-  const executable = sources.find(([at]) => at === 'src/service/workspace/git/executable.ts')![1];
+  const executable = sources.find(([at]) => at === 'src/git/program/executable.ts')![1];
   assert.equal(executable.match(/execFile\(/g)?.length, 1, 'git is asked its version in one place');
   assert.match(executable, /execFile\(\s*command,\s*\['--version'\]/);
-  const install = sources.find(([at]) => at === 'src/service/workspace/git/install.ts')![1];
+  const install = sources.find(([at]) => at === 'src/git/program/install.ts')![1];
   assert.equal(install.match(/execFile\(/g)?.length, 1, 'an installer is started in one place');
   assert.deepEqual([...install.matchAll(/\brun\(\s*([\w'-]+)/g)].map(m => m[1]).sort(), ["'xcode-select'", 'file']);
   /* the program itself never has a shell read anything; run.mjs is the script that builds and starts it */

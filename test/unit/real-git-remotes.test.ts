@@ -4,7 +4,7 @@
 // tag: real git
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { runGit } from '../../src/service/workspace/git/run';
+import { runGit } from '../../src/git/program/run';
 import { shop } from './real-shop';
 
 const listed = (git: (...args: string[]) => string): string => git('remote', '-v').trim();

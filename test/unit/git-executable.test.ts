@@ -14,8 +14,8 @@ import {
   readGitPath,
   setGitPath,
   useGitPath,
-} from '../../src/service/workspace/git/executable';
-import { installerOf, linuxCommand, sha256Of, windowsAsset } from '../../src/service/workspace/git/install';
+} from '../../src/git/program/executable';
+import { installerOf, linuxCommand, sha256Of, windowsAsset } from '../../src/git/program/install';
 import { attachAdmin, makeAdmin, type AdminPortal } from '../../src/service/workspace/admin/service';
 import { SetUp } from '../../src/service/workspace/admin/setup';
 import { Wire } from '../../src/service/backends/common/wire/client';

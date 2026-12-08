@@ -15,7 +15,7 @@ import { state as shownNow } from '../state';
 import { project, refused } from '../storage';
 import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
-import { compared, difference } from './difference';
+import { compared, difference } from '../../../../git/diff/difference';
 import type { Tool } from './shared';
 
 /* the keywords of a language, as what marks them in a line that has its strings and numbers marked already */

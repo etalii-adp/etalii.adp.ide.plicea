@@ -415,7 +415,7 @@ test('every backend has a folder of its own, beside what they share and the exam
 
 test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone nothing of the IDE's window", () => {
   assert.equal(
-    find('src/client/clone-worker/runner.ts', "import { runGit } from '../../service/workspace/git/run';").length,
+    find('src/git/browser/runner.ts', "import { runGit } from '../program/run';").length,
     0,
     'it runs the program',
   );
@@ -431,7 +431,7 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
     ),
   );
   assert.ok(
-    find('relay/handler.ts', "import { x } from '../src/service/workspace/git/run';").some(found =>
+    find('relay/handler.ts', "import { x } from '../src/git/program/run';").some(found =>
       /the relay imports/.test(found),
     ),
   );

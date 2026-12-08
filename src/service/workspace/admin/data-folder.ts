@@ -20,7 +20,7 @@ import {
 } from '../../disk/settings';
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../disk/root-files';
 import { SETTINGS_FILE, slug } from '../../../storage/rules';
-import { changing, runGit } from '../git/run';
+import { changing, runGit } from '../../../git/program/run';
 import { versionOf } from '../text';
 import { writeWhole, type Step } from '../write';
 

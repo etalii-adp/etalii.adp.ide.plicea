@@ -10,8 +10,8 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { browserRunner, NOT_HERE } from '../../src/client/clone-worker/runner';
-import { GitRefused, runGit, type GitRow, type Ran } from '../../src/service/workspace/git/run';
+import { browserRunner, NOT_HERE } from '../../src/git/browser/runner';
+import { GitRefused, runGit, type GitRow, type Ran } from '../../src/git/program/run';
 import { utcOfGit } from './git-utc';
 
 const top = mkdtempSync(join(tmpdir(), 'browser-remotes-'));

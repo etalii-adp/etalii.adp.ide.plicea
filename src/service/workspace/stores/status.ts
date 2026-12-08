@@ -7,7 +7,7 @@ import type { Call } from '../../backends/common/server/core';
 import type { DiskError, ErrorCode } from '../../disk/errors';
 import { ChangeState } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
-import type { RootRead } from '../git/status';
+import type { RootRead } from '../../../git/program/status';
 import type { DiskProject } from '../project';
 import type { Opened } from './opened';
 import type { Workspace } from './shared';
