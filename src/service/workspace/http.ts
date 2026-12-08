@@ -44,16 +44,17 @@ const TRIED = 50;
 
 /* What a page may load and reach (the second architecture review, recommendation 2): its scripts from the program
    alone, never inline and never evaluated; its styles from the program, inline ones and the web font's; pictures of
-   its own, of the map's tiles and those it makes itself; its storage over a WebSocket of its own address, and the
-   signalling relays of a collaboration, which a person sets and so are any wss: address. Nothing is embedded, framed,
-   or posted elsewhere. A script that a page was made to run against these rules is refused by the browser, which
+   its own, those it makes itself, and the tiles of a map, which come from the base layer a person chooses, their own
+   tiles at any https address among them, so that an image of any https address is allowed (it runs nothing); its
+   storage over a WebSocket of its own address, and the signalling relays of a collaboration, which a person sets and
+   so are any wss: address. Nothing is embedded, framed, or posted elsewhere. A script that a page was made to run against these rules is refused by the browser, which
    is what keeps the sign-in a page holds from being read and sent elsewhere. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://tile.openstreetmap.org",
+  "img-src 'self' data: blob: https:",
   "connect-src 'self' wss:",
   "worker-src 'self' blob:",
   "object-src 'none'",

@@ -115,6 +115,11 @@ export class ScopeGuestBackend extends InPage {
   private looking = false;
   /* the document the page shows, whose Undo and Redo the History offers */
   private current: string;
+  /* The documents this guest changed while a document showed, the last last, and the ones whose change it took back:
+     a page that changes another document than its own, as a map view that draws in the GeoJSON data of its layers,
+     takes that change back with Undo while it shows. */
+  private readonly changedWhile = new Map<string, string[]>();
+  private readonly undoneWhile = new Map<string, string[]>();
   /* who waits for a document that has not arrived yet */
   private readonly waiting = new Map<string, (() => void)[]>();
 
@@ -170,7 +175,7 @@ export class ScopeGuestBackend extends InPage {
     if (label) return this.canvasWrite(method, request, options, asked.itemId ?? '', label);
     if (!ALLOWED.has(name)) throw new Refused('read-only', ONLY_DRAWN);
     if (name === 'History.Undo' || name === 'History.Redo') {
-      this.port.undo(name === 'History.Redo', this.current);
+      this.takeBack(name === 'History.Redo');
       return create(method.output, {} as MessageInitShape<O>);
     }
     if (name === 'History.Read') return create(method.output, this.history() as unknown as MessageInitShape<O>);
@@ -203,6 +208,7 @@ export class ScopeGuestBackend extends InPage {
         options,
       );
       this.port.changed(read.doc, (several && asked.label) || 'Change', one.itemId!);
+      this.made(one.itemId!);
       return create(method.output, (several ? { versions: [''] } : answer) as unknown as MessageInitShape<O>);
     }
     if (name === 'Content.Read') await this.arrived(asked.itemId ?? '');
@@ -225,6 +231,7 @@ export class ScopeGuestBackend extends InPage {
     if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
     const answer = await super.call(method, request, options);
     this.port.changed(canvasIn(this.project, item), label, id);
+    this.made(id);
     return answer;
   }
 
@@ -383,15 +390,49 @@ export class ScopeGuestBackend extends InPage {
   /* the labels of this guest's own Undo and Redo of a document, as the host says them */
   told(doc: string, labels: { undo: string; redo: string }): void {
     this.labels.set(doc, labels);
-    if (doc === this.current) this.tellHistory();
+    this.tellHistory();
+  }
+
+  private listOf(of: Map<string, string[]>): string[] {
+    let list = of.get(this.current);
+    if (!list) of.set(this.current, (list = []));
+    return list;
+  }
+  /* this guest changed a document while the one that shows showed */
+  private made(doc: string): void {
+    const changed = this.listOf(this.changedWhile);
+    changed.push(doc);
+    if (changed.length > 200) changed.shift();
+    this.undoneWhile.set(this.current, []);
+  }
+  /* the document whose change Undo (or Redo) takes back: the last one this guest changed while this one showed that
+     the host still has a step of, or the one that shows */
+  private target(redo: boolean): string {
+    const list = this.listOf(redo ? this.undoneWhile : this.changedWhile);
+    for (let at = list.length - 1; at >= 0; at--) {
+      const labels = this.labels.get(list[at]);
+      if (redo ? labels?.redo : labels?.undo) return list[at];
+    }
+    return this.current;
+  }
+  /* Undo or Redo, which the host carries out: the document it was of moves to the other list */
+  private takeBack(redo: boolean): void {
+    const doc = this.target(redo);
+    const from = this.listOf(redo ? this.undoneWhile : this.changedWhile);
+    const at = from.lastIndexOf(doc);
+    if (at >= 0) {
+      from.splice(at, 1);
+      this.listOf(redo ? this.changedWhile : this.undoneWhile).push(doc);
+    }
+    this.port.undo(redo, doc);
   }
   private tellHistory(): void {
     this.historyRevision++;
     this.world.server.emit('History', PROJECT, this.historyRevision, HOST_CALL, HistorySnapshotSchema, this.history());
   }
   private history() {
-    const labels = this.labels.get(this.current) ?? { undo: '', redo: '' };
-    return { revision: this.historyRevision, entries: [], undoLabel: labels.undo, redoLabel: labels.redo };
+    const [undo, redo] = [this.labels.get(this.target(false)), this.labels.get(this.target(true))];
+    return { revision: this.historyRevision, entries: [], undoLabel: undo?.undo ?? '', redoLabel: redo?.redo ?? '' };
   }
 
   /* forgets the hierarchy: nothing of it stays in the page once the guest left */

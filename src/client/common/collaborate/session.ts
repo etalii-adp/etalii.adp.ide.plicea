@@ -24,6 +24,9 @@ import type { Item } from '../ide/types';
 export const isShared = (kind: string): boolean => SHARED_KINDS.includes(kind);
 /* whether an item is shared with what is under it: one that holds items, as an area or a group */
 export const sharesHierarchy = (item: Item): boolean => isShared(item.kind) && !!item.children;
+/* whether an item is shared with the items its document shows besides, as a map view with the GeoJSON data of its
+   layers */
+const sharesCompanions = (item: Item): boolean => !!sharedFormOf(item.kind)?.companions;
 /* how often the host looks at who is away */
 const TICK_MS = 5_000;
 
@@ -35,6 +38,8 @@ export interface Page {
   write(item: Item, doc: unknown): Promise<void>;
   /* the item as it is now, which a rename or a move changed */
   now(item: Item): Item | undefined;
+  /* an item the page knows, by its id */
+  byId?(id: string): Item | undefined;
   /* tells the page that a document it holds may have changed; answers how to stop */
   onArrive(listener: () => void): () => void;
   /* draws the document again, once it changed */
@@ -232,6 +237,8 @@ export class ScopeHosting {
   private open = new Map<string, Item>();
   /* each document as the page held it when it was last seen, and its objects then */
   private readonly seen = new Map<string, { doc: unknown; shared: Shared }>();
+  /* the documents that were written once with the ids their file lacked */
+  private readonly rewritten = new Set<string>();
   private readonly unarrive: () => void;
   private readonly unchanged: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
@@ -255,6 +262,11 @@ export class ScopeHosting {
     };
     this.collaboration = new HostCollaboration(wire, side, name, room);
     this.items();
+    /* a document whose file lacks the ids of its parts is written with them at once (sharedOf) */
+    for (const [id, item] of this.open) {
+      const doc = sharedFormOf(item.kind)?.rewrite ? this.docOf(item) : undefined;
+      if (doc !== undefined) this.sharedOf(id, doc);
+    }
     this.unarrive = this.page.onArrive(() => this.look());
     this.unchanged = this.page.onChanged?.(() => this.look()) ?? (() => undefined);
     this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
@@ -304,6 +316,31 @@ export class ScopeHosting {
       return false;
     };
     walk(this.root, above.at(-1)?.id ?? '');
+    /* the items the documents show besides, as the GeoJSON data of a map view, with the items above them */
+    const listed = new Set(items.map(one => one.id));
+    for (const item of [...open.values()]) {
+      const companions = sharedFormOf(item.kind)?.companions;
+      const doc = companions && this.page.doc(item);
+      if (!companions || doc === undefined) continue;
+      for (const id of companions(doc)) {
+        const companion = this.page.byId?.(id);
+        if (!companion || open.has(id) || !isShared(companion.kind)) continue;
+        const path: Item[] = [];
+        for (let at: Item | null = companion; at && !listed.has(at.id); at = at.parent) path.unshift(at);
+        for (const one of path) {
+          const opens = one === companion;
+          items.push(shared(one, one.parent?.id ?? '', opens));
+          listed.add(one.id);
+          if (opens) open.set(one.id, one);
+        }
+        if (!path.includes(companion)) {
+          /* listed already, above the item that is shared: it opens now */
+          const at = items.findIndex(one => one.id === id);
+          items[at] = { ...items[at], open: true };
+          open.set(id, companion);
+        }
+      }
+    }
     this.open = open;
     return items;
   }
@@ -353,6 +390,12 @@ export class ScopeHosting {
     const form = sharedFormOf(this.open.get(id)!.kind)!;
     const shared = form.sharedOf(doc, was?.shared);
     this.seen.set(id, { doc, shared });
+    /* a document whose objects its file does not tell apart, as a map view whose layers have no ids, is written with
+       them once, so that the host's own changes are known by them */
+    if (!this.rewritten.has(id) && form.rewrite?.(doc)) {
+      this.rewritten.add(id);
+      void this.side(id)?.write(shared);
+    }
     return shared;
   }
 
@@ -455,9 +498,10 @@ export class Hostings {
       await wire.close();
       return { hosting: meanwhile, link: meanwhile.address(meanwhile.collaboration.links[0]) };
     }
-    const hosting = sharesHierarchy(item)
-      ? new ScopeHosting(item, choice.name, this.page, wire, room)
-      : new Hosting(item, choice.name, this.page, wire, room);
+    const hosting =
+      sharesHierarchy(item) || sharesCompanions(item)
+        ? new ScopeHosting(item, choice.name, this.page, wire, room)
+        : new Hosting(item, choice.name, this.page, wire, room);
     this.running.set(item.id, hosting);
     if (hosting instanceof ScopeHosting) hosting.onItems = () => this.tell(item.id);
     const told = hosting.collaboration.watch(() => {

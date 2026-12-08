@@ -23,7 +23,15 @@ import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
 import { LANGUAGES } from '../../tools/adp/client/tools-languages';
 import { linkedOf, propertiesOf } from '../../tools/adp/client/tools-properties';
 import { READS } from '../../tools/adp/tools-reads';
-import { keptOf, ownTextOf, showsOf, textFileOf, thumbOf, viewOf } from '../../tools/adp/client/tools-views';
+import {
+  keptOf,
+  ownTextOf,
+  settingsOf,
+  showsOf,
+  textFileOf,
+  thumbOf,
+  viewOf,
+} from '../../tools/adp/client/tools-views';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
 
 const WORDS = {
@@ -129,7 +137,7 @@ function portalOf(presence: GuestPresence, scoped?: ScopeGuestBackend): Portal {
     guest: true,
     storage: () => storage!,
     collaborate: presence.collaborate,
-    views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf },
+    views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
     properties: { linkedOf, propertiesOf },
     languages: LANGUAGES,
     reads: READS,
