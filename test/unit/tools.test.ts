@@ -7,17 +7,12 @@
 import Ajv2020 from 'ajv/dist/2020.js';
 import type { ValidateFunction } from 'ajv';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { example } from './example-seed';
 import { KINDS, OPTIONS, WORDS } from '../../src/service/backends/common/catalogue/kinds';
 import { RECIPES, AREAS } from '../../src/service/backends/common/catalogue/wizard';
-import { makeWorld } from '../../src/service/backends/common/server';
-import type { ProjectState, World } from '../../src/service/common/core';
-import { plainFile } from '../../src/service/backends/common/server/files';
-import { kindOf } from '../../src/service/common/project';
-import { empty } from '../../src/service/backends/empty/seed';
 import { readSettings, writeSettings, type Settings } from '../../src/service/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
 import { CHILDREN, PARENTS } from '../../src/tools/adp/tools-relations';
@@ -25,7 +20,8 @@ import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import type { ToolKind } from '../../src/tools/kind';
 import { placedIn } from '../../src/tools/relations';
-import { pageOn } from './support';
+import type { Item } from '../../src/storage';
+import { exampleServer, opened } from './support';
 
 /* the folder of the set, which has the folders of its tools */
 const BACK = 'src/tools/adp';
@@ -395,23 +391,27 @@ test('the file with all schemas holds the others as they are', () => {
   );
 });
 
-/* the files the example writes for what it keeps as a folder */
-function exampleFiles(): { name: string; tool: string; shared: unknown; own: unknown }[] {
-  const world = makeWorld(example);
-  const state = world.project(example.lastOpenedId);
-  return [...state.items.values()]
-    .filter(item => item.container || kindOf(world, item).storedFiles.length)
-    .map(item => {
-      const shared = parse(example.file(state, item, '.adp', world).text ?? '');
-      return {
-        name: item.name,
-        tool: toolSaid(shared, item.kind),
-        shared,
-        /* a .user.adp with nothing set holds nothing */
-        own: parse(example.file(state, item, '.user.adp', world).text ?? '') ?? {},
-      };
+/* the .adp file of every folder under one that has one, with the .user.adp beside it */
+type Kept = { name: string; tool: string; shared: unknown; own: unknown };
+function keptUnder(folder: string, into: Kept[] = []): Kept[] {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name !== '.git') keptUnder(join(folder, entry.name), into);
+    if (entry.name !== '.adp') continue;
+    const shared = parse(readFileSync(join(folder, '.adp'), 'utf8'));
+    const own = join(folder, '.user.adp');
+    into.push({
+      name: folder,
+      tool: toolSaid(shared, ''),
+      shared,
+      /* a .user.adp with nothing set holds nothing, and so does one that is not there */
+      own: (existsSync(own) ? parse(readFileSync(own, 'utf8')) : undefined) ?? {},
     });
+  }
+  return into;
 }
+
+/* the files the example keeps for what it keeps as a folder */
+const exampleFiles = (): Kept[] => keptUnder('examples/atlas-platform');
 
 test('every .adp and .user.adp file of the example is what the schema of its tool allows', () => {
   const together = new Ajv2020({ allErrors: true, strictTypes: true }).compile(json(ALL));
@@ -436,43 +436,42 @@ test('every .adp and .user.adp file of the example is what the schema of its too
 });
 
 test('a project that starts empty, and one the wizard made of every recipe, write files their tools allow', async () => {
-  const check = (world: World, state: ProjectState, of: string): Set<string> => {
-    const tools = new Set<string>();
-    for (const item of state.items.values()) {
-      if (!item.container && !kindOf(world, item).storedFiles.length) continue;
-      const file = parse(plainFile(world, state, item, '.adp').text ?? '');
-      const tool = toolSaid(file, item.kind);
-      tools.add(tool);
-      const shared = settingsOf(tool);
-      assert.ok(shared(file), `${item.name} of ${of}, .adp: ${said(shared)}`);
-      const own = userSettingsOf(tool);
-      assert.ok(
-        own(parse(plainFile(world, state, item, '.user.adp').text ?? '') ?? {}),
-        `${item.name} of ${of}, .user.adp: ${said(own)}`,
-      );
-    }
-    return tools;
-  };
-  const bare = makeWorld(empty);
-  assert.deepEqual([...check(bare, bare.project(empty.lastOpenedId), 'the empty project')], [toolNamed('solution')]);
+  const server = await exampleServer();
+  try {
+    const { storage } = await server.storage('wizard');
+    const check = (path: string, of: string): Set<string> => {
+      const tools = new Set<string>();
+      for (const file of keptUnder(path)) {
+        tools.add(file.tool);
+        const shared = settingsOf(file.tool);
+        assert.ok(shared(file.shared), `${file.name} of ${of}, .adp: ${said(shared)}`);
+        const own = userSettingsOf(file.tool);
+        assert.ok(own(file.own), `${file.name} of ${of}, .user.adp: ${said(own)}`);
+      }
+      return tools;
+    };
+    const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
+    assert.deepEqual([...check(bare.path, 'the empty project')], [toolNamed('solution')]);
 
-  const { storage, world } = await pageOn(makeWorld({ ...example, answerMs: 0 }), 'wizard');
-  const made = new Set<string>();
-  for (const size of storage.catalogue.sizes) {
-    const optionIds = storage.catalogue.questionsFor(size.id).flatMap(question => question.options.map(o => o.id));
-    const recipeIds = storage.catalogue.recipesFor(size.id, optionIds).map(recipe => recipe.id);
-    const project = await storage.projects.create({ name: `Of ${size.id}`, sizeId: size.id, optionIds, recipeIds });
-    for (const tool of check(world, world.project(project.id), `a ${size.label}`)) made.add(tool);
-  }
-  /* the wizard makes what the example has none of */
-  for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject'])
-    assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
-  /* and so does a copy of each example */
-  assert.equal(storage.catalogue.examples.length, 2);
-  for (const one of storage.catalogue.examples) {
-    const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
-    const project = await storage.projects.create(answers);
-    assert.ok(check(world, world.project(project.id), `a copy of ${one.name}`).has(toolNamed('area')));
+    const made = new Set<string>();
+    for (const size of storage.catalogue.sizes) {
+      const optionIds = storage.catalogue.questionsFor(size.id).flatMap(question => question.options.map(o => o.id));
+      const recipeIds = storage.catalogue.recipesFor(size.id, optionIds).map(recipe => recipe.id);
+      const project = await storage.projects.create({ name: `Of ${size.id}`, sizeId: size.id, optionIds, recipeIds });
+      for (const tool of check(project.path, `a ${size.label}`)) made.add(tool);
+    }
+    /* the wizard makes what the example has none of */
+    for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject'])
+      assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
+    /* and so does a copy of each example */
+    assert.equal(storage.catalogue.examples.length, 2);
+    for (const one of storage.catalogue.examples) {
+      const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
+      const project = await storage.projects.create(answers);
+      assert.ok(check(project.path, `a copy of ${one.name}`).has(toolNamed('area')));
+    }
+  } finally {
+    await server.close();
   }
 });
 
@@ -723,19 +722,27 @@ test('the relations name the tool of their folder, and a relation is said once: 
   assert.ok(!check({ tool: FILE, parents: { allowed: [] }, children: { allowed: [] } }), 'children are allowed');
 });
 
-test('the relations allow what the catalogue, the example and the recipes of the wizard put in one another', () => {
+test('the relations allow what the catalogue, the example and the recipes of the wizard put in one another', async () => {
   const pairs = new Map<string, string>();
   const pair = (parent: string, child: string, from: string): void => {
     pairs.set(toolNamed(parent) + ' > ' + toolNamed(child), from);
   };
   /* what a kind takes, and what an element says it takes */
   for (const kind of KINDS) for (const taken of kind.takes ?? []) pair(kind.name!, taken, 'the catalogue');
-  const world = makeWorld(example);
-  const state = world.project(example.lastOpenedId);
-  for (const item of state.items.values()) {
-    const parent = item.parentId ? state.items.get(item.parentId) : undefined;
-    if (parent) pair(parent.kind, item.kind, `${item.name} of the example`);
-    for (const taken of item.accepts) pair(item.kind, taken, `what ${item.name} of the example takes`);
+  const server = await exampleServer();
+  try {
+    const { storage } = await server.storage();
+    const project = await opened(storage, storage.projects.lastOpenedId);
+    const under = (parent: Item): void => {
+      for (const item of parent.children ?? []) {
+        pair(parent.kind, item.kind, `${item.name} of the example`);
+        for (const taken of item.accepts ?? []) pair(item.kind, taken, `what ${item.name} of the example takes`);
+        under(item);
+      }
+    };
+    under(project.solution.root);
+  } finally {
+    await server.close();
   }
   type Element = { name?: string; kind?: string; accepts?: string[]; children?: Element[] };
   const walk = (parent: string, elements: Element[], from: string): void => {
