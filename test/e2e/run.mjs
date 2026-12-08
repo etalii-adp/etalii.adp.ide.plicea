@@ -3732,6 +3732,8 @@ await test('components: a component of the project shows the TypeScript files it
   const ofGroup = await defaultOf('Design system');
   assert(ofGroup === 'Use the default for group', `the icon picker of a group: ${ofGroup}`);
   await expand(page, 'Live outage map');
+  /* the files beside its elements show at once, its folders once the storage answered */
+  await row(page, 'src').waitFor();
   const under = await rows();
   const at = under.indexOf('Live outage map');
   assert(
@@ -3742,6 +3744,7 @@ await test('components: a component of the project shows the TypeScript files it
   await expand(page, 'src');
   await expand(page, 'tests');
   await expand(page, 'stories');
+  for (const file of ['index.ts', 'OutageMap.test.tsx', 'OutageMap.stories.tsx']) await row(page, file).waitFor();
   const files = await rows();
   for (const file of [
     'index.ts',
