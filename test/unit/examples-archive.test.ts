@@ -88,10 +88,11 @@ test('git reads what the archive holds as the history says it', async () => {
   ]);
 
   /* the log: who, when and what, the newest first */
-  assert.deepEqual(plain(repo, 'log', '--format=%an|%aI|%s', '-3', 'develop').split('\n'), [
-    'Sam Rivera|2026-11-27T10:42:00+00:00|Add dedupe step to the meter readings pipeline',
-    'Jonas Weber|2026-11-26T17:20:00+00:00|Pin Identity and access to develop for the access review',
-    'Mei Tanaka|2026-11-26T11:31:00+00:00|Add ontology conformance procedure',
+  const at = (when: string): number => Date.parse(when) / 1000;
+  assert.deepEqual(plain(repo, 'log', '--format=%an|%at|%s', '-3', 'develop').split('\n'), [
+    `Sam Rivera|${at('2026-11-27T10:42:00Z')}|Add dedupe step to the meter readings pipeline`,
+    `Jonas Weber|${at('2026-11-26T17:20:00Z')}|Pin Identity and access to develop for the access review`,
+    `Mei Tanaka|${at('2026-11-26T11:31:00Z')}|Add ontology conformance procedure`,
   ]);
   assert.equal(plain(repo, 'rev-list', '--count', '--all'), String(history().commits.length));
   assert.deepEqual(plain(repo, 'show', '--format=', '--name-only', ids['weather-enrichment']).split('\n'), [
