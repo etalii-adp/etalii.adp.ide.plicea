@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
-import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
+import { errorsTo, expand, KEYS, quiet, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
@@ -215,16 +215,14 @@ await test('projects: the projects are under their workspace, and a workspace is
   await page.locator('.pj-ws b', { hasText: 'Client work' }).waitFor();
   const two = JSON.stringify(await headers());
   assert(
-    two ===
-      JSON.stringify([...first, ['Client work', first[1][1].replace(/default$/, 'client-work'), 0]]),
+    two === JSON.stringify([...first, ['Client work', first[1][1].replace(/default$/, 'client-work'), 0]]),
     'the new workspace is not listed with its folder: ' + two,
   );
   assert(
     (await page
       .locator('#pj-list section', { has: page.locator('.pj-ws b:text-is("Client work")') })
       .locator('.hint')
-      .textContent()) ===
-      'Nothing is in this workspace yet.',
+      .textContent()) === 'Nothing is in this workspace yet.',
     'an empty workspace does not say that it is empty',
   );
   /* a name another workspace has is refused in words */
@@ -1285,16 +1283,19 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await ready(one);
   /* the other tab did nothing, and lists it */
   await two.locator('.pj-row b', { hasText: 'Tide Tables' }).waitFor();
+  /* under the workspace it was made in, after the examples */
+  const made = two.locator('.pj-row', { has: two.locator('b:text-is("Tide Tables")') });
+  const where = await made.locator('small.mono').innerText();
   assert(
-    (await two.locator('.pj-row').count()) === before + 1 &&
-      (await two.locator('.pj-row').first().locator('small.mono').innerText()) === '~/work/tides',
-    'the other tab does not list the project as it was made',
+    (await two.locator('.pj-row').count()) === before + 1 && where === '/home/work/tides',
+    `the other tab does not list the project as it was made: ${where}`,
   );
   assert(
-    (await two.locator('.pj-row').first().locator('.chip').last().innerText()).trim() === 'trunk',
+    (await made.locator('.chip').last().innerText()).trim() === 'trunk',
     'the project is not on the branch it was given',
   );
-  /* what is done in it is kept, as in any project */
+  /* what is done in it is kept, as in any project, once the window read what it shows */
+  await quiet(one);
   await rename(one, 'C# service', 'Tide service');
   await row(one, 'Tide service').waitFor();
   await one.waitForTimeout(300);
@@ -1302,7 +1303,7 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await ready(one);
   await row(one, 'Tide service').waitFor();
   assert((await one.locator('#tree .row .nm').first().innerText()) === 'Tide Tables', 'a reload opens another project');
-  await two.locator('.pj-row').first().click();
+  await made.click();
   await two.waitForURL(/ide/);
   await ready(two);
   await row(two, 'Tide service').waitFor();
@@ -1311,7 +1312,7 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await later.goto(site.url + 'projects/index.html?backend=browser');
   await ready(later);
   assert(
-    (await later.locator('.pj-row').first().locator('b').innerText()) === 'Tide Tables' &&
+    (await later.locator('.pj-row b:text-is("Tide Tables")').count()) === 1 &&
       (await later.locator('.pj-row').count()) === before + 1,
     'a page that comes later does not list the project',
   );

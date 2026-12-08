@@ -27,10 +27,20 @@ export const errorsTo = (page, list, quiet = /Failed to load resource/) => {
 /* until no call to the storage is on its way and its worker is done with its files: what it tells afterwards draws
    parts of the page again, which a gesture that is under way would lose */
 export const quiet = page =>
-  page.waitForFunction(() => {
-    const root = document.documentElement;
-    return !root.hasAttribute('data-storage-waiting') && !root.hasAttribute('data-storage-working');
-  });
+  page.waitForFunction(
+    () => {
+      const root = document.documentElement;
+      const busy = root.hasAttribute('data-storage-waiting') || root.hasAttribute('data-storage-working');
+      /* quiet for a quarter of a second: a call that is answered at once sets no mark */
+      const now = performance.now();
+      const was = (window.__quietSince ??= busy ? Infinity : now);
+      if (busy) window.__quietSince = Infinity;
+      else if (was === Infinity) window.__quietSince = now;
+      return !busy && now - window.__quietSince >= 250;
+    },
+    undefined,
+    { polling: 50 },
+  );
 /* the row of the Explorer that has a name */
 export const row = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).first();
 /* opens a row by its twisty, unless it is open */
