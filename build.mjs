@@ -181,19 +181,6 @@ const worker = await build({
   platform: 'browser',
   inject: [`${shims}/process.ts`],
   define: versioned,
-  /* the examples are read from the clone, not carried (src/client/worker/examples.ts) */
-  plugins: [
-    {
-      name: 'examples-of-the-clone',
-      setup(built) {
-        built.onResolve({ filter: /^\.\/gen\/examples$/ }, found =>
-          found.importer.replaceAll('\\', '/').endsWith('/_example/load.ts')
-            ? { path: `${process.cwd()}/${src}/worker/examples.ts` }
-            : undefined,
-        );
-      },
-    },
-  ],
   alias: {
     'node:path': `./${shims}/path.ts`,
     'node:fs/promises': `./${shims}/fs-promises.ts`,
@@ -350,8 +337,8 @@ console.log(`Open-source software: ${listed} listed`);
 
 /* The examples as one file the worker starts on (etalii.adp spec 109, contracts/backends.md); the published showcase
    carries no example data and gets none. */
+const archive = await examplesArchive();
 if (!publish) {
-  const archive = await examplesArchive();
   await writeFile(`${out}/examples.bin`, archive);
   console.log(`The example archive: ${(archive.length / 1024).toFixed(0)} KB`);
 }
@@ -386,5 +373,8 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }
+/* the program has the example archive inside it, for the examples its New Project wizard offers a copy of; it serves
+   it to nobody (src/service/workspace/adp-workspace.ts) */
+served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
 await build({ ...programBuild, plugins: [pagesOf(served)] });

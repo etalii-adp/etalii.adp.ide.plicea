@@ -1,0 +1,20 @@
+# The examples the New Project wizard offers a copy of. Each is a folder here that holds a project; its name is the
+# name its project has. `about`, `icon` and `parts` are what the wizard shows of it, `summary` is what the list of
+# projects says of a copy, and `branch` is the branch a copy is on. A link of an example that leads into the
+# repository it is in names its root from `inRepository`, this folder in that repository.
+inRepository: examples
+examples:
+  - id: atlas
+    folder: atlas-platform
+    about: A whole solution on a platform as an energy utility builds it, from data to delivery.
+    icon: cloud
+    parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal and applications, Delivery and quality ]
+    summary: Platform · 11 areas, 173 items · 4 linked repositories
+    branch: develop
+  - id: knowledge
+    folder: smart-charging-strategy
+    about: A grid operator thinks through smart charging, in ten linked tools.
+    icon: bulb
+    parts: [ Knowledge tables, Mind map, Hype cycle graph, Global technology radar, Causal loops, Wardley map, Knowledge base, Requirements, Timeline, Dependency graph ]
+    summary: Knowledge management · 15 items in 4 areas
+    branch: main

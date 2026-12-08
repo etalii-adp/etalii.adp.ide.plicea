@@ -18,6 +18,7 @@ import { memoryFs } from './memory-fs';
 import { fetched } from './examples-start';
 import { browserGit } from '../../git/browser';
 import { VISITOR } from './published';
+import { examplesInFolder, useExamples } from '../../service/workspace/examples';
 import { showcase, type Start } from './showcase';
 import { useFs, written } from './shims/current';
 
@@ -54,6 +55,8 @@ const kept = async (): Promise<void> => {
   await fs.promises.flush();
 };
 useFs(fs);
+/* the New Project wizard's examples are the ones of the repository this worker has */
+useExamples(examplesInFolder('/plicea/examples'));
 /* the tokens a visitor pushes their own repositories with (spec 106): remembered only where they ask */
 const credentials = new Credentials(browserTokens());
 useCredentials(credentials);

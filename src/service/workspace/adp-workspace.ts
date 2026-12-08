@@ -1,6 +1,7 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import pages from 'adp-pages';
 import { startLogging } from './logging';
+import { examplesInArchive, useExamples } from './examples';
 import { start } from './main';
 import { VERSION } from '../version';
 
@@ -13,6 +14,11 @@ if (process.argv.includes('--version')) {
 startLogging();
 
 const built = new Map(Object.entries(pages));
+/* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
+const ARCHIVE = 'examples.bin';
+const archive = built.get(ARCHIVE);
+built.delete(ARCHIVE);
+if (archive) useExamples(examplesInArchive(Buffer.from(archive.body, 'base64'), '/plicea/examples'));
 const started = await start(
   process.argv.slice(2),
   path => {

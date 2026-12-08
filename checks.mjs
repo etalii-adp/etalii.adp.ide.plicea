@@ -213,23 +213,16 @@ const isToolFolder = file => file.startsWith(tools);
    the program, which no page does, and nothing of src/client/common/ide/ or of a tool's folder. */
 const RELAY = 'relay/';
 const CLONE_WORKER = 'src/client/worker/';
-/* what the worker of a clone holds of the storage: the one end of the wire's connection over a port, what each
-   folder of the examples is, whose files it reads from its clone (src/client/worker/examples.ts), and the
-   hosting services a visitor pushes to, with the name a token goes by on each (spec 106), and the example archive
-   it starts on (spec 109) */
+/* what the worker holds of the storage: the one end of the wire's connection over a port, the first window and the
+   words of the example it starts on, and the example archive it starts on (spec 109) */
 const WORKER_READS = new Set([
   'service/examples-archive',
   'service/backends/worker/port-socket',
   'service/backends/_example/gen/hosting',
   'service/backends/_example/gen/projects',
   'service/backends/_example/gen/parts',
-  'service/backends/_example/bundle',
-  'service/backends/_example/gen/examples/folders',
   'service/backends/_example/gen/examples/window',
   'storage/gen/adp/storage/v1/workbench_pb',
-  'storage/documents',
-  'service/disk/settings',
-  'tools/readers',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by
    (src/tools/kind.ts, src/tools/starting.ts, src/tools/client/*.ts) */
