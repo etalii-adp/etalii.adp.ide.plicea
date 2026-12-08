@@ -29,7 +29,13 @@ export const MenuLine = ({
   const submenu = item.submenu && !disabled ? item.submenu : null;
   return (
     <button
-      class={'mi' + (disabled ? ' dis' : '') + (open ? ' open' : '')}
+      class={
+        'mi' +
+        (disabled ? ' dis' : '') +
+        (open ? ' open' : '') +
+        (item.primary ? ' primary' : '') +
+        (item.sub ? ' two' : '')
+      }
       role="menuitem"
       title={why ?? undefined}
       data-k={item.id}
@@ -43,7 +49,14 @@ export const MenuLine = ({
       }}
     >
       <span class="lead">{item.checked ? ico('check') : leadOf(item)}</span>
-      <span>{item.label}</span>
+      {item.sub ? (
+        <span class="mi-two">
+          <span>{item.label}</span>
+          <small>{item.sub}</small>
+        </span>
+      ) : (
+        <span>{item.label}</span>
+      )}
       {/* the shortcut of a line stays at its end where the line is out of use too; why it is, is then its title */}
       {item.shortcut ? (
         <kbd>{item.shortcut}</kbd>

@@ -1,5 +1,8 @@
-/* Writes the gatherers of the tools of ADP's set (src/tools/adp/tools-*.ts, src/tools/adp/client/tools-*.ts and
-   src/tools/adp/service/tools-*.ts) from the tools' folders: node tools.mjs. A tool is added by adding its folder and
+/* Writes the gatherers of the tools of the user portal (src/tools/adp/tools-*.ts, src/tools/adp/client/tools-*.ts and
+   src/tools/adp/service/tools-*.ts) from the tools' folders: node tools.mjs. The user portal's tools are those of
+   ADP's set, src/tools/adp/, and of the GitHub set, src/tools/github/, for formats of GitHub's ecosystem (etalii.adp
+   spec 112); the gatherers of both are written in ADP's set, and a tool of either is laid out the same way, under its
+   own set's folder where src/tools/adp/<tool>/ is named below. A tool is added by adding its folder and
    removed by removing it; no other file names it. A tool's folder holds what the page alone reads in client/, what the
    service alone reads in service/, and what both read beside them; a gatherer is placed the same way in the folder of
    the set. What a tool offers is what its folder holds:
@@ -32,11 +35,13 @@
    them before the type check and the build. --check writes nothing and fails where one differs from what it would
    write. */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { format } from 'prettier';
 import { parse } from 'yaml';
 
 const SET = 'src/tools/adp';
+/* the sets whose tools the gatherers of SET gather: ADP's own, and the GitHub set */
+const SETS = [SET, 'src/tools/github'];
 /* what is in the folder of the set and is no tool: the gatherers of each side */
 const SIDES = new Set(['client', 'service']);
 const HEADER =
@@ -50,26 +55,45 @@ const exports = (text, name) =>
     new RegExp(`^export \\{[^}]*\\bas ${name}\\b[^}]*\\}`, 'm').test(text));
 const numberOf = (text, name) => Number(text.match(new RegExp(`^export const ${name} = (\\d+);`, 'm'))?.[1]);
 
-/* every tool of the set: its folder, the name its kind says it has, and where it stands */
-function tools(set = SET) {
-  const folders = new Set(
-    existsSync(set)
-      ? readdirSync(set, { withFileTypes: true })
+/* every tool of the sets: its folder, the folder of its set from the root and on disk, the name its kind says it has,
+   and where it stands */
+function tools(root = '.') {
+  const found = [];
+  const seen = new Map();
+  for (const set of SETS)
+    for (const folder of existsSync(join(root, set))
+      ? readdirSync(join(root, set), { withFileTypes: true })
           .filter(one => one.isDirectory() && !SIDES.has(one.name))
           .map(one => one.name)
-      : [],
-  );
-  const found = [];
-  for (const folder of [...folders].sort()) {
-    const kind = read(join(set, folder, 'disk/tools-kind.ts'));
-    if (!kind) throw new Error(`${folder} has no disk/tools-kind.ts: a tool's folder says what kind it is of there`);
-    const name = kind.match(/^\s*name: '([^']+)'/m)?.[1];
-    const at = numberOf(kind, 'at');
-    if (!name || !Number.isFinite(at)) throw new Error(`${folder}/disk/tools-kind.ts names no kind, or no place (at)`);
-    /* the kinds a new one of it takes, as its kind names them */
-    const takes = [...(kind.match(/^\s*takes: \[([^\]]*)\]/m)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(one => one[1]);
-    found.push({ folder, name, at, offered: numberOf(kind, 'offered'), type: `adp/${folder}`, takes });
-  }
+          .sort()
+      : []) {
+      if (seen.has(folder)) throw new Error(`${seen.get(folder)} and ${set} both have a tool ${folder}`);
+      seen.set(folder, set);
+      found.push(tool(join(root, set), set, folder));
+    }
+  check(found);
+  return found;
+}
+/* the path of a tool's folder from the folder of the gatherers of SET */
+const placed = one => posix.relative(SET, `${one.set}/${one.folder}`);
+/* what a gatherer in the folder of SET (side '') or in its client/ or service/ folder imports a file of a tool as */
+const fromGatherer = (one, file, side) => {
+  const path = posix.join(side ? '..' : '.', placed(one), file);
+  return path.startsWith('.') ? path : `./${path}`;
+};
+
+/* a tool of a set, from its folder's tools-kind.ts */
+function tool(dir, set, folder) {
+  const kind = read(join(dir, folder, 'disk/tools-kind.ts'));
+  if (!kind) throw new Error(`${folder} has no disk/tools-kind.ts: a tool's folder says what kind it is of there`);
+  const name = kind.match(/^\s*name: '([^']+)'/m)?.[1];
+  const at = numberOf(kind, 'at');
+  if (!name || !Number.isFinite(at)) throw new Error(`${folder}/disk/tools-kind.ts names no kind, or no place (at)`);
+  /* the kinds a new one of it takes, as its kind names them */
+  const takes = [...(kind.match(/^\s*takes: \[([^\]]*)\]/m)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(one => one[1]);
+  return { folder, set, dir, name, at, offered: numberOf(kind, 'offered'), type: `adp/${folder}`, takes };
+}
+function check(found) {
   for (const [key, of] of [
     ['name', one => one.name],
     ['at', one => one.at],
@@ -87,11 +111,11 @@ function tools(set = SET) {
    tool that is named and is not there (it was removed) is passed over. What a tool allows as its children is what
    names it as a parent, so nothing says a relation twice; what a kind takes when it is new (the takes of its
    tools-kind.ts) is held to it here. */
-function relations(all, set = SET) {
+function relations(all) {
   const types = all.map(one => one.type);
   const parents = {};
   for (const one of all) {
-    const path = join(set, one.folder, 'disk/tools-relations.yml');
+    const path = join(one.dir, one.folder, 'disk/tools-relations.yml');
     const said = parse(read(path) ?? '');
     const side = said?.parents;
     if (said?.tool !== one.type || !side || Array.isArray(side.allowed) === Array.isArray(side.disallowed))
@@ -134,13 +158,13 @@ function accepting(text, type, { children }, types) {
 
 /* the tools whose file in their folder exports a name, with the identifier each is imported as from a gatherer in
    the folder of the set (side '') or in its client/ or service/ folder */
-const having = (all, dir, file, name, side = '') =>
+const having = (all, file, name, side = '') =>
   all
-    .filter(one => exports(read(join(dir, one.folder, file)), name))
+    .filter(one => exports(read(join(one.dir, one.folder, file)), name))
     .map(one => ({
       ...one,
       id: `${name}_${one.name}`,
-      from: `${side ? '..' : '.'}/${one.folder}/${file.replace(/\.tsx?$/, '')}`,
+      from: fromGatherer(one, file.replace(/\.tsx?$/, ''), side),
     }));
 const imports = (list, name) => list.map(one => `import { ${name} as ${one.id} } from '${one.from}';`).join('\n');
 const record = list => list.map(one => `  ${JSON.stringify(one.name)}: ${one.id},`).join('\n');
@@ -153,7 +177,7 @@ function gatherers(all, related) {
   const service = (file, text) => (files[`${SET}/service/${file}`] = HEADER + text);
   const client = (file, text) => (files[`${SET}/client/${file}`] = HEADER + text);
 
-  const kinds = having(all, SET, 'disk/tools-kind.ts', 'kind').sort((a, b) => a.at - b.at);
+  const kinds = having(all, 'disk/tools-kind.ts', 'kind').sort((a, b) => a.at - b.at);
   const offered = kinds.filter(one => Number.isFinite(one.offered)).sort((a, b) => a.offered - b.offered);
   both(
     'tools-kinds.ts',
@@ -188,7 +212,7 @@ ${listed(related.children)}
 `,
   );
 
-  const starters = having(all, SET, 'disk/tools-starter.ts', 'starter');
+  const starters = having(all, 'disk/tools-starter.ts', 'starter');
   both(
     'tools-starters.ts',
     `/* What a new item starts with, by its kind: each from the folder of its tool. A kind that is not named here starts with
@@ -201,9 +225,9 @@ ${record(starters)}
 `,
   );
 
-  const forms = having(all, SET, 'disk/tools-disk.ts', 'form');
-  const folders = having(all, SET, 'disk/tools-disk.ts', 'folder');
-  const unnamed = having(all, SET, 'disk/tools-disk.ts', 'unnamed');
+  const forms = having(all, 'disk/tools-disk.ts', 'form');
+  const folders = having(all, 'disk/tools-disk.ts', 'folder');
+  const unnamed = having(all, 'disk/tools-disk.ts', 'unnamed');
   if (unnamed.length > 1) throw new Error(`${unnamed.map(one => one.folder).join(' and ')} both read unnamed files`);
   both(
     'tools-disk.ts',
@@ -228,7 +252,7 @@ ${folders.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as FolderForm<unk
 `,
   );
 
-  const readers = having(all, SET, 'disk/tools-html.ts', 'reader');
+  const readers = having(all, 'disk/tools-html.ts', 'reader');
   both(
     'tools-html.ts',
     `/* The readers of the tools of this set whose documents are the files of a folder (src/tools/disk.ts,
@@ -244,7 +268,7 @@ ${readers.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as FolderReader<u
 `,
   );
 
-  const shared = having(all, SET, 'service/collaborate/tools-collaborate.ts', 'form', 'service');
+  const shared = having(all, 'service/collaborate/tools-collaborate.ts', 'form', 'service');
   service(
     'tools-collaborate.ts',
     `/* The tools of this set whose documents a collaboration shares (spec 102), each with how it is shared: from the
@@ -258,7 +282,7 @@ ${shared.map(one => `  ${one.id},`).join('\n')}
 `,
   );
 
-  const inside = having(all, SET, 'service/inside/tools-inside.ts', 'form', 'service');
+  const inside = having(all, 'service/inside/tools-inside.ts', 'form', 'service');
   service(
     'tools-inside.ts',
     `/* The tools of this set whose documents hold items of their own, each with how it holds them, by the type of their
@@ -273,8 +297,8 @@ ${inside.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as InsideForm<unkn
   );
 
   const views = all
-    .filter(one => read(join(SET, one.folder, 'client/tools-view.ts')))
-    .map(one => ({ ...one, id: `view_${one.name}`, from: `../${one.folder}/client/tools-view` }));
+    .filter(one => read(join(one.dir, one.folder, 'client/tools-view.ts')))
+    .map(one => ({ ...one, id: `view_${one.name}`, from: fromGatherer(one, 'client/tools-view', 'client') }));
   client(
     'tools-views.ts',
     `import type { KINDS } from '../tools-kinds';
@@ -319,7 +343,7 @@ export const thumbOf = (kind: string): (() => VNode) | undefined => of(kind)?.th
 `,
   );
 
-  const reads = having(all, SET, 'client/tools-reads.ts', 'reads');
+  const reads = having(all, 'client/tools-reads.ts', 'reads');
   both(
     'tools-reads.ts',
     `/* What keeps a tool from reading a document, by its kind: each from the folder of its tool. A kind whose tool reads
@@ -337,16 +361,16 @@ ${record(reads)}
 `,
   );
 
-  const documents = all.filter(one => read(join(SET, one.folder, 'tools-document.ts')));
+  const documents = all.filter(one => read(join(one.dir, one.folder, 'tools-document.ts')));
   both(
     'tools-documents.ts',
     `/* The shape of what each tool keeps of an item, where no other tool keeps the same: each from the folder of its tool. */
-${documents.map(one => `export type * from './${one.folder}/tools-document';`).join('\n')}
+${documents.map(one => `export type * from '${fromGatherer(one, 'tools-document', '')}';`).join('\n')}
 ${documents.length ? '' : 'export {};\n'}`,
   );
 
-  const properties = having(all, SET, 'client/tools-properties.ts', 'properties', 'client');
-  const linked = having(all, SET, 'client/tools-properties.ts', 'linked', 'client');
+  const properties = having(all, 'client/tools-properties.ts', 'properties', 'client');
+  const linked = having(all, 'client/tools-properties.ts', 'linked', 'client');
   if (linked.length > 1) throw new Error(`${linked.map(one => one.folder).join(' and ')} both say what a link is`);
   client(
     'tools-properties.ts',
@@ -366,7 +390,7 @@ export const propertiesOf = (item: Item): PropGroup | false =>
 `,
   );
 
-  const languages = having(all, SET, 'client/tools-language.ts', 'language', 'client');
+  const languages = having(all, 'client/tools-language.ts', 'language', 'client');
   client(
     'tools-languages.ts',
     `/* The languages the code editor highlights a text as: each from the folder of the tool of its files. A file is of the
@@ -382,13 +406,13 @@ export const LANGUAGES: readonly Language[] = [${languages.map(one => one.id).jo
 
 /* writes the gatherers of the set whose folders are under root, or, with check, answers those that differ */
 export async function writeGatherers({ root = '.', check = false } = {}) {
-  const all = tools(join(root, SET));
+  const all = tools(root);
   const options = JSON.parse(readFileSync(join(root, '.prettierrc.json'), 'utf8'));
   const differ = [];
-  const related = relations(all, join(root, SET));
+  const related = relations(all);
   const types = all.map(one => one.type);
   for (const one of all) {
-    const file = `${SET}/${one.folder}/disk/tools-settings-schema.json`;
+    const file = `${one.set}/${one.folder}/disk/tools-settings-schema.json`;
     const text = read(join(root, file));
     const next = text && accepting(text, one.type, related, types);
     if (!next) continue;

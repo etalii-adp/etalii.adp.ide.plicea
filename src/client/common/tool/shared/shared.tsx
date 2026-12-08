@@ -6,6 +6,7 @@ import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../icon.tsx';
 import { isTaken, still } from '../../drag';
 import { PLANE, wheelFactor, ZOOM_STEP } from './zoom';
+import { drawBand, spaceHeld } from './select.tsx';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
    long as the tool shows, and is gone with it. Nothing in it is higher than the breadcrumbs are. */
@@ -240,9 +241,10 @@ export function showMiddle(surface: HTMLElement, of: string, at: { x: number; y:
 }
 /* Drags the plane of a surface along with the pointer: a press that moves further than a click does moves the plane
    by as much, and the click that letting go would give is not one. A field takes the pointer itself, and so does an
-   element of the diagram that is dragged to another place. */
+   element of the diagram that is dragged to another place. The middle button moves it from anywhere. */
 function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
-  if (event.button !== 0 || isTaken(event) || (event.target as Element).closest('input,textarea,select')) return;
+  if (event.button === 1) event.preventDefault();
+  else if (event.button !== 0 || isTaken(event) || (event.target as Element).closest('input,textarea,select')) return;
   const [x, y] = [event.clientX, event.clientY];
   const from = movedOf(of);
   let panning = false;
@@ -281,18 +283,22 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
    has its ruler at the bottom of the room, and the bar stays over it. opens is where the diagram shows at first and
    after Fit: with its middle in the middle. Without a diagram there is nothing to zoom, and no bar. menu is the context
    menu of the diagram as a whole, beside the diagram as well as on it; it is given the click wherever on the surface it
-   is, and passes over an element that has a menu of its own. */
+   is, and passes over an element that has a menu of its own. With band a drag from the empty surface draws a frame
+   instead, which selects the elements it touches (select.tsx), and a click there selects nothing; Space held and the
+   middle button move the plane then. */
 export const Surface = ({
   of,
   ruled,
   opens = middle,
   menu,
+  band,
   children,
 }: {
   of: string;
   ruled?: boolean;
   opens?: (surface: HTMLElement | null) => void;
   menu?: (event: MouseEvent) => void;
+  band?: ((elements: readonly string[], adds: boolean) => void) | undefined;
   children: ComponentChildren;
 }): VNode => {
   const room = useRef<HTMLDivElement>(null);
@@ -361,7 +367,7 @@ export const Surface = ({
   return (
     <>
       <div
-        class={'surf pans' + (ruled ? ' km-ruled' : '')}
+        class={'surf pans' + (ruled ? ' km-ruled' : '') + (band ? ' bands' : '')}
         ref={room}
         data-zoom={zoom}
         style={`--zoom:${zoom}`}
@@ -371,7 +377,27 @@ export const Surface = ({
           event.preventDefault();
           to(zoom * wheelFactor(event), event.clientX, event.clientY);
         }}
-        onPointerDown={event => pan(event, event.currentTarget, of)}
+        tabIndex={-1}
+        onPointerDown={event => {
+          const surface = event.currentTarget;
+          /* the keys of the diagram are heard once it was pressed on, beside what is pressed that has the focus */
+          if (!(event.target as Element).closest('input,textarea,select,[contenteditable]'))
+            surface.focus({ preventScroll: true });
+          if (
+            band &&
+            event.button === 0 &&
+            !spaceHeld() &&
+            !isTaken(event) &&
+            !(event.target as Element).closest('input,textarea,select')
+          )
+            drawBand(
+              event,
+              surface,
+              () => surface.querySelector('.dg'),
+              (found, adds) => band(found, adds),
+            );
+          else pan(event, surface, of);
+        }}
         onContextMenu={event => {
           /* the page has already kept the browser's own menu away; menu passes over what has a menu of its own */
           if (!menu) return;

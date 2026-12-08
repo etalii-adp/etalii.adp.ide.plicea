@@ -2,7 +2,17 @@
    distances and areas, the language a layer is filtered in, and the GeoJSON data and the map views of the example. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { boxOf, fit, inside, kmBetween, tilesFor, TILE, toPlace, toPlane } from '../../data-geojson/client/tools-geo';
+import {
+  boxOf,
+  fit,
+  inside,
+  kmBetween,
+  standInsFor,
+  tilesFor,
+  TILE,
+  toPlace,
+  toPlane,
+} from '../../data-geojson/client/tools-geo';
 import { keep, loaded, parse } from '../client/tools-filter';
 import type { GeoFeature, Position } from '../../../../storage';
 import { documentsOf, exampleProject } from '../../../../../test/unit/support';
@@ -121,6 +131,78 @@ test('the tiles of a map cover its room, at the nearest level, round the earth a
   assert.ok(round.every(tile => tile.x >= 0 && tile.x < 8 && tile.y >= 0 && tile.y < 8));
   assert.ok(round.some(tile => tile.x === 0) && round.some(tile => tile.x === 7));
   assert.ok(tilesFor([0, 84], 3, 900, 900).every(tile => tile.y >= 0));
+});
+
+test('a tile that has not come is stood in for by one of another level that has, so that a zoom never empties the map', () => {
+  const at: Position = [5.1214, 52.0907];
+  const room = [at, 12, 900, 500] as const;
+  const now = tilesFor(...room);
+  const before = new Set(tilesFor(at, 12, 900, 500, undefined, 11).map(tile => tile.key));
+  /* zoomed in from level 11: every tile of 12 that has not come has its parent of 11 under it, placed where it covers it */
+  const parents = standInsFor(
+    now,
+    () => false,
+    key => before.has(key),
+    ...room,
+  );
+  assert.ok(parents.length > 0 && parents.every(tile => tile.level === 11));
+  for (const tile of now) {
+    const parent = parents.find(p => p.column === Math.floor(tile.column / 2) && p.y === Math.floor(tile.y / 2));
+    assert.ok(parent, `nothing under ${tile.key}`);
+    assert.ok(Math.abs(parent.left - tile.left + (tile.column % 2) * (tile.size - 1)) <= 1);
+    assert.ok(Math.abs(parent.size - 1 - 2 * (tile.size - 1)) <= 1);
+  }
+  /* once a tile is done, nothing stands in for it; once all are, nothing stands in at all */
+  const done = new Set(now.slice(0, 3).map(tile => tile.key));
+  const fewer = standInsFor(
+    now,
+    key => done.has(key),
+    key => before.has(key),
+    ...room,
+  );
+  assert.ok(fewer.length <= parents.length);
+  assert.deepEqual(
+    standInsFor(
+      now,
+      () => true,
+      key => before.has(key),
+      ...room,
+    ),
+    [],
+  );
+  /* zoomed out from level 13: the children of 13 stand in, and a level further away is drawn first, under the nearer */
+  const finer = new Set(tilesFor(at, 12, 900, 500, undefined, 13).map(tile => tile.key));
+  const children = standInsFor(
+    now,
+    () => false,
+    key => finer.has(key),
+    ...room,
+  );
+  assert.ok(children.length > 0 && children.every(tile => tile.level === 13));
+  const mixed = standInsFor(
+    now,
+    () => false,
+    key => finer.has(key) || key.startsWith('9/'),
+    ...room,
+  );
+  assert.equal(mixed[0].level, 9);
+  /* a parent is used before children, and nothing that has not come stands in */
+  const both = standInsFor(
+    now,
+    () => false,
+    key => finer.has(key) || before.has(key),
+    ...room,
+  );
+  assert.ok(both.every(tile => tile.level === 11));
+  assert.deepEqual(
+    standInsFor(
+      now,
+      () => false,
+      () => false,
+      ...room,
+    ),
+    [],
+  );
 });
 
 test('a map that shows everything has all of it in its room, and is no further away than that takes', () => {

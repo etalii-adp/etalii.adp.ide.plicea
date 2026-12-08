@@ -1,9 +1,9 @@
 import { PENS, ROUTES, SIZES, TEXT_SIZES, type ScribblesPen, type ScribblesRoute } from '../tools-document';
 import { allowed, type LineLook, type Look, type TextLook } from './tools-operations';
-import { type ToolboxGroup } from '../../../../client/common/tool/kit';
+import { SELECT, selectEntry, type ToolboxGroup } from '../../../../client/common/tool/kit';
 
-/* the way in which nothing is drawn: what is clicked is marked */
-export const SELECT = 'select';
+/* the way in which nothing is drawn: what is clicked is marked, as on every canvas */
+export { SELECT };
 /* the ways in which a connection line is drawn: one for each route */
 const LINE = 'line:';
 export type LineWay = `line:${ScribblesRoute}`;
@@ -32,14 +32,9 @@ export const WAYS: readonly ToolboxGroup[] = [
   {
     title: 'Draw',
     entries: [
-      {
-        id: SELECT,
-        label: 'Select',
-        icon: 'cursor',
-        colour: 'muted',
-        key: 'V',
-        hint: 'Click an object to select it, drag it to move it, and drag over the empty drawing to select with a frame',
-      },
+      selectEntry(
+        'Click an object to select it, drag it to move it, and drag over the empty drawing to select with a frame',
+      ),
       { id: 'pen', label: 'Pen', icon: 'pen', colour: 'orange', key: 'P' },
       { id: 'pencil', label: 'Pencil', icon: 'pencil', colour: 'orange' },
       { id: 'brush', label: 'Brush', icon: 'brush', colour: 'orange' },

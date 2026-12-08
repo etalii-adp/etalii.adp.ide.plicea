@@ -70,6 +70,23 @@ export {
   Waiting,
   ZoomBar,
 } from './shared/shared.tsx';
+/* selecting on a canvas, and drawing arrows on one: the same on every canvas */
+export {
+  idsOf,
+  joined,
+  pickedOf,
+  placesOf,
+  relationWays,
+  RELATION,
+  SELECT,
+  selectEntry,
+  toggled,
+  useHeldSelect,
+  useLive,
+  selectingOf,
+  wayOfKey,
+} from './shared/select.tsx';
+export { ArrowEnds, relate, thingAt } from './shared/relate.tsx';
 export { ItemIcon, Leads } from './leads.tsx';
 export { ico } from './icon.tsx';
 /* what a tool draws of a collaboration (spec 102) */

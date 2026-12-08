@@ -73,7 +73,10 @@ import type { Added, Drawn, LineLook, TextLook } from './tools-operations';
 import { MEMO, SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './tools-ways';
 import {
   GRID,
+  joined as besides,
   LevelHead,
+  toggled,
+  useHeldSelect,
   ZOOM_STEP,
   ZoomBar,
   wheelFactor,
@@ -495,54 +498,19 @@ export const Scribbles = ({
      label or a memo that is new is one the document does not hold and is written with the look it was started with;
      and what the element that is typed in is told. */
   const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook; typed: Typed } | null>(null);
-  /* Shift held while the pointer is over the drawing chooses Select for as long as it is held, and letting it go
-     chooses the way that was chosen before again; a way chosen in the Toolbox meanwhile stays chosen, and so does
-     Select once something was selected while Shift was held, so that what was selected stays selected. A gesture
-     that is going on when Shift is let go ends first. */
-  const pointed = useRef(false);
-  const shifted = useRef<{ back: Way; going: boolean; picked: boolean } | null>(null);
+  /* Shift held while the pointer is over the drawing chooses Select for as long as it is held, as on every canvas
+     (common/tool/shared/select.tsx); a gesture that is going on when Shift is let go ends first */
+  const shift = useHeldSelect(() => ({
+    way,
+    locked: !!locked || !!typing,
+    busy: !!(pen.current || rub.current || acting.current),
+    choose: to => choose(to as Way),
+  }));
   /* what is selected from here on; while Shift chose Select, whether that is something is remembered */
   const select = (ids: readonly string[]): void => {
-    if (shifted.current) shifted.current.picked = ids.length > 0;
+    shift.picked(ids.length > 0);
     selectIn(ids);
   };
-  const latest = useRef({ way, locked, typing: false, choose });
-  latest.current = { way, locked, typing: !!typing, choose };
-  const unshift = (): void => {
-    const was = shifted.current;
-    if (!was || acting.current || pen.current || rub.current) return;
-    shifted.current = null;
-    if (latest.current.way === SELECT && !was.picked) latest.current.choose(was.back);
-  };
-  useEffect(() => {
-    const down = (event: KeyboardEvent): void => {
-      const { way: chosenWay, locked: still, typing: writing, choose: chooses } = latest.current;
-      if (event.key !== 'Shift' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (!pointed.current || still || writing) return;
-      if (chosenWay === SELECT || shifted.current || pen.current || rub.current || acting.current) return;
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))
-        return;
-      shifted.current = { back: chosenWay, going: true, picked: false };
-      chooses(SELECT);
-    };
-    const up = (event: KeyboardEvent): void => {
-      if (event.key !== 'Shift' || !shifted.current) return;
-      shifted.current.going = false;
-      unshift();
-    };
-    const away = (): void => {
-      if (shifted.current) shifted.current.going = false;
-      unshift();
-    };
-    window.addEventListener('keydown', down, true);
-    window.addEventListener('keyup', up, true);
-    window.addEventListener('blur', away);
-    return () => {
-      window.removeEventListener('keydown', down, true);
-      window.removeEventListener('keyup', up, true);
-      window.removeEventListener('blur', away);
-    };
-  }, []);
   /* What an object says since it was typed anew, or that it is gone since it says nothing, for as long as the
      document is the one the change was made of (until): the document that holds the change draws it. */
   const [retold, retell] = useState<{
@@ -956,7 +924,7 @@ export const Scribbles = ({
   /* the object under a place is added to what is selected, or taken out of it */
   const toggle = (x: number, y: number): void => {
     const on = under(current, x, y, CLICK / at.current.k);
-    if (on) select(selected.includes(on.id) ? selected.filter(id => id !== on.id) : [...selected, on.id]);
+    if (on) select(toggled(selected, on.id));
   };
   /* The line a gesture makes with the pointer at a place of the surface (FR-021, FR-022): the end that is dragged is
      on the nearest anchor point of the shape that is there, or a little beside it, and loose where no shape is; the
@@ -1034,7 +1002,7 @@ export const Scribbles = ({
           height: Math.abs(y - doing.y),
         }).map(object => object.id);
         if (!doing.adds) select(within);
-        else if (within.length) select([...selected, ...within.filter(id => !selected.includes(id))]);
+        else if (within.length) select(besides(selected, within));
       }
       return;
     }
@@ -1213,7 +1181,7 @@ export const Scribbles = ({
     leave(moved(going.from, going.began, going.now));
   };
   const release = (event: PointerEvent): void => {
-    if (shifted.current && !shifted.current.going) queueMicrotask(unshift);
+    shift.ended();
     if (pen.current?.pointer === event.pointerId) {
       end();
       return;
@@ -1395,11 +1363,9 @@ export const Scribbles = ({
             if (on && on.type !== 'stroke') typeInto(on, { x: event.clientX, y: event.clientY });
           }}
           onBlur={() => hold(false)}
-          onPointerEnter={() => {
-            pointed.current = true;
-          }}
+          onPointerEnter={() => shift.over(true)}
           onPointerLeave={() => {
-            pointed.current = false;
+            shift.over(false);
             if (together) report({ pointer: null });
             hover(undefined);
             ringAt(null);

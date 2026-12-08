@@ -11,8 +11,9 @@ import {
   Ruler,
   Surface,
   curve,
-  drag,
   monthName,
+  selectingOf,
+  useLive,
   monthOf,
   monthText,
   type DeepReadonly,
@@ -54,7 +55,7 @@ export const placeAt = (doc: DeepReadonly<TimelineDocument>, at: Point): { month
 
 export const Timeline = ({
   item,
-  doc,
+  doc: kept,
   picked,
   pick,
   named,
@@ -63,6 +64,8 @@ export const Timeline = ({
   change,
   up,
 }: Shown<TimelineDocument>): VNode => {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<TimelineDocument>(kept);
   if (!doc?.elements.length)
     return (
       <Nothing says="This timeline has no elements yet. The Toolbox adds one.">
@@ -80,11 +83,29 @@ export const Timeline = ({
     width: element.end ? (endOf(element) - monthOf(element.begin) + 1) * wide - 4 : GRID.diamond,
     middle: y(element.row) + GRID.row / 2,
   }));
+  /* What is selected, as on every canvas: an element is dragged to another time and another row, a month and a row at
+     a time, and what is selected with it goes as far. */
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    selected => {
+      const element = doc.elements[Number(selected)];
+      if (!element) return undefined;
+      const to = (dx: number, dy: number): [months: number, rows: number] => [
+        Math.round(dx / wide),
+        Math.max(-element.row, Math.round(dy / GRID.row)),
+      ];
+      return {
+        within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
+        by: (doc, dx, dy) => moveBy(doc.elements[Number(selected)], ...to(dx, dy)),
+      };
+    },
+    { live },
+  );
   return (
-    <div class="tool">
+    <div class="tool" onKeyDown={event => selecting.key(event)}>
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id} ruled>
+        <Surface of={item.id} ruled band={locked ? undefined : selecting.band}>
           <div class="dg km-time" style={`width:${width}px;min-height:${height}px`}>
             <svg>
               <Arrow />
@@ -126,29 +147,14 @@ export const Timeline = ({
                 key={i}
                 class={'kx ' + (element.end ? 'km-span' : 'km-moment')}
                 style={`left:${boxes[i].left}px;top:${boxes[i].middle - GRID.box / 2}px;height:${GRID.box}px;${element.end ? `width:${boxes[i].width}px` : ''}`}
-                /* an element is dragged to another time and another row, a month and a row at a time */
-                onPointerDown={event => {
-                  if (locked) return;
-                  const to = (dx: number, dy: number): [months: number, rows: number] => [
-                    Math.round(dx / wide),
-                    Math.max(-element.row, Math.round(dy / GRID.row)),
-                  ];
-                  drag(
-                    event,
-                    (dx, dy) => {
-                      const [by, down] = to(dx, dy);
-                      void change(doc => moveBy(doc.elements[i], by, down), String(i));
-                    },
-                    (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
-                  );
-                }}
+                data-move={i}
+                onPointerDown={selecting.press(String(i))}
               >
                 {element.end ? '' : <i class="km-diamond"></i>}
                 <button
-                  class={'kn' + (picked === String(i) ? ' on' : '')}
+                  class={'kn' + (selecting.on(String(i)) ? ' on' : '')}
                   data-el={i}
                   title={`${element.name}: ${monthName(element.begin)}${element.end ? ` to ${monthName(element.end)}` : ''}`}
-                  onClick={() => pick(String(i))}
                 >
                   <span>{element.name}</span>
                 </button>

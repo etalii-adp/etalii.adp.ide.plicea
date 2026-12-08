@@ -179,7 +179,7 @@ export async function columnsOfRisks(page, { read }) {
     view(table).filter,
     [{ property: 'handled', operator: 'is-checked' }],
   ]);
-  await tool.locator('.km-views .chip[data-says="filter"] .km-x').click();
+  await tool.locator('.km-views .chip[data-says="filter"] .fb-x').click();
   gestures++;
   await shows('the rows after the condition was removed', rows, ['no-tariff', 'too-few', 'rebound', 'hype']);
   await tool.locator('#km-editor-x').click();

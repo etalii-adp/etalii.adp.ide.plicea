@@ -575,20 +575,29 @@ button.st:hover {
   padding-left: 58px;
 }
 
-/* a newer version of the desktop app is known (app-updates.ts): a blue dot at the top right of the settings button */
-#w-gear.has-update {
-  position: relative;
+/* a newer version of the desktop app is known (app-updates.ts): a button outlined in the accent colour beside the
+   settings button, whose menu says what is done with it */
+#w-update {
+  height: 24px;
+  margin: 0 4px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+  font-size: 12px;
 }
-#w-gear.has-update::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 1.5px var(--bg, transparent);
+/* the capitals sit in the middle, as the eye reads the label, rather than the line with its descenders */
+#w-update > span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+#w-update:hover,
+#w-update.open {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+#w-update[hidden] {
+  display: none;
 }
 /* Help, About Plicea (about.tsx): the picture beside what is said, as a JetBrains IDE lays its About dialog out */
 .dlg:has(.about) {

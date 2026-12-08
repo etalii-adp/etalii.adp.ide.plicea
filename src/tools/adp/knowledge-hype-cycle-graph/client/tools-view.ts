@@ -7,6 +7,7 @@ import {
   monthName,
   monthOf,
   monthText,
+  placesOf,
   removes,
   typed,
   type Choice,
@@ -91,6 +92,20 @@ export const view: Tool = toolBy(() =>
   host.documents.editor<HypeGraphDocument>({
     View: HypeGraph,
     empty: () => ({ trends: [], triggers: [], influences: [] }),
+    /* several can be selected: every trend and trigger by Select All, and Delete takes what is selected away */
+    selection: {
+      all: doc => [...doc.trends.map((_, at) => `t.${at}`), ...doc.triggers.map((_, at) => `g.${at}`)],
+      remove: (doc, elements) => {
+        for (const at of placesOf(elements, 't.')) {
+          doc.trends.splice(at, 1);
+          doc.influences = without(doc.influences, 'trend', at);
+        }
+        for (const at of placesOf(elements, 'g.')) {
+          doc.triggers.splice(at, 1);
+          doc.influences = without(doc.influences, 'trigger', at);
+        }
+      },
+    },
     offers: [
       {
         title: 'Hype cycle',

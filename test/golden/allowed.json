@@ -336,6 +336,10 @@
     "why": "the Atlas example has the knowledge table \"Team\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
   },
   {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Next for the agent</span>",
+    "why": "the Atlas example has the prompt queue \"Next for the agent\" in \"AI\" / \"Prompts\"; its id is not counted where it shows, so every item after it has the number it had (etalii.adp spec 111, FR-029: the example of the prompt queue)"
+  },
+  {
     "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Release notes</span>",
     "why": "the Atlas example has the HTML document \"Release notes\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (etalii.adp spec 107, T018: the example of the HTML document)"
   },

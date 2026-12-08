@@ -12,7 +12,8 @@ import {
   Ruler,
   Side,
   Surface,
-  drag,
+  selectingOf,
+  useLive,
   isMonth,
   monthName,
   monthOf,
@@ -103,7 +104,7 @@ const bent = (x1: number, y1: number, x2: number, y2: number): string =>
 
 export const HypeGraph = ({
   item,
-  doc,
+  doc: kept,
   picked,
   pick,
   named,
@@ -112,6 +113,8 @@ export const HypeGraph = ({
   change,
   up,
 }: Shown<HypeGraphDocument>): VNode => {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<HypeGraphDocument>(kept);
   /* the tags the trends are filtered by, and whether a trend needs all of them or any */
   const [chosen, choose] = useState<readonly string[]>([]);
   const [all, setAll] = useState(false);
@@ -131,23 +134,29 @@ export const HypeGraph = ({
   const shows = (trend: DeepReadonly<Trend>): boolean =>
     !picks.length || picks[all ? 'every' : 'some'](tag => !!trend.tags?.includes(tag));
   const phases = doc.trends.map(phasesOf);
-  /* a banner, a dot and the name beside either are dragged to another time and another row */
-  const moves =
-    (element: string, row: number, by: (doc: HypeGraphDocument, months: number, rows: number) => void) =>
-    (event: PointerEvent): void => {
-      if (locked) return;
+  /* What is selected, as on every canvas: a banner, a dot and the name beside either are dragged to another time and
+     another row, a month and a row at a time, and what is selected with it goes as far. */
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    element => {
+      const [what, place] = element.split('.');
+      const at = Number(place);
+      const row = what === 't' ? doc.trends[at]?.row : what === 'g' ? doc.triggers[at]?.row : undefined;
+      if (row === undefined) return undefined;
       const to = (dx: number, dy: number): [months: number, rows: number] => [
         Math.round(dx / wide),
         Math.max(-row, Math.round(dy / GRID.row)),
       ];
-      drag(
-        event,
-        (dx, dy) => void change(doc => by(doc, ...to(dx, dy)), element),
-        (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
-      );
-    };
+      return {
+        within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
+        by: (doc, dx, dy) =>
+          what === 't' ? moveTrend(doc.trends[at], ...to(dx, dy)) : moveTrigger(doc.triggers[at], ...to(dx, dy)),
+      };
+    },
+    { live },
+  );
   return (
-    <div class="tool">
+    <div class="tool" onKeyDown={event => selecting.key(event)}>
       <Side>
         <span class="km-legend hide-s">
           {PHASES.map(([name, colour]) => (
@@ -186,7 +195,7 @@ export const HypeGraph = ({
       )}
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id} ruled>
+        <Surface of={item.id} ruled band={locked ? undefined : selecting.band}>
           <div class="dg km-graph" style={`width:${width}px;min-height:${height}px`}>
             <svg>
               <Arrow />
@@ -220,17 +229,15 @@ export const HypeGraph = ({
                   key={'t' + i}
                   class="kx km-trendbar"
                   style={`left:${x(monthOf(trend.start))}px;top:${y(trend.row)}px;height:${GRID.banner}px`}
-                  onPointerDown={moves(`t.${i}`, trend.row, (doc, months, rows) =>
-                    moveTrend(doc.trends[i], months, rows),
-                  )}
+                  data-move={`t.${i}`}
+                  onPointerDown={selecting.press(`t.${i}`)}
                 >
                   <span class="km-before">{trend.name}</span>
                   <button
-                    class={'km-banner' + (picked === `t.${i}` ? ' on' : '')}
+                    class={'km-banner' + (selecting.on(`t.${i}`) ? ' on' : '')}
                     data-el={`t.${i}`}
                     title={`${trend.name}: ${monthName(trend.start)} to ${monthName(trend.stop)}${trend.description ? `\n${trend.description}` : ''}`}
                     aria-label={trend.name}
-                    onClick={() => pick(`t.${i}`)}
                   >
                     {phases[i].map(phase => (
                       <i
@@ -251,15 +258,10 @@ export const HypeGraph = ({
                 key={'g' + i}
                 class="kx km-trigger"
                 style={`left:${x(monthOf(trigger.at))}px;top:${y(trigger.row)}px;height:${GRID.banner}px`}
-                onPointerDown={moves(`g.${i}`, trigger.row, (doc, months, rows) =>
-                  moveTrigger(doc.triggers[i], months, rows),
-                )}
+                data-move={`g.${i}`}
+                onPointerDown={selecting.press(`g.${i}`)}
               >
-                <button
-                  class={'kn' + (picked === `g.${i}` ? ' on' : '')}
-                  data-el={`g.${i}`}
-                  onClick={() => pick(`g.${i}`)}
-                >
+                <button class={'kn' + (selecting.on(`g.${i}`) ? ' on' : '')} data-el={`g.${i}`}>
                   <span>{`${trigger.name} · ${monthName(trigger.at)}`}</span>
                 </button>
                 <i class="km-dot c-purple"></i>

@@ -341,7 +341,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     );
   }
   /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
-     the mind map, the causal loop diagram, the knowledge table, Scribbles and the web page */
+     the mind map, the causal loop diagram, the knowledge table, Scribbles, the web page and the Spec Kit designer */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
@@ -356,7 +356,9 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'knowledgetable in table',
       'mindmap in mind',
       'page in page',
+      'promptqueue in queue',
       'scribbles in scribbles',
+      'speckit in speckit',
     ],
   );
   assert.ok(all.kinds.filter(kind => kind.files && kind.tool === 'code').length >= 8);

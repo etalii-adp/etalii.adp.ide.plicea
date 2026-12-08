@@ -34,6 +34,7 @@
         "adp/analysis-map",
         "adp/ai-model",
         "adp/ai-prompt",
+        "adp/ai-prompt-queue",
         "adp/ai-agent",
         "adp/ai-evaluation-set",
         "adp/analysis-view",
@@ -73,7 +74,8 @@
         "adp/source-file",
         "adp/platform-data-store",
         "adp/platform-channel",
-        "adp/platform-service"
+        "adp/platform-service",
+        "adp/github-spec-kit"
       ]
     },
     "kind": {

@@ -48,6 +48,12 @@ export interface HostStores {
   held: ProjectStorage['content']['held'];
   /* calls back whenever a document arrives; answers how to stop */
   onArrive: ProjectStorage['content']['onArrive'];
+  /* the text of a file beside the elements of a level, by the level and the file's path from its folder: undefined
+     while it is on its way, and asked for again when the project changed (etalii.adp spec 112) */
+  file: ProjectStorage['content']['file'];
+  /* saves the text of such a file over the version it was read as, as a person's save of it, one step of Undo, and
+     answers the version it is now; refused with conflict where the file changed meanwhile */
+  saveFile(owner: Item, path: string, text: string, version: string): Promise<string>;
   /* adds an item of a kind under another, as a command to carry out with act */
   add: ProjectStorage['solution']['add'];
   /* a list the catalogue offers a choice from, by its name */
@@ -80,6 +86,10 @@ export interface HostWindow {
   setView(id: string, view: View): void;
   /* the way an item shows in, of the row of views of the document area */
   shownAs(item: Item): DocMode | undefined;
+  /* how a person looks at an item in this browser alone, as the filter of a list: what a tool kept under a name it
+     makes of the item's id, and keeping it (null forgets it); it is never written into a file */
+  looked(name: string): unknown;
+  look(name: string, look: unknown): void;
 }
 
 /* opening and selecting items, and the Properties */
@@ -161,6 +171,13 @@ export interface HostDocuments {
     onto?: string;
     offers?: readonly ToolboxGroup[];
     add?: (doc: T, adding: Adding) => string;
+    /* the ways to work it offers (Select, Relation), and that several of its elements can be selected at once: what
+       Select All selects, and how Delete takes what is selected away */
+    ways?: readonly ToolboxGroup[];
+    selection?: {
+      all: (doc: DeepReadonly<T>) => string[];
+      remove: (doc: T, elements: readonly string[]) => void;
+    };
   }): Tool;
   /* changes the document of an item (held by holder where that is another), one command */
   edit<T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item): Promise<unknown>;

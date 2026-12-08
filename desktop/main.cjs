@@ -204,6 +204,7 @@ const COMMANDS = {
   quit: () => app.quit(),
   checkUpdates: () => updates.check(),
   installUpdate: () => updates.install(),
+  whatsNew: () => updates.whatsNew(),
 };
 /* what is known of a newer version, for the page's settings button and menus (updates.cjs) */
 const sayUpdate = state => window?.webContents.send('plicea:update', state);

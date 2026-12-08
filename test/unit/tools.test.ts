@@ -25,11 +25,17 @@ import { exampleServer, opened } from './support';
 
 /* the folder of the set, which has the folders of its tools */
 const BACK = 'src/tools/adp';
+/* the sets of tools: the folders of tools beside adp's, whose gatherers are adp's (etalii.adp spec 112) */
+const SETS = [BACK, 'src/tools/github'];
+/* the folder of the set a tool's folder is in */
+const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? BACK;
+/* the folder of one tool */
+const at = (folder: string): string => `${homeOf(folder)}/${folder}`;
 /* what is no tool in the folder of the set: the gatherers of each side */
 const SIDES = ['client', 'service'];
 /* the folder of one tool's declarations, and the folder of what the pages show of it */
-const declared = (folder: string): string => `${BACK}/${folder}/disk`;
-const client = (folder: string): string => `${BACK}/${folder}/client`;
+const declared = (folder: string): string => `${at(folder)}/disk`;
+const client = (folder: string): string => `${at(folder)}/client`;
 const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
 const RELATIONS = 'tools-relations-schema.json';
@@ -55,7 +61,9 @@ const toolSaid = (file: unknown, otherwise: string): string =>
 const TOOLS = KINDS.map(toolOf);
 
 const common = json(COMMON);
-const settings = new Map(KINDS.map(kind => [toolOf(kind), json(`${folderOf(kind)}/disk/${SETTINGS}`)]));
+const settings = new Map(
+  KINDS.map(kind => [toolOf(kind), JSON.parse(readFileSync(`${declared(folderOf(kind))}/${SETTINGS}`, 'utf8'))]),
+);
 const relations = new Map(
   KINDS.map(kind => [
     toolOf(kind),
@@ -119,7 +127,9 @@ const said = (check: ValidateFunction): string =>
    to work on them; and where it has primitives, what one is, the list of them, and their descriptions, one file a
    group; and where other tools are made of it, what they share of it: what it reads and the sheets of its parts
    (tools-shared), its drawing, its layout, its query or filter language and its grammar, the earth and the map, the
-   sheet of a feature, and the layers a map reads */
+   sheet of a feature, and the layers a map reads; and where it reads a folder of documents written by another program,
+   what it finds there, the list of what it works on and how Markdown is shown (tools-project, tools-tasks,
+   tools-markdown) */
 const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
@@ -155,18 +165,24 @@ const OWN = [
   'tools-map.tsx',
   'tools-feature.ts',
   'tools-filter.ts',
+  'tools-queue.ts',
   'tools-layers.ts',
   'tools-reads.ts',
+  'tools-project.ts',
+  'tools-tasks.ts',
+  'tools-markdown.tsx',
   'tools-language.ts',
   'tools-live.ts',
   'tools-properties.ts',
 ];
 /* the tools that have a folder of the pages */
-const shown = (): string[] =>
-  readdirSync(BACK, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name))
-    .map(entry => entry.name)
-    .filter(folder => readdirSync(`${BACK}/${folder}`).includes('client'));
+const foldersOfTools = (): string[] =>
+  SETS.flatMap(set =>
+    readdirSync(set, { withFileTypes: true })
+      .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name))
+      .map(entry => entry.name),
+  );
+const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(folder)).includes('client'));
 /* the tools that have a file of a name: of the pages, beside them for the shape of a document, or, for a declaration,
    of the form on disk */
 const having = (file: string): string[] =>
@@ -175,7 +191,7 @@ const having = (file: string): string[] =>
       file === 'tools-starter.ts'
         ? readdirSync(declared(folder)).includes(file)
         : file === 'tools-document.ts'
-          ? readdirSync(`${BACK}/${folder}`).includes(file)
+          ? readdirSync(at(folder)).includes(file)
           : shown().includes(folder) && readdirSync(client(folder)).includes(file),
     )
     .sort();
@@ -196,21 +212,19 @@ const CAPABILITIES: Record<string, string[]> = {
 };
 
 test('every kind of the catalogue has a folder with what its tool declares, and no folder is of another', () => {
-  const folders = readdirSync(BACK, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name))
-    .map(entry => entry.name);
+  const folders = foldersOfTools();
   assert.deepEqual(folders.sort(), KINDS.map(folderOf).sort());
   for (const kind of KINDS) {
     const folder = folderOf(kind);
     /* the folder of a tool holds its form on disk and the shape of its document, what each side reads of it, and
        the tests of the tool alone, which go with it when it is taken away */
     assert.deepEqual(
-      readdirSync(`${BACK}/${folder}`).filter(one => !['disk', 'tools-document.ts', 'tests', ...SIDES].includes(one)),
+      readdirSync(at(folder)).filter(one => !['disk', 'tools-document.ts', 'tests', ...SIDES].includes(one)),
       [],
       `${folder} holds what is of neither side and of both`,
     );
-    const service = readdirSync(`${BACK}/${folder}`).includes('service')
-      ? readdirSync(`${BACK}/${folder}/service`).map(one => `service/${one}`)
+    const service = readdirSync(at(folder)).includes('service')
+      ? readdirSync(`${at(folder)}/service`).map(one => `service/${one}`)
       : [];
     for (const capability of ['disk', ...service]) {
       const name = capability.replace(/^service\//, '');
@@ -218,7 +232,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
         name in CAPABILITIES && (name === 'disk') === (capability === 'disk'),
         `${folder} has a folder ${capability}, which is no capability`,
       );
-      const files = readdirSync(`${BACK}/${folder}/${capability}`);
+      const files = readdirSync(`${at(folder)}/${capability}`);
       assert.deepEqual(
         files.filter(file => !CAPABILITIES[name].includes(file)),
         [],
@@ -355,7 +369,7 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   /* and the shape of what a tool keeps is passed on, for every folder that has one */
   const passed = readFileSync(`${BACK}/tools-documents.ts`, 'utf8');
   assert.deepEqual(
-    [...passed.matchAll(/from '\.\/([\w-]+)\/tools-document'/g)].map(match => match[1]).sort(),
+    [...passed.matchAll(/from '(?:\.\/|\.\.\/github\/)([\w-]+)\/tools-document'/g)].map(match => match[1]).sort(),
     having('tools-document.ts'),
   );
   for (const [name, starter] of Object.entries(STARTERS))

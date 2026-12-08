@@ -8,8 +8,9 @@ import {
   LevelHead,
   Nothing,
   Surface,
-  drag,
   ico,
+  selectingOf,
+  useLive,
   type Point,
   type Shown,
 } from '../../../../client/common/tool/kit';
@@ -33,7 +34,7 @@ export const placeAt = (at: Point): { visibility: number; evolution: number } =>
 
 export const Wardley = ({
   item,
-  doc,
+  doc: kept,
   picked,
   pick,
   named,
@@ -42,6 +43,8 @@ export const Wardley = ({
   change,
   up,
 }: Shown<WardleyDocument>): VNode => {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<WardleyDocument>(kept);
   if (!doc?.components.length)
     return (
       <Nothing says="This Wardley map has no components yet. The Toolbox adds one.">
@@ -49,11 +52,30 @@ export const Wardley = ({
       </Nothing>
     );
   const { components } = doc;
+  /* what is selected, as on every canvas: a component is dragged to how visible and how evolved it is, and what is
+     selected with it goes as far */
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    element => {
+      const component = components[Number(element)];
+      if (!component) return undefined;
+      const to = (dx: number, dy: number) =>
+        placeAt({ x: x(component.evolution) + dx, y: y(component.visibility) + dy });
+      return {
+        within: (dx, dy) => [
+          x(to(dx, dy).evolution) - x(component.evolution),
+          y(to(dx, dy).visibility) - y(component.visibility),
+        ],
+        by: (doc, dx, dy) => void Object.assign(doc.components[Number(element)], to(dx, dy)),
+      };
+    },
+    { live },
+  );
   return (
-    <div class="tool">
+    <div class="tool" onKeyDown={event => selecting.key(event)}>
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id}>
+        <Surface of={item.id} band={locked ? undefined : selecting.band}>
           <div class="dg km-wardley" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>
               <Arrow />
@@ -114,23 +136,11 @@ export const Wardley = ({
                 /* at the commodity end a name has no room to the right of its component */
                 class={'kx km-comp' + (component.user ? ' user' : '') + (component.evolution > 0.78 ? ' left' : '')}
                 style={`left:${x(component.evolution).toFixed(1)}px;top:${y(component.visibility).toFixed(1)}px`}
-                /* a component is dragged to how visible and how evolved it is */
-                onPointerDown={event => {
-                  if (locked) return;
-                  const to = (dx: number, dy: number) =>
-                    placeAt({ x: x(component.evolution) + dx, y: y(component.visibility) + dy });
-                  drag(
-                    event,
-                    (dx, dy) => void change(doc => void Object.assign(doc.components[i], to(dx, dy)), String(i)),
-                    (dx, dy) => [
-                      x(to(dx, dy).evolution) - x(component.evolution),
-                      y(to(dx, dy).visibility) - y(component.visibility),
-                    ],
-                  );
-                }}
+                data-move={i}
+                onPointerDown={selecting.press(String(i))}
               >
                 {component.user ? ico('user', 'c-blue') : <i class="km-dot"></i>}
-                <button class={'kn' + (picked === String(i) ? ' on' : '')} data-el={i} onClick={() => pick(String(i))}>
+                <button class={'kn' + (selecting.on(String(i)) ? ' on' : '')} data-el={i}>
                   <span>{component.name}</span>
                 </button>
                 <Leads to={named(component.link)} open={open} short />
