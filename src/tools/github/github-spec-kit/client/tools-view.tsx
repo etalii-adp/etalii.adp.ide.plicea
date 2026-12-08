@@ -6,7 +6,14 @@
    but a tick. */
 import type { ComponentChildren, VNode } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { ico, PresenceRow, type Doing, type MenuEntry, type Presence } from '../../../../client/common/tool/kit';
+import {
+  ico,
+  PresenceRow,
+  Steady,
+  type Doing,
+  type MenuEntry,
+  type Presence,
+} from '../../../../client/common/tool/kit';
 import { headingsOf, Markdown, treeOf } from './tools-markdown.tsx';
 import {
   companionOf,
@@ -936,29 +943,37 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
 
   return (
     <div class="tool sk" tabIndex={-1} onKeyDown={keys} onContextMenu={menuOfDesigner}>
-      <div class="tb sk-nav" role="tablist">
-        {VIEWS.map(([view, label, icon]) => (
-          <button
-            key={view}
-            role="tab"
-            data-view={view}
-            aria-selected={look.view === view}
-            class={look.view === view ? 'on' : ''}
-            onClick={() => setLook({ view, feature: view === 'features' ? undefined : look.feature, file: undefined })}
-          >
-            {ico(icon)}
-            {label}
-          </button>
-        ))}
-        <span class="sp" />
-        {page.locked ? (
-          <span class="sk-locked" title={page.locked}>
-            {ico('lock')}
-            Read only
-          </span>
-        ) : (
-          ''
-        )}
+      {/* the bar of the views stays where it is while the document area tweens, over the document as the controls of a
+         canvas are */}
+      <div class="sk-bar-room">
+        <Steady>
+          <div class="tb sk-nav" role="tablist">
+            {VIEWS.map(([view, label, icon]) => (
+              <button
+                key={view}
+                role="tab"
+                data-view={view}
+                aria-selected={look.view === view}
+                class={look.view === view ? 'on' : ''}
+                onClick={() =>
+                  setLook({ view, feature: view === 'features' ? undefined : look.feature, file: undefined })
+                }
+              >
+                {ico(icon)}
+                {label}
+              </button>
+            ))}
+            <span class="sp" />
+            {page.locked ? (
+              <span class="sk-locked" title={page.locked}>
+                {ico('lock')}
+                Read only
+              </span>
+            ) : (
+              ''
+            )}
+          </div>
+        </Steady>
       </div>
       <div class="scroll">{shown}</div>
       {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}

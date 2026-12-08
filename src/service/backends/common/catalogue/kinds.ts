@@ -32,6 +32,7 @@ export const kindOf = ({
   text,
   run,
   inherits,
+  adopts,
 }: ToolKind): KindInit => ({
   name,
   type: typeOf(called),
@@ -47,6 +48,7 @@ export const kindOf = ({
   text: !!text,
   runs: !!run,
   inherits: !!inherits,
+  adopts: !!adopts,
 });
 
 export const KINDS: KindInit[] = TOOLS.map(kindOf);

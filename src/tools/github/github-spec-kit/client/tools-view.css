@@ -39,7 +39,23 @@
 }
 .sk-page {
   padding: 14px 18px 24px;
-  max-width: 1200px;
+}
+/* the room the views' bar is drawn over: the bar itself is in the document area's overlay, so it stays where it is
+   while the document area tweens */
+.sk-bar-room {
+  position: relative;
+  flex: none;
+  height: 36px;
+}
+/* a line that parts what is under it runs from the left edge of the document area to its right one, as the other
+   lines of the IDE do; what it holds keeps the page's margins */
+.sk-tabs,
+.sk-tools,
+.sk-task {
+  margin-left: -18px;
+  margin-right: -18px;
+  padding-left: 18px;
+  padding-right: 18px;
 }
 .sk-empty {
   color: var(--muted);
@@ -366,7 +382,8 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 5px 6px;
+  padding-top: 5px;
+  padding-bottom: 5px;
   border-bottom: 1px solid var(--line);
   cursor: default;
 }

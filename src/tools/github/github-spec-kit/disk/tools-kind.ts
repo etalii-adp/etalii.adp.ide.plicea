@@ -12,6 +12,7 @@ export const kind = {
   stored: '.speckit.yaml',
   tool: 'speckit',
   word: 'Designer',
+  adopts: true,
   files: true,
   text: true,
 } as const satisfies ToolKind;
