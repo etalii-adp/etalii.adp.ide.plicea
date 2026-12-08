@@ -4376,7 +4376,8 @@ const cutOff = page =>
 
 await test('knowledge management: the wizard brings its ten tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
   const page = await newPage(context, errors);
-  await page.goto(site.url + 'projects/index.html');
+  /* in the browser, where a project the wizard made is still there on the next page */
+  await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
   await wizard(page);
   await page.locator('[data-size="console"]').click();
@@ -4418,6 +4419,9 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
     /* an element that is clicked is marked, and the Properties are about it */
     const element = page.locator('#doc [data-el]').nth(1);
     await element.click();
+    await page
+      .waitForFunction(was => document.querySelector('.pg-head b')?.textContent !== was, name)
+      .catch(() => undefined);
     const title = await page.locator('.pg-head b').innerText();
     /* what an element is called is its text, or what it says of itself where it is a drawing only */
     const says = await element.evaluate(e => `${e.innerText} ${e.getAttribute('aria-label') ?? ''}`);
