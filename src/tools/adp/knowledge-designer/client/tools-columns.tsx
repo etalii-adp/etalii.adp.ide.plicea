@@ -549,7 +549,7 @@ export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc;
         const colour = option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
         const uses = usesOf(doc, property.id, option.id);
         return (
-          <div key={option.id} class="km-line km-opt" data-key={option.id} data-option={option.id}>
+          <div key={option.id} class="fb-line km-opt" data-key={option.id} data-option={option.id}>
             <Handle
               done={after => act(table => moveOption(table, property.id, option.id, after))}
               lines={() => [
@@ -611,7 +611,7 @@ export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc;
           </div>
         );
       })}
-      <div class="km-line">
+      <div class="fb-line">
         {ico('plus')}
         <input
           class="in"

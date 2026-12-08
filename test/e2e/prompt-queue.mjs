@@ -1,0 +1,277 @@
+/* The prompt queue in a browser (etalii.adp spec 111, T023): node test/e2e/prompt-queue.mjs
+
+   The Atlas Platform's queue opens in its Designer view, with the fields of its header and a row for each entry with
+   its state, its type and its prompt. Rows are selected with a click, Ctrl-click, Shift-click and Ctrl+A; the context
+   menu copies one prompt as it is and several as numbered requests under the copy preamble, and Copy + Set state to
+   "Processing" changes the states of what it copied in one step of Undo; a state is set from the icon; an entry is
+   added, typed in and deleted; entries move with Alt+arrows; the filter by status and by type and the search keep the
+   rows they match, say how many show, act on those alone, and are there again after a reload, never in the file. Each
+   change writes the lines of what changed alone, as the Text view shows. It needs dist/ (npm run build). */
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { errorsTo, expand, row, shownText } from './page.mjs';
+import { serve } from './serve.mjs';
+
+const site = await serve(resolve('dist'));
+const browser = await chromium.launch();
+let failed = 0;
+const assert = (ok, message) => {
+  if (!ok) throw new Error(message);
+};
+const same = (actual, expected, what) =>
+  assert(
+    JSON.stringify(actual) === JSON.stringify(expected),
+    `${what}: ${JSON.stringify(actual)} is not ${JSON.stringify(expected)}`,
+  );
+
+async function test(name, body) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const errors = [];
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  try {
+    await body(page);
+    assert(!errors.length, errors.join('\n'));
+    console.log(`ok - ${name}`);
+  } catch (error) {
+    failed++;
+    console.log(
+      `not ok - ${name}\n  ${String(error?.stack ?? error)
+        .split('\n')
+        .join('\n  ')}`,
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+const QUEUE = 'Next for the agent';
+const menuItem = (page, text) =>
+  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
+const subItem = (page, text) =>
+  page.locator('body > .menu .menu .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
+const opened = async page => {
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await expand(page, 'AI');
+  await expand(page, 'Prompts');
+  await row(page, QUEUE).click();
+  await page.locator('#doc .pq-row[data-at]').first().waitFor();
+};
+const entry = (page, at) => page.locator(`#doc .pq-row[data-at="${at}"]`);
+/* the entries as the view shows them: their state and their type */
+const rows = page =>
+  page
+    .locator('#doc .pq-row[data-at]')
+    .evaluateAll(list => list.map(one => `${one.dataset.state} ${one.querySelector('.pq-type').value}`));
+const picked = page =>
+  page.locator('#doc .pq-row.on[data-at]').evaluateAll(list => list.map(one => Number(one.dataset.at)));
+const clipboard = page => page.evaluate(() => navigator.clipboard.readText());
+const settled = (page, check, what) =>
+  page.waitForFunction(check).catch(() => {
+    throw new Error(`${what} did not happen`);
+  });
+/* the text of the queue as its Text view shows it, and back to the Designer view */
+const textOf = async page => {
+  await page.locator('#dm button[data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const text = await shownText(page);
+  await page.locator('#dm button[data-dm="designer"]').click();
+  await page.locator('#doc .pq-row[data-at]').first().waitFor();
+  return text;
+};
+const STARTING = ['processed Fix', 'processing Docs', 'prepared Feature', 'prepared Test', 'prepared '];
+
+await test('the queue opens with its header and a row for each entry, in its states', async page => {
+  await opened(page);
+  same(await rows(page), STARTING, 'the rows');
+  same(
+    await page.locator('#doc .pq-head [data-field="target"]').inputValue(),
+    'Claude Code in the Atlas Platform repository',
+    'the target',
+  );
+  same(await page.locator('#doc .pq-title').inputValue(), 'Next for the agent', 'the title');
+  same((await page.locator('#doc [data-count]').innerText()).trim(), '5 entries', 'the count');
+  same(
+    await page.locator('#doc .pq-state').evaluateAll(list => list.map(one => one.getAttribute('aria-label'))),
+    ['Processed', 'Processing', 'Prepared', 'Prepared', 'Prepared'],
+    'the names of the states',
+  );
+});
+
+await test('rows are selected with a click, Ctrl-click, Shift-click, Ctrl+A and Escape', async page => {
+  await opened(page);
+  await entry(page, 1).locator('.pq-grip').click();
+  same(await picked(page), [1], 'after a click');
+  await entry(page, 3)
+    .locator('.pq-grip')
+    .click({ modifiers: ['Control'] });
+  same(await picked(page), [1, 3], 'after Ctrl-click');
+  await entry(page, 4)
+    .locator('.pq-grip')
+    .click({ modifiers: ['Shift'] });
+  same(await picked(page), [3, 4], 'after Shift-click');
+  await page.keyboard.press('Control+a');
+  same(await picked(page), [0, 1, 2, 3, 4], 'after Ctrl+A');
+  await page.keyboard.press('Escape');
+  same(await picked(page), [], 'after Escape');
+});
+
+await test('Copy puts one prompt as it is, and several under the preamble, numbered with their types', async page => {
+  await opened(page);
+  await entry(page, 0).locator('.pq-grip').click({ button: 'right' });
+  await menuItem(page, 'Copy').click();
+  same(await clipboard(page), 'Correct the spelling of "outage" on the start page of the portal.', 'one prompt');
+  await entry(page, 1).locator('.pq-grip').click();
+  await entry(page, 4)
+    .locator('.pq-grip')
+    .click({ modifiers: ['Control'] });
+  await entry(page, 4).locator('.pq-grip').click({ button: 'right' });
+  await menuItem(page, 'Copy').click();
+  same(
+    await clipboard(page),
+    'Work on these one after another, and open one pull request for each.\n\n## 1. Docs\n\nDescribe the new outage map in the README: what it shows, where its data comes from and how often it refreshes.\n\n## 2.\n\nExplain in two sentences why the nightly import took twice as long yesterday.\n',
+    'two prompts',
+  );
+  await page.locator('.toast', { hasText: 'Copied 2 prompts' }).waitFor();
+  same(await rows(page), STARTING, 'the states after Copy');
+});
+
+await test('Copy + Set state to "Processing" changes the states as one step of Undo, and only their lines', async page => {
+  await opened(page);
+  const before = await textOf(page);
+  await entry(page, 2).locator('.pq-grip').click();
+  await entry(page, 3)
+    .locator('.pq-grip')
+    .click({ modifiers: ['Control'] });
+  await entry(page, 3).locator('.pq-grip').click({ button: 'right' });
+  await page.locator('body > .menu > .mi', { hasText: 'Copy + Set state to' }).click();
+  await settled(
+    page,
+    () => document.querySelector('#doc .pq-row[data-at="3"]')?.dataset.state === 'processing',
+    'the state of Test',
+  );
+  same(
+    (await clipboard(page)).split('\n').filter(line => line.startsWith('## ')),
+    ['## 1. Feature', '## 2. Test'],
+    'what was copied',
+  );
+  same(
+    await rows(page),
+    ['processed Fix', 'processing Docs', 'processing Feature', 'processing Test', 'prepared '],
+    'the states',
+  );
+  const after = await textOf(page);
+  const [was, is] = [before.split('\n'), after.split('\n')];
+  same(is.length, was.length, 'the lines of the file');
+  same(
+    is.filter((line, i) => line !== was[i]),
+    ['- [ ] **Feature** (processing)', '- [ ] **Test** (processing)'],
+    'the lines that changed',
+  );
+  await page.locator('#doc .pq').focus();
+  await page.keyboard.press('Control+z');
+  await settled(page, () => document.querySelector('#doc .pq-row[data-at="2"]')?.dataset.state === 'prepared', 'Undo');
+  same(await rows(page), STARTING, 'the states after Undo');
+});
+
+await test('a state is set from the icon, and from Set state for several rows', async page => {
+  await opened(page);
+  await entry(page, 4).locator('.pq-state').click();
+  await menuItem(page, 'Processed').click();
+  await settled(
+    page,
+    () => document.querySelector('#doc .pq-row[data-at="4"]')?.dataset.state === 'processed',
+    'the state',
+  );
+  await entry(page, 0).locator('.pq-grip').click();
+  await entry(page, 1)
+    .locator('.pq-grip')
+    .click({ modifiers: ['Control'] });
+  await entry(page, 1).locator('.pq-grip').click({ button: 'right' });
+  await menuItem(page, 'Set state').hover();
+  await subItem(page, 'Prepared').click();
+  await settled(
+    page,
+    () => document.querySelector('#doc .pq-row[data-at="0"]')?.dataset.state === 'prepared',
+    'Set state',
+  );
+  same(
+    await rows(page),
+    ['prepared Fix', 'prepared Docs', 'prepared Feature', 'prepared Test', 'processed '],
+    'the states',
+  );
+});
+
+await test('an entry is added and typed in, moved with Alt+arrows, and deleted with its key', async page => {
+  await opened(page);
+  await page.locator('#doc #pq-add').click();
+  await page.waitForFunction(() => document.activeElement?.matches('#doc .pq-row[data-at="5"] .pq-prompt'));
+  await page.keyboard.type('Write the release notes.');
+  await entry(page, 5).locator('.pq-type').click();
+  await page.keyboard.type('Docs');
+  await page.keyboard.press('Enter');
+  await settled(
+    page,
+    () => document.querySelector('#doc .pq-row[data-at="5"] .pq-type')?.value === 'Docs',
+    'the new entry',
+  );
+  const text = await textOf(page);
+  assert(
+    text.trimEnd().endsWith('- [ ] **Docs**\n  Write the release notes.'),
+    `the file ends with the entry:\n${text}`,
+  );
+  await entry(page, 5).locator('.pq-grip').click();
+  await page.keyboard.press('Alt+ArrowUp');
+  await settled(
+    page,
+    () => document.querySelector('#doc .pq-row[data-at="4"] .pq-type')?.value === 'Docs',
+    'the move up',
+  );
+  same(await picked(page), [4], 'the moved entry stays selected');
+  await page.keyboard.press('Delete');
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 5, 'the delete');
+  same(await rows(page), STARTING, 'the rows after the delete');
+});
+
+await test('the filter by status and type and the search keep their rows, act on those alone, and stay out of the file', async page => {
+  await opened(page);
+  const before = await textOf(page);
+  await page.locator('#doc .pq-cols button[title="Status"]').click();
+  await menuItem(page, 'Filter by Status').click();
+  await page.locator('#doc [data-state-of="0"][value="prepared"]').check();
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'the status filter');
+  same((await page.locator('#doc [data-count]').innerText()).trim(), '3 of 5', 'the count');
+  same((await page.locator('#doc .fb-bar [data-says="filter"]').innerText()).trim(), 'Status is Prepared', 'the item');
+  await page.locator('#doc .pq').focus();
+  await page.keyboard.press('Control+a');
+  same(await picked(page), [2, 3, 4], 'Ctrl+A selects what shows');
+  await page.locator('#doc [data-add="condition"]').click();
+  await menuItem(page, 'Type').click();
+  await page.locator('#doc [data-value="1"]').fill('Test');
+  await page.locator('#doc [data-value="1"]').press('Enter');
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the type filter');
+  await page.locator('#doc [data-match=""]').selectOption('any');
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'any of the two');
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.locator('#doc .pq-row[data-at]').first().waitFor();
+  same((await page.locator('#doc [data-count]').innerText()).trim(), '3 of 5', 'the filter after a reload');
+  await page.locator('#doc .fb-bar [data-says="filter"][data-at="0"] .fb-x').click();
+  await page.locator('#doc .fb-bar [data-says="filter"][data-at="0"] .fb-x').click();
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 5, 'the filter removed');
+  await page.locator('#doc #pq-find').click();
+  await page.keyboard.type('readme');
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the search');
+  same(await textOf(page), before, 'the file after filtering');
+});
+
+await browser.close();
+await site.close?.();
+if (failed) {
+  console.log(`${failed} failed`);
+  process.exit(1);
+}
+process.exit(0);

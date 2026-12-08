@@ -1,0 +1,171 @@
+/* What the prompt queue draws inside the document area beside what the tools that filter rows share
+   (ide/css/tools.css). Every colour is one of the IDE's own, by its name, and no font is named here. */
+.pq:focus {
+  outline: none;
+}
+/* the header of the queue: its title and its fields, above the list */
+.pq-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 900px;
+  padding: 14px 16px 10px;
+}
+.pq-title.in {
+  height: 30px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.pq-field {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: start;
+  gap: 8px;
+  color: var(--muted);
+}
+.pq-field .in {
+  height: 26px;
+}
+.pq-label {
+  padding-top: 5px;
+}
+.pq-text.in,
+.pq-prompt.in {
+  height: auto;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  line-height: 1.45;
+  padding: 4px 6px;
+}
+.pq-kept span:last-child {
+  padding-top: 5px;
+  color: var(--fg);
+}
+.pq-locked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.pq-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--editor);
+  border-top: 1px solid var(--line);
+}
+.pq-count {
+  color: var(--muted);
+}
+.pq-editor {
+  max-height: none;
+}
+.pq-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* the list: a row for each entry, with a line between every two rows */
+.pq-list {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+.pq-row {
+  display: grid;
+  grid-template-columns: 18px 28px minmax(100px, 180px) 1fr;
+  align-items: start;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.pq-row.on {
+  background: var(--sel);
+}
+.pq-row.to {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.pq-row.drag {
+  opacity: 0.5;
+}
+.pq-cols {
+  position: sticky;
+  top: 36px;
+  z-index: 1;
+  background: var(--editor);
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.pq-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  color: inherit;
+}
+button.pq-col:hover {
+  color: var(--fg);
+}
+.pq-grip {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--dim);
+  cursor: grab;
+}
+.pq-grip .i {
+  width: 12px;
+  height: 12px;
+}
+.pq-state {
+  width: 26px;
+  height: 26px;
+}
+.pq-state .i {
+  width: 15px;
+  height: 15px;
+}
+.pq-type.in {
+  height: 26px;
+  font-weight: 500;
+}
+/* a field of a row shows as text until it is typed in */
+.pq-row .in:not(:focus) {
+  background: transparent;
+  border-color: transparent;
+}
+.pq-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pq-prompt.in {
+  width: 100%;
+  min-height: 26px;
+  font-family: var(--mono);
+  font-size: 0.94em;
+}
+.pq-extra,
+.pq-note,
+.pq-none {
+  color: var(--muted);
+  font-style: italic;
+}
+.pq-note,
+.pq-none {
+  padding: 6px 10px 6px 62px;
+  border-bottom: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+.pq-adds {
+  padding: 8px 10px 8px 62px;
+}
+.pq-adds.to {
+  box-shadow: inset 0 2px 0 var(--accent);
+}

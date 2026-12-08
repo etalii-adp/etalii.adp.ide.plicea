@@ -7,7 +7,7 @@ import { collaborateOf } from '../collaborate/presence';
 import { ico } from '../tool/icon.tsx';
 import type { HostAccounts, ToolCapabilities, ToolHost } from '../tool/contract';
 import { provideHost } from '../tool/host';
-import { copied, mergedText } from '../../../storage';
+import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
 import { acceptsOf, iconColour, KINDS } from './kinds';
@@ -84,6 +84,8 @@ export const toolHost: ToolHost = {
       keep();
     },
     shownAs,
+    looked: name => looks.get(name),
+    look: (name, look) => looks.set(name, look),
   },
   open: { openDoc, openNow, pick, higher, inspect, uninspect },
   items: { byId, byPath, everyItem, ofKind, ofTool, modelNamed, repositoryOf, lockedWhy, readOnlyBy, unwritable },

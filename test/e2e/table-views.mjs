@@ -182,13 +182,13 @@ export async function viewsOfRisks(page, { read, leave, again }) {
     fail('A group of conditions on the third level does not take a condition, or takes a group.');
   await tool.locator('[data-drop="1.2"]').click();
   gestures++;
-  await shows('the groups of conditions after the innermost was removed', () => tool.locator('.km-conds').count(), 2);
+  await shows('the groups of conditions after the innermost was removed', () => tool.locator('.fb-conds').count(), 2);
   /* an item of the bar opens its editor, and its × removes what it says, which one Undo takes back */
   await tool.locator('#km-editor-x').click();
   await shows('the editors that are open after one was closed', () => tool.locator('.km-editor').count(), 0);
-  await tool.locator('.chip[data-says="filter"][data-at="1"] .km-item').click();
+  await tool.locator('.chip[data-says="filter"][data-at="1"] .fb-item').click();
   await tool.locator('.km-editor[data-editor="filter"]').waitFor();
-  await tool.locator('.chip[data-says="filter"][data-at="1"] .km-x').click();
+  await tool.locator('.chip[data-says="filter"][data-at="1"] .fb-x').click();
   gestures++;
   await shows('what the bar says after the × of an item', () => chips('filter'), ['Handled is not checked']);
   await shows('the rows after the × of an item', rows, ['no-tariff', 'too-few']);
@@ -197,9 +197,9 @@ export async function viewsOfRisks(page, { read, leave, again }) {
     'Handled is not checked',
     'Any of 2 conditions',
   ]);
-  await tool.locator('.chip[data-says="filter"][data-at="1"] .km-x').click();
+  await tool.locator('.chip[data-says="filter"][data-at="1"] .fb-x').click();
   gestures++;
-  await tool.locator('.chip[data-says="filter"][data-at="0"] .km-x').click();
+  await tool.locator('.chip[data-says="filter"][data-at="0"] .fb-x').click();
   gestures++;
   await shows('what the bar says with no condition left', () => chips('filter'), []);
   await shows('the rows with no condition left', rows, ALL);

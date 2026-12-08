@@ -184,6 +184,29 @@ export const lastLayout = {
   },
 };
 
+/* How a person looks at an item in this browser, which a tool keeps here and nowhere else, as the filter of a prompt
+   queue (etalii.adp spec 111, FR-037): under a name the tool makes of the item's id, as plain data. Nothing, null or
+   storage that is off is no look. */
+const LOOKS = `${KEPT_UNDER}look-`;
+export const looks = {
+  get(name: string): unknown {
+    try {
+      return JSON.parse(area('localStorage')?.getItem(LOOKS + name) ?? 'null') as unknown;
+    } catch {
+      return null;
+    }
+  },
+  set(name: string, look: unknown): void {
+    try {
+      if (look === null || look === undefined) area('localStorage')?.removeItem(LOOKS + name);
+      else area('localStorage')?.setItem(LOOKS + name, JSON.stringify(look));
+    } catch (error) {
+      /* storage is off: the look lasts as long as the page */
+      log.debug('storage/local', 'An error was let go', error);
+    }
+  },
+};
+
 /* A page of the administration portal keeps the administrator's sign-in, under a name of its own: the two portals can
    be one address, and a sign-in of one is nothing to the other (spec 101). Such a page says on its first element that
    its storage is the administration portal's. */

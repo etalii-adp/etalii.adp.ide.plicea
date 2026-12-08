@@ -1024,8 +1024,8 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
     equal(
       [
         await countOf(page, '#km-settings'),
-        await countOf(page, '.km-x'),
-        await countOf(page, '.km-item'),
+        await countOf(page, '.fb-x'),
+        await countOf(page, '.fb-item'),
         await countOf(page, '.km-editor'),
         await page.locator('body > .menu').count(),
       ],
