@@ -879,8 +879,8 @@ await test('agent: an empty project is answered as well, and a slow storage show
     (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-dots').count()) === 0,
     'the question shows twice, or the agent still seems to answer',
   );
-  /* a storage that takes no changes refuses the question in words, and the question is still in the field */
-  const closed = await newPage(context, errors);
+  /* a storage that takes no changes refuses the question in words, and the question is still in the field; in a browser of its own, since the storage in the browser keeps the window and the conversation of the tab before */
+  const closed = await newPage(await newContext(), errors);
   await closed.goto(site.url + 'ide/index.html?backend=slow:read-only');
   await ready(closed);
   await closed.locator('[data-tw="agent"]').click();
@@ -1316,6 +1316,8 @@ await test('wizard: with the storage in the browser another tab lists the projec
   );
   /* what is done in it is kept, as in any project, once the window read what it shows */
   await quiet(one);
+  /* the first window opens the root only, as the program's does */
+  await expand(one, 'Services');
   await rename(one, 'C# service', 'Tide service');
   await row(one, 'Tide service').waitFor();
   await one.waitForTimeout(300);
