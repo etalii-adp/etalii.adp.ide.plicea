@@ -46,6 +46,7 @@ import {
   thingAt,
   useHeldSelect,
   selectingOf,
+  useLive,
   wayOfKey,
   widthOf,
   type DeepReadonly,
@@ -208,7 +209,7 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
 
 export const CausalLoops = ({
   item,
-  doc,
+  doc: kept,
   picked,
   pick,
   named,
@@ -220,6 +221,8 @@ export const CausalLoops = ({
   choose,
   together,
 }: Shown<CausalLoopDocument> & { together?: Together }): VNode => {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<CausalLoopDocument>(kept);
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
@@ -247,7 +250,7 @@ export const CausalLoops = ({
   const selecting = selectingOf(
     { picked, pick, change, locked },
     element => (element.startsWith('l.') ? undefined : { by: (doc, dx, dy) => moveElement(doc, element, dx, dy) }),
-    { nudge: true, held },
+    { nudge: true, held, live },
   );
   useLayoutEffect(() => {
     const field = renaming ? plane.current?.querySelector<HTMLInputElement>('.km-edit') : null;
