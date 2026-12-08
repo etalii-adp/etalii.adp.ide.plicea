@@ -18,6 +18,8 @@ import { noFaults } from '../../src/service/backends/loopback/pair';
 import { REPOSITORY } from '../../src/service/examples-history';
 import { Unreachable } from '../../src/storage';
 import { Agent, Author } from '../../src/storage/gen/adp/storage/v1/agent_pb';
+import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
@@ -171,6 +173,52 @@ test('a file system that holds the examples keeps what was done in it, and Start
   assert.ok(written.items.some(found => found.name === parts.defaultRun));
   assert.ok(!written.items.some(found => found.name === 'Deploy elsewhere'));
   fresh.close();
+  await wait(10);
+});
+
+test('on the examples a kind that keeps a document opens in its own tool, which reads its file and whose change is kept', async () => {
+  const shown = worker(join(into, 'own'), 'examples');
+  const page = pageOf(shown);
+  const atlas = await atlasOf(page);
+  const { items } = await hierarchy(page.wire, atlas.id);
+  const kinds = new Map((await page.wire.call(Catalogue.method.read, {})).kinds.map(kind => [kind.name, kind]));
+  /* a form, which the program shows as text where the files are a person's own */
+  const source = items.find(item => item.name === 'SCADA telemetry');
+  assert.ok(source);
+  assert.equal(kinds.get(source.kind)?.tool, 'form');
+  const read = () => page.wire.call(Content.method.read, { projectId: atlas.id, itemId: source.id });
+  const first = await read();
+  assert.equal(first.readOnly, false);
+  const form = JSON.parse(first.text) as { sections: unknown[] };
+  assert.ok(form.sections.length > 0);
+  await page.wire.call(Content.method.write, {
+    projectId: atlas.id,
+    itemId: source.id,
+    baseVersion: first.version,
+    text: JSON.stringify({ sections: form.sections.slice(0, 1) }),
+  });
+  assert.equal((JSON.parse((await read()).text) as { sections: unknown[] }).sections.length, 1);
+  await wait(300);
+  const state = await page.wire.call(Git.method.read, { projectId: atlas.id });
+  assert.ok(
+    state.items.some(item => item.itemId === source.id),
+    'the changed form shows as changed',
+  );
+  /* and a kind the program shows from its text, read-only, is its tool's to change here */
+  const pipeline = items.find(item => kinds.get(item.kind)?.tool === 'flow');
+  assert.ok(pipeline);
+  const drawn = await page.wire.call(Content.method.read, { projectId: atlas.id, itemId: pipeline.id });
+  assert.equal(drawn.notWritten, '');
+  const flow = JSON.parse(drawn.text) as { nodes: unknown[] };
+  await page.wire.call(Content.method.write, {
+    projectId: atlas.id,
+    itemId: pipeline.id,
+    baseVersion: drawn.version,
+    text: JSON.stringify({ ...flow, nodes: flow.nodes.slice(1) }),
+  });
+  const after = await page.wire.call(Content.method.read, { projectId: atlas.id, itemId: pipeline.id });
+  assert.equal((JSON.parse(after.text) as { nodes: unknown[] }).nodes.length, flow.nodes.length - 1);
+  page.close();
   await wait(10);
 });
 

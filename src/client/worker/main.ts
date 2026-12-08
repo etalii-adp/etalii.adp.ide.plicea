@@ -95,7 +95,7 @@ const made = () =>
       ? {
           archive: () => fetched(new URL('../examples.bin', self.location.href).href),
           beside: ['/remotes'],
-          parts: { environment: exampleEnvironment(parts), agent: exampleAgent(parts) },
+          parts: { environment: exampleEnvironment(parts), agent: exampleAgent(parts), ownTools: true },
         }
       : {}),
   });

@@ -93,7 +93,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       ? {
           archive: options.archive ?? exampleArchive,
           beside: [join(folder, REMOTES)],
-          parts: { environment: exampleEnvironment(words), agent: exampleAgent(words) },
+          parts: { environment: exampleEnvironment(words), agent: exampleAgent(words), ownTools: true },
         }
       : {}),
   });

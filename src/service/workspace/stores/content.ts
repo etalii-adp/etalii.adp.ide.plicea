@@ -270,7 +270,7 @@ export function serveContent(workspace: Workspace): void {
       const form = kind && folderOf(kind);
       if (kind && form) return { itemId: node.id, revision: 1, ...(await folderAt(disk, node, kind, form)) };
       /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
-      if (kind && SHOWN_FROM_TEXT.has(kind.name))
+      if (kind && SHOWN_FROM_TEXT.has(kind.name) && !workspace.parts?.ownTools)
         return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
       return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)) };
     },
@@ -323,7 +323,8 @@ export function serveContent(workspace: Workspace): void {
     const { path, byTool } = writtenTo(project.disk, node);
     /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
     const kind = project.disk.kind(node);
-    if (kind && SHOWN_FROM_TEXT.has(kind.name) && !request.typed) throw new Refused('read-only', SHOWN_WORDS);
+    if (kind && SHOWN_FROM_TEXT.has(kind.name) && !request.typed && !workspace.parts?.ownTools)
+      throw new Refused('read-only', SHOWN_WORDS);
     return inTurn(project, () =>
       save(
         workspace,

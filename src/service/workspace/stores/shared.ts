@@ -95,7 +95,13 @@ export interface Workspace {
   touched?: (projectId: string) => Promise<void>;
   /* what is connected to the workspace besides its files (etalii.adp spec 109, research R9): an environment things are
      started on, and an agent that answers. Without one, the store that would ask it says that nothing is connected */
-  parts?: { environment?: EnvironmentPart; agent?: AgentPart };
+  parts?: {
+    environment?: EnvironmentPart;
+    agent?: AgentPart;
+    /* every kind that keeps a document opens in its own tool, which reads the file as it is and writes what it
+       writes, where the files are examples: a kind whose tool was not made for real files is not held to them */
+    ownTools?: boolean;
+  };
 }
 
 /** An agent that is connected to a workspace: it answers the calls of the Agent store itself, on the workspace's

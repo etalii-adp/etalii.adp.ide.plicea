@@ -78,7 +78,7 @@ export async function makeWorkspace(given: {
     ...(given.inBrowser ? { inBrowser: given.inBrowser } : {}),
     ...(given.parts ? { parts: given.parts } : {}),
     clock,
-    catalogue: realCatalogue(),
+    catalogue: realCatalogue(undefined, !!given.parts?.ownTools),
     links: new Links(join(given.folders.data, 'links')),
     opened: undefined as never,
     listed: () => Promise.resolve(undefined),
