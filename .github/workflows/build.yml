@@ -58,7 +58,7 @@ jobs:
           # the unit tests, the merge of two clones, the looks of the table and the web pages against their record, and
           # a collaboration of a host and two guests through a relay on the loopback
           - part: unit
-            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/table-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/text-collaborate.mjs && node test/e2e/about.mjs
+            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/table-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/text-collaborate.mjs && node test/e2e/about.mjs && node test/e2e/prompt-queue.mjs
           # the tests on the program as a person starts it: the safety probe, signing in, a person's own settings and
           # projects, the search for a password anywhere, and the first tools on a clone
           - part: program 1
