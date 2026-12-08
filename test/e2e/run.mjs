@@ -4460,6 +4460,10 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
       (await page.locator('#dm .on').innerText()).trim() === called && (await page.locator('#doc .tk').count()) === 0,
       `${name} does not show as a ${called}, or says what it is over its document once more`,
     );
+    /* its document arrives after the tool opened */
+    await page
+      .waitForFunction(n => document.querySelectorAll('#doc [data-el]').length >= n, elements)
+      .catch(() => undefined);
     const count = await page.locator('#doc [data-el]').count();
     assert(count >= elements, `${name} starts with ${count} elements, not ${elements} or more`);
     assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
