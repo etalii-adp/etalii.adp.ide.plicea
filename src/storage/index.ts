@@ -201,11 +201,27 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   /* what a backend loads before it answers, the page waits for before it shows itself (common/boot.ts) */
   const root = typeof document === 'undefined' ? null : document.documentElement;
   root?.classList.add('loading');
+  let backend: Backend;
   try {
-    return new Storage(await backendFor(choice, visit.get('service')));
-  } finally {
+    backend = await backendFor(choice, visit.get('service'));
+  } catch (error) {
     root?.classList.remove('loading');
+    throw error;
   }
+  /* a worker that starts on the examples writes them before it answers the first call that needs them: the page
+     waits for that too. The showcase on a clone says where its clone stands on a page of its own. */
+  const worker = backend as {
+    clone?: { state: string };
+    onClone?(listener: (state: { state: string }) => void): () => void;
+  };
+  if (backend.name !== 'clone' && worker.onClone && worker.clone?.state === 'preparing') {
+    const stop = worker.onClone(state => {
+      if (state.state === 'preparing') return;
+      root?.classList.remove('loading');
+      stop();
+    });
+  } else root?.classList.remove('loading');
+  return new Storage(backend);
 }
 
 /** Whether this visit is the showcase on a clone (etalii.adp spec 105), whose accounts are kept in this browser

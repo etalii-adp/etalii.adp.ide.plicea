@@ -366,6 +366,9 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       };
       control.start();
       control.postMessage(now);
+      /* the examples, and a workspace without a project, are there for whoever comes: a page waits for them before
+         it shows itself (connect in src/storage/index.ts) */
+      if (settings.start === 'examples' || settings.start === 'nothing') void prepare();
       /* a page that shows the clone's state is told it once something other than signing in asks for the clone */
     },
     get now() {
