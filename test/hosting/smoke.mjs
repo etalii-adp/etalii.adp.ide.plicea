@@ -57,6 +57,11 @@ if (setUp) {
     ok ? `ok the program of the download answers its set-up at ${setUp}` : `FAIL ${setUp} answered ${status}`,
   );
 }
-program.kill();
-await rm(scratch, { recursive: true, force: true });
+/* Windows keeps the folder a program runs in until it has stopped, so the folder is removed once it has */
+if (program.exitCode === null && program.signalCode === null) {
+  const stopped = new Promise(done => program.once('exit', done));
+  program.kill();
+  await stopped;
+}
+await rm(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 process.exit(ok ? 0 : 1);
