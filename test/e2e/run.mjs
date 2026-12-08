@@ -2891,7 +2891,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   await toolbox(page);
   assert(
-    (await offeredFor(page)) === 'Atlas Platform Canvas' && (await offered(page)) === 'note kind:group',
+    (await offeredFor(page)) === 'Atlas Platform Canvas' && (await offered(page)) === 'note kind:group kind:speckit',
     `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   /* the head of the Toolbox reads as the head of the Properties does: a name in bold, and how it shows in grey */
@@ -2964,7 +2964,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await entry(page, 'kind:group').dblclick();
   await page.waitForFunction(
     () =>
-      document.querySelectorAll('#doc .card').length === 13 && document.querySelectorAll('#doc .card.on').length === 1,
+      document.querySelectorAll('#doc .card').length === 14 && document.querySelectorAll('#doc .card.on').length === 1,
   );
   const all = await page.locator('#doc .card').evaluateAll(list =>
     list.map(c => {
