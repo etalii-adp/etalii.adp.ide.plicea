@@ -194,3 +194,10 @@ button.pq-col:hover {
 .pq-adds.to {
   box-shadow: inset 0 2px 0 var(--accent);
 }
+/* a row another participant has selected, in their colour, where the queue is shared */
+.pq-row.co-picked {
+  box-shadow:
+    inset 3px 0 0 var(--av),
+    inset 0 1.5px 0 var(--av),
+    inset 0 -1.5px 0 var(--av);
+}

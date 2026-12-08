@@ -56,6 +56,29 @@ export interface Page {
   canvas?(level: Item, shown: ReadonlySet<string>): CanvasDocument;
   writeCanvas?(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void>;
   onChanged?(listener: () => void): () => void;
+  /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
+     it was read as: what a document whose form shares files of its level needs (forms.ts, `files`). */
+  file?(owner: Item, path: string): SharedFile | undefined;
+  saveFile?(owner: Item, path: string, text: string, version: string): Promise<unknown>;
+}
+/* a file of a level as a collaboration reads it */
+export interface SharedFile {
+  text: string;
+  version: string;
+  /* why it is not shared as text: it is none, or it could not be read */
+  notText: string;
+  /* whether the page can save it */
+  writable: boolean;
+}
+/* the most of the files of a level one document shares, in characters: what a message of the protocol can carry
+   besides the rest; a file past it is shared as one whose text is not */
+export const MOST_SHARED_FILES = 1_500_000;
+/* a document with the files of its level it shares (forms.ts, `files`) */
+interface WithFiles {
+  text: unknown;
+  files: Record<string, string | null>;
+  /* the files the host's page cannot save, which nobody changes */
+  unwritable: string[];
 }
 
 /* A relay of one's own that an address names, as a test or a program on one network names one: the pages then meet
@@ -136,6 +159,8 @@ export class Hosting {
      known and the objects keep what the page's document does not hold, as the order of a node among its siblings */
   private seenDoc: unknown;
   private seen: Shared | undefined;
+  /* the document with its files, as last made, which stays the same object while nothing of it changed */
+  private withFiles: { key: string; doc: WithFiles } | undefined;
   private readonly unarrive: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
 
@@ -152,7 +177,7 @@ export class Hosting {
     const side: HostSide = {
       form: this.form,
       drawing: () => {
-        const doc = this.page.doc(this.item);
+        const doc = this.docNow();
         if (doc === undefined) return undefined;
         return { identity: this.identity(), drawing: this.sharedOf(doc) };
       },
@@ -160,13 +185,14 @@ export class Hosting {
         const doc = this.form.docOf(drawing);
         this.seen = drawing;
         this.seenDoc = doc;
-        await this.page.write(this.item, doc);
+        if (this.form.files) await this.writeWithFiles(doc as WithFiles);
+        else await this.page.write(this.item, doc);
         this.page.repaint();
       },
       trail: () => trailOf(this.item),
     };
     this.collaboration = new HostCollaboration(wire, side, name, room);
-    const doc = this.page.doc(item);
+    const doc = this.docNow();
     if (doc !== undefined) {
       const shared = this.sharedOf(doc);
       /* a document whose objects its file does not tell apart, as a mind map whose nodes have no ids, is written with
@@ -177,6 +203,47 @@ export class Hosting {
     this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
     /* the look at who is away keeps no program running by itself */
     (this.ticking as { unref?: () => void }).unref?.();
+  }
+
+  /* The document as the page holds it, with the files of its level it shares where its form says them: undefined
+     while any of it is on its way. A file past what a collaboration carries is shared as one whose text is not. */
+  private docNow(): unknown {
+    const doc = this.page.doc(this.item);
+    if (doc === undefined || !this.form.files) return doc;
+    const owner = this.item.parent;
+    const files: Record<string, string | null> = {};
+    const unwritable: string[] = [];
+    if (owner && this.page.file) {
+      let waiting = false;
+      let size = 0;
+      for (const path of this.form.files(doc, owner.files ?? [])) {
+        const read = this.page.file(owner, path);
+        if (read === undefined) {
+          waiting = true;
+          continue;
+        }
+        const shared = !read.notText && size + read.text.length <= MOST_SHARED_FILES;
+        files[path] = shared ? read.text : null;
+        if (!read.writable) unwritable.push(path);
+        if (shared) size += read.text.length;
+      }
+      if (waiting) return undefined;
+    }
+    const key = JSON.stringify([doc, files, unwritable]);
+    if (this.withFiles?.key !== key) this.withFiles = { key, doc: { text: doc, files, unwritable } };
+    return this.withFiles.doc;
+  }
+  /* writes what a collaboration changed of a document with files: its own text, and each file another changed, saved
+     over the version the page read it as */
+  private async writeWithFiles(doc: WithFiles): Promise<void> {
+    if (doc.text !== this.page.doc(this.item)) await this.page.write(this.item, doc.text);
+    const owner = this.item.parent;
+    if (!owner || !this.page.file || !this.page.saveFile) return;
+    for (const [path, text] of Object.entries(doc.files)) {
+      const read = this.page.file(owner, path);
+      if (text === null || !read || read.notText || read.text === text) continue;
+      await this.page.saveFile(owner, path, text, read.version);
+    }
   }
 
   private identity() {
@@ -204,7 +271,7 @@ export class Hosting {
       this.item = now;
       this.collaboration.trailChanged();
     } else if (now) this.item = now;
-    const doc = this.page.doc(this.item);
+    const doc = this.docNow();
     if (doc === undefined || !this.seen || doc === this.seenDoc) return;
     const before = this.seen;
     this.collaboration.outside(before, this.sharedOf(doc));
