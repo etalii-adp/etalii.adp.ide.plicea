@@ -58,6 +58,7 @@ export {
   Arrow,
   GRID,
   LevelHead,
+  Steady,
   middle,
   middleOf,
   Nothing,

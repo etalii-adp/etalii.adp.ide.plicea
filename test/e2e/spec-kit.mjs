@@ -47,7 +47,7 @@ const opened = async page => {
   await row(page, ITEM).click();
   await page.locator('#doc .sk-tiles').waitFor();
 };
-const view = (page, name) => page.locator(`#doc [data-view="${name}"]`).click();
+const view = (page, name) => page.locator(`#doc-over [data-view="${name}"]`).click();
 const feature = async (page, folder) => {
   await view(page, 'features');
   await page.locator(`#doc .sk-card[data-feature="${folder}"]`).click();
