@@ -110,21 +110,34 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
   });
 }
 
-/** A page of a worker: it is signed in with what the worker tells its connection, as a page of the examples is. */
-export function pageOf(of: Showcase, faults?: Faults, options: Partial<WireOptions> = {}) {
+/** What a page has of a worker: its control port, what the worker told it of where it stands, and a connection each
+    time one is asked for. */
+export function connects(of: Showcase): { control: MessagePort; states: CloneState[]; connect: () => PortSocket } {
   const { port1: control, port2 } = new MessageChannel();
   const states: CloneState[] = [];
   control.onmessage = event => states.push(event.data as CloneState);
   control.start();
   of.serve(port2);
+  return {
+    control,
+    states,
+    connect: () => {
+      const { port1, port2: theirs } = new MessageChannel();
+      control.postMessage({ connect: theirs }, [theirs]);
+      return portSocket(port1);
+    },
+  };
+}
+
+/** A page of a worker: it is signed in with what the worker tells its connection, as a page of the examples is. */
+export function pageOf(of: Showcase, faults?: Faults, options: Partial<WireOptions> = {}) {
+  const { control, states, connect } = connects(of);
   let socket: PortSocket | undefined;
   let signedOut = false;
   const wire = new Wire(
     'clone',
     () => {
-      const { port1, port2: theirs } = new MessageChannel();
-      control.postMessage({ connect: theirs }, [theirs]);
-      socket = portSocket(port1);
+      socket = connect();
       return faults ? faulty(socket, faults, isAnswer) : socket;
     },
     {
