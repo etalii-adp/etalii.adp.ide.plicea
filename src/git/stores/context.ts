@@ -384,7 +384,7 @@ export function gitContext(workspace: Workspace) {
     const conflicted = conflictedIn(state);
     if (conflicted.join('\n') !== opened.conflicted.join('\n')) {
       opened.conflicted = conflicted;
-      workspace.opened.tellStatus(opened, call);
+      await workspace.opened.tellStatus(opened, call);
     }
   };
   workspace.opened.gitChanged = opened => void tell(opened).catch(ignored('git/stores/context'));

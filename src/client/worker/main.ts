@@ -10,6 +10,9 @@ import { useGit } from '../../git/port';
 import { checked } from '../../git/program/answers';
 import { browserTokens, Credentials } from '../../git/browser/credentials';
 import { listed } from '../../service/backends/_example/gen/projects';
+import { parts } from '../../service/backends/_example/gen/parts';
+import { exampleAgent } from '../../service/workspace/example/agent';
+import { exampleEnvironment } from '../../service/workspace/example/environment';
 import { browserFs } from './fs';
 import { memoryFs } from './memory-fs';
 import { fetched } from './examples-start';
@@ -86,7 +89,11 @@ const made = () =>
     /* the examples, and a workspace without a project, are opened as the examples' person with nobody signing in */
     ...(start === 'published' ? {} : { person: EXAMPLE_PERSON, passwordCost: 1024 }),
     ...(start === 'examples'
-      ? { archive: () => fetched(new URL('../examples.bin', self.location.href).href), beside: ['/remotes'] }
+      ? {
+          archive: () => fetched(new URL('../examples.bin', self.location.href).href),
+          beside: ['/remotes'],
+          parts: { environment: exampleEnvironment(parts), agent: exampleAgent(parts) },
+        }
       : {}),
   });
 

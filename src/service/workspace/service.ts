@@ -63,6 +63,8 @@ export async function makeWorkspace(given: {
   sharedView?: string;
   /* the showcase in a browser (spec 105, amendment 1) */
   inBrowser?: Workspace['inBrowser'];
+  /* what is connected besides the files: the example parts, where the service runs on the examples (spec 109) */
+  parts?: Workspace['parts'];
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -74,6 +76,7 @@ export async function makeWorkspace(given: {
     ...(given.collaborate ? { collaborate: given.collaborate } : {}),
     ...(given.sharedView ? { sharedView: given.sharedView } : {}),
     ...(given.inBrowser ? { inBrowser: given.inBrowser } : {}),
+    ...(given.parts ? { parts: given.parts } : {}),
     clock,
     catalogue: realCatalogue(),
     links: new Links(join(given.folders.data, 'links')),

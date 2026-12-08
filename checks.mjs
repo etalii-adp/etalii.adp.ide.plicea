@@ -222,6 +222,7 @@ const WORKER_READS = new Set([
   'service/backends/worker/port-socket',
   'service/backends/_example/gen/hosting',
   'service/backends/_example/gen/projects',
+  'service/backends/_example/gen/parts',
   'service/backends/_example/bundle',
   'service/backends/_example/gen/examples/folders',
   'service/backends/_example/gen/examples/window',

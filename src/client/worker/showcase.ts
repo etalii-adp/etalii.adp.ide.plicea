@@ -64,6 +64,8 @@ export interface ShowcaseSettings extends Omit<Published, 'record'> {
   start?: Start;
   /** the bytes of the example archive, asked for where it starts on the examples and has none yet */
   archive?: () => Promise<Uint8Array>;
+  /** what is connected to the program besides its files: the example parts, where it starts on the examples */
+  parts?: Workspace['parts'];
   /** the folders the archive writes beside `dir` (the remote of the examples), which go with it at Start Over */
   beside?: readonly string[];
   /** who the examples are opened as: an account that is there from the start, and that every connection of the user
@@ -145,6 +147,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       /* a password is kept as the program keeps one, at a cost the browser's scrypt computes in about a second */
       passwordCost: settings.passwordCost ?? 2 ** 14,
       inBrowser: { adopts: (name, email, password) => adopted(workspace, visitorFile, name, email, password) },
+      ...(settings.parts ? { parts: settings.parts } : {}),
     });
     workspace.commitsAs = account => authorOf(workspace, account);
     workspace.examples = { folder: settings.dir, also: [] };

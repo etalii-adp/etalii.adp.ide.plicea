@@ -48,20 +48,23 @@ export function serveOthers(workspace: Workspace): void {
     return {};
   });
 
-  /* ---- the agent: none is connected ---- */
-  server.on(
-    Agent.method.read,
-    async (request, call) => {
-      await opened(request, call);
-      return { revision: 1 };
-    },
-    true,
-  );
-  server.on(Agent.method.ask, refuse(NOT_CONNECTED, 'No agent is connected to this workspace.'));
-  const noConversation = refuse('gone', 'That conversation is not here.');
-  server.on(Agent.method.readConversation, noConversation);
-  server.on(Agent.method.rename, noConversation);
-  server.on(Agent.method.delete, noConversation);
+  /* ---- the agent: the one that is connected answers (shared.ts, AgentPart); none is on a computer ---- */
+  if (workspace.parts?.agent) workspace.parts.agent(workspace);
+  else {
+    server.on(
+      Agent.method.read,
+      async (request, call) => {
+        await opened(request, call);
+        return { revision: 1 };
+      },
+      true,
+    );
+    server.on(Agent.method.ask, refuse(NOT_CONNECTED, 'No agent is connected to this workspace.'));
+    const noConversation = refuse('gone', 'That conversation is not here.');
+    server.on(Agent.method.readConversation, noConversation);
+    server.on(Agent.method.rename, noConversation);
+    server.on(Agent.method.delete, noConversation);
+  }
 }
 
 /** Where a person's window of one project is kept, on this computer. */

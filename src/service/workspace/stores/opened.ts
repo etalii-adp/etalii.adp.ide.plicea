@@ -136,7 +136,7 @@ export class OpenProjects {
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole();
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
-        this.tellStatus(opened);
+        await this.tellStatus(opened);
       })
       .catch(ignored('workspace/stores/opened'));
     const unwatch = watch(
@@ -232,8 +232,13 @@ export class OpenProjects {
   }
 
   /* what is wrong is told as it is now: the errors of the files, and the files git says are in conflict */
-  tellStatus(opened: Opened, call: Call = NOBODY): void {
-    const told = { revision: opened.revisions.status + 1, problems: problemsOf(opened.disk, opened.conflicted) };
+  async tellStatus(opened: Opened, call: Call = NOBODY): Promise<void> {
+    const of = await this.workspace.parts?.environment?.status(opened.disk);
+    const told = {
+      revision: opened.revisions.status + 1,
+      problems: problemsOf(opened.disk, opened.conflicted),
+      ...of,
+    };
     this.emit(opened, 'Status', StatusSnapshotSchema, () => told, call);
   }
 
@@ -296,7 +301,7 @@ export class OpenProjects {
       const told = { revision: opened.revisions.levels + 1, levels: disk.levels() };
       this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told, call);
     }
-    if (differs.errors) this.tellStatus(opened, call);
+    if (differs.errors) await this.tellStatus(opened, call);
     await this.workspace.touched?.(projectId);
   }
 }
