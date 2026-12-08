@@ -127,8 +127,11 @@ export function exampleAgent(words: AgentWords): AgentPart {
             if (item.name && item.id && !byName.has(item.name)) byName.set(item.name, item.id);
           const named = (names: string[] = []): string[] => names.map(name => byName.get(name) ?? '').filter(Boolean);
           const conversations = words.conversations
-            /* a project that has none of what a conversation is about never had it */
-            .filter(conversation => conversation.messages.some(message => named(message.items).length))
+            /* a project that lacks something a conversation is about never had it */
+            .filter(conversation => {
+              const names = conversation.messages.flatMap(message => message.items ?? []);
+              return names.length > 0 && named(names).length === names.length;
+            })
             .map((conversation, index) => {
               const messages = conversation.messages.map((message, at) =>
                 create(AgentMessageSchema, {
