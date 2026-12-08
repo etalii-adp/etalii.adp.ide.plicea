@@ -1,13 +1,14 @@
 /* The remotes of a repository, and what reaches one: a fetch and a clone of the published repository through the
    relay, a visitor's push of their own, and a repository of this browser cloned and fetched from its folder. */
-import { ignored as letGo } from '../../log';
 import { hosting } from '../../service/backends/_example/gen/hosting';
-import type { Bytes } from './file-system';
 import { refuse, NOT_HERE, SENDS_NOTHING, type Answering, type Repository } from './repository';
+import { localRemote } from './local-remote';
 import git from 'isomorphic-git';
 
 export function remotes(r: Repository): Answering {
   const { settings, fs, cache, at, shallowOf, commitNamed } = r;
+
+  const { isRepository, fetchFolder, cloneFolder, pushFolder } = localRemote(r);
 
   const hasRemote = async (dir: string, name: string): Promise<boolean> =>
     (await git.listRemotes({ ...at(dir) })).some(one => one.remote === name);
@@ -39,6 +40,9 @@ export function remotes(r: Repository): Answering {
   ): Promise<void> => {
     if (await examplesClone(dir)) return refuse(SENDS_NOTHING, 1);
     const address = await git.getConfig({ ...at(dir), path: `remote.${to}.url` });
+    /* a repository in this file system is pushed to as git pushes to a folder: nothing leaves the browser */
+    if (typeof address === 'string' && address.startsWith('/'))
+      return pushFolder(dir, address, to, branch, as, force, follow);
     if (typeof address !== 'string')
       return refuse(
         `fatal: '${to}' does not appear to be a git repository\nfatal: Could not read from remote repository.`,
@@ -100,62 +104,6 @@ export function remotes(r: Repository): Answering {
     }
   };
 
-  /* ---- a repository of this browser, cloned and fetched from its folder (the links of a project to its own
-     repository, research R2) ---- */
-
-  /* whether a folder holds a repository of its own */
-  const isRepository = (folder: string) =>
-    fs.promises.stat(`${folder}/.git`).then(
-      stats => stats.isDirectory(),
-      () => false,
-    );
-  /* every file below `from` that is not below `to` yet, copied there: git's objects never change once written */
-  const copyMissing = async (from: string, to: string): Promise<void> => {
-    await fs.promises.mkdir(to, { recursive: true }).catch(letGo('git/browser'));
-    for (const name of await fs.promises.readdir(from)) {
-      const [source, target] = [`${from}/${name}`, `${to}/${name}`];
-      if ((await fs.promises.stat(source)).isDirectory()) await copyMissing(source, target);
-      else if (
-        !(await fs.promises.lstat(target).then(
-          () => true,
-          () => false,
-        ))
-      )
-        await fs.promises.writeFile(target, (await fs.promises.readFile(source)) as Bytes);
-    }
-  };
-  /* what `git fetch` of a folder of this browser does: its objects, and its branches as the remote's */
-  const fetchFolder = async (dir: string, from: string, remote: string): Promise<void> => {
-    await copyMissing(`${from}/.git/objects`, `${dir}/.git/objects`);
-    const shallow = (await fs.promises.readFile(`${from}/.git/shallow`, 'utf8').catch(() => '')) as string;
-    if (shallow) {
-      const known = await shallowOf(dir);
-      for (const oid of shallow.split('\n').filter(Boolean)) known.add(oid);
-      await fs.promises.writeFile(`${dir}/.git/shallow`, [...known].join('\n') + '\n');
-    }
-    const theirs = new Map<string, string>();
-    for (const branch of await git.listBranches({ ...at(from) }))
-      theirs.set(branch, await git.resolveRef({ ...at(from), ref: `refs/heads/${branch}` }));
-    for (const branch of await git.listBranches({ ...at(dir), remote }))
-      if (branch !== 'HEAD' && !theirs.has(branch))
-        await git.deleteRef({ ...at(dir), ref: `refs/remotes/${remote}/${branch}` });
-    for (const [branch, oid] of theirs)
-      await git.writeRef({ ...at(dir), ref: `refs/remotes/${remote}/${branch}`, value: oid, force: true });
-  };
-  /* `clone --no-checkout -- <folder> <into>` of a folder of this browser */
-  const cloneFolder = async (from: string, into: string): Promise<void> => {
-    if (!(await isRepository(from))) return refuse(`fatal: repository '${from}' does not exist`);
-    await git.init({ fs, dir: into, defaultBranch: (await git.currentBranch({ ...at(from) })) ?? 'main' });
-    await git.addRemote({ fs, dir: into, remote: 'origin', url: from });
-    await fetchFolder(into, from, 'origin');
-    const branch = await git.currentBranch({ ...at(from) });
-    if (branch) {
-      const oid = await git.resolveRef({ fs, dir: into, ref: `refs/remotes/origin/${branch}` });
-      await git.writeRef({ fs, dir: into, ref: `refs/heads/${branch}`, value: oid, force: true });
-      await git.setConfig({ fs, dir: into, path: `branch.${branch}.remote`, value: 'origin' });
-      await git.setConfig({ fs, dir: into, path: `branch.${branch}.merge`, value: `refs/heads/${branch}` });
-    }
-  };
   /* `worktree add <into> <commit>`: a folder with the commit's files, whose .git names a folder of the repository's that
      holds its own HEAD and index and reaches the repository's objects through a link, as isomorphic-git reads it */
   const addWorktree = async (dir: string, into: string, rev: string): Promise<void> => {
