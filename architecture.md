@@ -518,7 +518,7 @@ flowchart LR
   subgraph declared["src/tools/adp/&lt;family-name&gt;/disk/"]
     kind["tools-kind.ts<br/>name, label, icon, colour, kept as, tool, word, takes, options"]
     schema["tools-settings-schema.json<br/>.adp (and .user.adp)"]
-    relations["tools-relations.yml<br/>parents · children"]
+    relations["tools-relations.yml<br/>parents"]
     starter["tools-starter.ts"]
   end
 
@@ -744,7 +744,7 @@ flowchart LR
 
 ### What a level takes
 
-What an element can be placed in and what can be placed in it is in each kind's `tools-relations.yml`. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
+What an element can be placed in is in its kind's `tools-relations.yml`, and what can be placed in an element is what names its kind there: a relation is said once, and the program and the showcase's server ask it (`src/tools/relations.ts`) before an element is added to a level or moved into one. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
 
 ```mermaid
 flowchart TB

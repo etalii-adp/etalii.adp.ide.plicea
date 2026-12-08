@@ -1,10 +1,8 @@
-# What a Python file can be placed in, and what can be placed in it.
-# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+# What a Python file can be placed in. What can be placed in it is what names it here.
+# It names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
 tool: adp/source-python
 parents:
   allowed:
     - adp/structure-group
     - adp/application-project-python
     - adp/application-project
-children:
-  allowed: []

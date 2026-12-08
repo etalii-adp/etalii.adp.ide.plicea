@@ -1,9 +1,6 @@
-# What the users of a data folder can be placed in, and what can be placed in it.
-# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+# What the users of a data folder can be placed in. What can be placed in it is what names it here.
+# It names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
 tool: adp/admin-users
 parents:
   allowed:
     - adp/admin-portal
-children:
-  allowed:
-    - adp/admin-user

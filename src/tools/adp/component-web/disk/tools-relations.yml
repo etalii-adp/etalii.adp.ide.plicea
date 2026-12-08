@@ -1,5 +1,5 @@
-# What a component can be placed in, and what can be placed in it.
-# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+# What a component can be placed in. What can be placed in it is what names it here.
+# It names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
 tool: adp/component-web
 parents:
   allowed:
@@ -7,7 +7,3 @@ parents:
     - adp/structure-group
     - adp/application-web
     - adp/application-mobile
-children:
-  # a file is in the folder without being added as an element
-  allowed:
-    - adp/structure-file
