@@ -1,31 +1,8 @@
-/* What more than one file of unit tests uses: a page on a world, an item by its name, a refusal caught, and a wait. */
+/* What more than one file of unit tests uses: an open project, an item by its name, a refusal caught, and a wait. */
 import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';
 import type { Backend } from '../../src/storage/backend';
-import { InPage } from '../../src/service/backends/common/in-page';
-import type { World } from '../../src/service/common/core';
-import type { Seed } from '../../src/service/backends/common/server/seed';
 import { Solution, type SolutionSnapshot } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 
-/* a page on a world: its storage with what every page reads first, and how often it was told of a change it did not
-   make. A test names what it reads beside that: the icon library, the New Project wizard */
-export async function pageOn(
-  world: World,
-  ...also: ('icons' | 'wizard')[]
-): Promise<{ storage: Storage; told: () => number; world: World }> {
-  const storage = new Storage(new InPage('memory', world));
-  let told = 0;
-  storage.onForeign(() => {
-    told++;
-  });
-  await Promise.all([
-    storage.catalogue.load(),
-    ...(also.includes('icons') ? [storage.catalogue.loadIcons()] : []),
-    ...(also.includes('wizard') ? [storage.catalogue.loadWizard()] : []),
-    storage.identity.load(),
-    storage.projects.load(),
-  ]);
-  return { storage, told: () => told, world };
-}
 /* A project that is open with every level of its hierarchy held open, as in a window where every row of the Explorer
    is open, for a test that names items wherever they are. What a page is told of a level it does not hold open is
    tested by the tests that say so. */
@@ -63,30 +40,35 @@ export const wait = (ms: number): Promise<void> => new Promise(done => setTimeou
 /* long enough for what a store tells in a microtask to have been told */
 export const soon = (ms = 5): Promise<void> => wait(ms);
 
-/* the documents of the items of one kind in the project the showcase opens, by the name of the item and by its id: a
-   document as its tool reads it, which is JSON for most tools and the text itself for the rest */
-export function documentsOf<T>(
-  seed: Seed,
-  world: World,
+/* the documents of the items of one kind in an open project, by the name of the item and by its id: each as its
+   tool is handed it */
+export async function documentsOf<T>(
+  project: ProjectStorage,
   kind: string,
-): { byName: Record<string, T>; byId: Map<string, T> } {
-  const state = world.project(seed.lastOpenedId);
+): Promise<{ byName: Record<string, T>; byId: Map<string, T> }> {
   const byName: Record<string, T> = {};
   const byId = new Map<string, T>();
-  for (const item of state.items.values()) {
+  for (const item of project.solution.all()) {
     if (item.kind !== kind) continue;
-    const text = seed.document(state, item, world);
-    let read: unknown = text;
-    try {
-      read = JSON.parse(text);
-    } catch {
-      /* the text itself is the document */
+    let read = project.content.doc<T>(item);
+    for (let tries = 0; tries < 400 && read === undefined; tries++) {
+      await soon();
+      read = project.content.doc<T>(item);
     }
+    if (read === undefined || read === null) throw new Error(`${item.name} did not arrive as a document.`);
     byName[item.name] = read as T;
     byId.set(item.id, read as T);
   }
   return { byName, byId };
 }
 
+/* the project the examples open, on a service of its own: closed by what is returned */
+export async function exampleProject(): Promise<{ project: ProjectStorage; close: () => Promise<void> }> {
+  const server = await exampleServer();
+  const { storage } = await server.storage();
+  return { project: await opened(storage, storage.projects.lastOpenedId), close: () => server.close() };
+}
+
 /* the program's service on the examples in the test's own process (etalii.adp spec 109, research R11) */
-export { exampleServer } from './example-server';
+import { exampleServer } from './example-server';
+export { exampleServer };

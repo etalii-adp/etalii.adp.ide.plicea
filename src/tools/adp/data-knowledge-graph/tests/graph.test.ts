@@ -4,9 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { place } from '../client/tools-layout';
 import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../client/tools-query';
-import { example as seed } from '../../../../../test/unit/example-seed';
-import { makeWorld } from '../../../../service/backends/common/server';
-import { documentsOf } from '../../../../../test/unit/support';
+import { documentsOf, exampleProject } from '../../../../../test/unit/support';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */
 const graph: ReadGraph = {
@@ -221,10 +219,11 @@ test('the graph of the example is whole, and each of its views and queries finds
     types: { name: string; properties: string[] }[];
     relations: { name: string; from: string; to: string }[];
   };
-  const world = makeWorld(seed);
-  const graphs = documentsOf<Graph>(seed, world, 'kgraph').byName;
-  const views = documentsOf<{ query: string }>(seed, world, 'graphview').byName;
-  const queries = documentsOf<{ text: string }>(seed, world, 'graphquery').byName;
+  const { project, close } = await exampleProject();
+  const graphs = (await documentsOf<Graph>(project, 'kgraph')).byName;
+  const views = (await documentsOf<{ query: string }>(project, 'graphview')).byName;
+  const queries = (await documentsOf<{ text: string }>(project, 'graphquery')).byName;
+  await close();
   const [name] = Object.keys(graphs);
   assert.ok(name, 'the example has no knowledge graph');
   const example = graphs[name];

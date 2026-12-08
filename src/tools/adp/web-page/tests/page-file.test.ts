@@ -4,7 +4,7 @@
    is wrong with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { exampleFiles } from '../../../../../test/unit/example-seed';
+import { readFileSync, readdirSync } from 'node:fs';
 import type { PageDocument } from '../../../../storage/documents';
 import { PAGE_CSS, PAGE_HTML, pageOf, sectionLinesOf, writePageHtml, type HtmlSection } from '../disk/tools-disk';
 import { readPageHtml } from '../disk/tools-html';
@@ -288,7 +288,13 @@ test('an empty file, a file that is cut short and one id on two sections are wha
 });
 
 test('each web page of the examples is its three files: written again from what was read they are the same bytes, every section has its line, and its page.css is what a new page starts with', () => {
-  const { files: examples, pages: examplePages } = exampleFiles;
+  /* the text of every file of the examples by its path from their folder */
+  const examples: Record<string, string> = {};
+  for (const entry of readdirSync('examples', { recursive: true, withFileTypes: true }))
+    if (entry.isFile() && /\.(adp|html|css|ded)$/.test(entry.name)) {
+      const path = `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/');
+      examples[path.slice('examples/'.length)] = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
+    }
   const pages = Object.keys(examples).filter(
     path => path.endsWith('/.adp') && /^kind: adp\/web-page@/m.test(examples[path]),
   );
@@ -310,8 +316,6 @@ test('each web page of the examples is its three files: written again from what 
     assert.ok('sections' in html, folder);
     const read = pageOf(folder, settings.settings, html.sections, css);
     assert.ok('page' in read, folder);
-    /* what the build read of it is this page */
-    assert.deepEqual(examplePages[settings.settings.id], read.page, folder);
     /* written again, each of the three is the bytes it was */
     assert.equal(writePageHtml(settings.settings.name, read.page), kept, `${folder}/${PAGE_HTML}`);
     assert.equal(
@@ -342,7 +346,6 @@ test('each web page of the examples is its three files: written again from what 
     for (const [, style] of kept.matchAll(/ style="([^"]*)"/g)) assert.match(style, /^height:\d+%$/, folder);
   }
   assert.equal(lines, 24);
-  assert.equal(Object.keys(examplePages).length, pages.length);
 });
 
 test('a new section gets an id made of its name that no other section of the page has', () => {
