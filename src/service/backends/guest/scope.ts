@@ -144,12 +144,6 @@ export class ScopeGuestBackend extends GuestWire {
     if (!this.project.holds(id) || !this.forms.has(id)) throw new Refused('read-only', ONLY_DRAWN);
     if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
     this.project.touched(id);
-    /* a card is placed where the host will have it: on whole numbers, as the canvas that goes there says it */
-    const places = (request as { places?: { x?: number; y?: number }[] }).places;
-    for (const place of places ?? []) {
-      place.x = Math.round(place.x ?? 0);
-      place.y = Math.round(place.y ?? 0);
-    }
     const answer = await this.asked(method, request, options);
     this.port.changed(await this.project.canvasNow(id), label, id);
     return answer;
