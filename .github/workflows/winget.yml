@@ -1,0 +1,76 @@
+# Makes a release of Plicea installable with winget (Peter, 2026-12-08): writes the manifests of the release's Windows
+# installer (desktop/winget.mjs), checks them with winget where the runner has it, keeps them as an artifact, and
+# submits them to microsoft/winget-pkgs as a pull request from Peter's fork, through the secret WINGET_TOKEN (a classic
+# token of Peter's with the public_repo scope). Without that secret nothing is submitted, and the job only writes and
+# checks the manifests. A preview becomes a version of EtAlii.Plicea.Preview, a release one of EtAlii.Plicea.
+# release.yml calls it after each release; started by hand it takes the tag of a release made before.
+name: Winget
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      WINGET_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the release to submit, as v0.1.3-preview.6
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Write the manifests of the release's Windows installer
+        id: manifests
+        run: |
+          $version = $env:TAG -replace '^v', ''
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern "Plicea-$version-win-x64.exe" --dir installer
+          $folder = node desktop/winget.mjs $version "installer/Plicea-$version-win-x64.exe" winget
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem $folder | ForEach-Object { Write-Output "--- $($_.Name)"; Get-Content $_.FullName }
+          "folder=$folder" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Check them with winget
+        run: |
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest "${{ steps.manifests.outputs.folder }}"
+            exit $LASTEXITCODE
+          }
+          Write-Output "winget is not on this runner; wingetcreate checks the manifests when it submits them"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: winget-manifests
+          path: winget
+      - name: Submit them to microsoft/winget-pkgs
+        env:
+          # wingetcreate reads its token from here, so it is never on a command line or in the log
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) {
+            Write-Output "::notice::No WINGET_TOKEN secret: the manifests were written and checked, and not submitted"
+            exit 0
+          }
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          $folder = "${{ steps.manifests.outputs.folder }}"
+          $id = (Split-Path (Get-ChildItem $folder -Filter '*.installer.yaml').Name -LeafBase) -replace '\.installer$', ''
+          .\wingetcreate.exe submit --no-open --prtitle "New version: $id version ${{ steps.manifests.outputs.version }}" $folder
+          exit $LASTEXITCODE

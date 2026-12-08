@@ -138,6 +138,19 @@ jobs:
           else
             node test/desktop/smoke.mjs "${{ steps.files.outputs.app }}"
           fi
+      # the manifests winget.yml submits for a release, written for this installer and checked by winget where the
+      # runner has it, so a change that breaks them is seen before a release
+      - name: Write and check the winget manifests
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          $folder = node desktop/winget.mjs $env:VERSION (Get-Item desktop/out/Plicea-*.exe).FullName "$env:RUNNER_TEMP/winget"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest $folder
+            exit $LASTEXITCODE
+          }
+          Write-Output "winget is not on this runner"
       - uses: actions/upload-artifact@v7
         with:
           name: plicea-desktop-${{ matrix.os }}
