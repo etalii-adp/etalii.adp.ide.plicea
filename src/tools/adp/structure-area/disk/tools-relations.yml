@@ -1,57 +1,6 @@
-# What an area can be placed in, and what can be placed in it.
-# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+# What an area can be placed in. What can be placed in it is what names it here.
+# It names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
 tool: adp/structure-area
 parents:
   allowed:
     - adp/structure-solution
-children:
-  # a file is in the folder without being added as an element
-  allowed:
-    - adp/structure-group
-    - adp/structure-link
-    - adp/data-source
-    - adp/data-pipeline
-    - adp/data-schema
-    - adp/data-ontology
-    - adp/data-vocabulary
-    - adp/data-knowledge-graph
-    - adp/data-geojson
-    - adp/analysis-map
-    - adp/ai-model
-    - adp/ai-prompt
-    - adp/ai-agent
-    - adp/ai-evaluation-set
-    - adp/analysis-view
-    - adp/analysis-notebook
-    - adp/web-page
-    - adp/web-theme
-    - adp/component-web
-    - adp/component-tscript
-    - adp/application-console-csharp
-    - adp/application-project-python
-    - adp/deployment-release
-    - adp/deployment-environment
-    - adp/quality-test-suite
-    - adp/quality-procedure
-    - adp/knowledge-mind-map
-    - adp/knowledge-timeline
-    - adp/knowledge-dependency-graph
-    - adp/knowledge-base
-    - adp/knowledge-designer
-    - adp/knowledge-scribbles
-    - adp/knowledge-technology-radar
-    - adp/knowledge-hype-cycle-graph
-    - adp/knowledge-wardley-map
-    - adp/knowledge-causal-loop
-    - adp/knowledge-requirements
-    - adp/document-markdown
-    - adp/document-html
-    - adp/analysis-query
-    - adp/application-web
-    - adp/application-mobile
-    - adp/application-service
-    - adp/application-project
-    - adp/platform-data-store
-    - adp/platform-channel
-    - adp/platform-service
-    - adp/structure-file

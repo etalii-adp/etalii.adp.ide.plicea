@@ -11,6 +11,7 @@ export const kind = {
   tool: 'kgraph',
   word: 'Designer',
   takes: ['graphview', 'graphquery'],
+  shownFromText: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

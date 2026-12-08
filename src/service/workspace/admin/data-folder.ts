@@ -23,6 +23,7 @@ import { SETTINGS_FILE, slug } from '../../../storage/rules';
 import { changing, runGit } from '../../../git/program/run';
 import { versionOf } from '../text';
 import { writeWhole, type Step } from '../write';
+import { toolOf } from '../../../tools/kind';
 
 const VERSION = '0.0.1';
 const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;
@@ -50,7 +51,7 @@ export const administratorEmail = (name: string): string => `${slug(name) || 'ad
    repositories are added, deleted and moved by the calls of the portal, each leaving its folder where it is. */
 const IN_WORKSPACE = new Set([USERS_FOLDER, 'former']);
 export const DATA_PROJECT = {
-  rootKind: PORTAL_KIND.replace(/@.*$/, ''),
+  rootKind: toolOf(PORTAL_KIND),
   closed: (path: string, folder: boolean): boolean => {
     const names = path.split('/').filter(Boolean);
     return IN_WORKSPACE.has(names[0]) && (names.length > 4 || (folder && names.length === 4));

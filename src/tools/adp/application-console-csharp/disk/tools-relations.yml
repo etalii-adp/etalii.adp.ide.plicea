@@ -1,14 +1,7 @@
-# What a C# console application can be placed in, and what can be placed in it.
-# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+# What a C# console application can be placed in. What can be placed in it is what names it here.
+# It names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
 tool: adp/application-console-csharp
 parents:
   allowed:
     - adp/structure-area
     - adp/structure-group
-children:
-  # a file is in the folder without being added as an element
-  allowed:
-    - adp/structure-group
-    - adp/structure-link
-    - adp/source-csharp
-    - adp/structure-file

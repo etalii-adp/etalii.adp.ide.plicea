@@ -30,6 +30,7 @@ export const kindOf = ({
   takes = [],
   files,
   text,
+  run,
 }: ToolKind): KindInit => ({
   name,
   type: typeOf(called),
@@ -43,6 +44,7 @@ export const kindOf = ({
   storedInside: stored === '@',
   files: !!files,
   text: !!text,
+  runs: !!run,
 });
 
 export const KINDS: KindInit[] = TOOLS.map(kindOf);
@@ -63,6 +65,20 @@ export const OPTIONS: Record<string, string[]> = {
 
 /* what a level takes when it does not say: the kinds that say they are taken everywhere */
 export const DEFAULT_ACCEPTS = TOOLS.filter(tool => tool.everywhere).map(tool => tool.name);
+
+/* the kinds a real workspace shows from the text of their file, read-only, until their tool reads and writes real
+   files: each says so itself */
+export const SHOWN_FROM_TEXT: ReadonlySet<string> = new Set(
+  TOOLS.filter(tool => tool.shownFromText).map(tool => tool.name),
+);
+
+/* the kinds a new item of which takes what its level takes */
+export const INHERITS: ReadonlySet<string> = new Set(TOOLS.filter(tool => tool.inherits).map(tool => tool.name));
+
+/* the kinds a run of which waits for its turn: what Run All Tests runs */
+export const QUEUED_RUNS: ReadonlySet<string> = new Set(
+  TOOLS.filter(tool => tool.run === 'queued').map(tool => tool.name),
+);
 
 /* the kind of the document a new project starts with, which says what the New Project wizard was told */
 export const BRIEF_KIND: string = TOOLS.find(tool => tool.brief)?.name ?? '';

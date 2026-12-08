@@ -20,7 +20,7 @@ const KINDS = adminCatalogue().kinds;
 const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
 const folderOf = (type: string): string => toolOf(type).slice('adp/'.length);
 type Side = { allowed?: string[]; disallowed?: string[] };
-type Relations = { tool: string; parents: Side; children: Side };
+type Relations = { tool: string; parents: Side };
 
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
 schemas.addSchema(JSON.parse(readFileSync('src/tools/adp/tools-settings-common-schema.json', 'utf8')));
@@ -105,9 +105,11 @@ test('what a kind takes is what the relations of the taken kind allow, on both s
   );
   for (const kind of KINDS) {
     const own = relations.get(kind.name)!;
+    /* what is placed in it is what names it as a parent: a relation is said once, by what is placed */
+    const children = KINDS.filter(other => relations.get(other.name)!.parents.allowed?.includes(toolOf(kind.type)));
     assert.deepEqual(
-      own.children.allowed,
-      kind.takes.map(name => toolOf(byName.get(name)!.type)),
+      children.map(other => toolOf(other.type)).sort(),
+      kind.takes.map(name => toolOf(byName.get(name)!.type)).sort(),
       `${kind.name}: what it takes`,
     );
     const parents = KINDS.filter(other => other.takes.includes(kind.name)).map(other => toolOf(other.type));

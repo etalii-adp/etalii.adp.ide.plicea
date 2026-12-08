@@ -70,8 +70,8 @@ import {
   type Node,
   type ProjectForm,
 } from './nodes';
+import { toolOf as typeOf } from '../../tools/kind';
 
-const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 /* how many characters of its hash a commit is named by */
 const SHORT = 7;
 /* how many files of a level are looked at at the same time when the whole project is read */

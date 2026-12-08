@@ -22,6 +22,8 @@ export interface KindInfo {
   readonly files?: boolean;
   /* the document its tool reads is the text of its file as it is */
   readonly text?: boolean;
+  /* an item of it can be started: the Run menu lists the items of such kinds */
+  readonly runs?: boolean;
 }
 
 /* modified, or added and not committed */

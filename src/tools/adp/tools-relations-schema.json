@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/tools-relations-schema.json",
   "title": "The relations of a tool",
-  "description": "A tools-relations.yml file: what an element of the tool can be placed in, and what can be placed in it.",
+  "description": "A tools-relations.yml file: what an element of the tool can be placed in. What can be placed in an element of a tool is what names that tool here, so a relation is said once, by what is placed.",
   "type": "object",
   "properties": {
     "tool": {
@@ -10,20 +10,16 @@
     },
     "parents": {
       "$ref": "#/$defs/side"
-    },
-    "children": {
-      "$ref": "#/$defs/side"
     }
   },
   "required": [
     "tool",
-    "parents",
-    "children"
+    "parents"
   ],
   "additionalProperties": false,
   "$defs": {
     "side": {
-      "description": "The tools of one side. It names either the only ones that are allowed, where an empty list allows none, or the ones that are not, where every other tool is allowed.",
+      "description": "The tools an element can be placed in. It names either the only ones that are allowed, where an empty list allows none, or the ones that are not, where every other tool is allowed.",
       "type": "object",
       "properties": {
         "allowed": {

@@ -6,8 +6,10 @@ import { DocumentSchema } from '../../../../storage/gen/adp/storage/v1/content_p
 import { ChangeState } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { ItemSchema, Solution, type Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import { insideFormOf } from '../../../../tools/service/insides';
+import { placedIn } from '../../../../tools/relations';
 import { gitHashOf, newShortGuid } from '../../../../storage/ids';
 import { ICON_COLOURS } from '../../../../storage/rules';
+import { INHERITS } from '../catalogue/kinds';
 import type { ProjectState, World } from './core';
 import { childrenSent, collapse, levelsTo, sent, tellSolution } from './open-levels';
 import {
@@ -118,13 +120,16 @@ export function serveSolution(world: World): void {
     if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${request.kind}.`);
     if (!parent.container) throw new Refused('invalid', `${parent.name} does not hold items.`);
     writable(state, parent);
+    /* what the tools say can be placed in one another holds whatever the level says it takes */
+    if (!placedIn(kindOf(world, parent).type, kind.type))
+      throw new Refused('invalid', `${inSentence(kind)} cannot be placed in ${inSentence(kindOf(world, parent))}.`);
     const siblings = childrenOf(state, parent);
     const base = 'New ' + inSentence(kind);
     let name = base;
     let i = 2;
     while (siblings.some(sibling => sibling.name === name)) name = base + ' ' + i++;
     const item = create(ItemSchema, { id: newShortGuid(), name, kind: kind.name, parentId: parent.id, fresh: true });
-    if (kind.name === 'group') {
+    if (INHERITS.has(kind.name)) {
       item.container = true;
       item.accepts = [...parent.accepts];
     }
@@ -224,6 +229,9 @@ export function serveSolution(world: World): void {
     const accepts = to.accepts.length ? to.accepts : world.catalogue.defaultAccepts;
     if (to !== from && !accepts.includes(item.kind))
       throw new Refused('invalid', `${to.name} does not take ${inSentence(kind)}.`);
+    /* a link is placed as a link, whatever it leads to, and the catalogue lets one in wherever a level takes it */
+    if (to !== from && !item.link && !placedIn(kindOf(world, to).type, kind.type))
+      throw new Refused('invalid', `${inSentence(kind)} cannot be placed in ${inSentence(kindOf(world, to))}.`);
     if (to !== from) nameable(state, create(ItemSchema, { id: item.id, parentId: to.id }), item.name);
     const others = to.children.filter(id => id !== item.id);
     const before = others.indexOf(request.beforeId);

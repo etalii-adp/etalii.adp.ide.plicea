@@ -27,6 +27,15 @@ export interface ToolKind {
   files?: boolean;
   /* true where the document its tool reads is the text of its file as it is, with nothing around it */
   text?: boolean;
+  /* true where, until its tool reads and writes real files, a real workspace shows an item of the kind with its tool
+     from the text of its file, read-only, and changes it as text alone */
+  shownFromText?: boolean;
+  /* true where a new item of the kind takes what the level it is added to takes, as a group does */
+  inherits?: boolean;
+  /* where an item of the kind can be started (the Run menu lists it): 'started' where a run of it starts at once, and
+     'queued' where it waits for its turn, as a suite of tests does; the kinds that are queued are what Run All Tests
+     runs */
+  run?: 'started' | 'queued';
   /* true where a level that says nothing of what it takes takes items of the kind */
   everywhere?: boolean;
   /* true for the one kind a new project's first document, which says what the New Project wizard was told, is of */
@@ -47,3 +56,7 @@ export interface ToolOffer {
   readonly item: string;
   readonly itemAbout: string;
 }
+
+/* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
+   Whatever asks what tool a type is of asks here, so a type is read in one way. */
+export const toolOf = (type: string): string => type.replace(/@.*$/, '');

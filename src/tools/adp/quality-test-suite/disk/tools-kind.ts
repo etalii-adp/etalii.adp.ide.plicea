@@ -10,6 +10,8 @@ export const kind = {
   stored: ['suite.yaml', 'cases.jsonl'],
   tool: 'check',
   word: 'Designer',
+  shownFromText: true,
+  run: 'queued',
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

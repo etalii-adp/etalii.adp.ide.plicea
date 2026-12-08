@@ -4,11 +4,12 @@
    tool. Nothing here reads a disk. */
 import { FOLDERS as ADP } from '../../tools/adp/tools-disk';
 import type { FolderForm } from '../../tools/disk';
+import { toolOf } from '../../tools/kind';
 
 const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = { ...ADP };
 
 /* the folder form of a kind, by its type with or without a version; none for a kind kept any other way */
 export function folderFormOf(type: string): FolderForm<unknown> | undefined {
-  const bare = type.replace(/@.*$/, '');
+  const bare = toolOf(type);
   return Object.hasOwn(FOLDERS, bare) ? FOLDERS[bare] : undefined;
 }

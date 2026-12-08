@@ -16,6 +16,7 @@
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
 import { readFile } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
+import { INHERITS } from '../backends/common/catalogue/kinds';
 import { starterOf } from '../backends/common/server/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../disk/errors';
 import { PLAIN_FILE } from '../disk/level';
@@ -34,12 +35,14 @@ import {
 import { readDocument, stampDocument } from '../disk/document';
 import { newShortGuid } from '../../storage/ids';
 import { ICON_COLOURS, inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
+import { placedIn } from '../../tools/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
 import { type DiskProject } from './project';
 import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
+import { toolOf as typeOf } from '../../tools/kind';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -58,7 +61,6 @@ export interface Sheet {
   settings: Settings;
 }
 
-const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 const onDisk = (entry: Entry): string => entry.folder ?? entry.file ?? '';
 const invalid = (why: string): Refused => new Refused('invalid', why);
 
@@ -211,6 +213,10 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
   levelOf(disk, parent);
   if ([SOLUTION, LINK, PLAIN_FILE].includes(typeOf(kind.type)))
     throw invalid(`${parent.found.name} does not take ${inSentence(kind.label)}.`);
+  /* what the tools say can be placed in one another holds whatever the level says it takes */
+  const holder = disk.kind(parent);
+  if (holder && !placedIn(holder.type, kind.type))
+    throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);
   const sheet = await sheetOf(disk, parent);
   const siblings = await disk.children(parent);
   const base = 'New ' + inSentence(kind.label);
@@ -237,7 +243,7 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
       ...started.keys,
     };
     /* a group takes what its level takes, and a kind that names what it takes says so in its own .adp */
-    if (kind.name === 'group' && sheet.settings.accepts) own.accepts = [...sheet.settings.accepts];
+    if (INHERITS.has(kind.name) && sheet.settings.accepts) own.accepts = [...sheet.settings.accepts];
     else if (kind.takes.length)
       own.accepts = kind.takes.flatMap(taken => disk.kindNamed(taken)?.type ?? []).map(typeOf);
     steps.push({ do: 'folder', path });
@@ -384,6 +390,10 @@ export async function move(
   const kind = disk.kind(node);
   if (!disk.takes(to).includes(typeOf(kind?.type ?? found.kind)))
     throw invalid(`${to.found.name} does not take ${kind ? inSentence(kind.label) : 'an item of this kind'}.`);
+  /* and what is placed is what the element is: a link, where it is one, whatever it leads to */
+  const holder = disk.kind(to);
+  if (kind && holder && !placedIn(holder.type, disk.isLink(node) ? LINK : kind.type))
+    throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);
   await nameFree(disk, to, found.name);
   const names = await disk.names(to.path);
   const disked = refusedIn(found.disk, names) ? newDiskName(found.name, suffixOf(disk, node), names) : found.disk;

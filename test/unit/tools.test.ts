@@ -20,9 +20,11 @@ import { kindOf } from '../../src/service/backends/common/server/project';
 import { empty } from '../../src/service/backends/empty/seed';
 import { readSettings, writeSettings, type Settings } from '../../src/service/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
+import { CHILDREN, PARENTS } from '../../src/tools/adp/tools-relations';
 import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import type { ToolKind } from '../../src/tools/kind';
+import { placedIn } from '../../src/tools/relations';
 import { pageOn } from './support';
 
 /* the folder of the set, which has the folders of its tools */
@@ -42,7 +44,7 @@ const FILE = 'adp/structure-file';
 type Json = Record<string, any>;
 type Kind = (typeof KINDS)[number];
 type Side = { allowed?: string[]; disallowed?: string[] };
-type Relations = { tool: string; parents: Side; children: Side };
+type Relations = { tool: string; parents: Side };
 
 const json = (path: string): Json => JSON.parse(readFileSync(`${BACK}/${path}`, 'utf8'));
 /* a tool is a kind by its type without the version, and its folder is named as what follows adp/ */
@@ -245,6 +247,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-kinds.ts',
     'tools-reads.ts',
     RELATIONS,
+    'tools-relations.ts',
     ALL,
     COMMON,
     'tools-starters.ts',
@@ -697,22 +700,27 @@ test('what is written for a folder on disk is what the schema of its kind allows
   );
 });
 
-test('the relations name the tool of their folder, and what one allows as a child allows it as a parent', () => {
+test('the relations name the tool of their folder, and a relation is said once: by what is placed', () => {
   const check = checkOf(RELATIONS);
   for (const [tool, own] of relations) {
     assert.ok(check(own), `${tool}: ${said(check)}`);
     assert.equal(own.tool, tool);
   }
-  for (const [parent, of] of relations)
-    for (const [child, own] of relations)
-      assert.equal(
-        lets(of.children, child),
-        lets(own.parents, parent),
-        `${parent} and ${child} do not say the same of ${child} in ${parent}`,
-      );
-  /* a side that could not say one thing less is not there to be read: nothing is all but nothing */
-  const refused = { tool: FILE, parents: { allowed: [], disallowed: [] }, children: {} };
-  assert.ok(!check(refused), 'a side with both lists, and one with none, are allowed');
+  /* what is written from them (tools.mjs) and asked when an element is added or moved says the same, both ways */
+  for (const parent of TOOLS)
+    for (const child of TOOLS) {
+      const allowed = lets(relations.get(child)!.parents, parent);
+      assert.equal(PARENTS[child].includes(parent), allowed, `${child} in ${parent}, as its parents are written`);
+      assert.equal(CHILDREN[parent].includes(child), allowed, `${child} in ${parent}, as its children are written`);
+      assert.equal(placedIn(parent + '@0.0.1', child), allowed, `${child} in ${parent}, as it is asked`);
+    }
+  /* a tool that is not of the catalogue is held to nothing */
+  assert.ok(placedIn('other/thing', FILE) && placedIn(FILE, 'other/thing'));
+  /* a side that could not say one thing less is not there to be read: nothing is all but nothing; and the side of
+     what is placed in a tool is not said a second time */
+  assert.ok(!check({ tool: FILE, parents: { allowed: [], disallowed: [] } }), 'a side with both lists is allowed');
+  assert.ok(!check({ tool: FILE, parents: {} }), 'a side with no list is allowed');
+  assert.ok(!check({ tool: FILE, parents: { allowed: [] }, children: { allowed: [] } }), 'children are allowed');
 });
 
 test('the relations allow what the catalogue, the example and the recipes of the wizard put in one another', () => {
@@ -743,7 +751,7 @@ test('the relations allow what the catalogue, the example and the recipes of the
   assert.ok(pairs.size > 80, 'fewer pairs were found than there are');
   for (const [key, from] of pairs) {
     const [parent, child] = key.split(' > ');
-    assert.ok(lets(relations.get(parent)!.children, child), `${key} is not allowed, and ${from} has it`);
+    assert.ok(placedIn(parent, child), `${key} is not allowed, and ${from} has it`);
   }
 });
 
@@ -751,8 +759,7 @@ test('what the settings of a level may say it takes is what its relations allow 
   for (const kind of KINDS) {
     const tool = toolOf(kind);
     const schema = settings.get(tool)!;
-    const children = relations.get(tool)!.children;
-    const elements = TOOLS.filter(one => one !== FILE && lets(children, one));
+    const elements = TOOLS.filter(one => one !== FILE && placedIn(tool, one));
     const items = schema.properties.accepts?.items;
     if (!items) {
       /* it holds no elements: at most the files of its folder */
@@ -768,4 +775,48 @@ test('what the settings of a level may say it takes is what its relations allow 
     assert.ok(check(file), `${tool}: ${said(check)}`);
     if (other) assert.ok(!check({ ...file, accepts: [other] }), `${tool} may say it takes ${other}`);
   }
+});
+
+test('what is shared by the tools names no kind: what a kind does differently, its tool declares', () => {
+  /* the names of the kinds that are words of their own; one of these in quotes is not taken for a kind */
+  const WORDS_OF_THEIR_OWN = new Set([
+    ...['agent', 'area', 'code', 'component', 'csharp', 'doc', 'entity', 'environment', 'file', 'group', 'link'],
+    ...['page', 'python', 'release', 'service', 'solution', 'source', 'theme', 'typescript'],
+  ]);
+  /* what a new project is made of names kinds as its content does: the recipes of the New Project wizard and how they
+     are laid out, the showcase's example and the empty project */
+  const CONTENT = [
+    'src/service/backends/common/catalogue/wizard.ts',
+    'src/service/backends/common/server/wizard-plan.ts',
+    'src/service/backends/_example/',
+    'src/service/backends/empty/',
+    'src/client/wizard/',
+  ];
+  const names = new Set(KINDS.map(kind => kind.name!));
+  const shared: string[] = [];
+  const walk = (folder: string): void => {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const path = `${folder}/${entry.name}`;
+      /* the folder of one tool is its own: src/tools/<set>/<tool>/, and what is written from the contract */
+      if (/^src\/tools\/[^/]+\/[^/]+$/.test(path) && !/^src\/tools\/(client|service)$/.test(folder)) {
+        if (entry.isDirectory() && !SIDES.includes(entry.name)) continue;
+      }
+      if (entry.isDirectory()) {
+        if (entry.name !== 'gen') walk(path);
+      } else if (/\.tsx?$/.test(entry.name) && !CONTENT.some(one => path.startsWith(one))) shared.push(path);
+    }
+  };
+  walk('src');
+  assert.ok(shared.length > 300, 'fewer files were read than there are');
+  const found: string[] = [];
+  for (const path of shared) {
+    const text = readFileSync(path, 'utf8');
+    /* a kind that is asked whether it is one by its name, whatever the name */
+    for (const match of text.matchAll(/\bkind(?:\.name)?\s*[!=]==\s*'([a-z-]+)'/g))
+      if (names.has(match[1])) found.push(`${path} asks whether a kind is ${match[1]}`);
+    /* and a name no other thing has, wherever it is */
+    for (const match of text.matchAll(/'([a-z-]+)'/g))
+      if (names.has(match[1]) && !WORDS_OF_THEIR_OWN.has(match[1])) found.push(`${path} names ${match[1]}`);
+  }
+  assert.deepEqual(found, []);
 });

@@ -10,6 +10,8 @@ export const kind = {
   stored: ['pipeline.did', 'stages.yaml'],
   tool: 'flow',
   word: 'Diagram',
+  shownFromText: true,
+  run: 'started',
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

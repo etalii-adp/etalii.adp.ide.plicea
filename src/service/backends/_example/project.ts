@@ -16,6 +16,7 @@ import { catalogue } from '../common/catalogue';
 import { heldIn } from './kept';
 import { insideFormOf } from '../../../tools/service/insides';
 import { at } from './start';
+import { toolOf as typeOf } from '../../../tools/kind';
 
 type ItemInit = MessageInitShape<typeof ItemSchema>;
 type LevelInit = MessageInitShape<typeof LevelSchema>;
@@ -62,7 +63,6 @@ interface Read {
   byType: Map<string, Kind>;
   taken: string[];
 }
-const typeOf = (type: string): string => type.replace(/@.*$/, '');
 const kindIn = (of: Read, type: string, where: string): Kind => {
   const kind = of.byType.get(typeOf(type));
   if (!kind) throw new Error(`${where}: no kind is called ${type}`);
