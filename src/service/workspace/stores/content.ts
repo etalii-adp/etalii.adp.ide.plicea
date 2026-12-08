@@ -12,6 +12,7 @@ import { folderOf } from '../../common/project';
 import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../disk/errors';
 import type { FolderForm } from '../../../tools/disk';
 import { folderReaderOf } from '../../../tools/readers';
+import { insideFormOf } from '../../../tools/service/insides';
 import { readSettings, writeSettings, type Settings } from '../../disk/settings';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { inSentence, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
@@ -43,6 +44,11 @@ interface Answered {
 const LEADS_OUT = 'It is a link in the file system that leads out of the project, and is not read.';
 /* why a web page is not written: its tool shows it here, and what changes it is its files as text (spec 099, FR-007) */
 /* what an element kept as the files of its folder says: it is shown, and not changed */
+/* Whether a kind's tool shows here what its text holds and changes nothing. Where the files are examples each kind
+   keeps its own tool (parts.ownTools), but one whose document holds items of its own (an ontology model its entity
+   types): the program reads no item from inside a file, so its tool would show a model without them. */
+const fromText = (workspace: Workspace, kind: Kind): boolean =>
+  SHOWN_FROM_TEXT.has(kind.name) && (!workspace.parts?.ownTools || !!insideFormOf(kind.type));
 const shownWords = (kind: Kind): string => `A ${inSentence(kind.label)} is shown here, and not changed.`;
 
 /* True where a file is read-only on disk: nobody may write it, as after `chmod a-w` and with the read-only mark of
@@ -328,7 +334,7 @@ export function serveContent(workspace: Workspace): void {
           ...(await folderAt(disk, node, kind, form, !!workspace.parts?.ownTools)),
         };
       /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
-      if (kind && SHOWN_FROM_TEXT.has(kind.name) && !workspace.parts?.ownTools)
+      if (kind && fromText(workspace, kind))
         return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
       return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)) };
     },
@@ -386,8 +392,7 @@ export function serveContent(workspace: Workspace): void {
     const { path, byTool } = writtenTo(project.disk, node);
     /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
     const kind = project.disk.kind(node);
-    if (kind && SHOWN_FROM_TEXT.has(kind.name) && !request.typed && !workspace.parts?.ownTools)
-      throw new Refused('read-only', SHOWN_WORDS);
+    if (kind && fromText(workspace, kind) && !request.typed) throw new Refused('read-only', SHOWN_WORDS);
     return inTurn(project, () =>
       save(
         workspace,
