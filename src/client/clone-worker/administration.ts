@@ -8,7 +8,7 @@ import { StartCode, type Clock } from '../../service/workspace/accounts';
 import { makeAdmin, type AdminPortal } from '../../service/workspace/admin/service';
 import { makeWorkspace } from '../../service/workspace/service';
 import { SetUp } from '../../service/workspace/admin/setup';
-import { runGit } from '../../service/workspace/git/run';
+import { runGit } from '../../git/program/run';
 import { newShortGuid } from '../../storage/ids';
 import type { ShowcaseSettings } from './showcase';
 

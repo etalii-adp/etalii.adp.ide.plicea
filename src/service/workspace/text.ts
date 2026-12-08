@@ -3,6 +3,7 @@
    it is why. A document that is an .adp of its own is read by its tool, and is read up to 16 MB. A file's version is
    the SHA-256 of its bytes: it is another whenever the content is. */
 import { createHash } from 'node:crypto';
+import { linesWere } from '../../git/diff/lines';
 import { isAdpDocument } from '../../storage/rules';
 
 /* the most that is opened as text */
@@ -119,73 +120,6 @@ function mostOf(endings: readonly string[]): string {
 }
 /* how many lines are compared before two texts are taken to differ too much to say which line was which */
 const FARTHEST = 2000;
-/* For each line of the new text, the line of the old text it is: the same line where it was not edited, and the line
-   it stands in the place of where it was. Lines that are the same are found by the shortest way from the one text to
-   the other (Myers); nothing where a line is new. */
-function wasOf(old: readonly string[], now: readonly string[]): (number | undefined)[] {
-  const was: (number | undefined)[] = new Array(now.length).fill(undefined);
-  let start = 0;
-  while (start < old.length && start < now.length && old[start] === now[start]) was[start] = start++;
-  let endOld = old.length;
-  let endNow = now.length;
-  while (endOld > start && endNow > start && old[endOld - 1] === now[endNow - 1]) was[--endNow] = --endOld;
-  const [n, m] = [endOld - start, endNow - start];
-  /* a line of each text in turn, where one stands in the place of the other */
-  const beside = (fromOld: number, toOld: number, fromNow: number, toNow: number): void => {
-    for (let at = 0; fromOld + at < toOld && fromNow + at < toNow; at++) was[fromNow + at] = fromOld + at;
-  };
-  if (!n || !m) return was;
-  const limit = Math.min(n + m, FARTHEST);
-  const offset = limit + 1;
-  const trace: Int32Array[] = [];
-  let furthest = new Int32Array(2 * limit + 3);
-  let reached = -1;
-  search: for (let d = 0; d <= limit; d++) {
-    trace.push(furthest.slice());
-    for (let k = -d; k <= d; k += 2) {
-      let x =
-        k === -d || (k !== d && furthest[offset + k - 1] < furthest[offset + k + 1])
-          ? furthest[offset + k + 1]
-          : furthest[offset + k - 1] + 1;
-      let y = x - k;
-      while (x < n && y < m && old[start + x] === now[start + y]) {
-        x++;
-        y++;
-      }
-      furthest[offset + k] = x;
-      if (x >= n && y >= m) {
-        reached = d;
-        break search;
-      }
-    }
-  }
-  if (reached < 0) {
-    /* too much differs: each line is taken for the one at its place */
-    beside(start, endOld, start, endNow);
-    return was;
-  }
-  /* back along the way that was found: the lines that are the same, and between them the ones that changed */
-  let [x, y] = [n, m];
-  let [gapOld, gapNow] = [n, m];
-  for (let d = reached; d >= 0; d--) {
-    const before = trace[d];
-    const k = x - y;
-    const previous =
-      d === 0 ? 0 : k === -d || (k !== d && before[offset + k - 1] < before[offset + k + 1]) ? k + 1 : k - 1;
-    const fromX = d === 0 ? 0 : before[offset + previous];
-    const fromY = d === 0 ? 0 : fromX - previous;
-    /* the end of this step is a run of lines that are the same */
-    const [midX, midY] = d === 0 ? [0, 0] : previous === k + 1 ? [fromX, fromY + 1] : [fromX + 1, fromY];
-    if (x > midX) {
-      beside(start + x, start + gapOld, start + y, start + gapNow);
-      for (let at = 0; at < x - midX; at++) was[start + midY + at] = start + midX + at;
-      [gapOld, gapNow] = [midX, midY];
-    }
-    [x, y] = [fromX, fromY];
-  }
-  beside(start, start + gapOld, start, start + gapNow);
-  return was;
-}
 function encoded(written: string, encoding: Encoding, mark: boolean): Uint8Array {
   const bytes =
     encoding === 'utf-8'
@@ -209,7 +143,7 @@ export function saved(bytes: Uint8Array, written: string, path?: string): Uint8A
   const most = mostOf(old.endings);
   /* where every line ends the same, no line has to be found again */
   const mixed = old.endings.some(ending => ending && ending !== most);
-  const from = mixed ? wasOf(old.lines, now.lines) : [];
+  const from = mixed ? linesWere(old.lines, now.lines, FARTHEST) : [];
   const text = now.lines
     .map((line, at) => line + (now.endings[at] ? (from[at] !== undefined && old.endings[from[at]]) || most : ''))
     .join('');

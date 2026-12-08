@@ -13,8 +13,8 @@
    program would do with git; only the clone and the fetch by a commit's id are isomorphic-git's calls of their own. */
 import { ignored } from '../../log';
 import git from 'isomorphic-git';
-import type { GitRow, GitRunner } from '../../service/workspace/git/run';
-import type { RunnerFs, RunnerSettings } from './runner';
+import type { GitRow, GitRunner } from '../../git/program/run';
+import type { RunnerFs, RunnerSettings } from '../../git/browser/runner';
 
 /** The visitor's branch (data-model.md). */
 export const BRANCH = 'showcase';

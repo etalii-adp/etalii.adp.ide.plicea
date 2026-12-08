@@ -26,7 +26,13 @@ const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|client\/[\w-]+)(\.ts)?$/
 /* what is behind the storage, the service: the backends, the form of a project on disk, the tools' files of the
    service and the program */
 const service = 'src/service/';
-const behind = file => file.startsWith(storage) || file.startsWith(service) || isBackendTool(file);
+/* git, in every way Plicea has it (src/git/): the program's git on a computer (program/), the Git store over it
+   (stores/), the same rows answered in a browser (browser/), the repository the example data draws (simulated/), and
+   the differences and merges of texts all of them and the pages share (diff/), which holds nothing of where it runs */
+const git = 'src/git/';
+const gitDiff = git + 'diff/';
+const behind = file =>
+  file.startsWith(storage) || file.startsWith(service) || file.startsWith(git) || isBackendTool(file);
 const example = 'src/service/backends/_example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
@@ -159,7 +165,11 @@ const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s
    imports what the pages are made of; a page imports nothing of it, so that no page holds what reads a disk or keeps
    an account (research R15). The program itself is no page, so what holds a page is not asked of it. */
 const program = 'src/service/workspace';
-const isProgram = file => file.startsWith(program + '/');
+/* the program's git, its Git store, and the runner that answers git's rows in the worker of a clone are the program's
+   too */
+const PROGRAM_GIT = [git + 'program', git + 'stores', git + 'browser'];
+const programs = [program, ...PROGRAM_GIT];
+const isProgram = file => programs.some(folder => file === folder || file.startsWith(folder + '/'));
 
 /* The administration portal is drawn by what the user portal is drawn by (spec 101, SC-008): what both use is in a
    common folder, and the portal's own folder holds what is its own. So nothing there imports from a page of the user
@@ -230,11 +240,7 @@ export function findingsIn(file, source, names) {
   for (const m of text.matchAll(IMPORTED)) {
     const named = m[1] ?? m[2];
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
-    if (
-      !file.startsWith(CLONE_WORKER) &&
-      !isProgram(file) &&
-      (reached === program || reached.startsWith(program + '/'))
-    )
+    if (!file.startsWith(CLONE_WORKER) && !isProgram(file) && isProgram(reached))
       found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}, which is the program's; no page holds it`);
     if (file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page)))
       found.push(
@@ -263,11 +269,11 @@ export function findingsIn(file, source, names) {
         `${file}:${lineOf(text, m.index)}: the relay imports ${named}; it is deployed on its own and holds nothing of Plicea's`,
       );
     if (
-      file.startsWith(CLONE_WORKER) &&
+      (file.startsWith(CLONE_WORKER) || file.startsWith(git)) &&
       (reached.startsWith('src/client/common/ide/') || (inToolFolder(reached) && !isBackendTool(reached)))
     )
       found.push(
-        `${file}:${lineOf(text, m.index)}: the worker of a clone imports ${named}; it runs the program's service, not the IDE's window`,
+        `${file}:${lineOf(text, m.index)}: ${file.startsWith(git) ? 'git' : 'the worker of a clone'} imports ${named}; it runs the program's service, not the IDE's window`,
       );
     /* the worker of a clone is the program, which reads the web pages of its folders as on a computer */
     if (
@@ -289,7 +295,12 @@ export function findingsIn(file, source, names) {
         found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);
     for (const m of text.matchAll(/from\s+'(\.[^']*)'/g)) {
       const reached = posix.join(posix.dirname(file), m[1]).replace(/\.tsx?$/, '');
-      if (!reached.startsWith(storage.slice(0, -1)) && !reached.startsWith(service) && !isBackendTool(reached))
+      if (
+        !reached.startsWith(storage.slice(0, -1)) &&
+        !reached.startsWith(service) &&
+        !(reached.startsWith(git) && !reached.startsWith(gitDiff)) &&
+        !isBackendTool(reached)
+      )
         continue;
       const named = reached.slice(src.length + 1);
       if (

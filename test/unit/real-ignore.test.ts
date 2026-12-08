@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Git, type GitSnapshot } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
-import { added, ignoredIn, lineOf, parseIgnored, removed } from '../../src/service/workspace/git/ignore';
+import { added, ignoredIn, lineOf, parseIgnored, removed } from '../../src/git/program/ignore';
 import { write } from './on-disk';
 import { account } from './program';
 import { refused } from './support';

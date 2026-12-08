@@ -18,8 +18,8 @@ import { isAbsolute, join, resolve, sep } from 'node:path';
 import { Refused } from '../../storage/backend';
 import type { KeptLink } from '../disk/settings';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { changing, GitRefused, runGit } from './git/run';
-import { parseRefs, type RefRead } from './git/status';
+import { changing, GitRefused, runGit } from '../../git/program/run';
+import { parseRefs, type RefRead } from '../../git/program/status';
 import { localPathOf } from './where';
 
 /* the repository a link's own file is in, as a link names it */

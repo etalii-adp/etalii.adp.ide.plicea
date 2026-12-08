@@ -5,10 +5,10 @@
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
 import http from 'isomorphic-git/http/web';
-import { useCredentials, useGitRunner } from '../../service/workspace/git/run';
-import { browserTokens, Credentials } from './credentials';
+import { useCredentials, useGitRunner } from '../../git/program/run';
+import { browserTokens, Credentials } from '../../git/browser/credentials';
 import { browserFs } from './fs';
-import { browserRunner } from './runner';
+import { browserRunner } from '../../git/browser/runner';
 import { VISITOR } from './published';
 import { showcase } from './showcase';
 import { useFs, written } from './shims/current';

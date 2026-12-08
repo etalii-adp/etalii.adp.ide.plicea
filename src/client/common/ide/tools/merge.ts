@@ -15,7 +15,7 @@ import { state } from '../state';
 import { act, onConflicts, project } from '../storage';
 import { Conflicts, Merge, type ConflictRow, type MergeBlock, type MergeSide } from './merge.tsx';
 import type { Tool } from './shared';
-import * as three from './three-way';
+import * as three from '../../../../git/diff/three-way';
 
 /* what the repository is in the middle of, as a command names it */
 const NAMES: Record<string, string> = {

@@ -1,6 +1,6 @@
 /* What the plain text editor looks like: the text as highlighted lines. */
 import type { VNode } from 'preact';
-import type { DifferenceLine } from './difference';
+import type { DifferenceLine } from '../../../../git/diff/difference';
 import { SkeletonLines } from '../skeleton.tsx';
 
 /* The highlighted lines of a text. The highlighter (code.ts) marks a text up as the text of HTML, so the lines are

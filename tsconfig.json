@@ -19,5 +19,5 @@
     "jsxImportSource": "preact"
   },
   "include": ["src"],
-  "exclude": ["src/client/clone-worker", "src/service/workspace", "src/tools/*/*/tests"]
+  "exclude": ["src/client/clone-worker", "src/service/workspace", "src/tools/*/*/tests", "src/git/program", "src/git/stores", "src/git/browser"]
 }

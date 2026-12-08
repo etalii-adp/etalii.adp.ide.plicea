@@ -11,7 +11,7 @@ import { methodName } from '../../storage/backend';
 import { Catalogue } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { realCatalogue } from './stores/catalogue';
 import { serveContent } from './stores/content';
-import { serveGit } from './stores/git';
+import { serveGit } from '../../git/stores';
 import { serveHistory } from './stores/history';
 import { OpenProjects } from './stores/opened';
 import { serveLevels } from './stores/levels';
