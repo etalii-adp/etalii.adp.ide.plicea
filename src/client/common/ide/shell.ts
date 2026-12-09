@@ -19,7 +19,7 @@ import { renderProblems } from './problems';
 import { mountProps, renderProps, showArrivedInProps } from './properties';
 import { paints, paintsArrived, repaint, repaintArrived, repaintForeign } from './repaint';
 import { bindState, keep, settle, state, update } from './state';
-import { part, readsStore, storeChanged } from './parts';
+import { part, readsStore } from './parts';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
 import { provideToolHost } from './tool-host';
@@ -105,8 +105,8 @@ export async function startShell(): Promise<boolean> {
   if (!state.tabs.length) state.tabs = [ROOT];
 
   layout();
-  /* what a store took, the page's own change as well, draws the parts that read it */
-  storage.onApplied(storeChanged);
+  /* What a store took is drawn by the calls of repaint until they are taken away (T051); a part reads the stores it
+     shows already, so that the store's change draws it then: storage.onApplied(storeChanged). */
   /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
   part('explorer', () => {
     readsStore('Solution', 'Git', 'Levels');
