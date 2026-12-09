@@ -261,6 +261,65 @@ test('a picture a document shows is read where it is a picture of the project, a
   workspace.opened.close();
 });
 
+test('Save As lists the files under a folder and reads each as its bytes, and nothing outside the project', async () => {
+  const outside = await tempFolder('outside-save-as');
+  await write(outside, { 'secret.md': SECRET });
+  const folder = join(await tempFolder('save-as'), 'shop');
+  await write(folder, FILES);
+  await symlink(join(outside, 'secret.md'), join(folder, 'docs', 'away.md'));
+  commit(folder);
+  const before = await moments(folder);
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  const list = (ownerId: string, path: string) =>
+    page.wire.call(Content.method.listFiles, { projectId, ownerId, path });
+  const bytes = async (ownerId: string, path: string) =>
+    (await page.wire.call(Content.method.readBytes, { projectId, ownerId, path })).bytes;
+
+  /* a level is a folder with every file under it, and not git's own or what leads out of the project */
+  const docs = await list('docs0000', '');
+  assert.equal(docs.folder, true);
+  assert.deepEqual(
+    docs.files.map(file => [file.path, Number(file.size)]),
+    [
+      ['.adp', Buffer.byteLength(FILES['docs/.adp'] as string)],
+      ['guide.md', 8],
+    ],
+  );
+  const root = await list('root0000', '');
+  assert.ok(root.files.some(file => file.path === 'assets/logo.png'));
+  assert.ok(root.files.some(file => file.path === 'docs/guide.md'));
+  assert.ok(!root.files.some(file => file.path.startsWith('.git/') || file.path === 'docs/away.md'));
+  /* a folder of files under an item, an element that is a file, and a file of the File System view */
+  assert.deepEqual(
+    (await list('root0000', 'assets')).files.map(file => file.path),
+    ['logo.png'],
+  );
+  const note = await list('note0000', '');
+  assert.equal(note.folder, false);
+  assert.equal(note.files.length, 0);
+  assert.equal((await list('root0000', 'readme.txt')).folder, false);
+  /* the bytes as they are on disk, of text and of what is not text alike */
+  assert.deepEqual([...(await bytes('note0000', ''))], [...Buffer.from('# Notes\n')]);
+  assert.deepEqual([...(await bytes('root0000', 'assets/logo.png'))], [...PICTURE]);
+  assert.deepEqual([...(await bytes('root0000', 'marked.md'))], [...(FILES['marked.md'] as Uint8Array)]);
+  assert.equal((await bytes('root0000', 'big.md')).length, text.LARGEST + 1);
+  /* what is refused, and why */
+  const why = async (run: Promise<unknown>): Promise<string> => (await refused(run)).code;
+  assert.equal(await why(bytes('root0000', '../../outside-save-as/secret.md')), 'outside');
+  assert.equal(await why(bytes('root0000', 'docs/away.md')), 'outside');
+  assert.equal(await why(list('root0000', '../..')), 'outside');
+  assert.equal(await why(bytes('root0000', 'docs')), 'invalid');
+  assert.equal(await why(bytes('note0000', 'more.md')), 'invalid');
+  assert.equal(await why(bytes('root0000', 'missing.md')), 'gone');
+
+  assert.deepEqual(await moments(folder), before);
+  page.wire.close();
+  workspace.opened.close();
+});
+
 test('a kind that is kept as the files of a folder answers the first of them, and each of them as a file', async () => {
   const { folder } = await cloneOfExample('atlas-platform');
   const { workspace } = await program({ watching: { watcher: SILENT } });

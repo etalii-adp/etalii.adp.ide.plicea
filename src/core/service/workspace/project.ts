@@ -510,6 +510,23 @@ export class DiskProject {
       return [];
     }
   }
+  /* Every file under a folder of the project at any depth, by its path from that folder, with its size: what Save As
+     in a browser saves of the folder. Git's own, what the project is closed to and what leads out of it are left
+     out, as they are of the File System view. */
+  async filesUnder(path: string): Promise<{ path: string; size: number }[]> {
+    const found: { path: string; size: number }[] = [];
+    await this.gather(path, '', found);
+    return found;
+  }
+  private async gather(folder: string, under: string, into: { path: string; size: number }[]): Promise<void> {
+    for (const entry of (await this.listed(folder)).sort((a, b) => byText(a.name, b.name))) {
+      if (entry.name === '.git' || entry.leadsOut) continue;
+      const at = join(folder, entry.name);
+      if (this.as.closed?.(at, entry.folder)) continue;
+      if (entry.folder) await this.gather(at, join(under, entry.name), into);
+      else into.push({ path: join(under, entry.name), size: (await this.about(at))?.size ?? 0 });
+    }
+  }
   /* every file under a folder that is no element, by its path from the level it is beside */
   private async loose(folder: string, under: string, into: string[]): Promise<void> {
     for (const entry of await this.listed(folder)) {
