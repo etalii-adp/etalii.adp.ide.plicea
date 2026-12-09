@@ -2,7 +2,7 @@
    node test/merge/two-clones.mjs [rounds] [--without-union] [--keep]
 
    It makes a repository and two clones of it in a temporary folder. In every round each clone changes the .adp of the
-   same folder through the writer of src/service/disk, commits, and one merges the other's commit with git. A round
+   same folder through the writer of src/disk, commits, and one merges the other's commit with git. A round
    is good when the merge ended without a conflict and the merged file reads as what both meant. The rounds go through
    the pairs of changes below, so ten rounds try each of them twice, each on what the round before left.
 
@@ -43,12 +43,12 @@ await build({
   stdin: {
     contents: [
       "import './test/unit/tools-given';",
-      "export * from './src/service/disk/settings';",
-      "export * from './src/service/disk/root-files';",
+      "export * from './src/disk/settings';",
+      "export * from './src/disk/root-files';",
       "export * from './src/tools/adp/knowledge-designer/disk/tools-disk';",
       "export { readScribbles, writeScribbles } from './src/tools/adp/knowledge-scribbles/disk/tools-disk';",
-      "export { readLevel } from './src/service/disk/level';",
-      "export { hasConflictMarkers } from './src/service/disk/errors';",
+      "export { readLevel } from './src/disk/level';",
+      "export { hasConflictMarkers } from './src/disk/errors';",
       "export { newShortGuid } from './src/storage/ids';",
     ].join('\n'),
     resolveDir: process.cwd(),

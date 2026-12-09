@@ -9,7 +9,7 @@ import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { flowsAfter } from '../../common/flows';
 import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../common/notes';
-import { settingsPath, userSettingsPath } from '../../disk/errors';
+import { settingsPath, userSettingsPath } from '../../../disk/errors';
 import {
   isFlow,
   isNote,
@@ -21,7 +21,7 @@ import {
   type NoteLine,
   type UserSettings,
   type View,
-} from '../../disk/settings';
+} from '../../../disk/settings';
 import { Levels, ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../../storage/ids';
 import { bytesAt, sheetOf, untouched, written, type Sheet } from '../hierarchy';

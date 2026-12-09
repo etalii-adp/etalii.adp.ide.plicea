@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import { Refused } from '../../storage/backend';
-import type { KeptLink } from '../disk/settings';
+import type { KeptLink } from '../../disk/settings';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { addTree, cloneBare, fetchAll, headCommit, refsOf, switchTreeTo } from '../../git/program/repository';
 import { changing, GitRefused } from '../../git/program/run';

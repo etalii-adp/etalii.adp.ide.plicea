@@ -1,7 +1,7 @@
 /* A whole project as its files (project-format.md): read from the text of every file in its root folder, and written
    as those texts again. It is for a project that is held whole, as an example is and as a new project is before it is
    on disk; a program on a real folder reads one level at a time with level.ts. Nothing here reads a disk. */
-import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
+import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
 import { duplicateIds, join, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
 import { kindsByEnding, readLevel, type KindOnDisk, type Listed } from './level';
 import {
@@ -14,7 +14,7 @@ import {
   type UserSettings,
 } from './settings';
 import { readDocument, stampDocument } from './document';
-import { toolOf as typeOf } from '../../tools/kind';
+import { toolOf as typeOf } from '../tools/kind';
 
 /* the text of every file of a project, by its path from the project's root with / between its parts */
 export type Files = ReadonlyMap<string, string>;

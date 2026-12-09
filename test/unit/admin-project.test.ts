@@ -21,7 +21,7 @@ import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../src/storage/ids';
-import { readSettings } from '../../src/service/disk/settings';
+import { readSettings } from '../../src/disk/settings';
 import { attachAdmin, makeAdmin } from '../../src/service/workspace/admin/service';
 import { SetUp } from '../../src/service/workspace/admin/setup';
 import { makeWorkspace } from '../../src/service/workspace/service';

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { catalogue } from '../../src/service/backends/common/catalogue';
 import { pictureType } from '../../src/storage';
-import { readProject, type Part } from '../../src/service/disk/project';
+import { readProject, type Part } from '../../src/disk/project';
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
 

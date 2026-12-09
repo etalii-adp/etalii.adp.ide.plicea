@@ -14,7 +14,7 @@ import {
 } from '@bufbuild/protobuf';
 import { Refused, type CallOptions } from '../../../storage/backend';
 import { ignored } from '../../../log';
-import type { DocumentIdentity } from '../../disk/identity';
+import type { DocumentIdentity } from '../../../disk/identity';
 import type { SharedForm } from '../../../storage/collaborate/forms';
 import type { Shared } from '../../../storage/collaborate/patch';
 import type { SharedItem } from '../../../storage/collaborate/protocol';

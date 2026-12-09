@@ -16,7 +16,7 @@ import type {
   TableSort,
   TableView,
 } from '../../../../storage/documents';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../service/disk/identity';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../disk/identity';
 import {
   fail,
   flag,
@@ -29,7 +29,7 @@ import {
   text,
   Unreadable,
   word,
-} from '../../../../service/disk/settings';
+} from '../../../../disk/settings';
 import type { DiskForm } from '../../../disk';
 import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../tools-document';
 

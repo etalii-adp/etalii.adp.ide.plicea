@@ -1,6 +1,6 @@
 /* Names on disk, as the form of a project has them (project-format.md, section 4): the name a new element gets, and the
    names a folder cannot hold. Nothing here reads a disk. */
-import { slug } from '../../storage/rules';
+import { slug } from '../storage/rules';
 
 /* the names Windows keeps for itself, with or without an ending */
 const RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;

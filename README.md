@@ -232,7 +232,7 @@ The cloud turns by itself, and a bar under the three buttons fills while a stage
 - Not a service: the storage contract and the wire are here, and no service that implements them is hosted. The program of `src/service/workspace/` runs on a person's own computer and answers only that computer.
 - Not an agent: the Agent tool window answers from what the storage knows of the project. No language model is asked.
 - Not a generator: the New Project wizard makes the hierarchy of a project, and writes none of its code.
-- Not specified as a whole: no feature under `specs/` describes the showcase. Real files and real git repositories are specified by [specs/096-hosted-real-files-git](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/hosted-real-files-git.spec.md), and built: the form of a project on disk ([project-format.md](project-format.md), `src/service/disk/`) and the program (`src/service/workspace/`).
+- Not specified as a whole: no feature under `specs/` describes the showcase. Real files and real git repositories are specified by [specs/096-hosted-real-files-git](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/hosted-real-files-git.spec.md), and built: the form of a project on disk ([project-format.md](project-format.md), `src/disk/`) and the program (`src/service/workspace/`).
 - Not self-contained offline: the fonts (Inter and JetBrains Mono) come from Google Fonts, and the pages fall back to system fonts without a connection.
 
 A real workspace is:

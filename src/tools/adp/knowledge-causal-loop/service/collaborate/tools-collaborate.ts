@@ -1,6 +1,6 @@
 /* How a causal loop diagram is shared by a collaboration (spec 102): its variables, links and loops, each an object of
    its own (tools-objects.ts). Nothing here reads a disk, draws, or knows a network. */
-import type { DocumentIdentity } from '../../../../../service/disk/identity';
+import type { DocumentIdentity } from '../../../../../disk/identity';
 import type { SharedForm } from '../../../../../storage/collaborate/forms';
 import type { Lines } from '../../../../../storage/collaborate/patch';
 import {

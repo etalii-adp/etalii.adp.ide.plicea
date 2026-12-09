@@ -9,7 +9,7 @@
    between what the two texts start and end with alike, as a person types in one place at a time; where the stretches
    do not overlap both are kept, and where they do, both are kept as well, the one the host held first first. No
    character either typed is lost. Nothing here knows a kind, draws, or knows a network. */
-import type { DocumentIdentity } from '../../service/disk/identity';
+import type { DocumentIdentity } from '../../disk/identity';
 import type { SharedForm } from './forms';
 import type { Lines, Shared } from './patch';
 

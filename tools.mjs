@@ -144,7 +144,7 @@ export const STARTERS: Record<string, (name: string) => unknown> = Object.fromEn
     'tools-disk.ts',
     `/* The forms on disk of the tools of ${set.called} (src/tools/disk.ts), each from the tool.ts of its tool: those that
    keep a document as an .adp of its own, and those that keep it as the files of a folder, by the type of their kind.
-   src/service/disk/document.ts and src/service/disk/folder.ts read them, with those of the other sets. */
+   src/disk/document.ts and src/disk/folder.ts read them, with those of the other sets. */
 import type { DiskForm, FolderForm } from '../disk';
 import { STATEMENTS } from './tools-statements';
 

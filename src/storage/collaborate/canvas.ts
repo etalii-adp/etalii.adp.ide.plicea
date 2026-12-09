@@ -2,7 +2,7 @@
    each card is, the arrows between the cards, and the notes on it, each an object of its own, so that two people who
    move two cards at once move two objects. A card is known by the id of its item, an arrow by the two it joins and a
    note by its own id. Nothing here reads a disk, draws, or knows a network. */
-import type { DocumentIdentity } from '../../service/disk/identity';
+import type { DocumentIdentity } from '../../disk/identity';
 import type { SharedForm } from './forms';
 import type { Lines, Shared } from './patch';
 

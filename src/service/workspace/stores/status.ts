@@ -5,7 +5,7 @@
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
-import type { DiskError, ErrorCode } from '../../disk/errors';
+import type { DiskError, ErrorCode } from '../../../disk/errors';
 import { ChangeState } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { RootRead } from '../../../git/program/status';

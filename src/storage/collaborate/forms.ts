@@ -3,7 +3,7 @@
    and the text a guest's page reads the document from. Each tool that is shared says how in the collaborate/ folder of
    its folder (src/tools/<set>/<tool>/service/collaborate/), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
-import type { DocumentIdentity } from '../../service/disk/identity';
+import type { DocumentIdentity } from '../../disk/identity';
 import { userTools } from '../../tools/set';
 import type { Lines, Shared } from './patch';
 

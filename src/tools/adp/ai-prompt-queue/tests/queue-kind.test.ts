@@ -3,7 +3,7 @@
    document, with nothing shared that knows of a queue. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { kindByEnding, type KindOnDisk } from '../../../../service/disk/level';
+import { kindByEnding, type KindOnDisk } from '../../../../disk/level';
 import { KINDS } from '../../../../service/backends/common/catalogue/kinds';
 
 const CATALOGUE = KINDS as unknown as KindOnDisk[];

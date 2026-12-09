@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { parse } from 'yaml';
 import { KINDS, OPTIONS, WORDS } from '../../src/service/backends/common/catalogue/kinds';
 import { RECIPES, AREAS } from '../../src/service/backends/common/catalogue/wizard';
-import { readSettings, writeSettings, type Settings } from '../../src/service/disk/settings';
+import { readSettings, writeSettings, type Settings } from '../../src/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
 import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';

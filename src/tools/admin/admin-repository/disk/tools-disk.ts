@@ -3,8 +3,8 @@
    workspace or the whole path of a clone outside the data folder, and when it was added. It holds no address of a
    remote: what git says of a repository is asked of git. Nothing here reads a disk. */
 import { parseDocument, type Node } from 'yaml';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../service/disk/identity';
-import { fail, once, pairsOf, quoted, text, Unreadable, word } from '../../../../service/disk/settings';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../disk/identity';
+import { fail, once, pairsOf, quoted, text, Unreadable, word } from '../../../../disk/settings';
 import type { DiskForm } from '../../../disk';
 
 export interface RepositoryDocument {

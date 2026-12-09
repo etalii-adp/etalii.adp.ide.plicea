@@ -7,8 +7,8 @@ import { test } from 'node:test';
 // @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../own-files.mjs';
 import { adminCatalogue } from '../../src/service/backends/common/catalogue/admin';
-import { readProject, writeProject, type Folder, type Part } from '../../src/service/disk/project';
-import { readSettings } from '../../src/service/disk/settings';
+import { readProject, writeProject, type Folder, type Part } from '../../src/disk/project';
+import { readSettings } from '../../src/disk/settings';
 import { ATTRIBUTES, IGNORED } from '../../src/service/workspace/admin/data-folder';
 
 const FOLDER = 'examples/administration/';

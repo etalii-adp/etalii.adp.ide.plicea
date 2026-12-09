@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import type { PageDocument } from '../../../../storage/documents';
 import { PAGE_CSS, PAGE_HTML, pageOf, sectionLinesOf, writePageHtml, type HtmlSection } from '../disk/tools-disk';
 import { readPageHtml } from '../disk/tools-html';
-import { readSettings, writeSettings, type SectionLine } from '../../../../service/disk/settings';
+import { readSettings, writeSettings, type SectionLine } from '../../../../disk/settings';
 import { sectionIdOf } from '../tools-document';
 import { starter } from '../disk/tools-starter';
 

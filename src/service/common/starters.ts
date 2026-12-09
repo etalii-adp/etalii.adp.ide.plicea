@@ -1,7 +1,7 @@
 /* What a new item starts with, by its kind: the small document its tool has for it (tools-starter.ts in the folder of
    the tool). A kind without one starts with nothing, and its tool says so itself. */
 import { userTools } from '../../tools/set';
-import { writeDocument, type AdpDocument } from '../disk/document';
+import { writeDocument, type AdpDocument } from '../../disk/document';
 import { SETTINGS_FILE } from '../../storage/rules';
 import { KINDS } from '../backends/common/catalogue/kinds';
 

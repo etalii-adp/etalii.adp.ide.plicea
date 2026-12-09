@@ -11,7 +11,7 @@ import { addressRefusal } from '../../../storage/remotes';
 import { projectWizard } from '../../backends/common/catalogue';
 import type { Call } from '../../common/core';
 import { projectName } from '../../common/wizard-plan';
-import { readSettings } from '../../disk/settings';
+import { readSettings } from '../../../disk/settings';
 import { Catalogue, type ProjectWizard } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import {
   Projects,

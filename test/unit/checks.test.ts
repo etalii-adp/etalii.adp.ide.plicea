@@ -60,42 +60,42 @@ test('a page imports the stores, what is kept in this browser and the making of 
 });
 
 test('the form of a project on disk imports its own modules, the rules, the ids and the reader of YAML, and nothing else', () => {
-  const file = 'src/service/disk/level.ts';
-  for (const open of ['./errors', './root-files', '../../storage/rules', '../../storage/ids', 'yaml'])
+  const file = 'src/disk/level.ts';
+  for (const open of ['./errors', './root-files', '../storage/rules', '../storage/ids', 'yaml'])
     assert.equal(find(file, `import { a } from '${open}';`).length, 0, open);
   assert.equal(find(file, "import type { Read } from './settings';").length, 0);
   /* the shape of a document that the form itself keeps is read as a type, on one line or on several, and as no more */
-  assert.equal(find(file, "import type { TableRow } from '../../storage/documents';").length, 0);
-  assert.equal(find(file, "import type {\n  TableRow,\n  TableView,\n} from '../../storage/documents';").length, 0);
-  assert.equal(find(file, "import { TableRow } from '../../storage/documents';").length, 1);
-  assert.equal(find(file, "import { type TableRow } from '../../storage/documents';").length, 1);
-  assert.equal(find(file, "import type { Item } from '../../storage/backend';").length, 1);
+  assert.equal(find(file, "import type { TableRow } from '../storage/documents';").length, 0);
+  assert.equal(find(file, "import type {\n  TableRow,\n  TableView,\n} from '../storage/documents';").length, 0);
+  assert.equal(find(file, "import { TableRow } from '../storage/documents';").length, 1);
+  assert.equal(find(file, "import { type TableRow } from '../storage/documents';").length, 1);
+  assert.equal(find(file, "import type { Item } from '../storage/backend';").length, 1);
   assert.match(
-    find(file, "import type { TableRow } from '../../storage/documents';\nimport { readFileSync } from 'node:fs';")[0],
-    /^src\/service\/disk\/level\.ts:2: .* imports node:fs/,
+    find(file, "import type { TableRow } from '../storage/documents';\nimport { readFileSync } from 'node:fs';")[0],
+    /^src\/disk\/level\.ts:2: .* imports node:fs/,
   );
   for (const shut of [
     'node:fs',
     'node:path',
     'fs',
-    '../common/project',
-    '../../storage/gen/adp/storage/v1/solution_pb',
-    '../../storage/stores/solution',
-    '../../client/ide/model',
-    '../../storage/local',
+    '../service/common/project',
+    '../storage/gen/adp/storage/v1/solution_pb',
+    '../storage/stores/solution',
+    '../client/ide/model',
+    '../storage/local',
     'preact',
     './deeper/module',
   ])
     assert.equal(find(file, `const a = 1;\nimport { a } from '${shut}';`).length, 1, shut);
   assert.match(
     find(file, "const a = 1;\nimport { readFileSync } from 'node:fs';")[0],
-    /^src\/service\/disk\/level\.ts:2: .* imports node:fs/,
+    /^src\/disk\/level\.ts:2: .* imports node:fs/,
   );
   assert.equal(find(file, "const fs = await import('node:fs');").length, 1, 'an import that is made when it runs');
   assert.equal(find(file, "import 'node:process';").length, 1, 'an import for what it does');
   /* the rule is of that folder alone */
   assert.equal(
-    find('src/service/backends/common/server/files.ts', "import { a } from '../../../disk/settings';").length,
+    find('src/service/backends/common/server/files.ts', "import { a } from '../../../../disk/settings';").length,
     0,
   );
 });
@@ -155,7 +155,7 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
   /* and whatever a page is built of does not import the module, as what it is, as a type or when it runs */
   for (const [file, named] of [
     [page, './tools-html'],
-    ['src/service/disk/project.ts', '../../tools/adp/web-page/disk/tools-html.ts'],
+    ['src/disk/project.ts', '../tools/adp/web-page/disk/tools-html.ts'],
     ['src/service/backends/common/server/files.ts', '../../../../tools/adp/web-page/disk/tools-html'],
     ['src/storage/stores/content.ts', '../../tools/adp/web-page/disk/tools-html'],
     ['src/tools/adp/web-page/client/tools-view.ts', '../disk/tools-html'],
@@ -210,7 +210,7 @@ test('only an entry point imports the gatherers of a tool set; the shared code r
 test('a tool provides the form of its documents in the disk folder of its backend folder, which is of the form', () => {
   const form = 'src/tools/adp/knowledge-scribbles/disk/tools-disk.ts';
   /* it imports the modules of the form, the contract it implements and the shapes of the documents */
-  assert.equal(find(form, "import { identityOf } from '../../../../service/disk/identity';").length, 0);
+  assert.equal(find(form, "import { identityOf } from '../../../../disk/identity';").length, 0);
   assert.equal(find(form, "import type { DiskForm } from '../../../disk';").length, 0);
   assert.equal(find(form, "import type { ScribblesDocument } from '../../../../storage/documents';").length, 0);
   assert.equal(find(form, "import { parseDocument } from 'yaml';").length, 0);
@@ -740,5 +740,27 @@ test('a generic designer is what every tool and the page may build from, and it 
       "import { highlight } from '../../../../tools/designers/code/highlight';",
     ),
     [],
+  );
+});
+
+test('the form of a project on disk is read by the storage, the program and the tools, and knows none of them', () => {
+  const page = /the form of a project on disk; the page reaches it through the storage/;
+  assert.ok(find('src/client/ide/main.ts', "import { readLevel } from '../../disk/level';").some(f => page.test(f)));
+  assert.ok(
+    find('src/tools/adp/web-page/client/tools-view.ts', "import { readLevel } from '../../../../disk/level';").some(f =>
+      page.test(f),
+    ),
+  );
+  for (const [file, named] of [
+    ['src/storage/stores/content.ts', '../../disk/document'],
+    ['src/service/workspace/project.ts', '../../disk/level'],
+    ['src/tools/adp/knowledge-designer/disk/tools-disk.ts', '../../../../disk/names'],
+    ['src/client/worker/main.ts', '../../disk/level'],
+  ])
+    assert.ok(!find(file, `import { a } from '${named}';`).some(f => page.test(f)), file);
+  assert.ok(
+    find('src/disk/level.ts', "import { a } from '../service/common/project';").some(f =>
+      /imports \.\.\/service\/common\/project/.test(f),
+    ),
   );
 });

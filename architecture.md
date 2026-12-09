@@ -345,7 +345,7 @@ sequenceDiagram
 
 ### The program
 
-`src/service/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It registers the handlers of each store on a `Server` (`src/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/service/disk/`).
+`src/service/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It registers the handlers of each store on a `Server` (`src/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/disk/`).
 
 ```mermaid
 flowchart TB
@@ -389,7 +389,7 @@ flowchart TB
 
   accounts["accounts.ts<br/>Accounts · StartCode"]
   system["system.ts<br/>the folders of the system"]
-  diskShared["src/service/disk/<br/>settings · level · differ · errors · names · root-files"]
+  diskShared["src/disk/<br/>settings · level · differ · errors · names · root-files"]
   fs[("files of the clone")]
   gitBin[("git")]
 
@@ -586,7 +586,7 @@ flowchart LR
   gDeclared --> catalogueB["the catalogue and the starters of the backends"]
   diskF --> gDisk & gHtml
   collabF --> gCollab
-  gDisk --> document["src/service/disk/document.ts<br/>the form by the kind a file names"]
+  gDisk --> document["src/disk/document.ts<br/>the form by the kind a file names"]
   gDisk --> others["backends · the program · the kit"]
   gHtml --> program["the program and the build, no page"]
   gCollab --> forms["src/storage/collaborate/forms.ts<br/>sharedFormOf · SHARED_KINDS"]
@@ -942,7 +942,7 @@ classDiagram
 
 ### The form on disk
 
-What `src/service/disk/` reads and writes, used by the program wherever it runs: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
+What `src/disk/` reads and writes, used by the program wherever it runs: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
 
 ```mermaid
 classDiagram

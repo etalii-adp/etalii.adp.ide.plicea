@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { Storage, type Item, type PageDocument } from '../../../../storage';
 import { PAGE_CSS, PAGE_HTML, pageOf } from '../disk/tools-disk';
 import { readPageHtml } from '../disk/tools-html';
-import { readSettings } from '../../../../service/disk/settings';
+import { readSettings } from '../../../../disk/settings';
 import { Content } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE } from '../../../../storage/rules';
 import {

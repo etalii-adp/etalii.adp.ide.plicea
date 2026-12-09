@@ -5,7 +5,7 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../src/service/disk/identity';
+import type { DocumentIdentity } from '../../src/disk/identity';
 import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { form as noteForm } from '../support/tools/test-note/service/collaborate/tools-collaborate';

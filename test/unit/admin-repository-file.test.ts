@@ -2,7 +2,7 @@
    folder of the clone or the whole path of a clone outside the data folder, and when it was added. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { emptyDocument, readDocument, writeDocument } from '../../src/service/disk/document';
+import { emptyDocument, readDocument, writeDocument } from '../../src/disk/document';
 import { readRepository, writeRepository } from '../../src/tools/admin/admin-repository/disk/tools-disk';
 
 const FILE = [

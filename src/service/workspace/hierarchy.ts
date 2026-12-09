@@ -18,9 +18,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
 import { INHERITS } from '../backends/common/catalogue/kinds';
 import { starterOf } from '../common/starters';
-import { disables, join, settingsPath, userSettingsPath } from '../disk/errors';
-import { PLAIN_FILE } from '../disk/level';
-import { newDiskName, refusedIn } from '../disk/names';
+import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
+import { PLAIN_FILE } from '../../disk/level';
+import { newDiskName, refusedIn } from '../../disk/names';
 import {
   isFlow,
   isPlace,
@@ -31,8 +31,8 @@ import {
   writeUserSettings,
   type Entry,
   type Settings,
-} from '../disk/settings';
-import { readDocument, stampDocument } from '../disk/document';
+} from '../../disk/settings';
+import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
 import { ICON_COLOURS, inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
 import { placedIn } from '../../tools/relations';

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import type { ScribblesDocument, ScribblesLine, ScribblesObject, ScribblesStroke } from '../../../../storage/documents';
-import type { DocumentIdentity } from '../../../../service/disk/identity';
+import type { DocumentIdentity } from '../../../../disk/identity';
 import { readScribbles, writeScribbles } from '../disk/tools-disk';
 import * as form from '../disk/tools-values';
 import * as tool from '../tools-document';

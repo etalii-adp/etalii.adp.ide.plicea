@@ -7,8 +7,8 @@
    keeping the lines of both sides, and a line that is whole by itself stays readable wherever such a merge puts it.
    Nothing here reads a disk. */
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Node, type YAMLMap } from 'yaml';
-import { shortGuidOf } from '../../storage/ids';
-import { ICON_COLOURS, isAdpDocument } from '../../storage/rules';
+import { shortGuidOf } from '../storage/ids';
+import { ICON_COLOURS, isAdpDocument } from '../storage/rules';
 
 export interface Place {
   x: number;

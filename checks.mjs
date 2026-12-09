@@ -36,7 +36,11 @@ const GIT_BROWSER = git + 'browser/';
 /* where a row of git is run and what it wrote is read */
 const GIT_READ = new Set([git + 'program/run.ts', git + 'program/answers.ts']);
 const behind = file =>
-  file.startsWith(storage) || file.startsWith(service) || file.startsWith(git) || isBackendTool(file);
+  file.startsWith(storage) ||
+  file.startsWith(service) ||
+  file.startsWith(git) ||
+  file.startsWith('src/disk/') ||
+  isBackendTool(file);
 const example = 'src/service/example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
@@ -177,7 +181,7 @@ function partFindings(file, text) {
 
    One module of the form reads HTML, with a parser that is for Node (spec 099, research R4): it alone imports the
    parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
-const disk = service + 'disk/';
+const disk = 'src/disk/';
 /* A tool provides the form of its documents in the disk/ folder of its folder
    (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and the
    gatherer of its set (src/tools/<set>/tools-disk.ts) names it, through the tool's statement (its tool.ts) and the
@@ -186,9 +190,9 @@ const disk = service + 'disk/';
 const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/tool\.ts$|tools-(disk|html|statements)(\.ts)?$)/;
 const DISK_CONTRACT = 'src/tools/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
-/* a module of the form, as an import names it: one of src/service/disk/, of a tool's disk/ folder, or a gatherer */
+/* a module of the form, as an import names it: one of src/disk/, of a tool's disk/ folder, or a gatherer */
 const FORM_MODULE =
-  /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool)|tools\/[\w-]+\/tools-(disk|html|statements))$/;
+  /^src\/(disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool)|tools\/[\w-]+\/tools-(disk|html|statements))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),
@@ -390,6 +394,18 @@ export function findingsIn(file, source, names) {
     if (from?.lib && to && !to.lib)
       found.push(
         `${file}:${lineOf(text, m.index)}: a library imports ${named}, a tool's; a library is what tools share, and imports none of them`,
+      );
+    /* the form of a project on disk (src/disk/, etalii.adp spec 110, FR-034, contracts/checks.md "Form on disk") is
+       read by the page's storage, the program, the worker of a clone and the tools' forms on disk, and itself knows
+       none of them: no page and no tool's page side imports it, and it imports nothing of the service, as the rule of the
+       form's own imports holds (formMay) */
+    if (
+      reached.startsWith(disk) &&
+      !file.startsWith(disk) &&
+      ((file.startsWith('src/client/') && !file.startsWith(CLONE_WORKER)) || isTool(file))
+    )
+      found.push(
+        `${file}:${lineOf(text, m.index)}: imports ${named}, the form of a project on disk; the page reaches it through the storage, and a tool through its disk/ folder`,
       );
     if (CONTRACT.test(file) && reached.startsWith('src/client/common/ide/'))
       found.push(

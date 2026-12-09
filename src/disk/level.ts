@@ -1,14 +1,14 @@
 /* A folder's listing read as the elements of a level (project-format.md, section 4): what its .adp enters, what is on
    disk and was never entered, and what is wrong between the two. It is a function of the settings and the listing: it
    reads no disk and writes nothing. */
-import { shortGuidOf } from '../../storage/ids';
-import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
+import { shortGuidOf } from '../storage/ids';
+import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
 import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
 import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
 import type { DocumentIdentity } from './identity';
-import { toolOf as typeOf } from '../../tools/kind';
-import { FILE_TYPE } from '../../tools/system';
+import { toolOf as typeOf } from '../tools/kind';
+import { FILE_TYPE } from '../tools/system';
 
 /* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
    its folder, or inside the file of its parent */

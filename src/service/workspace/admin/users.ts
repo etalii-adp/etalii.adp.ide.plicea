@@ -7,7 +7,7 @@
 import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { parse, stringify } from 'yaml';
-import type { KeptSettings } from '../../disk/settings';
+import type { KeptSettings } from '../../../disk/settings';
 import { SETTINGS_FILE } from '../../../storage/rules';
 import type { Account, Accounts } from '../accounts';
 import { readKept, writeKept, type Folders } from '../system';

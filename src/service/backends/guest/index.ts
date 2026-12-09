@@ -14,7 +14,7 @@ import {
 import { Refused, type CallOptions } from '../../../storage/backend';
 import { ignored } from '../../../log';
 import { shortGuidOf } from '../../../storage/ids';
-import type { DocumentIdentity } from '../../disk/identity';
+import type { DocumentIdentity } from '../../../disk/identity';
 import type { SharedForm } from '../../../storage/collaborate/forms';
 import type { Shared } from '../../../storage/collaborate/patch';
 import type { Crumb } from '../../../storage/collaborate/protocol';

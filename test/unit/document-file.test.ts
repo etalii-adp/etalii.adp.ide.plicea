@@ -3,7 +3,7 @@
    the file names. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { emptyDocument, readDocument, stampDocument, writeDocument } from '../../src/service/disk/document';
+import { emptyDocument, readDocument, stampDocument, writeDocument } from '../../src/disk/document';
 
 const ID = '5v0e2a6k1m9q3s7u4w8y0b2d4';
 const KIND = 'adp/knowledge-scribbles@0.0.1';

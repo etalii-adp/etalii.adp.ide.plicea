@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { adminCatalogue } from '../../src/service/backends/common/catalogue/admin';
 import { catalogue } from '../../src/service/backends/common/catalogue';
-import { readSettings } from '../../src/service/disk/settings';
+import { readSettings } from '../../src/disk/settings';
 import { placedIn } from '../../src/tools/relations';
 
 /* the folder of the set, with the folders of its tools and the gatherers of the page in its client/ folder */

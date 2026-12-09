@@ -1,7 +1,7 @@
 /* The files a project's root folder holds beside its .adp (project-format.md, section 2): what git ignores, and how git
    merges a settings file. A program that makes a project writes them. A program that opens a project without them
    says so and writes nothing. Nothing here reads a disk. */
-import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
+import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
 
 export const IGNORE_FILE = '.gitignore';
 export const ATTRIBUTES_FILE = '.gitattributes';

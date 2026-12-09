@@ -1,8 +1,8 @@
 /* The errors of a project's files (project-format.md, section 9): what is wrong, in words, and the files it disables.
    An error is found when the files are read and is gone when the same read no longer finds it; nothing keeps one.
    Nothing here reads a disk. */
-import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
-import { GROUP_TYPE } from '../../tools/system';
+import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
+import { GROUP_TYPE } from '../tools/system';
 
 export type ErrorCode =
   | 'duplicate-id'

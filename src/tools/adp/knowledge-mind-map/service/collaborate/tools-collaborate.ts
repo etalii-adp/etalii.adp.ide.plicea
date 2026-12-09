@@ -1,6 +1,6 @@
 /* How a mind map is shared by a collaboration (spec 102): its nodes, each an object of its own (tools-nodes.ts). Nothing
    here reads a disk, draws, or knows a network. */
-import type { DocumentIdentity } from '../../../../../service/disk/identity';
+import type { DocumentIdentity } from '../../../../../disk/identity';
 import type { SharedForm } from '../../../../../storage/collaborate/forms';
 import type { Lines } from '../../../../../storage/collaborate/patch';
 import { MIND_LINES, needsIds, nodesOf, treeOf, type MindShared, type MindTree } from './tools-nodes';
