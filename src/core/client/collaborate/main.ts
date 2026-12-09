@@ -95,7 +95,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       const made = new ScopeGuestBackend(
         items,
         {
-          changed: (after, label, doc) => guest.changed(after, label, doc),
+          changed: (after, label, doc, from) => guest.changed(after, label, doc, from),
           undo: (redo, doc) => guest.undo(redo, doc),
         },
         guestServer(),
@@ -125,7 +125,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       backend = new GuestBackend(
         welcomed,
         {
-          changed: (after, label) => guest.changed(after, label),
+          changed: (after, label, from) => guest.changed(after, label, undefined, from),
           undo: redo => guest.undo(redo),
         },
         guestServer(),

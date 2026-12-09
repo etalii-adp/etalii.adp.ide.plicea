@@ -26,8 +26,9 @@ export type { GuestServer } from './project';
 
 /* what the guest's page hands its backend: where a change and an Undo of the guest go */
 export interface GuestPort {
-  /* the document as the guest's page changed it, as the page holds it */
-  changed(after: unknown, label: string): void;
+  /* the document as the guest's page changed it, as the page holds it, and the document the page changed where that
+     is not the last one written for it (GuestCollaboration.changed) */
+  changed(after: unknown, label: string, from?: unknown): void;
   undo(redo: boolean): void;
 }
 
@@ -105,16 +106,20 @@ export class GuestBackend extends GuestWire {
         itemId?: string;
         text?: string;
         label?: string;
-        documents?: { itemId?: string; text?: string }[];
+        baseVersion?: string;
+        documents?: { itemId?: string; text?: string; baseVersion?: string }[];
       };
       if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
       const documents = several ? (asked.documents ?? []) : [asked];
       if (documents.length !== 1 || documents[0].itemId !== this.documentId) throw new Refused('read-only', ONLY_DRAWN);
       const read = this.welcomed.form.pageDoc(documents[0].text ?? '');
       if ('error' in read) throw new Refused('invalid', read.error);
+      /* the text the page changed, which what the host changed meanwhile is not in yet */
+      const before = this.project.textBefore(this.documentId, documents[0].baseVersion);
+      const from = before === undefined ? undefined : this.welcomed.form.pageDoc(before);
       /* written here as a write for the collaboration, no step of a history: the steps are the host's */
       const answer = await this.project.write(this.documentId, documents[0].text ?? '', options);
-      this.port.changed(read.doc, (several && asked.label) || 'Change');
+      this.port.changed(read.doc, (several && asked.label) || 'Change', from && 'doc' in from ? from.doc : undefined);
       return create(
         method.output,
         (several ? { versions: [answer.version] } : answer) as unknown as MessageInitShape<O>,

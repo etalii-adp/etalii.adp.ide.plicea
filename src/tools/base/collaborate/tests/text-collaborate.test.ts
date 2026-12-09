@@ -14,7 +14,12 @@ import {
   type Lines,
 } from '../../../../core/storage/collaborate/patch';
 import { blocksIn, mergedText } from '../../../../core/storage/merge-text';
-import { sharedOfText, TEXT_LINES, textOfShared, type TextBlock } from '../service/text';
+import { sharedOfText, TEXT_LINES, textForm, textOfShared, type TextBlock, type TextShared } from '../service/text';
+import type { DocumentIdentity } from '../../../../core/disk/identity';
+import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
+import { HostCollaboration } from '../../../../core/storage/collaborate/host';
+import type { Shared } from '../../../../core/storage/collaborate/patch';
+import { Room, settle } from '../../../../../test/support/for-tools';
 
 /* ---- Collaborate on a text document (spec 107, FR-036, research R6) ------------------------------------------- */
 
@@ -128,4 +133,42 @@ test("Undo of a participant's typing takes back only those words, where another 
   assert.ok(!('refused' in taken));
   held = applied(held, taken.change as Change<TextBlock>, TEXT_LINES);
   assert.equal(textOfShared(held), '# Notes\n\nToday: We meet on Monday.\n');
+});
+
+/* A guest's page writes on the text it last showed. Where the host's typing reached the guest after that, the guest's
+   change is made from the text the page wrote on, so that the host merges it with what it typed rather than taking
+   that away: the HTML document of the browser test lost the host's words and the break between two paragraphs
+   (2026-12-09). */
+test("a guest's page that writes on a text from before the host's typing reached it keeps the host's words", async () => {
+  const form = textForm('htmldoc', 'adp/document-html@0.0.1', 'HTML document');
+  const identity: DocumentIdentity = { header: [], id: 'html0000', name: 'Release notes', kind: form.fileKind };
+  const room = new Room();
+  let drawing: Shared = form.sharedOf('<p>Typed by Ana.</p>\n<p>Q4 numbers.</p>\n');
+  const host = new HostCollaboration(
+    room.join(),
+    {
+      form,
+      drawing: () => ({ identity, drawing }),
+      write: async next => void (drawing = next),
+      trail: () => [{ name: 'Release notes', kind: 'htmldoc' }],
+      wait: async () => {},
+    },
+    'Peter',
+  );
+  await host.ready;
+  const link = host.addLink();
+  const ana = new GuestCollaboration(room.join(), host.hostKey, () => form, {});
+  ana.join(link.code, 'Ana');
+  await settle();
+  /* what Ana's page shows, before the host types */
+  const seen = form.docOf(ana.shown()!) as string;
+  await host.hostChanged('<p>Typed by Ana. Host types.</p>\n<p>Q4 numbers.</p>\n', 'Typing');
+  await settle();
+  assert.match(form.docOf(ana.shown()!) as string, /Host types\./);
+  /* Ana types on the text her page showed, which the host's words had not reached yet */
+  ana.changed(seen.replace('Ana.</p>', 'Ana. Ana types.</p>'), 'Typing', undefined, seen);
+  await settle();
+  const text = textOfShared(drawing as TextShared);
+  assert.equal(text, '<p>Typed by Ana. Host types. Ana types.</p>\n<p>Q4 numbers.</p>\n');
+  assert.equal(form.docOf(ana.shown()!), text);
 });
