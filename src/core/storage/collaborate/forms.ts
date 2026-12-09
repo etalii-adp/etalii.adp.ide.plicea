@@ -5,7 +5,7 @@
    (src/tools/base/collaborate/forms.ts), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../disk/identity';
-import type { Lines, Shared } from './patch';
+import type { Lines, Shared, SharedObject } from './patch';
 
 /* what a text a guest is welcomed with reads as: what identifies the document, and its objects */
 export type Welcomed = { identity: DocumentIdentity; shared: Shared } | { error: string };
@@ -43,3 +43,33 @@ export interface SharedForm {
 /* how a kind of item is shared, where it is one a collaboration shares: what collaborate hands the storage
    (src/tools/base/collaborate/forms.ts) */
 export type FormOf = (kind: string) => SharedForm | undefined;
+
+/* A document of a kind kept as JSON, as a tool describes it to collaborate's jsonForm: how its objects are lines, how
+   a document is made objects and back, and what a guest is told where a text is none. */
+export interface JsonKind<D, O extends SharedObject> {
+  kind: string;
+  fileKind: string;
+  called: string;
+  lines: Lines<O>;
+  /* whether a value is a document of the kind, and the document of a page that holds none */
+  isDocument(value: unknown): value is D;
+  empty(): D;
+  sharedOf(doc: D, before?: Shared<O>): Shared<O>;
+  docOf(shared: Shared<O>): D;
+  /* whether a document is written once before it is shared, as one whose parts have no ids */
+  rewrite?(doc: D): boolean;
+  /* what a guest's page is told where the text it wrote is no document of the kind */
+  wrong: string;
+  companions?(doc: D): readonly string[];
+}
+
+/* What collaborate hands a tool that says how its document is shared (src/tools/base/collaborate/service/forms.ts):
+   the forms every text and every JSON document is shared with, and the order of a shared list. A tool imports none
+   of it, so that it builds and works without collaborate, which then only shares nothing. */
+export interface SharingKit {
+  textForm(kind: string, fileKind: string, called: string): SharedForm;
+  jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): SharedForm;
+  ordersOf(ids: readonly string[], was: ReadonlyMap<string, number>): number[];
+}
+/* how a tool says its document is shared, in its service/tool.ts: the form itself, or made with what collaborate hands */
+export type Sharing = SharedForm | ((kit: SharingKit) => SharedForm);

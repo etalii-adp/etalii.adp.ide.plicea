@@ -4,12 +4,12 @@
    collaboration of a host's page with two guests, where every page ends with the same mind map. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../../base/collaborate/client/public';
-import { Hostings, type Page } from '../../../base/collaborate/client/public';
-import type { Item } from '../../../../core/client/common/ide/types';
-import { form as mindMapForm } from '../service/collaborate/collaborate';
-import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../core/storage/collaborate/link';
+import { collaborateOf } from '../../../../base/collaborate/client/public';
+import { Hostings, type Page } from '../../../../base/collaborate/client/public';
+import type { Item } from '../../../../../core/client/common/ide/types';
+import { form as mindMapForm } from '../../service/collaborate/collaborate';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../../core/storage/collaborate/link';
 import {
   MIND_LINES,
   needsIds,
@@ -19,10 +19,10 @@ import {
   type MindShared,
   type MindTree,
   type MindTreeNode,
-} from '../service/collaborate/nodes';
-import { applied, changeOf, Steps } from '../../../../core/storage/collaborate/patch';
-import { Room, settle } from '../../../../../test/support/for-tools';
-import { sharedFormOf } from '../../../base/collaborate/service/public';
+} from '../../service/collaborate/nodes';
+import { applied, changeOf, Steps } from '../../../../../core/storage/collaborate/patch';
+import { Room, settle } from '../../../../../../test/support/for-tools';
+import { sharedFormOf } from '../../../../base/collaborate/service/public';
 
 /* a mind map whose nodes have ids: the central topic r, its branches a, b, c, d, and x under a */
 const tree = (): MindTree => ({

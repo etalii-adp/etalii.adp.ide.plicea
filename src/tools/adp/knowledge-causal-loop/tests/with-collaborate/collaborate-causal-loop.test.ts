@@ -4,18 +4,18 @@
    with the same diagram. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../../base/collaborate/client/public';
-import { Hostings, type Page } from '../../../base/collaborate/client/public';
-import type { Item } from '../../../../core/client/common/ide/types';
-import { removeVariable } from '../client/operations';
-import type { CausalLoopDocument } from '../document';
-import { form } from '../service/collaborate/collaborate';
-import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsOfLine, loopsSharedOf } from '../service/collaborate/objects';
-import { sharedFormOf } from '../../../base/collaborate/service/public';
-import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../core/storage/collaborate/link';
-import { applied, changeOf, Steps } from '../../../../core/storage/collaborate/patch';
-import { Room, settle } from '../../../../../test/support/for-tools';
+import { collaborateOf } from '../../../../base/collaborate/client/public';
+import { Hostings, type Page } from '../../../../base/collaborate/client/public';
+import type { Item } from '../../../../../core/client/common/ide/types';
+import { removeVariable } from '../../client/operations';
+import type { CausalLoopDocument } from '../../document';
+import { form } from '../../service/collaborate/collaborate';
+import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsOfLine, loopsSharedOf } from '../../service/collaborate/objects';
+import { sharedFormOf } from '../../../../base/collaborate/service/public';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../../core/storage/collaborate/link';
+import { applied, changeOf, Steps } from '../../../../../core/storage/collaborate/patch';
+import { Room, settle } from '../../../../../../test/support/for-tools';
 
 const diagram = (): CausalLoopDocument => ({
   variables: [

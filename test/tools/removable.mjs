@@ -13,6 +13,9 @@
    is taken away with the tool it needs. A tool without a kind says it in its tool.ts. A folder names a tool of any
    set (etalii.adp spec 113, research R3): tools.mjs holds that no two sets have a tool of the same name. A library of a set (src/tools/<set>/_lib/<name>/) is named in the same needs
    by the tools that use it, and goes with the last of them.
+   A tool may also work with another tool without being made of it, as the tools that share their documents work with
+   collaborate: it imports nothing of it, and the tests that need both are in its tests/with-<tool>/, which go with
+   the other tool.
 
    Every tool can be taken away (etalii.adp spec 110, SC-001): there is no list of tools that cannot. The
    system tools (src/tools/system.ts) cannot be taken away and are not tried. */
@@ -122,6 +125,10 @@ async function without(folder) {
     symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
     for (const one of gone) rmSync(join(copy, setOf.get(one), one), { recursive: true, force: true });
     for (const library of librariesGone(gone)) rmSync(join(copy, library), { recursive: true, force: true });
+    /* the tests of the tools that are left that need a tool that is gone (tests/with-<tool>/) go with it */
+    for (const one of gone)
+      for (const [other, set] of setOf)
+        rmSync(join(copy, set, other, 'tests', `with-${one}`), { recursive: true, force: true });
     await writeGatherers({ root: copy });
     const failed = [];
     for (const check of CHECKS) {
@@ -161,21 +168,11 @@ async function without(folder) {
   }
 }
 
-/* The tools of the base other tools are made of (etalii.adp spec 113, FR-022): taking one away takes with it exactly
-   the tools that name it, and nothing else. A tool that starts or stops sharing its document changes this list. */
+/* The tools of the base (etalii.adp spec 113, FR-022): taking one away takes no other tool with it. The tools that share
+   their documents work without collaborate, which hands them what their forms are made with (SharingKit); without it
+   they share nothing. A tool that names one in its needs changes this list. */
 const MADE_OF = {
-  collaborate: [
-    'ai-prompt-queue',
-    'analysis-map',
-    'data-geojson',
-    'document-html',
-    'document-markdown',
-    'github-spec-kit',
-    'knowledge-causal-loop',
-    'knowledge-designer',
-    'knowledge-mind-map',
-    'knowledge-scribbles',
-  ],
+  collaborate: [],
   'git-storage': [],
 };
 for (const [folder, expected] of Object.entries(MADE_OF)) {

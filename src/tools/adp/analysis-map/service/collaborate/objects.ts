@@ -3,8 +3,9 @@
    layers at once change two objects, and Undo of one member of a layer leaves one another changed since. A layer keeps
    its id in the file (`id`), which is how it is known again in the document a person changed, and its place among the
    layers by a number (order.ts), so that a layer moved up or down changes that layer alone. Nothing here draws. */
-import { ordersOf } from '../../../../base/collaborate/service/public';
-import type { Lines, Shared } from '../../../../base/collaborate/service/public';
+
+import type { SharingKit } from '../../../../../core/storage/collaborate/forms';
+import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
 import type { Position } from '../../../_lib/geo/document';
 import { LAYER_ID, newLayerId, type MapDocument, type MapLayer } from '../../document';
 
@@ -104,8 +105,9 @@ export function mapDocOf(shared: MapShared): MapDocument {
 }
 
 /* The objects of a map view a person changed, keeping the numbers of the layers that kept their place. A layer
-   without an id, or with one another layer has, gets a new one. */
-export function mapSharedOf(doc: MapDocument, before?: MapShared): MapShared {
+   without an id, or with one another layer has, gets a new one. The numbers are collaborate's (ordersOf, what it hands
+   the tool's form). */
+export function mapSharedOf(ordersOf: SharingKit['ordersOf'], doc: MapDocument, before?: MapShared): MapShared {
   const taken = new Set<string>();
   const ids = doc.layers.map(layer => {
     let id = layer.id && LAYER_ID.test(layer.id) && !taken.has(layer.id) ? layer.id : newLayerId();

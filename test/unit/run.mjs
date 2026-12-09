@@ -43,7 +43,14 @@ const folders = [
           readdirSync(`${SETS}/${set.name}`, { withFileTypes: true })
             .filter(tool => tool.isDirectory() && existsSync(`${SETS}/${set.name}/${tool.name}/tests`))
             .map(tool => `${SETS}/${set.name}/${tool.name}/tests`),
-        )),
+        )
+        /* and the tests of a tool that need another tool it works without (tests/with-<tool>/), which go with that one */
+        .flatMap(folder => [
+          folder,
+          ...readdirSync(folder, { withFileTypes: true })
+            .filter(one => one.isDirectory() && one.name.startsWith('with-'))
+            .map(one => `${folder}/${one.name}`),
+        ])),
 ];
 const slow = file => /^\/\/ tag: real git$/m.test(readFileSync(file, 'utf8'));
 const tests = folders

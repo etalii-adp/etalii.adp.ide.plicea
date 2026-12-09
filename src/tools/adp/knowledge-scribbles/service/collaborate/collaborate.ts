@@ -2,8 +2,8 @@
    as the line its file holds it on, and the text of its file as what a guest is welcomed with and what a guest's page
    reads. Nothing here reads a disk, draws, or knows a network. */
 import type { ScribblesObject, ScribblesDocument } from '../../../../../core/storage/documents';
-import type { SharedForm } from '../../../../base/collaborate/service/public';
-import type { Lines } from '../../../../base/collaborate/service/public';
+import type { SharedForm } from '../../../../../core/storage/collaborate/forms';
+import type { Lines } from '../../../../../core/storage/collaborate/patch';
 import { lineOfObject, objectOfLine, readScribbles, writeScribbles } from '../../disk/disk';
 
 /* the objects of a drawing of Scribbles, as its file holds them */
