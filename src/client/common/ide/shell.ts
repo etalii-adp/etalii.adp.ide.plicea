@@ -97,7 +97,7 @@ export async function startShell(): Promise<boolean> {
       untracked(agentFollowsSelection);
     });
   /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
-  shown('explorer', ['Solution', 'Git', 'Levels'], () => {
+  shown('explorer', ['Solution', 'Git', 'Levels', 'Admin'], () => {
     renderExplorer();
   });
   /* the bars say where the repository is, what the storage does and what runs (T047) */
@@ -124,13 +124,14 @@ export async function startShell(): Promise<boolean> {
       renderAgent();
     });
   /* the Properties show the sheet of what is selected, or of the part of a tool that was picked (T046) */
-  shown('properties', ['Solution', 'Git', 'Content', 'Levels'], () => {
+  shown('properties', ['Solution', 'Git', 'Content', 'Levels', 'Admin'], () => {
     renderProps();
   });
   /* the document area shows the open item in its tool, and marks what is selected in it without drawing the open item
      again; it reads what the Properties show, so it is drawn after them (T045), and the layouts of the levels, so a
-     card placed after an earlier drawing shows where it was placed */
-  shown('editor', ['Content', 'Solution', 'Levels'], () => {
+     card placed after an earlier drawing shows where it was placed. The administration portal's own store (its users,
+     and the sizes that are counted while it shows) is read by the Explorer, the document area and the Properties */
+  shown('editor', ['Content', 'Solution', 'Levels', 'Admin'], () => {
     renderEditor();
   });
   /* the tabs say which items are open and whether each is changed, as git says, without the open tool being drawn
