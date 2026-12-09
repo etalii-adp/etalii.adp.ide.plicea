@@ -240,6 +240,9 @@ await test('an entry is added and typed in, moved with Alt+arrows, and deleted w
     'the move up',
   );
   same(await picked(page), [4], 'the moved entry stays selected');
+  /* the move is kept and the document area drew the queue again for it: Delete still deletes */
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-storage-waiting'));
+  await page.waitForTimeout(200);
   await page.keyboard.press('Delete');
   await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 5, 'the delete');
   same(await rows(page), STARTING, 'the rows after the delete');

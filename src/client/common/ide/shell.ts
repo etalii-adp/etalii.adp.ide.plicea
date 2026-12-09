@@ -128,8 +128,9 @@ export async function startShell(): Promise<boolean> {
     renderProps();
   });
   /* the document area shows the open item in its tool, and marks what is selected in it without drawing the open item
-     again; it reads what the Properties show, so it is drawn after them (T045) */
-  shown('editor', ['Content', 'Solution'], () => {
+     again; it reads what the Properties show, so it is drawn after them (T045), and the layouts of the levels, so a
+     card placed after an earlier drawing shows where it was placed */
+  shown('editor', ['Content', 'Solution', 'Levels'], () => {
     renderEditor();
   });
   /* the tabs say which items are open and whether each is changed, as git says, without the open tool being drawn
