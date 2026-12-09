@@ -4,20 +4,24 @@
    keeps no command of the history (research R8), and the breadcrumb of the document. A change of the document that the
    collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
    and the presence a tool draws (presence.ts) read it. */
-import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../storage/collaborate/wire';
-import { sharedFormOf, sharedKinds, type SharedForm } from '../../../storage/collaborate/forms';
+import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../../core/storage/collaborate/wire';
+import { type SharedForm } from '../../../../core/storage/collaborate/forms';
+import { sharedFormOf, sharedKinds } from '../service/forms';
 import {
   DEFAULT_LINK_MINUTES,
   HostCollaboration,
   type DocSide,
   type HostSide,
   type Link,
-} from '../../../storage/collaborate/host';
-import { linkTo, randomCode } from '../../../storage/collaborate/link';
-import type { Shared } from '../../../storage/collaborate/patch';
-import type { Crumb, EndedWhy, SharedItem } from '../../../storage/collaborate/protocol';
-import type { CanvasDocument } from '../../../storage/collaborate/canvas';
-import type { Item } from '../ide/types';
+} from '../../../../core/storage/collaborate/host';
+import { linkTo, randomCode } from '../../../../core/storage/collaborate/link';
+import type { Shared } from '../../../../core/storage/collaborate/patch';
+import type { Crumb, EndedWhy, SharedItem } from '../../../../core/storage/collaborate/protocol';
+import type { CanvasDocument } from '../../../../core/storage/collaborate/canvas';
+import type { Item, SharedPage } from '../../../../core/client/common/tool/kit';
+
+/* what a collaboration needs of the page that hosts it */
+export type Page = SharedPage;
 
 /* the kinds of item a collaboration shares: a Scribbles drawing (FR-001), a mind map, a causal loop diagram, and an
    area or a group with what is under it */
@@ -30,46 +34,6 @@ const sharesCompanions = (item: Item): boolean => !!sharedFormOf(item.kind)?.com
 /* how often the host looks at who is away */
 const TICK_MS = 5_000;
 
-/* what a collaboration needs of the page that hosts it */
-export interface Page {
-  /* the document of an item as the page holds it: undefined while it is on its way */
-  doc(item: Item): unknown;
-  /* writes it for a collaboration, as no command of the history */
-  write(item: Item, doc: unknown): Promise<void>;
-  /* the item as it is now, which a rename or a move changed */
-  now(item: Item): Item | undefined;
-  /* an item the page knows, by its id */
-  byId?(id: string): Item | undefined;
-  /* tells the page that a document it holds may have changed; answers how to stop */
-  onArrive(listener: () => void): () => void;
-  /* draws the document again, once it changed */
-  redraw(): void;
-  /* a wire into a room; the connection is loaded once it is first asked for */
-  wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
-  /* the address of the shared view */
-  sharedView(): string;
-  /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
-     while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
-     items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */
-  children?(item: Item, holder: object): readonly Item[] | undefined;
-  release?(holder: object): void;
-  canvas?(level: Item, shown: ReadonlySet<string>): CanvasDocument;
-  writeCanvas?(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void>;
-  onChanged?(listener: () => void): () => void;
-  /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
-     it was read as: what a document whose form shares files of its level needs (forms.ts, `files`). */
-  file?(owner: Item, path: string): SharedFile | undefined;
-  saveFile?(owner: Item, path: string, text: string, version: string): Promise<unknown>;
-}
-/* a file of a level as a collaboration reads it */
-export interface SharedFile {
-  text: string;
-  version: string;
-  /* why it is not shared as text: it is none, or it could not be read */
-  notText: string;
-  /* whether the page can save it */
-  writable: boolean;
-}
 /* the most of the files of a level one document shares, in characters: what a message of the protocol can carry
    besides the rest; a file past it is shared as one whose text is not */
 export const MOST_SHARED_FILES = 1_500_000;
@@ -79,60 +43,6 @@ interface WithFiles {
   files: Record<string, string | null>;
   /* the files the host's page cannot save, which nobody changes */
   unwritable: string[];
-}
-
-/* A relay of one's own that an address names, as a test or a program on one network names one: the pages then meet
-   there and not on the public relays, with no STUN server, as on one network (research R11). The signalling relays a
-   host uses otherwise travel in its links, so that its guests meet it there. */
-export const RELAY_PARAMETER = 'collaborate-relay';
-export const RELAYS_PARAMETER = 'collaborate-relays';
-const RELAY = /^wss?:\/\/[^\s,]+$/;
-export function connectingOf(search: string): Connecting | undefined {
-  const asked = new URLSearchParams(search);
-  const relay = asked.get(RELAY_PARAMETER);
-  if (relay && RELAY.test(relay)) return { ownRelays: [relay], stun: [] };
-  const relays = (asked.get(RELAYS_PARAMETER) ?? '').split(',').filter(one => RELAY.test(one));
-  return relays.length ? { relays, stun: [...DEFAULT_CONNECTING.stun] } : undefined;
-}
-
-/* how a collaboration connects, as a person or a deployment says it: each list empty and no TURN server leave the
-   default in place (R11) */
-export interface Collaborating {
-  relays?: readonly string[];
-  stun?: readonly string[];
-  turn?: { url: string; username?: string; credential?: string };
-}
-/* What a host connects with: a relay of its own that its address names, else what the person set, else what the
-   deployment set, else the defaults (R1, R2, R11). */
-export function connectingFor(search: string, person?: Collaborating, deployed?: Collaborating): Connecting {
-  const own = connectingOf(search);
-  if (own?.ownRelays) return own;
-  const first = <T>(of: (one: Collaborating) => readonly T[] | undefined): readonly T[] | undefined =>
-    [person, deployed].map(one => (one ? of(one) : undefined)).find(list => list?.length);
-  const relays = first(one => one.relays) ?? own?.relays;
-  const turn = person?.turn?.url ? person.turn : deployed?.turn?.url ? deployed.turn : undefined;
-  return {
-    ...(relays ? { relays: [...relays] } : {}),
-    stun: [...(first(one => one.stun) ?? DEFAULT_CONNECTING.stun)],
-    ...(turn
-      ? {
-          turn: {
-            urls: turn.url,
-            ...(turn.username ? { username: turn.username } : {}),
-            ...(turn.credential ? { credential: turn.credential } : {}),
-          },
-        }
-      : {}),
-  };
-}
-/* The address of the shared view a host's links open: with the relay of its own, or the signalling relays, that it
-   connects with, which its guests need to meet it. Its STUN and TURN servers stay its own: a guest uses its own. */
-export function sharedViewFor(view: string, connecting: Connecting): string {
-  const url = new URL(view);
-  url.search = '';
-  if (connecting.ownRelays?.length) url.searchParams.set(RELAY_PARAMETER, connecting.ownRelays[0]);
-  else if (connecting.relays?.length) url.searchParams.set(RELAYS_PARAMETER, connecting.relays.join(','));
-  return url.href;
 }
 
 /* the path to an item from the root, as the breadcrumb of the shared view shows it (FR-007) */
@@ -635,5 +545,3 @@ export class Hostings {
     for (const listener of this.everyone) listener();
   }
 }
-
-export { DEFAULT_CONNECTING };

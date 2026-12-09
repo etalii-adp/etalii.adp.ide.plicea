@@ -2,18 +2,19 @@
    that gives a link, what the others do as a tool reads it, what the host does sent to the guests, following, the
    host's own changes and Undo as steps of the collaboration that the guests see, a change made otherwise sent too,
    and a stop (FR-001 to FR-004, FR-011, FR-014 to FR-016, FR-019, FR-020, FR-026, FR-027). */
-import '../support/with-test-tools';
+import '../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../src/core/client/common/collaborate/presence';
-import { Hostings, trailOf, type Page } from '../../src/core/client/common/collaborate/session';
-import type { Item } from '../../src/core/client/common/ide/types';
-import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
-import { linkOf } from '../../src/core/storage/collaborate/link';
-import type { Participant } from '../../src/core/storage/collaborate/protocol';
-import { lineOfNote, noteOfLine } from '../support/tools/test-note/disk/disk';
-import type { TestNote, TestNoteDocument } from '../support/tools/test-note/document';
-import { Room, settle } from './collaborate-wires';
+import { collaborateOf } from '../client/presence';
+import { Hostings, trailOf, type Page } from '../client/session';
+import type { Item } from '../../../../core/client/common/ide/types';
+import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../core/storage/collaborate/link';
+import type { Participant } from '../../../../core/storage/collaborate/protocol';
+import { lineOfNote, noteOfLine } from '../../../../../test/support/tools/test-note/disk/disk';
+import type { TestNote, TestNoteDocument } from '../../../../../test/support/tools/test-note/document';
+import { Room, settle } from '../../../../../test/support/for-tools';
+import { sharedFormOf } from '../service/forms';
 
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
@@ -73,7 +74,7 @@ function guest(room: Room, address: string, name = 'Ana') {
     roster: [] as readonly Participant[],
     presence: [] as unknown[],
   };
-  const collaboration = new GuestCollaboration(room.join(), parts.host, {
+  const collaboration = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     drawing: drawing => void (told.drawing = drawing as TestNoteDocument),
     roster: participants => void (told.roster = participants),
     presence: (by, doing) => void told.presence.push({ by, ...doing }),
@@ -209,7 +210,7 @@ test('a stop ends the sharing: no presence, the tool is told, and the guests are
   const ended: string[] = [];
   const parts = linkOf(new URL(link).hash);
   assert.ok(!('wrong' in parts));
-  const bo = new GuestCollaboration(room.join(), parts.host, { ended: why => void ended.push(why) });
+  const bo = new GuestCollaboration(room.join(), parts.host, sharedFormOf, { ended: why => void ended.push(why) });
   bo.join(parts.link, 'Bo');
   await settle();
   let told = 0;

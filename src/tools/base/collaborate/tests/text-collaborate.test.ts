@@ -12,15 +12,9 @@ import {
   Steps,
   type Change,
   type Lines,
-} from '../../src/core/storage/collaborate/patch';
-import {
-  blocksIn,
-  mergedText,
-  sharedOfText,
-  TEXT_LINES,
-  textOfShared,
-  type TextBlock,
-} from '../../src/core/storage/collaborate/text';
+} from '../../../../core/storage/collaborate/patch';
+import { blocksIn, mergedText } from '../../../../core/storage/merge-text';
+import { sharedOfText, TEXT_LINES, textOfShared, type TextBlock } from '../service/text';
 
 /* ---- Collaborate on a text document (spec 107, FR-036, research R6) ------------------------------------------- */
 

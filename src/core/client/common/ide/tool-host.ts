@@ -1,9 +1,7 @@
 /* The page's side of the contract with its tools (src/core/client/common/tool/contract.ts): the ToolHost each tool reaches the
    page through, made of the parts of the page that answer it. The document area hands it to each tool it draws
    (etalii.adp spec 110, FR-032); a page whose tools act on accounts says how in its portal (portal.accounts). */
-import { collaboratePanel } from '../collaborate/panel';
-import { hostings } from '../collaborate/hosted';
-import { collaborateOf } from '../collaborate/presence';
+import { sharing } from './sharing';
 import { ico } from '../tool/icon.tsx';
 import type { HostAccounts, ToolCapabilities, ToolHost } from '../tool/contract';
 import { copied, looks, mergedText } from '../../../storage';
@@ -39,8 +37,6 @@ const noAccounts: HostAccounts = {
   unlock: () => toast('Accounts are managed in the administration portal.'),
   setEmail: () => toast('Accounts are managed in the administration portal.'),
 };
-
-const hosting = collaborateOf(hostings, collaboratePanel);
 
 export const toolHost: ToolHost = {
   stores: {
@@ -120,7 +116,7 @@ export const toolCapabilities: ToolCapabilities = {
   },
   /* the host's collaborations, or the shared view's own where the page is one */
   get collaborate() {
-    return portal.collaborate ?? hosting;
+    return portal.collaborate ?? sharing().collaborate;
   },
   /* the administration portal's store, where the page is that portal; elsewhere none is offered */
   get administration() {

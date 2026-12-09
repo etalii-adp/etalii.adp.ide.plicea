@@ -2,23 +2,18 @@
    card known by its item, an arrow by the two it joins and a note by its own id; and a whole collaboration of a host's
    page with a guest, which is sent the items that are shared and the ones above them, the canvas of the area and the
    document of each shared item, and is told of an item that is added under the area, renamed or taken away. */
-import '../support/with-test-tools';
+import '../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hostings, type Page } from '../../src/core/client/common/collaborate/session';
-import type { Item } from '../../src/core/client/common/ide/types';
-import {
-  CANVAS_LINES,
-  canvasDocOf,
-  canvasOfLine,
-  canvasSharedOf,
-  type CanvasDocument,
-} from '../../src/core/storage/collaborate/canvas';
-import { sharedFormOf } from '../../src/core/storage/collaborate/forms';
-import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
-import { linkOf } from '../../src/core/storage/collaborate/link';
-import { changeOf } from '../../src/core/storage/collaborate/patch';
-import { Room, settle } from './collaborate-wires';
+import { Hostings, type Page } from '../client/session';
+import type { Item } from '../../../../core/client/common/ide/types';
+import type { CanvasDocument } from '../../../../core/storage/collaborate/canvas';
+import { CANVAS_LINES, canvasDocOf, canvasOfLine, canvasSharedOf } from '../service/canvas';
+import { sharedFormOf } from '../service/forms';
+import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../core/storage/collaborate/link';
+import { changeOf } from '../../../../core/storage/collaborate/patch';
+import { Room, settle } from '../../../../../test/support/for-tools';
 
 const canvas = (): CanvasDocument => ({
   places: [
@@ -125,7 +120,7 @@ function guest(room: Room, address: string) {
   const parts = linkOf(new URL(address).hash);
   assert.ok(!('wrong' in parts));
   const told = { items: [] as { id: string; parent: string; open: boolean; name: string }[], docs: new Map() };
-  const collaboration = new GuestCollaboration(room.join(), parts.host, {
+  const collaboration = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     items: items => void (told.items = [...items]),
     drawing: (shared, identity, form) => void told.docs.set(identity.id, form.docOf(shared)),
   });

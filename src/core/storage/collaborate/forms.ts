@@ -1,10 +1,10 @@
 /* The kinds of document a collaboration shares, and how each is shared (spec 102): how a page's document is held as
    objects with ids (patch.ts), how those objects are made into the document again, the text a guest is welcomed with,
    and the text a guest's page reads the document from. Each tool that is shared says how in the collaborate/ folder of
-   its folder (src/tools/<set>/<tool>/service/collaborate/), and nothing here names one. Nothing here reads a
+   its folder (src/tools/<set>/<tool>/service/collaborate/), collaborate gathers them
+   (src/tools/base/collaborate/forms.ts), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../disk/identity';
-import { once, userShared } from '../../../tools/set';
 import type { Lines, Shared } from './patch';
 
 /* what a text a guest is welcomed with reads as: what identifies the document, and its objects */
@@ -30,7 +30,7 @@ export interface SharedForm {
   /* The files of the item's level a document shows besides its own text, of the paths of that level's files, as a
      Spec Kit shows the files of its project. Where a form says them, the document it shares is { text, files }: the
      page's document and the text of each file by its path, null where it is not shared; the host's page reads and
-     saves the files (src/core/client/common/collaborate/session.ts). */
+     saves the files (src/tools/base/collaborate/client/session.ts). */
   files?(doc: unknown, paths: readonly string[]): readonly string[];
   /* the text a guest is welcomed with, and what it reads as */
   welcomeText(identity: DocumentIdentity, shared: Shared): string;
@@ -40,11 +40,6 @@ export interface SharedForm {
   pageDoc(text: string): { doc: unknown } | { error: string };
 }
 
-/* the kinds a collaboration shares, by the kind of item: the forms the tools provide in their collaborate/ folders */
-const FORMS = once(
-  (): ReadonlyMap<string, SharedForm> => new Map(userShared().collaborate.map(form => [form.kind, form])),
-);
-/* how a kind of item is shared, where it is one a collaboration shares */
-export const sharedFormOf = (kind: string): SharedForm | undefined => FORMS().get(kind);
-/* the kinds a collaboration shares */
-export const sharedKinds = (): readonly string[] => [...FORMS().keys()];
+/* how a kind of item is shared, where it is one a collaboration shares: what collaborate hands the storage
+   (src/tools/base/collaborate/forms.ts) */
+export type FormOf = (kind: string) => SharedForm | undefined;

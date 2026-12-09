@@ -2,16 +2,17 @@
    at the host alone and sent to everyone, Undo of one's own steps, links that end and expire, wrong codes answered
    later each time, a look-only guest refused at the host, and a disconnected guest kept out (FR-011, FR-012, FR-017
    to FR-025, FR-030 to FR-032, FR-035, FR-047). */
-import '../support/with-test-tools';
+import '../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../src/core/disk/identity';
-import type { TestNote, TestNoteDocument } from '../support/tools/test-note/document';
-import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
-import { form as noteForm } from '../support/tools/test-note/service/collaborate/collaborate';
-import { HostCollaboration, MOST_GUESTS } from '../../src/core/storage/collaborate/host';
-import type { Participant, RefusedCode } from '../../src/core/storage/collaborate/protocol';
-import { Room, settle, type MemoryWire } from './collaborate-wires';
+import type { DocumentIdentity } from '../../../../core/disk/identity';
+import type { TestNote, TestNoteDocument } from '../../../../../test/support/tools/test-note/document';
+import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
+import { form as noteForm } from '../../../../../test/support/tools/test-note/service/collaborate/collaborate';
+import { HostCollaboration, MOST_GUESTS } from '../../../../core/storage/collaborate/host';
+import type { Participant, RefusedCode } from '../../../../core/storage/collaborate/protocol';
+import { Room, settle, type MemoryWire } from '../../../../../test/support/for-tools';
+import { sharedFormOf } from '../service/forms';
 
 const IDENTITY: DocumentIdentity = {
   header: [],
@@ -73,7 +74,7 @@ function guest(room: Room, host: HostCollaboration, link: string, name = 'Ana', 
     labels: { undo: '', redo: '' },
     trail: [] as string[],
   };
-  const collaboration = new GuestCollaboration(wire, host.hostKey, {
+  const collaboration = new GuestCollaboration(wire, host.hostKey, sharedFormOf, {
     drawing: drawing => void (told.drawing = drawing as TestNoteDocument),
     roster: participants => void (told.roster = participants),
     refused: (code, message) => void told.refused.push({ code, message }),

@@ -25,3 +25,5 @@ export const kind = {
 export const at = 390;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
 export const offered = 4;
+/* the tools it is made of: it is shared through collaborate (etalii.adp spec 113, FR-016) */
+export const needs = ['collaborate'];

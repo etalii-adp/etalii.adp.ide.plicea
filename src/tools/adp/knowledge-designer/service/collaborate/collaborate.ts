@@ -2,8 +2,8 @@
    properties, its views and its rows, each an object of its own (objects.ts). Nothing here reads a disk, draws,
    or knows a network. */
 import type { DocumentIdentity } from '../../../../../core/disk/identity';
-import type { SharedForm } from '../../../../../core/storage/collaborate/forms';
-import type { Lines } from '../../../../../core/storage/collaborate/patch';
+import type { SharedForm } from '../../../../base/collaborate/service/public';
+import type { Lines } from '../../../../base/collaborate/service/public';
 import type { KnowledgeTableDocument } from '../../document';
 import { readTable, writeTable } from '../../disk/disk';
 import { TABLE_LINES, tableDocOf, tableSharedOf, type TableObject, type TableShared } from './objects';

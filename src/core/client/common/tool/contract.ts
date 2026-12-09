@@ -29,6 +29,10 @@ import type {
   UserFacts,
 } from '../../../storage';
 import type { Language } from '../../../../tools/client/language';
+import type { Connecting, Wire } from '../../../storage/collaborate/wire';
+import type { CanvasDocument } from '../../../storage/collaborate/canvas';
+import type { GuestCollaboration } from '../../../storage/collaborate/guest';
+import type { Doing as Reported, Participant } from '../../../storage/collaborate/protocol';
 import type {
   DeepReadonly,
   DocMode,
@@ -445,6 +449,8 @@ export interface PageReach {
   };
   /* what the page says where the computer of the program has no git it can run; without it, the part's own words */
   readonly gitMissing?: (why: string) => void;
+  /* what a collaboration needs of the page that hosts it */
+  readonly sharedPage: SharedPage;
 }
 /* What the page asks of the part that holds git's window: the commands of the title bar, its keys and the Explorer. */
 export interface PageGit {
@@ -461,6 +467,39 @@ export interface PageGit {
   history(file: FileNamed, name: string): void;
   commitShown(hash: string): void;
 }
+/* What the page asks of the part that shares documents (etalii.adp spec 113, PageSharing): whether and with how many an
+   item is shared, Undo in a shared document, a change the host made, and the end of every sharing. A page whose tools
+   share nothing asks an empty one. */
+export interface PageSharing {
+  /* the capability a tool asks for to offer Collaborate and to draw the others' presence */
+  readonly collaborate: HostCollaborate;
+  /* how many take part in an item that is shared, and 0 for one that is not */
+  sharedBy(item: Item): number;
+  /* whether an item is shared */
+  shares(item: Item): boolean;
+  /* a tab of a document was closed: a document shared on its own is shared no longer; a hierarchy stays shared */
+  closed(item: Item): void;
+  /* ends every sharing, as the page is left or signed out of */
+  stopAll(): void;
+  /* calls back whenever a sharing starts, stops, or someone joins or leaves one */
+  watch(changed: () => void): void;
+  /* what is shared, in one text that changes when it does */
+  summary(): string;
+  /* takes the host's last step in a shared document back, or does it again: why not, where it could not; undefined
+     where the document is not shared on its own */
+  undo(item: Item, again: boolean): Promise<string | undefined> | undefined;
+  /* what Undo and Redo take back and make again there; undefined where the document is not shared on its own */
+  labels(item: Item): { undo: string; redo: string } | undefined;
+  /* the host changed a shared document: false where it is not shared, and it is written as any other */
+  changed(item: Item, doc: unknown, label: string, from?: unknown): Promise<boolean>;
+}
+/* What the shared view of a guest asks of the part that shares documents: the presence it draws of the others */
+export interface GuestPresenceOf {
+  roster(participants: readonly Participant[]): void;
+  presence(by: string, doing: Reported): void;
+  changed(): void;
+  readonly collaborate: HostCollaborate;
+}
 /* a tool window a part draws, with the stores of the page it reads: it is drawn again when they change */
 export interface PartDrawn {
   readonly window: PartWindow;
@@ -472,6 +511,49 @@ export interface PagePart {
   start?(reach: PageReach): void;
   readonly drawn?: readonly PartDrawn[];
   readonly git?: PageGit;
+  readonly sharing?: PageSharing;
+  /* the presence the shared view of a guest draws, of the guest's collaboration */
+  guest?(collaboration: GuestCollaboration): GuestPresenceOf;
+}
+/* what a collaboration needs of the page that hosts it (spec 102): the page builds it and hands it to collaborate's part */
+export interface SharedPage {
+  /* the document of an item as the page holds it: undefined while it is on its way */
+  doc(item: Item): unknown;
+  /* writes it for a collaboration, as no command of the history */
+  write(item: Item, doc: unknown): Promise<void>;
+  /* the item as it is now, which a rename or a move changed */
+  now(item: Item): Item | undefined;
+  /* an item the page knows, by its id */
+  byId?(id: string): Item | undefined;
+  /* tells the page that a document it holds may have changed; answers how to stop */
+  onArrive(listener: () => void): () => void;
+  /* draws the document again, once it changed */
+  redraw(): void;
+  /* a wire into a room; the connection is loaded once it is first asked for */
+  wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
+  /* the address of the shared view */
+  sharedView(): string;
+  /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
+     while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
+     items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */
+  children?(item: Item, holder: object): readonly Item[] | undefined;
+  release?(holder: object): void;
+  canvas?(level: Item, shown: ReadonlySet<string>): CanvasDocument;
+  writeCanvas?(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void>;
+  onChanged?(listener: () => void): () => void;
+  /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
+     it was read as: what a document whose form shares files of its level needs (SharedForm, `files`). */
+  file?(owner: Item, path: string): SharedFile | undefined;
+  saveFile?(owner: Item, path: string, text: string, version: string): Promise<unknown>;
+}
+/* a file of a level as a collaboration reads it */
+export interface SharedFile {
+  text: string;
+  version: string;
+  /* why it is not shared as text: it is none, or it could not be read */
+  notText: string;
+  /* whether the page can save it */
+  writable: boolean;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

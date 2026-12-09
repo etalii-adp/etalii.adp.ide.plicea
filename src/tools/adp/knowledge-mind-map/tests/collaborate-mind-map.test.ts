@@ -4,8 +4,8 @@
    collaboration of a host's page with two guests, where every page ends with the same mind map. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../../../core/client/common/collaborate/presence';
-import { Hostings, type Page } from '../../../../core/client/common/collaborate/session';
+import { collaborateOf } from '../../../base/collaborate/client/public';
+import { Hostings, type Page } from '../../../base/collaborate/client/public';
 import type { Item } from '../../../../core/client/common/ide/types';
 import { form as mindMapForm } from '../service/collaborate/collaborate';
 import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
@@ -22,6 +22,7 @@ import {
 } from '../service/collaborate/nodes';
 import { applied, changeOf, Steps } from '../../../../core/storage/collaborate/patch';
 import { Room, settle } from '../../../../../test/support/for-tools';
+import { sharedFormOf } from '../../../base/collaborate/service/public';
 
 /* a mind map whose nodes have ids: the central topic r, its branches a, b, c, d, and x under a */
 const tree = (): MindTree => ({
@@ -155,7 +156,7 @@ function guest(room: Room, address: string, name: string) {
   const parts = linkOf(new URL(address).hash);
   assert.ok(!('wrong' in parts));
   const told = { doc: undefined as MindTree | undefined, kind: '' };
-  const collaboration = new GuestCollaboration(room.join(), parts.host, {
+  const collaboration = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     drawing: (shared, identity, form) => {
       told.doc = form.docOf(shared) as MindTree;
       told.kind = identity.kind;

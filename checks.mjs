@@ -352,6 +352,10 @@ const needsOf = (set, folder) => {
     : '';
   return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]);
 };
+/* The protocol of a collaboration (spec 102): what collaborate's page side (src/tools/base/collaborate/client/) drives,
+   and imports itself, but its connection (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
+const COLLABORATE_PAGE = 'src/tools/base/collaborate/client/';
+const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-]+$/;
 /* what a tool may import of src/core/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/core\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
 /* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
@@ -380,7 +384,13 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the administration portal imports ${named}, a page of the user portal; what both use is in a common folder`,
       );
-    if (isTool(file) && named.startsWith('.') && !isToolFolder(reached) && !TOOL_SIDE_OPEN.test(reached))
+    if (
+      isTool(file) &&
+      named.startsWith('.') &&
+      !isToolFolder(reached) &&
+      !TOOL_SIDE_OPEN.test(reached) &&
+      !(file.startsWith(COLLABORATE_PAGE) && COLLABORATE_PROTOCOL.test(reached.replace(/\.tsx?$/, '')))
+    )
       found.push(
         `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through the host it is handed, and src/core/client/common/tool/kit and contract`,
       );
@@ -750,9 +760,10 @@ export function kindNamesIn(texts, named, allowed = {}) {
 const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
-  ['shared', /^src\/core\/storage\/(rules|text|ids|views|documents|remotes|changes|backend|listeners)\./, 1],
+  ['shared', /^src\/core\/storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\./, 1],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
-  ['collaborate-kit', /^src\/core\/storage\/collaborate\//, 3],
+  /* what a tool describes its sharing with, which collaborate's helpers (src/tools/base/collaborate/) are built on */
+  ['collaborate-kit', /^src\/core\/storage\/collaborate\/(?!channel\.)/, 3],
   ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, icons and addresses */
   ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|icons|pages|menu-icons|keys)\./, 3],

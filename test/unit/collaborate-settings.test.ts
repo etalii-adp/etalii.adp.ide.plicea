@@ -3,7 +3,7 @@
    into the links, so that the guests meet the host there, and the STUN and TURN servers do not. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { connectingFor, connectingOf, sharedViewFor } from '../../src/core/client/common/collaborate/session';
+import { connectingFor, connectingOf, sharedViewFor } from '../../src/core/storage/collaborate/wire';
 import { DEFAULT_STUN } from '../../src/core/storage/collaborate/channel';
 
 const VIEW = 'https://etalii.net/adp/experiment/hosting/collaborate/';

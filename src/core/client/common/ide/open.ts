@@ -1,6 +1,6 @@
 /* Selecting and opening: which item is selected and which one the document area shows. How it shows there is in
    views.ts. */
-import { hostings } from '../collaborate/hosted';
+import { sharing } from './sharing';
 import { show } from './docks';
 import { asText, fileUnder, ROOT } from './model';
 import { PLACES_OF } from './places';
@@ -31,7 +31,7 @@ export function openDoc(item: Item, mode?: DocMode): void {
     if (!state.tabs.includes(item)) {
       update('tabs', tabs => void tabs.push(item));
       /* a shared document keeps its tab: closing it would end the collaboration (FR-034) */
-      const oldest = state.tabs.findIndex(tab => tab !== item && !hostings.of(tab));
+      const oldest = state.tabs.findIndex(tab => tab !== item && !sharing().shares(tab));
       if (state.tabs.length > 7 && oldest >= 0) update('tabs', tabs => void tabs.splice(oldest, 1));
     }
     reveal(item);
