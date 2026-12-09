@@ -6,7 +6,7 @@ import { KINDS } from './kinds';
 import { lockedWhy, storedAsFiles, unwritable } from './model';
 import { portal } from './portal';
 import { repaint } from './repaint';
-import { state } from './state';
+import { state, update } from './state';
 import { project } from './storage';
 import { isDiff } from './tools/diff';
 import { isMerge } from './tools/merge';
@@ -86,11 +86,11 @@ export function choose(view: View): void {
     (one !== 'text' || portal.views.ownTextOf(item.kind) || portal.views.showsOf(item.kind).length < 2);
   if (!ofTool(was) || !ofTool(view)) state.inspected = null;
   if (kept?.among.includes(view) && !lockedWhy(item) && !unwritable(item)) {
-    delete state.documentModes[item.id];
+    update('documentModes', all => void delete all[item.id]);
     /* the document may keep it already, under another way this window had chosen */
     if (kept.of(project.content.doc(item)) !== view)
       void edit(item, kept.empty(), doc => kept.set(doc, view)).then(() => repaint('editor', 'properties'));
-  } else state.documentModes[item.id] = view;
+  } else update('documentModes', all => void (all[item.id] = view));
   repaint('editor', 'properties');
 }
 

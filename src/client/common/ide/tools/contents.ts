@@ -5,7 +5,7 @@ import { acceptsOf } from '../kinds';
 import { filesIn } from '../model';
 import { pick } from '../open';
 import { repaint } from '../repaint';
-import { state } from '../state';
+import { state, update } from '../state';
 import { act, project } from '../storage';
 import { kindEntries, kindOf, offerFor, offers } from '../toolbox';
 import type { Item } from '../types';
@@ -16,7 +16,7 @@ import { openNow, reveal, type Tool } from './shared';
 async function add(area: HTMLElement, item: Item, entry: string): Promise<void> {
   const made = await act(project.solution.add(item, kindOf(entry)));
   if (!made) return;
-  state.expanded.add(item.id);
+  update('expanded', set => void set.add(item.id));
   pick(made.item);
   repaint('editor');
   reveal(area, `tr[data-id="${made.item.id}"]`);

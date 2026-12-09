@@ -48,7 +48,7 @@ import { openDoc } from './open';
 import { KEYS } from './keys';
 import { inFolders, sync as syncOf } from './refs';
 import { repaint, repaintGit } from './repaint';
-import { EVERY_ROOT, keep, state } from './state';
+import { EVERY_ROOT, keep, state, type State, update as updateState } from './state';
 import { act, onAction, project, refused, storage } from './storage';
 import { RemoteSetup } from '../repository';
 import { services } from './remotes';
@@ -56,6 +56,16 @@ import { DefineRemote, TokenAsk } from './remotes.tsx';
 import { hostOf, PLICEA_REPOSITORY } from '../../../storage/remotes';
 import { diffOfCommit, diffWithLocal } from './tools/diff';
 import { inFull, plural, whenOf } from '../../../storage/text';
+
+/* The log's filters as the window's state has them now. A write takes the place of state.git with a copy that has it,
+   so a handler that was drawn before another change still writes to what the state is. */
+const filters = new Proxy({} as State['git'], {
+  get: (_, key) => state.git[key as keyof State['git']],
+  set: (_, key, value) => {
+    updateState('git', kept => void ((kept as unknown as Record<string, unknown>)[key as string] = value));
+    return true;
+  },
+});
 
 /* the ages the log can be kept to, in days */
 const DAYS: readonly (readonly [days: number | null, label: string])[] = [
@@ -88,9 +98,11 @@ export function showCommit(hash: string): void {
   const listed = project.git.commits.find(commit => commit.hash.startsWith(hash) || hash.startsWith(commit.hash));
   /* a commit that is asked for by its hash is one of the project's own repository: the log of a linked one does not
      have it */
-  if (state.git.root) state.git.root = EVERY_ROOT;
-  state.git.selected = listed?.hash ?? hash;
-  state.git.selectedOf = '';
+  updateState('git', log => {
+    if (log.root) log.root = EVERY_ROOT;
+    log.selected = listed?.hash ?? hash;
+    log.selectedOf = '';
+  });
   tab = 'log';
   show('git');
   repaint('git');
@@ -108,9 +120,11 @@ const ROOT_COLOURS = ['purple', 'teal', 'yellow', 'orange', 'green', 'blue'];
 let rootsNamed = false;
 /* shows the log of a linked repository, by the id of its link */
 export function showLogOf(root: string): void {
-  state.git.root = root;
-  state.git.selected = '';
-  state.git.selectedOf = '';
+  updateState('git', log => {
+    log.root = root;
+    log.selected = '';
+    log.selectedOf = '';
+  });
   tab = 'log';
   show('git');
   repaint('git');
@@ -382,8 +396,10 @@ function readDetails(hash: string, root: string): void {
     },
     () => {
       if (detailsOf !== asked || state.git.selected !== hash || state.git.selectedOf !== root) return;
-      state.git.selected = '';
-      state.git.selectedOf = '';
+      updateState('git', log => {
+        log.selected = '';
+        log.selectedOf = '';
+      });
       repaint('git');
     },
   );
@@ -520,7 +536,7 @@ function moreTabs(): ComponentChild {
    from the one it follows, and another one does where it is not where that one is. */
 function refRows(kind: string, icon = 'branch'): RefRow[] {
   const git = project.git;
-  const log = state.git;
+  const log = filters;
   const sync = `${git.behind ? '↓' + git.behind : ''}${git.ahead ? ' ↑' + git.ahead : ''}${!git.behind && !git.ahead ? 'in sync' : ''}`;
   return inFolders<RefRow>(
     kind,
@@ -553,7 +569,7 @@ function refRows(kind: string, icon = 'branch'): RefRow[] {
 }
 
 export function renderGit(): void {
-  const log = state.git;
+  const log = filters;
   const git = project.git;
   const commits = git.commits;
   const now = new Date();
@@ -563,7 +579,7 @@ export function renderGit(): void {
   if (tab === 'history') return draw(body('git'), h(Fragment, null, tabs, history(now)));
   /* a linked repository whose link is gone has no log any more: that of every repository shows */
   const linked = git.linked.find(one => one.id === log.root);
-  if (log.root && !linked) log.root = EVERY_ROOT;
+  if (log.root && !linked) updateState('git', kept => void (kept.root = EVERY_ROOT));
   /* Where the project has linked repositories, the log is that of all of them in one list, each commit with the
      repository it is of, until it is kept to one. A branch is one of the project's own repository, and keeps the log
      to that one. */

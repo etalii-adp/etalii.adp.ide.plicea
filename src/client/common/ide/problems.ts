@@ -4,7 +4,7 @@ import { draw } from '../dom';
 import { body } from './docks';
 import { openAsText, openDoc } from './open';
 import { Problems } from './problems.tsx';
-import { keep, state } from './state';
+import { keep, state, update } from './state';
 import { project } from './storage';
 
 export function renderProblems(): void {
@@ -14,7 +14,7 @@ export function renderProblems(): void {
       found: project.status.problems,
       shown: state.shownSeverities,
       toggle: severity => {
-        state.shownSeverities[severity] = !state.shownSeverities[severity];
+        update('shownSeverities', shown => void (shown[severity] = !shown[severity]));
         renderProblems();
         keep();
       },
