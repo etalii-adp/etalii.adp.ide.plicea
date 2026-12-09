@@ -3,7 +3,6 @@
    a part of a graph is drawn, the language it is asked in and where its nodes stand are the library graph-query's
    (_lib/graph-query/plane.tsx, query.ts, layout.ts). */
 import { h, type VNode } from 'preact';
-import { host } from '../../../../client/common/tool/host';
 import {
   choice,
   removes,
@@ -14,6 +13,7 @@ import {
   type Item,
   type PropSheet,
   type Sheets,
+  type ToolHost,
 } from '../../../../client/common/tool/kit';
 import type { GraphValue, KnowledgeGraphDocument } from '../tools-document';
 import { kind } from '../disk/tools-kind';
@@ -132,7 +132,7 @@ export function nodeSheet(
 
 /* The knowledge graph an item is in, with its document: undefined while that is on its way, and null for an item that
    is in none. */
-export function graphOf(item: Item): { holder: Item; graph: Graph } | null | undefined {
+export function graphOf(host: ToolHost, item: Item): { holder: Item; graph: Graph } | null | undefined {
   const holder = item.parent;
   if (!holder || holder.kind !== kind.name) return null;
   const graph = host.stores.doc<KnowledgeGraphDocument>(holder);
@@ -143,10 +143,11 @@ export function graphOf(item: Item): { holder: Item; graph: Graph } | null | und
 /* What a text finds in the graph an item is in, for a template to draw: waits says what shows while the graph or the
    language is on its way, and the tool is drawn again once they are there. */
 export function asked(
+  host: ToolHost,
   item: Item,
   text: string,
 ): { waits: VNode } | { graph: Graph | null; holder?: Item; found: Found | { error: string } | null } {
-  const of = graphOf(item);
+  const of = graphOf(host, item);
   if (of === undefined || !ready()) {
     if (!ready()) void loaded().then(() => host.window.redraw());
     return { waits: h(Waiting, { key: item.id }) as VNode };
@@ -156,10 +157,11 @@ export function asked(
 }
 
 /* the sheet of a node of the graph an item is in, as something to read: the graph itself is where it is changed */
-export function readSheet(item: Item, id: string): PropSheet | null {
-  const of = graphOf(item);
+export function readSheet(host: ToolHost, item: Item, id: string): PropSheet | null {
+  const of = graphOf(host, item);
   if (!of) return null;
   return nodeSheet(of.graph, id, {
+    host,
     item: of.holder,
     named: () => undefined,
     change: () => Promise.resolve(),

@@ -2,18 +2,26 @@
    tool shows its items in (etalii.adp spec 110, FR-024), which reaches the page through the tool contract alone. The
    tool says which types of step it has. */
 import { h } from 'preact';
-import { capability, host } from '../../../client/common/tool/host';
-import { $maybe, added, draw, onPlane, type Item, type Point, type Tool } from '../../../client/common/tool/kit';
+import {
+  $maybe,
+  added,
+  draw,
+  onPlane,
+  perView,
+  type Item,
+  type Point,
+  type Tool,
+  type ToolHost,
+} from '../../../client/common/tool/kit';
 import type { FlowDocument, StepType } from './document';
 import { Flow, GRID, TYPE_COLOURS } from './flow.tsx';
 
-/* the step that was clicked, by its place, and the item it is of: a diagram of another item starts with none, and the
-   same one drawn again, as once the storage told of a change, keeps it */
-let picked = -1;
-let pickedIn = '';
+/* the step that was clicked, by its place, and the item it is of, for each view: a diagram of another item starts
+   with none, and the same one drawn again, as once the storage told of a change, keeps it */
+const views = perView(() => ({ picked: -1, pickedIn: '' }));
 
 /* draws the diagram of an item, or that its document is on its way */
-function paint(area: HTMLElement, item: Item): void {
+function paint(area: HTMLElement, item: Item, host: ToolHost): void {
   const doc = host.stores.doc<FlowDocument>(item);
   if (doc === undefined) {
     host.documents.waiting(area, item);
@@ -26,20 +34,20 @@ function paint(area: HTMLElement, item: Item): void {
       item,
       called: host.catalogue.kind(item.kind).label,
       doc,
-      picked,
+      picked: views(area).picked,
       run: () => void host.stores.run(item),
-      pick: step => pick(area, item, step),
+      pick: step => pick(area, item, host, step),
       up: host.open.higher(item),
     }),
   );
 }
 
 /* marks a step and shows it in the Properties, as a click on it does */
-function pick(area: HTMLElement, item: Item, step: number): void {
+function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void {
   const node = host.stores.doc<FlowDocument>(item)?.nodes[step];
   if (!node) return;
-  picked = step;
-  paint(area, item);
+  views(area).picked = step;
+  paint(area, item, host);
   host.open.inspect({
     icon: 'flow',
     title: node.n,
@@ -70,7 +78,7 @@ function pick(area: HTMLElement, item: Item, step: number): void {
 /* Adds a step of a type and selects it. Dropped at a point of the page, it goes to the place of the diagram's grid
    under that point, or the next free one below it; without a point it goes behind the last step, with a line from that
    step to it. */
-function add(area: HTMLElement, item: Item, type: StepType, at?: Point): Promise<void> {
+function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?: Point): Promise<void> {
   let made = -1;
   return host.documents
     .edit<FlowDocument>(item, { nodes: [], edges: [] }, doc => {
@@ -91,7 +99,7 @@ function add(area: HTMLElement, item: Item, type: StepType, at?: Point): Promise
     })
     .then(() =>
       added(area, '.dg,.surf', made, host.stores.doc<FlowDocument>(item)?.nodes[made]?.t === type, step =>
-        pick(area, item, step),
+        pick(area, item, host, step),
       ),
     );
 }
@@ -99,10 +107,11 @@ function add(area: HTMLElement, item: Item, type: StepType, at?: Point): Promise
 /* the diagram of steps, as a tool's view whose steps are of these types */
 export const flow =
   ({ types }: { types: readonly StepType[] }): Tool =>
-  (area, item) => {
-    if (pickedIn !== item.id) picked = -1;
-    pickedIn = item.id;
-    capability('toolbox').offers(
+  (area, item, host) => {
+    const view = views(area);
+    if (view.pickedIn !== item.id) view.picked = -1;
+    view.pickedIn = item.id;
+    host.capability('toolbox').offers(
       item,
       'the diagram',
       [
@@ -111,8 +120,8 @@ export const flow =
           entries: types.map(type => ({ id: type, label: type, colour: TYPE_COLOURS[type], square: true })),
         },
       ],
-      (entry, at) => add(area, item, entry as StepType, at),
+      (entry, at) => add(area, item, host, entry as StepType, at),
     );
-    paint(area, item);
+    paint(area, item, host);
   };
 export type * from './document';

@@ -9,5 +9,5 @@ export const tool = {
   view,
   shows: [],
   properties,
-  menu: item => [{ label: 'Calculate Size', icon: 'clock', action: () => calculate(item) }],
+  menu: (item, host) => [{ label: 'Calculate Size', icon: 'clock', action: () => calculate(host, item) }],
 } satisfies ToolClient;

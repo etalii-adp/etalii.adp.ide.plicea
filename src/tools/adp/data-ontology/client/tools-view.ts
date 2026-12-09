@@ -3,19 +3,18 @@
 import { h } from 'preact';
 import { BOX, heightOf, Ontology } from './tools-view.tsx';
 import type { OntologyDocument } from '../tools-document';
-import { capability, host } from '../../../../client/common/tool/host';
 import {
   $maybe,
   draw,
   onPlane,
+  perView,
   reveal,
   type Item,
   type Point,
   type Relation,
   type Tool,
+  type ToolHost,
 } from '../../../../client/common/tool/kit';
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
-const needs = { toolbox: capability('toolbox') } as const;
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
    others. */
@@ -34,13 +33,13 @@ function places(entities: readonly Item[]): Map<Item, Point> {
   return at;
 }
 
-/* the entity type that is marked in the diagram, by its id: the selected one when the diagram is drawn afresh, and then
-   the one that was clicked */
-let marked: string | null = null;
+/* the entity type that is marked in the diagram, by its id, for each view: the selected one when the diagram is drawn
+   afresh, and then the one that was clicked */
+const views = perView(() => ({ marked: null as string | null }));
 
 /* The entity types of a model as its document holds them, where the storage brings none as items of their own: a real
    workspace shows such a model from its text, read-only, and its entity types are only in that text. */
-function fromText(item: Item): { entities: Item[]; relations: Relation[] } {
+function fromText(host: ToolHost, item: Item): { entities: Item[]; relations: Relation[] } {
   const doc = host.stores.doc<OntologyDocument>(item);
   const entities = Object.entries(doc?.entities ?? {}).map(
     ([id, content]): Item =>
@@ -64,8 +63,8 @@ function fromText(item: Item): { entities: Item[]; relations: Relation[] } {
   return { entities, relations };
 }
 
-function paint(area: HTMLElement, item: Item): void {
-  const own = item.children?.length || !host.items.unwritable(item) ? null : fromText(item);
+function paint(host: ToolHost, area: HTMLElement, item: Item): void {
+  const own = item.children?.length || !host.items.unwritable(item) ? null : fromText(host, item);
   const entities = own?.entities ?? item.children ?? [];
   const at = places(entities);
   const relations = (own?.relations ?? item.relations ?? []).filter(
@@ -79,12 +78,12 @@ function paint(area: HTMLElement, item: Item): void {
       entities,
       relations,
       at: entity => at.get(entity) ?? { x: 0, y: 0 },
-      marked,
+      marked: views(area).marked,
       pick: entity => {
         const current = host.items.byId(entity.id);
         if (!current) return;
-        marked = current.id;
-        paint(area, item);
+        views(area).marked = current.id;
+        paint(host, area, item);
         host.open.pick(current);
       },
       /* an entity type that is only in the text of its model opens nowhere */
@@ -99,10 +98,10 @@ function paint(area: HTMLElement, item: Item): void {
 
 /* Adds an entity type to a model and selects it. Dropped at a point of the page, its box goes there with its middle;
    without a point it goes under the others, where a new one goes by itself. */
-async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
+async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
   const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
   const on = at && onto ? onPlane(onto, at) : undefined;
-  const made = await host.stores.act(host.stores.add(item, needs.toolbox.kindOf(entry)));
+  const made = await host.stores.act(host.stores.add(item, host.capability('toolbox').kindOf(entry)));
   if (!made) return;
   const entity = made.item;
   if (on)
@@ -118,28 +117,28 @@ async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Pr
       item,
     );
   host.window.expand(item.id);
-  marked = entity.id;
+  views(area).marked = entity.id;
   host.open.pick(entity);
   /* the diagram is drawn again with the new entity type in it, when it is still what shows */
   if (host.window.document() === item) {
     host.window.redraw();
-    marked = entity.id;
-    paint(area, item);
+    views(area).marked = entity.id;
+    paint(host, area, item);
     reveal(area, `.en[data-id="${entity.id}"]`);
   }
 }
 
-export const view: Tool = (area, item) => {
-  marked = (item.children || []).find(child => host.window.selected() === child)?.id ?? null;
-  needs.toolbox.offers(
+export const view: Tool = (area, item, host) => {
+  views(area).marked = (item.children || []).find(child => host.window.selected() === child)?.id ?? null;
+  host.capability('toolbox').offers(
     item,
     'the diagram',
     /* a model takes what its .adp says it takes, and never what every level takes where it says nothing, as where its
        entity types are no items that can be made */
-    [{ title: 'Model', entries: needs.toolbox.kindEntries(item.accepts ?? []) }],
-    (entry, at) => add(area, item, entry, at),
+    [{ title: 'Model', entries: host.capability('toolbox').kindEntries(item.accepts ?? []) }],
+    (entry, at) => add(host, area, item, entry, at),
   );
-  paint(area, item);
+  paint(host, area, item);
 };
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */

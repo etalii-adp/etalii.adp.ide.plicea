@@ -2,11 +2,8 @@
    model's document, so an edit here writes that document. */
 import { h } from 'preact';
 import { Entity } from './tools-view.tsx';
-import { capability, host } from '../../../../client/common/tool/host';
-import { $$, draw, type Item, type Tool } from '../../../../client/common/tool/kit';
+import { $$, draw, type Item, type Tool, type ToolHost } from '../../../../client/common/tool/kit';
 import type { OntologyDocument } from '../../data-ontology/public';
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
-const needs = { toolbox: capability('toolbox') } as const;
 
 /* an attribute is kept as "name: type" */
 const splitAttr = (attribute: string): [name: string, type: string] => {
@@ -16,7 +13,7 @@ const splitAttr = (attribute: string): [name: string, type: string] => {
 
 type Held = { attrs: string[]; req: boolean[] };
 /* changes what an entity type holds, in its model's document */
-const change = (item: Item, by: (held: Held) => void): Promise<unknown> =>
+const change = (host: ToolHost, item: Item, by: (held: Held) => void): Promise<unknown> =>
   host.documents.edit<OntologyDocument>(
     item,
     { entities: {}, relations: [] },
@@ -32,7 +29,7 @@ const change = (item: Item, by: (held: Held) => void): Promise<unknown> =>
 
 /* An edit of a field writes the document and leaves the designer as it is, with what is being typed; taking an
    attribute away or adding one draws it again. */
-export const view: Tool = (area, entity) => {
+export const view: Tool = (area, entity, host) => {
   const model = entity.parent!;
   const siblings = model.children || [];
   const attributes = entity.attributes ?? [];
@@ -44,7 +41,7 @@ export const view: Tool = (area, entity) => {
   const types = host.stores.options('attribute-types');
   /* adds an attribute of a data type and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
-    change(entity, held => {
+    change(host, entity, held => {
       held.attrs.push('newAttribute: ' + type);
       held.req.push(false);
     }).then(() => {
@@ -53,7 +50,7 @@ export const view: Tool = (area, entity) => {
       added?.focus();
       added?.select();
     });
-  needs.toolbox.offers(
+  host.capability('toolbox').offers(
     entity,
     'the designer',
     [
@@ -63,7 +60,7 @@ export const view: Tool = (area, entity) => {
       },
     ],
     entry => add(entry),
-    needs.toolbox.lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
+    host.capability('toolbox').lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
   );
   draw(
     area,
@@ -82,23 +79,23 @@ export const view: Tool = (area, entity) => {
       ),
       on: {
         name: (at, name) => {
-          void change(entity, held => {
+          void change(host, entity, held => {
             const [was, type] = splitAttr(held.attrs[at]);
             held.attrs[at] = (name.trim() || was) + ': ' + type;
           });
         },
         type: (at, type) => {
-          void change(entity, held => {
+          void change(host, entity, held => {
             held.attrs[at] = splitAttr(held.attrs[at])[0] + ': ' + type;
           });
         },
         required: (at, on) => {
-          void change(entity, held => {
+          void change(host, entity, held => {
             held.req[at] = on;
           });
         },
         remove: at => {
-          void change(entity, held => {
+          void change(host, entity, held => {
             held.attrs.splice(at, 1);
             held.req.splice(at, 1);
           }).then(() => host.window.redraw());

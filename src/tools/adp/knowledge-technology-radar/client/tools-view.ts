@@ -1,13 +1,12 @@
 /* Diagram: technology radars, the trends on the curve of a hype cycle. */
 import { alongAt, HypeCycle, phaseOf, PLATEAUS } from './tools-view.tsx';
 import type { HypeCycleDocument, Plateau } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import { choice, placesOf, removes, typed, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
 /* how far along the curve a trend that is added by a double click starts: at the peak */
 const PEAK = 22;
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<HypeCycleDocument>({
     View: HypeCycle,
     empty: () => ({ trends: [] }),

@@ -4,7 +4,6 @@ import { h, type VNode } from 'preact';
 import type { GraphQueryDocument } from '../tools-document';
 import { language } from './tools-language';
 import { GraphQuery } from './tools-view.tsx';
-import { host } from '../../../../client/common/tool/host';
 import { type KeptView, type Shown, toolBy, type Tool } from '../../../../client/common/tool/kit';
 /* what the tools of a knowledge graph share, from the graph's folder, which this tool is made of */
 import { graph } from '../../data-knowledge-graph/client/public';
@@ -12,17 +11,17 @@ import { highlight } from '../../../designers/code';
 
 const lines = (text: string): string => highlight(text, language);
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<GraphQueryDocument>({
     View: (shown: Shown<GraphQueryDocument>): VNode => {
-      const read = graph.asked(shown.item, shown.doc?.text ?? '');
+      const read = graph.asked(host, shown.item, shown.doc?.text ?? '');
       return 'waits' in read
         ? read.waits
         : (h(GraphQuery, { ...shown, graph: read.graph, found: read.found, lines }) as VNode);
     },
     empty: () => ({ text: '' }),
     sheet: (_doc, element, sheets) =>
-      element.startsWith('n.') ? graph.readSheet(sheets.item, element.slice(2)) : null,
+      element.startsWith('n.') ? graph.readSheet(host, sheets.item, element.slice(2)) : null,
   }),
 );
 

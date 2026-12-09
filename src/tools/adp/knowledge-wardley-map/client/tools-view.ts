@@ -1,6 +1,5 @@
 import { placeAt, STAGES, stageOf, Wardley } from './tools-view.tsx';
 import type { WardleyDocument } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import { choice, placesOf, removes, typed, type Choice, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
 /* the middle of each stage of evolution, which a component that is given a stage goes to */
@@ -15,7 +14,7 @@ function removeComponent(doc: WardleyDocument, at: number): void {
     .map(need => [need[0] - (need[0] > at ? 1 : 0), need[1] - (need[1] > at ? 1 : 0)]);
 }
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<WardleyDocument>({
     View: Wardley,
     empty: () => ({ components: [], needs: [] }),

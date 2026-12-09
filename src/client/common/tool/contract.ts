@@ -322,6 +322,9 @@ export interface ToolHost {
   readonly catalogue: HostCatalogue;
   readonly documents: HostDocuments;
   readonly ui: HostUi;
+  /* a capability of the page a tool needs besides the core, asked for by name where it is used; a page that offers no
+     such capability says so */
+  capability<N extends CapabilityName>(name: N): ToolCapabilities[N];
 }
 
 /* What some tools need of the page besides, each a capability a tool asks for by name (capability in host.ts), so
@@ -359,8 +362,8 @@ export interface ToolViews {
 }
 /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
 export interface ToolProperties {
-  linkedOf: (item: Item) => PropGroup | false;
-  propertiesOf: (item: Item) => PropGroup | false;
+  linkedOf: (item: Item, host: ToolHost) => PropGroup | false;
+  propertiesOf: (item: Item, host: ToolHost) => PropGroup | false;
 }
 /* what keeps a tool from reading a document, by its kind (tools-reads.ts) */
 export type ToolReads = Readonly<Record<string, (document: unknown) => string | undefined>>;

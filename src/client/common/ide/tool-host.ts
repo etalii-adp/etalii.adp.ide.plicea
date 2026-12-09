@@ -1,12 +1,11 @@
 /* The page's side of the contract with its tools (src/client/common/tool/contract.ts): the ToolHost each tool reaches the
-   page through, made of the parts of the page that answer it. The shell provides it before it draws a tool
-   (startShell); a page whose tools act on accounts says how in its portal (portal.accounts). */
+   page through, made of the parts of the page that answer it. The document area hands it to each tool it draws
+   (etalii.adp spec 110, FR-032); a page whose tools act on accounts says how in its portal (portal.accounts). */
 import { collaboratePanel } from '../collaborate/panel';
 import { hostings } from '../collaborate/hosted';
 import { collaborateOf } from '../collaborate/presence';
 import { ico } from '../tool/icon.tsx';
 import type { HostAccounts, ToolCapabilities, ToolHost } from '../tool/contract';
-import { provideHost } from '../tool/host';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
@@ -104,9 +103,14 @@ export const toolHost: ToolHost = {
     merged: mergedText,
   },
   ui: { menu, toast, dialog, popup, closePopup },
+  capability: name => {
+    const offered = toolCapabilities[name];
+    if (!offered) throw new Error(`This page offers no ${name} to its tools`);
+    return offered;
+  },
 };
 
-/* what the page offers some tools besides; each is asked for by name (capability, src/client/common/tool/host.ts) */
+/* what the page offers some tools besides; each is asked for by name (host.capability, src/client/common/tool/contract.ts) */
 export const toolCapabilities: ToolCapabilities = {
   toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
   edits: { takes: takesEdits, entries: editEntries },
@@ -123,6 +127,3 @@ export const toolCapabilities: ToolCapabilities = {
     return portal.administration as ToolCapabilities['administration'];
   },
 };
-
-/* the page provides its host; the shell does it before it draws a tool */
-export const provideToolHost = (): void => provideHost(toolHost, toolCapabilities);

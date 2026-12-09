@@ -2,11 +2,8 @@
 import { h } from 'preact';
 import { Schema } from './tools-view.tsx';
 import type { SchemaDocument, SchemaField } from '../tools-document';
-import { capability, host } from '../../../../client/common/tool/host';
-import { $$, draw, type DeepReadonly, type Item, type Tool } from '../../../../client/common/tool/kit';
+import { $$, draw, type DeepReadonly, type Item, type Tool, type ToolHost } from '../../../../client/common/tool/kit';
 import { highlight } from '../../../designers/code';
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
-const needs = { toolbox: capability('toolbox') } as const;
 
 const jsonType: Record<string, string> = {
   int: 'integer',
@@ -19,7 +16,7 @@ const jsonType: Record<string, string> = {
 const EMPTY: SchemaDocument = { fields: [], settings: { format: 'JSON', version: '1', compat: 'Backward' } };
 
 /* a field maps to "EntityType.attribute"; it is right when a model defines that attribute */
-function mappingExists(mapping: string): boolean {
+function mappingExists(host: ToolHost, mapping: string): boolean {
   if (!mapping) return true;
   const [entityName, attribute] = mapping.split('.');
   for (const item of host.items.ofKind('entity'))
@@ -27,8 +24,8 @@ function mappingExists(mapping: string): boolean {
       return true;
   return false;
 }
-const mapTitle = (mapping: string): string =>
-  mappingExists(mapping)
+const mapTitle = (host: ToolHost, mapping: string): string =>
+  mappingExists(host, mapping)
     ? 'Entity type and attribute, such as Meter.serialNumber'
     : 'No ontology model defines ' + mapping;
 
@@ -61,7 +58,7 @@ const jsonSchema = (item: Item, fields: DeepReadonly<SchemaField[]>): string =>
 
 /* An edit of a field writes the document and leaves the designer as it is, with what is being typed; taking a field
    away or adding one draws it again. */
-export const view: Tool = (area, schemaItem) => {
+export const view: Tool = (area, schemaItem, host) => {
   const doc = host.stores.doc<SchemaDocument>(schemaItem);
   if (doc === undefined) {
     host.documents.waiting(area, schemaItem);
@@ -83,7 +80,7 @@ export const view: Tool = (area, schemaItem) => {
   /* as text it is read, and nothing is added to it */
   const asText = host.window.shownAs(schemaItem) === 'text';
   if (!asText)
-    needs.toolbox.offers(
+    host.capability('toolbox').offers(
       schemaItem,
       'the designer',
       [
@@ -97,6 +94,7 @@ export const view: Tool = (area, schemaItem) => {
   draw(
     area,
     h(Schema, {
+      host,
       key: schemaItem.id,
       fields,
       settings,
@@ -130,8 +128,8 @@ export const view: Tool = (area, schemaItem) => {
         add: () => void add('string'),
         open: host.open.openNow,
         mark: (field, maps) => {
-          field.classList.toggle('badmap', !mappingExists(maps));
-          field.title = mapTitle(maps);
+          field.classList.toggle('badmap', !mappingExists(host, maps));
+          field.title = mapTitle(host, maps);
         },
       },
     }),

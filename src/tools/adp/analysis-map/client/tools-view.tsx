@@ -30,6 +30,7 @@ export interface MapShown extends Shown<MapDocument> {
 }
 
 export const MapView = ({
+  host,
   doc,
   shows,
   layers,
@@ -165,7 +166,7 @@ export const MapView = ({
                   <span class={'sq c-' + one.layer.colour}></span>
                   <span class="gm-called">{one.layer.name}</span>
                   {one.layer.filter ? <span title={one.layer.filter}>{ico('filter')}</span> : ''}
-                  <Leads to={one.item} open={open} short />
+                  <Leads host={host} to={one.item} open={open} short />
                   {one.wrong ? <div class="gm-wrong">{one.wrong}</div> : ''}
                 </div>
               ))}

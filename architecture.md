@@ -555,13 +555,13 @@ flowchart LR
 
   gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
   gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
-  view & props --> host["src/client/common/tool/host.ts<br/>ToolHost: stores, window, open, items, catalogue, documents, tools, ui<br/>capability(): toolbox, edits, graph, map, clipboard, accounts, collaborate"]
+  view & props --> host["host, handed to the tool where the page calls it<br/>ToolHost: stores, window, open, items, catalogue, documents, ui<br/>capability(name): toolbox, edits, clipboard, accounts, administration, collaborate"]
   view & props --> kit["src/client/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
   host & kit --> contract["src/client/common/tool/contract.ts and types.ts<br/>the types of both directions, its own words"]
-  toolHost["src/client/common/ide/tool-host.ts<br/>the page's side, provided at start"] -. provides .-> host
+  toolHost["src/client/common/ide/tool-host.ts<br/>the page's side, handed to each tool it calls"] -. hands .-> host
 ```
 
-A tool's view reaches the page through the contract of `src/client/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/client/common/ide/tool-host.ts` and provides when the shell starts) for the core every tool asks of the page, and `capability(name)` for what only some tools need, which a tool names in its own module, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
+A tool's view reaches the page through the contract of `src/client/common/tool/` alone: the `host` it is handed as the third argument of every call (a `ToolHost`, which the page implements in `src/client/common/ide/tool-host.ts`; no module holds one to be imported) for the core every tool asks of the page, and `host.capability(name)` for what only some tools need, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
 ### A tool's service
 

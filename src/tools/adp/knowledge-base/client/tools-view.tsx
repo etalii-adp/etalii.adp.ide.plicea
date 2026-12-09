@@ -9,7 +9,7 @@ const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
 const colourOf = (value: string): string =>
   COLOURS[[...value].reduce((sum, character) => sum + character.charCodeAt(0), 0) % COLOURS.length];
 
-export const Knowledge = ({ doc, picked, pick, named, open }: Shown<KnowledgeDocument>): VNode => {
+export const Knowledge = ({ host, doc, picked, pick, named, open }: Shown<KnowledgeDocument>): VNode => {
   if (!doc?.properties.length) return <Nothing says="This knowledge base has no properties yet." />;
   /* what an entry leads to is beside its title, or in a column of its own where no property is a title */
   const titled = doc.properties.some(property => property.type === 'title');
@@ -41,7 +41,7 @@ export const Knowledge = ({ doc, picked, pick, named, open }: Shown<KnowledgeDoc
                       {property.type === 'title' ? (
                         <>
                           <b>{value}</b>
-                          <Leads to={named(entry.link)} open={open} short />
+                          <Leads host={host} to={named(entry.link)} open={open} short />
                         </>
                       ) : !value ? (
                         ''
@@ -62,7 +62,7 @@ export const Knowledge = ({ doc, picked, pick, named, open }: Shown<KnowledgeDoc
                 })}
                 {linked ? (
                   <td>
-                    <Leads to={named(entry.link)} open={open} />
+                    <Leads host={host} to={named(entry.link)} open={open} />
                   </td>
                 ) : (
                   ''

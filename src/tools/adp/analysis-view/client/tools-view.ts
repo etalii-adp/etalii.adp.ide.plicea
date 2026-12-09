@@ -2,10 +2,9 @@
 import { h } from 'preact';
 import { Dashboard } from './tools-view.tsx';
 import type { DashboardDocument } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import { draw, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = (area, item) => {
+export const view: Tool = (area, item, host) => {
   const doc = host.stores.doc<DashboardDocument>(item);
   if (doc === undefined) {
     host.documents.waiting(area, item);

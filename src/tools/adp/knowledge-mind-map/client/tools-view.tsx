@@ -24,7 +24,6 @@ import {
   remove,
   toggleFold,
 } from './tools-operations';
-import { host } from '../../../../client/common/tool/host';
 import {
   Leads,
   LevelHead,
@@ -206,6 +205,7 @@ function walk(nodes: readonly Placed[], from: Placed, key: string): Placed | und
 }
 
 export const MindMap = ({
+  host,
   item,
   doc,
   picked,
@@ -589,7 +589,7 @@ export const MindMap = ({
                     <span>{one.text}</span>
                   </button>
                 )}
-                <Leads to={named(one.link)} open={open} short />
+                <Leads host={host} to={named(one.link)} open={open} short />
               </div>
             ))}
             {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, hidden }) =>

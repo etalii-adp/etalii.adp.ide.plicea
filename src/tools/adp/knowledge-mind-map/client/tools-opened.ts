@@ -1,27 +1,23 @@
 import { MindMap } from './tools-view.tsx';
 import type { MindMapDocument } from '../tools-document';
 import { addChild, newNodeId, COLOUR_VALUE, colourCss, COLOURS, inherited, nodeAt, remove } from './tools-operations';
-import { capability, host } from '../../../../client/common/tool/host';
 import { removes, typed, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
 const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
 
 export { nodeAt };
 
-/* what this tool needs of the page besides the core of the contract: a mind map can be shared with others (spec 102) */
-const collaborate = capability('collaborate');
-
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<MindMapDocument>({
     View: shown =>
       MindMap({
         ...shown,
         together: {
-          offer: () => collaborate.offer(shown.item),
-          presence: () => collaborate.presence(shown.item),
-          watch: changed => collaborate.watch(shown.item, changed),
-          report: what => collaborate.report(shown.item, what),
-          follow: id => collaborate.follow(shown.item, id),
+          offer: () => host.capability('collaborate').offer(shown.item),
+          presence: () => host.capability('collaborate').presence(shown.item),
+          watch: changed => host.capability('collaborate').watch(shown.item, changed),
+          report: what => host.capability('collaborate').report(shown.item, what),
+          follow: id => host.capability('collaborate').follow(shown.item, id),
         },
       }),
     empty: () => ({ root: { id: newNodeId(), text: 'Central topic' } }),

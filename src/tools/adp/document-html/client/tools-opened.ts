@@ -7,7 +7,6 @@ import { h } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { blocksOf, formOf, lastBlock, shownOfBlock, stylesOf, writeBlock, type Block } from './tools-blocks';
 import type { HtmlDocument } from '../tools-document';
-import { capability, host } from '../../../../client/common/tool/host';
 import {
   draw,
   richLinks,
@@ -18,6 +17,7 @@ import {
   type Item,
   type RichFormat,
   type Tool,
+  type ToolHost,
 } from '../../../../client/common/tool/kit';
 
 /* HTML as the rich view reads and writes it; a body without a block has one after its end, to type in */
@@ -65,25 +65,23 @@ function Styled({ css }: { css: string }): null {
 }
 
 /* writes the text of a document as one change, made from the text from */
-const written = (item: Item) => (text: string, label: string, from: string) =>
+const written = (host: ToolHost, item: Item) => (text: string, label: string, from: string) =>
   void host.documents.editSeveral(() => [{ item, doc: text, from }], label);
-const linksOf = (item: Item) =>
+const linksOf = (host: ToolHost, item: Item) =>
   richLinks({ ...host.ui, byPath: host.items.byPath, open: item => host.open.openDoc(item) }, item);
 
 /* the width each document is looked at in, once one was chosen, by its id: kept while the page is open */
 const widths = new Map<string, number>();
 
-/* what this tool needs of the page besides the core of the contract: a document can be shared with others (spec 107) */
-const collaborate = capability('collaborate');
-const togetherOf = (item: Item) => ({
-  offer: () => collaborate.offer(item),
-  presence: () => collaborate.presence(item),
-  watch: (changed: () => void) => collaborate.watch(item, changed),
-  report: (what: Doing) => collaborate.report(item, what),
-  follow: (id: string | null) => collaborate.follow(item, id),
+const togetherOf = (host: ToolHost, item: Item) => ({
+  offer: () => host.capability('collaborate').offer(item),
+  presence: () => host.capability('collaborate').presence(item),
+  watch: (changed: () => void) => host.capability('collaborate').watch(item, changed),
+  report: (what: Doing) => host.capability('collaborate').report(item, what),
+  follow: (id: string | null) => host.capability('collaborate').follow(item, id),
 });
 
-export const view: Tool = (area, item) => {
+export const view: Tool = (area, item, host) => {
   const doc = host.stores.doc<HtmlDocument>(item);
   if (doc === undefined) {
     host.documents.waiting(area, item);
@@ -99,7 +97,7 @@ export const view: Tool = (area, item) => {
         width: widths.get(item.id) ?? null,
         setWidth: (width: number) => {
           widths.set(item.id, width);
-          view(area, item);
+          view(area, item, host);
         },
       }),
       h(RichText<Block>, {
@@ -107,13 +105,13 @@ export const view: Tool = (area, item) => {
         text,
         format: HTML,
         locked: host.items.unwritable(item),
-        write: written(item),
+        write: written(host, item),
         undo: redo => host.documents.undo(redo),
         picture: (address: string) => host.documents.picture(item, address),
         merged: host.documents.merged,
-        together: togetherOf(item),
+        together: togetherOf(host, item),
         menu: host.ui.menu,
-        ...linksOf(item),
+        ...linksOf(host, item),
         className: 'htmldoc',
         width: widths.get(item.id) ?? null,
       }),

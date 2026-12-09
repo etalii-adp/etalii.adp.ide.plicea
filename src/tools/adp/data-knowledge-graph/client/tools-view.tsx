@@ -75,7 +75,7 @@ const Kept = ({
 );
 
 export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
-  const { doc, picked, pick, named, open, locked, change } = shown;
+  const { host, doc, picked, pick, named, open, locked, change } = shown;
   const [tab, show] = useState<Tab>('nodes');
   const [type, onlyType] = useState('');
   const [relation, onlyRelation] = useState('');
@@ -230,7 +230,7 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
                     ))}
                   </td>
                   <td>
-                    <Leads to={named(one.link)} open={open} />
+                    <Leads host={host} to={named(one.link)} open={open} />
                   </td>
                   <td class="num">{doc.nodes.filter(node => node.type === one.name).length}</td>
                 </tr>

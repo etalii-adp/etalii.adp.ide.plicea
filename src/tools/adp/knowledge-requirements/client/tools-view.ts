@@ -1,6 +1,5 @@
 import { Requirements } from './tools-view.tsx';
 import type { Requirement, RequirementsDocument } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import { choice, removes, typed, type DeepReadonly, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
 /* the requirement a path names: the places from the top down, with dots between them */
@@ -20,7 +19,7 @@ export function requirementAt<T extends RequirementsDocument | DeepReadonly<Requ
 const STATES = ['Draft', 'Approved', 'Implemented', 'Verified'];
 const PRIORITIES = ['Must', 'Should', 'Could'];
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<RequirementsDocument>({
     View: Requirements,
     empty: () => ({ requirements: [] }),

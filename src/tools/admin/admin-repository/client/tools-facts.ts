@@ -1,45 +1,52 @@
-import { capability, host } from '../../../../client/common/tool/host';
-import { type Item } from '../../../../client/common/tool/kit';
+import { type Item, type ToolCapabilities, type ToolHost } from '../../../../client/common/tool/kit';
 
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts): the portal's
-   own store of its users, repositories and their sizes */
-const needs = { administration: capability('administration') } as const;
-
-export type Details = Awaited<ReturnType<typeof needs.administration.repository>>;
+export type Details = Awaited<ReturnType<ToolCapabilities['administration']['repository']>>;
 const details = new Map<string, Details>();
 const asked = new Set<string>();
 /* the details of a repository; none until they are there, and the parts are drawn again when they are */
-export function detailsOf(repository: Item): Details | undefined {
+export function detailsOf(host: ToolHost, repository: Item): Details | undefined {
   if (!asked.has(repository.id)) {
     asked.add(repository.id);
-    needs.administration.repository(repository.id).then(
-      read => {
-        details.set(repository.id, read);
-        host.window.redraw({ sheet: true });
-      },
-      () => asked.delete(repository.id),
-    );
+    host
+      .capability('administration')
+      .repository(repository.id)
+      .then(
+        read => {
+          details.set(repository.id, read);
+          host.window.redraw({ sheet: true });
+        },
+        () => asked.delete(repository.id),
+      );
   }
   return details.get(repository.id);
 }
 /* asks for them again, as after something was done in the repository */
-export function readAgain(repository: Item): void {
+export function readAgain(host: ToolHost, repository: Item): void {
   asked.delete(repository.id);
-  detailsOf(repository);
+  detailsOf(host, repository);
 }
 
 let sizes: Promise<void> | null = null;
 /* what a workspace or a repository takes on disk, as far as it was counted; nothing where it never was */
-export function sizeOf(item: Item) {
-  sizes ??= needs.administration.loadSizes().then(() => host.window.redraw({ sheet: true }));
-  return needs.administration.sizes.get(item.id);
+export function sizeOf(host: ToolHost, item: Item) {
+  sizes ??= host
+    .capability('administration')
+    .loadSizes()
+    .then(() => host.window.redraw({ sheet: true }));
+  return host.capability('administration').sizes.get(item.id);
 }
 /* counts it, or stops the count; how far it is arrives by itself */
-export const calculate = (item: Item): void => {
-  needs.administration.calculateSize(item.id).then(() => host.window.redraw({ sheet: true }), host.stores.refused);
+export const calculate = (host: ToolHost, item: Item): void => {
+  host
+    .capability('administration')
+    .calculateSize(item.id)
+    .then(() => host.window.redraw({ sheet: true }), host.stores.refused);
 };
-export const stop = (item: Item): void => {
-  needs.administration.stopSize(item.id).then(() => host.window.redraw({ sheet: true }), host.stores.refused);
+export const stop = (host: ToolHost, item: Item): void => {
+  host
+    .capability('administration')
+    .stopSize(item.id)
+    .then(() => host.window.redraw({ sheet: true }), host.stores.refused);
 };
 
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB'];

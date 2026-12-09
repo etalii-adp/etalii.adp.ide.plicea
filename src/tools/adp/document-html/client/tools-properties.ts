@@ -1,8 +1,7 @@
 /* What the Properties say of an HTML document (spec 107, FR-022): its title, the outline of its headings, each
    bringing its heading into sight, and the number of its words. They are read from its text without a reader of
    HTML, which is loaded with the tool. */
-import { host } from '../../../../client/common/tool/host';
-import type { Item, PropGroup, PropRow } from '../../../../client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../client/common/tool/kit';
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
 const plain = (html: string): string =>
@@ -34,7 +33,7 @@ const OUTLINE = 100;
 /* what was read of the last text, so that a large document is not read again at every redraw */
 let counted: { text: string; title: string; words: number; headings: { level: number; words: string }[] } | null = null;
 
-export const properties = (item: Item): PropGroup | false => {
+export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const text = host.stores.doc<string>(item);
   if (typeof text !== 'string') return false;
   if (counted?.text !== text)

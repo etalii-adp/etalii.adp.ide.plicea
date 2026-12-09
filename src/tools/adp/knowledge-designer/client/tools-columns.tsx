@@ -48,7 +48,6 @@ import {
   type TableShown,
 } from './tools-parts.tsx';
 import { comparisonsOf, groupable } from './tools-query';
-import { host } from '../../../../client/common/tool/host';
 import { $, follow, ico, type DeepReadonly, type MenuEntry } from '../../../../client/common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
@@ -199,7 +198,7 @@ function insert(
 /* Asks the name and the type of a new property, and for a relation its table and how many rows a cell holds, and
    adds it there. Nothing is written before it is confirmed. */
 export function askProperty({ shown, view }: Of, after: string | null | undefined): void {
-  host.ui.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
+  shown.host.ui.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
     const name = $<HTMLInputElement>('#kp-name', form).value;
     const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
     const relation = type === 'relation' ? relationIn(form) : undefined;
@@ -212,7 +211,7 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
 /* "Edit relation": the table a relation names rows of and how many rows a cell holds, as one change once it is
    confirmed. */
 function askRelation({ shown }: Of, property: Property): void {
-  host.ui.dialog('Edit Relation', <RelationAsked shown={shown} of={property} />, 'Save', form => {
+  shown.host.ui.dialog('Edit Relation', <RelationAsked shown={shown} of={property} />, 'Save', form => {
     const { target, limit } = relationIn(form);
     shown.act(
       table => {
@@ -338,7 +337,7 @@ function linesOf(
       label: 'Delete',
       action: () =>
         values
-          ? host.ui.dialog(
+          ? shown.host.ui.dialog(
               'Delete Property',
               <p>{`Delete ${property.name} and its values in ${values} ${values === 1 ? 'row' : 'rows'}?`}</p>,
               'Delete',
@@ -486,7 +485,7 @@ export const Headers = ({
               if (wasDragged()) return;
               const head = event.currentTarget;
               if (picked !== `p.${property.id}`) pick(`p.${property.id}`);
-              if (!locked) menuUnder(head, linesOf(of, properties, property, open));
+              if (!locked) menuUnder(shown.host, head, linesOf(of, properties, property, open));
             }}
           >
             {lead}
@@ -532,7 +531,7 @@ export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc;
     const gone = (): void => act(table => deleteOption(table, property.id, id));
     if (!uses) gone();
     else
-      host.ui.dialog(
+      shown.host.ui.dialog(
         'Delete Option',
         <p>
           {uses === 1
@@ -551,6 +550,7 @@ export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc;
         return (
           <div key={option.id} class="fb-line km-opt" data-key={option.id} data-option={option.id}>
             <Handle
+              host={shown.host}
               done={after => act(table => moveOption(table, property.id, option.id, after))}
               lines={() => [
                 {
@@ -573,6 +573,7 @@ export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc;
               data-colour={option.id}
               onClick={event =>
                 menuUnder(
+                  shown.host,
                   event.currentTarget,
                   PALETTE.map(([to, label]) => ({
                     label,

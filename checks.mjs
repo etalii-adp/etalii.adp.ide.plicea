@@ -256,7 +256,7 @@ export function copiesIn(texts) {
 }
 
 /* The contract between the page and its tools (src/client/common/tool/contract.ts), held in both directions. A tool's folder
-   imports src/client/common/tool/host (what it asks of the page, which the page provides), src/client/common/tool/kit (what it is
+   is handed the host where the page calls it (what it asks of the page), and imports src/client/common/tool/kit (what it is
    built from, holding nothing of the window) and src/client/common/tool/contract (the types of both), the contracts of the
    catalogue (src/tools/*.ts, src/tools/client/*.ts), the folders of tools, and packages: nothing else of the page. The
    page reaches a tool only through the gatherers of a tool set (src/tools/<set>/tools-*.ts,
@@ -334,7 +334,12 @@ const needsOf = (set, folder) => {
   return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]);
 };
 /* what a tool may import of src/client/common/tool/ */
-const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
+const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
+/* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
+   so no module of a tool, of a designer or of the tools' kit holds one to be imported, and the page's own, tool-host.ts,
+   is imported by the page alone */
+const TOOL_HOST = 'src/client/common/ide/tool-host';
+const HOLDS_HOST = /^export (?:const|let|var|function) (?:host|toolHost)\b/m;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
    not even its types (the second architecture review, recommendation 4) */
 const CONTRACT = /^src\/client\/common\/tool\/(contract|types)\.ts$/;
@@ -343,6 +348,10 @@ const CONTRACT = /^src\/client\/common\/tool\/(contract|types)\.ts$/;
 export function findingsIn(file, source, names) {
   const found = [];
   const text = bare(source);
+  if ((file.startsWith(tools) || file.startsWith('src/client/common/tool/')) && HOLDS_HOST.test(text))
+    found.push(
+      `${file}:${lineOf(text, text.search(HOLDS_HOST))}: holds a host for others to import; the page hands its host to a tool where it calls one`,
+    );
   for (const m of text.matchAll(IMPORTED)) {
     const named = m[1] ?? m[2];
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
@@ -354,7 +363,11 @@ export function findingsIn(file, source, names) {
       );
     if (isTool(file) && named.startsWith('.') && !isToolFolder(reached) && !TOOL_SIDE_OPEN.test(reached))
       found.push(
-        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/client/common/tool/host, kit and contract alone`,
+        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through the host it is handed, and src/client/common/tool/kit and contract`,
+      );
+    if (reached.replace(/\.ts$/, '') === TOOL_HOST && !file.startsWith('src/client/'))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: imports ${named}, the page's host; the page hands it to a tool where it calls one`,
       );
     if (
       SET_GATHERER.test(reached) &&
@@ -580,8 +593,8 @@ export function declarationsIn(texts) {
 
 /* What src/client/common/tool/ imports, to the end, leaving types aside: none of the modules the window's state is kept in
    or reached through, and not the page's side of the contract. A part of the kit that held state of the window, or
-   reached it past the host, would be a second way between a tool and the page. host.ts and contract.ts import no
-   module at all but types. */
+   reached it past the host, would be a second way between a tool and the page. contract.ts imports no module at all
+   but types. */
 /* an import or export from a module, whole, whatever lines it takes; the first group says it is of types alone */
 const STATEMENT = /^\s*(?:import|export)\s+(type\s)?(?:[^;'"]*?\sfrom\s+)?'([^']+)'/gm;
 const WINDOW =
@@ -597,7 +610,7 @@ export function toolSideIn(texts) {
         {
           if (m[1]) continue;
           const named = m[2];
-          if (/^src\/client\/common\/tool\/(host|contract)\.ts$/.test(start) && file === start)
+          if (/^src\/client\/common\/tool\/contract\.ts$/.test(start) && file === start)
             found.push(`${start}: imports ${named}; it imports types alone, and the page provides what it stands for`);
           const to = resolvedIn(texts, file, named);
           if (!to || seen.has(to)) continue;

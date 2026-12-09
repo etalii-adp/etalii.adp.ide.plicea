@@ -3,8 +3,7 @@
    of each while it is read again, and saves a tick of a task as one save of its tasks.md. Where a person was in it is
    kept as the page keeps the look of a document. */
 import { h } from 'preact';
-import { capability, host } from '../../../../client/common/tool/host';
-import { draw, type Item, type Tool } from '../../../../client/common/tool/kit';
+import { draw, type Item, type Tool, type ToolHost } from '../../../../client/common/tool/kit';
 import type { SpecKitDocument } from '../tools-document';
 import { ticked } from './tools-tasks';
 import { sharedOfText, sharedText, type SharedSpecKit } from '../tools-document';
@@ -20,7 +19,7 @@ const lookOf = (kept: unknown): Look =>
   kept && typeof kept === 'object' ? { ...NO_LOOK, ...(kept as Partial<Look>) } : NO_LOOK;
 
 /* a file of a level as the page has it now, or as it was last read */
-function readOf(owner: Item, path: string): Read | null | undefined {
+function readOf(host: ToolHost, owner: Item, path: string): Read | null | undefined {
   const key = owner.id + '/' + path;
   const file = host.stores.file(owner, path);
   if (file) {
@@ -37,9 +36,9 @@ function readOf(owner: Item, path: string): Read | null | undefined {
 
 /* ticks or unticks tasks of a tasks.md: one save over the version it was read as; a file that changed meanwhile is
    refused, read again, and said */
-async function tick(owner: Item, path: string, lines: readonly number[], done: boolean): Promise<void> {
+async function tick(host: ToolHost, owner: Item, path: string, lines: readonly number[], done: boolean): Promise<void> {
   if (!lines.length) return;
-  const read = readOf(owner, path);
+  const read = readOf(host, owner, path);
   if (!read) {
     host.ui.toast(`${path} is not read yet. Try again in a moment.`);
     return;
@@ -56,19 +55,17 @@ async function tick(owner: Item, path: string, lines: readonly number[], done: b
   host.window.redraw();
 }
 
-/* a Spec Kit item can be shared with others (spec 102) */
-const collaborate = capability('collaborate');
-const togetherOf = (item: Item): Together => ({
-  offer: () => collaborate.offer(item),
-  presence: () => collaborate.presence(item),
-  watch: changed => collaborate.watch(item, changed),
-  report: what => collaborate.report(item, what),
-  follow: id => collaborate.follow(item, id),
+const togetherOf = (host: ToolHost, item: Item): Together => ({
+  offer: () => host.capability('collaborate').offer(item),
+  presence: () => host.capability('collaborate').presence(item),
+  watch: changed => host.capability('collaborate').watch(item, changed),
+  report: what => host.capability('collaborate').report(item, what),
+  follow: id => host.capability('collaborate').follow(item, id),
 });
 
 /* A Spec Kit item as a guest's page holds it, where it is shared: its files are those the host sent, and a tick is a
    change of its document, which the host saves. */
-function sharedPage(item: Item, shared: SharedSpecKit, locked: string | null) {
+function sharedPage(host: ToolHost, item: Item, shared: SharedSpecKit, locked: string | null) {
   const read = (path: string): Read | null =>
     typeof shared.files[path] === 'string'
       ? { text: shared.files[path], version: '', writable: !locked && !shared.unwritable.includes(path) }
@@ -89,7 +86,7 @@ function sharedPage(item: Item, shared: SharedSpecKit, locked: string | null) {
   };
 }
 
-export const view: Tool = (area, item) => {
+export const view: Tool = (area, item, host) => {
   const doc = host.stores.doc<SpecKitDocument>(item);
   if (doc === undefined) {
     host.documents.waiting(area, item);
@@ -104,15 +101,16 @@ export const view: Tool = (area, item) => {
       key: item.id,
       page: {
         ...(shared
-          ? sharedPage(item, shared, host.items.unwritable(item))
+          ? sharedPage(host, item, shared, host.items.unwritable(item))
           : {
               text: typeof doc === 'string' ? doc : '',
               paths: owner!.files ?? [],
-              read: (path: string) => readOf(owner!, path),
+              read: (path: string) => readOf(host, owner!, path),
               locked: host.items.lockedWhy(owner!) ?? host.items.unwritable(item),
-              tick: (path: string, lines: readonly number[], done: boolean) => void tick(owner!, path, lines, done),
+              tick: (path: string, lines: readonly number[], done: boolean) =>
+                void tick(host, owner!, path, lines, done),
             }),
-        together: togetherOf(item),
+        together: togetherOf(host, item),
         menu: host.ui.menu,
         toast: message => host.ui.toast(message),
         clipboard: text => navigator.clipboard.writeText(text),

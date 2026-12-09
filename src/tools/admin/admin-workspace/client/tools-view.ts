@@ -3,13 +3,12 @@
 import { h } from 'preact';
 import { calculate, checkedOut, detailsOf, sizeOf, sizeWords, stop, when } from '../../admin-repository/client/public';
 import { Repositories, type RepositoryRow } from './tools-view.tsx';
-import { host } from '../../../../client/common/tool/host';
 import { draw, type Item, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = (area, item) => {
+export const view: Tool = (area, item, host) => {
   const rows = (item.children ?? []).map((repository): RepositoryRow => {
-    const read = detailsOf(repository);
-    const size = sizeOf(repository);
+    const read = detailsOf(host, repository);
+    const size = sizeOf(host, repository);
     const last = read?.repository ? read.lastCommit : undefined;
     return {
       id: repository.id,
@@ -38,8 +37,8 @@ export const view: Tool = (area, item) => {
           host.window.redraw();
         }),
       open: id => of(id, host.open.openDoc),
-      calculate: id => of(id, calculate),
-      stop: id => of(id, stop),
+      calculate: id => of(id, repository => calculate(host, repository)),
+      stop: id => of(id, repository => stop(host, repository)),
     }),
   );
 };

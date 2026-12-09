@@ -76,7 +76,6 @@ import {
   type TableGroup,
   type TableValue,
 } from './tools-query';
-import { host } from '../../../../client/common/tool/host';
 import {
   ico,
   PresenceRow,
@@ -310,7 +309,7 @@ const Tabs = ({
               }
               const tab = event.currentTarget;
               if (picked !== `v.${i}`) pick(`v.${i}`);
-              if (!locked) menuUnder(tab, lines(one, i));
+              if (!locked) menuUnder(shown.host, tab, lines(one, i));
             }}
           >
             {ico('sheet')}
@@ -557,6 +556,7 @@ const Conditions = ({
             data-into={key}
             onClick={event =>
               menuUnder(
+                shown.host,
                 event.currentTarget,
                 propertiesAs(doc.properties, property =>
                   act(table =>
@@ -620,6 +620,7 @@ const Sorts = ({ shown, doc, view }: Of): VNode => {
         return (
           <div key={i} class="fb-line km-sort" data-key={i} data-sort={i}>
             <Handle
+              host={shown.host}
               done={after => act(table => moveSort(table, view.id, i, after === undefined ? undefined : Number(after)))}
               lines={() => [
                 {
@@ -676,6 +677,7 @@ const Sorts = ({ shown, doc, view }: Of): VNode => {
           disabled={!unsorted.length}
           onClick={event =>
             menuUnder(
+              shown.host,
               event.currentTarget,
               propertiesAs(unsorted, property => act(table => addSort(table, view.id, property.id))),
             )
@@ -758,6 +760,7 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
             return (
               <div key={group.key} class="fb-line km-grp" data-key={group.key}>
                 <Handle
+                  host={shown.host}
                   done={after => act(table => moveGroup(table, view.id, group.key, keys, after))}
                   lines={() => [
                     { label: 'Move up', disabled: !up, action: up },
@@ -1204,7 +1207,7 @@ export const Table = (shown: TableShown): VNode => {
     const entry = together?.offer();
     if (!entry) return;
     event.preventDefault();
-    host.ui.menu([entry], event.clientX, event.clientY);
+    shown.host.ui.menu([entry], event.clientX, event.clientY);
   };
   return (
     <div class="tool km-table" onContextMenu={onContextMenu}>
@@ -1222,6 +1225,7 @@ export const Table = (shown: TableShown): VNode => {
             title="Settings of this view"
             onClick={event =>
               menuUnder(
+                shown.host,
                 event.currentTarget,
                 EDITORS.map(([editor, label, icon]) => ({
                   label,

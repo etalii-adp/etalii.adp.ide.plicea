@@ -16,7 +16,7 @@ const rowsOf = (list: DeepReadonly<Requirement[]>, under = '', depth = 0): Row[]
     return [{ requirement, path, depth }, ...rowsOf(requirement.children ?? [], path, depth + 1)];
   });
 
-export const Requirements = ({ doc, picked, pick, named, open }: Shown<RequirementsDocument>): VNode => {
+export const Requirements = ({ host, doc, picked, pick, named, open }: Shown<RequirementsDocument>): VNode => {
   const rows = rowsOf(doc?.requirements ?? []);
   if (!rows.length)
     return <Nothing says="No requirements yet. A goal is the first one to write down: the Toolbox adds one." />;
@@ -45,7 +45,7 @@ export const Requirements = ({ doc, picked, pick, named, open }: Shown<Requireme
                   <span class="km-in" style={`--d:${depth}`}>
                     {requirement.title}
                   </span>
-                  <Leads to={named(requirement.link)} open={open} short />
+                  <Leads host={host} to={named(requirement.link)} open={open} short />
                 </td>
                 <td>
                   {requirement.priority ? (

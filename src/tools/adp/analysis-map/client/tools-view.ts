@@ -5,7 +5,6 @@
 import { h, type VNode } from 'preact';
 import { newLayerId, type MapDocument, type MapLayer } from '../tools-document';
 import { COLOURS, MapView } from './tools-view.tsx';
-import { capability, host } from '../../../../client/common/tool/host';
 import {
   Waiting,
   type Item,
@@ -20,6 +19,7 @@ import {
   type Shown,
   toolBy,
   type Tool,
+  type ToolHost,
 } from '../../../../client/common/tool/kit';
 /* what a map reads of its layers, and the sheet of a feature, which is the data's */
 import { featureSheet } from '../../_lib/geo/feature';
@@ -30,31 +30,31 @@ import { baseFor, basesMenu } from '../../data-geojson/client/public';
 import type { ReadLayer } from './tools-layers';
 import { geoItems, readLayers } from './tools-layers';
 
-/* what this tool needs of the page besides the core of the contract: a map view can be shared with others (spec 102),
-   with the GeoJSON data its layers show, and its map then shows what they do */
-const collaborate = capability('collaborate');
-const togetherOf = (item: Item): MapTogether => ({
-  presence: () => collaborate.presence(item),
-  watch: changed => collaborate.watch(item, changed),
-  report: what => collaborate.report(item, what),
-  follow: id => collaborate.follow(item, id),
+const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
+  presence: () => host.capability('collaborate').presence(item),
+  watch: changed => host.capability('collaborate').watch(item, changed),
+  report: what => host.capability('collaborate').report(item, what),
+  follow: id => host.capability('collaborate').follow(item, id),
 });
 
 /* The features a map view draws are changed in the GeoJSON data of their layers, each change one command of that data:
    a drawing goes to the layer that is marked, or that a marked feature is of, and else to the first layer that shows
    data that can be changed, one without a filter before one with. A layer whose data cannot be changed draws nothing new and moves nothing. */
-const changeable = (read: ReadLayer | undefined): read is ReadLayer & { item: NonNullable<ReadLayer['item']> } =>
+const changeable = (
+  host: ToolHost,
+  read: ReadLayer | undefined,
+): read is ReadLayer & { item: NonNullable<ReadLayer['item']> } =>
   !!read?.item &&
   !!read.data &&
   !read.layer.hidden &&
   !host.items.lockedWhy(read.item) &&
   !host.items.unwritable(read.item);
-const editOf = (shown: Shown<MapDocument>, layers: readonly ReadLayer[]): MapEdit | undefined => {
+const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly ReadLayer[]): MapEdit | undefined => {
   if (shown.locked) return undefined;
   const of = (element: string): { read: ReadLayer; id: string } | undefined => {
     const [, place, ...id] = element.split('.');
     const read = layers[Number(place)];
-    return changeable(read) ? { read, id: id.join('.') } : undefined;
+    return changeable(host, read) ? { read, id: id.join('.') } : undefined;
   };
   /* a change of the data of a layer, after which the map is drawn again, as the page draws only the Explorer and the
      Properties again after the change of another item's document */
@@ -69,13 +69,13 @@ const editOf = (shown: Shown<MapDocument>, layers: readonly ReadLayer[]): MapEdi
         marked ? layers[Number(marked[1])] : undefined,
         ...layers.filter(read => !read.layer.filter?.trim()),
         ...layers,
-      ].find(changeable);
+      ].find(read => changeable(host, read));
       if (!onto) {
         host.ui.toast('Add a layer that shows GeoJSON data to draw on this map.');
         return;
       }
       let made = '';
-      const shared = !!collaborate.presence(shown.item);
+      const shared = !!host.capability('collaborate').presence(shown.item);
       void data(onto, doc => void (made = addDrawn(doc, geometry, shared))).then(() => {
         if (made) shown.pick(`f.${onto.at}.${made}`);
         /* what a filter keeps from the map is in the data all the same: a new user is told where it went */
@@ -100,29 +100,30 @@ const editOf = (shown: Shown<MapDocument>, layers: readonly ReadLayer[]): MapEdi
 
 /* where a person left each map that showed, by the id of its item, for as long as the page is there */
 const left = new Map<string, MapAt | null>();
-const arrives = (): void => host.window.redraw();
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<MapDocument>({
     View: (shown: Shown<MapDocument>): VNode => {
       const { item, doc } = shown;
-      const layers = doc ? readLayers(doc, shown.named, arrives) : [];
+      const layers = doc ? readLayers(host, doc, shown.named, () => host.window.redraw()) : [];
       if (!layers) return h(Waiting, { key: item.id }) as VNode;
       const opens: MapAt | null =
         doc?.at && doc.zoom !== undefined ? { at: [doc.at[0], doc.at[1]], zoom: doc.zoom } : null;
       return h(MapView, {
         ...shown,
         layers,
-        edit: editOf(shown, layers),
-        together: togetherOf(item),
+        edit: editOf(host, shown, layers),
+        together: togetherOf(host, item),
         /* the context menu of the map: Collaborate, where the page offers it */
         menu: ((offer: MenuEntry | null) =>
-          offer ? (x: number, y: number) => host.ui.menu([offer], x, y) : undefined)(collaborate.offer(item)),
-        base: baseFor(doc?.base),
+          offer ? (x: number, y: number) => host.ui.menu([offer], x, y) : undefined)(
+          host.capability('collaborate').offer(item),
+        ),
+        base: baseFor(host, doc?.base),
         /* the base layer is the map view's own, kept in it, where it chooses one */
         chooseBase: (x: number, y: number) =>
           host.ui.menu(
-            basesMenu(baseFor(doc?.base), doc?.base, id => void shown.change(doc => void (doc.base = id))),
+            basesMenu(host, baseFor(host, doc?.base), doc?.base, id => void shown.change(doc => void (doc.base = id))),
             x,
             y,
           ),
@@ -138,7 +139,7 @@ export const view: Tool = toolBy(() =>
     /* a layer that is added goes over the others, and shows the first data of the project no layer shows yet */
     add: doc => {
       const shows = doc.layers.map(layer => layer.data);
-      const data = geoItems().find(item => !shows.includes(item.id));
+      const data = geoItems(host).find(item => !shows.includes(item.id));
       doc.layers.unshift({
         id: newLayerId(),
         name: free(
@@ -156,13 +157,13 @@ export const view: Tool = toolBy(() =>
       const at = Number(place);
       const layer = doc.layers[at];
       if (!layer) return null;
-      const read = readLayers(doc, named, arrives)?.[at];
+      const read = readLayers(host, doc, named, () => host.window.redraw())?.[at];
       if (what === 'f')
         return read?.data && read.item
           ? featureSheet(
               read.data,
               rest.join('.'),
-              { item: read.item, named: () => undefined, change: () => Promise.resolve(), locked: true },
+              { host, item: read.item, named: () => undefined, change: () => Promise.resolve(), locked: true },
               layer.name,
             )
           : null;
@@ -193,7 +194,7 @@ export const view: Tool = toolBy(() =>
                 'Data',
                 choice(
                   named(layer.data)?.id ?? '',
-                  [['', 'Nothing'], ...geoItems().map((item): [string, string] => [item.id, item.name])],
+                  [['', 'Nothing'], ...geoItems(host).map((item): [string, string] => [item.id, item.name])],
                   id => void change(doc => void (mine(doc).data = id || undefined)),
                   locked,
                 ),

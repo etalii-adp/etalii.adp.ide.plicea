@@ -27,7 +27,6 @@ import {
 } from './tools-operations';
 import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './tools-query';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../tools-document';
-import { capability, host } from '../../../../client/common/tool/host';
 import {
   choice,
   removes,
@@ -40,6 +39,7 @@ import {
   type Shown,
   toolBy,
   type Tool,
+  type ToolHost,
 } from '../../../../client/common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
@@ -64,21 +64,19 @@ const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number
   );
 };
 
-/* what this tool needs of the page besides the core of the contract: a knowledge table can be shared with others
-   (spec 102) */
-const collaborate = capability('collaborate');
-const togetherOf = (item: Item): NonNullable<TableShown['together']> => ({
-  offer: () => collaborate.offer(item),
-  presence: () => collaborate.presence(item),
-  watch: changed => collaborate.watch(item, changed),
-  report: what => collaborate.report(item, what),
-  follow: id => collaborate.follow(item, id),
+const togetherOf = (host: ToolHost, item: Item): NonNullable<TableShown['together']> => ({
+  offer: () => host.capability('collaborate').offer(item),
+  presence: () => host.capability('collaborate').presence(item),
+  watch: changed => host.capability('collaborate').watch(item, changed),
+  report: what => host.capability('collaborate').report(item, what),
+  follow: id => host.capability('collaborate').follow(item, id),
 });
 
 /* the tables of the project: the items a relation can name rows of */
-const tables = (): readonly Item[] => host.items.ofTool('table');
+const tables = (host: ToolHost): readonly Item[] => host.items.ofTool('table');
 /* the table a relation names rows of, with the item that holds it */
 const relatedTo = (
+  host: ToolHost,
   item: Item,
   doc: Doc,
   property: DeepReadonly<TableProperty>,
@@ -90,7 +88,7 @@ const relatedTo = (
 
 /* The table of an item once it is read: nothing for one that cannot be read, and for one the storage does not
    answer for within the time a person waits. */
-const tableOf = (item: Item): Promise<Doc | null> =>
+const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
   new Promise(done => {
     const now = host.stores.doc<KnowledgeTableDocument>(item);
     if (now !== undefined) return done(now);
@@ -107,11 +105,11 @@ const tableOf = (item: Item): Promise<Doc | null> =>
   });
 /* How many rows of the other knowledge tables of the project relate to some rows of a table: each row that names
    one of them in a cell of a relation to that table, once. */
-async function relatingTo(item: Item, rows: readonly string[]): Promise<number> {
+async function relatingTo(host: ToolHost, item: Item, rows: readonly string[]): Promise<number> {
   let count = 0;
-  for (const other of tables()) {
+  for (const other of tables(host)) {
     if (other.id === item.id) continue;
-    const doc = await tableOf(other);
+    const doc = await tableOf(host, other);
     const relations = doc?.properties.filter(one => one.type === 'relation' && one.target === item.id) ?? [];
     if (!doc || !relations.length) continue;
     count += doc.rows.filter(row =>
@@ -125,8 +123,8 @@ async function relatingTo(item: Item, rows: readonly string[]): Promise<number> 
 
 /* Rows of a table are deleted by run; where rows of other tables of the project relate to them, that is said first,
    with how many do (FR-027). Their cells are not changed: they show the rows as not found. */
-function removing(item: Item, rows: readonly string[], run: () => void): void {
-  void relatingTo(item, rows).then(relating => {
+function removing(host: ToolHost, item: Item, rows: readonly string[], run: () => void): void {
+  void relatingTo(host, item, rows).then(relating => {
     if (!relating) return run();
     const one = relating === 1;
     host.ui.dialog(
@@ -145,9 +143,9 @@ function removing(item: Item, rows: readonly string[], run: () => void): void {
 }
 
 /* what a table names outside itself is called: a row of another table by its title there, and an item by its name */
-const namesOf = (item: Item, doc: Doc): Named => ({
+const namesOf = (host: ToolHost, item: Item, doc: Doc): Named => ({
   row: (property, id) => {
-    const other = relatedTo(item, doc, property).doc;
+    const other = relatedTo(host, item, doc, property).doc;
     const row = other?.rows.find(one => one.id === id);
     return row && other ? titleOf(other, row) : undefined;
   },
@@ -179,8 +177,12 @@ function addRow(doc: KnowledgeTableDocument, view: number): string {
 /* An operation of the table is tried on a copy first: one that is refused says why and nothing is written, and
    neither is one that leaves the table as it is. It answers the table as the operation leaves it, where it is
    written. */
-function tried(doc: Doc, by: (table: KnowledgeTableDocument) => Outcome): KnowledgeTableDocument | undefined {
-  return attempted(doc, by).after;
+function tried(
+  host: ToolHost,
+  doc: Doc,
+  by: (table: KnowledgeTableDocument) => Outcome,
+): KnowledgeTableDocument | undefined {
+  return attempted(host, doc, by).after;
 }
 /* the table of an item as the operations that are on their way to the storage leave it, while there are any */
 const aheads = new Map<string, Ahead<KnowledgeTableDocument>>();
@@ -191,6 +193,7 @@ const aheadOf = (id: string): Ahead<KnowledgeTableDocument> => {
 };
 /* The same, with whether the operation was refused. */
 function attempted(
+  host: ToolHost,
   doc: Doc,
   by: (table: KnowledgeTableDocument) => Outcome,
 ): { after?: KnowledgeTableDocument; refused: boolean } {
@@ -222,6 +225,7 @@ function filterBy(doc: KnowledgeTableDocument, view: TableView, property: string
 
 /* the control that changes the value a row has for a property, in the Properties */
 function valueControl(
+  host: ToolHost,
   item: Item,
   doc: Doc,
   property: DeepReadonly<TableProperty>,
@@ -255,7 +259,7 @@ function valueControl(
     }
     case 'relation': {
       const has = listOf(value);
-      const other = relatedTo(item, doc, property).doc;
+      const other = relatedTo(host, item, doc, property).doc;
       const named = (id: string): Choice => {
         const row = other?.rows.find(one => one.id === id);
         return [id, row && other ? titleOf(other, row) : id];
@@ -303,14 +307,14 @@ function valueControl(
   }
 }
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<KnowledgeTableDocument>({
     /* a table nothing was written of yet shows as an empty one, which a row can be added to */
     View: (shown: Shown<KnowledgeTableDocument>): VNode => {
       const doc = shown.doc ?? emptyTable();
       /* while the table is shared, which view shows is of each page's own, as of a table that cannot be changed: one
          person who looks at another view takes no one else there */
-      const together = togetherOf(shown.item);
+      const together = togetherOf(host, shown.item);
       const own = shown.locked || !!together.presence();
       const view = viewOf(shown.item, doc, own);
       /* An operation is tried on the table as it is by now: a list that stays open under a cell does one after another,
@@ -321,7 +325,7 @@ export const view: Tool = toolBy(() =>
       const ahead = aheadOf(id);
       const now = (): Doc => ahead.now() ?? host.stores.doc<KnowledgeTableDocument>(shown.item) ?? doc;
       const does: TableShown['does'] = (by, pick) => {
-        const { after, refused } = attempted(now(), by);
+        const { after, refused } = attempted(host, now(), by);
         if (after) {
           /* It is done when its turn comes, on the table as it is by then: something else may have had its turn in
            between, as an Undo, and what is done next is tried on what this was done on (Ahead). */
@@ -344,7 +348,7 @@ export const view: Tool = toolBy(() =>
        both files (FR-027). Each is tried first, and what is refused says why and writes nothing. */
       const makes: TableShown['makes'] = (property, row, title) => {
         const here = now();
-        const { item: other, doc: theirs } = relatedTo(shown.item, here, property);
+        const { item: other, doc: theirs } = relatedTo(host, shown.item, here, property);
         let made = '';
         const related = (table: KnowledgeTableDocument): Outcome => addItem(table, [row], property.id, made);
         const named = (table: KnowledgeTableDocument): Outcome => {
@@ -367,8 +371,8 @@ export const view: Tool = toolBy(() =>
           host.ui.toast(why);
           return undefined;
         }
-        if (!theirs || attempted(theirs, named).refused) return undefined;
-        const mine = attempted(here, related);
+        if (!theirs || attempted(host, theirs, named).refused) return undefined;
+        const mine = attempted(host, here, related);
         if (mine.refused) return undefined;
         /* what is done in this table next, before this is answered, is tried on the table with the row related */
         const over = mine.after ? ahead.put(mine.after) : undefined;
@@ -399,7 +403,7 @@ export const view: Tool = toolBy(() =>
       /* Rows are deleted; where rows of other tables of the project relate to them, that is said first, with how
        many do. Their cells are not changed: they show the rows as not found. */
       const remove: TableShown['remove'] = (rows, then) =>
-        removing(shown.item, rows, () => {
+        removing(host, shown.item, rows, () => {
           act(
             table => deleteRows(table, rows),
             () => '',
@@ -410,9 +414,9 @@ export const view: Tool = toolBy(() =>
         ...shown,
         doc,
         view,
-        names: namesOf(shown.item, doc),
-        related: property => relatedTo(shown.item, doc, property),
-        tables: tables().filter(other => other.id !== shown.item.id),
+        names: namesOf(host, shown.item, doc),
+        related: property => relatedTo(host, shown.item, doc, property),
+        tables: tables(host).filter(other => other.id !== shown.item.id),
         linkable: linkableFrom(host.items.everyItem(), shown.item),
         act,
         does,
@@ -503,6 +507,7 @@ export const view: Tool = toolBy(() =>
                 ...doc.properties.map((property): PropRow => [
                   property.name,
                   valueControl(
+                    host,
                     item,
                     doc,
                     property,
@@ -520,7 +525,7 @@ export const view: Tool = toolBy(() =>
             ],
             removes(
               'row',
-              () => removing(item, [id], () => void change(doc => void deleteRows(doc, [id]), '')),
+              () => removing(host, item, [id], () => void change(doc => void deleteRows(doc, [id]), '')),
               locked,
             ),
           ],
@@ -539,7 +544,7 @@ export const view: Tool = toolBy(() =>
           });
         /* an operation of the table, as on the table itself: one that is refused says why */
         const act = (by: (table: KnowledgeTableDocument) => Outcome): void => {
-          if (tried(doc, by)) void change(table => void by(table));
+          if (tried(host, doc, by)) void change(table => void by(table));
         };
         const selects = property.type === 'selection' || property.type === 'multipleSelection';
         /* what the view that shows says of the property's column */
@@ -564,7 +569,9 @@ export const view: Tool = toolBy(() =>
                         property.type,
                         [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
                         type =>
-                          act(table => changePropertyType(table, id, type as TablePropertyType, namesOf(item, doc))),
+                          act(table =>
+                            changePropertyType(table, id, type as TablePropertyType, namesOf(host, item, doc)),
+                          ),
                         locked,
                       ),
                 ],
@@ -609,7 +616,7 @@ export const view: Tool = toolBy(() =>
                           property.target ?? '',
                           [
                             ['', 'This table'],
-                            ...tables()
+                            ...tables(host)
                               .filter(other => other !== item)
                               .map((other): Choice => [other.id, other.name]),
                           ],

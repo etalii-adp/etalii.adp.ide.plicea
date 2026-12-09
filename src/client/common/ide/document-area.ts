@@ -19,6 +19,8 @@ import { takesEdits } from './edits';
 import { isMerge, mergeTool } from './tools/merge';
 import { contentsTool } from './tools/contents';
 import { offerFor, offers, renderToolbox } from './toolbox';
+import { toolHost } from './tool-host';
+import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
 import type { Item } from './types';
 import { choose, viewOf, viewsOf } from './views';
@@ -170,8 +172,8 @@ interface Shows {
   word: string;
   ownFile: Item | null;
   asFolder: boolean;
-  levelView: ((area: HTMLElement, item: Item) => void) | undefined;
-  view: ((area: HTMLElement, item: Item) => void) | undefined;
+  levelView: Tool | undefined;
+  view: Tool | undefined;
 }
 function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelView, view }: Shows): void {
   visited(item, shows ?? 'editor');
@@ -206,9 +208,9 @@ function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelVi
   else if (isMerge(item)) mergeTool(area, item);
   else if (item.pseudo) fileTool(area, item);
   else if (ownFile) fileAs(area, ownFile, item);
-  else if (levelView) levelView(area, item);
+  else if (levelView) levelView(area, item, toolHost);
   else if (isBox(item) || asFolder) contentsTool(area, item);
-  else if (view) view(area, item);
+  else if (view) view(area, item, toolHost);
   else draw(area, null);
   renderToolbox();
   if (motion) play(motion, area);

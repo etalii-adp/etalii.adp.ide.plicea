@@ -6,8 +6,8 @@ import { UserForm, type Section } from '../../admin-user/client/public';
 import { checkedOut, detailsOf, sizeOf, sizeWords, when } from './tools-facts';
 import { draw, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = (area, item) => {
-  const read = detailsOf(item);
+export const view: Tool = (area, item, host) => {
+  const read = detailsOf(host, item);
   const sections: Section[] = [];
   if (!read) sections.push(['Repository', [['Name', item.name]]]);
   else if (!read.repository)
@@ -56,7 +56,7 @@ export const view: Tool = (area, item) => {
     );
   }
   if (read && !read.outside) {
-    const size = sizeOf(item);
+    const size = sizeOf(host, item);
     sections.push([
       'Size on disk',
       [['Size', sizeWords(size), 'ar-size'], ...(size?.at ? [['Counted', when(size.at), 'ar-counted'] as const] : [])],

@@ -99,7 +99,10 @@ test('everything the host offers is something a tool asks for, and a tool asks t
   ).join('\n');
   const offers = offered(await readFile('src/client/common/tool/contract.ts', 'utf8'));
   assert.ok(offers.length > 40, String(offers.length));
-  const asked = new Set([...text.matchAll(/\b(?:host|needs)\s*\.(\w+)\s*\.(\w+)/g)].map(m => `${m[1]}.${m[2]}`));
+  /* the core by its group, and a capability by the name the tool asks for it by */
+  const asked = new Set(
+    [...text.matchAll(/\bhost\s*\.(?:capability\('(\w+)'\)|(\w+))\s*\.(\w+)/g)].map(m => `${m[1] ?? m[2]}.${m[3]}`),
+  );
   assert.deepEqual(
     offers.filter(offer => !asked.has(offer)),
     [],

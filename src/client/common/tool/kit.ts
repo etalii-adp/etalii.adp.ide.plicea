@@ -24,7 +24,7 @@ export type {
   ToolSetting,
 } from './types';
 export type { MenuEntry } from '../popups';
-export type { Collaborator, Doing, Presence } from './contract';
+export type { Collaborator, Doing, Presence, ToolCapabilities, ToolHost } from './contract';
 
 /* zooming a plane around a point */
 export { wheelFactor, ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
@@ -44,6 +44,7 @@ export {
   onPlane,
   removes,
   reveal,
+  perView,
   toolBy,
   typed,
   widthOf,

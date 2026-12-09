@@ -26,7 +26,6 @@ import {
   setCause,
   setEnd,
 } from './tools-operations';
-import { host } from '../../../../client/common/tool/host';
 import {
   Arrow,
   ArrowEnds,
@@ -208,6 +207,7 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
 };
 
 export const CausalLoops = ({
+  host,
   item,
   doc: kept,
   picked,
@@ -661,7 +661,7 @@ export const CausalLoops = ({
                     <span>{variable.name}</span>
                   </button>
                 )}
-                <Leads to={named(variable.link)} open={open} short />
+                <Leads host={host} to={named(variable.link)} open={open} short />
               </div>
             ))}
             {doc.loops.map((loop, i) => (

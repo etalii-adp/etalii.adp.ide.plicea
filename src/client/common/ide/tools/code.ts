@@ -17,7 +17,7 @@ import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
 import { highlight } from '../../../../tools/designers/code/highlight';
 import { compared, difference } from '../../../../git/diff/difference';
-import type { Tool } from './shared';
+import type { PageTool } from './shared';
 
 /* a file of settings such as a project file, which is of no tool: it has no keywords, and its comments start with # */
 const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ };
@@ -239,7 +239,7 @@ function laidOut(text: string): string {
    language the name it has on disk ends as; a file of the File System view is of the language of its own name. With
    laid, what shows is the document of an item whose tool shows it in another way as well. */
 export const codeTool =
-  (of?: Language, laid = false): Tool =>
+  (of?: Language, laid = false): PageTool =>
   (area, item) =>
     show(area, item, item, of, laid);
 /* A file an item has, shown as that item in the way that is its text: the .adp of a level. It is the file the File

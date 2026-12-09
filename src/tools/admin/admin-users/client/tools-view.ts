@@ -3,12 +3,11 @@
 import { h } from 'preact';
 import { factsOf, factsRead } from '../../admin-user/client/public';
 import { Users, type UserRow } from './tools-view.tsx';
-import { host } from '../../../../client/common/tool/host';
 import { draw, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = (area, item) => {
+export const view: Tool = (area, item, host) => {
   const rows = (item.children ?? []).map((user): UserRow => {
-    const facts = factsOf(user);
+    const facts = factsOf(host, user);
     return {
       id: user.id,
       name: user.name,
@@ -32,7 +31,7 @@ export const view: Tool = (area, item) => {
       rows,
       selected: host.window.selected().id,
       /* the users that were deleted have no account, and so no state */
-      states: !factsRead() || !rows.length || rows.some(row => row.state),
+      states: !factsRead(host) || !rows.length || rows.some(row => row.state),
       pick: id =>
         of(id, user => {
           host.open.pick(user);

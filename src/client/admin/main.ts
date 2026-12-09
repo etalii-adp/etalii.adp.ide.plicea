@@ -16,6 +16,7 @@ import type { MenuEntry } from '../common/popups';
 import { ownTheBrowser } from '../common/ide/browser';
 import { inApp } from '../common/ide/app';
 import { PAGES } from '../common/ide/layered';
+import { toolHost } from '../common/ide/tool-host';
 import { says } from '../common/ide/portal';
 import { pageChanged } from '../common/ide/state';
 import { startShell } from '../common/ide/shell';
@@ -225,7 +226,7 @@ async function start(): Promise<void> {
             : item.kind === USERS
               ? [{ label: 'New User', icon: 'plus', action: newUser }]
               : item.kind === WORKSPACE || item.kind === REPOSITORY
-                ? [...menuOf(item.kind)(item), '-', { label: 'Delete', action: () => deleteData(item) }]
+                ? [...menuOf(item.kind)(item, toolHost), '-', { label: 'Delete', action: () => deleteData(item) }]
                 : [];
         return [...own, own.length ? '-' : null, ...without(menu)];
       },

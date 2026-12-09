@@ -5,7 +5,6 @@ import type { VNode } from 'preact';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../tools-document';
 import type { Outcome } from './tools-operations';
 import type { Named } from './tools-query';
-import { host } from '../../../../client/common/tool/host';
 import {
   follow,
   ico,
@@ -15,6 +14,7 @@ import {
   type Item,
   type MenuEntry,
   type Presence,
+  type ToolHost,
   type Shown,
 } from '../../../../client/common/tool/kit';
 
@@ -219,7 +219,7 @@ export function dragAmong(
   });
 }
 /* the menu of a button, under it */
-export const menuUnder = (button: HTMLElement, items: MenuEntry[]): void => {
+export const menuUnder = (host: ToolHost, button: HTMLElement, items: MenuEntry[]): void => {
   const box = button.getBoundingClientRect();
   host.ui.menu(items, box.left, box.bottom + 3);
 };
@@ -243,9 +243,11 @@ export interface Of {
 /* The handle of a line that has a place among others: dragged, it takes the line to another place, and pressed, it
    opens the menu that moves the line too. */
 export const Handle = ({
+  host,
   lines,
   done,
 }: {
+  host: ToolHost;
   lines: () => MenuEntry[];
   done: (after: string | undefined) => void;
 }): VNode => (
@@ -253,7 +255,7 @@ export const Handle = ({
     class="ib km-grip"
     title="Drag to another place, or press for the menu"
     onPointerDown={event => dragAmong(event, event.currentTarget.parentElement, false, done)}
-    onClick={event => dragged || menuUnder(event.currentTarget, lines())}
+    onClick={event => dragged || menuUnder(host, event.currentTarget, lines())}
   >
     {ico('more')}
   </button>
