@@ -1,0 +1,50 @@
+{
+  "$comment": "What the code that is no one tool's may still name of the tools that can be taken away, per file, with why (checks.mjs, kindNamesIn; etalii.adp spec 110 FR-010). Every entry goes with the task that names it; the file is empty by the end of spec 110.",
+  "src/client/admin/actions.ts": {
+    "names": [
+      "admin-repository",
+      "admin-user",
+      "admin-users",
+      "admin-workspace"
+    ],
+    "reason": "the administration portal page names the tools of its own set; it reads them from the admin set once the set is gathered (spec 110 part D, T048)"
+  },
+  "src/tools/admin/client/tools-actions.ts": {
+    "names": [
+      "admin-repository"
+    ],
+    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
+  },
+  "src/tools/admin/client/tools-properties.ts": {
+    "names": [
+      "admin-repository",
+      "admin-user",
+      "admin-workspace"
+    ],
+    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
+  },
+  "src/tools/admin/client/tools-views.ts": {
+    "names": [
+      "admin-repository",
+      "admin-user",
+      "admin-users",
+      "admin-workspace"
+    ],
+    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
+  },
+  "src/tools/admin/tools-disk.ts": {
+    "names": [
+      "admin-repository"
+    ],
+    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
+  },
+  "src/tools/admin/tools-kinds.ts": {
+    "names": [
+      "admin-repository",
+      "admin-user",
+      "admin-users",
+      "admin-workspace"
+    ],
+    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
+  }
+}

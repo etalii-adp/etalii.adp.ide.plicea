@@ -28,12 +28,6 @@ export interface ToolKind {
   holdsFiles?: true;
   /* true where groups and links can be placed in an item of the kind, beside what it accepts */
   holdsGroups?: true;
-  /* true where the kind's document is the text of its file, read as text by the page and the stores alike */
-  readsAsText?: true;
-  /* true where a new item of the kind starts as an empty file */
-  startsEmpty?: true;
-  /* true where items of the kind are what another tool looks up by name, as an entity looks up the ontology it is of */
-  lookedUp?: true;
   /* the lists the tool offers a choice from, by their names */
   options?: Readonly<Record<string, readonly string[]>>;
   /* true where the tool reads and writes real files; until a tool does, a real workspace opens its documents as text
@@ -77,3 +71,81 @@ export interface ToolOffer {
 /* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
    Whatever asks what tool a type is of asks here, so a type is read in one way. */
 export const toolOf = (type: string): string => type.replace(/@.*$/, '');
+
+/* What a tool brings to the New Project wizard (etalii.adp spec 110, FR-005), in the disk/tools-wizard.ts of its
+   folder: the technology options it is chosen by, the languages it names projects and files in, and the recipes it
+   makes of the answers. Whatever is no tool's stays in the wizard itself: the sizes, the questions, the steps and the
+   areas with their order and icons; which kinds an area takes, each kind says itself (areas). A recipe may name
+   another tool's kinds beside its own; where that tool is not in the build, the elements of its kinds are left out of
+   the recipe. */
+export interface WizardElement {
+  name: string;
+  kind: string;
+  /* its name on disk, where that is not made from its name */
+  file?: string;
+  icon?: string;
+  /* the kinds it takes, where it is a level */
+  accepts?: string[];
+  children?: WizardElement[];
+}
+export interface WizardRecipe {
+  id: string;
+  name: string;
+  about: string;
+  /* the area of the hierarchy its elements go in, by name */
+  area: string;
+  /* the sizes it is for; none means every size */
+  sizes: string[];
+  /* the options that all have to be chosen for it to be offered */
+  needs: string[];
+  elements: WizardElement[];
+  /* where it stands among the recipes of its area */
+  at: number;
+}
+/* an option of one of the wizard's questions (by the question's id), which a tool brings */
+export interface WizardOption {
+  question: string;
+  id: string;
+  label: string;
+  about: string;
+  /* where it stands among the options of its question */
+  at: number;
+}
+/* how projects and files of a language are named, and which kinds they are of: the option of the question on
+   languages it is chosen by, and the kinds of a console application, of a project and of a file of it */
+export interface WizardLanguage {
+  id: string;
+  label: string;
+  about: string;
+  short: string;
+  console: string;
+  project: string;
+  file: string;
+  main: string;
+  named: (words: string) => string;
+  /* where it stands among the languages */
+  at: number;
+}
+/* what a tool's recipes are made with: the sizes, the languages of the build, the label of an option and the sizes
+   an option is asked about among some, and the shapes of elements */
+export interface WizardMaking {
+  all: string[];
+  backed: string[];
+  large: string[];
+  languages: readonly WizardLanguage[];
+  label: (optionId: string) => string;
+  askedOf: (optionId: string, among: string[]) => string[];
+  item: (name: string, kind: string, file?: string) => WizardElement;
+  /* a group of items of some kinds, which takes more of them */
+  group: (name: string, kinds: string[], children?: WizardElement[]) => WizardElement;
+  level: (name: string, kind: string, accepts: string[], children: WizardElement[]) => WizardElement;
+  /* a file of a language, a group of them, and a level of code in a language that takes its files and groups */
+  source: (language: WizardLanguage, name: string, file?: string) => WizardElement;
+  sources: (language: WizardLanguage, name: string, files?: string[]) => WizardElement;
+  code: (language: WizardLanguage, name: string, kind: string, children: WizardElement[]) => WizardElement;
+}
+export interface WizardPart {
+  options?: readonly WizardOption[];
+  languages?: readonly WizardLanguage[];
+  recipes?: (making: WizardMaking) => WizardRecipe[];
+}

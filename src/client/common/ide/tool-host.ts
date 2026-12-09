@@ -11,18 +11,7 @@ import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
 import { iconColour, KINDS } from './kinds';
-import {
-  byId,
-  byPath,
-  everyItem,
-  lockedWhy,
-  modelNamed,
-  ofKind,
-  ofTool,
-  readOnlyBy,
-  repositoryOf,
-  unwritable,
-} from './model';
+import { byId, byPath, everyItem, lockedWhy, ofKind, ofTool, readOnlyBy, repositoryOf, unwritable } from './model';
 import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { toolSetting } from './layered';
@@ -87,7 +76,7 @@ export const toolHost: ToolHost = {
     setting: toolSetting,
   },
   open: { openDoc, openNow, pick, higher, inspect, uninspect },
-  items: { byId, byPath, everyItem, ofKind, ofTool, modelNamed, repositoryOf, lockedWhy, readOnlyBy, unwritable },
+  items: { byId, byPath, everyItem, ofKind, ofTool, repositoryOf, lockedWhy, readOnlyBy, unwritable },
   catalogue: {
     kind: name => KINDS[name],
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),

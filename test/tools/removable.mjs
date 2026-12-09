@@ -3,6 +3,8 @@
    with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
    storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp/<tool>/tests/) and
    go with it; a test of test/unit/ that still knows a tool fails here. A tool that fails names a file outside its folder that knows it.
+   What is left is then run as well (test/tools/run-without.mjs): a project of every recipe of every size of the New
+   Project wizard and every example, opened, failing on any error or warning that is logged.
 
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
 
@@ -17,6 +19,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, sym
 import { cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { copyOwn } from '../../own-files.mjs';
 import { writeGatherers } from '../../tools.mjs';
 
 const run = promisify(execFile);
@@ -37,6 +40,8 @@ const TEST_READS = [
 ];
 const COPIED = [
   'src',
+  'own-files.mjs',
+  'test/tools',
   'tsconfig.json',
   '.prettierrc.json',
   'package.json',
@@ -115,6 +120,22 @@ async function without(folder) {
         );
       }
     }
+    /* and what is left runs: a project of every recipe of every size, and every example, with every level and
+       document read, logs no error and no kind that is asked for and is not there (test/tools/run-without.mjs) */
+    if (!failed.length) {
+      await copyOwn(join(ROOT, 'examples'), join(copy, 'examples'));
+      try {
+        await run(process.execPath, ['test/tools/run-without.mjs'], { cwd: copy, maxBuffer: 1 << 24 });
+      } catch (e) {
+        failed.push(
+          ...`${e.stderr}`
+            .split('\n')
+            .filter(line => line.trim())
+            .slice(0, 8)
+            .map(line => `run without it: ${line}`),
+        );
+      }
+    }
     return { folder, gone, failed: [...new Set(failed)] };
   } finally {
     rmSync(copy, { recursive: true, force: true });
@@ -156,8 +177,11 @@ for (const { folder, gone, failed } of results.sort((a, b) => a.folder.localeCom
     continue;
   }
   failures++;
-  const files = [...new Set(failed.map(line => line.replace(/\(.*$/, '')))];
-  console.log(`FAIL  ${folder}${also}: ${files.length} files outside its folders know it`);
+  const ran = failed.filter(line => line.startsWith('run without it: '));
+  const files = [...new Set(failed.filter(line => !ran.includes(line)).map(line => line.replace(/\(.*$/, '')))];
+  console.log(
+    `FAIL  ${folder}${also}: ${files.length ? `${files.length} files outside its folders know it` : 'what is left logs that it is missing'}`,
+  );
   for (const line of failed.slice(0, 8)) console.log(`      ${line.slice(0, 200)}`);
 }
 console.log(

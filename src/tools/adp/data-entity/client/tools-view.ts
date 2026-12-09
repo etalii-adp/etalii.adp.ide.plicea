@@ -37,7 +37,10 @@ export const view: Tool = (area, entity) => {
   const siblings = model.children || [];
   const attributes = entity.attributes ?? [];
   const required = entity.required ?? attributes.map((_, i) => i < 2);
-  const definedIn = entity.definedIn ? host.items.modelNamed(entity.definedIn) : undefined;
+  /* the ontology it is defined in, by its name: an ontology is the tool this one is made of (needs, tools-kind.ts) */
+  const definedIn = entity.definedIn
+    ? host.items.ofTool('onto').find(item => item.name === entity.definedIn)
+    : undefined;
   const types = host.stores.options('attribute-types');
   /* adds an attribute of a data type and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>

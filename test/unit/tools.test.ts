@@ -208,6 +208,7 @@ const CAPABILITIES: Record<string, string[]> = {
     'tools-disk.ts',
     'tools-values.ts',
     'tools-html.ts',
+    'tools-wizard.ts',
   ],
   collaborate: ['tools-collaborate.ts', 'tools-nodes.ts', 'tools-objects.ts'],
   inside: ['tools-inside.ts'],
@@ -262,6 +263,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     ALL,
     COMMON,
     'tools-starters.ts',
+    'tools-wizard.ts',
   ]);
   assert.deepEqual(filesIn(`${BACK}/client`), ['tools-languages.ts', 'tools-properties.ts', 'tools-views.ts']);
   assert.deepEqual(filesIn(`${BACK}/service`), ['tools-collaborate.ts', 'tools-inside.ts']);
@@ -797,48 +799,4 @@ test('what the settings of a level may say it takes is what its relations allow 
     assert.ok(check(file), `${tool}: ${said(check)}`);
     if (other) assert.ok(!check({ ...file, accepts: [other] }), `${tool} may say it takes ${other}`);
   }
-});
-
-test('what is shared by the tools names no kind: what a kind does differently, its tool declares', () => {
-  /* the names of the kinds that are words of their own; one of these in quotes is not taken for a kind */
-  const WORDS_OF_THEIR_OWN = new Set([
-    ...['agent', 'area', 'code', 'component', 'csharp', 'doc', 'entity', 'environment', 'file', 'group', 'link'],
-    ...['page', 'python', 'release', 'service', 'solution', 'source', 'theme', 'typescript'],
-  ]);
-  /* what a new project is made of names kinds as its content does: the recipes of the New Project wizard and how they
-     are laid out, the showcase's example and the empty project */
-  const CONTENT = [
-    'src/service/backends/common/catalogue/wizard.ts',
-    'src/service/common/wizard-plan.ts',
-    'src/service/backends/_example/',
-    'src/service/backends/empty/',
-    'src/client/wizard/',
-  ];
-  const names = new Set(KINDS.map(kind => kind.name!));
-  const shared: string[] = [];
-  const walk = (folder: string): void => {
-    for (const entry of readdirSync(folder, { withFileTypes: true })) {
-      const path = `${folder}/${entry.name}`;
-      /* the folder of one tool is its own: src/tools/<set>/<tool>/, and what is written from the contract */
-      if (/^src\/tools\/[^/]+\/[^/]+$/.test(path) && !/^src\/tools\/(client|service)$/.test(folder)) {
-        if (entry.isDirectory() && !SIDES.includes(entry.name)) continue;
-      }
-      if (entry.isDirectory()) {
-        if (entry.name !== 'gen') walk(path);
-      } else if (/\.tsx?$/.test(entry.name) && !CONTENT.some(one => path.startsWith(one))) shared.push(path);
-    }
-  };
-  walk('src');
-  assert.ok(shared.length > 300, 'fewer files were read than there are');
-  const found: string[] = [];
-  for (const path of shared) {
-    const text = readFileSync(path, 'utf8');
-    /* a kind that is asked whether it is one by its name, whatever the name */
-    for (const match of text.matchAll(/\bkind(?:\.name)?\s*[!=]==\s*'([a-z-]+)'/g))
-      if (names.has(match[1])) found.push(`${path} asks whether a kind is ${match[1]}`);
-    /* and a name no other thing has, wherever it is */
-    for (const match of text.matchAll(/'([a-z-]+)'/g))
-      if (names.has(match[1]) && !WORDS_OF_THEIR_OWN.has(match[1])) found.push(`${path} names ${match[1]}`);
-  }
-  assert.deepEqual(found, []);
 });

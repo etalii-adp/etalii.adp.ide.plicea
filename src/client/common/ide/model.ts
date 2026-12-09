@@ -47,8 +47,6 @@ export const nearest = (item: Item): Item => {
 export const everyItem = (): readonly Item[] => found({});
 export const ofTool = (tool: ToolName): readonly Item[] =>
   found({ kinds: storage.catalogue.kindsOf(tool).filter(kind => !switchedOff(kind)) });
-/* an ontology model by its name, as a reference to an entity type names it */
-export const modelNamed = (name: string): Item | undefined => ofTool('onto').find(item => item.name === name);
 /* where an item is in the hierarchy: its place among its siblings, under that of each level above it */
 const placeOf = (item: Item): number[] =>
   item.parent ? [...placeOf(item.parent), item.parent.children?.indexOf(item) ?? 0] : [];

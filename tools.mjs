@@ -15,6 +15,7 @@
                                                                   and the accepts of each tools-settings-schema.json
                                                                   are written from them)
    src/tools/adp/<tool>/disk/tools-starter.ts                     starter, what a new item of it starts with
+   src/tools/adp/<tool>/disk/tools-wizard.ts                      wizard, what it brings to the New Project wizard
    src/tools/adp/<tool>/disk/tools-disk.ts                        form (an .adp of its own) or folder (the files of a
                                                                   folder), and unnamed where a file that names no kind
                                                                   is read by it
@@ -234,6 +235,21 @@ ${listed(related.parents)}
 export const CHILDREN: Readonly<Record<string, readonly string[]>> = {
 ${listed(related.children)}
 };
+`,
+  );
+
+  const wizards = having(all, 'disk/tools-wizard.ts', 'wizard');
+  both(
+    'tools-wizard.ts',
+    `/* What the tools of this set bring to the New Project wizard (src/tools/kind.ts, WizardPart): the options they are
+   chosen by, the languages they name projects and files in, and their recipes, each from the disk/tools-wizard.ts of its
+   tool. src/service/backends/common/catalogue/wizard.ts reads them. */
+import type { WizardPart } from '../kind';
+${imports(wizards, 'wizard')}
+
+export const WIZARD: readonly WizardPart[] = [
+${wizards.map(one => `  ${one.id},`).join('\n')}
+];
 `,
   );
 

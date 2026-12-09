@@ -11,6 +11,7 @@ export const kind = {
   stored: '.channel.yaml',
   tool: 'form',
   word: 'Designer',
+  areas: ['Messaging'],
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

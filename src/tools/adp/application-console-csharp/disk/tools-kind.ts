@@ -10,6 +10,7 @@ export const kind = {
   takes: ['csharp', 'group'],
   holdsFiles: true,
   holdsGroups: true,
+  areas: ['Applications'],
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */
