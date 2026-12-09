@@ -433,7 +433,7 @@ test('what changes a repository is carried out one at a time, and another reposi
   assert.deepEqual(order, ['first starts', 'elsewhere', 'first ends', 'second starts', 'third starts']);
 });
 
-test('the program starts another program where it runs git, asks git its version, installs git and opens the browser, and never through a shell', async () => {
+test('the program starts another program where it runs git, asks git its version, installs git, opens the browser and starts a coding agent, and never through a shell', async () => {
   const sources: [string, string][] = [];
   const read = async (folder: string): Promise<void> => {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
@@ -451,6 +451,7 @@ test('the program starts another program where it runs git, asks git its version
     'src/core/git/program/executable.ts',
     'src/core/git/program/install.ts',
     'src/core/git/program/run.ts',
+    'src/core/service/workspace/agent/acp.ts',
     'src/core/service/workspace/main.ts',
     'src/core/service/workspace/run.mjs',
   ]);
@@ -464,6 +465,9 @@ test('the program starts another program where it runs git, asks git its version
   const install = sources.find(([at]) => at === 'src/core/git/program/install.ts')![1];
   assert.equal(install.match(/execFile\(/g)?.length, 1, 'an installer is started in one place');
   assert.deepEqual([...install.matchAll(/\brun\(\s*([\w'-]+)/g)].map(m => m[1]).sort(), ["'xcode-select'", 'file']);
+  /* a coding agent a person set (etalii.adp spec 115) is started in one place, with its command and arguments as set */
+  const acp = sources.find(([at]) => at === 'src/core/service/workspace/agent/acp.ts')![1];
+  assert.equal(acp.match(/\bspawn\(/g)?.length, 1, 'a coding agent is started in one place');
   /* the program itself never has a shell read anything; run.mjs is the script that builds and starts it */
   for (const [at, text] of sources) if (at.endsWith('.ts')) assert.doesNotMatch(text, /shell:|execSync|spawnSync/, at);
 });
