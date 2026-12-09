@@ -128,11 +128,10 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
-      # the system's libraries come from the Ubuntu mirrors, which stalled an install for twenty minutes and more on
-      # 2026-12-08: an attempt that takes longer than four minutes is ended and tried again
+      # the system's libraries come from the Ubuntu mirrors, which stall at times: .github/install-browser.sh says how
       - name: Install the browser the tests drive
-        timeout-minutes: 15
-        run: for attempt in 1 2 3; do timeout 240 npx playwright install --with-deps chromium && exit 0; echo "::warning::The browser's install took too long or failed (attempt $attempt)."; done; exit 1
+        timeout-minutes: 18
+        run: bash .github/install-browser.sh
       # a test script that hangs says where and ends, rather than holding the job until its limit (test/watchdog.mjs)
       - name: Run the tests of this part
         env:
@@ -232,8 +231,8 @@ jobs:
         run: npm run generate && npm run build
       - name: Install the browser the test drives
         if: steps.changed.outputs.run == 'true'
-        timeout-minutes: 15
-        run: for attempt in 1 2 3; do timeout 240 npx playwright install --with-deps chromium && exit 0; echo "::warning::The browser's install took too long or failed (attempt $attempt)."; done; exit 1
+        timeout-minutes: 18
+        run: bash .github/install-browser.sh
       - name: Open a folder with ten thousand files in a repository with ten thousand commits
         if: steps.changed.outputs.run == 'true'
         run: npm run test:large
