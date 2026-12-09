@@ -5,7 +5,7 @@
    collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
    and the presence a tool draws (presence.ts) read it. */
 import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../storage/collaborate/wire';
-import { sharedFormOf, SHARED_KINDS, type SharedForm } from '../../../storage/collaborate/forms';
+import { sharedFormOf, sharedKinds, type SharedForm } from '../../../storage/collaborate/forms';
 import {
   DEFAULT_LINK_MINUTES,
   HostCollaboration,
@@ -21,7 +21,7 @@ import type { Item } from '../ide/types';
 
 /* the kinds of item a collaboration shares: a Scribbles drawing (FR-001), a mind map, a causal loop diagram, and an
    area or a group with what is under it */
-export const isShared = (kind: string): boolean => SHARED_KINDS.includes(kind);
+export const isShared = (kind: string): boolean => sharedKinds().includes(kind);
 /* whether an item is shared with what is under it: one that holds items, as an area or a group */
 export const sharesHierarchy = (item: Item): boolean => isShared(item.kind) && !!item.children;
 /* whether an item is shared with the items its document shows besides, as a map view with the GeoJSON data of its

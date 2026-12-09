@@ -8,7 +8,8 @@
 import { inApp } from './app';
 import { h, type ComponentChild } from 'preact';
 import { useState } from 'preact/hooks';
-import { personal, visitsClone } from '../../../storage';
+import { personal } from '../../../storage';
+import { visitsClone } from '../../../storage/connect';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';

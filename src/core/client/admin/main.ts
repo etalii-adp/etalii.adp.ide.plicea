@@ -11,7 +11,7 @@ import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { ResetPassword } from '../common/sign-in/forms.tsx';
 import { say } from '../common/sign-in/say';
-import { connect } from '../../storage';
+import { connect } from '../../storage/connect';
 import type { MenuEntry } from '../common/popups';
 import { ownTheBrowser } from '../common/ide/browser';
 import { inApp } from '../common/ide/app';

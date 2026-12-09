@@ -4,7 +4,7 @@
    shows the Explorer too, with the items the host shares and the ones above them, which do not open. Nothing of the
    host's computer is read: the documents and every change arrive over the connection, and Undo and Redo are carried
    out by the host. */
-import '../common/tools-given';
+import './tools-given';
 import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';
@@ -16,7 +16,8 @@ import { says, type Portal } from '../common/ide/portal';
 import type { Item } from '../common/ide/types';
 import { toolChanged } from '../common/ide/state';
 import { startShell } from '../common/ide/shell';
-import { guestServer, personal, Storage, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage';
+import { personal, Storage } from '../../storage';
+import { guestServer, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage/shared-view';
 import { DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';

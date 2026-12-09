@@ -4,7 +4,7 @@
    its folder (src/tools/<set>/<tool>/service/collaborate/), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../disk/identity';
-import { userTools } from '../../../tools/set';
+import { once, userShared } from '../../../tools/set';
 import type { Lines, Shared } from './patch';
 
 /* what a text a guest is welcomed with reads as: what identifies the document, and its objects */
@@ -41,7 +41,10 @@ export interface SharedForm {
 }
 
 /* the kinds a collaboration shares, by the kind of item: the forms the tools provide in their collaborate/ folders */
-const FORMS: ReadonlyMap<string, SharedForm> = new Map(userTools().collaborate.map(form => [form.kind, form]));
+const FORMS = once(
+  (): ReadonlyMap<string, SharedForm> => new Map(userShared().collaborate.map(form => [form.kind, form])),
+);
 /* how a kind of item is shared, where it is one a collaboration shares */
-export const sharedFormOf = (kind: string): SharedForm | undefined => FORMS.get(kind);
-export const SHARED_KINDS: readonly string[] = [...FORMS.keys()];
+export const sharedFormOf = (kind: string): SharedForm | undefined => FORMS().get(kind);
+/* the kinds a collaboration shares */
+export const sharedKinds = (): readonly string[] => [...FORMS().keys()];
