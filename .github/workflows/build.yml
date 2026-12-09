@@ -12,6 +12,9 @@ name: Build
 on:
   pull_request:
     branches: [develop]
+  # the merge queue of develop tests a pull request merged with what is ahead of it, once, instead of each pull request
+  # being brought up to date with develop and tested again after every merge before it
+  merge_group:
   push:
     branches: [develop]
   workflow_dispatch:
@@ -30,7 +33,7 @@ jobs:
   # patterns and allowances live in etalii.adp and are read from its develop branch, so every repository is checked
   # against the same list.
   terminology:
-    if: github.event_name == 'pull_request'
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -69,9 +72,8 @@ jobs:
             tests: npm run test:workspace:3
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
           # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below)
-          # the first part also takes every tool away by removing its folders (test/tools/removable.mjs)
           - part: pages 1
-            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs && npm run test:tools
+            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs
           - part: pages 2
             tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs
           - part: pages 3
@@ -92,9 +94,9 @@ jobs:
       # only in how a call reaches the storage: on a pull request they run where that code, or the walk, changed, and
       # on develop always. The walks on memory and on a clone run always.
       - name: See whether the walks on the other backends can find something
-        if: github.event_name == 'pull_request' && startsWith(matrix.part, 'pages')
+        if: github.event_name != 'push' && startsWith(matrix.part, 'pages')
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           walked="src/core/storage src/core/service src/core/common test/e2e/walk.mjs test/e2e/service.mjs package-lock.json .github/workflows/build.yml"
           if git fetch -q --no-tags --depth=1 origin "$BASE" && ! git diff --name-only "$BASE" HEAD -- $walked | grep -q .; then
@@ -126,13 +128,74 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
+      # the system's libraries come from the Ubuntu mirrors, which stalled an install for twenty minutes and more on
+      # 2026-12-08: an attempt that takes longer than four minutes is ended and tried again
       - name: Install the browser the tests drive
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 15
+        run: for attempt in 1 2 3; do timeout 240 npx playwright install --with-deps chromium && exit 0; echo "::warning::The browser's install took too long or failed (attempt $attempt)."; done; exit 1
       # a test script that hangs says where and ends, rather than holding the job until its limit (test/watchdog.mjs)
       - name: Run the tests of this part
         env:
           NODE_OPTIONS: --import=${{ github.workspace }}/plicea/test/watchdog.mjs
         run: ${{ matrix.tests }}
+
+  # Every tool can be taken away by removing its folder, and one can be added by adding its folder (test/tools/), in two
+  # parts at once: in pages 1 it held that part six minutes longer than any other. On a pull request it runs where what
+  # it reads changed; elsewhere always. The job passes either way, so that it can be a required check.
+  tools:
+    name: tools (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
+    defaults:
+      run:
+        working-directory: plicea
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plicea
+      - name: See whether what it reads changed
+        id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          read="src tools.mjs own-files.mjs example.mjs examples test/tools test/unit test/support test/errors test/git test/git-settings.mjs test/temp-folder.mjs test/tsconfig.json tsconfig.json package.json package-lock.json .github/workflows/build.yml"
+          if [ -n "$BASE" ] && git fetch -q --no-tags --depth=1 origin "$BASE" && ! git diff --name-only "$BASE" HEAD -- $read | grep -q .; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the tool checks read changed; they run on develop."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp, as the plicea job has them
+      - uses: actions/checkout@v7
+        if: steps.changed.outputs.run == 'true'
+        with:
+          repository: etalii-adp/etalii.adp
+          ref: develop
+          path: etalii.adp
+          sparse-checkout: |
+            definitions/designers
+            specs/102-hosted-scribbles-collaborate
+      - uses: actions/setup-node@v7
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: '24'
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci
+      - name: Generate what the type check reads
+        if: steps.changed.outputs.run == 'true'
+        run: npm run generate
+      - name: A tool is added by adding its folder
+        if: steps.changed.outputs.run == 'true' && matrix.shard == '1/2'
+        run: node test/tools/addable.mjs
+      - name: Every tool is taken away by removing its folders
+        if: steps.changed.outputs.run == 'true'
+        env:
+          TOOLS_SHARD: ${{ matrix.shard }}
+        run: node test/tools/removable.mjs
 
   # A folder with ten thousand files in a repository with ten thousand commits opens with the first screen of the
   # Explorer and of the log there within two seconds (etalii.adp spec 096, SC-013). The repository is made by the test
@@ -147,7 +210,7 @@ jobs:
       - name: See whether what it measures changed
         id: changed
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           measured="src/core/storage src/core/service src/core/client/common/ide/explorer.ts src/core/client/common/ide/explorer.tsx src/core/client/common/ide/git.ts src/core/client/common/ide/git.tsx test/git test/e2e/many-files.mjs test/e2e/program.mjs package-lock.json .github/workflows/build.yml"
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
@@ -169,7 +232,8 @@ jobs:
         run: npm run generate && npm run build
       - name: Install the browser the test drives
         if: steps.changed.outputs.run == 'true'
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 15
+        run: for attempt in 1 2 3; do timeout 240 npx playwright install --with-deps chromium && exit 0; echo "::warning::The browser's install took too long or failed (attempt $attempt)."; done; exit 1
       - name: Open a folder with ten thousand files in a repository with ten thousand commits
         if: steps.changed.outputs.run == 'true'
         run: npm run test:large
@@ -181,7 +245,7 @@ jobs:
     with:
       # the macOS app is built on develop and on tags only: a macOS runner can take a quarter of an hour to come, which
       # held every pull request's run open and red
-      macos: ${{ github.event_name != 'pull_request' }}
+      macos: ${{ github.event_name == 'push' }}
 
   # Starts the Publish workflow of etalii.adp.ide.plicea.site for a change to develop, which builds and checks the pages
   # itself, so it reaches plicea.net within two minutes. It does not wait for the tests of develop: the required checks
@@ -211,7 +275,7 @@ jobs:
 
   relay:
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    needs: [plicea, plicea-large]
+    needs: [plicea, tools, plicea-large]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

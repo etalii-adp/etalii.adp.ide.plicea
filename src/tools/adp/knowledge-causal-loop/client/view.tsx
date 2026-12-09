@@ -424,7 +424,9 @@ export const CausalLoops = ({
   const field = (element: string, name: string): VNode => (
     <input
       class="km-edit"
-      value={name}
+      /* the name it starts with, not a value it is held to: the diagram is drawn again whenever another person moves
+         or changes something, and a value would put back the name the person is typing over */
+      defaultValue={name}
       aria-label="Name"
       onPointerDown={event => event.stopPropagation()}
       onKeyDown={event => {
