@@ -77,6 +77,9 @@ function linesOf(canvas: CanvasDocument, here: ReadonlySet<string>): CanvasLine[
   ];
 }
 
+/* how many of the texts a document was written as lately are kept, each by its version */
+const KEPT_VERSIONS = 16;
+
 export class GuestProject {
   /** the id the program gave the project; empty until it is there */
   id = '';
@@ -91,6 +94,9 @@ export class GuestProject {
   /* the version each document's file has, as the program last said it, and the text it was last written as */
   private readonly versions = new Map<string, string>();
   private readonly texts = new Map<string, string>();
+  /* the texts each document was written as lately, by the version each got: what a page that writes on one of them
+     changed it from */
+  private readonly textsAt = new Map<string, Map<string, string>>();
   /* the levels where this guest placed something for itself */
   private readonly placed = new Set<string>();
   /* one thing after the other: the files, the project, and every write */
@@ -237,12 +243,22 @@ export class GuestProject {
       });
       this.versions.set(id, answer.version);
       this.texts.set(id, text);
+      let at = this.textsAt.get(id);
+      if (!at) this.textsAt.set(id, (at = new Map()));
+      at.set(answer.version, text);
+      while (at.size > KEPT_VERSIONS) at.delete(at.keys().next().value!);
       return answer;
     });
   }
   /** the text a document was last written as, where it was */
   text(id: string): string | undefined {
     return this.texts.get(id);
+  }
+  /** The text a page changed: the one written here as the version it wrote on. What the host changed meanwhile may be
+      written here after the page showed the document, or be on its way here still while the page writes, so the
+      collaboration's document is not what the page changed. Undefined where that version is not kept. */
+  textBefore(id: string, version: string | undefined): string | undefined {
+    return version ? this.textsAt.get(id)?.get(version) : undefined;
   }
 
   /** The canvas of a level as the host has it: where each card is, its arrows and its notes. What this guest placed

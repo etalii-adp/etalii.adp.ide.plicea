@@ -33,13 +33,17 @@ after(async () => {
 });
 
 async function opened() {
-  const told = { changes: [] as { ids: string[]; label: string }[], undos: [] as boolean[] };
+  const told = {
+    changes: [] as { ids: string[]; label: string; from?: string[] }[],
+    undos: [] as boolean[],
+  };
   const worker = await guestServer();
   workers.push(worker);
   const backend = new GuestBackend(
     WELCOMED,
     {
-      changed: (after, label) => void told.changes.push({ ids: ids(after), label }),
+      changed: (after, label, from) =>
+        void told.changes.push({ ids: ids(after), label, ...(from === undefined ? {} : { from: ids(from) }) }),
       undo: redo => void told.undos.push(redo),
     },
     worker.server,
@@ -68,11 +72,31 @@ test('a write of the drawing is answered at once and handed on with its label; o
   await project.content.write(item, { objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 50)] });
   assert.deepEqual(ids(project.content.doc(item)), ['aaaaaaaaaa', 'bbbbbbbbbb']);
   await project.content.writeSeveral([{ item, doc: { objects: [shape('bbbbbbbbbb', 50)] } }], 'Delete shape');
-  assert.deepEqual(told.changes, [
-    { ids: ['aaaaaaaaaa', 'bbbbbbbbbb'], label: 'Change' },
-    { ids: ['bbbbbbbbbb'], label: 'Delete shape' },
-  ]);
+  assert.deepEqual(
+    told.changes.map(({ ids, label }) => ({ ids, label })),
+    [
+      { ids: ['aaaaaaaaaa', 'bbbbbbbbbb'], label: 'Change' },
+      { ids: ['bbbbbbbbbb'], label: 'Delete shape' },
+    ],
+  );
   assert.equal(project.history.undoLabel, '', 'a write of the guest is no step of a history in the page');
+});
+
+test('a write the page made before what the host sent reached it is handed on with the document it changed', async () => {
+  const { backend, project, item, told } = await opened();
+  await project.content.write(item, { objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 50)] });
+  /* what the host changed is on its way into the page while the page writes on what it shows: the guest takes the
+     page's document for a change of the one it showed, not of the host's, which has the host's shape in it */
+  const writing = project.content.write(item, {
+    objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 50), shape('dddddddddd', 9)],
+  });
+  backend.shown({ objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 50), shape('cccccccccc', 90)] });
+  await writing;
+  assert.deepEqual(told.changes.at(-1), {
+    ids: ['aaaaaaaaaa', 'bbbbbbbbbb', 'dddddddddd'],
+    label: 'Change',
+    from: ['aaaaaaaaaa', 'bbbbbbbbbb'],
+  });
 });
 
 test('what the host sends is written into the world and shows; the labels of Undo are the host’s, and Undo goes there', async () => {

@@ -5,7 +5,17 @@
 import type { DocumentIdentity } from '../../disk/identity';
 import type { From, Wire } from './wire';
 import type { FormOf, SharedForm } from './forms';
-import { applied, changeFrom, changeOf, isEmpty, patchOf, sentChange, type Change, type Shared } from './patch';
+import {
+  applied,
+  changeFrom,
+  changeOf,
+  isEmpty,
+  mergedChange,
+  patchOf,
+  sentChange,
+  type Change,
+  type Shared,
+} from './patch';
 import {
   hostMessage,
   otherVersion,
@@ -108,7 +118,9 @@ export class GuestCollaboration {
     const held = this.held.get(this.keyOf(doc));
     if (!held) return undefined;
     let drawing = held.confirmed;
-    for (const change of held.pending.values()) drawing = applied(drawing, change, held.form.lines);
+    /* where the kind merges, a change made from an earlier text keeps what the host changed since, as at the host */
+    for (const change of held.pending.values())
+      drawing = applied(drawing, mergedChange(drawing, change, held.form.lines), held.form.lines);
     return drawing;
   }
   /* whether this page holds a document of a shared hierarchy */
@@ -116,13 +128,17 @@ export class GuestCollaboration {
     return this.held.has(doc);
   }
 
-  /* this page changed a document to after, as the page holds it: the change goes to the host, and shows at once */
-  changed(after: unknown, label: string, doc?: string): void {
+  /* This page changed a document to after, as the page holds it: the change goes to the host, and shows at once.
+     from is the document the page changed, where the host's changes reached this page after the page last showed it:
+     where the kind merges, the change is made from it, so that the host keeps what it changed since rather than
+     having it taken away (the host's own changes are made so too, HostCollaboration.hostChanged). */
+  changed(after: unknown, label: string, doc?: string, from?: unknown): void {
     const key = this.keyOf(doc);
     const held = this.held.get(key);
-    const before = this.shown(doc);
-    if (!held || !before || !this.host || this.over) return;
+    const shown = this.shown(doc);
+    if (!held || !shown || !this.host || this.over) return;
     const { form } = held;
+    const before = from === undefined || !form.lines.merged ? shown : form.sharedOf(from, shown);
     const change = sentChange(changeOf(before, form.sharedOf(after, before), form.lines), before, form.lines);
     if (isEmpty(change)) return;
     const id = ++this.sentId;

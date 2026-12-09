@@ -36,7 +36,8 @@ const ARRIVES_MS = 15_000;
 
 /* where a change and an Undo of the guest go: each of one document of the hierarchy, by the id of its item */
 export interface ScopePort {
-  changed(after: unknown, label: string, doc: string): void;
+  /* from: the document the page changed, where that is not the last one written for it (GuestCollaboration.changed) */
+  changed(after: unknown, label: string, doc: string, from?: unknown): void;
   undo(redo: boolean, doc: string): void;
 }
 
@@ -101,7 +102,8 @@ export class ScopeGuestBackend extends GuestWire {
       itemId?: string;
       text?: string;
       label?: string;
-      documents?: { itemId?: string; text?: string }[];
+      baseVersion?: string;
+      documents?: { itemId?: string; text?: string; baseVersion?: string }[];
       workbench?: { documentId?: string };
     };
     const label = CANVAS_WRITES[name];
@@ -128,8 +130,16 @@ export class ScopeGuestBackend extends GuestWire {
         throw new Refused('read-only', ONLY_DRAWN);
       const read = form.pageDoc(one.text ?? '');
       if ('error' in read) throw new Refused('invalid', read.error);
+      /* the text the page changed, which what the host changed meanwhile is not in yet */
+      const before = this.project.textBefore(one.itemId!, one.baseVersion);
+      const from = before === undefined ? undefined : form.pageDoc(before);
       const answer = await this.project.write(one.itemId!, one.text ?? '', options);
-      this.port.changed(read.doc, (several && asked.label) || 'Change', one.itemId!);
+      this.port.changed(
+        read.doc,
+        (several && asked.label) || 'Change',
+        one.itemId!,
+        from === undefined || 'error' in from ? undefined : from.doc,
+      );
       this.made(one.itemId!);
       return create(
         method.output,
