@@ -210,6 +210,8 @@ Every setting can be kept at one of four levels, and a level higher in this list
 
 "Store changes in" at the top of a page says which level the dialog writes to; each setting says where its value comes from, and ✕ takes it away from the chosen level. Changes apply when you press OK. The quick choices of the gear menu (theme, font size, density) set your own level.
 
+The Agent page (etalii.adp spec 114) says which agent the Agent tool window talks with: a model reached through its API (Anthropic Messages, OpenAI, Google Gemini or an OpenAI-compatible server such as Ollama), or a coding agent Plicea starts and talks with through the Agent Client Protocol. None of its settings has a default. The address of an API, the command of a coding agent and its arguments are never taken from a project's `adp-settings.yaml`, and an API key is kept by the program alone, for the host instance in `host-secrets.yaml` and for each person in `secrets/<account>.yaml`, both in the settings folder and readable by the user only; the dialog only learns whether one is set. The showcase in a browser keeps no keys.
+
 ## Moving between the pages
 
 Every page shares one background, so nothing flashes, and a page turns a few degrees as it leaves or arrives. Going on (start, login, projects, IDE) turns one way and going back turns the other.

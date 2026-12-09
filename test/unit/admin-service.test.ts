@@ -239,4 +239,15 @@ test('the administrator sets the host instance alone, in the file of the setting
   /* an empty value takes it away */
   await wire.call(Layers.method.set, { projectId, layer: Layer.HOST, key: 'appearance.theme', value: '' });
   assert.deepEqual((await wire.call(Layers.method.read, { projectId })).host, {});
+
+  /* the host instance's key of the agent (spec 114) is kept beside its settings, and only its name is told */
+  await wire.call(Layers.method.setSecret, { projectId, layer: Layer.HOST, key: 'agent.model.key', value: 'sk-host' });
+  const secrets = await wire.call(Layers.method.read, { projectId });
+  assert.deepEqual(secrets.hostSecrets, ['agent.model.key']);
+  assert.ok(!JSON.stringify(secrets).includes('sk-host'));
+  assert.match(await readFile(join(home, 'settings', 'host-secrets.yaml'), 'utf8'), /sk-host/);
+  await refused(
+    wire.call(Layers.method.setSecret, { projectId, layer: Layer.USER, key: 'agent.model.key', value: 'x' }),
+    'read-only',
+  );
 });

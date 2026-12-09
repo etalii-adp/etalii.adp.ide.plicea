@@ -12,6 +12,10 @@ import "adp/storage/v1/common.proto";
 service Layers {
   rpc Read(ProjectRef) returns (LayersSnapshot);
   rpc Set(SetLayerRequest) returns (Done);
+  // Sets or removes a secret of the agent's settings (etalii.adp spec 114): kept by the program alone, at the host
+  // instance (by its administrator, at the administration portal) or for the account that calls (LAYER_USER), and
+  // never told back: a snapshot names the secrets a level sets, without their values.
+  rpc SetSecret(SetSecretRequest) returns (Done);
 }
 
 // The levels a page writes to here; a person's own is set by the identity's settings. The host instance is written
@@ -21,6 +25,8 @@ enum Layer {
   LAYER_WORKSPACE = 1;
   LAYER_PROJECT = 2;
   LAYER_HOST = 3;
+  // A person's own level, for a secret alone; a person's other settings are set by the identity's settings.
+  LAYER_USER = 4;
 }
 
 message LayersSnapshot {
@@ -36,6 +42,19 @@ message LayersSnapshot {
   string project_locked = 8;
   uint32 revision = 9;
   string host_locked = 10;
+  // The keys of the secrets the host instance sets, and those the account that reads sets, without their values.
+  repeated string host_secrets = 11;
+  repeated string user_secrets = 12;
+  // Why this storage keeps no secrets, where it keeps none; empty where it keeps them.
+  string secrets_locked = 13;
+}
+
+message SetSecretRequest {
+  string project_id = 1;
+  Layer layer = 2;
+  string key = 3;
+  // The secret; empty removes it from the level.
+  string value = 4;
 }
 
 message SetLayerRequest {
