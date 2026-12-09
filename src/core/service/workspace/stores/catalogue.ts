@@ -4,7 +4,7 @@
    does not show until the tool of that file is enabled. */
 import { clone, create } from '@bufbuild/protobuf';
 import { catalogue } from '../../backends/common/catalogue';
-import { SHOWN_FROM_TEXT } from '../../backends/common/catalogue/kinds';
+import { shownFromText } from '../../backends/common/catalogue/kinds';
 import {
   CatalogueSnapshotSchema,
   KindSchema,
@@ -17,7 +17,7 @@ import { FILE_TYPE } from '../../../../tools/system';
    (shownFromText in the kind.ts of their folder): their document is the JSON their tool reads, so it is drawn
    from the file as it is on disk, read-only, and its text is a way it shows in as well. What changes such an item is
    its text, in its file. */
-export { SHOWN_FROM_TEXT };
+export { shownFromText };
 export const SHOWN_WORDS = 'Shown from its text here, read-only. Its file is changed as text.';
 
 /* the tool that shows text, and the kind of a file that is of no other */
@@ -33,7 +33,7 @@ export function realCatalogue(all: CatalogueSnapshot = catalogue(), ownTools = f
     .map(kind => {
       const made = clone(KindSchema, kind);
       made.takes = kind.takes.filter(name => !inside.has(name));
-      if (kind.files || SHOWN_FROM_TEXT.has(kind.name)) return made;
+      if (kind.files || shownFromText().has(kind.name)) return made;
       if (kind.storedFiles.length) made.tool = '';
       /* a file of no kind a tool here knows is shown as text where it is text */
       else if ((kind.tool && !ownTools) || toolOf(kind.type) === PLAIN_FILE) made.tool = TEXT;

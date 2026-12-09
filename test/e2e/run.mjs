@@ -117,7 +117,7 @@ async function test(name, run) {
    test/golden/examples-refused.json (etalii.adp spec 109, T032) */
 const refusedByExamples = JSON.parse(await readFile('test/golden/examples-refused.json', 'utf8')).map(one => one.step);
 async function walked(context, backend) {
-  const { trace, problems } = await walk(await context.newPage(), site.url, { backend });
+  const { trace, problems } = await walk(await context.newPage(), site.url, { backend, refused: refusedByExamples });
   const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
   assert(
     JSON.stringify([...failed].sort()) === JSON.stringify([...refusedByExamples].sort()),
@@ -7663,8 +7663,10 @@ await test('walk on a clone: every step works but the ones the clone refuses for
   const backend = s.address('', '').replace(/^\?backend=/, '');
   const through = new URL(new URLSearchParams(s.address('', '').slice(1)).get('git-relay')).origin;
   const page = await context.newPage();
-  const { problems } = await walk(page, site.url, { backend, through });
   const refused = JSON.parse(await readFile('test/golden/clone-refused.json', 'utf8')).map(one => one.step);
+  /* the steps the clone refuses are given the time of any step: some of them do several things one after another, as
+     commit and push answers a dialog that comes a moment after the click, which a shorter time leaves unanswered */
+  const { problems } = await walk(page, site.url, { backend, through });
   const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
   assert(
     JSON.stringify([...failed].sort()) === JSON.stringify([...refused].sort()),

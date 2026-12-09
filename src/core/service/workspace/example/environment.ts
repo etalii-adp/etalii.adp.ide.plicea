@@ -5,7 +5,7 @@
 import { RunScope, RunState, Severity } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../storage/ids';
 import { Refused } from '../../../storage/backend';
-import { QUEUED_RUNS } from '../../backends/common/catalogue/kinds';
+import { queuedRuns } from '../../backends/common/catalogue/kinds';
 import type { DiskProject } from '../project';
 import type { EnvironmentPart } from '../stores/shared';
 
@@ -61,13 +61,13 @@ export function exampleEnvironment(words: EnvironmentWords): EnvironmentPart {
         runs.length = Math.min(runs.length, KEPT);
       };
       if (scope === RunScope.TEST_SUITES) {
-        const suites = items.filter(item => QUEUED_RUNS.has(item.kind ?? ''));
+        const suites = items.filter(item => queuedRuns().has(item.kind ?? ''));
         for (const suite of suites) start(suite.id ?? '', suite.name ?? '', true);
         return `${suites.length} test suites queued on ${on}`;
       }
       const target = items.find(item => item.id === itemId);
       if (!target) throw new Refused('unknown', 'That item is not in this project.');
-      const queued = QUEUED_RUNS.has(target.kind ?? '');
+      const queued = queuedRuns().has(target.kind ?? '');
       start(target.id ?? '', target.name ?? '', queued);
       return scope === RunScope.TARGET
         ? `${target.name} started`

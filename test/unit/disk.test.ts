@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { KINDS } from '../../src/core/service/backends/common/catalogue/kinds';
+import { kinds as kindsOf } from '../../src/core/service/backends/common/catalogue/kinds';
 import { changesOf, unchanged } from '../../src/core/disk/differ';
 import { conflictError, disables, duplicateIds, hasConflictMarkers, settingsError } from '../../src/core/disk/errors';
 import { kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/core/disk/level';
@@ -26,6 +26,8 @@ import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/core/d
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/core/disk/project';
 import { readTestNote, writeTestNote } from '../support/tools/test-note/disk/disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/core/storage/rules';
+
+const KINDS = kindsOf();
 
 /* the kinds as the catalogue serves them */
 const CATALOGUE = KINDS as unknown as KindOnDisk[];

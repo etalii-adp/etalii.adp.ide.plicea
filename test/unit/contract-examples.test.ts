@@ -13,10 +13,25 @@ import {
 } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { contentContract } from './contract/content';
 import { solutionContract, type Subject } from './contract/solution';
-import { exampleServer, hierarchy, soon } from './support';
+import { after } from 'node:test';
+import { exampleServer, hierarchy, wait } from './support';
+
+/* what the service tells a page arrives over the worker's port a while after the call that changed it, later on a
+   computer that is busy: told waits until nothing more has arrived for a moment, so a change that is late is not taken
+   for one that was not told, nor told with the next one */
+const QUIET_MS = 150;
+const TOLD_WITHIN_MS = 5000;
+
+/* every service is closed when the file is done, also one whose test failed before it closed it: an open one keeps
+   the file's process from ending */
+const open = new Set<() => Promise<void>>();
+after(() => Promise.all([...open].map(close => close())));
 
 async function onExamples(): Promise<Subject> {
   const server = await exampleServer();
+  let closed: Promise<void> | undefined;
+  const close = (): Promise<void> => (closed ??= server.close());
+  open.add(close);
   const page = server.page();
   const other = server.page();
   const events: Event[] = [];
@@ -29,7 +44,10 @@ async function onExamples(): Promise<Subject> {
     call: (method, request, options) => page.wire.call(method, request, options),
     projectId,
     told: async (): Promise<(SolutionChanges & { revision: number })[]> => {
-      await soon();
+      for (let seen = -1, since = Date.now(); seen !== events.length && Date.now() - since < TOLD_WITHIN_MS;) {
+        seen = events.length;
+        await wait(QUIET_MS);
+      }
       const told = events
         .slice(read)
         .filter(event => event.store === 'Solution')
@@ -41,7 +59,7 @@ async function onExamples(): Promise<Subject> {
     rename: async (itemId, name) => {
       await other.wire.call(Solution.method.rename, { projectId, itemId, name });
     },
-    close: () => void server.close(),
+    close: () => void close(),
   };
 }
 

@@ -32,6 +32,17 @@ let into: string;
 let archive: Uint8Array;
 let fetches = 0;
 const made: Showcase[] = [];
+/* every page is closed at the end as well: a test that fails before it closes its pages leaves their ports open,
+   which keep the file's process from ending */
+const pages: ReturnType<typeof pageOf>[] = [];
+const pageOn = (...given: Parameters<typeof pageOf>): ReturnType<typeof pageOf> => {
+  const one = pageOf(...given);
+  let open = true;
+  const close = one.close;
+  const kept = { ...one, close: () => void (open && ((open = false), close())) };
+  pages.push(kept);
+  return kept;
+};
 const worker = (folder: string, start: 'examples' | 'nothing'): Showcase => {
   const shown = workerOn(folder, start, { archive: async () => (fetches++, archive) });
   made.push(shown);
@@ -51,13 +62,14 @@ before(async () => {
   archive = await exampleArchive();
 });
 after(async () => {
+  for (const one of pages) one.close();
   for (const shown of made) await shown.close();
   await rm(into, { recursive: true, force: true });
 });
 
 test('a page opens Atlas as the examples’ person, with the history, the environment and the agent of the examples', async () => {
   const shown = worker(join(into, 'one'), 'examples');
-  const page = pageOf(shown);
+  const page = pageOn(shown);
   /* nobody signed in, and the page is the examples' person */
   const me = await page.wire.call(Identity.method.read, {});
   assert.equal(me.user?.name, PERSON.name);
@@ -69,7 +81,7 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
     collaborate: { relays: ['wss://relay.example.org', 'wss://other.example.org'], stun: [] },
   };
   await page.wire.call(Identity.method.setSettings, { settings: set });
-  const second = pageOf(shown);
+  const second = pageOn(shown);
   const kept = (await second.wire.call(Identity.method.read, {})).settings;
   second.close();
   assert.deepEqual([kept?.theme, kept?.collaborate?.relays], ['dark', set.collaborate.relays]);
@@ -147,7 +159,7 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
   /* signed out in this page, a call is refused until somebody signs in; another page is the person again */
   await page.signOut();
   await refused(page.wire.call(Projects.method.read, {}));
-  const other = pageOf(shown);
+  const other = pageOn(shown);
   assert.equal((await other.wire.call(Identity.method.read, {})).user?.name, PERSON.name);
   page.close();
   other.close();
@@ -157,7 +169,7 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
 test('a file system that holds the examples keeps what was done in it, and Start Over writes them again', async () => {
   const folder = join(into, 'two');
   const first = worker(folder, 'examples');
-  const page = pageOf(first);
+  const page = pageOn(first);
   const atlas = await atlasOf(page);
   const solution = await hierarchy(page.wire, atlas.id);
   const item = solution.items.find(found => found.name === parts.defaultRun)!;
@@ -168,7 +180,7 @@ test('a file system that holds the examples keeps what was done in it, and Start
 
   /* a later worker on the same files, as the browser's database gives them at a later visit */
   const second = worker(folder, 'examples');
-  const later = pageOf(second);
+  const later = pageOn(second);
   const again = await atlasOf(later);
   const kept = await hierarchy(later.wire, again.id);
   assert.ok(kept.items.some(found => found.name === 'Deploy elsewhere'));
@@ -179,7 +191,7 @@ test('a file system that holds the examples keeps what was done in it, and Start
   assert.equal(fetches, fetched + 1);
   for (let i = 0; i < 400 && later.states.at(-1)?.state !== 'ready'; i++) await wait(25);
   later.close();
-  const fresh = pageOf(second);
+  const fresh = pageOn(second);
   const anew = await atlasOf(fresh);
   const written = await hierarchy(fresh.wire, anew.id);
   assert.ok(written.items.some(found => found.name === parts.defaultRun));
@@ -190,7 +202,7 @@ test('a file system that holds the examples keeps what was done in it, and Start
 
 test('on the examples a kind that keeps a document opens in its own tool, which reads its file and whose change is kept', async () => {
   const shown = worker(join(into, 'own'), 'examples');
-  const page = pageOf(shown);
+  const page = pageOn(shown);
   const atlas = await atlasOf(page);
   const { items } = await hierarchy(page.wire, atlas.id);
   const kinds = new Map((await page.wire.call(Catalogue.method.read, {})).kinds.map(kind => [kind.name, kind]));
@@ -236,7 +248,7 @@ test('on the examples a kind that keeps a document opens in its own tool, which 
 
 test('a worker that starts on nothing has a workspace without a project, and no agent or environment', async () => {
   const shown = worker(join(into, 'three'), 'nothing');
-  const page = pageOf(shown);
+  const page = pageOn(shown);
   assert.equal((await page.wire.call(Identity.method.read, {})).user?.name, PERSON.name);
   const projects = await page.wire.call(Projects.method.read, {});
   assert.deepEqual(projects.projects, []);
@@ -249,7 +261,7 @@ test('a worker that starts on nothing has a workspace without a project, and no 
 test('with the loopback’s faults around its connection, a lost question and a lost answer are said, and a cut is got over', async () => {
   const shown = worker(join(into, 'four'), 'nothing');
   const faults = noFaults();
-  const page = pageOf(shown, faults);
+  const page = pageOn(shown, faults);
   const name = async (): Promise<string | undefined> => (await page.wire.call(Identity.method.read, {})).user?.name;
   assert.equal(await name(), PERSON.name);
   /* a question that is lost, and an answer that is lost, are a storage that does not answer; asked again, it does */
