@@ -148,6 +148,22 @@
   color: var(--muted);
   font-size: 12px;
 }
+.co-here {
+  display: inline-flex;
+  margin-left: 4px;
+}
+.co-here-one {
+  display: grid;
+}
+.co-here-one + .co-here-one {
+  margin-left: -5px;
+}
+.co-here-one .co-figure {
+  box-shadow: 0 0 0 1.5px var(--bg);
+}
+.co-here-one.away {
+  opacity: 0.45;
+}
 .co-shared {
   margin-left: 4px;
   color: var(--accent);

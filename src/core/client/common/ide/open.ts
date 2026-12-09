@@ -2,6 +2,7 @@
    views.ts. */
 import { sharing } from './sharing';
 import { show } from './docks';
+import { shownNow } from './following';
 import { asText, fileUnder, ROOT } from './model';
 import { PLACES_OF } from './places';
 import { portal } from './portal';
@@ -21,6 +22,7 @@ export function reveal(item: Item): void {
    an item in the way that was chosen for it where that is no canvas. */
 export function openDoc(item: Item, mode?: DocMode): void {
   if (portal.opens && !portal.opens(item)) return pick(item);
+  const before = state.document;
   /* one change of the window: the parts that show it are drawn once, with all of it */
   changes(() => {
     state.document = state.selected = item;
@@ -37,6 +39,7 @@ export function openDoc(item: Item, mode?: DocMode): void {
     reveal(item);
   });
   toolChanged({ view: true, sheet: true });
+  if (item !== before && !item.pseudo) shownNow(item);
 }
 
 /* Opens the file at a path from the project's root folder as text: the item whose file it is where that opens as

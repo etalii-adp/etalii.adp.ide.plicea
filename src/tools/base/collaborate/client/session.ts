@@ -453,6 +453,12 @@ export class Hostings {
       if (hosting instanceof ScopeHosting && hosting.collaboration.running && hosting.covers(id)) return hosting;
     return undefined;
   }
+  /* the collaborations of hierarchies that run now */
+  scoped(): ScopeHosting[] {
+    return [...this.running.values()].filter(
+      (one): one is ScopeHosting => one instanceof ScopeHosting && one.collaboration.running,
+    );
+  }
   /* the collaboration that was started on an item itself */
   started(item: Item | string): AnyHosting | undefined {
     const hosting = this.running.get(typeof item === 'string' ? item : item.id);
@@ -536,7 +542,8 @@ export class Hostings {
     this.everyone.add(changed);
     return () => this.everyone.delete(changed);
   }
-  private tell(id: string): void {
+  /* tells whoever watches an item, and whoever watches every one, that something of it changed */
+  tell(id: string): void {
     /* the items of a hierarchy that is shared are told with it */
     const hosting = this.running.get(id);
     const ids = new Set([id]);

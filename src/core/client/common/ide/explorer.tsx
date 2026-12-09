@@ -9,6 +9,8 @@ import { iconColour, KINDS } from './kinds';
 import { asFile, disabledBy, disk, repositoryOf, storedAsFiles } from './model';
 import { worstSeverity } from './severity';
 import type { Item } from './types';
+import type { Collaborator } from '../tool/contract';
+import { Figure } from '../tool/presence.tsx';
 
 /* a row of the tree: an item at its depth, whether it has rows under it and whether those show */
 export interface TreeLine {
@@ -40,6 +42,8 @@ export interface ExplorerActions {
   drop: (id: string) => void;
   /* how many take part in an item that this page shares with others, and 0 for one it does not (spec 102) */
   shared: (item: Item) => number;
+  /* the others who look at an item now, where several documents are shared together */
+  looking: (item: Item) => readonly Collaborator[];
   /* the tree was scrolled */
   scroll: () => void;
 }
@@ -139,6 +143,23 @@ const Row = ({
       {on.shared(item) ? (
         <span class="co-shared" data-shared={on.shared(item)} title={`Shared, ${on.shared(item)} taking part`}>
           {ico('people')}
+        </span>
+      ) : (
+        ''
+      )}
+      {on.looking(item).length ? (
+        <span
+          class="co-here"
+          data-here={on
+            .looking(item)
+            .map(one => one.name)
+            .join(',')}
+        >
+          {on.looking(item).map(one => (
+            <span key={one.id} class={'co-here-one' + (one.away ? ' away' : '')} title={`${one.name} looks here`}>
+              <Figure figure={one.figure} colour={one.colour} size={16} />
+            </span>
+          ))}
         </span>
       ) : (
         ''

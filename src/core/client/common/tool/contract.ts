@@ -342,6 +342,15 @@ export interface HostCollaborate {
   /* calls back whenever the presence of an item changes, and when it starts or stops being shared; answers how to
      stop */
   watch(item: Item, changed: () => void): () => void;
+  /* Where several documents are shared together, as an area with what is under it: the others by the id of the
+     document each looks at now, which the Explorer shows beside its item; the same map while nobody moved to another */
+  places?(): ReadonlyMap<string, readonly Collaborator[]>;
+  /* where several documents are shared together and this page, showing an item, follows another who looks at another
+     of them now: the id of that document, which the page opens; undefined otherwise */
+  leads?(item: Item): string | undefined;
+  /* calls back whenever anything of any collaboration of the page changed, as another moving to another document;
+     answers how to stop */
+  watchAll?(changed: () => void): () => void;
 }
 
 /* What every tool may ask of the page: its stores, its window, opening, the items, the catalogue, the documents, and
