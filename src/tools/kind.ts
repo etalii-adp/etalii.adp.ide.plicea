@@ -1,0 +1,180 @@
+/* What a tool says of itself to the catalogue, in the kind.ts of its folder: the kind of item it is of. A backend
+   serves these as the kinds of the catalogue; a page reads them from the storage, never from here. */
+
+import type { DiskForm, FolderForm } from './disk';
+
+/* what a tool is: a diagram, a designer or an editor */
+export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
+
+export interface ToolKind {
+  /* what an item of the kind says its kind is */
+  name: string;
+  /* what the kind belongs to and what it is, as its type has it after adp/, and as its folder is named */
+  called: string;
+  label: string;
+  icon: string;
+  colour: string;
+  /* how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file; without one it
+     is a folder of its own */
+  stored?: string | readonly string[];
+  /* what an item of the kind opens in, and what that is; a kind without one shows what it holds */
+  tool?: string;
+  word?: ToolWord;
+  /* the kinds an item of the kind takes, where the kind decides that: the accepted tools a new item of it starts with,
+     which a person changes per item afterwards */
+  takes?: readonly string[];
+  /* true where the tool is part of the system (src/tools/system.ts): it cannot be taken away, and the code that is no
+     tool's may name it, through system.ts alone */
+  system?: true;
+  /* true where files can be placed in an item of the kind, beside what it accepts */
+  holdsFiles?: true;
+  /* true where groups and links can be placed in an item of the kind, beside what it accepts */
+  holdsGroups?: true;
+  /* the lists the tool offers a choice from, by their names */
+  options?: Readonly<Record<string, readonly string[]>>;
+  /* true where the tool reads and writes real files; until a tool does, a real workspace opens its documents as text
+     (research R8) */
+  files?: boolean;
+  /* true where the document its tool reads is the text of its file as it is, with nothing around it */
+  text?: boolean;
+  /* true where, until its tool reads and writes real files, a real workspace shows an item of the kind with its tool
+     from the text of its file, read-only, and changes it as text alone */
+  shownFromText?: boolean;
+  /* true where a new item of the kind takes what the level it is added to takes, as a group does */
+  inherits?: boolean;
+  /* true where a plain file of a level whose name ends in the kind's stored ending can be made an item of it from the
+     file's context menu, keeping the file */
+  adopts?: boolean;
+  /* where an item of the kind can be started (the Run menu lists it): 'started' where a run of it starts at once, and
+     'queued' where it waits for its turn, as a suite of tests does; the kinds that are queued are what Run All Tests
+     runs */
+  run?: 'started' | 'queued';
+  /* true where a level that says nothing of what it takes takes items of the kind */
+  everywhere?: boolean;
+  /* true for the one kind a new project's first document, which says what the New Project wizard was told, is of */
+  brief?: boolean;
+  /* the areas of a new project (the New Project wizard) that take items of the kind, beside the kinds an area names
+     itself */
+  areas?: readonly string[];
+  /* what the New Project wizard offers of the tool among the tools a team thinks with: the option it is picked by and
+     what that says, and the one item a new project then starts with and what that says */
+  offer?: ToolOffer;
+}
+
+export interface ToolOffer {
+  /* what the option and the recipe are known by: km-<id> and knowledge-<id> */
+  readonly id: string;
+  readonly option: string;
+  readonly about: string;
+  readonly item: string;
+  readonly itemAbout: string;
+}
+
+/* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
+   Whatever asks what tool a type is of asks here, so a type is read in one way. */
+export const toolOf = (type: string): string => type.replace(/@.*$/, '');
+
+/* What a tool brings to the New Project wizard (etalii.adp spec 110, FR-005), in the disk/wizard.ts of its
+   folder: the technology options it is chosen by, the languages it names projects and files in, and the recipes it
+   makes of the answers. Whatever is no tool's stays in the wizard itself: the sizes, the questions, the steps and the
+   areas with their order and icons; which kinds an area takes, each kind says itself (areas). A recipe may name
+   another tool's kinds beside its own; where that tool is not in the build, the elements of its kinds are left out of
+   the recipe. */
+export interface WizardElement {
+  name: string;
+  kind: string;
+  /* its name on disk, where that is not made from its name */
+  file?: string;
+  icon?: string;
+  /* the kinds it takes, where it is a level */
+  accepts?: string[];
+  children?: WizardElement[];
+}
+export interface WizardRecipe {
+  id: string;
+  name: string;
+  about: string;
+  /* the area of the hierarchy its elements go in, by name */
+  area: string;
+  /* the sizes it is for; none means every size */
+  sizes: string[];
+  /* the options that all have to be chosen for it to be offered */
+  needs: string[];
+  elements: WizardElement[];
+  /* where it stands among the recipes of its area */
+  at: number;
+}
+/* an option of one of the wizard's questions (by the question's id), which a tool brings */
+export interface WizardOption {
+  question: string;
+  id: string;
+  label: string;
+  about: string;
+  /* where it stands among the options of its question */
+  at: number;
+}
+/* how projects and files of a language are named, and which kinds they are of: the option of the question on
+   languages it is chosen by, and the kinds of a console application, of a project and of a file of it */
+export interface WizardLanguage {
+  id: string;
+  label: string;
+  about: string;
+  short: string;
+  console: string;
+  project: string;
+  file: string;
+  main: string;
+  named: (words: string) => string;
+  /* where it stands among the languages */
+  at: number;
+}
+/* what a tool's recipes are made with: the sizes, the languages of the build, the label of an option and the sizes
+   an option is asked about among some, and the shapes of elements */
+export interface WizardMaking {
+  all: string[];
+  backed: string[];
+  large: string[];
+  languages: readonly WizardLanguage[];
+  label: (optionId: string) => string;
+  askedOf: (optionId: string, among: string[]) => string[];
+  item: (name: string, kind: string, file?: string) => WizardElement;
+  /* a group of items of some kinds, which takes more of them */
+  group: (name: string, kinds: string[], children?: WizardElement[]) => WizardElement;
+  level: (name: string, kind: string, accepts: string[], children: WizardElement[]) => WizardElement;
+  /* a file of a language, a group of them, and a level of code in a language that takes its files and groups */
+  source: (language: WizardLanguage, name: string, file?: string) => WizardElement;
+  sources: (language: WizardLanguage, name: string, files?: string[]) => WizardElement;
+  code: (language: WizardLanguage, name: string, kind: string, children: WizardElement[]) => WizardElement;
+}
+export interface WizardPart {
+  options?: readonly WizardOption[];
+  languages?: readonly WizardLanguage[];
+  recipes?: (making: WizardMaking) => WizardRecipe[];
+}
+
+/* What a tool's folder declares of itself to both sides, in its tool.ts (etalii.adp spec 110, FR-022): typed, so that
+   a mistake in its shape is a type error, and gathered by tools.mjs from the file alone. Its form on disk is imported
+   with its declarations; what the pages alone read of it is in client/tool.ts (src/tools/client/statement.ts), what
+   the service alone reads in service/tool.ts (src/tools/service/statement.ts). The shape of its document is the
+   types of its document.ts, and what keeps it from reading a document is its client/reads.ts, which both
+   sides read and which neither statement imports, so that neither side takes in what the other alone reads. */
+export interface ToolShared {
+  readonly kind: ToolKind;
+  /* where it stands in the catalogue, among the kinds of its set */
+  readonly at: number;
+  /* where it stands among the tools a team thinks with, where the New Project wizard offers it */
+  readonly offered?: number;
+  /* the tools of its set it is made of, and the libraries of its set it uses (src/tools/<set>/_lib/<name>/): it is
+     taken away with the tools, and a library goes with the last tool that names it */
+  readonly needs?: readonly string[];
+  /* what a new item of it starts with */
+  readonly starter?: (name: string) => unknown;
+  /* what it brings to the New Project wizard */
+  readonly wizard?: WizardPart;
+  /* how a document that is an .adp of its own is read and written (src/tools/disk.ts) */
+  readonly form?: DiskForm<any>;
+  /* how a document that is the files of a folder is read and written */
+  readonly folder?: FolderForm<any>;
+  /* true where a file that names no kind is read by it */
+  readonly unnamed?: true;
+}

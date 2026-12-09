@@ -12,7 +12,7 @@ import { ONLY_DRAWN } from '../../src/core/service/backends/guest';
 import type { CanvasDocument } from '../../src/core/storage/collaborate/canvas';
 import { sharedFormOf } from '../../src/core/storage/collaborate/forms';
 import type { SharedItem } from '../../src/core/storage/collaborate/protocol';
-import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
+import type { TestNote, TestNoteDocument } from '../support/tools/test-note/document';
 import { guestServer } from './example-server';
 import { soon } from './support';
 

@@ -1,22 +1,22 @@
 /* Writes the gatherers of every set of tools from the statements of the tools' folders: node tools.mjs (etalii.adp
-   spec 110, FR-020 to FR-022). A set is a folder of src/core/tools/ whose folders are tools: ADP's set, src/core/tools/adp/, whose
-   gatherers gather the GitHub set, src/core/tools/github/, too (etalii.adp spec 112), and the administration portal's,
-   src/core/tools/admin/. A tool is added by adding its folder and removed by removing it; no other file names it, and
+   spec 110, FR-020 to FR-022). A set is a folder of src/tools/ whose folders are tools: ADP's set, src/tools/adp/, whose
+   gatherers gather the GitHub set, src/tools/github/, too (etalii.adp spec 112), and the administration portal's,
+   src/tools/admin/. A tool is added by adding its folder and removed by removing it; no other file names it, and
    nothing is written into a tool's folder. A folder of a set whose name starts with _ is a library, never a tool, and
    a set's client/ and service/ folders hold its gatherers of each side.
 
    What a tool offers is what its statements say, typed so that the type check proves them:
 
-   src/core/tools/<set>/<tool>/tool.ts            what both sides read (src/core/tools/kind.ts, ToolShared): its kind, where it
+   src/tools/<set>/<tool>/tool.ts            what both sides read (src/tools/kind.ts, ToolShared): its kind, where it
                                              stands, what it is made of, what a new one starts with, what it brings to
                                              the New Project wizard, its form on disk. Every tool has it.
-   src/core/tools/<set>/<tool>/client/tool.ts     what the pages read (src/core/tools/client/statement.ts, ToolClient)
-   src/core/tools/<set>/<tool>/service/tool.ts    what the service reads (src/core/tools/service/statement.ts, ToolService)
+   src/tools/<set>/<tool>/client/tool.ts     what the pages read (src/tools/client/statement.ts, ToolClient)
+   src/tools/<set>/<tool>/service/tool.ts    what the service reads (src/tools/service/statement.ts, ToolService)
 
    Three files are gathered by their being there, as what they hold is types, or is read by both sides apart from the
-   statements, or must stay out of what a page takes in: tools-document.ts, the shape of its document,
-   client/tools-reads.ts, what keeps it from reading a document, and disk/tools-html.ts, the reader of its folder that
-   reads with a parser for Node. The gatherers of the pages find a tool's kind in its disk/tools-kind.ts, so that a page takes in no form
+   statements, or must stay out of what a page takes in: document.ts, the shape of its document,
+   client/reads.ts, what keeps it from reading a document, and disk/html.ts, the reader of its folder that
+   reads with a parser for Node. The gatherers of the pages find a tool's kind in its disk/kind.ts, so that a page takes in no form
    on disk.
 
    The gatherers are written, never edited: .gitignore and .prettierignore name them, and npm run generate (and npm
@@ -28,8 +28,8 @@ import { format } from 'prettier';
 
 /* the sets that are gathered, each in its own folder, and the folders of the tools each gathers */
 const SETS = [
-  { at: 'src/core/tools/adp', of: ['src/core/tools/adp', 'src/core/tools/github'], called: 'ADP', offers: true },
-  { at: 'src/core/tools/admin', of: ['src/core/tools/admin'], called: 'the administration portal' },
+  { at: 'src/tools/adp', of: ['src/tools/adp', 'src/tools/github'], called: 'ADP', offers: true },
+  { at: 'src/tools/admin', of: ['src/tools/admin'], called: 'the administration portal' },
   /* the tools of the tests (test/support/tools/README.md), which no entry point of Plicea gives */
   { at: 'test/support/tools', of: ['test/support/tools'], called: 'the tests' },
 ];
@@ -55,18 +55,16 @@ function tools(root, set) {
       if (seen.has(folder)) throw new Error(`${seen.get(folder)} and ${of} both have a tool ${folder}`);
       seen.set(folder, of);
       if (!has(root, `${of}/${folder}/tool.ts`))
-        throw new Error(
-          `${of}/${folder} has no tool.ts: a tool's folder says what it is there (src/core/tools/kind.ts)`,
-        );
+        throw new Error(`${of}/${folder} has no tool.ts: a tool's folder says what it is there (src/tools/kind.ts)`);
       found.push({
         folder,
         of,
         id: folder.replace(/[^a-z0-9]/gi, '_'),
         client: has(root, `${of}/${folder}/client/tool.ts`),
         service: has(root, `${of}/${folder}/service/tool.ts`),
-        document: has(root, `${of}/${folder}/tools-document.ts`),
-        reads: has(root, `${of}/${folder}/client/tools-reads.ts`),
-        reader: has(root, `${of}/${folder}/disk/tools-html.ts`),
+        document: has(root, `${of}/${folder}/document.ts`),
+        reads: has(root, `${of}/${folder}/client/reads.ts`),
+        reader: has(root, `${of}/${folder}/disk/html.ts`),
       });
     }
   return found;
@@ -98,7 +96,7 @@ function gatherers(set, all) {
   /* what both sides read: every statement, and what is gathered of them */
   both(
     'tools-statements.ts',
-    `/* The tools of ${set.called}, each as its tool.ts says it is (src/core/tools/kind.ts, ToolShared), in the order of the
+    `/* The tools of ${set.called}, each as its tool.ts says it is (src/tools/kind.ts, ToolShared), in the order of the
    catalogue (the at of each). */
 import type { ToolShared } from '../kind';
 ${shared()}
@@ -122,7 +120,7 @@ ${set.offers ? OFFERED : ''}`,
   );
   both(
     'tools-wizard.ts',
-    `/* What the tools of ${set.called} bring to the New Project wizard (src/core/tools/kind.ts, WizardPart): the options they
+    `/* What the tools of ${set.called} bring to the New Project wizard (src/tools/kind.ts, WizardPart): the options they
    are chosen by, the languages they name projects and files in, and their recipes, each from the tool.ts of its tool.
    src/core/service/backends/common/catalogue/wizard.ts reads them. */
 import type { WizardPart } from '../kind';
@@ -144,7 +142,7 @@ export const STARTERS: Record<string, (name: string) => unknown> = Object.fromEn
   );
   both(
     'tools-disk.ts',
-    `/* The forms on disk of the tools of ${set.called} (src/core/tools/disk.ts), each from the tool.ts of its tool: those that
+    `/* The forms on disk of the tools of ${set.called} (src/tools/disk.ts), each from the tool.ts of its tool: those that
    keep a document as an .adp of its own, and those that keep it as the files of a folder, by the type of their kind.
    src/core/disk/document.ts and src/core/disk/folder.ts read them, with those of the other sets. */
 import type { DiskForm, FolderForm } from '../disk';
@@ -171,10 +169,10 @@ export const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = Object.fro
   const reads = all.filter(one => one.reads);
   both(
     'tools-reads.ts',
-    `/* What keeps a tool from reading a document, by its kind: each from the client/tools-reads.ts of its tool, which both
+    `/* What keeps a tool from reading a document, by its kind: each from the client/reads.ts of its tool, which both
    sides read. A kind whose tool reads real files that are JSON and is not the text editor is named here; the document
    of any other kind is not looked at. */
-${reads.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/tools-kind')}';\nimport { reads as reads_${one.id} } from '${fromGatherer(set, one, 'client/tools-reads')}';`).join('\n')}
+${reads.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/kind')}';\nimport { reads as reads_${one.id} } from '${fromGatherer(set, one, 'client/reads')}';`).join('\n')}
 
 /* the first member that is not what the tool reads, by its path and in words, or undefined where it reads the
    document */
@@ -187,7 +185,7 @@ ${reads.map(one => `  [kind_${one.id}.name]: reads_${one.id},`).join('\n')}
   both(
     'tools-documents.ts',
     `/* The shape of what each tool keeps of an item, where no other tool keeps the same: each from the folder of its tool. */
-${documents.map(one => `export type * from '${fromGatherer(set, one, 'tools-document')}';`).join('\n')}
+${documents.map(one => `export type * from '${fromGatherer(set, one, 'document')}';`).join('\n')}
 ${documents.length ? '' : 'export {};\n'}`,
   );
 
@@ -196,13 +194,13 @@ ${documents.length ? '' : 'export {};\n'}`,
   const serviceImports = served
     .map(
       one =>
-        `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/tools-kind', 'service')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'service/tool', 'service')}';`,
+        `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/kind', 'service')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'service/tool', 'service')}';`,
     )
     .join('\n');
   service(
     'tools-service.ts',
     `/* What the service reads of the tools of ${set.called}, each from the service/tool.ts of its tool
-   (src/core/tools/service/statement.ts, ToolService), with the name of its kind and its type. */
+   (src/tools/service/statement.ts, ToolService), with the name of its kind and its type. */
 import type { ToolService } from '../../service/statement';
 ${serviceImports}
 
@@ -215,7 +213,7 @@ ${list(served.map(one => `{ name: kind_${one.id}.name, type: \`adp/\${kind_${one
     'tools-collaborate.ts',
     `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
    its service/tool.ts. src/core/storage/collaborate/forms.ts reads them. */
-import type { SharedForm } from '../../../storage/collaborate/forms';
+import type { SharedForm } from '../../../core/storage/collaborate/forms';
 import { SERVED } from './tools-service';
 
 export const SHARED: readonly SharedForm[] = SERVED.flatMap(one => (one.tool.collaborate ? [one.tool.collaborate] : []));
@@ -224,7 +222,7 @@ export const SHARED: readonly SharedForm[] = SERVED.flatMap(one => (one.tool.col
   service(
     'tools-inside.ts',
     `/* The tools of ${set.called} whose documents hold items of their own, each with how it holds them, by the type of
-   their kind, from its service/tool.ts (src/core/tools/service/inside.ts). src/core/tools/service/insides.ts reads them. */
+   their kind, from its service/tool.ts (src/tools/service/inside.ts). src/tools/service/insides.ts reads them. */
 import type { InsideForm } from '../../service/inside';
 import { SERVED } from './tools-service';
 
@@ -236,11 +234,11 @@ export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.from
   const readers = all.filter(one => one.reader);
   both(
     'tools-html.ts',
-    `/* The readers of the tools of ${set.called} whose documents are the files of a folder (src/core/tools/disk.ts,
-   FolderReader), by the type of their kind, each from the disk/tools-html.ts of its tool: a reader may read with a
+    `/* The readers of the tools of ${set.called} whose documents are the files of a folder (src/tools/disk.ts,
+   FolderReader), by the type of their kind, each from the disk/html.ts of its tool: a reader may read with a
    parser for Node (spec 099, research R4), so the program and the build import them, and no page does (checks.mjs). */
 import type { FolderReader } from '../disk';
-${readers.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/tools-kind')}';\nimport { reader as reader_${one.id} } from '${fromGatherer(set, one, 'disk/tools-html')}';`).join('\n')}
+${readers.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/kind')}';\nimport { reader as reader_${one.id} } from '${fromGatherer(set, one, 'disk/html')}';`).join('\n')}
 
 export const READERS: Readonly<Record<string, FolderReader<unknown>>> = {
 ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as FolderReader<unknown>,`).join('\n')}
@@ -250,7 +248,7 @@ ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as
 
   service(
     'tools-set.ts',
-    `/* The set of ${set.called} as the shared code is given it (src/core/tools/set.ts): an entry point hands it on in its
+    `/* The set of ${set.called} as the shared code is given it (src/tools/set.ts): an entry point hands it on in its
    tools-given.ts, and no other module imports it. */
 import type { ToolSet } from '../../set';
 import { KINDS${set.offers ? ', OFFERED' : ''} } from '../tools-kinds';
@@ -281,10 +279,10 @@ export const SET: ToolSet = {
   client(
     'tools-client.ts',
     `/* What the pages read of the tools of ${set.called}, each from the client/tool.ts of its tool
-   (src/core/tools/client/statement.ts, ToolClient), by the name of its kind. A page takes in no form on disk: the kind of
-   each is read from its disk/tools-kind.ts. */
+   (src/tools/client/statement.ts, ToolClient), by the name of its kind. A page takes in no form on disk: the kind of
+   each is read from its disk/kind.ts. */
 import type { ToolClient } from '../../client/statement';
-${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/tools-kind', 'client')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'client/tool', 'client')}';`).join('\n')}
+${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/kind', 'client')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'client/tool', 'client')}';`).join('\n')}
 
 export const SHOWN: ReadonlyMap<string, ToolClient> = new Map<string, ToolClient>([
 ${list(shown.map(one => `[kind_${one.id}.name, ${one.id}]`))}
@@ -295,7 +293,7 @@ ${list(shown.map(one => `[kind_${one.id}.name, ${one.id}]`))}
     'tools-views.ts',
     `import type { VNode } from 'preact';
 import type { ToolClient } from '../../client/statement';
-import type { Tool } from '../../../client/common/tool/kit';
+import type { Tool } from '../../../core/client/common/tool/kit';
 import { SHOWN } from './tools-client';
 
 const of = (kind: string): ToolClient | undefined => SHOWN.get(kind);
@@ -319,7 +317,7 @@ export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => of(kind
   );
   client(
     'tools-properties.ts',
-    `import type { Item, PropGroup, ToolHost } from '../../../client/common/tool/kit';
+    `import type { Item, PropGroup, ToolHost } from '../../../core/client/common/tool/kit';
 import { SHOWN } from './tools-client';
 
 const LINKED = [...SHOWN.values()].flatMap(tool => (tool.linked ? [tool.linked] : []));
@@ -344,11 +342,11 @@ export const LANGUAGES: readonly Language[] = [...SHOWN.values()].flatMap(tool =
   return files;
 }
 
-/* The gatherers are written as from a set's folder in src/core/tools/; those of a set elsewhere import what is not of the
+/* The gatherers are written as from a set's folder in src/tools/; those of a set elsewhere import what is not of the
    set from where it is. */
-const AS_IF = 'src/core/tools/_set';
+const AS_IF = 'src/tools/_set';
 function placed(set, files) {
-  if (set.at.startsWith('src/core/tools/')) return files;
+  if (set.at.startsWith('src/tools/')) return files;
   return Object.fromEntries(
     Object.entries(files).map(([file, text]) => {
       const as = AS_IF + file.slice(set.at.length);

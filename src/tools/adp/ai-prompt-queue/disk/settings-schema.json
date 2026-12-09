@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/ai-prompt-queue/settings-schema.json",
+  "title": "Prompt queue",
+  "description": "The settings of a prompt queue, as the .adp file of its level keeps them: its file, *.prompts.md, is one queue and holds only its Markdown, so it has no folder of its own and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/ai-prompt-queue@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .prompts.md.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.prompts\\.md$"
+    }
+  },
+  "unevaluatedProperties": false
+}

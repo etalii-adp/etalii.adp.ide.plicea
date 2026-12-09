@@ -1,0 +1,7 @@
+import type { Tool } from '../../../../core/client/common/tool/kit';
+import { flow } from '../../../designers/flow';
+
+export const view: Tool = flow({ types: ['Stage', 'Gate', 'Deploy', 'Test'] });
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'diagram'] as const;

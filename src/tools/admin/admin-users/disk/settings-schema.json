@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/admin/tools/admin-users/settings-schema.json",
+  "title": "Users",
+  "description": "The settings of the folder that holds the users of a data folder, or the former users whose data was kept, as its .adp file keeps them.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../../../tools/adp/tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../../../tools/adp/tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../../../tools/adp/tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/admin-users@0.0.1"
+    }
+  },
+  "unevaluatedProperties": false
+}

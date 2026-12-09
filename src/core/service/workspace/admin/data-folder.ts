@@ -8,7 +8,11 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { newDiskName } from '../../../disk/names';
-import { readRepository, writeRepository, type RepositoryDocument } from '../../../tools/admin/admin-repository/public';
+import {
+  readRepository,
+  writeRepository,
+  type RepositoryDocument,
+} from '../../../../tools/admin/admin-repository/public';
 import {
   readSettings,
   SHARED_HEADER,
@@ -24,7 +28,7 @@ import { commitOwn, init } from '../../../git/program/repository';
 import { changing } from '../../../git/program/run';
 import { versionOf } from '../text';
 import { writeWhole, type Step } from '../write';
-import { toolOf } from '../../../tools/kind';
+import { toolOf } from '../../../../tools/kind';
 
 const VERSION = '0.0.1';
 const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;

@@ -1,43 +1,43 @@
 [
   {
     "step": "entity: rename an attribute",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: change a type",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: required",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: add an attribute",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: name the new attribute",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: remove an attribute",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: a relation",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: a reference",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "entity: to its model",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "add: an entity type",
-    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (tools-kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
+    "why": "an ontology model and its entity types open read-only from their text on the examples, as in the program (kind.ts shownFromText), now that the program serves them (etalii.adp spec 109)"
   },
   {
     "step": "applications: a folder git ignores",

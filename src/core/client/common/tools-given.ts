@@ -1,8 +1,19 @@
-/* The tool sets the pages are made with (etalii.adp spec 110, FR-020, src/core/tools/set.ts): the user portal's and the
-   administration portal's, for the backends a page runs in itself. No page reads a folder with a parser for Node, so
-   the readers are not given here. Every page that loads the storage imports this first. */
-import { provideTools } from '../../tools/set';
-import { SET as ADP } from '../../tools/adp/service/tools-set';
-import { SET as ADMIN } from '../../tools/admin/service/tools-set';
+/* What the pages read of the tool sets (etalii.adp spec 110, FR-020, src/tools/set.ts): of the user portal's and the
+   administration portal's sets only what the content of a project is read, written and shared with (SharedTools):
+   the forms on disk, how a collaboration shares a document and how a document holds items of its own. The catalogue,
+   the wizard, the starters and the folders are the service's, which runs in the worker or the program (modularity
+   analysis F1). The pages that open a project
+   import this first; the shared view is given the whole sets (collaborate/tools-given.ts), and the login, projects and
+   wizard pages read nothing of a tool and import it not. */
+import { provideTools } from '../../../tools/set';
+import { FORMS as ADP_FORMS, UNNAMED as ADP_UNNAMED } from '../../../tools/adp/tools-disk';
+import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/admin/tools-disk';
+import { SHARED as ADP_SHARED } from '../../../tools/adp/service/tools-collaborate';
+import { INSIDE as ADP_INSIDE } from '../../../tools/adp/service/tools-inside';
+import { SHARED as ADMIN_SHARED } from '../../../tools/admin/service/tools-collaborate';
+import { INSIDE as ADMIN_INSIDE } from '../../../tools/admin/service/tools-inside';
 
-provideTools({ user: ADP, admin: ADMIN });
+provideTools({
+  user: { forms: ADP_FORMS, unnamed: ADP_UNNAMED, collaborate: ADP_SHARED, insides: ADP_INSIDE },
+  admin: { forms: ADMIN_FORMS, unnamed: ADMIN_UNNAMED, collaborate: ADMIN_SHARED, insides: ADMIN_INSIDE },
+});

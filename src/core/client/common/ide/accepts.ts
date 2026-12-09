@@ -5,8 +5,8 @@
 import { h } from 'preact';
 import { $, raise, redraw } from '../dom';
 import { place } from '../popups';
-import { toolOf } from '../../../tools/kind';
-import { SYSTEM_TYPES } from '../../../tools/system';
+import { toolOf } from '../../../../tools/kind';
+import { SYSTEM_TYPES } from '../../../../tools/system';
 import { AcceptsPicker } from './accepts.tsx';
 import { acceptsOf, inSentence, WORD } from './kinds';
 import { project, act, storage } from './storage';

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/admin/tools/admin-workspace/settings-schema.json",
+  "title": "Workspace",
+  "description": "The settings of a workspace of a user, as the .adp file of its folder keeps them: its children are its repositories.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../../../tools/adp/tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../../../tools/adp/tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../../../tools/adp/tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/admin-workspace@0.0.1"
+    }
+  },
+  "unevaluatedProperties": false
+}

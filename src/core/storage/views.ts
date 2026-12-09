@@ -3,7 +3,7 @@
    Every field is read-only: a page changes something by asking a store, which asks the backend. */
 
 export type KindName = string;
-/* a tool of the document area, as a kind of item that opens in one names it (the tools-kind.ts of the tool's folder);
+/* a tool of the document area, as a kind of item that opens in one names it (the kind.ts of the tool's folder);
    the tools are the catalogue's, and no list of them is kept here */
 export type ToolName = string;
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';

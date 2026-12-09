@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { readRepository } from '../../src/core/tools/admin/admin-repository/disk/tools-disk';
+import { readRepository } from '../../src/tools/admin/admin-repository/disk/disk';
 import { readSettings } from '../../src/core/disk/settings';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import type { DataFolder } from '../../src/core/service/workspace/admin/data-folder';

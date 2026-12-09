@@ -4,7 +4,7 @@ import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item } from '../../src/core/storage';
-import type { TestNoteDocument } from '../support/tools/test-note/tools-document';
+import type { TestNoteDocument } from '../support/tools/test-note/document';
 import { NOTES, withNotes } from '../support/stores';
 import { soon } from './support';
 

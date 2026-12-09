@@ -1,5 +1,4 @@
 /* The project overview: search, the two lists, and opening a project. */
-import '../common/tools-given';
 import { ignored } from '../../log';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, draw, drop, hit, raise, redraw } from '../common/dom';
@@ -8,7 +7,8 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { dialog, menu, menuAt, toast } from '../common/popups';
-import { connect, servedInPage, visit, type WorkspaceInfo } from '../../storage';
+import { visit, type WorkspaceInfo } from '../../storage';
+import { connect, servedInPage } from '../../storage/connect';
 import { cloneFolderName, folderIn } from '../../storage/rules';
 import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
 

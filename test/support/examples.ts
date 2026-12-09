@@ -1,5 +1,5 @@
 /* The examples as projects on disk (examples/), for the tests that read them: the shared tests and those of the tools
-   whose documents the examples hold (src/core/tools/<set>/<tool>/tests/). */
+   whose documents the examples hold (src/tools/<set>/<tool>/tests/). */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';

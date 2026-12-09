@@ -1,7 +1,7 @@
 /* What the New Project wizard asks and what it makes of the answers: the sizes a solution comes in, the questions on
    technology and delivery, and the recipes. A recipe is a set of elements that belong together; the recipes a person
    keeps become the hierarchy of the new project, where they are composed further. What is of one tool, each tool says
-   in its disk/tools-wizard.ts (etalii.adp spec 110, FR-005): the options it is chosen by, the languages it names
+   in its disk/wizard.ts (etalii.adp spec 110, FR-005): the options it is chosen by, the languages it names
    projects and files in, and its recipes. What is said here is no tool's: the sizes, the questions, the steps and the
    areas, with their order and icons. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
@@ -13,9 +13,9 @@ import type {
   WizardQuestionSchema,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { log } from '../../../../log';
-import { userTools } from '../../../../tools/set';
+import { userTools } from '../../../../../tools/set';
 
-/* the user portal's tools, as the entry point gave them (src/core/tools/set.ts) */
+/* the user portal's tools, as the entry point gave them (src/tools/set.ts) */
 const KINDS = userTools().kinds;
 const OFFERED = userTools().offered.flatMap(kind => (kind.offer ? [{ ...kind, offer: kind.offer }] : []));
 const WIZARD = userTools().wizard;
@@ -26,8 +26,8 @@ import type {
   WizardMaking,
   WizardOption,
   WizardRecipe,
-} from '../../../../tools/kind';
-import { GROUP } from '../../../../tools/system';
+} from '../../../../../tools/kind';
+import { GROUP } from '../../../../../tools/system';
 
 type Size = MessageInitShape<typeof SolutionSizeSchema>;
 type Question = MessageInitShape<typeof WizardQuestionSchema>;
@@ -35,7 +35,7 @@ type Recipe = MessageInitShape<typeof RecipeSchema>;
 type Element = MessageInitShape<typeof RecipeElementSchema>;
 type Area = MessageInitShape<typeof RecipeAreaSchema>;
 
-/* the kinds an area takes: those it names, and those whose tools say they go in it (tools-kind.ts, areas), and groups */
+/* the kinds an area takes: those it names, and those whose tools say they go in it (kind.ts, areas), and groups */
 const accepting = (area: string, ...named: string[]): string[] => [
   ...named,
   ...KINDS.filter(kind => (kind as ToolKind).areas?.includes(area)).map(kind => kind.name),
@@ -157,7 +157,7 @@ const MESSAGING = brought('messaging');
 const HOSTING = brought('hosting');
 const AI = brought('ai');
 /* knowledge management: one option for each of the ADP tools a team thinks with, as each tool offers itself
-   (src/core/tools/adp/tools-kinds.ts, OFFERED) */
+   (src/tools/adp/tools-kinds.ts, OFFERED) */
 const KNOWLEDGE = options(
   ...OFFERED.map(({ offer }): [string, string, string] => [`km-${offer.id}`, offer.option, offer.about]),
 );

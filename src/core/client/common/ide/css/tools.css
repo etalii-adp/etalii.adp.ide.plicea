@@ -1,5 +1,5 @@
 /* What several tools draw inside the document area: forms, tables and code. What one tool draws is in the
-   tools-view.css of its folder under src/core/tools/adp. */
+   view.css of its folder under src/tools/adp. */
 
 .scroll {
   flex: 1;
@@ -628,7 +628,7 @@
   color: var(--key);
 }
 
-/* What the tools that filter rows share (src/core/tools/client/filter-bar.tsx), as the knowledge designer's table and the
+/* What the tools that filter rows share (src/tools/client/filter-bar.tsx), as the knowledge designer's table and the
    prompt queue have it: the items of their bar, which say what the rows are kept to, its search, and the editor of the
    filter under the bar, a panel with a line for each condition. */
 .fb-bar .chip {
@@ -708,7 +708,7 @@
   opacity: 0.4;
   cursor: default;
 }
-/* a Markdown text shown as it reads, by src/core/tools/client/markdown.tsx: the Spec Kit's documents and the prompts of a prompt queue */
+/* a Markdown text shown as it reads, by src/tools/client/markdown.tsx: the Spec Kit's documents and the prompts of a prompt queue */
 .mdv {
   line-height: 1.55;
 }

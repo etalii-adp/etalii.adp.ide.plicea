@@ -14,7 +14,7 @@ import { ZOOM_STEP } from '../tool/shared/zoom';
 
 /* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
    the text that every other item without a picture of its own shows); a tool of its own folder gives its own
-   (src/core/tools/<set>/<tool>/client/tools-view.ts, thumb) */
+   (src/tools/<set>/<tool>/client/view.ts, thumb) */
 const THUMB: Readonly<Record<string, () => VNode>> & { doc: () => VNode } = {
   flow: () => (
     <>

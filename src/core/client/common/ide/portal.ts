@@ -2,7 +2,8 @@
    same parts (spec 101, FR-039 to FR-041); what differs between them is said here once, by the page, and asked here
    by the parts. Which storage a page starts with is said on the first element of its page (frame.mjs), where
    connect() reads it. */
-import type { connect, Storage } from '../../../storage';
+import type { Storage } from '../../../storage';
+import type { connect } from '../../../storage/connect';
 import type {
   HostAccounts,
   HostAdministration,
@@ -11,7 +12,7 @@ import type {
   ToolReads,
   ToolViews,
 } from '../tool/contract';
-import type { Language } from '../../../tools/client/language';
+import type { Language } from '../../../../tools/client/language';
 import type { MenuEntry } from '../popups';
 import type { SettingsSection } from '../settings/dialog.tsx';
 import type { Item, PanelId } from './types';

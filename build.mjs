@@ -42,13 +42,13 @@ const roots = {
 };
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
-/* the folders of the tool sets (src/core/tools/<set>/), with a folder for every tool, and where the pages load the style
+/* the folders of the tool sets (src/tools/<set>/), with a folder for every tool, and where the pages load the style
    sheet of each set from: those of ADP, and those of the administration portal */
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
    GitHub set (etalii.adp spec 112) */
 const toolSets = {
-  'tools/adp': ['src/core/tools/adp', 'src/core/tools/github'],
-  'admin/tools': ['src/core/tools/admin'],
+  'tools/adp': ['src/tools/adp', 'src/tools/github'],
+  'admin/tools': ['src/tools/admin'],
 };
 
 /* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
@@ -63,7 +63,7 @@ if (refused.length) {
 }
 
 await rm(out, { recursive: true, force: true });
-/* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/core/tools/, with the declarations whose
+/* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/tools/, with the declarations whose
    schemas and relations no page reads) are not under src/core/client/ and have nothing a page loads as a file: they are
    built into the scripts, and the style sheets of the tools are written as one below */
 await cp(src, out, {
@@ -89,9 +89,9 @@ for (const [page, root] of Object.entries(roots))
 /* what is included is in the pages, and is no file a page loads */
 for (const file of included) await rm(`${out}/${file}`);
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
-/* what each tool draws is styled in its own client/ folder (tools-view.css); a page loads them as one sheet of each
+/* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
    set, folder by folder */
-const sheet = 'tools-view.css';
+const sheet = 'view.css';
 for (const [served, sets] of Object.entries(toolSets)) {
   const styled = (
     await Promise.all(
@@ -280,6 +280,36 @@ const heavy = Object.keys(result.metafile.outputs[`${out}/splash/splash.js`].inp
 if (heavy.length) {
   console.error('The start page loads the storage:\n  ' + heavy.join('\n  '));
   process.exit(1);
+}
+
+/* The pages that open no project stay light as well (modularity analysis F1): what they load before they ask for more
+   holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
+   page connects (storage/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). */
+const loadedFirst = entry => {
+  const seen = new Set();
+  const walk = file => {
+    if (seen.has(file) || !result.metafile.outputs[file]) return;
+    seen.add(file);
+    for (const i of result.metafile.outputs[file].imports) if (i.kind === 'import-statement') walk(i.path);
+  };
+  walk(entry);
+  return [...seen].flatMap(file => Object.keys(result.metafile.outputs[file].inputs));
+};
+const TOOL_FOLDER = /^src\/tools\/[\w-]+\/[\w-]+\/|^src\/tools\/[\w-]+\/(client|service)\/|^src\/tools\/[\w-]+\/tools-/;
+for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
+  const loaded = loadedFirst(`${out}/${page}.js`).filter(
+    f =>
+      TOOL_FOLDER.test(f) ||
+      (f.startsWith('src/core/service/') && f !== 'src/core/service/backends/names.ts') ||
+      f.includes('node_modules/yaml/'),
+  );
+  if (loaded.length) {
+    console.error(
+      `The ${page.split('/')[0]} page loads what only a project or the service needs:\n  ` +
+        [...new Set(loaded)].join('\n  '),
+    );
+    process.exit(1);
+  }
 }
 
 /* The program that serves a real workspace, as one file: node dist-workspace/adp-workspace.mjs. The pages are built

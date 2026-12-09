@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { stringify } from 'yaml';
 import { Refused } from '../../src/core/storage/backend';
-import { readRepository } from '../../src/core/tools/admin/admin-repository/disk/tools-disk';
+import { readRepository } from '../../src/tools/admin/admin-repository/disk/disk';
 import { readSettings } from '../../src/core/disk/settings';
 import { newShortGuid } from '../../src/core/storage/ids';
 import { Accounts } from '../../src/core/service/workspace/accounts';

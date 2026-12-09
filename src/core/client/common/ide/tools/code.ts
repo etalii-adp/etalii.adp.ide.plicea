@@ -1,9 +1,9 @@
 /* Editor: plain text with light highlighting. It shows the stored form of an item, and the files of the File System
-   view. The languages it knows are those the tools say (tools-language.ts in the folder of a tool), and it highlights
-   them as the code designer does (src/core/tools/designers/code/), which tools show their text in. */
+   view. The languages it knows are those the tools say (language.ts in the folder of a tool), and it highlights
+   them as the code designer does (src/tools/designers/code/), which tools show their text in. */
 import { h } from 'preact';
 import { draw } from '../../dom';
-import type { Language } from '../../../../tools/client/language';
+import type { Language } from '../../../../../tools/client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
 import { inFull } from '../../../../storage/text';
@@ -15,7 +15,7 @@ import { state as shownNow, toolChanged } from '../state';
 import { project, refused } from '../storage';
 import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
-import { highlight } from '../../../../tools/designers/code/highlight';
+import { highlight } from '../../../../../tools/designers/code/highlight';
 import { compared, difference } from '../../../../git/diff/difference';
 import type { PageTool } from './shared';
 

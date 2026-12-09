@@ -1,0 +1,9 @@
+/* What the page knows of the tool before it opens: the ways it shows in and the small picture of its cards. The tool
+   itself (opened.ts) is loaded the first time an item of it is opened, so that a page loads no tool it does not
+   open. */
+import { later } from '../../../../core/client/common/tool/kit';
+
+export const view = later(() => import('./opened'));
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'diagram'] as const;

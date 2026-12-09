@@ -19,8 +19,8 @@ import {
   type UpdateWay,
   type Vcs,
   type HostingServiceInfo,
-  visitsClone,
 } from '../../../storage';
+import { visitsClone } from '../../../storage/connect';
 import type { UpdateMethod } from '../../../storage/local';
 import { body, show } from './docks';
 import { closeHistory, history, historyNamed, openHistory } from './file-history';

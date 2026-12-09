@@ -1,7 +1,6 @@
 /* The login page. An email with the password signs in. Single sign-on and a git provider are asked as well, where the
    storage offers them; the identity store says what each of them answers. A workspace on a person's own computer has
    its accounts made here, and a forgotten password set anew, each with the start code of the program. */
-import '../common/tools-given';
 import { ignored } from '../../log';
 import { h } from 'preact';
 import { $, $$, draw, elementOf, hit } from '../common/dom';
@@ -9,7 +8,8 @@ import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { connect, visit } from '../../storage';
+import { visit } from '../../storage';
+import { connect } from '../../storage/connect';
 import { AccountLinks, CreateAccount, IN_BROWSER, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
 import { say } from '../common/sign-in/say';
 
