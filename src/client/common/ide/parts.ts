@@ -8,7 +8,17 @@
 import { batch, effect, signal, type Signal, untracked } from '@preact/signals-core';
 
 export type Part =
-  'explorer' | 'editor' | 'properties' | 'status' | 'title' | 'problems' | 'commit' | 'git' | 'agent' | 'marks';
+  | 'explorer'
+  | 'editor'
+  | 'tabs'
+  | 'properties'
+  | 'status'
+  | 'title'
+  | 'problems'
+  | 'commit'
+  | 'git'
+  | 'agent'
+  | 'marks';
 
 interface Registered {
   /* raised to draw the part again without a change it read, as repaint asks while code still names parts */

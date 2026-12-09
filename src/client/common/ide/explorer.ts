@@ -630,9 +630,7 @@ function shellMenu(item: Item): MenuEntry[] {
             label: item.ignored ? 'Remove from .gitignore' : 'Add to .gitignore',
             disabled: item.name === SETTINGS_FILE ? '.adp files are always committed' : null,
             action: () => {
-              project.git
-                .setIgnored(ownerOf(item), fileOf(item), !item.ignored)
-                .catch(refused);
+              project.git.setIgnored(ownerOf(item), fileOf(item), !item.ignored).catch(refused);
             },
           },
         ],

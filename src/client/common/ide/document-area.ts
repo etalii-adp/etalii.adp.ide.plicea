@@ -113,7 +113,6 @@ let inTool: Item | null = null;
    part marks, without the open item being drawn again. */
 export function renderEditor(): void {
   void state.redrawn.view;
-  tabsShared.read();
   const item = state.document;
   const views = viewsOf(item);
   const shows = viewOf(item);
@@ -162,8 +161,7 @@ export function renderEditor(): void {
               : kindTool
                 ? WORD[kindTool]
                 : '';
-  const tabs = state.tabs;
-  untracked(() => drawEditor(item, tabs, { views, shows, word, ownFile, asFolder, levelView, view }));
+  untracked(() => drawEditor(item, { views, shows, word, ownFile, asFolder, levelView, view }));
 }
 /* what renderEditor decided the open item shows as */
 interface Shows {
@@ -175,12 +173,9 @@ interface Shows {
   levelView: ((area: HTMLElement, item: Item) => void) | undefined;
   view: ((area: HTMLElement, item: Item) => void) | undefined;
 }
-function drawEditor(item: Item, tabs: Item[], { views, shows, word, ownFile, asFolder, levelView, view }: Shows): void {
+function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelView, view }: Shows): void {
   visited(item, shows ?? 'editor');
-  counted = tabs.map(sharedBy).join();
-  draw($('#tabs'), h(Tabs, { tabs, open: item, show, close, shared: sharedBy }));
   draw($('#dm'), h(Modes, { views, shows, choose }));
-  $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
   renderDisabled(shows === 'canvas' ? levelOf(item) : item);
@@ -220,6 +215,19 @@ function drawEditor(item: Item, tabs: Item[], { views, shows, word, ownFile, asF
   holdLevels();
 }
 
+/* The tabs of the document area: the items that are open, the one that shows, whether each is changed, as git says,
+   and with how many it is shared. They are drawn by themselves, so that a change git tells of does not draw the open
+   tool again. */
+export function renderTabs(): void {
+  tabsShared.read();
+  const tabs = state.tabs;
+  const item = state.document;
+  untracked(() => {
+    counted = tabs.map(sharedBy).join();
+    draw($('#tabs'), h(Tabs, { tabs, open: item, show, close, shared: sharedBy }));
+    $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
 /* marks the selected item in what the document area shows, without drawing the open item again */
 export function markSelected(): void {
   void state.selected;

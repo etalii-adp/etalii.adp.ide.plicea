@@ -233,8 +233,7 @@ export function editor<T>(tool: {
     const was = shown;
     shown = read();
     /* the Properties read the sheet again when they are drawn again, for as long as it is this element they show */
-    if (shown)
-      inspect(shown, () => (shows === item.id ? read() : null));
+    if (shown) inspect(shown, () => (shows === item.id ? read() : null));
     else {
       picked = '';
       uninspect(was);

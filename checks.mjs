@@ -119,7 +119,55 @@ const pattern = names =>
 const DRAWN = /\.(innerHTML|outerHTML|insertAdjacentHTML)\b/g;
 /* A template says what something looks like, and asks for what a click does through what it is handed. It holds no
    state and changes none: not the state of the page, not the storage, not what is open or drawn. */
-const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repaint|open)'/gm;
+const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|open)'/gm;
+
+/* The window's state and the parts that show it (etalii.adp spec 109, contracts/window-state.md): a part is drawn
+   again when what it read changed, so nothing names a part to have it drawn, and the state is kept by the one effect
+   of state.ts. The parts are registered by the shell; a lookup that waits for the storage says so to parts.ts. */
+const PARTS = 'src/client/common/ide/parts.ts';
+const PARTS_OPEN = new Set([PARTS, 'src/client/common/ide/shell.ts', 'src/client/common/ide/model.ts']);
+const STATE = 'src/client/common/ide/state.ts';
+const REPAINT = /(?<![\w.'"])(repaint\w*)\s*\(|import\s*\{[^}]*\b(repaint\w*)\b[^}]*\}\s*from/g;
+const IMPORTS = /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s+'(\.[^']*)'/g;
+const reachedFrom = (file, named) => posix.join(posix.dirname(file), named).replace(/(\.tsx?)?$/, '.ts');
+/* a function handed to part: from its name to the end of its body, by its braces */
+const PART_DRAW = /\b(?:part|shown)\(\s*'[^']*'\s*,(?:\s*\[[^\]]*\]\s*,)?\s*\(\)\s*=>\s*\{/g;
+const STATE_WRITE = /\bstate\.\w+\s*=(?!=)|\b(?:update|updateState|changes)\s*\(/;
+function bodyAt(text, open) {
+  let depth = 0;
+  for (let at = open; at < text.length; at++) {
+    if (text[at] === '{') depth++;
+    else if (text[at] === '}' && --depth === 0) return text.slice(open, at + 1);
+  }
+  return text.slice(open);
+}
+function partFindings(file, text) {
+  const found = [];
+  if (!file.startsWith('src/client/') && !file.startsWith(tools)) return found;
+  if (file !== PARTS)
+    for (const m of text.matchAll(REPAINT))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: ${m[1] ?? m[2]} names a part to draw; a part is drawn again when what it read changed (contracts/window-state.md)`,
+      );
+  for (const m of text.matchAll(IMPORTS)) {
+    const reached = reachedFrom(file, m[2]);
+    if (reached === PARTS && !PARTS_OPEN.has(file))
+      found.push(`${file}:${lineOf(text, m.index)}: parts.ts is imported outside the modules that register a part`);
+    if (reached === STATE && /(^|,)\s*keep\s*(,|$)/.test(m[1]))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: keep is imported from state.ts; the window's state is kept by its one effect`,
+      );
+  }
+  for (const m of text.matchAll(PART_DRAW)) {
+    const body = bodyAt(text, m.index + m[0].length - 1);
+    const write = body.match(STATE_WRITE);
+    if (write)
+      found.push(
+        `${file}:${lineOf(text, m.index + m[0].length - 1 + (write.index ?? 0))}: a part changes the window's state while it draws: ${write[0].trim()}`,
+      );
+  }
+  return found;
+}
 
 /* The form of a project on disk is read and written by the program on a computer and by the program in a worker
    of a page alike, so its modules know neither: they import each other, the rules and the ids both sides go by, and the reader
@@ -378,6 +426,7 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: a template imports ${m[1]}; it is handed what it shows and what it can ask for`,
       );
+  found.push(...partFindings(file, text));
   if (names.length && !written.some(dir => file.startsWith(dir)))
     for (const m of text.matchAll(pattern(names)))
       found.push(

@@ -248,7 +248,7 @@ test('a script draws through its template, and a template holds no state', () =>
     0,
     'a template hands an element what is kept as HTML',
   );
-  for (const held of ['./state', './storage', '../repaint', './open']) {
+  for (const held of ['./state', './storage', './open']) {
     assert.equal(find('src/client/ide/part.tsx', `import { a } from '${held}';`).length, 1, held);
     assert.equal(find('src/client/ide/part.tsx', `import type { A } from '${held}';`).length, 0, 'a type of ' + held);
     assert.equal(find('src/client/ide/part.ts', `import { a } from '${held}';`).length, 0, held + ' in a script');
@@ -535,4 +535,58 @@ test("the browser's git knows the program's git by its types and its refusal alo
   assert.match(found[0], /the browser's git imports tracked of the program's git/);
   assert.equal(find('src/git/browser/reads.ts', "import { GitRefused, type GitRow } from '../program/run';").length, 0);
   assert.equal(find('src/git/browser/index.ts', "import type { GitRow, RowValues } from '../program/run';").length, 0);
+});
+
+/* etalii.adp spec 109, contracts/window-state.md: what the checks refuse of the window's state and its parts */
+test('nothing names a part to have it drawn: no repaint, and parts.ts is imported where a part is registered alone', () => {
+  for (const planted of [
+    "import { repaint } from './repaint';",
+    "repaint('explorer');",
+    'repaintAll();',
+    "import { nudge } from './parts';",
+  ])
+    assert.equal(find('src/client/common/ide/open.ts', planted).length, 1, planted);
+  assert.equal(find('src/tools/adp/web-page/client/tools-view.ts', "repaint('editor');").length, 1, 'in a tool');
+  /* the shell registers the parts, and a lookup says to parts.ts that it waits */
+  assert.equal(find('src/client/common/ide/shell.ts', "import { part } from './parts';").length, 0);
+  assert.equal(find('src/client/common/ide/model.ts', "import { awaited } from './parts';").length, 0);
+  /* the parts a tool is drawn with are another module of that name */
+  assert.equal(
+    find('src/client/common/ide/tools/shared.ts', "import { type Tool } from '../../tool/parts';").length,
+    0,
+  );
+  /* a page asks the storage to draw a document again by another word */
+  assert.equal(find('src/client/common/collaborate/hosted.ts', 'this.page.redraw();').length, 0);
+});
+
+test('the window state is kept by the one effect of state.ts: keep is imported nowhere else', () => {
+  assert.equal(find('src/client/common/ide/docks.ts', "import { keep, state } from './state';").length, 1);
+  assert.equal(find('src/client/common/ide/tools/code.ts', "import { keep } from '../state';").length, 1);
+  assert.equal(find('src/client/common/ide/state.ts', 'keep();').length, 0);
+  /* a function of a tool that is called keep is its own */
+  assert.equal(find('src/tools/adp/data-geojson/client/tools-geo.ts', 'const keep = () => 1;\nkeep();').length, 0);
+});
+
+test('a part changes no state while it draws', () => {
+  const registered = (body: string) => `part('title', () => {\n  readsStore('Git');\n${body}\n});`;
+  for (const planted of [
+    "  state.search = '';",
+    "  update('expanded', set => void set.clear());",
+    '  changes(() => undefined);',
+  ])
+    assert.match(
+      find('src/client/common/ide/shell.ts', registered(planted))[0] ?? '',
+      /a part changes the window's state/,
+      planted,
+    );
+  assert.match(
+    find('src/client/common/ide/shell.ts', "shown('git', ['Git'], () => {\n  state.document = ROOT;\n});")[0] ?? '',
+    /^src\/client\/common\/ide\/shell\.ts:2: a part changes the window's state/,
+  );
+  /* reading the state, and comparing it, is what a part does */
+  assert.equal(
+    find('src/client/common/ide/shell.ts', registered('  if (state.search === "") renderTitle();')).length,
+    0,
+  );
+  assert.equal(find('src/client/common/ide/shell.ts', registered('  renderTitle();')).length, 0);
 });

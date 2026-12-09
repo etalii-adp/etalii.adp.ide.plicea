@@ -317,8 +317,7 @@ export function applyLayered(): void {
   applyKeymap(keys);
   /* the tools that are switched off; what shows is drawn again where that changed */
   const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
-  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length)))))
-    pageChanged();
+  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length))))) pageChanged();
   /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
   document.documentElement.classList.toggle('no-grid', resolved(settingOf('appearance.grid')!).value === false);
   updateEvery(Number(resolved(settingOf(UPDATE_EVERY)!).value));

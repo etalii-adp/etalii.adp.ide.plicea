@@ -27,7 +27,6 @@ const going = (): string => NAMES[project.git.operation] ?? '';
 const keyOf = (file: FileOf): string => file.item.id + '/' + file.file;
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
-
 /* "Continue Merge" and the like: what the repository is in the middle of goes on. Where it stops again at a conflict,
    "Conflicts" opens again (storage.ts). */
 function proceed(): void {

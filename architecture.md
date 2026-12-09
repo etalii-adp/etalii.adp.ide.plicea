@@ -139,14 +139,14 @@ flowchart TB
 
 ### The IDE page
 
-`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
+`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. What the window remembers (the selection, the tabs, what is expanded, the docks, the filters of the log) is `common/ide/state.ts`, whose every member is a signal of `@preact/signals-core`; a list, a set or a record is replaced by `update`, never changed in place, and one effect of `state.ts` hands it to the storage to keep. A part (`explorer`, `editor`, `properties`, `status`, `title`, `problems`, `commit`, `git`, `agent`, and `marks` for the selection as the document area marks it) is an effect that `shell.ts` registers through `common/ide/parts.ts`: it reads what it shows from the state and from the stores while it draws, and it is drawn again when something it read changed, once for a batch of changes (`changes`), and at no other time. A store's change, the page's own as well, counts as a change of what was read from it (`storage.onApplied`); what a module keeps for itself beside the state, as the tab the Git tool window shows, is a small signal of its own (`own()`); what a tool says changed in what it draws is a counter in the state (`host.window.redraw`, `toolChanged`). Code that changes the state names no part and draws nothing, so no two parts import each other, and the Properties keep the field somebody types in while they are drawn again around it. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
 
 ```mermaid
 flowchart TB
-  main["main.ts<br/>mounts the parts, says which function draws which"]
-  repaint["repaint.ts<br/>explorer · editor · properties · status · title ·<br/>problems · commit · git · agent · marks"]
+  main["shell.ts<br/>mounts the parts and registers each as an effect"]
+  parts["state.ts · parts.ts<br/>the window's state as signals; explorer · editor · properties ·<br/>status · title · problems · commit · git · agent · marks"]
   storageTs["storage.ts<br/>the stores the page reads,<br/>the one way it carries out a command"]
-  stateTs["state.ts · levels.ts · model.ts · kinds.ts · types.ts"]
+  stateTs["levels.ts · model.ts · kinds.ts · types.ts"]
 
   subgraph shell["Shell"]
     titlebar["titlebar.ts"]
@@ -178,8 +178,9 @@ flowchart TB
   end
 
   main --> shell & left & center & right & bottom
-  explorer & docarea & properties & commit & gitPanel & agent -- "ask for a repaint" --> repaint
-  repaint -- "draws again" --> explorer & docarea & properties & problems & commit & gitPanel & agent & titlebar
+  explorer & docarea & properties & commit & gitPanel & agent -- "change the state" --> parts
+  storageTs -- "a store changed" --> parts
+  parts -- "draws again what read it" --> explorer & docarea & properties & problems & commit & gitPanel & agent & titlebar
   docarea --> canvas
   docarea -- "kind with a shared tool" --> shared
   docarea -- "kind with a tool of its own" --> own

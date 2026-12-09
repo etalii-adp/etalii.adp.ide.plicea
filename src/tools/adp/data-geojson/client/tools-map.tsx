@@ -295,7 +295,7 @@ export const MapPlane = ({
     return rounded(toPlace(left + x, top + y, shown?.zoom ?? 0));
   };
   /* where the map is stays where it is while its features change, rather than fitting them again */
-  const keep = (): void => {
+  const stay = (): void => {
     if (!where && shown) move(shown);
   };
 
@@ -308,7 +308,7 @@ export const MapPlane = ({
     sketched([]);
     hover(null);
     if (!geometry) return;
-    keep();
+    stay();
     edit.draw(geometry);
   };
   const near = (a: Readonly<Position>, b: Readonly<Position>): boolean => {
@@ -319,7 +319,7 @@ export const MapPlane = ({
     if (!edit || !shown) return;
     const place = placeOf(event);
     if (way === POINT) {
-      keep();
+      stay();
       edit.draw({ type: 'Point', coordinates: place });
       return;
     }
@@ -369,7 +369,7 @@ export const MapPlane = ({
         const geometry = made;
         if (!geometry) return;
         swallowClick();
-        keep();
+        stay();
         /* the feature is drawn as it was dragged until the document has it anew */
         edit.reshape(element, geometry);
       },
@@ -447,7 +447,7 @@ export const MapPlane = ({
             event.stopPropagation();
             const fewer = withoutCorner(geometry, at);
             if (fewer && edit) {
-              keep();
+              stay();
               edit.reshape(element, fewer);
             }
           }}

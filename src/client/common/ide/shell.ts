@@ -7,7 +7,7 @@ import { renderCommit } from './commit';
 import { mountBranches } from './branches';
 import { mountCommits } from './commits';
 import { layout, mountDocks } from './docks';
-import { markSelected, mountDocumentArea, renderEditor } from './document-area';
+import { markSelected, mountDocumentArea, renderEditor, renderTabs } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
 import { renderGit } from './git';
 import { noticeGit } from './git-missing';
@@ -132,6 +132,9 @@ export async function startShell(): Promise<boolean> {
   shown('editor', ['Content', 'Solution'], () => {
     renderEditor();
   });
+  /* the tabs say which items are open and whether each is changed, as git says, without the open tool being drawn
+     again for that */
+  shown('tabs', ['Git', 'Solution'], renderTabs);
   shown('marks', [], markSelected);
   return true;
 }
