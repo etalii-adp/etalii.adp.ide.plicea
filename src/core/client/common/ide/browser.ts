@@ -9,7 +9,7 @@
    A browser keeps a few shortcuts to itself whatever a page does: a new tab or window, closing one, switching tabs,
    quitting. Chromium hands over those as well while the page is in full screen or runs as an installed app (its
    Keyboard Lock), so the IDE asks for them there; View, Enter Full Screen and F11 put the IDE in full screen. */
-import { KEYS, pressed } from './keys';
+import { KEYS, pressed } from '../keys';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 

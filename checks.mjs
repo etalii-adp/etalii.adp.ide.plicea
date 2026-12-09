@@ -29,8 +29,8 @@ const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|client\/[\w-]+)(\.ts)?$/
 /* what is behind the storage, the service: the backends, the form of a project on disk, the tools' files of the
    service and the program */
 const service = 'src/core/service/';
-/* git, in every way Plicea has it (src/core/git/): the program's git on a computer (program/), the Git store over it
-   (stores/), the same rows answered in a browser (browser/), and
+/* git, in every way Plicea has it (src/core/git/): the program's git on a computer (program/), the same rows answered
+   in a browser (browser/), and
    the differences and merges of texts all of them and the pages share (diff/), which holds nothing of where it runs */
 const git = 'src/core/git/';
 const gitDiff = git + 'diff/';
@@ -76,6 +76,9 @@ const KEPT =
   /\b(localStorage|sessionStorage|indexedDB|WebSocket|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
 /* The modules of the storage a page may import: the stores, what is kept in this browser, the making of ids, and what
    a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
+/* what the kit alone reads of the storage besides: what the changelists and a push of every backend share, and a
+   refusal, which it hands the tools that draw git's windows (etalii.adp spec 113) */
+const KIT_READS = new Set(['storage/changes', 'storage/backend']);
 const OPEN = new Set([
   'storage',
   'storage/index',
@@ -232,16 +235,22 @@ const program = 'src/core/service/workspace';
 /* the program's git, its Git store, and the runner that answers git's rows in the worker of a clone are the program's
    too */
 /* the port is the program's too: what git is asked, by whatever answers it (etalii.adp spec 109) */
-const PROGRAM_GIT = [git + 'program', git + 'stores', git + 'browser', git + 'port', git + 'port.ts'];
+const PROGRAM_GIT = [git + 'program', git + 'browser', git + 'port', git + 'port.ts'];
+/* and so is the Git store, which the git-storage tool serves, with what the program hands what tools serve
+   (etalii.adp spec 113) */
+const GIT_STORE = tools + 'base/git-storage/service';
+const STORE_TOOLS = [GIT_STORE, tools + 'service/store-host.ts'];
+const SERVE_GATHERER = /^src\/tools\/[\w-]+\/service\/tools-serve\.ts$/;
 /* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
 const EXAMPLE_ARCHIVE = ['src/core/service/examples-archive.ts', 'src/core/service/examples-history.ts'];
-const programs = [program, ...PROGRAM_GIT, ...EXAMPLE_ARCHIVE];
-const isProgram = file => programs.some(folder => file === folder || file.startsWith(folder + '/'));
+const programs = [program, ...PROGRAM_GIT, ...STORE_TOOLS, ...EXAMPLE_ARCHIVE];
+const isProgram = file =>
+  SERVE_GATHERER.test(file) || programs.some(folder => file === folder || file.startsWith(folder + '/'));
 /* One server answers the storage contract (etalii.adp spec 109, FR-026, contracts/backends.md): a call of it is
    answered where the program registers it, in the program's stores and its Git store, and nowhere else. A backend
    carries calls there; it answers none itself. */
 const ANSWERS = /\.on\(\s*([A-Z]\w*)\.method\.(\w+)/g;
-const answersCalls = file => file.startsWith(program + '/') || file.startsWith(git + 'stores/');
+const answersCalls = file => file.startsWith(program + '/') || file.startsWith(GIT_STORE + '/');
 
 /* The administration portal is drawn by what the user portal is drawn by (spec 101, SC-008): what both use is in a
    common folder, and the portal's own folder holds what is its own. So nothing there imports from a page of the user
@@ -489,6 +498,7 @@ export function findingsIn(file, source, names) {
       const named = reached.startsWith(src + '/') ? reached.slice(src.length + 1) : reached;
       if (
         !OPEN.has(named) &&
+        !(file.startsWith(TOOL_SIDE) && KIT_READS.has(named)) &&
         !(isTool(file) && isBackendTool(reached)) &&
         !(worker && WORKER_READS.has(named)) &&
         !(worker && isProgram(reached)) &&
@@ -663,12 +673,11 @@ export async function toolNames(root = '.') {
     for (const tool of await readdir(posix.join(root, tools, set.name), { withFileTypes: true })) {
       if (!tool.isDirectory() || tool.name === 'client' || tool.name === 'service' || tool.name.startsWith('_'))
         continue;
-      let text;
-      try {
-        text = await readFile(posix.join(root, tools, set.name, tool.name, 'disk/kind.ts'), 'utf8');
-      } catch {
-        continue;
-      }
+      /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
+         whether it is a system tool */
+      const own = file => readFile(posix.join(root, tools, set.name, tool.name, file), 'utf8').catch(() => undefined);
+      const text = (await own('disk/kind.ts')) ?? (await own('tool.ts'));
+      if (text === undefined) continue;
       if (/^\s*system: true,/m.test(text)) continue;
       const name = text.match(/^\s*name: '([^']+)'/m)?.[1];
       const opens = text.match(/^\s*tool: '([^']+)'/m)?.[1];
@@ -744,19 +753,24 @@ export function kindNamesIn(texts, named, allowed = {}) {
 const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
-  ['shared', /^src\/core\/storage\/(rules|text|ids|views|documents|remotes)\./, 1],
+  ['shared', /^src\/core\/storage\/(rules|text|ids|views|documents|remotes|changes|backend|listeners)\./, 1],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
   ['collaborate-kit', /^src\/core\/storage\/collaborate\//, 3],
   ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, icons and addresses */
-  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|icons|pages|menu-icons)\./, 3],
+  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|icons|pages|menu-icons|keys)\./, 3],
   ['disk', /^src\/core\/disk\//, 3],
+  /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
+  [
+    'store-tools',
+    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|[\w-]+\/service\/tools-serve\.|base\/git-storage\/service\/)/,
+    7,
+  ],
   ['gatherer', /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+\./, 4],
   ['tools-framework', /^src\/tools\/([\w-]+\.|(client|service|designers)\/|[\w-]+\/(_lib|client|service)\/)/, 3],
   ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],
   ['storage', /^src\/core\/storage\//, 5],
   ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
-  ['git-stores', /^src\/core\/git\/stores\//, 7],
   ['service', /^src\/core\/service\//, 8],
   ['client', /^src\/core\/client\//, 9],
 ];

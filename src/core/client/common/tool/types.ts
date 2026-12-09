@@ -8,9 +8,25 @@ import type { VNode } from 'preact';
 
 export type {
   CanvasView as View,
+  ChangedFile,
+  Changelist,
+  CheckoutWay,
+  Commit,
+  CommitDetails,
+  Compared,
   DeepReadonly,
   DocMode,
+  Done,
+  FileNamed,
   FileOf,
+  GitRef,
+  GitRemote,
+  HostingServiceInfo,
+  Outgoing,
+  ResetWay,
+  Shelved,
+  ShelvedFile,
+  UpdateWay,
   Item,
   KindInfo,
   KindName,
@@ -26,6 +42,19 @@ export type {
   ViewMode,
   Vcs,
 } from '../../../storage';
+
+/* The log of the Git tool window, as the window's state keeps it: the repository whose commits show, which is every one
+   ('*'), the project's own (nothing) or a linked one by the id of its link; what it is kept to; and the commit that is
+   selected, by its hash and the repository it is of, as two repositories may have a commit by one hash. */
+export interface GitLog {
+  root: string;
+  branch: string | null;
+  user: string | null;
+  days: number | null;
+  search: string;
+  selected: string;
+  selectedOf: string;
+}
 
 /* something to choose: what is kept, and what it is called */
 export type Choice = readonly [value: string, label: string];

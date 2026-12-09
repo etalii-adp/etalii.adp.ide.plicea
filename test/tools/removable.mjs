@@ -9,7 +9,8 @@
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
 
    A tool may be made of another tool: it says so in its kind.ts (export const needs = ['<folder>', ...]), and
-   is taken away with the tool it needs. A library of a set (src/tools/<set>/_lib/<name>/) is named in the same needs
+   is taken away with the tool it needs. A tool without a kind says it in its tool.ts. A folder names a tool of any
+   set (etalii.adp spec 113, research R3): tools.mjs holds that no two sets have a tool of the same name. A library of a set (src/tools/<set>/_lib/<name>/) is named in the same needs
    by the tools that use it, and goes with the last of them.
 
    Every tool can be taken away (etalii.adp spec 110, SC-001): there is no list of tools that cannot. The
@@ -24,8 +25,9 @@ import { writeGatherers } from '../../tools.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
-/* the sets of the user portal, whose gatherers tools.mjs writes */
-const SETS = ['src/tools/adp', 'src/tools/github'];
+/* the sets of the user portal, whose gatherers tools.mjs writes, and the tools other tools are made of, which every
+   portal is given (etalii.adp spec 113) */
+const SETS = ['src/tools/adp', 'src/tools/github', 'src/tools/base'];
 /* what is no tool in the folder of the set: the gatherers of each side */
 const SIDES = new Set(['client', 'service']);
 /* what is copied of the repository: what the type check reads */
@@ -64,13 +66,17 @@ const setOf = new Map(
 );
 /* the system tools (system: true in their kind.ts, named in src/tools/system.ts) cannot be taken away, and are
    not tried */
-const isSystem = folder =>
-  /^\s*system: true,/m.test(readFileSync(join(setOf.get(folder), folder, 'disk/kind.ts'), 'utf8'));
+/* what a tool says of itself: its kind.ts, or its tool.ts where it has no kind (etalii.adp spec 113, FR-007) */
+const said = folder => {
+  const kind = join(setOf.get(folder), folder, 'disk/kind.ts');
+  return readFileSync(existsSync(kind) ? kind : join(setOf.get(folder), folder, 'tool.ts'), 'utf8');
+};
+const isSystem = folder => /^\s*system: true,/m.test(said(folder));
 const folders = [...setOf.keys()].filter(folder => !isSystem(folder)).sort();
 /* the tools each tool is made of, as its kind.ts says */
 const needs = new Map(
   folders.map(folder => {
-    const text = readFileSync(join(setOf.get(folder), folder, 'disk/kind.ts'), 'utf8');
+    const text = said(folder);
     const list = text.match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '';
     return [folder, [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1])];
   }),

@@ -29,9 +29,7 @@ export { Refused, Unreachable } from './backend';
 export type { BackendState } from './backend';
 export { copied, lastLayout, looks, personal, updateLater, visit } from './local';
 export type { Copied } from './local';
-/* the call a refusal names where it offers "Push": the page shows what goes out before it pushes */
-export const PUSH_ACTION = methodName(Git.method.push);
-export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, REJECTED } from './changes';
+export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, PUSH_ACTION, REJECTED } from './changes';
 export { pictureType } from './pictures';
 export { mergedText } from './collaborate/text';
 export type * from './documents';

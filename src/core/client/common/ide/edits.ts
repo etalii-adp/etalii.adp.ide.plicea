@@ -4,7 +4,7 @@
    menu and the keys of a tool that takes none are as they were. A command is what runs it, or the words that say why
    it cannot be run now. */
 import type { MenuEntry } from '../popups';
-import { KEYS, pressed } from './keys';
+import { KEYS, pressed } from '../keys';
 
 import { EDITS, type EditCommand, type Edits } from '../tool/types';
 export { EDITS, type EditCommand, type Edits };

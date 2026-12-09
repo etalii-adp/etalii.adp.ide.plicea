@@ -10,13 +10,13 @@ import { ignored, log } from '../../log';
 import { watch as watchFolder } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
-import { Operation, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
+import { ChangeState, Operation, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../storage/text';
-import { TIMING, watch, type Timing, type Watcher } from '../../service/workspace/watch';
+import { gitHost, type GitTiming, type GitWatcher } from '../port';
 import { changesOf, GitRefused, gitTrace, gitWrites } from './run';
 import { onGitChanged, tooOld } from './executable';
 import { git } from './answers';
-import { type Changed, type RefRead, type RemoteRead } from '../port';
+import { type Changed, type GitRoot, type RefRead, type RemoteRead, type RootRead } from '../port';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -38,30 +38,8 @@ export function gitMissing(now = Date.now()): Promise<string> {
 
 export type { Changed, RefRead, RemoteRead, StatusRead } from '../port';
 
-export interface RootRead {
-  /* the branch that is checked out, or the tag or the commit where none is */
-  branch: string;
-  detached: string;
-  /* the commit that is checked out, whole; empty in a repository with no commit yet */
-  head: string;
-  /* the message of that commit, which an amended commit starts from */
-  lastMessage: string;
-  upstream: string;
-  ahead: number;
-  behind: number;
-  operation: Operation;
-  fetched: string;
-  refs: RefRead[];
-  remotes: RemoteRead[];
-  changed: Changed[];
-  /* what git ignores of the project's root folder, each from there: a file, or a folder as a whole with a / at its
-     end */
-  ignored: string[];
-  /* why git cannot be asked, where it cannot */
-  unavailable: string;
-  /* why no git can be run on this computer, where that is why */
-  gitMissing?: string;
-}
+/* what git says of a project's root folder (port.ts) */
+export type { RootRead } from '../port';
 /* where git keeps its own of a clone, and of every clone of the repository */
 export interface GitFolders {
   top: string;
@@ -306,7 +284,7 @@ const SETTLE_MS = 100;
 /* The state of a project's root, read when it is asked for first and again whenever something says it may be another:
    a file of the project that changed, a command of the program, and git's own folder, which is watched, so that what
    git did in a terminal shows (research R11). `told` is called when what was read differs from what was read before. */
-export class WatchedRoot {
+export class WatchedRoot implements GitRoot {
   private current?: Promise<RootRead>;
   private running?: Promise<RootRead>;
   /* the read that follows the one that is going on, for those who asked while it was */
@@ -331,8 +309,8 @@ export class WatchedRoot {
     /* the project's root folder from the repository's, with / between its folders; empty where the two are one */
     readonly root: string,
     private readonly told: () => void,
-    private readonly timing: Timing = TIMING,
-    private readonly watcher?: Watcher,
+    private readonly timing: GitTiming = gitHost().timing,
+    private readonly watcher?: GitWatcher,
   ) {}
 
   /* the state as it was last read, or as it is read at this moment: something said it may be another, and what was
@@ -458,7 +436,12 @@ export class WatchedRoot {
       }
     }
     this.stops.push(
-      watch(join(folders.common, 'refs'), { changed: () => this.hint(), held: () => ['.'] }, this.timing, this.watcher),
+      gitHost().watch(
+        join(folders.common, 'refs'),
+        { changed: () => this.hint(), held: () => ['.'] },
+        this.timing,
+        this.watcher,
+      ),
     );
   }
   stop(): void {
@@ -467,3 +450,10 @@ export class WatchedRoot {
     for (const stop of this.stops.splice(0)) stop();
   }
 }
+
+/* the files git says are in conflict, each from the project's root folder */
+export const conflictedIn = (state: RootRead): string[] =>
+  state.changed
+    .filter(change => change.state === ChangeState.CONFLICTED)
+    .map(change => change.path)
+    .sort();

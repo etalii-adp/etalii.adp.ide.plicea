@@ -14,13 +14,26 @@
    check and code designers, src/tools/designers/) they import themselves. test/unit/tool-interface.test.ts counts
    which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
-import type { Copied } from '../../../storage/local';
-import type { Added, Done, FileState, FileText, RepositoryInfo, SizeInfo, UserFacts } from '../../../storage';
+import type { Copied, personal, UpdateMethod } from '../../../storage/local';
+import type {
+  Added,
+  Done,
+  FileNamed,
+  FileOf,
+  FileState,
+  FileText,
+  ProjectStorage,
+  RepositoryInfo,
+  SizeInfo,
+  Storage,
+  UserFacts,
+} from '../../../storage';
 import type { Language } from '../../../../tools/client/language';
 import type {
   DeepReadonly,
   DocMode,
   EditCommand,
+  GitLog,
   Edits,
   Item,
   KindInfo,
@@ -35,7 +48,20 @@ import type {
   View,
   Ways,
 } from './types';
-import type { DialogExtras, MenuEntry, MenuItem } from '../popups';
+import type {
+  closeNotice,
+  copy,
+  dialog,
+  DialogExtras,
+  menu,
+  menuAt,
+  MenuEntry,
+  MenuItem,
+  notice,
+  popupAt,
+  toast,
+} from '../popups';
+import type { MenuLine } from '../popups.tsx';
 import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -342,6 +368,113 @@ export interface ToolCapabilities {
 export type CapabilityName = keyof ToolCapabilities;
 
 /* ------------------------------------------------------------------------------------------------------------------
+   What a tool adds to the page itself, besides views of its items (etalii.adp spec 113, contracts/page-part.md): the
+   Git tool window, the commit and the log are git storage's. The page hands such a part what it reaches of the page
+   (PageReach), so that the part imports nothing of the shell; and it asks the part what only the part does (PageGit).
+   ------------------------------------------------------------------------------------------------------------------ */
+
+/* the window's state a part keeps, of the window's state as a whole */
+export interface PartState {
+  git: GitLog;
+  commitMessage?: string;
+}
+/* what a part keeps for itself beside the window's state: read() where it is drawn, changed() where it changed */
+export interface PartOwn {
+  read(): void;
+  changed(): void;
+}
+/* the tool windows a part draws */
+export type PartWindow = 'git' | 'commit';
+/* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
+   project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
+   popups. Each is the page's own, read when it is used. */
+export interface PageReach {
+  readonly state: PartState;
+  update<K extends keyof PartState>(member: K, change: (copy: PartState[K]) => void): void;
+  own(): PartOwn;
+  storage(): Storage;
+  project(): ProjectStorage;
+  /* carries a command out, says why it was refused where it was, and reads git again where it changed */
+  act<T extends Done>(command: Promise<T>): Promise<T | null>;
+  /* what a refusal that offers another step asks, by the method of that step */
+  onAction(method: string, ask: () => void): void;
+  refused(error: unknown): void;
+  /* the person's own choices of this browser */
+  readonly personal: typeof personal;
+  /* where the commits of a project stay where it has no remote, and whether the page visits a clone */
+  commitsStay(): string;
+  visitsClone(): boolean;
+  readonly model: {
+    asText(item: Item): boolean;
+    byId(id: string): Item | undefined;
+    crumbsOf(item: Item): Item[];
+    fileUnder(owner: Item, name: string): Item;
+    linkedRepos(): Item[];
+    storedAsFiles(item: Item): boolean;
+  };
+  open(item: Item, mode?: DocMode): void;
+  readonly windows: { body(id: PartWindow): HTMLElement; show(id: PartWindow): void };
+  readonly kinds: {
+    readonly of: Readonly<Record<KindName, KindInfo>>;
+    colour(item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string;
+  };
+  readonly editors: {
+    /* the annotations of the code editor, of which commit wrote each line */
+    annotate(item: Item, on?: boolean): void;
+    diffLocal(file: FileNamed, name: string, was?: string): void;
+    diffOfCommit(
+      file: FileNamed,
+      name: string,
+      commit: { readonly hash: string; readonly parents: readonly string[] },
+      was?: string,
+      root?: string,
+    ): void;
+    diffWithLocal(file: FileNamed, name: string, at: string, called?: string): void;
+    askConflicts(): void;
+  };
+  readonly popups: {
+    menu: typeof menu;
+    menuAt: typeof menuAt;
+    popupAt: typeof popupAt;
+    dialog: typeof dialog;
+    notice: typeof notice;
+    closeNotice: typeof closeNotice;
+    toast: typeof toast;
+    copy: typeof copy;
+    MenuLine: typeof MenuLine;
+  };
+  /* what the page says where the computer of the program has no git it can run; without it, the part's own words */
+  readonly gitMissing?: (why: string) => void;
+}
+/* What the page asks of the part that holds git's window: the commands of the title bar, its keys and the Explorer. */
+export interface PageGit {
+  update(): void;
+  askUpdate(): void;
+  commit(files?: readonly FileOf[]): void;
+  push(): void;
+  rollback(files: readonly FileOf[]): void;
+  rollbackSelected(): void;
+  manageRemotes(root?: string): void;
+  noRemote(): string;
+  newBranch(): void;
+  branches(button: HTMLElement, commands: readonly MenuItem[]): void;
+  history(file: FileNamed, name: string): void;
+  commitShown(hash: string): void;
+}
+/* a tool window a part draws, with the stores of the page it reads: it is drawn again when they change */
+export interface PartDrawn {
+  readonly window: PartWindow;
+  readonly stores: readonly string[];
+  draw(): void;
+}
+/* What a tool adds to the page: started once the page shows its project, its windows drawn as the page draws them */
+export interface PagePart {
+  start?(reach: PageReach): void;
+  readonly drawn?: readonly PartDrawn[];
+  readonly git?: PageGit;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
    Page to tool side: what the gatherers of a tool set give the page, each by a tool's folder.
    ------------------------------------------------------------------------------------------------------------------ */
 
@@ -371,4 +504,4 @@ export interface ToolProperties {
 /* what keeps a tool from reading a document, by its kind (tools-reads.ts) */
 export type ToolReads = Readonly<Record<string, (document: unknown) => string | undefined>>;
 
-export type { Adding, KeptView, Language, Sheets, Shown, Tool };
+export type { Adding, KeptView, Language, ProjectStorage, Sheets, Shown, Storage, Tool, UpdateMethod };

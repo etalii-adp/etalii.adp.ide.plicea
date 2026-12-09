@@ -248,12 +248,14 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(filesIn(`${BACK}/client`), [
     'tools-client.ts',
     'tools-languages.ts',
+    'tools-parts.ts',
     'tools-properties.ts',
     'tools-views.ts',
   ]);
   assert.deepEqual(filesIn(`${BACK}/service`), [
     'tools-collaborate.ts',
     'tools-inside.ts',
+    'tools-serve.ts',
     'tools-service.ts',
     'tools-set.ts',
   ]);
@@ -788,23 +790,28 @@ test('what the settings of a level may say it accepts is any tool, by its type',
 });
 
 test('a tool says it is a system tool where src/tools/system.ts names it, and no two tools of a set share a name or a place', () => {
+  /* the kinds the tools of a set say they are; these sets have no tool without a kind */
+  const kindsOf = (tools: readonly ToolShared[]): readonly ToolKind[] =>
+    tools.flatMap(tool => (tool.kind ? [tool.kind] : []));
   for (const tools of [ADP_TOOLS, ADMIN_TOOLS]) {
     const said: readonly ToolShared[] = tools;
+    assert.equal(kindsOf(said).length, said.length, 'a tool of a set that is offered has no kind');
     for (const key of ['name', 'at'] as const) {
-      const values = said.map(tool => (key === 'at' ? tool.at : tool.kind.name));
+      const values: readonly unknown[] =
+        key === 'at' ? said.map(tool => tool.at) : kindsOf(said).map(kind => kind.name);
       assert.equal(new Set(values).size, values.length, `two tools have the same ${key}`);
     }
-    for (const tool of said)
+    for (const kind of kindsOf(said))
       assert.equal(
-        !!tool.kind.system,
-        SYSTEM_TYPES.has(`adp/${tool.kind.called}`),
-        `${tool.kind.called}: system: true and src/tools/system.ts`,
+        !!kind.system,
+        SYSTEM_TYPES.has(`adp/${kind.called}`),
+        `${kind.called}: system: true and src/tools/system.ts`,
       );
   }
-  const all: readonly ToolShared[] = [...ADP_TOOLS, ...ADMIN_TOOLS];
+  const all = kindsOf([...ADP_TOOLS, ...ADMIN_TOOLS]);
   for (const type of SYSTEM_TYPES)
     assert.ok(
-      all.some(tool => `adp/${tool.kind.called}` === type),
+      all.some(kind => `adp/${kind.called}` === type),
       `${type} is a system tool and has no folder`,
     );
 });
