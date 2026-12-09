@@ -17,6 +17,7 @@ import {
   type TreeLine,
 } from './explorer.tsx';
 import { acceptsPick } from './accepts';
+import { offersSaveAs, saveAs, unsavable } from './save-as';
 import { askCommit, rollback } from './commit';
 import { showHistory } from './git';
 import type { Rolled } from './commit.tsx';
@@ -612,6 +613,17 @@ async function adopt(level: Item, file: Item, kind: KindName): Promise<void> {
   update('expanded', set => void set.add(level.id));
   openDoc(made.item);
 }
+/* Save As, where the page runs in a browser: a file saved to the computer as it is, a folder with all it holds */
+export const saveAsEntry = (item: Item): MenuEntry[] =>
+  offersSaveAs() && !tabOf(item)
+    ? [
+        {
+          label: 'Save As…',
+          disabled: unsavable(item),
+          action: () => void saveAs(item),
+        },
+      ]
+    : [];
 /* the context menu of an item: what it offers depends on the item */
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
 export const contextMenu = (item: Item): MenuEntry[] =>
@@ -638,6 +650,7 @@ function shellMenu(item: Item): MenuEntry[] {
         ],
       },
       { label: 'Copy Path', action: () => copy(path(item)) },
+      ...saveAsEntry(item),
     ];
   const box = !!item.children;
   const pure = isBox(item);
@@ -760,6 +773,7 @@ function shellMenu(item: Item): MenuEntry[] {
         field.focus();
       },
     },
+    ...saveAsEntry(item),
     {
       label: 'Copy',
       submenu: [

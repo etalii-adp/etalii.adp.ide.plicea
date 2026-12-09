@@ -112,6 +112,8 @@ export const ICONS: Record<string, string> = {
      that goes out to it */
   update: '<path d="M12 4l-7.500 7.500M4.500 6v5.500H10"/>',
   push: '<path d="M4 12l7.500-7.500M6 4.500h5.500V10"/>',
+  /* Save As: an arrow down onto a line, what is taken to the computer */
+  download: '<path d="M8 2v8.500M4.500 7L8 10.500 11.500 7M2.500 13.500h11"/>',
   /* the small arrow of what opens a list under itself */
   dropdown: '<path d="M5 6.500l3 3 3-3"/>',
   fetch: '<path d="M3 7.500a5 5 0 019-2.500M12.500 2.500V5.500h-3M13 8.500a5 5 0 01-9 2.500M3.500 13.500v-3h3"/>',

@@ -314,6 +314,19 @@ export class ContentStore {
     return this.ask(Content.method.readPicture, { itemId: item.id, path: address });
   }
 
+  /* What Save As in a browser saves of an item, or of a file under it by its path from it: the files under it where it
+     is a folder, by their paths from it */
+  filesUnder(owner: Item, path: string): Promise<{ folder: boolean; files: { path: string; size: number }[] }> {
+    return this.ask(Content.method.listFiles, { ownerId: owner.id, path }).then(list => ({
+      folder: list.folder,
+      files: list.files.map(file => ({ path: file.path, size: Number(file.size) })),
+    }));
+  }
+  /* the bytes of an item that is a file, or of a file under an item by its path from it, as they are on disk */
+  async bytes(owner: Item, path: string): Promise<Uint8Array> {
+    return (await this.ask(Content.method.readBytes, { ownerId: owner.id, path })).bytes;
+  }
+
   private read(itemId: string): Promise<Document> {
     return this.ask(Content.method.read, { itemId });
   }
