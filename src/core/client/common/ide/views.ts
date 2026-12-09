@@ -25,6 +25,7 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
   designer: ['Designer', 'designer'],
   rich: ['Rich text', 'doc'],
   text: ['Text', 'code'],
+  visualize: ['Visualize', 'motion'],
   compare: ['Compare', 'diff'],
   resolve: ['Resolve conflicts', 'resolve'],
 };
@@ -55,8 +56,9 @@ export function viewsOf(item: Item): readonly View[] {
 }
 
 /* The way an item shows in: the one that was chosen for it in this window, where it is still one of its ways; or else
-   the one its document keeps, where its tool keeps one there; or else the last of them. An item that was opened as
-   not a canvas shows in the last that is none. */
+   the one its document keeps, where its tool keeps one there; or else the last of them that its own tool shows, as a
+   way another tool adds (ToolClient.adds) is only ever chosen. An item that was opened as not a canvas shows in the
+   last that is none. */
 export function viewOf(item: Item): View | undefined {
   const views = viewsOf(item);
   const chosen = item.pseudo ? undefined : state.documentModes[item.id];
@@ -66,7 +68,8 @@ export function viewOf(item: Item): View | undefined {
     const of = kept.of(project.content.doc(item));
     if (of !== 'editor' && views.includes(of)) return of;
   }
-  return chosen === 'editor' ? [...views].reverse().find(view => view !== 'canvas') : views.at(-1);
+  const own = views.filter(view => !portal.views.addedOf?.(item.kind, view));
+  return chosen === 'editor' ? [...own].reverse().find(view => view !== 'canvas') : own.at(-1);
 }
 
 showsBy(viewOf);
@@ -82,6 +85,7 @@ export function choose(view: View): void {
      are drawn by something else, which knows nothing of an element that was marked */
   const ofTool = (one: View | undefined): boolean =>
     one !== 'canvas' &&
+    !(one && portal.views.addedOf?.(item.kind, one)) &&
     (one !== 'text' || portal.views.ownTextOf(item.kind) || portal.views.showsOf(item.kind).length < 2);
   if (!ofTool(was) || !ofTool(view)) state.inspected = null;
   if (kept?.among.includes(view) && !lockedWhy(item) && !unwritable(item)) {

@@ -47,7 +47,8 @@ const TRIED = 50;
    its own, those it makes itself, and the tiles of a map, which come from the base layer a person chooses, their own
    tiles at any https address among them, so that an image of any https address is allowed (it runs nothing); its
    storage over a WebSocket of its own address, and the signalling relays of a collaboration, which a person sets and
-   so are any wss: address. Nothing is embedded, framed, or posted elsewhere. A script that a page was made to run against these rules is refused by the browser, which
+   so are any wss: address. Nothing is embedded, or posted elsewhere, and nothing is framed but a page of the program
+   (FRAMED). A script that a page was made to run against these rules is refused by the browser, which
    is what keeps the sign-in a page holds from being read and sent elsewhere. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -60,9 +61,15 @@ export const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",
-  "frame-src 'none'",
+  "frame-src 'self'",
   "frame-ancestors 'none'",
 ].join('; ');
+
+/* The pages of their own that tools serve (build.mjs, tools/pages/<tool>/), as the visualization of a causal loop
+   diagram serves its flow page: the one kind of page that may be framed, by a page of the program alone. It loads
+   only what every page may load, its scripts from the program too. */
+export const FRAMED = 'tools/pages/';
+export const FRAMED_POLICY = CONTENT_SECURITY_POLICY.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
 
 /* what every answer carries: no other site may frame a page, a page loads only what the policy names, and nothing is
    taken for another type or kept */
@@ -150,6 +157,9 @@ export async function listen(given: {
     if (!page) return answer(404, 'There is no such page.');
     response.writeHead(page.status ?? 200, {
       ...HEADERS,
+      ...(file!.startsWith(FRAMED)
+        ? { 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': FRAMED_POLICY }
+        : {}),
       'Content-Type': page.type,
       'Content-Length': page.body.byteLength,
     });
