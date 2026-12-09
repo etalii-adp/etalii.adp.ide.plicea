@@ -596,7 +596,8 @@ button.st:hover {
 #w-update.open {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
-#w-update[hidden] {
+/* what the title bar does not offer: the app's update where there is none, git's buttons where no tool holds git */
+.titlebar [hidden] {
   display: none;
 }
 /* Help, About Plicea (about.tsx): the picture beside what is said, as a JetBrains IDE lays its About dialog out */
