@@ -20,7 +20,7 @@ import {
 } from '../../../storage/rules';
 import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
-import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from './keys';
+import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from '../keys';
 import { switchOff, toolKinds } from './kinds';
 import { portal } from './portal';
 import { pageChanged, state, toolChanged } from './state';

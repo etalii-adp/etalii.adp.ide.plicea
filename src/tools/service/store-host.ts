@@ -1,0 +1,130 @@
+/* What the program hands a tool that answers a storage service (etalii.adp spec 113, FR-011,
+   contracts/store-host.md): who calls, the projects that are open, recording a change in a project's history, and the
+   program's own folder. A store tool imports nothing of the program's service; the program's workspace is a StoreHost
+   with the few functions it adds (src/core/service/workspace/store-host.ts). Each member is what the store tools use,
+   and no more. */
+import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
+import type { GitRoot } from '../../core/git/port';
+
+/* one change to a project's files, as a command carries them out (the program's write.ts has the same) */
+export type StoreStep =
+  | { do: 'folder'; path: string }
+  | { do: 'rename'; from: string; to: string }
+  | { do: 'write'; path: string; bytes: Uint8Array; base: string | null }
+  | { do: 'remove'; path: string };
+/* one call: its id, and the user it is made for */
+export interface StoreCall {
+  id: string;
+  user: string;
+}
+/* who calls, as an account of the program */
+export interface StoreAccount {
+  id: string;
+  name: string;
+  email: string;
+}
+/* an element of a project, as its folders were read */
+export interface StoreNode {
+  id: string;
+  /* where it is, from the project's root folder; empty for the root */
+  path: string;
+  found: { name: string; folder: boolean };
+  /* of a link: where it leads, once it was followed */
+  linked?: unknown;
+  /* the link an element is read through, for one that is in a linked project */
+  via?: StoreNode;
+}
+/* where a link of a project leads: the repository, the commit and the folder in it that are read, the work tree they
+   are in, and the branch or tag it follows */
+export interface StoreFollowed {
+  repository: string;
+  commit: string;
+  root: string;
+  tree: string;
+  ref: string;
+  tag: boolean;
+  heads: { name: string; tag: boolean; hash: string }[];
+}
+/* a project's folders on disk, as the program reads them */
+export interface StoreDisk {
+  readonly id: string;
+  root: StoreNode;
+  absolute(path: string): Promise<string>;
+  linkedRoots(): { link: StoreNode; followed: StoreFollowed }[];
+  updating<T>(run: () => Promise<T>): Promise<T>;
+  update(node: StoreNode): Promise<{ before: string; after: string; ref: string; paths: string[] }>;
+  levelsRead(): Promise<void>;
+  node(id: string): StoreNode | undefined;
+  at(path: string): StoreNode | undefined;
+}
+/* a project that is open */
+export interface OpenedProject {
+  disk: StoreDisk;
+  revisions: { status: number; git: number };
+  /* what git says of the repository its root folder is in */
+  git: GitRoot;
+  /* done when the command that is being carried out is: the next one is worked out from the files as it left them */
+  turn: Promise<unknown>;
+  conflicted: string[];
+  asked: Set<string>;
+  knowing: Promise<void>;
+}
+/* a window's connection, as the server is told who holds what open */
+export interface StoreConnection {
+  /* the id of the account signed in over it; empty before a sign-in */
+  account: string;
+  holds(projectId: string, itemId: string): boolean;
+}
+/* the server the program answers calls with, and tells the windows with */
+export interface StoreServer {
+  on<I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    run: (request: MessageShape<I>, call: StoreCall) => MessageInitShape<O> | Promise<MessageInitShape<O>>,
+    afresh?: boolean,
+  ): void;
+  emit<D extends DescMessage>(
+    store: string,
+    projectId: string,
+    revision: number,
+    call: StoreCall,
+    schema: D,
+    changes: MessageInitShape<D> | MessageShape<D> | ((connection: StoreConnection) => MessageInitShape<D> | null),
+  ): void;
+  connections(each: (connection: StoreConnection) => void): void;
+}
+export interface StoreHost {
+  server: StoreServer;
+  /* the projects that are open */
+  opened: {
+    of(call: StoreCall, projectId: string): Promise<OpenedProject>;
+    changed(projectId: string, paths: Iterable<string>, call?: StoreCall, forGit?: boolean): Promise<void>;
+    tellStatus(opened: OpenedProject, call?: StoreCall): Promise<void>;
+    /* told when git's state of a project changed: a store tool sets it */
+    gitChanged: (opened: OpenedProject) => void;
+  };
+  accounts: { byId: (id: string) => StoreAccount | undefined };
+  /* who a commit of an account is by, where the program says so and not git */
+  commitsAs?(
+    account: StoreAccount,
+  ): { name: string; email: string } | undefined | Promise<{ name: string; email: string } | undefined>;
+  /* the program's own folders: an account's changelists and shelf are kept in its data folder */
+  folders: { data: string };
+  clock: { now: () => number };
+  /* the account a call is made for */
+  accountOf: (call: StoreCall) => StoreAccount;
+  /* carries out a command on a project's files, kept to be taken back and told to every window */
+  carryOut: (
+    opened: OpenedProject,
+    call: StoreCall,
+    label: string,
+    steps: readonly StoreStep[],
+    typed?: boolean,
+    kept?: boolean,
+  ) => Promise<unknown>;
+  /* the refusal of a change to what is read through a link */
+  readOnly: (link: StoreNode) => Error;
+  /* where a repository a link names is on this computer, if it is */
+  localPathOf: (address: string, base: string) => Promise<string | null>;
+  /* the version of a file's bytes, as a window is told it */
+  versionOf: (bytes: Uint8Array) => string;
+}

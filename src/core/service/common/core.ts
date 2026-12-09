@@ -62,6 +62,11 @@ export class Server {
     });
   }
 
+  /* whether a call of this method is answered here: a tool that serves it registered it */
+  answers(method: DescMethodUnary<DescMessage, DescMessage>): boolean {
+    return this.handlers.has(methodName(method));
+  }
+
   /* answers one call: the encoded response, or a Refused thrown */
   async handle(method: string, request: Uint8Array, id: string, connection?: Connection): Promise<Uint8Array> {
     /* an answer is remembered for who it was given to: another account that sends the same id is answered afresh */

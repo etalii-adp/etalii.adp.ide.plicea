@@ -12,8 +12,12 @@ import { SHARED as ADP_SHARED } from '../../../tools/adp/service/tools-collabora
 import { INSIDE as ADP_INSIDE } from '../../../tools/adp/service/tools-inside';
 import { SHARED as ADMIN_SHARED } from '../../../tools/admin/service/tools-collaborate';
 import { INSIDE as ADMIN_INSIDE } from '../../../tools/admin/service/tools-inside';
+import { FORMS as BASE_FORMS } from '../../../tools/base/tools-disk';
+import { SHARED as BASE_SHARED } from '../../../tools/base/service/tools-collaborate';
+import { INSIDE as BASE_INSIDE } from '../../../tools/base/service/tools-inside';
 
 provideTools({
   user: { forms: ADP_FORMS, unnamed: ADP_UNNAMED, collaborate: ADP_SHARED, insides: ADP_INSIDE },
   admin: { forms: ADMIN_FORMS, unnamed: ADMIN_UNNAMED, collaborate: ADMIN_SHARED, insides: ADMIN_INSIDE },
+  base: { forms: BASE_FORMS, collaborate: BASE_SHARED, insides: BASE_INSIDE },
 });

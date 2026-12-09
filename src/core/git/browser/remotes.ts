@@ -1,6 +1,6 @@
 /* The remotes of a repository, and what reaches one: a fetch and a clone of the published repository through the
    relay, a visitor's push of their own, and a repository of this browser cloned and fetched from its folder. */
-import { hosting } from '../../service/example/gen/hosting';
+import { gitHost } from '../port';
 import { refuse, NOT_HERE, SENDS_NOTHING, type Answering, type Repository } from './repository';
 import { localRemote } from './local-remote';
 import git from 'isomorphic-git';
@@ -17,6 +17,7 @@ export function remotes(r: Repository): Answering {
     (await git.listRemotes({ ...at(dir) })).some(one => one.url === settings.address);
 
   /* the showcase takes only an https:// address of a listed hosting service for a visitor's remote (FR-016) */
+  const { hosting } = gitHost();
   const SHOWCASE_ONLY = `The showcase pushes over HTTPS to ${hosting.map(one => one.name).join(', ')} only.`;
   const serviceOf = (address: string) => {
     const parsed = /^https:\/\/([^/@:]+)(\/[^?#]+)$/i.exec(address);
