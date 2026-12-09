@@ -11,7 +11,7 @@ import { found } from './search';
 export interface SettingRow {
   key: string;
   label: string;
-  kind: 'choice' | 'toggle' | 'key' | 'text';
+  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines';
   options?: readonly (readonly [string, string])[];
   /* what a text field shows where it is left empty */
   placeholder?: string;
@@ -24,7 +24,13 @@ export interface SettingRow {
   besideOf?: string;
   /* the setting drawn on this row beside its own field, as a tool's version beside whether it is used */
   beside?: SettingRow;
+  /* why the level that is chosen cannot set it, where it cannot: its field is then not to be changed */
+  locked?: string;
+  /* what the row says below its field, as that it is not used while another connection is chosen */
+  note?: string;
 }
+/* what the row says where nothing sets it, and where only the default does */
+export const NOT_SET_FROM = 'Not set';
 /* a level the changes can be kept at: its name, where it is kept, and why it cannot be written here, where it cannot */
 export interface LevelChoice {
   id: string;
@@ -135,13 +141,59 @@ export const LevelPicker = ({
   </div>
 );
 
+/* whether a secret is held: what holds of it is true where a level holds it, and what was typed where it waits for OK */
+const secretSet = (row: SettingRow): boolean => row.value === true || (typeof row.value === 'string' && !!row.value);
+
 const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
-  row.kind === 'toggle' ? (
+  row.kind === 'secret' ? (
+    /* what a secret is is never shown, and never filled in again: a new one replaces it, and ✕ takes it away */
+    <input
+      class="in"
+      id={'st-' + row.key}
+      type="password"
+      value=""
+      placeholder={secretSet(row) ? 'Set: type to replace it' : 'Not set'}
+      aria-label={row.label}
+      title={row.locked || undefined}
+      autocomplete="new-password"
+      data-1p-ignore
+      data-lpignore="true"
+      spellcheck={false}
+      disabled={off || !!row.locked}
+      onChange={event => {
+        const typed = event.currentTarget.value.trim();
+        event.currentTarget.value = '';
+        if (typed) on.change(row.key, typed);
+      }}
+    />
+  ) : row.kind === 'lines' ? (
+    <textarea
+      class="in mono st-lines"
+      id={'st-' + row.key}
+      value={String(row.value)}
+      rows={3}
+      aria-label={row.label}
+      title={row.locked || undefined}
+      spellcheck={false}
+      disabled={off || !!row.locked}
+      onChange={event =>
+        on.change(
+          row.key,
+          event.currentTarget.value
+            .split(/\r?\n/)
+            .map(line => line.trim())
+            .filter(Boolean)
+            .join('\n'),
+        )
+      }
+    />
+  ) : row.kind === 'toggle' ? (
     <input
       type="checkbox"
       id={'st-' + row.key}
       checked={row.value === true}
-      disabled={off}
+      title={row.locked || undefined}
+      disabled={off || !!row.locked}
       onChange={event => on.change(row.key, event.currentTarget.checked)}
     />
   ) : row.kind === 'choice' ? (
@@ -150,7 +202,8 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       id={'st-' + row.key}
       value={String(row.value)}
       aria-label={row.label}
-      disabled={off}
+      title={row.locked || undefined}
+      disabled={off || !!row.locked}
       onChange={event => on.change(row.key, event.currentTarget.value)}
     >
       {(row.options ?? []).map(([value, label]) => (
@@ -164,6 +217,8 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       value={String(row.value)}
       placeholder={row.placeholder}
       aria-label={row.label}
+      title={row.locked || undefined}
+      disabled={off || !!row.locked}
       autocomplete="off"
       spellcheck={false}
       onChange={event => on.change(row.key, event.currentTarget.value.trim())}
@@ -218,14 +273,14 @@ export const SettingRowShown = ({
         <Control row={row} on={on} />
       )}
       <span
-        class={'st-from' + (from === 'Default' ? '' : ' set')}
+        class={'st-from' + (from === 'Default' || from === NOT_SET_FROM ? '' : ' set')}
         title={all.map(one => `${one.label} set by: ${one.from}`).join('\n')}
         data-from={row.from}
         data-from-beside={beside?.from}
       >
         {from}
       </span>
-      {here.length ? (
+      {here.length && !row.locked ? (
         <button
           type="button"
           class="ib st-reset"
@@ -239,6 +294,8 @@ export const SettingRowShown = ({
         <span class="st-reset" />
       )}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
+      {row.locked ? <small class="st-note st-locked">{row.locked}</small> : ''}
+      {row.note ? <small class="st-note">{row.note}</small> : ''}
     </div>
   );
 };

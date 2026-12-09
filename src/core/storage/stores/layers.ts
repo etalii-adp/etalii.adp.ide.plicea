@@ -14,6 +14,8 @@ export interface LayerValues {
   readonly where: string;
   readonly locked: string;
 }
+/* why a storage keeps no secrets of the agent's settings, by one that does not say otherwise (etalii.adp spec 114) */
+export const SECRETS_LOCKED = 'This storage keeps no secrets: they are kept by the Plicea program on your computer.';
 
 /* why the host instance cannot be written, by a storage that says so (layers.proto, host_locked) */
 export const HOST_LOCKED = 'The host instance is set by its administrator, at the administration portal.';
@@ -22,6 +24,13 @@ export class LayersStore {
   host: LayerValues = { values: {}, where: '', locked: HOST_LOCKED };
   workspace: LayerValues = { values: {}, where: '', locked: 'This storage keeps no settings of a workspace.' };
   project: LayerValues = { values: {}, where: '', locked: 'This storage keeps no settings of a project.' };
+  /* the keys of the secrets the host instance sets and those the person sets, never their values, and why this
+     storage keeps none, where it keeps none (layers.proto) */
+  secrets: { readonly host: readonly string[]; readonly user: readonly string[]; readonly locked: string } = {
+    host: [],
+    user: [],
+    locked: SECRETS_LOCKED,
+  };
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
   /* reads it again */
@@ -60,7 +69,23 @@ export class LayersStore {
     });
   }
 
+  /* Sets a secret of the agent's settings at the host instance or for the person, or removes it where value is empty.
+     That it is set holds here at once; the value goes to the storage and is never told back. */
+  setSecret(layer: 'host' | 'user', key: string, value: string): Promise<Done> {
+    const names = new Set(this.secrets[layer]);
+    if (value) names.add(key);
+    else names.delete(key);
+    this.secrets = { ...this.secrets, [layer]: [...names] };
+    for (const listener of this.listeners) listener();
+    return this.call(Layers.method.setSecret, { layer: layer === 'host' ? Layer.HOST : Layer.USER, key, value });
+  }
+
   private take(snapshot: LayersSnapshot): void {
+    this.secrets = {
+      host: [...snapshot.hostSecrets],
+      user: [...snapshot.userSecrets],
+      locked: snapshot.secretsLocked,
+    };
     this.host = { values: { ...snapshot.host }, where: snapshot.hostWhere, locked: snapshot.hostLocked };
     this.workspace = {
       values: { ...snapshot.workspace },

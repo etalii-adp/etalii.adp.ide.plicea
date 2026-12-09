@@ -177,6 +177,17 @@
   color: var(--orange, var(--red));
   font-size: 11px;
 }
+/* what a row says below its field: that it is not used now, or why the level that is chosen cannot set it */
+.st-note {
+  grid-column: 1 / -1;
+  margin: -4px 0 4px;
+  color: var(--muted, inherit);
+  font-size: 11px;
+}
+.st-lines {
+  min-height: 3.6em;
+  resize: vertical;
+}
 @media (max-width: 700px) {
   .st-dialog {
     grid-template-columns: 1fr;

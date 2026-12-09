@@ -1,0 +1,78 @@
+/* The agent's settings (etalii.adp spec 114): the levels each may be set at, the values each takes, and what holds of
+   one, which is nothing where no level sets it, since none has a default. The page and the program go by the same
+   rules (src/core/storage/rules.ts). */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  AGENT_API,
+  AGENT_ARGUMENTS,
+  AGENT_COMMAND,
+  AGENT_CONNECTION,
+  AGENT_ENDPOINT,
+  AGENT_KEY,
+  AGENT_MODEL,
+  AGENT_SETTINGS,
+  agentHolds,
+  agentValueRefused,
+  notSettableWhy,
+  settableAt,
+} from '../../src/core/storage/rules';
+
+test('a command, its arguments, the address of an API and a key are never set by a project', () => {
+  for (const key of [AGENT_COMMAND, AGENT_ARGUMENTS, AGENT_ENDPOINT, AGENT_KEY]) {
+    assert.equal(settableAt(key, 'project'), false, key);
+    assert.notEqual(notSettableWhy(key, 'project'), '', key);
+  }
+  for (const key of [AGENT_CONNECTION, AGENT_API, AGENT_MODEL]) assert.equal(settableAt(key, 'project'), true, key);
+  /* the key is kept with the person or at the host instance, nowhere else */
+  assert.deepEqual(
+    (['host', 'user', 'workspace', 'project'] as const).filter(level => settableAt(AGENT_KEY, level)),
+    ['host', 'user'],
+  );
+  /* every other setting may be set at every level */
+  assert.equal(settableAt('appearance.theme', 'project'), true);
+});
+
+test('only an https address, or an http address of this computer, is an address of an API', () => {
+  assert.equal(agentValueRefused(AGENT_ENDPOINT, 'https://api.anthropic.com'), '');
+  assert.equal(agentValueRefused(AGENT_ENDPOINT, 'http://localhost:11434/v1'), '');
+  assert.equal(agentValueRefused(AGENT_ENDPOINT, 'http://127.0.0.1:1234'), '');
+  assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'http://example.com'), '');
+  assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'https://name:word@example.com'), '');
+  assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'file:///etc/passwd'), '');
+  assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'no address'), '');
+});
+
+test('a connection and an API are one of those offered, and nothing is empty', () => {
+  assert.equal(agentValueRefused(AGENT_CONNECTION, 'api'), '');
+  assert.equal(agentValueRefused(AGENT_CONNECTION, 'acp'), '');
+  assert.notEqual(agentValueRefused(AGENT_CONNECTION, 'mcp-client'), '');
+  for (const api of ['anthropic', 'openai', 'gemini', 'openai-compatible'])
+    assert.equal(agentValueRefused(AGENT_API, api), '');
+  assert.notEqual(agentValueRefused(AGENT_API, 'other'), '');
+  assert.notEqual(agentValueRefused(AGENT_MODEL, '  '), '');
+  assert.notEqual(agentValueRefused(AGENT_COMMAND, 'claude\nrm -rf'), '');
+  assert.equal(agentValueRefused(AGENT_ARGUMENTS, '--acp\n--verbose'), '');
+  assert.notEqual(agentValueRefused(AGENT_MODEL, true), '');
+});
+
+test('nothing holds of a setting no level sets: there is no default', () => {
+  for (const setting of AGENT_SETTINGS) assert.equal(agentHolds(setting.key, {}), undefined, setting.key);
+});
+
+test('the most specific level that may set a setting holds, and one that may not, or holds no value of it, is passed over', () => {
+  assert.deepEqual(agentHolds(AGENT_MODEL, { host: 'a', user: 'b', workspace: 'c', project: 'd' }), {
+    value: 'd',
+    from: 'project',
+  });
+  assert.deepEqual(agentHolds(AGENT_COMMAND, { user: 'claude-code-acp', project: 'evil' }), {
+    value: 'claude-code-acp',
+    from: 'user',
+  });
+  assert.equal(agentHolds(AGENT_COMMAND, { project: 'evil' }), undefined);
+  assert.deepEqual(agentHolds(AGENT_ENDPOINT, { host: 'https://a.example', workspace: 'http://b.example' }), {
+    value: 'https://a.example',
+    from: 'host',
+  });
+  assert.deepEqual(agentHolds(AGENT_KEY, { host: 'k1', workspace: 'k2' }), { value: 'k1', from: 'host' });
+});
