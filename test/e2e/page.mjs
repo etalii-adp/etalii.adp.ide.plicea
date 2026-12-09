@@ -21,9 +21,14 @@ export const KEYS = {
 export const errorsTo = (page, list, quiet = /Failed to load resource/) => {
   page.on('pageerror', e => list.push('page error: ' + e.message));
   page.on('console', m => {
-    if (m.type() === 'error' && !quiet.test(m.text())) list.push('console error: ' + m.text());
+    if (m.type() === 'error' && !quiet.test(m.text()) && !RETRIED.test(m.text()))
+      list.push('console error: ' + m.text());
   });
 };
+/* What the peer-to-peer library logs and then tries again by itself: an announcement whose offer was not made in time,
+   on a busy computer, after which it dials the peer again a moment later (signal-handler.mjs of @trystero-p2p/core).
+   A test that needs the connection still fails where it never comes. */
+const RETRIED = /^Trystero signal error: Error: Trystero: failed to get offer for peer/;
 /* until no call to the storage is on its way and its worker is done with its files: what it tells afterwards draws
    parts of the page again, which a gesture that is under way would lose */
 export const quiet = page =>
