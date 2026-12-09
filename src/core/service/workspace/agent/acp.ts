@@ -29,6 +29,8 @@ interface Pending {
 interface Turn {
   text: string;
   steps: string[];
+  /* told what was said so far, as it comes */
+  partial: (text: string, steps: readonly string[]) => void;
 }
 
 /* the arguments as they were set: one on each line, empty lines left out */
@@ -97,9 +99,9 @@ class Session {
   }
 
   /** Asks the agent a question in its session, and gives what it said while it worked on it. */
-  async ask(text: string, timeoutMs = PROMPT_MS): Promise<Answer> {
+  async ask(text: string, partial: Turn['partial'], timeoutMs = PROMPT_MS): Promise<Answer> {
     await this.started;
-    const turn: Turn = { text: '', steps: [] };
+    const turn: Turn = { text: '', steps: [], partial };
     this.turn = turn;
     try {
       const done = (await this.request(
@@ -196,6 +198,8 @@ class Session {
     const kind = update['sessionUpdate'];
     if (kind === 'agent_message_chunk') turn.text += textIn(update['content']);
     else if (kind === 'tool_call' && typeof update['title'] === 'string') turn.steps.push(update['title']);
+    else return;
+    turn.partial(turn.text, turn.steps);
   }
 
   private end(why: string): void {
@@ -225,7 +229,13 @@ export class AcpSessions {
 
   /** Asks the agent of a conversation a question: in its session, or in a new one where there is none yet, the one
       there is ended, or the command it was started with is no longer the one that is set. */
-  async ask(conversationId: string, settings: AcpSettings, folder: string, text: string): Promise<Answer> {
+  async ask(
+    conversationId: string,
+    settings: AcpSettings,
+    folder: string,
+    text: string,
+    partial: (text: string, steps: readonly string[]) => void = () => {},
+  ): Promise<Answer> {
     const key = JSON.stringify([settings.command, argumentsOf(settings.arguments), folder]);
     let session = this.sessions.get(conversationId);
     if (!session || !session.alive || session.key !== key) {
@@ -235,7 +245,7 @@ export class AcpSessions {
     }
     const steps = [`Asked ${settings.command} through ACP`];
     try {
-      const answer = await session.ask(text);
+      const answer = await session.ask(text, (said, done) => partial(said, [...steps, ...done]));
       return { ...answer, steps: [...steps, ...answer.steps] };
     } catch (error) {
       if (!session.alive) this.sessions.delete(conversationId);

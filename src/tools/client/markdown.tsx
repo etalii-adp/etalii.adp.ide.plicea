@@ -51,8 +51,9 @@ export function headingsOf(tree: Root): Heading[] {
   return found;
 }
 
-/* A document drawn from its tree; a link is followed by follow, which says whether it led somewhere in the project */
-export function Markdown(props: { tree: Root; follow: (address: string) => void }): VNode {
+/* A document drawn from its tree; a link is followed by follow, which says whether it led somewhere in the project.
+   With breaks, a line break inside a paragraph is drawn as one, as a conversation reads, rather than as a space. */
+export function Markdown(props: { tree: Root; follow: (address: string) => void; breaks?: boolean }): VNode {
   const ids = headingsOf(props.tree).map(one => one.id);
   let heading = 0;
   const draw = (node: Nodes, key: number): ComponentChildren => {
@@ -72,7 +73,9 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void 
       case 'paragraph':
         return <p key={key}>{inner()}</p>;
       case 'text':
-        return node.value;
+        return props.breaks && node.value.includes('\n')
+          ? node.value.split('\n').flatMap((line, at) => (at ? [<br key={`${key}-${at}`} />, line] : [line]))
+          : node.value;
       case 'emphasis':
         return <em key={key}>{inner()}</em>;
       case 'strong':

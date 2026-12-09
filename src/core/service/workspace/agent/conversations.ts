@@ -14,6 +14,7 @@ import {
   Author,
   ConversationSchema,
   ConversationSummarySchema,
+  type AgentMessage,
   type Conversation,
 } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { newShortGuid } from '../../../storage/ids';
@@ -35,9 +36,18 @@ export interface Answer {
   itemIds: string[];
   steps: string[];
 }
-/** The answer to one question: the conversation as it is with the question in it, the question, and the item it was
-    asked of, where it was asked of one. */
-export type Answering = (conversation: Conversation, asked: string, aboutId: string) => Promise<Answer>;
+/** What an agent said so far while it answers, its words and steps as they are now, where it says them as they come. */
+export type SaidSoFar = (text: string, steps: readonly string[]) => void;
+/** The answer to one question: the conversation as it is with the question in it, the question, the item it was asked
+    of, where it was asked of one, and where to tell what was said so far. */
+export type Answering = (
+  conversation: Conversation,
+  asked: string,
+  aboutId: string,
+  partial: SaidSoFar,
+) => Promise<Answer>;
+/* how often what an agent said so far is told to the windows, at most */
+const PARTIAL_MS = 120;
 
 /** An agent, as the conversations are answered by it. */
 export interface Answerer {
@@ -122,14 +132,16 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
   };
   /* keeps the conversations of a project, and tells the windows that have it open that they changed: which there are,
      what was said, which one is gone */
-  const tell = (project: Opened, talk: Talk, call: Call, spoken?: Conversation, deletedId = ''): void => {
+  const tell = (project: Opened, talk: Talk, call: Call, spoken?: Conversation, deletedId = '', keep = true): void => {
     const { disk } = project;
-    const all = JSON.stringify(talk.conversations.map(conversation => toJson(ConversationSchema, conversation)));
-    const before = writing.get(disk.id) ?? Promise.resolve();
-    writing.set(
-      disk.id,
-      before.then(() => writeKept(keptOf(disk.id), all)).catch(ignored('the conversations with the agent')),
-    );
+    if (keep) {
+      const all = JSON.stringify(talk.conversations.map(conversation => toJson(ConversationSchema, conversation)));
+      const before = writing.get(disk.id) ?? Promise.resolve();
+      writing.set(
+        disk.id,
+        before.then(() => writeKept(keptOf(disk.id), all)).catch(ignored('the conversations with the agent')),
+      );
+    }
     server.emit('Agent', disk.id, ++talk.revision, call, AgentChangesSchema, connection =>
       connection.holds(disk.id, disk.root.id)
         ? { conversations: talk.conversations.map(conversation => conversation.about!), spoken, deletedId }
@@ -137,7 +149,9 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     );
   };
 
-  /* the agent's answer to a question, said in its conversation when it is still there; a failure is its answer too */
+  /* The agent's answer to a question, said in its conversation when it is still there; a failure is its answer too.
+     What it says while it answers shows as it comes, in a message of its own that grows, told to the windows at most
+     every PARTIAL_MS and kept once the answer is whole. */
   const answer = async (
     project: Opened,
     talk: Talk,
@@ -146,13 +160,47 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     asked: string,
     aboutId: string,
   ): Promise<void> => {
-    const said = await answering(conversation, asked, aboutId).catch((error: unknown): Answer => ({
+    let growing: AgentMessage | undefined;
+    let told = 0;
+    let later: ReturnType<typeof setTimeout> | undefined;
+    const tellSoon = (): void => {
+      if (later) return;
+      later = setTimeout(
+        () => {
+          later = undefined;
+          told = Date.now();
+          if (talk.conversations.includes(conversation) && conversation.about!.answering)
+            tell(project, talk, AGENT, conversation, '', false);
+        },
+        Math.max(0, told + PARTIAL_MS - Date.now()),
+      );
+    };
+    const partial: SaidSoFar = (text, steps) => {
+      if (!conversation.about!.answering || !talk.conversations.includes(conversation)) return;
+      if (!growing) {
+        say(conversation, Author.AGENT, text, [], [...steps]);
+        growing = conversation.messages.at(-1);
+      } else {
+        growing.text = text;
+        growing.steps = [...steps];
+        conversation.about!.last = cut(text, LAST);
+      }
+      tellSoon();
+    };
+    const said = await answering(conversation, asked, aboutId, partial).catch((error: unknown): Answer => ({
       text: error instanceof Error ? error.message : String(error),
       itemIds: [],
       steps: [],
     }));
+    if (later) clearTimeout(later);
     if (!talk.conversations.includes(conversation)) return;
-    say(conversation, Author.AGENT, said.text || 'The agent said nothing.', said.itemIds, said.steps);
+    const text = said.text || 'The agent said nothing.';
+    if (growing && conversation.messages.includes(growing)) {
+      growing.text = text;
+      growing.steps = said.steps;
+      growing.itemIds = said.itemIds;
+      conversation.about!.last = cut(text, LAST);
+    } else say(conversation, Author.AGENT, text, said.itemIds, said.steps);
     conversation.about!.answering = false;
     tell(project, talk, AGENT, conversation);
   };

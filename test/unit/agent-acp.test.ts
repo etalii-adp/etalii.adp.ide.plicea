@@ -14,7 +14,12 @@ const folder = process.cwd();
 const settings = { command: process.execPath, arguments: `${AGENT}\n` };
 
 test('a question and a follow-up are answered in one session, and what the agent asks of Plicea is refused', async () => {
-  const first = await sessions.ask('c1', settings, folder, 'What is here?');
+  const told: string[] = [];
+  const first = await sessions.ask('c1', settings, folder, 'What is here?', text => told.push(text));
+  /* what the agent says is told as it comes: the step first, then each part of its words */
+  assert.equal(told.at(-1), first.text);
+  assert.ok(told.length >= 3, `told ${told.length} times`);
+  assert.ok(told[1]!.length < first.text.length);
   assert.equal(
     first.text,
     `You asked "What is here?" (prompt 1, session s-${folder.length}-0). Permission: cancelled. File: refused.`,

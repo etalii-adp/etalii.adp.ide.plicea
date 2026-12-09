@@ -71,12 +71,13 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
         lacks([AGENT_API, AGENT_ENDPOINT, AGENT_MODEL, ...(api === 'openai-compatible' ? [] : [AGENT_KEY])]);
         const settings = { api, endpoint: value(AGENT_ENDPOINT), model: value(AGENT_MODEL), key: value(AGENT_KEY) };
         const system = systemOf(project.disk.root.found.name, account.name);
-        return conversation => askModel(settings, system, conversation);
+        return (conversation, _asked, _about, partial) => askModel(settings, system, conversation, partial);
       }
       lacks([AGENT_COMMAND]);
       const settings = { command: value(AGENT_COMMAND), arguments: value(AGENT_ARGUMENTS) };
       const folder = project.disk.folder;
-      return (conversation, asked) => sessions().ask(conversation.about!.id, settings, folder, asked);
+      return (conversation, asked, _about, partial) =>
+        sessions().ask(conversation.about!.id, settings, folder, asked, partial);
     },
   };
 }

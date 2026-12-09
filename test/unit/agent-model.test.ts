@@ -15,7 +15,7 @@ interface Seen {
   body: Record<string, unknown>;
 }
 const seen: Seen[] = [];
-let reply: (seen: Seen) => { status: number; body: unknown } = () => ({ status: 500, body: {} });
+let reply: (seen: Seen) => { status: number; body: unknown; events?: unknown[] } = () => ({ status: 500, body: {} });
 const server = createServer((request, response) => {
   let text = '';
   request.on('data', chunk => (text += chunk));
@@ -26,7 +26,20 @@ const server = createServer((request, response) => {
       body: JSON.parse(text) as Record<string, unknown>,
     };
     seen.push(one);
-    const { status, body } = reply(one);
+    const { status, body, events } = reply(one);
+    if (events) {
+      /* server-sent events, one at a time, as a model streams its answer */
+      response.writeHead(status, { 'content-type': 'text/event-stream' });
+      let at = 0;
+      const next = (): void => {
+        if (at === events.length) return void response.end();
+        const event = events[at++];
+        response.write(`data: ${typeof event === 'string' ? event : JSON.stringify(event)}\n\n`);
+        setTimeout(next, 5);
+      };
+      next();
+      return;
+    }
     response.writeHead(status, { 'content-type': 'application/json' });
     response.end(JSON.stringify(body));
   });
@@ -61,7 +74,7 @@ const answers: Record<ModelApi, { path: string; body: unknown; key: (seen: Seen)
     key: one => one.headers.authorization as string,
   },
   gemini: {
-    path: '/v1beta/models/m-1:generateContent',
+    path: '/v1beta/models/m-1:streamGenerateContent?alt=sse',
     body: { candidates: [{ content: { parts: [{ text: 'A map of ' }, { text: 'bounded contexts.' }] } }] },
     key: one => one.headers['x-goog-api-key'] as string,
   },
@@ -119,6 +132,7 @@ test('a server that does not answer in time, or cannot be reached, is said so', 
     { api: 'openai', endpoint: `http://127.0.0.1:${(slow.address() as AddressInfo).port}`, model: 'm-1', key: KEY },
     's',
     conversation,
+    () => {},
     200,
   );
   slow.closeAllConnections();
@@ -130,4 +144,66 @@ test('a server that does not answer in time, or cannot be reached, is said so', 
     conversation,
   );
   assert.match(gone.text, /^127\.0\.0\.1:1 could not be reached/);
+});
+
+const streams: Record<ModelApi, { path: string; events: unknown[] }> = {
+  anthropic: {
+    path: '/v1/messages',
+    events: [
+      { type: 'message_start', message: {} },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'A map ' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'of **contexts**.' } },
+      { type: 'message_stop' },
+    ],
+  },
+  openai: {
+    path: '/v1/chat/completions',
+    events: [
+      { choices: [{ delta: { role: 'assistant' } }] },
+      { choices: [{ delta: { content: 'A map ' } }] },
+      { choices: [{ delta: { content: 'of **contexts**.' } }] },
+      '[DONE]',
+    ],
+  },
+  'openai-compatible': {
+    path: '/v1/chat/completions',
+    events: [
+      { choices: [{ delta: { content: 'A map ' } }] },
+      { choices: [{ delta: { content: 'of **contexts**.' } }] },
+      '[DONE]',
+    ],
+  },
+  gemini: {
+    path: '/v1beta/models/m-1:streamGenerateContent?alt=sse',
+    events: [
+      { candidates: [{ content: { parts: [{ text: 'A map ' }] } }] },
+      { candidates: [{ content: { parts: [{ text: 'of **contexts**.' }] } }] },
+    ],
+  },
+};
+
+for (const [api, expected] of Object.entries(streams) as [ModelApi, (typeof streams)[ModelApi]][])
+  test(`${api}: a streamed answer is told as it comes, and is whole at the end`, async () => {
+    seen.length = 0;
+    reply = () => ({ status: 200, body: {}, events: expected.events });
+    const told: string[] = [];
+    const answer = await askModel({ api, endpoint: base, model: 'm-1', key: KEY }, 's', conversation, text =>
+      told.push(text),
+    );
+    assert.equal(seen[0]!.path, expected.path);
+    assert.deepEqual(told, ['A map ', 'A map of **contexts**.']);
+    assert.equal(answer.text, 'A map of **contexts**.');
+  });
+
+test('an error in the middle of a stream keeps what came, and says what went wrong', async () => {
+  reply = () => ({
+    status: 200,
+    body: {},
+    events: [
+      { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Half' } },
+      { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } },
+    ],
+  });
+  const answer = await askModel({ api: 'anthropic', endpoint: base, model: 'm', key: KEY }, 's', conversation);
+  assert.equal(answer.text, 'Half\n\n(Overloaded)');
 });

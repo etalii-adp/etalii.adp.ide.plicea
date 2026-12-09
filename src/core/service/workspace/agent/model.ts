@@ -21,7 +21,7 @@ export const API_NAMES: Record<ModelApi, string> = {
   gemini: 'Google Gemini',
   'openai-compatible': 'an OpenAI-compatible API',
 };
-/* how long a model may take to answer (FR-011), and how many words it may answer with */
+/* how long a model may be silent before its answer is given up (FR-011), and how many words it may answer with */
 export const MODEL_MS = 120_000;
 const MAX_TOKENS = 4096;
 /* how much of what a server says back an answer shows */
@@ -45,11 +45,22 @@ function addressOf(base: string, version: string, path: string): string {
   return (trimmed.endsWith(version) ? trimmed : trimmed + version) + path;
 }
 
+/* Gemini's address: the method is named in it, the one that answers as it goes where the answer is streamed */
+function geminiAddress(settings: ModelSettings, stream: boolean): string {
+  const method = stream ? ':streamGenerateContent' : ':generateContent';
+  const named = /:(stream)?[gG]enerateContent/.test(settings.endpoint)
+    ? settings.endpoint.replace(/:(stream)?[gG]enerateContent/, method)
+    : addressOf(settings.endpoint, '/v1beta', `/models/${encodeURIComponent(settings.model)}${method}`);
+  if (!stream || /[?&]alt=sse/.test(named)) return named;
+  return named + (named.includes('?') ? '&' : '?') + 'alt=sse';
+}
+
 /** What a request to a model is: its address, its headers and its body. */
 export function requestOf(
   settings: ModelSettings,
   system: string,
   conversation: Conversation,
+  stream = true,
 ): { url: string; headers: Record<string, string>; body: unknown } {
   const turns = turnsOf(conversation);
   const json = { 'content-type': 'application/json' };
@@ -61,15 +72,14 @@ export function requestOf(
         body: {
           model: settings.model,
           max_tokens: MAX_TOKENS,
+          ...(stream ? { stream: true } : {}),
           system,
           messages: turns.map(turn => ({ role: turn.role, content: turn.text })),
         },
       };
     case 'gemini':
       return {
-        url: settings.endpoint.includes(':generateContent')
-          ? settings.endpoint
-          : addressOf(settings.endpoint, '/v1beta', `/models/${encodeURIComponent(settings.model)}:generateContent`),
+        url: geminiAddress(settings, stream),
         headers: { ...json, 'x-goog-api-key': settings.key },
         body: {
           systemInstruction: { parts: [{ text: system }] },
@@ -86,6 +96,7 @@ export function requestOf(
         headers: { ...json, ...(settings.key ? { authorization: `Bearer ${settings.key}` } : {}) },
         body: {
           model: settings.model,
+          ...(stream ? { stream: true } : {}),
           messages: [
             { role: 'system', content: system },
             ...turns.map(turn => ({ role: turn.role, content: turn.text })),
@@ -129,49 +140,116 @@ function said(text: string, key: string): string {
   return words.length > SAID ? words.slice(0, SAID) + '…' : words;
 }
 
-/** Asks a model, with the conversation as it is with the question in it, and gives its answer. */
+/* what one event of a streamed answer adds to its text, in the form its API streams in; an error it reports is thrown */
+export function deltaOf(api: ModelApi, event: unknown): string {
+  const kept = event as {
+    type?: string;
+    delta?: { type?: string; text?: string };
+    error?: { message?: string };
+    choices?: { delta?: { content?: string | null } }[];
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  if (kept.error) throw new Error(kept.error.message ?? 'The model reported an error.');
+  if (api === 'anthropic')
+    return kept.type === 'content_block_delta' && kept.delta?.type === 'text_delta' ? (kept.delta.text ?? '') : '';
+  if (api === 'gemini') return textOf(api, event);
+  const content = kept.choices?.[0]?.delta?.content;
+  return typeof content === 'string' ? content : '';
+}
+
+/** Asks a model, with the conversation as it is with the question in it, and gives its answer. Where the server
+    streams it, what it said so far is told to partial as it comes; a server that answers at once is read whole. A
+    request ends where nothing came for timeoutMs (FR-011). */
 export async function askModel(
   settings: ModelSettings,
   system: string,
   conversation: Conversation,
+  partial: (text: string, steps: readonly string[]) => void = () => {},
   timeoutMs = MODEL_MS,
 ): Promise<Answer> {
   const { url, headers, body } = requestOf(settings, system, conversation);
   const steps = [`Asked ${settings.model} through ${API_NAMES[settings.api]}`];
-  let response: Response;
+  const failed = (text: string): Answer => ({ text, itemIds: [], steps });
+  /* the request ends where nothing came for a while: the time starts again with every part that comes */
+  const quiet = new AbortController();
+  let timer = setTimeout(() => quiet.abort(), timeoutMs);
+  const heard = (): void => {
+    clearTimeout(timer);
+    timer = setTimeout(() => quiet.abort(), timeoutMs);
+  };
+  const silent = `${settings.model} did not answer within ${secondsOf(timeoutMs)}.`;
   try {
-    response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-    const host = new URL(url).host;
-    return {
-      text: timedOut
-        ? `${settings.model} did not answer within ${secondsOf(timeoutMs)}.`
-        : `${host} could not be reached: ${said(error instanceof Error ? (error.cause instanceof Error ? error.cause.message : error.message) : String(error), settings.key)}`,
-      itemIds: [],
-      steps,
+    let response: Response;
+    try {
+      response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: quiet.signal });
+    } catch (error) {
+      if (quiet.signal.aborted) return failed(silent);
+      const host = new URL(url).host;
+      const cause = error instanceof Error ? (error.cause instanceof Error ? error.cause.message : error.message) : '';
+      return failed(`${host} could not be reached: ${said(cause || String(error), settings.key)}`);
+    }
+    heard();
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      return failed(
+        `${API_NAMES[settings.api]} answered ${response.status}${text ? `: ${said(text, settings.key)}` : ''}`,
+      );
+    }
+    if (!(response.headers.get('content-type') ?? '').includes('text/event-stream') || !response.body) {
+      const text = await response.text();
+      let answered: unknown;
+      try {
+        answered = JSON.parse(text);
+      } catch {
+        return failed(`${API_NAMES[settings.api]} answered with what is not JSON.`);
+      }
+      const words = textOf(settings.api, answered).trim();
+      return { text: words || `${settings.model} answered without words.`, itemIds: [], steps };
+    }
+    /* server-sent events: a line "data: {...}" each, ended by an empty line */
+    let words = '';
+    let buffer = '';
+    const decoder = new TextDecoder();
+    const reader = response.body.getReader();
+    const take = (line: string): void => {
+      if (!line.startsWith('data:')) return;
+      const data = line.slice(5).trim();
+      if (!data || data === '[DONE]') return;
+      let event: unknown;
+      try {
+        event = JSON.parse(data);
+      } catch {
+        return;
+      }
+      const added = deltaOf(settings.api, event);
+      if (added) {
+        words += added;
+        partial(words, steps);
+      }
     };
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        heard();
+        buffer += decoder.decode(value, { stream: true });
+        let at: number;
+        while ((at = buffer.indexOf('\n')) >= 0) {
+          take(buffer.slice(0, at).replace(/\r$/, ''));
+          buffer = buffer.slice(at + 1);
+        }
+      }
+      take(buffer.trim());
+    } catch (error) {
+      const why = quiet.signal.aborted
+        ? `${settings.model} stopped answering for ${secondsOf(timeoutMs)}.`
+        : said(error instanceof Error ? error.message : String(error), settings.key);
+      return { text: words ? `${words}\n\n(${why})` : why, itemIds: [], steps };
+    }
+    return { text: words.trim() || `${settings.model} answered without words.`, itemIds: [], steps };
+  } finally {
+    clearTimeout(timer);
   }
-  const text = await response.text();
-  if (!response.ok)
-    return {
-      text: `${API_NAMES[settings.api]} answered ${response.status}${text ? `: ${said(text, settings.key)}` : ''}`,
-      itemIds: [],
-      steps,
-    };
-  let answered: unknown;
-  try {
-    answered = JSON.parse(text);
-  } catch {
-    return { text: `${API_NAMES[settings.api]} answered with what is not JSON.`, itemIds: [], steps };
-  }
-  const words = textOf(settings.api, answered).trim();
-  return { text: words || `${settings.model} answered without words.`, itemIds: [], steps };
 }
 
 /* a time in whole seconds, in words */
