@@ -57,6 +57,16 @@ export interface Opened {
 
 /* what is told that no call caused: a change somebody made in the folder */
 const NOBODY: Call = { id: '', user: '' };
+/* A change the watching saw is read once the command that is being carried out is done. A command writes several
+   files one after the other (a rename moves a folder and writes two .adp files), and the watching names the first of
+   them while the others are still to come: read then, the project is half of the change, told as a change of somebody
+   else, and the rest of it is told once more right after. Waiting for the command's turn, it is read as the command
+   left it, which the command has told already. */
+function afterTurn(opened: Opened, run: () => Promise<void>): Promise<void> {
+  const next = opened.turn.then(run, run);
+  opened.turn = next.catch(ignored('workspace/stores/opened'));
+  return next;
+}
 
 /* an item as a connection is sent it: with the ids of its children where it holds the item's level open */
 export const sent = (projectId: string, item: ItemInit, connection: Connection | undefined): ItemInit =>
@@ -142,7 +152,7 @@ export class OpenProjects {
     const unwatch = watch(
       disk.folder,
       {
-        changed: paths => this.changed(projectId, paths),
+        changed: paths => afterTurn(opened, () => this.changed(projectId, paths)),
         /* where the system cannot watch, the levels somebody holds open are read again, and the files beside them */
         held: () => this.held(projectId, disk),
         /* where the system says that something changed and not what, every level that was read is: one nobody holds
@@ -179,9 +189,11 @@ export class OpenProjects {
             link.folder,
             {
               changed: paths =>
-                this.changed(
-                  disk.id,
-                  paths.map(path => `${link.path}/${path}`),
+                afterTurn(opened, () =>
+                  this.changed(
+                    disk.id,
+                    paths.map(path => `${link.path}/${path}`),
+                  ),
                 ),
               /* where the system cannot watch it: the levels under the link that somebody holds open */
               held: () =>
