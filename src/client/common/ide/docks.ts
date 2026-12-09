@@ -10,7 +10,7 @@ import { menu } from '../popups';
 import { Panel, Stripe, type StripeButton, type StripeGroup } from './docks.tsx';
 import { portal } from './portal';
 import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
-import { keep, state } from './state';
+import { keep, state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
 
 /* the tool windows: title and icon */
@@ -169,11 +169,11 @@ export function layout(): void {
 }
 export function toggle(id: PanelId): void {
   const place = state.docks[id];
-  state.active[place] = state.active[place] === id ? null : id;
+  update('active', all => void (all[place] = state.active[place] === id ? null : id));
   layout();
 }
 export function show(id: PanelId): void {
-  state.active[state.docks[id]] = id;
+  update('active', all => void (all[state.docks[id]] = id));
   layout();
 }
 /* moves a tool window to another place and shows it there; the place it leaves shows another of its own */

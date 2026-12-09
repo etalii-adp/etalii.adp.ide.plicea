@@ -11,7 +11,7 @@ import { plural } from '../../../../storage/text';
 import { crumbsOf, ROOT, tabItem } from '../model';
 import { openDoc } from '../open';
 import { repaint, repaintGit } from '../repaint';
-import { state } from '../state';
+import { state, update } from '../state';
 import { act, onConflicts, project } from '../storage';
 import { Conflicts, Merge, type ConflictRow, type MergeBlock, type MergeSide } from './merge.tsx';
 import type { Tool } from './shared';
@@ -225,7 +225,7 @@ export function openMerge(file: FileOf): void {
 function close(item: Item): void {
   open.delete(item);
   const at = state.tabs.indexOf(item);
-  if (at >= 0) state.tabs.splice(at, 1);
+  if (at >= 0) update('tabs', tabs => void tabs.splice(at, 1));
   if (state.document === item) openDoc(state.tabs[Math.max(0, at - 1)] || ROOT);
   else repaint('editor');
 }

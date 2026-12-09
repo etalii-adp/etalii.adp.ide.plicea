@@ -23,7 +23,7 @@ import {
 } from './notes';
 import { openDoc, pick } from './open';
 import { repaint, repaintAll } from './repaint';
-import { keep, state } from './state';
+import { keep, state, update } from './state';
 import { act, project, refused } from './storage';
 import { kindEntries, kindOf, lockedBy, offerFor, offers } from './toolbox';
 import type { ToolboxGroup } from './toolbox.tsx';
@@ -460,7 +460,7 @@ function arrowsOf(canvas: Live): Arrows {
 
 /* shows the plane as it was moved or zoomed, and keeps that for the level */
 function apply(canvas: Live): void {
-  state.views[canvas.level.id] = canvas.view;
+  update('views', all => void (all[canvas.level.id] = canvas.view));
   keep();
   paint();
 }
@@ -508,7 +508,7 @@ function zoom(canvas: Live, factor: number, aroundX?: number, aroundY?: number):
   const x = aroundX ?? surface.clientWidth / 2;
   const y = aroundY ?? surface.clientHeight / 2;
   canvas.view = zoomedAround(canvas.view, factor, x, y);
-  state.ownViews.add(canvas.level.id);
+  update('ownViews', set => void set.add(canvas.level.id));
   apply(canvas);
 }
 
@@ -610,7 +610,7 @@ function panFrom(event: PointerEvent, canvas: Live): void {
       moved = true;
       canvas.panning = true;
       canvas.view = { ...canvas.view, x: start.x + dx, y: start.y + dy };
-      state.ownViews.add(canvas.level.id);
+      update('ownViews', set => void set.add(canvas.level.id));
       apply(canvas);
     },
     up: () => {
@@ -806,16 +806,17 @@ const on: CanvasActions = {
     if (live) zoom(live, by);
   },
   fit: () => {
-    if (live) {
-      state.ownViews.delete(live.level.id);
-      fit(live);
+    const shown = live;
+    if (shown) {
+      update('ownViews', set => void set.delete(shown.level.id));
+      fit(shown);
     }
   },
   shared: () => {
     const level = live?.level;
     if (level)
       project.levels.resetLayout(level).then(() => {
-        delete state.views[level.id];
+        update('views', all => void delete all[level.id]);
         /* the Properties say where the settings are from, which is its .adp alone from now on */
         repaint('editor', 'properties');
       }, refused);
@@ -924,7 +925,7 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
   if (!level) return;
   const made = await act(project.solution.add(level, kind));
   if (!made) return;
-  state.expanded.add(level.id);
+  update('expanded', set => void set.add(level.id));
   /* the canvas is drawn afresh, with the card of the new item on it */
   repaintAll();
   const canvas = live;
@@ -943,7 +944,7 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
   }
   pick(made.item);
   if (live === canvas && canvas && !at) {
-    state.ownViews.delete(level.id);
+    update('ownViews', set => void set.delete(level.id));
     fit(canvas);
   }
   $maybe('.cv', canvas?.area)?.focus();

@@ -114,6 +114,14 @@ for (const member of MEMBERS) {
     },
   });
 }
+/* Changes a member that is a list, a set or a record: on a copy, which then takes the member's place, so that what
+   read it is drawn again. A member is never changed in place. */
+export function update<K extends keyof State>(member: K, change: (copy: State[K]) => void): void {
+  const now = state[member] as unknown;
+  const copy = (now instanceof Set ? new Set(now) : Array.isArray(now) ? [...now] : { ...(now as object) }) as State[K];
+  change(copy);
+  state[member] = copy;
+}
 /* several changes of one action, after which what follows from them runs once */
 export const changes = <T>(change: () => T): T => batch(change);
 /* takes the state back to before the project was open; for the tests of a page in one process */
@@ -221,7 +229,7 @@ export function settle(): void {
   if (!alive(state.document)) {
     state.document = nearest(state.document);
     state.inspected = null;
-    if (!state.tabs.includes(state.document)) state.tabs.push(state.document);
+    if (!state.tabs.includes(state.document)) state.tabs = [...state.tabs, state.document];
   }
   if (!alive(state.selected)) {
     state.selected = nearest(state.selected);

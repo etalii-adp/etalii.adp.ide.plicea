@@ -28,7 +28,7 @@ import { portal } from './portal';
 import { toolSetting } from './layered';
 import { repaint } from './repaint';
 import { undo } from './undo';
-import { keep, state } from './state';
+import { keep, state, update } from './state';
 import { act, project, refused, storage } from './storage';
 import { kindEntries, kindOf, lockedBy, toolOffers } from './toolbox';
 import { checkTool } from './tools/check';
@@ -80,10 +80,10 @@ export const toolHost: ToolHost = {
     selected: () => state.selected,
     document: () => state.document,
     inspected: () => state.inspected,
-    expand: id => void state.expanded.add(id),
+    expand: id => update('expanded', set => void set.add(id)),
     viewOf: id => state.views[id],
     setView: (id, view) => {
-      state.views[id] = view;
+      update('views', all => void (all[id] = view));
       keep();
     },
     shownAs,

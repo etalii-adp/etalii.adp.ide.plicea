@@ -6,7 +6,7 @@ import { asText, fileUnder, ROOT } from './model';
 import { repaint, repaintAll } from './repaint';
 import { PLACES_OF } from './places';
 import { portal } from './portal';
-import { state } from './state';
+import { state, update } from './state';
 import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
 
@@ -14,7 +14,8 @@ import type { DocMode, Item, PropSheet } from './types';
 export const levelOf = (item: Item): Item =>
   item.pseudo ? levelOf(item.parent!) : item.children ? item : item.parent!;
 export function reveal(item: Item): void {
-  for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) state.expanded.add(ancestor.id);
+  for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent)
+    update('expanded', set => void set.add(ancestor.id));
 }
 
 /* Opens an item in the document area and selects it. mode says how it shows: editor is not as a canvas, which leaves
@@ -25,12 +26,12 @@ export function openDoc(item: Item, mode?: DocMode): void {
   state.inspected = null;
   const chosen = state.documentModes[item.id];
   if (mode && !item.pseudo && (mode !== 'editor' || !chosen || chosen === 'canvas'))
-    state.documentModes[item.id] = mode;
+    update('documentModes', all => void (all[item.id] = mode));
   if (!state.tabs.includes(item)) {
-    state.tabs.push(item);
+    update('tabs', tabs => void tabs.push(item));
     /* a shared document keeps its tab: closing it would end the collaboration (FR-034) */
     const oldest = state.tabs.findIndex(tab => tab !== item && !hostings.of(tab));
-    if (state.tabs.length > 7 && oldest >= 0) state.tabs.splice(oldest, 1);
+    if (state.tabs.length > 7 && oldest >= 0) update('tabs', tabs => void tabs.splice(oldest, 1));
   }
   reveal(item);
   repaintAll();

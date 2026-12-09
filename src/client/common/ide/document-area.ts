@@ -12,7 +12,7 @@ import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } fro
 import { levelOf, openAsText, openDoc } from './open';
 import { portal } from './portal';
 import { repaint } from './repaint';
-import { state } from './state';
+import { state, update } from './state';
 import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
 import { takesEdits } from './edits';
@@ -38,7 +38,7 @@ function close(tab: Item): void {
   const item = byId(tab.id);
   if (!item) return;
   const i = state.tabs.indexOf(item);
-  state.tabs.splice(i, 1);
+  update('tabs', tabs => void tabs.splice(i, 1));
   /* a shared document that is closed is no longer shared (FR-034); a shared hierarchy stays shared, as it is shared
      from the Explorer */
   const own = hostings.started(item);
