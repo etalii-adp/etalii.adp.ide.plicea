@@ -39,6 +39,13 @@ export const refused = async (run: Promise<unknown>): Promise<Refused> => {
 export const wait = (ms: number): Promise<void> => new Promise(done => setTimeout(done, ms));
 /* long enough for what a store tells in a microtask to have been told */
 export const soon = (ms = 5): Promise<void> => wait(ms);
+/* Waits until what is checked holds, for a test of what a page does on its own after a while (reading levels again,
+   say), which a busy computer does later than an idle one; gives up after a while, and the test's assertion then says
+   what is wrong. */
+export async function until(check: () => boolean, within = 5000): Promise<void> {
+  const end = Date.now() + within;
+  while (!check() && Date.now() < end) await wait(10);
+}
 
 /* the documents of the items of one kind in an open project, by the name of the item and by its id: each as its
    tool is handed it */

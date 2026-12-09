@@ -23,7 +23,7 @@ import {
   type SolutionChanges,
 } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
-import { exampleServer, hierarchy, refused, soon } from './support';
+import { exampleServer, hierarchy, refused, soon, until } from './support';
 
 type Server = Awaited<ReturnType<typeof exampleServer>>;
 /* a service of its own for a test, as a change of one is not another's */
@@ -434,8 +434,9 @@ test('a page that missed a change reads the levels it holds open again', async (
   assert.ok(names(pipelines).includes('Customer sync'));
   one.backend.deaf = false;
   await two.project.solution.rename(child(child(there, 'Pipelines'), 'Telemetry stream'), 'Telemetry');
-  await soon(30);
-  assert.deepEqual(names(pipelines), ['Meter readings to Bronze', 'Telemetry', 'Weather enrichment', 'Customer feed']);
+  const after = ['Meter readings to Bronze', 'Telemetry', 'Weather enrichment', 'Customer feed'];
+  await until(() => JSON.stringify(names(pipelines)) === JSON.stringify(after));
+  assert.deepEqual(names(pipelines), after);
   /* a level after the one above it; the levels another store holds open are read again as well */
   assert.deepEqual(
     one.backend.since('Solution.Expand').filter(id => id === ingestion.id || id === pipelines.id),
