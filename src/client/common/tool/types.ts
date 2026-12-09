@@ -8,13 +8,9 @@ import type { VNode } from 'preact';
 
 export type {
   CanvasView as View,
-  CheckDocument,
   DeepReadonly,
   DocMode,
   FileOf,
-  FlowDocument,
-  FormDocument,
-  FormField,
   Item,
   KindInfo,
   KindName,
@@ -26,7 +22,6 @@ export type {
   Relation,
   RepoLink,
   Severity,
-  StepType,
   ToolName,
   ViewMode,
   Vcs,

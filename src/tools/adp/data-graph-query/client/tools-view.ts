@@ -8,8 +8,9 @@ import { host } from '../../../../client/common/tool/host';
 import { type KeptView, type Shown, toolBy, type Tool } from '../../../../client/common/tool/kit';
 /* what the tools of a knowledge graph share, from the graph's folder, which this tool is made of */
 import { graph } from '../../data-knowledge-graph/client/public';
+import { highlight } from '../../../designers/code';
 
-const lines = (text: string): string => host.tools.highlight(text, language);
+const lines = (text: string): string => highlight(text, language);
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<GraphQueryDocument>({

@@ -9,6 +9,7 @@ import type { SpecKitDocument } from '../tools-document';
 import { ticked } from './tools-tasks';
 import { sharedOfText, sharedText, type SharedSpecKit } from '../tools-document';
 import { NO_LOOK, SpecKitView, type Look, type Read, type Together } from './tools-view.tsx';
+import { highlight } from '../../../designers/code';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */
@@ -115,7 +116,7 @@ export const view: Tool = (area, item) => {
         menu: host.ui.menu,
         toast: message => host.ui.toast(message),
         clipboard: text => navigator.clipboard.writeText(text),
-        highlight: text => host.tools.highlight(text),
+        highlight: text => highlight(text),
         kept: lookOf(host.window.looked(LOOK(item.id))),
         keep: look => host.window.look(LOOK(item.id), look),
       },

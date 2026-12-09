@@ -19,10 +19,7 @@ import { undo } from './undo';
 import { state, toolChanged, update } from './state';
 import { act, project, refused, storage } from './storage';
 import { kindEntries, kindOf, lockedBy, toolOffers } from './toolbox';
-import { checkTool } from './tools/check';
-import { codeTool, highlight } from './tools/code';
-import { flowTool } from './tools/flow';
-import { formTool } from './tools/form';
+import { codeTool } from './tools/code';
 import {
   edit,
   editor,
@@ -58,6 +55,7 @@ export const toolHost: ToolHost = {
     options: name => storage.catalogue.options(name),
     act,
     refused,
+    run: item => act(project.status.run(item)),
   },
   window: {
     /* a tool says what it shows changed; the page knows which of its parts show it */
@@ -76,7 +74,18 @@ export const toolHost: ToolHost = {
     setting: toolSetting,
   },
   open: { openDoc, openNow, pick, higher, inspect, uninspect },
-  items: { byId, byPath, everyItem, ofKind, ofTool, repositoryOf, lockedWhy, readOnlyBy, unwritable },
+  items: {
+    byId,
+    byPath,
+    everyItem,
+    ofKind,
+    ofTool,
+    repositoryOf,
+    lockedWhy,
+    readOnlyBy,
+    unwritable,
+    problemOf: item => project.status.problems.find(problem => problem.item === item)?.message || '',
+  },
   catalogue: {
     kind: name => KINDS[name],
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
@@ -85,6 +94,7 @@ export const toolHost: ToolHost = {
     editor,
     edit,
     editSeveral,
+    text: (area, item, language, laid) => codeTool(language, laid)(area, item),
     unread,
     waiting,
     unreadable,
@@ -93,7 +103,6 @@ export const toolHost: ToolHost = {
     picture,
     merged: mergedText,
   },
-  tools: { code: codeTool, highlight, form: formTool, check: checkTool, flow: flowTool },
   ui: { menu, toast, dialog, popup, closePopup },
 };
 

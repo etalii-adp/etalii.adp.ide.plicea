@@ -119,7 +119,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   const contract = await readFile('src/client/common/tool/contract.ts', 'utf8');
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
-  assert.deepEqual(core, ['stores', 'window', 'open', 'items', 'catalogue', 'documents', 'tools', 'ui']);
+  assert.deepEqual(core, ['stores', 'window', 'open', 'items', 'catalogue', 'documents', 'ui']);
   assert.deepEqual(capabilities, ['toolbox', 'edits', 'clipboard', 'accounts', 'collaborate', 'administration']);
   const tools = await toolSources();
   for (const file of tools) {
@@ -145,6 +145,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     'src/tools/adp/knowledge-mind-map': ['collaborate'],
     'src/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
     'src/tools/adp/web-page': ['toolbox'],
+    'src/tools/designers/flow': ['toolbox'],
     'src/tools/github/github-spec-kit': ['collaborate'],
   });
 });
@@ -154,4 +155,73 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
 test('the contract imports nothing of the page', async () => {
   for (const file of ['src/client/common/tool/contract.ts', 'src/client/common/tool/types.ts'])
     assert.doesNotMatch(await readFile(file, 'utf8'), /from '\.\.\/ide\//, file);
+});
+
+/* The core of the contract serves every tool alike (etalii.adp spec 110, FR-026): a member that a single tool uses is
+   one that means something to any tool and that one tool happens to use, and is listed here with why; a member that
+   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/designers/) counts as
+   every tool that is built from it. The capabilities are asked for by name, by the few tools that need them, and are
+   not counted. */
+const USED_BY_ONE: Record<string, string> = {
+  'documents.unreadable': 'any tool that reads its document itself draws that it cannot read it',
+  'items.everyItem': 'every item of the project, which any tool that looks across the project reads',
+  'items.repositoryOf': 'the repository a link reads, for any tool that shows a link',
+  'stores.act': 'the one way any tool carries out a command',
+  'stores.add': 'adds an item of a kind under another, as any tool that makes items does',
+  'stores.file': 'the text of a file beside the elements of a level, which any tool of a folder reads',
+  'stores.saveFile': 'saves such a file, as any tool of a folder does',
+  'stores.held': 'what is held of a document here, for any tool that shows what is still on its way',
+  'stores.onArrive': 'calls back as documents arrive, for any tool that shows several',
+  'stores.state': 'what is known of the file of a document, for any tool that shows it',
+  'ui.closePopup': 'the popups of the page, which any tool opens',
+  'ui.dialog': 'the dialogs of the page, which any tool opens',
+  'ui.popup': 'the popups of the page, which any tool opens',
+  'window.document': 'the item the document area shows, which any tool reads',
+  'window.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
+  'window.setView': 'keeps how a plane was left, for any tool with a plane',
+  'window.viewOf': 'how a plane was left, for any tool with a plane',
+  'window.setting': 'the Settings of the tool of a kind, which any tool with settings reads',
+  'window.shownAs': 'the way an item shows, which any tool that shows in several ways reads',
+};
+test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {
+  const contract = await readFile('src/client/common/tool/contract.ts', 'utf8');
+  const core = new Set(groupsOf(contract, 'ToolHost').map(([group]) => group));
+  const files = await toolSources();
+  const texts = new Map(await Promise.all(files.map(async file => [file, await readFile(file, 'utf8')] as const)));
+  const folderOf = (file: string): string => file.split('/').slice(0, 4).join('/');
+  /* the tools each generic designer is built into: the folders that import it */
+  const builtInto = (designer: string): Set<string> =>
+    new Set(
+      [...texts]
+        .filter(
+          ([file, text]) =>
+            !file.startsWith('src/tools/designers/') && text.includes(designer.slice('src/tools/'.length)),
+        )
+        .map(([file]) => folderOf(file)),
+    );
+  const users = new Map<string, Set<string>>();
+  for (const [file, text] of texts) {
+    const folder = folderOf(file);
+    const by = folder.startsWith('src/tools/designers/') ? builtInto(folder) : new Set([folder]);
+    for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g))
+      if (core.has(m[1]!))
+        for (const one of by)
+          (users.get(`${m[1]}.${m[2]}`) ?? users.set(`${m[1]}.${m[2]}`, new Set()).get(`${m[1]}.${m[2]}`)!).add(one);
+  }
+  const byOne = [...users]
+    .filter(([, of]) => of.size === 1)
+    .map(([member]) => member)
+    .sort();
+  assert.deepEqual(
+    byOne.filter(member => !(member in USED_BY_ONE)),
+    [],
+    'a member of the contract is used by one tool alone and not listed with why',
+  );
+  assert.deepEqual(
+    Object.keys(USED_BY_ONE)
+      .filter(member => !byOne.includes(member))
+      .sort(),
+    [],
+    'a member listed as used by one tool is used by more, or by none',
+  );
 });

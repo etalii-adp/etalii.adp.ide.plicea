@@ -1,11 +1,17 @@
 /* What the diagram of a data pipeline or a release pipeline looks like: the steps on a grid, with the lines between
    them. */
 import type { VNode } from 'preact';
-import { ico } from '../../icons.tsx';
-import { KINDS } from '../kinds';
-import type { DeepReadonly, FlowDocument, Item, StepType } from '../types';
-import { curve } from '../../tool/parts';
-import { Arrow, LevelHead, Side, Surface } from '../../tool/shared/shared.tsx';
+import {
+  Arrow,
+  curve,
+  ico,
+  LevelHead,
+  Side,
+  Surface,
+  type DeepReadonly,
+  type Item,
+} from '../../../client/common/tool/kit';
+import type { FlowDocument, StepType } from './document';
 
 /* the colour of each type of step */
 export const TYPE_COLOURS: Record<StepType, string> = {
@@ -26,6 +32,7 @@ const { stepWidth, stepHeight, columnWidth, rowHeight, margin } = GRID;
 /* picked is the step that was clicked, by its place, and pick gets the one that is */
 export const Flow = ({
   item,
+  called,
   doc,
   picked,
   run,
@@ -33,6 +40,8 @@ export const Flow = ({
   up,
 }: {
   item: Item;
+  /* what an item of its kind is called */
+  called: string;
   doc: DeepReadonly<FlowDocument> | null;
   picked: number;
   run: () => void;
@@ -87,7 +96,7 @@ export const Flow = ({
               ))}
             </div>
           ) : (
-            <div class="hint">{`This ${KINDS[item.kind].label.toLowerCase()} has no steps yet. Drag a step from the Toolbox to start.`}</div>
+            <div class="hint">{`This ${called.toLowerCase()} has no steps yet. Drag a step from the Toolbox to start.`}</div>
           )}
         </Surface>
       </div>

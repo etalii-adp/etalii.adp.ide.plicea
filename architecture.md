@@ -726,14 +726,14 @@ flowchart LR
   kind --> designer["Designer"]
   kind --> editor["Editor"]
 
-  diagram --> dFlow["flow (common/ide/tools/flow)<br/>Data pipeline · Release pipeline"]
+  diagram --> dFlow["flow (tools/designers/flow)<br/>Data pipeline · Release pipeline"]
   diagram --> dOnto["onto<br/>Ontology model"]
   diagram --> dGraph["graphview (common/ide/tools/graph)<br/>Graph view"]
   diagram --> dMap["geomap (common/ide/tools/map)<br/>Map view"]
   diagram --> dKn["mind · timeline · deps · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
 
-  designer --> gForm["form (common/ide/tools/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
-  designer --> gCheck["check (common/ide/tools/check)<br/>Evaluation set · Test suite · Validation procedure"]
+  designer --> gForm["form (tools/designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
+  designer --> gCheck["check (tools/designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
   designer --> gOwn["entity · schema · dash · page · kgraph · geodata · knowledge · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge base · Knowledge table · Hierarchical requirements"]
 
   editor --> eCode["code (common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]

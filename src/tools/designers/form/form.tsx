@@ -1,24 +1,24 @@
 /* What the designer of form-based settings looks like: sections, and in each a line per setting with the control its
    type gets. */
 import type { VNode } from 'preact';
-import { ico } from '../../icons.tsx';
-import { iconColour, KINDS } from '../kinds';
-import { slug } from '../model';
-import type { DeepReadonly, FormDocument, FormField, Item } from '../types';
+import { ico, slug, type DeepReadonly, type Item } from '../../../client/common/tool/kit';
+import type { FormDocument, FormField } from './document';
 
-/* The control of one setting. id is what the control is called on the page; item gives the item a reference names, and
-   open opens it. */
+/* The control of one setting. id is what the control is called on the page; item gives the item a reference names,
+   icon draws it, and open opens it. */
 const Control = ({
   field,
   id,
   locked,
   item,
+  icon,
   open,
 }: {
   field: DeepReadonly<FormField>;
   id: string;
   locked: boolean;
   item: (id: string) => Item | undefined;
+  icon: (item: Item) => VNode;
   open: (item: Item) => void;
 }): VNode => {
   if (field[1] === 'sel')
@@ -58,7 +58,7 @@ const Control = ({
           if (referred) open(referred);
         }}
       >
-        {referred ? ico(referred.icon || KINDS[referred.kind].icon, 'c-' + iconColour(referred)) : ''}
+        {referred ? icon(referred) : ''}
         {field[2]}
       </button>
     );
@@ -86,11 +86,13 @@ export const Form = ({
   sections,
   locked,
   itemOf,
+  icon,
   open,
 }: {
   sections: DeepReadonly<FormDocument['sections']>;
   locked: boolean;
   itemOf: (id: string) => Item | undefined;
+  icon: (item: Item) => VNode;
   open: (item: Item) => void;
 }): VNode => {
   /* the settings are counted through the sections, so that no two controls are called the same */
@@ -110,6 +112,7 @@ export const Form = ({
                     id={'f' + at++ + '-' + slug(field[0])}
                     locked={locked}
                     item={itemOf}
+                    icon={icon}
                     open={open}
                   />
                 </div>

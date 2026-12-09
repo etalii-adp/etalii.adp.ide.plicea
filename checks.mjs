@@ -311,10 +311,14 @@ const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
-  return m && m[2] !== 'client' && m[2] !== 'service'
+  return m && !['client', 'service', 'designers'].includes(m[1]) && m[2] !== 'client' && m[2] !== 'service'
     ? { set: m[1], folder: m[2], lib: m[2].startsWith('_lib') }
     : undefined;
 };
+/* The generic designers (etalii.adp spec 110, FR-024, src/tools/designers/<name>/): building blocks no set owns, which
+   every tool and the page's own text editor may import, and which reach the page through the tool contract alone and
+   import no tool. */
+const DESIGNERS = 'src/tools/designers/';
 const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
 /* the tools and libraries a tool names in its needs, as its disk/tools-kind.ts says */
@@ -363,7 +367,7 @@ export function findingsIn(file, source, names) {
         `${file}:${lineOf(text, m.index)}: a test of a tool imports ${named}; a tool's tests use the shared tests' helpers through test/support/ alone`,
       );
     const from = toolOf(file);
-    const to = toolOf(reached);
+    const to = toolOf(reached + '/');
     if (from && to && !to.lib && (from.set !== to.set || from.folder !== to.folder) && !PUBLIC_FACE.test(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, a file another tool keeps to itself; a tool uses another through its public.ts (or client/public.ts, service/public.ts), and what several share is a library of their set (_lib/)`,
@@ -379,6 +383,10 @@ export function findingsIn(file, source, names) {
           `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the needs of its disk/tools-kind.ts`,
         );
     }
+    if (file.startsWith(DESIGNERS) && to)
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a designer imports ${named}, of a tool; a designer is what tools are built from, and imports none of them`,
+      );
     if (from?.lib && to && !to.lib)
       found.push(
         `${file}:${lineOf(text, m.index)}: a library imports ${named}, a tool's; a library is what tools share, and imports none of them`,
@@ -392,7 +400,8 @@ export function findingsIn(file, source, names) {
       !isProgram(file) &&
       file.startsWith('src/') &&
       isToolFolder(reached) &&
-      !GATHERER.test(reached)
+      !GATHERER.test(reached) &&
+      !reached.startsWith(DESIGNERS)
     )
       found.push(
         `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the gatherers of its tool set (tools-*.ts)`,

@@ -4,6 +4,7 @@ import { Schema } from './tools-view.tsx';
 import type { SchemaDocument, SchemaField } from '../tools-document';
 import { capability, host } from '../../../../client/common/tool/host';
 import { $$, draw, type DeepReadonly, type Item, type Tool } from '../../../../client/common/tool/kit';
+import { highlight } from '../../../designers/code';
 /* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
 const needs = { toolbox: capability('toolbox') } as const;
 
@@ -99,7 +100,7 @@ export const view: Tool = (area, schemaItem) => {
       key: schemaItem.id,
       fields,
       settings,
-      json: asText ? host.tools.highlight(jsonSchema(schemaItem, fields)) : null,
+      json: asText ? highlight(jsonSchema(schemaItem, fields)) : null,
       formats: options('schema-formats'),
       compatibilities: options('schema-compatibility'),
       types: options('field-types'),

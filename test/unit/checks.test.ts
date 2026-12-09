@@ -717,3 +717,28 @@ test('a tool uses another through its public face, and what several share is a l
     [],
   );
 });
+
+test('a generic designer is what every tool and the page may build from, and it imports no tool', () => {
+  const designer = /a designer imports .*, of a tool/;
+  assert.ok(
+    find('src/tools/designers/form/index.ts', "import { a } from '../../adp/web-page/public';").some(f =>
+      designer.test(f),
+    ),
+  );
+  assert.deepEqual(
+    find('src/tools/designers/form/index.ts', "import { host } from '../../../client/common/tool/host';"),
+    [],
+  );
+  /* a tool imports it as it is, and the page's text editor too */
+  assert.deepEqual(
+    find('src/tools/adp/ai-agent/client/tools-view.ts', "import { form } from '../../../designers/form';"),
+    [],
+  );
+  assert.deepEqual(
+    find(
+      'src/client/common/ide/tools/code.ts',
+      "import { highlight } from '../../../../tools/designers/code/highlight';",
+    ),
+    [],
+  );
+});

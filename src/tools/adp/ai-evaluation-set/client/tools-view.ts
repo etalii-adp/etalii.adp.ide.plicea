@@ -1,7 +1,7 @@
-import { host } from '../../../../client/common/tool/host';
-import { toolBy, type Tool } from '../../../../client/common/tool/kit';
+import type { Tool } from '../../../../client/common/tool/kit';
+import { check } from '../../../designers/check';
 
-export const view: Tool = toolBy(() => host.tools.check('Scenario'));
+export const view: Tool = check({ column: 'Scenario' });
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'table'] as const;
