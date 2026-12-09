@@ -116,9 +116,12 @@ function grab(id: PanelId, event: PointerEvent): void {
 
 /* shows the sides that have a tool window to show, with every tool window in the place it belongs to */
 export function layout(): void {
+  /* a place shows only a tool window this page has: the Git window a layout kept is not there without git's tool */
+  const have = new Set<string>(panelIds());
+  const shows = (place: PlaceId): boolean => !!state.active[place] && have.has(state.active[place]!);
   for (const dock of docks) {
     const [one, other] = PLACES_OF[dock];
-    const [up, low] = [!!state.active[one], !!state.active[other]];
+    const [up, low] = [shows(one), shows(other)];
     const box = $('#dock-' + dock);
     box.hidden = !up && !low;
     box.classList.toggle('both', up && low);

@@ -346,6 +346,7 @@ export function renderStatus(): void {
       code,
       linked: linkedRepos().length,
       environments: project.status.environments.map(environment => environment.note),
+      git: !!gitPart(),
       branch,
       behind,
       ahead,
@@ -413,6 +414,8 @@ export function mountTitlebar(): void {
       { label: 'All Projects', action: () => go('projects') },
       { label: 'Close Project', action: () => go('projects') },
     ]);
+  /* the branch, Update Project, Push and Fetch are git's: without a tool that holds git's window they are not there */
+  for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) $(id).hidden = !gitPart();
   $('#w-branch').onclick = event =>
     gitPart()?.branches(at(event), [
       { ...GIT.update, icon: 'update' },
