@@ -5,6 +5,8 @@ import * as on from './page.mjs';
 /* how long a step may wait for what it acts on, and a step the backend is known to refuse */
 const STEP_MS = 3000;
 const REFUSED_MS = 500;
+/* how long a toast is shown at most (src/client/common/popups.ts), and a moment */
+const TOAST_MS = 7500;
 
 /* what a page shows, region by region */
 const read = () => {
@@ -147,6 +149,12 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
       trace.push({ label, ...(await page.evaluate(read)) });
     } catch (e) {
       page.setDefaultTimeout(STEP_MS);
+      /* a toast that is still shown goes after a while of its own (at most 7 s): the time of a step, which a refused
+         step waited out in full, saw it gone, whatever backend was walked; so does the step after a refused one */
+      if (expected)
+        await page
+          .waitForFunction(() => !document.querySelector('body > .toast'), null, { timeout: TOAST_MS })
+          .catch(() => {});
       problems.push(`step "${label}" failed: ${e.message.split('\n')[0]}`);
       trace.push({ label, failed: true });
       if (process.env.WALK_VERBOSE) console.log('FAILED ' + label);
