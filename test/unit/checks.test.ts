@@ -10,6 +10,7 @@ import {
   exampleNames,
   findingsIn,
   kindNamesIn,
+  layersIn,
   toolSideIn,
   // @ts-expect-error the checks are a script of the build, without types of their own
 } from '../../checks.mjs';
@@ -816,5 +817,29 @@ test('the page hands its host to a tool where it calls one, and no module holds 
     find('test/unit/a.test.ts', "import { toolHost } from '../../src/core/client/common/ide/tool-host';").some(f =>
       /the page's host/.test(f),
     ),
+  );
+});
+
+test('an import that goes up a layer is refused, unless checks.layers.json lists it, and the list only shrinks', () => {
+  const up = "import type { Tool } from '../client/common/tool/contract';\n";
+  const down = "import { log } from '../log';\n";
+  const pair = 'src/core/storage/text.ts -> src/core/client/common/tool/contract';
+  const refused = layersIn({ 'src/core/storage/text.ts': up }, {}) as string[];
+  assert.equal(refused.length, 1);
+  assert.match(refused[0], /shared imports src\/core\/client\/common\/tool\/contract, of tool-kit, a layer above it/);
+  assert.deepEqual(layersIn({ 'src/core/storage/text.ts': up }, { one: { imports: [pair] } }), []);
+  assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, {}), []);
+  assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, { one: { imports: [pair] } }), [
+    `checks.layers.json: ${pair} no longer goes up; take it off the list`,
+  ]);
+  /* a tool sits above its foundations, and below the storage */
+  assert.equal(
+    (
+      layersIn(
+        { 'src/tools/adp/x/client/a.ts': "import { Storage } from '../../../../core/storage/index';\n" },
+        {},
+      ) as string[]
+    ).length,
+    1,
   );
 });

@@ -730,6 +730,57 @@ export function kindNamesIn(texts, named, allowed = {}) {
   return found;
 }
 
+/* The layers of the code (modularity analysis F2): every folder of src/core and src/tools is in one area, and an area
+   imports only areas of its own layer or below, so that the folders form no circle. From the bottom: what everything
+   may use (the log, the contract's generated code), the rules and shapes a page and the storage share, git's port and
+   its differences, the foundations of the tools (src/tools' own files, the tool kit and contract of the page, the
+   tool-facing helpers of a collaboration, the form of a project on disk), the tools and their gatherers, the storage,
+   git's two adapters, the Git store, the service, and the pages. An import that goes up is refused unless
+   checks.layers.json lists it with its reason, and an entry there that no longer imports goes from the list, so that
+   the list only shrinks. Imports of types count as well: a type that goes up still ties the folders together. */
+const LAYERS = [
+  ['log', /^src\/core\/log\./, 0],
+  ['contract', /^src\/core\/storage\/gen\//, 0],
+  ['shared', /^src\/core\/storage\/(rules|text|ids|views|documents|remotes)\./, 1],
+  ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
+  ['collaborate-kit', /^src\/core\/storage\/collaborate\//, 3],
+  ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
+  ['disk', /^src\/core\/disk\//, 3],
+  ['gatherer', /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+\./, 4],
+  ['tools-framework', /^src\/tools\/([\w-]+\.|(client|service|designers)\/|[\w-]+\/(_lib|client|service)\/)/, 3],
+  ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],
+  ['storage', /^src\/core\/storage\//, 5],
+  ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
+  ['git-stores', /^src\/core\/git\/stores\//, 7],
+  ['service', /^src\/core\/service\//, 8],
+  ['client', /^src\/core\/client\//, 9],
+];
+export const layerOf = file => LAYERS.find(([, pattern]) => pattern.test(file));
+
+export function layersIn(texts, allowed) {
+  const found = [];
+  const listed = new Set(Object.values(allowed).flatMap(group => group.imports));
+  const seen = new Set();
+  for (const [file, text] of Object.entries(texts)) {
+    const from = layerOf(file);
+    if (!from || !/\.tsx?$/.test(file)) continue;
+    for (const m of bare(text).matchAll(/^\s*(?:import|export)\s+(?:type\s+)?[^'";]*?from\s+'(\.[^']+)'/gm)) {
+      const reached = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+      const to = layerOf(reached + '.ts');
+      if (!to || to[2] <= from[2]) continue;
+      const pair = `${file} -> ${reached}`;
+      seen.add(pair);
+      if (!listed.has(pair))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: ${from[0]} imports ${reached}, of ${to[0]}, a layer above it; the layers go one way (checks.mjs, LAYERS)`,
+        );
+    }
+  }
+  for (const pair of listed)
+    if (!seen.has(pair)) found.push(`checks.layers.json: ${pair} no longer goes up; take it off the list`);
+  return found;
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
@@ -744,7 +795,16 @@ export async function checkBoundary() {
   const allowed = JSON.parse(await readFile('checks.names.json', 'utf8').catch(() => '{}'));
   delete allowed.$comment;
   const named = kindNamesIn(texts, await toolNames(), allowed);
-  return [...found, ...copiesIn(texts), ...declarationsIn(texts), ...toolSideIn(texts), ...named];
+  const upward = JSON.parse(await readFile('checks.layers.json', 'utf8'));
+  delete upward.$comment;
+  return [
+    ...found,
+    ...copiesIn(texts),
+    ...declarationsIn(texts),
+    ...toolSideIn(texts),
+    ...named,
+    ...layersIn(texts, upward),
+  ];
 }
 
 if (process.argv[1]?.endsWith('checks.mjs')) {
