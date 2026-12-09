@@ -42,13 +42,13 @@ const roots = {
 };
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
-/* the folders of the tool sets (src/core/tools/<set>/), with a folder for every tool, and where the pages load the style
+/* the folders of the tool sets (src/tools/<set>/), with a folder for every tool, and where the pages load the style
    sheet of each set from: those of ADP, and those of the administration portal */
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
    GitHub set (etalii.adp spec 112) */
 const toolSets = {
-  'tools/adp': ['src/core/tools/adp', 'src/core/tools/github'],
-  'admin/tools': ['src/core/tools/admin'],
+  'tools/adp': ['src/tools/adp', 'src/tools/github'],
+  'admin/tools': ['src/tools/admin'],
 };
 
 /* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
@@ -63,7 +63,7 @@ if (refused.length) {
 }
 
 await rm(out, { recursive: true, force: true });
-/* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/core/tools/, with the declarations whose
+/* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/tools/, with the declarations whose
    schemas and relations no page reads) are not under src/core/client/ and have nothing a page loads as a file: they are
    built into the scripts, and the style sheets of the tools are written as one below */
 await cp(src, out, {
@@ -89,9 +89,9 @@ for (const [page, root] of Object.entries(roots))
 /* what is included is in the pages, and is no file a page loads */
 for (const file of included) await rm(`${out}/${file}`);
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
-/* what each tool draws is styled in its own client/ folder (tools-view.css); a page loads them as one sheet of each
+/* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
    set, folder by folder */
-const sheet = 'tools-view.css';
+const sheet = 'view.css';
 for (const [served, sets] of Object.entries(toolSets)) {
   const styled = (
     await Promise.all(

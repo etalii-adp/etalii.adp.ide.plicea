@@ -17,7 +17,7 @@ export const heldBy = async (example, file) =>
   linesOf(await readFile(new URL(`../../examples/${example}/${file}`, import.meta.url), 'utf8'));
 
 const PALETTE = ['ink', 'grey', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'blue', 'purple', 'pink', 'brown'];
-/* the token a colour of the palette is drawn with (src/core/tools/adp/knowledge-scribbles/client/tools-objects.tsx) */
+/* the token a colour of the palette is drawn with (src/tools/adp/knowledge-scribbles/client/objects.tsx) */
 const TOKEN = { ink: 'fg', grey: 'muted' };
 const keyOf = (line, key) => new RegExp(`[{,] ${key}: ([a-z]+)[,} ]`).exec(line)?.[1];
 const typeOf = line => keyOf(line, 'type');

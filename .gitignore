@@ -7,9 +7,9 @@ src/core/storage/gen/
 # written by the build from the YAML files of the example data
 src/core/service/example/gen/
 # written by the build from the folders of the tools (tools.mjs)
-src/core/tools/*/tools-*.ts
-src/core/tools/*/client/tools-*.ts
-src/core/tools/*/service/tools-*.ts
+src/tools/*/tools-*.ts
+src/tools/*/client/tools-*.ts
+src/tools/*/service/tools-*.ts
 test/support/tools/tools-*.ts
 test/support/tools/client/tools-*.ts
 test/support/tools/service/tools-*.ts

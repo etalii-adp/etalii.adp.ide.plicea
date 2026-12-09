@@ -10,11 +10,11 @@ import {
   KindSchema,
   type CatalogueSnapshot,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { toolOf } from '../../../tools/kind';
-import { FILE_TYPE } from '../../../tools/system';
+import { toolOf } from '../../../../tools/kind';
+import { FILE_TYPE } from '../../../../tools/system';
 
 /* The kinds whose tool shows here what their text holds, and changes nothing, are those that say so themselves
-   (shownFromText in the tools-kind.ts of their folder): their document is the JSON their tool reads, so it is drawn
+   (shownFromText in the kind.ts of their folder): their document is the JSON their tool reads, so it is drawn
    from the file as it is on disk, read-only, and its text is a way it shows in as well. What changes such an item is
    its text, in its file. */
 export { SHOWN_FROM_TEXT };

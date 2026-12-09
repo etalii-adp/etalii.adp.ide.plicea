@@ -1,7 +1,7 @@
-/* What the test folder note says of itself to both sides (src/core/tools/kind.ts, ToolShared): gathered by tools.mjs. */
-import type { ToolShared } from '../../../../src/core/tools/kind';
-import { kind, at } from './disk/tools-kind';
-import { starter } from './disk/tools-starter';
-import { folder } from './disk/tools-disk';
+/* What the test folder note says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
+import type { ToolShared } from '../../../../src/tools/kind';
+import { kind, at } from './disk/kind';
+import { starter } from './disk/starter';
+import { folder } from './disk/disk';
 
 export const tool = { kind, at, starter, folder } satisfies ToolShared;

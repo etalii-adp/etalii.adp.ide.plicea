@@ -15,9 +15,9 @@ async function sources(dir: string): Promise<string[]> {
   return found;
 }
 /* the files of the tools that the page reads: of a tool's client/ folder and beside it, and the gatherers and
-   contracts of the page (src/core/tools/<set>/client/, src/core/tools/client/) */
+   contracts of the page (src/tools/<set>/client/, src/tools/client/) */
 const toolSources = async (): Promise<string[]> =>
-  (await sources('src/core/tools')).filter(file => !/\/(service|disk|tests)\//.test(file));
+  (await sources('src/tools')).filter(file => !/\/(service|disk|tests)\//.test(file));
 /* the names a module of the interface gives, from its export statements */
 const given = (text: string): string[] =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m =>
@@ -34,7 +34,9 @@ const given = (text: string): string[] =>
 /* the names a tool takes from the kit */
 const taken = (text: string): string[] =>
   [
-    ...text.matchAll(/(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+(?:client\/)?common\/tool\/kit'/g),
+    ...text.matchAll(
+      /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'/g,
+    ),
   ].flatMap(m =>
     m[1]
       .split(',')
@@ -66,8 +68,8 @@ function offered(contract: string): string[] {
 async function capabilitiesByFolder(): Promise<Record<string, string[]>> {
   const found: Record<string, Set<string>> = {};
   for (const file of await toolSources()) {
-    /* the folder of the tool: src/core/tools/<set>/<tool> */
-    const folder = file.split('/').slice(0, 5).join('/');
+    /* the folder of the tool: src/tools/<set>/<tool> */
+    const folder = file.split('/').slice(0, 4).join('/');
     for (const m of (await readFile(file, 'utf8')).matchAll(/\bcapability\('(\w+)'\)/g))
       (found[folder] ??= new Set()).add(m[1]!);
   }
@@ -133,23 +135,23 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     assert.doesNotMatch(text, /\brepaint\(/, `${file} names parts of the page`);
   }
   assert.deepEqual(await capabilitiesByFolder(), {
-    'src/core/tools/admin/admin-repository': ['administration'],
-    'src/core/tools/admin/admin-user': ['accounts', 'administration'],
-    'src/core/tools/adp/ai-prompt-queue': ['collaborate', 'edits'],
-    'src/core/tools/adp/analysis-map': ['collaborate'],
-    'src/core/tools/adp/data-entity': ['toolbox'],
-    'src/core/tools/adp/data-geojson': ['collaborate'],
-    'src/core/tools/adp/data-ontology': ['toolbox'],
-    'src/core/tools/adp/data-schema': ['toolbox'],
-    'src/core/tools/adp/document-html': ['collaborate'],
-    'src/core/tools/adp/document-markdown': ['collaborate'],
-    'src/core/tools/adp/knowledge-causal-loop': ['collaborate'],
-    'src/core/tools/adp/knowledge-designer': ['collaborate'],
-    'src/core/tools/adp/knowledge-mind-map': ['collaborate'],
-    'src/core/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
-    'src/core/tools/adp/web-page': ['toolbox'],
-    'src/core/tools/designers/flow': ['toolbox'],
-    'src/core/tools/github/github-spec-kit': ['collaborate'],
+    'src/tools/admin/admin-repository': ['administration'],
+    'src/tools/admin/admin-user': ['accounts', 'administration'],
+    'src/tools/adp/ai-prompt-queue': ['collaborate', 'edits'],
+    'src/tools/adp/analysis-map': ['collaborate'],
+    'src/tools/adp/data-entity': ['toolbox'],
+    'src/tools/adp/data-geojson': ['collaborate'],
+    'src/tools/adp/data-ontology': ['toolbox'],
+    'src/tools/adp/data-schema': ['toolbox'],
+    'src/tools/adp/document-html': ['collaborate'],
+    'src/tools/adp/document-markdown': ['collaborate'],
+    'src/tools/adp/knowledge-causal-loop': ['collaborate'],
+    'src/tools/adp/knowledge-designer': ['collaborate'],
+    'src/tools/adp/knowledge-mind-map': ['collaborate'],
+    'src/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
+    'src/tools/adp/web-page': ['toolbox'],
+    'src/tools/designers/flow': ['toolbox'],
+    'src/tools/github/github-spec-kit': ['collaborate'],
   });
 });
 
@@ -162,7 +164,7 @@ test('the contract imports nothing of the page', async () => {
 
 /* The core of the contract serves every tool alike (etalii.adp spec 110, FR-026): a member that a single tool uses is
    one that means something to any tool and that one tool happens to use, and is listed here with why; a member that
-   is meaningful to one tool alone is no member of the contract. A generic designer (src/core/tools/designers/) counts as
+   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/designers/) counts as
    every tool that is built from it. The capabilities are asked for by name, by the few tools that need them, and are
    not counted. */
 const USED_BY_ONE: Record<string, string> = {
@@ -191,21 +193,21 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   const core = new Set(groupsOf(contract, 'ToolHost').map(([group]) => group));
   const files = await toolSources();
   const texts = new Map(await Promise.all(files.map(async file => [file, await readFile(file, 'utf8')] as const)));
-  const folderOf = (file: string): string => file.split('/').slice(0, 5).join('/');
+  const folderOf = (file: string): string => file.split('/').slice(0, 4).join('/');
   /* the tools each generic designer is built into: the folders that import it */
   const builtInto = (designer: string): Set<string> =>
     new Set(
       [...texts]
         .filter(
           ([file, text]) =>
-            !file.startsWith('src/core/tools/designers/') && text.includes(designer.slice('src/core/tools/'.length)),
+            !file.startsWith('src/tools/designers/') && text.includes(designer.slice('src/tools/'.length)),
         )
         .map(([file]) => folderOf(file)),
     );
   const users = new Map<string, Set<string>>();
   for (const [file, text] of texts) {
     const folder = folderOf(file);
-    const by = folder.startsWith('src/core/tools/designers/') ? builtInto(folder) : new Set([folder]);
+    const by = folder.startsWith('src/tools/designers/') ? builtInto(folder) : new Set([folder]);
     for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g))
       if (core.has(m[1]!))
         for (const one of by)

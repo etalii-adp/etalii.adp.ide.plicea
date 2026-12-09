@@ -1,23 +1,23 @@
 /* A document that is an .adp of its own (project-format.md, section 11): one file `<name>.adp` that holds what
    identifies the document and everything in it. What identifies it is the same for every kind that is kept that way
    (identity.ts); what the rest of the file holds is read and written by the form of the kind the file names, which
-   its tool provides (src/core/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
+   its tool provides (src/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
    tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
    way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
-import { allTools, merged } from '../tools/set';
-import type { DiskForm, FormRead } from '../tools/disk';
+import { allTools, merged } from '../../tools/set';
+import type { DiskForm, FormRead } from '../../tools/disk';
 import type { DocumentIdentity } from './identity';
-import { toolOf } from '../tools/kind';
+import { toolOf } from '../../tools/kind';
 
 export type { DocumentIdentity } from './identity';
 /* what such a file holds beside what identifies it: the document of the tool whose form reads it, which only that tool
-   reads (its tools-document.ts) */
+   reads (its document.ts) */
 export type AdpDocument = object;
 /* what a file read as: what identifies the document and the document; or why it cannot be read */
 export type DocumentRead = FormRead<AdpDocument>;
 
 /* how the files of one kind are read and written, and what a document nothing was written of yet holds: the forms
-   the tools provide in their disk/ folders (src/core/tools/disk.ts), by the type of the kind a file names */
+   the tools provide in their disk/ folders (src/tools/disk.ts), by the type of the kind a file names */
 type Form = DiskForm<AdpDocument>;
 const GIVEN = merged(...allTools());
 const FORMS: Readonly<Record<string, Form>> = GIVEN.forms as Record<string, Form>;
@@ -49,7 +49,7 @@ export const writeDocument = (identity: DocumentIdentity, document: AdpDocument)
 export const emptyDocument = (kind: string): AdpDocument => formOf(kind).empty();
 
 /* The text of a document's file with what it names of items that are gone left out, where the form of its kind names
-   items (src/core/tools/disk.ts, without); a text that cannot be read, or whose form names none, is as it was. */
+   items (src/tools/disk.ts, without); a text that cannot be read, or whose form names none, is as it was. */
 export function withoutGone(source: string, held: (id: string) => boolean): string {
   const read = readDocument(source);
   const form = formOf('error' in read ? '' : read.identity.kind);

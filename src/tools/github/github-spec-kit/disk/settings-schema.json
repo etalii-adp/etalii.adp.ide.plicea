@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/github-spec-kit/settings-schema.json",
+  "title": "Spec Kit",
+  "description": "The settings of a Spec Kit item, as the .adp file of its level keeps them: its file, *.speckit.yaml, names the folder of a GitHub Spec Kit project and holds nothing else, so it has no folder of its own and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/github-spec-kit@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .speckit.yaml.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.speckit\\.yaml$"
+    }
+  },
+  "unevaluatedProperties": false
+}

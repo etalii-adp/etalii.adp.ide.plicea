@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 const ROOT = resolve('.');
-const SAMPLE = 'src/core/tools/adp/sample-addable';
+const SAMPLE = 'src/tools/adp/sample-addable';
 /* what the build writes and the type check reads, which no commit holds */
 const WRITTEN = ['src/core/storage/gen', 'src/core/service/example/gen'];
 
@@ -30,7 +30,7 @@ try {
 
   /* the sample tool: everything a tool says of itself, in its own folder */
   const files = {
-    'disk/tools-kind.ts': `/* A sample tool, added by test/tools/addable.mjs. */
+    'disk/kind.ts': `/* A sample tool, added by test/tools/addable.mjs. */
 import type { ToolKind } from '../../../kind';
 
 export const kind = {
@@ -47,9 +47,9 @@ export const kind = {
 
 export const at = 990;
 `,
-    'disk/tools-starter.ts': `export const starter = (name: string): string => \`# \${name}\`;
+    'disk/starter.ts': `export const starter = (name: string): string => \`# \${name}\`;
 `,
-    'disk/tools-wizard.ts': `import type { WizardPart } from '../../../kind';
+    'disk/wizard.ts': `import type { WizardPart } from '../../../kind';
 
 export const wizard = {
   options: [{ question: 'delivery', id: 'sample', label: 'Sample', about: 'A sample tool', at: 90 }],
@@ -67,11 +67,11 @@ export const wizard = {
   ],
 } satisfies WizardPart;
 `,
-    'disk/tools-settings-schema.json':
+    'disk/settings-schema.json':
       JSON.stringify(
         {
           $schema: 'https://json-schema.org/draft/2020-12/schema',
-          $id: 'https://plicea.net/tools/adp/sample-addable/tools-settings-schema.json',
+          $id: 'https://plicea.net/tools/adp/sample-addable/settings-schema.json',
           title: 'Sample',
           description: 'The settings of a sample tool.',
           type: 'object',
@@ -82,18 +82,18 @@ export const wizard = {
         2,
       ) + '\n',
     'tool.ts': `import type { ToolShared } from '../../kind';
-import { at, kind } from './disk/tools-kind';
-import { starter } from './disk/tools-starter';
-import { wizard } from './disk/tools-wizard';
+import { at, kind } from './disk/kind';
+import { starter } from './disk/starter';
+import { wizard } from './disk/wizard';
 
 export const tool = { kind, at, starter, wizard } satisfies ToolShared;
 `,
     'client/tool.ts': `import type { ToolClient } from '../../../client/statement';
-import { shows, view } from './tools-view';
+import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;
 `,
-    'client/tools-view.ts': `import type { Tool } from '../../../../client/common/tool/kit';
+    'client/view.ts': `import type { Tool } from '../../../../core/client/common/tool/kit';
 import { code } from '../../../designers/code';
 
 export const view: Tool = code();
@@ -107,7 +107,7 @@ export const shows = ['text'] as const;
   }
 
   execFileSync('node', ['tools.mjs'], { cwd: copy, stdio: 'inherit' });
-  const kinds = readFileSync(join(copy, 'src/core/tools/adp/tools-statements.ts'), 'utf8');
+  const kinds = readFileSync(join(copy, 'src/tools/adp/tools-statements.ts'), 'utf8');
   if (!kinds.includes('sample-addable')) throw new Error('tools.mjs did not gather the sample tool');
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')

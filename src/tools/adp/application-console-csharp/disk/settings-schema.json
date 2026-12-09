@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/application-console-csharp/settings-schema.json",
+  "title": "C# console application",
+  "description": "The settings of a C# console application, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/application-console-csharp@0.0.1"
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "$ref": "../tools-settings-common-schema.json#/$defs/tool"
+      },
+      "description": "The tools a level of it accepts, by their types without a version: what a person chose, starting from the defaults of its kind."
+    },
+    "link": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/link"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

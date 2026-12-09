@@ -11,8 +11,8 @@ import type { Item } from '../../src/core/client/common/ide/types';
 import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
 import { linkOf } from '../../src/core/storage/collaborate/link';
 import type { Participant } from '../../src/core/storage/collaborate/protocol';
-import { lineOfNote, noteOfLine } from '../support/tools/test-note/disk/tools-disk';
-import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
+import { lineOfNote, noteOfLine } from '../support/tools/test-note/disk/disk';
+import type { TestNote, TestNoteDocument } from '../support/tools/test-note/document';
 import { Room, settle } from './collaborate-wires';
 
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });

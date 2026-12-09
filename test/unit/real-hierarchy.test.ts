@@ -13,7 +13,7 @@ import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution, SolutionChangesSchema } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { shortGuidOf } from '../../src/core/storage/ids';
-import { starter as newFolderNote } from '../support/tools/test-folder-note/disk/tools-starter';
+import { starter as newFolderNote } from '../support/tools/test-folder-note/disk/starter';
 import { adp, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';

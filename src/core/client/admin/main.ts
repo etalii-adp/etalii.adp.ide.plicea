@@ -36,8 +36,16 @@ import {
 } from './actions';
 import { checkGit, checkGitBefore, gitSettings, noticeAdmin } from './git';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
-import { linkedOf, propertiesOf } from '../../tools/admin/client/tools-properties';
-import { keptOf, menuOf, ownTextOf, showsOf, textFileOf, thumbOf, viewOf } from '../../tools/admin/client/tools-views';
+import { linkedOf, propertiesOf } from '../../../tools/admin/client/tools-properties';
+import {
+  keptOf,
+  menuOf,
+  ownTextOf,
+  showsOf,
+  textFileOf,
+  thumbOf,
+  viewOf,
+} from '../../../tools/admin/client/tools-views';
 
 /* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
    that hold nothing else */

@@ -1,4 +1,4 @@
-/* Every kind of the catalogue is a tool with a folder, src/core/tools/adp/<tool>/, whose disk/ folder says what the
+/* Every kind of the catalogue is a tool with a folder, src/tools/adp/<tool>/, whose disk/ folder says what the
    catalogue says of it, the schema of its settings, which are what an .adp file holds, what it can be placed in and
    hold, and where it has one what a new one starts with. What the service alone reads of it is in its service/
    folder. A tool the pages show has a client/ folder too, with its view, its styles and the language of its files,
@@ -14,22 +14,22 @@ import { parse } from 'yaml';
 import { KINDS, OPTIONS, WORDS } from '../../src/core/service/backends/common/catalogue/kinds';
 import { RECIPES, AREAS } from '../../src/core/service/backends/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
-import { KINDS as SAID } from '../../src/core/tools/adp/tools-kinds';
-import { LANGUAGES } from '../../src/core/tools/adp/client/tools-languages';
-import { STARTERS } from '../../src/core/tools/adp/tools-starters';
-import type { ToolKind, ToolShared } from '../../src/core/tools/kind';
-import { TOOLS as ADP_TOOLS } from '../../src/core/tools/adp/tools-statements';
-import { TOOLS as ADMIN_TOOLS } from '../../src/core/tools/admin/tools-statements';
-import { SYSTEM_TYPES } from '../../src/core/tools/system';
-import { placedIn } from '../../src/core/tools/relations';
+import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
+import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
+import { STARTERS } from '../../src/tools/adp/tools-starters';
+import type { ToolKind, ToolShared } from '../../src/tools/kind';
+import { TOOLS as ADP_TOOLS } from '../../src/tools/adp/tools-statements';
+import { TOOLS as ADMIN_TOOLS } from '../../src/tools/admin/tools-statements';
+import { SYSTEM_TYPES } from '../../src/tools/system';
+import { placedIn } from '../../src/tools/relations';
 import type { Item } from '../../src/core/storage';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
 
 /* the folder of the set, which has the folders of its tools */
-const BACK = 'src/core/tools/adp';
+const BACK = 'src/tools/adp';
 /* the sets of tools: the folders of tools beside adp's, whose gatherers are adp's (etalii.adp spec 112) */
-const SETS = [BACK, 'src/core/tools/github'];
+const SETS = [BACK, 'src/tools/github'];
 /* the folder of the set a tool's folder is in */
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? BACK;
 /* the folder of one tool */
@@ -41,7 +41,7 @@ const declared = (folder: string): string => `${at(folder)}/disk`;
 const client = (folder: string): string => `${at(folder)}/client`;
 const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
-const SETTINGS = 'tools-settings-schema.json';
+const SETTINGS = 'settings-schema.json';
 
 type Json = Record<string, any>;
 type Kind = (typeof KINDS)[number];
@@ -91,58 +91,58 @@ const said = (check: ValidateFunction): string =>
    drawn with and how its columns are, or the objects it draws, their geometry, the routes of its lines and the ways
    to work on them; and where it has primitives, what one is, the list of them, and their descriptions, one file a
    group; and where other tools are made of it, what they share of it: what it reads and the sheets of its parts
-   (tools-shared), its drawing, its layout, its query or filter language and its grammar, the earth and the map, the
+   (shared), its drawing, its layout, its query or filter language and its grammar, the earth and the map, the
    sheet of a feature, and the layers a map reads; and where it reads a folder of documents written by another program,
-   what it finds there, the list of what it works on and how Markdown is shown (tools-project, tools-tasks,
+   what it finds there, the list of what it works on and how Markdown is shown (project, tasks,
    tools-markdown) */
 const OWN = [
-  /* what the tool says of itself to the pages (src/core/tools/client/statement.ts) */
+  /* what the tool says of itself to the pages (src/tools/client/statement.ts) */
   'tool.ts',
-  'tools-view.ts',
-  'tools-view.tsx',
-  'tools-view.css',
-  'tools-opened.ts',
-  'tools-thumb.tsx',
-  'tools-parts.tsx',
-  'tools-objects.tsx',
-  'tools-geometry.ts',
-  'tools-routes.ts',
-  'tools-ways.ts',
-  'tools-primitive.ts',
-  'tools-primitives.ts',
-  'tools-primitives-basic.ts',
-  'tools-primitives-arrows.ts',
-  'tools-primitives-flowchart.ts',
-  'tools-primitives-callouts.ts',
-  'tools-primitives-people.ts',
-  'tools-primitives-symbols.ts',
-  'tools-columns.tsx',
-  'tools-cells.tsx',
-  'tools-rows.tsx',
-  'tools-safe.ts',
-  'tools-blocks.ts',
-  'tools-links.ts',
-  'tools-operations.ts',
-  'tools-query.ts',
-  'tools-shared.ts',
-  'tools-graph.tsx',
-  'tools-layout.ts',
-  'tools-lark.ts',
-  'tools-geo.ts',
-  'tools-map.tsx',
-  'tools-draw.ts',
-  'tools-bases.ts',
-  'tools-feature.ts',
-  'tools-filter.ts',
-  'tools-queue.ts',
-  'tools-layers.ts',
-  'tools-reads.ts',
-  'tools-project.ts',
-  'tools-tasks.ts',
-  'tools-markdown.tsx',
-  'tools-language.ts',
-  'tools-live.ts',
-  'tools-properties.ts',
+  'view.ts',
+  'view.tsx',
+  'view.css',
+  'opened.ts',
+  'thumb.tsx',
+  'parts.tsx',
+  'objects.tsx',
+  'geometry.ts',
+  'routes.ts',
+  'ways.ts',
+  'primitive.ts',
+  'primitives.ts',
+  'primitives-basic.ts',
+  'primitives-arrows.ts',
+  'primitives-flowchart.ts',
+  'primitives-callouts.ts',
+  'primitives-people.ts',
+  'primitives-symbols.ts',
+  'columns.tsx',
+  'cells.tsx',
+  'rows.tsx',
+  'safe.ts',
+  'blocks.ts',
+  'links.ts',
+  'operations.ts',
+  'query.ts',
+  'shared.ts',
+  'graph.tsx',
+  'layout.ts',
+  'lark.ts',
+  'geo.ts',
+  'map.tsx',
+  'draw.ts',
+  'bases.ts',
+  'feature.ts',
+  'filter.ts',
+  'queue.ts',
+  'layers.ts',
+  'reads.ts',
+  'project.ts',
+  'tasks.ts',
+  'markdown.tsx',
+  'language.ts',
+  'live.ts',
+  'properties.ts',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
   'public.ts',
 ];
@@ -159,9 +159,9 @@ const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(f
 const having = (file: string): string[] =>
   KINDS.map(folderOf)
     .filter(folder =>
-      file === 'tools-starter.ts'
+      file === 'starter.ts'
         ? readdirSync(declared(folder)).includes(file)
-        : file === 'tools-document.ts'
+        : file === 'document.ts'
           ? readdirSync(at(folder)).includes(file)
           : shown().includes(folder) && readdirSync(client(folder)).includes(file),
     )
@@ -169,21 +169,13 @@ const having = (file: string): string[] =>
 /* what the folder of a tool can hold, by its capabilities: in disk/ what it declares and its form on disk, and in
    service/ how a collaboration shares it, what the example data asks of it and how it holds items of its own */
 const CAPABILITIES: Record<string, string[]> = {
-  disk: [
-    'tools-kind.ts',
-    SETTINGS,
-    'tools-starter.ts',
-    'tools-disk.ts',
-    'tools-values.ts',
-    'tools-html.ts',
-    'tools-wizard.ts',
-  ],
-  collaborate: ['tools-collaborate.ts', 'tools-nodes.ts', 'tools-objects.ts'],
-  /* what the tool says of itself to the service (src/core/tools/service/statement.ts) */
+  disk: ['kind.ts', SETTINGS, 'starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts'],
+  collaborate: ['collaborate.ts', 'nodes.ts', 'objects.ts'],
+  /* what the tool says of itself to the service (src/tools/service/statement.ts) */
   'tool.ts': [],
   /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
   'public.ts': [],
-  inside: ['tools-inside.ts'],
+  inside: ['inside.ts'],
 };
 
 test('every kind of the catalogue has a folder with what its tool declares, and no folder is of another', () => {
@@ -195,7 +187,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
        the tests of the tool alone, which go with it when it is taken away */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
-        one => !['disk', 'tool.ts', 'public.ts', 'tools-document.ts', 'tests', ...SIDES].includes(one),
+        one => !['disk', 'tool.ts', 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
       ),
       [],
       `${folder} holds what is of neither side and of both`,
@@ -218,8 +210,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
       );
     }
     const files = readdirSync(declared(folder));
-    for (const needed of ['tools-kind.ts', SETTINGS])
-      assert.ok(files.includes(needed), `${folder}/disk has no ${needed}`);
+    for (const needed of ['kind.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder}/disk has no ${needed}`);
     assert.ok(existsSync(`${at(folder)}/tool.ts`), `${folder} has no tool.ts`);
   }
   /* beside the folders: the schemas every folder shares, and what gathers the folders, of both sides and of each */
@@ -263,12 +254,12 @@ test('a tool the pages show has a folder of the pages with its view, and no fold
       [],
       `${folder} holds a file no folder of a tool has`,
     );
-    assert.ok(!files.includes('tools-view.tsx') || files.includes('tools-view.ts'), `${folder}: a template of no view`);
+    assert.ok(!files.includes('view.tsx') || files.includes('view.ts'), `${folder}: a template of no view`);
   }
   /* what opens in a tool has the view of that tool, and nothing else has one */
   for (const kind of KINDS) {
     const folder = folderOf(kind);
-    const viewed = shown().includes(folder) && readdirSync(client(folder)).includes('tools-view.ts');
+    const viewed = shown().includes(folder) && readdirSync(client(folder)).includes('view.ts');
     assert.equal(viewed, !!kind.tool, `${folder}: its view, and the tool the catalogue names`);
   }
 });
@@ -277,7 +268,7 @@ test('a tool the pages show has a folder of the pages with its view, and no fold
 function sourcesOutside(folder = 'src'): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
     const path = `${folder}/${entry.name}`;
-    if (entry.isDirectory()) return path === 'src/core/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
+    if (entry.isDirectory()) return path === 'src/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
     return /\.(tsx?|html|css)$/.test(entry.name) ? [path] : [];
   });
 }
@@ -300,7 +291,7 @@ export const coloursAndFontsIn = (css: string): string[] => {
   return found;
 };
 test('the styles of the knowledge table name no colour value and no font: they use the ones the concept has', () => {
-  assert.deepEqual(coloursAndFontsIn(readFileSync(`${client('knowledge-designer')}/tools-view.css`, 'utf8')), []);
+  assert.deepEqual(coloursAndFontsIn(readFileSync(`${client('knowledge-designer')}/view.css`, 'utf8')), []);
   /* and the check finds one where there is one, in each of the ways a colour or a font is written */
   assert.deepEqual(
     coloursAndFontsIn(
@@ -351,14 +342,14 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
     Object.keys(STARTERS)
       .map(name => folderNamed.get(name))
       .sort(),
-    having('tools-starter.ts'),
+    having('starter.ts'),
   );
-  assert.equal(LANGUAGES.length, having('tools-language.ts').length);
+  assert.equal(LANGUAGES.length, having('language.ts').length);
   /* and the shape of what a tool keeps is passed on, for every folder that has one */
   const passed = readFileSync(`${BACK}/tools-documents.ts`, 'utf8');
   assert.deepEqual(
-    [...passed.matchAll(/from '(?:\.\/|\.\.\/github\/)([\w-]+)\/tools-document'/g)].map(match => match[1]).sort(),
-    having('tools-document.ts'),
+    [...passed.matchAll(/from '(?:\.\/|\.\.\/github\/)([\w-]+)\/document'/g)].map(match => match[1]).sort(),
+    having('document.ts'),
   );
   for (const [name, starter] of Object.entries(STARTERS))
     assert.equal(typeof JSON.stringify(starter('One')), 'string', `${name} starts with nothing that can be kept`);
@@ -781,7 +772,7 @@ test('what the settings of a level may say it accepts is any tool, by its type',
   }
 });
 
-test('a tool says it is a system tool where src/core/tools/system.ts names it, and no two tools of a set share a name or a place', () => {
+test('a tool says it is a system tool where src/tools/system.ts names it, and no two tools of a set share a name or a place', () => {
   for (const tools of [ADP_TOOLS, ADMIN_TOOLS]) {
     const said: readonly ToolShared[] = tools;
     for (const key of ['name', 'at'] as const) {
@@ -792,7 +783,7 @@ test('a tool says it is a system tool where src/core/tools/system.ts names it, a
       assert.equal(
         !!tool.kind.system,
         SYSTEM_TYPES.has(`adp/${tool.kind.called}`),
-        `${tool.kind.called}: system: true and src/core/tools/system.ts`,
+        `${tool.kind.called}: system: true and src/tools/system.ts`,
       );
   }
   const all: readonly ToolShared[] = [...ADP_TOOLS, ...ADMIN_TOOLS];
