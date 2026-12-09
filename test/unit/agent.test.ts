@@ -3,6 +3,10 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/core/storage';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { Storage as PageStorage } from '../../src/core/storage';
+import { pageOf, workerOn } from './example-server';
 import { exampleServer, named, opened, refused, wait } from './support';
 
 type Server = Awaited<ReturnType<typeof exampleServer>>;
@@ -183,3 +187,36 @@ test('taking a change back leaves the conversations as they are', async () => {
   await project.agent.load();
   assert.equal(project.agent.conversations.length, count + 1);
 });
+
+test('a question the agent was still answering when its part stopped is answered by the part that starts again', async () => {
+  /* the part that stops: it would answer after five seconds, long after it is gone */
+  const first = await served(5_000);
+  const { project } = await page(first);
+  const id = await project.agent.ask('What is wrong in this project?');
+  assert.ok(project.agent.conversations[0].answering);
+  /* what it kept says the agent is answering; a page's storage that starts again reads that */
+  const kept = join(first.folder, 'settings', 'data', 'agent');
+  for (const until = Date.now() + 5_000; Date.now() < until; await wait(10))
+    if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) break;
+  await first.shown.close();
+  const again = workerOn(first.folder, 'examples', { answerMs: 0 });
+  const other = pageOf(again);
+  try {
+    const storage = new PageStorage(other.wire);
+    await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
+    const reopened = await opened(storage, storage.projects.lastOpenedId);
+    assert.equal(reopened.agent.conversations[0].id, id);
+    const messages = await said(reopened, id, 2);
+    assert.equal(messages.length, 2, 'the agent answered the question nobody was left to answer');
+    assert.ok(!reopened.agent.conversations[0].answering);
+  } finally {
+    other.close();
+    await again.close();
+  }
+});
+
+/* what the agent kept of the conversations of every project in a data folder */
+async function keptFiles(folder: string): Promise<string[]> {
+  const names = await readdir(folder).catch(() => [] as string[]);
+  return Promise.all(names.map(name => readFile(join(folder, name), 'utf8')));
+}

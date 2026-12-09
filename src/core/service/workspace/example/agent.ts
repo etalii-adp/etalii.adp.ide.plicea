@@ -316,6 +316,8 @@ export function exampleAgent(words: AgentWords): AgentPart {
 
     return {
       seed,
+      /* it only reads the project, so a question its part stopped answering is answered again */
+      resumes: true,
       /* the example agent answers every question, a moment after it was asked, from the project as it is then */
       prepare: async project => async (_conversation, asked, aboutId) => {
         await new Promise(done => setTimeout(done, words.answerMs));

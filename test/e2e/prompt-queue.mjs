@@ -376,6 +376,9 @@ await test('a new user finds the example queue, adds an entry, copies it with Co
     'Press Add entry or Ctrl+Enter to add your first prompt',
     'the hint of an empty queue',
   );
+  /* the name typed in the Explorer has reached the queue's file: a first entry added before it arrives is drawn once
+     more without it when it does, which takes the caret from its prompt */
+  await page.waitForFunction(() => document.querySelector('#doc .pq-title')?.value === 'Mine');
   await page.locator('#doc .pq').focus();
   await page.keyboard.press('Control+Enter');
   await page.waitForFunction(() => document.activeElement?.matches('#doc .pq-row[data-at="0"] .pq-prompt'));

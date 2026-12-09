@@ -167,8 +167,18 @@ await test("causal loop: the others' pointers and marked variables show", async 
     async () => (await ana.locator('#co-others .co-frame').count()) === 1,
     "the guest does not see the host's marked variable",
   );
-  const first = await ana.locator('#doc .km-loops .kn').first().boundingBox();
-  await ana.mouse.move(first.x + first.width / 2, first.y + 60, { steps: 3 });
+  /* a point the guest sees: the diagram is wider than its window, and its first variable is out of view, where a
+     pointer that leaves the window is told as gone and the host rightly shows none */
+  const [plane, room] = await Promise.all([
+    ana.locator('#doc .km-loops').boundingBox(),
+    ana.locator('#doc .surf').boundingBox(),
+  ]);
+  const left = Math.max(plane.x, room.x);
+  const top = Math.max(plane.y, room.y);
+  const right = Math.min(plane.x + plane.width, room.x + room.width);
+  const bottom = Math.min(plane.y + plane.height, room.y + room.height);
+  await ana.mouse.move((left + right) / 2 - 40, (top + bottom) / 2 - 40);
+  await ana.mouse.move((left + right) / 2, (top + bottom) / 2, { steps: 3 });
   await until(
     async () => (await host.locator('#co-others .co-pointer').count()) === 1,
     "the host does not see the guest's pointer",

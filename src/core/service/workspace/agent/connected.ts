@@ -52,6 +52,8 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
 
   return {
     seed: given?.seed ? project => given.seed!(project) : undefined,
+    /* only the showcase's example agent answers a question again: an agent a person set may change things */
+    resumes: !!workspace.inBrowser && given?.resumes === true,
     forget: conversationId => {
       acp?.forget(conversationId);
       given?.forget?.(conversationId);
