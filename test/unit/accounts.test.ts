@@ -5,8 +5,8 @@ import { mkdtemp, readdir, readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Accounts, StartCode, type Clock } from '../../src/service/workspace/accounts';
-import { foldersOf, readKept, writeKept } from '../../src/service/workspace/system';
+import { Accounts, StartCode, type Clock } from '../../src/core/service/workspace/accounts';
+import { foldersOf, readKept, writeKept } from '../../src/core/service/workspace/system';
 import { refused } from './support';
 
 const folder = (): Promise<string> => mkdtemp(join(tmpdir(), 'adp-accounts-'));

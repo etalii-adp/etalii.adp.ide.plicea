@@ -1,57 +1,15 @@
 /* The stores, as a page uses them: what they read, that a command shows in the views a page already holds, and that a
    second page hears of it. */
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import * as fs from 'node:fs';
-import { after, test } from 'node:test';
-import {
-  Storage,
-  PUSH_ACTION,
-  REJECTED,
-  type Item,
-  type KnowledgeTableDocument,
-  type PageDocument,
-  type ProjectStorage,
-  type SchemaDocument,
-  type ScribblesDocument,
-  type ScribblesStroke,
-  type Writable,
-} from '../../src/storage';
-import type { Commit } from '../../src/storage/views';
-import { readScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
-import { readTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
-import { sectionIdOf } from '../../src/tools/adp/web-page/tools-document';
-import { exampleServer, named, opened, refused, soon } from './support';
-
-const SCHEMA_FILE = 'atlas-platform/schemas/source-schemas/meter-reading.schema.json';
-type Server = Awaited<ReturnType<typeof exampleServer>>;
-/* a service of its own for a test, as a change of one is not another's */
-const servers: Server[] = [];
-async function fresh(start: 'examples' | 'nothing' = 'examples'): Promise<Server> {
-  const server = await exampleServer(start);
-  servers.push(server);
-  return server;
-}
-after(async () => {
-  for (const server of servers) await server.close();
-});
-/* what the program tells by itself, of git and of what it validates, arrives a moment after the call that caused it */
-async function until(holds: () => boolean, what: string): Promise<void> {
-  for (let tries = 0; tries < 400 && !holds(); tries++) await soon();
-  assert.ok(holds(), what);
-}
-/* a page of a service: its storage, the project that opens, and how often it was told of a change it did not make */
-async function page(
-  given?: Server,
-): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; server: Server }> {
-  const server = given ?? (await fresh());
-  const { storage, told } = await server.storage('icons');
-  const project = await opened(storage, storage.projects.lastOpenedId);
-  /* what git says of the project is read once it is open */
-  await until(() => project.git.commits.length > 0 && project.git.refs.length > 0, 'git said nothing of the project');
-  return { storage, project, told, server };
-}
+import { test } from 'node:test';
+import { PUSH_ACTION, REJECTED } from '../../src/core/storage';
+import type { Commit } from '../../src/core/storage/views';
+import { named, opened, refused, soon } from './support';
+import { fresh, NOTES, page, until, withNotes } from '../support/stores';
+import type { TestNoteDocument } from '../support/tools/test-note/tools-document';
 
 test('a project opens with its hierarchy, and every store says something about its items', async () => {
   const { storage, project } = await page();
@@ -110,216 +68,54 @@ test('adding and renaming show in the views, and a name that is taken is refused
 });
 
 test('a document arrives after it was asked for, and what is written of it is taken back', async () => {
-  const { project } = await page();
-  const schema = named(project, 'Meter reading');
+  const { project } = await page(await withNotes());
+  const notes = named(project, 'Readings');
   let arrived = 0;
   project.content.onArrive(() => {
     arrived++;
   });
-  assert.equal(project.content.doc<SchemaDocument>(schema), undefined);
+  assert.equal(project.content.doc<TestNoteDocument>(notes), undefined);
   await until(() => arrived === 1, 'the document did not arrive');
-  const read = project.content.doc<SchemaDocument>(schema)!;
-  assert.ok(read.fields.length > 3);
-  const doc = structuredClone(read) as SchemaDocument;
-  doc.fields[0][0] = 'meterNumber';
-  await project.content.write(schema, doc);
-  assert.equal(project.content.doc<SchemaDocument>(schema)!.fields[0][0], 'meterNumber');
-  await until(() => schema.vcs === 'M', 'the schema does not show as changed');
+  const read = project.content.doc<TestNoteDocument>(notes)!;
+  assert.ok(read.objects.length > 3);
+  const doc = structuredClone(read) as TestNoteDocument;
+  doc.objects[0] = { id: 'n0', text: 'meterNumber' };
+  await project.content.write(notes, doc);
+  assert.equal(project.content.doc<TestNoteDocument>(notes)!.objects[0].text, 'meterNumber');
+  await until(() => notes.vcs === 'M', 'the note does not show as changed');
   await project.history.undo();
   await until(
-    () => project.content.doc<SchemaDocument>(schema)?.fields[0][0] === read.fields[0][0],
+    () => project.content.doc<TestNoteDocument>(notes)?.objects[0].text === read.objects[0].text,
     'what was written was not taken back',
   );
 });
 
-test('a knowledge table is kept as the text of its own .adp: its tool is handed the table, and what it writes, a rename and an icon are lines of that text', async () => {
-  const { storage } = await page();
-  const made = await storage.projects.create({
-    name: 'Charging',
-    sizeId: '',
-    optionIds: [],
-    recipeIds: [],
-    exampleId: 'knowledge',
-  });
-  const project = await opened(storage, made.id);
-  const risks = named(project, 'Risks');
-  project.content.doc(risks);
-  await until(() => project.content.doc(risks) !== undefined, 'the table did not arrive');
-  /* the tool is handed the table, and nothing of what identifies it */
-  const table = project.content.doc<KnowledgeTableDocument>(risks)!;
-  assert.deepEqual(Object.keys(table).sort(), ['properties', 'rows', 'views']);
-  assert.ok(table.rows.length > 3 && table.views.length === 3);
-  /* its stored form is the text of its file, which says what it is first */
-  const text = project.content.text(risks)!;
-  assert.ok(
-    text.startsWith(`id: ${risks.id}\nname: "Risks"\nkind: adp/knowledge-designer@0.0.1\nproperties:\n`),
-    text.slice(0, 120),
-  );
-  const read = readTable(text);
-  assert.ok('table' in read, 'error' in read ? read.error : '');
-  assert.deepEqual(read.table, table);
-  /* and its level names that file by the id of the table, and says nothing else of it */
-  const level = async (): Promise<string> =>
-    (await project.content.again(risks.parent!, { owner: risks.parent!, path: '.adp' })).text;
-  assert.ok((await level()).includes(`\n  - { id: ${risks.id}, file: risks.adp }\n`), await level());
-
-  /* what the tool writes is the line of what it changed */
-  const changed = structuredClone(table) as Writable<KnowledgeTableDocument>;
-  changed.rows.push({ id: 'new-row', cells: [{ property: 'name', text: 'A new risk' }] });
-  await project.content.write(risks, changed);
-  assert.equal(
-    project.content.text(risks),
-    text + '  - { id: new-row, cells: [{ property: name, text: "A new risk" }] }\n',
-  );
-  assert.deepEqual(project.content.doc(risks), changed);
-
-  /* a rename and an icon are said in the file of the table, and what it holds stays */
-  const written = project.content.text(risks)!;
-  await project.solution.rename(risks, 'Open risks');
-  await project.solution.setIcon(risks, 'shield');
-  await project.solution.setColour(risks, 'red');
-  const now = (await project.content.again(risks)).text;
-  assert.ok(
-    now.startsWith(
-      `id: ${risks.id}\nname: "Open risks"\nkind: adp/knowledge-designer@0.0.1\nicon: shield\ncolour: red\nproperties:\n`,
-    ),
-    now.slice(0, 140),
-  );
-  assert.equal(risks.colour, 'red');
-  await assert.rejects(project.solution.setColour(risks, 'pink'), /An icon cannot be pink\./);
-  await project.solution.setColour(risks, '');
-  assert.equal(risks.colour, undefined);
-  assert.equal(now.split('\n').slice(5).join('\n'), written.split('\n').slice(3).join('\n'));
-  assert.doesNotMatch(await level(), /name: "Open risks"|icon: shield/);
-  /* a table the tool writes after that still says the name and the icon the element has */
-  project.content.doc(risks);
-  await until(() => project.content.doc(risks) !== undefined, 'the table did not arrive');
-  changed.rows.pop();
-  await project.content.write(risks, changed);
-  assert.equal(
-    (await project.content.again(risks)).text.split('\n').slice(0, 4).join('\n'),
-    now.split('\n').slice(0, 4).join('\n'),
-  );
-  assert.deepEqual(project.content.doc(risks), changed);
-});
-
-test('a Scribbles document is kept as the text of its own .adp: one file and one line of its level, and a stroke, a rename, an icon, a move and a delete are that file and that line', async () => {
-  const { storage } = await page();
-  const made = await storage.projects.create({
-    name: 'Charging',
-    sizeId: '',
-    optionIds: [],
-    recipeIds: [],
-    exampleId: 'knowledge',
-  });
-  const project = await opened(storage, made.id);
-  const explore = named(project, 'Explore');
-  const level = async (of: Item = explore): Promise<string> =>
-    (await project.content.again(of, { owner: of, path: '.adp' })).text;
-  const before = await level();
-
-  /* a new document is its identity lines and no objects, and one line of its level that names its file by its id */
-  const { item: sketch } = await project.solution.add(explore, 'scribbles');
-  assert.equal(sketch.kind, 'scribbles');
-  await project.solution.rename(sketch, 'Load curve');
-  const head = `id: ${sketch.id}\nname: "Load curve"\nkind: adp/knowledge-scribbles@0.0.1\n`;
-  assert.equal((await project.content.again(sketch)).text, head);
-  assert.equal(
-    await level(),
-    before.replace('\ncanvas:\n', `\n  - { id: ${sketch.id}, file: load-curve.adp }\ncanvas:\n`),
-    'one line more, the last of its children',
-  );
-  /* the tool is handed the drawing, and nothing of what identifies it */
-  project.content.doc(sketch);
-  await until(() => project.content.doc(sketch) !== undefined, 'the drawing did not arrive');
-  assert.deepEqual(project.content.doc<ScribblesDocument>(sketch), { objects: [] });
-
-  /* what the tool writes is one line an object, after the lines that say what the document is */
-  const stroke: ScribblesStroke = {
-    id: 'a000000001',
-    type: 'stroke',
-    order: 1,
-    x: 10,
-    y: 20,
-    width: 30,
-    height: 0,
-    pen: 'marker',
-    colour: 'teal',
-    points: [0, 0, 30, 0],
-  };
-  await project.content.write(sketch, { objects: [stroke] });
-  const drawn = `${head}objects:\n  - { id: a000000001, type: stroke, order: 1, x: 10, y: 20, width: 30, height: 0, pen: marker, colour: teal, points: [0, 0, 30, 0] }\n`;
-  assert.equal(project.content.text(sketch), drawn);
-  assert.deepEqual(project.content.doc(sketch), { objects: [stroke] });
-  const again: ScribblesStroke = { ...stroke, id: 'a000000002', order: 2, y: 40 };
-  await project.content.write(sketch, { objects: [stroke, again] });
-  assert.equal(
-    project.content.text(sketch),
-    `${drawn}  - { id: a000000002, type: stroke, order: 2, x: 10, y: 40, width: 30, height: 0, pen: marker, colour: teal, points: [0, 0, 30, 0] }\n`,
-  );
-  await project.history.undo();
-  assert.equal((await project.content.again(sketch)).text, drawn, 'Undo takes the line of the second stroke back');
-
-  /* an icon and a colour are lines of the document's file; its level says neither */
-  await project.solution.setIcon(sketch, 'trend');
-  await project.solution.setColour(sketch, 'green');
-  const now = (await project.content.again(sketch)).text;
-  assert.equal(now, drawn.replace('objects:', 'icon: trend\ncolour: green\nobjects:'));
-  assert.doesNotMatch(await level(), /Load curve|trend|green/);
-  const read = readScribbles(now);
-  assert.ok('drawing' in read, 'error' in read ? read.error : '');
-  assert.deepEqual(read.identity, {
-    header: [],
-    id: sketch.id,
-    name: 'Load curve',
-    kind: 'adp/knowledge-scribbles@0.0.1',
-    icon: 'trend',
-    colour: 'green',
-  });
-
-  /* moved into a group of its level, its file and its entry are there; deleted, both are gone, and Undo has them back */
-  const { item: group } = await project.solution.add(explore, 'group');
-  await project.solution.rename(group, 'Sketches');
-  await project.solution.move(sketch, group);
-  assert.equal(sketch.parent, group);
-  assert.doesNotMatch(await level(), /load-curve\.adp/);
-  assert.ok((await level(group)).includes(`  - { id: ${sketch.id}, file: load-curve.adp }\n`), await level(group));
-  assert.equal((await project.content.again(sketch)).text, now);
-  await project.solution.remove(sketch);
-  assert.doesNotMatch(await level(group), /load-curve\.adp/);
-  assert.ok(!group.children?.includes(sketch));
-  await project.history.undo();
-  assert.ok((await level(group)).includes(`  - { id: ${sketch.id}, file: load-curve.adp }\n`));
-  await until(() => [...project.solution.all()].some(item => item.name === 'Load curve'), 'the drawing is not back');
-  assert.equal((await project.content.again(named(project, 'Load curve'))).text, now);
-});
-
 test('a second page hears of a change once, and a write on what is no longer there is refused and read again', async () => {
-  const one = await page();
+  const one = await page(await withNotes());
   const two = await page(one.server);
-  const schema = named(one.project, 'Meter reading');
-  const theirs = named(two.project, 'Meter reading');
-  one.project.content.doc(schema);
+  const notes = named(one.project, 'Readings');
+  const theirs = named(two.project, 'Readings');
+  one.project.content.doc(notes);
   two.project.content.doc(theirs);
   /* both are read from the service, which takes as long as it takes */
   await until(
-    () => !!one.project.content.doc(schema) && !!two.project.content.doc(theirs),
-    'the schema was not read on both pages',
+    () => !!one.project.content.doc(notes) && !!two.project.content.doc(theirs),
+    'the note was not read on both pages',
   );
-  const doc = structuredClone(one.project.content.doc<SchemaDocument>(schema)) as SchemaDocument;
-  doc.fields[0][0] = 'meterNumber';
-  await one.project.content.write(schema, doc);
+  const doc = structuredClone(one.project.content.doc<TestNoteDocument>(notes)) as TestNoteDocument;
+  doc.objects[0] = { id: 'n0', text: 'meterNumber' };
+  await one.project.content.write(notes, doc);
   /* the second page is told of the change, and both of what git says of it then */
   await until(
-    () => two.project.content.doc<SchemaDocument>(theirs)?.fields[0][0] === 'meterNumber',
+    () => two.project.content.doc<TestNoteDocument>(theirs)?.objects[0].text === 'meterNumber',
     'the second page did not hear of the change',
   );
-  await until(() => theirs.vcs === 'M', 'the schema does not show as changed in the second page');
+  await until(() => theirs.vcs === 'M', 'the note does not show as changed in the second page');
   assert.ok(two.told() >= 1);
 
   /* the second page writes from what it read before a third change it has not heard of yet */
-  const stale = structuredClone(two.project.content.doc<SchemaDocument>(theirs)) as SchemaDocument;
-  const file = join(one.server.repository, 'examples', SCHEMA_FILE);
+  const stale = structuredClone(two.project.content.doc<TestNoteDocument>(theirs)) as TestNoteDocument;
+  const file = join(one.server.repository, 'examples', NOTES);
   await writeFile(file, (await readFile(file, 'utf8')).replace('meterNumber', 'meterId'));
   assert.equal((await refused(two.project.content.write(theirs, stale))).code, 'conflict');
   await until(() => two.project.content.doc(theirs) !== undefined, 'it is not read again');
@@ -665,149 +461,4 @@ test('in a storage that holds nothing yet a project is made to work in', async (
   assert.equal(project.content.doc(doc.item), '# New Markdown document\n\nStart writing here.\n');
   await project.content.write(doc.item, 'First words\n');
   assert.equal(project.content.doc(doc.item), 'First words\n');
-});
-
-test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
-  const { storage, project } = await page();
-  const component = named(project, 'Live outage map');
-  assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
-  /* it is a project of its own in a folder of the repository the project is in, linked in at a branch */
-  assert.ok(
-    component.link!.repo === '.' &&
-      component.link!.root === 'examples/components/outage-map' &&
-      component.link!.ref === 'develop' &&
-      component.link!.refs.includes('develop') &&
-      component.link!.refs.includes('v0.8.0'),
-  );
-  assert.ok(
-    named(project, 'Components').accepts!.includes(component.kind) && component.accepts!.includes('typescript'),
-    'a TypeScript component cannot be added where this one is, or takes no TypeScript files',
-  );
-  /* what it is made of: items for its source files, with the files beside them that a package has */
-  const below = (x: Item): Item[] => [x, ...(x.children ?? []).flatMap(below)];
-  const parts = below(component);
-  const sources = parts.filter(x => x.kind === 'typescript');
-  assert.ok(
-    sources.some(x => x.file!.endsWith('.ts')) &&
-      sources.some(x => x.file!.endsWith('.tsx')) &&
-      sources.some(x => x.file!.endsWith('.test.tsx')),
-    'the component has no .ts, .tsx or test file',
-  );
-  assert.ok(
-    ['package.json', 'tsconfig.json', 'README.md'].every(f => component.files!.includes(f)) &&
-      parts.some(x => x.files?.some(f => f.endsWith('.css'))),
-    'the component has no package, TypeScript settings, readme or style sheet',
-  );
-  for (const x of sources) project.content.text(x);
-  const files = parts.flatMap(x => [...(x.files ?? []), ...(x.ignoredFiles ?? [])].map((f): [Item, string] => [x, f]));
-  for (const [x, f] of files) project.content.file(x, f);
-  await soon(400);
-  for (const x of sources)
-    assert.ok(
-      project.content.text(x)!.length > 100 && /\b(import|export)\b/.test(project.content.text(x)!),
-      `${x.file} has no TypeScript in it`,
-    );
-  for (const [x, f] of files)
-    assert.ok(!project.content.file(x, f)!.text!.includes('Stored form of'), `${f} has no text of its own`);
-  /* the page that shows it: its section is the component, by its id, and the components a page can use have it */
-  const shows = named(project, 'Outage map');
-  const home = named(project, 'Home');
-  project.content.doc(shows);
-  project.content.doc(home);
-  await soon(400);
-  const doc = project.content.doc<PageDocument>(shows)!;
-  const own = doc.sections.filter(s => s.component);
-  assert.deepEqual(
-    own.map(s => [s.name, s.component, s.type]),
-    [['Live outage map', component.id, 'map']],
-  );
-  assert.ok(doc.components.includes('Live outage map') && doc.components.includes('Header'));
-  assert.ok(
-    project.content.doc<PageDocument>(home)!.sections.every(s => !s.component),
-    'a page that does not show the component says it does',
-  );
-});
-
-/* the three files of a web page as the storage shows them, each to the line end a file ends in */
-const PAGE_FILES = ['.adp', 'page.html', 'page.css'];
-async function filesOfPage(project: ProjectStorage, item: Item): Promise<Record<string, string>> {
-  await until(
-    () => PAGE_FILES.every(file => project.content.file(item, file) !== undefined),
-    'a file of the page did not arrive',
-  );
-  /* the settings of a folder are given with their line end, and any other file without */
-  const whole = (text: string): string => (text.endsWith('\n') ? text : text + '\n');
-  return Object.fromEntries(PAGE_FILES.map(file => [file, whole(project.content.file(item, file)!.text ?? '')]));
-}
-const changedOf = (project: ProjectStorage, item: Item): string[] =>
-  project.git.changes.filter(change => change.item === item).flatMap(change => change.files.map(file => file.file));
-
-test('a web page shows as its three files, written from its document, and a change of it is one write, one step of Undo and the lines that changed', async () => {
-  const { project } = await page();
-  const home = named(project, 'Home');
-  const kept = (file: string): string => fs.readFileSync(`examples/atlas-platform/portal/pages/home/${file}`, 'utf8');
-  const start = await filesOfPage(project, home);
-  for (const file of PAGE_FILES) assert.equal(start[file], kept(file), file);
-  assert.deepEqual(changedOf(project, home), []);
-
-  /* a section is added, as the Toolbox adds one: second, with an id made of its name */
-  project.content.doc(home);
-  await soon(400);
-  const doc = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
-  const id = sectionIdOf('Card grid', doc);
-  assert.equal(id, 'card-grid');
-  const element = `<section id="${id}"><div>Card grid</div></section>`;
-  doc.sections.splice(1, 0, {
-    id,
-    type: 'drop',
-    name: 'Card grid',
-    html: element,
-    binding: 'Static',
-    refresh: 'On load',
-  });
-  await project.content.write(home, doc);
-  assert.equal(project.history.undoLabel, 'Edit Home');
-
-  const lines = (text: string): string[] => text.split('\n');
-  const now = await filesOfPage(project, home);
-  /* page.html has one line more, the element of the section, after the first section */
-  const at = lines(start['page.html']).findIndex(line => line.startsWith('<section ')) + 1;
-  assert.deepEqual(lines(now['page.html']), lines(start['page.html']).toSpliced(at, 0, element));
-  /* its .adp has one line more, the line of the section, at the same place among the lines */
-  const first = lines(start['.adp']).indexOf('sections:') + 2;
-  assert.deepEqual(
-    lines(now['.adp']),
-    lines(start['.adp']).toSpliced(
-      first,
-      0,
-      '  - { id: card-grid, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }',
-    ),
-  );
-  assert.equal(now['page.css'], start['page.css']);
-  /* and those two files are what git shows as changed, each with the line that was added */
-  await until(() => changedOf(project, home).length === 2, 'two files of the page do not show as changed');
-  assert.deepEqual(changedOf(project, home).sort(), ['.adp', 'page.html']);
-  const shown = await project.git.diff({ item: home, file: 'page.html' });
-  assert.equal(shown.before, start['page.html']);
-  assert.equal(shown.after, now['page.html']);
-
-  /* a second section of that name has another id, and a change of what a section is bound to is a change of the .adp
-     alone */
-  const again = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
-  assert.equal(sectionIdOf('Card grid', again), 'card-grid-2');
-  await project.history.undo();
-  await until(() => changedOf(project, home).length === 0, 'the page still shows as changed');
-  assert.deepEqual(await filesOfPage(project, home), start);
-  await until(
-    () => project.content.doc<PageDocument>(home)?.sections.length === doc.sections.length - 1,
-    'the document of the page was not read again',
-  );
-  const bound = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
-  bound.sections[0].refresh = 'Every 60 s';
-  await project.content.write(home, bound);
-  await until(() => changedOf(project, home).length === 1, 'one file of the page does not show as changed');
-  assert.deepEqual(changedOf(project, home), ['.adp']);
-  const after = await filesOfPage(project, home);
-  assert.equal(after['page.html'], start['page.html']);
-  assert.notEqual(after['.adp'], start['.adp']);
 });

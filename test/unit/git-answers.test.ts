@@ -8,10 +8,10 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { browserGit, NOT_HERE, SENDS_NOTHING } from '../../src/git/browser';
-import { programGit } from '../../src/git/program/answers';
-import { GitRefused, type GitRow } from '../../src/git/program/run';
-import type { Git } from '../../src/git/port';
+import { browserGit, NOT_HERE, SENDS_NOTHING } from '../../src/core/git/browser';
+import { programGit } from '../../src/core/git/program/answers';
+import { GitRefused, type GitRow } from '../../src/core/git/program/run';
+import type { Git } from '../../src/core/git/port';
 import { gitExample, type GitExample } from './git-example';
 import { utcOfGit } from './git-utc';
 
@@ -178,7 +178,7 @@ test('what is ignored is said of each path asked', async () => {
 });
 
 test("the browser's version passes what the program asks of one", async () => {
-  const { tooOld } = await import('../../src/git/program/run');
+  const { tooOld } = await import('../../src/core/git/program/run');
   assert.equal(tooOld(await browser.version(example.repo)), '');
 });
 

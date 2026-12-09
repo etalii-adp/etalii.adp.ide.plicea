@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { readFile, rename, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { ChangeState, Git, Operation } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { ChangeState, Git, Operation } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
 import { write } from './on-disk';
 import { refused } from './support';
 

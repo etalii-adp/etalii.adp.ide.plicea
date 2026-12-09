@@ -1,4 +1,4 @@
-/* Bundles the unit tests and runs them with Node's own test runner: node test/unit/run.mjs [name] [--fast | --slow].
+/* Bundles the unit tests and runs them with Node's own test runner: node test/unit/run.mjs [name] [--fast | --slow] [--shared].
 
    The tests are in two sets. The slow set is the files that start git, mostly hundreds of times each, through the
    program and in a terminal: they say so with a line `// tag: real git` before their imports. The fast set is every
@@ -26,20 +26,24 @@ const given = process.argv.slice(2);
 const only = given.find(arg => !arg.startsWith('--'));
 const set = given.includes('--fast') ? 'fast' : given.includes('--slow') ? 'slow' : 'both';
 const browserGit = given.includes('--browser-git');
+/* --shared runs the tests of what is no one tool's (test/unit/) and not those of the tools' folders */
+const shared = given.includes('--shared');
 const out = 'test/out/unit';
-/* where the tests are: test/unit/, and the tests/ folder of each tool (src/tools/<set>/<tool>/tests/), which holds the
+/* where the tests are: test/unit/, and the tests/ folder of each tool (src/core/tools/<set>/<tool>/tests/), which holds the
    tests of that tool alone and goes with it when the tool is taken away. A test is named by its file, in whichever
    folder it is, so no two have one name. */
-const SETS = 'src/tools';
+const SETS = 'src/core/tools';
 const folders = [
   'test/unit',
-  ...readdirSync(SETS, { withFileTypes: true })
-    .filter(set => set.isDirectory())
-    .flatMap(set =>
-      readdirSync(`${SETS}/${set.name}`, { withFileTypes: true })
-        .filter(tool => tool.isDirectory() && existsSync(`${SETS}/${set.name}/${tool.name}/tests`))
-        .map(tool => `${SETS}/${set.name}/${tool.name}/tests`),
-    ),
+  ...(shared
+    ? []
+    : readdirSync(SETS, { withFileTypes: true })
+        .filter(set => set.isDirectory())
+        .flatMap(set =>
+          readdirSync(`${SETS}/${set.name}`, { withFileTypes: true })
+            .filter(tool => tool.isDirectory() && existsSync(`${SETS}/${set.name}/${tool.name}/tests`))
+            .map(tool => `${SETS}/${set.name}/${tool.name}/tests`),
+        )),
 ];
 const slow = file => /^\/\/ tag: real git$/m.test(readFileSync(file, 'utf8'));
 const tests = folders
@@ -68,7 +72,7 @@ await build({
   sourcemap: 'inline',
   logLevel: 'warning',
   outExtension: { '.js': '.mjs' },
-  ...(browserGit ? { inject: ['test/unit/browser-runner.ts'] } : {}),
+  inject: ['test/unit/tools-given.ts', ...(browserGit ? ['test/unit/browser-runner.ts'] : [])],
 });
 const run = spawn(
   process.execPath,

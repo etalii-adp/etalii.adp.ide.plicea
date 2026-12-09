@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Storage, type Item, type Writable } from '../../src/storage';
+import { Storage, type Item, type Writable } from '../../src/core/storage';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { soon } from './support';
 

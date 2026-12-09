@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readdir, readFile, readlink, rename, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Roots } from '../../src/service/workspace/paths';
-import { renameSoon, renaming } from '../../src/service/workspace/rename';
-import { versionOf } from '../../src/service/workspace/text';
-import { Changes, Stopped, type Step } from '../../src/service/workspace/write';
+import { Roots } from '../../src/core/service/workspace/paths';
+import { renameSoon, renaming } from '../../src/core/service/workspace/rename';
+import { versionOf } from '../../src/core/service/workspace/text';
+import { Changes, Stopped, type Step } from '../../src/core/service/workspace/write';
 import { tempFolder, write } from './on-disk';
-import { Refused } from '../../src/storage/backend';
+import { Refused } from '../../src/core/storage/backend';
 import { refused } from './support';
 
 const bytes = (text: string): Uint8Array => Buffer.from(text, 'utf8');

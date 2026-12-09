@@ -1,5 +1,5 @@
 /* The open-source software Plicea is made of (open-source.mjs), and what the About dialog says of where it runs
-   (src/client/common/ide/runtime.ts). */
+   (src/core/client/common/ide/runtime.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -12,14 +12,14 @@ import {
   websiteOf,
   // @ts-expect-error the list is a script of the build, without types of its own
 } from '../../open-source.mjs';
-import { dayOf, runtimeOf } from '../../src/client/common/ide/runtime';
+import { dayOf, runtimeOf } from '../../src/core/client/common/ide/runtime';
 
 test('a bundled file belongs to the innermost package it is in, and a file of Plicea to none', () => {
   assert.equal(packageFolderOf('node_modules/preact/dist/preact.module.js'), 'node_modules/preact');
   assert.equal(packageFolderOf('node_modules/@noble/hashes/esm/sha2.js'), 'node_modules/@noble/hashes');
   assert.equal(packageFolderOf('node_modules/a/node_modules/@b/c/index.js'), 'node_modules/a/node_modules/@b/c');
   assert.equal(packageFolderOf('C:\\git\\node_modules\\yaml\\dist\\index.js'), 'C:/git/node_modules/yaml');
-  assert.equal(packageFolderOf('src/client/ide/main.ts'), null);
+  assert.equal(packageFolderOf('src/core/client/ide/main.ts'), null);
 });
 
 test('only what is in an output that is kept counts, and a module shaken out of every output does not', () => {

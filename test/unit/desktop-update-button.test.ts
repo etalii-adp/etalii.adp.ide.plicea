@@ -1,11 +1,11 @@
 /* A newer version of the desktop app shows as a button outlined in the accent colour beside the settings button, as a
    JetBrains IDE shows its own (Peter, 2026-12-08), whose menu fetches the new version, opens what is new in it, holds
-   the options and puts it off (src/client/common/ide/app-updates.ts). */
+   the options and puts it off (src/core/client/common/ide/app-updates.ts). */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import type { MenuEntry, MenuItem } from '../../src/client/common/popups';
-import type { UpdateState } from '../../src/client/common/ide/app';
-import { updateLabel, updateMenu } from '../../src/client/common/ide/app-update-menu';
+import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
+import type { UpdateState } from '../../src/core/client/common/ide/app';
+import { updateLabel, updateMenu } from '../../src/core/client/common/ide/app-update-menu';
 
 const holder = globalThis as unknown as { window?: { pliceaApp?: unknown } };
 const ran: string[] = [];

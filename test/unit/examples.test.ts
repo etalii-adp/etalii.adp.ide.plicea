@@ -4,7 +4,7 @@
    its own is real-create.test.ts's, and that the worker's file system keeps one is worker-examples.test.ts's. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { Storage, type Item, type ProjectStorage } from '../../src/storage';
+import { Storage, type Item, type ProjectStorage } from '../../src/core/storage';
 import { exampleServer, opened, refused, soon } from './support';
 
 type Json = Record<string, any>;

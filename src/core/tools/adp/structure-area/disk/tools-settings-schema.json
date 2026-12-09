@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/structure-area/tools-settings-schema.json",
+  "title": "Area",
+  "description": "The settings of an area, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/structure-area@0.0.1"
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "$ref": "../tools-settings-common-schema.json#/$defs/tool"
+      },
+      "description": "The tools a level of it accepts, by their types without a version: what a person chose, starting from the defaults of its kind."
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

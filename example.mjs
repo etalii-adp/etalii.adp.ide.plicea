@@ -1,4 +1,5 @@
-/* Writes what the pages and the worker carry of the YAML files beside the examples (src/service/backends/_example/):
+/* Writes what the pages and the worker carry of the YAML files beside the examples (examples/source/), into
+   src/core/service/example/gen/:
    the hosting services the wizard offers, the projects the examples' workspace lists, what the example environment
    and agent say, and the first window: node example.mjs. And makes the example archive for the build. It writes
    nothing into examples/. */
@@ -11,7 +12,9 @@ import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { ownFiles } from './own-files.mjs';
 
-const dir = 'src/service/backends/_example/';
+/* what is said around the examples, and where what is carried of it is written */
+const dir = 'examples/source/';
+const written = 'src/core/service/example/gen/';
 const examples = 'examples';
 
 /* every YAML file of a folder, by its name without the ending */
@@ -31,7 +34,7 @@ async function folderData(folder) {
   return data;
 }
 
-/* The example archive (etalii.adp spec 109, src/service/examples-archive.ts): the examples as a git repository with
+/* The example archive (etalii.adp spec 109, src/core/service/examples-archive.ts): the examples as a git repository with
    its remote beside it, as examples/history.yaml says their history, in one file a worker writes into its file
    system. It is made in a folder of its own on this computer, which is taken away again; names, addresses and times
    are the history's, so the same files give the same bytes. */
@@ -39,8 +42,8 @@ export async function examplesArchive() {
   const outfile = join('node_modules', '.cache', 'adp-hosted', `examples-archive-${process.pid}.mjs`);
   await build({
     stdin: {
-      contents: `export { pack } from './src/service/examples-archive';
-export { makeExamples, readHistory, REPOSITORY, REMOTES } from './src/service/examples-history';`,
+      contents: `export { pack } from './src/core/service/examples-archive';
+export { makeExamples, readHistory, REPOSITORY, REMOTES } from './src/core/service/examples-history';`,
       resolveDir: '.',
       loader: 'ts',
     },
@@ -85,7 +88,7 @@ export async function exampleNamed() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = await exampleData();
-  const gen = dir + 'gen/';
+  const gen = written;
   await rm(gen, { recursive: true, force: true });
   await mkdir(gen, { recursive: true });
   /* the hosting services are the product's, offered by the wizard of every backend */

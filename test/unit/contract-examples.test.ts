@@ -4,13 +4,13 @@
    the computer. Somebody else is another page of the same service. */
 // tag: real git
 import { fromBinary } from '@bufbuild/protobuf';
-import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import {
   Solution,
   SolutionChangesSchema,
   type SolutionChanges,
-} from '../../src/storage/gen/adp/storage/v1/solution_pb';
+} from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { contentContract } from './contract/content';
 import { solutionContract, type Subject } from './contract/solution';
 import { after } from 'node:test';

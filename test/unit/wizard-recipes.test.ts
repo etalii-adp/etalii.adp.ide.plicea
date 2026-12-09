@@ -1,0 +1,52 @@
+/* What the tools bring to the New Project wizard (etalii.adp spec 110, FR-005): the recipes are made from the
+   disk/tools-wizard.ts of the tools in the build, and what they make is whole. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { AREAS, QUESTIONS, RECIPES } from '../../src/core/service/backends/common/catalogue/wizard';
+import { KINDS } from '../../src/core/tools/adp/tools-kinds';
+import { WIZARD } from '../../src/core/tools/adp/tools-wizard';
+import { GROUP } from '../../src/core/tools/system';
+
+type Element = { kind?: string; accepts?: string[]; children?: Element[] };
+const kinds = new Set<string>([...KINDS.map(kind => kind.name), GROUP]);
+const options = new Set(QUESTIONS.flatMap(question => (question.options ?? []).map(option => option.id!)));
+
+test('every recipe names only kinds of the build and needs only options that are offered', () => {
+  assert.ok(RECIPES.length > 60, 'fewer recipes than there are');
+  const walk = (elements: Element[], of: string): void => {
+    for (const element of elements) {
+      assert.ok(kinds.has(element.kind!), `${of} makes a ${element.kind}, which no tool here is of`);
+      for (const kind of element.accepts ?? []) assert.ok(kinds.has(kind), `${of} takes ${kind}`);
+      walk(element.children ?? [], of);
+    }
+  };
+  for (const recipe of RECIPES) {
+    walk((recipe.elements ?? []) as Element[], `the recipe ${recipe.id}`);
+    for (const need of recipe.needs ?? [])
+      assert.ok(options.has(need), `${recipe.id} needs ${need}, which is not offered`);
+    assert.ok(
+      AREAS.some(area => area.name === recipe.area),
+      `${recipe.id} goes in ${recipe.area}, no area`,
+    );
+  }
+  assert.equal(new Set(RECIPES.map(recipe => recipe.id)).size, RECIPES.length, 'two recipes have one id');
+});
+
+test('the options and recipes of a technology are brought by the tools, each in its own order', () => {
+  const brought = WIZARD.flatMap(part => part.options ?? []);
+  for (const option of brought)
+    assert.ok(
+      QUESTIONS.find(question => question.id === option.question)?.options?.some(one => one.id === option.id),
+      `${option.id} is brought for ${option.question} and not asked`,
+    );
+  const languages = WIZARD.flatMap(part => part.languages ?? []);
+  assert.deepEqual(
+    QUESTIONS.find(question => question.id === 'language')!.options!.map(option => option.id),
+    [...languages].sort((a, b) => a.at - b.at).map(language => language.id),
+  );
+  for (const language of languages)
+    assert.ok(
+      RECIPES.some(recipe => recipe.id === `console-${language.id}`),
+      `${language.id} has no console recipe`,
+    );
+});

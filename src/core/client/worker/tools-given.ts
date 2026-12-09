@@ -1,0 +1,9 @@
+/* The tool sets the worker of the showcase is made with (etalii.adp spec 110, FR-020, src/core/tools/set.ts): those of the
+   program, the readers of folders included, since the worker runs the program's own service with Node's modules
+   replaced by shims. main.ts imports this first. */
+import { provideTools } from '../../tools/set';
+import { SET as ADP } from '../../tools/adp/service/tools-set';
+import { SET as ADMIN } from '../../tools/admin/service/tools-set';
+import { READERS } from '../../tools/adp/tools-html';
+
+provideTools({ user: ADP, admin: ADMIN, readers: READERS });

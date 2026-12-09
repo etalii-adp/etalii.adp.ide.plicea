@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/structure-group/tools-settings-schema.json",
+  "title": "Group",
+  "description": "The settings of a group, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/structure-group@0.0.1"
+    },
+    "accepts": {
+      "description": "A group takes what the level it is in takes. It never takes a solution, an area, an entity type or a view or a query of a knowledge graph, and a file is in its folder without being taken.",
+      "type": "array",
+      "items": {
+        "$ref": "../tools-settings-common-schema.json#/$defs/tool"
+      }
+    },
+    "link": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/link"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

@@ -3,8 +3,13 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fromBinary } from '@bufbuild/protobuf';
-import { ChangeState, Git, GitSnapshotSchema, type GitSnapshot } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import {
+  ChangeState,
+  Git,
+  GitSnapshotSchema,
+  type GitSnapshot,
+} from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program, SILENT, type Page } from './program';
 import { hierarchy, wait } from './support';

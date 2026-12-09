@@ -5,10 +5,10 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Refused } from '../../src/storage/backend';
-import { newShortGuid } from '../../src/storage/ids';
-import { ADMIN_NAME, folderFor, SetUp } from '../../src/service/workspace/admin/setup';
-import type { Folders } from '../../src/service/workspace/system';
+import { Refused } from '../../src/core/storage/backend';
+import { newShortGuid } from '../../src/core/storage/ids';
+import { ADMIN_NAME, folderFor, SetUp } from '../../src/core/service/workspace/admin/setup';
+import type { Folders } from '../../src/core/service/workspace/system';
 import { clock } from './program';
 
 const home = async (): Promise<Folders & { home: string }> => {

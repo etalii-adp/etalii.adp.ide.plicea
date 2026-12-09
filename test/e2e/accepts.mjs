@@ -1,0 +1,105 @@
+/* The accepted tools of a level (etalii.adp spec 110, contracts/accepts-popup.md): node test/e2e/accepts.mjs
+
+   The context menu of a level opens a popup of the kinds a person may add to it; checking one offers it at once in
+   the Explorer's New, Undo takes it back, unchecking a kind the level holds items of says they stay, and the entry is
+   disabled on a level read through a link. It needs dist/ (npm run build). */
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { errorsTo, row } from './page.mjs';
+import { serve } from './serve.mjs';
+
+const site = await serve(resolve('dist'));
+const browser = await chromium.launch();
+let failed = 0;
+const assert = (ok, message) => {
+  if (!ok) throw new Error(message);
+};
+
+async function test(name, body) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const errors = [];
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  try {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await body(page);
+    assert(!errors.length, errors.join('\n'));
+    console.log(`ok - ${name}`);
+  } catch (error) {
+    failed++;
+    console.log(
+      `not ok - ${name}\n  ${String(error?.stack ?? error)
+        .split('\n')
+        .join(' | ')}`,
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+const menuItem = (page, text) =>
+  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
+const ACCEPTED = 'Accepted Tools…';
+const popupOf = async (page, name) => {
+  await row(page, name).click({ button: 'right' });
+  await menuItem(page, ACCEPTED).click();
+  const popup = page.locator('.apick');
+  await popup.waitFor();
+  return popup;
+};
+const box = (popup, label) => popup.locator('.ap-kind', { hasText: new RegExp(`^${label}$`) }).locator('input');
+/* the kinds the Explorer's New of a level offers */
+const offered = async (page, name) => {
+  await row(page, name).click({ button: 'right' });
+  const item = menuItem(page, 'New');
+  await item.hover();
+  const labels = await item.locator('.menu .mi').allInnerTexts();
+  await page.keyboard.press('Escape');
+  return labels;
+};
+
+await test('checking a kind offers it in New at once, and Undo takes it back', async page => {
+  assert(!(await offered(page, 'Ingestion')).includes('Mind map'), 'A mind map is offered before it is accepted');
+  const popup = await popupOf(page, 'Ingestion');
+  await page.locator('#ap-q').fill('mind');
+  assert((await popup.locator('.ap-kind').count()) === 1, 'the filter keeps one kind');
+  await box(popup, 'Mind map').check();
+  await page.waitForFunction(() => document.querySelector('.apick input:checked'));
+  /* no system tool is listed: what holds them is a rule of the system */
+  await page.locator('#ap-q').fill('');
+  for (const system of ['Area', 'Group', 'File', 'Link', 'Solution'])
+    assert(!(await box(popup, system).count()), `${system} is listed`);
+  await page.keyboard.press('Escape');
+  assert((await offered(page, 'Ingestion')).includes('Mind map'), 'A mind map is not offered once it is accepted');
+  await page.locator('#menus button', { hasText: /^Edit$/ }).click();
+  await page.locator('body > .menu > .mi', { hasText: /^Undo/ }).first().click();
+  await page.waitForFunction(() => !document.querySelector('body > .menu'));
+  await page.waitForTimeout(300);
+  assert(!(await offered(page, 'Ingestion')).includes('Mind map'), 'A mind map is still offered after Undo');
+});
+
+await test('unchecking a kind a level holds items of says that they stay', async page => {
+  const popup = await popupOf(page, 'Pipelines');
+  const pipeline = box(popup, 'Data pipeline');
+  assert(await pipeline.isChecked(), 'Pipelines does not accept a data pipeline');
+  await pipeline.uncheck();
+  const note = popup.locator('.ap-note');
+  await note.waitFor();
+  const said = await note.innerText();
+  assert(/^\d+ data pipeline stay here; new ones can no longer be added$/.test(said), `the note says: ${said}`);
+  await page.keyboard.press('Escape');
+  await row(page, 'Meter readings to Bronze').waitFor();
+});
+
+await test('the entry is disabled on a level read through a link', async page => {
+  await row(page, 'Design system').click({ button: 'right' });
+  const entry = menuItem(page, ACCEPTED);
+  assert(/disabled|dis/.test((await entry.getAttribute('class')) ?? ''), 'the entry is not disabled');
+  await page.keyboard.press('Escape');
+});
+
+await browser.close();
+await site.close?.();
+process.exit(failed ? 1 : 0);

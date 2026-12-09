@@ -11,7 +11,7 @@ import {
   hostMessage,
   MAX_MESSAGE_BYTES,
   otherVersion,
-} from '../../src/storage/collaborate/protocol';
+} from '../../src/core/storage/collaborate/protocol';
 
 const CONTRACT = fromEtaliiAdp('specs/102-hosted-scribbles-collaborate/contracts/protocol.md');
 

@@ -1,0 +1,441 @@
+/* Content, as the program answers it (research R8, R9): the text of an item's file and of the files beside the items,
+   each with its version. A file that is not text, or is larger than what is opened, is answered with why it is not
+   opened, and nothing of it is sent. A text is saved over the version it was read as, and changes only what was
+   edited (FR-018, FR-020); a file an error disables is refused in the error's words (FR-025), unless the error is
+   repaired in that file's own text. A file that is read-only on disk is read, and is not written (spec 097,
+   research R10). Several documents are written as one command or not at all (spec 098, research R9). */
+import type { Stats } from 'node:fs';
+import { access, constants, readFile, stat } from 'node:fs/promises';
+import { Refused } from '../../../storage/backend';
+import type { Call } from '../../common/core';
+import { folderOf } from '../../common/project';
+import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../../disk/errors';
+import type { FolderForm } from '../../../tools/disk';
+import { folderReaderOf } from '../../../tools/readers';
+import { insideFormOf } from '../../../tools/service/insides';
+import { readSettings, writeSettings, type Settings } from '../../../disk/settings';
+import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
+import { inSentence, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
+import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { OUTSIDE, partsOf } from '../paths';
+import { type DiskProject } from '../project';
+import { READ_ONLY, readOnly as fromLink, type Node } from '../nodes';
+import * as text from '../text';
+import { PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures';
+import { CONFLICT, type Step } from '../write';
+import { carryOut, inTurn } from './history';
+import type { Opened } from './opened';
+import type { Workspace } from './shared';
+import { nodeOf } from './solution';
+import { SHOWN_FROM_TEXT, SHOWN_WORDS } from './catalogue';
+import { AS_TEXT } from './status';
+
+/* a file as it is answered: its text and its version, or why it is not opened */
+interface Answered {
+  text: string;
+  version: string;
+  notText: string;
+  readOnly: boolean;
+  /* whether its text can be saved: it is text, and no error keeps it from being written as text */
+  editable: boolean;
+  /* why it is not written, of a document that is shown and not changed */
+  notWritten?: string;
+}
+const LEADS_OUT = 'It is a link in the file system that leads out of the project, and is not read.';
+/* why a web page is not written: its tool shows it here, and what changes it is its files as text (spec 099, FR-007) */
+/* what an element kept as the files of its folder says: it is shown, and not changed */
+/* Whether a kind's tool shows here what its text holds and changes nothing. Where the files are examples each kind
+   keeps its own tool (parts.ownTools), but one whose document holds items of its own (an ontology model its entity
+   types): the program reads no item from inside a file, so its tool would show a model without them. */
+const fromText = (workspace: Workspace, kind: Kind): boolean =>
+  SHOWN_FROM_TEXT.has(kind.name) && (!workspace.parts?.ownTools || !!insideFormOf(kind.type));
+const shownWords = (kind: Kind): string => `A ${inSentence(kind.label)} is shown here, and not changed.`;
+
+/* True where a file is read-only on disk: nobody may write it, as after `chmod a-w` and with the read-only mark of
+   Windows, or the system does not let whoever runs the program write it. A save writes a file beside the one that is
+   there and puts it in its place, which would replace such a file all the same; so it is asked first. */
+async function fixed(file: string, about: Stats): Promise<boolean> {
+  if ((about.mode & 0o222) === 0) return true;
+  return access(file, constants.W_OK).then(
+    () => false,
+    () => true,
+  );
+}
+
+const isSettings = (path: string): boolean => {
+  const name = path.split('/').pop();
+  return name === SETTINGS_FILE || name === USER_SETTINGS_FILE;
+};
+/* The error that keeps a file from being written as text. An error that is repaired in a file's own text does not: a
+   conflict is resolved in the file that holds it, what is wrong in a settings file is put right in it, and so is a
+   text its tool cannot read: by whoever opens it as text, and not by the tool, which would write over what it could
+   not read, or over the two sides of a conflict. */
+export const lockedBy = (disk: DiskProject, path: string, byTool = false): DiskError | undefined =>
+  disk
+    .errors()
+    .find(
+      error =>
+        error.paths.includes(path) &&
+        !(error.code === 'conflict' && !byTool) &&
+        !(error.asText && !byTool) &&
+        !(AS_TEXT.has(error.code) && isSettings(path)),
+    );
+
+/* the file at a path from the project's root folder */
+async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
+  /* what the project is closed to is refused, and not answered as a file that cannot be shown */
+  if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+  /* what a link brings is read, and never written */
+  const linked = !!disk.linkAt(path);
+  const readOnly = linked || !!disables(disk.errors(), path);
+  let file: string;
+  try {
+    file = await disk.absolute(path);
+  } catch (error) {
+    /* a path that is written as a path of a project and leads out all the same goes through a link in the file
+       system */
+    if (!(error instanceof Refused) || error.code !== OUTSIDE) throw error;
+    try {
+      partsOf(path);
+    } catch {
+      throw error;
+    }
+    return { text: '', version: '', notText: LEADS_OUT, readOnly: true, editable: false };
+  }
+  const about = await stat(file).catch(() => null);
+  if (!about) throw new Refused('gone', `${path} is no longer there.`);
+  if (about.isDirectory()) throw new Refused('invalid', `${path} is a folder.`);
+  /* a file that is too large is not read to say so */
+  if (text.tooLarge(about.size, path))
+    return { text: '', version: '', notText: text.tooLargeSaid(path), readOnly, editable: false };
+  /* a file that is being written is read once it is filled (filled.ts) */
+  const bytes = await disk.readFilled(file);
+  const read = text.read(bytes, path);
+  const version = text.versionOf(bytes);
+  if ('notText' in read) return { text: '', version, notText: read.notText, readOnly, editable: false };
+  /* a file that is read-only on disk is read like any other, and says that it is not written */
+  const unwritten = await fixed(file, about);
+  return {
+    text: read.text,
+    version,
+    notText: '',
+    readOnly: readOnly || unwritten,
+    editable: !linked && !unwritten && !lockedBy(disk, path),
+  };
+}
+
+/* The document of an element kept as the files of its folder (spec 099; project-format.md, section 12; a web page), as
+   its tool reads it: made of the files its tool's folder form names and of what its `.adp` says of them. Its version
+   is of all of them, so it is another when any of them is. One whose files cannot be read as one has no document, and
+   says why: a file of it is not there, is not opened, is empty or holds a conflict, or they do not agree. None is
+   made of a part of them (FR-017). */
+async function folderAt(
+  disk: DiskProject,
+  node: Node,
+  kind: Kind,
+  form: FolderForm<unknown>,
+  written = false,
+): Promise<Answered> {
+  const reader = folderReaderOf(kind.type);
+  const names = [...form.files, SETTINGS_FILE];
+  const files = await Promise.all(
+    names.map(name =>
+      fileAt(disk, join(node.path, name)).catch((error: unknown) => {
+        if (error instanceof Refused && error.code === 'gone') return null;
+        throw error;
+      }),
+    ),
+  );
+  const version = text.versionOf(Buffer.from(files.map(file => file?.version ?? '').join('\n'), 'utf8'));
+  /* where the files are examples its tool writes them (parts.ownTools): it is shown, and changed */
+  const shown = written
+    ? { version, readOnly: false, editable: false, notWritten: '' }
+    : { version, readOnly: true, editable: false, notWritten: shownWords(kind) };
+  const none = (why: string): Answered => ({ text: '', notText: why, ...shown });
+  const a = inSentence(kind.label);
+  for (const [at, file] of files.entries()) {
+    const path = join(node.path, names[at]);
+    if (!file) return none(`"${node.found.name}" is a ${a} and its file, ${path}, is not there.`);
+    if (file.notText) return none(`${path} is not opened. ${file.notText}`);
+    if (hasConflictMarkers(file.text)) return none(conflictError(path, node.id).message);
+    if (names[at] !== SETTINGS_FILE && !file.text.trim()) return none(`${path} cannot be read. It is empty.`);
+  }
+  const adp = files.at(-1);
+  if (!reader || !adp || files.some(file => !file)) return none('');
+  const settings = readSettings(adp.text);
+  if ('error' in settings) return none(settings.error);
+  const read = reader.read(
+    node.path,
+    settings.settings,
+    Object.fromEntries(form.files.map((name, at) => [name, files[at]?.text ?? ''])),
+  );
+  if ('unreadable' in read) return none(`${join(node.path, read.unreadable)} cannot be read. ${read.why}`);
+  if ('error' in read) return none(read.error);
+  return { text: JSON.stringify(read.document), notText: '', ...shown };
+}
+
+/* where the document of an element is: its own file, or the first of the files its kind is kept as; none for a level,
+   which has its settings and no document */
+export function documentOf(disk: DiskProject, node: Node): string | undefined {
+  if (!node.found.folder) return node.path;
+  const first = disk.kind(node)?.storedFiles[0];
+  return first ? join(node.path, first) : undefined;
+}
+
+/* What saving a text to a file at a path from the project's root folder, over the version it was read as, comes to:
+   the version the file has afterwards, and the step that writes it, which is none where the text is the file as it
+   is. Refused with `conflict` where the file is another version by now. Nothing is written here. */
+async function saving(
+  opened: Opened,
+  path: string,
+  base: string,
+  written: string,
+  byTool = false,
+): Promise<{ version: string; step?: Step }> {
+  const { disk } = opened;
+  await disk.ready();
+  const linked = disk.linkAt(path);
+  if (linked) throw fromLink(linked);
+  const locked = lockedBy(disk, path, byTool);
+  if (locked) throw new Refused('disabled', locked.message);
+  if (written.includes('\0')) throw new Refused('invalid', 'A text holds no NUL character.');
+  let bytes: Uint8Array;
+  let unwritten: boolean;
+  try {
+    const file = await disk.absolute(path);
+    bytes = await readFile(file);
+    unwritten = await fixed(file, await stat(file));
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused('gone', `${path} is no longer there.`);
+  }
+  if (unwritten) throw new Refused(READ_ONLY, `${path} is read-only on disk. Nothing was written.`);
+  const version = text.versionOf(bytes);
+  if (version !== base)
+    throw new Refused(CONFLICT, `${path} changed on disk since it was opened here. Nothing was written.`);
+  const read = text.read(bytes, path);
+  if ('notText' in read) throw new Refused('invalid', `${path} is not saved as text. ${read.notText}`);
+  const now = text.saved(bytes, written, path);
+  if (text.tooLarge(now.length, path)) throw new Refused('invalid', `${path} is not saved. ${text.tooLargeSaid(path)}`);
+  if (Buffer.compare(now, bytes) === 0) return { version };
+  return { version: text.versionOf(now), step: { do: 'write', path, bytes: now, base: version } };
+}
+
+/* Saves the text of a file at a path from the project's root folder, over the version it was read as. Refused with
+   `conflict` where the file is another version by now, and nothing is written then. A text that is the file as it
+   is writes nothing. */
+async function save(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  path: string,
+  base: string,
+  written: string,
+  byTool = false,
+  collaborated = false,
+): Promise<{ version: string }> {
+  const { version, step } = await saving(opened, path, base, written, byTool);
+  if (step)
+    await carryOut(
+      workspace,
+      opened,
+      call,
+      `Edit ${path.split('/').pop()}`,
+      [step],
+      /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
+      !byTool,
+      !collaborated,
+    );
+  return { version };
+}
+
+/* Writes the document of an element kept as the files of its folder: each file its tool's folder form writes of the
+   document, and the lines of its .adp the form keeps of it, over the version the document was read as. The steps are
+   one command. */
+async function saveFolder(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  node: Node,
+  form: FolderForm<unknown>,
+  base: string,
+  written: string,
+): Promise<{ version: string }> {
+  const { disk } = opened;
+  const kind = disk.kind(node)!;
+  const before = await folderAt(disk, node, kind, form, true);
+  if (before.version !== base)
+    throw new Refused(CONFLICT, `${node.path} changed on disk since it was opened here. Nothing was written.`);
+  let document: unknown;
+  try {
+    document = JSON.parse(written);
+  } catch {
+    throw new Refused('invalid', `What was written of ${node.found.name} is not its document.`);
+  }
+  const texts = form.write(node.found.name, document);
+  const adpPath = join(node.path, SETTINGS_FILE);
+  const adp = await fileAt(disk, adpPath);
+  const settings = readSettings(adp.text);
+  if ('error' in settings) throw new Refused('invalid', settings.error);
+  const kept: Settings = { ...settings.settings };
+  for (const [key, value] of Object.entries(form.settings(document)) as [keyof Settings, never][])
+    if (value === undefined) delete kept[key];
+    else kept[key] = value;
+  const steps: Step[] = [];
+  for (const name of form.files) {
+    const path = join(node.path, name);
+    const { step } = await saving(opened, path, (await fileAt(disk, path)).version, texts[name] ?? '', true);
+    if (step) steps.push(step);
+  }
+  const { step } = await saving(opened, adpPath, adp.version, writeSettings(kept), true);
+  if (step) steps.push(step);
+  if (steps.length) await carryOut(workspace, opened, call, `Edit ${node.found.name}`, steps);
+  return { version: (await folderAt(disk, node, kind, form, true)).version };
+}
+
+/* where the document of an item is written by its tool, and whether it is written as a tool writes */
+function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boolean } {
+  const path = documentOf(disk, node);
+  if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+  const kind = disk.kind(node);
+  /* an element kept as the files of its folder is shown, and neither its tool nor a text that is typed as its document
+     changes its files */
+  if (kind && folderOf(kind)) throw new Refused(READ_ONLY, shownWords(kind));
+  return { path, byTool: !!kind?.files && !!kind.tool && kind.tool !== 'code' };
+}
+
+export function serveContent(workspace: Workspace): void {
+  const { server } = workspace;
+  const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
+    workspace.opened.of(call, request.projectId);
+
+  server.on(
+    Content.method.read,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const node = await nodeOf(disk, request.itemId);
+      const path = documentOf(disk, node);
+      if (path === undefined) {
+        /* a folder whose own .adp cannot be read is of no kind: it has no document, and says why (FR-017) */
+        const unread = node.found.folder
+          ? disk.errors().find(error => error.itemId === node.id && error.code === 'unreadable-settings')
+          : undefined;
+        return unread
+          ? { itemId: node.id, revision: 1, notText: unread.message, readOnly: true, editable: false }
+          : { itemId: node.id, revision: 1 };
+      }
+      const kind = disk.kind(node);
+      /* an element kept as the files of its folder is several files, and no file is its document as the tool reads it */
+      const form = kind && folderOf(kind);
+      if (kind && form)
+        return {
+          itemId: node.id,
+          revision: 1,
+          ...(await folderAt(disk, node, kind, form, !!workspace.parts?.ownTools)),
+        };
+      /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
+      if (kind && fromText(workspace, kind))
+        return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
+      return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)) };
+    },
+    true,
+  );
+
+  server.on(
+    Content.method.readFile,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const owner = await nodeOf(disk, request.ownerId);
+      if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+      const name = request.path.split('/').pop() ?? '';
+      return {
+        ...(await fileAt(disk, join(owner.path, request.path))),
+        syntax: name === SETTINGS_FILE || name === USER_SETTINGS_FILE ? 'settings' : '',
+      };
+    },
+    true,
+  );
+
+  /* A picture a document shows that is a file of the project (spec 107): read where it is inside the root folder and
+     no link leads out of it, and refused where it is none, by its first bytes, or larger than 5 MB. */
+  server.on(
+    Content.method.readPicture,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const node = await nodeOf(disk, request.itemId);
+      const document = documentOf(disk, node);
+      if (document === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+      const path = picturePath(document.split('/').slice(0, -1).join('/'), request.path);
+      if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+      const file = await disk.absolute(path);
+      const about = await stat(file).catch(() => null);
+      if (!about?.isFile()) throw new Refused('gone', `${path} is not there.`);
+      if (about.size > PICTURE_MOST) throw new Refused('invalid', `${path} is larger than 5 MB, and is not shown.`);
+      return pictureOf(path, await readFile(file));
+    },
+    true,
+  );
+
+  /* the document of an item, as text */
+  server.on(Content.method.write, async (request, call) => {
+    const project = await opened(request, call);
+    const node = await nodeOf(project.disk, request.itemId);
+    /* An element whose tool is not the text editor is written by that tool, unless it is its text that a person
+       typed in: that is written as its file as text is, which is a file beside it. A document that is an .adp of its
+       own and cannot be read does not say which kind it is: it is an element of no kind, which shows as its text and
+       is repaired there by a person. */
+    /* an element kept as the files of its folder, where the files are examples: its tool's document is written to
+       each of them and to what its .adp keeps of it, as one command */
+    const form = project.disk.kind(node) && folderOf(project.disk.kind(node)!);
+    if (form && workspace.parts?.ownTools && !request.typed)
+      return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
+    const { path, byTool } = writtenTo(project.disk, node);
+    /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
+    const kind = project.disk.kind(node);
+    if (kind && fromText(workspace, kind) && !request.typed) throw new Refused('read-only', SHOWN_WORDS);
+    return inTurn(project, () =>
+      save(
+        workspace,
+        project,
+        call,
+        path,
+        request.baseVersion,
+        request.text,
+        byTool && !request.typed,
+        request.collaborated,
+      ),
+    );
+  });
+
+  /* Several documents as one command (spec 098, research R9), each written as its tool writes it: every one of them
+     is worked out against the file as it is before any is written, so that what is refused leaves all of them as
+     they were, and the steps that write them are one command, which one Undo takes back. */
+  server.on(Content.method.writeSeveral, async (request, call) => {
+    const project = await opened(request, call);
+    const nodes = await Promise.all(request.documents.map(document => nodeOf(project.disk, document.itemId)));
+    if (new Set(nodes.map(node => node.id)).size !== nodes.length)
+      throw new Refused('invalid', 'A document is written once in a command.');
+    const files = nodes.map(node => writtenTo(project.disk, node));
+    return inTurn(project, async () => {
+      const saved: Awaited<ReturnType<typeof saving>>[] = [];
+      for (const [at, { path, byTool }] of files.entries()) {
+        const { baseVersion, text: now } = request.documents[at];
+        saved.push(await saving(project, path, baseVersion, now, byTool));
+      }
+      const steps = saved.flatMap(one => (one.step ? [one.step] : []));
+      const label = request.label || `Edit ${nodes.map(node => node.found.name).join(', ')}`;
+      if (steps.length) await carryOut(workspace, project, call, label, steps);
+      return { versions: saved.map(one => one.version) };
+    });
+  });
+
+  /* a file beside the items, a settings file among them */
+  server.on(Content.method.writeFile, async (request, call) => {
+    const project = await opened(request, call);
+    const owner = await nodeOf(project.disk, request.ownerId);
+    if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+    return inTurn(project, () =>
+      save(workspace, project, call, join(owner.path, request.path), request.baseVersion, request.text),
+    );
+  });
+}

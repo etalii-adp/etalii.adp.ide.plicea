@@ -1,8 +1,8 @@
-/* The records Plicea writes of itself (src/log.ts): where they go, from which level on, and what is written of an
-   error; and the program's lines of JSON (src/service/workspace/logging.ts). */
+/* The records Plicea writes of itself (src/core/log.ts): where they go, from which level on, and what is written of an
+   error; and the program's lines of JSON (src/core/service/workspace/logging.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aboutOf, ignored, log, logLevelOf, logsTo, type LogRecord } from '../../src/log';
+import { aboutOf, ignored, log, logLevelOf, logsTo, type LogRecord } from '../../src/core/log';
 
 const kept = (from: Parameters<typeof logsTo>[1]): LogRecord[] => {
   const records: LogRecord[] = [];

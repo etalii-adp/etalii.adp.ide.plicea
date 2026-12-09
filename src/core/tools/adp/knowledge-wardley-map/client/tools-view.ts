@@ -1,0 +1,146 @@
+import { placeAt, STAGES, stageOf, Wardley } from './tools-view.tsx';
+import type { WardleyDocument } from '../tools-document';
+import { choice, placesOf, removes, typed, type Choice, toolBy, type Tool } from '../../../../client/common/tool/kit';
+
+/* the middle of each stage of evolution, which a component that is given a stage goes to */
+const MIDDLES: Choice[] = STAGES.map((stage, i) => [String(i / 4 + 0.125), stage]);
+const middleOf = (evolution: number): string => String(Math.min(3, Math.max(0, Math.floor(evolution * 4))) / 4 + 0.125);
+
+/* takes a component away, with what it needs and what needs it; the places of the others after it move up */
+function removeComponent(doc: WardleyDocument, at: number): void {
+  doc.components.splice(at, 1);
+  doc.needs = doc.needs
+    .filter(need => need[0] !== at && need[1] !== at)
+    .map(need => [need[0] - (need[0] > at ? 1 : 0), need[1] - (need[1] > at ? 1 : 0)]);
+}
+
+export const view: Tool = toolBy(host =>
+  host.documents.editor<WardleyDocument>({
+    View: Wardley,
+    empty: () => ({ components: [], needs: [] }),
+    /* several can be selected: every component by Select All, and Delete takes what is selected away */
+    selection: {
+      all: doc => doc.components.map((_, at) => String(at)),
+      remove: (doc, elements) => placesOf(elements).forEach(at => removeComponent(doc, at)),
+    },
+    offers: [
+      {
+        title: 'Value chain',
+        entries: [
+          { id: 'component', label: 'Component', icon: 'wardley', colour: 'green' },
+          { id: 'user', label: 'User', icon: 'user', colour: 'blue' },
+        ],
+      },
+    ],
+    /* what is dropped goes where it was dropped; otherwise a user goes to the top and a component under the marked one */
+    add: (doc, { entry, at, picked }) => {
+      const under = doc.components[Number(picked || -1)];
+      const place = at
+        ? placeAt(at)
+        : entry === 'user'
+          ? { visibility: 0.96, evolution: 0.5 }
+          : under
+            ? { visibility: Math.max(0.04, under.visibility - 0.18), evolution: under.evolution }
+            : { visibility: 0.5, evolution: 0.5 };
+      const made =
+        doc.components.push({
+          name: entry === 'user' ? 'User' : 'New component',
+          ...place,
+          user: entry === 'user' || undefined,
+        }) - 1;
+      if (!at && under && entry !== 'user') doc.needs.push([Number(picked), made]);
+      return String(made);
+    },
+    sheet: (doc, element, sheets) => {
+      const at = Number(element);
+      const component = doc.components[at];
+      if (!component) return null;
+      const { change, locked } = sheets;
+      const named = (list: readonly number[]): Choice[] =>
+        list.filter(other => doc.components[other]).map(other => [String(other), doc.components[other].name]);
+      const needs = doc.needs.filter(need => need[0] === at).map(need => need[1]);
+      const neededBy = doc.needs.filter(need => need[1] === at).map(need => need[0]);
+      const others = doc.components.map((_, other) => other).filter(other => other !== at);
+      return {
+        icon: 'wardley',
+        title: component.name,
+        subtitle: component.user ? 'User' : 'Component',
+        groups: [
+          [
+            'Component',
+            [
+              [
+                'Name',
+                typed(
+                  component.name,
+                  name => void change(doc => void (doc.components[at].name = name || 'Component')),
+                  locked,
+                ),
+              ],
+              [
+                'Evolution',
+                choice(
+                  middleOf(component.evolution),
+                  MIDDLES,
+                  value => void change(doc => void (doc.components[at].evolution = Number(value))),
+                  locked,
+                ),
+              ],
+              [
+                'Evolving to',
+                choice(
+                  component.evolving === undefined ? '' : middleOf(component.evolving),
+                  [['', 'Staying where it is'], ...MIDDLES],
+                  value => void change(doc => void (doc.components[at].evolving = value ? Number(value) : undefined)),
+                  locked,
+                ),
+              ],
+              [
+                'Visibility',
+                component.visibility > 0.66
+                  ? 'Visible to the user'
+                  : component.visibility > 0.33
+                    ? 'Behind the scenes'
+                    : 'Invisible to the user',
+              ],
+              ['Stage', stageOf(component.evolution)],
+              ['In', sheets.item.name],
+            ],
+          ],
+          [
+            'Value chain',
+            [
+              [
+                'Needs',
+                {
+                  many: named(needs),
+                  options: named(others.filter(other => !needs.includes(other) && !neededBy.includes(other))),
+                  add: other => void change(doc => void doc.needs.push([at, Number(other)])),
+                  remove: other =>
+                    void change(doc => {
+                      doc.needs = doc.needs.filter(need => !(need[0] === at && need[1] === Number(other)));
+                    }),
+                  lock: locked,
+                },
+              ],
+              [
+                'Needed by',
+                named(neededBy)
+                  .map(([, name]) => name)
+                  .join(', ') || 'Nothing',
+              ],
+            ],
+          ],
+          host.documents.leads(component.link, sheets, (doc, link) => void (doc.components[at].link = link)),
+          removes('component', () => void change(doc => removeComponent(doc, at), ''), locked),
+        ],
+      };
+    },
+  }),
+);
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'diagram'] as const;
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb } from './tools-view.tsx';

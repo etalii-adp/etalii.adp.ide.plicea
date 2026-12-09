@@ -1,0 +1,237 @@
+/* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
+import { untracked } from '@preact/signals-core';
+import { h } from 'preact';
+import { hostings, sharingShown, tabsShared } from '../collaborate/hosted';
+import { ScopeHosting } from '../collaborate/session';
+import { $, $maybe, draw } from '../dom';
+import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
+import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
+import { KINDS, WORD } from './kinds';
+import { holdLevels } from './levels';
+import { SETTINGS_FILE } from '../../../storage/rules';
+import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
+import { levelOf, openAsText, openDoc } from './open';
+import { portal } from './portal';
+import { state, update } from './state';
+import { codeTool, fileTool as fileAs } from './tools/code';
+import { diffTool, isDiff } from './tools/diff';
+import { takesEdits } from './edits';
+import { isMerge, mergeTool } from './tools/merge';
+import { contentsTool } from './tools/contents';
+import { offerFor, offers, renderToolbox } from './toolbox';
+import { toolHost } from './tool-host';
+import type { Tool } from './tools/shared';
+import { step, visited } from './trail';
+import type { Item } from './types';
+import { choose, viewOf, viewsOf } from './views';
+
+/* the editor of a file of the File System view, which is of no kind */
+const fileTool = codeTool();
+/* the text of an item whose tool shows it in another way as well */
+const textTool = codeTool(undefined, true);
+
+/* a tab or a breadcrumb opens the item it stands for, as it is now */
+const show = (item: Item): void => {
+  const now = byId(item.id);
+  if (now) openDoc(now);
+};
+/* closes a tab; when it was the open one, the tab before it opens */
+function close(tab: Item): void {
+  const item = byId(tab.id);
+  if (!item) return;
+  const i = state.tabs.indexOf(item);
+  update('tabs', tabs => void tabs.splice(i, 1));
+  /* a shared document that is closed is no longer shared (FR-034); a shared hierarchy stays shared, as it is shared
+     from the Explorer */
+  const own = hostings.started(item);
+  if (own && !(own instanceof ScopeHosting)) void hostings.stop(item);
+  if (state.document === item) openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
+  else renderEditor();
+}
+/* how many take part in a document that is shared with others, and 0 for one that is not (spec 102) */
+const sharedBy = (item: Item): number => hostings.of(item)?.collaboration.roster().length ?? 0;
+/* what the tabs said of the documents that are shared when they were drawn, and what was shared when the Explorer was */
+let counted = '';
+let summed = '';
+
+/* The back and forward buttons of a mouse step along the trail while the pointer is over the document area, a canvas or
+   a tool alike: back shows what showed before, forward what was stepped back from. The browser's own answer to those
+   buttons is taken away for the whole page (browser.ts), and with it the mouse events of such a button: a browser gives
+   no mousedown or mouseup after a pointerdown that was answered, so the step is taken when the pointer lets go. */
+export function mountDocumentArea(): void {
+  /* leaving the page, by closing the tab or the window or going elsewhere, ends every collaboration of it (FR-034) */
+  addEventListener('pagehide', () => void hostings.stopAll());
+  /* the tabs are drawn again when a document starts or stops being shared, or another joins or leaves it */
+  hostings.watchAll(() => {
+    /* the Explorer marks the items that are shared, so it is drawn again when they change */
+    const shared = hostings.summary();
+    if (shared !== summed) {
+      summed = shared;
+      sharingShown.changed();
+    }
+    const now = state.tabs.map(sharedBy).join();
+    if (now === counted) return;
+    counted = now;
+    tabsShared.changed();
+  });
+  $('#doc').addEventListener('pointerup', event => {
+    if (event.button !== 3 && event.button !== 4) return;
+    const to = step(event.button === 3 ? -1 : 1);
+    if (to) openDoc(to.item, to.item.pseudo ? undefined : to.mode);
+  });
+}
+
+/* Says above what shows that an error of the project's files disables it, with what repairs the error. The line is
+   there only while something is disabled. */
+function renderDisabled(item: Item): void {
+  const problem = disabledBy(item);
+  let line = $maybe('#doc-disabled');
+  if (!problem) {
+    line?.remove();
+    return;
+  }
+  if (!line) {
+    line = document.createElement('div');
+    line.id = 'doc-disabled';
+    line.className = 'disabled-by';
+    $('#doc').before(line);
+  }
+  const action = problem.action;
+  draw(
+    line,
+    h(Disabled, {
+      message: problem.message,
+      action: action ? { label: action.label, run: () => void openAsText(action.path) } : null,
+    }),
+  );
+}
+
+/* the item the document area shows in its tool, when it shows no level: going higher from it zooms out of its card */
+let inTool: Item | null = null;
+
+/* The document area as a part (etalii.adp spec 109, T045): what it decides from is read, the open item, its tabs and
+   the way it shows in, and the counter a tool raises when its view changed (host.window.redraw); the tool then draws
+   its view without what it reads counting, as a tool tells itself when its view changed. A selection is shown by the
+   part marks, without the open item being drawn again. */
+export function renderEditor(): void {
+  void state.redrawn.view;
+  const item = state.document;
+  const views = viewsOf(item);
+  const shows = viewOf(item);
+  const kindTool = KINDS[item.kind].tool;
+  /* An item that shows as the text of a file it has, which is the file the File System view shows under it: a level
+     as the .adp every area and group has, and an item whose tool names one of the files it is kept as, as a web page
+     its page.html. */
+  const named = isBox(item) ? SETTINGS_FILE : portal.views.textFileOf(item.kind);
+  const ownFile = shows === 'text' && !item.pseudo && named ? fileUnder(item, named) : null;
+  /* What draws it: the view of its tool, where its kind opens in one. A kind that opens as text and whose own tool
+     does not read real files is shown by the editor of a file, as the text it is; and an item that shows as text
+     beside the way of its tool is shown as the text that is kept of it, unless its tool shows its text itself. */
+  const asText =
+    shows === 'text' &&
+    !item.pseudo &&
+    !ownFile &&
+    portal.views.showsOf(item.kind).length > 1 &&
+    !portal.views.ownTextOf(item.kind);
+  const view = !kindTool
+    ? undefined
+    : asText
+      ? textTool
+      : kindTool === 'code' && !KINDS[item.kind].files
+        ? fileTool
+        : portal.views.viewOf(item.kind);
+  /* a level whose kind has a table of its own among the page's tools shows as that one, where every other level
+     shows what it holds */
+  const ofLevel = !item.pseudo && !kindTool && isBox(item) ? portal.views.viewOf(item.kind) : undefined;
+  /* it is the table itself where its kind adds no way to show in, and else what draws the ways it adds */
+  const levelView =
+    ofLevel && (shows === 'table' ? !portal.views.showsOf(item.kind).length : shows !== 'text') ? ofLevel : undefined;
+  /* an item that is kept as the files of a folder and has no tool here opens as what its folder holds */
+  const asFolder = !item.pseudo && !kindTool && !item.children && storedAsFiles(item);
+  const word = item.entries
+    ? 'Contents'
+    : isDiff(item)
+      ? 'Diff'
+      : isMerge(item)
+        ? 'Merge'
+        : item.pseudo || ownFile
+          ? 'Editor'
+          : isBox(item) || asFolder
+            ? 'Contents'
+            : asText
+              ? 'Editor'
+              : kindTool
+                ? WORD[kindTool]
+                : '';
+  untracked(() => drawEditor(item, { views, shows, word, ownFile, asFolder, levelView, view }));
+}
+/* what renderEditor decided the open item shows as */
+interface Shows {
+  views: ReturnType<typeof viewsOf>;
+  shows: ReturnType<typeof viewOf>;
+  word: string;
+  ownFile: Item | null;
+  asFolder: boolean;
+  levelView: Tool | undefined;
+  view: Tool | undefined;
+}
+function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelView, view }: Shows): void {
+  visited(item, shows ?? 'editor');
+  draw($('#dm'), h(Modes, { views, shows, choose }));
+  const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
+  draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
+  renderDisabled(shows === 'canvas' ? levelOf(item) : item);
+  /* a model with child items shows that level in its own diagram, so it takes part in the level tweens just as a canvas
+     does; an item that shows in its tool is zoomed into from the level it is in, out of to a level above it, and
+     panned to from what is beside it */
+  const area = $('#doc');
+  const level = shows === 'canvas' ? levelOf(item) : null;
+  const shownLevel = level || (item.children && !item.pseudo && !isBox(item) ? item : null);
+  const from = state.canvasLevel ?? inTool;
+  const motion =
+    from && from !== (shownLevel ?? item) && state.animated
+      ? tween(from, shownLevel ?? item, area, !!shownLevel)
+      : null;
+  state.fitCanvas = null;
+  state.canvasLevel = shownLevel;
+  inTool = shownLevel ? null : item;
+  leaveCanvas(level);
+  /* what is drawn next says what the Toolbox offers for it; until it does, nothing can be added. It says as well
+     what it takes of the commands for what is selected in it; until it does, it takes none */
+  offers(offerFor(item, level ? 'Canvas' : word));
+  takesEdits(null);
+  /* each draws the item as a piece of the page of its own: another item, or the same one in another way, starts from
+     nothing */
+  if (level) renderCanvas(area, level);
+  else if (item.entries) contentsTool(area, item);
+  else if (isDiff(item)) diffTool(area, item);
+  else if (isMerge(item)) mergeTool(area, item);
+  else if (item.pseudo) fileTool(area, item);
+  else if (ownFile) fileAs(area, ownFile, item);
+  else if (levelView) levelView(area, item, toolHost);
+  else if (isBox(item) || asFolder) contentsTool(area, item);
+  else if (view) view(area, item, toolHost);
+  else draw(area, null);
+  renderToolbox();
+  if (motion) play(motion, area);
+  holdLevels();
+}
+
+/* The tabs of the document area: the items that are open, the one that shows, whether each is changed, as git says,
+   and with how many it is shared. They are drawn by themselves, so that a change git tells of does not draw the open
+   tool again. */
+export function renderTabs(): void {
+  tabsShared.read();
+  const tabs = state.tabs;
+  const item = state.document;
+  untracked(() => {
+    counted = tabs.map(sharedBy).join();
+    draw($('#tabs'), h(Tabs, { tabs, open: item, show, close, shared: sharedBy }));
+    $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
+/* marks the selected item in what the document area shows, without drawing the open item again */
+export function markSelected(): void {
+  void state.selected;
+  markCanvas();
+}

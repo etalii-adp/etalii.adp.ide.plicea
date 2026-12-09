@@ -288,15 +288,16 @@ export async function connection(program, token = '', origin = undefined, storag
   if (!wire) {
     await build({
       stdin: {
-        contents: `export { Wire } from './src/service/backends/common/wire/client';
-          export { Refused } from './src/storage/backend';
-          export { Identity } from './src/storage/gen/adp/storage/v1/identity_pb';
-          export { Admin, AdminState } from './src/storage/gen/adp/storage/v1/admin_pb';
-          export { Projects } from './src/storage/gen/adp/storage/v1/projects_pb';
-          export { Solution } from './src/storage/gen/adp/storage/v1/solution_pb';
-          export { Content } from './src/storage/gen/adp/storage/v1/content_pb';
-          export { Status } from './src/storage/gen/adp/storage/v1/status_pb';
-          export { Git } from './src/storage/gen/adp/storage/v1/git_pb';`,
+        contents: `import './test/unit/tools-given';
+          export { Wire } from './src/core/service/backends/common/wire/client';
+          export { Refused } from './src/core/storage/backend';
+          export { Identity } from './src/core/storage/gen/adp/storage/v1/identity_pb';
+          export { Admin, AdminState } from './src/core/storage/gen/adp/storage/v1/admin_pb';
+          export { Projects } from './src/core/storage/gen/adp/storage/v1/projects_pb';
+          export { Solution } from './src/core/storage/gen/adp/storage/v1/solution_pb';
+          export { Content } from './src/core/storage/gen/adp/storage/v1/content_pb';
+          export { Status } from './src/core/storage/gen/adp/storage/v1/status_pb';
+          export { Git } from './src/core/storage/gen/adp/storage/v1/git_pb';`,
         resolveDir: '.',
         loader: 'ts',
       },

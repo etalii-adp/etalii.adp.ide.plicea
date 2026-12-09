@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/storage';
-import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/service/backends/common/catalogue/wizard';
+import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/core/storage';
+import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/core/service/backends/common/catalogue/wizard';
 import { exampleServer, opened, refused, soon } from './support';
 
 /* the program's service on the examples: one of its own for a test */
@@ -50,7 +50,7 @@ async function read<T>(project: ProjectStorage, x: Item): Promise<T | null> {
 /* the icons every page has, by the names in the module that draws them; it draws on a page, so it cannot be loaded
    here */
 const builtIn = new Set(
-  [...readFileSync('src/client/common/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(m => m[1]),
+  [...readFileSync('src/core/client/common/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(m => m[1]),
 );
 /* an icon is drawn when the catalogue brings its drawing, or every page has it */
 const drawn = (storage: Storage, icon: string): boolean =>

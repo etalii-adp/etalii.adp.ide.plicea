@@ -1,10 +1,10 @@
 /* A program of a test that is set up (spec 101): the folders of the system as a set-up leaves them, with an
    administrator and a data folder, so that the user portal the test works on is open. No password here is anybody's. */
 import { join } from 'node:path';
-import { newShortGuid } from '../../src/storage/ids';
-import { SetUp } from '../../src/service/workspace/admin/setup';
-import type { Clock } from '../../src/service/workspace/accounts';
-import type { Folders } from '../../src/service/workspace/system';
+import { newShortGuid } from '../../src/core/storage/ids';
+import { SetUp } from '../../src/core/service/workspace/admin/setup';
+import type { Clock } from '../../src/core/service/workspace/accounts';
+import type { Folders } from '../../src/core/service/workspace/system';
 
 export const ADMIN = { name: 'administrator', password: 'a pass phrase of the administrator of the test' };
 const NOW: Clock = { now: () => Date.now(), wait: () => Promise.resolve() };

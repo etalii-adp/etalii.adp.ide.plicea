@@ -1,9 +1,9 @@
-/* What was copied (src/storage/local.ts, spec 100, research R15): kept in the memory of the window and in the local
+/* What was copied (src/core/storage/local.ts, spec 100, research R15): kept in the memory of the window and in the local
    storage of the browser, so that another tab of the browser pastes it; a browser that keeps nothing, or keeps what
    is no such thing, changes nothing: the window remembers what it copied itself. */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { copied } from '../../src/storage/local';
+import { copied } from '../../src/core/storage/local';
 
 /* a local storage as a browser has one, and one that refuses */
 const store = (): Storage & { kept: Map<string, string> } => {

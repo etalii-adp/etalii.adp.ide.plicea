@@ -2,48 +2,48 @@
    at the host alone and sent to everyone, Undo of one's own steps, links that end and expire, wrong codes answered
    later each time, a look-only guest refused at the host, and a disconnected guest kept out (FR-011, FR-012, FR-017
    to FR-025, FR-030 to FR-032, FR-035, FR-047). */
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../src/service/disk/identity';
-import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
-import { GuestCollaboration } from '../../src/storage/collaborate/guest';
-import { form as scribblesForm } from '../../src/tools/adp/knowledge-scribbles/service/collaborate/tools-collaborate';
-import { HostCollaboration, MOST_GUESTS } from '../../src/storage/collaborate/host';
-import type { Participant, RefusedCode } from '../../src/storage/collaborate/protocol';
+import type { DocumentIdentity } from '../../src/core/disk/identity';
+import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
+import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
+import { form as noteForm } from '../support/tools/test-note/service/collaborate/tools-collaborate';
+import { HostCollaboration, MOST_GUESTS } from '../../src/core/storage/collaborate/host';
+import type { Participant, RefusedCode } from '../../src/core/storage/collaborate/protocol';
 import { Room, settle, type MemoryWire } from './collaborate-wires';
 
 const IDENTITY: DocumentIdentity = {
   header: [],
   id: 'sket0000',
   name: 'Sketch',
-  kind: 'adp/knowledge-scribbles@0.0.1',
+  kind: 'adp/test-note@0.0.1',
 };
-const shape = (id: string, x = 0): ScribblesObject =>
-  ({ id, type: 'shape', order: 1, x, y: 0, width: 40, height: 20, primitive: 'basic/rectangle' }) as ScribblesObject;
-const ids = (drawing?: ScribblesDocument): string[] => (drawing?.objects ?? []).map(object => object.id).sort();
-const xOf = (drawing: ScribblesDocument | undefined, id: string): number =>
-  (drawing?.objects.find(object => object.id === id) as { x: number }).x;
+const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
+const ids = (drawing?: TestNoteDocument): string[] => (drawing?.objects ?? []).map(object => object.id).sort();
+const xOf = (drawing: TestNoteDocument | undefined, id: string): number =>
+  Number((drawing?.objects.find(object => object.id === id) as TestNote).text.slice(3));
 
 /* a host with a drawing in memory, whose clock a test moves on, and whose waits pass at once */
-async function hosting(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
+async function hosting(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
   const room = new Room();
-  let drawing: ScribblesDocument = { objects };
+  let drawing: TestNoteDocument = { objects };
   let clock = 1_000_000;
   const waited: number[] = [];
-  const writes: ScribblesDocument[] = [];
+  const writes: TestNoteDocument[] = [];
   const wire = room.join();
   const host = new HostCollaboration(
     wire,
     {
-      form: scribblesForm,
+      form: noteForm,
       drawing: () => ({ identity: IDENTITY, drawing }),
       write: async next => {
-        drawing = next as ScribblesDocument;
-        writes.push(next as ScribblesDocument);
+        drawing = next as TestNoteDocument;
+        writes.push(next as TestNoteDocument);
       },
       trail: () => [
         { name: 'Atlas Platform', kind: 'solution' },
-        { name: 'Sketch', kind: 'scribbles' },
+        { name: 'Sketch', kind: 'testnote' },
       ],
       now: () => clock,
       wait: async ms => void waited.push(ms),
@@ -66,7 +66,7 @@ async function hosting(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
 function guest(room: Room, host: HostCollaboration, link: string, name = 'Ana', user?: string) {
   const wire = room.join(user);
   const told = {
-    drawing: undefined as ScribblesDocument | undefined,
+    drawing: undefined as TestNoteDocument | undefined,
     roster: [] as readonly Participant[],
     refused: [] as { code: RefusedCode; message: string }[],
     ended: [] as string[],
@@ -74,7 +74,7 @@ function guest(room: Room, host: HostCollaboration, link: string, name = 'Ana', 
     trail: [] as string[],
   };
   const collaboration = new GuestCollaboration(wire, host.hostKey, {
-    drawing: drawing => void (told.drawing = drawing as ScribblesDocument),
+    drawing: drawing => void (told.drawing = drawing as TestNoteDocument),
     roster: participants => void (told.roster = participants),
     refused: (code, message) => void told.refused.push({ code, message }),
     ended: why => void told.ended.push(why),

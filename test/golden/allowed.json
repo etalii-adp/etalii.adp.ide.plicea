@@ -422,7 +422,7 @@
     "step": "menu: Help",
     "field": "popups\\.0",
     "either": "<span>About (?:ADP|Plicea) (?:2026\\.3|dev|[0-9][0-9A-Za-z.+-]*)</span>",
-    "why": "the experiment is named Plicea, where its pages said ADP: the Help menu has \"About Plicea\" and its version (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark. Since 2026-12-07 the version is the release's, from its tag (src/service/version.ts), where it was 2026.3"
+    "why": "the experiment is named Plicea, where its pages said ADP: the Help menu has \"About Plicea\" and its version (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark. Since 2026-12-07 the version is the release's, from its tag (src/core/service/version.ts), where it was 2026.3"
   },
   {
     "field": ".*",

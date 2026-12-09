@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { ChangeState, Git, Operation, ResetMode } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { draw, partOfRoots, placeOf, placesOf, type Reader } from '../../src/git/program/log';
-import type { CommitRead } from '../../src/git/program/update';
+import { ChangeState, Git, Operation, ResetMode } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { draw, partOfRoots, placeOf, placesOf, type Reader } from '../../src/core/git/program/log';
+import type { CommitRead } from '../../src/core/git/program/update';
 import { commit, write } from './on-disk';
-import { Storage } from '../../src/storage';
+import { Storage } from '../../src/core/storage';
 import { refused } from './support';
 
 import { lines, opened, shop, until } from './real-shop';

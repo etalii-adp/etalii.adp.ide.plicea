@@ -12,20 +12,20 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
-import { AUTHOR_EMAIL, AUTHOR_NAME, BRANCH } from '../../src/client/worker/published';
-import { browserGit } from '../../src/git/browser';
-import { showcase, type CloneState, type Showcase } from '../../src/client/worker/showcase';
-import { portSocket, type PortSocket } from '../../src/service/backends/worker/port-socket';
-import { Wire } from '../../src/service/backends/common/wire/client';
-import { Admin, AdminState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
-import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
-import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/window';
-import { useGit } from '../../src/git/port';
-import { checked } from '../../src/git/program/answers';
+import { AUTHOR_EMAIL, AUTHOR_NAME, BRANCH } from '../../src/core/client/worker/published';
+import { browserGit } from '../../src/core/git/browser';
+import { showcase, type CloneState, type Showcase } from '../../src/core/client/worker/showcase';
+import { portSocket, type PortSocket } from '../../src/core/service/backends/worker/port-socket';
+import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { Admin, AdminState } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
+import { Git } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { Identity } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
+import { Workbench } from '../../src/core/storage/gen/adp/storage/v1/workbench_pb';
+import { FIRST_WINDOW } from '../../src/core/service/example/gen/window';
+import { useGit } from '../../src/core/git/port';
+import { checked } from '../../src/core/git/program/answers';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { hierarchy, wait } from './support';
@@ -379,7 +379,7 @@ test('every account has Examples and Default, and adds, renames and deletes work
 
 test('the worker reads the author of commits by the keys of the Settings dialog', () => {
   /* the page's module draws, and is read as text here */
-  const page = fs.readFileSync('src/client/common/ide/layered.ts', 'utf8');
+  const page = fs.readFileSync('src/core/client/common/ide/layered.ts', 'utf8');
   assert.ok(page.includes(`export const AUTHOR_NAME = '${AUTHOR_NAME}';`));
   assert.ok(page.includes(`export const AUTHOR_EMAIL = '${AUTHOR_EMAIL}';`));
 });

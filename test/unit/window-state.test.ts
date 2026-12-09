@@ -4,9 +4,17 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import './no-page';
-import { arrived, part, waitsHere } from '../../src/client/common/ide/parts';
-import { changes, fillState, NOT_OPEN, state, unbindState, type State } from '../../src/client/common/ide/state';
-import type { Item } from '../../src/client/common/ide/types';
+import { arrived, part, waitsHere } from '../../src/core/client/common/ide/parts';
+import {
+  changes,
+  fillState,
+  NOT_OPEN,
+  state,
+  unbindState,
+  update,
+  type State,
+} from '../../src/core/client/common/ide/state';
+import type { Item } from '../../src/core/client/common/ide/types';
 
 const stops: (() => void)[] = [];
 afterEach(() => {
@@ -40,6 +48,7 @@ function open(): void {
       runTarget: null,
       conversationId: '',
       showsConversations: false,
+      redrawn: { view: 0, sheet: 0, page: 0 },
     },
     false,
   );
@@ -111,4 +120,16 @@ test('a part that went without something the page asked for is drawn when it arr
   /* it did not wait this time, so what arrives next draws nothing */
   arrived();
   assert.deepEqual([status(), git()], [2, 1]);
+});
+
+test('a list, a set or a record is replaced by update, and an update that changes nothing draws nothing', () => {
+  open();
+  const explorer = counted('explorer', () => state.expanded);
+  const before = state.expanded;
+  update('expanded', set => void set.add('a'));
+  assert.notEqual(state.expanded, before, 'the set was changed in place');
+  assert.deepEqual([...state.expanded], ['root', 'a']);
+  assert.equal(explorer(), 2);
+  update('expanded', set => void set.add('a'));
+  assert.equal(explorer(), 2);
 });

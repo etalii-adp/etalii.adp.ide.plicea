@@ -2,7 +2,7 @@
    form or version is refused as such. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { linkOf, linkTo, randomCode } from '../../src/storage/collaborate/link';
+import { linkOf, linkTo, randomCode } from '../../src/core/storage/collaborate/link';
 
 const PAGE = 'https://etalii.net/adp/experiment/hosting/collaborate/';
 

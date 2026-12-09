@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import LightningFS from '@isomorphic-git/lightning-fs';
 import git from 'isomorphic-git';
-import { browserFs, normal, type Written } from '../../src/client/worker/fs';
+import { browserFs, normal, type Written } from '../../src/core/client/worker/fs';
 import { installLocks } from './locks';
 
 installLocks();

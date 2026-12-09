@@ -1,9 +1,9 @@
-/* Which newer release the desktop app is told of (desktop/releases.cjs, Peter 2026-12-07): a preview of the app hears
+/* Which newer release the desktop app is told of (src/desktop/releases.cjs, Peter 2026-12-07): a preview of the app hears
    of previews and releases, a release of the app of releases alone, and never of an older or a draft one. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-expect-error a CommonJS module of the desktop app, without types
-import { compare, newest } from '../../desktop/releases.cjs';
+import { compare, newest } from '../../src/desktop/releases.cjs';
 
 const release = (tag: string, prerelease = tag.includes('-'), draft = false) => ({
   tag_name: tag,

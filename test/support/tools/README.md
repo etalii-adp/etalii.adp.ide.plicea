@@ -1,0 +1,6 @@
+# The tools of the tests
+
+A tool set the shared tests use where they need a document of some tool, so that they name no tool of Plicea and a tool of Plicea can be taken away without changing them (etalii.adp spec 110, FR-031). `tools.mjs` gathers it as it gathers every set; no entry point of Plicea gives it, so it is in no build. A test gives it by importing `test/support/with-test-tools.ts` first.
+
+- `test-note` (kind `testnote`): a document that is an `.adp` of its own, a list of notes each on a line of the file, shared by a collaboration note by note.
+- `test-folder-note` (kind `testfoldernote`): a document that is the files of a folder: its notes in `notes.txt`, one on each line, beside the folder's `.adp`.
