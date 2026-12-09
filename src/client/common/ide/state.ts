@@ -1,5 +1,7 @@
 /* What the IDE remembers while it is open: selection, tabs, expanded items, docks, filters. It starts from the window's
-   state the workbench store kept, and is handed back to that store a moment after it changed. */
+   state the workbench store kept, and is handed back to that store a moment after it changed. Each member is a signal
+   (etalii.adp spec 109, contracts/window-state.md): a part that read it is drawn again when it changes. */
+import { batch, effect, signal, type Signal } from '@preact/signals-core';
 import { lastLayout, personal, type WindowState } from '../../../storage';
 import { alive, byId, nearest, ROOT } from './model';
 import { type Docked, layoutFrom, PLACES, type Shown } from './places';
@@ -64,7 +66,63 @@ export const EVERY_ROOT = '*';
 
 const severities: readonly Severity[] = ['error', 'warning', 'info'];
 
+/* every member of State, so that each has its signal before the project is open */
+const MEMBERS = [
+  'selected',
+  'document',
+  'tabs',
+  'expanded',
+  'documentModes',
+  'search',
+  'inspected',
+  'renaming',
+  'views',
+  'ownViews',
+  'canvasLevel',
+  'fitCanvas',
+  'animated',
+  'commitMessage',
+  'shownSeverities',
+  'docks',
+  'active',
+  'git',
+  'runTarget',
+  'conversationId',
+  'showsConversations',
+] as const satisfies readonly (keyof State)[];
+/* a member State has and MEMBERS lacks is an error here */
+type Missing = Exclude<keyof State, (typeof MEMBERS)[number]>;
+const complete: Missing extends never ? true : Missing = true;
+void complete;
+
+export const NOT_OPEN = "The window's state is read before the project is open.";
+const cells = new Map<keyof State, Signal<unknown>>();
+let bound = false;
+/* the state: a read is a read of its member's signal, and a write sets it */
 export const state = {} as State;
+for (const member of MEMBERS) {
+  const cell = signal<unknown>(undefined);
+  cells.set(member, cell);
+  Object.defineProperty(state, member, {
+    enumerable: true,
+    get: () => {
+      if (!bound) throw new Error(NOT_OPEN);
+      return cell.value;
+    },
+    set: (value: unknown) => {
+      cell.value = value;
+    },
+  });
+}
+/* several changes of one action, after which what follows from them runs once */
+export const changes = <T>(change: () => T): T => batch(change);
+/* takes the state back to before the project was open; for the tests of a page in one process */
+export function unbindState(): void {
+  stopKeeping?.();
+  stopKeeping = null;
+  bound = false;
+}
+let stopKeeping: (() => void) | null = null;
 
 /* fills the state from what the workbench store kept; called once the project is open, which read the items it names
    wherever they are in the hierarchy */
@@ -72,7 +130,7 @@ export function bindState(): void {
   const saved = project.workbench.state;
   const item = (id: string): Item | undefined => project.solution.byId(id);
   const [dock, act] = layoutFrom(saved.docks, saved.active);
-  Object.assign(state, {
+  fillState({
     selected: item(saved.selectedId) ?? ROOT,
     document: item(saved.documentId) ?? ROOT,
     tabs: saved.tabIds.map(item).filter((item): item is Item => !!item),
@@ -104,7 +162,26 @@ export function bindState(): void {
     runTarget: item(saved.runTargetId) ?? null,
     conversationId: saved.agentConversationId,
     showsConversations: false,
-  } satisfies State);
+  });
+}
+/* fills the state with what it starts from, and starts the effect that keeps it, unless a test has no storage */
+export function fillState(start: State, keeps = true): void {
+  bound = true;
+  changes(() => Object.assign(state, start));
+  if (!keeps) return;
+  /* the one effect that hands the window's state to the storage: it runs when what it is made of changes, and not for
+     the state it starts from */
+  stopKeeping?.();
+  let first = true;
+  stopKeeping = effect(() => {
+    const now = windowState();
+    if (first) {
+      first = false;
+      return;
+    }
+    void now;
+    keep();
+  });
 }
 
 /* the state as the workbench store keeps it; a file of the File System view is kept as the item it belongs to */
