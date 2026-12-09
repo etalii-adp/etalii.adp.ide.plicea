@@ -342,15 +342,6 @@ export interface HostCollaborate {
   /* calls back whenever the presence of an item changes, and when it starts or stops being shared; answers how to
      stop */
   watch(item: Item, changed: () => void): () => void;
-  /* Where several documents are shared together, as an area with what is under it: the others by the id of the
-     document each looks at now, which the Explorer shows beside its item; the same map while nobody moved to another */
-  places?(): ReadonlyMap<string, readonly Collaborator[]>;
-  /* where several documents are shared together and this page, showing an item, follows another who looks at another
-     of them now: the id of that document, which the page opens; undefined otherwise */
-  leads?(item: Item): string | undefined;
-  /* calls back whenever anything of any collaboration of the page changed, as another moving to another document;
-     answers how to stop */
-  watchAll?(changed: () => void): () => void;
 }
 
 /* What every tool may ask of the page: its stores, its window, opening, the items, the catalogue, the documents, and
@@ -477,12 +468,27 @@ export interface PageGit {
   history(file: FileNamed, name: string): void;
   commitShown(hash: string): void;
 }
+/* What the page asks of a collaboration where several documents are shared together, as an area with what is under
+   it: who looks where, which the Explorer shows, and where a page that follows another is led */
+export interface PageFollowing {
+  /* the others by the id of the document each looks at now, which the Explorer shows beside its item; the same map
+     while nobody moved to another */
+  places(): ReadonlyMap<string, readonly Collaborator[]>;
+  /* where this page, showing an item, follows another who looks at another of the documents now: the id of that
+     document, which the page opens; undefined otherwise */
+  leads(item: Item): string | undefined;
+  /* calls back whenever anything of any collaboration of the page changed, as another moving to another document;
+     answers how to stop */
+  watchAll(changed: () => void): () => void;
+}
 /* What the page asks of the part that shares documents (etalii.adp spec 113, PageSharing): whether and with how many an
    item is shared, Undo in a shared document, a change the host made, and the end of every sharing. A page whose tools
    share nothing asks an empty one. */
 export interface PageSharing {
   /* the capability a tool asks for to offer Collaborate and to draw the others' presence */
   readonly collaborate: HostCollaborate;
+  /* who looks where, and where a page that follows another is led */
+  readonly whereabouts?: PageFollowing;
   /* how many take part in an item that is shared, and 0 for one that is not */
   sharedBy(item: Item): number;
   /* whether an item is shared */
@@ -509,6 +515,7 @@ export interface GuestPresenceOf {
   presence(by: string, doing: Reported): void;
   changed(): void;
   readonly collaborate: HostCollaborate;
+  readonly whereabouts?: PageFollowing;
 }
 /* a tool window a part draws, with the stores of the page it reads: it is drawn again when they change */
 export interface PartDrawn {

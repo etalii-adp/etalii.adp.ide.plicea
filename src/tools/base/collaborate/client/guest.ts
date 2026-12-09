@@ -3,7 +3,13 @@
    "Collaborate": a guest shares nothing (FR-006). */
 import type { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
 import type { Doing as Reported, Participant } from '../../../../core/storage/collaborate/protocol';
-import type { Collaborator, Doing, HostCollaborate, Presence } from '../../../../core/client/common/tool/kit';
+import type {
+  Collaborator,
+  Doing,
+  HostCollaborate,
+  PageFollowing,
+  Presence,
+} from '../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../core/client/common/tool/kit';
 import { collaborator, keptPlaces, reported, type KeptPlaces } from './presence';
 
@@ -73,6 +79,10 @@ export class GuestPresence {
       this.listeners.add(changed);
       return () => this.listeners.delete(changed);
     },
+  };
+
+  /* who looks where, where the host shares a hierarchy, and where this page is led when it follows another */
+  readonly whereabouts: PageFollowing = {
     places: () => {
       const by = new Map<string, Collaborator[]>();
       if (this.guest.scoped)

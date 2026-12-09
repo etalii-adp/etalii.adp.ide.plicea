@@ -3,7 +3,13 @@
    whom it follows. What a tool is drawing meanwhile travels in the tool's own words, which the page does not read. */
 import type { Participant } from '../../../../core/storage/collaborate/protocol';
 import type { Doing as Reported } from '../../../../core/storage/collaborate/protocol';
-import type { Collaborator, Doing, HostCollaborate, Presence } from '../../../../core/client/common/tool/kit';
+import type {
+  Collaborator,
+  Doing,
+  HostCollaborate,
+  PageFollowing,
+  Presence,
+} from '../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../core/client/common/tool/kit';
 import { isShared, ScopeHosting, type Hostings } from './session';
 
@@ -42,8 +48,6 @@ export function reported(what: Doing): Reported {
 export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): HostCollaborate {
   /* what was reported and is not sent yet, by document, and whether it is on its way */
   const pending = new Map<string, Reported>();
-  /* where the others look, as last answered */
-  let kept: KeptPlaces | undefined;
   const flush = (id: string): void => {
     const doing = pending.get(id);
     pending.delete(id);
@@ -104,6 +108,14 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
       hostings.tell(item.id);
     },
     watch: (item, changed) => hostings.watch(item, changed),
+  };
+}
+
+/* who looks where in the hierarchies a page shares, and where a page that follows another is led */
+export function followingOf(hostings: Hostings): PageFollowing {
+  /* where the others look, as last answered */
+  let kept: KeptPlaces | undefined;
+  return {
     places: () => {
       const by = new Map<string, Collaborator[]>();
       for (const hosting of hostings.scoped()) {

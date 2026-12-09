@@ -10,6 +10,8 @@ import type { Item } from './types';
 
 /* the collaborations of the page, as its tools are given them (tool-host.ts): the shared view's own, or the host's */
 const together = () => portal.collaborate ?? sharing().collaborate;
+/* who looks where in them, and where a page that follows another is led */
+const following = () => (portal.collaborate ? portal.whereabouts : sharing().whereabouts);
 const NOBODY: readonly Collaborator[] = [];
 /* the others by the document each looks at, as last told */
 let places: ReadonlyMap<string, readonly Collaborator[]> | undefined;
@@ -20,14 +22,14 @@ export const lookingAt = (item: Item): readonly Collaborator[] => places?.get(it
 /* follows what changes in the collaborations of the page: the Explorer is drawn again when another moved to another
    document, and a page that follows that one goes there too, opened as open opens it */
 export function mountFollowing(open: (item: Item) => void): void {
-  together().watchAll?.(() => {
-    const now = together().places?.();
+  following()?.watchAll(() => {
+    const now = following()?.places();
     if (now !== places) {
       places = now;
       sharingShown.changed();
     }
     const shown = state.document;
-    const to = shown && together().leads?.(shown);
+    const to = shown && following()?.leads(shown);
     const item = to ? byId(to) : undefined;
     if (item && item !== shown) open(item);
   });
@@ -37,6 +39,6 @@ export function mountFollowing(open: (item: Item) => void): void {
    was taken there by hand, so it follows that one no longer */
 export function shownNow(item: Item): void {
   const collaborate = together();
-  if (collaborate.leads?.(item)) collaborate.follow(item, null);
+  if (following()?.leads(item)) collaborate.follow(item, null);
   collaborate.report(item, { pointer: null, selection: [], live: null });
 }

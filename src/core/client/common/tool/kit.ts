@@ -50,6 +50,7 @@ export type {
   HostCollaborate,
   PagePart,
   PageReach,
+  PageFollowing,
   PageSharing,
   PartState,
   Presence,

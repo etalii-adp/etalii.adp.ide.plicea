@@ -6,7 +6,7 @@ import type { Item, PagePart, PageSharing } from '../../../../core/client/common
 import { changedShared, hostings } from './hosted';
 import { GuestPresence } from './guest';
 import { collaboratePanel } from './panel';
-import { collaborateOf } from './presence';
+import { collaborateOf, followingOf } from './presence';
 import { reachOf } from './reach';
 import { ScopeHosting } from './session';
 import { sharedFormOf } from '../service/forms';
@@ -15,9 +15,13 @@ import { sharedFormOf } from '../service/forms';
    area or group, whose changes are the project's */
 const ownSteps = (item: Item) => (item.children ? undefined : hostings().of(item));
 let capability: ReturnType<typeof collaborateOf> | undefined;
+let following: ReturnType<typeof followingOf> | undefined;
 const sharing: PageSharing = {
   get collaborate() {
     return (capability ??= collaborateOf(hostings(), collaboratePanel));
+  },
+  get whereabouts() {
+    return (following ??= followingOf(hostings()));
   },
   sharedBy: item => hostings().of(item)?.collaboration.roster().length ?? 0,
   shares: item => !!hostings().of(item),
