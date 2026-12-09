@@ -360,6 +360,8 @@ export interface ToolViews {
   thumbOf: (kind: string) => (() => VNode) | undefined;
   /* the settings of the tool of a kind, where it has any; a page whose tools have none says nothing */
   settingsOf?: (kind: string) => readonly ToolSetting[];
+  /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
+  menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
 }
 /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
 export interface ToolProperties {

@@ -176,7 +176,6 @@ const USED_BY_ONE: Record<string, string> = {
   'stores.file': 'the text of a file beside the elements of a level, which any tool of a folder reads',
   'stores.saveFile': 'saves such a file, as any tool of a folder does',
   'stores.held': 'what is held of a document here, for any tool that shows what is still on its way',
-  'stores.onArrive': 'calls back as documents arrive, for any tool that shows several',
   'stores.state': 'what is known of the file of a document, for any tool that shows it',
   'ui.closePopup': 'the popups of the page, which any tool opens',
   'ui.dialog': 'the dialogs of the page, which any tool opens',

@@ -1,0 +1,138 @@
+/* The visualization of a causal loop diagram: its flow page (etalii.adp specs 074 and 082), the one self-contained web
+   page that animates the diagram as flows of influence, as the desktop host and Visual Studio Code write it. The page
+   is the template (template.ts) with the diagram's title and data written in at its two markers; what it reads is
+   what flowPage of etalii.adp.ide.vscode writes, made of this tool's document:
+
+   - `v`, each variable as [id, label, x, y, start, push], placed by its middle as the diagram shows it, spread
+     further apart, as the page draws a variable larger;
+   - `l`, each link as [from, to, sign, delayed, note, weight, flipped], flipped where it bends to its right;
+   - `o`, each loop as [id, name, [member ids]]: the loops that say which cycle they are and whose arrows close it,
+     or, where none does, every cycle the arrows make, named by their type and counted per type;
+   - `c`, the ids of the variables the chart follows, those in the most loops first; and `p`, the page's settings,
+     at their defaults. */
+import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { CausalLoopDocument } from '../../document';
+import { cyclesOf, cycleName, loopState, typeOfCycle, type Cycle } from '../loops';
+import { TEMPLATE } from './template';
+
+/* where the page's title and heading are written, HTML-escaped, and where its data is */
+const TITLE_MARKER = '/*FLOW_PAGE_TITLE*/';
+const DATA_MARKER = '/*FLOW_PAGE_DATA*/';
+/* how much further apart the variables are on the page than on the canvas, where they are larger */
+const SPREAD = 1.6;
+/* how many variables the chart follows */
+const SERIES = 7;
+/* the page's settings, as a diagram that states none has them */
+const SETTINGS = '{"delayLength":5,"density":3,"heatmap":"backlog","inertia":1.2,"speed":1,"strength":3}';
+
+/* a diagram as the page needs it laid out: the middle of each variable, and the side each arrow bends to */
+export interface FlowLayout {
+  middles: readonly { x: number; y: number }[];
+  sides: readonly (1 | -1 | undefined)[];
+}
+
+const two = (value: number): string => String(value).padStart(2, '0');
+
+/* the name of a page made at a moment, in local time: `NAME {yyyy-mm-dd hh.mm}.html` (spec 074, FR-004) */
+export const pageName = (stem: string, moment: Date): string =>
+  `${stem} {${String(moment.getFullYear()).padStart(4, '0')}-${two(moment.getMonth() + 1)}-${two(moment.getDate())} ${two(moment.getHours())}.${two(moment.getMinutes())}}.html`;
+
+/* a number as the page holds it: never with an exponent */
+export function numberText(value: number): string {
+  if (!Number.isFinite(value)) return '0';
+  if (Object.is(value, -0)) return '-0';
+  const shortest = String(value);
+  const exponent = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(shortest);
+  if (!exponent) return shortest;
+  const [, sign, lead, rest = '', power] = exponent;
+  const digits = lead + rest;
+  const point = 1 + Number(power);
+  if (point <= 0) return `${sign}0.${'0'.repeat(-point)}${digits}`;
+  if (point >= digits.length) return `${sign}${digits}${'0'.repeat(point - digits.length)}`;
+  return `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
+}
+
+/* a text as a JSON string that is safe inside a script element: <, >, & and the two line separators JavaScript reads
+   as line endings are written as \uXXXX */
+export function jsonText(text: string): string {
+  let written = '"';
+  for (const c of text) {
+    const code = c.codePointAt(0)!;
+    if (c === '"') written += '\\"';
+    else if (c === '\\') written += '\\\\';
+    else if (c === '<' || c === '>' || c === '&' || code === 0x2028 || code === 0x2029 || code < 0x20)
+      written += `\\u${code.toString(16).padStart(4, '0')}`;
+    else written += c;
+  }
+  return `${written}"`;
+}
+
+/* a text as HTML text, for the page's title and heading */
+export const htmlEscaped = (text: string): string =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
+type Loop = readonly [id: string, name: string, members: readonly number[]];
+
+/* the loops the page shows: the loops of the diagram whose arrows close them, or every cycle where none does */
+function loopsOf(doc: DeepReadonly<CausalLoopDocument>): Loop[] {
+  /* a loop is called by its type and its count among the loops of that type, R1, B1, R2, as the page shows it */
+  const counted = { R: 0, B: 0 };
+  const stated = doc.loops.flatMap((loop, at): Loop[] => {
+    const state = loopState(doc, at);
+    return state.places && state.links ? [[`${loop.type}${++counted[loop.type]}`, loop.name, state.places]] : [];
+  });
+  if (stated.length) return stated;
+  return cyclesOf(doc).map((cycle: Cycle): Loop => {
+    const type = typeOfCycle(doc, cycle);
+    return [`${type}${++counted[type]}`, cycleName(doc, cycle), cycle];
+  });
+}
+
+/* the page's data, as one line of JSON whose keys are in one order */
+export function flowData(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayout): string {
+  const id = (at: number): string => jsonText(`v${at}`);
+  const variables = doc.variables.map((variable, at) => {
+    const middle = layout.middles[at] ?? { x: variable.x, y: variable.y };
+    return `[${id(at)},${jsonText(variable.name)},${numberText(Math.round(middle.x * SPREAD))},${numberText(Math.round(middle.y * SPREAD))},0.5,0]`;
+  });
+  const drawn = doc.links.flatMap((link, at) => (doc.variables[link.from] && doc.variables[link.to] ? [at] : []));
+  const links = drawn.map(at => {
+    const link = doc.links[at];
+    return `[${id(link.from)},${id(link.to)},${link.sign === '-' ? -1 : 1},${link.delay ? 1 : 0},"",1,${layout.sides[at] === -1 ? 1 : 0}]`;
+  });
+  const loops = loopsOf(doc);
+  const inLoops = new Map<number, number>();
+  for (const [, , members] of loops) for (const member of members) inLoops.set(member, (inLoops.get(member) ?? 0) + 1);
+  const chart = doc.variables
+    .map((_, at) => at)
+    .sort((a, b) => (inLoops.get(b) ?? 0) - (inLoops.get(a) ?? 0))
+    .slice(0, SERIES)
+    .map(id);
+  const loopTexts = loops.map(
+    ([loop, name, members]) => `[${jsonText(loop)},${jsonText(name)},[${members.map(id).join(',')}]]`,
+  );
+  return `{"c":[${chart.join(',')}],"l":[${links.join(',')}],"o":[${loopTexts.join(',')}],"p":${SETTINGS},"v":[${variables.join(',')}]}`;
+}
+
+/* the flow page of a diagram, titled by the name of its item */
+export function flowPage(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayout, title: string): string {
+  const written = flowData(doc, layout);
+  let page = '';
+  let rest = TEMPLATE;
+  for (;;) {
+    const marks = [TITLE_MARKER, DATA_MARKER]
+      .map(marker => ({ marker, at: rest.indexOf(marker) }))
+      .filter(mark => mark.at >= 0)
+      .sort((a, b) => a.at - b.at);
+    if (!marks.length) break;
+    const [{ marker, at }] = marks;
+    page += rest.slice(0, at) + (marker === TITLE_MARKER ? htmlEscaped(title) : written);
+    rest = rest.slice(at + marker.length);
+  }
+  return page + rest;
+}

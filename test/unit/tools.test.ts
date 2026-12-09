@@ -154,6 +154,10 @@ const OWN = [
   'language.ts',
   'live.ts',
   'properties.ts',
+  'loops.ts',
+  'visualize.ts',
+  /* a page of its own a tool writes as a file, with its template copied from elsewhere */
+  'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
   'public.ts',
 ];
