@@ -6,9 +6,9 @@ import { startPage } from '../common/page';
 import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
 import { startShell } from '../common/ide/shell';
-import { LANGUAGES } from '../../tools/adp/client/tools-languages';
-import { linkedOf, propertiesOf } from '../../tools/adp/client/tools-properties';
-import { READS } from '../../tools/adp/tools-reads';
+import { LANGUAGES } from '../../../tools/adp/client/tools-languages';
+import { linkedOf, propertiesOf } from '../../../tools/adp/client/tools-properties';
+import { READS } from '../../../tools/adp/tools-reads';
 import {
   keptOf,
   ownTextOf,
@@ -17,7 +17,7 @@ import {
   textFileOf,
   thumbOf,
   viewOf,
-} from '../../tools/adp/client/tools-views';
+} from '../../../tools/adp/client/tools-views';
 
 /* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
 says({

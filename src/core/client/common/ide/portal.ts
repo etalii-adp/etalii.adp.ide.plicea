@@ -11,7 +11,7 @@ import type {
   ToolReads,
   ToolViews,
 } from '../tool/contract';
-import type { Language } from '../../../tools/client/language';
+import type { Language } from '../../../../tools/client/language';
 import type { MenuEntry } from '../popups';
 import type { SettingsSection } from '../settings/dialog.tsx';
 import type { Item, PanelId } from './types';

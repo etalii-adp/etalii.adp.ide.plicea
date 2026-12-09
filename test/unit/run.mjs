@@ -29,10 +29,10 @@ const browserGit = given.includes('--browser-git');
 /* --shared runs the tests of what is no one tool's (test/unit/) and not those of the tools' folders */
 const shared = given.includes('--shared');
 const out = 'test/out/unit';
-/* where the tests are: test/unit/, and the tests/ folder of each tool (src/core/tools/<set>/<tool>/tests/), which holds the
+/* where the tests are: test/unit/, and the tests/ folder of each tool (src/tools/<set>/<tool>/tests/), which holds the
    tests of that tool alone and goes with it when the tool is taken away. A test is named by its file, in whichever
    folder it is, so no two have one name. */
-const SETS = 'src/core/tools';
+const SETS = 'src/tools';
 const folders = [
   'test/unit',
   ...(shared

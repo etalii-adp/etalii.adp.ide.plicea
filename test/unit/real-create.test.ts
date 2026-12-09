@@ -15,7 +15,7 @@ import { fits, isAdpDocument } from '../../src/core/storage/rules';
 import { Levels, ViewMode } from '../../src/core/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Severity, Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
-import { starter as newFolderNote } from '../support/tools/test-folder-note/disk/tools-starter';
+import { starter as newFolderNote } from '../support/tools/test-folder-note/disk/starter';
 import { newProject } from '../../src/core/service/workspace/create';
 import { realCatalogue } from '../../src/core/service/workspace/stores/catalogue';
 import { writeNew } from '../../src/core/service/workspace/write';

@@ -1,0 +1,128 @@
+/* What the editor of a graph query looks like: the text of the query, highlighted as it is typed, and under it what the
+   query found in the knowledge graph it is in when it was last run, as a table or as a drawing, as the row of views says. What runs it is
+   beside the breadcrumbs. */
+import type { VNode } from 'preact';
+import { useState } from 'preact/hooks';
+import type { KnowledgeGraphDocument } from '../../_lib/graph-query/graph';
+import type { GraphQueryDocument } from '../document';
+import { LevelHead, Side, Surface, ico, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
+import { Plane } from '../../_lib/graph-query/plane.tsx';
+import { partOf, type Found } from '../../_lib/graph-query/query';
+
+/* graph is the knowledge graph the query is in, null when it is in none; found is what the text that was last run
+   finds there, or what is wrong with it; lines highlights a text as the lines of the editor */
+export interface QueryShown extends Shown<GraphQueryDocument> {
+  graph: DeepReadonly<KnowledgeGraphDocument> | null;
+  found: Found | { error: string } | null;
+  lines: (text: string) => string;
+}
+
+export const GraphQuery = ({
+  item,
+  doc,
+  shows: way,
+  graph,
+  found,
+  lines,
+  picked,
+  pick,
+  locked,
+  change,
+  up,
+}: QueryShown): VNode => {
+  const ran = doc?.text ?? '';
+  /* what is typed and not run yet; nothing of that kind when it is what was run */
+  const [typed, type] = useState<string | null>(null);
+  const text = typed ?? ran;
+  const shows = way === 'graph' ? 'graph' : 'table';
+  const run = (): void => {
+    type(null);
+    if (text !== ran) void change(doc => void (doc.text = text), '');
+  };
+  const marked = picked.startsWith('n.') ? picked.slice(2) : '';
+  const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;
+  const says = !graph
+    ? 'A graph query asks a knowledge graph. This one is in none.'
+    : !found
+      ? 'This query asks nothing yet. A query starts with MATCH.'
+      : 'error' in found
+        ? found.error
+        : '';
+  return (
+    <div class="tool">
+      <Side>
+        <button class="btn pri" id="kg-run" title="Run the query (Ctrl+Enter)" disabled={locked} onClick={run}>
+          {ico('play')}
+          Run
+        </button>
+      </Side>
+      <div class="kg-text">
+        <div class="code" aria-hidden="true" dangerouslySetInnerHTML={{ __html: lines(text || ' ') }} />
+        <textarea
+          id="kg-typed"
+          aria-label="The text of this query"
+          spellcheck={false}
+          autocapitalize="off"
+          readOnly={locked}
+          value={text}
+          onInput={event => type(event.currentTarget.value)}
+          onKeyDown={event => {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              run();
+            }
+          }}
+        />
+      </div>
+      {says ? (
+        <div class="kg-found">
+          <div class={'hint' + (found && 'error' in found ? ' kg-wrong' : '')}>{says}</div>
+        </div>
+      ) : shows === 'graph' && graph && part ? (
+        <div class="tbody kg-found">
+          <LevelHead up={up} />
+          <Surface of={item.id}>
+            {part.nodes.length ? (
+              <Plane graph={part} types={graph.types} layout="web" picked={marked} pick={id => pick(`n.${id}`)} />
+            ) : (
+              <div class="hint">The query finds nothing in the knowledge graph.</div>
+            )}
+          </Surface>
+        </div>
+      ) : found && 'rows' in found ? (
+        <div class="scroll kg-found">
+          <table class="grid kg-sheet" id="kg-rows">
+            <thead>
+              <tr>
+                {found.columns.map(column => (
+                  <th key={column}>{column}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {found.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (
+                    <td
+                      key={j}
+                      class={
+                        (typeof cell.value === 'number' ? 'num' : '') +
+                        (cell.node ? ' clk' : '') +
+                        (cell.node && cell.node === marked ? ' on' : '')
+                      }
+                      onClick={() => cell.node && pick(`n.${cell.node}`)}
+                    >
+                      {String(cell.value)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        ''
+      )}
+    </div>
+  );
+};

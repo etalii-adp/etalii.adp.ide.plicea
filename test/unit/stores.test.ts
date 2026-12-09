@@ -9,7 +9,7 @@ import { PUSH_ACTION, REJECTED } from '../../src/core/storage';
 import type { Commit } from '../../src/core/storage/views';
 import { named, opened, refused, soon } from './support';
 import { fresh, NOTES, page, until, withNotes } from '../support/stores';
-import type { TestNoteDocument } from '../support/tools/test-note/tools-document';
+import type { TestNoteDocument } from '../support/tools/test-note/document';
 
 test('a project opens with its hierarchy, and every store says something about its items', async () => {
   const { storage, project } = await page();

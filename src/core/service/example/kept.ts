@@ -1,10 +1,10 @@
 /* A document as its file in an example holds it, and as its tool reads it. A file is text that ends in a line end. What
    a tool reads as JSON is written over several lines, so a change to it is a change of a few lines; a text document is
    its text and not an object around it; and a document that holds items of its own (an ontology model its entity
-   types) names them in its file, as the form of its kind says (src/core/tools/service/inside.ts). */
+   types) names them in its file, as the form of its kind says (src/tools/service/inside.ts). */
 import { SETTINGS_FILE } from '../../storage/rules';
-import type { HeldItem } from '../../tools/service/inside';
-import { insideFormOf } from '../../tools/service/insides';
+import type { HeldItem } from '../../../tools/service/inside';
+import { insideFormOf } from '../../../tools/service/insides';
 
 /* the tools whose document is text as it is, beside the kinds that say so of themselves */
 const TEXT = new Set(['code']);

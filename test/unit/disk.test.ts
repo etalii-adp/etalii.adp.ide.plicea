@@ -24,7 +24,7 @@ import {
 } from '../../src/core/disk/settings';
 import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/core/disk/root-files';
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/core/disk/project';
-import { readTestNote, writeTestNote } from '../support/tools/test-note/disk/tools-disk';
+import { readTestNote, writeTestNote } from '../support/tools/test-note/disk/disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/core/storage/rules';
 
 /* the kinds as the catalogue serves them */

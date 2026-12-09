@@ -8,7 +8,7 @@ import { KINDS, switchedOff } from './kinds';
 import { awaited } from './parts';
 import { project, storage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
-import { FILE } from '../../../tools/system';
+import { FILE } from '../../../../tools/system';
 
 /* the root of the project that is open */
 export let ROOT: Item;

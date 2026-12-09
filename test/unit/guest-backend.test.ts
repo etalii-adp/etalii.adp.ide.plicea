@@ -8,8 +8,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { Storage, type Item } from '../../src/core/storage';
 import { GuestBackend, ONLY_DRAWN, ONLY_LOOKED_AT, type Welcomed } from '../../src/core/service/backends/guest';
-import { form as noteForm } from '../support/tools/test-note/service/collaborate/tools-collaborate';
-import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
+import { form as noteForm } from '../support/tools/test-note/service/collaborate/collaborate';
+import type { TestNote, TestNoteDocument } from '../support/tools/test-note/document';
 import { guestServer } from './example-server';
 import { soon } from './support';
 

@@ -35,15 +35,15 @@ import {
 import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
 import { ICON_COLOURS, inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
-import { placedIn } from '../../tools/relations';
+import { placedIn } from '../../../tools/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
 import { type DiskProject } from './project';
 import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
-import { toolOf as typeOf } from '../../tools/kind';
-import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../tools/system';
+import { toolOf as typeOf } from '../../../tools/kind';
+import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../../tools/system';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {

@@ -14,7 +14,7 @@ Specs say *what* and *why*; plans say *how*. Do not put implementation choices i
 
 ## A clone of etalii.adp beside this one
 
-Two unit tests hold the code to documents of etalii.adp: `src/core/tools/adp/knowledge-designer/tests/table-query.test.ts` to the Knowledge designer's definition and `test/unit/collaborate-protocol.test.ts` to the contract of spec 102. They read them through `test/unit/etalii-adp.ts`, from a clone of etalii.adp beside this one (`../etalii.adp`, as `C:\git\adp` holds them) or from the folder `ETALII_ADP` names. The Build workflow checks etalii.adp's `develop` out beside this repository for them.
+Two unit tests hold the code to documents of etalii.adp: `src/tools/adp/knowledge-designer/tests/table-query.test.ts` to the Knowledge designer's definition and `test/unit/collaborate-protocol.test.ts` to the contract of spec 102. They read them through `test/unit/etalii-adp.ts`, from a clone of etalii.adp beside this one (`../etalii.adp`, as `C:\git\adp` holds them) or from the folder `ETALII_ADP` names. The Build workflow checks etalii.adp's `develop` out beside this repository for them.
 
 ## Checks
 

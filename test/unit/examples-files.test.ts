@@ -8,7 +8,7 @@ import type { Item } from '../../src/core/storage';
 import { writeProject, type Files } from '../../src/core/disk/project';
 import { rootWarnings } from '../../src/core/disk/root-files';
 import { readSettings } from '../../src/core/disk/settings';
-import { AREA_TYPE, GROUP_TYPE, LINK_TYPE, SOLUTION_TYPE } from '../../src/core/tools/system';
+import { AREA_TYPE, GROUP_TYPE, LINK_TYPE, SOLUTION_TYPE } from '../../src/tools/system';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
 import { everyPart, examples, KNOWLEDGE, OPENS, read, ROOTS, SAID, typeOf, under } from '../support/examples';

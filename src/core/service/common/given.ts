@@ -11,7 +11,7 @@ import type { Folder, Part } from '../../disk/project';
 import { SHARED_HEADER, type Settings } from '../../disk/settings';
 import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { SETTINGS_FILE } from '../../storage/rules';
-import { toolOf as typeOf } from '../../tools/kind';
+import { toolOf as typeOf } from '../../../tools/kind';
 
 /* A kind with a tool and no files of its own is kept as one file; any other is a folder. */
 export const asFolder = (kind: Pick<Kind, 'storedSuffix' | 'storedFiles' | 'tool'>): boolean =>

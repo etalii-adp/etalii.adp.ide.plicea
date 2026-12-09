@@ -1,0 +1,7 @@
+import type { Tool } from '../../../../core/client/common/tool/kit';
+import { check } from '../../../designers/check';
+
+export const view: Tool = check({ column: 'Case' });
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'table'] as const;

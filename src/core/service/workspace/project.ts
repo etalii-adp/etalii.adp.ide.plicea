@@ -26,7 +26,7 @@ import {
   type DiskError,
 } from '../../disk/errors';
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../../disk/level';
-import { folderReaderOf } from '../../tools/readers';
+import { folderReaderOf } from '../../../tools/readers';
 import { takenBy } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
 import { readDocument, type DocumentRead } from '../../disk/document';
@@ -53,7 +53,7 @@ import {
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
 } from '../../storage/rules';
-import { userTools } from '../../tools/set';
+import { userTools } from '../../../tools/set';
 import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
@@ -70,8 +70,8 @@ import {
   type Node,
   type ProjectForm,
 } from './nodes';
-import { toolOf as typeOf } from '../../tools/kind';
-import { FILE_TYPE, GROUP_TYPE } from '../../tools/system';
+import { toolOf as typeOf } from '../../../tools/kind';
+import { FILE_TYPE, GROUP_TYPE } from '../../../tools/system';
 
 /* how many characters of its hash a commit is named by */
 const SHORT = 7;
@@ -701,7 +701,7 @@ export class DiskProject {
   }
   /* What keeps the tool of an element from reading its file, where its tool reads real files and is not the text
      editor: the file holds nothing, it is not JSON, or it is JSON and not what the tool reads, which the tool's own
-     folder says (tools-reads.ts). Each is said in its own words. A tool that reads the text of its file as it is reads
+     folder says (client/reads.ts). Each is said in its own words. A tool that reads the text of its file as it is reads
      any text. */
   private unreadByTool(node: Node, read: string): string | undefined {
     const kind = this.kind(node);

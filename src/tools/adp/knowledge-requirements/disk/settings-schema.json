@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-requirements/settings-schema.json",
+  "title": "Hierarchical requirements",
+  "description": "The settings of hierarchical requirements, as their .adp file keeps them. They are kept as one file, *.requirements.md, so they have no folder of their own. The experiment writes no .adp file for them; this is what one would hold.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-requirements@0.0.1"
+    },
+    "file": {
+      "description": "The name of their file, where that is not made from their name. It ends in .requirements.md.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.requirements\\.md$"
+    }
+  },
+  "unevaluatedProperties": false
+}

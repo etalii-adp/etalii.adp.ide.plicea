@@ -1,0 +1,11 @@
+/* What a graph view draws inside the document area beside the drawing of a knowledge graph
+   (data-knowledge-graph/view.css): the query over it. */
+.kg-ask .in {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  border-radius: 5px;
+}
+.hint.kg-wrong {
+  color: var(--red);
+}

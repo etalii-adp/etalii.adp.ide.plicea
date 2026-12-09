@@ -14,7 +14,7 @@ import {
   type UserSettings,
 } from './settings';
 import { readDocument, stampDocument } from './document';
-import { toolOf as typeOf } from '../tools/kind';
+import { toolOf as typeOf } from '../../tools/kind';
 
 /* the text of every file of a project, by its path from the project's root with / between its parts */
 export type Files = ReadonlyMap<string, string>;
