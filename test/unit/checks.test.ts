@@ -824,10 +824,11 @@ test('an import that goes up a layer is refused, unless checks.layers.json lists
   const up = "import type { Tool } from '../client/common/tool/contract';\n";
   const down = "import { log } from '../log';\n";
   const pair = 'src/core/storage/text.ts -> src/core/client/common/tool/contract';
-  const refused = layersIn({ 'src/core/storage/text.ts': up }, {}) as string[];
+  const contract = { 'src/core/client/common/tool/contract.ts': '' };
+  const refused = layersIn({ 'src/core/storage/text.ts': up, ...contract }, {}) as string[];
   assert.equal(refused.length, 1);
   assert.match(refused[0], /shared imports src\/core\/client\/common\/tool\/contract, of tool-kit, a layer above it/);
-  assert.deepEqual(layersIn({ 'src/core/storage/text.ts': up }, { one: { imports: [pair] } }), []);
+  assert.deepEqual(layersIn({ 'src/core/storage/text.ts': up, ...contract }, { one: { imports: [pair] } }), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, {}), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, { one: { imports: [pair] } }), [
     `checks.layers.json: ${pair} no longer goes up; take it off the list`,

@@ -765,7 +765,9 @@ export function layersIn(texts, allowed) {
     const from = layerOf(file);
     if (!from || !/\.tsx?$/.test(file)) continue;
     for (const m of bare(text).matchAll(/^\s*(?:import|export)\s+(?:type\s+)?[^'";]*?from\s+'(\.[^']+)'/gm)) {
-      const reached = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+      const named = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+      /* a folder is imported by its index */
+      const reached = [named + '.ts', named + '.tsx'].some(one => one in texts) ? named : `${named}/index`;
       const to = layerOf(reached + '.ts');
       if (!to || to[2] <= from[2]) continue;
       const pair = `${file} -> ${reached}`;
