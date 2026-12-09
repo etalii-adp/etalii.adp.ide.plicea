@@ -142,7 +142,7 @@ flowchart TB
 
 ### The IDE page
 
-`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. What the window remembers (the selection, the tabs, what is expanded, the docks, the filters of the log) is `common/ide/state.ts`, whose every member is a signal of `@preact/signals-core`; a list, a set or a record is replaced by `update`, never changed in place, and one effect of `state.ts` hands it to the storage to keep. A part (`explorer`, `editor`, `properties`, `status`, `title`, `problems`, `commit`, `git`, `agent`, and `marks` for the selection as the document area marks it) is an effect that `shell.ts` registers through `common/ide/parts.ts`: it reads what it shows from the state and from the stores while it draws, and it is drawn again when something it read changed, once for a batch of changes (`changes`), and at no other time. A store's change, the page's own as well, counts as a change of what was read from it (`storage.onApplied`); what a module keeps for itself beside the state, as the tab the Git tool window shows, is a small signal of its own (`own()`); what a tool says changed in what it draws is a counter in the state (`host.window.redraw`, `toolChanged`). Code that changes the state names no part and draws nothing, so no two parts import each other, and the Properties keep the field somebody types in while they are drawn again around it. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
+`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. What the window remembers (the selection, the tabs, what is expanded, the docks, the filters of the log) is `common/ide/state.ts`, whose every member is a signal of `@preact/signals-core`; a list, a set or a record is replaced by `update`, never changed in place, and one effect of `state.ts` hands it to the storage to keep. A part (`explorer`, `editor`, `properties`, `status`, `title`, `problems`, `commit`, `git`, `agent`, and `marks` for the selection as the document area marks it) is an effect that `shell.ts` registers through `common/ide/parts.ts`: it reads what it shows from the state and from the stores while it draws, and it is drawn again when something it read changed, once for a batch of changes (`changes`), and at no other time. A store's change, the page's own as well, counts as a change of what was read from it (`storage.onApplied`); what a module keeps for itself beside the state, as the tab the Git tool window shows, is a small signal of its own (`own()`); what a tool says changed in what it draws is a counter in the state (`host.window.redraw`, `toolChanged`). Code that changes the state names no part and draws nothing, so no two parts import each other, and the Properties keep the field somebody types in while they are drawn again around it. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the designers several kinds share in `src/tools/designers/`, drawn with what `common/ide/tools/` holds.
 
 ```mermaid
 flowchart TB
@@ -165,7 +165,7 @@ flowchart TB
   subgraph center["Document area"]
     docarea["document-area.ts · trail.ts · open.ts"]
     canvas["canvas.ts · notes.ts · markdown.ts · note-text.ts<br/>a level as cards, arrows and notes"]
-    shared["common/ide/tools/<br/>flow · form · check · code · contents · diff · merge ·<br/>graph · map · geo · shared"]
+    shared["common/ide/tools/<br/>code · contents · diff · merge · across · shared<br/>(flow · form · check · code designers: src/tools/designers/)"]
     own["src/tools/adp/&lt;tool&gt;/view.ts<br/>mind map, timeline, Wardley map, …"]
   end
 
@@ -719,7 +719,7 @@ flowchart LR
 
 ### Kinds by the tool they open in
 
-A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a tool from `common/ide/tools/`, and the others have a view of their own.
+A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a designer of `src/tools/designers/` (flow, form, check, code) or what `common/ide/tools/` draws (the code editor, contents, differences, merges), and the others have a view of their own.
 
 ```mermaid
 flowchart LR
@@ -731,16 +731,16 @@ flowchart LR
 
   diagram --> dFlow["flow (tools/designers/flow)<br/>Data pipeline · Release pipeline"]
   diagram --> dOnto["onto<br/>Ontology model"]
-  diagram --> dGraph["graphview (common/ide/tools/graph)<br/>Graph view"]
-  diagram --> dMap["geomap (common/ide/tools/map)<br/>Map view"]
+  diagram --> dGraph["graphview (tools/adp/data-graph-view, with _lib/graph-query)<br/>Graph view"]
+  diagram --> dMap["geomap (tools/adp/analysis-map, with _lib/geo)<br/>Map view"]
   diagram --> dKn["mind · timeline · deps · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
 
   designer --> gForm["form (tools/designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
   designer --> gCheck["check (tools/designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
   designer --> gOwn["entity · schema · dash · page · kgraph · geodata · knowledge · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge base · Knowledge table · Hierarchical requirements"]
 
-  editor --> eCode["code (common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
-  editor --> eGq["graphquery (common/ide/tools/code + graph)<br/>Graph query"]
+  editor --> eCode["code (tools/designers/code, drawn by common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
+  editor --> eGq["graphquery (common/ide/tools/code + _lib/graph-query)<br/>Graph query"]
   editor --> eDoc["doc<br/>Document"]
 ```
 
