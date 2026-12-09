@@ -1,4 +1,9 @@
 /* What the changelists of every backend share: the one a project starts with. */
+import { methodName } from './backend';
+import { Git } from './gen/adp/storage/v1/git_pb';
+
+/* the call a refusal names where it offers "Push": the page shows what goes out before it pushes */
+export const PUSH_ACTION = methodName(Git.method.push);
 export const CHANGES = { id: 'changes', name: 'Changes' };
 /* how many of the messages a person committed with are kept to choose from */
 export const RECENT_MESSAGES = 10;

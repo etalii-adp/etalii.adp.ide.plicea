@@ -7,6 +7,6 @@ import type { SharedForm } from '../../core/storage/collaborate/forms';
 import type { InsideForm } from './inside';
 
 export interface ToolService {
-  readonly collaborate?: SharedForm;
+  readonly collaborate?: SharedForm | readonly SharedForm[];
   readonly inside?: InsideForm<any>;
 }

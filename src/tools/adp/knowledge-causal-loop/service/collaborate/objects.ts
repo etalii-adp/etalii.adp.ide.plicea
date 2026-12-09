@@ -5,7 +5,7 @@
    joins, so its id is theirs, and its file names them by their place in the list, as the tool's document does. The
    order of the variables is the order of their objects, which every participant keeps alike: a new one comes last.
    Nothing here draws. */
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import type { Lines, Shared } from '../../../../base/collaborate/service/public';
 
 /* a variable, a link and a loop as the file holds them, as the causal loop diagram's own tool has them */
 export interface LoopsVariable {

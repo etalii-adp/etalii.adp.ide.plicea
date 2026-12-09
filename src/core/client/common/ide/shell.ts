@@ -3,14 +3,9 @@
 import { followLayers } from './layered';
 import { addIcons } from '../icons';
 import { agentFollowsSelection, mountAgent, renderAgent } from './agent';
-import { renderCommit } from './commit';
-import { mountBranches } from './branches';
-import { mountCommits } from './commits';
 import { layout, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderEditor, renderTabs } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
-import { renderGit } from './git';
-import { noticeGit } from './git-missing';
 import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
 import { PLACES_OF } from './places';
@@ -21,6 +16,8 @@ import { bindState, settle, state, update } from './state';
 import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
 import { openStorage, project, storage } from './storage';
+import { pageParts } from './given-parts';
+import { startParts } from './page-parts';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
 import { saveTyped } from './tools/code';
 import { conflictsFollow } from './tools/merge';
@@ -53,13 +50,14 @@ export async function startShell(): Promise<boolean> {
   await Promise.all([readLevels(), readLinkedRepos(), project.settled()]);
   /* from here to the end nothing waits, so the parts take the skeleton's place before the page is painted again */
   dropSkeleton();
+  /* what the tools add to the page, started before any part asks them: git storage's windows and commands (etalii.adp
+     spec 113) */
+  startParts();
   mountDocks();
   mountExplorer();
   mountDocumentArea();
   if (agent) mountAgent();
   mountTitlebar();
-  mountCommits();
-  mountBranches();
   addEventListener('resize', () => state.fitCanvas?.(true));
   /* the window's state is kept at once when the page is left */
   addEventListener('pagehide', () => project.workbench.keepNow());
@@ -109,14 +107,9 @@ export async function startShell(): Promise<boolean> {
   shown('problems', ['Solution', 'Content', 'Git'], () => {
     renderProblems();
   });
-  shown('commit', ['Git', 'Solution'], () => {
-    renderCommit();
-  });
-  /* the Git tool window shows the log and the branches, the Agent tool window its conversations (T049) */
-  shown('git', ['Git', 'Solution'], () => {
-    renderGit();
-    noticeGit();
-  });
+  /* the tool windows the tools draw: git storage's Commit and Git tool windows (T049, etalii.adp spec 113) */
+  for (const one of pageParts()) for (const drawn of one.drawn ?? []) shown(drawn.window, drawn.stores, drawn.draw);
+  /* the Agent tool window shows its conversations (T049) */
   if (agent)
     shown('agent', ['Agent', 'Solution'], () => {
       renderAgent();

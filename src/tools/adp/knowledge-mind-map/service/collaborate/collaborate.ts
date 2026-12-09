@@ -1,8 +1,8 @@
 /* How a mind map is shared by a collaboration (spec 102): its nodes, each an object of its own (nodes.ts). Nothing
    here reads a disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../../../../core/disk/identity';
-import type { SharedForm } from '../../../../../core/storage/collaborate/forms';
-import type { Lines } from '../../../../../core/storage/collaborate/patch';
+import type { SharedForm } from '../../../../base/collaborate/service/public';
+import type { Lines } from '../../../../base/collaborate/service/public';
 import { MIND_LINES, needsIds, nodesOf, treeOf, type MindShared, type MindTree } from './nodes';
 
 const isTree = (value: unknown): value is MindTree =>

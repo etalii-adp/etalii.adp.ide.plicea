@@ -18,10 +18,9 @@ import {
 } from './explorer.tsx';
 import { acceptsPick } from './accepts';
 import { offersSaveAs, saveAs, unsavable } from './save-as';
-import { askCommit, rollback } from './commit';
-import { showHistory } from './git';
-import type { Rolled } from './commit.tsx';
-import { KEYS, pressed } from './keys';
+import { gitPart } from './given-parts';
+import type { FileOf } from './types';
+import { KEYS, pressed } from '../keys';
 import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
 import {
@@ -52,7 +51,7 @@ import {
 import { levelOf, openDoc, pick, reveal } from './open';
 import { portal } from './portal';
 import { toolCapabilities, toolHost } from './tool-host';
-import { hostings, sharingShown } from '../collaborate/hosted';
+import { sharing, sharingShown } from './sharing';
 import { viewsOf } from './views';
 import { own, settle, state, update } from './state';
 import { act, inTurn, project, refused, storage } from './storage';
@@ -117,7 +116,7 @@ let refusal: string | null = null;
 
 /* what a click, a key and the search field do in the Explorer */
 const on: ExplorerActions = {
-  shared: item => (item.pseudo ? 0 : (hostings.of(item)?.collaboration.roster().length ?? 0)),
+  shared: item => (item.pseudo ? 0 : sharing().sharedBy(item)),
   search: text => {
     state.search = text.trim().toLowerCase();
     mine.changed();
@@ -485,7 +484,7 @@ export function linkRepo(parent: Item): void {
 const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
 /* the changed files of an item and of everything under it that git tracks, as a rollback is told of them; or, of
    other changes that are handed in, the files git does not track */
-function changedFiles(item: Item, changes = project.git.changes): Rolled[] {
+function changedFiles(item: Item, changes = project.git.changes): FileOf[] {
   const within = (one: Item | null): boolean => !!one && (one === item || within(one.parent));
   return changes.flatMap(change =>
     within(change.item) ? change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })) : [],
@@ -518,7 +517,7 @@ function gitOfFile(item: Item): MenuEntry[] {
   const [branches, tags] = [beside(false), beside(true)];
   return [
     one && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
-    { label: 'Show History', icon: 'clock', action: () => showHistory(file, name) },
+    { label: 'Show History', icon: 'clock', action: () => gitPart()?.history(file, name) },
     one && {
       label: 'Annotate with Git Blame',
       disabled: asText(item) ? null : 'This file does not open as text',
@@ -627,7 +626,14 @@ export const saveAsEntry = (item: Item): MenuEntry[] =>
 /* the context menu of an item: what it offers depends on the item */
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
 export const contextMenu = (item: Item): MenuEntry[] =>
-  portal.itemMenu ? portal.itemMenu(item, shellMenu(item)) : shellMenu(item);
+  portal.itemMenu ? portal.itemMenu(item, ofTools(item)) : ofTools(item);
+/* the shell's menu of an item, without its Git entries where no tool holds git's window (page-parts.ts) */
+const ofTools = (item: Item): MenuEntry[] =>
+  gitPart()
+    ? shellMenu(item)
+    : shellMenu(item).filter(
+        entry => typeof entry !== 'object' || !entry || !('label' in entry) || entry.label !== 'Git',
+      );
 function shellMenu(item: Item): MenuEntry[] {
   if (item.pseudo)
     return [
@@ -753,14 +759,14 @@ function shellMenu(item: Item): MenuEntry[] {
           label: 'Commit',
           shortcut: KEYS.commit,
           disabled: changed(item) || changedFiles(item).length ? null : 'No local changes',
-          action: () => askCommit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
+          action: () => gitPart()?.commit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
         },
         ...gitOfFile(item),
         {
           label: 'Rollback',
           shortcut: KEYS.rollback,
           disabled: changedFiles(item).length ? null : 'No local changes',
-          action: () => rollback(changedFiles(item)),
+          action: () => gitPart()?.rollback(changedFiles(item)),
         },
       ],
     },

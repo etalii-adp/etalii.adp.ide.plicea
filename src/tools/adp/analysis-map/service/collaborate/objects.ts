@@ -3,8 +3,8 @@
    layers at once change two objects, and Undo of one member of a layer leaves one another changed since. A layer keeps
    its id in the file (`id`), which is how it is known again in the document a person changed, and its place among the
    layers by a number (order.ts), so that a layer moved up or down changes that layer alone. Nothing here draws. */
-import { ordersOf } from '../../../../../core/storage/collaborate/order';
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import { ordersOf } from '../../../../base/collaborate/service/public';
+import type { Lines, Shared } from '../../../../base/collaborate/service/public';
 import type { Position } from '../../../_lib/geo/document';
 import { LAYER_ID, newLayerId, type MapDocument, type MapLayer } from '../../document';
 

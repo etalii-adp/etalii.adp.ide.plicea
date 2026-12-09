@@ -99,6 +99,9 @@ await test('causal loop: a right click on a variable, on a loop and beside them 
   await expand(host, 'Documentation');
   await row(host, 'Data quality dynamics').dblclick();
   await host.locator('#doc .km-loops').waitFor();
+  /* the whole diagram shows, larger than its room as it is */
+  await host.locator('#dg-fit').click();
+  await host.waitForTimeout(300);
   const first = await host.locator('#doc .km-loops .kn').first().boundingBox();
   let menu = await menuAt(
     host,

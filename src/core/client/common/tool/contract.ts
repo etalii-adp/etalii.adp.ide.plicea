@@ -14,13 +14,30 @@
    check and code designers, src/tools/designers/) they import themselves. test/unit/tool-interface.test.ts counts
    which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
-import type { Copied } from '../../../storage/local';
-import type { Added, Done, FileState, FileText, RepositoryInfo, SizeInfo, UserFacts } from '../../../storage';
+import type { Copied, personal, UpdateMethod } from '../../../storage/local';
+import type {
+  Added,
+  Done,
+  FileNamed,
+  FileOf,
+  FileState,
+  FileText,
+  ProjectStorage,
+  RepositoryInfo,
+  SizeInfo,
+  Storage,
+  UserFacts,
+} from '../../../storage';
 import type { Language } from '../../../../tools/client/language';
+import type { Connecting, Wire } from '../../../storage/collaborate/wire';
+import type { CanvasDocument } from '../../../storage/collaborate/canvas';
+import type { GuestCollaboration } from '../../../storage/collaborate/guest';
+import type { Doing as Reported, Participant } from '../../../storage/collaborate/protocol';
 import type {
   DeepReadonly,
   DocMode,
   EditCommand,
+  GitLog,
   Edits,
   Item,
   KindInfo,
@@ -35,7 +52,20 @@ import type {
   View,
   Ways,
 } from './types';
-import type { DialogExtras, MenuEntry, MenuItem } from '../popups';
+import type {
+  closeNotice,
+  copy,
+  dialog,
+  DialogExtras,
+  menu,
+  menuAt,
+  MenuEntry,
+  MenuItem,
+  notice,
+  popupAt,
+  toast,
+} from '../popups';
+import type { MenuLine } from '../popups.tsx';
 import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -342,6 +372,191 @@ export interface ToolCapabilities {
 export type CapabilityName = keyof ToolCapabilities;
 
 /* ------------------------------------------------------------------------------------------------------------------
+   What a tool adds to the page itself, besides views of its items (etalii.adp spec 113, contracts/page-part.md): the
+   Git tool window, the commit and the log are git storage's. The page hands such a part what it reaches of the page
+   (PageReach), so that the part imports nothing of the shell; and it asks the part what only the part does (PageGit).
+   ------------------------------------------------------------------------------------------------------------------ */
+
+/* the window's state a part keeps, of the window's state as a whole */
+export interface PartState {
+  git: GitLog;
+  commitMessage?: string;
+}
+/* what a part keeps for itself beside the window's state: read() where it is drawn, changed() where it changed */
+export interface PartOwn {
+  read(): void;
+  changed(): void;
+}
+/* the tool windows a part draws */
+export type PartWindow = 'git' | 'commit';
+/* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
+   project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
+   popups. Each is the page's own, read when it is used. */
+export interface PageReach {
+  readonly state: PartState;
+  update<K extends keyof PartState>(member: K, change: (copy: PartState[K]) => void): void;
+  own(): PartOwn;
+  storage(): Storage;
+  project(): ProjectStorage;
+  /* carries a command out, says why it was refused where it was, and reads git again where it changed */
+  act<T extends Done>(command: Promise<T>): Promise<T | null>;
+  /* what a refusal that offers another step asks, by the method of that step */
+  onAction(method: string, ask: () => void): void;
+  refused(error: unknown): void;
+  /* the person's own choices of this browser */
+  readonly personal: typeof personal;
+  /* where the commits of a project stay where it has no remote, and whether the page visits a clone */
+  commitsStay(): string;
+  visitsClone(): boolean;
+  readonly model: {
+    asText(item: Item): boolean;
+    byId(id: string): Item | undefined;
+    crumbsOf(item: Item): Item[];
+    fileUnder(owner: Item, name: string): Item;
+    linkedRepos(): Item[];
+    storedAsFiles(item: Item): boolean;
+  };
+  open(item: Item, mode?: DocMode): void;
+  readonly windows: { body(id: PartWindow): HTMLElement; show(id: PartWindow): void };
+  readonly kinds: {
+    readonly of: Readonly<Record<KindName, KindInfo>>;
+    colour(item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string;
+  };
+  readonly editors: {
+    /* the annotations of the code editor, of which commit wrote each line */
+    annotate(item: Item, on?: boolean): void;
+    diffLocal(file: FileNamed, name: string, was?: string): void;
+    diffOfCommit(
+      file: FileNamed,
+      name: string,
+      commit: { readonly hash: string; readonly parents: readonly string[] },
+      was?: string,
+      root?: string,
+    ): void;
+    diffWithLocal(file: FileNamed, name: string, at: string, called?: string): void;
+    askConflicts(): void;
+  };
+  readonly popups: {
+    menu: typeof menu;
+    menuAt: typeof menuAt;
+    popupAt: typeof popupAt;
+    dialog: typeof dialog;
+    notice: typeof notice;
+    closeNotice: typeof closeNotice;
+    toast: typeof toast;
+    copy: typeof copy;
+    MenuLine: typeof MenuLine;
+  };
+  /* what the page says where the computer of the program has no git it can run; without it, the part's own words */
+  readonly gitMissing?: (why: string) => void;
+  /* what a collaboration needs of the page that hosts it */
+  readonly sharedPage: SharedPage;
+}
+/* What the page asks of the part that holds git's window: the commands of the title bar, its keys and the Explorer. */
+export interface PageGit {
+  update(): void;
+  askUpdate(): void;
+  commit(files?: readonly FileOf[]): void;
+  push(): void;
+  rollback(files: readonly FileOf[]): void;
+  rollbackSelected(): void;
+  manageRemotes(root?: string): void;
+  noRemote(): string;
+  newBranch(): void;
+  branches(button: HTMLElement, commands: readonly MenuItem[]): void;
+  history(file: FileNamed, name: string): void;
+  commitShown(hash: string): void;
+}
+/* What the page asks of the part that shares documents (etalii.adp spec 113, PageSharing): whether and with how many an
+   item is shared, Undo in a shared document, a change the host made, and the end of every sharing. A page whose tools
+   share nothing asks an empty one. */
+export interface PageSharing {
+  /* the capability a tool asks for to offer Collaborate and to draw the others' presence */
+  readonly collaborate: HostCollaborate;
+  /* how many take part in an item that is shared, and 0 for one that is not */
+  sharedBy(item: Item): number;
+  /* whether an item is shared */
+  shares(item: Item): boolean;
+  /* a tab of a document was closed: a document shared on its own is shared no longer; a hierarchy stays shared */
+  closed(item: Item): void;
+  /* ends every sharing, as the page is left or signed out of */
+  stopAll(): void;
+  /* calls back whenever a sharing starts, stops, or someone joins or leaves one */
+  watch(changed: () => void): void;
+  /* what is shared, in one text that changes when it does */
+  summary(): string;
+  /* takes the host's last step in a shared document back, or does it again: why not, where it could not; undefined
+     where the document is not shared on its own */
+  undo(item: Item, again: boolean): Promise<string | undefined> | undefined;
+  /* what Undo and Redo take back and make again there; undefined where the document is not shared on its own */
+  labels(item: Item): { undo: string; redo: string } | undefined;
+  /* the host changed a shared document: false where it is not shared, and it is written as any other */
+  changed(item: Item, doc: unknown, label: string, from?: unknown): Promise<boolean>;
+}
+/* What the shared view of a guest asks of the part that shares documents: the presence it draws of the others */
+export interface GuestPresenceOf {
+  roster(participants: readonly Participant[]): void;
+  presence(by: string, doing: Reported): void;
+  changed(): void;
+  readonly collaborate: HostCollaborate;
+}
+/* a tool window a part draws, with the stores of the page it reads: it is drawn again when they change */
+export interface PartDrawn {
+  readonly window: PartWindow;
+  readonly stores: readonly string[];
+  draw(): void;
+}
+/* What a tool adds to the page: started once the page shows its project, its windows drawn as the page draws them */
+export interface PagePart {
+  start?(reach: PageReach): void;
+  readonly drawn?: readonly PartDrawn[];
+  readonly git?: PageGit;
+  readonly sharing?: PageSharing;
+  /* the presence the shared view of a guest draws, of the guest's collaboration */
+  guest?(collaboration: GuestCollaboration): GuestPresenceOf;
+}
+/* what a collaboration needs of the page that hosts it (spec 102): the page builds it and hands it to collaborate's part */
+export interface SharedPage {
+  /* the document of an item as the page holds it: undefined while it is on its way */
+  doc(item: Item): unknown;
+  /* writes it for a collaboration, as no command of the history */
+  write(item: Item, doc: unknown): Promise<void>;
+  /* the item as it is now, which a rename or a move changed */
+  now(item: Item): Item | undefined;
+  /* an item the page knows, by its id */
+  byId?(id: string): Item | undefined;
+  /* tells the page that a document it holds may have changed; answers how to stop */
+  onArrive(listener: () => void): () => void;
+  /* draws the document again, once it changed */
+  redraw(): void;
+  /* a wire into a room; the connection is loaded once it is first asked for */
+  wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
+  /* the address of the shared view */
+  sharedView(): string;
+  /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
+     while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
+     items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */
+  children?(item: Item, holder: object): readonly Item[] | undefined;
+  release?(holder: object): void;
+  canvas?(level: Item, shown: ReadonlySet<string>): CanvasDocument;
+  writeCanvas?(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void>;
+  onChanged?(listener: () => void): () => void;
+  /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
+     it was read as: what a document whose form shares files of its level needs (SharedForm, `files`). */
+  file?(owner: Item, path: string): SharedFile | undefined;
+  saveFile?(owner: Item, path: string, text: string, version: string): Promise<unknown>;
+}
+/* a file of a level as a collaboration reads it */
+export interface SharedFile {
+  text: string;
+  version: string;
+  /* why it is not shared as text: it is none, or it could not be read */
+  notText: string;
+  /* whether the page can save it */
+  writable: boolean;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
    Page to tool side: what the gatherers of a tool set give the page, each by a tool's folder.
    ------------------------------------------------------------------------------------------------------------------ */
 
@@ -371,4 +586,4 @@ export interface ToolProperties {
 /* what keeps a tool from reading a document, by its kind (tools-reads.ts) */
 export type ToolReads = Readonly<Record<string, (document: unknown) => string | undefined>>;
 
-export type { Adding, KeptView, Language, Sheets, Shown, Tool };
+export type { Adding, KeptView, Language, ProjectStorage, Sheets, Shown, Storage, Tool, UpdateMethod };

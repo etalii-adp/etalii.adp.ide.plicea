@@ -7692,6 +7692,9 @@ await test('diagrams: the causal loop diagram has Select and Relation; Relation 
   await expand(page, 'Documentation');
   await row(page, 'Data quality dynamics').dblclick();
   await page.locator('#doc .km-loops').waitFor();
+  /* the whole diagram shows, larger than its room as it is */
+  await page.locator('#dg-fit').click();
+  await page.waitForTimeout(300);
   const variables = page.locator('#doc .km-loops .kn');
   const arrows = () => page.locator('#doc .km-loops path.hit').count();
   const toolbox = page.locator('[data-panel="toolbox"]');
@@ -7701,7 +7704,8 @@ await test('diagrams: the causal loop diagram has Select and Relation; Relation 
   await page.locator('#doc .km-loops.relating').waitFor();
   const before = await arrows();
   const [ax, ay] = await middleOfEl(variables.nth(0));
-  const [bx, by] = await middleOfEl(variables.nth(3));
+  /* two variables no arrow joins yet */
+  const [bx, by] = await middleOfEl(variables.nth(2));
   await page.mouse.move(ax, ay);
   await page.mouse.down();
   await page.mouse.move((ax + bx) / 2, (ay + by) / 2, { steps: 4 });
@@ -7731,12 +7735,13 @@ await test('diagrams: the causal loop diagram has Select and Relation; Relation 
   /* Select: Shift adds a variable, a drag moves both, a frame selects everything, Delete takes what is selected away */
   await page.keyboard.press('v');
   await page.locator('#doc .km-loops.relating').waitFor({ state: 'detached' });
+  /* two variables inside the diagram, so that moving them changes where nothing else shows */
   await variables.nth(0).click();
-  await variables.nth(2).click({ modifiers: ['Shift'] });
+  await variables.nth(5).click({ modifiers: ['Shift'] });
   assert((await selectedIn(page)).length === 2, `Shift does not add to what is selected: ${await selectedIn(page)}`);
   const was = [
     await variables.nth(0).boundingBox(),
-    await variables.nth(2).boundingBox(),
+    await variables.nth(5).boundingBox(),
     await variables.nth(1).boundingBox(),
   ];
   const [sx, sy] = await middleOfEl(variables.nth(0));
@@ -7748,7 +7753,7 @@ await test('diagrams: the causal loop diagram has Select and Relation; Relation 
   await page.mouse.move(sx + 40, sy + 30, { steps: 4 });
   /* what hangs on what is dragged follows it before it is let go */
   assert((await arrowsNow()) !== arrowsWere, 'the arrows do not follow the variables while they are dragged');
-  const midway = await variables.nth(2).boundingBox();
+  const midway = await variables.nth(5).boundingBox();
   assert(
     Math.abs(midway.x - was[1].x - 40) < 2 && Math.abs(midway.y - was[1].y - 30) < 2,
     'a selected variable does not move while another is dragged',
@@ -7757,7 +7762,7 @@ await test('diagrams: the causal loop diagram has Select and Relation; Relation 
   await page.waitForTimeout(200);
   const now = [
     await variables.nth(0).boundingBox(),
-    await variables.nth(2).boundingBox(),
+    await variables.nth(5).boundingBox(),
     await variables.nth(1).boundingBox(),
   ];
   assert(

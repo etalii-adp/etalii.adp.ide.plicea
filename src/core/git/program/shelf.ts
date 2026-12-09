@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
-import { readKept, writeKept } from '../../service/workspace/system';
+import { gitHost } from '../port';
 import { changing, GitRefused } from './run';
 import type { Changed } from './status';
 import { git } from './answers';
@@ -95,7 +95,13 @@ export class KeptShelf {
   }
   of(accountId: string): Promise<Shelf> {
     let shelf = this.read.get(accountId);
-    if (!shelf) this.read.set(accountId, (shelf = readKept(join(this.folder(accountId), 'shelf.yaml')).then(shelfOf)));
+    if (!shelf)
+      this.read.set(
+        accountId,
+        (shelf = gitHost()
+          .read(join(this.folder(accountId), 'shelf.yaml'))
+          .then(shelfOf)),
+      );
     return shelf;
   }
   /* Changes an account's shelf and keeps it. Where the change is refused, it is as it was. */
@@ -104,7 +110,7 @@ export class KeptShelf {
     const before = structuredClone(shelf);
     try {
       const done = await change(shelf);
-      await writeKept(join(this.folder(accountId), 'shelf.yaml'), stringify(shelf));
+      await gitHost().write(join(this.folder(accountId), 'shelf.yaml'), stringify(shelf));
       return done;
     } catch (error) {
       Object.assign(shelf, before);

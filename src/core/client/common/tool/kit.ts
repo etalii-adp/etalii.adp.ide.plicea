@@ -8,10 +8,30 @@
 
 /* the shapes of the data a tool reads and hands back */
 export type {
+  ChangedFile,
+  Changelist,
+  CheckoutWay,
+  Commit,
+  CommitDetails,
+  Compared,
+  Done,
+  FileNamed,
+  FileOf,
+  GitRef,
+  GitRemote,
+  HostingServiceInfo,
+  Outgoing,
+  ResetWay,
+  Shelved,
+  ShelvedFile,
+  UpdateWay,
+  Vcs,
   Choice,
   DeepReadonly,
   DocMode,
   Item,
+  KindInfo,
+  KindName,
   Point,
   PropControl,
   PropField,
@@ -23,8 +43,23 @@ export type {
   ToolboxGroup,
   ToolSetting,
 } from './types';
-export type { MenuEntry } from '../popups';
-export type { Collaborator, Doing, Presence, ToolCapabilities, ToolHost } from './contract';
+export type { MenuEntry, MenuItem } from '../popups';
+export type {
+  Collaborator,
+  Doing,
+  HostCollaborate,
+  PagePart,
+  PageReach,
+  PageSharing,
+  PartState,
+  Presence,
+  SharedPage,
+  ToolCapabilities,
+  ToolHost,
+  ProjectStorage,
+  Storage,
+  UpdateMethod,
+} from './contract';
 
 /* zooming a plane around a point */
 export { wheelFactor, ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
@@ -93,7 +128,7 @@ export { ArrowEnds, relate, thingAt } from './shared/relate.tsx';
 export { ItemIcon, Leads } from './leads.tsx';
 export { ico } from './icon.tsx';
 /* what a tool draws of a collaboration (spec 102) */
-export { PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
+export { Figure, PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 
 export { safeHtml, safeSheet } from './shared/safe-html';
 /* what the rich views of the text documents share (spec 107): a document drawn as its blocks, typed in where it is read */
@@ -103,7 +138,15 @@ export { richLinks } from './shared/rich-links';
 export { Widths } from './shared/widths.tsx';
 
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
-export { $, $$, $maybe, draw, escapeHtml } from '../dom';
+export { $, $$, $maybe, clamp, draw, escapeHtml } from '../dom';
+export { KEYS, pressed } from '../keys';
+export { Sash } from './shared/sash.tsx';
+export { RemoteSetup } from './shared/repository';
+export { Repository } from './shared/repository.tsx';
+export { agoOf, inFull, plural, whenOf } from '../../../storage/text';
+export { hostOf, PLICEA_REPOSITORY } from '../../../storage/remotes';
+export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, PUSH_ACTION, REJECTED } from '../../../storage/changes';
+export { Refused } from '../../../storage/backend';
 export { follow, still, take } from '../drag';
 export { free } from './shared/free';
 export { slug } from '../../../storage/rules';

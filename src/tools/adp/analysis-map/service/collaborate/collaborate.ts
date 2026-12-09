@@ -2,7 +2,7 @@
    (objects.ts), and its file, which is JSON, as what a guest's page reads. The GeoJSON data its layers show is
    shared with it, so that the guests see the features and can draw on them. Nothing here reads a disk, draws, or knows
    a network. */
-import { jsonForm } from '../../../../../core/storage/collaborate/json-form';
+import { jsonForm } from '../../../../base/collaborate/service/public';
 import { isMapDocument, MAP_LINES, mapData, mapDocOf, mapNeedsIds, mapSharedOf, type MapObject } from './objects';
 import type { MapDocument } from '../../document';
 

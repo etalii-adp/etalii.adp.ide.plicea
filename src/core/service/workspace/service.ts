@@ -11,7 +11,7 @@ import { methodName } from '../../storage/backend';
 import { Catalogue } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { realCatalogue } from './stores/catalogue';
 import { serveContent } from './stores/content';
-import { serveGit } from '../../git/stores';
+import { serveStores } from './store-host';
 import { serveHistory } from './stores/history';
 import { OpenProjects } from './stores/opened';
 import { serveLevels } from './stores/levels';
@@ -106,7 +106,8 @@ export async function makeWorkspace(given: {
   serveStatus(workspace);
   serveHistory(workspace);
   serveLevels(workspace);
-  serveGit(workspace);
+  /* what the tools answer of the storage contract, as git storage answers Git (etalii.adp spec 113) */
+  serveStores(workspace);
   serveOthers(workspace);
   serveLayers(workspace);
   return workspace;

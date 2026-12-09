@@ -7,8 +7,8 @@ import type { Language } from '../../../../../tools/client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
 import { inFull } from '../../../../storage/text';
-import { showCommit, showHistory } from '../git';
-import { KEYS } from '../keys';
+import { gitPart } from '../given-parts';
+import { KEYS } from '../../keys';
 import { binary, disk, fileOf, ownerOf } from '../model';
 import { portal } from '../portal';
 import { state as shownNow, toolChanged } from '../state';
@@ -178,7 +178,7 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
       },
     );
   }
-  const show = (hash: string): void => showCommit(hash);
+  const show = (hash: string): void => gitPart()?.commitShown(hash);
   if (!notes.lines || notes.head === undefined || text === undefined) return { lines: [], show };
   if (notes.beside?.text !== text) {
     const lines: (BlameLine | null)[] = [];
@@ -215,7 +215,7 @@ function beside(item: Item, event: MouseEvent): void {
       { label: on ? 'Close Annotations' : 'Annotate with Git Blame', action: () => annotate(item, !on) },
       '-',
       { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
-      { label: 'Show History', icon: 'clock', action: () => showHistory(file, name) },
+      { label: 'Show History', icon: 'clock', action: () => gitPart()?.history(file, name) },
     ],
     event.clientX,
     event.clientY,

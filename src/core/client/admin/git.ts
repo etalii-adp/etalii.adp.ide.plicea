@@ -7,12 +7,14 @@ import { useEffect, useState } from 'preact/hooks';
 import type { GitInfo } from '../../storage';
 import { reason } from '../common/reason';
 import { closeNotice, notice, toast } from '../common/popups';
-import { GIT_NOTICE } from '../common/ide/git-missing';
 import { PAGES } from '../common/ide/layered';
 import type { OwnSettings } from '../common/ide/portal';
 import { openSettings } from '../common/ide/settings';
 import { project, storage } from '../common/ide/storage';
 import { GIT_PATH, GitSettings, saying } from './git-settings.tsx';
+
+/* the notice that git cannot be run, by the name git storage shows and closes it by (git-missing.ts) */
+export const GIT_NOTICE = 'git-missing';
 
 /* the words the field that searches the dialog finds this page by */
 const WORDS = ['git', 'executable', 'path', 'install', 'version', 'download'];

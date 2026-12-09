@@ -4,7 +4,7 @@
    knows a network: it speaks through a Wire. */
 import type { DocumentIdentity } from '../../disk/identity';
 import type { From, Wire } from './wire';
-import { sharedFormOf, type SharedForm } from './forms';
+import type { FormOf, SharedForm } from './forms';
 import { applied, changeFrom, changeOf, isEmpty, patchOf, sentChange, type Change, type Shared } from './patch';
 import {
   hostMessage,
@@ -75,6 +75,8 @@ export class GuestCollaboration {
   constructor(
     private readonly wire: Wire,
     private readonly hostKey: string,
+    /* how each kind of item is shared: what collaborate hands the page (src/tools/base/collaborate/forms.ts) */
+    private readonly formOf: FormOf,
     private readonly events: GuestEvents,
   ) {
     wire.onMessage((message, from) => this.heard(message, from));
@@ -204,7 +206,7 @@ export class GuestCollaboration {
           this.events.items?.(message.items);
           return;
         }
-        const form = sharedFormOf(message.trail.at(-1)?.kind ?? '');
+        const form = this.formOf(message.trail.at(-1)?.kind ?? '');
         if (!form) {
           /* a kind no tool of this version shares: nothing of it can be shown */
           this.forget();
@@ -233,7 +235,7 @@ export class GuestCollaboration {
       }
       case 'document': {
         const item = this.items?.find(one => one.id === message.doc && one.open);
-        const form = item && sharedFormOf(item.kind);
+        const form = item && this.formOf(item.kind);
         if (!form || !this.hold(message.doc, form, message.document)) return;
         this.events.docLabels?.(message.doc, { undo: message.undo, redo: message.redo });
         this.tell(message.doc);

@@ -20,6 +20,7 @@ import { appendFileSync } from 'node:fs';
 import { Refused } from '../../storage/backend';
 import { gitCommand, NO_GIT } from './executable';
 import { addressRefusal, remoteNameRefusal } from '../../storage/remotes';
+import type { GitRow, GitRows } from '../port';
 
 /* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
 
@@ -313,11 +314,10 @@ const TABLE = {
   /* a project from an address, with a branch or a tag of it checked out where one is named */
   clone: (from: string, into: string, at = '') =>
     does('clone', ...(at ? ['--branch', ref(at)] : []), '--', address(from), own(into)),
-} satisfies Record<string, (...values: never[]) => Row>;
+} satisfies { [N in GitRow]: (...values: GitRows[N]) => Row };
 
-export type GitRow = keyof typeof TABLE;
-/* what a row takes */
-export type RowValues<N extends GitRow> = Parameters<(typeof TABLE)[N]>;
+/* the rows and what each takes are the port's (port.ts, GitRows): the table holds every one of them, and no other */
+export type { GitRow, RowValues } from '../port';
 
 /* ---- running a row ----------------------------------------------------------------------------------------------- */
 
@@ -406,11 +406,7 @@ export function useGitRunner(given: GitRunner): void {
 
 /* Runs one row of the table in a folder: the repository's root, or the folder a repository is made in. A row that is
    not in the table is refused, as is a value that is not what its row takes. */
-export function runGit<N extends GitRow>(
-  within: string,
-  name: N,
-  ...values: Parameters<(typeof TABLE)[N]>
-): Promise<Ran> {
+export function runGit<N extends GitRow>(within: string, name: N, ...values: GitRows[N]): Promise<Ran> {
   return tracked(name, values, row => (runner ? runner(within, name, values) : execute(within, row)));
 }
 /* every question of the table, by its name */
@@ -419,7 +415,7 @@ export const ROWS = Object.keys(TABLE) as GitRow[];
    is a value that is not what its row takes, and the question is counted and timed. */
 export function tracked<N extends GitRow, T>(
   name: N,
-  values: Parameters<(typeof TABLE)[N]>,
+  values: GitRows[N],
   answer: (row: Row) => Promise<T>,
 ): Promise<T> {
   if (!Object.hasOwn(TABLE, name)) return Promise.reject(invalid('git is not asked that here.'));
