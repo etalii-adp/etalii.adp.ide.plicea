@@ -37,9 +37,10 @@ import {
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
-/* E2E_SHARD=k/n runs the k-th of n parts of the tests, every n-th test from the k-th on, so that n runners walk the
-   pages at once; each part reports on its own. The walks are compared with the one on memory, which a part walks
-   itself where it does not hold it. */
+/* E2E_SHARD=k/n runs the k-th of n parts of the tests, so that n runners walk the pages at once; each part reports on
+   its own. The walks on the backends ("walk: …") are all in the first part, because each is compared with the walk
+   on memory, which is walked once there rather than again in every part that holds a walk (etalii.adp spec 109,
+   FR-016); every other test goes to the other parts in turn. With one or two parts, every test goes in turn. */
 const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
 /* E2E_SKIP names, separated by |, the beginnings of the names of tests this run leaves out: the Build workflow leaves
    the showcase on a clone to the published build, and on a pull request that changed nothing they cover the walks on
@@ -77,7 +78,11 @@ const TEST_LIMIT = Number(process.env.E2E_TEST_LIMIT_MS) || 7 * 60_000;
 async function test(name, run) {
   if (only && !only.split('|').some(part => name.includes(part))) return;
   if (skipped.some(start => name.startsWith(start))) return;
-  if (numbered++ % shards !== shard - 1) return;
+  if (shards > 2 && name.startsWith('walk: ')) {
+    if (shard !== 1) return;
+  } else if (shards > 2) {
+    if ((numbered++ % (shards - 1)) + 2 !== shard) return;
+  } else if (numbered++ % shards !== shard - 1) return;
   ran++;
   const errors = [];
   const context = await newContext();
