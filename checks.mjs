@@ -19,7 +19,7 @@ const storage = 'src/storage/';
 const tools = 'src/tools/';
 /* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
 const BACKEND_TOOL =
-  /^src\/tools\/(([\w-]+\/)?service\/|[\w-]+\/[\w-]+\/(disk|service)\/|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers)(\.ts)?$)/;
+  /^src\/tools\/(([\w-]+\/)?service\/|[\w-]+\/[\w-]+\/(disk|service)\/|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|client\/[\w-]+)(\.ts)?$/;
@@ -192,7 +192,7 @@ const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),
    which hold nothing of Node or of a page either */
-const CATALOGUE = /^src\/tools\/(kind|starting|system|client\/[\w-]+|[\w-]+\/[\w-]+\/tools-document)$/;
+const CATALOGUE = /^src\/tools\/(kind|starting|system|set|client\/[\w-]+|[\w-]+\/[\w-]+\/tools-document)$/;
 const HTML_READER = 'src/tools/adp/web-page/disk/tools-html';
 /* and the gatherer that hands it on to the program */
 const HTML_READERS = [HTML_READER, 'src/tools/adp/tools-html', 'src/tools/readers'];
@@ -284,6 +284,21 @@ const inToolFolder = file => file.startsWith(tools) && !CATALOGUE_CONTRACT.test(
 /* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
 const GATHERER =
   /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$|^src\/tools\/((client|service)\/)?[\w-]+(\.ts)?$/;
+/* a set's gatherers, which tools.mjs writes (src/tools/<set>/tools-*.ts and its client/ and service/ ones), and who may
+   import them (etalii.adp spec 110, FR-020, contracts/checks.md "Gatherers"): the modules of the set itself, and the
+   entry points, which hand the sets to the shared code (their tools-given.ts, src/tools/set.ts) and the page's tools to
+   its shell. Every other module reads the sets as it is given them, so that a set it was not made with is no import of
+   it. A type is no import of a module. */
+const SET_GATHERER = /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$/;
+const GIVES_TOOLS =
+  /^src\/(service\/workspace|client\/worker|client\/common)\/tools-given\.ts$|^src\/client\/(ide|admin|collaborate)\/main\.ts$/;
+const setOf = file => /^src\/tools\/([\w-]+)\//.exec(file)?.[1];
+/* whether the statement an import is in takes types alone */
+const typesOnly = (text, at) => {
+  const before = '\n' + text.slice(0, at);
+  const start = Math.max(before.lastIndexOf('\nimport '), before.lastIndexOf('\nexport '));
+  return /^\n(import|export)\s+type\b/.test(before.slice(start, start + 20));
+};
 /* what a tool may import of src/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
@@ -306,6 +321,16 @@ export function findingsIn(file, source, names) {
     if (isTool(file) && named.startsWith('.') && !isToolFolder(reached) && !TOOL_SIDE_OPEN.test(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/client/common/tool/host, kit and contract alone`,
+      );
+    if (
+      SET_GATHERER.test(reached) &&
+      file.startsWith('src/') &&
+      !GIVES_TOOLS.test(file) &&
+      !(file.startsWith(tools) && setOf(file) === setOf(reached) && setOf(file) !== undefined) &&
+      !typesOnly(text, m.index)
+    )
+      found.push(
+        `${file}:${lineOf(text, m.index)}: imports ${named}, a gatherer of a tool set; the shared code reads the sets it is given (src/tools/set.ts), and only an entry point imports a gatherer (its tools-given.ts)`,
       );
     if (CONTRACT.test(file) && reached.startsWith('src/client/common/ide/'))
       found.push(
@@ -364,7 +389,8 @@ export function findingsIn(file, source, names) {
         !OPEN.has(named) &&
         !(isTool(file) && isBackendTool(reached)) &&
         !(worker && WORKER_READS.has(named)) &&
-        !(worker && isProgram(reached))
+        !(worker && isProgram(reached)) &&
+        !(GIVES_TOOLS.test(file) && (SET_GATHERER.test(reached) || reached === 'src/tools/set'))
       )
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}; pages read through storage/index`);
     }

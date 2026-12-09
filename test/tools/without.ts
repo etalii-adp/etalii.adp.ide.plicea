@@ -2,6 +2,7 @@
    project of every recipe of every size of the New Project wizard, and every example opened, with every level
    expanded and every document read. Whatever the program, the storage or a page logs as an error is collected, and so is a warning (a kind that is asked for and not in the build is left out with one); the
    run fails with those, so a tool that is taken away and still asked for somewhere shows here rather than in use. */
+import '../unit/tools-given';
 import { exampleServer } from '../unit/example-server';
 import { logsTo, type LogRecord } from '../../src/log';
 import type { Item } from '../../src/storage';

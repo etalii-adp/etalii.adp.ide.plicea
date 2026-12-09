@@ -4,6 +4,7 @@
    shows the Explorer too, with the items the host shares and the ones above them, which do not open. Nothing of the
    host's computer is read: the documents and every change arrive over the connection, and Undo and Redo are carried
    out by the host. */
+import '../common/tools-given';
 import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';

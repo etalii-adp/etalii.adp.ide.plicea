@@ -72,7 +72,7 @@ await build({
   sourcemap: 'inline',
   logLevel: 'warning',
   outExtension: { '.js': '.mjs' },
-  ...(browserGit ? { inject: ['test/unit/browser-runner.ts'] } : {}),
+  inject: ['test/unit/tools-given.ts', ...(browserGit ? ['test/unit/browser-runner.ts'] : [])],
 });
 const run = spawn(
   process.execPath,

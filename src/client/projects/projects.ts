@@ -1,4 +1,5 @@
 /* The project overview: search, the two lists, and opening a project. */
+import '../common/tools-given';
 import { ignored } from '../../log';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, draw, drop, hit, raise, redraw } from '../common/dom';

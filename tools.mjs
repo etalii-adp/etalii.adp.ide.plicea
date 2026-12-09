@@ -244,6 +244,34 @@ ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as
 `,
   );
 
+  service(
+    'tools-set.ts',
+    `/* The set of ${set.called} as the shared code is given it (src/tools/set.ts): an entry point hands it on in its
+   tools-given.ts, and no other module imports it. */
+import type { ToolSet } from '../../set';
+import { KINDS${set.offers ? ', OFFERED' : ''} } from '../tools-kinds';
+import { WIZARD } from '../tools-wizard';
+import { STARTERS } from '../tools-starters';
+import { FOLDERS, FORMS, UNNAMED } from '../tools-disk';
+import { READS } from '../tools-reads';
+import { SHARED } from './tools-collaborate';
+import { INSIDE } from './tools-inside';
+
+export const SET: ToolSet = {
+  kinds: KINDS,
+  offered: ${set.offers ? 'OFFERED' : '[]'},
+  wizard: WIZARD,
+  starters: STARTERS,
+  forms: FORMS,
+  folders: FOLDERS,
+  unnamed: UNNAMED,
+  reads: READS,
+  collaborate: SHARED,
+  insides: INSIDE,
+};
+`,
+  );
+
   /* what the pages alone read */
   const shown = all.filter(one => one.client);
   client(

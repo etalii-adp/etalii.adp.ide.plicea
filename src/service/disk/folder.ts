@@ -2,11 +2,11 @@
    provides (src/tools/disk.ts), found by the type of the kind its .adp names, from the gatherers of the tool
    sets. What writes such an element asks the form for the files and their texts; nothing here names a file of any
    tool. Nothing here reads a disk. */
-import { FOLDERS as ADP } from '../../tools/adp/tools-disk';
+import { allTools, merged } from '../../tools/set';
 import type { FolderForm } from '../../tools/disk';
 import { toolOf } from '../../tools/kind';
 
-const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = { ...ADP };
+const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = merged(...allTools()).folders;
 
 /* the folder form of a kind, by its type with or without a version; none for a kind kept any other way */
 export function folderFormOf(type: string): FolderForm<unknown> | undefined {

@@ -3,7 +3,7 @@
    user portal holds none of these kinds, and this one none of that one's. */
 import { VERSION as RELEASE } from '../../../version';
 import { create } from '@bufbuild/protobuf';
-import { KINDS as SAID } from '../../../../tools/admin/tools-kinds';
+import { adminTools } from '../../../../tools/set';
 import { CatalogueSnapshotSchema, type CatalogueSnapshot } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { kindOf } from './kinds';
 
@@ -14,7 +14,7 @@ export const adminCatalogue = (): CatalogueSnapshot =>
   create(CatalogueSnapshotSchema, {
     version: VERSION,
     product: RELEASE,
-    kinds: SAID.map(kindOf),
+    kinds: (adminTools()?.kinds ?? []).map(kindOf),
     words: {},
     /* a level of a data folder takes what its kind says, and nothing where the kind says nothing */
     defaultAccepts: [],

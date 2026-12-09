@@ -4,6 +4,7 @@
    page that connects. The page that starts it names, in the worker's address, the version it was published from
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
+import './tools-given';
 import { FIRST_WINDOW } from '../../service/example/gen/window';
 import { otherProjects } from '../../service/example/others';
 import http from 'isomorphic-git/http/web';

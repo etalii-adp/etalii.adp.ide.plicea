@@ -2,14 +2,14 @@
    tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a
    choice from. Each kind is what a tool says of itself, in the tools-kind.ts of its folder under src/tools/adp. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { KINDS as SAID } from '../../../../tools/adp/tools-kinds';
+import { userTools } from '../../../../tools/set';
 import type { ToolKind } from '../../../../tools/kind';
 import type { KindSchema } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 
 type KindInit = MessageInitShape<typeof KindSchema>;
 
 /* what each tool says of itself, read as any tool may say it */
-const TOOLS: readonly ToolKind[] = SAID;
+const TOOLS: readonly ToolKind[] = userTools().kinds;
 
 /* The version every kind has now. A kind gets one of its own the day what is kept of its items changes. */
 const VERSION = '0.0.1';

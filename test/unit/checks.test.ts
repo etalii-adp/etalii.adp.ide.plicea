@@ -169,13 +169,42 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
     assert.ok(find(file, `import type { HtmlRead } from '${named}';`).length >= 1, 'a type of ' + named);
     assert.ok(find(file, `const read = await import('${named}');`).length >= 1, 'when it runs, ' + named);
   }
-  /* the module beside it is every page's to import, through the gatherer of its set */
-  assert.equal(
-    find('src/service/backends/common/server/files.ts', "import { pageOf } from '../../../../tools/adp/tools-disk';")
-      .length,
-    0,
+  /* the module beside it is every page's, through the set its entry point gives it (src/tools/set.ts) */
+  assert.equal(find('src/tools/adp/tools-disk.ts', "import { pageOf } from './web-page/disk/tools-disk';").length, 0);
+});
+
+test('only an entry point imports the gatherers of a tool set; the shared code reads the sets it is given', () => {
+  const refused = /a gatherer of a tool set; the shared code reads the sets it is given/;
+  /* the program's project, the page's storage and a backend import no gatherer, as what it is */
+  for (const [file, named] of [
+    ['src/service/workspace/project.ts', '../../tools/adp/tools-reads'],
+    ['src/storage/collaborate/forms.ts', '../../tools/adp/service/tools-collaborate'],
+    ['src/service/backends/common/server/files.ts', '../../../../tools/adp/tools-disk'],
+    ['src/client/common/ide/shell.ts', '../../../tools/adp/client/tools-views'],
+  ])
+    assert.ok(
+      find(file, `const a = 1;\nimport { X } from '${named}';`).some(
+        f => f.startsWith(`${file}:2:`) && refused.test(f),
+      ),
+      file,
+    );
+  /* a type is no import of it */
+  assert.ok(
+    !find('src/storage/documents.ts', "export type * from '../tools/adp/tools-documents';").some(f => refused.test(f)),
   );
-  assert.equal(find('src/service/disk/project.ts', "import { pageOf } from '../../tools/adp/tools-disk';").length, 0);
+  /* the entry points give them, and a set's gatherers make it of each other */
+  for (const [file, named] of [
+    ['src/service/workspace/tools-given.ts', '../../tools/adp/service/tools-set'],
+    ['src/client/worker/tools-given.ts', '../../tools/admin/service/tools-set'],
+    ['src/client/common/tools-given.ts', '../../tools/adp/service/tools-set'],
+    ['src/client/ide/main.ts', '../../tools/adp/client/tools-views'],
+    ['src/tools/adp/service/tools-set.ts', '../tools-kinds'],
+  ])
+    assert.ok(!find(file, `import { X } from '${named}';`).some(f => refused.test(f)), file);
+  /* and a set's gatherers are not another set's */
+  assert.ok(
+    find('src/tools/admin/tools-kinds.ts', "import { X } from '../adp/tools-kinds';").some(f => refused.test(f)),
+  );
 });
 
 test('a tool provides the form of its documents in the disk folder of its backend folder, which is of the form', () => {
@@ -352,7 +381,7 @@ test('the page reaches a tool through the gatherers of its tool set alone', () =
     '../../../tools/client/language',
     '../../../tools/admin/client/tools-views',
   ])
-    assert.equal(find('src/client/common/ide/part.ts', `import { a } from '${gatherer}';`).length, 0, gatherer);
+    assert.equal(find('src/client/ide/main.ts', `import { a } from '${gatherer}';`).length, 0, gatherer);
   for (const tool of [
     '../../../tools/admin/admin-user/client/tools-view',
     '../../../tools/adp/data-entity/tools-document',

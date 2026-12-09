@@ -1,4 +1,5 @@
 /* Starts the IDE page: says what this page is, and mounts the shell with it. */
+import '../common/tools-given';
 import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
