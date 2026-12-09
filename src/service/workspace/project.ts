@@ -826,6 +826,10 @@ export class DiskProject {
   kindNamed(name: string): Kind | undefined {
     return this.byName.get(name);
   }
+  /* a kind by its type, with or without a version, where a tool here knows it */
+  kindOfType(type: string): Kind | undefined {
+    return this.byType.get(typeOf(type));
+  }
   /* whether an element holds a level that is read from its own folder */
   isLevel(node: Node): boolean {
     return this.levelled(node);

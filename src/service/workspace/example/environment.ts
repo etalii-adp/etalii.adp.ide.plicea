@@ -1,7 +1,7 @@
 /* The example environment (etalii.adp spec 109, T028, research R9): a part the program's service is given where it
    runs on the examples. It answers what the Status store asks of an environment: which there are, what it finds wrong
    with items, what the run button starts, and starting something, which it only notes, newest first, for as long as the service runs. Its words are
-   the example's (src/service/backends/_example/status.yaml). A service without the part starts nothing. */
+   the example's (examples/source/status.yaml). A service without the part starts nothing. */
 import { RunScope, RunState, Severity } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../storage/ids';
 import { Refused } from '../../../storage/backend';

@@ -21,6 +21,7 @@ import {
   readHistory,
   REMOTES,
   REPOSITORY,
+  SOURCE,
   type History,
 } from '../../src/service/examples-history';
 import { exampleCopy, exampleOffers, examplesInArchive, useExamples } from '../../src/service/workspace/examples';
@@ -35,13 +36,15 @@ const plain = (dir: string, ...args: string[]): string =>
 
 const schema = JSON.parse(readFileSync('examples/history.schema.json', 'utf8')) as object;
 const history = (): History => readHistory(readFileSync('examples/history.yaml', 'utf8'), schema);
-const files = new Map<string, Uint8Array>();
+/* the files of the examples; what is said around them (source/) is given too, and is no example */
+const given = new Map<string, Uint8Array>();
 for (const path of (await ownFiles('examples')) as string[])
-  files.set(path, new Uint8Array(readFileSync(join('examples', path))));
+  given.set(path, new Uint8Array(readFileSync(join('examples', path))));
+const files = new Map([...given].filter(([path]) => !path.startsWith(SOURCE + '/')));
 
 async function archive(): Promise<{ bytes: Uint8Array; ids: Record<string, string> }> {
   const memory = memoryFs() as unknown as RunnerFs;
-  const ids = await makeExamples(memory, history(), files);
+  const ids = await makeExamples(memory, history(), given);
   return { bytes: await pack(memory, [REPOSITORY, REMOTES]), ids };
 }
 const first = await archive();
@@ -66,9 +69,11 @@ test('git reads what the archive holds as the history says it', async () => {
   assert.equal(plain(repo, 'fsck', '--strict', '--no-dangling'), '');
   assert.equal(plain(remote, 'fsck', '--strict', '--no-dangling'), '');
 
-  /* every file of the examples is there as it is under examples/ */
+  /* every file of the examples is there as it is under examples/, and nothing of what is said around them */
   for (const [path, bytes] of files)
     assert.ok(Buffer.from(bytes).equals(readFileSync(join(repo, 'examples', path))), path);
+  assert.ok(given.size > files.size, 'nothing is said around the examples');
+  assert.ok(!fs.existsSync(join(repo, 'examples', SOURCE)), 'the archive holds examples/source/');
 
   /* the branches, the tag, ahead and behind */
   assert.equal(plain(repo, 'rev-parse', '--abbrev-ref', 'HEAD'), 'develop');

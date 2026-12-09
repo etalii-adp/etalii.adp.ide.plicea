@@ -36,7 +36,7 @@ const GIT_BROWSER = git + 'browser/';
 const GIT_READ = new Set([git + 'program/run.ts', git + 'program/answers.ts']);
 const behind = file =>
   file.startsWith(storage) || file.startsWith(service) || file.startsWith(git) || isBackendTool(file);
-const example = 'src/service/backends/_example/';
+const example = 'src/service/example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
 
@@ -179,14 +179,15 @@ function partFindings(file, text) {
 const disk = service + 'disk/';
 /* A tool provides the form of its documents in the disk/ folder of its folder
    (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and the
-   gatherer of its set (src/tools/<set>/tools-disk.ts) names it: those are of the form too, and import what
-   the form's own modules import, and the modules of the form. */
-const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|tools-(disk|html)(\.ts)?$)/;
+   gatherer of its set (src/tools/<set>/tools-disk.ts) names it, through the tool's statement (its tool.ts) and the
+   set's statements (tools-statements.ts): those are of the form too, and import what the form's own modules import,
+   and the modules of the form. */
+const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/tool\.ts$|tools-(disk|html|statements)(\.ts)?$)/;
 const DISK_CONTRACT = 'src/tools/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
 /* a module of the form, as an import names it: one of src/service/disk/, of a tool's disk/ folder, or a gatherer */
 const FORM_MODULE =
-  /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/disk\/[\w-]+|tools\/[\w-]+\/tools-(disk|html))$/;
+  /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool)|tools\/[\w-]+\/tools-(disk|html|statements))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),
@@ -270,11 +271,11 @@ const CLONE_WORKER = 'src/client/worker/';
 const WORKER_READS = new Set([
   'service/examples-archive',
   'service/backends/worker/port-socket',
-  'service/backends/_example/gen/hosting',
-  'service/backends/_example/gen/projects',
-  'service/backends/_example/gen/parts',
-  'service/backends/_example/gen/window',
-  'service/backends/_example/others',
+  'service/example/gen/hosting',
+  'service/example/gen/projects',
+  'service/example/gen/parts',
+  'service/example/gen/window',
+  'service/example/others',
   'storage/gen/adp/storage/v1/workbench_pb',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by
@@ -511,11 +512,113 @@ export function toolSideIn(texts) {
   return found;
 }
 
+/* The code that is no one tool's names no tool that can be taken away (etalii.adp spec 110, FR-010): outside the folder of
+   a tool (src/tools/<set>/<tool>/) and a set's library (src/tools/<set>/_lib/), no kind name, tool folder or type of
+   a tool that is no system tool stands in quotes or in an import, so that taking a tool's folder away leaves nothing
+   that still asks for it. A kind name that is an ordinary word too (page, service, source) is refused only where it
+   is compared with a kind, given as one or listed as accepted. The system tools are named in src/tools/system.ts, and
+   the gatherers tools.mjs writes are no one's. What is still allowed is in checks.names.json, each file with the
+   names it may still use and why. */
+const ORDINARY = new Set([
+  ...['agent', 'code', 'component', 'csharp', 'doc', 'entity', 'environment', 'page', 'python', 'release'],
+  ...['service', 'source', 'theme', 'typescript', 'table', 'html', 'markdown', 'queue', 'mind', 'knowledge', 'schema'],
+  ...['timeline', 'entity'],
+]);
+/* the tools that are no one tool's own: the generic designers a kind opens in */
+const GENERIC = new Set(['form', 'flow', 'check', 'code']);
+const OWN_FOLDER = /^src\/tools\/[\w-]+\/(?!client\/|service\/)[\w-]+\//;
+const GATHERED = /^\/\* Written by tools\.mjs/;
+export async function toolNames(root = '.') {
+  const named = [];
+  for (const set of await readdir(posix.join(root, tools), { withFileTypes: true })) {
+    if (!set.isDirectory() || set.name === 'client' || set.name === 'service') continue;
+    for (const tool of await readdir(posix.join(root, tools, set.name), { withFileTypes: true })) {
+      if (!tool.isDirectory() || tool.name === 'client' || tool.name === 'service' || tool.name.startsWith('_'))
+        continue;
+      let text;
+      try {
+        text = await readFile(posix.join(root, tools, set.name, tool.name, 'disk/tools-kind.ts'), 'utf8');
+      } catch {
+        continue;
+      }
+      if (/^\s*system: true,/m.test(text)) continue;
+      const name = text.match(/^\s*name: '([^']+)'/m)?.[1];
+      const opens = text.match(/^\s*tool: '([^']+)'/m)?.[1];
+      named.push({
+        name,
+        folder: tool.name,
+        type: `${set.name}/${tool.name}`,
+        opens: GENERIC.has(opens) ? undefined : opens,
+      });
+    }
+  }
+  return named;
+}
+export function kindNamesIn(texts, named, allowed = {}) {
+  const found = [];
+  const names = new Map(named.map(one => [one.name, one]));
+  const folders = new Map(named.map(one => [one.folder, one]));
+  const types = new Map(named.map(one => [one.type, one]));
+  /* the name of what a kind opens in, where that is its own tool and no generic designer */
+  const opened = new Map(named.filter(one => one.opens).map(one => [one.opens, one]));
+  const asKind =
+    /(?:\bkind(?:\.name)?\s*[!=]==\s*|\bkind:\s*|\b(?:kindNamed|kind)\(\s*)'([a-z-]+)'|\b(?:accepts|takes):\s*\[([^\]]*)\]/g;
+  const asTool = /(?:\btool\s*[!=]==\s*|\btool:\s*|\b(?:ofTool|kindsOf)\(\s*)'([a-z-]+)'/g;
+  for (const [file, raw] of Object.entries(texts)) {
+    if (!/\.tsx?$/.test(file) || !file.startsWith(src + '/') || OWN_FOLDER.test(file) || /\/gen\//.test(file)) continue;
+    if (GATHERED.test(raw)) continue;
+    const text = bare(raw);
+    const may = new Set(allowed[file]?.names ?? []);
+    const report = (at, what) => {
+      const tool = names.get(what) ?? folders.get(what) ?? types.get(what) ?? opened.get(what);
+      if (!may.has(what))
+        found.push(
+          `${file}:${lineOf(text, at)}: names ${what}, of the tool src/tools/${tool.type}, which can be taken away; what a kind does differently, its tool declares`,
+        );
+    };
+    for (const m of text.matchAll(/'([a-z][a-z-]*(?:\/[a-z][\w-]*)?)'/g)) {
+      const word = m[1];
+      if (types.has(word)) report(m.index, word);
+      else if (names.has(word) && !ORDINARY.has(word) && !GENERIC.has(word)) report(m.index, word);
+      else if (opened.has(word) && !ORDINARY.has(word) && !names.has(word)) report(m.index, word);
+      else if (folders.has(word) && word.includes('-')) report(m.index, word);
+    }
+    for (const m of text.matchAll(asKind)) {
+      const listed = m[1] ? [m[1]] : [...(m[2] ?? '').matchAll(/'([a-z-]+)'/g)].map(one => one[1]);
+      for (const word of listed) if (ORDINARY.has(word) && names.has(word)) report(m.index, word);
+    }
+    for (const m of text.matchAll(asTool))
+      if (ORDINARY.has(m[1]) && opened.has(m[1]) && !GENERIC.has(m[1])) report(m.index, m[1]);
+    for (const m of text.matchAll(/\bfrom\s+'([^']+)'|\bimport\(\s*'([^']+)'/g)) {
+      const path = m[1] ?? m[2];
+      if (!path.startsWith('.')) continue;
+      const to = posix.join(posix.dirname(file), path);
+      const tool = to.match(/^src\/tools\/[\w-]+\/([\w-]+)(\/|$)/)?.[1];
+      if (tool && folders.has(tool)) report(m.index, folders.get(tool).folder);
+    }
+  }
+  /* and an exception that is no longer needed goes from the list, so that it only shrinks */
+  for (const [file, { names: list }] of Object.entries(allowed))
+    for (const name of list)
+      if (texts[file] === undefined || !bare(texts[file]).includes(name))
+        found.push(`checks.names.json: ${file} no longer names ${name}; take it off the list`);
+  return found;
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
   const texts = {};
   for (const file of [...(await files(src)), ...(await files('relay'))]) texts[file] = await readFile(file, 'utf8');
   for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
-  return [...found, ...copiesIn(texts), ...declarationsIn(texts), ...toolSideIn(texts)];
+  const allowed = JSON.parse(await readFile('checks.names.json', 'utf8').catch(() => '{}'));
+  delete allowed.$comment;
+  const named = kindNamesIn(texts, await toolNames(), allowed);
+  return [...found, ...copiesIn(texts), ...declarationsIn(texts), ...toolSideIn(texts), ...named];
+}
+
+if (process.argv[1]?.endsWith('checks.mjs')) {
+  const refused = await checkBoundary();
+  for (const one of refused) console.error(one);
+  process.exit(refused.length ? 1 : 0);
 }

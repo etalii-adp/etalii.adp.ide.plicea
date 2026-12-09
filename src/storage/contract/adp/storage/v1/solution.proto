@@ -25,6 +25,8 @@ service Solution {
   rpc SetIcon(SetIconRequest) returns (Done);
   // The colour the icon of an item is drawn in: one of blue, green, red, yellow, purple, orange, teal and muted.
   rpc SetColour(SetColourRequest) returns (Done);
+  // The kinds a level accepts: what a person may add to it. Items it holds of a kind it no longer accepts stay.
+  rpc SetAccepts(SetAcceptsRequest) returns (Done);
   rpc Link(LinkRepositoryRequest) returns (ItemAdded);
   rpc SetRef(SetRefRequest) returns (Done);
   rpc UpdateLink(UpdateLinkRequest) returns (Done);
@@ -195,6 +197,15 @@ message SetColourRequest {
   string item_id = 2;
   // Empty takes the colour of the item's kind again. A colour that is none of the eight is refused as invalid.
   string colour = 3;
+}
+
+message SetAcceptsRequest {
+  string project_id = 1;
+  // The level.
+  string item_id = 2;
+  // The names of the kinds it accepts, in the order of the catalogue. A kind of a system tool, whose place is a rule
+  // of the system, is refused as invalid.
+  repeated string accepts = 3;
 }
 
 message LinkRepositoryRequest {

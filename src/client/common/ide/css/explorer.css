@@ -203,3 +203,33 @@
   color: var(--muted);
   font-size: 12px;
 }
+
+/* the accepted tools of a level */
+.apick {
+  width: 296px;
+  max-width: calc(100vw - 12px);
+}
+.ap-list {
+  max-height: 300px;
+  overflow: auto;
+}
+.ap-list h6 {
+  margin: 8px 4px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.ap-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.ap-note {
+  margin: 6px 4px 2px;
+  font-size: 11.5px;
+  color: var(--dim);
+}

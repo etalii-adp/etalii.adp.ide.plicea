@@ -18,6 +18,7 @@ import { RemoteSetup } from '../common/repository';
 import { KeptRemotes, Repository } from '../common/repository.tsx';
 import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
 import { AREA, GROUP, SOLUTION } from '../../tools/system';
+import { log } from '../../log';
 
 const STEPS = [
   {
@@ -138,7 +139,11 @@ async function start(): Promise<void> {
     const areas: Level[] = [];
     const put = (parent: Level, element: RecipeElementInfo): void => {
       const kind = catalogue.kinds[element.kind];
-      if (!kind) return;
+      /* a recipe that asks for a kind whose tool is not in the build leaves it out, and says so (spec 110, FR-009) */
+      if (!kind) {
+        log.warn('wizard', `A recipe asks for ${element.kind}, whose tool is not here: "${element.name}" is left out`);
+        return;
+      }
       let level =
         element.kind === GROUP
           ? parent.children.find(child => child.kind === GROUP && child.name === element.name)

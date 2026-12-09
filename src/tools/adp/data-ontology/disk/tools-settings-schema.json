@@ -22,10 +22,9 @@
     "accepts": {
       "type": "array",
       "items": {
-        "enum": [
-          "adp/data-entity"
-        ]
-      }
+        "$ref": "../tools-settings-common-schema.json#/$defs/tool"
+      },
+      "description": "The tools a level of it accepts, by their types without a version: what a person chose, starting from the defaults of its kind."
     }
   },
   "unevaluatedProperties": false,

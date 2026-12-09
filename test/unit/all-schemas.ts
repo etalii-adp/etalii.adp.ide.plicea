@@ -1,0 +1,39 @@
+/* The one schema that holds the settings schema of every tool of src/tools/adp and the sets gathered with it, made
+   from the separate files: an .adp file is checked with the schema of the kind it names. No committed file names
+   every tool (etalii.adp spec 110), so the tests that want them all make it here. */
+import { readFileSync, readdirSync } from 'node:fs';
+import { KINDS } from '../../src/service/backends/common/catalogue/kinds';
+
+const BASE = 'https://plicea.net/tools/adp/';
+const SETTINGS = 'tools-settings-schema.json';
+const SETS = ['src/tools/adp', 'src/tools/github'];
+
+type Kind = (typeof KINDS)[number];
+const folderOf = (kind: Kind): string => kind.type!.slice('adp/'.length, kind.type!.indexOf('@'));
+const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? SETS[0];
+const read = (path: string): Record<string, unknown> => JSON.parse(readFileSync(path, 'utf8'));
+
+/* the schema, as text; its $defs hold the common parts and every tool's schema as they are */
+export function allSchemas(): string {
+  const all = {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    $id: `${BASE}tools-settings-all-schemas.json`,
+    title: 'The settings of every tool',
+    description:
+      'Every settings schema of the tools in one: an .adp file is checked with the settings schema of the kind it names. It is made from the separate files, which are under $defs as they are.',
+    type: 'object',
+    properties: { kind: { enum: KINDS.map(kind => kind.type) } },
+    required: ['kind'],
+    allOf: KINDS.map(kind => ({
+      if: { properties: { kind: { const: kind.type } } },
+      then: { $ref: `${folderOf(kind)}/${SETTINGS}` },
+    })),
+    $defs: {
+      common: read(`${SETS[0]}/tools-settings-common-schema.json`),
+      ...Object.fromEntries(
+        KINDS.map(kind => [folderOf(kind), read(`${homeOf(folderOf(kind))}/${folderOf(kind)}/disk/${SETTINGS}`)]),
+      ),
+    },
+  };
+  return JSON.stringify(all, null, 2) + '\n';
+}

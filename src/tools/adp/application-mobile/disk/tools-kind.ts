@@ -11,6 +11,7 @@ export const kind = {
   takes: ['group', 'page', 'component', 'tscomponent', 'theme'],
   holdsFiles: true,
   holdsGroups: true,
+  areas: ['Mobile'],
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

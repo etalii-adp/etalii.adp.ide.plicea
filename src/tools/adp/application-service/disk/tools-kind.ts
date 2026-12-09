@@ -11,6 +11,7 @@ export const kind = {
   takes: ['group', 'srcproject', 'schema'],
   holdsFiles: true,
   holdsGroups: true,
+  areas: ['Services'],
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

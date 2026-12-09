@@ -2,8 +2,8 @@
    page, on the example archive written into a folder of this computer, with the browser's git and the example parts.
    A page of it is the examples' person without signing in, as a page of the examples is. Node's file system stands
    in for the worker's, as in clone-showcase. */
-import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/window';
-import { otherProjects } from '../../src/service/backends/_example/others';
+import { FIRST_WINDOW } from '../../src/service/example/gen/window';
+import { otherProjects } from '../../src/service/example/others';
 import * as fs from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -17,8 +17,8 @@ import { browserGit } from '../../src/git/browser';
 import type { RunnerFs } from '../../src/git/browser/file-system';
 import { useGit } from '../../src/git/port';
 import { checked } from '../../src/git/program/answers';
-import { parts } from '../../src/service/backends/_example/gen/parts';
-import { listed } from '../../src/service/backends/_example/gen/projects';
+import { parts } from '../../src/service/example/gen/parts';
+import { listed } from '../../src/service/example/gen/projects';
 import { isAnswer } from '../../src/service/backends/loopback';
 import { faulty, type Faults } from '../../src/service/backends/loopback/pair';
 import { Wire, type WireOptions } from '../../src/service/backends/common/wire/client';

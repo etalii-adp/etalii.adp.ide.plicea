@@ -1,9 +1,9 @@
-/* A document as its file in an example holds it, and as its tool reads it (src/service/backends/_example/kept.ts): a
+/* A document as its file in an example holds it, and as its tool reads it (src/service/example/kept.ts): a
    file is text that ends in a line end, JSON is written over several lines, a text document is its text, and the file
    of an ontology model names its entity types. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/service/backends/_example/kept';
+import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/service/example/kept';
 import { catalogue } from '../../src/service/backends/common/catalogue';
 import { starterOf } from '../../src/service/common/starters';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';

@@ -18,7 +18,7 @@ export const BUILT_FROM = [
   'package-lock.json',
 ];
 /* what the build writes among those itself: it says nothing of whether the program is behind */
-export const WRITTEN = ['src/storage/gen/', 'src/service/backends/_example/gen/'];
+export const WRITTEN = ['src/storage/gen/', 'src/service/example/gen/'];
 
 /* when a file was last written, and nothing for one that is not there */
 const writtenAt = path => {

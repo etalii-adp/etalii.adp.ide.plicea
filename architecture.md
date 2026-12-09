@@ -515,14 +515,13 @@ In the showcase every project is in the browser's own worker, so the only tenant
 
 ### A tool's folder
 
-Every tool has one folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them, its `disk/` folder with what every kind declares (its kind, settings schema, relations and starter) and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tools-kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`). `npm run test:tools` takes every tool away in a copy of the sources and type-checks what is left; the tools that cannot be taken away yet are in `test/tools/removable.json`, with what still knows them. The storage reads the kinds, the starters and the shapes, the IDE page the others.
+Every tool has one folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them, its `disk/` folder with what every kind declares (its kind, settings schema and starter) and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tools-kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`). `npm run test:tools` takes every tool away in a copy of the sources and type-checks what is left; the tools that cannot be taken away yet are in `test/tools/removable.json`, with what still knows them. The storage reads the kinds, the starters and the shapes, the IDE page the others.
 
 ```mermaid
 flowchart LR
   subgraph declared["src/tools/adp/&lt;family-name&gt;/disk/"]
     kind["tools-kind.ts<br/>name, label, icon, colour, kept as, tool, word, takes, options"]
     schema["tools-settings-schema.json<br/>.adp (and .user.adp)"]
-    relations["tools-relations.yml<br/>parents"]
     starter["tools-starter.ts"]
   end
 
@@ -536,7 +535,7 @@ flowchart LR
   subgraph gatherB["src/tools/adp/"]
     gKinds["tools-kinds.ts"]
     gStarters["tools-starters.ts"]
-    gSchemas["tools-settings-all-schemas.json<br/>tools-settings-common-schema.json<br/>tools-relations-schema.json"]
+    gSchemas["tools-settings-common-schema.json"]
   end
 
   subgraph gather["src/tools/adp/"]
@@ -552,7 +551,7 @@ flowchart LR
   view --> gViews
   language --> gLang
   props --> gProps
-  schema & relations --> gSchemas
+  schema --> gSchemas
 
   gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
   gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
@@ -571,7 +570,7 @@ What the storage does for one tool alone, and what every tool declares of itself
 ```mermaid
 flowchart LR
   subgraph tool["src/tools/adp/&lt;family-name&gt;/"]
-    declF["disk/tools-kind.ts · tools-starter.ts<br/>tools-settings-schema.json · tools-relations.yml"]
+    declF["disk/tools-kind.ts · tools-starter.ts<br/>tools-settings-schema.json"]
     diskF["disk/tools-disk.ts<br/>DiskForm: read, write, empty"]
     collabF["service/collaborate/tools-collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
   end
@@ -744,7 +743,7 @@ flowchart LR
 
 ### What a level takes
 
-What an element can be placed in is in its kind's `tools-relations.yml`, and what can be placed in an element is what names its kind there: a relation is said once, and the program and the showcase's server ask it (`src/tools/relations.ts`) before an element is added to a level or moved into one. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
+What can be placed in what is said by no tool of another (etalii.adp spec 110): among the system tools (`src/tools/system.ts`) the system's rules say it, and otherwise what a level accepts, which starts as what its kind takes (`takes` in its `tools-kind.ts`) and is in the `accepts` of its `.adp`. The program and the showcase's server ask it (`placedIn`, `src/tools/relations.ts`) before an element is added to a level or moved into one. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
 
 ```mermaid
 flowchart TB

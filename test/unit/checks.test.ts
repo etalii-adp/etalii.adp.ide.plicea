@@ -3,8 +3,16 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
-// @ts-expect-error the checks are a script of the build, without types of their own
-import { checkBoundary, copiesIn, declarationsIn, exampleNames, findingsIn, toolSideIn } from '../../checks.mjs';
+import {
+  checkBoundary,
+  copiesIn,
+  declarationsIn,
+  exampleNames,
+  findingsIn,
+  kindNamesIn,
+  toolSideIn,
+  // @ts-expect-error the checks are a script of the build, without types of their own
+} from '../../checks.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/service/backends';
 
 const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names) as string[];
@@ -41,7 +49,7 @@ test('a page imports the stores, what is kept in this browser and the making of 
     assert.equal(find('src/client/ide/part.ts', `import { a } from '${open}';`).length, 0, open);
   for (const shut of [
     '../../storage/backends',
-    '../../service/backends/_example',
+    '../../service/example',
     '../../storage/gen/adp/storage/v1/git_pb',
     '../../storage/stores/git',
     '../../storage/link',
@@ -101,12 +109,12 @@ test('a name of the example data is found outside its YAML files, as a whole nam
     0,
   );
   assert.equal(
-    find('src/service/backends/_example/kept.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/example/kept.ts', 'const a = "Atlas Platform";', names).length,
     1,
     'the code beside the YAML files names none of it either',
   );
   assert.equal(
-    find('src/service/backends/_example/gen/parts.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/example/gen/parts.ts', 'const a = "Atlas Platform";', names).length,
     0,
     'what the build writes from the YAML files',
   );
@@ -412,6 +420,39 @@ test('a declaration of a tool that the storage reads imports nothing of a page',
   assert.equal(declarationsIn(texts).length, 1);
 });
 
+test("the code that is no one tool's names no tool that can be taken away", () => {
+  const named = [
+    { name: 'datastore', folder: 'platform-data-store', type: 'adp/platform-data-store' },
+    { name: 'page', folder: 'web-page', type: 'adp/web-page' },
+  ];
+  const names = (file: string, text: string, allowed = {}): string[] =>
+    (kindNamesIn({ [file]: text }, named, allowed) as string[]).map(one => one.replace(/, of the tool.*$/, ''));
+  assert.deepEqual(names('src/service/workspace/project.ts', "const a = 'datastore';\n"), [
+    'src/service/workspace/project.ts:1: names datastore',
+  ]);
+  assert.deepEqual(names('src/service/workspace/project.ts', "const a = 'adp/platform-data-store';\n"), [
+    'src/service/workspace/project.ts:1: names adp/platform-data-store',
+  ]);
+  assert.deepEqual(names('src/client/x.ts', "import { a } from '../tools/adp/web-page/client/view';\n"), [
+    'src/client/x.ts:1: names web-page',
+  ]);
+  /* an ordinary word is a kind only where it is used as one */
+  assert.deepEqual(names('src/client/x.ts', "const a = 'page';\n"), []);
+  assert.deepEqual(names('src/client/x.ts', "if (item.kind === 'page') go();\n"), ['src/client/x.ts:1: names page']);
+  assert.deepEqual(names('src/client/x.ts', "const a = { accepts: ['group', 'page'] };\n"), [
+    'src/client/x.ts:1: names page',
+  ]);
+  /* the folder of a tool is its own, and a comment says what it likes */
+  assert.deepEqual(names('src/tools/adp/web-page/client/view.ts', "const a = 'datastore';\n"), []);
+  assert.deepEqual(names('src/client/x.ts', "/* 'datastore' */\n"), []);
+  /* what checks.names.json allows passes, and an exception no longer needed is reported */
+  const allowed = { 'src/client/x.ts': { names: ['datastore'], reason: 'r' } };
+  assert.deepEqual(names('src/client/x.ts', "const a = 'datastore';\n", allowed), []);
+  assert.deepEqual(names('src/client/x.ts', 'const a = 1;\n', allowed), [
+    'checks.names.json: src/client/x.ts no longer names datastore; take it off the list',
+  ]);
+});
+
 test('the pages as they are pass', async () => {
   assert.deepEqual(await checkBoundary(), []);
 });
@@ -428,7 +469,7 @@ test('every backend has a folder of its own, beside what they share and the exam
       .filter(e => e.isDirectory())
       .map(e => e.name)
       .sort(),
-    [...FOLDERS, '_example', 'common'].sort(),
+    [...FOLDERS, 'common'].sort(),
   );
   assert.deepEqual(
     entries.filter(e => !e.isDirectory()).map(e => e.name),

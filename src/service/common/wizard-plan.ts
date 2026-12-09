@@ -9,6 +9,7 @@ import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
 import { BRIEF_KIND, DEFAULT_ACCEPTS } from '../backends/common/catalogue/kinds';
 import { AREA, GROUP, SOLUTION } from '../../tools/system';
+import { log } from '../../log';
 
 /* an element of a project that is to be made */
 export interface Planned {
@@ -92,7 +93,14 @@ export function planOf(
   };
   const put = (parent: Planned, element: RecipeElement): void => {
     const kind = kindOf(element.kind);
-    if (!kind) return;
+    /* a recipe that asks for a kind whose tool is not in the build leaves it out, and says so (spec 110, FR-009) */
+    if (!kind) {
+      log.warn(
+        'wizard/plan',
+        `A recipe asks for ${element.kind}, whose tool is not here: "${element.name}" is left out`,
+      );
+      return;
+    }
     const accepts = element.accepts.length ? element.accepts : kind.takes;
     const level = accepts.length > 0 || element.children.length > 0;
     /* a group that is there already takes what this recipe brings for it */

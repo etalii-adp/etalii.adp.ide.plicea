@@ -320,7 +320,7 @@ await test('start page: comes up without loading the storage', async (context, e
   const scripts = loaded.filter(l => /\.js 200$/.test(l)).map(l => l.slice(0, -' 200'.length));
   const sources = [];
   for (const script of scripts) sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
-  const storage = sources.filter(s => /src\/storage\/(?!local\.ts|text\.ts)|_example|workspace\//.test(s));
+  const storage = sources.filter(s => /src\/storage\/(?!local\.ts|text\.ts)|workspace\//.test(s));
   assert(storage.length === 0, 'the start page loads the storage: ' + storage.join(', '));
 });
 

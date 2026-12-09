@@ -9,3 +9,6 @@ export const kind = {
   colour: 'green',
   takes: ['admin-workspace'],
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue of the administration portal */
+export const at = 30;

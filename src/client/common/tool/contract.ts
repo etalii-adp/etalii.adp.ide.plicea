@@ -120,8 +120,6 @@ export interface HostItems {
   everyItem(): readonly Item[];
   ofKind(kind: string): Item[];
   ofTool(tool: ToolName): readonly Item[];
-  /* the model (ontology) of that name */
-  modelNamed(name: string): Item | undefined;
   /* the repository a link reads, as it is named */
   repositoryOf(link: NonNullable<Item['link']>): string;
   /* why an item cannot be changed, or null */

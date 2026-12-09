@@ -4,15 +4,15 @@
    page that connects. The page that starts it names, in the worker's address, the version it was published from
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
-import { FIRST_WINDOW } from '../../service/backends/_example/gen/window';
-import { otherProjects } from '../../service/backends/_example/others';
+import { FIRST_WINDOW } from '../../service/example/gen/window';
+import { otherProjects } from '../../service/example/others';
 import http from 'isomorphic-git/http/web';
 import { useCredentials } from '../../git/program/run';
 import { useGit } from '../../git/port';
 import { checked } from '../../git/program/answers';
 import { browserTokens, Credentials } from '../../git/browser/credentials';
-import { listed } from '../../service/backends/_example/gen/projects';
-import { parts } from '../../service/backends/_example/gen/parts';
+import { listed } from '../../service/example/gen/projects';
+import { parts } from '../../service/example/gen/parts';
 import { exampleAgent } from '../../service/workspace/example/agent';
 import { exampleEnvironment } from '../../service/workspace/example/environment';
 import { browserFs } from './fs';

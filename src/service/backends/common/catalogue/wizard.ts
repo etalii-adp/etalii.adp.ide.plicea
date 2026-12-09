@@ -1,6 +1,9 @@
 /* What the New Project wizard asks and what it makes of the answers: the sizes a solution comes in, the questions on
    technology and delivery, and the recipes. A recipe is a set of elements that belong together; the recipes a person
-   keeps become the hierarchy of the new project, where they are composed further. */
+   keeps become the hierarchy of the new project, where they are composed further. What is of one tool, each tool says
+   in its disk/tools-wizard.ts (etalii.adp spec 110, FR-005): the options it is chosen by, the languages it names
+   projects and files in, and its recipes. What is said here is no tool's: the sizes, the questions, the steps and the
+   areas, with their order and icons. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type {
   RecipeAreaSchema,
@@ -9,8 +12,18 @@ import type {
   SolutionSizeSchema,
   WizardQuestionSchema,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { log } from '../../../../log';
 import { KINDS, OFFERED } from '../../../../tools/adp/tools-kinds';
-import type { ToolKind } from '../../../../tools/kind';
+import { WIZARD } from '../../../../tools/adp/tools-wizard';
+import type {
+  ToolKind,
+  WizardElement,
+  WizardLanguage,
+  WizardMaking,
+  WizardOption,
+  WizardRecipe,
+} from '../../../../tools/kind';
+import { GROUP } from '../../../../tools/system';
 
 type Size = MessageInitShape<typeof SolutionSizeSchema>;
 type Question = MessageInitShape<typeof WizardQuestionSchema>;
@@ -22,7 +35,7 @@ type Area = MessageInitShape<typeof RecipeAreaSchema>;
 const accepting = (area: string, ...named: string[]): string[] => [
   ...named,
   ...KINDS.filter(kind => (kind as ToolKind).areas?.includes(area)).map(kind => kind.name),
-  'group',
+  GROUP,
 ];
 
 /* changes when anything in this file does */
@@ -118,63 +131,33 @@ const all: string[] = [];
 const options = (...rows: [id: string, label: string, about: string][]): Question['options'] =>
   rows.map(([id, label, about]) => ({ id, label, about }));
 
+/* the languages of the tools in the build, in their order */
+const LANGUAGE_PARTS: readonly WizardLanguage[] = WIZARD.flatMap(part => part.languages ?? []).sort(
+  (a, b) => a.at - b.at,
+);
+/* the options of a question that the tools in the build bring, in their order */
+const OPTIONS: readonly WizardOption[] = WIZARD.flatMap(part => part.options ?? []);
+const brought = (question: string): Question['options'] =>
+  options(
+    ...OPTIONS.filter(option => option.question === question)
+      .sort((a, b) => a.at - b.at)
+      .map((option): [string, string, string] => [option.id, option.label, option.about]),
+  );
 const LANGUAGES = options(
-  ['csharp', 'C# on .NET', 'Applications and services on .NET'],
-  ['typescript', 'TypeScript on Node.js', 'Services and tools in TypeScript'],
-  ['python', 'Python', 'Services, tools and data work in Python'],
-  ['java', 'Java or Kotlin', 'Services on the JVM'],
-  ['go', 'Go', 'Small services and tools'],
-  ['rust', 'Rust', 'Services and tools where speed counts'],
+  ...LANGUAGE_PARTS.map((language): [string, string, string] => [language.id, language.label, language.about]),
 );
-const WEB = options(
-  ['react', 'React', 'Components in TypeScript'],
-  ['angular', 'Angular', 'A full framework in TypeScript'],
-  ['vue', 'Vue', 'Components with templates'],
-  ['blazor', 'Blazor', 'Components in C#'],
-  ['served', 'Server-rendered pages', 'Pages the service renders itself'],
-);
-const MOBILE = options(
-  ['reactnative', 'React Native', 'One app for iOS and Android, in TypeScript'],
-  ['flutter', 'Flutter', 'One app for iOS and Android, in Dart'],
-  ['maui', '.NET MAUI', 'One app for iOS and Android, in C#'],
-  ['swift', 'Swift', 'An app for iOS'],
-  ['kotlin', 'Kotlin', 'An app for Android'],
-);
-const DATA = options(
-  ['postgres', 'PostgreSQL', 'A relational database'],
-  ['sqlserver', 'SQL Server', 'A relational database'],
-  ['mongodb', 'MongoDB', 'A document database'],
-  ['redis', 'Redis', 'A cache and a key-value store'],
-  ['blob', 'Object storage', 'Files and large objects'],
-  ['lakehouse', 'Data lakehouse', 'Sources, pipelines and tables for analysis'],
-);
-const MESSAGING = options(
-  ['kafka', 'Apache Kafka', 'Streams of events'],
-  ['rabbitmq', 'RabbitMQ', 'Queues and routing'],
-  ['bus', 'Cloud message bus', 'Queues and topics as a managed service'],
-);
-const HOSTING = options(
-  ['paas', 'Platform as a service', 'Managed hosting, databases and secrets'],
-  ['kubernetes', 'Kubernetes', 'Containers on a cluster'],
-  ['serverless', 'Serverless functions', 'Functions that run on demand'],
-  ['servers', 'Own servers', 'Servers you run yourself'],
-);
-const AI = options(
-  ['llm', 'Language models and agents', 'Agents, prompts and their evaluation'],
-  ['ml', 'Machine learning models', 'Models that are trained and evaluated'],
-);
+const WEB = brought('web');
+const MOBILE = brought('mobile');
+const DATA = brought('data');
+const MESSAGING = brought('messaging');
+const HOSTING = brought('hosting');
+const AI = brought('ai');
 /* knowledge management: one option for each of the ADP tools a team thinks with, as each tool offers itself
    (src/tools/adp/tools-kinds.ts, OFFERED) */
 const KNOWLEDGE = options(
   ...OFFERED.map(({ offer }): [string, string, string] => [`km-${offer.id}`, offer.option, offer.about]),
 );
-const DELIVERY = options(
-  ['tests', 'Automated tests', 'Suites of tests that run with every change'],
-  ['cicd', 'Release pipeline', 'Building, verifying and deploying'],
-  ['environments', 'Environments', 'Development, staging and production'],
-  ['docs', 'Documentation', 'Architecture, getting started and decisions'],
-  ['validation', 'Sign-off procedures', 'Checks a person carries out and signs off'],
-);
+const DELIVERY = brought('delivery');
 
 export const QUESTIONS: Question[] = [
   {
@@ -246,17 +229,17 @@ export const QUESTIONS: Question[] = [
 
 /* the areas a new project gets, in the order it shows them; an area is only made when a recipe puts something in it */
 export const AREAS: Area[] = [
-  { name: 'Applications', icon: 'monitor', accepts: ['csapp', 'pyproject', 'srcproject', 'group'] },
-  { name: 'Services', icon: 'server', accepts: ['service', 'group'] },
-  { name: 'Web', icon: 'globe', accepts: ['webapp', 'group'] },
-  { name: 'Mobile', icon: 'phone', accepts: ['mobileapp', 'group'] },
-  { name: 'Data', icon: 'database', accepts: ['datastore', 'ontology', 'group'] },
-  { name: 'Messaging', icon: 'queue', accepts: ['channel', 'group'] },
-  { name: 'AI', icon: 'sparkle', accepts: ['group'] },
-  { name: 'Analysis', icon: 'chart', accepts: ['group'] },
-  { name: 'Platform', icon: 'cloud', accepts: ['platformservice', 'group'] },
-  { name: 'Delivery', icon: 'rocket', accepts: ['group'] },
-  { name: 'Quality', icon: 'shield', accepts: ['group'] },
+  { name: 'Applications', icon: 'monitor', accepts: accepting('Applications') },
+  { name: 'Services', icon: 'server', accepts: accepting('Services') },
+  { name: 'Web', icon: 'globe', accepts: accepting('Web') },
+  { name: 'Mobile', icon: 'phone', accepts: accepting('Mobile') },
+  { name: 'Data', icon: 'database', accepts: accepting('Data') },
+  { name: 'Messaging', icon: 'queue', accepts: accepting('Messaging') },
+  { name: 'AI', icon: 'sparkle', accepts: accepting('AI') },
+  { name: 'Analysis', icon: 'chart', accepts: accepting('Analysis') },
+  { name: 'Platform', icon: 'cloud', accepts: accepting('Platform') },
+  { name: 'Delivery', icon: 'rocket', accepts: accepting('Delivery') },
+  { name: 'Quality', icon: 'shield', accepts: accepting('Quality') },
   { name: 'Knowledge management', icon: 'bulb', accepts: accepting('Knowledge management') },
 
   { name: 'Documentation', icon: 'book', accepts: accepting('Documentation') },
@@ -267,8 +250,8 @@ const item = (name: string, kind: string, file = ''): Element => ({ name, kind, 
 /* a group of items of some kinds, which takes more of them */
 const group = (name: string, kinds: string[], children: Element[] = []): Element => ({
   name,
-  kind: 'group',
-  accepts: [...kinds, 'group'],
+  kind: GROUP,
+  accepts: [...kinds, GROUP],
   children,
 });
 const level = (name: string, kind: string, accepts: string[], children: Element[]): Element => ({
@@ -277,445 +260,78 @@ const level = (name: string, kind: string, accepts: string[], children: Element[
   accepts,
   children,
 });
-
-/* how a language names its projects and its files */
-interface Language {
-  short: string;
-  console: string;
-  project: string;
-  file: string;
-  main: string;
-  named: (words: string) => string;
-}
-const pascal = (words: string): string =>
-  words
-    .split(' ')
-    .map(word => word[0].toUpperCase() + word.slice(1))
-    .join('');
-const snake = (words: string): string => words.toLowerCase().replace(/ /g, '_');
-const LANGUAGE: Record<string, Language> = {
-  csharp: {
-    short: 'C#',
-    console: 'csapp',
-    project: 'srcproject',
-    file: 'csharp',
-    main: 'Program.cs',
-    named: word => pascal(word) + '.cs',
-  },
-  typescript: {
-    short: 'TypeScript',
-    console: 'srcproject',
-    project: 'srcproject',
-    file: 'srcfile',
-    main: 'main.ts',
-    named: word => word.toLowerCase().replace(/ /g, '-') + '.ts',
-  },
-  python: {
-    short: 'Python',
-    console: 'pyproject',
-    project: 'pyproject',
-    file: 'python',
-    main: '__main__.py',
-    named: word => snake(word) + '.py',
-  },
-  java: {
-    short: 'Java',
-    console: 'srcproject',
-    project: 'srcproject',
-    file: 'srcfile',
-    main: 'Main.java',
-    named: word => pascal(word) + '.java',
-  },
-  go: {
-    short: 'Go',
-    console: 'srcproject',
-    project: 'srcproject',
-    file: 'srcfile',
-    main: 'main.go',
-    named: word => snake(word) + '.go',
-  },
-  rust: {
-    short: 'Rust',
-    console: 'srcproject',
-    project: 'srcproject',
-    file: 'srcfile',
-    main: 'main.rs',
-    named: word => snake(word) + '.rs',
-  },
-};
-const source = (language: Language, name: string, file = language.named(name)): Element =>
+const source = (language: WizardLanguage, name: string, file = language.named(name)): Element =>
   item(name, language.file, file);
-const sources = (language: Language, name: string, files: string[] = []): Element =>
+const sources = (language: WizardLanguage, name: string, files: string[] = []): Element =>
   group(
     name,
     [language.file],
     files.map(file => source(language, file)),
   );
-const code = (language: Language, name: string, kind: string, children: Element[]): Element =>
-  level(name, kind, [language.file, 'group'], children);
+const code = (language: WizardLanguage, name: string, kind: string, children: Element[]): Element =>
+  level(name, kind, [language.file, GROUP], children);
 
-const label = (list: Question['options'], id: string): string => list!.find(option => option.id === id)!.label!;
+const label = (id: string): string =>
+  QUESTIONS.flatMap(question => question.options ?? []).find(option => option.id === id)?.label ?? id;
 const BACKED = ['web', 'mobile', 'service', 'distributed', 'platform'];
 const LARGE = ['distributed', 'platform'];
-
-const perLanguage: Recipe[] = Object.entries(LANGUAGE).flatMap(([id, language]): Recipe[] => [
-  {
-    id: 'console-' + id,
-    name: `${language.short} console application`,
-    area: 'Applications',
-    sizes: ['console'],
-    needs: [id],
-    about: 'One application that runs from the command line, with its commands apart from where it starts.',
-    elements: [
-      code(language, 'Console application', language.console, [
-        source(language, 'Main', language.main),
-        sources(language, 'Commands', ['Command', 'Help command']),
-        sources(language, 'Tests', ['Command tests']),
-      ]),
-    ],
-  },
-  {
-    id: 'service-' + id,
-    name: `${language.short} service with an API`,
-    area: 'Services',
-    sizes: BACKED,
-    needs: [id],
-    about: 'A service: where it starts, its endpoints, what it knows of its domain, and the contracts of its API.',
-    elements: [
-      level(
-        `${language.short} service`,
-        'service',
-        ['group', language.project, 'schema'],
-        [
-          code(language, 'Host', language.project, [
-            source(language, 'Main', language.main),
-            sources(language, 'Endpoints', ['Health endpoint']),
-            sources(language, 'Domain'),
-            sources(language, 'Tests', ['Endpoint tests']),
-          ]),
-          group('Contracts', ['schema'], [item('Request', 'schema'), item('Response', 'schema')]),
-        ],
-      ),
-    ],
-  },
-  {
-    id: 'worker-' + id,
-    name: `${language.short} worker`,
-    area: 'Services',
-    sizes: LARGE,
-    needs: [id],
-    about: 'A service without an API of its own: it takes messages and jobs and handles them.',
-    elements: [
-      level(
-        `${language.short} worker`,
-        'service',
-        ['group', language.project, 'schema'],
-        [
-          code(language, 'Host', language.project, [
-            source(language, 'Main', language.main),
-            sources(language, 'Handlers', ['Message handler']),
-          ]),
-        ],
-      ),
-    ],
-  },
-]);
-
-const client = (pages: string): Element[] => [
-  group(pages, ['page'], [item('Home', 'page'), item('Sign in', 'page'), item('Settings', 'page')]),
-  group('Components', ['component'], [item('Header', 'component'), item('Footer', 'component')]),
-  item('Theme', 'theme'),
-];
-const perClient: Recipe[] = [
-  ...WEB!.map((option): Recipe => ({
-    id: 'web-' + option.id,
-    name: `${option.label} web client`,
-    area: 'Web',
-    sizes: ['web', 'distributed', 'platform'],
-    needs: [option.id!],
-    about: 'A web client: its pages, the components they are made of, and its theme.',
-    elements: [level(`${option.label} client`, 'webapp', ['group', 'page', 'component', 'theme'], client('Pages'))],
-  })),
-  ...MOBILE!.map((option): Recipe => ({
-    id: 'mobile-' + option.id,
-    name: `${option.label} app`,
-    area: 'Mobile',
-    sizes: ['mobile', 'platform'],
-    needs: [option.id!],
-    about: 'A mobile app: its screens, the components they are made of, and its theme.',
-    elements: [level(`${option.label} app`, 'mobileapp', ['group', 'page', 'component', 'theme'], client('Screens'))],
-  })),
-];
-
-const perStore: Recipe[] = [
-  ...['postgres', 'sqlserver', 'mongodb'].map((id): Recipe => ({
-    id: 'data-' + id,
-    name: `${label(DATA, id)} database`,
-    area: 'Data',
-    sizes: BACKED,
-    needs: [id],
-    about: 'A database, and the schemas of what it holds.',
-    elements: [
-      item(`${label(DATA, id)} database`, 'datastore'),
-      group(id === 'mongodb' ? 'Collections' : 'Tables', ['schema']),
-    ],
-  })),
-  {
-    id: 'data-redis',
-    name: 'Redis cache',
-    area: 'Data',
-    sizes: BACKED,
-    needs: ['redis'],
-    about: 'A cache in front of what is slow to ask for.',
-    elements: [item('Redis cache', 'datastore')],
-  },
-  {
-    id: 'data-blob',
-    name: 'Object storage',
-    area: 'Data',
-    sizes: BACKED,
-    needs: ['blob'],
-    about: 'A place for files and large objects.',
-    elements: [item('Object storage', 'datastore')],
-  },
-  {
-    id: 'data-lakehouse',
-    name: 'Data lakehouse',
-    area: 'Data',
-    sizes: BACKED,
-    needs: ['lakehouse'],
-    about: 'Data that comes in from sources, through pipelines, into tables for analysis.',
-    elements: [
-      group('Sources', ['source']),
-      group('Pipelines', ['pipeline'], [item('First ingestion', 'pipeline')]),
-      group('Tables', ['schema']),
-    ],
-  },
-  {
-    id: 'data-model',
-    name: 'Domain model',
-    area: 'Data',
-    sizes: LARGE,
-    needs: [],
-    about: 'An ontology of what the solution is about, which its data, pages and models refer to.',
-    elements: [item('Domain model', 'ontology'), group('Vocabularies', ['vocabulary'])],
-  },
-  {
-    id: 'analysis',
-    name: 'Analysis views',
-    area: 'Analysis',
-    sizes: ['platform'],
-    needs: ['lakehouse'],
-    about: 'Views, queries and notebooks on the data of the lakehouse.',
-    elements: [
-      group('Views', ['dashboard'], [item('Overview', 'dashboard')]),
-      group('Queries', ['code']),
-      group('Notebooks', ['notebook']),
-    ],
-  },
-];
-
-const perBroker: Recipe[] = MESSAGING!.map((option): Recipe => ({
-  id: 'messaging-' + option.id,
-  name: `${option.label} messaging`,
-  area: 'Messaging',
-  sizes: ['service', 'distributed', 'platform'],
-  needs: [option.id!],
-  about: 'The channels the parts of the solution talk through, and the schemas of their messages.',
-  elements: [
-    group('Channels', ['channel'], [item(`${option.label} events`, 'channel')]),
-    group('Messages', ['schema'], [item('Event envelope', 'schema')]),
-  ],
-}));
-
-const service = (...names: string[]): Element[] => names.map(name => item(name, 'platformservice'));
-const managed: [id: string, name: string][] = [
-  ['postgres', 'Managed PostgreSQL'],
-  ['sqlserver', 'Managed SQL Server'],
-  ['mongodb', 'Managed MongoDB'],
-  ['redis', 'Managed Redis'],
-  ['blob', 'Storage account'],
-  ['kafka', 'Managed Kafka'],
-  ['rabbitmq', 'Managed RabbitMQ'],
-  ['bus', 'Message bus namespace'],
-];
 /* the sizes that are asked about an option, among some: a recipe is not offered where what it needs cannot be chosen */
 const askedOf = (optionId: string, among: string[]): string[] => {
-  const question = QUESTIONS.find(candidate => candidate.options!.some(option => option.id === optionId))!;
-  return among.filter(size => !question.sizes?.length || question.sizes.includes(size));
+  const question = QUESTIONS.find(candidate => candidate.options!.some(option => option.id === optionId));
+  return question ? among.filter(size => !question.sizes?.length || question.sizes.includes(size)) : among;
 };
-const perHost: Recipe[] = [
-  {
-    id: 'host-paas',
-    name: 'Platform as a service',
-    area: 'Platform',
-    sizes: BACKED,
-    needs: ['paas'],
-    about: 'The managed services the solution runs on.',
-    elements: service('Application hosting', 'Secrets vault', 'Monitoring'),
-  },
-  ...managed.map(([id, name]): Recipe => ({
-    id: 'host-paas-' + id,
-    name,
-    area: 'Platform',
-    sizes: askedOf(id, BACKED),
-    needs: ['paas', id],
-    about: 'The platform runs it for you: sizing, backups and updates are settings.',
-    elements: service(name),
-  })),
-  {
-    id: 'host-kubernetes',
-    name: 'Kubernetes cluster',
-    area: 'Platform',
-    sizes: BACKED,
-    needs: ['kubernetes'],
-    about: 'A cluster, the registry its images come from, and the way in.',
-    elements: service('Container cluster', 'Container registry', 'Ingress'),
-  },
-  {
-    id: 'host-serverless',
-    name: 'Serverless functions',
-    area: 'Platform',
-    sizes: BACKED,
-    needs: ['serverless'],
-    about: 'Functions that run on demand, behind one front door.',
-    elements: service('Function app', 'API management'),
-  },
-  {
-    id: 'host-servers',
-    name: 'Own servers',
-    area: 'Platform',
-    sizes: BACKED,
-    needs: ['servers'],
-    about: 'The servers the solution runs on, and what is in front of them.',
-    elements: service('Application server', 'Reverse proxy'),
-  },
-  {
-    id: 'host-identity',
-    name: 'Identity provider',
-    area: 'Platform',
-    sizes: ['web', 'mobile', 'distributed', 'platform'],
-    needs: [],
-    about: 'Who signs in, and what they may do.',
-    elements: service('Identity provider'),
-  },
-  {
-    id: 'gateway',
-    name: 'API gateway',
-    area: 'Services',
-    sizes: LARGE,
-    needs: [],
-    about: 'The one way in from outside, with the routes to the services behind it.',
-    elements: [
-      level(
-        'API gateway',
-        'service',
-        ['group', 'schema'],
-        [group('Routes', ['schema'], [item('Public API', 'schema')])],
-      ),
-    ],
-  },
-];
+const MAKING: WizardMaking = {
+  all,
+  backed: BACKED,
+  large: LARGE,
+  languages: LANGUAGE_PARTS,
+  label,
+  askedOf,
+  item: item as WizardMaking['item'],
+  group: group as WizardMaking['group'],
+  level: level as WizardMaking['level'],
+  source: source as WizardMaking['source'],
+  sources: sources as WizardMaking['sources'],
+  code: code as WizardMaking['code'],
+};
 
-const other: Recipe[] = [
-  {
-    id: 'ai-llm',
-    name: 'Language models and agents',
-    area: 'AI',
-    sizes: all,
-    needs: ['llm'],
-    about: 'Agents, the prompts they work from, and the sets they are evaluated with.',
-    elements: [
-      group('Agents', ['agent'], [item('Assistant', 'agent')]),
-      group('Prompts', ['prompt'], [item('System prompt', 'prompt')]),
-      group('Evaluations', ['evalset'], [item('Golden set', 'evalset')]),
-    ],
-  },
-  {
-    id: 'ai-ml',
-    name: 'Machine learning models',
-    area: 'AI',
-    sizes: all,
-    needs: ['ml'],
-    about: 'Models, what they are evaluated with, and notebooks to explore in.',
-    elements: [
-      group('Models', ['model'], [item('First model', 'model')]),
-      group('Evaluations', ['evalset'], [item('Backtest', 'evalset')]),
-      group('Notebooks', ['notebook'], [item('Exploration', 'notebook')]),
-    ],
-  },
-  {
-    id: 'delivery-cicd',
-    name: 'Release pipeline',
-    area: 'Delivery',
-    sizes: all,
-    needs: ['cicd'],
-    about: 'A pipeline that builds and verifies every change, and one that deploys.',
-    elements: [group('Pipelines', ['release'], [item('Build', 'release'), item('Deploy', 'release')])],
-  },
-  {
-    id: 'delivery-environments',
-    name: 'Environments',
-    area: 'Delivery',
-    sizes: all,
-    needs: ['environments'],
-    about: 'Where the solution runs before and after it is released.',
-    elements: [
-      group(
-        'Environments',
-        ['environment'],
-        [item('Development', 'environment'), item('Staging', 'environment'), item('Production', 'environment')],
-      ),
-    ],
-  },
-  {
-    id: 'quality-tests',
-    name: 'Automated tests',
-    area: 'Quality',
-    sizes: all,
-    needs: ['tests'],
-    about: 'Suites of tests that run with every change.',
-    elements: [
-      group('Tests', ['testsuite'], [item('Unit tests', 'testsuite'), item('Integration tests', 'testsuite')]),
-    ],
-  },
-  {
-    id: 'quality-e2e',
-    name: 'End-to-end tests',
-    area: 'Quality',
-    sizes: ['web', 'mobile', 'distributed', 'platform'],
-    needs: ['tests'],
-    about: 'Tests that use the solution as a person does.',
-    elements: [group('Tests', ['testsuite'], [item('End-to-end tests', 'testsuite')])],
-  },
-  {
-    id: 'quality-validation',
-    name: 'Sign-off procedures',
-    area: 'Quality',
-    sizes: all,
-    needs: ['validation'],
-    about: 'Checks a person carries out and signs off before a release.',
-    elements: [group('Procedures', ['procedure'], [item('Release checklist', 'procedure')])],
-  },
-  {
-    id: 'docs',
-    name: 'Documentation',
-    area: 'Documentation',
-    sizes: all,
-    needs: ['docs'],
-    about: 'What a newcomer reads first, and why things are as they are.',
-    elements: [item('Architecture', 'doc'), item('Getting started', 'doc'), group('Decisions', ['doc'])],
-  },
-  {
-    id: 'docs-runbooks',
-    name: 'Runbooks',
-    area: 'Documentation',
-    sizes: LARGE,
-    needs: ['docs'],
-    about: 'What to do when something fails in production.',
-    elements: [group('Runbooks', ['doc'])],
-  },
-];
+/* A recipe as the build has it: where it names a kind whose tool is not in the build, that element is left out, with
+   what it holds, and so is a kind it takes; a recipe that needs an option nobody offers is not offered at all, and one
+   that is left with nothing either. What is left out is written down, for whoever wonders where it went. */
+const KIND_NAMES = new Set<string>(KINDS.map(kind => kind.name));
+const OFFERED_IDS = new Set(QUESTIONS.flatMap(question => (question.options ?? []).map(option => option.id!)));
+function inBuild(recipe: WizardRecipe): Recipe | undefined {
+  const left: string[] = [];
+  const keep = (elements: readonly WizardElement[]): Element[] =>
+    elements.flatMap(element => {
+      if (!KIND_NAMES.has(element.kind) && element.kind !== GROUP) {
+        left.push(element.kind);
+        return [];
+      }
+      return [
+        {
+          name: element.name,
+          kind: element.kind,
+          file: element.file ?? '',
+          ...(element.icon ? { icon: element.icon } : {}),
+          ...(element.accepts
+            ? { accepts: element.accepts.filter(kind => KIND_NAMES.has(kind) || kind === GROUP) }
+            : {}),
+          ...(element.children ? { children: keep(element.children) } : {}),
+        },
+      ];
+    });
+  if (recipe.needs.some(need => !OFFERED_IDS.has(need))) return undefined;
+  const elements = keep(recipe.elements);
+  if (left.length)
+    log.info('wizard', `The recipe ${recipe.id} leaves out ${[...new Set(left)].join(', ')}: no tool here is of it`);
+  if (!elements.length) return undefined;
+  const { at: _at, ...rest } = recipe;
+  return { ...rest, elements };
+}
+const BROUGHT: Recipe[] = WIZARD.flatMap(part => part.recipes?.(MAKING) ?? [])
+  .sort((a, b) => a.at - b.at)
+  .flatMap(recipe => inBuild(recipe) ?? []);
 
 /* knowledge management: each tool that was chosen brings one item to think with */
 const knowledge = OFFERED.map(({ name: kind, offer }): Recipe => ({
@@ -728,12 +344,4 @@ const knowledge = OFFERED.map(({ name: kind, offer }): Recipe => ({
   elements: [item(offer.item, kind)],
 }));
 
-export const RECIPES: Recipe[] = [
-  ...perLanguage,
-  ...perClient,
-  ...perStore,
-  ...perBroker,
-  ...perHost,
-  ...other,
-  ...knowledge,
-];
+export const RECIPES: Recipe[] = [...BROUGHT, ...knowledge];

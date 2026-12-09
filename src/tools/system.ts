@@ -18,7 +18,7 @@ export const AREA_TYPE = 'adp/structure-area';
 export const GROUP_TYPE = 'adp/structure-group';
 export const FILE_TYPE = 'adp/structure-file';
 export const LINK_TYPE = 'adp/structure-link';
-export const ADMIN_PORTAL_TYPE = 'admin/admin-portal';
+export const ADMIN_PORTAL_TYPE = 'adp/admin-portal';
 
 /* every system kind, by its name, with its type */
 export const SYSTEM: Readonly<Record<string, string>> = {

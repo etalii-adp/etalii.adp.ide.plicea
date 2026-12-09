@@ -2,7 +2,7 @@
    other element the file or the folder its kind is kept as, with what its tool starts a new one with. The New Project
    wizard of a real workspace writes its hierarchy this way (src/service/workspace/create.ts), and so does the guest
    of a shared view the items its host sends (src/service/backends/guest/project.ts). Nothing here writes a file. */
-import { keptOf } from '../backends/_example/kept';
+import { keptOf } from '../example/kept';
 import { catalogue } from '../backends/common/catalogue';
 import { folderOf } from './project';
 import { starterOf } from './starters';

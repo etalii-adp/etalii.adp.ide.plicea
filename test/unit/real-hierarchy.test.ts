@@ -119,6 +119,8 @@ async function shop(files: Record<string, string> = FILES) {
     call(Solution.method.move, { projectId, itemId, parentId, beforeId });
   const setIcon = (itemId: string, icon: string) => call(Solution.method.setIcon, { projectId, itemId, icon });
   const setColour = (itemId: string, colour: string) => call(Solution.method.setColour, { projectId, itemId, colour });
+  const setAccepts = (itemId: string, accepts: string[]) =>
+    call(Solution.method.setAccepts, { projectId, itemId, accepts });
   return {
     folder,
     git,
@@ -140,6 +142,7 @@ async function shop(files: Record<string, string> = FILES) {
     move,
     setIcon,
     setColour,
+    setAccepts,
   };
 }
 /* the names of the items a page was told are new or another since a moment, and how many it was told are gone */
@@ -923,9 +926,8 @@ test('Undo of a command on the hierarchy is refused where one of its files chang
   assert.equal(await onDisk('side/new-markdown-document.md'), '# Written since\n');
 });
 
-test('what the tools say can be placed in one another holds whatever a level says it takes', async () => {
-  /* a group never takes a view of a knowledge graph (the view names the knowledge graph as what it is placed in), and
-     this one says it does */
+test("the system's rules hold whatever a level says it takes, and no tool says what it is placed in", async () => {
+  /* a group never holds an area, and this one says it takes one */
   const files = {
     ...FILES,
     'side/.adp': adp(
@@ -933,14 +935,48 @@ test('what the tools say can be placed in one another holds whatever a level say
       'Side',
       'structure-group',
       [],
-      ['accepts: [adp/data-graph-view, adp/document-markdown]'],
+      ['accepts: [adp/structure-area, adp/data-graph-view, adp/document-markdown]'],
     ),
   };
   const { git, add, history } = await shop(files);
-  const answer = await refused(add('side0000', 'graphview'));
-  assert.deepEqual([answer.code, answer.message], ['invalid', 'graph view cannot be placed in group.']);
+  const answer = await refused(add('side0000', 'area'));
+  assert.deepEqual([answer.code, answer.message], ['invalid', 'area cannot be placed in group.']);
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
-  /* and what they allow is added as before */
+  /* a view of a knowledge graph is placed where a level takes it: no tool names another as what it is placed in */
+  assert.ok((await add('side0000', 'graphview')).itemId);
   assert.ok((await add('side0000', 'doc')).itemId);
+});
+
+test('what a level accepts is written to its .adp, undone in one step, and a system kind or one no tool knows stays', async () => {
+  const files = {
+    ...FILES,
+    'docs/.adp': DOCS.replace('adp/data-pipeline]', 'adp/data-pipeline, adp/data-shelf]'),
+  };
+  const { git, onDisk, history, setAccepts, undo, items } = await shop(files);
+  const before = await onDisk('docs/.adp');
+  const done = await setAccepts('docs0000', ['doc', 'scribbles']);
+  assert.match(done.message, /docs\/\.adp/);
+  assert.match(
+    await onDisk('docs/.adp'),
+    /accepts: \[adp\/structure-group, adp\/data-shelf, adp\/document-markdown, adp\/knowledge-scribbles\]/,
+  );
+  assert.deepEqual((await history())[2], ['Change what Docs accepts']);
+  /* what it holds stays, also of a kind it no longer accepts */
+  assert.ok((await items()).some(item => item.includes('Deep')));
+  await undo();
+  assert.equal(await onDisk('docs/.adp'), before);
+  assert.equal(git('status', '--porcelain'), '');
+});
+
+test('what a level accepts is refused for what holds no items, for a system kind and for a kind nobody knows', async () => {
+  const { git, setAccepts } = await shop();
+  assert.equal((await refused(setAccepts('guid0000', ['doc']))).code, 'invalid');
+  const system = await refused(setAccepts('docs0000', ['doc', 'area']));
+  assert.deepEqual(
+    [system.code, system.message],
+    ['invalid', 'What area is placed in is a rule of the system, not a choice.'],
+  );
+  assert.equal((await refused(setAccepts('docs0000', ['shelf']))).code, 'unknown-kind');
+  assert.equal(git('status', '--porcelain'), '');
 });
