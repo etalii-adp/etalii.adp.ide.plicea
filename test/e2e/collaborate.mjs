@@ -70,6 +70,11 @@ async function join(link, name) {
   return page;
 }
 
+/* the pages of the tests below; declared before the first test, so a failure of that one reports itself */
+let host;
+let ana;
+let ben;
+
 async function test(name, run) {
   try {
     await run();
@@ -126,9 +131,7 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.context().close();
 });
 
-const host = await pageOf('host', { width: 1440, height: 900 });
-let ana;
-let ben;
+host = await pageOf('host', { width: 1440, height: 900 });
 let link;
 
 await test('collaborate: the host starts and gives a link', async () => {
