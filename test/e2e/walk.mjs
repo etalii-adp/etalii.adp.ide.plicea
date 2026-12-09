@@ -2,6 +2,10 @@
    read as text, so two builds, or two backends, can be compared step by step. */
 import * as on from './page.mjs';
 
+/* how long a step may wait for what it acts on, and a step the backend is known to refuse */
+const STEP_MS = 3000;
+const REFUSED_MS = 500;
+
 /* what a page shows, region by region */
 const read = () => {
   const q = s => document.querySelector(s);
@@ -76,10 +80,10 @@ const read = () => {
   };
 };
 
-export async function walk(page, base, { backend, through } = {}) {
+export async function walk(page, base, { backend, through, refused = [] } = {}) {
   const trace = [];
   const problems = [];
-  page.setDefaultTimeout(3000);
+  page.setDefaultTimeout(STEP_MS);
   on.errorsTo(page, problems);
   /* nothing is asked of another site, but of the relay a walk of the showcase on a clone goes through (etalii.adp
      spec 105) */
@@ -131,11 +135,18 @@ export async function walk(page, base, { backend, through } = {}) {
   };
   const typed = text => on.typed(page, text);
   const step = async (label, fn) => {
+    /* a step the backend is known to refuse finds the page settled after the step before it, so what it acts on is
+       there at once or not at all: it is given a moment rather than the time of a step, which is waited out in full
+       when it fails. A refused step that works is still seen as one that works. */
+    const expected = refused.includes(label);
+    if (expected) page.setDefaultTimeout(REFUSED_MS);
     try {
       await fn();
+      if (expected) page.setDefaultTimeout(STEP_MS);
       await settle();
       trace.push({ label, ...(await page.evaluate(read)) });
     } catch (e) {
+      page.setDefaultTimeout(STEP_MS);
       problems.push(`step "${label}" failed: ${e.message.split('\n')[0]}`);
       trace.push({ label, failed: true });
       if (process.env.WALK_VERBOSE) console.log('FAILED ' + label);
