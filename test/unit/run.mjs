@@ -74,6 +74,9 @@ const run = spawn(
   process.execPath,
   [
     '--test',
+    /* a file whose tests are over ends, though something of it is still open (a worker, a port, a watcher or a
+       socket that a test which failed did not close): without it such a file kept the whole run waiting */
+    '--test-force-exit',
     `--test-concurrency=${concurrency}`,
     `--test-timeout=${timeout}`,
     '--enable-source-maps',
@@ -81,23 +84,32 @@ const run = spawn(
   ],
   { stdio: 'inherit' },
 );
-/* A file whose tests are done but whose process does not end (a worker, a watcher or a socket left open) holds the
-   whole run without a word until CI's limit cancels it. Past TEST_HANG_MS the run says which files still run, and
-   fails. */
+/* What would still hold the run, as a file whose test waits for what never comes after its timeout or a process that
+   does not end, holds it without a word until CI's limit cancels it. Past TEST_HANG_MS the run says which test files
+   still run (each runs in a process of its own, which names that one file), and fails. */
 const hang = Number(process.env.TEST_HANG_MS) || 20 * 60_000;
-const watchdog = setTimeout(() => {
-  let running = [];
+const processes = () => {
   try {
-    running = execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' })
-      .split('\n')
-      .flatMap(line => [...line.matchAll(/[\w./-]+\.mjs/g)].map(match => match[0]))
-      .filter(file => file.includes(`${out}/`));
+    return process.platform === 'win32'
+      ? execFileSync(
+          'powershell',
+          ['-NoProfile', '-Command', 'Get-CimInstance Win32_Process -Filter "Name=\'node.exe\'" | % CommandLine'],
+          { encoding: 'utf8' },
+        )
+      : execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' });
   } catch {
-    /* no ps where this runs: the names stay unknown */
+    return '';
   }
-  const names = [...new Set(running)].map(file => file.slice(file.lastIndexOf('/') + 1).replace(/\.mjs$/, ''));
+};
+const watchdog = setTimeout(() => {
+  const names = processes()
+    .split('\n')
+    /* the process of one file names it alone; the runner's own names them all */
+    .map(line => [...line.matchAll(/[\w./\\-]+\.mjs/g)].map(match => match[0].replaceAll('\\', '/')))
+    .filter(files => files.length === 1 && files[0].includes(`${out}/`))
+    .map(([file]) => file.slice(file.lastIndexOf('/') + 1).replace(/\.mjs$/, ''));
   console.error(
-    `The unit tests did not end within ${hang / 60_000} minutes; still running: ${names.join(', ') || 'unknown'}.`,
+    `The unit tests did not end within ${hang / 60_000} minutes; still running: ${[...new Set(names)].join(', ') || 'unknown'}.`,
   );
   run.kill('SIGKILL');
   process.exit(1);

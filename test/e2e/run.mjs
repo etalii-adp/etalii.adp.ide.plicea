@@ -143,10 +143,7 @@ await test('walk: every step works with the storage in memory', async context =>
 });
 
 await test('walk: the same with the storage kept in the browser, and it is kept from page to page', async (context, errors) => {
-  /* the walk on memory is walked beside it where it was not walked before in this run, as in a part of the Build
-     workflow that has the one walk but not the other */
-  const [onMemory, browser] = await Promise.all([reference(await newContext()), walked(context, 'browser')]);
-  same(onMemory, browser, 'browser');
+  same(await reference(await newContext()), await walked(context, 'browser'), 'browser');
   /* what the walk made is still there for a page that comes later */
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
@@ -157,18 +154,17 @@ await test('walk: the same with the storage kept in the browser, and it is kept 
 });
 
 await test('walk: the same with every call crossing the wire inside the page', async context => {
-  const [onMemory, loopback] = await Promise.all([reference(await newContext()), walked(context, 'loopback')]);
-  same(onMemory, loopback, 'loopback');
+  same(await reference(await newContext()), await walked(context, 'loopback'), 'loopback');
 });
 
 await test('walk: the same against a service behind a real WebSocket', async context => {
   const service = await startService();
   try {
-    const [onMemory, hosted] = await Promise.all([
-      reference(await newContext()),
-      walked(context, 'hosted&service=' + encodeURIComponent(service.url)),
-    ]);
-    same(withoutStartOver(onMemory), hosted, 'hosted');
+    same(
+      withoutStartOver(await reference(await newContext())),
+      await walked(context, 'hosted&service=' + encodeURIComponent(service.url)),
+      'hosted',
+    );
     assert(
       service.connections >= 3,
       `only ${service.connections} pages reached the service: the choice of backend was not kept for the visit`,
