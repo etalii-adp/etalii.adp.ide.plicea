@@ -1,10 +1,10 @@
 /* What a tool asks of a collaboration at the host (spec 102, contracts/tool-contract.md): the entry "Collaborate" of
    the context menu of a shared kind's canvas, what the others are doing in the document, what this page is doing, and
    whom it follows. What a tool is drawing meanwhile travels in the tool's own words, which the page does not read. */
-import type { Participant } from '../../../storage/collaborate/protocol';
-import type { Doing as Reported } from '../../../storage/collaborate/protocol';
-import type { Collaborator, Doing, HostCollaborate, Presence } from '../tool/contract';
-import type { Item } from '../ide/types';
+import type { Participant } from '../../../../core/storage/collaborate/protocol';
+import type { Doing as Reported } from '../../../../core/storage/collaborate/protocol';
+import type { Collaborator, Doing, HostCollaborate, Presence } from '../../../../core/client/common/tool/kit';
+import type { Item } from '../../../../core/client/common/tool/kit';
 import { isShared, ScopeHosting, type Hostings } from './session';
 
 /* how often what this page does is sent, at most: a pointer moves smoothly at that rate (FR-014, research R6) */

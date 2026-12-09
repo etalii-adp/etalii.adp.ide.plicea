@@ -227,11 +227,11 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
   service(
     'tools-collaborate.ts',
     `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
-   its service/tool.ts. src/core/storage/collaborate/forms.ts reads them. */
+   its service/tool.ts. Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
 import type { SharedForm } from '../../../core/storage/collaborate/forms';
 import { SERVED } from './tools-service';
 
-export const SHARED: readonly SharedForm[] = SERVED.flatMap(one => (one.tool.collaborate ? [one.tool.collaborate] : []));
+export const SHARED: readonly SharedForm[] = SERVED.flatMap(one => (one.tool.collaborate ? [one.tool.collaborate].flat() : []));
 `,
   );
   service(

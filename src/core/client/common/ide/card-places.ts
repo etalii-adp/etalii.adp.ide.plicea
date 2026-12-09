@@ -1,5 +1,5 @@
 /* Where the cards of a level's canvas are, read from the level alone: the canvas draws them there, and a collaboration
-   of the level sends them to its guests (collaborate/hosted.ts). */
+   of the level sends them to its guests (shared-page.ts). */
 import type { Item, Point } from './types';
 
 /* where the cards of a level are before anyone moved them: the shared layout, the places of a model's entity types, or

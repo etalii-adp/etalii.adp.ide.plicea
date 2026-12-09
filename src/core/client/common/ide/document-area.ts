@@ -1,8 +1,7 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
 import { untracked } from '@preact/signals-core';
 import { h } from 'preact';
-import { hostings, sharingShown, tabsShared } from '../collaborate/hosted';
-import { ScopeHosting } from '../collaborate/session';
+import { sharing, sharingShown, tabsShared } from './sharing';
 import { $, $maybe, draw } from '../dom';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
@@ -43,13 +42,12 @@ function close(tab: Item): void {
   update('tabs', tabs => void tabs.splice(i, 1));
   /* a shared document that is closed is no longer shared (FR-034); a shared hierarchy stays shared, as it is shared
      from the Explorer */
-  const own = hostings.started(item);
-  if (own && !(own instanceof ScopeHosting)) void hostings.stop(item);
+  sharing().closed(item);
   if (state.document === item) openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
   else renderEditor();
 }
 /* how many take part in a document that is shared with others, and 0 for one that is not (spec 102) */
-const sharedBy = (item: Item): number => hostings.of(item)?.collaboration.roster().length ?? 0;
+const sharedBy = (item: Item): number => sharing().sharedBy(item);
 /* what the tabs said of the documents that are shared when they were drawn, and what was shared when the Explorer was */
 let counted = '';
 let summed = '';
@@ -60,11 +58,11 @@ let summed = '';
    no mousedown or mouseup after a pointerdown that was answered, so the step is taken when the pointer lets go. */
 export function mountDocumentArea(): void {
   /* leaving the page, by closing the tab or the window or going elsewhere, ends every collaboration of it (FR-034) */
-  addEventListener('pagehide', () => void hostings.stopAll());
+  addEventListener('pagehide', () => sharing().stopAll());
   /* the tabs are drawn again when a document starts or stops being shared, or another joins or leaves it */
-  hostings.watchAll(() => {
+  sharing().watch(() => {
     /* the Explorer marks the items that are shared, so it is drawn again when they change */
-    const shared = hostings.summary();
+    const shared = sharing().summary();
     if (shared !== summed) {
       summed = shared;
       sharingShown.changed();

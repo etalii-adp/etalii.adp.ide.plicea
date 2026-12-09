@@ -2,7 +2,7 @@
    to it, how a tool changes a document, and the tool that shows a document with what the Properties, the Toolbox and
    the pointer change of it. */
 import { h, type VNode } from 'preact';
-import { changedShared } from '../../collaborate/hosted';
+import { sharing } from '../sharing';
 import { $maybe, draw } from '../../dom';
 import { KINDS } from '../kinds';
 import { byId, everyItem, lockedWhy, unwritable } from '../model';
@@ -98,7 +98,8 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
     const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
     change(doc);
     /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (holder === item && (await changedShared(item, doc, 'Change'))) return toolChanged({ view: false, sheet: true });
+    if (holder === item && (await sharing().changed(item, doc, 'Change')))
+      return toolChanged({ view: false, sheet: true });
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
     toolChanged({ view: false, sheet: true });
   });
@@ -117,7 +118,7 @@ export function editSeveral(
     const asked = made();
     if (!asked) return false;
     /* one document that is shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (asked.length === 1 && (await changedShared(asked[0].item, asked[0].doc, label, asked[0].from))) {
+    if (asked.length === 1 && (await sharing().changed(asked[0].item, asked[0].doc, label, asked[0].from))) {
       toolChanged({ view: false, sheet: true });
       return true;
     }

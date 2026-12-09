@@ -2,7 +2,7 @@
 import { ignored } from '../../../log';
 import { h } from 'preact';
 import { $, draw } from '../dom';
-import { hostings } from '../collaborate/hosted';
+import { sharing } from './sharing';
 import { ico } from '../icons.tsx';
 import { go } from '../nav';
 import { dialog, menu, menuAt, toast, type MenuEntry } from '../popups';
@@ -47,7 +47,7 @@ const git = (command: Promise<{ message: string }>): void => {
 };
 const fetched = (): void => git(project.git.fetch());
 const signOut = (): void => {
-  void hostings.stopAll();
+  sharing().stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */
   if (portal.signedOut) return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
   /* the login page shows once the sign-in ended, so that it does not load with the old token and lead on again */
@@ -271,7 +271,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Close All Tabs',
       action: () => {
         state.tabs = [];
-        void hostings.stopAll();
+        sharing().stopAll();
         openDoc(ROOT);
       },
     },

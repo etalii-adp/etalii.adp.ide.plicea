@@ -16,6 +16,7 @@ import { act, onAction, project, refused, storage } from './storage';
 import { annotate } from './tools/code';
 import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
+import { sharedPage } from './shared-page';
 
 const reach: PageReach = {
   state: state satisfies PartState,
@@ -38,6 +39,7 @@ const reach: PageReach = {
   get gitMissing() {
     return portal.gitMissing;
   },
+  sharedPage,
 };
 
 /* starts every part, once the page shows its project */

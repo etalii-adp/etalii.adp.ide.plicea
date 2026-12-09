@@ -7,8 +7,8 @@
    properties, views and rows keep their order by a number each (order.ts). Nothing here draws. */
 import type { KnowledgeTableDocument, TableCell, TableProperty, TableRow, TableView } from '../../document';
 import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../document';
-import { ordersOf } from '../../../../../core/storage/collaborate/order';
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import { ordersOf } from '../../../../base/collaborate/service/public';
+import type { Lines, Shared } from '../../../../base/collaborate/service/public';
 
 /* the members of an object besides its id, its type and its order: what it holds */
 type Members = { [key: string]: unknown };

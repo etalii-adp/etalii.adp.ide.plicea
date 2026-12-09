@@ -4,9 +4,9 @@
    the data and changes a layer of the map, while the host adds a layer that shows other data. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hostings, type Page } from '../../../../core/client/common/collaborate/session';
+import { Hostings, type Page } from '../../../base/collaborate/client/public';
 import type { Item } from '../../../../core/client/common/ide/types';
-import { sharedFormOf } from '../../../../core/storage/collaborate/forms';
+import { sharedFormOf } from '../../../base/collaborate/service/public';
 import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
 import { linkOf } from '../../../../core/storage/collaborate/link';
 import { applied, changeOf, Steps } from '../../../../core/storage/collaborate/patch';
@@ -166,7 +166,7 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
   const parts = linkOf(new URL(link).hash);
   assert.ok(!('wrong' in parts));
   const told = { items: [] as { id: string; name: string; open: boolean }[], docs: new Map<string, unknown>() };
-  const ana = new GuestCollaboration(room.join(), parts.host, {
+  const ana = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     items: items => void (told.items = [...items]),
     drawing: (shared, identity, form) => void told.docs.set(identity.id, form.docOf(shared)),
   });

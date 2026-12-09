@@ -10,15 +10,13 @@ import { $, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { toast } from '../common/popups';
-import { GuestPresence } from '../common/collaborate/guest';
-import { connectingOf } from '../common/collaborate/session';
 import { says, type Portal } from '../common/ide/portal';
 import type { Item } from '../common/ide/types';
 import { toolChanged } from '../common/ide/state';
 import { startShell } from '../common/ide/shell';
 import { personal, Storage } from '../../storage';
 import { guestServer, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage/shared-view';
-import { DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
+import { connectingOf, DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
@@ -35,19 +33,36 @@ import {
   viewOf,
 } from '../../../tools/adp/client/tools-views';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
+import { allShared, once } from '../../../tools/set';
+import { PARTS } from '../../../tools/base/client/tools-parts';
+import type { GuestPresenceOf } from '../common/tool/contract';
+import type { SharedForm } from '../../storage/collaborate/forms';
+
+/* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
+   it draws of the others, as collaborate's part draws it (etalii.adp spec 113) */
+const FORMS = once(
+  () =>
+    new Map<string, SharedForm>(
+      allShared()
+        .flatMap(set => set.collaborate)
+        .map(form => [form.kind, form]),
+    ),
+);
+const presenceOf = PARTS.find(one => one.guest)?.guest;
 
 const WORDS = {
   form: 'This link is not complete. Ask for the link again, and open it whole.',
   version: 'This link was made by another version of Plicea. Open it again once both are the same version.',
   connecting: 'Connecting to the host…',
   name: 'A name is one to twenty characters.',
+  none: 'This page shares nothing: it was made without collaboration.',
 };
 
 let storage: Storage | undefined;
 let backend: GuestBackend | undefined;
 /* the backend where a hierarchy is shared */
 let scope: ScopeGuestBackend | undefined;
-let presence: GuestPresence | undefined;
+let presence: GuestPresenceOf | undefined;
 
 const step = (what: ComponentChild): void => $('#co-step').replaceChildren(elementOf(h('div', null, what)));
 
@@ -72,7 +87,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
   wire.onTrouble((_where, words) => {
     if (!shown) step(h(Joining, { words }));
   });
-  const guest = new GuestCollaboration(wire, parts.host, {
+  const guest = new GuestCollaboration(wire, parts.host, kind => FORMS().get(kind), {
     trail: crumbs => void (trail = crumbs),
     roster: participants => presence?.roster(participants),
     presence: (by, doing) => presence?.presence(by, doing),
@@ -130,7 +145,8 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       void show();
     },
   });
-  presence = new GuestPresence(guest);
+  presence = presenceOf?.(guest);
+  if (!presence) return cannot(WORDS.none);
   says(portalOf(presence));
   /* leaving the page leaves the collaboration */
   addEventListener('pagehide', () => void guest.leave());
@@ -139,7 +155,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
 
 /* What the page says of itself: the canvas, the Toolbox and the Properties of one shared document, and where a
    hierarchy is shared the Explorer as well, with the items that open; an item has no menu here. */
-function portalOf(presence: GuestPresence, scoped?: ScopeGuestBackend): Portal {
+function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal {
   return {
     panels: scoped ? ['explorer', 'properties', 'toolbox'] : ['properties', 'toolbox'],
     canvas: !!scoped,

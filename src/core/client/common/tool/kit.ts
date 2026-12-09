@@ -47,10 +47,13 @@ export type { MenuEntry, MenuItem } from '../popups';
 export type {
   Collaborator,
   Doing,
+  HostCollaborate,
   PagePart,
   PageReach,
+  PageSharing,
   PartState,
   Presence,
+  SharedPage,
   ToolCapabilities,
   ToolHost,
   ProjectStorage,
@@ -125,7 +128,7 @@ export { ArrowEnds, relate, thingAt } from './shared/relate.tsx';
 export { ItemIcon, Leads } from './leads.tsx';
 export { ico } from './icon.tsx';
 /* what a tool draws of a collaboration (spec 102) */
-export { PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
+export { Figure, PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 
 export { safeHtml, safeSheet } from './shared/safe-html';
 /* what the rich views of the text documents share (spec 107): a document drawn as its blocks, typed in where it is read */

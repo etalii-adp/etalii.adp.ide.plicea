@@ -18,3 +18,5 @@ export const kind = {
 
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 470;
+/* the tools it is made of: it is shared through collaborate (etalii.adp spec 113, FR-016) */
+export const needs = ['collaborate'];
