@@ -3,7 +3,8 @@
    first time a collaboration starts, so a page that shares nothing never loads it. */
 import { layoutOf } from '../ide/card-places';
 import { byId } from '../ide/model';
-import { onRepainted, repaint } from '../ide/repaint';
+import { own, state, toolChanged } from '../ide/state';
+import { effect } from '@preact/signals-core';
 import { personal } from '../../../storage';
 import { act, project, storage } from '../ide/storage';
 import type { Item } from '../ide/types';
@@ -89,7 +90,7 @@ export const ide: Page = {
   now: item => byId(item.id),
   byId,
   onArrive: listener => project.content.onArrive(listener),
-  repaint: () => repaint('editor', 'explorer', 'properties'),
+  redraw: () => toolChanged({ view: true, sheet: true }),
   wire: async room => (await import('../../../storage/collaborate/channel')).wireOf(room, connectingNow()),
   /* the shared view, with the relays this page meets its guests at */
   sharedView: () =>
@@ -113,17 +114,39 @@ export const ide: Page = {
     );
   },
   saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
+  /* what a collaboration of a hierarchy is told of, once for what changed at one time: a store took a change, the
+     items that are expanded are others, or an item that was asked for arrived */
   onChanged: listener => {
-    const unrepainted = onRepainted(listener);
+    let soon = false;
+    const told = (): void => {
+      if (soon) return;
+      soon = true;
+      queueMicrotask(() => {
+        soon = false;
+        listener();
+      });
+    };
+    const unapplied = storage.onApplied(told);
+    let first = true;
+    const unexpanded = effect(() => {
+      void state.expanded;
+      if (first) first = false;
+      else told();
+    });
     const unarrived = project.solution.onArrived(listener);
     return () => {
-      unrepainted();
+      unapplied();
+      unexpanded();
       unarrived();
     };
   },
 };
 
 export const hostings = new Hostings(ide);
+/* which items are shared, as the Explorer marks them, and with how many each tab is, as the tabs say: those parts read
+   them, and the document area says when either changed (document-area.ts) */
+export const sharingShown = own();
+export const tabsShared = own();
 
 /* The host changed a shared document: the collaboration carries it out as a step of the host's and writes it.
    Answers false where the document is not shared, and it is written as any other. */

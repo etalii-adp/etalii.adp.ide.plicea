@@ -49,14 +49,16 @@ import {
 import { levelOf, openDoc, pick, reveal } from './open';
 import { portal } from './portal';
 import { toolCapabilities } from './tool-host';
-import { hostings } from '../collaborate/hosted';
+import { hostings, sharingShown } from '../collaborate/hosted';
 import { viewsOf } from './views';
-import { painted, repaint, repaintAll } from './repaint';
-import { settle, state, update } from './state';
+import { own, settle, state, update } from './state';
 import { act, inTurn, project, refused, storage } from './storage';
 import { annotate, gitFile } from './tools/code';
 import { diffLocal, diffWithLocal } from './tools/diff';
 import type { Item, KindName, ViewMode } from './types';
+
+/* what this module keeps for itself and draws from; the part that draws it reads it */
+const mine = own();
 
 const match = (item: Item): boolean =>
   item.name.toLowerCase().includes(state.search) || shownChildren(item).some(match);
@@ -115,13 +117,13 @@ const on: ExplorerActions = {
   shared: item => (item.pseudo ? 0 : (hostings.of(item)?.collaboration.roster().length ?? 0)),
   search: text => {
     state.search = text.trim().toLowerCase();
-    renderExplorer();
+    mine.changed();
   },
   click: (id, twisty) => {
     const item = byId(id) ?? ROOT;
     if (twisty && holdsShown(item)) {
       expand(item);
-      renderExplorer();
+      mine.changed();
       return;
     }
     if (state.selected === item && holdsShown(item)) expand(item);
@@ -156,11 +158,11 @@ const on: ExplorerActions = {
       moveTo(i - 1);
     } else if (event.key === 'ArrowRight' && holdsShown(item)) {
       expand(item, true);
-      renderExplorer();
+      mine.changed();
     } else if (event.key === 'ArrowLeft') {
       if (expanded(item) && holdsShown(item)) {
         expand(item, false);
-        renderExplorer();
+        mine.changed();
       } else if (item.parent) openDoc(item.parent);
     } else if (pressed(event, KEYS.rename) && !item.pseudo && !lockedWhy(item)) {
       event.preventDefault();
@@ -199,9 +201,6 @@ let dragged: Item | null = null;
 
 /* draws the Explorer as it is now, with the name that is being typed as far as it was typed */
 function paint(): void {
-  painted('explorer', paintRows);
-}
-function paintRows(): void {
   const lines: TreeLine[] = [];
   /* a search looks at every item of the project, also in the levels nobody opened: those are read for it */
   if (state.search) everyItem();
@@ -249,6 +248,8 @@ function paintRows(): void {
 /* Draws the Explorer afresh. A name that is started shows the name the item has, with all of it selected; a name that
    is being typed stays as far as it was typed, whatever else changed in the tree. */
 export function renderExplorer(): void {
+  mine.read();
+  sharingShown.read();
   const started = state.renaming !== named;
   if (started) {
     named = state.renaming;
@@ -271,13 +272,12 @@ export function renderExplorer(): void {
 export async function setMode(level: Item, mode: ViewMode): Promise<void> {
   if (!(await act(project.levels.setView(level, mode)))) return;
   update('expanded', set => void set.add(level.id));
-  repaintAll();
 }
 
 export function rename(item: Item): void {
   state.renaming = item;
   reveal(item);
-  renderExplorer();
+  mine.changed();
 }
 
 /* an item that can go to another level: not the root, not a file beside the items, not what a linked repository
@@ -313,7 +313,6 @@ async function moveTo(item: Item, to: Item): Promise<void> {
   if (to === item.parent || !(await act(project.solution.move(item, to)))) return;
   settle();
   pick(item);
-  repaintAll();
 }
 /* true while a new name is on its way to the storage */
 let renaming = false;
@@ -331,7 +330,7 @@ async function endRename(apply: boolean, blur = false): Promise<void> {
       const why = reason(error);
       if (blur || !field.isConnected) {
         state.renaming = null;
-        renderExplorer();
+        mine.changed();
         return;
       }
       refusal = why;
@@ -342,7 +341,6 @@ async function endRename(apply: boolean, blur = false): Promise<void> {
     }
   }
   state.renaming = null;
-  repaintAll();
   tree().focus();
 }
 
@@ -368,7 +366,6 @@ async function remove(item: Item): Promise<void> {
   const undo = done.undo;
   state.tabs = state.tabs.filter(tab => !inside(tab, item));
   if (inside(state.document, item) || inside(state.selected, item)) openDoc(parent);
-  else repaintAll();
   /* Undo takes the delete back while it is the last change, and opens the item again */
   toast(done.message, 'Undo', () => {
     inTurn(() => project.history.undo(undo)).then(() => {
@@ -404,17 +401,13 @@ export function iconPick(item: Item, atX: number, atY: number): void {
   /* no name gives the item the icon of its kind again */
   const choose = (icon: string): void => {
     closePopup();
-    void act(project.solution.setIcon(item, icon)).then(done => {
-      if (done) repaintAll();
-    });
+    void act(project.solution.setIcon(item, icon));
   };
   /* the colour of the kind is no colour of the item's own: nothing is kept of it */
   const colour = (chosen: string): void => {
     closePopup();
     if (chosen === iconColour(item)) return;
-    void act(project.solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen)).then(done => {
-      if (done) repaintAll();
-    });
+    void act(project.solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen));
   };
   /* another search starts at the top of what it finds */
   const searched = (): void => {
@@ -639,7 +632,7 @@ function shellMenu(item: Item): MenuEntry[] {
             action: () => {
               project.git
                 .setIgnored(ownerOf(item), fileOf(item), !item.ignored)
-                .then(() => repaint('explorer', 'properties'), refused);
+                .catch(refused);
             },
           },
         ],
@@ -708,7 +701,7 @@ function shellMenu(item: Item): MenuEntry[] {
           checked: mode === 'files' && showAll(item),
           disabled: mode !== 'files' ? 'File System view only' : null,
           action: () => {
-            project.levels.setShowAll(item, !showAll(item)).then(repaintAll, refused);
+            project.levels.setShowAll(item, !showAll(item)).catch(refused);
           },
         },
       ],
@@ -720,9 +713,7 @@ function shellMenu(item: Item): MenuEntry[] {
         label: ref || AS_CHECKED_OUT,
         checked: ref === link.ref,
         action: () => {
-          void act(project.solution.setRef(item, ref)).then(done => {
-            if (done) repaintAll();
-          });
+          void act(project.solution.setRef(item, ref));
         },
       })),
     },
@@ -795,7 +786,7 @@ export function mountExplorer(): void {
       },
       collapse: () => {
         state.expanded = new Set([ROOT.id]);
-        renderExplorer();
+        mine.changed();
       },
     }),
   );

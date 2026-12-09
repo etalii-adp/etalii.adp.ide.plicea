@@ -5,7 +5,6 @@ import { reason } from '../reason';
 import { toast } from '../popups';
 import { connect, Refused, visit, type Done, type ProjectStorage, type Storage } from '../../../storage';
 import { portal } from './portal';
-import { repaintEverything } from './repaint';
 
 export let storage: Storage;
 export let project: ProjectStorage;
@@ -48,7 +47,7 @@ export function refused(error: unknown): void {
   const again = error instanceof Refused && error.actionMethod ? project.action(error.actionMethod) : null;
   if (again && error instanceof Refused)
     toast(error.message, error.actionLabel, () => {
-      void act(again()).then(repaintEverything);
+      void act(again());
     });
   else toast(reason(error));
 }

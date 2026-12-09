@@ -6,8 +6,7 @@ import { $ } from '../common/dom';
 import { dialog, toast, type MenuEntry } from '../common/popups';
 import { byId } from '../common/ide/model';
 import { openDoc } from '../common/ide/open';
-import { repaintEverything } from '../common/ide/repaint';
-import { settle, state } from '../common/ide/state';
+import { pageChanged, settle, state } from '../common/ide/state';
 import { inTurn, refused, storage } from '../common/ide/storage';
 import type { Item } from '../common/ide/types';
 import { DeleteData, DeleteUser, NewPassword, NewUser } from './actions.tsx';
@@ -24,7 +23,7 @@ async function carry<T>(call: () => Promise<T>, said: (done: T) => string): Prom
     const done = await inTurn(call);
     await storage.admin.loadUsers();
     settle();
-    repaintEverything();
+    pageChanged();
     const words = said(done);
     if (words) toast(words);
     return done;

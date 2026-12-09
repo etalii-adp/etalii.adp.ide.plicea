@@ -8,8 +8,7 @@ import { KINDS } from '../kinds';
 import { byId, everyItem, lockedWhy, unwritable } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
 import { portal } from '../portal';
-import { repaint } from '../repaint';
-import { state } from '../state';
+import { state, toolChanged } from '../state';
 import { mergedText } from '../../../../storage';
 import { SETTINGS_FILE } from '../../../../storage/rules';
 import { act, inTurn, project } from '../storage';
@@ -93,9 +92,9 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
     const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
     change(doc);
     /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (holder === item && (await changedShared(item, doc, 'Change'))) return repaint('explorer', 'properties');
+    if (holder === item && (await changedShared(item, doc, 'Change'))) return toolChanged({ view: false, sheet: true });
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
-    repaint('explorer', 'properties');
+    toolChanged({ view: false, sheet: true });
   });
 }
 
@@ -113,7 +112,7 @@ export function editSeveral(
     if (!asked) return false;
     /* one document that is shared with others is changed by its collaboration, as a step of the host's (spec 102) */
     if (asked.length === 1 && (await changedShared(asked[0].item, asked[0].doc, label, asked[0].from))) {
-      repaint('explorer', 'properties');
+      toolChanged({ view: false, sheet: true });
       return true;
     }
     /* a text made from what the document no longer is: what changed it since is kept beside it (spec 107) */
@@ -124,7 +123,7 @@ export function editSeveral(
         : { item, doc };
     });
     const written = await act(project.content.writeSeveral(writes, label));
-    repaint('explorer', 'properties');
+    toolChanged({ view: false, sheet: true });
     return !!written;
   });
 }
@@ -298,7 +297,7 @@ export function editor<T>(tool: {
   const choose = (to: string): void => {
     if (to === way || !tool.ways?.some(group => group.entries.some(entry => entry.id === to))) return;
     way = to;
-    repaint('editor');
+    toolChanged();
   };
   /* What the Edit menu does to what is selected: Select All selects every element, and Delete takes the selected ones
      away, as one command. */

@@ -1,7 +1,7 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
 import { untracked } from '@preact/signals-core';
 import { h } from 'preact';
-import { hostings } from '../collaborate/hosted';
+import { hostings, sharingShown, tabsShared } from '../collaborate/hosted';
 import { ScopeHosting } from '../collaborate/session';
 import { $, $maybe, draw } from '../dom';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
@@ -12,7 +12,6 @@ import { SETTINGS_FILE } from '../../../storage/rules';
 import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
 import { levelOf, openAsText, openDoc } from './open';
 import { portal } from './portal';
-import { repaint } from './repaint';
 import { state, update } from './state';
 import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
@@ -66,12 +65,12 @@ export function mountDocumentArea(): void {
     const shared = hostings.summary();
     if (shared !== summed) {
       summed = shared;
-      repaint('explorer');
+      sharingShown.changed();
     }
     const now = state.tabs.map(sharedBy).join();
     if (now === counted) return;
     counted = now;
-    renderEditor();
+    tabsShared.changed();
   });
   $('#doc').addEventListener('pointerup', event => {
     if (event.button !== 3 && event.button !== 4) return;
@@ -114,6 +113,7 @@ let inTool: Item | null = null;
    part marks, without the open item being drawn again. */
 export function renderEditor(): void {
   void state.redrawn.view;
+  tabsShared.read();
   const item = state.document;
   const views = viewsOf(item);
   const shows = viewOf(item);
@@ -222,5 +222,6 @@ function drawEditor(item: Item, tabs: Item[], { views, shows, word, ownFile, asF
 
 /* marks the selected item in what the document area shows, without drawing the open item again */
 export function markSelected(): void {
+  void state.selected;
   markCanvas();
 }

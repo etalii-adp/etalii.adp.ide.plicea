@@ -162,7 +162,7 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
     now: one => find(root, one.id),
     byId: id => find(root, id),
     onArrive: () => () => undefined,
-    repaint: () => undefined,
+    redraw: () => undefined,
     wire: () => room.join(),
     sharedView: () => 'https://example.test/adp/collaborate/',
     children: one => one.children,

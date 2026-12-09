@@ -5,7 +5,7 @@ import { menu } from '../popups';
 import { Refused, type Commit, type FileNamed } from '../../../storage';
 import { History } from './git.tsx';
 import { KEYS } from './keys';
-import { repaint } from './repaint';
+import { own } from './state';
 import { project } from './storage';
 import { inFull, whenOf } from '../../../storage/text';
 import { diffOfCommit } from './tools/diff';
@@ -23,15 +23,22 @@ interface Shown {
   selected: string;
 }
 let shown: Shown | null = null;
+/* the part that draws the tab reads it, and is drawn again when it changed */
+const mine = own();
 
 /* what the tab says of itself, while there is one */
-export const historyNamed = (): string | null => (shown ? `History: ${shown.name}` : null);
+export const historyNamed = (): string | null => {
+  mine.read();
+  return shown ? `History: ${shown.name}` : null;
+};
 /* the history of a file is what the tab shows from now on; asked for again, it is read again */
 export function openHistory(file: FileNamed, name: string): void {
   shown = { file, name, asked: '', commits: [], next: '', further: false, words: ' ', selected: '' };
+  mine.changed();
 }
 export function closeHistory(): void {
   shown = null;
+  mine.changed();
 }
 
 /* reads the history from its start, where the repository is another than when it was read */
@@ -44,13 +51,13 @@ function read(of: Shown): void {
       if (shown !== of || of.asked !== asked) return;
       [of.commits, of.next, of.words] = [part.commits, part.next, part.commits.length ? '' : 'No commit changed it.'];
       if (!of.commits.some(commit => commit.hash === of.selected)) of.selected = of.commits[0]?.hash ?? '';
-      repaint('git');
+      mine.changed();
     },
     (error: unknown) => {
       if (shown !== of || of.asked !== asked) return;
       [of.commits, of.next] = [[], ''];
       of.words = error instanceof Refused ? error.message : 'The history could not be read.';
-      repaint('git');
+      mine.changed();
     },
   );
 }
@@ -72,7 +79,7 @@ function readOn(of: Shown, rows: HTMLElement): void {
     )
     .finally(() => {
       of.further = false;
-      repaint('git');
+      mine.changed();
     });
 }
 /* "Show Diff" of a commit of the history: what it did to the file */
@@ -80,13 +87,14 @@ const diff = (of: Shown, commit: Commit): void => diffOfCommit(of.file, of.name,
 
 /* the tab as it is drawn */
 export function history(now: Date): ComponentChild {
+  mine.read();
   const of = shown;
   if (!of) return null;
   read(of);
   const chosen = of.commits.find(commit => commit.hash === of.selected);
   const pick = (hash: string): Commit | undefined => {
     of.selected = hash;
-    repaint('git');
+    mine.changed();
     return of.commits.find(commit => commit.hash === hash);
   };
   return h(History, {

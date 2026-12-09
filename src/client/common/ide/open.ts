@@ -3,10 +3,9 @@
 import { hostings } from '../collaborate/hosted';
 import { show } from './docks';
 import { asText, fileUnder, ROOT } from './model';
-import { repaint, repaintAll } from './repaint';
 import { PLACES_OF } from './places';
 import { portal } from './portal';
-import { changes, state, update } from './state';
+import { changes, state, toolChanged, update } from './state';
 import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
 
@@ -37,7 +36,7 @@ export function openDoc(item: Item, mode?: DocMode): void {
     }
     reveal(item);
   });
-  repaintAll();
+  toolChanged({ view: true, sheet: true });
 }
 
 /* Opens the file at a path from the project's root folder as text: the item whose file it is where that opens as
@@ -62,7 +61,6 @@ export function pick(item: Item): void {
     state.inspected = null;
     reveal(item);
   });
-  repaint('explorer', 'properties', 'status', 'marks');
 }
 
 /* How the sheet the Properties show is read again. A sheet is made when a part is clicked, and what it asked the
@@ -87,7 +85,7 @@ export function inspected(): PropSheet | null {
 export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked = true): void {
   state.inspected = sheet;
   reads = again ? { of: sheet, again, fresh: true } : null;
-  repaint('properties');
+  toolChanged({ view: false, sheet: true });
   if (
     asked &&
     state.active[state.docks.properties] !== 'properties' &&
@@ -102,5 +100,5 @@ export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked 
 export function uninspect(sheet: PropSheet | null): void {
   if (!sheet || state.inspected !== sheet) return;
   state.inspected = null;
-  repaint('properties');
+  toolChanged({ view: false, sheet: true });
 }

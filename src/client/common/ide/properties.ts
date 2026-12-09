@@ -21,7 +21,6 @@ import {
 import { inspected } from './open';
 import { portal } from './portal';
 import { Properties } from './properties.tsx';
-import { repaint, repaintAll } from './repaint';
 import { state } from './state';
 import { act, project, refused } from './storage';
 import type { Falsy, Item, PropGroup, PropRow, PropSheet } from './types';
@@ -152,15 +151,9 @@ function nodeProps(item: Item): PropSheet {
   };
 }
 
-/* The Properties are drawn again for something that arrived, as for anything else: the sheet of one thing keeps its
+/* The Properties are drawn again for something that arrived as for anything else: the sheet of one thing keeps its
    elements while it is drawn again, so a field somebody types in keeps what they typed, and the place in it, until
    they leave it (FR-020, dom.ts draw). */
-export function showArrivedInProps(): void {
-  repaint('properties');
-}
-
-/* nothing to wire any more: what arrived is drawn at once */
-export function mountProps(): void {}
 
 /* The sheet's elements are made new only for another thing: another selected item, or another part of a tool */
 const sheets = new WeakMap<PropSheet, number>();
@@ -187,7 +180,7 @@ export function renderProps(): void {
       on: {
         /* a name the storage does not take is put back, with the reason */
         rename: field => {
-          project.solution.rename(item, field.value.trim()).then(repaintAll, (error: unknown) => {
+          project.solution.rename(item, field.value.trim()).catch((error: unknown) => {
             refused(error);
             field.value = item.name;
           });
@@ -198,10 +191,10 @@ export function renderProps(): void {
         },
         mode: mode => void setMode(item, mode),
         all: on => {
-          project.levels.setShowAll(item, on).then(repaintAll, refused);
+          project.levels.setShowAll(item, on).catch(refused);
         },
         ref: ref => {
-          void act(project.solution.setRef(item, ref)).then(repaintAll);
+          void act(project.solution.setRef(item, ref));
         },
       },
     }),

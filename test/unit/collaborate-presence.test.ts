@@ -42,7 +42,7 @@ function page(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
       arrivals.add(listener);
       return () => arrivals.delete(listener);
     },
-    repaint: () => undefined,
+    redraw: () => undefined,
     wire: () => room.join(),
     sharedView: () => 'https://example.test/adp/collaborate/',
   };

@@ -47,8 +47,7 @@ import { byId, linkedRepos } from './model';
 import { openDoc } from './open';
 import { KEYS } from './keys';
 import { inFolders, sync as syncOf } from './refs';
-import { repaint, repaintGit } from './repaint';
-import { EVERY_ROOT, keep, state, type State, update as updateState } from './state';
+import { EVERY_ROOT, own, state, type State, update as updateState } from './state';
 import { act, onAction, project, refused, storage } from './storage';
 import { RemoteSetup } from '../repository';
 import { services } from './remotes';
@@ -77,6 +76,9 @@ const DAYS: readonly (readonly [days: number | null, label: string])[] = [
 /* which tab of the tool window shows; "Update Info" is there once an update brought something in, and a comparison
    once a branch was put beside what is checked out */
 let tab: GitTab = 'log';
+/* what the Git tool window keeps for itself beside the window's state: the tab, the comparison, what was read of a
+   commit; the part that draws it reads it */
+const mine = own();
 /* what was compared last, until its tab is closed: the other, what was checked out then, and what each has */
 let compared: { ref: string; here: string; found: ComparedWith } | null = null;
 /* shows a branch, a tag or a commit beside what is checked out, in a tab of its own */
@@ -84,14 +86,14 @@ export function showCompared(ref: string, found: ComparedWith): void {
   compared = { ref, here: project.git.branch, found };
   tab = 'compare';
   show('git');
-  repaint('git');
+  mine.changed();
 }
 /* "Show History" of a file: the commits that changed it, in a tab of its own */
 export function showHistory(file: FileNamed, name: string): void {
   openHistory(file, name);
   tab = 'history';
   show('git');
-  repaint('git');
+  mine.changed();
 }
 /* shows a commit in the log, by its hash or the start of it, with its details */
 export function showCommit(hash: string): void {
@@ -105,7 +107,7 @@ export function showCommit(hash: string): void {
   });
   tab = 'log';
   show('git');
-  repaint('git');
+  mine.changed();
 }
 /* what "Update Project" has chosen when it opens: what was chosen the last time */
 let method: UpdateMethod = 'merge';
@@ -127,7 +129,7 @@ export function showLogOf(root: string): void {
   });
   tab = 'log';
   show('git');
-  repaint('git');
+  mine.changed();
 }
 /* "Update" of a linked repository: its remote is asked, and it is read where its branch stands now */
 export const updateLinked = (root: string): Promise<boolean> => update('merge', root);
@@ -141,7 +143,7 @@ async function update(how: UpdateWay, root = ''): Promise<boolean> {
     tab = 'update';
     show('git');
   }
-  repaintGit();
+  mine.changed();
   return !!done;
 }
 /* "Reset to the Remote Branch" asks once more, with how many commits that are */
@@ -204,7 +206,7 @@ async function push(
     if (error instanceof Refused && error.code === REJECTED && !force) rejected(error.message);
     else refused(error);
   }
-  repaint('git', 'commit', 'title', 'status');
+  mine.changed();
 }
 /* takes in what the remote has, and pushes again where that went through with nothing left to conclude */
 async function updateAndPush(how: 'merge' | 'rebase'): Promise<void> {
@@ -392,7 +394,7 @@ function readDetails(hash: string, root: string): void {
       if (detailsOf !== asked) return;
       details = found;
       detailsIn = root;
-      repaint('git');
+      mine.changed();
     },
     () => {
       if (detailsOf !== asked || state.git.selected !== hash || state.git.selectedOf !== root) return;
@@ -400,7 +402,7 @@ function readDetails(hash: string, root: string): void {
         log.selected = '';
         log.selectedOf = '';
       });
-      repaint('git');
+      mine.changed();
     },
   );
 }
@@ -495,7 +497,7 @@ function moreTabs(): ComponentChild {
       closes: 'Close Update Info',
       close: () => {
         git.forgetUpdate();
-        renderGit();
+        mine.changed();
       },
     });
   const historyOf = historyNamed();
@@ -506,7 +508,7 @@ function moreTabs(): ComponentChild {
       closes: 'Close the history',
       close: () => {
         closeHistory();
-        renderGit();
+        mine.changed();
       },
     });
   if (compared)
@@ -516,7 +518,7 @@ function moreTabs(): ComponentChild {
       closes: 'Close the comparison',
       close: () => {
         compared = null;
-        renderGit();
+        mine.changed();
       },
     });
   if (!more.some(one => one.id === tab)) tab = 'log';
@@ -526,7 +528,7 @@ function moreTabs(): ComponentChild {
         more,
         pick: picked => {
           tab = picked;
-          renderGit();
+          mine.changed();
         },
       })
     : null;
@@ -569,6 +571,7 @@ function refRows(kind: string, icon = 'branch'): RefRow[] {
 }
 
 export function renderGit(): void {
+  mine.read();
   const log = filters;
   const git = project.git;
   const commits = git.commits;
@@ -579,7 +582,11 @@ export function renderGit(): void {
   if (tab === 'history') return draw(body('git'), h(Fragment, null, tabs, history(now)));
   /* a linked repository whose link is gone has no log any more: that of every repository shows */
   const linked = git.linked.find(one => one.id === log.root);
-  if (log.root && !linked) updateState('git', kept => void (kept.root = EVERY_ROOT));
+  /* the window's state says so once this is drawn: what draws changes no state */
+  if (log.root && log.root !== EVERY_ROOT && !linked)
+    queueMicrotask(() => {
+      if (state.git.root === log.root) updateState('git', kept => void (kept.root = EVERY_ROOT));
+    });
   /* Where the project has linked repositories, the log is that of all of them in one list, each commit with the
      repository it is of, until it is kept to one. A branch is one of the project's own repository, and keeps the log
      to that one. */
@@ -596,11 +603,9 @@ export function renderGit(): void {
     text: log.search,
     days: log.days ?? 0,
   });
-  if (kept) void kept.then(() => repaint('git'));
-  const again = (): void => {
-    renderGit();
-    keep();
-  };
+  if (kept) void kept.then(mine.changed);
+  /* what a filter changed is the window's state, which draws the log again; the rest is the tool window's own */
+  const again = mine.changed;
   /* whole says that every commit of what the log is kept to shows: all of them, or all a branch has behind it */
   const whole = !(log.search || log.user || log.days);
   const graph = graphOf(commits, whole, git.more);
@@ -614,7 +619,7 @@ export function renderGit(): void {
      fill it, as of a log that is kept to a text few commits have. A list that does not show reads nothing. */
   const readOn = (rows: HTMLElement): void => {
     if (git.more && rows.clientHeight && rows.scrollTop + rows.clientHeight > rows.scrollHeight - NEAR_THE_END)
-      void git.moreLog().then(() => repaint('git'), refused);
+      void git.moreLog().then(mine.changed, refused);
   };
   /* The commit whose details show: the one that is selected, and the newest one where none is. A commit that is
      selected stays so where the log is kept to something it is not part of: its details are what was read of it. */
@@ -690,7 +695,7 @@ export function renderGit(): void {
         on: {
           search: text => {
             log.search = text.toLowerCase();
-            renderGit();
+            mine.changed();
           },
           /* the log of every repository, of the project's own, or of one a link reads: of what that link follows */
           repositories: button =>
@@ -730,7 +735,7 @@ export function renderGit(): void {
           /* the stripes say the names of the repositories, or no longer */
           nameRoots: () => {
             rootsNamed = !rootsNamed;
-            renderGit();
+            mine.changed();
           },
           /* a branch that is chosen is one of the project's own repository, whose log shows then */
           branches: button =>
@@ -807,7 +812,7 @@ export function renderGit(): void {
           },
           fold: folder => {
             if (!closed.delete(folder)) closed.add(folder);
-            renderGit();
+            mine.changed();
           },
           refMenu: (row, x, y) => {
             const ref = git.refs.find(one => one.kind === row.kind && one.name === row.name);
@@ -827,18 +832,18 @@ export function renderGit(): void {
           select: commit => {
             log.selected = commit.hash;
             log.selectedOf = commit.root;
-            renderGit();
+            mine.changed();
           },
           moreFiles: () => {
             filesAsked += FILES_AT_ONCE;
-            renderGit();
+            mine.changed();
           },
           fileDiff,
           fileMenu,
           menu: (commit, x, y) => {
             log.selected = commit.hash;
             log.selectedOf = commit.root;
-            renderGit();
+            mine.changed();
             /* a commit of a linked repository is read: nothing of it is taken into what is checked out here */
             if (commit.root) menu([{ label: 'Copy Revision Number', action: () => copy(commit.full) }], x, y);
             else offered(commit, x, y);

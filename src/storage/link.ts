@@ -74,6 +74,7 @@ export class Link {
     try {
       const answer = await this.backend.call(method, request, limitMs ? { id, limitMs } : { id });
       if (!reading) await this.idle();
+      this.answered(method.parent.name);
       return answer;
     } catch (error) {
       /* the storage has accounts and nobody is signed in over this connection: the page shows the sign-in page */
@@ -83,6 +84,20 @@ export class Link {
       this.own.delete(id);
       this.count(-1);
     }
+  }
+
+  /* A call of a store was answered: what the store keeps of the answer is in it once the code that waited for the
+     answer ran, so the page is told a moment later, once for every store that was answered by then. A store's own
+     reads that come with no event, such as the next commits of a log, are told so as well. */
+  private readonly answeredOf = new Set<string>();
+  private answered(store: string): void {
+    if (!this.answeredOf.size)
+      setTimeout(() => {
+        const stores = [...this.answeredOf];
+        this.answeredOf.clear();
+        for (const one of stores) this.applied.tell(one);
+      }, 0);
+    this.answeredOf.add(store);
   }
 
   /* the calls of one project: each is handed the project with what it asks; limitMs is how long one may take, where

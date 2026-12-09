@@ -1,8 +1,7 @@
 /* Undo and Redo of the page: the menu of the title bar, its keys and the tools ask them here. */
 import { hostings } from '../collaborate/hosted';
 import { toast } from '../popups';
-import { repaintEverything } from './repaint';
-import { settle, state } from './state';
+import { settle, state, toolChanged } from './state';
 import { act, inTurn, project } from './storage';
 import { saveTyped } from './tools/code';
 import type { Item } from './types';
@@ -19,17 +18,14 @@ export const undo = (again = false): void => {
   if (sharing) {
     void sharing.collaboration.hostUndo(again, state.document?.id).then(why => {
       if (why) toast(why);
-      repaintEverything();
+      toolChanged({ view: true, sheet: true });
     });
     return;
   }
   void saveTyped()
     .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
     .then(done => {
-      if (done) {
-        settle();
-        repaintEverything();
-      }
+      if (done) settle();
     });
 };
 /* what Undo and Redo take back and make again: in a shared document the host's own steps there, otherwise the

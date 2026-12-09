@@ -10,8 +10,7 @@ import { Refused, type Conflict, type Done, type FileOf, type Item } from '../..
 import { plural } from '../../../../storage/text';
 import { crumbsOf, ROOT, tabItem } from '../model';
 import { openDoc } from '../open';
-import { repaint, repaintGit } from '../repaint';
-import { state, update } from '../state';
+import { state, toolChanged, update } from '../state';
 import { act, onConflicts, project } from '../storage';
 import { Conflicts, Merge, type ConflictRow, type MergeBlock, type MergeSide } from './merge.tsx';
 import type { Tool } from './shared';
@@ -28,13 +27,11 @@ const going = (): string => NAMES[project.git.operation] ?? '';
 const keyOf = (file: FileOf): string => file.item.id + '/' + file.file;
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
-/* everything that shows what git says is drawn again; the document area with it, for the files that are disabled */
-const painted = repaintGit;
 
 /* "Continue Merge" and the like: what the repository is in the middle of goes on. Where it stops again at a conflict,
    "Conflicts" opens again (storage.ts). */
 function proceed(): void {
-  void act(project.git.continueOperation()).then(painted);
+  void act(project.git.continueOperation());
 }
 /* "Abort Merge" and the like, which gives up what was resolved so far, and so asks first */
 function abort(): void {
@@ -48,13 +45,12 @@ function abort(): void {
       `Everything is as it was before the ${name.toLowerCase()}: what was resolved of it so far is given up.`,
     ),
     `Abort ${name}`,
-    () => void act(project.git.abortOperation()).then(painted),
+    () => void act(project.git.abortOperation()),
   );
 }
 /* After a file was resolved: the files that are left are asked about, and where none is, what the repository is in the
    middle of can go on. */
 function settled(): void {
-  painted();
   const name = going();
   if (project.git.conflicts.length) askConflicts();
   else if (name) toast('All conflicts are resolved.', `Continue ${name}`, proceed);
@@ -190,7 +186,6 @@ export function askConflicts(): void {
     const files = git.conflicts.filter(file => picked.has(keyOf(file)));
     if (!files.length) return;
     void act(side === 'yours' ? git.acceptYours(files) : git.acceptTheirs(files)).then(() => {
-      painted();
       if (git.conflicts.length) return again();
       close();
       settled();
@@ -227,7 +222,7 @@ function close(item: Item): void {
   const at = state.tabs.indexOf(item);
   if (at >= 0) update('tabs', tabs => void tabs.splice(at, 1));
   if (state.document === item) openDoc(state.tabs[Math.max(0, at - 1)] || ROOT);
-  else repaint('editor');
+  else toolChanged();
 }
 
 /* a side as its pane shows it: its lines, numbered, in the parts of the merge */

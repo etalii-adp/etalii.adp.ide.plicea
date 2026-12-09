@@ -13,7 +13,7 @@ import { GuestPresence } from '../common/collaborate/guest';
 import { connectingOf } from '../common/collaborate/session';
 import { says, type Portal } from '../common/ide/portal';
 import type { Item } from '../common/ide/types';
-import { repaint } from '../common/ide/repaint';
+import { toolChanged } from '../common/ide/state';
 import { startShell } from '../common/ide/shell';
 import { guestServer, personal, Storage, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage';
 import { DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
@@ -78,7 +78,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       backend?.access(access);
       scope?.access(access);
       presence?.changed();
-      if (shown) repaint('editor', 'properties');
+      if (shown) toolChanged({ view: true, sheet: true });
     },
     labels: labels => backend?.told(labels),
     docLabels: (doc, labels) => scope?.told(doc, labels),

@@ -16,7 +16,7 @@ import { ownTheBrowser } from '../common/ide/browser';
 import { inApp } from '../common/ide/app';
 import { PAGES } from '../common/ide/layered';
 import { says } from '../common/ide/portal';
-import { repaint } from '../common/ide/repaint';
+import { pageChanged } from '../common/ide/state';
 import { startShell } from '../common/ide/shell';
 import { storage } from '../common/ide/storage';
 import {
@@ -252,7 +252,7 @@ async function start(): Promise<void> {
     if (!(await startShell())) throw new Error('The data folder cannot be opened.');
     /* what the program knows of the users and of the sizes is read with the page, and kept as it is told */
     await Promise.all([storage.admin.loadUsers(), storage.admin.loadSizes()]);
-    repaint('explorer', 'editor', 'properties');
+    pageChanged();
     /* where the data is, on the widget that names what is open */
     $('#w-proj').title = admin.dataFolder;
     /* the administrator is told at once where the program has no git it can run */

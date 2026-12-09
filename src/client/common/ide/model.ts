@@ -5,7 +5,7 @@ import { shortGuidOf } from '../../../storage/ids';
 import * as rules from '../../../storage/rules';
 import type { Query } from '../../../storage';
 import { KINDS, switchedOff } from './kinds';
-import { awaited } from './repaint';
+import { awaited } from './parts';
 import { project, storage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
 
