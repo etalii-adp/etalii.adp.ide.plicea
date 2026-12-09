@@ -3,8 +3,9 @@
    asked (FR-002). A model through its API answers through model.ts, a coding agent through ACP through acp.ts. Where no
    connection is set, the example agent answers where the workspace has one, and otherwise the question is refused as
    "not connected", in words that say where an agent is set (FR-003). A setting a connection needs and lacks is named
-   before the question is kept. The showcase in a browser reaches no model and starts no program (FR-006). No tool of
-   Plicea is offered to either (FR-017). */
+   before the question is kept. The showcase in a browser reaches no model and starts no program (FR-006). Beyond
+   FR-017, as an experiment, both are offered the functions of Plicea (tools.ts): those the tools declare, such as the
+   causal loop diagram's. */
 import { Refused } from '../../../storage/backend';
 import {
   AGENT_API,
@@ -23,6 +24,7 @@ import type { Call } from '../../common/core';
 import { AcpSessions } from './acp';
 import type { Answerer, Answering } from './conversations';
 import { askModel, type ModelApi } from './model';
+import { agentTools } from './tools';
 
 export const NOT_CONNECTED = 'not-connected';
 const WHERE = 'Settings › Agent';
@@ -35,9 +37,9 @@ const NEEDED: Record<string, string> = {
   [AGENT_COMMAND]: 'the command of the coding agent',
 };
 
-/* what the model is told of where it is: Plicea, the project and the person, and that it has no tools yet */
-const systemOf = (project: string, person: string): string =>
-  `You are the agent of Plicea, where a solution's knowledge is gathered into one hierarchy that people and agents work in. You are talking with ${person || 'a person'} about the project "${project}". You have no tools yet and cannot read or change the project: answer from the conversation alone, and say so where a question needs more.`;
+/* what the model is told of where it is: Plicea, the project and the person, and what its functions let it do */
+const systemOf = (project: string, person: string, tools: string): string =>
+  `You are the agent of Plicea, where a solution's knowledge is gathered into one hierarchy that people and agents work in. You are talking with ${person || 'a person'} about the project "${project}". Answer in Markdown.\n\n${tools}`;
 
 /** The agent a person set, before the agent the workspace was given (the showcase's example agent), where there is one. */
 export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer {
@@ -70,14 +72,20 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
         const api = value(AGENT_API) as ModelApi;
         lacks([AGENT_API, AGENT_ENDPOINT, AGENT_MODEL, ...(api === 'openai-compatible' ? [] : [AGENT_KEY])]);
         const settings = { api, endpoint: value(AGENT_ENDPOINT), model: value(AGENT_MODEL), key: value(AGENT_KEY) };
-        const system = systemOf(project.disk.root.found.name, account.name);
-        return (conversation, _asked, _about, partial) => askModel(settings, system, conversation, partial);
+        return async (conversation, _asked, aboutId, partial) => {
+          const tools = await agentTools(workspace, project, call, aboutId);
+          const system = systemOf(project.disk.root.found.name, account.name, tools.context);
+          return askModel(settings, system, conversation, partial, undefined, tools);
+        };
       }
       lacks([AGENT_COMMAND]);
       const settings = { command: value(AGENT_COMMAND), arguments: value(AGENT_ARGUMENTS) };
       const folder = project.disk.folder;
-      return (conversation, asked, _about, partial) =>
-        sessions().ask(conversation.about!.id, settings, folder, asked, partial);
+      return async (conversation, asked, aboutId, partial) => {
+        const tools = await agentTools(workspace, project, call, aboutId);
+        const context = `${systemOf(project.disk.root.found.name, account.name, tools.context)}\n\nThe functions are those of the MCP server "plicea".`;
+        return sessions().ask(conversation.about!.id, settings, folder, asked, partial, { ...tools, context });
+      };
     },
   };
 }

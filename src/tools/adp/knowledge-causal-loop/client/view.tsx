@@ -32,7 +32,7 @@ import {
   unturnable,
 } from './operations';
 import { arrow, BOX, laidOut } from './layout';
-import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, type Finding } from './loops';
+import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, type Finding } from '../loops';
 import {
   Arrow,
   ArrowEnds,

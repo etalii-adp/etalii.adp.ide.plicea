@@ -1,4 +1,4 @@
-/* What the arrows of a causal loop diagram make of it (client/loops.ts): its cycles, which a loop can be said to be, and
+/* What the arrows of a causal loop diagram make of it (loops.ts): its cycles, which a loop can be said to be, and
    what is wrong with it after an arrow or a variable is taken away, an arrow is turned round or what it does is
    inverted; the context menu's Flip curve; and its visualization, the flow page of the desktop host and Visual Studio
    Code, made of the template copied byte for byte. */
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import type { CausalLoopDocument } from '../document';
-import { cycleKey, cyclesOf, findingsOf, idsOfCycle, loopState } from '../client/loops';
+import { cycleKey, cyclesOf, findingsOf, idsOfCycle, loopState } from '../loops';
 import { flipCurve, invertLink, invertSign, removeVariable, setLoopCycle, unturnable } from '../client/operations';
 import { laidOut } from '../client/layout';
 import { flowData, flowPage, pageName } from '../client/flow-page/page';

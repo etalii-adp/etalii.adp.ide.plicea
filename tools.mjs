@@ -248,6 +248,21 @@ export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.from
 );
 `,
   );
+  service(
+    'tools-agent.ts',
+    `/* The tools of ${set.called} that the agent a person set may read and change the documents of, each with what it
+   offers the agent, by the type of their kind, from its service/tool.ts (src/tools/service/agent.ts).
+   src/tools/service/agents.ts reads them. */
+import type { AgentForm } from '../../service/agent';
+import { SERVED } from './tools-service';
+
+export const AGENTS: Readonly<Record<string, AgentForm<unknown>>> = Object.fromEntries(
+  SERVED.flatMap(one =>
+    one.tool.agent && one.type ? [[one.type, one.tool.agent as AgentForm<unknown>] as const] : [],
+  ),
+);
+`,
+  );
   const readers = all.filter(one => one.reader);
   both(
     'tools-html.ts',
@@ -287,6 +302,7 @@ import { FOLDERS, FORMS, UNNAMED } from '../tools-disk';
 import { READS } from '../tools-reads';
 import { SHARED } from './tools-collaborate';
 import { INSIDE } from './tools-inside';
+import { AGENTS } from './tools-agent';
 
 export const SET: ToolSet = {
   kinds: KINDS,
@@ -299,6 +315,7 @@ export const SET: ToolSet = {
   reads: READS,
   collaborate: SHARED,
   insides: INSIDE,
+  agents: AGENTS,
 };
 `,
   );

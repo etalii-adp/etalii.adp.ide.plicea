@@ -7,6 +7,7 @@ import type { SharedForm } from '../core/storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from './disk';
 import type { ToolKind, WizardPart } from './kind';
 import type { InsideForm } from './service/inside';
+import type { AgentForm } from './service/agent';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
    on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of
@@ -32,6 +33,8 @@ export interface ToolSet extends SharedTools {
   readonly folders: Readonly<Record<string, FolderForm<unknown>>>;
   /* what keeps a tool from reading a document, by the name of its kind */
   readonly reads: Readonly<Record<string, (document: unknown) => string | undefined>>;
+  /* what the agent a person set may read and do with the documents of a kind, by the type of its kind */
+  readonly agents?: Readonly<Record<string, AgentForm<unknown>>>;
 }
 
 /* what an entry point gives: the set of the user portal, the administration portal's where it serves that, and the
@@ -106,6 +109,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     reads: Object.assign({}, ...all.map(set => set.reads)),
     collaborate: all.flatMap(set => set.collaborate),
     insides: Object.assign({}, ...all.map(set => set.insides)),
+    agents: Object.assign({}, ...all.map(set => set.agents ?? {})),
   };
 }
 

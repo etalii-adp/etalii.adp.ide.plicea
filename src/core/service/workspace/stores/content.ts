@@ -483,3 +483,40 @@ export function serveContent(workspace: Workspace): void {
     );
   });
 }
+
+/** The document of an item as its tool reads it, for the agent a person set: its text, the version it was read as,
+    and whether its tool writes it. */
+export async function documentForAgent(
+  opened: Opened,
+  itemId: string,
+): Promise<{ node: Node; text: string; version: string; editable: boolean }> {
+  const { disk } = opened;
+  const node = await nodeOf(disk, itemId);
+  const { path } = writtenTo(disk, node);
+  const file = await fileAt(disk, path);
+  if (file.notText) throw new Refused('invalid', `${node.found.name} is not opened. ${file.notText}`);
+  return { node, text: file.text, version: file.version, editable: file.editable && !file.readOnly };
+}
+
+/** Changes the document of an item for the agent a person set, as its tool writes it: worked out from the file as it
+    is when its turn comes, and written as one command of the person who asked, under a label of its own, so that
+    Undo takes it back and every window that shows it follows. A change that leaves the text as it was writes
+    nothing. Answers what change answered. */
+export function changeForAgent<T>(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  itemId: string,
+  change: (text: string) => { text?: string; label?: string; answer: T },
+): Promise<T> {
+  return inTurn(opened, async () => {
+    const { node, text: was, version, editable } = await documentForAgent(opened, itemId);
+    if (!editable) throw new Refused(READ_ONLY, `${node.found.name} cannot be changed here.`);
+    const { path } = writtenTo(opened.disk, node);
+    const changed = change(was);
+    if (changed.text === undefined || changed.text === was) return changed.answer;
+    const { step } = await saving(opened, path, version, changed.text, true);
+    if (step) await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, [step]);
+    return changed.answer;
+  });
+}
