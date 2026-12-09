@@ -4,7 +4,7 @@
    its name), beside its geometry (`g`), so that Undo of one takes back that property and leaves one another changed
    since. The order of the features is the order of their objects, which every participant keeps alike: a new one comes
    last. Nothing here draws. */
-import type { Lines, Shared } from '../../../../base/collaborate/service/public';
+import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
 import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../../document';
 
 /* a feature as an object: its id, its geometry, and its properties as members of their own */

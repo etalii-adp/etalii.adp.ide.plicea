@@ -33,21 +33,12 @@ import {
   viewOf,
 } from '../../../tools/adp/client/tools-views';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
-import { allShared, once } from '../../../tools/set';
 import { PARTS } from '../../../tools/base/client/tools-parts';
 import type { GuestPresenceOf } from '../common/tool/contract';
-import type { SharedForm } from '../../storage/collaborate/forms';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
    it draws of the others, as collaborate's part draws it (etalii.adp spec 113) */
-const FORMS = once(
-  () =>
-    new Map<string, SharedForm>(
-      allShared()
-        .flatMap(set => set.collaborate)
-        .map(form => [form.kind, form]),
-    ),
-);
+const formOf = PARTS.find(one => one.formOf)?.formOf ?? (() => undefined);
 const presenceOf = PARTS.find(one => one.guest)?.guest;
 
 const WORDS = {
@@ -87,7 +78,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
   wire.onTrouble((_where, words) => {
     if (!shown) step(h(Joining, { words }));
   });
-  const guest = new GuestCollaboration(wire, parts.host, kind => FORMS().get(kind), {
+  const guest = new GuestCollaboration(wire, parts.host, formOf, {
     trail: crumbs => void (trail = crumbs),
     roster: participants => presence?.roster(participants),
     presence: (by, doing) => presence?.presence(by, doing),

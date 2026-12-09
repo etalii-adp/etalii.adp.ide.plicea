@@ -1,10 +1,23 @@
 /* A small coding agent that speaks the Agent Client Protocol over its standard input and output (etalii.adp spec 115,
    T006): it opens one session, answers each prompt with what it was asked and how many prompts it had, reports a tool
    call and asks for a permission, which Plicea refuses, and writes what it was told of that into its answer. Run as
-   `node test/support/acp-agent.mjs [--fail]`; with --fail it ends at its first prompt. */
+   `node test/support/acp-agent.mjs [--fail | --mcp]`; with --fail it ends at its first prompt. With --mcp it says it
+   takes an MCP server over HTTP, and a prompt "call <function> <arguments as JSON>" calls that function of the server
+   it was given, and answers with what it answered and how many functions there are. */
 import { createInterface } from 'node:readline';
 
 const fail = process.argv.includes('--fail');
+const mcp = process.argv.includes('--mcp');
+let server = '';
+let rpc = 0;
+const mcpCall = async (method, params) => {
+  const response = await fetch(server, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: ++rpc, method, params }),
+  });
+  return (await response.json()).result;
+};
 const send = message => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n');
 let prompts = 0;
 let asked = 1000;
@@ -26,10 +39,34 @@ for await (const line of createInterface({ input: process.stdin })) {
   }
   const { id, method, params } = message;
   if (method === 'initialize')
-    send({ id, result: { protocolVersion: 1, agentCapabilities: {}, authMethods: [], seen: params } });
-  else if (method === 'session/new')
+    send({
+      id,
+      result: {
+        protocolVersion: 1,
+        agentCapabilities: mcp ? { mcpCapabilities: { http: true } } : {},
+        authMethods: [],
+        seen: params,
+      },
+    });
+  else if (method === 'session/new') {
+    server = params.mcpServers[0]?.url ?? '';
     send({ id, result: { sessionId: `s-${params.cwd.length}-${params.mcpServers.length}` } });
-  else if (method === 'session/prompt') {
+  } else if (method === 'session/prompt' && mcp) {
+    const blocks = params.prompt.map(block => block.text);
+    const [, name, args] = /^call (\S+) (.*)$/s.exec(blocks.at(-1)) ?? [];
+    await mcpCall('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'fake' } });
+    const { tools } = await mcpCall('tools/list', {});
+    const called = name ? await mcpCall('tools/call', { name, arguments: JSON.parse(args) }) : undefined;
+    update(params.sessionId, { sessionUpdate: 'tool_call', toolCallId: 'm1', title: `mcp: ${name ?? 'none'}` });
+    update(params.sessionId, {
+      sessionUpdate: 'agent_message_chunk',
+      content: {
+        type: 'text',
+        text: `Told ${blocks.length - 1} before. Functions: ${tools.length}. ${called ? `${called.isError ? 'Refused' : 'Answered'}: ${called.content[0].text}` : ''}`,
+      },
+    });
+    send({ id, result: { stopReason: 'end_turn' } });
+  } else if (method === 'session/prompt') {
     if (fail) {
       process.stderr.write('something broke\n');
       process.exit(3);

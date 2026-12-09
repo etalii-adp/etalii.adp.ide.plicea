@@ -2,8 +2,8 @@
    properties, its views and its rows, each an object of its own (objects.ts). Nothing here reads a disk, draws,
    or knows a network. */
 import type { DocumentIdentity } from '../../../../../core/disk/identity';
-import type { SharedForm } from '../../../../base/collaborate/service/public';
-import type { Lines } from '../../../../base/collaborate/service/public';
+import type { Sharing } from '../../../../../core/storage/collaborate/forms';
+import type { Lines } from '../../../../../core/storage/collaborate/patch';
 import type { KnowledgeTableDocument } from '../../document';
 import { readTable, writeTable } from '../../disk/disk';
 import { TABLE_LINES, tableDocOf, tableSharedOf, type TableObject, type TableShared } from './objects';
@@ -20,12 +20,13 @@ const UNREAD = 'The knowledge table cannot be read.';
 /* A knowledge table is an .adp of its own, whose text a guest's page reads and writes as the host's page does its file
    (disk/disk.ts). A guest is welcomed with its objects, orders and all, so that both hold the same rows in the same
    order. */
-export const form: SharedForm = {
+export const form: Sharing = kit => ({
   kind: 'knowledgetable',
   fileKind: 'adp/knowledge-designer@0.0.1',
   called: 'knowledge table',
   lines: TABLE_LINES as unknown as Lines,
-  sharedOf: (doc, before) => tableSharedOf(isDocument(doc) ? doc : EMPTY, before as TableShared | undefined),
+  sharedOf: (doc, before) =>
+    tableSharedOf(kit.ordersOf, isDocument(doc) ? doc : EMPTY, before as TableShared | undefined),
   docOf: shared => tableDocOf(shared as TableShared),
   welcomeText: (identity, shared) =>
     JSON.stringify({
@@ -59,4 +60,4 @@ export const form: SharedForm = {
     const read = readTable(text);
     return 'error' in read ? { error: read.error } : { doc: read.table };
   },
-};
+});

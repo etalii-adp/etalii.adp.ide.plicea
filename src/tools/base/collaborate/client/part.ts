@@ -9,6 +9,7 @@ import { collaboratePanel } from './panel';
 import { collaborateOf } from './presence';
 import { reachOf } from './reach';
 import { ScopeHosting } from './session';
+import { sharedFormOf } from '../service/forms';
 
 /* the collaboration whose steps Undo takes back in a document: of a shared document, but not of the canvas of a shared
    area or group, whose changes are the project's */
@@ -36,4 +37,5 @@ export const part: PagePart = {
   start: reachOf,
   sharing,
   guest: collaboration => new GuestPresence(collaboration),
+  formOf: sharedFormOf,
 };

@@ -207,3 +207,202 @@ test('an error in the middle of a stream keeps what came, and says what went wro
   const answer = await askModel({ api: 'anthropic', endpoint: base, model: 'm', key: KEY }, 's', conversation);
   assert.equal(answer.text, 'Half\n\n(Overloaded)');
 });
+
+/* An experiment beyond spec 115: the functions of Plicea are offered to the model; each one it calls is run, and it is
+   asked again with what the function answered, until it answers in words alone. */
+const offered = {
+  tools: [
+    {
+      name: 'causal_loop_add_variable',
+      description: 'Adds a variable.',
+      parameters: {
+        type: 'object' as const,
+        properties: {
+          item: { type: 'string' as const, description: 'The id.' },
+          name: { type: 'string' as const, description: 'Its name.' },
+        },
+        required: ['item', 'name'],
+      },
+    },
+  ],
+  ran: [] as { name: string; args: Readonly<Record<string, unknown>> }[],
+  async run(name: string, args: Readonly<Record<string, unknown>>) {
+    this.ran.push({ name, args });
+    return { said: `Added "${String(args.name)}".`, changed: ['cld1'], step: `Add ${String(args.name)} in Loops` };
+  },
+};
+const calling: Record<
+  ModelApi,
+  {
+    first: { events?: unknown[]; body?: unknown };
+    second: unknown[];
+    result: (body: Record<string, unknown>) => unknown;
+  }
+> = {
+  anthropic: {
+    first: {
+      events: [
+        { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Adding it.' } },
+        {
+          type: 'content_block_start',
+          index: 1,
+          content_block: { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: {} },
+        },
+        { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '{"item":"cld1",' } },
+        {
+          type: 'content_block_delta',
+          index: 1,
+          delta: { type: 'input_json_delta', partial_json: '"name":"Profit"}' },
+        },
+        { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+      ],
+    },
+    second: [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Done.' } }],
+    result: body => (body.messages as { content: unknown }[]).at(-1)!.content,
+  },
+  openai: {
+    first: {
+      events: [
+        {
+          choices: [
+            {
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_1',
+                    function: { name: 'causal_loop_add_variable', arguments: '{"item":"cld1",' },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+        { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '"name":"Profit"}' } }] } }] },
+        '[DONE]',
+      ],
+    },
+    second: [{ choices: [{ delta: { content: 'Done.' } }] }, '[DONE]'],
+    result: body => (body.messages as unknown[]).slice(-1),
+  },
+  'openai-compatible': {
+    /* a server that answers at once, whole */
+    first: {
+      body: {
+        choices: [
+          {
+            message: {
+              content: null,
+              tool_calls: [
+                {
+                  id: 'c9',
+                  type: 'function',
+                  function: { name: 'causal_loop_add_variable', arguments: '{"item":"cld1","name":"Profit"}' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    second: [{ choices: [{ delta: { content: 'Done.' } }] }],
+    result: body => (body.messages as unknown[]).slice(-1),
+  },
+  gemini: {
+    first: {
+      events: [
+        {
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    functionCall: { name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } },
+                    thoughtSignature: 'sig',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
+    second: [{ candidates: [{ content: { parts: [{ text: 'Done.' }] } }] }],
+    result: body => (body.contents as unknown[]).slice(-2),
+  },
+};
+const results: Record<ModelApi, unknown> = {
+  anthropic: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'Added "Profit".' }],
+  openai: [{ role: 'tool', tool_call_id: 'call_1', content: 'Added "Profit".' }],
+  'openai-compatible': [{ role: 'tool', tool_call_id: 'c9', content: 'Added "Profit".' }],
+  gemini: [
+    {
+      role: 'model',
+      parts: [
+        {
+          functionCall: { name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } },
+          thoughtSignature: 'sig',
+        },
+      ],
+    },
+    {
+      role: 'user',
+      parts: [{ functionResponse: { name: 'causal_loop_add_variable', response: { result: 'Added "Profit".' } } }],
+    },
+  ],
+};
+
+for (const [api, expected] of Object.entries(calling) as [ModelApi, (typeof calling)[ModelApi]][])
+  test(`${api}: a function the model calls is run, and the model is asked again with what it answered`, async () => {
+    seen.length = 0;
+    offered.ran.length = 0;
+    reply = () =>
+      seen.length === 1
+        ? { status: 200, body: expected.first.body ?? {}, events: expected.first.events }
+        : { status: 200, body: {}, events: expected.second };
+    const told: string[][] = [];
+    const answer = await askModel(
+      { api, endpoint: base, model: 'm-1', key: KEY },
+      's',
+      conversation,
+      (_text, steps) => told.push([...steps]),
+      undefined,
+      offered,
+    );
+    assert.equal(seen.length, 2);
+    assert.deepEqual(offered.ran, [{ name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } }]);
+    assert.deepEqual(expected.result(seen[1]!.body), results[api]);
+    /* the function is offered in the API's own form, both times */
+    assert.match(JSON.stringify(seen[0]!.body), /causal_loop_add_variable/);
+    assert.equal(answer.text, api === 'anthropic' ? 'Adding it.\n\nDone.' : 'Done.');
+    assert.deepEqual(answer.itemIds, ['cld1']);
+    assert.deepEqual(answer.steps, [
+      'Asked m-1 through ' +
+        {
+          anthropic: 'Anthropic Messages',
+          openai: 'OpenAI',
+          gemini: 'Google Gemini',
+          'openai-compatible': 'an OpenAI-compatible API',
+        }[api],
+      'Add Profit in Loops',
+    ]);
+    assert.ok(
+      told.some(steps => steps.includes('Add Profit in Loops')),
+      'the step is told as it is done',
+    );
+  });
+
+test('a model that keeps calling functions is stopped', async () => {
+  seen.length = 0;
+  reply = () => ({ status: 200, body: calling['openai-compatible'].first.body! });
+  const answer = await askModel(
+    { api: 'openai-compatible', endpoint: base, model: 'm-1', key: '' },
+    's',
+    conversation,
+    () => {},
+    undefined,
+    offered,
+  );
+  assert.equal(seen.length, 17);
+  assert.equal(answer.text, '(Stopped: m-1 called functions 16 times in one answer.)');
+});

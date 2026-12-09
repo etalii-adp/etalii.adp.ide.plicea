@@ -201,6 +201,7 @@ const worker = await build({
     'node:zlib': `./${shims}/zlib.ts`,
     'node:child_process': `./${shims}/child_process.ts`,
     'node:net': `./${shims}/net.ts`,
+    'node:http': `./${shims}/http.ts`,
   },
 });
 

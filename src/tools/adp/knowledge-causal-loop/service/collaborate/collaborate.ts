@@ -1,8 +1,8 @@
 /* How a causal loop diagram is shared by a collaboration (spec 102): its variables, links and loops, each an object of
    its own (objects.ts). Nothing here reads a disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../../../../core/disk/identity';
-import type { SharedForm } from '../../../../base/collaborate/service/public';
-import type { Lines } from '../../../../base/collaborate/service/public';
+import type { SharedForm } from '../../../../../core/storage/collaborate/forms';
+import type { Lines } from '../../../../../core/storage/collaborate/patch';
 import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsSharedOf, type LoopsDocument, type LoopsShared } from './objects';
 
 const isDocument = (value: unknown): value is LoopsDocument =>

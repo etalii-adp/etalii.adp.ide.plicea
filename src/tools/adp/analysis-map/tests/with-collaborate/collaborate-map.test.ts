@@ -4,18 +4,19 @@
    the data and changes a layer of the map, while the host adds a layer that shows other data. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hostings, type Page } from '../../../base/collaborate/client/public';
-import type { Item } from '../../../../core/client/common/ide/types';
-import { sharedFormOf } from '../../../base/collaborate/service/public';
-import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../core/storage/collaborate/link';
-import { applied, changeOf, Steps } from '../../../../core/storage/collaborate/patch';
-import { Room, settle } from '../../../../../test/support/for-tools';
-import type { GeoDocument } from '../../_lib/geo/document';
-import { addDrawn } from '../../_lib/geo/draw';
-import { GEO_LINES, geoDocOf, geoNeedIds, geoOfLine, geoSharedOf } from '../../data-geojson/service/public';
-import type { MapDocument } from '../document';
-import { MAP_LINES, mapData, mapDocOf, mapNeedsIds, mapOfLine, mapSharedOf } from '../service/collaborate/objects';
+import { Hostings, type Page } from '../../../../base/collaborate/client/public';
+import type { Item } from '../../../../../core/client/common/ide/types';
+import { sharedFormOf } from '../../../../base/collaborate/service/public';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../../core/storage/collaborate/link';
+import { applied, changeOf, Steps } from '../../../../../core/storage/collaborate/patch';
+import { Room, settle } from '../../../../../../test/support/for-tools';
+import type { GeoDocument } from '../../../_lib/geo/document';
+import { addDrawn } from '../../../_lib/geo/draw';
+import { GEO_LINES, geoDocOf, geoNeedIds, geoOfLine, geoSharedOf } from '../../../data-geojson/service/public';
+import type { MapDocument } from '../../document';
+import { ordersOf } from '../../../../base/collaborate/service/public';
+import { MAP_LINES, mapData, mapDocOf, mapNeedsIds, mapOfLine, mapSharedOf } from '../../service/collaborate/objects';
 
 const data = (): GeoDocument => ({
   type: 'FeatureCollection',
@@ -94,7 +95,7 @@ test('GeoJSON data is its features and back, each property a member of its own, 
 
 test('a map view is its map and its layers and back, a layer without an id gets one, and a layer moved up is the one object that changes', () => {
   assert.equal(sharedFormOf('geomap')?.fileKind, 'adp/analysis-map@0.0.1');
-  const shared = mapSharedOf(view());
+  const shared = mapSharedOf(ordersOf, view());
   assert.deepEqual(mapDocOf(shared), view());
   assert.deepEqual(
     shared.objects.map(object => object.id),
@@ -105,13 +106,13 @@ test('a map view is its map and its layers and back, a layer without an id gets 
   assert.equal(mapOfLine('{"id":"other","t":"m"}'), undefined);
   const moved = view();
   moved.layers.reverse();
-  const change = changeOf(shared, mapSharedOf(moved, shared), MAP_LINES);
+  const change = changeOf(shared, mapSharedOf(ordersOf, moved, shared), MAP_LINES);
   assert.equal(change.set.length, 1);
   assert.deepEqual(mapDocOf(applied(shared, change, MAP_LINES)).layers, moved.layers);
   const bare = view();
   delete bare.layers[0].id;
   assert.equal(mapNeedsIds(bare), true);
-  assert.equal(mapNeedsIds(mapDocOf(mapSharedOf(bare))), false);
+  assert.equal(mapNeedsIds(mapDocOf(mapSharedOf(ordersOf, bare))), false);
   assert.deepEqual(mapData(view()), ['data000001']);
   assert.deepEqual(sharedFormOf('geomap')?.companions?.(view()), ['data000001']);
 });

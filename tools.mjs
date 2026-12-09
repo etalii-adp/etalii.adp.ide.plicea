@@ -228,10 +228,10 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
     'tools-collaborate.ts',
     `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
    its service/tool.ts. Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
-import type { SharedForm } from '../../../core/storage/collaborate/forms';
+import type { Sharing } from '../../../core/storage/collaborate/forms';
 import { SERVED } from './tools-service';
 
-export const SHARED: readonly SharedForm[] = SERVED.flatMap(one => (one.tool.collaborate ? [one.tool.collaborate].flat() : []));
+export const SHARED: readonly Sharing[] = SERVED.flatMap(one => (one.tool.collaborate ? [one.tool.collaborate].flat() : []));
 `,
   );
   service(
@@ -244,6 +244,21 @@ import { SERVED } from './tools-service';
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.fromEntries(
   SERVED.flatMap(one =>
     one.tool.inside && one.type ? [[one.type, one.tool.inside as InsideForm<unknown>] as const] : [],
+  ),
+);
+`,
+  );
+  service(
+    'tools-agent.ts',
+    `/* The tools of ${set.called} that the agent a person set may read and change the documents of, each with what it
+   offers the agent, by the type of their kind, from its service/tool.ts (src/tools/service/agent.ts).
+   src/tools/service/agents.ts reads them. */
+import type { AgentForm } from '../../service/agent';
+import { SERVED } from './tools-service';
+
+export const AGENTS: Readonly<Record<string, AgentForm<unknown>>> = Object.fromEntries(
+  SERVED.flatMap(one =>
+    one.tool.agent && one.type ? [[one.type, one.tool.agent as AgentForm<unknown>] as const] : [],
   ),
 );
 `,
@@ -287,6 +302,7 @@ import { FOLDERS, FORMS, UNNAMED } from '../tools-disk';
 import { READS } from '../tools-reads';
 import { SHARED } from './tools-collaborate';
 import { INSIDE } from './tools-inside';
+import { AGENTS } from './tools-agent';
 
 export const SET: ToolSet = {
   kinds: KINDS,
@@ -299,6 +315,7 @@ export const SET: ToolSet = {
   reads: READS,
   collaborate: SHARED,
   insides: INSIDE,
+  agents: AGENTS,
 };
 `,
   );

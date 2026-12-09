@@ -2,12 +2,15 @@
    Agent Client Protocol (ACP) over its standard input and output, one JSON-RPC 2.0 message on each line. One
    conversation is one session of one program, started with the command and arguments that were set, opened in the
    project's folder, and kept while Plicea runs (FR-013); a question is a prompt in it, and what the agent says while it
-   works on it is the answer, the tool calls it reports the answer's steps (FR-014). Plicea offers the agent nothing of
-   its own: no MCP server, no file system, no terminal, and every permission the agent asks for is refused (FR-017 to
-   FR-019). A program that ends, or a prompt that takes too long, ends the answer with words that say so (FR-015), and
+   works on it is the answer, the tool calls it reports the answer's steps (FR-014). Plicea offers the agent no file
+   system and no terminal, and every permission the agent asks for is refused (FR-018, FR-019). Beyond FR-017, as an
+   experiment, it offers its own functions (tools.ts) as an MCP server (mcp.ts), where the agent says it takes one
+   over HTTP, and tells the agent what it is told of them before the first question, and again when that changes. A program that ends, or a prompt that takes too long, ends the answer with words that say so (FR-015), and
    every program is ended when Plicea ends (FR-016). */
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import type { Answer } from './conversations';
+import { McpServer } from './mcp';
+import type { AgentTools } from './tools';
 
 export interface AcpSettings {
   command: string;
@@ -50,12 +53,16 @@ class Session {
   private ended: string | null = null;
   private turn: Turn | null = null;
   private sessionId = '';
+  /* whether the agent took Plicea's MCP server, and what it was last told of Plicea's functions */
+  private offered = false;
+  private told = '';
   readonly started: Promise<void>;
 
   constructor(
     readonly key: string,
     settings: AcpSettings,
     folder: string,
+    private readonly mcp?: { url: string },
   ) {
     this.child = spawn(settings.command, argumentsOf(settings.arguments), {
       cwd: folder,
@@ -78,7 +85,7 @@ class Session {
   }
 
   private async start(folder: string): Promise<void> {
-    await this.request(
+    const initialized = (await this.request(
       'initialize',
       {
         protocolVersion: ACP_VERSION,
@@ -86,8 +93,10 @@ class Session {
         clientInfo: { name: 'plicea', title: 'Plicea' },
       },
       START_MS,
-    );
-    const opened = (await this.request('session/new', { cwd: folder, mcpServers: [] }, START_MS)) as {
+    )) as { agentCapabilities?: { mcpCapabilities?: { http?: boolean } } } | undefined;
+    this.offered = !!this.mcp && initialized?.agentCapabilities?.mcpCapabilities?.http === true;
+    const mcpServers = this.offered ? [{ type: 'http', name: 'plicea', url: this.mcp!.url, headers: [] }] : [];
+    const opened = (await this.request('session/new', { cwd: folder, mcpServers }, START_MS)) as {
       sessionId?: string;
     };
     if (!opened?.sessionId) throw new Error('The agent opened no session.');
@@ -98,15 +107,24 @@ class Session {
     return this.ended === null;
   }
 
-  /** Asks the agent a question in its session, and gives what it said while it worked on it. */
-  async ask(text: string, partial: Turn['partial'], timeoutMs = PROMPT_MS): Promise<Answer> {
+  /* whether the agent took Plicea's functions */
+  async offers(): Promise<boolean> {
+    await this.started;
+    return this.offered;
+  }
+
+  /** Asks the agent a question in its session, and gives what it said while it worked on it. What it is told of
+      Plicea (context) goes before the question where it is not what it was told last. */
+  async ask(text: string, partial: Turn['partial'], timeoutMs = PROMPT_MS, context = ''): Promise<Answer> {
     await this.started;
     const turn: Turn = { text: '', steps: [], partial };
     this.turn = turn;
+    const told = context && context !== this.told ? [{ type: 'text', text: context }] : [];
+    if (told.length) this.told = context;
     try {
       const done = (await this.request(
         'session/prompt',
-        { sessionId: this.sessionId, prompt: [{ type: 'text', text }] },
+        { sessionId: this.sessionId, prompt: [...told, { type: 'text', text }] },
         timeoutMs,
         () => this.notify('session/cancel', { sessionId: this.sessionId }),
       )) as { stopReason?: string };
@@ -222,6 +240,8 @@ const textIn = (content: unknown): string =>
 /** The sessions of the coding agents, one for each conversation, while Plicea runs. */
 export class AcpSessions {
   private readonly sessions = new Map<string, Session>();
+  private readonly tokens = new Map<Session, string>();
+  private mcp?: McpServer;
 
   constructor() {
     if (typeof process !== 'undefined') process.once('exit', () => this.stopAll());
@@ -235,30 +255,63 @@ export class AcpSessions {
     folder: string,
     text: string,
     partial: (text: string, steps: readonly string[]) => void = () => {},
+    tools?: AgentTools,
   ): Promise<Answer> {
     const key = JSON.stringify([settings.command, argumentsOf(settings.arguments), folder]);
     let session = this.sessions.get(conversationId);
     if (!session || !session.alive || session.key !== key) {
-      session?.stop();
-      session = new Session(key, settings, folder);
+      if (session) this.stopOne(session);
+      let address: { token: string; url: string } | undefined;
+      if (tools) address = await (this.mcp ??= new McpServer()).open().catch(() => undefined);
+      session = new Session(key, settings, folder, address);
+      if (address) this.tokens.set(session, address.token);
       this.sessions.set(conversationId, session);
     }
     const steps = [`Asked ${settings.command} through ACP`];
+    /* the functions answer for this question: its person, its project, and the items it changes */
+    const changed = new Set<string>();
+    const token = this.tokens.get(session);
+    if (token && tools && this.mcp)
+      this.mcp.bind(token, {
+        ...tools,
+        run: async (name, args) => {
+          const answer = await tools.run(name, args);
+          for (const id of answer.changed ?? []) changed.add(id);
+          return answer;
+        },
+      });
     try {
-      const answer = await session.ask(text, (said, done) => partial(said, [...steps, ...done]));
-      return { ...answer, steps: [...steps, ...answer.steps] };
+      const offered = tools ? await session.offers() : false;
+      if (tools && !offered)
+        steps.push(`${settings.command} takes no MCP server over HTTP, so it was offered none of Plicea's functions`);
+      const answer = await session.ask(
+        text,
+        (said, done) => partial(said, [...steps, ...done]),
+        PROMPT_MS,
+        offered ? tools!.context : '',
+      );
+      return { ...answer, itemIds: [...changed], steps: [...steps, ...answer.steps] };
     } catch (error) {
       if (!session.alive) this.sessions.delete(conversationId);
       return { text: error instanceof Error ? error.message : String(error), itemIds: [], steps };
     }
   }
   forget(conversationId: string): void {
-    this.sessions.get(conversationId)?.stop();
+    const session = this.sessions.get(conversationId);
+    if (session) this.stopOne(session);
     this.sessions.delete(conversationId);
   }
   stopAll(): void {
     for (const session of this.sessions.values()) session.stop();
     this.sessions.clear();
+    this.tokens.clear();
+    this.mcp?.stop();
+  }
+  private stopOne(session: Session): void {
+    session.stop();
+    const token = this.tokens.get(session);
+    if (token) this.mcp?.close(token);
+    this.tokens.delete(session);
   }
 }
 
