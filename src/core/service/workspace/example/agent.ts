@@ -3,15 +3,10 @@
    project. It reads the project as the stores have it, the hierarchy, what is wrong in its files, what git says and
    what the environment says, and answers from that in words; it changes nothing. Its answer comes a moment after the
    question, as a change. The conversations that are over when the examples are opened are the example's
-   (examples/source/agent.yaml); what is said after is kept in the data folder of the service, as the
-   window's state is, so that a page loaded again has it where the files are kept. A service without the part
-   answers that no agent is connected (stores/others.ts). */
-import { join } from 'node:path';
-import { create, fromJson, toJson, type JsonValue, type MessageInitShape } from '@bufbuild/protobuf';
-import { Refused } from '../../../storage/backend';
+   (examples/source/agent.yaml); keeping them, and what is said after, is agent/conversations.ts's. An agent a person
+   sets in Settings › Agent answers before it, where the program can reach one (agent/connected.ts). */
+import { create, type MessageInitShape } from '@bufbuild/protobuf';
 import {
-  Agent,
-  AgentChangesSchema,
   AgentMessageSchema,
   Author,
   ConversationSchema,
@@ -21,16 +16,14 @@ import {
 import { ChangeState } from '../../../storage/gen/adp/storage/v1/git_pb';
 import type { ItemSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { RunState, Severity } from '../../../storage/gen/adp/storage/v1/status_pb';
-import { newShortGuid, shortGuidOf } from '../../../storage/ids';
+import { shortGuidOf } from '../../../storage/ids';
 import * as rules from '../../../storage/rules';
 import { plural, whenOf } from '../../../storage/text';
 import { git } from '../../../git/port';
-import type { Call } from '../../common/core';
+import { cut, LAST, type Answer, type Answerer } from '../agent/conversations';
 import type { Opened } from '../stores/opened';
 import type { AgentPart, Workspace } from '../stores/shared';
 import { elementAt, statusOf } from '../stores/status';
-import { readKept, writeKept } from '../system';
-import { ignored } from '../../../log';
 
 export interface AgentWords {
   /* how long the agent takes to answer */
@@ -45,27 +38,8 @@ export interface AgentWords {
 }
 
 type Item = MessageInitShape<typeof ItemSchema>;
-/* how much of a question is its conversation's title, and how much of a message a list shows */
-const TITLE = 56;
-const LAST = 90;
 /* how many things an answer names before it says how many more there are */
 const NAMED = 6;
-/* the agent itself, as the one who caused a change */
-const AGENT: Call = { id: '', user: 'Agent' };
-
-/* a text cut at a word, with a mark that there was more */
-const cut = (text: string, length: number): string => {
-  const line = text.replace(/\s+/g, ' ').trim();
-  return line.length <= length
-    ? line
-    : line
-        .slice(0, line.lastIndexOf(' ', length) > length / 2 ? line.lastIndexOf(' ', length) : length)
-        .replace(/[\s.,:;]+$/, '') + '…';
-};
-const clock = (): string => {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-};
 const has = (text: string, ...words: string[]): boolean => words.some(word => text.includes(word));
 /* a list in a sentence: "a, b and c", and how many more there are past the first few */
 function listed(names: string[]): string {
@@ -86,117 +60,49 @@ const SMALL = new Set(
   ),
 );
 
-/* adds a message to a conversation, and keeps when and what was said last for the list of conversations */
-function say(conversation: Conversation, author: Author, text: string, itemIds: string[], steps: string[] = []): void {
-  const about = conversation.about!;
-  const time = clock();
-  conversation.messages.push(create(AgentMessageSchema, { id: newShortGuid(), author, text, time, itemIds, steps }));
-  about.day = 'Today';
-  about.time = time;
-  about.messages = conversation.messages.length;
-  about.last = cut(text, LAST);
-}
-
-interface Answer {
-  text: string;
-  itemIds: string[];
-  steps: string[];
-}
-
-/* the conversations of one project, and how often they were told */
-interface Talk {
-  revision: number;
-  conversations: Conversation[];
-}
-
 export function exampleAgent(words: AgentWords): AgentPart {
-  return (workspace: Workspace): void => {
-    const { server } = workspace;
-    const talks = new Map<string, Promise<Talk>>();
-    /* where the conversations of a project are kept */
-    const writing = new Map<string, Promise<void>>();
-    const keptOf = (projectId: string): string => join(workspace.folders.data, 'agent', `${projectId}.json`);
-    const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
-      workspace.opened.of(call, request.projectId);
+  return (workspace: Workspace): Answerer => {
     const itemsOf = async (project: Opened): Promise<Item[]> => {
       await project.disk.whole();
       return project.disk.items(project.disk.all());
     };
 
-    /* the conversations of a project: the example's, where its items are the ones they name */
-    const talkOf = (project: Opened): Promise<Talk> => {
-      const id = project.disk.id;
-      let talk = talks.get(id);
-      if (!talk) {
-        talk = (async () => {
-          const kept = await readKept(keptOf(id));
-          if (kept)
-            try {
-              const conversations = (JSON.parse(kept) as JsonValue[]).map(one =>
-                fromJson(ConversationSchema, one, { ignoreUnknownFields: true }),
-              );
-              return { revision: 1, conversations };
-            } catch {
-              /* what nobody could have kept: the example's conversations, as at the start */
-            }
-          const byName = new Map<string, string>();
-          for (const item of await itemsOf(project))
-            if (item.name && item.id && !byName.has(item.name)) byName.set(item.name, item.id);
-          const named = (names: string[] = []): string[] => names.map(name => byName.get(name) ?? '').filter(Boolean);
-          const conversations = words.conversations
-            /* a project that lacks something a conversation is about never had it */
-            .filter(conversation => {
-              const names = conversation.messages.flatMap(message => message.items ?? []);
-              return names.length > 0 && named(names).length === names.length;
-            })
-            .map((conversation, index) => {
-              const messages = conversation.messages.map((message, at) =>
-                create(AgentMessageSchema, {
-                  id: shortGuidOf(`agent/${index}/${at}`),
-                  author: message.author === 'user' ? Author.USER : Author.AGENT,
-                  text: message.text,
-                  time: message.time,
-                  itemIds: named(message.items),
-                  steps: message.steps ?? [],
-                }),
-              );
-              return create(ConversationSchema, {
-                about: create(ConversationSummarySchema, {
-                  id: shortGuidOf(`agent/${index}`),
-                  title: conversation.title,
-                  day: conversation.day,
-                  time: conversation.time,
-                  messages: messages.length,
-                  last: cut(conversation.messages.at(-1)!.text, LAST),
-                }),
-                messages,
-              });
+    /* the example's conversations, where the project's items are the ones they name */
+    const seed = async (project: Opened): Promise<Conversation[]> => {
+      const byName = new Map<string, string>();
+      for (const item of await itemsOf(project))
+        if (item.name && item.id && !byName.has(item.name)) byName.set(item.name, item.id);
+      const named = (names: string[] = []): string[] => names.map(name => byName.get(name) ?? '').filter(Boolean);
+      return (
+        words.conversations
+          /* a project that lacks something a conversation is about never had it */
+          .filter(conversation => {
+            const names = conversation.messages.flatMap(message => message.items ?? []);
+            return names.length > 0 && named(names).length === names.length;
+          })
+          .map((conversation, index) => {
+            const messages = conversation.messages.map((message, at) =>
+              create(AgentMessageSchema, {
+                id: shortGuidOf(`agent/${index}/${at}`),
+                author: message.author === 'user' ? Author.USER : Author.AGENT,
+                text: message.text,
+                time: message.time,
+                itemIds: named(message.items),
+                steps: message.steps ?? [],
+              }),
+            );
+            return create(ConversationSchema, {
+              about: create(ConversationSummarySchema, {
+                id: shortGuidOf(`agent/${index}`),
+                title: conversation.title,
+                day: conversation.day,
+                time: conversation.time,
+                messages: messages.length,
+                last: cut(conversation.messages.at(-1)!.text, LAST),
+              }),
+              messages,
             });
-          return { revision: 1, conversations };
-        })();
-        talks.set(id, talk);
-      }
-      return talk;
-    };
-    const conversationOf = (talk: Talk, id: string): Conversation => {
-      const found = talk.conversations.find(conversation => conversation.about!.id === id);
-      if (!found) throw new Refused('gone', 'That conversation is no longer there.');
-      return found;
-    };
-    /* tells the windows that have the project open that its conversations changed: which there are, what was said,
-       which one is gone */
-    const tell = (project: Opened, talk: Talk, call: Call, spoken?: Conversation, deletedId = ''): void => {
-      const { disk } = project;
-      const all = JSON.stringify(talk.conversations.map(conversation => toJson(ConversationSchema, conversation)));
-      const before = writing.get(disk.id) ?? Promise.resolve();
-      writing.set(
-        disk.id,
-        before.then(() => writeKept(keptOf(disk.id), all)).catch(ignored('the conversations with the agent')),
-      );
-      server.emit('Agent', disk.id, ++talk.revision, call, AgentChangesSchema, connection =>
-        connection.holds(disk.id, disk.root.id)
-          ? { conversations: talk.conversations.map(conversation => conversation.about!), spoken, deletedId }
-          : null,
+          })
       );
     };
 
@@ -408,69 +314,17 @@ export function exampleAgent(words: AgentWords): AgentPart {
       };
     };
 
-    /* the agent's answer to a question, said in its conversation when it is still there */
-    const answer = async (project: Opened, talk: Talk, id: string, asked: string, aboutId: string): Promise<void> => {
-      const conversation = talk.conversations.find(one => one.about!.id === id);
-      if (!conversation) return;
-      const said = await compose(project, asked, aboutId).catch((error: unknown): Answer => ({
-        text: `I could not read the project: ${error instanceof Error ? error.message : String(error)}`,
-        itemIds: [],
-        steps: [],
-      }));
-      say(conversation, Author.AGENT, said.text, said.itemIds, said.steps);
-      conversation.about!.answering = false;
-      tell(project, talk, AGENT, conversation);
-    };
-
-    server.on(
-      Agent.method.read,
-      async (request, call) => {
-        const talk = await talkOf(await opened(request, call));
-        return { revision: talk.revision, conversations: talk.conversations.map(conversation => conversation.about!) };
+    return {
+      seed,
+      /* the example agent answers every question, a moment after it was asked, from the project as it is then */
+      prepare: async project => async (_conversation, asked, aboutId) => {
+        await new Promise(done => setTimeout(done, words.answerMs));
+        return compose(project, asked, aboutId).catch((error: unknown): Answer => ({
+          text: `I could not read the project: ${error instanceof Error ? error.message : String(error)}`,
+          itemIds: [],
+          steps: [],
+        }));
       },
-      true,
-    );
-    server.on(Agent.method.readConversation, async (request, call) =>
-      conversationOf(await talkOf(await opened(request, call)), request.conversationId),
-    );
-    server.on(Agent.method.ask, async (request, call) => {
-      const project = await opened(request, call);
-      const talk = await talkOf(project);
-      const text = request.text.trim();
-      if (!text) throw new Refused('empty', 'There is nothing to ask yet.');
-      const found = request.conversationId
-        ? conversationOf(talk, request.conversationId)
-        : create(ConversationSchema, {
-            about: create(ConversationSummarySchema, { id: newShortGuid(), title: cut(text, TITLE) }),
-          });
-      if (found.about!.answering) throw new Refused('busy', 'The agent is still answering. Ask again when it is done.');
-      /* the conversation that was spoken in last is the first of the list */
-      talk.conversations = [found, ...talk.conversations.filter(conversation => conversation !== found)];
-      const aboutId = project.disk.node(request.aboutItemId) ? request.aboutItemId : '';
-      say(found, Author.USER, text, aboutId ? [aboutId] : []);
-      found.about!.answering = true;
-      tell(project, talk, call, found);
-      const id = found.about!.id;
-      setTimeout(() => void answer(project, talk, id, text, aboutId), words.answerMs);
-      return { conversationId: id };
-    });
-    server.on(Agent.method.rename, async (request, call) => {
-      const project = await opened(request, call);
-      const talk = await talkOf(project);
-      const found = conversationOf(talk, request.conversationId);
-      const title = request.title.trim();
-      if (!title) throw new Refused('empty', 'A conversation needs a title.');
-      found.about!.title = cut(title, TITLE);
-      tell(project, talk, call, found);
-      return {};
-    });
-    server.on(Agent.method.delete, async (request, call) => {
-      const project = await opened(request, call);
-      const talk = await talkOf(project);
-      const found = conversationOf(talk, request.conversationId);
-      talk.conversations = talk.conversations.filter(conversation => conversation !== found);
-      tell(project, talk, call, undefined, found.about!.id);
-      return { message: `Deleted the conversation "${found.about!.title}"` };
-    });
+    };
   };
 }

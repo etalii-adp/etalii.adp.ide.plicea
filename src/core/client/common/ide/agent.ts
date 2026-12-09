@@ -37,6 +37,7 @@ let talk: Talk = {
   alive,
   pending: null,
   waiting: false,
+  streaming: false,
   hint: 'Ask about this project',
   unsendable: false,
 };
@@ -82,6 +83,10 @@ const on: AgentActions = {
     if (item && alive(item)) openDoc(item);
   },
   show: showConversation,
+  /* a link the agent gives to the web opens beside Plicea; any other address leads nowhere from here */
+  link: address => {
+    if (/^https?:\/\//i.test(address)) window.open(address, '_blank', 'noopener');
+  },
   more: (conversation, button) => {
     const rect = button.getBoundingClientRect();
     conversationMenu(conversation, rect.left - 110, rect.bottom + 3);
@@ -211,23 +216,33 @@ export function renderAgent(): void {
   }
 
   const said = open ? agent.messages(open.id) : [];
-  const now = `${state.conversationId}/${said?.length ?? -1}/${open?.answering ?? sending}`;
+  const last = said?.at(-1);
+  /* the agent's answer is coming in where the conversation answers and its last message is the agent's */
+  const streaming = !!open?.answering && !!last && !last.mine;
+  const now = `${state.conversationId}/${said?.length ?? -1}/${open?.answering ?? sending}/${last?.text.length ?? 0}`;
   talk = {
     hello: !open && !sending ? { project: ROOT.name, starters: STARTERS } : null,
     said: said ?? [],
     alive,
     pending: sending && (said?.length ?? 0) <= heldAtSend ? pending : null,
-    waiting: !!open?.answering || sending,
+    waiting: (!!open?.answering && !streaming) || sending,
+    streaming,
     hint: open ? 'Ask a follow-up' : 'Ask about this project',
     unsendable: sending || !(drawn && field().value.trim()) || !!open?.answering,
   };
   const item = selected();
   about = { item, whole: item === ROOT, selected: aboutSelected };
+  /* what is new is at the end, so the log shows its end when it changed: while an answer comes in, only where the
+     person had not scrolled up to read what was said before */
+  const log = drawn ? $('.ag-log', panelElements.agent) : null;
+  const atEnd = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  const grew = now.slice(0, now.lastIndexOf('/')) === shown.slice(0, shown.lastIndexOf('/'));
   paint();
-  /* what is new is at the end, so the log shows its end when it changed */
   if (now !== shown) {
     shown = now;
-    const log = $('.ag-log', panelElements.agent);
-    log.scrollTop = log.scrollHeight;
+    if (!grew || atEnd) {
+      const drawnLog = $('.ag-log', panelElements.agent);
+      drawnLog.scrollTop = drawnLog.scrollHeight;
+    }
   }
 }

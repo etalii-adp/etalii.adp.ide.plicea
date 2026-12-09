@@ -4,16 +4,16 @@
 import { join } from 'node:path';
 import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
 import { parse, stringify } from 'yaml';
-import { Refused } from '../../../storage/backend';
 import { BRIEF, briefKind } from '../../backends/common/catalogue/kinds';
 import type { Call } from '../../common/core';
-import { Agent } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/storage/v1/workbench_pb';
 import { readKept, writeKept } from '../system';
 import type { Opened } from './opened';
 import { accountOf, type NamedWindow, type Workspace } from './shared';
+import { connectedAgent } from '../agent/connected';
+import { serveConversations } from '../agent/conversations';
 
-export const NOT_CONNECTED = 'not-connected';
+export { NOT_CONNECTED } from '../agent/connected';
 
 /** `opensOnLevel`: a project opens for the first time on its first level, as the administration portal opens on its
     users, rather than on its root. */
@@ -21,9 +21,6 @@ export function serveOthers(workspace: Workspace, opensOnLevel = false): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
     workspace.opened.of(call, request.projectId);
-  const refuse = (code: string, words: string) => (): never => {
-    throw new Refused(code, words);
-  };
 
   /* ---- the window's state: a person's own, of one project, on this computer ---- */
   const windowFile = (accountId: string, projectId: string): string => windowFileOf(workspace, accountId, projectId);
@@ -51,23 +48,8 @@ export function serveOthers(workspace: Workspace, opensOnLevel = false): void {
     return {};
   });
 
-  /* ---- the agent: the one that is connected answers (shared.ts, AgentPart); none is on a computer ---- */
-  if (workspace.parts?.agent) workspace.parts.agent(workspace);
-  else {
-    server.on(
-      Agent.method.read,
-      async (request, call) => {
-        await opened(request, call);
-        return { revision: 1 };
-      },
-      true,
-    );
-    server.on(Agent.method.ask, refuse(NOT_CONNECTED, 'No agent is connected to this workspace.'));
-    const noConversation = refuse('gone', 'That conversation is not here.');
-    server.on(Agent.method.readConversation, noConversation);
-    server.on(Agent.method.rename, noConversation);
-    server.on(Agent.method.delete, noConversation);
-  }
+  /* ---- the agent: the one a person set in Settings › Agent, else the one the workspace was given, answers ---- */
+  serveConversations(workspace, connectedAgent(workspace, workspace.parts?.agent?.(workspace)));
 }
 
 /** Where a person's window of one project is kept, on this computer. */

@@ -1,6 +1,7 @@
 /* What the Agent tool window looks like: a conversation with the field to ask in, or the list of the conversations
    there are, and what it adds to the header of its tool window. */
 import type { VNode } from 'preact';
+import { Markdown, treeOf } from '../../../../tools/client/markdown';
 import { hit } from '../dom';
 import { ico } from '../icons.tsx';
 import type { AgentMessage, ConversationInfo } from '../../../storage';
@@ -16,6 +17,8 @@ export interface Talk {
   alive: (item: Item) => boolean;
   pending: string | null;
   waiting: boolean;
+  /* the agent's answer is still coming in, in the last message */
+  streaming: boolean;
   hint: string;
   unsendable: boolean;
 }
@@ -40,6 +43,8 @@ export interface AgentActions {
   about: () => void;
   open: (itemId: string) => void;
   show: (conversation: string) => void;
+  /* a link in what the agent said */
+  link: (address: string) => void;
   more: (conversation: string, button: HTMLElement) => void;
   menu: (conversation: string, x: number, y: number) => void;
 }
@@ -65,8 +70,12 @@ const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
     </div>
   ) : (
     <>
-      {talk.said.map(message => (
-        <div class={'ag-msg' + (message.mine ? ' mine' : '')}>
+      {talk.said.map((message, at) => (
+        <div
+          class={
+            'ag-msg' + (message.mine ? ' mine' : '') + (talk.streaming && at === talk.said.length - 1 ? ' ag-live' : '')
+          }
+        >
           <small>{`${message.mine ? 'You' : 'Agent'} · ${message.time}`}</small>
           {message.steps.length ? (
             <ul class="ag-steps">
@@ -80,7 +89,14 @@ const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
           ) : (
             ''
           )}
-          <div class="ag-text">{message.text}</div>
+          {/* what the agent says is Markdown, drawn as it reads; what a person typed is shown as it was typed */}
+          {message.mine ? (
+            <div class="ag-text">{message.text}</div>
+          ) : (
+            <div class="ag-text ag-md mdv">
+              <Markdown tree={treeOf(message.text)} follow={on.link} breaks />
+            </div>
+          )}
           {message.items.some(talk.alive) ? (
             <div class="ag-items">
               {message.items.filter(talk.alive).map(item => (
