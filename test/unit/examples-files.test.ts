@@ -14,6 +14,7 @@ import { readSettings } from '../../src/service/disk/settings';
 import { readTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
+import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
 import { blocksOf, shownOfBlock, textOf } from '../../src/tools/adp/document-markdown/client/tools-blocks';
 
@@ -182,9 +183,7 @@ test('the examples hold their seven knowledge tables, each an element of its lev
 });
 
 test('every .adp of the examples is what the schema of its kind allows, and every id is of one element', () => {
-  const allowed = new Ajv2020({ allErrors: true, strictTypes: true }).compile(
-    JSON.parse(readFileSync('src/tools/adp/tools-settings-all-schemas.json', 'utf8')),
-  );
+  const allowed = new Ajv2020({ allErrors: true, strictTypes: true }).compile(JSON.parse(allSchemas()));
   const kinds = new Set<string>();
   let files = 0;
   for (const [path, text] of Object.entries(examples)) {

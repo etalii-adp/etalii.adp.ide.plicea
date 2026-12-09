@@ -9,11 +9,8 @@
 
    src/tools/adp/<tool>/disk/tools-kind.ts                        kind, at (its place in the catalogue), offered (its
                                                                   place among the tools a team thinks with, where the
-                                                                  wizard offers it)
-   src/tools/adp/<tool>/disk/tools-relations.yml                  parents, the tools an element of it can be placed in:
-                                                                  the one place a relation is said (tools-relations.ts
-                                                                  and the accepts of each tools-settings-schema.json
-                                                                  are written from them)
+                                                                  wizard offers it); what a new item of it accepts
+                                                                  (takes), which a person changes per item afterwards
    src/tools/adp/<tool>/disk/tools-starter.ts                     starter, what a new item of it starts with
    src/tools/adp/<tool>/disk/tools-wizard.ts                      wizard, what it brings to the New Project wizard
    src/tools/adp/<tool>/disk/tools-disk.ts                        form (an .adp of its own) or folder (the files of a
@@ -38,7 +35,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { format } from 'prettier';
-import { parse } from 'yaml';
 
 const SET = 'src/tools/adp';
 /* the sets whose tools the gatherers of SET gather: ADP's own, and the GitHub set */
@@ -104,7 +100,8 @@ function systemTypes(root) {
 /* A tool that says it is a system tool is one that system.ts names, and every system tool of these sets has its
    folder: a system tool cannot be taken away, and one that is not named there could be taken away unseen. */
 function checkSystem(found, root) {
-  const named = systemTypes(root).filter(type => type.startsWith('adp/'));
+  /* the administration portal's tools are gathered by hand (src/tools/admin), not here */
+  const named = systemTypes(root).filter(type => !type.startsWith('adp/admin-'));
   for (const one of found)
     if (one.system && !named.includes(one.type))
       throw new Error(`${one.folder} says system: true, and src/tools/system.ts does not name ${one.type}`);
@@ -133,55 +130,6 @@ function check(found) {
   return found;
 }
 
-/* What can be placed in what, read from the one place each tool says it: the parents of its tools-relations.yml. A
-   tool that is named and is not there (it was removed) is passed over. What a tool allows as its children is what
-   names it as a parent, so nothing says a relation twice; what a kind takes when it is new (the takes of its
-   tools-kind.ts) is held to it here. */
-function relations(all) {
-  const types = all.map(one => one.type);
-  const parents = {};
-  for (const one of all) {
-    const path = join(one.dir, one.folder, 'disk/tools-relations.yml');
-    const said = parse(read(path) ?? '');
-    const side = said?.parents;
-    if (said?.tool !== one.type || !side || Array.isArray(side.allowed) === Array.isArray(side.disallowed))
-      throw new Error(`${path} does not name ${one.type} with the parents that are allowed, or those that are not`);
-    parents[one.type] = types.filter(type =>
-      side.allowed ? side.allowed.includes(type) : !side.disallowed.includes(type),
-    );
-  }
-  const children = Object.fromEntries(types.map(type => [type, types.filter(child => parents[child].includes(type))]));
-  const named = new Map(all.map(one => [one.name, one.type]));
-  for (const one of all)
-    for (const taken of one.takes) {
-      const type = named.get(taken);
-      if (type && !children[one.type].includes(type))
-        throw new Error(
-          `${one.folder} takes ${taken} (disk/tools-kind.ts), and ${type.slice('adp/'.length)}/disk/tools-relations.yml does not allow ${one.type} as a parent`,
-        );
-    }
-  return { parents, children };
-}
-
-/* A tool's settings schema names what a level of it may say it takes (accepts) as the tools its relations allow in it,
-   or as those they do not; a file is in a folder without being taken. The names it has are kept in their order, those
-   that are no longer allowed leave, and new ones follow. Answers the schema as it is to be written, or undefined
-   where it says nothing of what is taken or is as it should be. */
-const FILE = 'adp/structure-file';
-function accepting(text, type, { children }, types) {
-  const schema = JSON.parse(text);
-  const items = schema.properties?.accepts?.items;
-  const list = items?.enum ?? items?.not?.enum;
-  if (!list) return undefined;
-  const taken = children[type].filter(child => child !== FILE);
-  const wanted = items.enum ? taken : types.filter(one => !taken.includes(one));
-  const next = [...list.filter(one => wanted.includes(one)), ...wanted.filter(one => !list.includes(one))];
-  if (next.length === list.length && next.every((one, at) => one === list[at])) return undefined;
-  if (items.enum) items.enum = next;
-  else items.not.enum = next;
-  return JSON.stringify(schema, null, 2) + '\n';
-}
-
 /* the tools whose file in their folder exports a name, with the identifier each is imported as from a gatherer in
    the folder of the set (side '') or in its client/ or service/ folder */
 const having = (all, file, name, side = '') =>
@@ -196,7 +144,7 @@ const imports = (list, name) => list.map(one => `import { ${name} as ${one.id} }
 const record = list => list.map(one => `  ${JSON.stringify(one.name)}: ${one.id},`).join('\n');
 const byType = list => list.map(one => `  ${JSON.stringify(one.type)}: ${one.id},`).join('\n');
 
-function gatherers(all, related) {
+function gatherers(all) {
   const files = {};
   /* a gatherer of what both sides read is in the folder of the set, one of one side in its client/ or service/ */
   const both = (file, text) => (files[`${SET}/${file}`] = HEADER + text);
@@ -219,22 +167,6 @@ ${kinds.map(one => `  ${one.id},`).join('\n')}
 export const OFFERED = [
 ${offered.map(one => `  ${one.id},`).join('\n')}
 ] as const;
-`,
-  );
-
-  const listed = of => all.map(one => `  ${JSON.stringify(one.type)}: ${JSON.stringify(of[one.type])},`).join('\n');
-  both(
-    'tools-relations.ts',
-    `/* What an element of each tool of this set can be placed in, and what can be placed in it, by the tool (the type of
-   its kind without a version): from the parents each tool names in its disk/tools-relations.yml, which is the one
-   place a relation is said. src/tools/relations.ts reads them. */
-export const PARENTS: Readonly<Record<string, readonly string[]>> = {
-${listed(related.parents)}
-};
-
-export const CHILDREN: Readonly<Record<string, readonly string[]>> = {
-${listed(related.children)}
-};
 `,
   );
 
@@ -454,17 +386,7 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
   const all = tools(root);
   const options = JSON.parse(readFileSync(join(root, '.prettierrc.json'), 'utf8'));
   const differ = [];
-  const related = relations(all);
-  const types = all.map(one => one.type);
-  for (const one of all) {
-    const file = `${one.set}/${one.folder}/disk/tools-settings-schema.json`;
-    const text = read(join(root, file));
-    const next = text && accepting(text, one.type, related, types);
-    if (!next) continue;
-    if (check) differ.push(file);
-    else writeFileSync(join(root, file), next);
-  }
-  for (const [file, text] of Object.entries(gatherers(all, related))) {
+  for (const [file, text] of Object.entries(gatherers(all))) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);
     if (read(path) === formatted) continue;

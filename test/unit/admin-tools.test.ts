@@ -1,15 +1,14 @@
 /* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/admin/, whose disk/
-   folder holds what the tool declares, as src/tools/adp/ has for the user portal: what the kind is, what it is placed
-   in and takes, and the schema of what its .adp keeps; the folder of each that the portal shows has a client/ folder
+   folder holds what the tool declares, as src/tools/adp/ has for the user portal: what the kind is, what it takes, and the schema of what its .adp keeps; the folder of each that the portal shows has a client/ folder
    too. The two catalogues share no kind. */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { parse } from 'yaml';
 import { adminCatalogue } from '../../src/service/backends/common/catalogue/admin';
 import { catalogue } from '../../src/service/backends/common/catalogue';
 import { readSettings } from '../../src/service/disk/settings';
+import { placedIn } from '../../src/tools/relations';
 
 /* the folder of the set, with the folders of its tools and the gatherers of the page in its client/ folder */
 const BACK = 'src/tools/admin';
@@ -19,12 +18,9 @@ const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
 const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
 const folderOf = (type: string): string => toolOf(type).slice('adp/'.length);
-type Side = { allowed?: string[]; disallowed?: string[] };
-type Relations = { tool: string; parents: Side };
 
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
 schemas.addSchema(JSON.parse(readFileSync('src/tools/adp/tools-settings-common-schema.json', 'utf8')));
-schemas.addSchema(JSON.parse(readFileSync('src/tools/adp/tools-relations-schema.json', 'utf8')));
 for (const kind of KINDS)
   schemas.addSchema(JSON.parse(readFileSync(`${declared(folderOf(kind.type))}/tools-settings-schema.json`, 'utf8')));
 const wrong = (folder: string, value: unknown): string => {
@@ -68,7 +64,7 @@ test('the administration portal has five kinds, each a folder with what its tool
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');
-    for (const needed of ['tools-kind.ts', 'tools-relations.yml', 'tools-settings-schema.json'])
+    for (const needed of ['tools-kind.ts', 'tools-settings-schema.json'])
       assert.ok(readdirSync(declared(folder)).includes(needed), `${folder}/disk has no ${needed}`);
   }
   /* a repository is one file, and every other kind a folder */
@@ -91,30 +87,21 @@ test('the two catalogues share no kind, and neither names a kind of the other', 
     for (const taken of kind.takes) assert.ok(names.has(taken), `${kind.name} takes ${taken}, which is no kind here`);
 });
 
-test('what a kind takes is what the relations of the taken kind allow, on both sides', () => {
+test('what a kind takes is what can be placed in it, and the portal is placed in nothing', () => {
   const byName = new Map(KINDS.map(kind => [kind.name, kind]));
-  const relations = new Map(
-    KINDS.map(kind => {
-      const said = parse(readFileSync(`${declared(folderOf(kind.type))}/tools-relations.yml`, 'utf8')) as Relations;
-      const check = schemas.getSchema('https://plicea.net/tools/adp/tools-relations-schema.json');
-      assert.ok(check);
-      /* the schema of the user portal's relations knows that portal's tools alone: here the form is checked by hand */
-      assert.equal(said.tool, toolOf(kind.type));
-      return [kind.name, said] as const;
-    }),
-  );
-  for (const kind of KINDS) {
-    const own = relations.get(kind.name)!;
-    /* what is placed in it is what names it as a parent: a relation is said once, by what is placed */
-    const children = KINDS.filter(other => relations.get(other.name)!.parents.allowed?.includes(toolOf(kind.type)));
-    assert.deepEqual(
-      children.map(other => toolOf(other.type)).sort(),
-      kind.takes.map(name => toolOf(byName.get(name)!.type)).sort(),
-      `${kind.name}: what it takes`,
-    );
-    const parents = KINDS.filter(other => other.takes.includes(kind.name)).map(other => toolOf(other.type));
-    assert.deepEqual(own.parents.allowed, parents, `${kind.name}: what it is placed in`);
+  for (const parent of KINDS) {
+    const accepted = parent.takes.map(name => toolOf(byName.get(name)!.type));
+    for (const child of KINDS)
+      assert.equal(
+        placedIn(parent.type, child.type, accepted),
+        parent.takes.includes(child.name),
+        `${child.name} in ${parent.name}`,
+      );
   }
+  assert.ok(
+    KINDS.every(parent => !placedIn(parent.type, 'adp/admin-portal@0.0.1')),
+    'the portal is placed in something',
+  );
 });
 
 test("the schemas take the folder contract's examples, and refuse what authenticates and what is not of the form", () => {

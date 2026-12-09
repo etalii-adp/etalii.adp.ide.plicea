@@ -923,9 +923,8 @@ test('Undo of a command on the hierarchy is refused where one of its files chang
   assert.equal(await onDisk('side/new-markdown-document.md'), '# Written since\n');
 });
 
-test('what the tools say can be placed in one another holds whatever a level says it takes', async () => {
-  /* a group never takes a view of a knowledge graph (the view names the knowledge graph as what it is placed in), and
-     this one says it does */
+test("the system's rules hold whatever a level says it takes, and no tool says what it is placed in", async () => {
+  /* a group never holds an area, and this one says it takes one */
   const files = {
     ...FILES,
     'side/.adp': adp(
@@ -933,14 +932,15 @@ test('what the tools say can be placed in one another holds whatever a level say
       'Side',
       'structure-group',
       [],
-      ['accepts: [adp/data-graph-view, adp/document-markdown]'],
+      ['accepts: [adp/structure-area, adp/data-graph-view, adp/document-markdown]'],
     ),
   };
   const { git, add, history } = await shop(files);
-  const answer = await refused(add('side0000', 'graphview'));
-  assert.deepEqual([answer.code, answer.message], ['invalid', 'graph view cannot be placed in group.']);
+  const answer = await refused(add('side0000', 'area'));
+  assert.deepEqual([answer.code, answer.message], ['invalid', 'area cannot be placed in group.']);
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
-  /* and what they allow is added as before */
+  /* a view of a knowledge graph is placed where a level takes it: no tool names another as what it is placed in */
+  assert.ok((await add('side0000', 'graphview')).itemId);
   assert.ok((await add('side0000', 'doc')).itemId);
 });

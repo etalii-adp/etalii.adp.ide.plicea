@@ -214,7 +214,7 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
   levelOf(disk, parent);
   if ([SOLUTION, LINK, PLAIN_FILE].includes(typeOf(kind.type)))
     throw invalid(`${parent.found.name} does not take ${inSentence(kind.label)}.`);
-  /* what the tools say can be placed in one another holds whatever the level says it takes */
+  /* the system's rules hold whatever the level says it takes; what it takes is what the Toolbox offers */
   const holder = disk.kind(parent);
   if (holder && !placedIn(holder.type, kind.type))
     throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);

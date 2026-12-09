@@ -1,8 +1,0 @@
-# What a Spec Kit item can be placed in. What can be placed in it is what names it here.
-# It names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
-tool: adp/github-spec-kit
-parents:
-  allowed:
-    - adp/structure-solution
-    - adp/structure-area
-    - adp/structure-group

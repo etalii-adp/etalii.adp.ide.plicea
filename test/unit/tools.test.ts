@@ -2,12 +2,12 @@
    catalogue says of it, the schema of its settings, which are what an .adp file holds, what it can be placed in and
    hold, and where it has one what a new one starts with. What the service alone reads of it is in its service/
    folder. A tool the pages show has a client/ folder too, with its view, its styles and the language of its files,
-   and the shape of what it keeps beside them. These tests hold the folders to the catalogue and to the files the example writes. One file
-   holds every schema, written from the others: WRITE_TOOLS=1 node test/unit/run.mjs tools writes it again. */
+   and the shape of what it keeps beside them. These tests hold the folders to the catalogue and to the files the example writes. One schema
+   holds every other, made from them (all-schemas.ts), as no committed file names every tool (etalii.adp spec 110). */
 import Ajv2020 from 'ajv/dist/2020.js';
 import type { ValidateFunction } from 'ajv';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
@@ -15,12 +15,12 @@ import { KINDS, OPTIONS, WORDS } from '../../src/service/backends/common/catalog
 import { RECIPES, AREAS } from '../../src/service/backends/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/service/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
-import { CHILDREN, PARENTS } from '../../src/tools/adp/tools-relations';
 import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import type { ToolKind } from '../../src/tools/kind';
 import { placedIn } from '../../src/tools/relations';
 import type { Item } from '../../src/storage';
+import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
 
 /* the folder of the set, which has the folders of its tools */
@@ -38,15 +38,10 @@ const declared = (folder: string): string => `${at(folder)}/disk`;
 const client = (folder: string): string => `${at(folder)}/client`;
 const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
-const RELATIONS = 'tools-relations-schema.json';
-const ALL = 'tools-settings-all-schemas.json';
 const SETTINGS = 'tools-settings-schema.json';
-const FILE = 'adp/structure-file';
 
 type Json = Record<string, any>;
 type Kind = (typeof KINDS)[number];
-type Side = { allowed?: string[]; disallowed?: string[] };
-type Relations = { tool: string; parents: Side };
 
 const json = (path: string): Json => JSON.parse(readFileSync(`${BACK}/${path}`, 'utf8'));
 /* a tool is a kind by its type without the version, and its folder is named as what follows adp/ */
@@ -64,17 +59,10 @@ const common = json(COMMON);
 const settings = new Map(
   KINDS.map(kind => [toolOf(kind), JSON.parse(readFileSync(`${declared(folderOf(kind))}/${SETTINGS}`, 'utf8'))]),
 );
-const relations = new Map(
-  KINDS.map(kind => [
-    toolOf(kind),
-    parse(readFileSync(`${declared(folderOf(kind))}/tools-relations.yml`, 'utf8')) as Relations,
-  ]),
-);
 
 /* the schemas, each known by its $id as the others refer to it */
 const separate = new Ajv2020({ allErrors: true, strictTypes: true });
 separate.addSchema(common);
-separate.addSchema(json(RELATIONS));
 for (const schema of settings.values()) separate.addSchema(schema);
 const checkOf = (id: string): ValidateFunction => {
   const check = separate.getSchema(BASE + id);
@@ -85,37 +73,11 @@ const settingsOf = (tool: string): ValidateFunction => checkOf(`${tool.slice('ad
 const userSettingsOf = (tool: string): ValidateFunction =>
   checkOf(`${tool.slice('adp/'.length)}/${SETTINGS}#/$defs/userSettings`);
 
-/* the one file with every schema: it sends a file to the schema of the kind it names, and holds them all */
-function written(): string {
-  const all = {
-    $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: BASE + ALL,
-    title: 'The settings of every tool',
-    description:
-      'Every schema of src/tools/adp in one file: an .adp file is checked with the settings schema of the kind it names. It is written from the separate files, which are under $defs as they are, and is never changed by hand.',
-    type: 'object',
-    properties: { kind: { enum: KINDS.map(kind => kind.type) } },
-    required: ['kind'],
-    allOf: KINDS.map(kind => ({
-      if: { properties: { kind: { const: kind.type } } },
-      then: { $ref: `${folderOf(kind)}/${SETTINGS}` },
-    })),
-    $defs: {
-      common,
-      ...Object.fromEntries(KINDS.map(kind => [folderOf(kind), settings.get(toolOf(kind))])),
-    },
-  };
-  return JSON.stringify(all, null, 2) + '\n';
-}
-
 /* what a settings file has on its canvas, and the notes among it */
 const onCanvas = (file: Json): Json[] => (file.canvas ??= []);
 const notesOf = (file: Json): Json[] => ((file.canvas ?? []) as Json[]).filter(entry => 'note' in entry);
 const entered = (file: Json): Json[] => (file.children ??= []);
 
-/* whether a side of a relations file lets a tool in */
-const lets = (side: Side, tool: string): boolean =>
-  side.allowed ? side.allowed.includes(tool) : !side.disallowed!.includes(tool);
 const said = (check: ValidateFunction): string =>
   (check.errors ?? []).map(error => `${error.instancePath || '/'} ${error.message}`).join('; ');
 
@@ -202,7 +164,6 @@ const having = (file: string): string[] =>
 const CAPABILITIES: Record<string, string[]> = {
   disk: [
     'tools-kind.ts',
-    'tools-relations.yml',
     SETTINGS,
     'tools-starter.ts',
     'tools-disk.ts',
@@ -243,7 +204,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
       );
     }
     const files = readdirSync(declared(folder));
-    for (const needed of ['tools-kind.ts', 'tools-relations.yml', SETTINGS])
+    for (const needed of ['tools-kind.ts', SETTINGS])
       assert.ok(files.includes(needed), `${folder}/disk has no ${needed}`);
   }
   /* beside the folders: the schemas every folder shares, and what gathers the folders, of both sides and of each */
@@ -258,9 +219,6 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-html.ts',
     'tools-kinds.ts',
     'tools-reads.ts',
-    RELATIONS,
-    'tools-relations.ts',
-    ALL,
     COMMON,
     'tools-starters.ts',
     'tools-wizard.ts',
@@ -394,18 +352,11 @@ test('a settings schema is of the kind the catalogue names, and the common parts
       !kind.storedInside && !kind.storedSuffix && kind.name !== 'file' && !(kind.tool && !kind.storedFiles?.length);
     assert.equal('$defs' in schema, folder, `${kind.name}: the settings of a person`);
   }
-  assert.deepEqual(common.$defs.tool.enum, TOOLS);
+  /* which tools there are is what the build has: no committed schema lists them */
+  for (const tool of TOOLS) assert.match(tool, new RegExp(common.$defs.tool.pattern));
+  assert.ok(!('enum' in common.$defs.tool));
   assert.deepEqual(common.$defs.noteColour.enum, OPTIONS['note-colours']);
   for (const kind of KINDS) assert.match(kind.type!, new RegExp(common.$defs.kind.pattern));
-});
-
-test('the file with all schemas holds the others as they are', () => {
-  if (process.env.WRITE_TOOLS) writeFileSync(`${BACK}/${ALL}`, written());
-  assert.equal(
-    readFileSync(`${BACK}/${ALL}`, 'utf8'),
-    written(),
-    `${ALL} is not what the other files say: write it again with WRITE_TOOLS=1 node test/unit/run.mjs tools`,
-  );
 });
 
 /* the .adp file of every folder under one that has one, with the .user.adp beside it */
@@ -431,7 +382,7 @@ function keptUnder(folder: string, into: Kept[] = []): Kept[] {
 const exampleFiles = (): Kept[] => keptUnder('examples/atlas-platform');
 
 test('every .adp and .user.adp file of the example is what the schema of its tool allows', () => {
-  const together = new Ajv2020({ allErrors: true, strictTypes: true }).compile(json(ALL));
+  const together = new Ajv2020({ allErrors: true, strictTypes: true }).compile(JSON.parse(allSchemas()));
   const files = exampleFiles();
   assert.ok(files.length > 40, 'the example keeps fewer folders than it did');
   const tools = new Set(files.map(file => file.tool));
@@ -493,7 +444,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
 });
 
 test('a file that is not what its tool allows is refused, by its own schema and by the file with all schemas', () => {
-  const together = new Ajv2020({ allErrors: true, strictTypes: true }).compile(json(ALL));
+  const together = new Ajv2020({ allErrors: true, strictTypes: true }).compile(JSON.parse(allSchemas()));
   const files = exampleFiles();
   const first = (name: string, having: (file: Json) => boolean = () => true): Json => {
     const found = files.find(file => file.tool === toolNamed(name) && having(file.shared as Json));
@@ -566,9 +517,8 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       'group',
       file => (file.link = { repository: 'https://example.org/a.git' }),
     ],
-    ['a solution that takes a pipeline', 'solution', file => (file.accepts = ['adp/data-pipeline'])],
-    ['a group that takes an area', 'group', file => (file.accepts = ['adp/structure-area'])],
-    ['a tool nobody knows among what is taken', 'group', file => (file.accepts = ['adp/data-shelf'])],
+    ['something that is no tool among what is taken', 'group', file => (file.accepts = ['Data shelf'])],
+    ['a tool with its version among what is taken', 'group', file => (file.accepts = ['adp/data-pipeline@0.0.1'])],
     ['elements in a pipeline', 'pipeline', file => (file.children = [{ id, folder: 'a' }])],
     ['places in a pipeline', 'pipeline', file => (file.canvas = [{ place: id, x: 0, y: 0 }])],
     ['an arrow in a pipeline', 'pipeline', file => (file.canvas = [{ from: id, to: id }])],
@@ -716,30 +666,34 @@ test('what is written for a folder on disk is what the schema of its kind allows
   );
 });
 
-test('the relations name the tool of their folder, and a relation is said once: by what is placed', () => {
-  const check = checkOf(RELATIONS);
-  for (const [tool, own] of relations) {
-    assert.ok(check(own), `${tool}: ${said(check)}`);
-    assert.equal(own.tool, tool);
+test("what is placed in what is the system's rules among the system tools, and otherwise what a level accepts", () => {
+  const [solution, area, group, file, link] = ['solution', 'area', 'group', 'file', 'link'].map(toolNamed);
+  const holdsFiles = SAID.filter(kind => (kind as ToolKind).holdsFiles).map(kind => `adp/${kind.called}`);
+  const holdsGroups = SAID.filter(kind => (kind as ToolKind).holdsGroups).map(kind => `adp/${kind.called}`);
+  assert.equal(holdsFiles.length, 17);
+  assert.equal(holdsGroups.length, 7);
+  for (const parent of TOOLS) {
+    assert.equal(placedIn(parent, solution), false, `a solution in ${parent}`);
+    assert.equal(placedIn(parent, area), parent === solution, `an area in ${parent}`);
+    const structural = [solution, area, group].includes(parent);
+    assert.equal(
+      placedIn(parent, file),
+      structural || parent === file || holdsFiles.includes(parent),
+      `a file in ${parent}`,
+    );
+    for (const one of [group, link])
+      assert.equal(placedIn(parent, one, []), structural || holdsGroups.includes(parent), `${one} in ${parent}`);
   }
-  /* what is written from them (tools.mjs) and asked when an element is added or moved says the same, both ways */
-  for (const parent of TOOLS)
-    for (const child of TOOLS) {
-      const allowed = lets(relations.get(child)!.parents, parent);
-      assert.equal(PARENTS[child].includes(parent), allowed, `${child} in ${parent}, as its parents are written`);
-      assert.equal(CHILDREN[parent].includes(child), allowed, `${child} in ${parent}, as its children are written`);
-      assert.equal(placedIn(parent + '@0.0.1', child), allowed, `${child} in ${parent}, as it is asked`);
-    }
-  /* a tool that is not of the catalogue is held to nothing */
-  assert.ok(placedIn('other/thing', FILE) && placedIn(FILE, 'other/thing'));
-  /* a side that could not say one thing less is not there to be read: nothing is all but nothing; and the side of
-     what is placed in a tool is not said a second time */
-  assert.ok(!check({ tool: FILE, parents: { allowed: [], disallowed: [] } }), 'a side with both lists is allowed');
-  assert.ok(!check({ tool: FILE, parents: {} }), 'a side with no list is allowed');
-  assert.ok(!check({ tool: FILE, parents: { allowed: [] }, children: { allowed: [] } }), 'children are allowed');
+  /* what is no system tool goes where the level accepts it, whatever its kind */
+  const page = toolNamed('page');
+  assert.ok(placedIn(group + '@0.0.1', page, [page + '@0.0.1']));
+  assert.ok(!placedIn(group, page, [toolNamed('theme')]));
+  assert.ok(placedIn(toolNamed('webapp'), page, [page]));
+  /* and where nothing is said of what a level accepts, the system's rules alone hold */
+  assert.ok(placedIn('other/thing', page) && placedIn(file, 'other/thing'));
 });
 
-test('the relations allow what the catalogue, the example and the recipes of the wizard put in one another', async () => {
+test("the system's rules allow what the catalogue, the example and the recipes of the wizard put in one another", async () => {
   const pairs = new Map<string, string>();
   const pair = (parent: string, child: string, from: string): void => {
     pairs.set(toolNamed(parent) + ' > ' + toolNamed(child), from);
@@ -775,28 +729,28 @@ test('the relations allow what the catalogue, the example and the recipes of the
   assert.ok(pairs.size > 80, 'fewer pairs were found than there are');
   for (const [key, from] of pairs) {
     const [parent, child] = key.split(' > ');
-    assert.ok(placedIn(parent, child), `${key} is not allowed, and ${from} has it`);
+    assert.ok(placedIn(parent, child), `${key} is against the system's rules, and ${from} has it`);
   }
 });
 
-test('what the settings of a level may say it takes is what its relations allow as elements', () => {
+test('what the settings of a level may say it accepts is any tool, by its type', () => {
   for (const kind of KINDS) {
     const tool = toolOf(kind);
     const schema = settings.get(tool)!;
-    const elements = TOOLS.filter(one => one !== FILE && placedIn(tool, one));
-    const items = schema.properties.accepts?.items;
-    if (!items) {
-      /* it holds no elements: at most the files of its folder */
-      assert.deepEqual(elements, [], `${tool} allows elements its settings cannot name`);
-      continue;
-    }
-    const taken = TOOLS.filter(one => (items.enum ? items.enum.includes(one) : !items.not.enum.includes(one)));
-    assert.deepEqual(taken, elements, `${tool}: its settings and its relations name other elements`);
-    /* and its settings refuse an element it does not allow, where there is one */
-    const other = TOOLS.find(one => !taken.includes(one));
+    if (!schema.properties.accepts) continue;
+    assert.deepEqual(
+      schema.properties.accepts.items,
+      { $ref: '../tools-settings-common-schema.json#/$defs/tool' },
+      tool,
+    );
     const check = settingsOf(tool);
-    const file = { id: '0'.repeat(25), name: 'One', kind: kind.type, accepts: [...taken] };
+    const file = {
+      id: '0'.repeat(25),
+      name: 'One',
+      kind: kind.type,
+      accepts: [...TOOLS, 'other/tool-of-another-build'],
+    };
     assert.ok(check(file), `${tool}: ${said(check)}`);
-    if (other) assert.ok(!check({ ...file, accepts: [other] }), `${tool} may say it takes ${other}`);
+    assert.ok(!check({ ...file, accepts: ['Not a tool'] }), `${tool} may say it accepts what is no tool`);
   }
 });

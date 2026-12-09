@@ -23,16 +23,7 @@
       "description": "A group takes what the level it is in takes. It never takes a solution, an area, an entity type or a view or a query of a knowledge graph, and a file is in its folder without being taken.",
       "type": "array",
       "items": {
-        "not": {
-          "enum": [
-            "adp/structure-solution",
-            "adp/structure-area",
-            "adp/data-entity",
-            "adp/data-graph-view",
-            "adp/data-graph-query",
-            "adp/structure-file"
-          ]
-        }
+        "$ref": "../tools-settings-common-schema.json#/$defs/tool"
       }
     },
     "link": {
