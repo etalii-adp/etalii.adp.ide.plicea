@@ -88,7 +88,7 @@ await test('Features shows each feature at its stage', async page => {
 await test('a feature reads its spec, and its Tasks tab lists the tasks by phase', async page => {
   await opened(page);
   await feature(page, 'specs/002-tariff-classes');
-  await page.locator('#doc .sk-reading .sk-h').first().waitFor();
+  await page.locator('#doc .sk-reading .mdv-h').first().waitFor();
   await tab(page, 'Tasks');
   await page.locator('#doc .sk-task').first().waitFor();
   assert((await page.locator('#doc .sk-task').count()) === 7, 'seven tasks');
@@ -136,7 +136,7 @@ await test('a task is ticked in the showcase as on a computer, and Mark done is 
 await test('the Constitution reads', async page => {
   await opened(page);
   await view(page, 'constitution');
-  await page.locator('#doc .sk-reading .sk-h').first().waitFor();
+  await page.locator('#doc .sk-reading .mdv-h').first().waitFor();
 });
 
 await site.close?.();
