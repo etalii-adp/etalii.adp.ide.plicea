@@ -30,6 +30,9 @@ import { format } from 'prettier';
 const SETS = [
   { at: 'src/tools/adp', of: ['src/tools/adp', 'src/tools/github'], called: 'ADP', offers: true },
   { at: 'src/tools/admin', of: ['src/tools/admin'], called: 'the administration portal' },
+  /* the tools other tools are made of, which every portal is given and none can place in the hierarchy (etalii.adp
+     spec 113): git storage and collaboration */
+  { at: 'src/tools/base', of: ['src/tools/base'], called: 'the base' },
   /* the tools of the tests (test/support/tools/README.md), which no entry point of Plicea gives */
   { at: 'test/support/tools', of: ['test/support/tools'], called: 'the tests' },
 ];
@@ -105,7 +108,8 @@ const SAID = [
 ${list(all.map(one => one.id))}
 ] as const satisfies readonly ToolShared[];
 
-export const TOOLS = [...SAID].sort((one, other) => one.at - other.at);
+const at = (tool: ToolShared): number => tool.at ?? 0;
+export const TOOLS = [...SAID].sort((one, other) => at(one) - at(other));
 /* the same, as what any tool says, for what asks of a field that some tools have */
 export const STATEMENTS: readonly ToolShared[] = TOOLS;
 `,
@@ -113,9 +117,11 @@ export const STATEMENTS: readonly ToolShared[] = TOOLS;
   both(
     'tools-kinds.ts',
     `/* Every tool of ${set.called} as the catalogue has it, in the order of the catalogue (the at of each tool.ts). */
-import { TOOLS } from './tools-statements';
+import type { ToolKind } from '../kind';
+import { ${set.offers ? 'TOOLS, ' : ''}STATEMENTS } from './tools-statements';
 
-export const KINDS = TOOLS.map(tool => tool.kind);
+/* a tool without a kind cannot be placed, and is no kind of the catalogue (etalii.adp spec 113, FR-007) */
+export const KINDS: readonly ToolKind[] = STATEMENTS.flatMap(tool => (tool.kind ? [tool.kind] : []));
 ${set.offers ? OFFERED : ''}`,
   );
   both(
@@ -136,7 +142,7 @@ export const WIZARD: readonly WizardPart[] = STATEMENTS.flatMap(tool => (tool.wi
 import { STATEMENTS } from './tools-statements';
 
 export const STARTERS: Record<string, (name: string) => unknown> = Object.fromEntries(
-  STATEMENTS.flatMap(tool => (tool.starter ? [[tool.kind.name, tool.starter] as const] : [])),
+  STATEMENTS.flatMap(tool => (tool.starter && tool.kind ? [[tool.kind.name, tool.starter] as const] : [])),
 );
 `,
   );
@@ -151,17 +157,19 @@ import { STATEMENTS } from './tools-statements';
 const typeOf = (called: string): string => \`adp/\${called}\`;
 
 export const FORMS: Readonly<Record<string, DiskForm<unknown>>> = Object.fromEntries(
-  STATEMENTS.flatMap(tool => (tool.form ? [[typeOf(tool.kind.called), tool.form as DiskForm<unknown>] as const] : [])),
+  STATEMENTS.flatMap(tool =>
+    tool.form && tool.kind ? [[typeOf(tool.kind.called), tool.form as DiskForm<unknown>] as const] : [],
+  ),
 );
 
 /* what a file that names no kind of these is read as, where a tool reads it (its tool.ts says unnamed) */
-const UNNAMED_BY = STATEMENTS.filter(tool => tool.unnamed);
-if (UNNAMED_BY.length > 1) throw new Error(\`\${UNNAMED_BY.map(tool => tool.kind.called).join(' and ')} both read unnamed files\`);
-export const UNNAMED: string | undefined = UNNAMED_BY[0] && typeOf(UNNAMED_BY[0].kind.called);
+const UNNAMED_BY = STATEMENTS.flatMap(tool => (tool.unnamed && tool.kind ? [tool.kind] : []));
+if (UNNAMED_BY.length > 1) throw new Error(\`\${UNNAMED_BY.map(kind => kind.called).join(' and ')} both read unnamed files\`);
+export const UNNAMED: string | undefined = UNNAMED_BY[0] && typeOf(UNNAMED_BY[0].called);
 
 export const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = Object.fromEntries(
   STATEMENTS.flatMap(tool =>
-    tool.folder ? [[typeOf(tool.kind.called), tool.folder as FolderForm<unknown>] as const] : [],
+    tool.folder && tool.kind ? [[typeOf(tool.kind.called), tool.folder as FolderForm<unknown>] as const] : [],
   ),
 );
 `,
@@ -367,7 +375,17 @@ function placed(set, files) {
 export async function writeGatherers({ root = '.', check = false } = {}) {
   const options = JSON.parse(readFileSync(join(root, '.prettierrc.json'), 'utf8'));
   const differ = [];
-  const written = Object.assign({}, ...SETS.map(set => placed(set, gatherers(set, tools(root, set)))));
+  const found = SETS.map(set => tools(root, set));
+  /* a tool is named by its folder in every set (a needs names it so, etalii.adp spec 113, research R3), so no two sets
+     have a tool of the same name */
+  const where = new Map();
+  for (const [at, all] of found.entries())
+    for (const one of all) {
+      if (where.has(one.folder) && where.get(one.folder) !== SETS[at].at)
+        throw new Error(`${where.get(one.folder)} and ${one.of} both have a tool ${one.folder}`);
+      where.set(one.folder, SETS[at].at);
+    }
+  const written = Object.assign({}, ...SETS.map((set, at) => placed(set, gatherers(set, found[at]))));
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);

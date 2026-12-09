@@ -39,6 +39,8 @@ export interface ToolSet extends SharedTools {
 export interface GivenTools {
   readonly user: ToolSet;
   readonly admin?: ToolSet;
+  /* the tools other tools are made of, given to every portal (etalii.adp spec 113, research R1): they have no kinds */
+  readonly base?: ToolSet;
   readonly readers?: Readonly<Record<string, FolderReader<unknown>>>;
 }
 
@@ -46,6 +48,7 @@ export interface GivenTools {
 export interface GivenToPages {
   readonly user: SharedTools;
   readonly admin?: SharedTools;
+  readonly base?: SharedTools;
 }
 
 let given: GivenTools | GivenToPages | undefined;
@@ -68,13 +71,21 @@ const sets = (): GivenTools => {
 };
 /* what the pages read of the set of the user portal, and of every set given, where the entry point is a page or not */
 export const userShared = (): SharedTools => shared().user;
-export const allShared = (): readonly SharedTools[] => [shared().user, ...(shared().admin ? [shared().admin!] : [])];
+export const allShared = (): readonly SharedTools[] => {
+  const { user, admin, base } = shared();
+  return [user, ...(admin ? [admin] : []), ...(base ? [base] : [])];
+};
 /* the set of the user portal */
 export const userTools = (): ToolSet => sets().user;
 /* the set of the administration portal; none where the entry point serves no administration portal */
 export const adminTools = (): ToolSet | undefined => sets().admin;
 /* every set that was given */
-export const allTools = (): readonly ToolSet[] => [sets().user, ...(sets().admin ? [sets().admin!] : [])];
+export const allTools = (): readonly ToolSet[] => {
+  const { user, admin, base } = sets();
+  return [user, ...(admin ? [admin] : []), ...(base ? [base] : [])];
+};
+/* the set of the tools other tools are made of; an empty one where the entry point was given none */
+export const baseTools = (): ToolSet | undefined => sets().base;
 export const readersGiven = (): Readonly<Record<string, FolderReader<unknown>>> => sets().readers ?? {};
 
 /* one set of several, as one catalogue: a kind in two of them is a mistake */

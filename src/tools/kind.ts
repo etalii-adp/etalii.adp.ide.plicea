@@ -159,9 +159,15 @@ export interface WizardPart {
    types of its document.ts, and what keeps it from reading a document is its client/reads.ts, which both
    sides read and which neither statement imports, so that neither side takes in what the other alone reads. */
 export interface ToolShared {
-  readonly kind: ToolKind;
-  /* where it stands in the catalogue, among the kinds of its set */
-  readonly at: number;
+  /* the kind of item it is; a tool without one cannot be placed in the hierarchy (etalii.adp spec 113, FR-007): it
+     offers code to other tools, the page or the service, and the catalogue, the wizard, the Toolbox, New, Accepted
+     Tools and the starters never see it */
+  readonly kind?: ToolKind;
+  /* where it stands in the catalogue, among the kinds of its set; a tool without a kind stands nowhere */
+  readonly at?: number;
+  /* true where a tool without a kind is part of the system (src/tools/system.ts) and cannot be taken away; a tool with
+     a kind says so on its kind */
+  readonly system?: true;
   /* where it stands among the tools a team thinks with, where the New Project wizard offers it */
   readonly offered?: number;
   /* the tools of its set it is made of, and the libraries of its set it uses (src/tools/<set>/_lib/<name>/): it is

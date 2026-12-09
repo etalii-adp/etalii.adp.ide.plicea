@@ -660,12 +660,11 @@ export async function toolNames(root = '.') {
     for (const tool of await readdir(posix.join(root, tools, set.name), { withFileTypes: true })) {
       if (!tool.isDirectory() || tool.name === 'client' || tool.name === 'service' || tool.name.startsWith('_'))
         continue;
-      let text;
-      try {
-        text = await readFile(posix.join(root, tools, set.name, tool.name, 'disk/kind.ts'), 'utf8');
-      } catch {
-        continue;
-      }
+      /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
+         whether it is a system tool */
+      const own = file => readFile(posix.join(root, tools, set.name, tool.name, file), 'utf8').catch(() => undefined);
+      const text = (await own('disk/kind.ts')) ?? (await own('tool.ts'));
+      if (text === undefined) continue;
       if (/^\s*system: true,/m.test(text)) continue;
       const name = text.match(/^\s*name: '([^']+)'/m)?.[1];
       const opens = text.match(/^\s*tool: '([^']+)'/m)?.[1];

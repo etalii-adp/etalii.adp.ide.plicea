@@ -4,5 +4,6 @@
 import { provideTools } from '../../../tools/set';
 import { SET as ADP } from '../../../tools/adp/service/tools-set';
 import { SET as ADMIN } from '../../../tools/admin/service/tools-set';
+import { SET as BASE } from '../../../tools/base/service/tools-set';
 
-provideTools({ user: ADP, admin: ADMIN });
+provideTools({ user: ADP, admin: ADMIN, base: BASE });

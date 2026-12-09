@@ -4,8 +4,9 @@
 import { provideTools, merged } from '../../src/tools/set';
 import { SET as ADP } from '../../src/tools/adp/service/tools-set';
 import { SET as ADMIN } from '../../src/tools/admin/service/tools-set';
+import { SET as BASE } from '../../src/tools/base/service/tools-set';
 import { READERS } from '../../src/tools/adp/tools-html';
 import { SET as TESTS } from './tools/service/tools-set';
 import { READERS as TEST_READERS } from './tools/tools-html';
 
-provideTools({ user: merged(ADP, TESTS), admin: ADMIN, readers: { ...READERS, ...TEST_READERS } });
+provideTools({ user: merged(ADP, TESTS), admin: ADMIN, base: BASE, readers: { ...READERS, ...TEST_READERS } });
