@@ -5,11 +5,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { KINDS } from '../../src/tools/adp/tools-kinds';
-import { READS } from '../../src/tools/adp/tools-reads';
-import { STARTERS } from '../../src/tools/adp/tools-starters';
-import { SETTINGS_FILE } from '../../src/storage/rules';
-import type { ToolKind } from '../../src/tools/kind';
+import { KINDS } from '../../src/core/tools/adp/tools-kinds';
+import { READS } from '../../src/core/tools/adp/tools-reads';
+import { STARTERS } from '../../src/core/tools/adp/tools-starters';
+import { SETTINGS_FILE } from '../../src/core/storage/rules';
+import type { ToolKind } from '../../src/core/tools/kind';
 
 /* The kinds whose tool reads real files that are JSON, and is not the text editor nor reads its file's text as it is. A document that is an .adp of its
    own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these; nor is a

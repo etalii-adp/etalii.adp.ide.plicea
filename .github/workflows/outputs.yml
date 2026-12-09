@@ -1,9 +1,9 @@
 # The two downloads of Plicea, besides the pages that plicea.net publishes (the publish job of build.yml):
 # - hostable: the program of a real workspace as one file with the pages inside it, its README and a Dockerfile, as a
-#   .zip and a .tar.gz (hosting/), started from its own folder and in a container before it is kept;
-# - desktop: that program in a window of its own, an Electron app (desktop/) with an installer for Windows (NSIS), a disk
+#   .zip and a .tar.gz (src/container/), started from its own folder and in a container before it is kept;
+# - desktop: that program in a window of its own, an Electron app (src/desktop/) with an installer for Windows (NSIS), a disk
 #   image for macOS (Apple silicon and Intel) and an AppImage and a .tar.gz for Linux, each started once before it is kept;
-# - service: that program as one executable for Windows, with Node.js inside it (hosting/service-exe.mjs), which winget
+# - service: that program as one executable for Windows, with Node.js inside it (src/container/service-exe.mjs), which winget
 #   installs as the command plicea-service (winget.yml), started once before it is kept.
 # Build runs it on every pull request and every change to develop, where the downloads are artifacts of the run;
 # Release runs it on a vX.Y.Z tag and attaches them to the GitHub release of that tag.
@@ -28,7 +28,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      # a tag vX.Y.Z is version X.Y.Z; anything else is the version of desktop/package.json with the run's number
+      # a tag vX.Y.Z is version X.Y.Z; anything else is the version of src/desktop/package.json with the run's number
       - id: version
         run: |
           if [[ "$GITHUB_REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      # the version the build writes into the pages and the program (build.mjs, src/service/version.ts)
+      # the version the build writes into the pages and the program (build.mjs, src/core/service/version.ts)
       PLICEA_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
@@ -55,7 +55,7 @@ jobs:
       - name: Build the pages and the program
         run: npm run build
       - name: Put the download together
-        run: node hosting/package.mjs "$VERSION"
+        run: node src/container/package.mjs "$VERSION"
       - name: Start the program of the download from its own folder
         run: node test/hosting/smoke.mjs "out/plicea-$VERSION"
       - name: Start it in a container, as its README says
@@ -105,7 +105,7 @@ jobs:
       - name: Build the pages and the program
         run: npm run build
       - name: Make the program one executable
-        run: node hosting/service-exe.mjs "$VERSION"
+        run: node src/container/service-exe.mjs "$VERSION"
       - name: Start the executable once
         run: node test/hosting/smoke.mjs --exe "out/plicea-service-$VERSION-win-x64.exe" "$VERSION"
       # the manifests winget.yml submits for a release, written for this executable and checked by winget where the
@@ -137,29 +137,29 @@ jobs:
         os: ${{ fromJSON(inputs.macos && '["windows", "macos", "linux"]' || '["windows", "linux"]') }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      # the version the build writes into the pages and the program (build.mjs, src/service/version.ts)
+      # the version the build writes into the pages and the program (build.mjs, src/core/service/version.ts)
       PLICEA_VERSION: ${{ needs.version.outputs.version }}
-      # no certificate is used: Windows and macOS ask once before they start it (desktop/README.md)
+      # no certificate is used: Windows and macOS ask once before they start it (src/desktop/README.md)
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     defaults:
       run:
         shell: bash
     steps:
       # the app each system starts, and the files kept of it; latest.yml, latest-linux.yml and the blockmap are what the
-      # installed app updates itself from (desktop/updates.cjs)
+      # installed app updates itself from (src/desktop/updates.cjs)
       - name: Name the app and its files on ${{ matrix.os }}
         id: files
         run: |
           case "${{ matrix.os }}" in
             windows)
-              echo "app=desktop/out/win-unpacked/Plicea.exe" >> "$GITHUB_OUTPUT"
-              printf 'files<<END\ndesktop/out/Plicea-*.exe\ndesktop/out/Plicea-*.exe.blockmap\ndesktop/out/latest.yml\nEND\n' >> "$GITHUB_OUTPUT" ;;
+              echo "app=src/desktop/out/win-unpacked/Plicea.exe" >> "$GITHUB_OUTPUT"
+              printf 'files<<END\nsrc/desktop/out/Plicea-*.exe\nsrc/desktop/out/Plicea-*.exe.blockmap\nsrc/desktop/out/latest.yml\nEND\n' >> "$GITHUB_OUTPUT" ;;
             macos)
-              echo "app=desktop/out/mac-arm64/Plicea.app/Contents/MacOS/Plicea" >> "$GITHUB_OUTPUT"
-              printf 'files<<END\ndesktop/out/Plicea-*.dmg\nEND\n' >> "$GITHUB_OUTPUT" ;;
+              echo "app=src/desktop/out/mac-arm64/Plicea.app/Contents/MacOS/Plicea" >> "$GITHUB_OUTPUT"
+              printf 'files<<END\nsrc/desktop/out/Plicea-*.dmg\nEND\n' >> "$GITHUB_OUTPUT" ;;
             linux)
-              echo "app=desktop/out/linux-unpacked/plicea" >> "$GITHUB_OUTPUT"
-              printf 'files<<END\ndesktop/out/Plicea-*.AppImage\ndesktop/out/latest-linux.yml\ndesktop/out/Plicea-*.tar.gz\nEND\n' >> "$GITHUB_OUTPUT" ;;
+              echo "app=src/desktop/out/linux-unpacked/plicea" >> "$GITHUB_OUTPUT"
+              printf 'files<<END\nsrc/desktop/out/Plicea-*.AppImage\nsrc/desktop/out/latest-linux.yml\nsrc/desktop/out/Plicea-*.tar.gz\nEND\n' >> "$GITHUB_OUTPUT" ;;
           esac
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -169,7 +169,7 @@ jobs:
       - name: Build the pages and the program
         run: npm run build
       - name: Build the app and its installer
-        working-directory: desktop
+        working-directory: src/desktop
         run: |
           npm ci
           npm version "$VERSION" --no-git-tag-version --allow-same-version
@@ -187,7 +187,7 @@ jobs:
         if: matrix.os == 'windows'
         shell: pwsh
         run: |
-          $folder = node winget.mjs desktop $env:VERSION (Get-Item desktop/out/Plicea-*.exe).FullName "$env:RUNNER_TEMP/winget"
+          $folder = node winget.mjs desktop $env:VERSION (Get-Item src/desktop/out/Plicea-*.exe).FullName "$env:RUNNER_TEMP/winget"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (Get-Command winget -ErrorAction SilentlyContinue) {
             winget validate --manifest $folder

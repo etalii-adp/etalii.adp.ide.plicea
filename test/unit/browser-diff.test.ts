@@ -1,5 +1,5 @@
 /* The difference of two texts as `git diff` prints it (etalii.adp spec 105, T011): for each pair, the hunks of
-   src/git/diff/patch.ts are the hunks git prints, and git applies them to the first text to make the second. */
+   src/core/git/diff/patch.ts are the hunks git prints, and git applies them to the first text to make the second. */
 // tag: real git
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { hunks, linesOf, steps } from '../../src/git/diff/patch';
+import { hunks, linesOf, steps } from '../../src/core/git/diff/patch';
 
 const folder = mkdtempSync(join(tmpdir(), 'browser-diff-'));
 after(() => rmSync(folder, { recursive: true, force: true }));

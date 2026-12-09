@@ -1,5 +1,5 @@
 /* A test folder note, as the catalogue of the tests has it: a document that is the files of a folder. */
-import type { ToolKind } from '../../../../../src/tools/kind';
+import type { ToolKind } from '../../../../../src/core/tools/kind';
 
 export const kind = {
   name: 'testfoldernote',

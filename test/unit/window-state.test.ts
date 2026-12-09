@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import './no-page';
-import { arrived, part, waitsHere } from '../../src/client/common/ide/parts';
+import { arrived, part, waitsHere } from '../../src/core/client/common/ide/parts';
 import {
   changes,
   fillState,
@@ -13,8 +13,8 @@ import {
   unbindState,
   update,
   type State,
-} from '../../src/client/common/ide/state';
-import type { Item } from '../../src/client/common/ide/types';
+} from '../../src/core/client/common/ide/state';
+import type { Item } from '../../src/core/client/common/ide/types';
 
 const stops: (() => void)[] = [];
 afterEach(() => {

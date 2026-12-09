@@ -5,12 +5,12 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../src/client/common/collaborate/presence';
-import { Hostings, trailOf, type Page } from '../../src/client/common/collaborate/session';
-import type { Item } from '../../src/client/common/ide/types';
-import { GuestCollaboration } from '../../src/storage/collaborate/guest';
-import { linkOf } from '../../src/storage/collaborate/link';
-import type { Participant } from '../../src/storage/collaborate/protocol';
+import { collaborateOf } from '../../src/core/client/common/collaborate/presence';
+import { Hostings, trailOf, type Page } from '../../src/core/client/common/collaborate/session';
+import type { Item } from '../../src/core/client/common/ide/types';
+import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
+import { linkOf } from '../../src/core/storage/collaborate/link';
+import type { Participant } from '../../src/core/storage/collaborate/protocol';
 import { lineOfNote, noteOfLine } from '../support/tools/test-note/disk/tools-disk';
 import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
 import { Room, settle } from './collaborate-wires';

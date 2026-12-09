@@ -7,9 +7,9 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Admin, CheckedOutKind, SizeState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
-import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Admin, CheckedOutKind, SizeState } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
+import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { portal, refused } from './admin-portal';
 import { gitIn, write } from './on-disk';
 

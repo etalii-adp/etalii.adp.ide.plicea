@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { readdir, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { gitStarts } from '../../src/git/program/run';
-import { Links, NotFollowed, type Followed, type Place } from '../../src/service/workspace/links';
+import { gitStarts } from '../../src/core/git/program/run';
+import { Links, NotFollowed, type Followed, type Place } from '../../src/core/service/workspace/links';
 import { commit, gitIn, tempFolder, write } from './on-disk';
 
 const WIDGET = 'id: widg0000\nname: "Widget"\nkind: adp/structure-group@0.0.1\n';

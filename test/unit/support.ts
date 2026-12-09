@@ -1,7 +1,7 @@
 /* What more than one file of unit tests uses: an open project, an item by its name, a refusal caught, and a wait. */
-import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';
-import type { Backend } from '../../src/storage/backend';
-import { Solution, type SolutionSnapshot } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { Refused, Storage, type Item, type ProjectStorage } from '../../src/core/storage';
+import type { Backend } from '../../src/core/storage/backend';
+import { Solution, type SolutionSnapshot } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 
 /* A project that is open with every level of its hierarchy held open, as in a window where every row of the Explorer
    is open, for a test that names items wherever they are. What a page is told of a level it does not hold open is

@@ -1,9 +1,9 @@
 /* What runs a step of making the pages and the program: the build, which writes what is generated first (build.mjs),
-   and the one action that starts a real workspace (src/service/workspace/run.mjs). */
+   and the one action that starts a real workspace (src/core/service/workspace/run.mjs). */
 import { spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { stale } from './src/service/workspace/fresh.mjs';
+import { stale } from './src/core/service/workspace/fresh.mjs';
 
 /* What runs the steps of making the program in a folder, each stopping this process with the words and the code of a
    step that fails. Node is started by its full path and never through a command shell: on Windows that path has a

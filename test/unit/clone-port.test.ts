@@ -4,13 +4,13 @@
    worker closes is made again; and one the worker cannot serve says why. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { Refused } from '../../src/storage';
-import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/service/backends/worker/port-socket';
-import { Wire } from '../../src/service/backends/common/wire/client';
-import { attach } from '../../src/service/workspace/service';
-import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { Refused } from '../../src/core/storage';
+import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/core/service/backends/worker/port-socket';
+import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { attach } from '../../src/core/service/workspace/service';
+import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { PERSON } from './example-server';
 import { exampleServer, hierarchy, wait } from './support';
 
@@ -30,7 +30,7 @@ test('calls, refusals and changes cross a port, and the page’s side opens with
     'clone',
     () => {
       const { port1, port2 } = new MessageChannel();
-      /* the worker's side, as src/client/worker/main.ts makes it */
+      /* the worker's side, as src/core/client/worker/main.ts makes it */
       attach(workspace, portSocket(port2, { opened: true }));
       sayOpen(port2, token);
       const near = portSocket(port1);

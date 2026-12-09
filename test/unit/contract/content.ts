@@ -3,9 +3,9 @@
    document is named with what it was read as; all of them are written or none is, and one Undo takes all of them back. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Refused } from '../../../src/storage/backend';
-import { Content, type Document } from '../../../src/storage/gen/adp/storage/v1/content_pb';
-import { History } from '../../../src/storage/gen/adp/storage/v1/history_pb';
+import { Refused } from '../../../src/core/storage/backend';
+import { Content, type Document } from '../../../src/core/storage/gen/adp/storage/v1/content_pb';
+import { History } from '../../../src/core/storage/gen/adp/storage/v1/history_pb';
 import type { Subject } from './solution';
 
 const refusal = async (run: Promise<unknown>): Promise<Refused> => {

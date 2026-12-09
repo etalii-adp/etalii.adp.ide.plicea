@@ -1,5 +1,5 @@
 /* Builds the pages into dist/: the script of each page from its TypeScript modules, each page in the frame every page
-   has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/client/ as it
+   has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/core/client/ as it
    is. It writes what is generated again before it builds, and builds nothing when a page reaches past the storage
    boundary (checks.mjs). */
 import { build } from 'esbuild';
@@ -13,8 +13,8 @@ import { framed, themed, workspacePage } from './frame.mjs';
 import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
 import { steps } from './steps.mjs';
 
-/* the pages: everything a browser loads is under src/client/; the storage and the service are built into them */
-const src = 'src/client';
+/* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
+const src = 'src/core/client';
 const out = 'dist';
 /* the script each page loads */
 const pages = [
@@ -42,11 +42,14 @@ const roots = {
 };
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
-/* the folders of the tool sets (src/tools/<set>/), with a folder for every tool, and where the pages load the style
+/* the folders of the tool sets (src/core/tools/<set>/), with a folder for every tool, and where the pages load the style
    sheet of each set from: those of ADP, and those of the administration portal */
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
    GitHub set (etalii.adp spec 112) */
-const toolSets = { 'tools/adp': ['src/tools/adp', 'src/tools/github'], 'admin/tools': ['src/tools/admin'] };
+const toolSets = {
+  'tools/adp': ['src/core/tools/adp', 'src/core/tools/github'],
+  'admin/tools': ['src/core/tools/admin'],
+};
 
 /* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
    and the example data (npm run generate). Neither is in the repository, so what an earlier state of the sources left
@@ -60,15 +63,15 @@ if (refused.length) {
 }
 
 await rm(out, { recursive: true, force: true });
-/* the storage (src/storage/), what is behind it (src/service/) and the tools (src/tools/, with the declarations whose
-   schemas and relations no page reads) are not under src/client/ and have nothing a page loads as a file: they are
+/* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/core/tools/, with the declarations whose
+   schemas and relations no page reads) are not under src/core/client/ and have nothing a page loads as a file: they are
    built into the scripts, and the style sheets of the tools are written as one below */
 await cp(src, out, {
   recursive: true,
   filter: file => !/\.tsx?$/.test(file) && file.replaceAll('\\', '/') !== `${src}/${frame}`,
 });
 const text = file => readFile(`${src}/${file}`, 'utf8');
-/* A page with what it includes: a line `<!-- include: file -->` is the text of that file under src/client/, so what two pages
+/* A page with what it includes: a line `<!-- include: file -->` is the text of that file under src/core/client/, so what two pages
    show alike is written once (the shell of the IDE page and the administration portal, spec 101). */
 const INCLUDE = /^<!-- include: (\S+) -->\r?\n/gm;
 const included = new Set();
@@ -142,14 +145,14 @@ if (publish && !published.PLICEA_COMMIT) {
   );
   process.exit(1);
 }
-/* The version (src/service/version.ts): what the workflow worked out from the tag (PLICEA_VERSION, outputs.yml), else
+/* The version (src/core/service/version.ts): what the workflow worked out from the tag (PLICEA_VERSION, outputs.yml), else
    what git describe says of the last tag, as 0.1.3-preview.2-4-g1a2b3c4 and -dirty where the working tree differs, else
    the desktop app's version as a build between releases */
 const described = git('describe', '--tags', '--match', 'v[0-9]*', '--dirty');
 const version =
   process.env.PLICEA_VERSION ||
   (described.status === 0 && described.stdout.trim().replace(/^v/, '')) ||
-  `${JSON.parse(await readFile('desktop/package.json', 'utf8')).version}-dev`;
+  `${JSON.parse(await readFile('src/desktop/package.json', 'utf8')).version}-dev`;
 console.log(`Plicea ${version}`);
 /* the day the pages are built from: the day of their commit, so that two builds of one commit say the same, else today */
 const day = git('log', '-1', '--format=%cs');
@@ -180,7 +183,7 @@ const result = await build({
 });
 
 /* The worker of the showcase on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
-   of Node answered by src/client/worker/shims/. A page starts it by its address and imports nothing of it. */
+   of Node answered by src/core/client/worker/shims/. A page starts it by its address and imports nothing of it. */
 const shims = `${src}/worker/shims`;
 const worker = await build({
   ...shared,
@@ -266,14 +269,14 @@ for (const file of Object.keys(imports)) {
 
 /* the start page stays light: nothing of the storage but what is kept in this browser, and the few lines on a text
    that a page and the storage share */
-const light = ['src/storage/local.ts', 'src/storage/text.ts'];
+const light = ['src/core/storage/local.ts', 'src/core/storage/text.ts'];
 const heavy = Object.keys(result.metafile.outputs[`${out}/splash/splash.js`].inputs)
   .concat(
     result.metafile.outputs[`${out}/splash/splash.js`].imports.flatMap(i =>
       Object.keys(result.metafile.outputs[i.path]?.inputs ?? {}),
     ),
   )
-  .filter(f => (f.startsWith('src/storage/') || f.startsWith('src/service/')) && !light.includes(f));
+  .filter(f => (f.startsWith('src/core/storage/') || f.startsWith('src/core/service/')) && !light.includes(f));
 if (heavy.length) {
   console.error('The start page loads the storage:\n  ' + heavy.join('\n  '));
   process.exit(1);
@@ -308,7 +311,7 @@ const pagesOf = pagesServed => ({
   },
 });
 const programBuild = {
-  entryPoints: ['src/service/workspace/adp-workspace.ts'],
+  entryPoints: ['src/core/service/workspace/adp-workspace.ts'],
   outfile: `${program}/adp-workspace.mjs`,
   bundle: true,
   platform: 'node',
@@ -383,7 +386,7 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }
 /* the program has the example archive inside it, for the examples its New Project wizard offers a copy of; it serves
-   it to nobody (src/service/workspace/adp-workspace.ts) */
+   it to nobody (src/core/service/workspace/adp-workspace.ts) */
 served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
 await build({ ...programBuild, plugins: [pagesOf(served)] });

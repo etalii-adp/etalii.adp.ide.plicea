@@ -1,8 +1,8 @@
-/* Starts the program of the download (hosting/package.mjs) from its own folder, where no node_modules is, and checks
+/* Starts the program of the download (src/container/package.mjs) from its own folder, where no node_modules is, and checks
    that it says where its set-up is and answers there. Its data and settings go to a folder of the test's own.
 
    node test/hosting/smoke.mjs <folder of the download>
-   node test/hosting/smoke.mjs --exe <executable> <version>   the service as one executable (hosting/service-exe.mjs) */
+   node test/hosting/smoke.mjs --exe <executable> <version>   the service as one executable (src/container/service-exe.mjs) */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -16,7 +16,7 @@ if (!folder || (exe && !process.argv[4])) {
 }
 /* what starts the program: node with the program of the download, or the executable on its own */
 const [command, ...before] = exe ? [resolve(folder)] : [process.execPath, resolve(folder, 'adp-workspace.mjs')];
-/* the program says the version of its download, which the build wrote into it from the tag (src/service/version.ts) */
+/* the program says the version of its download, which the build wrote into it from the tag (src/core/service/version.ts) */
 const version = exe ? process.argv[4] : (await readFile(resolve(folder, 'VERSION'), 'utf8')).trim();
 const said = spawnSync(command, [...before, '--version'], { encoding: 'utf8' });
 if (said.stdout.trim() !== `Plicea ${version}`) {

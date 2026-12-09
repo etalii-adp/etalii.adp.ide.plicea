@@ -3,15 +3,15 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
-import { Refused, Storage, Unreachable, type BackendState } from '../../src/storage';
-import { PROTOCOL, Wire, type WireOptions } from '../../src/service/backends/common/wire/client';
-import type { Socket } from '../../src/service/backends/common/wire/socket';
-import { noFaults, pair, type Faults } from '../../src/service/backends/loopback/pair';
-import type { Server as Answers } from '../../src/service/common/core';
-import { EnvelopeSchema, type Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { Refused, Storage, Unreachable, type BackendState } from '../../src/core/storage';
+import { PROTOCOL, Wire, type WireOptions } from '../../src/core/service/backends/common/wire/client';
+import type { Socket } from '../../src/core/service/backends/common/wire/socket';
+import { noFaults, pair, type Faults } from '../../src/core/service/backends/loopback/pair';
+import type { Server as Answers } from '../../src/core/service/common/core';
+import { EnvelopeSchema, type Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
+import { Git } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { connects } from './example-server';
 import { exampleServer, hierarchy, opened as whole, wait } from './support';
 

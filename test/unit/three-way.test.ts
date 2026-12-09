@@ -14,7 +14,7 @@ import {
   take,
   typed,
   waiting,
-} from '../../src/git/diff/three-way';
+} from '../../src/core/git/diff/three-way';
 
 const text = (...lines: string[]): string => lines.map(line => line + '\n').join('');
 const BASE = text('one', 'two', 'three', 'four', 'five', 'six');

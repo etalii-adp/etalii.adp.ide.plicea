@@ -1,9 +1,9 @@
 /* The stand-in of GitHub behind the relay's own code (etalii.adp spec 105, T007): every test that reaches git over
-   HTTP goes through relay/handler.ts, run in Node, as a page reaches GitHub through the deployed Worker. */
+   HTTP goes through src/collaboration-relay/handler.ts, run in Node, as a page reaches GitHub through the deployed Worker. */
 import './tools-given';
 import { createServer, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { relay, type Settings } from '../../relay/handler';
+import { relay, type Settings } from '../../src/collaboration-relay/handler';
 import { REPOSITORY_PATH, startGitStandIn, type GitStandIn } from '../support/git-stand-in.mjs';
 
 export const ORIGIN = 'http://localhost:4850';

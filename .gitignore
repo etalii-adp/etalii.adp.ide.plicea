@@ -2,14 +2,14 @@ node_modules/
 dist/
 # the program that serves a real workspace, written by the build
 dist-workspace/
-# written by the build from src/storage/contract
-src/storage/gen/
+# written by the build from src/core/storage/contract
+src/core/storage/gen/
 # written by the build from the YAML files of the example data
-src/service/example/gen/
+src/core/service/example/gen/
 # written by the build from the folders of the tools (tools.mjs)
-src/tools/*/tools-*.ts
-src/tools/*/client/tools-*.ts
-src/tools/*/service/tools-*.ts
+src/core/tools/*/tools-*.ts
+src/core/tools/*/client/tools-*.ts
+src/core/tools/*/service/tools-*.ts
 test/support/tools/tools-*.ts
 test/support/tools/client/tools-*.ts
 test/support/tools/service/tools-*.ts
@@ -26,8 +26,8 @@ examples/**/obj/
 .DS_Store
 Thumbs.db
 
-# the desktop app as electron-builder writes it, and the download to host as hosting/package.mjs writes it
-desktop/out/
+# the desktop app as electron-builder writes it, and the download to host as src/container/package.mjs writes it
+src/desktop/out/
 out/
 
 # what one person set for themselves in Plicea, and what a tool keeps to show a folder faster

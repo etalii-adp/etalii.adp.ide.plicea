@@ -4,13 +4,13 @@
    in the tests of each. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Backend } from '../../../src/storage/backend';
+import type { Backend } from '../../../src/core/storage/backend';
 import {
   Solution,
   type Children,
   type Item as Sent,
   type SolutionChanges,
-} from '../../../src/storage/gen/adp/storage/v1/solution_pb';
+} from '../../../src/core/storage/gen/adp/storage/v1/solution_pb';
 
 export interface Subject {
   /* a connection that has the project open */

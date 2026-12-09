@@ -4,10 +4,10 @@
    what the desktop app installs, and from what Plicea is built and tested with, so it is current with every build.
 
    - In Plicea: each package a page, the showcase's worker or the program has code of, as esbuild's metafiles say.
-   - In the desktop app: Electron and what the app installs beside it, as desktop/package-lock.json says. Those are
+   - In the desktop app: Electron and what the app installs beside it, as src/desktop/package-lock.json says. Those are
      not in node_modules/ when the pages are built, so their own files are taken from their packages on the npm
      registry (npm pack), once per version, into node_modules/.cache/plicea-open-source/.
-   - Used to build and test Plicea: the packages package.json and desktop/package.json name for that, but not their
+   - Used to build and test Plicea: the packages package.json and src/desktop/package.json name for that, but not their
      own dependencies. */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -158,8 +158,8 @@ export async function openSource(bundled, root = '.') {
   const cache = join(root, 'node_modules', '.cache', 'plicea-open-source');
   const inPlicea = once(await Promise.all(bundled.map(folder => packageIn(folder))));
   const read = file => readFile(join(root, file), 'utf8').then(JSON.parse);
-  const desktop = await read('desktop/package.json');
-  const lock = await read('desktop/package-lock.json');
+  const desktop = await read('src/desktop/package.json');
+  const lock = await read('src/desktop/package-lock.json');
   /* Electron is how the app is made, and the app carries it: it is the app's runtime, though npm counts it as a tool */
   const carried = ['electron'];
   const inApp = once(await Promise.all(shippedOfLock(lock, carried).map(one => fetched(cache, one))));

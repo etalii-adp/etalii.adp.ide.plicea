@@ -1,6 +1,6 @@
 # etalii.adp.ide.plicea
 
-Plicea, where every context unfolds: the host of ADP that gathers a solution's knowledge into one hierarchy that people and agents work in, and opens each part in the specialized tool made for it, so a whole solution is designed and developed as one hierarchy, as a showcase in the browser and as a program on a person's own computer (`src/service/workspace/`). Every ADP tool is a diagram, a designer or an editor; these words, and the specification and definition languages (DISL/DID, DESL/DED, EDSL/EDD), mean what [ADP terminology](https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md) says they mean, which is their single source.
+Plicea, where every context unfolds: the host of ADP that gathers a solution's knowledge into one hierarchy that people and agents work in, and opens each part in the specialized tool made for it, so a whole solution is designed and developed as one hierarchy, as a showcase in the browser and as a program on a person's own computer (`src/core/service/workspace/`). Every ADP tool is a diagram, a designer or an editor; these words, and the specification and definition languages (DISL/DID, DESL/DED, EDSL/EDD), mean what [ADP terminology](https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md) says they mean, which is their single source.
 
 It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026, and was moved here with its history by etalii.adp's spec `103-plicea-website`. `README.md` says how to start and how the code is written, and links the pages of `docs/` that describe each part (the IDE page, where things are, the storage, the program, the tools); `architecture.md` says how the parts fit.
 
@@ -14,7 +14,7 @@ Specs say *what* and *why*; plans say *how*. Do not put implementation choices i
 
 ## A clone of etalii.adp beside this one
 
-Two unit tests hold the code to documents of etalii.adp: `src/tools/adp/knowledge-designer/tests/table-query.test.ts` to the Knowledge designer's definition and `test/unit/collaborate-protocol.test.ts` to the contract of spec 102. They read them through `test/unit/etalii-adp.ts`, from a clone of etalii.adp beside this one (`../etalii.adp`, as `C:\git\adp` holds them) or from the folder `ETALII_ADP` names. The Build workflow checks etalii.adp's `develop` out beside this repository for them.
+Two unit tests hold the code to documents of etalii.adp: `src/core/tools/adp/knowledge-designer/tests/table-query.test.ts` to the Knowledge designer's definition and `test/unit/collaborate-protocol.test.ts` to the contract of spec 102. They read them through `test/unit/etalii-adp.ts`, from a clone of etalii.adp beside this one (`../etalii.adp`, as `C:\git\adp` holds them) or from the folder `ETALII_ADP` names. The Build workflow checks etalii.adp's `develop` out beside this repository for them.
 
 ## Checks
 

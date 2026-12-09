@@ -1,5 +1,5 @@
 /* How a test note is shared by a collaboration: its notes, each as the line its file holds it on. */
-import type { SharedForm } from '../../../../../../src/storage/collaborate/forms';
+import type { SharedForm } from '../../../../../../src/core/storage/collaborate/forms';
 import type { TestNote, TestNoteDocument } from '../../tools-document';
 import { lineOfNote, noteOfLine, readTestNote, writeTestNote } from '../../disk/tools-disk';
 

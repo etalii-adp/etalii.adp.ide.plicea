@@ -1,11 +1,11 @@
 /* The examples as projects on disk (examples/), for the tests that read them: the shared tests and those of the tools
-   whose documents the examples hold (src/tools/<set>/<tool>/tests/). */
+   whose documents the examples hold (src/core/tools/<set>/<tool>/tests/). */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
-import { catalogue } from '../../src/service/backends/common/catalogue';
-import { pictureType } from '../../src/storage';
-import { readProject, type Part } from '../../src/disk/project';
+import { catalogue } from '../../src/core/service/backends/common/catalogue';
+import { pictureType } from '../../src/core/storage';
+import { readProject, type Part } from '../../src/core/disk/project';
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
 

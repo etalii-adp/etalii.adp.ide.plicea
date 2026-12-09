@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-/** The path GitHub serves Plicea's repository at; relay/handler.ts passes on only this one. */
+/** The path GitHub serves Plicea's repository at; src/collaboration-relay/handler.ts passes on only this one. */
 export const REPOSITORY_PATH = '/etalii-adp/etalii.adp.ide.plicea.git';
 
 const git = (cwd, ...args) => {

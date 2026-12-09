@@ -3,12 +3,12 @@
    finds one item of the project, and every item's document is one its tool can read. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { FIRST_WINDOW } from '../../src/service/example/gen/window';
-import { parts } from '../../src/service/example/gen/parts';
-import { catalogue } from '../../src/service/backends/common/catalogue';
-import { KINDS } from '../../src/service/backends/common/catalogue/kinds';
-import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { FIRST_WINDOW } from '../../src/core/service/example/gen/window';
+import { parts } from '../../src/core/service/example/gen/parts';
+import { catalogue } from '../../src/core/service/backends/common/catalogue';
+import { KINDS } from '../../src/core/service/backends/common/catalogue/kinds';
+import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { exampleServer, hierarchy } from './support';
 
 const server = await exampleServer();

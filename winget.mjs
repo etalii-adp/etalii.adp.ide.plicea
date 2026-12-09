@@ -2,10 +2,10 @@
    of a package in microsoft/winget-pkgs, written from the version and the SHA-256 of what is installed. There are two
    products, each with a package for its releases and one for its previews (a version with a suffix, as
    0.1.3-preview.6), so `winget upgrade` takes a person who installed releases only to releases, as the app's own
-   updates do (desktop/releases.cjs):
-   - desktop: the app in a window of its own, from its Windows installer (desktop/, Plicea-<version>-win-x64.exe);
+   updates do (src/desktop/releases.cjs):
+   - desktop: the app in a window of its own, from its Windows installer (src/desktop/, Plicea-<version>-win-x64.exe);
    - service: the program of a workspace as one executable, started in a terminal or on a server
-     (hosting/service-exe.mjs, plicea-service-<version>-win-x64.exe), installed as the command plicea-service.
+     (src/container/service-exe.mjs, plicea-service-<version>-win-x64.exe), installed as the command plicea-service.
    .github/workflows/winget.yml writes and submits them for each release; it knows nothing of Electron, so a unit test
    reads it.
 
@@ -35,7 +35,7 @@ export const PRODUCTS = {
 const SCHEMA = '1.10.0';
 const REPOSITORY = 'https://github.com/etalii-adp/etalii.adp.ide.plicea';
 /* the key under which the desktop installer registers Plicea with Windows (Apps and features): electron-builder's UUID
-   v5 of the appId of desktop/package.json, net.plicea.desktop, in its own namespace (app-builder-lib, NsisTarget) */
+   v5 of the appId of src/desktop/package.json, net.plicea.desktop, in its own namespace (app-builder-lib, NsisTarget) */
 export const PRODUCT_CODE = 'bfb783c1-1426-5b77-894e-df91226df334';
 
 const isPreview = version => String(version).includes('-');
@@ -50,7 +50,7 @@ function header(type) {
 }
 
 /* how each product installs: the desktop installer asks whether to install for the person or for everyone
-   (nsis.perMachine false in desktop/package.json), silently it installs for the person and with /allusers for
+   (nsis.perMachine false in src/desktop/package.json), silently it installs for the person and with /allusers for
    everyone; the service is one executable that winget puts on the PATH as plicea-service */
 function installing(product, url, sha256) {
   if (product === 'service')

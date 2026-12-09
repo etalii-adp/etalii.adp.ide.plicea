@@ -1,4 +1,4 @@
-/* Every kind of the catalogue is a tool with a folder, src/tools/adp/<tool>/, whose disk/ folder says what the
+/* Every kind of the catalogue is a tool with a folder, src/core/tools/adp/<tool>/, whose disk/ folder says what the
    catalogue says of it, the schema of its settings, which are what an .adp file holds, what it can be placed in and
    hold, and where it has one what a new one starts with. What the service alone reads of it is in its service/
    folder. A tool the pages show has a client/ folder too, with its view, its styles and the language of its files,
@@ -11,25 +11,25 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { KINDS, OPTIONS, WORDS } from '../../src/service/backends/common/catalogue/kinds';
-import { RECIPES, AREAS } from '../../src/service/backends/common/catalogue/wizard';
-import { readSettings, writeSettings, type Settings } from '../../src/disk/settings';
-import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
-import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
-import { STARTERS } from '../../src/tools/adp/tools-starters';
-import type { ToolKind, ToolShared } from '../../src/tools/kind';
-import { TOOLS as ADP_TOOLS } from '../../src/tools/adp/tools-statements';
-import { TOOLS as ADMIN_TOOLS } from '../../src/tools/admin/tools-statements';
-import { SYSTEM_TYPES } from '../../src/tools/system';
-import { placedIn } from '../../src/tools/relations';
-import type { Item } from '../../src/storage';
+import { KINDS, OPTIONS, WORDS } from '../../src/core/service/backends/common/catalogue/kinds';
+import { RECIPES, AREAS } from '../../src/core/service/backends/common/catalogue/wizard';
+import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
+import { KINDS as SAID } from '../../src/core/tools/adp/tools-kinds';
+import { LANGUAGES } from '../../src/core/tools/adp/client/tools-languages';
+import { STARTERS } from '../../src/core/tools/adp/tools-starters';
+import type { ToolKind, ToolShared } from '../../src/core/tools/kind';
+import { TOOLS as ADP_TOOLS } from '../../src/core/tools/adp/tools-statements';
+import { TOOLS as ADMIN_TOOLS } from '../../src/core/tools/admin/tools-statements';
+import { SYSTEM_TYPES } from '../../src/core/tools/system';
+import { placedIn } from '../../src/core/tools/relations';
+import type { Item } from '../../src/core/storage';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
 
 /* the folder of the set, which has the folders of its tools */
-const BACK = 'src/tools/adp';
+const BACK = 'src/core/tools/adp';
 /* the sets of tools: the folders of tools beside adp's, whose gatherers are adp's (etalii.adp spec 112) */
-const SETS = [BACK, 'src/tools/github'];
+const SETS = [BACK, 'src/core/tools/github'];
 /* the folder of the set a tool's folder is in */
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? BACK;
 /* the folder of one tool */
@@ -96,7 +96,7 @@ const said = (check: ValidateFunction): string =>
    what it finds there, the list of what it works on and how Markdown is shown (tools-project, tools-tasks,
    tools-markdown) */
 const OWN = [
-  /* what the tool says of itself to the pages (src/tools/client/statement.ts) */
+  /* what the tool says of itself to the pages (src/core/tools/client/statement.ts) */
   'tool.ts',
   'tools-view.ts',
   'tools-view.tsx',
@@ -179,7 +179,7 @@ const CAPABILITIES: Record<string, string[]> = {
     'tools-wizard.ts',
   ],
   collaborate: ['tools-collaborate.ts', 'tools-nodes.ts', 'tools-objects.ts'],
-  /* what the tool says of itself to the service (src/tools/service/statement.ts) */
+  /* what the tool says of itself to the service (src/core/tools/service/statement.ts) */
   'tool.ts': [],
   /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
   'public.ts': [],
@@ -277,7 +277,7 @@ test('a tool the pages show has a folder of the pages with its view, and no fold
 function sourcesOutside(folder = 'src'): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
     const path = `${folder}/${entry.name}`;
-    if (entry.isDirectory()) return path === 'src/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
+    if (entry.isDirectory()) return path === 'src/core/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
     return /\.(tsx?|html|css)$/.test(entry.name) ? [path] : [];
   });
 }
@@ -781,7 +781,7 @@ test('what the settings of a level may say it accepts is any tool, by its type',
   }
 });
 
-test('a tool says it is a system tool where src/tools/system.ts names it, and no two tools of a set share a name or a place', () => {
+test('a tool says it is a system tool where src/core/tools/system.ts names it, and no two tools of a set share a name or a place', () => {
   for (const tools of [ADP_TOOLS, ADMIN_TOOLS]) {
     const said: readonly ToolShared[] = tools;
     for (const key of ['name', 'at'] as const) {
@@ -792,7 +792,7 @@ test('a tool says it is a system tool where src/tools/system.ts names it, and no
       assert.equal(
         !!tool.kind.system,
         SYSTEM_TYPES.has(`adp/${tool.kind.called}`),
-        `${tool.kind.called}: system: true and src/tools/system.ts`,
+        `${tool.kind.called}: system: true and src/core/tools/system.ts`,
       );
   }
   const all: readonly ToolShared[] = [...ADP_TOOLS, ...ADMIN_TOOLS];

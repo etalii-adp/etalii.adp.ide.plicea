@@ -129,7 +129,7 @@ await test('started after what it is built from changed, as after a pull, "npm r
   await symlink(resolve('node_modules'), join(copy, 'node_modules'), 'junction');
   /* What an earlier state of the clone left, and git does not keep: example data that is not of these sources, and
      a program that was built before the sources were written. */
-  const data = join(copy, 'src/service/example/gen/parts.ts');
+  const data = join(copy, 'src/core/service/example/gen/parts.ts');
   const built = join(copy, 'dist-workspace/adp-workspace.mjs');
   for (const file of [data, built]) await mkdir(dirname(file), { recursive: true });
   await writeFile(data, "export const parts = { left: 'by an earlier state' } as never;\n");
@@ -143,7 +143,7 @@ await test('started after what it is built from changed, as after a pull, "npm r
   const program = await startProgram({
     home,
     args: [clone.folder],
-    run: join(copy, 'src/service/workspace/run.mjs'),
+    run: join(copy, 'src/core/service/workspace/run.mjs'),
     within: 5 * 60 * 1000,
   });
   try {
@@ -167,7 +167,11 @@ await test('started after what it is built from changed, as after a pull, "npm r
 
     /* started again with nothing changed, it starts what is built */
     await program.stop();
-    const again = await startProgram({ home, args: [clone.folder], run: join(copy, 'src/service/workspace/run.mjs') });
+    const again = await startProgram({
+      home,
+      args: [clone.folder],
+      run: join(copy, 'src/core/service/workspace/run.mjs'),
+    });
     try {
       assert(!again.output().includes('Building'), 'It built again with nothing changed: ' + again.output());
     } finally {

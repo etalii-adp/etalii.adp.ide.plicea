@@ -14,15 +14,15 @@ import {
   readGitPath,
   setGitPath,
   useGitPath,
-} from '../../src/git/program/executable';
-import { installerOf, linuxCommand, sha256Of, windowsAsset } from '../../src/git/program/install';
-import { attachAdmin, makeAdmin, type AdminPortal } from '../../src/service/workspace/admin/service';
-import { SetUp } from '../../src/service/workspace/admin/setup';
-import { Wire } from '../../src/service/backends/common/wire/client';
-import { noFaults, pair } from '../../src/service/backends/loopback/pair';
-import { Refused } from '../../src/storage/backend';
-import { Admin } from '../../src/storage/gen/adp/storage/v1/admin_pb';
-import { newShortGuid } from '../../src/storage/ids';
+} from '../../src/core/git/program/executable';
+import { installerOf, linuxCommand, sha256Of, windowsAsset } from '../../src/core/git/program/install';
+import { attachAdmin, makeAdmin, type AdminPortal } from '../../src/core/service/workspace/admin/service';
+import { SetUp } from '../../src/core/service/workspace/admin/setup';
+import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { noFaults, pair } from '../../src/core/service/backends/loopback/pair';
+import { Refused } from '../../src/core/storage/backend';
+import { Admin } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
+import { newShortGuid } from '../../src/core/storage/ids';
 import { tempFolder } from './on-disk';
 import { clock, CODE, PASSWORD, PATIENT } from './program';
 

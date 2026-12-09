@@ -10,10 +10,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { memoryFs } from '../../src/client/worker/memory-fs';
-import type { RunnerFs } from '../../src/git/browser/file-system';
+import { memoryFs } from '../../src/core/client/worker/memory-fs';
+import type { RunnerFs } from '../../src/core/git/browser/file-system';
 import { installLocks } from './locks';
-import { makeRepository, type Made, type MadeCommit } from '../../src/git/browser/made';
+import { makeRepository, type Made, type MadeCommit } from '../../src/core/git/browser/made';
 
 process.env.TZ = 'UTC';
 installLocks();

@@ -1,9 +1,9 @@
-/* What a browser kept under the names the pages had before Plicea was named (src/storage/local.ts): moved under
+/* What a browser kept under the names the pages had before Plicea was named (src/core/storage/local.ts): moved under
    Plicea's by the first page that loads, where a name of Plicea's that is kept already wins, and the former names
    removed either way. */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { FORMERLY_UNDER, moveFormerNames } from '../../src/storage/local';
+import { FORMERLY_UNDER, moveFormerNames } from '../../src/core/storage/local';
 
 /* a storage as a browser has one */
 const store = (entries: Record<string, string>): Storage & { kept: Map<string, string> } => {

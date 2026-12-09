@@ -6,12 +6,12 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { Storage, type Item } from '../../src/storage';
-import { ScopeGuestBackend } from '../../src/service/backends/guest/scope';
-import { ONLY_DRAWN } from '../../src/service/backends/guest';
-import type { CanvasDocument } from '../../src/storage/collaborate/canvas';
-import { sharedFormOf } from '../../src/storage/collaborate/forms';
-import type { SharedItem } from '../../src/storage/collaborate/protocol';
+import { Storage, type Item } from '../../src/core/storage';
+import { ScopeGuestBackend } from '../../src/core/service/backends/guest/scope';
+import { ONLY_DRAWN } from '../../src/core/service/backends/guest';
+import type { CanvasDocument } from '../../src/core/storage/collaborate/canvas';
+import { sharedFormOf } from '../../src/core/storage/collaborate/forms';
+import type { SharedItem } from '../../src/core/storage/collaborate/protocol';
 import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
 import { guestServer } from './example-server';
 import { soon } from './support';

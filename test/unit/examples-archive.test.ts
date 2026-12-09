@@ -12,9 +12,9 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 // @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../own-files.mjs';
-import { memoryFs } from '../../src/client/worker/memory-fs';
-import type { RunnerFs } from '../../src/git/browser/file-system';
-import { pack, unpack } from '../../src/service/examples-archive';
+import { memoryFs } from '../../src/core/client/worker/memory-fs';
+import type { RunnerFs } from '../../src/core/git/browser/file-system';
+import { pack, unpack } from '../../src/core/service/examples-archive';
 import {
   historyMade,
   makeExamples,
@@ -23,8 +23,8 @@ import {
   REPOSITORY,
   SOURCE,
   type History,
-} from '../../src/service/examples-history';
-import { exampleCopy, exampleOffers, examplesInArchive, useExamples } from '../../src/service/workspace/examples';
+} from '../../src/core/service/examples-history';
+import { exampleCopy, exampleOffers, examplesInArchive, useExamples } from '../../src/core/service/workspace/examples';
 import { installLocks } from './locks';
 
 process.env.TZ = 'UTC';

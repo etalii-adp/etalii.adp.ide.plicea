@@ -4,16 +4,16 @@
 import { mkdtemp, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Wire } from '../../src/service/backends/common/wire/client';
-import { noFaults, pair } from '../../src/service/backends/loopback/pair';
-import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
-import { newShortGuid } from '../../src/storage/ids';
-import { StartCode, type Clock } from '../../src/service/workspace/accounts';
-import { DataFolder } from '../../src/service/workspace/admin/data-folder';
-import { attach, makeWorkspace } from '../../src/service/workspace/service';
-import type { Workspace } from '../../src/service/workspace/stores/shared';
-import type { Watcher } from '../../src/service/workspace/watch';
+import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { noFaults, pair } from '../../src/core/service/backends/loopback/pair';
+import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
+import { Identity } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
+import { newShortGuid } from '../../src/core/storage/ids';
+import { StartCode, type Clock } from '../../src/core/service/workspace/accounts';
+import { DataFolder } from '../../src/core/service/workspace/admin/data-folder';
+import { attach, makeWorkspace } from '../../src/core/service/workspace/service';
+import type { Workspace } from '../../src/core/service/workspace/stores/shared';
+import type { Watcher } from '../../src/core/service/workspace/watch';
 
 /* a clock on which waiting takes no time, and is written down */
 export const clock = (): Clock & { waited: number[] } => {

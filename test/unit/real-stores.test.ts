@@ -7,22 +7,27 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
-import { Agent } from '../../src/storage/gen/adp/storage/v1/agent_pb';
-import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
-import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
-import { Layer, Layers } from '../../src/storage/gen/adp/storage/v1/layers_pb';
-import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { Severity, Status, StatusSnapshotSchema, type Problem } from '../../src/storage/gen/adp/storage/v1/status_pb';
-import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
+import { Agent } from '../../src/core/storage/gen/adp/storage/v1/agent_pb';
+import { Catalogue } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
+import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
+import { Git } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
+import { Layer, Layers } from '../../src/core/storage/gen/adp/storage/v1/layers_pb';
+import { Levels, ViewMode } from '../../src/core/storage/gen/adp/storage/v1/levels_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
+import {
+  Severity,
+  Status,
+  StatusSnapshotSchema,
+  type Problem,
+} from '../../src/core/storage/gen/adp/storage/v1/status_pb';
+import { Workbench } from '../../src/core/storage/gen/adp/storage/v1/workbench_pb';
 import { FAULTS, FINE, make, repair, type Fault } from '../errors/make.mjs';
 import { fileOf, makeLarge } from '../git/large.mjs';
 import { adp, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, type Page } from './program';
-import { Refused } from '../../src/storage/backend';
+import { Refused } from '../../src/core/storage/backend';
 import { hierarchy, refused, soon } from './support';
 
 /* a page on the program with a folder open as a project; the test says itself what changed in the folder */
