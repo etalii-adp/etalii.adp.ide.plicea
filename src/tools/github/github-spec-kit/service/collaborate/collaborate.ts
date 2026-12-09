@@ -4,10 +4,10 @@
    from, and the host merges both, as the blocks of a text document are merged. The host's page hands the files
    (src/tools/base/collaborate/client/session.ts, `files`); a guest's page reads them from its document (../../shared.ts).
    Nothing here reads a disk, draws, or knows a network. */
-import type { SharedForm } from '../../../../base/collaborate/service/public';
-import { jsonForm } from '../../../../base/collaborate/service/public';
-import type { Lines, Shared } from '../../../../base/collaborate/service/public';
-import { mergedText } from '../../../../base/collaborate/service/public';
+import type { Sharing } from '../../../../../core/storage/collaborate/forms';
+
+import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import { mergedText } from '../../../../../core/storage/merge-text';
 import { isShared, projectFiles, rootOf, sharedOfText, sharedText, type SharedSpecKit } from '../../document';
 
 /* the item's own text, or a file of its project by its path; null is a file whose text is not shared */
@@ -108,20 +108,18 @@ function docOf(shared: Shared<Part>): SharedSpecKit {
   return doc;
 }
 
-const base = jsonForm<SharedSpecKit, Part>({
-  kind: 'speckit',
-  fileKind: 'adp/github-spec-kit@0.0.1',
-  called: 'Spec Kit',
-  lines: LINES,
-  isDocument: isShared,
-  empty: () => ({ text: '', files: {}, unwritable: [] }),
-  sharedOf: doc => sharedOf(doc),
-  docOf,
-  wrong: 'The Spec Kit cannot be read.',
-});
-
-export const form: SharedForm = {
-  ...base,
+export const form: Sharing = kit => ({
+  ...kit.jsonForm<SharedSpecKit, Part>({
+    kind: 'speckit',
+    fileKind: 'adp/github-spec-kit@0.0.1',
+    called: 'Spec Kit',
+    lines: LINES,
+    isDocument: isShared,
+    empty: () => ({ text: '', files: {}, unwritable: [] }),
+    sharedOf: doc => sharedOf(doc),
+    docOf,
+    wrong: 'The Spec Kit cannot be read.',
+  }),
   /* the files of the level the item shows: those of the project its text names */
   files: (doc, paths) => projectFiles(rootOf(isShared(doc) ? doc.text : typeof doc === 'string' ? doc : ''), paths),
   /* a guest's page holds the item as one text, which it reads with its files (../../shared.ts) */
@@ -130,4 +128,4 @@ export const form: SharedForm = {
     const doc = sharedOfText(text);
     return doc ? { doc } : { error: 'The Spec Kit cannot be read.' };
   },
-};
+});

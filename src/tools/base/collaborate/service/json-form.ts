@@ -3,25 +3,9 @@
    guest's page reads and writes the document as the JSON its file holds. What the objects are, and how the document is
    made of them, the kind says. Nothing here names a kind, reads a disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../../../core/disk/identity';
-import type { SharedForm } from '../../../../core/storage/collaborate/forms';
+import type { JsonKind, SharedForm } from '../../../../core/storage/collaborate/forms';
+export type { JsonKind };
 import type { Lines, Shared, SharedObject } from '../../../../core/storage/collaborate/patch';
-
-export interface JsonKind<D, O extends SharedObject> {
-  kind: string;
-  fileKind: string;
-  called: string;
-  lines: Lines<O>;
-  /* whether a value is a document of the kind, and the document of a page that holds none */
-  isDocument(value: unknown): value is D;
-  empty(): D;
-  sharedOf(doc: D, before?: Shared<O>): Shared<O>;
-  docOf(shared: Shared<O>): D;
-  /* whether a document is written once before it is shared, as one whose parts have no ids */
-  rewrite?(doc: D): boolean;
-  /* what a guest's page is told where the text it wrote is no document of the kind */
-  wrong: string;
-  companions?(doc: D): readonly string[];
-}
 
 export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): SharedForm {
   const unread = `The ${kind.called} cannot be read.`;

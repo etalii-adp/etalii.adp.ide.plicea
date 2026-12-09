@@ -7,8 +7,9 @@
    properties, views and rows keep their order by a number each (order.ts). Nothing here draws. */
 import type { KnowledgeTableDocument, TableCell, TableProperty, TableRow, TableView } from '../../document';
 import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../document';
-import { ordersOf } from '../../../../base/collaborate/service/public';
-import type { Lines, Shared } from '../../../../base/collaborate/service/public';
+
+import type { SharingKit } from '../../../../../core/storage/collaborate/forms';
+import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
 
 /* the members of an object besides its id, its type and its order: what it holds */
 type Members = { [key: string]: unknown };
@@ -279,8 +280,13 @@ export function tableDocOf(shared: TableShared): KnowledgeTableDocument {
 
 /* The objects of a document a person changed: each property, view and row keeps the order of its object before, where
    the order it now stands in allows. A property, a view or a row whose id another of its kind has already is left out,
-   as the table could not tell them apart (a file holds no such two: it is not read). */
-export function tableSharedOf(doc: KnowledgeTableDocument, before?: TableShared): TableShared {
+   as the table could not tell them apart (a file holds no such two: it is not read). The numbers are collaborate's
+   (ordersOf, what it hands the tool's form). */
+export function tableSharedOf(
+  ordersOf: SharingKit['ordersOf'],
+  doc: KnowledgeTableDocument,
+  before?: TableShared,
+): TableShared {
   const was = new Map(
     (before?.objects ?? []).flatMap(object => ('order' in object ? [[object.id, object.order as number]] : [])),
   );

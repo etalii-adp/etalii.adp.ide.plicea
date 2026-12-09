@@ -32,6 +32,7 @@ import type { Language } from '../../../../tools/client/language';
 import type { Connecting, Wire } from '../../../storage/collaborate/wire';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import type { GuestCollaboration } from '../../../storage/collaborate/guest';
+import type { FormOf } from '../../../storage/collaborate/forms';
 import type { Doing as Reported, Participant } from '../../../storage/collaborate/protocol';
 import type {
   DeepReadonly,
@@ -514,6 +515,8 @@ export interface PagePart {
   readonly sharing?: PageSharing;
   /* the presence the shared view of a guest draws, of the guest's collaboration */
   guest?(collaboration: GuestCollaboration): GuestPresenceOf;
+  /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */
+  readonly formOf?: FormOf;
 }
 /* what a collaboration needs of the page that hosts it (spec 102): the page builds it and hands it to collaborate's part */
 export interface SharedPage {

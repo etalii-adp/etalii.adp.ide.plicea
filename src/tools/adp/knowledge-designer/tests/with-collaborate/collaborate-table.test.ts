@@ -4,18 +4,17 @@
    where every page ends with the same table. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../../base/collaborate/client/public';
-import { Hostings, type Page } from '../../../base/collaborate/client/public';
-import type { Item } from '../../../../core/client/common/ide/types';
-import type { KnowledgeTableDocument } from '../document';
-import { form } from '../service/collaborate/collaborate';
-import { TABLE_LINES, tableDocOf, tableOfLine, tableSharedOf } from '../service/collaborate/objects';
-import { sharedFormOf } from '../../../base/collaborate/service/public';
-import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../core/storage/collaborate/link';
-import { ordersOf } from '../../../base/collaborate/service/order';
-import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../core/storage/collaborate/patch';
-import { Room, settle } from '../../../../../test/support/for-tools';
+import { collaborateOf } from '../../../../base/collaborate/client/public';
+import { Hostings, type Page } from '../../../../base/collaborate/client/public';
+import type { Item } from '../../../../../core/client/common/ide/types';
+import type { KnowledgeTableDocument } from '../../document';
+import { TABLE_LINES, tableDocOf, tableOfLine, tableSharedOf } from '../../service/collaborate/objects';
+import { sharedFormOf } from '../../../../base/collaborate/service/public';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../../core/storage/collaborate/link';
+import { ordersOf } from '../../../../base/collaborate/service/public';
+import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../../core/storage/collaborate/patch';
+import { Room, settle } from '../../../../../../test/support/for-tools';
 
 const table = (): KnowledgeTableDocument => ({
   activeView: 'board',
@@ -71,8 +70,9 @@ const plain = (doc: unknown): unknown => {
 };
 
 test('a knowledge table is its objects and back, and a line it cannot hold is refused', () => {
-  assert.equal(sharedFormOf('knowledgetable'), form);
-  const shared = tableSharedOf(table());
+  const form = sharedFormOf('knowledgetable')!;
+  assert.equal(form.fileKind, 'adp/knowledge-designer@0.0.1');
+  const shared = tableSharedOf(ordersOf, table());
   assert.deepEqual(plain(tableDocOf(shared)), plain(table()));
   assert.deepEqual(
     shared.objects.map(object => object.id),
@@ -102,10 +102,10 @@ test('the orders of a list keep what they can, and a moved row is the only objec
   assert.deepEqual(ordersOf(['a', 'c', 'b', 'd'], was), [1, 1.5, 2, 4]);
   assert.deepEqual(ordersOf(['a', 'b', 'x', 'c', 'd', 'y'], was), [1, 2, 2.5, 3, 4, 5]);
   assert.deepEqual(ordersOf(['x', 'y'], new Map()), [1, 2]);
-  const before = tableSharedOf(table());
+  const before = tableSharedOf(ordersOf, table());
   const moved = table();
   moved.rows = [moved.rows[2], moved.rows[0], moved.rows[1]];
-  const change = changeOf(before, tableSharedOf(moved, before), TABLE_LINES);
+  const change = changeOf(before, tableSharedOf(ordersOf, moved, before), TABLE_LINES);
   assert.deepEqual(
     change.set.map(object => object.id),
     ['r.c'],
@@ -117,13 +117,13 @@ test('the orders of a list keep what they can, and a moved row is the only objec
 });
 
 test('two people who change two cells of one row both keep their change, and Undo takes back only its own cell', () => {
-  const before = tableSharedOf(table());
+  const before = tableSharedOf(ordersOf, table());
   const named = table();
   named.rows[1].cells = [{ property: 'name', text: 'Meters' }];
   const sized = table();
   sized.rows[1].cells!.push({ property: 'size', number: 3 });
-  const one = sentChange(changeOf(before, tableSharedOf(named, before), TABLE_LINES), before, TABLE_LINES);
-  const two = sentChange(changeOf(before, tableSharedOf(sized, before), TABLE_LINES), before, TABLE_LINES);
+  const one = sentChange(changeOf(before, tableSharedOf(ordersOf, named, before), TABLE_LINES), before, TABLE_LINES);
+  const two = sentChange(changeOf(before, tableSharedOf(ordersOf, sized, before), TABLE_LINES), before, TABLE_LINES);
   /* each travels as its lines and is read back at the host */
   const read = (change: typeof one) => ({
     set: change.set.map(object => tableOfLine(TABLE_LINES.lineOf(object))!),
@@ -198,7 +198,7 @@ test('a knowledge table is shared: Collaborate is offered on it, and every page 
   const ana = guest(host.room, link, 'Ana');
   const bo = guest(host.room, link, 'Bo');
   await settle();
-  assert.equal(ana.told.kind, form.fileKind);
+  assert.equal(ana.told.kind, sharedFormOf('knowledgetable')!.fileKind);
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Hydrogen while Bo adds a row and the host moves Smart meters to the top */
   const renamed = structuredClone(ana.told.doc!);
