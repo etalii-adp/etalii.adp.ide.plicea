@@ -1,0 +1,114 @@
+/* The window's state as signals and the parts that show it (etalii.adp spec 109, T043, FR-017, FR-021): a part is
+   drawn again when something it read changed, once for a batch, and at no other time; a part that went without
+   something the page asked for is drawn when it arrives, and no other. */
+import assert from 'node:assert/strict';
+import { afterEach, test } from 'node:test';
+import './no-page';
+import { arrived, part, waitsHere } from '../../src/client/common/ide/parts';
+import { changes, fillState, NOT_OPEN, state, unbindState, type State } from '../../src/client/common/ide/state';
+import type { Item } from '../../src/client/common/ide/types';
+
+const stops: (() => void)[] = [];
+afterEach(() => {
+  for (const stop of stops.splice(0)) stop();
+  unbindState();
+});
+
+const item = (id: string): Item => ({ id, name: id }) as unknown as Item;
+function open(): void {
+  const root = item('root');
+  fillState(
+    {
+      selected: root,
+      document: root,
+      tabs: [root],
+      expanded: new Set(['root']),
+      documentModes: {},
+      search: '',
+      inspected: null,
+      renaming: null,
+      views: {},
+      ownViews: new Set(),
+      canvasLevel: null,
+      fitCanvas: null,
+      animated: false,
+      commitMessage: undefined,
+      shownSeverities: { error: true, warning: true, info: true },
+      docks: {} as State['docks'],
+      active: {} as State['active'],
+      git: { root: '*', branch: null, user: null, days: null, search: '', selected: '', selectedOf: '' },
+      runTarget: null,
+      conversationId: '',
+      showsConversations: false,
+    },
+    false,
+  );
+}
+/* registers a part that reads what read() reads, and counts how often it was drawn */
+function counted(name: Parameters<typeof part>[0], read: () => unknown): () => number {
+  let runs = 0;
+  stops.push(
+    part(name, () => {
+      read();
+      runs++;
+    }),
+  );
+  return () => runs;
+}
+
+test('a read of the state before the project is open throws, and says so', () => {
+  assert.throws(() => state.selected, { message: NOT_OPEN });
+  assert.throws(() => state.search, { message: NOT_OPEN });
+  open();
+  assert.equal(state.selected.id, 'root');
+});
+
+test('a change of one remembered thing draws the parts that read it, and no other', () => {
+  open();
+  const explorer = counted('explorer', () => state.search);
+  const agent = counted('agent', () => state.conversationId);
+  assert.deepEqual([explorer(), agent()], [1, 1], 'a part is drawn once when it is registered');
+  state.search = 'grid';
+  assert.deepEqual([explorer(), agent()], [2, 1]);
+  state.conversationId = 'c1';
+  assert.deepEqual([explorer(), agent()], [2, 2]);
+  /* the same value again is no change */
+  state.search = 'grid';
+  assert.deepEqual([explorer(), agent()], [2, 2]);
+});
+
+test('two parts that read the same thing are each drawn once for its change', () => {
+  open();
+  const explorer = counted('explorer', () => state.selected);
+  const properties = counted('properties', () => [state.selected, state.selected]);
+  state.selected = item('a');
+  assert.deepEqual([explorer(), properties()], [2, 2]);
+});
+
+test('several changes in one batch draw a part once', () => {
+  open();
+  const title = counted('title', () => [state.selected, state.document, state.tabs]);
+  const a = item('a');
+  changes(() => {
+    state.selected = a;
+    state.document = a;
+    state.tabs = [...state.tabs, a];
+  });
+  assert.equal(title(), 2);
+});
+
+test('a part that went without something the page asked for is drawn when it arrives, and no other is', () => {
+  open();
+  let here = false;
+  let waited = 0;
+  const status = counted('status', () => {
+    if (!here && waitsHere()) waited++;
+  });
+  const git = counted('git', () => state.git);
+  here = true;
+  arrived();
+  assert.deepEqual([status(), git(), waited], [2, 1, 1]);
+  /* it did not wait this time, so what arrives next draws nothing */
+  arrived();
+  assert.deepEqual([status(), git()], [2, 1]);
+});

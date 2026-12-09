@@ -4716,6 +4716,17 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   await charging(page, '?backend=browser');
   /* a timeline: an element is named in the Properties, and the diagram, the Properties and the Explorer say so */
   await openTool(page, 'Rollout roadmap');
+  /* the relations are drawn once the boxes they join have their places, a frame or more after the boxes */
+  await page
+    .waitForFunction(
+      () =>
+        document.querySelectorAll('#doc .km-span').length === 6 &&
+        document.querySelectorAll('#doc .km-moment').length === 3 &&
+        document.querySelectorAll('#doc .dg > svg > path').length === 9,
+      null,
+      { timeout: 10000 },
+    )
+    .catch(() => {});
   assert(
     (await timelineOf(page)) === '6 elements, 3 moments, 9 relations',
     `the timeline does not draw its elements as boxes, its moments as diamonds and its relations: ${await timelineOf(page)}`,

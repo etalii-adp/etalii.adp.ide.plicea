@@ -52,7 +52,7 @@ import { toolCapabilities } from './tool-host';
 import { hostings } from '../collaborate/hosted';
 import { viewsOf } from './views';
 import { painted, repaint, repaintAll } from './repaint';
-import { settle, state } from './state';
+import { settle, state, update } from './state';
 import { act, inTurn, project, refused, storage } from './storage';
 import { annotate, gitFile } from './tools/code';
 import { diffLocal, diffWithLocal } from './tools/diff';
@@ -62,8 +62,8 @@ const match = (item: Item): boolean =>
   item.name.toLowerCase().includes(state.search) || shownChildren(item).some(match);
 const expanded = (item: Item): boolean => state.expanded.has(item.id);
 const expand = (item: Item, on = !expanded(item)): void => {
-  if (on) state.expanded.add(item.id);
-  else state.expanded.delete(item.id);
+  if (on) update('expanded', set => void set.add(item.id));
+  else update('expanded', set => void set.delete(item.id));
 };
 const itemOf = (row: HTMLElement): Item => byId(row.dataset.id!) ?? ROOT;
 const tree = (): HTMLElement => $('#tree');
@@ -270,7 +270,7 @@ export function renderExplorer(): void {
    own */
 export async function setMode(level: Item, mode: ViewMode): Promise<void> {
   if (!(await act(project.levels.setView(level, mode)))) return;
-  state.expanded.add(level.id);
+  update('expanded', set => void set.add(level.id));
   repaintAll();
 }
 
@@ -350,7 +350,7 @@ async function endRename(apply: boolean, blur = false): Promise<void> {
 async function add(parent: Item, kind: KindName): Promise<void> {
   const made = await act(project.solution.add(parent, kind));
   if (!made) return;
-  state.expanded.add(parent.id);
+  update('expanded', set => void set.add(parent.id));
   openDoc(made.item);
   rename(made.item);
 }
@@ -479,8 +479,8 @@ export function linkRepo(parent: Item): void {
       }),
     ).then(made => {
       if (!made) return;
-      state.expanded.add(parent.id);
-      state.expanded.add(made.item.id);
+      update('expanded', set => void set.add(parent.id));
+      update('expanded', set => void set.add(made.item.id));
       openDoc(made.item);
     });
   });
@@ -572,8 +572,8 @@ async function convert(level: Item, folder: Item, kind: KindName): Promise<void>
   const made = await act(project.solution.add(level, kind, folder.name));
   if (!made) return;
   state.tabs = state.tabs.filter(tab => tab !== folder);
-  state.expanded.add(level.id);
-  state.expanded.add(made.item.id);
+  update('expanded', set => void set.add(level.id));
+  update('expanded', set => void set.add(made.item.id));
   openDoc(made.item);
 }
 /* The entries that make a plain file of the File System view into an element of a kind that adopts files, one for each
@@ -614,7 +614,7 @@ async function adopt(level: Item, file: Item, kind: KindName): Promise<void> {
   const made = await act(project.solution.add(level, kind, '', file.name));
   if (!made) return;
   state.tabs = state.tabs.filter(tab => tab !== file);
-  state.expanded.add(level.id);
+  update('expanded', set => void set.add(level.id));
   openDoc(made.item);
 }
 /* the context menu of an item: what it offers depends on the item */

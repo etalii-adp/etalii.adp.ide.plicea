@@ -18,7 +18,7 @@ import { portal } from './portal';
 import { renderProblems } from './problems';
 import { mountProps, renderProps, showArrivedInProps } from './properties';
 import { paints, paintsArrived, repaint, repaintArrived, repaintForeign } from './repaint';
-import { bindState, keep, settle, state } from './state';
+import { bindState, keep, settle, state, update } from './state';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
 import { provideToolHost } from './tool-host';
@@ -98,8 +98,9 @@ export async function startShell(): Promise<boolean> {
   });
 
   /* a narrow window starts with fewer tool windows open */
-  if (innerWidth < 1000) for (const place of PLACES_OF.right) state.active[place] = null;
-  if (innerWidth < 700) for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) state.active[place] = null;
+  if (innerWidth < 1000) for (const place of PLACES_OF.right) update('active', all => void (all[place] = null));
+  if (innerWidth < 700)
+    for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) update('active', all => void (all[place] = null));
   if (!state.tabs.length) state.tabs = [ROOT];
 
   repaint('title', 'problems', 'commit', 'git', 'agent');
