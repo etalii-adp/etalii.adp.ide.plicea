@@ -632,11 +632,7 @@ export const CausalLoops = ({
                 data-el={`o.${i}`}
                 data-move={`o.${i}`}
                 style={`left:${(moved.x + loop.x).toFixed(1)}px;top:${(moved.y + loop.y).toFixed(1)}px`}
-                title={
-                  findingOf.get(`o.${i}`)?.message ??
-                  (loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop') +
-                    (loop.members?.length ? '' : ': right-click it and choose Runs through to say which loop it is')
-                }
+                title={findingOf.get(`o.${i}`)?.message ?? (loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop')}
                 onPointerDown={event => {
                   if (renaming === `o.${i}`) return;
                   if (event.button === 0) pull(i);
