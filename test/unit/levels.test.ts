@@ -434,10 +434,10 @@ test('a page that missed a change reads the levels it holds open again', async (
   assert.ok(names(pipelines).includes('Customer sync'));
   one.backend.deaf = false;
   await two.project.solution.rename(child(child(there, 'Pipelines'), 'Telemetry stream'), 'Telemetry');
-  const read = ['Meter readings to Bronze', 'Telemetry', 'Weather enrichment', 'Customer feed'];
-  /* the levels are read again over the wire, which a busy computer takes longer for */
-  for (let tries = 0; tries < 200 && names(pipelines).join() !== read.join(); tries++) await soon(30);
-  assert.deepEqual(names(pipelines), read);
+  /* the page finds the gap, and reads the levels it holds again: as long as that takes on a computer that is busy */
+  const after = ['Meter readings to Bronze', 'Telemetry', 'Weather enrichment', 'Customer feed'];
+  for (let tries = 0; tries < 400 && JSON.stringify(names(pipelines)) !== JSON.stringify(after); tries++) await soon();
+  assert.deepEqual(names(pipelines), after);
   /* a level after the one above it; the levels another store holds open are read again as well */
   assert.deepEqual(
     one.backend.since('Solution.Expand').filter(id => id === ingestion.id || id === pipelines.id),
