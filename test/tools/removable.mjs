@@ -30,14 +30,7 @@ const SETS = ['src/core/tools/adp', 'src/core/tools/github'];
 const SIDES = new Set(['client', 'service']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
-const TEST_READS = [
-  'test/errors',
-  'test/git',
-  'test/support',
-  'test/git-settings.mjs',
-  'test/temp-folder.mjs',
-  'relay',
-];
+const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-settings.mjs', 'test/temp-folder.mjs'];
 const COPIED = [
   'src',
   'own-files.mjs',
