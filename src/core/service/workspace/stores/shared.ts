@@ -1,5 +1,6 @@
 /* What the stores of the program share: the object that answers the calls, the accounts, the folders of the system, and
    who a call is made by. */
+import type { Answerer } from '../agent/conversations';
 import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
 import type { Call, Server } from '../../common/core';
@@ -126,9 +127,9 @@ export interface NamedWindow {
   expanded: readonly string[];
 }
 
-/** An agent that is connected to a workspace: it answers the calls of the Agent store itself, on the workspace's
-    server, once, when the workspace is made. */
-export type AgentPart = (workspace: Workspace) => void;
+/** An agent a workspace is given, as the showcase's example agent: made once, when the workspace is made, it answers
+    the questions no agent a person set answers (agent/connected.ts). */
+export type AgentPart = (workspace: Workspace) => Answerer;
 
 /** An environment that is connected to a workspace: what the Status of a project says of it, and what it starts. */
 export interface EnvironmentPart {

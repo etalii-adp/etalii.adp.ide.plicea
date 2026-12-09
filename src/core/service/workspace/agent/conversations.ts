@@ -1,0 +1,211 @@
+/* The conversations a person has with the agent about a project (etalii.adp spec 115, T001): the calls of the Agent
+   store, answered for every agent alike. A question shows in its conversation at once; the answer follows as a change
+   when the agent gives it, and a failure is said as the agent's answer, so that no conversation answers for ever. The
+   conversations of a project are kept in the data folder of the program, as the window's state is, so that a page
+   loaded again, or the program started again, has them. What an agent answers is the agent's own (Answerer): the
+   example agent's (example/agent.ts), or the one a person set in Settings › Agent (connected.ts). */
+import { join } from 'node:path';
+import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
+import { Refused } from '../../../storage/backend';
+import {
+  Agent,
+  AgentChangesSchema,
+  AgentMessageSchema,
+  Author,
+  ConversationSchema,
+  ConversationSummarySchema,
+  type Conversation,
+} from '../../../storage/gen/adp/storage/v1/agent_pb';
+import { newShortGuid } from '../../../storage/ids';
+import type { Call } from '../../common/core';
+import type { Opened } from '../stores/opened';
+import type { Workspace } from '../stores/shared';
+import { readKept, writeKept } from '../system';
+import { ignored } from '../../../log';
+
+/* how much of a question is its conversation's title, and how much of a message a list shows */
+export const TITLE = 56;
+export const LAST = 90;
+/* the agent itself, as the one who caused a change */
+const AGENT: Call = { id: '', user: 'Agent' };
+
+/** What an agent says: its words, the items they name, and what it did to get there, a few words each. */
+export interface Answer {
+  text: string;
+  itemIds: string[];
+  steps: string[];
+}
+/** The answer to one question: the conversation as it is with the question in it, the question, and the item it was
+    asked of, where it was asked of one. */
+export type Answering = (conversation: Conversation, asked: string, aboutId: string) => Promise<Answer>;
+
+/** An agent, as the conversations are answered by it. */
+export interface Answerer {
+  /* Who answers a question a person asks in a project, worked out before the question is said: it refuses, in
+     words, where nothing can answer, so that a question nobody would answer is not kept. */
+  prepare(project: Opened, call: Call): Promise<Answering>;
+  /* the conversations a project starts with, where none are kept */
+  seed?(project: Opened): Promise<Conversation[]>;
+  /* told that a conversation is gone, so that what it held for it is let go */
+  forget?(conversationId: string): void;
+}
+
+/* a text cut at a word, with a mark that there was more */
+export const cut = (text: string, length: number): string => {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length <= length
+    ? line
+    : line
+        .slice(0, line.lastIndexOf(' ', length) > length / 2 ? line.lastIndexOf(' ', length) : length)
+        .replace(/[\s.,:;]+$/, '') + '…';
+};
+const clock = (): string => {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+};
+
+/* adds a message to a conversation, and keeps when and what was said last for the list of conversations */
+function say(conversation: Conversation, author: Author, text: string, itemIds: string[], steps: string[] = []): void {
+  const about = conversation.about!;
+  const time = clock();
+  conversation.messages.push(create(AgentMessageSchema, { id: newShortGuid(), author, text, time, itemIds, steps }));
+  about.day = 'Today';
+  about.time = time;
+  about.messages = conversation.messages.length;
+  about.last = cut(text, LAST);
+}
+
+/* the conversations of one project, and how often they were told */
+interface Talk {
+  revision: number;
+  conversations: Conversation[];
+}
+
+/** Answers the calls of the Agent store on the workspace's server, each answer the answerer's. */
+export function serveConversations(workspace: Workspace, answerer: Answerer): void {
+  const { server } = workspace;
+  const talks = new Map<string, Promise<Talk>>();
+  const writing = new Map<string, Promise<void>>();
+  /* where the conversations of a project are kept */
+  const keptOf = (projectId: string): string => join(workspace.folders.data, 'agent', `${projectId}.json`);
+  const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
+    workspace.opened.of(call, request.projectId);
+
+  /* the conversations of a project: those that are kept, or those it starts with */
+  const talkOf = (project: Opened): Promise<Talk> => {
+    const id = project.disk.id;
+    let talk = talks.get(id);
+    if (!talk) {
+      talk = (async () => {
+        const kept = await readKept(keptOf(id));
+        if (kept)
+          try {
+            const conversations = (JSON.parse(kept) as JsonValue[]).map(one =>
+              fromJson(ConversationSchema, one, { ignoreUnknownFields: true }),
+            );
+            /* a conversation that was answering when the program stopped is answered by nobody now */
+            for (const conversation of conversations) conversation.about!.answering = false;
+            return { revision: 1, conversations };
+          } catch {
+            /* what nobody could have kept: the conversations a project starts with */
+          }
+        return { revision: 1, conversations: (await answerer.seed?.(project)) ?? [] };
+      })();
+      talks.set(id, talk);
+    }
+    return talk;
+  };
+  const conversationOf = (talk: Talk, id: string): Conversation => {
+    const found = talk.conversations.find(conversation => conversation.about!.id === id);
+    if (!found) throw new Refused('gone', 'That conversation is no longer there.');
+    return found;
+  };
+  /* keeps the conversations of a project, and tells the windows that have it open that they changed: which there are,
+     what was said, which one is gone */
+  const tell = (project: Opened, talk: Talk, call: Call, spoken?: Conversation, deletedId = ''): void => {
+    const { disk } = project;
+    const all = JSON.stringify(talk.conversations.map(conversation => toJson(ConversationSchema, conversation)));
+    const before = writing.get(disk.id) ?? Promise.resolve();
+    writing.set(
+      disk.id,
+      before.then(() => writeKept(keptOf(disk.id), all)).catch(ignored('the conversations with the agent')),
+    );
+    server.emit('Agent', disk.id, ++talk.revision, call, AgentChangesSchema, connection =>
+      connection.holds(disk.id, disk.root.id)
+        ? { conversations: talk.conversations.map(conversation => conversation.about!), spoken, deletedId }
+        : null,
+    );
+  };
+
+  /* the agent's answer to a question, said in its conversation when it is still there; a failure is its answer too */
+  const answer = async (
+    project: Opened,
+    talk: Talk,
+    conversation: Conversation,
+    answering: Answering,
+    asked: string,
+    aboutId: string,
+  ): Promise<void> => {
+    const said = await answering(conversation, asked, aboutId).catch((error: unknown): Answer => ({
+      text: error instanceof Error ? error.message : String(error),
+      itemIds: [],
+      steps: [],
+    }));
+    if (!talk.conversations.includes(conversation)) return;
+    say(conversation, Author.AGENT, said.text || 'The agent said nothing.', said.itemIds, said.steps);
+    conversation.about!.answering = false;
+    tell(project, talk, AGENT, conversation);
+  };
+
+  server.on(
+    Agent.method.read,
+    async (request, call) => {
+      const talk = await talkOf(await opened(request, call));
+      return { revision: talk.revision, conversations: talk.conversations.map(conversation => conversation.about!) };
+    },
+    true,
+  );
+  server.on(Agent.method.readConversation, async (request, call) =>
+    conversationOf(await talkOf(await opened(request, call)), request.conversationId),
+  );
+  server.on(Agent.method.ask, async (request, call) => {
+    const project = await opened(request, call);
+    const talk = await talkOf(project);
+    const text = request.text.trim();
+    if (!text) throw new Refused('empty', 'There is nothing to ask yet.');
+    const found = request.conversationId
+      ? conversationOf(talk, request.conversationId)
+      : create(ConversationSchema, {
+          about: create(ConversationSummarySchema, { id: newShortGuid(), title: cut(text, TITLE) }),
+        });
+    if (found.about!.answering) throw new Refused('busy', 'The agent is still answering. Ask again when it is done.');
+    const answering = await answerer.prepare(project, call);
+    /* the conversation that was spoken in last is the first of the list */
+    talk.conversations = [found, ...talk.conversations.filter(conversation => conversation !== found)];
+    const aboutId = project.disk.node(request.aboutItemId) ? request.aboutItemId : '';
+    say(found, Author.USER, text, aboutId ? [aboutId] : []);
+    found.about!.answering = true;
+    tell(project, talk, call, found);
+    void answer(project, talk, found, answering, text, aboutId);
+    return { conversationId: found.about!.id };
+  });
+  server.on(Agent.method.rename, async (request, call) => {
+    const project = await opened(request, call);
+    const talk = await talkOf(project);
+    const found = conversationOf(talk, request.conversationId);
+    const title = request.title.trim();
+    if (!title) throw new Refused('empty', 'A conversation needs a title.');
+    found.about!.title = cut(title, TITLE);
+    tell(project, talk, call, found);
+    return {};
+  });
+  server.on(Agent.method.delete, async (request, call) => {
+    const project = await opened(request, call);
+    const talk = await talkOf(project);
+    const found = conversationOf(talk, request.conversationId);
+    talk.conversations = talk.conversations.filter(conversation => conversation !== found);
+    answerer.forget?.(found.about!.id);
+    tell(project, talk, call, undefined, found.about!.id);
+    return { message: `Deleted the conversation "${found.about!.title}"` };
+  });
+}
