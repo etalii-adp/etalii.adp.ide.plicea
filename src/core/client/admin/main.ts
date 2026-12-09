@@ -76,6 +76,9 @@ async function start(): Promise<void> {
      is the user portal's, and on a port of its own this portal has none */
   let signedOut = (): void => undefined;
   startPage({ signedOut: () => signedOut() });
+  /* the shell is in the page beside the steps, and out of sight until it is mounted: hidden before the storage is
+     connected, which loads its backend first, so that the IDE's header never shows over the set-up */
+  $('#v-ide').hidden = true;
   /* where no program served the page, as in the showcase, the storage is in the page and starts from the example data
      folder (FR-050) */
   const { admin, identity } = await connect('administration');
@@ -83,8 +86,6 @@ async function start(): Promise<void> {
   const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
   if (code) history.replaceState(null, '', location.pathname + location.search);
 
-  /* the shell is in the page beside the steps, and out of sight until it is mounted */
-  $('#v-ide').hidden = true;
   const step = $('#ad-step');
   /* every step is drawn as new elements, so that what one step listened to is gone with it */
   const show = (what: ComponentChild): void => step.replaceChildren(elementOf(h('div', null, what)));
