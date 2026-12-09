@@ -26,7 +26,6 @@ import {
 import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { toolSetting } from './layered';
-import { repaint } from './repaint';
 import { undo } from './undo';
 import { keep, state, update } from './state';
 import { act, project, refused, storage } from './storage';
@@ -74,8 +73,12 @@ export const toolHost: ToolHost = {
   window: {
     /* a tool says what it shows changed; the page knows which of its parts show it */
     redraw: ({ view = true, sheet = false } = {}) => {
-      const parts = [...(view ? (['editor'] as const) : []), ...(sheet ? (['properties'] as const) : [])];
-      if (parts.length) repaint(...parts);
+      /* the document area reads the counter of the view, the Properties the counter of the sheet */
+      if (view || sheet)
+        update('redrawn', counts => {
+          if (view) counts.view++;
+          if (sheet) counts.sheet++;
+        });
     },
     selected: () => state.selected,
     document: () => state.document,

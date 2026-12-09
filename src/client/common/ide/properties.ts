@@ -152,40 +152,36 @@ function nodeProps(item: Item): PropSheet {
   };
 }
 
-/* true while something that arrived waits to be shown until nobody is in a field of the Properties */
-let waiting = false;
-
-/* The Properties are drawn again for something that arrived, not for something done in them. A field somebody is in is
-   not taken away under them: a field that is removed commits what was typed in it so far and loses the focus. They are
-   drawn when the focus leaves them, or with the next thing done in them. */
+/* The Properties are drawn again for something that arrived, as for anything else: the sheet of one thing keeps its
+   elements while it is drawn again, so a field somebody types in keeps what they typed, and the place in it, until
+   they leave it (FR-020, dom.ts draw). */
 export function showArrivedInProps(): void {
-  if (body('properties').contains(document.activeElement)) waiting = true;
-  else repaint('properties');
+  repaint('properties');
 }
 
-/* wires the Properties, once: what arrived while somebody was in a field is drawn when they leave the Properties */
-export function mountProps(): void {
-  const panel = body('properties');
-  /* the window losing the focus leaves the field as it is: nobody left it */
-  panel.addEventListener('focusout', event => {
-    if (waiting && !panel.contains(event.relatedTarget as Node | null) && !panel.contains(document.activeElement))
-      repaint('properties');
-  });
-}
+/* nothing to wire any more: what arrived is drawn at once */
+export function mountProps(): void {}
 
-/* how often the sheet was drawn */
-let draws = 0;
+/* The sheet's elements are made new only for another thing: another selected item, or another part of a tool */
+const sheets = new WeakMap<PropSheet, number>();
+let sheetsMade = 0;
+const sheetKey = (item: Item, sheet: PropSheet | null): string => {
+  if (!sheet) return item.id;
+  let made = sheets.get(sheet);
+  if (made === undefined) sheets.set(sheet, (made = ++sheetsMade));
+  return `${item.id} ${made}`;
+};
 
-/* Draws the sheet of the selected item, or of the part of a tool that was picked. Every draw is of new elements (its
-   key): a field that showed is taken away, which commits what was typed in it, and that is what showArrivedInProps
-   waits with. */
+/* Draws the sheet of the selected item, or of the part of a tool that was picked: the Properties as a part
+   (etalii.adp spec 109, T046). It reads the selection, the sheet that was picked, the counter a tool raises when its
+   sheet changed (host.window.redraw) and the stores a sheet is made of. */
 export function renderProps(): void {
+  void state.redrawn.sheet;
   const item = state.selected;
-  waiting = false;
   draw(
     body('properties'),
     h(Properties, {
-      key: ++draws,
+      key: sheetKey(item, state.inspected),
       sheet: inspected() || nodeProps(item),
       item,
       on: {

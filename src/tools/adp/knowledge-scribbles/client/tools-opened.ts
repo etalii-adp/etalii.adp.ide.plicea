@@ -503,11 +503,7 @@ function showPen(item: Item, locked: boolean): void {
     penShown = sheet;
     host.open.inspect(
       sheet,
-      () => {
-        const again = penSheet();
-        if (again) penShown = again;
-        return again;
-      },
+      () => penSheet(),
       false,
     );
   }

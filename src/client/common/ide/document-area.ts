@@ -1,4 +1,5 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
+import { untracked } from '@preact/signals-core';
 import { h } from 'preact';
 import { hostings } from '../collaborate/hosted';
 import { ScopeHosting } from '../collaborate/session';
@@ -107,7 +108,12 @@ function renderDisabled(item: Item): void {
 /* the item the document area shows in its tool, when it shows no level: going higher from it zooms out of its card */
 let inTool: Item | null = null;
 
+/* The document area as a part (etalii.adp spec 109, T045): what it decides from is read, the open item, its tabs and
+   the way it shows in, and the counter a tool raises when its view changed (host.window.redraw); the tool then draws
+   its view without what it reads counting, as a tool tells itself when its view changed. A selection is shown by the
+   part marks, without the open item being drawn again. */
 export function renderEditor(): void {
+  void state.redrawn.view;
   const item = state.document;
   const views = viewsOf(item);
   const shows = viewOf(item);
@@ -156,9 +162,23 @@ export function renderEditor(): void {
               : kindTool
                 ? WORD[kindTool]
                 : '';
+  const tabs = state.tabs;
+  untracked(() => drawEditor(item, tabs, { views, shows, word, ownFile, asFolder, levelView, view }));
+}
+/* what renderEditor decided the open item shows as */
+interface Shows {
+  views: ReturnType<typeof viewsOf>;
+  shows: ReturnType<typeof viewOf>;
+  word: string;
+  ownFile: Item | null;
+  asFolder: boolean;
+  levelView: ((area: HTMLElement, item: Item) => void) | undefined;
+  view: ((area: HTMLElement, item: Item) => void) | undefined;
+}
+function drawEditor(item: Item, tabs: Item[], { views, shows, word, ownFile, asFolder, levelView, view }: Shows): void {
   visited(item, shows ?? 'editor');
-  counted = state.tabs.map(sharedBy).join();
-  draw($('#tabs'), h(Tabs, { tabs: state.tabs, open: item, show, close, shared: sharedBy }));
+  counted = tabs.map(sharedBy).join();
+  draw($('#tabs'), h(Tabs, { tabs, open: item, show, close, shared: sharedBy }));
   draw($('#dm'), h(Modes, { views, shows, choose }));
   $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);

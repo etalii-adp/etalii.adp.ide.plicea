@@ -662,7 +662,8 @@ await test('slow storage: a document that arrives leaves a name that is being ty
   await page.keyboard.press('Tab');
   await row(page, 'Customer feed').waitFor();
 
-  /* a field somebody is in without typing stays as well, and the Properties are drawn when it is left */
+  /* a field somebody is in without typing stays as well; the Properties are drawn around it, and it shows what the
+     page has once it is left (spec 109, FR-020) */
   await row(page, 'Meter readings to Bronze').click();
   await page.locator('#p-name').focus();
   await arrives();
@@ -672,7 +673,11 @@ await test('slow storage: a document that arrives leaves a name that is being ty
     `the field was taken away while somebody was in it: ${JSON.stringify(resting)}`,
   );
   await page.evaluate(() => document.activeElement.blur());
-  assert(!(await field()).there, 'what arrived is not shown in the Properties when the field is left');
+  const left = await field();
+  assert(
+    !left.focused && (await page.locator('#p-name').inputValue()) === 'Meter readings to Bronze',
+    `what the page has is not shown in the Properties when the field is left: ${JSON.stringify(left)}`,
+  );
   assert((await row(page, 'Meter readings to Bronze').count()) === 1, 'leaving the field changed the name');
 });
 
@@ -4366,6 +4371,40 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   await field(two).fill('readingAt');
   await two.keyboard.press('Tab');
   await fieldIs(one, 'readingAt');
+});
+
+await test('typing: a field of the Properties is typed in while another tab changes the same project, 100 times, and no character and no place in it is lost (spec 109, SC-006)', async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+  }
+  /* the name of the selected item, in the Properties of this tab */
+  await one.bringToFront();
+  await row(one, 'Customer sync').click();
+  if (await one.locator('[data-panel="properties"]').isHidden()) await one.locator('[data-tw="properties"]').click();
+  await one.locator('#p-name').click();
+  await one.keyboard.press(KEYS.lineEnd);
+  /* the other tab names another item back and forth, and each change is drawn in this tab while it is typed in */
+  const names = ['Weather enrichment', 'Weather join'];
+  let typedSoFar = 'Customer sync';
+  for (let change = 0; change < 100; change++) {
+    const letter = String.fromCharCode(97 + (change % 26));
+    await one.keyboard.type(letter);
+    typedSoFar += letter;
+    await rename(two, names[change % 2], names[(change + 1) % 2]);
+    if (change % 10 === 9) {
+      await row(one, names[(change + 1) % 2]).waitFor({ state: 'attached' });
+      const now = await typingIn(one);
+      assert(now === `p-name "${typedSoFar}" at ${typedSoFar.length}`, `after ${change + 1} changes: ${now}`);
+    }
+  }
+  /* the name is taken when the field is left, and the other tab shows it */
+  await one.keyboard.press('Enter');
+  await row(two, typedSoFar).waitFor({ state: 'attached' });
 });
 
 await test('typing: the next question stays in its field while the agent answers the one before', async (context, errors) => {

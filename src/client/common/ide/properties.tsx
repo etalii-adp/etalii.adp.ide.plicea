@@ -1,6 +1,6 @@
 /* What the Properties tool window looks like: a head that says what the sheet is of, and groups of rows, each a label
    with a text or a control. */
-import type { VNode } from 'preact';
+import { Fragment, type VNode } from 'preact';
 import { ico } from '../icons.tsx';
 import { iconColour, KINDS } from './kinds';
 import { AS_CHECKED_OUT, modeOf, refsOf, showAll } from './model';
@@ -267,10 +267,12 @@ export const Properties = ({ sheet, item, on }: { sheet: PropSheet; item: Item; 
       {sheet.groups
         .filter((group): group is PropGroup => !!group)
         .map(([title, rows]) => (
-          <>
+          /* each group and row by its title and label, so that a field stays the element it is while the sheet is
+             drawn again, also where rows come and go around it (FR-020) */
+          <Fragment key={title}>
             <div class="pc">{title}</div>
             {rows.map(([label, value, red]) => (
-              <div class="pr">
+              <div class="pr" key={label}>
                 <span>
                   <span class="v">{label}</span>
                 </span>
@@ -281,7 +283,7 @@ export const Properties = ({ sheet, item, on }: { sheet: PropSheet; item: Item; 
                 )}
               </div>
             ))}
-          </>
+          </Fragment>
         ))}
     </div>
   </>

@@ -59,6 +59,9 @@ export interface State {
      conversations in its place */
   conversationId: string;
   showsConversations: boolean;
+  /* raised when a tool says that its view (the document area) or its sheet (the Properties) changed: the part that
+     shows it read this, and is drawn again (host.window.redraw, FR-022); not kept */
+  redrawn: { view: number; sheet: number };
 }
 
 /* what the log's repository is where it is every one: no id of a link is this */
@@ -89,6 +92,7 @@ const MEMBERS = [
   'runTarget',
   'conversationId',
   'showsConversations',
+  'redrawn',
 ] as const satisfies readonly (keyof State)[];
 /* a member State has and MEMBERS lacks is an error here */
 type Missing = Exclude<keyof State, (typeof MEMBERS)[number]>;
@@ -184,6 +188,7 @@ export function bindState(): void {
     runTarget: item(saved.runTargetId) ?? null,
     conversationId: saved.agentConversationId,
     showsConversations: false,
+    redrawn: { view: 0, sheet: 0 },
   });
 }
 /* fills the state with what it starts from, and starts the effect that keeps it, unless a test has no storage */

@@ -141,6 +141,17 @@ export async function startShell(): Promise<boolean> {
       readsStore('Agent', 'Solution');
       renderAgent();
     });
-  repaint('properties', 'editor');
+  /* the Properties show the sheet of what is selected, or of the part of a tool that was picked (T046) */
+  part('properties', () => {
+    readsStore('Solution', 'Git', 'Content', 'Levels');
+    renderProps();
+  });
+  /* the document area shows the open item in its tool, and marks what is selected in it without drawing the open item
+     again; it reads what the Properties show, so it is drawn after them (T045) */
+  part('editor', () => {
+    readsStore('Content', 'Solution');
+    renderEditor();
+  });
+  part('marks', markSelected);
   return true;
 }

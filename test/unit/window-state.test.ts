@@ -48,6 +48,7 @@ function open(): void {
       runTarget: null,
       conversationId: '',
       showsConversations: false,
+      redrawn: { view: 0, sheet: 0 },
     },
     false,
   );
