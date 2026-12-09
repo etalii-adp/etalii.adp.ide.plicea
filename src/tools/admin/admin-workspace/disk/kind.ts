@@ -8,6 +8,7 @@ export const kind = {
   icon: 'folder',
   colour: 'muted',
   takes: ['admin-repository'],
+  system: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue of the administration portal */
