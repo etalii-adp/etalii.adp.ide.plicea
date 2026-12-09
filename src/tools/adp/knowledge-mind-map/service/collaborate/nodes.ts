@@ -5,7 +5,7 @@
    own, so that two nodes moved at once among the same siblings each go where they were put. The tree a mind map is
    written as is made from the nodes, and the nodes from the tree, keeping the orders the nodes had. A node keeps its id
    in the file (`id`), which is how the nodes are known again in the tree a person changed. Nothing here draws. */
-import type { Lines, Shared } from '../../../../base/collaborate/service/public';
+import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
 
 /* a node of a mind map as its file holds it, as the mind map's own tool has it */
 export interface MindTreeNode {

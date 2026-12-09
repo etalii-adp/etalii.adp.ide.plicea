@@ -3,7 +3,7 @@
    (src/tools/<set>/service/tools-set.ts, written by tools.mjs); an entry point gives the sets it is made with
    (provideTools), in a module of its own that it imports first (its tools-given.ts), so that a module that reads them
    as it is loaded finds them there. checks.mjs holds that no other module imports a gatherer. */
-import type { SharedForm } from '../core/storage/collaborate/forms';
+import type { Sharing } from '../core/storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from './disk';
 import type { ToolKind, WizardPart } from './kind';
 import type { InsideForm } from './service/inside';
@@ -17,7 +17,7 @@ export interface SharedTools {
   readonly forms: Readonly<Record<string, DiskForm<unknown>>>;
   /* the type of the kind a file that names no kind is read as, where a tool of the set reads it */
   readonly unnamed?: string;
-  readonly collaborate: readonly SharedForm[];
+  readonly collaborate: readonly Sharing[];
   readonly insides: Readonly<Record<string, InsideForm<unknown>>>;
 }
 
