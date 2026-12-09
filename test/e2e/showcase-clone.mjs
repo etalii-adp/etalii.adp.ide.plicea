@@ -7,6 +7,7 @@ import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { expand, row, typed } from './page.mjs';
 
@@ -91,8 +92,11 @@ export async function standIn() {
     packages: 'external',
     logLevel: 'error',
   });
-  const { relayed } = await import(join(process.cwd(), 'test/out/e2e/relayed.mjs'));
-  const { startHostingStandIn } = await import(join(process.cwd(), 'test/support/git-stand-in.mjs'));
+  /* as a file: address, which an import of a path on Windows (C:\…) needs */
+  const { relayed } = await import(pathToFileURL(join(process.cwd(), 'test/out/e2e/relayed.mjs')).href);
+  const { startHostingStandIn } = await import(
+    pathToFileURL(join(process.cwd(), 'test/support/git-stand-in.mjs')).href
+  );
   /* a visitor's own repository on GitHub, as the relay's second passage reaches it (spec 106) */
   const hosting = await startHostingStandIn({ path: '/dana/smart-charging-strategy.git', token: VISITOR_TOKEN });
   const source = await mkdtemp(join(tmpdir(), 'showcase-clone-'));
