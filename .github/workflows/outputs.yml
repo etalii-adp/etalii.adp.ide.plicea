@@ -34,7 +34,7 @@ jobs:
           if [[ "$GITHUB_REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
             version="${BASH_REMATCH[1]}"
           else
-            version="$(node -p "require('./desktop/package.json').version")-dev.${GITHUB_RUN_NUMBER}"
+            version="$(node -p "require('./src/desktop/package.json').version")-dev.${GITHUB_RUN_NUMBER}"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Version $version"
