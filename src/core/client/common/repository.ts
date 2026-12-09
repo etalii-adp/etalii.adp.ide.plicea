@@ -2,7 +2,8 @@
    hosting service with what its address needs, another address, or (in the wizard) not now; the address the choice
    makes, which can be typed over; and why it cannot be written, where it cannot. */
 import { addressRefusal, filled, hostOf, repositoryName } from '../../storage/remotes';
-import { visitsClone, type HostingServiceInfo } from '../../storage';
+import { type HostingServiceInfo } from '../../storage';
+import { visitsClone } from '../../storage/connect';
 
 export class RemoteSetup {
   /* a hosting service's id, other, or none */

@@ -76,6 +76,9 @@ const KEPT =
 const OPEN = new Set([
   'storage',
   'storage/index',
+  /* the composition root, which picks the backend a visit uses (F1), and the storage of a collaboration's shared view */
+  'storage/connect',
+  'storage/shared-view',
   'storage/local',
   'storage/ids',
   'storage/rules',
@@ -303,7 +306,7 @@ const GATHERER =
    it. A type is no import of a module. */
 const SET_GATHERER = /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$/;
 const GIVES_TOOLS =
-  /^src\/core\/(service\/workspace|client\/worker|client\/common)\/tools-given\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 const setOf = file => /^src\/tools\/([\w-]+)\//.exec(file)?.[1];
 /* whether the statement an import is in takes types alone */
 const typesOnly = (text, at) => {

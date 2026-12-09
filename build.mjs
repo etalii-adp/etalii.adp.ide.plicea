@@ -282,6 +282,36 @@ if (heavy.length) {
   process.exit(1);
 }
 
+/* The pages that open no project stay light as well (modularity analysis F1): what they load before they ask for more
+   holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
+   page connects (storage/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). */
+const loadedFirst = entry => {
+  const seen = new Set();
+  const walk = file => {
+    if (seen.has(file) || !result.metafile.outputs[file]) return;
+    seen.add(file);
+    for (const i of result.metafile.outputs[file].imports) if (i.kind === 'import-statement') walk(i.path);
+  };
+  walk(entry);
+  return [...seen].flatMap(file => Object.keys(result.metafile.outputs[file].inputs));
+};
+const TOOL_FOLDER = /^src\/tools\/[\w-]+\/[\w-]+\/|^src\/tools\/[\w-]+\/(client|service)\/|^src\/tools\/[\w-]+\/tools-/;
+for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
+  const loaded = loadedFirst(`${out}/${page}.js`).filter(
+    f =>
+      TOOL_FOLDER.test(f) ||
+      (f.startsWith('src/core/service/') && f !== 'src/core/service/backends/names.ts') ||
+      f.includes('node_modules/yaml/'),
+  );
+  if (loaded.length) {
+    console.error(
+      `The ${page.split('/')[0]} page loads what only a project or the service needs:\n  ` +
+        [...new Set(loaded)].join('\n  '),
+    );
+    process.exit(1);
+  }
+}
+
 /* The program that serves a real workspace, as one file: node dist-workspace/adp-workspace.mjs. The pages are built
    into it as they were written above, without their source maps, each saying that its storage is the program it came
    from; so a page of the program and a page of the site are the same page, and which storage a visit starts with

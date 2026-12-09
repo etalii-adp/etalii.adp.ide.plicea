@@ -4,7 +4,7 @@
    its tool provides (src/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
    tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
    way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
-import { allTools, merged } from '../../tools/set';
+import { allShared, once } from '../../tools/set';
 import type { DiskForm, FormRead } from '../../tools/disk';
 import type { DocumentIdentity } from './identity';
 import { toolOf } from '../../tools/kind';
@@ -19,9 +19,9 @@ export type DocumentRead = FormRead<AdpDocument>;
 /* how the files of one kind are read and written, and what a document nothing was written of yet holds: the forms
    the tools provide in their disk/ folders (src/tools/disk.ts), by the type of the kind a file names */
 type Form = DiskForm<AdpDocument>;
-const GIVEN = merged(...allTools());
-const FORMS: Readonly<Record<string, Form>> = GIVEN.forms as Record<string, Form>;
-const UNNAMED = GIVEN.unnamed;
+const FORMS = once(
+  (): Readonly<Record<string, Form>> => Object.assign({}, ...allShared().map(set => set.forms)) as Record<string, Form>,
+);
 /* what a file that names no kind of these is read as: the kind the tool set names for it (UNNAMED), which is what
    every such file was before a second kind was kept this way; where no tool reads such a file, it cannot be read */
 const NONE: Form = {
@@ -31,13 +31,16 @@ const NONE: Form = {
   },
   empty: () => ({}),
 };
-const TABLE: Form = (UNNAMED !== undefined && FORMS[UNNAMED]) || NONE;
+const TABLE = (): Form => {
+  const unnamed = allShared().find(set => set.unnamed !== undefined)?.unnamed;
+  return (unnamed !== undefined && FORMS()[unnamed]) || NONE;
+};
 
 /* the kind a file names on a line of its own, before anything of it is read */
 const KIND = /^kind:[ \t]*["']?([^\s"'#]+)/m;
 const formOf = (kind: string): Form => {
   const type = toolOf(kind);
-  return Object.hasOwn(FORMS, type) ? FORMS[type] : TABLE;
+  return Object.hasOwn(FORMS(), type) ? FORMS()[type] : TABLE();
 };
 
 /* what a document's file holds, from its text */

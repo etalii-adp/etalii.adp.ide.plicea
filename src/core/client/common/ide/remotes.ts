@@ -3,7 +3,8 @@
    bar while there is none, which says where the commits stay and opens Manage Remotes. */
 import { h } from 'preact';
 import { dialog } from '../popups';
-import { commitsStay, visitsClone, type Done, type HostingServiceInfo } from '../../../storage';
+import { type Done, type HostingServiceInfo } from '../../../storage';
+import { commitsStay, visitsClone } from '../../../storage/connect';
 import { PLICEA_REPOSITORY } from '../../../storage/remotes';
 import { ManageRemotes } from './remotes.tsx';
 import { act, project, storage } from './storage';

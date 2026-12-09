@@ -4,7 +4,6 @@
    IDE. In place of all that a project can be made as a copy of an example: then the wizard goes from its first step to
    its last. The wizard is a page of its own, between the projects and the IDE: Cancel and Escape go back to the
    projects, and a project that is made opens in the IDE. */
-import '../common/tools-given';
 import { Fragment, h, type ComponentChild } from 'preact';
 import { startStored } from '../common/away';
 import { $, $$, $maybe, draw } from '../common/dom';
@@ -12,7 +11,8 @@ import { addIcons } from '../common/icons';
 import { go, pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { connect, visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
+import { visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
+import { connect } from '../../storage/connect';
 import { answersOf, folderIn } from '../../storage/rules';
 import { plural } from '../../storage/text';
 import { RemoteSetup } from '../common/repository';

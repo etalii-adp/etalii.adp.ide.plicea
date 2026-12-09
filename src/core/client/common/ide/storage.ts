@@ -3,7 +3,8 @@
 import { ignored } from '../../../log';
 import { reason } from '../reason';
 import { toast } from '../popups';
-import { connect, Refused, visit, type Done, type ProjectStorage, type Storage } from '../../../storage';
+import { Refused, visit, type Done, type ProjectStorage, type Storage } from '../../../storage';
+import { connect } from '../../../storage/connect';
 import { portal } from './portal';
 
 export let storage: Storage;

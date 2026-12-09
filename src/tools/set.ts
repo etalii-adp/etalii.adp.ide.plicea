@@ -8,24 +8,30 @@ import type { DiskForm, FolderForm, FolderReader } from './disk';
 import type { ToolKind, WizardPart } from './kind';
 import type { InsideForm } from './service/inside';
 
+/* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
+   on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of
+   its own, by the type of its kind. A page is given only this (modularity analysis F1): the catalogue, the wizard, the
+   starters and the folders are the service's. */
+export interface SharedTools {
+  readonly forms: Readonly<Record<string, DiskForm<unknown>>>;
+  /* the type of the kind a file that names no kind is read as, where a tool of the set reads it */
+  readonly unnamed?: string;
+  readonly collaborate: readonly SharedForm[];
+  readonly insides: Readonly<Record<string, InsideForm<unknown>>>;
+}
+
 /* what a set of tools offers the shared code of both sides and of the service */
-export interface ToolSet {
+export interface ToolSet extends SharedTools {
   /* its kinds, in the order of its catalogue */
   readonly kinds: readonly ToolKind[];
   /* the kinds a team thinks with, in the order the New Project wizard offers them */
   readonly offered: readonly ToolKind[];
   readonly wizard: readonly WizardPart[];
   readonly starters: Readonly<Record<string, (name: string) => unknown>>;
-  /* the forms on disk, by the type of their kind: an .adp of its own, and the files of a folder */
-  readonly forms: Readonly<Record<string, DiskForm<unknown>>>;
+  /* the forms on disk of the kinds kept as the files of a folder, by the type of their kind */
   readonly folders: Readonly<Record<string, FolderForm<unknown>>>;
-  /* the type of the kind a file that names no kind is read as, where a tool of the set reads it */
-  readonly unnamed?: string;
   /* what keeps a tool from reading a document, by the name of its kind */
   readonly reads: Readonly<Record<string, (document: unknown) => string | undefined>>;
-  /* how a collaboration shares a document, and how a document holds items of its own, by the type of its kind */
-  readonly collaborate: readonly SharedForm[];
-  readonly insides: Readonly<Record<string, InsideForm<unknown>>>;
 }
 
 /* what an entry point gives: the set of the user portal, the administration portal's where it serves that, and the
@@ -36,15 +42,33 @@ export interface GivenTools {
   readonly readers?: Readonly<Record<string, FolderReader<unknown>>>;
 }
 
-let given: GivenTools | undefined;
+/* what a page gives: of each set only what the pages read */
+export interface GivenToPages {
+  readonly user: SharedTools;
+  readonly admin?: SharedTools;
+}
 
-export function provideTools(tools: GivenTools): void {
+let given: GivenTools | GivenToPages | undefined;
+
+/* Sets are read when they are asked for, never while a module loads (modularity analysis F5): an entry point gives
+   them before it asks anything of the storage or the service, in whatever order its modules are loaded. */
+export function provideTools(tools: GivenTools | GivenToPages): void {
   given = tools;
 }
-const sets = (): GivenTools => {
+const shared = (): GivenTools | GivenToPages => {
   if (!given) throw new Error('No tool set was given: the entry point gives its sets first (provideTools)');
   return given;
 };
+const whole = (set: SharedTools): set is ToolSet => 'kinds' in set;
+const sets = (): GivenTools => {
+  const all = shared();
+  if (!whole(all.user))
+    throw new Error('This entry point gave only what the pages read of its tools: the service is not run here');
+  return all as GivenTools;
+};
+/* what the pages read of the set of the user portal, and of every set given, where the entry point is a page or not */
+export const userShared = (): SharedTools => shared().user;
+export const allShared = (): readonly SharedTools[] => [shared().user, ...(shared().admin ? [shared().admin!] : [])];
 /* the set of the user portal */
 export const userTools = (): ToolSet => sets().user;
 /* the set of the administration portal; none where the entry point serves no administration portal */
@@ -72,4 +96,11 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     collaborate: all.flatMap(set => set.collaborate),
     insides: Object.assign({}, ...all.map(set => set.insides)),
   };
+}
+
+/* the result of reading the sets once, the first time it is asked for: what is made of them is made then, not while a
+   module loads */
+export function once<T>(make: () => T): () => T {
+  let made: { value: T } | undefined;
+  return () => (made ??= { value: make() }).value;
 }

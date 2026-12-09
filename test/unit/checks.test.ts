@@ -515,9 +515,12 @@ test('every backend has a folder of its own, beside what they share and the exam
     [...FOLDERS, 'common'].sort(),
   );
   assert.deepEqual(
-    entries.filter(e => !e.isDirectory()).map(e => e.name),
-    ['index.ts'],
-    'beside the folders there is only the module that picks a backend',
+    entries
+      .filter(e => !e.isDirectory())
+      .map(e => e.name)
+      .sort(),
+    ['index.ts', 'names.ts'],
+    'beside the folders there are only the module that picks a backend and the names it picks by',
   );
   for (const name of FOLDERS) assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
 });
