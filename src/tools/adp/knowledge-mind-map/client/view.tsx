@@ -553,7 +553,9 @@ export const MindMap = ({
                 {renaming === path ? (
                   <input
                     class="km-edit"
-                    value={one.text}
+                    /* the text it starts with, not a value it is held to: the map is drawn again whenever another
+                       person moves or changes something, and a value would put back the text being typed over */
+                    defaultValue={one.text}
                     aria-label="Text"
                     onKeyDown={event => {
                       if (event.key === 'Enter') {

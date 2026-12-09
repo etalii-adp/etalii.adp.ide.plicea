@@ -221,6 +221,16 @@ await test('hierarchy: a document under the area opens at the guest, and a chang
   await host.locator('#doc .km-loops .kn', { hasText: first }).first().click();
   await host.keyboard.press('F2');
   await host.locator('#doc .km-loops .km-edit').fill('Renamed by the host');
+  /* the guest marks another variable while the host types: the host's diagram is drawn again to show it, and what the
+     host typed stays in the field (it was put back to the old name, now and then, when that came at this moment) */
+  await ana
+    .locator('#doc .km-loops .kn', { hasText: (await loopsOf(ana))[1] })
+    .first()
+    .click();
+  await host.waitForTimeout(500);
+  const typedNow = await host.locator('#doc .km-loops .km-edit').inputValue();
+  if (typedNow !== 'Renamed by the host')
+    fail(`what the host typed was put back while the guest marked a variable: "${typedNow}"`);
   await host.keyboard.press('Enter');
   await until(
     async () => (await loopsOf(ana)).includes('Renamed by the host'),
