@@ -14,10 +14,17 @@ const LARGE =
     { length: ENTRIES },
     (_, at) => `- [ ] **Type ${at % 7}**\n  Prompt number ${at + 1}, of a few words.\n`,
   ).join('');
+/* the fastest of three runs: what the code costs, rather than a pause of a computer busy with other test files at
+   once (one change once took 71 ms on the Build workflow's computer, where it takes 3 ms) */
 const timed = <T>(run: () => T): { took: number; result: T } => {
-  const at = performance.now();
-  const result = run();
-  return { took: performance.now() - at, result };
+  let took = Infinity;
+  let result!: T;
+  for (let round = 0; round < 3; round++) {
+    const at = performance.now();
+    result = run();
+    took = Math.min(took, performance.now() - at);
+  }
+  return { took, result };
 };
 
 test('a queue of 1,000 entries is read in well under the time it has to open', () => {
