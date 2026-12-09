@@ -1,6 +1,0 @@
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
-import type { ToolShared } from '../../kind';
-import { kind, at } from './disk/tools-kind';
-import { starter } from './disk/tools-starter';
-
-export const tool = { kind, at, starter } satisfies ToolShared;

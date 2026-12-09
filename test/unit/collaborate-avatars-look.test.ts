@@ -4,11 +4,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { avatarColour } from '../../src/client/common/tool/presence.tsx';
-import { FIGURE_ICONS } from '../../src/client/common/tool/figures';
-import { AVATAR_COLOURS, FIGURES } from '../../src/storage/collaborate/avatars';
+import { avatarColour } from '../../src/core/client/common/tool/presence.tsx';
+import { FIGURE_ICONS } from '../../src/core/client/common/tool/figures';
+import { AVATAR_COLOURS, FIGURES } from '../../src/core/storage/collaborate/avatars';
 
-const css = readFileSync('src/client/common/css/tokens.css', 'utf8');
+const css = readFileSync('src/core/client/common/css/tokens.css', 'utf8');
 function tokensOf(selector: string): Map<string, string> {
   const from = css.indexOf(selector + ' {');
   assert.notEqual(from, -1);

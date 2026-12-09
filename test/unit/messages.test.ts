@@ -13,22 +13,22 @@ import {
   type DescMethodUnary,
   type DescService,
 } from '@bufbuild/protobuf';
-import { methodName, Refused } from '../../src/storage/backend';
-import * as agent from '../../src/storage/gen/adp/storage/v1/agent_pb';
-import * as catalogue from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
-import * as common from '../../src/storage/gen/adp/storage/v1/common_pb';
-import * as content from '../../src/storage/gen/adp/storage/v1/content_pb';
-import * as envelope from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import * as git from '../../src/storage/gen/adp/storage/v1/git_pb';
-import * as history from '../../src/storage/gen/adp/storage/v1/history_pb';
-import * as identity from '../../src/storage/gen/adp/storage/v1/identity_pb';
-import * as kept from '../../src/storage/gen/adp/storage/v1/kept_pb';
-import * as layers from '../../src/storage/gen/adp/storage/v1/layers_pb';
-import * as levels from '../../src/storage/gen/adp/storage/v1/levels_pb';
-import * as projects from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import * as solution from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import * as status from '../../src/storage/gen/adp/storage/v1/status_pb';
-import * as workbench from '../../src/storage/gen/adp/storage/v1/workbench_pb';
+import { methodName, Refused } from '../../src/core/storage/backend';
+import * as agent from '../../src/core/storage/gen/adp/storage/v1/agent_pb';
+import * as catalogue from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
+import * as common from '../../src/core/storage/gen/adp/storage/v1/common_pb';
+import * as content from '../../src/core/storage/gen/adp/storage/v1/content_pb';
+import * as envelope from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
+import * as git from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import * as history from '../../src/core/storage/gen/adp/storage/v1/history_pb';
+import * as identity from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
+import * as kept from '../../src/core/storage/gen/adp/storage/v1/kept_pb';
+import * as layers from '../../src/core/storage/gen/adp/storage/v1/layers_pb';
+import * as levels from '../../src/core/storage/gen/adp/storage/v1/levels_pb';
+import * as projects from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import * as solution from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
+import * as status from '../../src/core/storage/gen/adp/storage/v1/status_pb';
+import * as workbench from '../../src/core/storage/gen/adp/storage/v1/workbench_pb';
 import { exampleServer } from './support';
 
 const files = [

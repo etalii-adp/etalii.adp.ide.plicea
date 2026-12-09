@@ -8,8 +8,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { deploymentOf, ON_THIS_COMPUTER, reachable, turnFor, TURN_HOURS } from '../../src/service/workspace/deployment';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import {
+  deploymentOf,
+  ON_THIS_COMPUTER,
+  reachable,
+  turnFor,
+  TURN_HOURS,
+} from '../../src/core/service/workspace/deployment';
 import {
   CONTENT_SECURITY_POLICY,
   fileOf,
@@ -17,7 +23,7 @@ import {
   ownHost,
   ownOrigin,
   type Page,
-} from '../../src/service/workspace/http';
+} from '../../src/core/service/workspace/http';
 import {
   banner,
   firstAddress,
@@ -27,9 +33,9 @@ import {
   setUpAddress,
   setUpBanner,
   start,
-} from '../../src/service/workspace/main';
+} from '../../src/core/service/workspace/main';
 import { setUpIn } from './set-up';
-import { startedOn } from '../../src/service/workspace/stores/projects';
+import { startedOn } from '../../src/core/service/workspace/stores/projects';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program } from './program';
 

@@ -2,9 +2,9 @@
    git the program asks in that file is answered by the browser's git on the disk, as the showcase's worker answers it in
    a browser, so that the program's own tests of git say what of it works there. */
 import * as fs from 'node:fs';
-import { browserGit } from '../../src/git/browser';
-import { useGit } from '../../src/git/port';
-import { checked } from '../../src/git/program/answers';
+import { browserGit } from '../../src/core/git/browser';
+import { useGit } from '../../src/core/git/port';
+import { checked } from '../../src/core/git/program/answers';
 import { utcOfGit } from './git-utc';
 
 const utc = utcOfGit();

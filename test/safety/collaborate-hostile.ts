@@ -2,8 +2,8 @@
    the host straight through the channel, with what messages it likes, and keeps what the host answers. The safety
    test bundles it and drives it from the browser. */
 import '../unit/tools-given';
-import { wireOf } from '../../src/storage/collaborate/channel';
-import { linkOf } from '../../src/storage/collaborate/link';
+import { wireOf } from '../../src/core/storage/collaborate/channel';
+import { linkOf } from '../../src/core/storage/collaborate/link';
 
 interface Heard {
   t?: string;

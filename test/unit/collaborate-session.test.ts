@@ -5,12 +5,12 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../src/disk/identity';
+import type { DocumentIdentity } from '../../src/core/disk/identity';
 import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
-import { GuestCollaboration } from '../../src/storage/collaborate/guest';
+import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
 import { form as noteForm } from '../support/tools/test-note/service/collaborate/tools-collaborate';
-import { HostCollaboration, MOST_GUESTS } from '../../src/storage/collaborate/host';
-import type { Participant, RefusedCode } from '../../src/storage/collaborate/protocol';
+import { HostCollaboration, MOST_GUESTS } from '../../src/core/storage/collaborate/host';
+import type { Participant, RefusedCode } from '../../src/core/storage/collaborate/protocol';
 import { Room, settle, type MemoryWire } from './collaborate-wires';
 
 const IDENTITY: DocumentIdentity = {

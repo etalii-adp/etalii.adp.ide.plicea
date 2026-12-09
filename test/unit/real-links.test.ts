@@ -11,17 +11,23 @@ import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/pro
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
-import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import { ChangeState, Git, GitSnapshotSchema, RefKind, UpdateHow } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
-import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { Solution, SolutionChangesSchema, type Item } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { shortGuidOf } from '../../src/storage/ids';
-import { Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
-import { Refused } from '../../src/storage/backend';
-import { DiskProject } from '../../src/service/workspace/project';
-import type { Watcher } from '../../src/service/workspace/watch';
+import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
+import {
+  ChangeState,
+  Git,
+  GitSnapshotSchema,
+  RefKind,
+  UpdateHow,
+} from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
+import { Levels, ViewMode } from '../../src/core/storage/gen/adp/storage/v1/levels_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { Solution, SolutionChangesSchema, type Item } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
+import { shortGuidOf } from '../../src/core/storage/ids';
+import { Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
+import { Refused } from '../../src/core/storage/backend';
+import { DiskProject } from '../../src/core/service/workspace/project';
+import type { Watcher } from '../../src/core/service/workspace/watch';
 import { adp, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told } from './program';
 import { hierarchy, refused, wait } from './support';

@@ -1,4 +1,4 @@
-/* What the tests in a tool's folder (src/tools/<set>/<tool>/tests/) may use of the shared tests' helpers (etalii.adp
+/* What the tests in a tool's folder (src/core/tools/<set>/<tool>/tests/) may use of the shared tests' helpers (etalii.adp
    spec 110, FR-030): a folder on disk and its git, a project the program opens on it, the program and a page of it,
    the example's server, the wires of a collaboration in memory, and a clone of etalii.adp beside this one. A tool's
    test imports these from here and nothing of test/unit/, so that the shared tests can change without a tool's. */

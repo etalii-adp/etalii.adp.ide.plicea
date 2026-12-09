@@ -4,9 +4,9 @@
    run fails with those, so a tool that is taken away and still asked for somewhere shows here rather than in use. */
 import '../unit/tools-given';
 import { exampleServer } from '../unit/example-server';
-import { logsTo, type LogRecord } from '../../src/log';
-import type { Item } from '../../src/storage';
-import type { Storage } from '../../src/storage';
+import { logsTo, type LogRecord } from '../../src/core/log';
+import type { Item } from '../../src/core/storage';
+import type { Storage } from '../../src/core/storage';
 
 const errors: string[] = [];
 logsTo((record: LogRecord) => {

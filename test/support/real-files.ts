@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Storage, type Item, type Writable } from '../../src/storage';
-import type { Backend, BackendState } from '../../src/storage/backend';
-import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { Storage, type Item, type Writable } from '../../src/core/storage';
+import type { Backend, BackendState } from '../../src/core/storage/backend';
+import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { cloneOfExample } from '../unit/on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from '../unit/program';
 import { soon } from '../unit/support';

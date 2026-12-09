@@ -1,6 +1,6 @@
 {
   "$comment": "What the code that is no one tool's may still name of the tools that can be taken away, per file, with why (checks.mjs, kindNamesIn; etalii.adp spec 110 FR-010). Every entry goes with the task that names it; the file is empty by the end of spec 110.",
-  "src/client/admin/actions.ts": {
+  "src/core/client/admin/actions.ts": {
     "names": [
       "admin-repository",
       "admin-user",
@@ -9,7 +9,7 @@
     ],
     "reason": "the administration portal page is made of the tools of its own set, which are taken away as one with the portal and never one by one; what it does with a user, a workspace and a repository is the portal's (etalii.adp spec 101)"
   },
-  "src/service/workspace/admin/data-folder.ts": {
+  "src/core/service/workspace/admin/data-folder.ts": {
     "names": [
       "admin-repository"
     ],

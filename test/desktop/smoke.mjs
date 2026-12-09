@@ -1,4 +1,4 @@
-/* Starts the desktop app as it was packaged (desktop/, npm run dist there) and checks that it starts the program on a
+/* Starts the desktop app as it was packaged (src/desktop/, npm run dist there) and checks that it starts the program on a
    folder, opens the program's set-up in its window, and stops the program again when it is closed. The data and settings
    of the program go to a folder of the test's own, so the computer's are not touched.
 
@@ -43,12 +43,12 @@ try {
   if (!/Plicea/.test(title)) fail(`the window's title is "${title}", not one of Plicea`);
   else
     console.log(`ok the window shows the set-up of the program at ${address.origin}${address.pathname} ("${title}")`);
-  /* the page knows it runs in the app, so that its menus have the app's commands (src/client/common/ide/app.ts) */
+  /* the page knows it runs in the app, so that its menus have the app's commands (src/core/client/common/ide/app.ts) */
   const commands = await window.evaluate(() => typeof window.pliceaApp?.run);
   if (commands !== 'function') fail('the page has no pliceaApp to ask the app for its commands');
   else console.log('ok the page can ask the app for its commands');
   /* on Windows and Linux the window has no title bar: the system's window buttons are over the page, and the page has
-     a strip that moves the window (desktop/preload.cjs) */
+     a strip that moves the window (src/desktop/preload.cjs) */
   if (process.platform !== 'darwin') {
     const overlay = await window.evaluate(() => navigator.windowControlsOverlay?.visible === true);
     if (!overlay) fail('the window has a title bar of its own, where the page should be its title bar');

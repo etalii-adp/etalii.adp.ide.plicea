@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "buf lint src/storage/contract && buf generate && node tools.mjs && node example.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/service/workspace && tsc --noEmit -p relay && tsc --noEmit -p src/client/worker",
+    "generate": "buf lint src/core/storage/contract && buf generate && node tools.mjs && node example.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/core/service/workspace && tsc --noEmit -p src/collaboration-relay && tsc --noEmit -p src/core/client/worker",
     "build": "node build.mjs",
     "format": "prettier --write .",
-    "lint": "oxlint --type-aware src relay desktop",
+    "lint": "oxlint --type-aware src",
     "check": "npm run generate && npm run typecheck && npm run lint && prettier --check . && npm run build",
     "test:unit": "node test/unit/run.mjs",
     "test:unit:fast": "node test/unit/run.mjs --fast",
@@ -23,8 +23,8 @@
     "test:large": "node test/e2e/many-files.mjs",
     "test": "npm run test:unit && npm run test:merge && npm run test:workspace && npm run test:e2e",
     "start": "node test/e2e/serve.mjs dist 8080",
-    "service": "node src/service/workspace/run.mjs",
-    "application": "node desktop/run.mjs",
+    "service": "node src/core/service/workspace/run.mjs",
+    "application": "node src/desktop/run.mjs",
     "prepare": "node tools.mjs"
   },
   "devDependencies": {

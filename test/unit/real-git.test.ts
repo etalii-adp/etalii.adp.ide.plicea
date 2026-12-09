@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { chmod, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { methodName } from '../../src/storage/backend';
+import { methodName } from '../../src/core/storage/backend';
 import {
   ChangeState,
   Git,
@@ -15,11 +15,11 @@ import {
   RefKind,
   UpdateHow,
   type GitSnapshot,
-} from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { listsOf } from '../../src/git/program/changelists';
-import { changesOf, changing } from '../../src/git/program/run';
-import { parseRefs, parseStatus } from '../../src/git/program/answers';
-import { WatchedRoot } from '../../src/git/program/status';
+} from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { listsOf } from '../../src/core/git/program/changelists';
+import { changesOf, changing } from '../../src/core/git/program/run';
+import { parseRefs, parseStatus } from '../../src/core/git/program/answers';
+import { WatchedRoot } from '../../src/core/git/program/status';
 import { commit, gitIn, tempFolder, write } from './on-disk';
 import { account, SILENT } from './program';
 import { refused } from './support';

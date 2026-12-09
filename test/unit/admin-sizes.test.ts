@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { link, lstat, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Sizes, type Size } from '../../src/service/workspace/admin/sizes';
+import { Sizes, type Size } from '../../src/core/service/workspace/admin/sizes';
 import { tempFolder, write } from './on-disk';
 
 /* what a file takes on disk, as the system says it */
@@ -20,12 +20,12 @@ test('a folder is counted: what every file in it takes on disk, the folder of gi
   const folder = await tempFolder('sizes-counted');
   await write(folder, {
     'readme.md': '# Shop\n',
-    'src/main.ts': 'x'.repeat(5000),
-    'src/deep/er/notes.md': 'notes\n',
+    'src/core/main.ts': 'x'.repeat(5000),
+    'src/core/deep/er/notes.md': 'notes\n',
     '.git/objects/ab/cdef': new Uint8Array(9000),
   });
   let bytes = 0;
-  for (const file of ['readme.md', 'src/main.ts', 'src/deep/er/notes.md', '.git/objects/ab/cdef'])
+  for (const file of ['readme.md', 'src/core/main.ts', 'src/core/deep/er/notes.md', '.git/objects/ab/cdef'])
     bytes += await taken(join(folder, file));
   const sizes = new Sizes({ now: () => NOW });
   const first = sizes.start('repo', folder);

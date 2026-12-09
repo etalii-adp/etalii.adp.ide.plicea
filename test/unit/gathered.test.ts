@@ -2,7 +2,7 @@
    when the run is over; outside a run every write is kept by itself. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GONE, gathering, type ManyAtOnce } from '../../src/client/worker/gathered';
+import { GONE, gathering, type ManyAtOnce } from '../../src/core/client/worker/gathered';
 
 function kept() {
   const files = new Map<IDBValidKey, unknown>();

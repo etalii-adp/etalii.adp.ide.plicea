@@ -10,9 +10,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { browserGit } from '../../src/git/browser';
-import { programGit } from '../../src/git/program/answers';
-import type { GitRow } from '../../src/git/program/run';
+import { browserGit } from '../../src/core/git/browser';
+import { programGit } from '../../src/core/git/program/answers';
+import type { GitRow } from '../../src/core/git/program/run';
 import { ask, said } from './git-asking';
 import { utcOfGit } from './git-utc';
 

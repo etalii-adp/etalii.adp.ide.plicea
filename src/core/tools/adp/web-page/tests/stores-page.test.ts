@@ -1,0 +1,152 @@
+/* A web page through the stores of a page: its three files, and the sections that are components of the project. */
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import { test } from 'node:test';
+import type { Item, PageDocument, ProjectStorage } from '../../../../storage';
+import { sectionIdOf } from '../tools-document';
+import { named, soon, storesPage, storesUntil } from '../../../../../../test/support/for-tools';
+
+test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
+  const { storage, project } = await storesPage();
+  const component = named(project, 'Live outage map');
+  assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
+  /* it is a project of its own in a folder of the repository the project is in, linked in at a branch */
+  assert.ok(
+    component.link!.repo === '.' &&
+      component.link!.root === 'examples/components/outage-map' &&
+      component.link!.ref === 'develop' &&
+      component.link!.refs.includes('develop') &&
+      component.link!.refs.includes('v0.8.0'),
+  );
+  assert.ok(
+    named(project, 'Components').accepts!.includes(component.kind) && component.accepts!.includes('typescript'),
+    'a TypeScript component cannot be added where this one is, or takes no TypeScript files',
+  );
+  /* what it is made of: items for its source files, with the files beside them that a package has */
+  const below = (x: Item): Item[] => [x, ...(x.children ?? []).flatMap(below)];
+  const parts = below(component);
+  const sources = parts.filter(x => x.kind === 'typescript');
+  assert.ok(
+    sources.some(x => x.file!.endsWith('.ts')) &&
+      sources.some(x => x.file!.endsWith('.tsx')) &&
+      sources.some(x => x.file!.endsWith('.test.tsx')),
+    'the component has no .ts, .tsx or test file',
+  );
+  assert.ok(
+    ['package.json', 'tsconfig.json', 'README.md'].every(f => component.files!.includes(f)) &&
+      parts.some(x => x.files?.some(f => f.endsWith('.css'))),
+    'the component has no package, TypeScript settings, readme or style sheet',
+  );
+  for (const x of sources) project.content.text(x);
+  const files = parts.flatMap(x => [...(x.files ?? []), ...(x.ignoredFiles ?? [])].map((f): [Item, string] => [x, f]));
+  for (const [x, f] of files) project.content.file(x, f);
+  await soon(400);
+  for (const x of sources)
+    assert.ok(
+      project.content.text(x)!.length > 100 && /\b(import|export)\b/.test(project.content.text(x)!),
+      `${x.file} has no TypeScript in it`,
+    );
+  for (const [x, f] of files)
+    assert.ok(!project.content.file(x, f)!.text!.includes('Stored form of'), `${f} has no text of its own`);
+  /* the page that shows it: its section is the component, by its id, and the components a page can use have it */
+  const shows = named(project, 'Outage map');
+  const home = named(project, 'Home');
+  project.content.doc(shows);
+  project.content.doc(home);
+  await soon(400);
+  const doc = project.content.doc<PageDocument>(shows)!;
+  const own = doc.sections.filter(s => s.component);
+  assert.deepEqual(
+    own.map(s => [s.name, s.component, s.type]),
+    [['Live outage map', component.id, 'map']],
+  );
+  assert.ok(doc.components.includes('Live outage map') && doc.components.includes('Header'));
+  assert.ok(
+    project.content.doc<PageDocument>(home)!.sections.every(s => !s.component),
+    'a page that does not show the component says it does',
+  );
+});
+
+/* the three files of a web page as the storage shows them, each to the line end a file ends in */
+const PAGE_FILES = ['.adp', 'page.html', 'page.css'];
+async function filesOfPage(project: ProjectStorage, item: Item): Promise<Record<string, string>> {
+  await storesUntil(
+    () => PAGE_FILES.every(file => project.content.file(item, file) !== undefined),
+    'a file of the page did not arrive',
+  );
+  /* the settings of a folder are given with their line end, and any other file without */
+  const whole = (text: string): string => (text.endsWith('\n') ? text : text + '\n');
+  return Object.fromEntries(PAGE_FILES.map(file => [file, whole(project.content.file(item, file)!.text ?? '')]));
+}
+const changedOf = (project: ProjectStorage, item: Item): string[] =>
+  project.git.changes.filter(change => change.item === item).flatMap(change => change.files.map(file => file.file));
+
+test('a web page shows as its three files, written from its document, and a change of it is one write, one step of Undo and the lines that changed', async () => {
+  const { project } = await storesPage();
+  const home = named(project, 'Home');
+  const kept = (file: string): string => fs.readFileSync(`examples/atlas-platform/portal/pages/home/${file}`, 'utf8');
+  const start = await filesOfPage(project, home);
+  for (const file of PAGE_FILES) assert.equal(start[file], kept(file), file);
+  assert.deepEqual(changedOf(project, home), []);
+
+  /* a section is added, as the Toolbox adds one: second, with an id made of its name */
+  project.content.doc(home);
+  await soon(400);
+  const doc = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  const id = sectionIdOf('Card grid', doc);
+  assert.equal(id, 'card-grid');
+  const element = `<section id="${id}"><div>Card grid</div></section>`;
+  doc.sections.splice(1, 0, {
+    id,
+    type: 'drop',
+    name: 'Card grid',
+    html: element,
+    binding: 'Static',
+    refresh: 'On load',
+  });
+  await project.content.write(home, doc);
+  assert.equal(project.history.undoLabel, 'Edit Home');
+
+  const lines = (text: string): string[] => text.split('\n');
+  const now = await filesOfPage(project, home);
+  /* page.html has one line more, the element of the section, after the first section */
+  const at = lines(start['page.html']).findIndex(line => line.startsWith('<section ')) + 1;
+  assert.deepEqual(lines(now['page.html']), lines(start['page.html']).toSpliced(at, 0, element));
+  /* its .adp has one line more, the line of the section, at the same place among the lines */
+  const first = lines(start['.adp']).indexOf('sections:') + 2;
+  assert.deepEqual(
+    lines(now['.adp']),
+    lines(start['.adp']).toSpliced(
+      first,
+      0,
+      '  - { id: card-grid, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }',
+    ),
+  );
+  assert.equal(now['page.css'], start['page.css']);
+  /* and those two files are what git shows as changed, each with the line that was added */
+  await storesUntil(() => changedOf(project, home).length === 2, 'two files of the page do not show as changed');
+  assert.deepEqual(changedOf(project, home).sort(), ['.adp', 'page.html']);
+  const shown = await project.git.diff({ item: home, file: 'page.html' });
+  assert.equal(shown.before, start['page.html']);
+  assert.equal(shown.after, now['page.html']);
+
+  /* a second section of that name has another id, and a change of what a section is bound to is a change of the .adp
+     alone */
+  const again = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  assert.equal(sectionIdOf('Card grid', again), 'card-grid-2');
+  await project.history.undo();
+  await storesUntil(() => changedOf(project, home).length === 0, 'the page still shows as changed');
+  assert.deepEqual(await filesOfPage(project, home), start);
+  await storesUntil(
+    () => project.content.doc<PageDocument>(home)?.sections.length === doc.sections.length - 1,
+    'the document of the page was not read again',
+  );
+  const bound = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  bound.sections[0].refresh = 'Every 60 s';
+  await project.content.write(home, bound);
+  await storesUntil(() => changedOf(project, home).length === 1, 'one file of the page does not show as changed');
+  assert.deepEqual(changedOf(project, home), ['.adp']);
+  const after = await filesOfPage(project, home);
+  assert.equal(after['page.html'], start['page.html']);
+  assert.notEqual(after['.adp'], start['.adp']);
+});

@@ -2,7 +2,7 @@
    asking, the answer that arrives later, and what a conversation is kept apart from. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import type { Item, ProjectStorage, Storage } from '../../src/storage';
+import type { Item, ProjectStorage, Storage } from '../../src/core/storage';
 import { exampleServer, named, opened, refused, wait } from './support';
 
 type Server = Awaited<ReturnType<typeof exampleServer>>;

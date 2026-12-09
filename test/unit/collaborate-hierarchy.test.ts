@@ -5,19 +5,19 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hostings, type Page } from '../../src/client/common/collaborate/session';
-import type { Item } from '../../src/client/common/ide/types';
+import { Hostings, type Page } from '../../src/core/client/common/collaborate/session';
+import type { Item } from '../../src/core/client/common/ide/types';
 import {
   CANVAS_LINES,
   canvasDocOf,
   canvasOfLine,
   canvasSharedOf,
   type CanvasDocument,
-} from '../../src/storage/collaborate/canvas';
-import { sharedFormOf } from '../../src/storage/collaborate/forms';
-import { GuestCollaboration } from '../../src/storage/collaborate/guest';
-import { linkOf } from '../../src/storage/collaborate/link';
-import { changeOf } from '../../src/storage/collaborate/patch';
+} from '../../src/core/storage/collaborate/canvas';
+import { sharedFormOf } from '../../src/core/storage/collaborate/forms';
+import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
+import { linkOf } from '../../src/core/storage/collaborate/link';
+import { changeOf } from '../../src/core/storage/collaborate/patch';
 import { Room, settle } from './collaborate-wires';
 
 const canvas = (): CanvasDocument => ({

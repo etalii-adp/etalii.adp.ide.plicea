@@ -17,7 +17,7 @@ export async function startService(written = async () => {}) {
     stdin: {
       contents: `import './test/unit/tools-given';
 export { workerOn, connects } from './test/unit/example-server';
-export { EnvelopeSchema } from './src/storage/gen/adp/storage/v1/envelope_pb';
+export { EnvelopeSchema } from './src/core/storage/gen/adp/storage/v1/envelope_pb';
 export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
       resolveDir: '.',
       loader: 'ts',

@@ -1,7 +1,7 @@
-/* Asking a git (src/git/port.ts) a question by its name, as the tests that put the browser's git beside the git of a
+/* Asking a git (src/core/git/port.ts) a question by its name, as the tests that put the browser's git beside the git of a
    computer do: what it answered, or how it refused. */
-import type { Git } from '../../src/git/port';
-import { GitRefused, type GitRow } from '../../src/git/program/run';
+import type { Git } from '../../src/core/git/port';
+import { GitRefused, type GitRow } from '../../src/core/git/program/run';
 
 export const ask = (git: Git, dir: string, name: GitRow, values: readonly unknown[]): Promise<unknown> =>
   (git[name] as (...given: unknown[]) => Promise<unknown>)(dir, ...values);

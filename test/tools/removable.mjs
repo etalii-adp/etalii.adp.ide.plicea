@@ -1,7 +1,7 @@
 /* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of the
-   user portal's sets (ADP's, src/tools/adp/, and the GitHub set, src/tools/github/), a copy of the sources without the tool's folder (src/tools/adp/<tool>/, with its client/ and service/ folders),
+   user portal's sets (ADP's, src/core/tools/adp/, and the GitHub set, src/core/tools/github/), a copy of the sources without the tool's folder (src/core/tools/adp/<tool>/, with its client/ and service/ folders),
    with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
-   storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp/<tool>/tests/) and
+   storage, the program and the tests. The tests of one tool alone are in its folder (src/core/tools/adp/<tool>/tests/) and
    go with it; a test of test/unit/ that still knows a tool fails here. A tool that fails names a file outside its folder that knows it.
    What is left is then run as well (test/tools/run-without.mjs): a project of every recipe of every size of the New
    Project wizard and every example, opened, failing on any error or warning that is logged.
@@ -9,11 +9,11 @@
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
 
    A tool may be made of another tool: it says so in its tools-kind.ts (export const needs = ['<folder>', ...]), and
-   is taken away with the tool it needs. A library of a set (src/tools/<set>/_lib/<name>/) is named in the same needs
+   is taken away with the tool it needs. A library of a set (src/core/tools/<set>/_lib/<name>/) is named in the same needs
    by the tools that use it, and goes with the last of them.
 
    Every tool can be taken away (etalii.adp spec 110, SC-001): there is no list of tools that cannot. The
-   system tools (src/tools/system.ts) cannot be taken away and are not tried. */
+   system tools (src/core/tools/system.ts) cannot be taken away and are not tried. */
 import { execFile } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
@@ -25,19 +25,12 @@ import { writeGatherers } from '../../tools.mjs';
 const run = promisify(execFile);
 const ROOT = resolve('.');
 /* the sets of the user portal, whose gatherers tools.mjs writes */
-const SETS = ['src/tools/adp', 'src/tools/github'];
+const SETS = ['src/core/tools/adp', 'src/core/tools/github'];
 /* what is no tool in the folder of the set: the gatherers of each side */
 const SIDES = new Set(['client', 'service']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
-const TEST_READS = [
-  'test/errors',
-  'test/git',
-  'test/support',
-  'test/git-settings.mjs',
-  'test/temp-folder.mjs',
-  'relay',
-];
+const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-settings.mjs', 'test/temp-folder.mjs'];
 const COPIED = [
   'src',
   'own-files.mjs',
@@ -53,8 +46,8 @@ const COPIED = [
    no tool) */
 const CHECKS = [
   ['-p', '.'],
-  ['-p', 'src/service/workspace'],
-  /* and the tests: those of a tool alone are in its folder (src/tools/<set>/<tool>/tests/) and go with it, so what
+  ['-p', 'src/core/service/workspace'],
+  /* and the tests: those of a tool alone are in its folder (src/core/tools/<set>/<tool>/tests/) and go with it, so what
      fails here is a test of test/unit/ that knows the tool */
   ['-p', 'test'],
 ];
@@ -69,7 +62,7 @@ const setOf = new Map(
       : [],
   ),
 );
-/* the system tools (system: true in their tools-kind.ts, named in src/tools/system.ts) cannot be taken away, and are
+/* the system tools (system: true in their tools-kind.ts, named in src/core/tools/system.ts) cannot be taken away, and are
    not tried */
 const isSystem = folder =>
   /^\s*system: true,/m.test(readFileSync(join(setOf.get(folder), folder, 'disk/tools-kind.ts'), 'utf8'));
@@ -96,7 +89,7 @@ function withDependents(folder) {
   return [...gone];
 }
 
-/* The libraries of a set (src/tools/<set>/_lib/<name>/) that go with the tools that are taken away: each that the
+/* The libraries of a set (src/core/tools/<set>/_lib/<name>/) that go with the tools that are taken away: each that the
    needs of some tool name, and of no tool that stays (etalii.adp spec 110, FR-027) */
 const libraries = SETS.flatMap(set =>
   existsSync(join(set, '_lib'))

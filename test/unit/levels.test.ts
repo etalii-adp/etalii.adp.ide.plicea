@@ -9,20 +9,20 @@ import {
   type MessageInitShape,
   type MessageShape,
 } from '@bufbuild/protobuf';
-import { Storage, type Item, type ProjectStorage } from '../../src/storage';
-import type { Backend, BackendState, CallOptions } from '../../src/storage/backend';
-import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Storage, type Item, type ProjectStorage } from '../../src/core/storage';
+import type { Backend, BackendState, CallOptions } from '../../src/core/storage/backend';
+import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
+import { Git } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import {
   Solution,
   SolutionChangesSchema,
   type Children,
   type Item as Sent,
   type SolutionChanges,
-} from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
+} from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
+import { Workbench } from '../../src/core/storage/gen/adp/storage/v1/workbench_pb';
 import { exampleServer, hierarchy, refused, soon } from './support';
 
 type Server = Awaited<ReturnType<typeof exampleServer>>;

@@ -3,7 +3,7 @@
    a function that records what reached it; test/unit/clone-by-commit.test.ts runs a real clone through it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answers, MOST_BODY, relay, REPOSITORY, type Settings } from '../../relay/handler';
+import { answers, MOST_BODY, relay, REPOSITORY, type Settings } from '../../src/collaboration-relay/handler';
 // The second passage (etalii.adp spec 106, contracts/relay-push.md) is tested at the end of this file.
 
 const RELAY = 'https://plicea-git.example.workers.dev';

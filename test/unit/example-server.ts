@@ -2,8 +2,8 @@
    page, on the example archive written into a folder of this computer, with the browser's git and the example parts.
    A page of it is the examples' person without signing in, as a page of the examples is. Node's file system stands
    in for the worker's, as in clone-showcase. */
-import { FIRST_WINDOW } from '../../src/service/example/gen/window';
-import { otherProjects } from '../../src/service/example/others';
+import { FIRST_WINDOW } from '../../src/core/service/example/gen/window';
+import { otherProjects } from '../../src/core/service/example/others';
 import * as fs from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -11,26 +11,26 @@ import { join } from 'node:path';
 import http from 'isomorphic-git/http/node';
 // @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../own-files.mjs';
-import { memoryFs } from '../../src/client/worker/memory-fs';
-import { showcase, type CloneState, type Showcase } from '../../src/client/worker/showcase';
-import { browserGit } from '../../src/git/browser';
-import type { RunnerFs } from '../../src/git/browser/file-system';
-import { useGit } from '../../src/git/port';
-import { checked } from '../../src/git/program/answers';
-import { parts } from '../../src/service/example/gen/parts';
-import { listed } from '../../src/service/example/gen/projects';
-import { isAnswer } from '../../src/service/backends/loopback';
-import { faulty, type Faults } from '../../src/service/backends/loopback/pair';
-import { Wire, type WireOptions } from '../../src/service/backends/common/wire/client';
-import { portSocket, type PortSocket } from '../../src/service/backends/worker/port-socket';
-import { filesOver } from '../../src/service/backends/worker';
-import { pack } from '../../src/service/examples-archive';
-import { makeExamples, readHistory, REMOTES, REPOSITORY } from '../../src/service/examples-history';
-import { exampleAgent } from '../../src/service/workspace/example/agent';
-import { exampleEnvironment } from '../../src/service/workspace/example/environment';
-import { examplesInFolder, useExamples } from '../../src/service/workspace/examples';
-import { Storage } from '../../src/storage';
-import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
+import { memoryFs } from '../../src/core/client/worker/memory-fs';
+import { showcase, type CloneState, type Showcase } from '../../src/core/client/worker/showcase';
+import { browserGit } from '../../src/core/git/browser';
+import type { RunnerFs } from '../../src/core/git/browser/file-system';
+import { useGit } from '../../src/core/git/port';
+import { checked } from '../../src/core/git/program/answers';
+import { parts } from '../../src/core/service/example/gen/parts';
+import { listed } from '../../src/core/service/example/gen/projects';
+import { isAnswer } from '../../src/core/service/backends/loopback';
+import { faulty, type Faults } from '../../src/core/service/backends/loopback/pair';
+import { Wire, type WireOptions } from '../../src/core/service/backends/common/wire/client';
+import { portSocket, type PortSocket } from '../../src/core/service/backends/worker/port-socket';
+import { filesOver } from '../../src/core/service/backends/worker';
+import { pack } from '../../src/core/service/examples-archive';
+import { makeExamples, readHistory, REMOTES, REPOSITORY } from '../../src/core/service/examples-history';
+import { exampleAgent } from '../../src/core/service/workspace/example/agent';
+import { exampleEnvironment } from '../../src/core/service/workspace/example/environment';
+import { examplesInFolder, useExamples } from '../../src/core/service/workspace/examples';
+import { Storage } from '../../src/core/storage';
+import { Identity } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
 import { installLocks } from './locks';
 
 process.env.TZ = 'UTC';
@@ -208,7 +208,7 @@ export async function exampleServer(start: 'examples' | 'nothing' = 'examples', 
   };
 }
 
-/** The worker a guest's page has (src/service/backends/guest): one that started on nothing, in a folder of its own
+/** The worker a guest's page has (src/core/service/backends/guest): one that started on nothing, in a folder of its own
     that goes when it is closed, with the files the page writes into it. */
 export async function guestServer() {
   const folder = await mkdtemp(join(tmpdir(), 'guest-server-'));

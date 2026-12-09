@@ -18,6 +18,6 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["src"],
-  "exclude": ["src/client/worker", "src/service/workspace", "src/tools/*/*/tests", "src/git/port.ts", "src/git/program", "src/git/stores", "src/git/browser", "src/service/examples-archive.ts", "src/service/examples-history.ts"]
+  "include": ["src/core"],
+  "exclude": ["src/core/client/worker", "src/core/service/workspace", "src/core/tools/*/*/tests", "src/core/git/port.ts", "src/core/git/program", "src/core/git/stores", "src/core/git/browser", "src/core/service/examples-archive.ts", "src/core/service/examples-history.ts"]
 }

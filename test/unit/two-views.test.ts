@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import './no-page';
-import { perView, toolBy } from '../../src/client/common/tool/parts';
-import type { Item, ToolHost } from '../../src/client/common/tool/kit';
+import { perView, toolBy } from '../../src/core/client/common/tool/parts';
+import type { Item, ToolHost } from '../../src/core/client/common/tool/kit';
 
 const area = (): HTMLElement => ({}) as HTMLElement;
 const item = { id: 'flow', name: 'Flow', kind: 'flow' } as unknown as Item;

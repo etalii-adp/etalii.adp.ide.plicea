@@ -7,14 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
-import { Storage } from '../../src/storage';
-import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
-import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { Identity, IdentityChangesSchema, Way } from '../../src/storage/gen/adp/storage/v1/identity_pb';
-import { Projects, ProjectsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { personal } from '../../src/storage/local';
+import { Storage } from '../../src/core/storage';
+import { Catalogue } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
+import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
+import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
+import { Identity, IdentityChangesSchema, Way } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
+import { Projects, ProjectsSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
+import { personal } from '../../src/core/storage/local';
 import { account, CODE, page, PASSWORD, program, told } from './program';
 
 const OTHER = 'another pass phrase';
@@ -461,7 +461,7 @@ test('a folder that is not a project is refused with what is wrong with it', asy
 });
 
 test('the branch of a clone is read from what git keeps of it, also in a worktree and where no branch is checked out', async () => {
-  const { refOf } = await import('../../src/service/workspace/where');
+  const { refOf } = await import('../../src/core/service/workspace/where');
   const home = await mkdtemp(join(tmpdir(), 'adp-ref-'));
   await mkdir(join(home, 'main', '.git', 'worktrees', 'side'), { recursive: true });
   await writeFile(join(home, 'main', '.git', 'HEAD'), 'ref: refs/heads/features/096-real-files\n');

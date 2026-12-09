@@ -11,9 +11,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 const ROOT = resolve('.');
-const SAMPLE = 'src/tools/adp/sample-addable';
+const SAMPLE = 'src/core/tools/adp/sample-addable';
 /* what the build writes and the type check reads, which no commit holds */
-const WRITTEN = ['src/storage/gen', 'src/service/example/gen'];
+const WRITTEN = ['src/core/storage/gen', 'src/core/service/example/gen'];
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
 const copy = mkdtempSync(join(tmpdir(), 'plicea-addable-'));
@@ -107,7 +107,7 @@ export const shows = ['text'] as const;
   }
 
   execFileSync('node', ['tools.mjs'], { cwd: copy, stdio: 'inherit' });
-  const kinds = readFileSync(join(copy, 'src/tools/adp/tools-statements.ts'), 'utf8');
+  const kinds = readFileSync(join(copy, 'src/core/tools/adp/tools-statements.ts'), 'utf8');
   if (!kinds.includes('sample-addable')) throw new Error('tools.mjs did not gather the sample tool');
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')

@@ -1,6 +1,6 @@
 /* Wires in memory for the tests of a collaboration (spec 102): the pages of one room, each with its peer and its key,
    that hear what is sent to them, in order, a turn later, as a data channel delivers. */
-import type { From, Wire } from '../../src/storage/collaborate/channel';
+import type { From, Wire } from '../../src/core/storage/collaborate/channel';
 
 type Handler<T extends unknown[]> = (...args: T) => void;
 

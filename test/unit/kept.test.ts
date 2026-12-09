@@ -1,14 +1,14 @@
-/* A document as its file in an example holds it, and as its tool reads it (src/service/example/kept.ts): a
+/* A document as its file in an example holds it, and as its tool reads it (src/core/service/example/kept.ts): a
    file is text that ends in a line end, JSON is written over several lines, a text document is its text, and the file
    of an ontology model names its entity types. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/service/example/kept';
-import { catalogue } from '../../src/service/backends/common/catalogue';
-import { starterOf } from '../../src/service/common/starters';
-import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { SETTINGS_FILE } from '../../src/storage/rules';
+import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/core/service/example/kept';
+import { catalogue } from '../../src/core/service/backends/common/catalogue';
+import { starterOf } from '../../src/core/service/common/starters';
+import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
+import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { SETTINGS_FILE } from '../../src/core/storage/rules';
 import { exampleServer, hierarchy } from './support';
 /* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
 const k = (tool: string) => ({ tool, storedSuffix: '' });

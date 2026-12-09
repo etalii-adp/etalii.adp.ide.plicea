@@ -1,9 +1,9 @@
 /* The stores of a page on the example's service, for the tests that work through them: the shared tests and those
-   of the tools whose documents the examples hold (src/tools/<set>/<tool>/tests/). Every service a test starts is
+   of the tools whose documents the examples hold (src/core/tools/<set>/<tool>/tests/). Every service a test starts is
    closed after its file. */
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
-import type { ProjectStorage, Storage } from '../../src/storage';
+import type { ProjectStorage, Storage } from '../../src/core/storage';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gitIn } from '../unit/on-disk';

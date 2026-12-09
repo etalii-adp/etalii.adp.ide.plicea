@@ -1,7 +1,7 @@
 /* A moment in a few words, as the log, the notes and the agent word one. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { daysBetween, inFull, momentOf, whenOf } from '../../src/storage/text';
+import { daysBetween, inFull, momentOf, whenOf } from '../../src/core/storage/text';
 
 const now = new Date(2026, 11, 2, 9, 30);
 

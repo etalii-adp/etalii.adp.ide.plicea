@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { adminCatalogue } from '../../src/service/backends/common/catalogue/admin';
-import { DEFAULT_ACCEPTS, KINDS, WORDS } from '../../src/service/backends/common/catalogue/kinds';
+import { adminCatalogue } from '../../src/core/service/backends/common/catalogue/admin';
+import { DEFAULT_ACCEPTS, KINDS, WORDS } from '../../src/core/service/backends/common/catalogue/kinds';
 
 /* the kinds of the administration portal, which its own catalogue has */
 const ADMIN = adminCatalogue().kinds;
@@ -54,7 +54,7 @@ function written(): string {
       readsRealFiles().join(', ') +
       '. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.',
     '',
-    `This file lists the ${KINDS.length} kinds of the catalogue (the \`disk/tools-kind.ts\` of each folder under \`src/tools/adp/\`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, \`WRITE_KINDS=1 node test/unit/run.mjs kinds\` writes it again.`,
+    `This file lists the ${KINDS.length} kinds of the catalogue (the \`disk/tools-kind.ts\` of each folder under \`src/core/tools/adp/\`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, \`WRITE_KINDS=1 node test/unit/run.mjs kinds\` writes it again.`,
   ];
   for (const family of families) {
     lines.push(
@@ -75,7 +75,7 @@ function written(): string {
     '',
     '## The administration portal',
     '',
-    `The administration portal has a catalogue of its own, of ${ADMIN.length} kinds (the \`tools-kind.ts\` of each folder under \`src/tools/admin/\`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these kinds, and a data folder holds no other.`,
+    `The administration portal has a catalogue of its own, of ${ADMIN.length} kinds (the \`tools-kind.ts\` of each folder under \`src/core/tools/admin/\`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these kinds, and a data folder holds no other.`,
     '',
     '| Kind | Type | Kept as | Takes |',
     '| --- | --- | --- | --- |',

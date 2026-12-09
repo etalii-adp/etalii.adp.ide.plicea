@@ -1,12 +1,12 @@
-/* The one schema that holds the settings schema of every tool of src/tools/adp and the sets gathered with it, made
+/* The one schema that holds the settings schema of every tool of src/core/tools/adp and the sets gathered with it, made
    from the separate files: an .adp file is checked with the schema of the kind it names. No committed file names
    every tool (etalii.adp spec 110), so the tests that want them all make it here. */
 import { readFileSync, readdirSync } from 'node:fs';
-import { KINDS } from '../../src/service/backends/common/catalogue/kinds';
+import { KINDS } from '../../src/core/service/backends/common/catalogue/kinds';
 
 const BASE = 'https://plicea.net/tools/adp/';
 const SETTINGS = 'tools-settings-schema.json';
-const SETS = ['src/tools/adp', 'src/tools/github'];
+const SETS = ['src/core/tools/adp', 'src/core/tools/github'];
 
 type Kind = (typeof KINDS)[number];
 const folderOf = (kind: Kind): string => kind.type!.slice('adp/'.length, kind.type!.indexOf('@'));
