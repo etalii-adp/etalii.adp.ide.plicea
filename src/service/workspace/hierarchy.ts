@@ -43,7 +43,7 @@ import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
 import { toolOf as typeOf } from '../../tools/kind';
-import { LINK as LINK_KIND } from '../../tools/system';
+import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../tools/system';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -544,6 +544,34 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
   if (colour) entry.colour = colour;
   else delete entry.colour;
   return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
+}
+
+/* What a level accepts (etalii.adp spec 110, FR-015 to FR-019): the kinds a person may add to it, by their names, kept
+   as their types in the level's own .adp. A type it accepted that no tool here knows any more stays as it was (the
+   tool may come back), and so does a system kind it accepted. Rules of the system tools are not the person's to change, so those kinds are refused here. */
+export async function setAccepts(
+  disk: DiskProject,
+  node: Node,
+  names: readonly string[],
+): Promise<Worked<{ message: string }>> {
+  levelOf(disk, node);
+  untouched(disk, ...filesOf(node));
+  const types = names.map(name => {
+    const kind = disk.kindNamed(name);
+    if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${name}.`);
+    if (SYSTEM_TYPES.has(typeOf(kind.type)))
+      throw invalid(`What ${inSentence(kind.label)} is placed in is a rule of the system, not a choice.`);
+    return typeOf(kind.type);
+  });
+  const sheet = await sheetOf(disk, node);
+  /* what is not the person's to choose stays as it was: a system kind, and one no tool here knows */
+  const kept = (sheet.settings.accepts ?? []).filter(type => !disk.kindOfType(type) || SYSTEM_TYPES.has(typeOf(type)));
+  sheet.settings.accepts = [...new Set([...kept, ...types])];
+  return {
+    label: `Change what ${node.found.name} accepts`,
+    steps: written(sheet),
+    answer: { message: `Accepted tools saved in ${sheet.path}` },
+  };
 }
 
 /* A link as the last of a level (project-format.md, section 8): a folder with an .adp of the kind of a link, which

@@ -16,6 +16,7 @@ import {
   type Naming,
   type TreeLine,
 } from './explorer.tsx';
+import { acceptsPick } from './accepts';
 import { askCommit, rollback } from './commit';
 import { showHistory } from './git';
 import type { Rolled } from './commit.tsx';
@@ -36,6 +37,7 @@ import {
   isBox,
   linkOf,
   shownChildren,
+  unwritable,
   modeOf,
   ownerOf,
   path,
@@ -678,6 +680,15 @@ function shellMenu(item: Item): MenuEntry[] {
       action: () => {
         const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();
         iconPick(item, rect ? rect.left + 40 : 200, rect ? rect.bottom : 200);
+      },
+    },
+    /* what a person may add to a level, where it is the project's own to change (etalii.adp spec 110) */
+    box && {
+      label: 'Accepted Tools…',
+      disabled: why ?? (linkOf(item) ? `Read-only, from ${item.name}` : unwritable(item)),
+      action: () => {
+        const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();
+        acceptsPick(item, rect ? rect.left + 40 : 200, rect ? rect.bottom : 200);
       },
     },
     {

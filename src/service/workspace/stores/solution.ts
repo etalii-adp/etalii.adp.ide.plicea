@@ -7,7 +7,20 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { Solution, type ChildrenSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
-import { add, adopt, convert, link, move, remove, rename, setColour, setIcon, setRef, type Worked } from '../hierarchy';
+import {
+  add,
+  adopt,
+  convert,
+  link,
+  move,
+  remove,
+  rename,
+  setAccepts,
+  setColour,
+  setIcon,
+  setRef,
+  type Worked,
+} from '../hierarchy';
 import type { DiskProject } from '../project';
 import type { Node } from '../nodes';
 import { carryOut, inTurn } from './history';
@@ -200,6 +213,12 @@ export function serveSolution(workspace: Workspace): void {
   server.on(
     Solution.method.setColour,
     change(async (disk, request) => setColour(disk, await nodeOf(disk, request.itemId), request.colour), {
+      message: '',
+    }),
+  );
+  server.on(
+    Solution.method.setAccepts,
+    change(async (disk, request) => setAccepts(disk, await nodeOf(disk, request.itemId), request.accepts), {
       message: '',
     }),
   );

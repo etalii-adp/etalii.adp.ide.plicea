@@ -323,6 +323,10 @@ export class SolutionStore {
   setColour(item: Item, colour: string): Promise<Done> {
     return this.call(Solution.method.setColour, { itemId: item.id, colour });
   }
+  /* the kinds a level accepts, by their names: what a person may add to it */
+  setAccepts(level: Item, accepts: readonly string[]): Promise<Done> {
+    return this.call(Solution.method.setAccepts, { itemId: level.id, accepts: [...accepts] });
+  }
   /* a link to the project in a folder of a repository, at a branch or a tag of it */
   async linkRepository(
     parent: Item,
