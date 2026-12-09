@@ -201,3 +201,29 @@ button.pq-col:hover {
     inset 0 1.5px 0 var(--av),
     inset 0 -1.5px 0 var(--av);
 }
+/* a prompt as Markdown reads, until it is typed in: as wide and as high as the field it becomes */
+.pq-md {
+  min-height: 26px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+.pq-md:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.pq-md .mdv > :first-child {
+  margin-top: 0;
+}
+.pq-md .mdv > :last-child {
+  margin-bottom: 0;
+}
+.pq-md .mdv p,
+.pq-md .mdv ul,
+.pq-md .mdv ol {
+  margin: 0.3em 0;
+}
+.pq-typing {
+  min-width: 0;
+}
