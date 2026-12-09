@@ -5,7 +5,9 @@
    a list is everywhere, and the context menu of a row copies the prompts, sets their state and adds, moves and deletes
    entries. Every change is a splice of the file's text (tools-queue.ts), written as one step of Undo. */
 import type { VNode } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Markdown, treeOf } from '../../../client/markdown.tsx';
 import {
   ico,
   PresenceRow,
@@ -114,11 +116,14 @@ const Typed = ({
   value,
   many,
   commit,
+  field,
   ...rest
 }: {
   value: string;
   many?: boolean;
   commit: (to: string) => void;
+  /* where the field of several lines is kept, for who puts the caret in it */
+  field?: RefObject<HTMLTextAreaElement | null>;
   class: string;
   readOnly: boolean;
   placeholder?: string;
@@ -135,7 +140,10 @@ const Typed = ({
     <textarea
       {...rest}
       value={draft ?? value}
-      ref={grown}
+      ref={area => {
+        grown(area);
+        if (field) field.current = area;
+      }}
       onInput={event => {
         typeIn(event.currentTarget.value);
         grown(event.currentTarget);
@@ -150,6 +158,67 @@ const Typed = ({
       onBlur={event => done(event.currentTarget.value)}
       onKeyDown={event => event.key === 'Enter' && !event.ctrlKey && !event.metaKey && event.currentTarget.blur()}
     />
+  );
+};
+
+/* The prompt of an entry: its text shown as Markdown reads, and typed in as the text it is. A press on it, or the focus
+   reaching it by the keyboard, puts it in its field, with the caret where the text ends; leaving the field shows it as
+   Markdown again. A prompt with no text, and one that takes the caret, is its field at once. What is written is the
+   text as it was typed, so the file nests it as it always did. A link opens outside the queue. */
+const Prompt = ({
+  value,
+  readOnly,
+  commit,
+}: {
+  value: string;
+  readOnly: boolean;
+  commit: (to: string) => void;
+}): VNode => {
+  const [typing, type] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    if (!typing || !field.current) return;
+    field.current.focus();
+    field.current.setSelectionRange(field.current.value.length, field.current.value.length);
+  }, [typing]);
+  const tree = useMemo(() => (value.trim() ? treeOf(value) : undefined), [value]);
+  if (typing || !tree)
+    return (
+      <div
+        class="pq-typing"
+        onFocusOut={event => !event.currentTarget.contains(event.relatedTarget as Node) && type(false)}
+      >
+        <Typed
+          class="in pq-prompt"
+          aria-label="Prompt"
+          placeholder="Prompt"
+          many
+          rows={1}
+          readOnly={readOnly}
+          value={value}
+          commit={commit}
+          field={field}
+        />
+      </div>
+    );
+  return (
+    <div
+      class="pq-md"
+      role="textbox"
+      aria-label="Prompt"
+      aria-multiline="true"
+      aria-readonly={readOnly}
+      tabIndex={0}
+      data-field="prompt"
+      onMouseDown={event => (event.target as Element).closest('a') && event.preventDefault()}
+      onFocus={() => !readOnly && type(true)}
+      onClick={event => !readOnly && !(event.target as Element).closest('a') && type(true)}
+    >
+      <Markdown
+        tree={tree}
+        follow={address => /^https?:/i.test(address) && window.open(address, '_blank', 'noopener')}
+      />
+    </div>
   );
 };
 
@@ -593,7 +662,7 @@ export const QueueView = (page: QueuePage): VNode => {
         data-at={entry.at}
         data-state={entry.state}
         onMouseDown={event => {
-          if (event.button === 0 && !typing(event.target) && !(event.target as Element).closest('button'))
+          if (event.button === 0 && !typing(event.target) && !(event.target as Element).closest('button, .pq-md'))
             click(entry, event);
         }}
         onContextMenu={event => menuOf(entry, event)}
@@ -658,12 +727,7 @@ export const QueueView = (page: QueuePage): VNode => {
           commit={to => writeInPlace(changedEntry(now.current, entry.at, { type: to }), 'Change type')}
         />
         <div class="pq-cell">
-          <Typed
-            class="in pq-prompt"
-            aria-label="Prompt"
-            placeholder="Prompt"
-            many
-            rows={1}
+          <Prompt
             readOnly={locked}
             value={entry.prompt}
             commit={to => writeInPlace(changedEntry(now.current, entry.at, { prompt: to }), 'Change prompt')}

@@ -245,6 +245,51 @@ await test('an entry is added and typed in, moved with Alt+arrows, and deleted w
   same(await rows(page), STARTING, 'the rows after the delete');
 });
 
+await test('a prompt shows as Markdown reads, is typed in as its text, and is written as the file nests it', async page => {
+  await opened(page);
+  /* the Feature prompt: a list and a code block, drawn as such, and no field until it is pressed */
+  const feature = entry(page, 2);
+  same(await feature.locator('.pq-md .mdv li').count(), 2, 'the items of the list in the prompt');
+  same(
+    await feature.locator('.pq-md .mdv pre code').innerText(),
+    "filter({ region: 'North', severity: 'major' })",
+    'the code block',
+  );
+  same(await feature.locator('textarea.pq-prompt').count(), 0, 'a field before the prompt is pressed');
+  await feature.locator('.pq-md').click();
+  await settled(
+    page,
+    () => document.activeElement?.matches('#doc .pq-row[data-at="2"] textarea.pq-prompt'),
+    'the field',
+  );
+  const typed = await feature.locator('textarea.pq-prompt').inputValue();
+  assert(
+    typed.startsWith('Add a filter to the outage map, with two choices:\n\n- by region'),
+    `the text in the field:\n${typed}`,
+  );
+  await page.keyboard.type('\n\nThen **say** what changed.');
+  await feature.locator('.pq-type').click();
+  await settled(
+    page,
+    () => !!document.querySelector('#doc .pq-row[data-at="2"] .pq-md .mdv strong'),
+    'the Markdown again',
+  );
+  same(await feature.locator('.pq-md .mdv strong').innerText(), 'say', 'the bold word');
+  const text = await textOf(page);
+  assert(
+    text.includes('  ```\n\n  Then **say** what changed.\n- [ ] **Test**'),
+    `the prompt is written indented under its entry:\n${text}`,
+  );
+  /* Tab reaches a prompt and opens its field */
+  await entry(page, 3).locator('.pq-type').click();
+  await page.keyboard.press('Tab');
+  await settled(
+    page,
+    () => document.activeElement?.matches('#doc .pq-row[data-at="3"] textarea.pq-prompt'),
+    'the field by Tab',
+  );
+});
+
 await test('the filter by status and type and the search keep their rows, act on those alone, and stay out of the file', async page => {
   await opened(page);
   const before = await textOf(page);

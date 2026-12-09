@@ -1,6 +1,6 @@
-/* A Markdown document of a Spec Kit project shown as it reads (etalii.adp spec 112, research R4): its blocks drawn as
-   elements, and never its HTML, so nothing it holds runs or reaches out; the headings give the table of contents, and
-   a link is handed to the designer, which opens a document of the project in place. */
+/* A Markdown text shown as it reads, for every tool that shows one: the documents of a Spec Kit project (etalii.adp
+   spec 112, research R4) and the prompts of a prompt queue. Its blocks are drawn as elements, and never its HTML, so
+   nothing it holds runs or reaches out; the headings give a table of contents, and a link is handed to the tool. */
 import type { ComponentChildren, VNode } from 'preact';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { frontmatterFromMarkdown } from 'mdast-util-frontmatter';
@@ -64,7 +64,7 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void 
       case 'heading': {
         const Tag = `h${Math.min(node.depth + 1, 6)}` as 'h2';
         return (
-          <Tag key={key} id={ids[heading++]} class="sk-h">
+          <Tag key={key} id={ids[heading++]} class="mdv-h">
             {inner()}
           </Tag>
         );
@@ -110,7 +110,7 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void 
           ? (node.children[0] as Extract<Nodes, { type: 'paragraph' }>).children.map((child, at) => draw(child, at))
           : inner();
         return (
-          <li key={key} class={node.checked === null || node.checked === undefined ? undefined : 'sk-check'}>
+          <li key={key} class={node.checked === null || node.checked === undefined ? undefined : 'mdv-check'}>
             {node.checked === null || node.checked === undefined ? null : (
               <input type="checkbox" checked={node.checked} disabled />
             )}
@@ -137,7 +137,7 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void 
       case 'table': {
         const [head, ...rows] = node.children;
         return (
-          <table key={key} class="sk-table">
+          <table key={key} class="mdv-table">
             <thead>
               <tr>
                 {head?.children.map((cell, at) => (
@@ -164,7 +164,7 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void 
         return node.value.startsWith('<!--') ? null : <code key={key}>{node.value}</code>;
       case 'yaml':
         return (
-          <pre key={key} class="sk-front">
+          <pre key={key} class="mdv-front">
             <code>{node.value}</code>
           </pre>
         );
@@ -172,5 +172,5 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void 
         return inner();
     }
   };
-  return <div class="sk-md">{draw(props.tree, 0)}</div>;
+  return <div class="mdv">{draw(props.tree, 0)}</div>;
 }
