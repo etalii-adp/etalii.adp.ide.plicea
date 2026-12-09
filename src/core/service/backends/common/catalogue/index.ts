@@ -11,8 +11,8 @@ import {
   type ProjectWizard,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from './icon-library';
-import { BRIEF, BRIEF_KIND, DEFAULT_ACCEPTS, KINDS, OPTIONS, WORDS } from './kinds';
-import { AREAS, QUESTIONS, RECIPES, SIZES, WIZARD_VERSION } from './wizard';
+import { BRIEF, briefKind, defaultAccepts, kinds, options, words } from './kinds';
+import { areas, questions, recipes, sizes, WIZARD_VERSION } from './wizard';
 import { hosting } from '../../../example/gen/hosting';
 
 /* changes when anything in this folder does */
@@ -22,10 +22,10 @@ export const catalogue = (): CatalogueSnapshot =>
   create(CatalogueSnapshotSchema, {
     version: VERSION,
     product: RELEASE,
-    kinds: KINDS,
-    words: WORDS,
-    defaultAccepts: DEFAULT_ACCEPTS,
-    options: Object.entries(OPTIONS).map(([name, options]) => ({ name, options })),
+    kinds: kinds(),
+    words: words(),
+    defaultAccepts: defaultAccepts(),
+    options: Object.entries(options()).map(([name, list]) => ({ name, options: list })),
   });
 
 export const icons = (): IconsSnapshot =>
@@ -43,12 +43,12 @@ export const icons = (): IconsSnapshot =>
 export const projectWizard = (): ProjectWizard =>
   create(ProjectWizardSchema, {
     version: WIZARD_VERSION,
-    sizes: SIZES,
-    questions: QUESTIONS,
-    recipes: RECIPES,
-    areas: AREAS,
+    sizes: sizes(),
+    questions: questions(),
+    recipes: recipes(),
+    areas: areas(),
     brief: BRIEF,
-    briefKind: BRIEF_KIND,
+    briefKind: briefKind(),
     hosting: hosting.map(service => ({
       id: service.id,
       name: service.name,

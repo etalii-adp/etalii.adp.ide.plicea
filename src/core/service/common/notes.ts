@@ -3,7 +3,7 @@
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
 import { NoteBoxSchema, type NoteBox } from '../../storage/gen/adp/storage/v1/levels_pb';
-import { OPTIONS } from '../backends/common/catalogue/kinds';
+import { options } from '../backends/common/catalogue/kinds';
 
 /* how small and how large a note can be, and how long its text */
 const SMALLEST = { width: 120, height: 72 };
@@ -21,11 +21,11 @@ export const boxOf = (box: Box | undefined, otherwise?: Box): NoteBox =>
     width: Math.round(within(box?.width || otherwise?.width || 220, SMALLEST.width, LARGEST.width)),
     height: Math.round(within(box?.height || otherwise?.height || 150, SMALLEST.height, LARGEST.height)),
   });
-const colours = OPTIONS['note-colours'];
-/* the colour a note has when nobody says one */
-export const FIRST_COLOUR = colours[0];
+const colours = (): string[] => options()['note-colours'];
+/* the colour a note has when nobody says one: the first of the note colours (catalogue/kinds.ts) */
+export const FIRST_COLOUR = 'yellow';
 export function colourOf(colour: string): string {
-  if (!colours.includes(colour)) throw new Refused('invalid', `A note cannot be ${colour || 'without a colour'}.`);
+  if (!colours().includes(colour)) throw new Refused('invalid', `A note cannot be ${colour || 'without a colour'}.`);
   return colour;
 }
 export function textOf(text: string): string {

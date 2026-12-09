@@ -4,7 +4,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { adminCatalogue } from '../../src/core/service/backends/common/catalogue/admin';
-import { DEFAULT_ACCEPTS, KINDS, WORDS } from '../../src/core/service/backends/common/catalogue/kinds';
+import {
+  defaultAccepts as defaultAcceptsOf,
+  kinds as kindsOf,
+  words as wordsOf,
+} from '../../src/core/service/backends/common/catalogue/kinds';
+
+const DEFAULT_ACCEPTS = defaultAcceptsOf();
+const KINDS = kindsOf();
+const WORDS = wordsOf();
 
 /* the kinds of the administration portal, which its own catalogue has */
 const ADMIN = adminCatalogue().kinds;

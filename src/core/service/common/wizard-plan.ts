@@ -7,7 +7,7 @@ import type { ProjectWizard, Recipe, RecipeElement, SolutionSize } from '../../s
 import { answersOf, fits } from '../../storage/rules';
 import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
-import { BRIEF_KIND, DEFAULT_ACCEPTS } from '../backends/common/catalogue/kinds';
+import { briefKind, defaultAccepts } from '../backends/common/catalogue/kinds';
 import { AREA, GROUP, SOLUTION } from '../../../tools/system';
 import { log } from '../../log';
 
@@ -119,7 +119,7 @@ export function planOf(
     for (const child of element.children) put(made, child);
   };
 
-  const root = make(null, { name, kind: SOLUTION, accepts: [AREA, ...DEFAULT_ACCEPTS], level: true });
+  const root = make(null, { name, kind: SOLUTION, accepts: [AREA, ...defaultAccepts()], level: true });
   for (const area of wizard.areas) {
     const mine = recipes.filter(recipe => recipe.area === area.name);
     if (!mine.length) continue;
@@ -128,7 +128,7 @@ export function planOf(
   }
 
   /* what the wizard was told, as the first document of the project */
-  const brief = BRIEF_KIND ? make(root, { name: wizard.brief, kind: BRIEF_KIND }) : undefined;
+  const brief = briefKind() ? make(root, { name: wizard.brief, kind: briefKind() }) : undefined;
   const answers = answersOf(wizard.questions, chosen);
   if (brief) brief.fresh = false;
   if (brief)

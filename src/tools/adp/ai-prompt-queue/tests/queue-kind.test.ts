@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kindByEnding, type KindOnDisk } from '../../../../core/disk/level';
-import { KINDS } from '../../../../core/service/backends/common/catalogue/kinds';
+import { kinds as kindsOf } from '../../../../core/service/backends/common/catalogue/kinds';
 
-const CATALOGUE = KINDS as unknown as KindOnDisk[];
+const CATALOGUE = kindsOf() as unknown as KindOnDisk[];
 const TAKES = ['adp/ai-prompt-queue', 'adp/ai-prompt', 'adp/document-markdown'];
 
 test('a .prompts.md is a prompt queue, a .prompt.md a prompt and a .md a Markdown document', () => {

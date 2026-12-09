@@ -16,7 +16,7 @@
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
 import { readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
-import { INHERITS } from '../backends/common/catalogue/kinds';
+import { inherits } from '../backends/common/catalogue/kinds';
 import { starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
 import { PLAIN_FILE } from '../../disk/level';
@@ -244,7 +244,7 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
       ...started.keys,
     };
     /* a group takes what its level takes, and a kind that names what it takes says so in its own .adp */
-    if (INHERITS.has(kind.name) && sheet.settings.accepts) own.accepts = [...sheet.settings.accepts];
+    if (inherits().has(kind.name) && sheet.settings.accepts) own.accepts = [...sheet.settings.accepts];
     else if (kind.takes.length)
       own.accepts = kind.takes.flatMap(taken => disk.kindNamed(taken)?.type ?? []).map(typeOf);
     steps.push({ do: 'folder', path });
@@ -277,7 +277,7 @@ export async function convert(
   const kind = disk.kindNamed(kindName);
   if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${kindName}.`);
   levelOf(disk, parent);
-  if (!INHERITS.has(kind.name)) throw invalid(`A folder cannot be converted to ${inSentence(kind.label)}.`);
+  if (!inherits().has(kind.name)) throw invalid(`A folder cannot be converted to ${inSentence(kind.label)}.`);
   const holder = disk.kind(parent);
   if (holder && !placedIn(holder.type, kind.type))
     throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);

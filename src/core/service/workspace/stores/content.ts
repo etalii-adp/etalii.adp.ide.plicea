@@ -27,7 +27,7 @@ import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
 import type { Workspace } from './shared';
 import { nodeOf } from './solution';
-import { SHOWN_FROM_TEXT, SHOWN_WORDS } from './catalogue';
+import { shownFromText, SHOWN_WORDS } from './catalogue';
 import { AS_TEXT } from './status';
 
 /* a file as it is answered: its text and its version, or why it is not opened */
@@ -48,7 +48,7 @@ const LEADS_OUT = 'It is a link in the file system that leads out of the project
    keeps its own tool (parts.ownTools), but one whose document holds items of its own (an ontology model its entity
    types): the program reads no item from inside a file, so its tool would show a model without them. */
 const fromText = (workspace: Workspace, kind: Kind): boolean =>
-  SHOWN_FROM_TEXT.has(kind.name) && (!workspace.parts?.ownTools || !!insideFormOf(kind.type));
+  shownFromText().has(kind.name) && (!workspace.parts?.ownTools || !!insideFormOf(kind.type));
 const shownWords = (kind: Kind): string => `A ${inSentence(kind.label)} is shown here, and not changed.`;
 
 /* True where a file is read-only on disk: nobody may write it, as after `chmod a-w` and with the read-only mark of
