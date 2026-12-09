@@ -4,8 +4,7 @@
    its tool provides (src/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
    tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
    way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
-import { FORMS as ADMIN } from '../../tools/admin/tools-disk';
-import { FORMS as ADP, UNNAMED } from '../../tools/adp/tools-disk';
+import { allTools, merged } from '../../tools/set';
 import type { DiskForm, FormRead } from '../../tools/disk';
 import type { DocumentIdentity } from './identity';
 import { toolOf } from '../../tools/kind';
@@ -20,7 +19,9 @@ export type DocumentRead = FormRead<AdpDocument>;
 /* how the files of one kind are read and written, and what a document nothing was written of yet holds: the forms
    the tools provide in their disk/ folders (src/tools/disk.ts), by the type of the kind a file names */
 type Form = DiskForm<AdpDocument>;
-const FORMS: Readonly<Record<string, Form>> = { ...ADP, ...ADMIN } as Record<string, Form>;
+const GIVEN = merged(...allTools());
+const FORMS: Readonly<Record<string, Form>> = GIVEN.forms as Record<string, Form>;
+const UNNAMED = GIVEN.unnamed;
 /* what a file that names no kind of these is read as: the kind the tool set names for it (UNNAMED), which is what
    every such file was before a second kind was kept this way; where no tool reads such a file, it cannot be read */
 const NONE: Form = {

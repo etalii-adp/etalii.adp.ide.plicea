@@ -15,7 +15,7 @@ import {
 } from '../../data-geojson/client/tools-geo';
 import { keep, loaded, parse } from '../client/tools-filter';
 import type { GeoFeature, Position } from '../../../../storage';
-import { documentsOf, exampleProject } from '../../../../../test/unit/support';
+import { documentsOf, exampleProject } from '../../../../../test/support/for-tools';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({
   type: 'Feature',

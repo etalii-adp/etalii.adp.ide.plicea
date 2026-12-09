@@ -10,7 +10,7 @@ import { sharedFormOf } from '../../../../storage/collaborate/forms';
 import { GuestCollaboration } from '../../../../storage/collaborate/guest';
 import { linkOf } from '../../../../storage/collaborate/link';
 import { applied, changeOf, Steps } from '../../../../storage/collaborate/patch';
-import { Room, settle } from '../../../../../test/unit/collaborate-wires';
+import { Room, settle } from '../../../../../test/support/for-tools';
 import type { GeoDocument } from '../../data-geojson/tools-document';
 import { addDrawn } from '../../data-geojson/client/tools-draw';
 import {

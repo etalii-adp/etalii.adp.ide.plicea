@@ -1,6 +1,7 @@
 /* A page that takes part in a collaboration as a guest that does not keep the rules (spec 102, T020): it speaks to
    the host straight through the channel, with what messages it likes, and keeps what the host answers. The safety
    test bundles it and drives it from the browser. */
+import '../unit/tools-given';
 import { wireOf } from '../../src/storage/collaborate/channel';
 import { linkOf } from '../../src/storage/collaborate/link';
 

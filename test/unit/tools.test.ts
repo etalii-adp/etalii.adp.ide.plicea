@@ -241,7 +241,12 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-properties.ts',
     'tools-views.ts',
   ]);
-  assert.deepEqual(filesIn(`${BACK}/service`), ['tools-collaborate.ts', 'tools-inside.ts', 'tools-service.ts']);
+  assert.deepEqual(filesIn(`${BACK}/service`), [
+    'tools-collaborate.ts',
+    'tools-inside.ts',
+    'tools-service.ts',
+    'tools-set.ts',
+  ]);
 });
 
 test('a tool the pages show has a folder of the pages with its view, and no folder is of another', () => {

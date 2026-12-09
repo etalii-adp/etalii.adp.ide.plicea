@@ -14,3 +14,6 @@ out/
 src/tools/*/tools-*.ts
 src/tools/*/client/tools-*.ts
 src/tools/*/service/tools-*.ts
+test/support/tools/tools-*.ts
+test/support/tools/client/tools-*.ts
+test/support/tools/service/tools-*.ts

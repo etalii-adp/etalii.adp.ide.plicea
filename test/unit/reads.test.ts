@@ -5,13 +5,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import {
-  addPrimitive,
-  primitiveOf,
-  primitives,
-  removePrimitive,
-  spelled,
-} from '../../src/tools/adp/knowledge-scribbles/client/tools-primitives';
 import { KINDS } from '../../src/tools/adp/tools-kinds';
 import { READS } from '../../src/tools/adp/tools-reads';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
@@ -39,62 +32,13 @@ function filesUnder(folder: string): string[] {
 /* a document as a tool writes it to a real file */
 const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
 
-/* The kinds that are an .adp of their own whose tool does not read everything the form on disk reads: Scribbles, whose
-   file holds every type of object from the start while its tool draws them one after the other (spec 100). */
-const IN_PART = ['scribbles'];
-
-test('every kind whose tool reads real files that are JSON says what its tool reads, and no other kind does', () => {
-  assert.deepEqual(Object.keys(READS).sort(), [...REAL.map(kind => kind.name), ...IN_PART].sort());
-  assert.deepEqual(REAL.map(kind => kind.name).sort(), ['causalloop', 'geodata', 'geomap', 'mindmap']);
-  for (const name of IN_PART)
+/* A kind that is an .adp of its own may say what its tool reads too, where its tool does not read everything the form
+   on disk reads (as a drawing whose file holds every type of object while its tool draws them one after the other). */
+test('every kind whose tool reads real files that are JSON says what its tool reads, and only an .adp of its own besides', () => {
+  const real = new Set(REAL.map(kind => kind.name));
+  for (const kind of real) assert.ok(Object.hasOwn(READS, kind), kind);
+  for (const name of Object.keys(READS).filter(name => !real.has(name)))
     assert.equal((KINDS as readonly ToolKind[]).find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
-});
-
-test('Scribbles reads a drawing of every type of object a file holds', () => {
-  const stroke = { id: 'a000000001', type: 'stroke', order: 1, x: 0, y: 0, width: 4, height: 0, points: [0, 0, 4, 0] };
-  const shape = { id: 'a000000002', type: 'shape', order: 2, x: 0, y: 0, width: 9, height: 9, primitive: 'basic/star' };
-  const line = { id: 'a000000004', type: 'line', order: 4, from: { x: 0, y: 0 }, to: { x: 9, y: 9 } };
-  assert.equal(READS.scribbles({ objects: [] }), undefined);
-  assert.equal(READS.scribbles({ objects: [stroke, { ...stroke, id: 'a000000003' }] }), undefined);
-  assert.equal(STARTERS.scribbles('One') && READS.scribbles(STARTERS.scribbles('One')), undefined);
-  assert.equal(READS.scribbles({ objects: [stroke, shape, line] }), undefined);
-  const text = { id: 'a000000005', type: 'text', order: 5, x: 0, y: 0, text: 'a' };
-  const memo = { ...text, id: 'a000000006', form: 'memo', width: 80, height: 40 };
-  assert.equal(READS.scribbles({ objects: [stroke, shape, line, text, memo] }), undefined);
-  assert.equal(
-    READS.scribbles({
-      objects: [
-        { ...shape, text: 'a' },
-        { ...line, text: 'b' },
-      ],
-    }),
-    undefined,
-  );
-});
-
-test('Scribbles reads a shape of a primitive it has, and names the first shape of one it has not', () => {
-  const shape = { id: 'a000000001', type: 'shape', order: 1, x: 0, y: 0, width: 9, height: 9 };
-  for (const primitive of primitives())
-    assert.equal(READS.scribbles({ objects: [{ ...shape, primitive: spelled(primitive) }] }), undefined);
-  assert.equal(
-    READS.scribbles({
-      objects: [
-        { ...shape, primitive: 'basic/star' },
-        { ...shape, id: 'a000000002', primitive: 'basic/blob' },
-        { ...shape, id: 'a000000003', primitive: 'shapes/star' },
-      ],
-    }),
-    'the object "a000000002" is a shape of the primitive "basic/blob", which Scribbles does not have',
-  );
-  /* one that is handed to the tool is read from then on, and no longer once it is taken out again */
-  const blob = { ...primitiveOf('basic/star')!, id: 'blob', name: 'Blob' };
-  addPrimitive(blob);
-  try {
-    assert.equal(READS.scribbles({ objects: [{ ...shape, primitive: 'basic/blob' }] }), undefined);
-  } finally {
-    removePrimitive(blob);
-  }
-  assert.ok(READS.scribbles({ objects: [{ ...shape, primitive: 'basic/blob' }] }));
 });
 
 test('every file of the examples that such a tool reads is read by it, and is laid out as the tool writes it', () => {

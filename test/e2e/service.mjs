@@ -15,7 +15,8 @@ export async function startService(written = async () => {}) {
   const out = 'test/out/e2e/service.mjs';
   await build({
     stdin: {
-      contents: `export { workerOn, connects } from './test/unit/example-server';
+      contents: `import './test/unit/tools-given';
+export { workerOn, connects } from './test/unit/example-server';
 export { EnvelopeSchema } from './src/storage/gen/adp/storage/v1/envelope_pb';
 export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
       resolveDir: '.',

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { place } from '../client/tools-layout';
 import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../client/tools-query';
-import { documentsOf, exampleProject } from '../../../../../test/unit/support';
+import { documentsOf, exampleProject } from '../../../../../test/support/for-tools';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */
 const graph: ReadGraph = {

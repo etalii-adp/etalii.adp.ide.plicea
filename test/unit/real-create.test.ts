@@ -2,6 +2,7 @@
    as the folders and files of a project into an empty folder, with the .gitignore and .gitattributes of its root and
    a repository of its own where the folder is in none. Nothing is written where it is refused. */
 // tag: real git
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -9,14 +10,12 @@ import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/service/backends/common/catalogue';
 import { Catalogue, ProjectWizardSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
-import { writePageHtml } from '../../src/tools/adp/web-page/disk/tools-disk';
-import { readPageHtml } from '../../src/tools/adp/web-page/disk/tools-html';
-import { readTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
+import { readDocument } from '../../src/service/disk/document';
 import { fits, isAdpDocument } from '../../src/storage/rules';
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Severity, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
-import { starter as newPage } from '../../src/tools/adp/web-page/disk/tools-starter';
+import { starter as newFolderNote } from '../support/tools/test-folder-note/disk/tools-starter';
 import { newProject } from '../../src/service/workspace/create';
 import { realCatalogue } from '../../src/service/workspace/stores/catalogue';
 import { writeNew } from '../../src/service/workspace/write';
@@ -157,12 +156,13 @@ test('every kind of solution with every recipe it is offered is written whole: e
     const missing = [...planned].filter(path => !made.has(path));
     assert.deepEqual(missing, [], `${size.id} lacks what a recipe names`);
     assert.ok(asked.recipeIds.length > 3 && items.length > 10, size.id);
-    /* a knowledge table is one file that says what it is, and its level names it by its id and its file alone */
-    const tables = (await filesIn(folder)).filter(path => isAdpDocument(path.split('/').pop()!));
-    assert.ok(tables.length > 0, `${size.id} has no knowledge table`);
-    for (const path of tables) {
-      const read = readTable(await readFile(join(folder, path), 'utf8'));
-      assert.ok('table' in read, `${size.id}, ${path}: ${'error' in read ? read.error : ''}`);
+    /* a document that is an .adp of its own is one file that says what it is, and its level names it by its id and
+       its file alone */
+    const own = (await filesIn(folder)).filter(path => isAdpDocument(path.split('/').pop()!));
+    assert.ok(own.length > 0, `${size.id} has no document that is an .adp of its own`);
+    for (const path of own) {
+      const read = readDocument(await readFile(join(folder, path), 'utf8'));
+      assert.ok('document' in read, `${size.id}, ${path}: ${'error' in read ? read.error : ''}`);
       assert.equal(byId.get(read.identity.id)?.name, read.identity.name, `${size.id}, ${path}`);
       const cut = path.lastIndexOf('/');
       const level = await readFile(join(folder, path.slice(0, cut + 1) + '.adp'), 'utf8');
@@ -359,7 +359,7 @@ test('files that cannot all be written leave nothing behind: neither a file, nor
 test('what a recipe names is written as its kind is kept: a folder with the files of its kind, a file under the name it was given, and two names that are one on disk under two', () => {
   const made = create(ProjectWizardSchema, {
     sizes: [{ id: 'small', label: 'Small thing', about: 'A thing.' }],
-    areas: [{ name: 'Data', icon: 'db', accepts: ['group', 'doc', 'pipeline', 'srcfile', 'page'] }],
+    areas: [{ name: 'Data', icon: 'db', accepts: ['group', 'doc', 'pipeline', 'srcfile', 'testfoldernote'] }],
     brief: 'Project brief',
     recipes: [
       {
@@ -372,7 +372,7 @@ test('what a recipe names is written as its kind is kept: a folder with the file
           { name: 'a-b', kind: 'doc' },
           { name: 'Main', kind: 'srcfile', file: 'Program.cs' },
           { name: 'Shared', kind: 'group', children: [{ name: 'Inner', kind: 'mindmap' }] },
-          { name: 'Start here', kind: 'page' },
+          { name: 'Start here', kind: 'testfoldernote' },
           { name: 'Nothing a workspace has', kind: 'no-such-kind' },
         ],
       },
@@ -394,14 +394,13 @@ test('what a recipe names is written as its kind is kept: a folder with the file
     'data/shared/.adp',
     'data/shared/inner.mm',
     'data/start-here/.adp',
-    'data/start-here/page.css',
-    'data/start-here/page.html',
+    'data/start-here/notes.txt',
     'project-brief.md',
   ]);
   const data = files.get('data/.adp')!;
   assert.match(
     data,
-    /\naccepts: \[adp\/structure-group, adp\/document-markdown, adp\/data-pipeline, adp\/[a-z-]+, adp\/web-page\]\n/,
+    /\naccepts: \[adp\/structure-group, adp\/document-markdown, adp\/data-pipeline, adp\/[a-z-]+, adp\/test-folder-note\]\n/,
   );
   assert.deepEqual(
     data
@@ -425,14 +424,11 @@ test('what a recipe names is written as its kind is kept: a folder with the file
     /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{12}",\n {4}"text": "Inner",[^]*\n\}\n$/,
   );
   assert.match(files.get('data/flow/.adp')!, /\nname: "Flow"\nkind: adp\/data-pipeline@/);
-  /* a web page starts in the form: a page.html with no section, the style sheet a new page has, and an .adp that says
-     nothing of components or sections */
-  const html = files.get('data/start-here/page.html')!;
-  assert.equal(html, writePageHtml('Start here', newPage()));
-  assert.deepEqual(readPageHtml(html), { sections: [] });
-  assert.equal(files.get('data/start-here/page.css'), newPage().css);
+  /* a document that is the files of a folder starts as its tool starts one: its files, and an .adp that says what it
+     is */
+  assert.equal(files.get('data/start-here/notes.txt'), newFolderNote().notes.join('\n') + '\n');
   assert.match(
     files.get('data/start-here/.adp')!,
-    /\nid: [0-9a-z]{25}\nname: "Start here"\nkind: adp\/web-page@[\d.]+\n$/,
+    /\nid: [0-9a-z]{25}\nname: "Start here"\nkind: adp\/test-folder-note@[\d.]+\n$/,
   );
 });

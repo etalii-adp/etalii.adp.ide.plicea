@@ -3,7 +3,7 @@
    says (definitions/designers/knowledge.md, "Values" and "Views"). What names a property that is gone is left out,
    and nothing is removed. */
 import assert from 'node:assert/strict';
-import { fromEtaliiAdp } from '../../../../../test/unit/etalii-adp';
+import { fromEtaliiAdp } from '../../../../../test/support/for-tools';
 import { test } from 'node:test';
 import type {
   KnowledgeTableDocument,

@@ -4,6 +4,7 @@
    IDE. In place of all that a project can be made as a copy of an example: then the wizard goes from its first step to
    its last. The wizard is a page of its own, between the projects and the IDE: Cancel and Escape go back to the
    projects, and a project that is made opens in the IDE. */
+import '../common/tools-given';
 import { Fragment, h, type ComponentChild } from 'preact';
 import { startStored } from '../common/away';
 import { $, $$, $maybe, draw } from '../common/dom';
@@ -222,7 +223,7 @@ async function start(): Promise<void> {
     if (id === 'recipes') {
       const all = offered();
       const root = catalogue.kind(SOLUTION);
-      const brief = catalogue.kind(catalogue.briefKind);
+      const brief = catalogue.briefKind ? catalogue.kind(catalogue.briefKind) : undefined;
       if (!all.length) return h(NoRecipes, { key: id });
       return h(Recipes, {
         key: id,
@@ -233,7 +234,7 @@ async function start(): Promise<void> {
         tree: hierarchy(),
         name,
         root,
-        brief: { name: catalogue.brief, icon: brief.icon, colour: brief.colour },
+        brief: brief && { name: catalogue.brief, icon: brief.icon, colour: brief.colour },
         toggle: toggleRecipe,
         all: keepAll,
       });

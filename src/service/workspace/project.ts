@@ -53,7 +53,7 @@ import {
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
 } from '../../storage/rules';
-import { READS } from '../../tools/adp/tools-reads';
+import { userTools } from '../../tools/set';
 import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
@@ -412,7 +412,7 @@ export class DiskProject {
           const fault =
             'error' in document
               ? undefined
-              : READS[this.byType.get(typeOf(document.identity.kind))?.name ?? '']?.(document.document);
+              : userTools().reads[this.byType.get(typeOf(document.identity.kind))?.name ?? '']?.(document.document);
           if (fault && !('error' in document))
             errors.push({
               code: 'unreadable-document',
@@ -713,7 +713,7 @@ export class DiskProject {
     } catch (error) {
       return `It is not JSON: ${error instanceof Error ? error.message : String(error)}`;
     }
-    const fault = READS[kind.name]?.(document);
+    const fault = userTools().reads[kind.name]?.(document);
     return fault ? `It is not what its tool reads: ${fault}.` : undefined;
   }
   /* Reads an element and everything under it. The files of a level are looked at side by side, a few at a time: each

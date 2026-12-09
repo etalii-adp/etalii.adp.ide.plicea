@@ -13,8 +13,12 @@ import type {
   WizardQuestionSchema,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { log } from '../../../../log';
-import { KINDS, OFFERED } from '../../../../tools/adp/tools-kinds';
-import { WIZARD } from '../../../../tools/adp/tools-wizard';
+import { userTools } from '../../../../tools/set';
+
+/* the user portal's tools, as the entry point gave them (src/tools/set.ts) */
+const KINDS = userTools().kinds;
+const OFFERED = userTools().offered.flatMap(kind => (kind.offer ? [{ ...kind, offer: kind.offer }] : []));
+const WIZARD = userTools().wizard;
 import type {
   ToolKind,
   WizardElement,

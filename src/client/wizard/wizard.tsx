@@ -309,7 +309,8 @@ export const Recipes = ({
   tree: readonly Level[];
   name: string;
   root: Drawn;
-  brief: Drawn & { name: string };
+  /* none where no tool of the build writes a brief */
+  brief: (Drawn & { name: string }) | undefined;
   toggle: (recipeId: string) => void;
   all: (kept: boolean) => void;
 }): VNode => (
@@ -367,10 +368,12 @@ export const Recipes = ({
         <span>{name ? name : 'New project'}</span>
       </div>
       <Rows list={tree} depth={1} />
-      <div class="wz-row" style="--d:1">
-        {ico(brief.icon, 'c-' + brief.colour)}
-        <span>{brief.name}</span>
-      </div>
+      {brief && (
+        <div class="wz-row" style="--d:1">
+          {ico(brief.icon, 'c-' + brief.colour)}
+          <span>{brief.name}</span>
+        </div>
+      )}
     </div>
   </div>
 );

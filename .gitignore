@@ -10,6 +10,9 @@ src/service/example/gen/
 src/tools/*/tools-*.ts
 src/tools/*/client/tools-*.ts
 src/tools/*/service/tools-*.ts
+test/support/tools/tools-*.ts
+test/support/tools/client/tools-*.ts
+test/support/tools/service/tools-*.ts
 # what the tests write
 test/out/
 # what an editor's C# extension builds beside the project files of an example

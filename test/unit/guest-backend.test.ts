@@ -2,29 +2,29 @@
    started on nothing, drawn by the stores as any project; a write of the drawing written there and handed on as a
    change with its label; what the host sends written there too; Undo and its labels the host's; every other command
    refused; nothing of the drawing kept once the guest left (FR-010 to FR-013, FR-019, FR-045). */
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { Storage, type Item } from '../../src/storage';
 import { GuestBackend, ONLY_DRAWN, ONLY_LOOKED_AT, type Welcomed } from '../../src/service/backends/guest';
-import { form as scribblesForm } from '../../src/tools/adp/knowledge-scribbles/service/collaborate/tools-collaborate';
-import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
+import { form as noteForm } from '../support/tools/test-note/service/collaborate/tools-collaborate';
+import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
 import { guestServer } from './example-server';
 import { soon } from './support';
 
-const shape = (id: string, x = 0): ScribblesObject =>
-  ({ id, type: 'shape', order: 1, x, y: 0, width: 40, height: 20, primitive: 'basic/rectangle' }) as ScribblesObject;
+const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const WELCOMED: Welcomed = {
-  identity: { header: [], id: 'sket00000000000000000000a', name: 'Sketch', kind: 'adp/knowledge-scribbles@0.0.1' },
+  identity: { header: [], id: 'sket00000000000000000000a', name: 'Sketch', kind: 'adp/test-note@0.0.1' },
   drawing: { objects: [shape('aaaaaaaaaa')] },
   trail: [
     { name: 'Atlas Platform', kind: 'solution' },
     { name: 'Ingestion', kind: 'area', icon: 'inbox' },
-    { name: 'Sketch', kind: 'scribbles' },
+    { name: 'Sketch', kind: 'testnote' },
   ],
-  form: scribblesForm,
+  form: noteForm,
 };
-const ids = (doc: unknown): string[] => ((doc as ScribblesDocument | null)?.objects ?? []).map(object => object.id);
+const ids = (doc: unknown): string[] => ((doc as TestNoteDocument | null)?.objects ?? []).map(object => object.id);
 
 /* the workers of the tests, each closed when all are done */
 const workers: Awaited<ReturnType<typeof guestServer>>[] = [];
@@ -56,7 +56,7 @@ async function opened() {
 test('the drawing is the one item the project leads to, under the path the host named, and reads as the host sent it', async () => {
   const { project, item } = await opened();
   assert.equal(item.name, 'Sketch');
-  assert.equal(item.kind, 'scribbles');
+  assert.equal(item.kind, 'testnote');
   const path: string[] = [];
   for (let at: Item | null = item; at; at = at.parent) path.unshift(at.name);
   assert.deepEqual(path, ['Atlas Platform', 'Ingestion', 'Sketch']);

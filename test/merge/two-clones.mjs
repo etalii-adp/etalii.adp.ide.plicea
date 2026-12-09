@@ -42,6 +42,7 @@ const bundle = resolve('test/out/merge/disk.mjs');
 await build({
   stdin: {
     contents: [
+      "import './test/unit/tools-given';",
       "export * from './src/service/disk/settings';",
       "export * from './src/service/disk/root-files';",
       "export * from './src/tools/adp/knowledge-designer/disk/tools-disk';",

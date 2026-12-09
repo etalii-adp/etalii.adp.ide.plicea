@@ -1,6 +1,7 @@
 /* The login page. An email with the password signs in. Single sign-on and a git provider are asked as well, where the
    storage offers them; the identity store says what each of them answers. A workspace on a person's own computer has
    its accounts made here, and a forgotten password set anew, each with the start code of the program. */
+import '../common/tools-given';
 import { ignored } from '../../log';
 import { h } from 'preact';
 import { $, $$, draw, elementOf, hit } from '../common/dom';

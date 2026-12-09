@@ -6,9 +6,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Storage, type Item } from '../../../../storage';
-import { cloneOfExamples } from '../../../../../test/unit/on-disk';
-import { CODE, page, PASSWORD, program, SILENT } from '../../../../../test/unit/program';
-import { refused, soon } from '../../../../../test/unit/support';
+import {
+  cloneOfExamples,
+  CODE,
+  page,
+  PASSWORD,
+  program,
+  refused,
+  SILENT,
+  soon,
+} from '../../../../../test/support/for-tools';
 import { readTasks, ticked } from '../client/tools-tasks';
 
 const TASKS = 'specs/002-tariff-classes/tasks.md';

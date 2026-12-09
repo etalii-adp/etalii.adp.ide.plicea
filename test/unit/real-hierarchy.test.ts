@@ -3,6 +3,7 @@
    entry is the last line and no other line is rewritten; an element keeps its id through a rename and a move, which
    git sees as one rename; an .adp is not written where nothing in it changed; and Undo takes each back. */
 import './no-git';
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -11,10 +12,8 @@ import { fromBinary } from '@bufbuild/protobuf';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution, SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { writePageHtml } from '../../src/tools/adp/web-page/disk/tools-disk';
-import { readPageHtml } from '../../src/tools/adp/web-page/disk/tools-html';
 import { shortGuidOf } from '../../src/storage/ids';
-import { starter as newPage } from '../../src/tools/adp/web-page/disk/tools-starter';
+import { starter as newFolderNote } from '../support/tools/test-folder-note/disk/tools-starter';
 import { adp, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';
@@ -262,77 +261,66 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
   assert.ok((await items()).includes(`docs/new-mind-map.mm | New mind map | ${map.itemId}`));
 });
 
-/* a web page with what its .adp says of its components and its sections */
-const SECTIONS = [
-  '  - { id: header, name: "Header", type: nav, binding: "Static", refresh: "On load" }',
-  '  - { id: footer, name: "Footer", type: footer, binding: "Static", refresh: "On load" }',
-];
-const KEYS = `from: "Design system @ develop"\ncomponents: ["Header", "Footer"]\nsections:\n${SECTIONS.join('\n')}\n`;
+/* a document that is the files of a folder (a test folder note, test/support/tools/): its .adp and its notes.txt */
 const landing = (name: string, more = ''): string =>
-  `${HEADER}id: page0000\nname: "${name}"\nkind: adp/web-page@0.0.1\n${more}${KEYS}`;
-const LANDING_HTML = writePageHtml('Landing', {
-  sections: [
-    { id: 'header', html: '<section id="header"><b>Shop</b></section>', name: 'Header', binding: '', refresh: '' },
-    { id: 'footer', html: '<section id="footer"><p>Contact</p></section>', name: 'Footer', binding: '', refresh: '' },
-  ],
-});
+  `${HEADER}id: note0001\nname: "${name}"\nkind: adp/test-folder-note@0.0.1\n${more}`;
+const LANDING_NOTES = 'Header\nFooter\n';
+const STARTED = newFolderNote().notes.join('\n') + '\n';
 
-test('Add makes a web page in the form: its .adp, a page.html with no section and the style sheet a new page starts with', async () => {
+test('Add makes a document that is the files of a folder in the form: its .adp, and its files as its tool starts them', async () => {
   const { onDisk, items, add, lines } = await shop();
-  const page = await add('docs0000', 'page');
+  const note = await add('docs0000', 'testfoldernote');
   assert.equal(
-    await onDisk('docs/new-web-page/.adp'),
-    `${HEADER}id: ${page.itemId}\nname: "New web page"\nkind: adp/web-page@0.0.1\n`,
+    await onDisk('docs/new-test-folder-note/.adp'),
+    `${HEADER}id: ${note.itemId}\nname: "New test folder note"\nkind: adp/test-folder-note@0.0.1\n`,
   );
-  const html = await onDisk('docs/new-web-page/page.html');
-  assert.equal(html, writePageHtml('New web page', newPage()));
-  assert.deepEqual(readPageHtml(html), { sections: [] });
-  assert.match(html, /<title>New web page<\/title>/);
-  const css = await onDisk('docs/new-web-page/page.css');
-  assert.equal(css, newPage().css);
-  assert.ok(css.trim().length > 100, 'a new page has an empty style sheet');
-  assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${page.itemId}, folder: new-web-page }`);
-  assert.ok((await items()).includes(`docs/new-web-page | New web page | ${page.itemId}`));
+  assert.equal(await onDisk('docs/new-test-folder-note/notes.txt'), STARTED);
+  assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${note.itemId}, folder: new-test-folder-note }`);
+  assert.ok((await items()).includes(`docs/new-test-folder-note | New test folder note | ${note.itemId}`));
 });
 
-test('a rename, an icon, a move and a delete of a web page work as for every folder, and keep what its .adp says of its components and sections', async () => {
-  const withPage = adp(
+test('a rename, an icon, a move and a delete of a document that is the files of a folder work as for every folder, and leave its files as they are', async () => {
+  const withNote = adp(
     'docs0000',
     'Docs',
     'structure-area',
     [
       `id: guid0000, file: guide.md, name: "Guide", ${MD}`,
       'id: deep0000, folder: deep',
-      'id: page0000, folder: landing',
+      'id: note0001, folder: landing',
     ],
     ['accepts: [adp/document-markdown, adp/structure-group, adp/data-pipeline]'],
   );
   const { onDisk, there, items, rename, setIcon, move, remove, undo } = await shop({
     ...FILES,
-    'docs/.adp': withPage,
-    'side/.adp': adp('side0000', 'Side', 'structure-group', [], ['accepts: [adp/document-markdown, adp/web-page]']),
+    'docs/.adp': withNote,
+    'side/.adp': adp(
+      'side0000',
+      'Side',
+      'structure-group',
+      [],
+      ['accepts: [adp/document-markdown, adp/test-folder-note]'],
+    ),
     'docs/landing/.adp': landing('Landing'),
-    'docs/landing/page.html': LANDING_HTML,
-    'docs/landing/page.css': newPage().css,
+    'docs/landing/notes.txt': LANDING_NOTES,
   });
-  assert.ok((await items()).includes('docs/landing | Landing | page0000'));
+  assert.ok((await items()).includes('docs/landing | Landing | note0001'));
 
-  await rename('page0000', 'Start');
+  await rename('note0001', 'Start');
   assert.equal(await onDisk('docs/start/.adp'), landing('Start'));
-  await setIcon('page0000', 'globe');
+  await setIcon('note0001', 'globe');
   assert.equal(await onDisk('docs/start/.adp'), landing('Start', 'icon: globe\n'));
-  await move('page0000', 'side0000');
+  await move('note0001', 'side0000');
   assert.equal(await onDisk('side/start/.adp'), landing('Start', 'icon: globe\n'));
-  /* its two files are what they were: nothing of a page is written but its .adp */
-  assert.equal(await onDisk('side/start/page.html'), LANDING_HTML);
-  assert.equal(await onDisk('side/start/page.css'), newPage().css);
-  assert.ok((await items()).includes('side/start | Start | page0000'));
+  /* its file is what it was: nothing of the document is written but its .adp */
+  assert.equal(await onDisk('side/start/notes.txt'), LANDING_NOTES);
+  assert.ok((await items()).includes('side/start | Start | note0001'));
 
-  await remove('page0000');
+  await remove('note0001');
   assert.equal(await there('side/start'), false);
   await undo();
   assert.equal(await onDisk('side/start/.adp'), landing('Start', 'icon: globe\n'));
-  assert.equal(await onDisk('side/start/page.html'), LANDING_HTML);
+  assert.equal(await onDisk('side/start/notes.txt'), LANDING_NOTES);
 });
 
 test('a file nobody entered at the path of one that was entered and moved is entered under an id of its own', async () => {
