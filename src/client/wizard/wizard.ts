@@ -17,6 +17,7 @@ import { plural } from '../../storage/text';
 import { RemoteSetup } from '../common/repository';
 import { KeptRemotes, Repository } from '../common/repository.tsx';
 import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
+import { AREA, GROUP, SOLUTION } from '../../tools/system';
 
 const STEPS = [
   {
@@ -139,8 +140,8 @@ async function start(): Promise<void> {
       const kind = catalogue.kinds[element.kind];
       if (!kind) return;
       let level =
-        element.kind === 'group'
-          ? parent.children.find(child => child.kind === 'group' && child.name === element.name)
+        element.kind === GROUP
+          ? parent.children.find(child => child.kind === GROUP && child.name === element.name)
           : undefined;
       if (!level) {
         let unique = element.name;
@@ -163,9 +164,9 @@ async function start(): Promise<void> {
       if (!recipes.length) continue;
       const level: Level = {
         name: area.name,
-        kind: 'area',
-        icon: area.icon || catalogue.kind('area').icon,
-        colour: catalogue.kind('area').colour,
+        kind: AREA,
+        icon: area.icon || catalogue.kind(AREA).icon,
+        colour: catalogue.kind(AREA).colour,
         children: [],
       };
       for (const picked of recipes) for (const element of picked.elements) put(level, element);
@@ -215,7 +216,7 @@ async function start(): Promise<void> {
       });
     if (id === 'recipes') {
       const all = offered();
-      const root = catalogue.kind('solution');
+      const root = catalogue.kind(SOLUTION);
       const brief = catalogue.kind(catalogue.briefKind);
       if (!all.length) return h(NoRecipes, { key: id });
       return h(Recipes, {

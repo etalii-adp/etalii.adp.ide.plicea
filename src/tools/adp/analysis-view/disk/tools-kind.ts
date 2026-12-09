@@ -10,6 +10,7 @@ export const kind = {
   stored: ['view.ded', 'queries.sql'],
   tool: 'dash',
   word: 'Designer',
+  holdsFiles: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

@@ -18,8 +18,22 @@ export interface ToolKind {
   /* what an item of the kind opens in, and what that is; a kind without one shows what it holds */
   tool?: string;
   word?: ToolWord;
-  /* the kinds an item of the kind takes, where the kind decides that */
+  /* the kinds an item of the kind takes, where the kind decides that: the accepted tools a new item of it starts with,
+     which a person changes per item afterwards */
   takes?: readonly string[];
+  /* true where the tool is part of the system (src/tools/system.ts): it cannot be taken away, and the code that is no
+     tool's may name it, through system.ts alone */
+  system?: true;
+  /* true where files can be placed in an item of the kind, beside what it accepts */
+  holdsFiles?: true;
+  /* true where groups and links can be placed in an item of the kind, beside what it accepts */
+  holdsGroups?: true;
+  /* true where the kind's document is the text of its file, read as text by the page and the stores alike */
+  readsAsText?: true;
+  /* true where a new item of the kind starts as an empty file */
+  startsEmpty?: true;
+  /* true where items of the kind are what another tool looks up by name, as an entity looks up the ontology it is of */
+  lookedUp?: true;
   /* the lists the tool offers a choice from, by their names */
   options?: Readonly<Record<string, readonly string[]>>;
   /* true where the tool reads and writes real files; until a tool does, a real workspace opens its documents as text

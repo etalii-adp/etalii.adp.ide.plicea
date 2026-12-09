@@ -2,6 +2,7 @@
    An error is found when the files are read and is gone when the same read no longer finds it; nothing keeps one.
    Nothing here reads a disk. */
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
+import { GROUP_TYPE } from '../../tools/system';
 
 export type ErrorCode =
   | 'duplicate-id'
@@ -84,7 +85,7 @@ export function kindError(
 ): DiskError | undefined {
   const asked = KIND.exec(named);
   const error = (message: string): DiskError => ({ code: 'unknown-kind', message, paths: [path], itemId });
-  if (!asked) return error(`"${named}" is not a kind: a kind reads as adp/structure-group@0.0.1.`);
+  if (!asked) return error(`"${named}" is not a kind: a kind reads as ${GROUP_TYPE}@0.0.1.`);
   for (const type of known) {
     const has = KIND.exec(type);
     if (!has || has[1] !== asked[1]) continue;

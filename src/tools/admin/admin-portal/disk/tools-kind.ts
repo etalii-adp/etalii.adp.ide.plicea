@@ -8,4 +8,5 @@ export const kind = {
   icon: 'shield',
   colour: 'blue',
   takes: ['admin-users'],
+  system: true,
 } as const satisfies ToolKind;

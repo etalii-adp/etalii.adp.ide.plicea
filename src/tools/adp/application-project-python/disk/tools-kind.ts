@@ -8,6 +8,8 @@ export const kind = {
   icon: 'package',
   colour: 'blue',
   takes: ['python', 'group'],
+  holdsFiles: true,
+  holdsGroups: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

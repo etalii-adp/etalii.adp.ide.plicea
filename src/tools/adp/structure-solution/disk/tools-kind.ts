@@ -7,6 +7,7 @@ export const kind = {
   label: 'Solution',
   icon: 'cube',
   colour: 'blue',
+  system: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

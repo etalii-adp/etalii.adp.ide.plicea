@@ -72,6 +72,7 @@ function tools(root = '.') {
       found.push(tool(join(root, set), set, folder));
     }
   check(found);
+  checkSystem(found, root);
   return found;
 }
 /* the path of a tool's folder from the folder of the gatherers of SET */
@@ -91,7 +92,31 @@ function tool(dir, set, folder) {
   if (!name || !Number.isFinite(at)) throw new Error(`${folder}/disk/tools-kind.ts names no kind, or no place (at)`);
   /* the kinds a new one of it takes, as its kind names them */
   const takes = [...(kind.match(/^\s*takes: \[([^\]]*)\]/m)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(one => one[1]);
-  return { folder, set, dir, name, at, offered: numberOf(kind, 'offered'), type: `adp/${folder}`, takes };
+  const system = /^\s*system: true,/m.test(kind);
+  return { folder, set, dir, name, at, offered: numberOf(kind, 'offered'), type: `adp/${folder}`, takes, system };
+}
+/* the types of the system tools, as src/tools/system.ts names them: the tools that cannot be taken away */
+function systemTypes(root) {
+  const text = read(join(root, 'src/tools/system.ts')) ?? '';
+  return [...text.matchAll(/^export const \w+_TYPE = '([^']+)';/gm)].map(one => one[1]);
+}
+/* A tool that says it is a system tool is one that system.ts names, and every system tool of these sets has its
+   folder: a system tool cannot be taken away, and one that is not named there could be taken away unseen. */
+function checkSystem(found, root) {
+  const named = systemTypes(root).filter(type => type.startsWith('adp/'));
+  for (const one of found)
+    if (one.system && !named.includes(one.type))
+      throw new Error(`${one.folder} says system: true, and src/tools/system.ts does not name ${one.type}`);
+  for (const type of named)
+    if (!found.some(one => one.type === type))
+      throw new Error(
+        `${type} is a system tool (src/tools/system.ts) and has no folder: a system tool cannot be taken away`,
+      );
+  for (const one of found)
+    if (named.includes(one.type) && !one.system)
+      throw new Error(
+        `${one.folder} is a system tool (src/tools/system.ts) and its tools-kind.ts does not say system: true`,
+      );
 }
 function check(found) {
   for (const [key, of] of [
