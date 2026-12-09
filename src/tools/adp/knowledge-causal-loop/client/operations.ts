@@ -107,3 +107,44 @@ export function elementOfId(doc: DeepReadonly<CausalLoopDocument>, id: string): 
   const link = doc.links.findIndex(one => doc.variables[one.from]?.id === from && doc.variables[one.to]?.id === to);
   return link >= 0 ? `l.${link}` : undefined;
 }
+
+/* Says which cycle of the arrows a loop is: the variables it runs through, by their places in the order the arrows
+   run; none says nothing. A variable of it without an id gets one, by which the loop keeps it. */
+export function setLoopCycle(doc: CausalLoopDocument, at: number, cycle: readonly number[] | null): string {
+  const loop = doc.loops[at];
+  if (!loop) return '';
+  if (!cycle?.length) delete loop.members;
+  else
+    loop.members = cycle.map(place => {
+      const variable = doc.variables[place];
+      return (variable.id ??= newLoopsId());
+    });
+  return `o.${at}`;
+}
+/* bends an arrow to the other side than the tool bends it by itself, or back */
+export function flipCurve(doc: CausalLoopDocument, at: number): string {
+  const link = doc.links[at];
+  if (!link) return '';
+  link.flipped = !link.flipped || undefined;
+  return `l.${at}`;
+}
+/* why an arrow cannot be turned round: the variables have an arrow the other way already */
+export const unturnable = (doc: DeepReadonly<CausalLoopDocument>, at: number): string | null => {
+  const link = doc.links[at];
+  return link && doc.links.some(other => other.from === link.to && other.to === link.from)
+    ? 'An arrow already leads the other way between these variables.'
+    : null;
+};
+/* turns an arrow round: what it led from, it now leads to, with the same effect */
+export function invertLink(doc: CausalLoopDocument, at: number): string {
+  const link = doc.links[at];
+  if (!link || unturnable(doc, at)) return `l.${at}`;
+  [link.from, link.to] = [link.to, link.from];
+  return `l.${at}`;
+}
+/* turns what an arrow does round: one that raises what it leads to lowers it, and the other way */
+export function invertSign(doc: CausalLoopDocument, at: number): string {
+  const link = doc.links[at];
+  if (link) link.sign = link.sign === '+' ? '-' : '+';
+  return `l.${at}`;
+}

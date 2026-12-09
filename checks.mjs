@@ -43,6 +43,9 @@ const behind = file =>
   file.startsWith(git) ||
   file.startsWith('src/core/disk/') ||
   isBackendTool(file);
+/* pages of their own that a tool writes as files, copied unchanged from where they are made: their scripts run in the
+   page a person opens from the file, never in Plicea's, so what they draw is no template's */
+const OWN_PAGES = new Set(['src/tools/adp/knowledge-causal-loop/client/flow-page/template.ts']);
 const example = 'src/core/service/example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
@@ -554,7 +557,7 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: ${m[1]}.${m[2]} is answered here; one server answers the storage contract, the program's (src/core/service/workspace/)`,
       );
-  if (file.endsWith('.ts') && !behind(file))
+  if (file.endsWith('.ts') && !behind(file) && !OWN_PAGES.has(file))
     for (const m of text.matchAll(DRAWN))
       found.push(`${file}:${lineOf(text, m.index)}: a script sets ${m[1]}; what it draws belongs in its template file`);
   if (file.endsWith('.tsx'))

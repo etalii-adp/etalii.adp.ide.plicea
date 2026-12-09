@@ -20,6 +20,7 @@ export interface LoopsLink {
   to: number;
   sign: '+' | '-';
   delay?: boolean;
+  flipped?: boolean;
 }
 export interface LoopsLoop {
   id?: string;
@@ -27,6 +28,7 @@ export interface LoopsLoop {
   type: 'R' | 'B';
   x: number;
   y: number;
+  members?: string[];
 }
 export interface LoopsDocument {
   variables: LoopsVariable[];
@@ -38,8 +40,8 @@ export interface LoopsDocument {
    type is called loop here, as Undo leaves a member called type alone */
 export type LoopsObject =
   | { id: string; t: 'v'; name: string; x: number; y: number; link?: string }
-  | { id: string; t: 'l'; from: string; to: string; sign: '+' | '-'; delay?: true }
-  | { id: string; t: 'o'; name: string; loop: 'R' | 'B'; x: number; y: number };
+  | { id: string; t: 'l'; from: string; to: string; sign: '+' | '-'; delay?: true; flipped?: true }
+  | { id: string; t: 'o'; name: string; loop: 'R' | 'B'; x: number; y: number; members?: string[] };
 export type LoopsShared = Shared<LoopsObject>;
 
 /* an id a variable or a loop may have: what an id of the protocol may be, of letters, digits, - and _, short enough
@@ -54,10 +56,12 @@ export const newLoopsId = (): string =>
 export const linkId = (from: string, to: string): string => `${from}.${to}`;
 
 const MOST_TEXT = 100_000;
+/* the most variables a loop runs through */
+const MOST_MEMBERS = 1000;
 const KEYS = {
   v: new Set(['id', 't', 'name', 'x', 'y', 'link']),
-  l: new Set(['id', 't', 'from', 'to', 'sign', 'delay']),
-  o: new Set(['id', 't', 'name', 'loop', 'x', 'y']),
+  l: new Set(['id', 't', 'from', 'to', 'sign', 'delay', 'flipped']),
+  o: new Set(['id', 't', 'name', 'loop', 'x', 'y', 'members']),
 } as const;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length <= MOST_TEXT;
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -82,9 +86,18 @@ export function lineOfLoops(object: LoopsObject): string {
         to: object.to,
         sign: object.sign,
         ...(object.delay ? { delay: true } : {}),
+        ...(object.flipped ? { flipped: true } : {}),
       });
     case 'o':
-      return JSON.stringify({ id: object.id, t: 'o', name: object.name, loop: object.loop, x: object.x, y: object.y });
+      return JSON.stringify({
+        id: object.id,
+        t: 'o',
+        name: object.name,
+        loop: object.loop,
+        x: object.x,
+        y: object.y,
+        ...(object.members ? { members: object.members } : {}),
+      });
   }
 }
 /* the object a line holds, where it is one a causal loop diagram can hold */
@@ -107,12 +120,24 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
     if (object.id !== linkId(object.from, object.to)) return undefined;
     if (object.sign !== '+' && object.sign !== '-') return undefined;
     if (object.delay !== undefined && object.delay !== true) return undefined;
+    if (object.flipped !== undefined && object.flipped !== true) return undefined;
     return object as unknown as LoopsObject;
   }
   if (!ID.test(object.id) || !isText(object.name) || !isNumber(object.x) || !isNumber(object.y)) return undefined;
   if (t === 'v')
     return object.link === undefined || isText(object.link) ? (object as unknown as LoopsObject) : undefined;
-  return object.loop === 'R' || object.loop === 'B' ? (object as unknown as LoopsObject) : undefined;
+  if (object.loop !== 'R' && object.loop !== 'B') return undefined;
+  const members = object.members;
+  if (
+    members !== undefined &&
+    !(
+      Array.isArray(members) &&
+      members.length <= MOST_MEMBERS &&
+      members.every(member => typeof member === 'string' && ID.test(member))
+    )
+  )
+    return undefined;
+  return object as unknown as LoopsObject;
 }
 
 /* The objects that are in the diagram: a link whose variable another took away while it was added is in it no more,
@@ -154,12 +179,24 @@ export function loopsDocOf(shared: LoopsShared): LoopsDocument {
               to: place.get(object.to)!,
               sign: object.sign,
               ...(object.delay ? { delay: true } : {}),
+              ...(object.flipped ? { flipped: true } : {}),
             },
           ]
         : [],
     ),
     loops: shared.objects.flatMap(object =>
-      object.t === 'o' ? [{ id: object.id, name: object.name, type: object.loop, x: object.x, y: object.y }] : [],
+      object.t === 'o'
+        ? [
+            {
+              id: object.id,
+              name: object.name,
+              type: object.loop,
+              x: object.x,
+              y: object.y,
+              ...(object.members ? { members: [...object.members] } : {}),
+            },
+          ]
+        : [],
     ),
   };
 }
@@ -203,12 +240,29 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
     const [from, to] = [ids[link.from], ids[link.to]];
     if (!from || !to || from === to || joined.has(linkId(from, to))) continue;
     joined.add(linkId(from, to));
-    objects.push({ id: linkId(from, to), t: 'l', from, to, sign: link.sign, ...(link.delay ? { delay: true } : {}) });
+    objects.push({
+      id: linkId(from, to),
+      t: 'l',
+      from,
+      to,
+      sign: link.sign,
+      ...(link.delay ? { delay: true } : {}),
+      ...(link.flipped ? { flipped: true } : {}),
+    });
   }
   for (const loop of doc.loops) {
     const id = idOf(loop, 'o');
     taken.add(id);
-    objects.push({ id, t: 'o', name: loop.name, loop: loop.type, x: loop.x, y: loop.y });
+    const members = loop.members?.filter(member => ID.test(member)).slice(0, MOST_MEMBERS);
+    objects.push({
+      id,
+      t: 'o',
+      name: loop.name,
+      loop: loop.type,
+      x: loop.x,
+      y: loop.y,
+      ...(members ? { members } : {}),
+    });
   }
   return { objects };
 }

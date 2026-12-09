@@ -12,6 +12,7 @@ import { READS } from '../../../tools/adp/tools-reads';
 import { PARTS as BASE_PARTS } from '../../../tools/base/client/tools-parts';
 import {
   keptOf,
+  menuOf,
   ownTextOf,
   settingsOf,
   showsOf,
@@ -24,7 +25,7 @@ import {
 says({
   panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git'],
   canvas: true,
-  views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
+  views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, menuOf },
   properties: { linkedOf, propertiesOf },
   languages: LANGUAGES,
   reads: READS,

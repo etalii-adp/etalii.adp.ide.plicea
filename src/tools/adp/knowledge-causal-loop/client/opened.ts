@@ -1,6 +1,16 @@
 import { CausalLoops, placeAt, WAYS } from './view.tsx';
 import type { CausalLoopDocument } from '../document';
-import { addLoop, addVariable, below, elementsOf, removeElements, removeLoop, removeVariable } from './operations';
+import {
+  addLoop,
+  addVariable,
+  below,
+  elementsOf,
+  removeElements,
+  removeLoop,
+  removeVariable,
+  setLoopCycle,
+} from './operations';
+import { cycleKey, cycleName, cyclesOf, idsOfCycle, loopState } from './loops';
 import {
   choice,
   removes,
@@ -84,6 +94,15 @@ export const view: Tool = toolBy(host =>
                         set: on => void change(doc => void (doc.links[at].delay = !!on || undefined)),
                       },
                     ],
+                    [
+                      'Curve flipped',
+                      {
+                        field: link.flipped ? 'true' : '',
+                        tick: true,
+                        lock: locked,
+                        set: on => void change(doc => void (doc.links[at].flipped = !!on || undefined)),
+                      },
+                    ],
                     ['In', sheets.item.name],
                   ],
                 ],
@@ -94,6 +113,11 @@ export const view: Tool = toolBy(host =>
       }
       if (what === 'o') {
         const loop = doc.loops[at];
+        /* the cycles of the arrows, worked out anew each time the sheet is drawn, and the one the loop is */
+        const cycles = cyclesOf(doc);
+        const now = cycleKey(loop?.members ?? []);
+        const found = cycles.findIndex(cycle => !!now && cycleKey(idsOfCycle(doc, cycle) ?? []) === now);
+        const state = loop ? loopState(doc, at) : undefined;
         return loop
           ? {
               icon: 'causalloop',
@@ -119,6 +143,24 @@ export const view: Tool = toolBy(host =>
                         locked,
                       ),
                     ],
+                    [
+                      'Runs through',
+                      choice(
+                        found >= 0 ? String(found) : now ? 'kept' : '',
+                        [
+                          ['', cycles.length ? 'Choose a loop of the arrows' : 'The arrows make no loop yet'],
+                          ...(found < 0 && now ? [['kept', 'A loop the arrows no longer make'] as Choice] : []),
+                          ...cycles.map((cycle, i): Choice => [String(i), cycleName(doc, cycle)]),
+                        ],
+                        picked => {
+                          if (picked === 'kept') return;
+                          const cycle = picked === '' ? null : cycles[Number(picked)];
+                          void change(doc => void setLoopCycle(doc, at, cycle ?? null));
+                        },
+                        locked,
+                      ),
+                    ],
+                    ...(state?.finding ? [['Problem', state.finding.message] as [string, string]] : []),
                     ['In', sheets.item.name],
                   ],
                 ],
