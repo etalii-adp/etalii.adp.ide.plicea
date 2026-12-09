@@ -1,5 +1,5 @@
 /* How a causal loop diagram is laid out: where each variable, arrow and loop mark is, as the canvas draws them and the
-   visualization (visualize.ts) places them. Nothing here draws. */
+   visualization (knowledge-causal-loop-visualization) places them. Nothing here draws. */
 import { widthOf, type DeepReadonly, type Point } from '../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../document';
 

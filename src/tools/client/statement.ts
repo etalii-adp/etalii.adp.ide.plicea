@@ -14,6 +14,24 @@ import type {
 } from '../../core/client/common/tool/kit';
 import type { Language } from './language';
 
+/* A way of showing an item of another tool's kind, which a tool without a kind of its own adds to that kind: its button
+   stands right of the ways the kind's own tool shows, and the item opens in one of those all the same. */
+export interface AddedWay {
+  /* the name of the kind it shows items of */
+  readonly kind: string;
+  /* its button */
+  readonly way: Exclude<DocMode, 'editor'>;
+  /* what draws an item of the kind shown so */
+  readonly view: Tool;
+  /* what the context menu of an item of the kind offers of it, beside what its own tool offers */
+  readonly menu?: (item: Item, host: ToolHost) => readonly MenuEntry[];
+}
+
+/* The pages of its own a tool serves, from its client/pages.ts, by their names: build.mjs writes each under
+   tools/pages/<tool>/ when the pages are built, and the program serves them as the one kind of page a page of it may
+   frame. Such a page runs no script that is written inline; it loads its scripts from beside it. */
+export type ToolPages = Readonly<Record<string, string>>;
+
 export interface ToolClient {
   /* what opens an item of it in the document area */
   readonly view?: Tool;
@@ -37,4 +55,6 @@ export interface ToolClient {
   readonly language?: Language;
   /* what the context menu of an item of it offers beside what every item has */
   readonly menu?: (item: Item, host: ToolHost) => readonly MenuEntry[];
+  /* the ways it adds to the kinds of other tools, where it has no kind of its own */
+  readonly adds?: readonly AddedWay[];
 }

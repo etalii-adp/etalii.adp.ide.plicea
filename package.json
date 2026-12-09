@@ -12,7 +12,7 @@
     "test:unit": "node test/unit/run.mjs",
     "test:unit:fast": "node test/unit/run.mjs --fast",
     "test:unit:slow": "node test/unit/run.mjs --slow",
-    "test:e2e": "node test/e2e/run.mjs && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/table-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/map-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/text-collaborate.mjs && node test/e2e/spec-kit.mjs && node test/e2e/about.mjs && node test/e2e/accepts.mjs && node test/e2e/prompt-queue.mjs && node test/e2e/prompt-queue-collaborate.mjs && npm run test:looks",
+    "test:e2e": "node test/e2e/run.mjs && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/causal-loop-visualize.mjs && node test/e2e/table-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/map-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/text-collaborate.mjs && node test/e2e/spec-kit.mjs && node test/e2e/about.mjs && node test/e2e/accepts.mjs && node test/e2e/prompt-queue.mjs && node test/e2e/prompt-queue-collaborate.mjs && npm run test:looks",
     "test:looks": "node test/e2e/table-look.mjs && node test/e2e/page-look.mjs",
     "test:merge": "node test/merge/two-clones.mjs",
     "test:workspace": "npm run test:workspace:1 && npm run test:workspace:2 && npm run test:workspace:3",

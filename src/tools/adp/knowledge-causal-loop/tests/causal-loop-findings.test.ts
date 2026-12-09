@@ -1,16 +1,12 @@
 /* What the arrows of a causal loop diagram make of it (client/loops.ts): its cycles, which a loop can be said to be, and
    what is wrong with it after an arrow or a variable is taken away, an arrow is turned round or what it does is
-   inverted; the context menu's Flip curve; and its visualization, the flow page of the desktop host and Visual Studio
-   Code, made of the template copied byte for byte. */
+   inverted; and the context menu's Flip curve. */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import type { CausalLoopDocument } from '../document';
 import { cycleKey, cyclesOf, findingsOf, idsOfCycle, loopState } from '../client/loops';
 import { flipCurve, invertLink, invertSign, removeVariable, setLoopCycle, unturnable } from '../client/operations';
 import { laidOut } from '../client/layout';
-import { flowData, flowPage, pageName } from '../client/flow-page/page';
-import { TEMPLATE } from '../client/flow-page/template';
 import { loopsDocOf, loopsSharedOf } from '../service/collaborate/objects';
 
 /* the starter's shape: a reinforcing loop of four and a balancing loop of three, sharing Demand and Quality */
@@ -136,43 +132,4 @@ test('the members of a loop and a flipped arrow are kept by a collaboration', ()
   const doc = assigned();
   doc.links[2].flipped = true;
   assert.deepEqual(loopsDocOf(loopsSharedOf(doc)), doc);
-});
-
-test('the visualization is the copied flow page with the diagram written in', () => {
-  assert.equal(
-    createHash('sha256').update(TEMPLATE).digest('hex'),
-    'fd6f5e53dc32f73cd0fdbed71a013a2947400fd863f4f1c82e6f5e7ee74c1b1e',
-  );
-  const doc = assigned();
-  const { boxes, arrows } = laidOut(doc);
-  const layout = { middles: boxes.map(box => ({ x: box.x, y: box.y })), sides: arrows.map(drawn => drawn?.side) };
-  const data = JSON.parse(flowData(doc, layout)) as {
-    v: [string, string, number, number, number, number][];
-    l: [string, string, number, number, string, number, number][];
-    o: [string, string, string[]][];
-    c: string[];
-  };
-  assert.deepEqual(
-    data.v.map(variable => variable[1]),
-    ['Demand', 'Revenue', 'Investment', 'Quality', 'Workload'],
-  );
-  assert.deepEqual(data.l[2].slice(0, 4), ['v2', 'v3', 1, 1]);
-  assert.deepEqual(data.l[5].slice(0, 3), ['v4', 'v3', -1]);
-  assert.deepEqual(data.o, [
-    ['R1', 'Growth', ['v0', 'v1', 'v2', 'v3']],
-    ['B1', 'Limits', ['v0', 'v4', 'v3']],
-  ]);
-  assert.deepEqual(data.c.slice(0, 2), ['v0', 'v3']);
-
-  /* a diagram whose loops say no cycle shows every cycle of its arrows */
-  const found = JSON.parse(flowData(diagram(), layout)) as { o: [string, string, string[]][] };
-  assert.deepEqual(
-    found.o.map(loop => loop[0]),
-    ['B1', 'R1'],
-  );
-
-  const page = flowPage(doc, layout, 'Growth <and> limits');
-  assert.ok(page.includes('<title>Growth &lt;and&gt; limits</title>'));
-  assert.ok(!page.includes('/*FLOW_PAGE_DATA*/'));
-  assert.equal(pageName('Causal loops', new Date(2026, 11, 9, 7, 5)), 'Causal loops {2026-12-09 07.05}.html');
 });

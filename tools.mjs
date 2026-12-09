@@ -320,8 +320,10 @@ export const SET: ToolSet = {
 `,
   );
 
-  /* what the pages alone read */
-  const shown = all.filter(one => one.client);
+  /* what the pages alone read: of the tools with a kind, by the name of their kind, and of those without one, which
+     add ways to the kinds of others (ToolClient.adds), as a list */
+  const shown = all.filter(one => one.client && one.kind);
+  const adding = all.filter(one => one.client && !one.kind);
   client(
     'tools-client.ts',
     `/* What the pages read of the tools of ${set.called}, each from the client/tool.ts of its tool
@@ -329,10 +331,14 @@ export const SET: ToolSet = {
    each is read from its disk/kind.ts. */
 import type { ToolClient } from '../../client/statement';
 ${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/kind', 'client')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'client/tool', 'client')}';`).join('\n')}
+${adding.map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/tool', 'client')}';`).join('\n')}
 
 export const SHOWN: ReadonlyMap<string, ToolClient> = new Map<string, ToolClient>([
 ${list(shown.map(one => `[kind_${one.id}.name, ${one.id}]`))}
 ]);
+
+/* the tools without a kind, which add ways to the kinds of others */
+export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join(', ')}];
 `,
   );
   /* what the tools add to the page itself, each from the client/part.ts of its tool (etalii.adp spec 113,
@@ -353,13 +359,23 @@ export const PARTS: readonly PagePart[] = [${parts.map(one => one.id).join(', ')
     `import type { VNode } from 'preact';
 import type { ToolClient } from '../../client/statement';
 import type { Tool } from '../../../core/client/common/tool/kit';
-import { SHOWN } from './tools-client';
+import { ADDING, SHOWN } from './tools-client';
 
 const of = (kind: string): ToolClient | undefined => SHOWN.get(kind);
+/* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here */
+const ADDED = ADDING.flatMap(tool => tool.adds ?? []).filter(added => SHOWN.has(added.kind));
+const addedTo = (kind: string) => ADDED.filter(added => added.kind === kind);
 /* the view of a kind; a kind that opens in no tool has none */
 export const viewOf = (kind: string): Tool | undefined => of(kind)?.view;
-/* the ways a kind shows in its tool, in the order of their buttons */
-export const showsOf = (kind: string): NonNullable<ToolClient['shows']> => of(kind)?.shows ?? [];
+/* the ways a kind shows in, in the order of their buttons: its tool's, and right of them those others add to it */
+export const showsOf = (kind: string): NonNullable<ToolClient['shows']> => {
+  const own = of(kind)?.shows ?? [];
+  const added = addedTo(kind).map(one => one.way).filter(way => !own.includes(way));
+  return added.length ? [...own, ...added] : own;
+};
+/* what draws a way another tool adds to a kind, where it is one */
+export const addedOf = (kind: string, way: string): Tool | undefined =>
+  of(kind)?.shows?.includes(way as never) ? undefined : addedTo(kind).find(one => one.way === way)?.view;
 /* where a kind keeps one of them in its document, if it does */
 export const keptOf = (kind: string): ToolClient['kept'] => of(kind)?.kept;
 /* whether the tool of a kind shows its text itself */
@@ -371,7 +387,10 @@ export const thumbOf = (kind: string): (() => VNode) | undefined => of(kind)?.th
 /* the settings the tool of a kind has of its own, where it has any */
 export const settingsOf = (kind: string): NonNullable<ToolClient['settings']> => of(kind)?.settings ?? [];
 /* what the context menu of an item of a kind offers beside what every item has */
-export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => of(kind)?.menu ?? (() => []);
+export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => {
+  const menus = [of(kind)?.menu, ...addedTo(kind).map(one => one.menu)].flatMap(menu => (menu ? [menu] : []));
+  return (item, host) => menus.flatMap(menu => menu(item, host));
+};
 `,
   );
   client(

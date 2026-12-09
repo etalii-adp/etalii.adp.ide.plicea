@@ -685,7 +685,8 @@ function shellMenu(item: Item): MenuEntry[] {
     },
     /* sharing it with others, an area or a group with what is under it, where the page offers it (spec 102) */
     ...collaborateEntry(item),
-    /* what the tool of its kind offers of its own, as Generate visualization of a causal loop diagram */
+    /* what the tool of its kind offers of its own, and the tools that add ways to it, as Generate visualization of a
+       causal loop diagram */
     ...(portal.views.menuOf?.(item.kind)(item, toolHost) ?? []),
     '-',
     { label: 'Rename', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },

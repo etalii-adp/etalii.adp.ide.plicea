@@ -45,7 +45,7 @@ const behind = file =>
   isBackendTool(file);
 /* pages of their own that a tool writes as files, copied unchanged from where they are made: their scripts run in the
    page a person opens from the file, never in Plicea's, so what they draw is no template's */
-const OWN_PAGES = new Set(['src/tools/adp/knowledge-causal-loop/client/flow-page/template.ts']);
+const OWN_PAGES = new Set(['src/tools/adp/knowledge-causal-loop-visualization/client/flow-page/template.ts']);
 const example = 'src/core/service/example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
