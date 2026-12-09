@@ -3,7 +3,13 @@
    whom it follows. What a tool is drawing meanwhile travels in the tool's own words, which the page does not read. */
 import type { Participant } from '../../../../core/storage/collaborate/protocol';
 import type { Doing as Reported } from '../../../../core/storage/collaborate/protocol';
-import type { Collaborator, Doing, HostCollaborate, Presence } from '../../../../core/client/common/tool/kit';
+import type {
+  Collaborator,
+  Doing,
+  HostCollaborate,
+  PageFollowing,
+  Presence,
+} from '../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../core/client/common/tool/kit';
 import { isShared, ScopeHosting, type Hostings } from './session';
 
@@ -98,7 +104,54 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
       hosting.collaboration.hostDoing(
         hosting instanceof ScopeHosting ? { follows: id, doc: item.id } : { follows: id },
       );
+      /* a page that follows one who looks at another document goes there */
+      hostings.tell(item.id);
     },
     watch: (item, changed) => hostings.watch(item, changed),
   };
+}
+
+/* who looks where in the hierarchies a page shares, and where a page that follows another is led */
+export function followingOf(hostings: Hostings): PageFollowing {
+  /* where the others look, as last answered */
+  let kept: KeptPlaces | undefined;
+  return {
+    places: () => {
+      const by = new Map<string, Collaborator[]>();
+      for (const hosting of hostings.scoped()) {
+        const { collaboration } = hosting;
+        const doings = collaboration.doings();
+        for (const one of collaboration.roster()) {
+          const doc = doings.get(one.id)?.doc;
+          if (one.id === collaboration.id || !doc || !hosting.covers(doc)) continue;
+          by.set(doc, [...(by.get(doc) ?? []), collaborator(one, doings.get(one.id), collaboration.id)]);
+        }
+      }
+      kept = keptPlaces(kept, by);
+      return kept.places;
+    },
+    leads: item => {
+      const hosting = hostings.of(item);
+      if (!(hosting instanceof ScopeHosting) || !hosting.following) return undefined;
+      const doc = hosting.collaboration.doings().get(hosting.following)?.doc;
+      return doc && doc !== item.id && hosting.covers(doc) ? doc : undefined;
+    },
+    watchAll: changed => hostings.watchAll(changed),
+  };
+}
+
+/* the others by the document each looks at, as last answered: the same map while nobody moved, so that the Explorer
+   is drawn again only when someone did */
+type Places = ReadonlyMap<string, readonly Collaborator[]>;
+export interface KeptPlaces {
+  key: string;
+  places: Places;
+}
+const placeKey = (places: Places): string =>
+  JSON.stringify(
+    [...places].map(([doc, all]) => [doc, all.map(one => [one.id, one.name, one.figure, one.colour, one.away])]),
+  );
+export function keptPlaces(before: KeptPlaces | undefined, now: Places): KeptPlaces {
+  const key = placeKey(now);
+  return before?.key === key ? before : { key, places: now };
 }

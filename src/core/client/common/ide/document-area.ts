@@ -9,6 +9,7 @@ import { KINDS, WORD } from './kinds';
 import { holdLevels } from './levels';
 import { SETTINGS_FILE } from '../../../storage/rules';
 import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
+import { mountFollowing } from './following';
 import { levelOf, openAsText, openDoc } from './open';
 import { portal } from './portal';
 import { state, update } from './state';
@@ -72,6 +73,7 @@ export function mountDocumentArea(): void {
     counted = now;
     tabsShared.changed();
   });
+  mountFollowing(openDoc);
   $('#doc').addEventListener('pointerup', event => {
     if (event.button !== 3 && event.button !== 4) return;
     const to = step(event.button === 3 ? -1 : 1);

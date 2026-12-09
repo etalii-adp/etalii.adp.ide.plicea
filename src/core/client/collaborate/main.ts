@@ -155,6 +155,7 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     guest: true,
     storage: () => storage!,
     collaborate: presence.collaborate,
+    ...(presence.whereabouts ? { whereabouts: presence.whereabouts } : {}),
     views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
     properties: { linkedOf, propertiesOf },
     languages: LANGUAGES,

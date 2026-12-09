@@ -3,15 +3,23 @@
    "Collaborate": a guest shares nothing (FR-006). */
 import type { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
 import type { Doing as Reported, Participant } from '../../../../core/storage/collaborate/protocol';
-import type { Collaborator, Doing, HostCollaborate, Presence } from '../../../../core/client/common/tool/kit';
+import type {
+  Collaborator,
+  Doing,
+  HostCollaborate,
+  PageFollowing,
+  Presence,
+} from '../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../core/client/common/tool/kit';
-import { collaborator, reported } from './presence';
+import { collaborator, keptPlaces, reported, type KeptPlaces } from './presence';
 
 export class GuestPresence {
   private participants: readonly Participant[] = [];
   private readonly doings = new Map<string, Reported>();
   private following: string | null = null;
   private readonly listeners = new Set<() => void>();
+  /* where the others look, as last answered */
+  private kept: KeptPlaces | undefined;
 
   constructor(private readonly guest: Pick<GuestCollaboration, 'you' | 'access' | 'doing' | 'scoped'>) {}
 
@@ -68,6 +76,30 @@ export class GuestPresence {
       this.tell();
     },
     watch: (_item, changed) => {
+      this.listeners.add(changed);
+      return () => this.listeners.delete(changed);
+    },
+  };
+
+  /* who looks where, where the host shares a hierarchy, and where this page is led when it follows another */
+  readonly whereabouts: PageFollowing = {
+    places: () => {
+      const by = new Map<string, Collaborator[]>();
+      if (this.guest.scoped)
+        for (const one of this.participants) {
+          const doing = this.doings.get(one.id);
+          if (one.id === this.guest.you || !doing?.doc) continue;
+          by.set(doing.doc, [...(by.get(doing.doc) ?? []), collaborator(one, doing, this.guest.you)]);
+        }
+      this.kept = keptPlaces(this.kept, by);
+      return this.kept.places;
+    },
+    leads: item => {
+      if (!this.guest.scoped || !this.following) return undefined;
+      const doc = this.doings.get(this.following)?.doc;
+      return doc && doc !== item.id ? doc : undefined;
+    },
+    watchAll: changed => {
       this.listeners.add(changed);
       return () => this.listeners.delete(changed);
     },

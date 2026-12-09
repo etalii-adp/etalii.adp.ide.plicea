@@ -299,6 +299,82 @@ await test('hierarchy: an item the host adds under the area shows at the guest, 
   await until(async () => !(await rowsOf(ana)).includes('Shared ideas'), 'the deleted mind map stays at the guest');
 });
 
+/* who looks at an item, as the Explorer shows beside its row: the names of the avatars there */
+const hereOf = (page, name) =>
+  row(page, name)
+    .locator('.co-here')
+    .getAttribute('data-here', { timeout: 500 })
+    .catch(() => '');
+/* the item the document area shows, as the Explorer selects it */
+const shownOf = page =>
+  page
+    .locator('#tree .row.sel .nm')
+    .first()
+    .textContent({ timeout: 500 })
+    .then(text => text.trim())
+    .catch(() => '');
+
+await test('hierarchy: the Explorer shows beside an item who looks at it, at the host and at the guest', async () => {
+  await row(ana, 'Data quality dynamics').dblclick();
+  await until(
+    async () => (await hereOf(host, 'Data quality dynamics')).split(',').includes('Ana'),
+    async () =>
+      `the host's Explorer shows ${await hereOf(host, 'Data quality dynamics')} beside the document Ana looks at`,
+  );
+  await row(host, 'Architecture overview').dblclick();
+  await until(
+    async () => !!(await hereOf(ana, 'Architecture overview')),
+    "the guest's Explorer shows nobody beside the document the host looks at",
+  );
+  if ((await hereOf(ana, 'Architecture overview')).split(',').includes('Ana'))
+    fail("the guest's Explorer shows the guest itself beside a document");
+  /* Ana moves on: the host's Explorer shows her where she is now, and no longer where she was */
+  await row(ana, 'Release notes').dblclick();
+  await until(
+    async () =>
+      (await hereOf(host, 'Release notes')).includes('Ana') &&
+      !(await hereOf(host, 'Data quality dynamics')).includes('Ana'),
+    async () =>
+      `the host's Explorer shows "${await hereOf(host, 'Release notes')}" beside Release notes and "${await hereOf(host, 'Data quality dynamics')}" beside Data quality dynamics`,
+  );
+});
+
+await test('hierarchy: a guest that follows the host goes to every document the host opens, until it opens one itself', async () => {
+  await row(ana, 'Data quality dynamics').dblclick();
+  await row(host, 'Data quality dynamics').dblclick();
+  await ana.locator('#doc-over #co-row .co-avatar:not(.me)').first().click();
+  await ana.locator('#doc-over #co-row .co-avatar.followed').waitFor();
+  await row(host, 'Architecture overview').dblclick();
+  await until(
+    async () => (await shownOf(ana)) === 'Architecture overview',
+    async () => `the guest that follows the host shows ${await shownOf(ana)}, not the document the host opened`,
+  );
+  await row(host, 'Platform map').dblclick();
+  await until(
+    async () => (await shownOf(ana)) === 'Platform map',
+    async () => `the guest that follows the host shows ${await shownOf(ana)}, not the second document the host opened`,
+  );
+  /* a document the guest opens by hand ends the following */
+  await row(ana, 'Release notes').dblclick();
+  await row(host, 'Data quality dynamics').dblclick();
+  await new Promise(done => setTimeout(done, 1200));
+  if ((await shownOf(ana)) !== 'Release notes')
+    fail(`the guest still follows the host after opening a document itself: it shows ${await shownOf(ana)}`);
+});
+
+await test('hierarchy: the host that follows a guest goes to every document the guest opens', async () => {
+  await row(ana, 'Data quality dynamics').dblclick();
+  await row(host, 'Data quality dynamics').dblclick();
+  await host.locator('#doc-over #co-row .co-avatar:not(.me)').first().click();
+  await host.locator('#doc-over #co-row .co-avatar.followed').waitFor();
+  await row(ana, 'Release notes').dblclick();
+  await until(
+    async () => (await shownOf(host)) === 'Release notes',
+    async () => `the host that follows the guest shows ${await shownOf(host)}, not the document the guest opened`,
+  );
+  await row(host, 'Data quality dynamics').dblclick();
+});
+
 await test('hierarchy: stopping ends it for the guest', async () => {
   await row(host, 'Documentation').click({ button: 'right' });
   await menuItem(host, 'Collaborating').click();

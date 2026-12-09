@@ -8,6 +8,7 @@ import type {
   HostAccounts,
   HostAdministration,
   HostCollaborate,
+  PageFollowing,
   PagePart,
   ToolProperties,
   ToolReads,
@@ -64,6 +65,8 @@ export interface Portal {
     sections?: () => readonly OwnSettings[];
   };
   collaborate?: HostCollaborate;
+  /* who looks where in the hierarchy the shared view shows, and where a page that follows another is led */
+  whereabouts?: PageFollowing;
   guest?: boolean;
   /* whether an item opens in the document area; without it every item does. The shared view of a hierarchy opens the
      items the host shares, and not the ones above or between them. */
