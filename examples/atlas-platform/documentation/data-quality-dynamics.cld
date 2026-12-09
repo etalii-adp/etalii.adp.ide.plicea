@@ -2,37 +2,43 @@
   "variables": [
     {
       "name": "Missing readings",
-      "x": 0,
-      "y": 160,
-      "link": "0bi8o9am0axw43r5kmxiutm9x"
+      "x": -211,
+      "y": 67,
+      "link": "0bi8o9am0axw43r5kmxiutm9x",
+      "id": "6f3w1hu8n1dd"
     },
     {
       "name": "Forecast error",
-      "x": 170,
-      "y": 30,
-      "link": "6akhq95mtlk7sb266c0ziufi6"
+      "x": 355,
+      "y": -132,
+      "link": "6akhq95mtlk7sb266c0ziufi6",
+      "id": "3qtqgd7o4bxt"
     },
     {
       "name": "Trust in the dashboards",
-      "x": 340,
-      "y": 160
+      "x": 936,
+      "y": 297,
+      "id": "wjs56v5uub8b"
     },
     {
       "name": "Use of the platform",
-      "x": 170,
-      "y": 300,
-      "link": "eh1p7tna4nevp2wabvv51d853"
+      "x": 389,
+      "y": 838,
+      "link": "eh1p7tna4nevp2wabvv51d853",
+      "id": "87hllqsbfqtd"
     },
     {
       "name": "Data quality checks",
-      "x": 470,
-      "y": 30,
-      "link": "envzv3i4b3y1bt0qlpkc0s503"
+      "x": -301,
+      "y": 642,
+      "link": "envzv3i4b3y1bt0qlpkc0s503",
+      "id": "m89cybialtor"
     },
     {
       "name": "Manual workarounds",
-      "x": 470,
-      "y": 300
+      "x": 464,
+      "y": 431,
+      "id": "h75zews3bw35"
     }
   ],
   "links": [
@@ -47,8 +53,8 @@
       "sign": "-"
     },
     {
-      "from": 2,
-      "to": 3,
+      "from": 3,
+      "to": 2,
       "sign": "+",
       "delay": true
     },
@@ -61,7 +67,7 @@
     {
       "from": 4,
       "to": 0,
-      "sign": "-"
+      "sign": "+"
     },
     {
       "from": 2,
@@ -75,23 +81,48 @@
       "delay": true
     },
     {
-      "from": 3,
-      "to": 0,
-      "sign": "-"
+      "from": 0,
+      "to": 3,
+      "sign": "+",
+      "flipped": true
     }
   ],
   "loops": [
     {
       "name": "Use pays for quality",
       "type": "B",
-      "x": 230,
-      "y": 160
+      "x": 461,
+      "y": 561,
+      "members": [
+        "6f3w1hu8n1dd",
+        "87hllqsbfqtd",
+        "wjs56v5uub8b",
+        "h75zews3bw35"
+      ]
     },
     {
       "name": "Workarounds erode the data",
       "type": "R",
-      "x": 330,
-      "y": 240
+      "x": 504,
+      "y": 147,
+      "members": [
+        "6f3w1hu8n1dd",
+        "3qtqgd7o4bxt",
+        "wjs56v5uub8b",
+        "h75zews3bw35"
+      ]
+    },
+    {
+      "id": "vegvswidbtsm",
+      "name": "Reinforcing",
+      "type": "R",
+      "x": 41,
+      "y": 605,
+      "members": [
+        "6f3w1hu8n1dd",
+        "87hllqsbfqtd",
+        "m89cybialtor"
+      ]
     }
   ]
 }
