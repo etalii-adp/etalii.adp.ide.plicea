@@ -27,6 +27,7 @@ import { act, project, refused } from './storage';
 import type { Falsy, Item, PropGroup, PropRow, PropSheet } from './types';
 import { capital } from '../../../storage/text';
 import type { Vcs } from '../../../storage';
+import { gitPart } from './given-parts';
 
 /* what git says of an item, in words */
 const STATUS: Record<Vcs, string> = {
@@ -131,7 +132,8 @@ function nodeProps(item: Item): PropSheet {
             ['Access', 'Read-only, from ' + level.name],
           ],
         ];
-  const git: PropGroup = [
+  /* only where a tool holds git (page-parts.ts) */
+  const git: PropGroup | false = !!gitPart() && [
     'Git',
     [
       ['Status', item.vcs ? STATUS[item.vcs] : 'Unchanged'],
