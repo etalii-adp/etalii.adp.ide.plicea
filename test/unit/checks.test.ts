@@ -851,13 +851,15 @@ test('an import that goes up a layer is refused, unless checks.layers.json lists
 
 /* git, and the Git store the git-storage tool serves, reach the program only through what they are handed: the port and
    the StoreHost (etalii.adp spec 113, FR-004, FR-013). Read from the files as they are, so a new import of the
-   program fails here even where checks.layers.json were to list it. */
+   program fails here even where checks.layers.json were to list it. A tool's own tests make a program to try it on. */
 test('nothing of git or of the git-storage tool imports the program', async () => {
   const { readFile } = await import('node:fs/promises');
   const { dirname, join, normalize } = await import('node:path');
   const reached: string[] = [];
   for (const folder of ['src/core/git', 'src/tools/base/git-storage']) {
-    const files = (await readdir(folder, { recursive: true })).filter(file => /\.tsx?$/.test(file));
+    const files = (await readdir(folder, { recursive: true })).filter(
+      file => /\.tsx?$/.test(file) && !/(^|\/)tests\//.test(file),
+    );
     assert.ok(files.length, `${folder} has files`);
     for (const file of files) {
       const path = join(folder, file);
