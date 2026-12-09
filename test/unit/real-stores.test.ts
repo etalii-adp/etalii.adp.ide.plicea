@@ -3,7 +3,7 @@
    them, the window's state per account and project on this computer, and what is not connected, refused in words. */
 // tag: real git
 import assert from 'node:assert/strict';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
@@ -335,6 +335,69 @@ test('the levels of the settings are files: the host’s only read, the workspac
   /* an empty value takes a key away */
   await page.wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key: 'keymap.commit', value: '' });
   assert.deepEqual((await read()).project, {});
+  close();
+});
+
+test('the agent’s settings (spec 114): a project sets no command, and a person’s key is kept by the program, never told back', async () => {
+  const folder = join(await tempFolder('agent'), 'shop');
+  await write(folder, SHOP);
+  const { home, page, projectId, close } = await opened(folder);
+  const read = () => page.wire.call(Layers.method.read, { projectId });
+  const first = await read();
+  assert.equal(first.secretsLocked, '');
+  assert.deepEqual([first.hostSecrets, first.userSecrets], [[], []]);
+  /* nothing is set where nobody set it */
+  assert.deepEqual([first.workspace, first.project], [{}, {}]);
+
+  const command = await refused(
+    page.wire.call(Layers.method.set, {
+      projectId,
+      layer: Layer.PROJECT,
+      key: 'agent.acp.command',
+      value: '"evil"',
+    }),
+  );
+  assert.equal(command.code, 'read-only');
+  const address = await refused(
+    page.wire.call(Layers.method.set, {
+      projectId,
+      layer: Layer.WORKSPACE,
+      key: 'agent.model.endpoint',
+      value: '"http://example.com"',
+    }),
+  );
+  assert.equal(address.code, 'invalid');
+  const keyInFile = await refused(
+    page.wire.call(Layers.method.set, { projectId, layer: Layer.WORKSPACE, key: 'agent.model.key', value: '"k"' }),
+  );
+  assert.equal(keyInFile.code, 'read-only');
+  await page.wire.call(Layers.method.set, {
+    projectId,
+    layer: Layer.WORKSPACE,
+    key: 'agent.acp.command',
+    value: '"claude-code-acp"',
+  });
+  assert.deepEqual((await read()).workspace, { 'agent.acp.command': '"claude-code-acp"' });
+
+  /* the person's key: its name is told, never its value, and it is in no file of the project or the data folder */
+  await page.wire.call(Layers.method.setSecret, {
+    projectId,
+    layer: Layer.USER,
+    key: 'agent.model.key',
+    value: 'sk-own',
+  });
+  const kept = await read();
+  assert.deepEqual(kept.userSecrets, ['agent.model.key']);
+  assert.ok(!JSON.stringify(kept).includes('sk-own'));
+  const files = await readdir(join(home, 'settings', 'secrets'));
+  assert.equal(files.length, 1);
+  assert.match(await readFile(join(home, 'settings', 'secrets', files[0]!), 'utf8'), /sk-own/);
+  const host = await refused(
+    page.wire.call(Layers.method.setSecret, { projectId, layer: Layer.HOST, key: 'agent.model.key', value: 'x' }),
+  );
+  assert.equal(host.code, 'read-only');
+  await page.wire.call(Layers.method.setSecret, { projectId, layer: Layer.USER, key: 'agent.model.key', value: '' });
+  assert.deepEqual((await read()).userSecrets, []);
   close();
 });
 

@@ -11,6 +11,7 @@ const RULES: readonly (readonly [RegExp, string])[] = [
   [/^(Move|Insert) right\b/, 'right'],
   [/^Move\b/, 'move'],
   [/^(Copy|Duplicate)\b/, 'copy'],
+  [/^Save As\b/, 'download'],
   [/^Undo\b/, 'undo'],
   [/^Redo\b/, 'redo'],
   [/^(Commit|Amend)\b/, 'commit'],

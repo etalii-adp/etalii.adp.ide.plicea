@@ -14,6 +14,12 @@ service Content {
   // leaves the project's root folder, a file that does not begin as a PNG, JPEG, GIF or WebP picture does, and one
   // over 5 MB.
   rpc ReadPicture(ReadPictureRequest) returns (Picture);
+  // What Save As in a browser saves of an item or a file of the File System view: the files under it, by their paths
+  // from it, where it is a folder; nothing where it is a file. An empty path is the owner itself.
+  rpc ListFiles(ReadFileRequest) returns (FileList);
+  // The bytes of a file of the project as they are on disk, for Save As in a browser: refused for a folder and for a
+  // file over 100 MB. An empty path is the owner itself, where that is a file.
+  rpc ReadBytes(ReadFileRequest) returns (FileBytes);
 }
 
 message ReadContentRequest {
@@ -60,6 +66,22 @@ message Picture {
   bytes bytes = 1;
   // image/png, image/jpeg, image/gif or image/webp, as the first bytes say.
   string type = 2;
+}
+
+message FileList {
+  // True where what was asked for is a folder: its files are listed then, every one under it at any depth.
+  bool folder = 1;
+  repeated ListedFile files = 2;
+}
+
+message ListedFile {
+  // The file's path from what was asked for, with / between its parts.
+  string path = 1;
+  uint64 size = 2;
+}
+
+message FileBytes {
+  bytes bytes = 1;
 }
 
 message FileText {

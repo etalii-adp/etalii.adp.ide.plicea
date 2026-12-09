@@ -144,3 +144,92 @@ export const answersOf = (
         [question.title, question.options.filter(option => chosen.has(option.id)).map(option => option.label)] as const,
     )
     .filter(([, labels]) => labels.length);
+
+/* The settings of the agent a person connects (etalii.adp spec 114): option A, a model reached through its API, and
+   option B, a coding agent Plicea hosts through the Agent Client Protocol. Each is set at the levels of the Settings
+   dialog it allows, and nowhere else, which the page and the program both go by (FR-026): a command that runs on a
+   person's computer, an address a key is sent to, and the key itself are never taken from a project's files, which are
+   committed and cloned, and a key is kept only at the host instance and with the person, by the program, never in a
+   file that is shared (FR-016, FR-024, FR-025). None of them has a value where no level sets it (FR-027). */
+export type AgentLevel = 'host' | 'user' | 'workspace' | 'project';
+export interface AgentSetting {
+  readonly key: string;
+  readonly levels: readonly AgentLevel[];
+  readonly secret: boolean;
+  /* the connection the setting belongs to, where it belongs to one */
+  readonly when?: 'api' | 'acp';
+}
+export const AGENT_CONNECTION = 'agent.connection';
+export const AGENT_API = 'agent.model.api';
+export const AGENT_ENDPOINT = 'agent.model.endpoint';
+export const AGENT_MODEL = 'agent.model.name';
+export const AGENT_KEY = 'agent.model.key';
+export const AGENT_COMMAND = 'agent.acp.command';
+export const AGENT_ARGUMENTS = 'agent.acp.arguments';
+const EVERY: readonly AgentLevel[] = ['host', 'user', 'workspace', 'project'];
+const NOT_PROJECT: readonly AgentLevel[] = ['host', 'user', 'workspace'];
+export const AGENT_SETTINGS: readonly AgentSetting[] = [
+  { key: AGENT_CONNECTION, levels: EVERY, secret: false },
+  { key: AGENT_API, levels: EVERY, secret: false, when: 'api' },
+  { key: AGENT_ENDPOINT, levels: NOT_PROJECT, secret: false, when: 'api' },
+  { key: AGENT_MODEL, levels: EVERY, secret: false, when: 'api' },
+  { key: AGENT_KEY, levels: ['host', 'user'], secret: true, when: 'api' },
+  { key: AGENT_COMMAND, levels: NOT_PROJECT, secret: false, when: 'acp' },
+  { key: AGENT_ARGUMENTS, levels: NOT_PROJECT, secret: false, when: 'acp' },
+];
+/* the connections, and the APIs a model is reached through, as they are kept */
+export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
+export const AGENT_APIS = ['anthropic', 'openai', 'gemini', 'openai-compatible'] as const;
+export const agentSettingOf = (key: string): AgentSetting | undefined => AGENT_SETTINGS.find(one => one.key === key);
+/* whether a setting may be set at a level: every setting that is not the agent's may be set at every level */
+export const settableAt = (key: string, level: AgentLevel): boolean =>
+  agentSettingOf(key)?.levels.includes(level) ?? true;
+/* why a setting cannot be set at a level, in words for the person; empty where it can */
+export function notSettableWhy(key: string, level: AgentLevel): string {
+  const setting = agentSettingOf(key);
+  if (!setting || setting.levels.includes(level)) return '';
+  if (setting.secret)
+    return 'A secret is kept by the program for you or for the host instance, never in a shared file.';
+  if (setting.key === AGENT_ENDPOINT) return 'An address your key is sent to is never taken from a project’s files.';
+  return 'A command that runs on your computer is never taken from a project’s files.';
+}
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
+/* why a value of an agent setting is refused, in words for the person; empty where it is not. A value is a string. */
+export function agentValueRefused(key: string, value: unknown): string {
+  const setting = agentSettingOf(key);
+  if (!setting) return '';
+  if (typeof value !== 'string') return 'It is set as text.';
+  if (key === AGENT_CONNECTION && !(AGENT_CONNECTIONS as readonly string[]).includes(value))
+    return 'It is a model through its API or a coding agent through ACP.';
+  if (key === AGENT_API && !(AGENT_APIS as readonly string[]).includes(value))
+    return 'It is Anthropic Messages, OpenAI, Google Gemini or OpenAI-compatible.';
+  if (key === AGENT_ENDPOINT) {
+    let address: URL;
+    try {
+      address = new URL(value);
+    } catch {
+      return 'It is an address, as https://… .';
+    }
+    if (address.username || address.password) return 'An address holds no name or password.';
+    if (address.protocol === 'https:') return '';
+    if (address.protocol === 'http:' && LOOPBACK.has(address.hostname)) return '';
+    return 'It is an https:// address, or an http:// address of this computer.';
+  }
+  if ((key === AGENT_COMMAND || key === AGENT_MODEL) && /[\r\n]/.test(value)) return 'It is one line.';
+  if (!value.trim()) return 'It is not empty.';
+  return '';
+}
+/* What holds of an agent setting, from the levels as each sets it (undefined where it sets nothing), and the level that
+   says so; a level the setting may not be set at, or whose value is refused, is passed over. Nothing holds where no
+   level sets it: there is no default (FR-027). */
+export function agentHolds(
+  key: string,
+  at: Partial<Record<AgentLevel, unknown>>,
+): { value: string; from: AgentLevel } | undefined {
+  for (const level of ['project', 'workspace', 'user', 'host'] as const) {
+    const value = at[level];
+    if (value === undefined || !settableAt(key, level) || agentValueRefused(key, value)) continue;
+    return { value: value as string, from: level };
+  }
+  return undefined;
+}

@@ -59,6 +59,16 @@ const offered = async (page, name) => {
   await page.keyboard.press('Escape');
   return labels;
 };
+/* whether New of a level offers a kind once what was just changed holds: the change reaches the storage and comes back
+   on its own time, and the submenu is drawn after the hover, so it is asked again until it says so or two seconds passed */
+const offersSoon = async (page, name, label, wanted) => {
+  const until = Date.now() + 2000;
+  for (;;) {
+    const now = (await offered(page, name)).includes(label);
+    if (now === wanted || Date.now() > until) return now;
+    await page.waitForTimeout(100);
+  }
+};
 
 await test('checking a kind offers it in New at once, and Undo takes it back', async page => {
   assert(!(await offered(page, 'Ingestion')).includes('Mind map'), 'A mind map is offered before it is accepted');
@@ -72,12 +82,11 @@ await test('checking a kind offers it in New at once, and Undo takes it back', a
   for (const system of ['Area', 'Group', 'File', 'Link', 'Solution'])
     assert(!(await box(popup, system).count()), `${system} is listed`);
   await page.keyboard.press('Escape');
-  assert((await offered(page, 'Ingestion')).includes('Mind map'), 'A mind map is not offered once it is accepted');
+  assert(await offersSoon(page, 'Ingestion', 'Mind map', true), 'A mind map is not offered once it is accepted');
   await page.locator('#menus button', { hasText: /^Edit$/ }).click();
   await page.locator('body > .menu > .mi', { hasText: /^Undo/ }).first().click();
   await page.waitForFunction(() => !document.querySelector('body > .menu'));
-  await page.waitForTimeout(300);
-  assert(!(await offered(page, 'Ingestion')).includes('Mind map'), 'A mind map is still offered after Undo');
+  assert(!(await offersSoon(page, 'Ingestion', 'Mind map', false)), 'A mind map is still offered after Undo');
 });
 
 await test('unchecking a kind a level holds items of says that they stay', async page => {

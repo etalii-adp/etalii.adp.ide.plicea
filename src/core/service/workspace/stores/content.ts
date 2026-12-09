@@ -174,6 +174,25 @@ async function folderAt(
   return { text: JSON.stringify(read.document), notText: '', ...shown };
 }
 
+/* the largest file Save As in a browser saves */
+const SAVED_MOST = 100 * 1024 * 1024;
+/* What Save As saves of an item, or of a file under it by its path from it: where it is from the project's root, and
+   whether it is a folder. An item that is kept inside the file of another has no file of its own. */
+async function savedAt(
+  disk: DiskProject,
+  ownerId: string,
+  under: string,
+): Promise<{ path: string; folder: boolean; size: number; file: string }> {
+  const owner = await nodeOf(disk, ownerId);
+  if (under && !owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+  const path = under ? join(owner.path, under) : owner.path;
+  if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+  const file = await disk.absolute(path);
+  const about = await stat(file).catch(() => null);
+  if (!about) throw new Refused('gone', `${path || 'The project'} is no longer there.`);
+  return { path, folder: about.isDirectory(), size: about.size, file };
+}
+
 /* where the document of an element is: its own file, or the first of the files its kind is kept as; none for a level,
    which has its settings and no document */
 export function documentOf(disk: DiskProject, node: Node): string | undefined {
@@ -352,6 +371,31 @@ export function serveContent(workspace: Workspace): void {
         ...(await fileAt(disk, join(owner.path, request.path))),
         syntax: name === SETTINGS_FILE || name === USER_SETTINGS_FILE ? 'settings' : '',
       };
+    },
+    true,
+  );
+
+  /* What Save As in a browser saves: the files under an item or a file of the File System view where it is a folder,
+     and the bytes of each, read where they are inside the root folder and no link leads out of them */
+  server.on(
+    Content.method.listFiles,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const { path, folder } = await savedAt(disk, request.ownerId, request.path);
+      if (!folder) return { folder: false, files: [] };
+      const files = await disk.filesUnder(path);
+      return { folder: true, files: files.map(file => ({ path: file.path, size: BigInt(file.size) })) };
+    },
+    true,
+  );
+  server.on(
+    Content.method.readBytes,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const { path, folder, size, file } = await savedAt(disk, request.ownerId, request.path);
+      if (folder) throw new Refused('invalid', `${path} is a folder.`);
+      if (size > SAVED_MOST) throw new Refused('invalid', `${path} is larger than 100 MB, and is not saved.`);
+      return { bytes: await disk.readFilled(file) };
     },
     true,
   );

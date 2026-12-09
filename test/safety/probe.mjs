@@ -442,6 +442,9 @@ await probe(
         const file = { itemId: rootId, path };
         await notRead(`"${path}"`, { ownerId: rootId, path });
         await refused(`writing "${path}"`, Content.method.writeFile, { ownerId: rootId, path, text: 'Written.\n' });
+        /* Save As in a browser: the bytes of a file, and what a folder holds */
+        await refused(`the bytes of "${path}"`, Content.method.readBytes, { ownerId: rootId, path });
+        await nothingOf(`the files under "${path}"`, Content.method.listFiles, { ownerId: rootId, path });
         /* a link in the file system that leads out is to git the path it leads to and nothing behind it: of a file
            that is one there is that path and no commit, and of a file behind one there is nothing at all */
         const link = path === 'away.md';
