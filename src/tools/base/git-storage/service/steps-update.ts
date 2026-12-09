@@ -1,13 +1,10 @@
 /* Updating a project: its own repository, by a merge or a rebase with its changes set aside, and the repositories
    its links follow (steps.ts hands them to every part of the git store). */
-import { methodName, Refused } from '../../storage/backend';
-import type { Call } from '../../service/common/core';
-import { ChangeState, Git, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../storage/text';
-import type { Account } from '../../service/workspace/accounts';
-import type { RootRead } from '../program/status';
-import { commitsOf, fetch, filesBetween, lostByReset, take, type Taking } from '../program/update';
-import type { Opened } from '../../service/workspace/stores/opened';
+import { methodName, Refused } from '../../../../core/storage/backend';
+import { ChangeState, Git, RefKind } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { plural } from '../../../../core/storage/text';
+import type { RootRead } from '../../../../core/git/program/status';
+import { commitsOf, fetch, filesBetween, lostByReset, take, type Taking } from '../../../../core/git/program/update';
 import {
   type UpdateInfo,
   type CommitInit,
@@ -26,6 +23,7 @@ import {
 } from './context';
 
 import type { asideSteps } from './steps-aside';
+import { type Account, type Call, type Opened } from './host';
 
 export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<typeof asideSteps>, 'changesAside'>) {
   const { workspace, tell, fileUnder, now, byGit } = context;

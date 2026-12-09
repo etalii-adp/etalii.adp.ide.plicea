@@ -3,7 +3,6 @@
    committing and rolling back the files that are named. What a terminal's git did shows by itself: git's own folder
    is watched. A file is named by the element it is of and its path there, as the page lists it; here it is a path of
    the project's root folder, and nothing outside that folder can be named. */
-import type { Workspace } from '../../service/workspace/stores/shared';
 import { gitContext } from './context';
 import { gitSteps } from './steps';
 import { serveRead } from './read';
@@ -18,6 +17,7 @@ import { serveHistory } from './history';
 import { serveConflicts } from './conflicts';
 import { serveIgnore } from './ignore';
 import { serveRemotes } from './remotes';
+import { type Workspace } from './host';
 
 export { BY_GIT, NO_REMOTE, NO_UPSTREAM } from './context';
 

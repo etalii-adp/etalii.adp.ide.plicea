@@ -1,12 +1,12 @@
 /* Push, as the program answers it: a part of the git store (context.ts). */
-import { Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { isProtected, outgoing } from '../program/push';
-import { addRemote } from '../program/remotes';
-import { pushCredentials } from '../program/run';
+import { Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { isProtected, outgoing } from '../../../../core/git/program/push';
+import { addRemote } from '../../../../core/git/program/remotes';
+import { pushCredentials } from '../../../../core/git/program/run';
 import { addressed, named } from './remotes';
-import { inTurn } from '../../service/workspace/stores/history';
 import { commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
+import { inTurn } from './host';
 
 export function servePush(context: GitContext): void {
   const { server, project, own, seen, now, byGit, pushing, send } = context;

@@ -1,10 +1,10 @@
 /* A file: its difference, its history and who changed each line, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../storage/backend';
-import { Git, type FileRef } from '../../storage/gen/adp/storage/v1/git_pb';
-import { annotate, diffOf, historyOf, type DiffRead } from '../program/file';
-import type { Opened } from '../../service/workspace/stores/opened';
+import { Refused } from '../../../../core/storage/backend';
+import { Git, type FileRef } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { annotate, diffOf, historyOf, type DiffRead } from '../../../../core/git/program/file';
 import { SHORT, commitOf, pathOf } from './context';
 import type { GitContext } from './steps';
+import { type Opened } from './host';
 
 export function serveFile(context: GitContext): void {
   const { server, project, linkedBy, inLinked, seen, byGit, fileOfLinked } = context;

@@ -1,10 +1,8 @@
 /* Branches: making, checking out, renaming, deleting, merging, rebasing and comparing them, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/common/core';
-import { ChangeState, Git, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { IN_THE_WAY } from '../../storage/changes';
-import { plural } from '../../storage/text';
-import type { Account } from '../../service/workspace/accounts';
+import { Refused } from '../../../../core/storage/backend';
+import { ChangeState, Git, RefKind } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { IN_THE_WAY } from '../../../../core/storage/changes';
+import { plural } from '../../../../core/storage/text';
 import {
   checkout,
   compare,
@@ -15,15 +13,13 @@ import {
   inTheWay,
   notMerged,
   renameBranch,
-} from '../program/branches';
-import { checkedOut } from '../program/changelists';
-import type { RootRead } from '../program/status';
-import { commitsOf, filesBetween, take } from '../program/update';
-import { inTurn } from '../../service/workspace/stores/history';
-import type { Opened } from '../../service/workspace/stores/opened';
-import { accountOf } from '../../service/workspace/stores/shared';
+} from '../../../../core/git/program/branches';
+import { checkedOut } from '../../../../core/git/program/changelists';
+import type { RootRead } from '../../../../core/git/program/status';
+import { commitsOf, filesBetween, take } from '../../../../core/git/program/update';
 import { MIDDLE, stoppedAt, pathsOf, commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
+import { accountOf, inTurn, type Account, type Call, type Opened } from './host';
 
 export function serveBranches(context: GitContext): void {
   const { workspace, server, listsOf, tell, project, own, now, seen, byGit, changesAside, notInTheMiddle } = context;

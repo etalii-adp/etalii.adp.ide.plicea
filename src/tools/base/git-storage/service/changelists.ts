@@ -1,11 +1,9 @@
 /* Changelists: a person's own, so only what that person is told changes, as the program answers it: a part of the git store (context.ts). */
-import type { Call } from '../../service/common/core';
-import { ChangeState, Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { add, move, prune, remove, rename, setActive } from '../program/changelists';
-import type { RootRead } from '../program/status';
-import type { DiskProject } from '../../service/workspace/project';
-import { accountOf } from '../../service/workspace/stores/shared';
+import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { add, move, prune, remove, rename, setActive } from '../../../../core/git/program/changelists';
+import type { RootRead } from '../../../../core/git/program/status';
 import type { GitContext } from './steps';
+import { accountOf, type Call, type DiskProject } from './host';
 
 export function serveChangelists(context: GitContext): void {
   const { workspace, server, listsOf, tell, project, named, tracked } = context;

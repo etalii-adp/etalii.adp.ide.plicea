@@ -1,15 +1,14 @@
 /* Pushing the branch that is checked out: where it goes, and sending it (steps.ts hands them to every part of the
    git store). */
-import { methodName, Refused } from '../../storage/backend';
-import type { Call } from '../../service/common/core';
-import { Git, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { REJECTED } from '../../storage/changes';
-import { plural } from '../../storage/text';
-import { isProtected, missing, push, targetOf, type Target } from '../program/push';
-import type { RootRead } from '../program/status';
-import { commitsOf, fetch } from '../program/update';
-import type { Opened } from '../../service/workspace/stores/opened';
+import { methodName, Refused } from '../../../../core/storage/backend';
+import { Git, RefKind } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { REJECTED } from '../../../../core/storage/changes';
+import { plural } from '../../../../core/storage/text';
+import { isProtected, missing, push, targetOf, type Target } from '../../../../core/git/program/push';
+import type { RootRead } from '../../../../core/git/program/status';
+import { commitsOf, fetch } from '../../../../core/git/program/update';
 import { BY_GIT, type GitBase } from './context';
+import { type Call, type Opened } from './host';
 
 export function pushSteps(context: GitBase) {
   const { tell, now, byGit } = context;

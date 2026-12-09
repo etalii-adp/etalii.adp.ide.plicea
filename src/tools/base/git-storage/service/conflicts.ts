@@ -1,17 +1,14 @@
 /* Conflicts: their sides, resolving them, and concluding or giving up what stopped at them, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/common/core';
-import { Git, type FileRef } from '../../storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../storage/text';
-import { accept, conflictOf, going, resolve, sidesIn } from '../program/conflicts';
-import type { Side } from '../program/file';
-import type { RootRead } from '../program/status';
-import { filesBetween } from '../program/update';
-import { inTurn } from '../../service/workspace/stores/history';
-import type { Opened } from '../../service/workspace/stores/opened';
-import { conflictedIn } from '../../service/workspace/stores/status';
+import { Refused } from '../../../../core/storage/backend';
+import { Git, type FileRef } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { plural } from '../../../../core/storage/text';
+import { accept, conflictOf, going, resolve, sidesIn } from '../../../../core/git/program/conflicts';
+import type { Side } from '../../../../core/git/program/file';
+import type { RootRead } from '../../../../core/git/program/status';
+import { filesBetween } from '../../../../core/git/program/update';
 import { NAMED, pathsOf, pathOf } from './context';
 import type { GitContext } from './steps';
+import { conflictedIn, inTurn, type Call, type Opened } from './host';
 
 export function serveConflicts(context: GitContext): void {
   const { workspace, server, tell, project, own, now, byGit } = context;

@@ -1,13 +1,11 @@
 /* From a commit: cherry-pick, revert and reset, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/common/core';
-import { ChangeState, Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { cherryPick, modeOf, reset, revert } from '../program/log';
-import { filesBetween, lostByReset } from '../program/update';
-import { inTurn } from '../../service/workspace/stores/history';
-import { accountOf } from '../../service/workspace/stores/shared';
+import { Refused } from '../../../../core/storage/backend';
+import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { cherryPick, modeOf, reset, revert } from '../../../../core/git/program/log';
+import { filesBetween, lostByReset } from '../../../../core/git/program/update';
 import { MIDDLE, stoppedIn, pathsOf } from './context';
 import type { GitContext } from './steps';
+import { accountOf, inTurn, type Call } from './host';
 
 export function serveHistory(context: GitContext): void {
   const { workspace, server, tell, project, own, now, byGit, changesAside, notInTheMiddle, commitAt } = context;

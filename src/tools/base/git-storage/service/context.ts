@@ -1,12 +1,11 @@
 /* What the parts of the git store share: the changelists and the shelves of the accounts of a project, what git says
    of a project as one account is told it, telling every window of it, and the project, the linked repository and the
    files a call names. Each part (read.ts, commit.ts, branches.ts and the others beside this file) is handed it. */
-import { ignored } from '../../log';
+import { ignored } from '../../../../core/log';
 import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/common/core';
+import { Refused } from '../../../../core/storage/backend';
 import {
   ChangeState,
   GitSnapshotSchema,
@@ -19,23 +18,25 @@ import {
   type GitCommitSchema,
   type IgnoredFileSchema,
   type UpdateInfoSchema,
-} from '../../storage/gen/adp/storage/v1/git_pb';
-import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
-import { RECENT_BRANCHES } from '../../storage/changes';
-import { plural } from '../../storage/text';
-import type { Account } from '../../service/workspace/accounts';
-import { KeptLists, listOf, prune, type Lists } from '../program/changelists';
-import { GitRefused } from '../program/run';
-import { KeptShelf } from '../program/shelf';
-import { remotesKept, type Changed, type Kept, type RootRead } from '../program/status';
-import { localPathOf } from '../../service/workspace/where';
-import { remotesOf } from '../program/remotes';
-import type { CommitRead, FileRead, Taking } from '../program/update';
-import { type DiskProject } from '../../service/workspace/project';
-import { readOnly, type Node } from '../../service/workspace/nodes';
-import type { Opened } from '../../service/workspace/stores/opened';
-import type { Workspace } from '../../service/workspace/stores/shared';
-import { conflictedIn } from '../../service/workspace/stores/status';
+} from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../core/storage/rules';
+import { RECENT_BRANCHES } from '../../../../core/storage/changes';
+import { plural } from '../../../../core/storage/text';
+import { KeptLists, listOf, prune, type Lists } from '../../../../core/git/program/changelists';
+import { GitRefused } from '../../../../core/git/program/run';
+import { KeptShelf } from '../../../../core/git/program/shelf';
+import { remotesKept, type Changed, type Kept, type RootRead } from '../../../../core/git/program/status';
+import { remotesOf } from '../../../../core/git/program/remotes';
+import type { CommitRead, FileRead, Taking } from '../../../../core/git/program/update';
+import {
+  conflictedIn,
+  type Account,
+  type Call,
+  type DiskProject,
+  type Node,
+  type Opened,
+  type Workspace,
+} from './host';
 
 export type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
 /* where each linked repository is, and its remotes, by the id of its link */
@@ -225,7 +226,7 @@ export function gitContext(workspace: Workspace) {
     const found: LinkedRemotes = new Map();
     for (const { link, followed } of opened.disk.linkedRoots()) {
       const repository = followed.repository;
-      const local = await localPathOf(repository, opened.git.repository).catch(() => null);
+      const local = await workspace.localPathOf(repository, opened.git.repository).catch(() => null);
       if (!local) {
         found.set(link.id, { repository, remotes: [{ name: 'origin', address: repository }] });
         continue;
@@ -404,7 +405,7 @@ export function gitContext(workspace: Workspace) {
   /* A call that changes a repository names the project's own: a linked one is read, and nothing in it is changed
      from here (FR-040, FR-041). */
   const own = async (opened: Opened, root: string): Promise<void> => {
-    if (root) throw readOnly((await linkedRoot(opened, root)).link);
+    if (root) throw workspace.readOnly((await linkedRoot(opened, root)).link);
   };
   /* a file of a linked repository as a page is told it: under the link, with the item it is of */
   const fileUnder = (disk: DiskProject, link: Node, file: FileRead): CommitFileInit =>

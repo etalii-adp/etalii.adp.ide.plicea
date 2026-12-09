@@ -16,7 +16,8 @@
    Three files are gathered by their being there, as what they hold is types, or is read by both sides apart from the
    statements, or must stay out of what a page takes in: document.ts, the shape of its document,
    client/reads.ts, what keeps it from reading a document, and disk/html.ts, the reader of its folder that
-   reads with a parser for Node. The gatherers of the pages find a tool's kind in its disk/kind.ts, so that a page takes in no form
+   reads with a parser for Node. service/serve.ts, how a tool answers a service of the storage contract, is gathered
+   by its being there as well, as it runs in the program and the worker alone (etalii.adp spec 113). The gatherers of the pages find a tool's kind in its disk/kind.ts, so that a page takes in no form
    on disk.
 
    The gatherers are written, never edited: .gitignore and .prettierignore name them, and npm run generate (and npm
@@ -65,9 +66,12 @@ function tools(root, set) {
         id: folder.replace(/[^a-z0-9]/gi, '_'),
         client: has(root, `${of}/${folder}/client/tool.ts`),
         service: has(root, `${of}/${folder}/service/tool.ts`),
+        /* a tool without a kind has no disk/kind.ts (etalii.adp spec 113, FR-007) */
+        kind: has(root, `${of}/${folder}/disk/kind.ts`),
         document: has(root, `${of}/${folder}/document.ts`),
         reads: has(root, `${of}/${folder}/client/reads.ts`),
         reader: has(root, `${of}/${folder}/disk/html.ts`),
+        serve: has(root, `${of}/${folder}/service/serve.ts`),
       });
     }
   return found;
@@ -202,18 +206,20 @@ ${documents.length ? '' : 'export {};\n'}`,
   const serviceImports = served
     .map(
       one =>
-        `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/kind', 'service')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'service/tool', 'service')}';`,
+        (one.kind
+          ? `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'disk/kind', 'service')}';\n`
+          : '') + `import { tool as ${one.id} } from '${fromGatherer(set, one, 'service/tool', 'service')}';`,
     )
     .join('\n');
   service(
     'tools-service.ts',
     `/* What the service reads of the tools of ${set.called}, each from the service/tool.ts of its tool
-   (src/tools/service/statement.ts, ToolService), with the name of its kind and its type. */
+   (src/tools/service/statement.ts, ToolService), with the name of its kind and its type, where it has a kind. */
 import type { ToolService } from '../../service/statement';
 ${serviceImports}
 
-export const SERVED: readonly { name: string; type: string; tool: ToolService }[] = [
-${list(served.map(one => `{ name: kind_${one.id}.name, type: \`adp/\${kind_${one.id}.called}\`, tool: ${one.id} }`))}
+export const SERVED: readonly { name?: string; type?: string; tool: ToolService }[] = [
+${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\${kind_${one.id}.called}\`, tool: ${one.id} }` : `{ tool: ${one.id} }`)))}
 ];
 `,
   );
@@ -235,7 +241,9 @@ import type { InsideForm } from '../../service/inside';
 import { SERVED } from './tools-service';
 
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.fromEntries(
-  SERVED.flatMap(one => (one.tool.inside ? [[one.type, one.tool.inside as InsideForm<unknown>] as const] : [])),
+  SERVED.flatMap(one =>
+    one.tool.inside && one.type ? [[one.type, one.tool.inside as InsideForm<unknown>] as const] : [],
+  ),
 );
 `,
   );
@@ -254,6 +262,18 @@ ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as
 `,
   );
 
+  const stores = all.filter(one => one.serve);
+  service(
+    'tools-serve.ts',
+    `/* The tools of ${set.called} that answer a service of the storage contract, each from the service/serve.ts of its
+   tool (etalii.adp spec 113, contracts/store-host.md), gathered by its being there: what answers runs in the program
+   and the worker, so no page takes it in. Their entry points hand them on (src/core/service/workspace/store-host.ts). */
+import type { StoreHost } from '../../service/store-host';
+${stores.map(one => `import { serve as serve_${one.id} } from '${fromGatherer(set, one, 'service/serve', 'service')}';`).join('\n')}
+
+export const SERVES: readonly ((host: StoreHost) => void)[] = [${stores.map(one => `serve_${one.id}`).join(', ')}];
+`,
+  );
   service(
     'tools-set.ts',
     `/* The set of ${set.called} as the shared code is given it (src/tools/set.ts): an entry point hands it on in its

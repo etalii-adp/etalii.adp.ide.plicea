@@ -250,6 +250,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(filesIn(`${BACK}/service`), [
     'tools-collaborate.ts',
     'tools-inside.ts',
+    'tools-serve.ts',
     'tools-service.ts',
     'tools-set.ts',
   ]);

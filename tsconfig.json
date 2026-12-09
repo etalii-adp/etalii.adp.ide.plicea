@@ -19,5 +19,5 @@
     "jsxImportSource": "preact"
   },
   "include": ["src/core", "src/tools"],
-  "exclude": ["src/core/client/worker", "src/core/service/workspace", "src/tools/*/*/tests", "src/core/git/port.ts", "src/core/git/program", "src/core/git/stores", "src/core/git/browser", "src/core/service/examples-archive.ts", "src/core/service/examples-history.ts"]
+  "exclude": ["src/core/client/worker", "src/core/service/workspace", "src/tools/*/*/tests", "src/core/git/port.ts", "src/core/git/program", "src/tools/*/*/service/serve.ts", "src/tools/*/service/tools-serve.ts", "src/tools/service/store-host.ts", "src/tools/base/git-storage/service", "src/core/git/browser", "src/core/service/examples-archive.ts", "src/core/service/examples-history.ts"]
 }

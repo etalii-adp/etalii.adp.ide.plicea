@@ -1,13 +1,11 @@
 /* The remotes of the project's own repository, as the program answers it (spec 106, FR-013 to FR-019): adding,
    renaming, pointing elsewhere and removing one. A linked repository is read-only, and refused. */
-import { Refused } from '../../storage/backend';
-import { Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { addRemote, removeRemote, renameRemote, setRemoteAddress } from '../program/remotes';
-import { pushCredentials } from '../program/run';
-import { inTurn } from '../../service/workspace/stores/history';
-import type { Opened } from '../../service/workspace/stores/opened';
-import type { Call } from '../../service/common/core';
+import { Refused } from '../../../../core/storage/backend';
+import { Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { addRemote, removeRemote, renameRemote, setRemoteAddress } from '../../../../core/git/program/remotes';
+import { pushCredentials } from '../../../../core/git/program/run';
 import type { GitContext } from './steps';
+import { inTurn, type Call, type Opened } from './host';
 
 export const named = (name: string): string => {
   const trimmed = name.trim();

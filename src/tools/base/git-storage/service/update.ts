@@ -1,12 +1,11 @@
 /* Fetch and Update Project, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../storage/backend';
-import { Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../storage/text';
-import { fetch } from '../program/update';
-import { inTurn } from '../../service/workspace/stores/history';
-import { accountOf } from '../../service/workspace/stores/shared';
+import { Refused } from '../../../../core/storage/backend';
+import { Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { plural } from '../../../../core/storage/text';
+import { fetch } from '../../../../core/git/program/update';
 import { type UpdateInfo, NO_REMOTE, NO_UPSTREAM, TAKING, sentences } from './context';
 import type { GitContext } from './steps';
+import { accountOf, inTurn } from './host';
 
 export function serveUpdate(context: GitContext): void {
   const { workspace, server, tell, project, linkedBy, own, now, byGit, hasRemote, upToDate, updateLinked, updateOwn } =

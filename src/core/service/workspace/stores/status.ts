@@ -6,9 +6,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { DiskError, ErrorCode } from '../../../disk/errors';
-import { ChangeState } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
-import type { RootRead } from '../../../git/program/status';
 import type { DiskProject } from '../project';
 import type { Opened } from './opened';
 import type { EnvironmentPart, Workspace } from './shared';
@@ -48,12 +46,9 @@ const problemOf = (disk: DiskProject, error: DiskError): ProblemInit => ({
     ? { action: { label: OPEN_AS_TEXT, path: error.paths[0] } }
     : {}),
 });
-/* the files git says are in conflict, each from the project's root folder */
-export const conflictedIn = (state: RootRead): string[] =>
-  state.changed
-    .filter(change => change.state === ChangeState.CONFLICTED)
-    .map(change => change.path)
-    .sort();
+/* the files git says are in conflict (git/program/status.ts, beside what git reads) */
+export { conflictedIn } from '../../../git/program/status';
+import { conflictedIn } from '../../../git/program/status';
 /* A file git has in conflict is an error until git has it as resolved (FR-026). One that holds git's markers is said
    as that already; one that holds none, as a file one side deleted or one that is no text, is said here. */
 const inConflict = (disk: DiskProject, path: string): ProblemInit => ({

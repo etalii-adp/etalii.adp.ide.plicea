@@ -26,7 +26,7 @@ import type { Clock, StartCode } from '../accounts';
 import { Links } from '../links';
 import { refOf } from '../where';
 import { serveContent } from '../stores/content';
-import { serveGit } from '../../../git/stores';
+import { serveStores } from '../store-host';
 import { carryOut, inTurn, serveHistory } from '../stores/history';
 import { serveIdentity } from '../stores/identity';
 import { HOST_SETTINGS, serveHostLayer } from '../stores/layers';
@@ -136,7 +136,7 @@ export function makeAdmin(given: {
   serveStatus(workspace);
   serveHistory(workspace);
   serveLevels(workspace);
-  serveGit(workspace);
+  serveStores(workspace);
   /* the data folder opens on its users */
   serveOthers(workspace, true);
   /* the settings of the host instance, which the user portal reads from the program's settings folder */

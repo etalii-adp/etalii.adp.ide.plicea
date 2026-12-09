@@ -1,16 +1,14 @@
 /* Setting the changes of a project aside on the shelf and bringing them back, as an update, a checkout and whatever
    else moves the files of a repository do before and after (steps.ts hands them to every part of the git store). */
-import { Refused } from '../../storage/backend';
-import type { Call } from '../../service/common/core';
-import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
-import { newShortGuid } from '../../storage/ids';
-import { inFull, plural } from '../../storage/text';
-import type { Account } from '../../service/workspace/accounts';
-import { listOf, move } from '../program/changelists';
-import { shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../program/shelf';
-import type { Changed, RootRead } from '../program/status';
-import type { Opened } from '../../service/workspace/stores/opened';
+import { Refused } from '../../../../core/storage/backend';
+import { ChangeState } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { newShortGuid } from '../../../../core/storage/ids';
+import { inFull, plural } from '../../../../core/storage/text';
+import { listOf, move } from '../../../../core/git/program/changelists';
+import { shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../../../../core/git/program/shelf';
+import type { Changed, RootRead } from '../../../../core/git/program/status';
 import { pathsOf, type GitBase } from './context';
+import { type Account, type Call, type Opened } from './host';
 
 export function asideSteps(context: GitBase) {
   const { workspace, listsOf, shelfOf, tell, byGit } = context;

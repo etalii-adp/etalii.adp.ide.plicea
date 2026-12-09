@@ -1,16 +1,14 @@
 /* What git ignores: a line of the project's own .gitignore for one file or one folder beside the elements, as the program answers it: a part of the git store (context.ts). */
 import { readFile, stat } from 'node:fs/promises';
-import { Refused } from '../../storage/backend';
-import { ChangeState, Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { IGNORE_FILE } from '../../disk/root-files';
-import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
-import { added, ignoredIn, lineOf, removed } from '../program/ignore';
-import { path as inside } from '../program/run';
-import { readOnly } from '../../service/workspace/nodes';
-import { versionOf } from '../../service/workspace/text';
-import { carryOut, inTurn } from '../../service/workspace/stores/history';
+import { Refused } from '../../../../core/storage/backend';
+import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { IGNORE_FILE } from '../../../../core/disk/root-files';
+import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../core/storage/rules';
+import { added, ignoredIn, lineOf, removed } from '../../../../core/git/program/ignore';
+import { path as inside } from '../../../../core/git/program/run';
 import { nameOf } from './context';
 import type { GitContext } from './steps';
+import { carryOut, inTurn } from './host';
 
 export function serveIgnore(context: GitContext): void {
   const { workspace, server, tell, project, now } = context;
@@ -25,7 +23,7 @@ export function serveIgnore(context: GitContext): void {
       const owner = disk.node(request.ownerId);
       if (!owner) throw new Refused('gone', 'That file is of an item that is no longer there.');
       const link = owner.linked ? owner : owner.via;
-      if (link) throw readOnly(link);
+      if (link) throw workspace.readOnly(link);
       if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} holds no files beside it.`);
       if (!request.path) throw new Refused('invalid', 'No file was named.');
       const path = inside([owner.path, request.path].filter(Boolean).join('/'));
@@ -71,7 +69,14 @@ export function serveIgnore(context: GitContext): void {
         opened,
         call,
         request.ignored ? `Add ${name} to .gitignore` : `Remove ${name} from .gitignore`,
-        [{ do: 'write', path: IGNORE_FILE, bytes: Buffer.from(next, 'utf8'), base: kept ? versionOf(kept) : null }],
+        [
+          {
+            do: 'write',
+            path: IGNORE_FILE,
+            bytes: Buffer.from(next, 'utf8'),
+            base: kept ? workspace.versionOf(kept) : null,
+          },
+        ],
       );
       await git.refresh(false);
       await tell(opened, call);

@@ -6,7 +6,7 @@
    git wrote; that reading is there and nowhere else. The program's own modules take `git` from there, so that it is the
    git that answers where no other was given. In the browser it is the browser's git, which answers from the
    clone. Where the two differ, the browser's answer is the one that is wrong. */
-import type { ChangeState, RefKind } from '../storage/gen/adp/storage/v1/git_pb';
+import type { ChangeState, Operation, RefKind } from '../storage/gen/adp/storage/v1/git_pb';
 
 /* a file that is changed, by its path from the project's root folder */
 export interface Changed {
@@ -306,4 +306,44 @@ export function useGitHost(given: GitHost): void {
 export function gitHost(): GitHost {
   if (!host) throw new Error('git was handed no host: the program or the worker hands it first (useGitHost).');
   return host;
+}
+
+/* ---- what git says of a project's root folder, as it is watched (program/status.ts, WatchedRoot) ------------------ */
+
+/** What git says of the repository a project's root folder is in, at one moment. */
+export interface RootRead {
+  /* the branch that is checked out, or the tag or the commit where none is */
+  branch: string;
+  detached: string;
+  /* the commit that is checked out, whole; empty in a repository with no commit yet */
+  head: string;
+  /* the message of that commit, which an amended commit starts from */
+  lastMessage: string;
+  upstream: string;
+  ahead: number;
+  behind: number;
+  operation: Operation;
+  fetched: string;
+  refs: RefRead[];
+  remotes: RemoteRead[];
+  changed: Changed[];
+  /* what git ignores of the project's root folder, each from there: a file, or a folder as a whole with a / at its
+     end */
+  ignored: string[];
+  /* why git cannot be asked, where it cannot */
+  unavailable: string;
+  /* why no git can be run on this computer, where that is why */
+  gitMissing?: string;
+}
+/** The repository a project's root folder is in, watched, as what answers a storage reads it (etalii.adp spec 113,
+    contracts/store-host.md): the state as it was last read, and read again. */
+export interface GitRoot {
+  /** the repository's folder, and the project's root folder from it with / between its folders */
+  readonly repository: string;
+  readonly root: string;
+  state(): Promise<RootRead>;
+  seen(): Promise<RootRead>;
+  settled(): Promise<RootRead>;
+  refresh(tell?: boolean): Promise<RootRead>;
+  isNow(state: RootRead): boolean;
 }

@@ -1,12 +1,11 @@
 /* The shelf: a person's own, as the changelists are, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../storage/backend';
-import { ChangeState, Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../storage/text';
-import { shelvedOf } from '../program/shelf';
-import { inTurn } from '../../service/workspace/stores/history';
-import { accountOf } from '../../service/workspace/stores/shared';
+import { Refused } from '../../../../core/storage/backend';
+import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { plural } from '../../../../core/storage/text';
+import { shelvedOf } from '../../../../core/git/program/shelf';
 import { BY_GIT, pathsOf } from './context';
 import type { GitContext } from './steps';
+import { accountOf, inTurn } from './host';
 
 export function serveShelf(context: GitContext): void {
   const { workspace, server, shelfOf, tell, project, own, now, named, setAside, bringBack, cameBack } = context;

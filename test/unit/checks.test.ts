@@ -256,7 +256,7 @@ test('a call of the storage contract is answered by the program alone', () => {
   for (const file of [
     'src/core/service/workspace/stores/solution.ts',
     'src/core/service/workspace/example/agent.ts',
-    'src/core/git/stores/branches.ts',
+    'src/tools/base/git-storage/service/branches.ts',
   ])
     assert.equal(answered(file).length, 0, file);
 });
@@ -598,7 +598,11 @@ test('git is run and what it wrote is read in two files alone', () => {
   );
   /* in the folders of git as well: the modules of the program's git ask the port */
   assert.equal(find('src/core/git/program/repository.ts', "import { runGit } from './run';").length, 1);
-  assert.equal(find('src/core/git/stores/steps.ts', "import { type Ran } from '../program/run';").length, 1);
+  assert.equal(
+    find('src/tools/base/git-storage/service/steps.ts', "import { type Ran } from '../../../../core/git/program/run';")
+      .length,
+    1,
+  );
   assert.equal(find('src/core/git/program/log.ts', "import { parseCommits } from './answers';").length, 1);
   /* the two files that read git, and whoever waits for a change of a repository or reads a refusal */
   assert.equal(find('src/core/git/program/answers.ts', "import { runGit, type Ran } from './run';").length, 0);
@@ -843,4 +847,24 @@ test('an import that goes up a layer is refused, unless checks.layers.json lists
     ).length,
     1,
   );
+});
+
+/* git, and the Git store the git-storage tool serves, reach the program only through what they are handed: the port and
+   the StoreHost (etalii.adp spec 113, FR-004, FR-013). Read from the files as they are, so a new import of the
+   program fails here even where checks.layers.json were to list it. */
+test('nothing of git or of the git-storage tool imports the program', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { dirname, join, normalize } = await import('node:path');
+  const reached: string[] = [];
+  for (const folder of ['src/core/git', 'src/tools/base/git-storage']) {
+    const files = (await readdir(folder, { recursive: true })).filter(file => /\.tsx?$/.test(file));
+    assert.ok(files.length, `${folder} has files`);
+    for (const file of files) {
+      const path = join(folder, file);
+      const text = await readFile(path, 'utf8');
+      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g))
+        if (normalize(join(dirname(path), named)).startsWith('src/core/service/')) reached.push(`${path} -> ${named}`);
+    }
+  }
+  assert.deepEqual(reached, []);
 });

@@ -1,14 +1,13 @@
 /* Commit and rollback, as the program answers it: a part of the git store (context.ts). */
 import { join } from 'node:path';
-import { Refused } from '../../storage/backend';
-import { ChangeState, Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../storage/text';
-import { committedWith } from '../program/changelists';
-import { add as addToGit, commit, rollback } from '../program/commit';
-import { inTurn } from '../../service/workspace/stores/history';
-import { accountOf } from '../../service/workspace/stores/shared';
+import { Refused } from '../../../../core/storage/backend';
+import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { plural } from '../../../../core/storage/text';
+import { committedWith } from '../../../../core/git/program/changelists';
+import { add as addToGit, commit, rollback } from '../../../../core/git/program/commit';
 import { ownerOf } from './context';
 import type { GitContext } from './steps';
+import { accountOf, inTurn } from './host';
 
 export function serveCommit(context: GitContext): void {
   const { workspace, server, listsOf, tell, project, own, now, named, byGit, send } = context;

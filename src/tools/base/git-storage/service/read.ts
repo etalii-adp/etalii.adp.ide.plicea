@@ -1,12 +1,11 @@
 /* What git says: the state, the log and the commits, read when they are asked for, as the program answers it: a part of the git store (context.ts). */
 import type { MessageInitShape, MessageShape } from '@bufbuild/protobuf';
-import { Refused } from '../../storage/backend';
-import { Git, type LogRequestSchema, type LogPartSchema } from '../../storage/gen/adp/storage/v1/git_pb';
-import { logOfRoots, logPart, readCommit } from '../program/log';
-import type { Opened } from '../../service/workspace/stores/opened';
-import { accountOf } from '../../service/workspace/stores/shared';
+import { Refused } from '../../../../core/storage/backend';
+import { Git, type LogRequestSchema, type LogPartSchema } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
+import { logOfRoots, logPart, readCommit } from '../../../../core/git/program/log';
 import { commitOf, CLONED_FROM, fileOf } from './context';
 import type { GitContext } from './steps';
+import { accountOf, type Opened } from './host';
 
 export function serveRead(context: GitContext): void {
   const { workspace, server, snapshot, project, linkedBy, fileUnder, inLinked, seen, byGit, namedBy, commitAt } =
