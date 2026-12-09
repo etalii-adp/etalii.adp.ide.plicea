@@ -14,7 +14,7 @@ import { openSettings } from './settings';
 import { fullScreen, isFullScreen } from './browser';
 import { toggleAnimated } from './canvas';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
-import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
+import { linkRepo, movable, move, newItemMenu, rename, saveAsEntry } from './explorer';
 import { askNewBranch, openBranches } from './branches';
 import { askCommit, rollbackSelected } from './commit';
 import { editEntries, editKey } from './edits';
@@ -127,6 +127,8 @@ const menus = (): Record<string, MenuEntry[]> => ({
     { label: 'New Item', shortcut: KEYS.newItem, action: () => menu(newItemMenu(), 220, 60) },
     { label: 'Open Project' },
     { label: 'Link Repository', action: () => linkRepo(project.solution.suggestedLink.parent ?? ROOT) },
+    /* what is selected in the Explorer, saved to the computer, where the page runs in a browser */
+    ...saveAsEntry(state.selected),
     '-',
     settings('Settings'),
     '-',
