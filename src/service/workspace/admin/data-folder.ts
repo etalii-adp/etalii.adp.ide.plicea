@@ -8,7 +8,7 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { newDiskName } from '../../disk/names';
-import { readRepository, writeRepository, type RepositoryDocument } from '../../../tools/admin/tools-disk';
+import { readRepository, writeRepository, type RepositoryDocument } from '../../../tools/admin/admin-repository/public';
 import {
   readSettings,
   SHARED_HEADER,

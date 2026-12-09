@@ -45,27 +45,36 @@ test('the administration portal has five kinds, each a folder with what its tool
       .map(entry => entry.name)
       .sort();
   assert.deepEqual(
-    folders(BACK).filter(folder => folder !== 'client'),
+    folders(BACK).filter(folder => folder !== 'client' && folder !== 'service'),
     KINDS.map(kind => folderOf(kind.type)).sort(),
   );
   /* a folder of a tool holds its declarations, and what the portal shows of it */
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.deepEqual(
-      folders(`${BACK}/${folder}`).filter(one => one !== 'disk' && one !== 'client'),
+      folders(`${BACK}/${folder}`).filter(one => one !== 'disk' && one !== 'client' && one !== 'service'),
       [],
       `${folder} holds a folder of neither`,
     );
   }
-  /* what gathers the folders: in the backend the kinds for the catalogue and the forms on disk; for the page the
-     views, what the Properties say and the size of a repository counted from its menu */
-  assert.deepEqual(files(BACK), ['tools-disk.ts', 'tools-kinds.ts']);
-  assert.deepEqual(files(ROOT), ['tools-actions.ts', 'tools-properties.ts', 'tools-views.ts']);
+  /* what gathers the folders, written by tools.mjs from the statements as for every set (etalii.adp spec 110, FR-021) */
+  assert.deepEqual(files(BACK), [
+    'tools-disk.ts',
+    'tools-documents.ts',
+    'tools-html.ts',
+    'tools-kinds.ts',
+    'tools-reads.ts',
+    'tools-starters.ts',
+    'tools-statements.ts',
+    'tools-wizard.ts',
+  ]);
+  assert.deepEqual(files(ROOT), ['tools-client.ts', 'tools-languages.ts', 'tools-properties.ts', 'tools-views.ts']);
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');
     for (const needed of ['tools-kind.ts', 'tools-settings-schema.json'])
       assert.ok(readdirSync(declared(folder)).includes(needed), `${folder}/disk has no ${needed}`);
+    assert.ok(readdirSync(`${BACK}/${folder}`).includes('tool.ts'), `${folder} has no tool.ts`);
   }
   /* a repository is one file, and every other kind a folder */
   assert.deepEqual(

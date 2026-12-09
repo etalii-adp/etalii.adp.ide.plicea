@@ -179,14 +179,15 @@ function partFindings(file, text) {
 const disk = service + 'disk/';
 /* A tool provides the form of its documents in the disk/ folder of its folder
    (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and the
-   gatherer of its set (src/tools/<set>/tools-disk.ts) names it: those are of the form too, and import what
-   the form's own modules import, and the modules of the form. */
-const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|tools-(disk|html)(\.ts)?$)/;
+   gatherer of its set (src/tools/<set>/tools-disk.ts) names it, through the tool's statement (its tool.ts) and the
+   set's statements (tools-statements.ts): those are of the form too, and import what the form's own modules import,
+   and the modules of the form. */
+const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/tool\.ts$|tools-(disk|html|statements)(\.ts)?$)/;
 const DISK_CONTRACT = 'src/tools/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
 /* a module of the form, as an import names it: one of src/service/disk/, of a tool's disk/ folder, or a gatherer */
 const FORM_MODULE =
-  /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/disk\/[\w-]+|tools\/[\w-]+\/tools-(disk|html))$/;
+  /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool)|tools\/[\w-]+\/tools-(disk|html|statements))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),

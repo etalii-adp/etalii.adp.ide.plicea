@@ -7,44 +7,12 @@
       "admin-users",
       "admin-workspace"
     ],
-    "reason": "the administration portal page names the tools of its own set; it reads them from the admin set once the set is gathered (spec 110 part D, T048)"
+    "reason": "the administration portal page is made of the tools of its own set, which are taken away as one with the portal and never one by one; what it does with a user, a workspace and a repository is the portal's (etalii.adp spec 101)"
   },
-  "src/tools/admin/client/tools-actions.ts": {
+  "src/service/workspace/admin/data-folder.ts": {
     "names": [
       "admin-repository"
     ],
-    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
-  },
-  "src/tools/admin/client/tools-properties.ts": {
-    "names": [
-      "admin-repository",
-      "admin-user",
-      "admin-workspace"
-    ],
-    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
-  },
-  "src/tools/admin/client/tools-views.ts": {
-    "names": [
-      "admin-repository",
-      "admin-user",
-      "admin-users",
-      "admin-workspace"
-    ],
-    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
-  },
-  "src/tools/admin/tools-disk.ts": {
-    "names": [
-      "admin-repository"
-    ],
-    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
-  },
-  "src/tools/admin/tools-kinds.ts": {
-    "names": [
-      "admin-repository",
-      "admin-user",
-      "admin-users",
-      "admin-workspace"
-    ],
-    "reason": "a gatherer of the admin set, written by hand until tools.mjs writes it (spec 110 part D, T048)"
+    "reason": "the program of the administration portal reads and writes a repository's file through the public face of its tool (admin-repository/public.ts); the portal's tools are taken away with the portal, never one by one"
   }
 }

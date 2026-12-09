@@ -17,7 +17,10 @@ import { readSettings, writeSettings, type Settings } from '../../src/service/di
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
 import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
-import type { ToolKind } from '../../src/tools/kind';
+import type { ToolKind, ToolShared } from '../../src/tools/kind';
+import { TOOLS as ADP_TOOLS } from '../../src/tools/adp/tools-statements';
+import { TOOLS as ADMIN_TOOLS } from '../../src/tools/admin/tools-statements';
+import { SYSTEM_TYPES } from '../../src/tools/system';
 import { placedIn } from '../../src/tools/relations';
 import type { Item } from '../../src/storage';
 import { allSchemas } from './all-schemas';
@@ -93,6 +96,8 @@ const said = (check: ValidateFunction): string =>
    what it finds there, the list of what it works on and how Markdown is shown (tools-project, tools-tasks,
    tools-markdown) */
 const OWN = [
+  /* what the tool says of itself to the pages (src/tools/client/statement.ts) */
+  'tool.ts',
   'tools-view.ts',
   'tools-view.tsx',
   'tools-view.css',
@@ -172,6 +177,8 @@ const CAPABILITIES: Record<string, string[]> = {
     'tools-wizard.ts',
   ],
   collaborate: ['tools-collaborate.ts', 'tools-nodes.ts', 'tools-objects.ts'],
+  /* what the tool says of itself to the service (src/tools/service/statement.ts) */
+  'tool.ts': [],
   inside: ['tools-inside.ts'],
 };
 
@@ -183,7 +190,9 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     /* the folder of a tool holds its form on disk and the shape of its document, what each side reads of it, and
        the tests of the tool alone, which go with it when it is taken away */
     assert.deepEqual(
-      readdirSync(at(folder)).filter(one => !['disk', 'tools-document.ts', 'tests', ...SIDES].includes(one)),
+      readdirSync(at(folder)).filter(
+        one => !['disk', 'tool.ts', 'public.ts', 'tools-document.ts', 'tests', ...SIDES].includes(one),
+      ),
       [],
       `${folder} holds what is of neither side and of both`,
     );
@@ -196,6 +205,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
         name in CAPABILITIES && (name === 'disk') === (capability === 'disk'),
         `${folder} has a folder ${capability}, which is no capability`,
       );
+      if (name === 'tool.ts') continue;
       const files = readdirSync(`${at(folder)}/${capability}`);
       assert.deepEqual(
         files.filter(file => !CAPABILITIES[name].includes(file)),
@@ -206,6 +216,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     const files = readdirSync(declared(folder));
     for (const needed of ['tools-kind.ts', SETTINGS])
       assert.ok(files.includes(needed), `${folder}/disk has no ${needed}`);
+    assert.ok(existsSync(`${at(folder)}/tool.ts`), `${folder} has no tool.ts`);
   }
   /* beside the folders: the schemas every folder shares, and what gathers the folders, of both sides and of each */
   const filesIn = (path: string): string[] =>
@@ -221,10 +232,16 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-reads.ts',
     COMMON,
     'tools-starters.ts',
+    'tools-statements.ts',
     'tools-wizard.ts',
   ]);
-  assert.deepEqual(filesIn(`${BACK}/client`), ['tools-languages.ts', 'tools-properties.ts', 'tools-views.ts']);
-  assert.deepEqual(filesIn(`${BACK}/service`), ['tools-collaborate.ts', 'tools-inside.ts']);
+  assert.deepEqual(filesIn(`${BACK}/client`), [
+    'tools-client.ts',
+    'tools-languages.ts',
+    'tools-properties.ts',
+    'tools-views.ts',
+  ]);
+  assert.deepEqual(filesIn(`${BACK}/service`), ['tools-collaborate.ts', 'tools-inside.ts', 'tools-service.ts']);
 });
 
 test('a tool the pages show has a folder of the pages with its view, and no folder is of another', () => {
@@ -753,4 +770,26 @@ test('what the settings of a level may say it accepts is any tool, by its type',
     assert.ok(check(file), `${tool}: ${said(check)}`);
     assert.ok(!check({ ...file, accepts: ['Not a tool'] }), `${tool} may say it accepts what is no tool`);
   }
+});
+
+test('a tool says it is a system tool where src/tools/system.ts names it, and no two tools of a set share a name or a place', () => {
+  for (const tools of [ADP_TOOLS, ADMIN_TOOLS]) {
+    const said: readonly ToolShared[] = tools;
+    for (const key of ['name', 'at'] as const) {
+      const values = said.map(tool => (key === 'at' ? tool.at : tool.kind.name));
+      assert.equal(new Set(values).size, values.length, `two tools have the same ${key}`);
+    }
+    for (const tool of said)
+      assert.equal(
+        !!tool.kind.system,
+        SYSTEM_TYPES.has(`adp/${tool.kind.called}`),
+        `${tool.kind.called}: system: true and src/tools/system.ts`,
+      );
+  }
+  const all: readonly ToolShared[] = [...ADP_TOOLS, ...ADMIN_TOOLS];
+  for (const type of SYSTEM_TYPES)
+    assert.ok(
+      all.some(tool => `adp/${tool.kind.called}` === type),
+      `${type} is a system tool and has no folder`,
+    );
 });

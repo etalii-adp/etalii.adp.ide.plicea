@@ -11,6 +11,6 @@ package-lock.json
 *.json
 desktop/out/
 out/
-src/tools/adp/tools-*.ts
-src/tools/adp/client/tools-*.ts
-src/tools/adp/service/tools-*.ts
+src/tools/*/tools-*.ts
+src/tools/*/client/tools-*.ts
+src/tools/*/service/tools-*.ts

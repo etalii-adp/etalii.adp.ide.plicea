@@ -1,6 +1,6 @@
 /* A tool is added by adding its folder (etalii.adp spec 110, FR-014): in a copy of the committed sources, a sample
-   tool's folder is added (its kind, its settings schema, what a new one starts with, its part of the New Project
-   wizard and its view), the gatherers are written again from the folders (tools.mjs), and what is left must pass the
+   tool's folder is added (its statements, its kind, its settings schema, what a new one starts with, its part of
+   the New Project wizard and its view), the gatherers are written again from the folders (tools.mjs), and what is left must pass the
    type check of the pages with no committed file outside the new folder changed. A tool that needed another tool's
    folder, or a combined file of its set, to be written again for it fails here.
 
@@ -81,6 +81,18 @@ export const wizard = {
         null,
         2,
       ) + '\n',
+    'tool.ts': `import type { ToolShared } from '../../kind';
+import { at, kind } from './disk/tools-kind';
+import { starter } from './disk/tools-starter';
+import { wizard } from './disk/tools-wizard';
+
+export const tool = { kind, at, starter, wizard } satisfies ToolShared;
+`,
+    'client/tool.ts': `import type { ToolClient } from '../../../client/statement';
+import { shows, view } from './tools-view';
+
+export const tool = { view, shows } satisfies ToolClient;
+`,
     'client/tools-view.ts': `import { host } from '../../../../client/common/tool/host';
 import { toolBy, type Tool } from '../../../../client/common/tool/kit';
 
@@ -95,7 +107,7 @@ export const shows = ['text'] as const;
   }
 
   execFileSync('node', ['tools.mjs'], { cwd: copy, stdio: 'inherit' });
-  const kinds = readFileSync(join(copy, 'src/tools/adp/tools-kinds.ts'), 'utf8');
+  const kinds = readFileSync(join(copy, 'src/tools/adp/tools-statements.ts'), 'utf8');
   if (!kinds.includes('sample-addable')) throw new Error('tools.mjs did not gather the sample tool');
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')

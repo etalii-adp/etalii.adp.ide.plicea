@@ -1,6 +1,8 @@
 /* What a tool says of itself to the catalogue, in the tools-kind.ts of its folder: the kind of item it is of. A backend
    serves these as the kinds of the catalogue; a page reads them from the storage, never from here. */
 
+import type { DiskForm, FolderForm } from './disk';
+
 /* what a tool is: a diagram, a designer or an editor */
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
 
@@ -148,4 +150,30 @@ export interface WizardPart {
   options?: readonly WizardOption[];
   languages?: readonly WizardLanguage[];
   recipes?: (making: WizardMaking) => WizardRecipe[];
+}
+
+/* What a tool's folder declares of itself to both sides, in its tool.ts (etalii.adp spec 110, FR-022): typed, so that
+   a mistake in its shape is a type error, and gathered by tools.mjs from the file alone. Its form on disk is imported
+   with its declarations; what the pages alone read of it is in client/tool.ts (src/tools/client/statement.ts), what
+   the service alone reads in service/tool.ts (src/tools/service/statement.ts). The shape of its document is the
+   types of its tools-document.ts, and what keeps it from reading a document is its client/tools-reads.ts, which both
+   sides read and which neither statement imports, so that neither side takes in what the other alone reads. */
+export interface ToolShared {
+  readonly kind: ToolKind;
+  /* where it stands in the catalogue, among the kinds of its set */
+  readonly at: number;
+  /* where it stands among the tools a team thinks with, where the New Project wizard offers it */
+  readonly offered?: number;
+  /* the tools of its set it is made of: it is taken away with them */
+  readonly needs?: readonly string[];
+  /* what a new item of it starts with */
+  readonly starter?: (name: string) => unknown;
+  /* what it brings to the New Project wizard */
+  readonly wizard?: WizardPart;
+  /* how a document that is an .adp of its own is read and written (src/tools/disk.ts) */
+  readonly form?: DiskForm<any>;
+  /* how a document that is the files of a folder is read and written */
+  readonly folder?: FolderForm<any>;
+  /* true where a file that names no kind is read by it */
+  readonly unnamed?: true;
 }
