@@ -18,6 +18,7 @@ import {
 } from '../../src/core/service/workspace/deployment';
 import {
   CONTENT_SECURITY_POLICY,
+  FRAMED_POLICY,
   fileOf,
   listen,
   ownHost,
@@ -40,7 +41,7 @@ import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program } from './program';
 
 const pages = (path: string): Page | undefined =>
-  path === 'index.html' || path === 'login/index.html'
+  path === 'index.html' || path === 'login/index.html' || path === 'tools/pages/a-tool/a-page.html'
     ? { type: 'text/html; charset=utf-8', body: Buffer.from(`<p>${path}</p>`) }
     : undefined;
 
@@ -270,10 +271,18 @@ test('it serves its pages to its own address, and refuses another host, another 
     assert.equal(start.body, '<p>index.html</p>');
     /* no other site may frame a page */
     assert.equal(start.headers['x-frame-options'], 'DENY');
-    /* and a page runs scripts of the program alone, inline ones none, and is framed by nobody */
+    /* and a page runs scripts of the program alone, inline ones none, frames only the program's, and is framed by
+       nobody */
     assert.equal(start.headers['content-security-policy'], CONTENT_SECURITY_POLICY);
     for (const rule of ["script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'none'"])
       assert.ok(CONTENT_SECURITY_POLICY.split('; ').includes(rule), rule);
+    /* a page a tool serves (build.mjs, tools/pages/) may be framed, by a page of the program alone, and frames
+       nothing but those itself */
+    const framed = await ask(port, '/tools/pages/a-tool/a-page.html', own);
+    assert.equal(framed.headers['x-frame-options'], 'SAMEORIGIN');
+    assert.equal(framed.headers['content-security-policy'], FRAMED_POLICY);
+    for (const rule of ["script-src 'self'", "frame-ancestors 'self'", "frame-src 'self'"])
+      assert.ok(FRAMED_POLICY.split('; ').includes(rule), rule);
     assert.equal((await ask(port, '/login/', { Host: `localhost:${port}` })).body, '<p>login/index.html</p>');
     /* a name that was pointed at this computer */
     assert.equal((await ask(port, '/', { Host: `evil.example:${port}` })).status, 403);

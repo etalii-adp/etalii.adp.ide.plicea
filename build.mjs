@@ -110,6 +110,33 @@ for (const [served, sets] of Object.entries(toolSets)) {
   );
 }
 
+/* The pages of their own that tools serve (ToolPages, src/tools/client/statement.ts), each from the client/pages.ts of
+   its tool, under tools/pages/<tool>/: what a tool shows in a frame, as the visualization of a causal loop diagram
+   shows its flow page. A page of a tool is written as its pages.ts makes it when the pages are built, so it cannot be
+   out of step with what it is made from, and the program serves it as the one kind of page another page may frame
+   (src/core/service/workspace/http.ts, FRAMED). */
+const PAGES_OF_TOOLS = 'tools/pages';
+for (const set of [...new Set(Object.values(toolSets).flat())]) {
+  for (const folder of (await readdir(set, { withFileTypes: true })).filter(entry => entry.isDirectory())) {
+    const made = `${set}/${folder.name}/client/pages.ts`;
+    if (!existsSync(made)) continue;
+    const bundled = await build({
+      entryPoints: [made],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'warning',
+    });
+    const module = await import(
+      `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`
+    );
+    await mkdir(`${out}/${PAGES_OF_TOOLS}/${folder.name}`, { recursive: true });
+    for (const [name, body] of Object.entries(module.pages))
+      await writeFile(`${out}/${PAGES_OF_TOOLS}/${folder.name}/${name}`, body);
+  }
+}
+
 /* A template file (.tsx) is written in JSX, which becomes calls of Preact. It has the name of its module, so a module
    is imported by its name alone and is looked for as a .ts file first, as TypeScript does; a template is imported with
    its extension. */
@@ -412,7 +439,7 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
      since a guest's page of a shared view keeps what it is shown in one that starts on nothing */
   if (ending === 'map' || path === 'examples.bin') continue;
   let body = await readFile(`${out}/${path}`);
-  if (ending === 'html')
+  if (ending === 'html' && !path.startsWith(`${PAGES_OF_TOOLS}/`))
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }

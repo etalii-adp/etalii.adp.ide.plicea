@@ -208,15 +208,8 @@ export const CausalLoops = ({
     { label: 'Add Reinforcing Loop', disabled: no, action: () => run(d => addLoop(d, 'R', place), true) },
     { label: 'Add Balancing Loop', disabled: no, action: () => run(d => addLoop(d, 'B', place), true) },
   ];
-  /* the visualization of the diagram, which the browser saves as a page of its own */
-  const visualized = (): MenuEntry => ({
-    label: 'Generate visualization',
-    icon: 'motion',
-    disabled: doc?.variables.length ? null : 'The diagram has no variables yet.',
-    action: () => void import('./visualize').then(({ visualize }) => doc && visualize(host, item, doc)),
-  });
   /* what can be done to the whole diagram, for the context menu beside its variables */
-  const everything = (place: Point): MenuEntry[] => [...adds(place), '-', visualized(), ...offered()];
+  const everything = (place: Point): MenuEntry[] => [...adds(place), ...offered()];
   if (!doc || !(doc.variables.length + doc.loops.length))
     return (
       <div

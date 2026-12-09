@@ -1,11 +1,11 @@
-/* Generate visualization, of the context menu of a causal loop diagram's canvas and of its file: the diagram's flow
-   page (flow-page/page.ts), made as the diagram is laid out on its canvas and saved by the browser as
+/* Generate visualization, of the context menu of a causal loop diagram's file and of its Visualize view: the diagram's
+   flow page (flow-page/page.ts), made as the diagram is laid out on its canvas and saved by the browser as
    `NAME {yyyy-mm-dd hh.mm}.html`, a page that runs by itself in any browser. It is loaded the first time it is asked
    for, so that no page carries the template it does not use. */
 import type { DeepReadonly, Item, ToolHost } from '../../../../core/client/common/tool/kit';
-import type { CausalLoopDocument } from '../document';
+import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
 import { flowPage, pageName } from './flow-page/page';
-import { laidOut } from './layout';
+import { laidOut } from '../../knowledge-causal-loop/client/public';
 
 /* how long the document of a file that was not opened yet is waited for */
 const WAIT = 15_000;

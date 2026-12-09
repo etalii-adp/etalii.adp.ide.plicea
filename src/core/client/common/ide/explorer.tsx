@@ -11,6 +11,7 @@ import { worstSeverity } from './severity';
 import type { Item } from './types';
 import type { Collaborator } from '../tool/contract';
 import { Figure } from '../tool/presence.tsx';
+import { gitPart } from './given-parts';
 
 /* a row of the tree: an item at its depth, whether it has rows under it and whether those show */
 export interface TreeLine {
@@ -71,6 +72,8 @@ const Row = ({
         : 'file'
       : item.icon || KINDS[item.kind].icon;
   const severity = item.pseudo ? null : worstSeverity(item);
+  /* what git says of an item, its status and the branch of a linked repository, only where a tool holds git (page-parts.ts) */
+  const git = !!gitPart();
   const disabled = disabledBy(item);
   return (
     <div
@@ -121,14 +124,14 @@ const Row = ({
           onInput={event => naming.typed(event.currentTarget.value)}
         />
       ) : (
-        <span class={'nm' + (item.vcs ? ' v' + item.vcs : '') + (isFile || item.pseudo ? ' mono' : '')}>
+        <span class={'nm' + (git && item.vcs ? ' v' + item.vcs : '') + (isFile || item.pseudo ? ' mono' : '')}>
           {item.pseudo ? item.name : isFile ? disk(item) : item.name}
         </span>
       )}
       {item.link ? (
         <span class="ref" title={'Linked repository ' + repositoryOf(item.link)}>
           {ico('link')}
-          {item.link.ref}
+          {git ? item.link.ref : ''}
         </span>
       ) : (
         ''

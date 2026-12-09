@@ -585,7 +585,11 @@ export type ShownWay = Exclude<DocMode, 'editor'>;
 /* the views of a tool set (tools-views.ts) */
 export interface ToolViews {
   viewOf: (kind: string) => Tool | undefined;
+  /* the ways a kind shows in, those its own tool shows and after them those other tools add to it */
   showsOf: (kind: string) => readonly ShownWay[];
+  /* what draws a way another tool adds to a kind (ToolClient.adds), where it is one; a page whose tools add none says
+     nothing */
+  addedOf?: (kind: string, way: ShownWay) => Tool | undefined;
   /* of whatever document the tool has: the tool reads its own */
   keptOf: (kind: string) => KeptView<any> | undefined;
   ownTextOf: (kind: string) => boolean;

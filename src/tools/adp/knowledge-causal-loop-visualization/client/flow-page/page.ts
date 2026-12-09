@@ -11,8 +11,8 @@
    - `c`, the ids of the variables the chart follows, those in the most loops first; and `p`, the page's settings,
      at their defaults. */
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
-import type { CausalLoopDocument } from '../../document';
-import { cyclesOf, cycleName, loopState, typeOfCycle, type Cycle } from '../loops';
+import type { CausalLoopDocument } from '../../../knowledge-causal-loop/public';
+import { cyclesOf, cycleName, loopState, typeOfCycle, type Cycle } from '../../../knowledge-causal-loop/client/public';
 import { TEMPLATE } from './template';
 
 /* where the page's title and heading are written, HTML-escaped, and where its data is */

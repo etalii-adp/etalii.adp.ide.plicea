@@ -22,6 +22,7 @@ import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
 import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import type { ToolKind, ToolShared } from '../../src/tools/kind';
+import type { ToolClient } from '../../src/tools/client/statement';
 import { TOOLS as ADP_TOOLS } from '../../src/tools/adp/tools-statements';
 import { TOOLS as ADMIN_TOOLS } from '../../src/tools/admin/tools-statements';
 import { SYSTEM_TYPES } from '../../src/tools/system';
@@ -160,14 +161,20 @@ const OWN = [
   'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
   'public.ts',
+  /* the pages of its own it serves, which a page frames (src/tools/client/statement.ts, ToolPages) */
+  'pages.ts',
 ];
-/* the tools that have a folder of the pages */
-const foldersOfTools = (): string[] =>
+/* the folders of the tools of the sets */
+const foldersOfAll = (): string[] =>
   SETS.flatMap(set =>
     readdirSync(set, { withFileTypes: true })
       .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name) && !entry.name.startsWith('_'))
       .map(entry => entry.name),
   );
+/* a tool without a kind of its own, which adds ways to show the kinds of others (ToolClient.adds): it has no disk/ */
+const adding = (folder: string): boolean => !existsSync(`${at(folder)}/disk/kind.ts`);
+/* the folders of the tools that are kinds of the catalogue */
+const foldersOfTools = (): string[] => foldersOfAll().filter(folder => !adding(folder));
 const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(folder)).includes('client'));
 /* the tools that have a file of a name: of the pages, beside them for the shape of a document, or, for a declaration,
    of the form on disk */
@@ -282,6 +289,31 @@ test('a tool the pages show has a folder of the pages with its view, and no fold
     const folder = folderOf(kind);
     const viewed = shown().includes(folder) && readdirSync(client(folder)).includes('view.ts');
     assert.equal(viewed, !!kind.tool, `${folder}: its view, and the tool the catalogue names`);
+  }
+});
+
+test('a tool without a kind adds ways to show the kinds of the tools it is made of, and holds nothing else', async () => {
+  const folders = foldersOfAll().filter(adding);
+  for (const folder of folders) {
+    assert.deepEqual(
+      readdirSync(at(folder)).filter(one => !['tool.ts', 'tests', 'client'].includes(one)),
+      [],
+      `${folder} has no kind, so it has nothing on disk and nothing of the service`,
+    );
+    const files = readdirSync(client(folder));
+    assert.deepEqual(
+      files.filter(file => !OWN.includes(file)),
+      [],
+      `${folder} holds a file no folder of a tool has`,
+    );
+    const { tool } = (await import(`../../${at(folder)}/client/tool.ts`)) as { tool: ToolClient };
+    const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
+    assert.ok(tool.adds?.length, `${folder} has no kind and adds no way to show one`);
+    for (const added of tool.adds ?? []) {
+      const of = byName.get(added.kind);
+      assert.ok(of, `${folder} adds a way to ${added.kind}, which is no kind of the catalogue`);
+      assert.ok(shared.needs?.includes(folderOf(of)), `${folder} adds a way to ${added.kind} and is not made of it`);
+    }
   }
 });
 
@@ -799,10 +831,11 @@ test('a tool says it is a system tool where src/tools/system.ts names it, and no
     tools.flatMap(tool => (tool.kind ? [tool.kind] : []));
   for (const tools of [ADP_TOOLS, ADMIN_TOOLS]) {
     const said: readonly ToolShared[] = tools;
-    assert.equal(kindsOf(said).length, said.length, 'a tool of a set that is offered has no kind');
+    /* a tool without a kind is made of the tools whose kinds it adds a way to show to */
+    for (const tool of said) assert.ok(tool.kind || tool.needs?.length, 'a tool of a set has no kind and adds to none');
     for (const key of ['name', 'at'] as const) {
       const values: readonly unknown[] =
-        key === 'at' ? said.map(tool => tool.at) : kindsOf(said).map(kind => kind.name);
+        key === 'at' ? said.flatMap(tool => (tool.kind ? [tool.at] : [])) : kindsOf(said).map(kind => kind.name);
       assert.equal(new Set(values).size, values.length, `two tools have the same ${key}`);
     }
     for (const kind of kindsOf(said))

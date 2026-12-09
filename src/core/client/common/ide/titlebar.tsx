@@ -72,6 +72,7 @@ export const Status = ({
   code,
   linked,
   environments,
+  git,
   branch,
   behind,
   ahead,
@@ -90,6 +91,8 @@ export const Status = ({
   code: boolean;
   linked: number;
   environments: readonly string[];
+  /* whether a tool holds git's window (page-parts.ts): without one, the status bar says nothing of git */
+  git: boolean;
   branch: string;
   behind: number;
   ahead: number;
@@ -123,11 +126,13 @@ export const Status = ({
         {note}
       </span>
     ))}
-    <button class="st" data-tw="git" title="Open Git" onClick={() => toggle('git')}>
-      {ico('branch')}
-      {`${branch} ${behind ? '↓' + behind : ''} ${ahead ? '↑' + ahead : ''}`}
-    </button>
-    <span class="st hide-s">{fetched}</span>
+    {git && (
+      <button class="st" data-tw="git" title="Open Git" onClick={() => toggle('git')}>
+        {ico('branch')}
+        {`${branch} ${behind ? '↓' + behind : ''} ${ahead ? '↑' + ahead : ''}`}
+      </button>
+    )}
+    {git && <span class="st hide-s">{fetched}</span>}
     {noRemote ? (
       <button class="st" id="st-remote" title="Manage Remotes" onClick={defineRemote}>
         {ico('warning', 'c-yellow')}

@@ -1,0 +1,108 @@
+/* The visualization of a causal loop diagram: the flow page of the desktop host and Visual Studio Code, made of the
+   template copied byte for byte (flow-page/PROVENANCE.md), and the same page as the Visualize view frames it, two files
+   made from the template whose script reads the diagram from the frame's address (flow-page/frame.ts). */
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { test } from 'node:test';
+import { laidOut } from '../../knowledge-causal-loop/client/public';
+import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
+import { flowData, flowPage, pageName } from '../client/flow-page/page';
+import { TEMPLATE } from '../client/flow-page/template';
+import { FRAME_PAGE, FRAME_SCRIPT, frameHash, framePage, frameScript } from '../client/flow-page/frame';
+import { pages } from '../client/pages';
+
+/* the starter's shape: a reinforcing loop of four and a balancing loop of three, sharing Demand and Quality */
+const diagram = (): CausalLoopDocument => ({
+  variables: [
+    { id: 'd', name: 'Demand', x: 230, y: 0 },
+    { id: 'r', name: 'Revenue', x: 500, y: 110 },
+    { id: 'i', name: 'Investment', x: 400, y: 300 },
+    { id: 'q', name: 'Quality', x: 20, y: 300 },
+    { id: 'w', name: 'Workload', x: 240, y: 150 },
+  ],
+  links: [
+    { from: 0, to: 1, sign: '+' },
+    { from: 1, to: 2, sign: '+' },
+    { from: 2, to: 3, sign: '+', delay: true },
+    { from: 3, to: 0, sign: '+' },
+    { from: 0, to: 4, sign: '+' },
+    { from: 4, to: 3, sign: '-' },
+  ],
+  loops: [
+    { id: 'g', name: 'Growth', type: 'R', x: 400, y: 200 },
+    { id: 'l', name: 'Limits', type: 'B', x: 168, y: 182 },
+  ],
+});
+/* the diagram with each loop said to be its cycle */
+const assigned = (): CausalLoopDocument => {
+  const doc = diagram();
+  doc.loops[0].members = ['d', 'r', 'i', 'q'];
+  doc.loops[1].members = ['d', 'w', 'q'];
+  return doc;
+};
+/* a diagram laid out as the canvas draws it, as the page needs it */
+const layoutOf = (doc: CausalLoopDocument) => {
+  const { boxes, arrows } = laidOut(doc);
+  return { middles: boxes.map(box => ({ x: box.x, y: box.y })), sides: arrows.map(drawn => drawn?.side) };
+};
+
+test('the visualization is the copied flow page with the diagram written in', () => {
+  assert.equal(
+    createHash('sha256').update(TEMPLATE).digest('hex'),
+    'fd6f5e53dc32f73cd0fdbed71a013a2947400fd863f4f1c82e6f5e7ee74c1b1e',
+  );
+  const doc = assigned();
+  const layout = layoutOf(doc);
+  const data = JSON.parse(flowData(doc, layout)) as {
+    v: [string, string, number, number, number, number][];
+    l: [string, string, number, number, string, number, number][];
+    o: [string, string, string[]][];
+    c: string[];
+  };
+  assert.deepEqual(
+    data.v.map(variable => variable[1]),
+    ['Demand', 'Revenue', 'Investment', 'Quality', 'Workload'],
+  );
+  assert.deepEqual(data.l[2].slice(0, 4), ['v2', 'v3', 1, 1]);
+  assert.deepEqual(data.l[5].slice(0, 3), ['v4', 'v3', -1]);
+  assert.deepEqual(data.o, [
+    ['R1', 'Growth', ['v0', 'v1', 'v2', 'v3']],
+    ['B1', 'Limits', ['v0', 'v4', 'v3']],
+  ]);
+  assert.deepEqual(data.c.slice(0, 2), ['v0', 'v3']);
+
+  /* a diagram whose loops say no cycle shows every cycle of its arrows */
+  const found = JSON.parse(flowData(diagram(), layout)) as { o: [string, string, string[]][] };
+  assert.deepEqual(
+    found.o.map(loop => loop[0]),
+    ['B1', 'R1'],
+  );
+
+  const page = flowPage(doc, layout, 'Growth <and> limits');
+  assert.ok(page.includes('<title>Growth &lt;and&gt; limits</title>'));
+  assert.ok(!page.includes('/*FLOW_PAGE_DATA*/'));
+  assert.equal(pageName('Causal loops', new Date(2026, 11, 9, 7, 5)), 'Causal loops {2026-12-09 07.05}.html');
+});
+
+test('the frame of the Visualize view is the flow page as two files, its script reading the diagram from its address', () => {
+  const page = framePage();
+  const script = frameScript();
+  assert.deepEqual(pages, { [FRAME_PAGE]: page, [FRAME_SCRIPT]: script });
+  /* the page runs nothing inline: its one script is the file beside it */
+  assert.ok(!/<script>/.test(page));
+  assert.ok(page.includes(`<script src="${FRAME_SCRIPT}"></script>`));
+  assert.ok(!page.includes('/*FLOW_PAGE_TITLE*/'));
+  /* the script is the template's, the line that held the data apart, and still strict */
+  assert.ok(script.startsWith('"use strict";\n'));
+  assert.ok(!script.includes('/*FLOW_PAGE_DATA*/'));
+  const template = TEMPLATE.slice(TEMPLATE.indexOf('<script>\n') + 9, TEMPLATE.lastIndexOf('</script>\n'));
+  assert.equal(script.split('\n').length, template.split('\n').length + 3);
+  /* what the script reads from the address is the data and the title the page has */
+  const doc = assigned();
+  const data = flowData(doc, layoutOf(doc));
+  const read = JSON.parse(decodeURIComponent(frameHash(data, 'Growth & limits').slice(1))) as {
+    data: unknown;
+    title: string;
+  };
+  assert.deepEqual(read, { data: JSON.parse(data), title: 'Growth & limits' });
+});

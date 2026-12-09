@@ -24,6 +24,7 @@ import { LANGUAGES } from '../../../tools/adp/client/tools-languages';
 import { linkedOf, propertiesOf } from '../../../tools/adp/client/tools-properties';
 import { READS } from '../../../tools/adp/tools-reads';
 import {
+  addedOf,
   keptOf,
   ownTextOf,
   settingsOf,
@@ -155,7 +156,7 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     storage: () => storage!,
     collaborate: presence.collaborate,
     ...(presence.whereabouts ? { whereabouts: presence.whereabouts } : {}),
-    views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
+    views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
     properties: { linkedOf, propertiesOf },
     languages: LANGUAGES,
     reads: READS,

@@ -133,13 +133,17 @@ export function renderEditor(): void {
     !ownFile &&
     portal.views.showsOf(item.kind).length > 1 &&
     !portal.views.ownTextOf(item.kind);
+  /* a way another tool adds to the kind (ToolClient.adds) is drawn by that tool */
+  const added = shows && !item.pseudo ? portal.views.addedOf?.(item.kind, shows) : undefined;
   const view = !kindTool
     ? undefined
-    : asText
-      ? textTool
-      : kindTool === 'code' && !KINDS[item.kind].files
-        ? fileTool
-        : portal.views.viewOf(item.kind);
+    : added
+      ? added
+      : asText
+        ? textTool
+        : kindTool === 'code' && !KINDS[item.kind].files
+          ? fileTool
+          : portal.views.viewOf(item.kind);
   /* a level whose kind has a table of its own among the page's tools shows as that one, where every other level
      shows what it holds */
   const ofLevel = !item.pseudo && !kindTool && isBox(item) ? portal.views.viewOf(item.kind) : undefined;
