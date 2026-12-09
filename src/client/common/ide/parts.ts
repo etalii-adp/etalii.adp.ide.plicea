@@ -64,3 +64,19 @@ export function arrived(): void {
 }
 /* the part being drawn, for what keeps the parts that wait in repaint.ts */
 export const drawingNow = (): Part | null => drawing;
+
+/* What a part reads of a store of the storage counts as read: the store's change, the page's own as well, draws the
+   part again. By the store's name in the contract (Solution, Git, Content, Status, …). */
+const stores = new Map<string, Signal<number>>();
+const storeSignal = (name: string): Signal<number> => {
+  let found = stores.get(name);
+  if (!found) stores.set(name, (found = signal(0)));
+  return found;
+};
+export function readsStore(...names: string[]): void {
+  for (const name of names) void storeSignal(name).value;
+}
+export function storeChanged(name: string): void {
+  const changed = storeSignal(name);
+  changed.value = untracked(() => changed.value) + 1;
+}

@@ -19,6 +19,7 @@ import { renderProblems } from './problems';
 import { mountProps, renderProps, showArrivedInProps } from './properties';
 import { paints, paintsArrived, repaint, repaintArrived, repaintForeign } from './repaint';
 import { bindState, keep, settle, state, update } from './state';
+import { part, readsStore, storeChanged } from './parts';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
 import { provideToolHost } from './tool-host';
@@ -103,8 +104,43 @@ export async function startShell(): Promise<boolean> {
     for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) update('active', all => void (all[place] = null));
   if (!state.tabs.length) state.tabs = [ROOT];
 
-  repaint('title', 'problems', 'commit', 'git', 'agent');
   layout();
-  repaint('explorer', 'properties', 'status', 'editor');
+  /* what a store took, the page's own change as well, draws the parts that read it */
+  storage.onApplied(storeChanged);
+  /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
+  part('explorer', () => {
+    readsStore('Solution', 'Git', 'Levels');
+    renderExplorer();
+  });
+  /* the bars say where the repository is, what the storage does and what runs (T047) */
+  part('title', () => {
+    readsStore('Git', 'Status', 'Solution');
+    renderTitle();
+  });
+  part('status', () => {
+    readsStore('Git', 'Status', 'Solution');
+    renderStatus();
+  });
+  /* the Problems name what is wrong in the hierarchy and its documents, the Commit tool window the changed files (T048) */
+  part('problems', () => {
+    readsStore('Solution', 'Content', 'Git');
+    renderProblems();
+  });
+  part('commit', () => {
+    readsStore('Git');
+    renderCommit();
+  });
+  /* the Git tool window shows the log and the branches, the Agent tool window its conversations (T049) */
+  part('git', () => {
+    readsStore('Git');
+    renderGit();
+    noticeGit();
+  });
+  if (agent)
+    part('agent', () => {
+      readsStore('Agent', 'Solution');
+      renderAgent();
+    });
+  repaint('properties', 'editor');
   return true;
 }

@@ -120,7 +120,21 @@ export function update<K extends keyof State>(member: K, change: (copy: State[K]
   const now = state[member] as unknown;
   const copy = (now instanceof Set ? new Set(now) : Array.isArray(now) ? [...now] : { ...(now as object) }) as State[K];
   change(copy);
-  state[member] = copy;
+  /* a change that changed nothing is none: what read the member is not drawn again */
+  if (!same(now, copy)) state[member] = copy;
+}
+/* whether two lists, sets or records hold the same, member by member */
+function same(one: unknown, other: unknown): boolean {
+  if (one instanceof Set && other instanceof Set)
+    return one.size === other.size && [...one].every(member => other.has(member));
+  if (Array.isArray(one) && Array.isArray(other))
+    return one.length === other.length && one.every((member, at) => member === other[at]);
+  if (!one || !other || typeof one !== 'object' || typeof other !== 'object') return one === other;
+  const keys = Object.keys(one);
+  return (
+    keys.length === Object.keys(other).length &&
+    keys.every(key => (one as Record<string, unknown>)[key] === (other as Record<string, unknown>)[key])
+  );
 }
 /* several changes of one action, after which what follows from them runs once */
 export const changes = <T>(change: () => T): T => batch(change);

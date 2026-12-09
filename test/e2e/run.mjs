@@ -396,10 +396,12 @@ await test('browser storage: another tab shows a change without a reload, and ke
     (await one.locator('#tree .row.sel .nm').textContent()) === 'Customer feed',
     'one tab took over the selection of the other',
   );
-  assert(
-    (await two.locator('#tree .row.sel .nm').textContent()) === 'Weather enrichment',
-    'the other tab lost its own selection',
-  );
+  /* the tab that took the delete back selects what came back once its Undo was answered, which the first tab may hear
+     of before */
+  await two
+    .locator('#tree .row.sel .nm', { hasText: 'Weather enrichment' })
+    .waitFor()
+    .catch(() => assert(false, 'the other tab lost its own selection'));
 });
 
 await test('explorer: an item is moved to another level with Move, F6 and a drag, another tab shows it where it is now, and Undo takes it back', async (context, errors) => {

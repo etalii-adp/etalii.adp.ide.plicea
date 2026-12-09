@@ -192,6 +192,10 @@ export class Storage {
   onForeign(listener: () => void): () => void {
     return this.link.onForeign(listener);
   }
+  /* told of each change a store took, the page's own as well, by the store's name */
+  onApplied(listener: (store: string) => void): () => void {
+    return this.link.onApplied(listener);
+  }
 }
 
 /* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a

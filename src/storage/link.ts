@@ -30,6 +30,8 @@ export class Link {
   private readonly own = new Set<string>();
   private readonly stores = new Map<string, (event: Event) => void>();
   private readonly foreign = new Listeners();
+  /* told of each store whose change was taken, the page's own as well, by the store's name */
+  private readonly applied = new Listeners<[string]>();
   private readonly waits = new Listeners<[waiting: boolean]>();
   private readonly resyncs = new Set<() => Promise<void>>();
   private readonly quiet = new Set<string>();
@@ -114,6 +116,7 @@ export class Link {
     const taken = (snapshot: Snapshot, told: boolean): void => {
       revision = snapshot.revision;
       take(snapshot, told);
+      this.applied.tell(store);
     };
     this.listen(
       store,
@@ -143,6 +146,10 @@ export class Link {
   /* told once after changes this page did not cause: another window, another user, or a connection that was away */
   onForeign(listener: () => void): () => void {
     return this.foreign.add(listener);
+  }
+  /* told of each change a store took, by the store's name: what a part of the page read of that store changed */
+  onApplied(listener: (store: string) => void): () => void {
+    return this.applied.add(listener);
   }
   /* tells the page of a change it did not ask for and has to draw */
   tell(): void {
@@ -179,6 +186,7 @@ export class Link {
     const apply = this.stores.get(event.store + '/' + event.projectId);
     if (!apply) return;
     apply(event);
+    this.applied.tell(event.store);
     if (this.own.has(event.cause) || this.quiet.has(event.store)) return;
     /* the page is told once the stores have read what the change made them read */
     if (!this.work.size) this.tell();
