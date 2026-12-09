@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import { BRIEF, BRIEF_KIND } from '../../backends/common/catalogue/kinds';
+import { BRIEF, briefKind } from '../../backends/common/catalogue/kinds';
 import type { Call } from '../../common/core';
 import { Agent } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/storage/v1/workbench_pb';
@@ -102,7 +102,7 @@ async function firstWindowOf(opened: Opened, onLevel: boolean, named?: NamedWind
   /* a project the New Project wizard made opens with its brief beside it, which says what the wizard was told */
   const brief =
     shown === disk.root
-      ? children.find(child => child.found.name === BRIEF && disk.kind(child)?.name === BRIEF_KIND)
+      ? children.find(child => child.found.name === BRIEF && disk.kind(child)?.name === briefKind())
       : undefined;
   return create(WorkbenchSnapshotSchema, {
     /* the root is what is selected, so a click on the level that shows selects it rather than closing it */

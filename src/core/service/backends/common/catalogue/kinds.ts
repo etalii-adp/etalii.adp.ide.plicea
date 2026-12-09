@@ -2,14 +2,15 @@
    tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a
    choice from. Each kind is what a tool says of itself, in the kind.ts of its folder under src/tools/adp. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { userTools } from '../../../../../tools/set';
+import { once, userTools } from '../../../../../tools/set';
 import type { ToolKind } from '../../../../../tools/kind';
 import type { KindSchema } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 
 type KindInit = MessageInitShape<typeof KindSchema>;
 
-/* what each tool says of itself, read as any tool may say it */
-const TOOLS: readonly ToolKind[] = userTools().kinds;
+/* what each tool says of itself, read as any tool may say it: read when it is asked for, never while the module loads
+   (modularity analysis F5) */
+const TOOLS = (): readonly ToolKind[] => userTools().kinds;
 
 /* The version every kind has now. A kind gets one of its own the day what is kept of its items changes. */
 const VERSION = '0.0.1';
@@ -51,43 +52,68 @@ export const kindOf = ({
   adopts: !!adopts,
 });
 
-export const KINDS: KindInit[] = TOOLS.map(kindOf);
+export const kinds = once((): KindInit[] => TOOLS().map(kindOf));
 
 /* what each tool is called: a diagram, a designer or an editor, as the kinds that open in it say */
-export const WORDS: Record<string, string> = Object.fromEntries(
-  TOOLS.filter(tool => tool.tool && tool.word).map(tool => [tool.tool, tool.word]),
+export const words = once((): Record<string, string> =>
+  Object.fromEntries(
+    TOOLS()
+      .filter(tool => tool.tool && tool.word)
+      .map(tool => [tool.tool, tool.word]),
+  ),
 );
 
 /* the lists a tool offers a choice from, as the tools have them, and what every canvas offers */
-export const OPTIONS: Record<string, string[]> = {
+export const options = once((): Record<string, string[]> => ({
   ...Object.fromEntries(
-    TOOLS.flatMap(tool => Object.entries(tool.options ?? {}).map(([name, list]) => [name, [...list]])),
+    TOOLS().flatMap(tool => Object.entries(tool.options ?? {}).map(([name, list]) => [name, [...list]])),
   ),
   /* the colours a note on a canvas can have; a new note gets the first */
   'note-colours': ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'],
-};
+}));
 
 /* what a level takes when it does not say: the kinds that say they are taken everywhere */
-export const DEFAULT_ACCEPTS = TOOLS.filter(tool => tool.everywhere).map(tool => tool.name);
+export const defaultAccepts = once((): string[] =>
+  TOOLS()
+    .filter(tool => tool.everywhere)
+    .map(tool => tool.name),
+);
 
 /* the kinds a real workspace shows from the text of their file, read-only, until their tool reads and writes real
    files: each says so itself */
-export const SHOWN_FROM_TEXT: ReadonlySet<string> = new Set(
-  TOOLS.filter(tool => tool.shownFromText).map(tool => tool.name),
+export const shownFromText = once(
+  (): ReadonlySet<string> =>
+    new Set(
+      TOOLS()
+        .filter(tool => tool.shownFromText)
+        .map(tool => tool.name),
+    ),
 );
 
 /* the kinds a new item of which takes what its level takes */
-export const INHERITS: ReadonlySet<string> = new Set(TOOLS.filter(tool => tool.inherits).map(tool => tool.name));
+export const inherits = once(
+  (): ReadonlySet<string> =>
+    new Set(
+      TOOLS()
+        .filter(tool => tool.inherits)
+        .map(tool => tool.name),
+    ),
+);
 
 /* the kinds a run of which waits for its turn: what Run All Tests runs */
-export const QUEUED_RUNS: ReadonlySet<string> = new Set(
-  TOOLS.filter(tool => tool.run === 'queued').map(tool => tool.name),
+export const queuedRuns = once(
+  (): ReadonlySet<string> =>
+    new Set(
+      TOOLS()
+        .filter(tool => tool.run === 'queued')
+        .map(tool => tool.name),
+    ),
 );
 
 /* the kind of the document a new project starts with, which says what the New Project wizard was told */
-export const BRIEF_KIND: string = TOOLS.find(tool => tool.brief)?.name ?? '';
+export const briefKind = once((): string => TOOLS().find(tool => tool.brief)?.name ?? '');
 /* and its name */
 export const BRIEF = 'Project brief';
 
 /* whether the document of a kind is the text of its file as it is */
-export const isText = (name: string): boolean => !!TOOLS.find(tool => tool.name === name)?.text;
+export const isText = (name: string): boolean => !!TOOLS().find(tool => tool.name === name)?.text;

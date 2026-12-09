@@ -4,8 +4,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/core/storage';
-import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/core/service/backends/common/catalogue/wizard';
+import {
+  areas as areasOf,
+  questions as questionsOf,
+  recipes as recipesOf,
+  sizes as sizesOf,
+} from '../../src/core/service/backends/common/catalogue/wizard';
 import { exampleServer, opened, refused, soon } from './support';
+
+const AREAS = areasOf();
+const QUESTIONS = questionsOf();
+const RECIPES = recipesOf();
+const SIZES = sizesOf();
 
 /* the program's service on the examples: one of its own for a test */
 type Server = Awaited<ReturnType<typeof exampleServer>>;

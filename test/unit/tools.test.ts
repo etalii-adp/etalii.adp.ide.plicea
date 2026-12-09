@@ -11,8 +11,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { KINDS, OPTIONS, WORDS } from '../../src/core/service/backends/common/catalogue/kinds';
-import { RECIPES, AREAS } from '../../src/core/service/backends/common/catalogue/wizard';
+import {
+  kinds as kindsOf,
+  options as optionsOf,
+  words as wordsOf,
+} from '../../src/core/service/backends/common/catalogue/kinds';
+import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/backends/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
 import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
@@ -25,6 +29,13 @@ import { placedIn } from '../../src/tools/relations';
 import type { Item } from '../../src/core/storage';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
+
+const RECIPES = recipesOf();
+const AREAS = areasOf();
+
+const KINDS = kindsOf();
+const OPTIONS = optionsOf();
+const WORDS = wordsOf();
 
 /* the folder of the set, which has the folders of its tools */
 const BACK = 'src/tools/adp';

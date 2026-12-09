@@ -11,11 +11,17 @@ import { catalogue } from '../../src/core/service/backends/common/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
-import { realCatalogue, SHOWN_FROM_TEXT, SHOWN_WORDS } from '../../src/core/service/workspace/stores/catalogue';
+import {
+  realCatalogue,
+  shownFromText as shownFromTextOf,
+  SHOWN_WORDS,
+} from '../../src/core/service/workspace/stores/catalogue';
 import * as text from '../../src/core/service/workspace/text';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT } from './program';
 import { hierarchy, refused } from './support';
+
+const SHOWN_FROM_TEXT = shownFromTextOf();
 
 const bytesOf = (...parts: (string | number[])[]): Uint8Array =>
   Buffer.concat(parts.map(part => (typeof part === 'string' ? Buffer.from(part, 'utf8') : Buffer.from(part))));

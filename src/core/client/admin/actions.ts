@@ -11,10 +11,15 @@ import { inTurn, refused, storage } from '../common/ide/storage';
 import type { Item } from '../common/ide/types';
 import { DeleteData, DeleteUser, NewPassword, NewUser } from './actions.tsx';
 
-export const USER = 'admin-user';
-export const USERS = 'admin-users';
-export const WORKSPACE = 'admin-workspace';
-export const REPOSITORY = 'admin-repository';
+/* the system tools of the administration portal, as src/tools/system.ts names them */
+import {
+  ADMIN_USER as USER,
+  ADMIN_USERS as USERS,
+  ADMIN_WORKSPACE as WORKSPACE,
+  ADMIN_REPOSITORY as REPOSITORY,
+} from '../../../tools/system';
+
+export { USER, USERS, WORKSPACE, REPOSITORY };
 
 /* Carries out a call of the portal in its turn among the changes of the data folder, shows what came of it, and draws
    the parts with it. The reason shows where it is refused. */

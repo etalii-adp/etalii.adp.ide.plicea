@@ -1,0 +1,86 @@
+{
+  "$comment": "The imports that go up a layer (checks.mjs, LAYERS), each group with its reason. The list only shrinks: a new import that goes up is refused, and one that no longer does must be taken off.",
+  "composition-root": {
+    "reason": "The composition root of the pages (storage/connect.ts) and the storage of the shared view pick and load a backend: that they reach the service is what they are for (F1).",
+    "imports": [
+      "src/core/storage/connect.ts -> src/core/service/backends/names",
+      "src/core/storage/shared-view.ts -> src/core/service/backends/guest/index",
+      "src/core/storage/shared-view.ts -> src/core/service/backends/guest/scope",
+      "src/core/storage/shared-view.ts -> src/core/service/backends/worker/index"
+    ]
+  },
+  "tool-documents": {
+    "reason": "The shapes of the tools' documents that a page and the storage read are gathered from the tools (types only).",
+    "imports": [
+      "src/core/storage/documents.ts -> src/tools/adp/tools-documents"
+    ]
+  },
+  "git-store": {
+    "reason": "The Git store and git's adapters read the program's service (its workspace, history, opened projects, settings and watching): to go when the Git store becomes the git-storage tool and the adapters are handed what they need through the port (F3).",
+    "imports": [
+      "src/core/git/browser/remotes.ts -> src/core/service/example/gen/hosting",
+      "src/core/git/port.ts -> src/core/git/program/run",
+      "src/core/git/program/changelists.ts -> src/core/service/workspace/system",
+      "src/core/git/program/executable.ts -> src/core/service/workspace/system",
+      "src/core/git/program/shelf.ts -> src/core/service/workspace/system",
+      "src/core/git/program/status.ts -> src/core/service/workspace/watch",
+      "src/core/git/stores/branches.ts -> src/core/service/common/core",
+      "src/core/git/stores/branches.ts -> src/core/service/workspace/accounts",
+      "src/core/git/stores/branches.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/branches.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/branches.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/changelists.ts -> src/core/service/common/core",
+      "src/core/git/stores/changelists.ts -> src/core/service/workspace/project",
+      "src/core/git/stores/changelists.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/commit.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/commit.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/conflicts.ts -> src/core/service/common/core",
+      "src/core/git/stores/conflicts.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/conflicts.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/conflicts.ts -> src/core/service/workspace/stores/status",
+      "src/core/git/stores/context.ts -> src/core/service/common/core",
+      "src/core/git/stores/context.ts -> src/core/service/workspace/accounts",
+      "src/core/git/stores/context.ts -> src/core/service/workspace/nodes",
+      "src/core/git/stores/context.ts -> src/core/service/workspace/project",
+      "src/core/git/stores/context.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/context.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/context.ts -> src/core/service/workspace/stores/status",
+      "src/core/git/stores/context.ts -> src/core/service/workspace/where",
+      "src/core/git/stores/file.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/history.ts -> src/core/service/common/core",
+      "src/core/git/stores/history.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/history.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/ignore.ts -> src/core/service/workspace/nodes",
+      "src/core/git/stores/ignore.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/ignore.ts -> src/core/service/workspace/text",
+      "src/core/git/stores/index.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/push.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/read.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/read.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/remotes.ts -> src/core/service/common/core",
+      "src/core/git/stores/remotes.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/remotes.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/shelf.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/shelf.ts -> src/core/service/workspace/stores/shared",
+      "src/core/git/stores/steps-aside.ts -> src/core/service/common/core",
+      "src/core/git/stores/steps-aside.ts -> src/core/service/workspace/accounts",
+      "src/core/git/stores/steps-aside.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/steps-push.ts -> src/core/service/common/core",
+      "src/core/git/stores/steps-push.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/steps-update.ts -> src/core/service/common/core",
+      "src/core/git/stores/steps-update.ts -> src/core/service/workspace/accounts",
+      "src/core/git/stores/steps-update.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/steps.ts -> src/core/service/workspace/stores/opened",
+      "src/core/git/stores/update.ts -> src/core/service/workspace/stores/history",
+      "src/core/git/stores/update.ts -> src/core/service/workspace/stores/shared"
+    ]
+  },
+  "tool-contract": {
+    "reason": "The tool contract borrows the shapes of what the page shows (items, views, problems and the like) from the storage: to go when the contract spells them out and the storage implements them (F7).",
+    "imports": [
+      "src/core/client/common/tool/contract.ts -> src/core/storage/index",
+      "src/core/client/common/tool/contract.ts -> src/core/storage/local",
+      "src/core/client/common/tool/types.ts -> src/core/storage/index"
+    ]
+  }
+}

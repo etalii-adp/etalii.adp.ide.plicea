@@ -9,8 +9,14 @@ export const AREA = 'area';
 export const GROUP = 'group';
 export const FILE = 'file';
 export const LINK = 'link';
-/* the root of a data folder, the one project of the administration portal (spec 101) */
+/* the root of a data folder, the one project of the administration portal (spec 101), and what it is made of: its
+   users, each user, a user's workspace and a repository in it. The administration portal is a fixed structure, so these
+   are system tools too (modularity analysis F4). */
 export const ADMIN_PORTAL = 'admin-portal';
+export const ADMIN_USERS = 'admin-users';
+export const ADMIN_USER = 'admin-user';
+export const ADMIN_WORKSPACE = 'admin-workspace';
+export const ADMIN_REPOSITORY = 'admin-repository';
 
 /* the types of the system kinds, as the files of a project name them without a version */
 export const SOLUTION_TYPE = 'adp/structure-solution';
@@ -19,6 +25,10 @@ export const GROUP_TYPE = 'adp/structure-group';
 export const FILE_TYPE = 'adp/structure-file';
 export const LINK_TYPE = 'adp/structure-link';
 export const ADMIN_PORTAL_TYPE = 'adp/admin-portal';
+export const ADMIN_USERS_TYPE = 'adp/admin-users';
+export const ADMIN_USER_TYPE = 'adp/admin-user';
+export const ADMIN_WORKSPACE_TYPE = 'adp/admin-workspace';
+export const ADMIN_REPOSITORY_TYPE = 'adp/admin-repository';
 
 /* every system kind, by its name, with its type */
 export const SYSTEM: Readonly<Record<string, string>> = {
@@ -28,6 +38,10 @@ export const SYSTEM: Readonly<Record<string, string>> = {
   [FILE]: FILE_TYPE,
   [LINK]: LINK_TYPE,
   [ADMIN_PORTAL]: ADMIN_PORTAL_TYPE,
+  [ADMIN_USERS]: ADMIN_USERS_TYPE,
+  [ADMIN_USER]: ADMIN_USER_TYPE,
+  [ADMIN_WORKSPACE]: ADMIN_WORKSPACE_TYPE,
+  [ADMIN_REPOSITORY]: ADMIN_REPOSITORY_TYPE,
 };
 export const SYSTEM_TYPES: ReadonlySet<string> = new Set(Object.values(SYSTEM));
 
@@ -41,7 +55,8 @@ export interface Holding {
    or without a version: true or false where they do, undefined where they do not and the parent's accepted tools
    decide. A solution is placed in nothing; an area only in a solution; a file in a solution, an area, a group, a file
    or a kind that holds files; a group, and a link, in a solution, an area, a group or a kind that holds groups. The
-   admin portal is a root, placed in nothing. */
+   admin portal is a root, placed in nothing; its users go in it, each user in its users, a workspace in a user and a
+   repository in a workspace. */
 export function systemPlacement(parent: string, child: string, parentKind?: Holding): boolean | undefined {
   const [holder, held] = [toolOf(parent), toolOf(child)];
   const structural = holder === SOLUTION_TYPE || holder === AREA_TYPE || holder === GROUP_TYPE;
@@ -56,6 +71,14 @@ export function systemPlacement(parent: string, child: string, parentKind?: Hold
     case GROUP_TYPE:
     case LINK_TYPE:
       return structural || parentKind?.holdsGroups === true;
+    case ADMIN_USERS_TYPE:
+      return holder === ADMIN_PORTAL_TYPE;
+    case ADMIN_USER_TYPE:
+      return holder === ADMIN_USERS_TYPE;
+    case ADMIN_WORKSPACE_TYPE:
+      return holder === ADMIN_USER_TYPE;
+    case ADMIN_REPOSITORY_TYPE:
+      return holder === ADMIN_WORKSPACE_TYPE;
     default:
       return undefined;
   }

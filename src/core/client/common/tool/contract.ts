@@ -15,7 +15,7 @@
    which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
 import type { Copied } from '../../../storage/local';
-import type { Done, ProjectStorage, Storage } from '../../../storage';
+import type { Added, Done, FileState, FileText, RepositoryInfo, SizeInfo, UserFacts } from '../../../storage';
 import type { Language } from '../../../../tools/client/language';
 import type {
   DeepReadonly,
@@ -44,25 +44,27 @@ import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
 
 /* What a tool reads of the stores of the page, and the one way it carries out a command on them. A tool reaches no
    store itself: it reads the documents of the open project and the lists of the catalogue through these, and asks
-   for a change with act. */
+   for a change with act. Every member is spelled out here rather than borrowed from a store, so that a store that
+   changes is refused where the page hands it to the tools (tool-host.ts), not changed for the tools without a word
+   (modularity analysis F7). */
 export interface HostStores {
   /* the document of an item as its tool reads it: null where it cannot be read, undefined until it arrives */
-  doc: ProjectStorage['content']['doc'];
+  doc<T>(item: Item): DeepReadonly<T> | null | undefined;
   /* what is known of the file of an item's document, and what of it is held here */
-  state: ProjectStorage['content']['state'];
-  held: ProjectStorage['content']['held'];
+  state(item: Item): FileState | undefined;
+  held(item: Item): FileState | undefined;
   /* calls back whenever a document arrives; answers how to stop */
-  onArrive: ProjectStorage['content']['onArrive'];
+  onArrive(listener: () => void): () => void;
   /* the text of a file beside the elements of a level, by the level and the file's path from its folder: undefined
      while it is on its way, and asked for again when the project changed (etalii.adp spec 112) */
-  file: ProjectStorage['content']['file'];
+  file(owner: Item, path: string): FileText | undefined;
   /* saves the text of such a file over the version it was read as, as a person's save of it, one step of Undo, and
      answers the version it is now; refused with conflict where the file changed meanwhile */
   saveFile(owner: Item, path: string, text: string, version: string): Promise<string>;
   /* adds an item of a kind under another, as a command to carry out with act */
-  add: ProjectStorage['solution']['add'];
+  add(parent: Item, kind: string, folder?: string, file?: string): Promise<Added>;
   /* a list the catalogue offers a choice from, by its name */
-  options: Storage['catalogue']['options'];
+  options(name: string): readonly string[];
   /* carries out a command and says what came of it; null where it was refused, which was said */
   act<T extends Done>(command: Promise<T>): Promise<T | null>;
   /* says why something was not done */
@@ -242,15 +244,14 @@ export interface HostClipboard {
 /* what an administrator does to an account; a page without an administrator refuses it */
 /* what the administration portal has and no project has (spec 101): its users, repositories and their sizes, which
    only the portal's own tools read; each is the portal's store's own */
-type Admin = Storage['admin'];
 export interface HostAdministration {
-  readonly users: Admin['users'];
-  loadUsers: Admin['loadUsers'];
-  readonly sizes: Admin['sizes'];
-  loadSizes: Admin['loadSizes'];
-  calculateSize: Admin['calculateSize'];
-  stopSize: Admin['stopSize'];
-  repository: Admin['repository'];
+  readonly users: ReadonlyMap<string, UserFacts>;
+  loadUsers(): Promise<void>;
+  readonly sizes: ReadonlyMap<string, SizeInfo>;
+  loadSizes(): Promise<void>;
+  calculateSize(id: string): Promise<void>;
+  stopSize(id: string): Promise<void>;
+  repository(repositoryId: string): Promise<RepositoryInfo>;
 }
 
 export interface HostAccounts {

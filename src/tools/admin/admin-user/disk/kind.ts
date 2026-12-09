@@ -8,6 +8,7 @@ export const kind = {
   icon: 'user',
   colour: 'green',
   takes: ['admin-workspace'],
+  system: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue of the administration portal */

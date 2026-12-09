@@ -2,10 +2,18 @@
    disk/wizard.ts of the tools in the build, and what they make is whole. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AREAS, QUESTIONS, RECIPES } from '../../src/core/service/backends/common/catalogue/wizard';
+import {
+  areas as areasOf,
+  questions as questionsOf,
+  recipes as recipesOf,
+} from '../../src/core/service/backends/common/catalogue/wizard';
 import { KINDS } from '../../src/tools/adp/tools-kinds';
 import { WIZARD } from '../../src/tools/adp/tools-wizard';
 import { GROUP } from '../../src/tools/system';
+
+const AREAS = areasOf();
+const QUESTIONS = questionsOf();
+const RECIPES = recipesOf();
 
 type Element = { kind?: string; accepts?: string[]; children?: Element[] };
 const kinds = new Set<string>([...KINDS.map(kind => kind.name), GROUP]);
