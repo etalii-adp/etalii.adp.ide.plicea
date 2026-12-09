@@ -2,7 +2,7 @@
    cut from, which tiles a map needs, the box around features and the zoom at which it fits, how far two places are
    apart, and whether a place is inside an area. A place is its longitude and latitude, as GeoJSON has it. */
 import type { DeepReadonly } from '../../../../client/common/tool/kit';
-import type { GeoFeature, Geometry, Position } from '../tools-document';
+import type { GeoFeature, Geometry, Position } from './document';
 
 type Place = Readonly<Position>;
 type Feature = DeepReadonly<GeoFeature>;
@@ -231,3 +231,8 @@ export const propertiesOf = (features: readonly Feature[]): string[] => {
 
 /* what the kinds of geometry are called */
 export const GEOMETRY = { Point: 'Point', LineString: 'Line', Polygon: 'Area' } as const;
+
+/* whether a feature says what is looked for, in any of its properties */
+export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean =>
+  !looked ||
+  [feature.id, ...Object.values(feature.properties)].some(value => String(value).toLowerCase().includes(looked));

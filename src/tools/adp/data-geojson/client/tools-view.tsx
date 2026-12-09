@@ -2,25 +2,12 @@
    the search of them beside the breadcrumbs. A feature that is clicked shows in the Properties, which change it. */
 import type { VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { GeoDocument, GeoFeature } from '../tools-document';
-import {
-  LevelHead,
-  Search,
-  Side,
-  ico,
-  wayOfKey,
-  type DeepReadonly,
-  type Shown,
-} from '../../../../client/common/tool/kit';
-import { GEOMETRY, nameOf, propertiesOf } from './tools-geo';
-import { MapPlane, type MapAt, type MapTogether } from './tools-map';
-import { addDrawn, DRAW_WAYS, erase, isDrawing, reshape } from './tools-draw';
-import type { BaseLayer } from './tools-bases';
-
-/* whether a feature says what is looked for, in any of its properties */
-export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean =>
-  !looked ||
-  [feature.id, ...Object.values(feature.properties)].some(value => String(value).toLowerCase().includes(looked));
+import type { GeoDocument } from '../tools-document';
+import { LevelHead, Search, Side, ico, wayOfKey, type Shown } from '../../../../client/common/tool/kit';
+import { GEOMETRY, nameOf, propertiesOf, says } from '../../_lib/geo/geo';
+import { MapPlane, type MapAt, type MapTogether } from '../../_lib/geo/map';
+import { addDrawn, DRAW_WAYS, erase, isDrawing, reshape } from '../../_lib/geo/draw';
+import type { BaseLayer } from '../../_lib/geo/bases';
 
 /* add is what the button under the table does: it adds a point; showMap shows the data on the map, where a way to draw
    is chosen while its table shows */

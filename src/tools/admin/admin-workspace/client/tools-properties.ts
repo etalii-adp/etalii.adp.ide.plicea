@@ -1,4 +1,4 @@
-import { calculate, detailsOf, sizeOf, sizeWords, stop, when } from '../../admin-repository/client/tools-facts';
+import { calculate, detailsOf, sizeOf, sizeWords, stop, when } from '../../admin-repository/client/public';
 import { type Item, type PropGroup, type PropRow } from '../../../../client/common/tool/kit';
 
 export const sizeGroup = (item: Item): PropGroup => {

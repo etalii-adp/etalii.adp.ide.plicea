@@ -6,11 +6,12 @@ import type { GeoDocument, Position } from '../tools-document';
 import { GeoData } from './tools-view.tsx';
 import { capability, host } from '../../../../client/common/tool/host';
 import { type Item, type MenuEntry, type Shown, toolBy, type Tool } from '../../../../client/common/tool/kit';
-import type { MapTogether } from './tools-map';
-import { featureSheet } from './tools-feature';
-import { boxOf } from './tools-geo';
-import { addDrawn, DRAW_WAYS, erase } from './tools-draw';
-import { BASE_SETTINGS, baseFor, basesMenu } from './tools-bases';
+import type { MapTogether } from '../../_lib/geo/map';
+import { featureSheet } from '../../_lib/geo/feature';
+import { boxOf } from '../../_lib/geo/geo';
+import { addDrawn, DRAW_WAYS, erase } from '../../_lib/geo/draw';
+import { BASE_SETTINGS } from '../../_lib/geo/bases';
+import { baseFor, basesMenu } from './tools-bases';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button
    under the table adds. A collection that has nothing gets it where longitude and latitude are 0. */

@@ -4,8 +4,8 @@
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../tools-document';
-import { Leads, Search, Side, ico, type DeepReadonly, type Shown } from '../../../../client/common/tool/kit';
-import { colourOf } from './tools-graph.tsx';
+import { free, Leads, Search, Side, ico, type DeepReadonly, type Shown } from '../../../../client/common/tool/kit';
+import { colourOf } from '../../_lib/graph-query/plane.tsx';
 
 type Doc = DeepReadonly<KnowledgeGraphDocument>;
 type Tab = 'nodes' | 'relations' | 'types';
@@ -17,12 +17,6 @@ const TABS: readonly (readonly [Tab, string])[] = [
 /* the colours the types of a graph get by turns */
 export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
 
-/* a name nothing of a list has yet: the name itself, or with a number after it */
-export const free = (name: string, taken: readonly string[]): string => {
-  let made = name;
-  for (let i = 2; taken.includes(made); i++) made = `${name} ${i}`;
-  return made;
-};
 /* Adds a node of a type to a graph and says what it is called as an element. A graph without types gets one first. */
 export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
   if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });

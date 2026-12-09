@@ -1,7 +1,7 @@
 /* Designer: the users of a data folder as a table, with what the file of each and the program say of it (spec 101,
    FR-021). A row that is clicked is selected, so the Properties show the user; clicked twice, the user opens. */
 import { h } from 'preact';
-import { factsOf, factsRead } from '../../admin-user/client/tools-facts';
+import { factsOf, factsRead } from '../../admin-user/client/public';
 import { Users, type UserRow } from './tools-view.tsx';
 import { host } from '../../../../client/common/tool/host';
 import { draw, type Tool } from '../../../../client/common/tool/kit';

@@ -4,8 +4,8 @@
    pointer went whatever the latitude. Nothing here draws. */
 import type { ToolboxGroup } from '../../../../client/common/tool/kit';
 import { SELECT } from '../../../../client/common/tool/kit';
-import type { GeoDocument, GeoFeature, Geometry, Position } from '../tools-document';
-import { toPlace, toPlane } from './tools-geo';
+import type { GeoDocument, GeoFeature, Geometry, Position } from './document';
+import { toPlace, toPlane } from './geo';
 
 /* the ways to draw: a point is one click, a line and an area a click for every place, and Delete takes away what is
    clicked */

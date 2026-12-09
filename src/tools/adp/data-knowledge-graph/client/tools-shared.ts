@@ -1,7 +1,7 @@
 /* What the tools of a knowledge graph share in how they read it: the sheet of a node, the graph a view or a query is
    in, and what a query finds in it, for the knowledge graph and for the tools made of it (its views and queries). How
-   a part of a graph is drawn is in tools-graph.tsx, the language it is asked in in tools-query.ts, and where its
-   nodes stand in tools-layout.ts. */
+   a part of a graph is drawn, the language it is asked in and where its nodes stand are the library graph-query's
+   (_lib/graph-query/plane.tsx, query.ts, layout.ts). */
 import { h, type VNode } from 'preact';
 import { host } from '../../../../client/common/tool/host';
 import {
@@ -17,7 +17,7 @@ import {
 } from '../../../../client/common/tool/kit';
 import type { GraphValue, KnowledgeGraphDocument } from '../tools-document';
 import { kind } from '../disk/tools-kind';
-import { ask, loaded, ready, type Found } from './tools-query';
+import { ask, loaded, ready, type Found } from '../../_lib/graph-query/query';
 
 type Graph = DeepReadonly<KnowledgeGraphDocument>;
 type Doc = Graph;

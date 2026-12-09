@@ -3,7 +3,6 @@
    shows and hides them, and the Properties change, order and remove the one that is marked. A feature that is clicked
    shows in the Properties as its data has it; the data itself is where it is changed. */
 import { h, type VNode } from 'preact';
-import { free } from '../../data-knowledge-graph/client/tools-view.tsx';
 import { newLayerId, type MapDocument, type MapLayer } from '../tools-document';
 import { COLOURS, MapView } from './tools-view.tsx';
 import { capability, host } from '../../../../client/common/tool/host';
@@ -12,6 +11,7 @@ import {
   type Item,
   type MenuEntry,
   choice,
+  free,
   removes,
   typed,
   type KeptView,
@@ -22,11 +22,11 @@ import {
   type Tool,
 } from '../../../../client/common/tool/kit';
 /* what a map reads of its layers, and the sheet of a feature, which is the data's */
-import { featureSheet } from '../../data-geojson/client/tools-feature';
-import type { MapAt, MapEdit, MapTogether } from '../../data-geojson/client/tools-map';
-import { addDrawn, DRAW_WAYS, emptyCollection, erase, reshape } from '../../data-geojson/client/tools-draw';
-import type { GeoDocument } from '../../data-geojson/tools-document';
-import { baseFor, basesMenu } from '../../data-geojson/client/tools-bases';
+import { featureSheet } from '../../_lib/geo/feature';
+import type { MapAt, MapEdit, MapTogether } from '../../_lib/geo/map';
+import { addDrawn, DRAW_WAYS, emptyCollection, erase, reshape } from '../../_lib/geo/draw';
+import type { GeoDocument } from '../../_lib/geo/document';
+import { baseFor, basesMenu } from '../../data-geojson/client/public';
 import type { ReadLayer } from './tools-layers';
 import { geoItems, readLayers } from './tools-layers';
 

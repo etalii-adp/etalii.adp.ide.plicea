@@ -104,5 +104,6 @@ export { Widths } from './shared/widths.tsx';
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
 export { $, $$, $maybe, draw, escapeHtml } from '../dom';
 export { follow, still, take } from '../drag';
+export { free } from './shared/free';
 export { slug } from '../../../storage/rules';
 export { newShortGuid } from '../../../storage/ids';

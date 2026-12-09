@@ -10,10 +10,10 @@
    Its grammar is written for Lark and read by @etalii/lark, as LALR(1). The parser is loaded when a tool first needs
    it, so a page that shows no graph does not carry it. */
 import type { Tree } from '@etalii/lark';
-import type { GraphEdge, GraphNode, GraphValue } from '../tools-document';
-import { QueryError, reader, trees, word, isTree } from './tools-lark';
+import type { GraphEdge, GraphNode, GraphValue } from './graph';
+import { QueryError, reader, trees, word, isTree } from './lark';
 
-export { QueryError } from './tools-lark';
+export { QueryError } from './lark';
 
 export const GRAMMAR = String.raw`
 start: match where? returns? order? limit?

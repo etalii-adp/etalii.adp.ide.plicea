@@ -1,11 +1,11 @@
 /* What a map reads of its layers: the GeoJSON data of the project, and each layer as it is drawn, with the features
-   its data has and the ones its filter keeps. How a map is drawn is in the data's tools-map.tsx, the earth in its
-   tools-geo.ts, and the language of a filter in tools-filter.ts. */
+   its data has and the ones its filter keeps. How a map is drawn is in the library geo's map.tsx, the earth in its
+   geo.ts (_lib/geo/), and the language of a filter in tools-filter.ts. */
 import { host } from '../../../../client/common/tool/host';
 import type { DeepReadonly, Item } from '../../../../client/common/tool/kit';
-import type { GeoDocument, GeoFeature } from '../../data-geojson/tools-document';
-import { nameOf } from '../../data-geojson/client/tools-geo';
-import { kind as geodata } from '../../data-geojson/disk/tools-kind';
+import type { GeoDocument, GeoFeature } from '../../_lib/geo/document';
+import { nameOf } from '../../_lib/geo/geo';
+import { kind as geodata } from '../../data-geojson/public';
 import type { MapDocument, MapLayer } from '../tools-document';
 import { keep, loaded, ready } from './tools-filter';
 

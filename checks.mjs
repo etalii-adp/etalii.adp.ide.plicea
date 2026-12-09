@@ -5,6 +5,7 @@
    or a copy of one, a tool that reaches into the page past its interface, and a declaration of a tool that the
    storage reads and that imports something of a page, the relay to GitHub that imports anything of Plicea's, and the
    worker of a clone that imports something of the IDE's window. */
+import { existsSync, readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
@@ -302,6 +303,28 @@ const typesOnly = (text, at) => {
 /* a tool's own tests (src/tools/<set>/<tool>/tests/) use the shared tests' helpers through test/support/ alone
    (etalii.adp spec 110, FR-030, contracts/checks.md "Tests"), so that a shared test can change without a tool's */
 const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
+/* A tool's public face (etalii.adp spec 110, FR-027, contracts/checks.md "Public face"): another tool imports of it only
+   its public.ts, what both sides may use, and its client/public.ts and service/public.ts, what only a page or only the
+   service may use, so that what a tool keeps to itself can change without another tool's changing. What several tools
+   share is a library of their set (src/tools/<set>/_lib/<name>/): no tool's, imported only within its set, by a tool
+   that names it in its needs (disk/tools-kind.ts), and importing no tool itself. */
+const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
+const toolOf = file => {
+  const m = TOOL_OF.exec(file);
+  return m && m[2] !== 'client' && m[2] !== 'service'
+    ? { set: m[1], folder: m[2], lib: m[2].startsWith('_lib') }
+    : undefined;
+};
+const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
+const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
+/* the tools and libraries a tool names in its needs, as its disk/tools-kind.ts says */
+const needsOf = (set, folder) => {
+  const kind = `src/tools/${set}/${folder}/disk/tools-kind.ts`;
+  const list = existsSync(kind)
+    ? (readFileSync(kind, 'utf8').match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '')
+    : '';
+  return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]);
+};
 /* what a tool may import of src/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
@@ -338,6 +361,27 @@ export function findingsIn(file, source, names) {
     if (TOOL_TEST.test(file) && reached.startsWith('test/') && !reached.startsWith('test/support/'))
       found.push(
         `${file}:${lineOf(text, m.index)}: a test of a tool imports ${named}; a tool's tests use the shared tests' helpers through test/support/ alone`,
+      );
+    const from = toolOf(file);
+    const to = toolOf(reached);
+    if (from && to && !to.lib && (from.set !== to.set || from.folder !== to.folder) && !PUBLIC_FACE.test(reached))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: imports ${named}, a file another tool keeps to itself; a tool uses another through its public.ts (or client/public.ts, service/public.ts), and what several share is a library of their set (_lib/)`,
+      );
+    const library = LIBRARY.exec(reached);
+    if (library && named.startsWith('.') && !(LIBRARY.exec(file)?.[0] === library[0])) {
+      if (!file.startsWith(`src/tools/${library[1]}/`))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: imports ${named}, a library of the tool set ${library[1]}; a library is used within its set alone`,
+        );
+      else if (from && !from.lib && !needsOf(from.set, from.folder).includes(library[2]))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the needs of its disk/tools-kind.ts`,
+        );
+    }
+    if (from?.lib && to && !to.lib)
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a library imports ${named}, a tool's; a library is what tools share, and imports none of them`,
       );
     if (CONTRACT.test(file) && reached.startsWith('src/client/common/ide/'))
       found.push(

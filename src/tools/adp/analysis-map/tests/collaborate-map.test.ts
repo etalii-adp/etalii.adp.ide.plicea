@@ -11,15 +11,9 @@ import { GuestCollaboration } from '../../../../storage/collaborate/guest';
 import { linkOf } from '../../../../storage/collaborate/link';
 import { applied, changeOf, Steps } from '../../../../storage/collaborate/patch';
 import { Room, settle } from '../../../../../test/support/for-tools';
-import type { GeoDocument } from '../../data-geojson/tools-document';
-import { addDrawn } from '../../data-geojson/client/tools-draw';
-import {
-  GEO_LINES,
-  geoDocOf,
-  geoNeedIds,
-  geoOfLine,
-  geoSharedOf,
-} from '../../data-geojson/service/collaborate/tools-objects';
+import type { GeoDocument } from '../../_lib/geo/document';
+import { addDrawn } from '../../_lib/geo/draw';
+import { GEO_LINES, geoDocOf, geoNeedIds, geoOfLine, geoSharedOf } from '../../data-geojson/service/public';
 import type { MapDocument } from '../tools-document';
 import {
   MAP_LINES,

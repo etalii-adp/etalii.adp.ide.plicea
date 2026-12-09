@@ -340,7 +340,7 @@ test('a tool reaches the page through the contract alone: host, kit and contract
     '../../../../client/common/tool/contract',
     '../../../kind',
     './tools-view.tsx',
-    '../../data-schema/tools-document',
+    '../../data-ontology/public',
     'preact',
   ])
     assert.equal(find(view, `import { a } from '${open}';`).length, 0, open);
@@ -634,7 +634,7 @@ test('the window state is kept by the one effect of state.ts: keep is imported n
   assert.equal(find('src/client/common/ide/tools/code.ts', "import { keep } from '../state';").length, 1);
   assert.equal(find('src/client/common/ide/state.ts', 'keep();').length, 0);
   /* a function of a tool that is called keep is its own */
-  assert.equal(find('src/tools/adp/data-geojson/client/tools-geo.ts', 'const keep = () => 1;\nkeep();').length, 0);
+  assert.equal(find('src/tools/adp/_lib/geo/geo.ts', 'const keep = () => 1;\nkeep();').length, 0);
 });
 
 test('a part changes no state while it draws', () => {
@@ -672,4 +672,48 @@ test("a tool's tests use the shared tests' helpers through test/support/ alone",
   );
   assert.ok(!find(file, "import { adp } from '../../../../../test/support/for-tools';").some(f => refused.test(f)));
   assert.ok(!find('test/unit/disk.test.ts', "import { adp } from './on-disk';").some(f => refused.test(f)));
+});
+
+test('a tool uses another through its public face, and what several share is a library of their set', () => {
+  const view = 'src/tools/adp/data-graph-view/client/tools-view.ts';
+  const kept = /a file another tool keeps to itself/;
+  /* the guard of the task: a view of a knowledge graph imports what the knowledge graph keeps to itself */
+  assert.ok(
+    find(view, "const a = 1;\nimport * as graph from '../../data-knowledge-graph/client/tools-shared';").some(
+      f => f.startsWith(`${view}:2:`) && kept.test(f),
+    ),
+  );
+  assert.ok(find(view, "import { ask } from '../../data-knowledge-graph/client/tools-query';").some(f => kept.test(f)));
+  /* its public faces, its own files and a library it names in its needs are open to it */
+  for (const named of [
+    '../../data-knowledge-graph/client/public',
+    '../../data-geojson/public',
+    '../../data-geojson/service/public.ts',
+    './tools-view.tsx',
+    '../tools-document',
+    '../../_lib/graph-query/query',
+  ])
+    assert.deepEqual(
+      find(view, `import { a } from '${named}';`).filter(f => /another tool|library/.test(f)),
+      [],
+      named,
+    );
+  /* a library it does not name in its needs is not */
+  assert.ok(find(view, "import { a } from '../../_lib/geo/geo';").some(f => /does not name in the needs/.test(f)));
+  /* a library is its set's alone, and imports no tool */
+  assert.ok(
+    find(
+      'src/tools/github/github-spec-kit/client/tools-view.ts',
+      "import { a } from '../../../adp/_lib/geo/geo';",
+    ).some(f => /a library of the tool set adp; a library is used within its set alone/.test(f)),
+  );
+  assert.ok(
+    find('src/tools/adp/_lib/geo/map.tsx', "import { a } from '../../data-geojson/client/tools-bases';").some(f =>
+      /a library imports .*, a tool's/.test(f),
+    ),
+  );
+  assert.deepEqual(
+    find('src/tools/adp/_lib/geo/map.tsx', "import { a } from './bases';").filter(f => /library|another tool/.test(f)),
+    [],
+  );
 });

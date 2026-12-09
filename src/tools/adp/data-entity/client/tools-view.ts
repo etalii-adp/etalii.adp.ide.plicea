@@ -4,7 +4,7 @@ import { h } from 'preact';
 import { Entity } from './tools-view.tsx';
 import { capability, host } from '../../../../client/common/tool/host';
 import { $$, draw, type Item, type Tool } from '../../../../client/common/tool/kit';
-import type { OntologyDocument } from '../../data-ontology/tools-document';
+import type { OntologyDocument } from '../../data-ontology/public';
 /* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
 const needs = { toolbox: capability('toolbox') } as const;
 

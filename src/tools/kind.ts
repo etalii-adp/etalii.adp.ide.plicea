@@ -164,7 +164,8 @@ export interface ToolShared {
   readonly at: number;
   /* where it stands among the tools a team thinks with, where the New Project wizard offers it */
   readonly offered?: number;
-  /* the tools of its set it is made of: it is taken away with them */
+  /* the tools of its set it is made of, and the libraries of its set it uses (src/tools/<set>/_lib/<name>/): it is
+     taken away with the tools, and a library goes with the last tool that names it */
   readonly needs?: readonly string[];
   /* what a new item of it starts with */
   readonly starter?: (name: string) => unknown;

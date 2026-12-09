@@ -6,7 +6,7 @@ import { GraphView } from './tools-view.tsx';
 import { host } from '../../../../client/common/tool/host';
 import { type Shown, toolBy, type Tool } from '../../../../client/common/tool/kit';
 /* what the tools of a knowledge graph share, from the graph's folder, which this tool is made of */
-import * as graph from '../../data-knowledge-graph/client/tools-shared';
+import { graph } from '../../data-knowledge-graph/client/public';
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<GraphViewDocument>({

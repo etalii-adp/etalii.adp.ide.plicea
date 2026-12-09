@@ -9,7 +9,8 @@
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
 
    A tool may be made of another tool: it says so in its tools-kind.ts (export const needs = ['<folder>', ...]), and
-   is taken away with the tool it needs.
+   is taken away with the tool it needs. A library of a set (src/tools/<set>/_lib/<name>/) is named in the same needs
+   by the tools that use it, and goes with the last of them.
 
    Every tool can be taken away (etalii.adp spec 110, SC-001): there is no list of tools that cannot. The
    system tools (src/tools/system.ts) cannot be taken away and are not tried. */
@@ -63,7 +64,7 @@ const setOf = new Map(
   SETS.flatMap(set =>
     existsSync(set)
       ? readdirSync(set, { withFileTypes: true })
-          .filter(one => one.isDirectory() && !SIDES.has(one.name))
+          .filter(one => one.isDirectory() && !SIDES.has(one.name) && !one.name.startsWith('_'))
           .map(one => [one.name, set])
       : [],
   ),
@@ -95,6 +96,24 @@ function withDependents(folder) {
   return [...gone];
 }
 
+/* The libraries of a set (src/tools/<set>/_lib/<name>/) that go with the tools that are taken away: each that the
+   needs of some tool name, and of no tool that stays (etalii.adp spec 110, FR-027) */
+const libraries = SETS.flatMap(set =>
+  existsSync(join(set, '_lib'))
+    ? readdirSync(join(set, '_lib'), { withFileTypes: true })
+        .filter(one => one.isDirectory())
+        .map(one => ({ name: one.name, path: join(set, '_lib', one.name) }))
+    : [],
+);
+function librariesGone(gone) {
+  return libraries
+    .filter(library => {
+      const users = [...needs].filter(([, list]) => list.includes(library.name)).map(([one]) => one);
+      return users.length > 0 && users.every(one => gone.includes(one));
+    })
+    .map(library => library.path);
+}
+
 async function without(folder) {
   const gone = withDependents(folder);
   const copy = mkdtempSync(join(tmpdir(), `plicea-without-${folder}-`));
@@ -102,6 +121,7 @@ async function without(folder) {
     for (const one of COPIED) cpSync(join(ROOT, one), join(copy, one), { recursive: true });
     symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
     for (const one of gone) rmSync(join(copy, setOf.get(one), one), { recursive: true, force: true });
+    for (const library of librariesGone(gone)) rmSync(join(copy, library), { recursive: true, force: true });
     await writeGatherers({ root: copy });
     const failed = [];
     for (const check of CHECKS) {

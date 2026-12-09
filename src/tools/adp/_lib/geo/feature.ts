@@ -8,8 +8,8 @@ import {
   type PropSheet,
   type Sheets,
 } from '../../../../client/common/tool/kit';
-import type { GeoDocument, GeoFeature, GeoValue } from '../tools-document';
-import { GEOMETRY, nameOf, placesOf, propertiesOf } from './tools-geo';
+import type { GeoDocument, GeoFeature, GeoValue } from './document';
+import { GEOMETRY, nameOf, placesOf, propertiesOf } from './geo';
 
 /* what was typed for a property: a number or yes and no where it reads as one, and nothing for nothing */
 const valueOf = (text: string): GeoValue | undefined => {

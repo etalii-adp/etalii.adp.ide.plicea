@@ -1,6 +1,6 @@
 /* What the tool says of itself to the pages (src/tools/client/statement.ts, ToolClient): gathered by tools.mjs. */
 import type { ToolClient } from '../../../client/statement';
-import { repositoryProperties } from '../../admin-workspace/client/tools-properties';
+import { repositoryProperties } from '../../admin-workspace/client/public';
 import { calculate } from './tools-facts';
 import { shows, view } from './tools-view';
 

@@ -2,17 +2,7 @@
    distances and areas, the language a layer is filtered in, and the GeoJSON data and the map views of the example. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  boxOf,
-  fit,
-  inside,
-  kmBetween,
-  standInsFor,
-  tilesFor,
-  TILE,
-  toPlace,
-  toPlane,
-} from '../../data-geojson/client/tools-geo';
+import { boxOf, fit, inside, kmBetween, standInsFor, tilesFor, TILE, toPlace, toPlane } from '../../_lib/geo/geo';
 import { keep, loaded, parse } from '../client/tools-filter';
 import type { GeoFeature, Position } from '../../../../storage';
 import { documentsOf, exampleProject } from '../../../../../test/support/for-tools';

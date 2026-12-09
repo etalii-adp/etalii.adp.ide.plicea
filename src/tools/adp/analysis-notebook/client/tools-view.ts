@@ -1,4 +1,4 @@
-import { language } from '../../analysis-query/client/tools-language';
+import { language } from '../../analysis-query/client/public';
 import { host } from '../../../../client/common/tool/host';
 import { toolBy, type Tool } from '../../../../client/common/tool/kit';
 
