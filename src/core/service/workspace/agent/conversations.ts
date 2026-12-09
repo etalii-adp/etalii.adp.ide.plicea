@@ -58,6 +58,10 @@ export interface Answerer {
   seed?(project: Opened): Promise<Conversation[]>;
   /* told that a conversation is gone, so that what it held for it is let go */
   forget?(conversationId: string): void;
+  /* whether a question it was still answering when its part stopped is answered when the part starts again: true for
+     an agent that only reads, as the example agent does, which a page's storage that starts again would otherwise leave
+     with a question nobody answers; an agent that may change things is not asked twice without the person */
+  resumes?: boolean;
 }
 
 /* a text cut at a word, with a mark that there was more */
@@ -113,9 +117,14 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
             const conversations = (JSON.parse(kept) as JsonValue[]).map(one =>
               fromJson(ConversationSchema, one, { ignoreUnknownFields: true }),
             );
-            /* a conversation that was answering when the program stopped is answered by nobody now */
-            for (const conversation of conversations) conversation.about!.answering = false;
-            return { revision: 1, conversations };
+            const told: Talk = { revision: 1, conversations };
+            /* a conversation that was answering when the program stopped is answered by nobody now, unless the agent
+               answers it again */
+            for (const conversation of conversations)
+              if (conversation.about!.answering)
+                if (answerer.resumes) setTimeout(() => void answerAgain(project, told, conversation));
+                else conversation.about!.answering = false;
+            return told;
           } catch {
             /* what nobody could have kept: the conversations a project starts with */
           }
@@ -201,6 +210,15 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       growing.itemIds = said.itemIds;
       conversation.about!.last = cut(text, LAST);
     } else say(conversation, Author.AGENT, text, said.itemIds, said.steps);
+    conversation.about!.answering = false;
+    tell(project, talk, AGENT, conversation);
+  };
+
+  /* the question a conversation was left answering, answered again: by nobody where the agent refuses now */
+  const answerAgain = async (project: Opened, talk: Talk, conversation: Conversation): Promise<void> => {
+    const asked = [...conversation.messages].reverse().find(message => message.author === Author.USER);
+    const answering = await answerer.prepare(project, AGENT).catch(() => undefined);
+    if (asked && answering) return answer(project, talk, conversation, answering, asked.text, asked.itemIds[0] ?? '');
     conversation.about!.answering = false;
     tell(project, talk, AGENT, conversation);
   };

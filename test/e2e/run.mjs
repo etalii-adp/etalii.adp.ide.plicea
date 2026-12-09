@@ -843,8 +843,10 @@ await test('agent: conversations that are over open, a question is answered from
     /^6 items have changes that are not committed/.test(await answers(page).nth(1).locator('.ag-text').innerText()),
     'a follow-up is not answered',
   );
-  /* the conversation, and that the window shows it, are kept */
-  await page.waitForTimeout(500);
+  /* the conversation, and that the window shows it, are kept: the window's state is written a moment after its last
+     change (KEEP_MS in src/core/storage/stores/workbench.ts), and the page reloads once that write was answered */
+  await page.waitForTimeout(400);
+  await quiet(page);
   await page.reload();
   await ready(page);
   await answered(page, 2);
