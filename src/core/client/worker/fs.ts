@@ -106,9 +106,13 @@ export interface BrowserFs {
 
 /** Told when the file system starts to be worked on, and when it has been left alone for a moment. */
 export type Working = (now: boolean) => void;
-/* how long nothing is asked of the files before they count as left alone: longer than a change takes to be told
-   (workspace/watch.ts settles in 100 ms) */
+/* how long nothing is asked of the files before they count as left alone: after a change, longer than a change takes to
+   be told (workspace/watch.ts settles in 100 ms); after reads alone, which tell nothing, a moment, in which what the
+   program does next with what it read asks for files again */
 const RESTS_AFTER = 180;
+const RESTS_AFTER_READS = 30;
+/* the calls that only read: every other call changes the files, or may */
+const READS = new Set(['readFile', 'readdir', 'stat', 'lstat', 'readlink', 'realpath', 'access', 'exists']);
 
 /**
  * The file system named `name` (one IndexedDB database), telling `written` of every change. `db` replaces IndexedDB
@@ -278,20 +282,30 @@ export function browserFs(
   let asked = 0;
   let rests: ReturnType<typeof setTimeout> | undefined;
   let busy = false;
-  const begun = () => {
+  /* whether the files were changed since they were last left alone */
+  let changed = false;
+  const begun = (reads: boolean) => {
     asked++;
+    if (!reads) changed = true;
     clearTimeout(rests);
     if (!busy) working((busy = true));
   };
   const ended = () => {
     asked--;
-    if (!asked) rests = setTimeout(() => working((busy = false)), RESTS_AFTER);
+    if (asked) return;
+    rests = setTimeout(
+      () => {
+        changed = false;
+        working((busy = false));
+      },
+      changed ? RESTS_AFTER : RESTS_AFTER_READS,
+    );
   };
   const counted = Object.fromEntries(
     Object.entries(promises).map(([call, run]) => [
       call,
       (...given: unknown[]) => {
-        begun();
+        begun(READS.has(call));
         return (run as (...all: unknown[]) => Promise<unknown>)(...given).finally(ended);
       },
     ]),
