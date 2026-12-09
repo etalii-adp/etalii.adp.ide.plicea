@@ -6,7 +6,8 @@ export { adp, cloneOfExample, cloneOfExamples, commit, EXAMPLES, moments, tempFo
 export { onProject, until } from '../unit/on-project';
 export { CODE, page, PASSWORD, program, SILENT } from '../unit/program';
 export { documentsOf, exampleProject, exampleServer, opened, refused, soon } from '../unit/support';
-export { Room, settle } from '../unit/collaborate-wires';
+export { Room, settle, type MemoryWire } from '../unit/collaborate-wires';
+export { guestServer } from '../unit/example-server';
 export { fromEtaliiAdp } from '../unit/etalii-adp';
 export { everyPart, examples, KNOWLEDGE, OPENS, read, typeOf } from './examples';
 export { fresh, page as storesPage, until as storesUntil, type Server } from './stores';

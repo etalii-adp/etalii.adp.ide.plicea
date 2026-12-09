@@ -4,14 +4,14 @@
    with the same diagram. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collaborateOf } from '../../../../core/client/common/collaborate/presence';
-import { Hostings, type Page } from '../../../../core/client/common/collaborate/session';
+import { collaborateOf } from '../../../base/collaborate/client/public';
+import { Hostings, type Page } from '../../../base/collaborate/client/public';
 import type { Item } from '../../../../core/client/common/ide/types';
 import { removeVariable } from '../client/operations';
 import type { CausalLoopDocument } from '../document';
 import { form } from '../service/collaborate/collaborate';
 import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsOfLine, loopsSharedOf } from '../service/collaborate/objects';
-import { sharedFormOf } from '../../../../core/storage/collaborate/forms';
+import { sharedFormOf } from '../../../base/collaborate/service/public';
 import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
 import { linkOf } from '../../../../core/storage/collaborate/link';
 import { applied, changeOf, Steps } from '../../../../core/storage/collaborate/patch';
@@ -122,7 +122,7 @@ function guest(room: Room, address: string, name: string) {
   const parts = linkOf(new URL(address).hash);
   assert.ok(!('wrong' in parts));
   const told = { doc: undefined as CausalLoopDocument | undefined, kind: '' };
-  const collaboration = new GuestCollaboration(room.join(), parts.host, {
+  const collaboration = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     drawing: (shared, identity, kind) => {
       told.doc = kind.docOf(shared) as CausalLoopDocument;
       told.kind = identity.kind;

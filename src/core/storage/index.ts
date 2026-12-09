@@ -31,7 +31,7 @@ export { copied, lastLayout, looks, personal, updateLater, visit } from './local
 export type { Copied } from './local';
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, PUSH_ACTION, REJECTED } from './changes';
 export { pictureType } from './pictures';
-export { mergedText } from './collaborate/text';
+export { mergedText } from './merge-text';
 export type * from './documents';
 export type * from './views';
 export type { Icons } from './stores/catalogue';

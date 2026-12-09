@@ -2,12 +2,12 @@
    .speckit.yaml and each file of its project, an object of its own named by its path, so that a task one person ticks
    and another another, in one tasks.md at once, are both kept: a change of a file carries the text it was changed
    from, and the host merges both, as the blocks of a text document are merged. The host's page hands the files
-   (src/core/client/common/collaborate/session.ts, `files`); a guest's page reads them from its document (../../shared.ts).
+   (src/tools/base/collaborate/client/session.ts, `files`); a guest's page reads them from its document (../../shared.ts).
    Nothing here reads a disk, draws, or knows a network. */
-import type { SharedForm } from '../../../../../core/storage/collaborate/forms';
-import { jsonForm } from '../../../../../core/storage/collaborate/json-form';
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
-import { mergedText } from '../../../../../core/storage/collaborate/text';
+import type { SharedForm } from '../../../../base/collaborate/service/public';
+import { jsonForm } from '../../../../base/collaborate/service/public';
+import type { Lines, Shared } from '../../../../base/collaborate/service/public';
+import { mergedText } from '../../../../base/collaborate/service/public';
 import { isShared, projectFiles, rootOf, sharedOfText, sharedText, type SharedSpecKit } from '../../document';
 
 /* the item's own text, or a file of its project by its path; null is a file whose text is not shared */

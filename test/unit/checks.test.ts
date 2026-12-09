@@ -657,7 +657,7 @@ test('nothing names a part to have it drawn: no repaint, and parts.ts is importe
     0,
   );
   /* a page asks the storage to draw a document again by another word */
-  assert.equal(find('src/core/client/common/collaborate/hosted.ts', 'this.page.redraw();').length, 0);
+  assert.equal(find('src/tools/base/collaborate/client/hosted.ts', 'this.page.redraw();').length, 0);
 });
 
 test('the window state is kept by the one effect of state.ts: keep is imported nowhere else', () => {
@@ -868,5 +868,31 @@ test('nothing of git or of the git-storage tool imports the program', async () =
         if (normalize(join(dirname(path), named)).startsWith('src/core/service/')) reached.push(`${path} -> ${named}`);
     }
   }
+  assert.deepEqual(reached, []);
+});
+
+/* etalii.adp spec 113, PP-1 and PP-2: the page reaches the tools of the base through the gatherers of their set
+   alone, and those tools reach the shell only through what it hands them */
+test('the page imports no tool of the base but by its gatherers, and those tools import nothing of the shell', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { dirname, join, normalize } = await import('node:path');
+  const reached: string[] = [];
+  const imports = async (folder: string, wrong: (to: string) => boolean): Promise<void> => {
+    const files = (await readdir(folder, { recursive: true })).filter(
+      file => /\.tsx?$/.test(file) && !/(^|\/)tests\//.test(file),
+    );
+    assert.ok(files.length, `${folder} has files`);
+    for (const file of files) {
+      const path = join(folder, file);
+      const text = await readFile(path, 'utf8');
+      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g))
+        if (wrong(normalize(join(dirname(path), named)))) reached.push(`${path} -> ${named}`);
+    }
+  };
+  await imports(
+    'src/core/client',
+    to => to.startsWith('src/tools/base/') && !/^src\/tools\/base\/((client|service)\/)?tools-[\w-]+$/.test(to),
+  );
+  await imports('src/tools/base', to => to.startsWith('src/core/client/common/ide/'));
   assert.deepEqual(reached, []);
 });

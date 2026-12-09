@@ -3,18 +3,18 @@
    document is there once the host sent it, and a write of it goes to the host; the canvas of a level is the host's,
    and a card the guest moves, an arrow and a note go to the host as the canvas after them; items that are renamed,
    added and taken away show; every other command is refused. */
-import '../support/with-test-tools';
+import '../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { Storage, type Item } from '../../src/core/storage';
-import { ScopeGuestBackend } from '../../src/core/service/backends/guest/scope';
-import { ONLY_DRAWN } from '../../src/core/service/backends/guest';
-import type { CanvasDocument } from '../../src/core/storage/collaborate/canvas';
-import { sharedFormOf } from '../../src/core/storage/collaborate/forms';
-import type { SharedItem } from '../../src/core/storage/collaborate/protocol';
-import type { TestNote, TestNoteDocument } from '../support/tools/test-note/document';
-import { guestServer } from './example-server';
-import { soon } from './support';
+import { Storage, type Item } from '../../../../core/storage';
+import { ScopeGuestBackend } from '../../../../core/service/backends/guest/scope';
+import { ONLY_DRAWN } from '../../../../core/service/backends/guest';
+import type { CanvasDocument } from '../../../../core/storage/collaborate/canvas';
+import { sharedFormOf } from '../service/forms';
+import type { SharedItem } from '../../../../core/storage/collaborate/protocol';
+import type { TestNote, TestNoteDocument } from '../../../../../test/support/tools/test-note/document';
+import { guestServer } from '../../../../../test/support/for-tools';
+import { soon } from '../../../../../test/support/for-tools';
 
 const [ROOT, AREA, SKETCH, NOTES, PAGE, LATER] = ['root', 'area', 'sket', 'note', 'page', 'late'].map(
   name => name + '0'.repeat(21),

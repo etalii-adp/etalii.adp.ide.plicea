@@ -1,15 +1,17 @@
-/* The collaborations of the IDE page (spec 102), on its content store: a document is read as the page holds it and
-   written for a collaboration, which keeps no command of the history (research R8). The connection is loaded the
-   first time a collaboration starts, so a page that shares nothing never loads it. */
-import { layoutOf } from '../ide/card-places';
-import { byId } from '../ide/model';
-import { own, state, toolChanged } from '../ide/state';
+/* What a collaboration needs of the IDE page (spec 102), which the page hands collaborate's part (page-parts.ts,
+   SharedPage): a document is read as the content store holds it and written for a collaboration, which keeps no
+   command of the history (research R8). The connection is loaded the first time a collaboration starts, so a page
+   that shares nothing never loads it. */
 import { effect } from '@preact/signals-core';
+import { layoutOf } from './card-places';
+import { byId } from './model';
+import { state, toolChanged } from './state';
 import { personal } from '../../../storage';
-import { act, project, storage } from '../ide/storage';
-import type { Item } from '../ide/types';
+import { act, project, storage } from './storage';
+import type { Item } from './types';
+import type { SharedPage } from '../tool/contract';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
-import { connectingFor, Hostings, sharedViewFor, type Page } from './session';
+import { connectingFor, sharedViewFor } from '../../../storage/collaborate/wire';
 
 /* the canvas of a level as a guest sees it: the places of the cards it shows, the arrows between them, and the notes */
 function canvasOf(level: Item, shown: ReadonlySet<string>): CanvasDocument {
@@ -81,7 +83,7 @@ const SHARED_VIEW = '../collaborate/';
 const connectingNow = () =>
   connectingFor(location.search, personal.get().collaborate, storage.identity.collaborateDefaults);
 
-export const ide: Page = {
+export const sharedPage: SharedPage = {
   doc: item => project.content.doc<unknown>(item),
   write: async (item: Item, doc) => {
     await project.content.settled(item);
@@ -141,18 +143,3 @@ export const ide: Page = {
     };
   },
 };
-
-export const hostings = new Hostings(ide);
-/* which items are shared, as the Explorer marks them, and with how many each tab is, as the tabs say: those parts read
-   them, and the document area says when either changed (document-area.ts) */
-export const sharingShown = own();
-export const tabsShared = own();
-
-/* The host changed a shared document: the collaboration carries it out as a step of the host's and writes it.
-   Answers false where the document is not shared, and it is written as any other. */
-export async function changedShared(item: Item, doc: unknown, label: string, from?: unknown): Promise<boolean> {
-  const hosting = hostings.of(item);
-  if (!hosting) return false;
-  await hosting.collaboration.hostChanged(doc, label, item.id, from);
-  return true;
-}

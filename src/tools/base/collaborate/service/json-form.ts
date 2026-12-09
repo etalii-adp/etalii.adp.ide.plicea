@@ -2,9 +2,9 @@
    identifies the document and its objects, each as its line, so that both hold the same ids and the same order, and a
    guest's page reads and writes the document as the JSON its file holds. What the objects are, and how the document is
    made of them, the kind says. Nothing here names a kind, reads a disk, draws, or knows a network. */
-import type { DocumentIdentity } from '../../disk/identity';
-import type { SharedForm } from './forms';
-import type { Lines, Shared, SharedObject } from './patch';
+import type { DocumentIdentity } from '../../../../core/disk/identity';
+import type { SharedForm } from '../../../../core/storage/collaborate/forms';
+import type { Lines, Shared, SharedObject } from '../../../../core/storage/collaborate/patch';
 
 export interface JsonKind<D, O extends SharedObject> {
   kind: string;

@@ -3,9 +3,9 @@
    participants with their avatars. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { Link } from '../../../storage/collaborate/host';
-import { MAX_NAME, type Participant } from '../../../storage/collaborate/protocol';
-import { Figure } from '../tool/presence.tsx';
+import type { Link } from '../../../../core/storage/collaborate/host';
+import { MAX_NAME, type Participant } from '../../../../core/storage/collaborate/protocol';
+import { Figure } from '../../../../core/client/common/tool/kit';
 
 /* what a time a link can be used for is called */
 export const timeName = (minutes: number): string =>
