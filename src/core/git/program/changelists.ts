@@ -7,7 +7,7 @@ import { parse, stringify } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { CHANGES, RECENT_BRANCHES, RECENT_MESSAGES } from '../../storage/changes';
 import { newShortGuid } from '../../storage/ids';
-import { readKept, writeKept } from '../../service/workspace/system';
+import { gitHost } from '../port';
 
 export interface Changelist {
   id: string;
@@ -138,7 +138,7 @@ export class KeptLists {
 
   of(accountId: string): Promise<Lists> {
     let lists = this.read.get(accountId);
-    if (!lists) this.read.set(accountId, (lists = readKept(this.file(accountId)).then(listsOf)));
+    if (!lists) this.read.set(accountId, (lists = gitHost().read(this.file(accountId)).then(listsOf)));
     return lists;
   }
   /* Changes an account's lists and keeps them. Where the change is refused, they are as they were. */
@@ -147,7 +147,7 @@ export class KeptLists {
     const before = structuredClone(lists);
     try {
       const done = change(lists);
-      await writeKept(this.file(accountId), stringify(lists));
+      await gitHost().write(this.file(accountId), stringify(lists));
       return done;
     } catch (error) {
       Object.assign(lists, before);

@@ -7,7 +7,6 @@
    git that answers where no other was given. In the browser it is the browser's git, which answers from the
    clone. Where the two differ, the browser's answer is the one that is wrong. */
 import type { ChangeState, RefKind } from '../storage/gen/adp/storage/v1/git_pb';
-import type { GitRow, RowValues } from './program/run';
 
 /* a file that is changed, by its path from the project's root folder */
 export interface Changed {
@@ -176,6 +175,70 @@ export interface Answers {
   clone: void;
 }
 
+/** What git is asked, by the row of git's table (program/run.ts, whose TABLE satisfies this) and the values each row
+    takes: the port says it, so that it reads nothing of an adapter (etalii.adp spec 113, contracts/store-host.md GH-1). */
+export interface GitRows {
+  version: [];
+  remotes: [];
+  remoteAddress: [name: string, push: boolean];
+  remotesWithAddresses: [];
+  remoteAdd: [name: string, to: string];
+  remoteRename: [from: string, to: string];
+  remoteSetUrl: [name: string, to: string];
+  remoteRemove: [name: string];
+  headBranch: [];
+  headTag: [];
+  lastCommit: [];
+  aheadBehind: [upstream: string];
+  where: [];
+  status: [root: string];
+  checkIgnore: [paths: readonly string[]];
+  refs: [];
+  log: [limit: number, skip: number, from: string, within: string];
+  logAll: [limit: number, skip: number, within: string];
+  containing: [commit: string];
+  show: [commit: string, root: string];
+  fileAt: [at: string, file: string];
+  diff: [from: string, to: string, within: string];
+  blame: [at: string, file: string];
+  outgoing: [upstream: string, branch: string];
+  mergePreview: [ours: string, theirs: string];
+  checkName: [name: string];
+  add: [paths: readonly string[]];
+  commit: [messageFile: string, amend: boolean, paths: readonly string[]];
+  commitAs: [messageFile: string, name: string, email: string, paths: readonly string[], amend?: boolean];
+  restore: [paths: readonly string[]];
+  clean: [paths: readonly string[]];
+  forget: [paths: readonly string[]];
+  fetch: [from: string];
+  merge: [theirs: string];
+  rebase: [onto: string];
+  mergeGoing: [how: 'abort' | 'continue'];
+  rebaseGoing: [how: 'abort' | 'continue'];
+  push: [to: string, branch: string, as: string, force: boolean];
+  pushNew: [to: string, branch: string];
+  branch: [name: string, at: string];
+  switch: [name: string];
+  switchDetached: [at: string];
+  branchRename: [from: string, to: string];
+  branchDelete: [name: string, unmerged: boolean];
+  cherryPick: [commit: string];
+  revert: [commit: string];
+  reset: [mode: 'soft' | 'mixed' | 'hard', commit: string];
+  cherryPickGoing: [how: 'abort' | 'continue'];
+  revertGoing: [how: 'abort' | 'continue'];
+  patch: [paths: readonly string[]];
+  apply: [patchFile: string];
+  conflictSide: [side: 'base' | 'ours' | 'theirs', file: string];
+  resolveWith: [side: 'ours' | 'theirs', file: string];
+  cloneBare: [from: string, into: string];
+  worktree: [into: string, at: string];
+  init: [branch: string];
+  clone: [from: string, into: string, at?: string];
+}
+export type GitRow = keyof GitRows;
+export type RowValues<N extends GitRow> = GitRows[N];
+
 /** git, as it is asked: every question in a folder, the repository's or the one a repository is made in. */
 export type Git = { [N in GitRow]: (within: string, ...values: RowValues<N>) => Promise<Answers[N]> };
 
@@ -194,4 +257,53 @@ export function git(): Git {
   const answers = given ?? reference;
   if (!answers) throw new Error('No git was given to answer.');
   return answers;
+}
+
+/* ---- what git's adapters are handed (etalii.adp spec 113, contracts/store-host.md, GitHost) ---------------------- */
+
+/** What a folder that is watched says: the paths that changed, and the folders to read again where watching fails. */
+export interface GitWatched {
+  changed: (paths: string[]) => unknown;
+  held: () => string[];
+}
+/** How long a hint waits before the paths are handed on, and how often a folder is read again where watching fails. */
+export interface GitTiming {
+  settleMs: number;
+  longestMs: number;
+  againMs: number;
+}
+/** How the system watches a folder; a test hands in one of its own. */
+export type GitWatcher = (
+  folder: string,
+  hint: (path: string | null) => void,
+  failed: (error: unknown) => void,
+) => () => void;
+/** A hosting service a remote may be at, as the showcase lists them. */
+export interface GitHosting {
+  id: string;
+  name: string;
+  address: string;
+  /* the user name a token is sent with, where the service asks for one */
+  username: string;
+}
+/** What git's adapters need of whoever runs them, handed through the port so that git reads nothing of the program:
+    the files the program keeps of its own (the git settings, an account's changelists and shelf), the watching of a
+    folder, and the hosting services a remote of the showcase may be at. */
+export interface GitHost {
+  read: (file: string) => Promise<string | null>;
+  write: (file: string, text: string) => Promise<void>;
+  watch: (folder: string, watched: GitWatched, timing: GitTiming, watcher?: GitWatcher) => () => void;
+  timing: GitTiming;
+  hosting: readonly GitHosting[];
+}
+
+let host: GitHost | undefined;
+/** What git's adapters are handed from now on: the program and the worker hand it before git is asked anything. */
+export function useGitHost(given: GitHost): void {
+  host = given;
+}
+/** What git's adapters were handed. */
+export function gitHost(): GitHost {
+  if (!host) throw new Error('git was handed no host: the program or the worker hands it first (useGitHost).');
+  return host;
 }

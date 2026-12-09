@@ -12,7 +12,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 import { Operation, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../storage/text';
-import { TIMING, watch, type Timing, type Watcher } from '../../service/workspace/watch';
+import { gitHost, type GitTiming, type GitWatcher } from '../port';
 import { changesOf, GitRefused, gitTrace, gitWrites } from './run';
 import { onGitChanged, tooOld } from './executable';
 import { git } from './answers';
@@ -331,8 +331,8 @@ export class WatchedRoot {
     /* the project's root folder from the repository's, with / between its folders; empty where the two are one */
     readonly root: string,
     private readonly told: () => void,
-    private readonly timing: Timing = TIMING,
-    private readonly watcher?: Watcher,
+    private readonly timing: GitTiming = gitHost().timing,
+    private readonly watcher?: GitWatcher,
   ) {}
 
   /* the state as it was last read, or as it is read at this moment: something said it may be another, and what was
@@ -458,7 +458,12 @@ export class WatchedRoot {
       }
     }
     this.stops.push(
-      watch(join(folders.common, 'refs'), { changed: () => this.hint(), held: () => ['.'] }, this.timing, this.watcher),
+      gitHost().watch(
+        join(folders.common, 'refs'),
+        { changed: () => this.hint(), held: () => ['.'] },
+        this.timing,
+        this.watcher,
+      ),
     );
   }
   stop(): void {

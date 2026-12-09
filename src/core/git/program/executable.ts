@@ -9,7 +9,7 @@
 import { execFile } from 'node:child_process';
 import { join, win32 } from 'node:path';
 import { parse, stringify } from 'yaml';
-import { readKept, writeKept } from '../../service/workspace/system';
+import { gitHost } from '../port';
 
 /* the file that keeps the path of git the administrator set */
 export const GIT_SETTINGS = 'git.yaml';
@@ -132,7 +132,7 @@ export const gitNow = async (): Promise<GitExecutable> => last ?? findGit();
 
 /* reads the path that was set, from the settings folder */
 export async function readGitPath(settingsFolder: string): Promise<string> {
-  const text = await readKept(join(settingsFolder, GIT_SETTINGS));
+  const text = await gitHost().read(join(settingsFolder, GIT_SETTINGS));
   if (!text) return '';
   try {
     const kept = parse(text) as { path?: unknown } | null;
@@ -149,7 +149,7 @@ export async function useGitPath(path: string): Promise<GitExecutable> {
 /* keeps a path of git in the settings folder (empty: the program finds git itself), and runs that git */
 export async function setGitPath(settingsFolder: string, path: string): Promise<GitExecutable> {
   const trimmed = path.trim();
-  await writeKept(
+  await gitHost().write(
     join(settingsFolder, GIT_SETTINGS),
     `# The git Plicea runs, as the Settings of its administration portal set it; empty for the one it finds.\n${stringify({ path: trimmed })}`,
   );

@@ -18,12 +18,6 @@
   "git-store": {
     "reason": "The Git store and git's adapters read the program's service (its workspace, history, opened projects, settings and watching): to go when the Git store becomes the git-storage tool and the adapters are handed what they need through the port (F3).",
     "imports": [
-      "src/core/git/browser/remotes.ts -> src/core/service/example/gen/hosting",
-      "src/core/git/port.ts -> src/core/git/program/run",
-      "src/core/git/program/changelists.ts -> src/core/service/workspace/system",
-      "src/core/git/program/executable.ts -> src/core/service/workspace/system",
-      "src/core/git/program/shelf.ts -> src/core/service/workspace/system",
-      "src/core/git/program/status.ts -> src/core/service/workspace/watch",
       "src/core/git/stores/branches.ts -> src/core/service/common/core",
       "src/core/git/stores/branches.ts -> src/core/service/workspace/accounts",
       "src/core/git/stores/branches.ts -> src/core/service/workspace/stores/history",
