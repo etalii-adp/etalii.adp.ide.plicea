@@ -1,0 +1,40 @@
+{
+  "machine": "Fractal",
+  "system": "win32 10.0.26300",
+  "processors": 32,
+  "node": "v26.3.0",
+  "commit": "04d4d50d7010ed936bd280520b87ea5c2a7b4fe7",
+  "describes": "v0.1.3-preview.4-16-g04d4d50",
+  "at": "2026-12-08T13:56:54.351Z",
+  "check": {
+    "seconds": 15.7,
+    "passed": true
+  },
+  "unit": {
+    "seconds": 100,
+    "passed": false
+  },
+  "browser": {
+    "merge": {
+      "seconds": 62.1,
+      "passed": true
+    },
+    "workspace": {
+      "seconds": 667.2,
+      "passed": false
+    },
+    "pages": {
+      "seconds": 449.1,
+      "passed": false
+    }
+  },
+  "idePage": {
+    "bytes": 1574842,
+    "files": 58
+  },
+  "firstDraw": {
+    "medianSeconds": 0.898,
+    "runs": 7,
+    "note": "the IDE page on memory until the first draw of the hierarchy, measured on the same commit and computer apart from measure.mjs"
+  }
+}
