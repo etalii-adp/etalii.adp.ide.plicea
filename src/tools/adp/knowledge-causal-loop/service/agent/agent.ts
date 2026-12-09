@@ -2,9 +2,9 @@
    in words, with the cycles its arrows make and what is wrong with it, and the functions that add, change and take
    away its variables, arrows and loops. A variable is named by its name, or by its id where two have one name. A
    variable that is added without a place is put where nothing is yet, near the others. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../service/agent';
-import type { CausalLoopDocument, CausalVariable } from '../document';
-import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../loops';
+import type { AgentForm, AgentFunction } from '../../../../service/agent';
+import type { CausalLoopDocument, CausalVariable } from '../../document';
+import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../client/loops';
 
 type Doc = CausalLoopDocument;
 

@@ -3,8 +3,8 @@
    against it or make it the other type than it says (a warning), and a variable nothing leads to or from (a warning).
    It is worked out anew from the document each time it is drawn, so it follows every arrow that is added or taken
    away, and every variable taken away with its arrows. Nothing here draws or changes a document. */
-import type { DeepReadonly } from '../../../core/client/common/tool/kit';
-import type { CausalLoopDocument } from './document';
+import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
+import type { CausalLoopDocument } from '../document';
 
 type Doc = DeepReadonly<CausalLoopDocument>;
 

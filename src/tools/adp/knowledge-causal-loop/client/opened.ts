@@ -10,7 +10,7 @@ import {
   removeVariable,
   setLoopCycle,
 } from './operations';
-import { cycleKey, cycleName, cyclesOf, idsOfCycle, loopState } from '../loops';
+import { cycleKey, cycleName, cyclesOf, idsOfCycle, loopState } from './loops';
 import {
   choice,
   removes,

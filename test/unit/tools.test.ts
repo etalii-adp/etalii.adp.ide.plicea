@@ -182,7 +182,8 @@ const having = (file: string): string[] =>
     )
     .sort();
 /* what the folder of a tool can hold, by its capabilities: in disk/ what it declares and its form on disk, and in
-   service/ how a collaboration shares it, what the example data asks of it and how it holds items of its own */
+   service/ how a collaboration shares it, what the example data asks of it, how it holds items of its own and what it
+   offers the agent */
 const CAPABILITIES: Record<string, string[]> = {
   disk: ['kind.ts', SETTINGS, 'starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts'],
   collaborate: ['collaborate.ts', 'nodes.ts', 'objects.ts'],
@@ -191,6 +192,8 @@ const CAPABILITIES: Record<string, string[]> = {
   /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
   'public.ts': [],
   inside: ['inside.ts'],
+  /* what the agent a person set may read and do with its documents (src/tools/service/agent.ts) */
+  agent: ['agent.ts'],
 };
 
 test('every kind of the catalogue has a folder with what its tool declares, and no folder is of another', () => {
@@ -253,6 +256,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-views.ts',
   ]);
   assert.deepEqual(filesIn(`${BACK}/service`), [
+    'tools-agent.ts',
     'tools-collaborate.ts',
     'tools-inside.ts',
     'tools-serve.ts',

@@ -3,7 +3,7 @@
    leaving the one it was given as it was. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { agent } from '../service/agent';
+import { agent } from '../service/agent/agent';
 import type { CausalLoopDocument } from '../document';
 
 const run = (doc: CausalLoopDocument, name: string, args: Record<string, unknown>) => {

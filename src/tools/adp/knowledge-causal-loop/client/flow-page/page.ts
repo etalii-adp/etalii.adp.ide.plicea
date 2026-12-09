@@ -12,7 +12,7 @@
      at their defaults. */
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../../document';
-import { cyclesOf, cycleName, loopState, typeOfCycle, type Cycle } from '../../loops';
+import { cyclesOf, cycleName, loopState, typeOfCycle, type Cycle } from '../loops';
 import { TEMPLATE } from './template';
 
 /* where the page's title and heading are written, HTML-escaped, and where its data is */
