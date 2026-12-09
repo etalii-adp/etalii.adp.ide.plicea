@@ -733,7 +733,7 @@ export function kindNamesIn(texts, named, allowed = {}) {
 /* The layers of the code (modularity analysis F2): every folder of src/core and src/tools is in one area, and an area
    imports only areas of its own layer or below, so that the folders form no circle. From the bottom: what everything
    may use (the log, the contract's generated code), the rules and shapes a page and the storage share, git's port and
-   its differences, the foundations of the tools (src/tools' own files, the tool kit and contract of the page, the
+   its differences, the foundations of the tools (src/tools' own files, the tool kit and contract of the page and the page's primitives it is built from, the
    tool-facing helpers of a collaboration, the form of a project on disk), the tools and their gatherers, the storage,
    git's two adapters, the Git store, the service, and the pages. An import that goes up is refused unless
    checks.layers.json lists it with its reason, and an entry there that no longer imports goes from the list, so that
@@ -745,6 +745,8 @@ const LAYERS = [
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
   ['collaborate-kit', /^src\/core\/storage\/collaborate\//, 3],
   ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
+  /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, icons and addresses */
+  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|icons|pages|menu-icons)\./, 3],
   ['disk', /^src\/core\/disk\//, 3],
   ['gatherer', /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+\./, 4],
   ['tools-framework', /^src\/tools\/([\w-]+\.|(client|service|designers)\/|[\w-]+\/(_lib|client|service)\/)/, 3],

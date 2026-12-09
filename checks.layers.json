@@ -76,23 +76,10 @@
     ]
   },
   "tool-contract": {
-    "reason": "The tool kit re-exports helpers of the page and the contract borrows types of the stores: to go when the contract spells its types out (F7).",
+    "reason": "The tool contract borrows the shapes of what the page shows (items, views, problems and the like) from the storage: to go when the contract spells them out and the storage implements them (F7).",
     "imports": [
-      "src/core/client/common/tool/contract.ts -> src/core/client/common/popups",
       "src/core/client/common/tool/contract.ts -> src/core/storage/index",
       "src/core/client/common/tool/contract.ts -> src/core/storage/local",
-      "src/core/client/common/tool/icon.tsx -> src/core/client/common/icons",
-      "src/core/client/common/tool/kit.ts -> src/core/client/common/dom",
-      "src/core/client/common/tool/kit.ts -> src/core/client/common/drag",
-      "src/core/client/common/tool/kit.ts -> src/core/client/common/popups",
-      "src/core/client/common/tool/parts.ts -> src/core/client/common/dom",
-      "src/core/client/common/tool/parts.ts -> src/core/client/common/drag",
-      "src/core/client/common/tool/shared/carets.tsx -> src/core/client/common/popups",
-      "src/core/client/common/tool/shared/relate.tsx -> src/core/client/common/drag",
-      "src/core/client/common/tool/shared/rich.tsx -> src/core/client/common/popups",
-      "src/core/client/common/tool/shared/select.tsx -> src/core/client/common/drag",
-      "src/core/client/common/tool/shared/shared.tsx -> src/core/client/common/drag",
-      "src/core/client/common/tool/shared/zoom.ts -> src/core/client/common/dom",
       "src/core/client/common/tool/types.ts -> src/core/storage/index"
     ]
   }
