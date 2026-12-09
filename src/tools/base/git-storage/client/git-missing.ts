@@ -2,10 +2,9 @@
    installed" notification: the git views stay empty until then. The user portal says who sets it right, the
    administrator; the administration portal says it with what sets it right (portal.ts, gitMissing). It shows once for
    each reason, and goes once git can be run. */
-import { closeNotice, notice } from '../popups';
-import { portal } from './portal';
-import { project } from './storage';
+import { closeNotice, gitMissing, notice, project } from './reach';
 
+/* the administration portal closes it by the same name once it installed git (admin/git.ts) */
 export const GIT_NOTICE = 'git-missing';
 let told = '';
 
@@ -24,5 +23,5 @@ export function noticeGit(): void {
   if (why === told) return;
   told = why;
   if (!why) closeNotice(GIT_NOTICE);
-  else (portal.gitMissing ?? tellUser)(why);
+  else (gitMissing() ?? tellUser)(why);
 }

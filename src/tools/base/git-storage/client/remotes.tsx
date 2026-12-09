@@ -3,10 +3,10 @@
    leaves. Enter does what the part that is open does, and never closes the dialog. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import type { GitRemote, HostingServiceInfo } from '../../../storage';
-import { RemoteSetup } from '../repository';
-import { ico } from '../icons.tsx';
-import { Repository } from '../repository.tsx';
+import type { GitRemote, HostingServiceInfo } from '../../../../core/client/common/tool/kit';
+import { RemoteSetup } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../../core/client/common/tool/kit';
+import { Repository } from '../../../../core/client/common/tool/kit';
 
 type Part =
   | { is: 'list' }

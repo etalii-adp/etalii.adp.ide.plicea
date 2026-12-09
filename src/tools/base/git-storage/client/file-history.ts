@@ -1,14 +1,14 @@
 /* "Show History": the commits of what is checked out that changed a file, as a tab of the Git tool window. The tab is
    the Git tool window's to show (git.ts); what it is of, and what was read of it, is kept here. */
 import { h, type ComponentChild } from 'preact';
-import { menu } from '../popups';
-import { Refused, type Commit, type FileNamed } from '../../../storage';
+import { menu } from './reach';
+import { Refused, type Commit, type FileNamed } from '../../../../core/client/common/tool/kit';
 import { History } from './git.tsx';
-import { KEYS } from './keys';
-import { own } from './state';
-import { project } from './storage';
-import { inFull, whenOf } from '../../../storage/text';
-import { diffOfCommit } from './tools/diff';
+import { KEYS } from '../../../../core/client/common/tool/kit';
+import { own } from './reach';
+import { project } from './reach';
+import { inFull, whenOf } from '../../../../core/client/common/tool/kit';
+import { diffOfCommit } from './reach';
 
 /* the file whose history shows: what was read of it, for which state of the repository, and the commit that is
    selected */

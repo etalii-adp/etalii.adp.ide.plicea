@@ -12,11 +12,11 @@ import { go, pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
-import { connect } from '../../storage/connect';
+import { connect, visitsClone } from '../../storage/connect';
 import { answersOf, folderIn } from '../../storage/rules';
 import { plural } from '../../storage/text';
-import { RemoteSetup } from '../common/repository';
-import { KeptRemotes, Repository } from '../common/repository.tsx';
+import { RemoteSetup } from '../common/tool/shared/repository';
+import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
 import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
 import { AREA, GROUP, SOLUTION } from '../../../tools/system';
 import { log } from '../../log';
@@ -96,7 +96,7 @@ async function start(): Promise<void> {
   let into = projects.makesIn[0]?.id ?? '';
   let branch = 'main';
   /* where the repository goes (spec 106) */
-  const setup = new RemoteSetup(catalogue.hosting, () => name);
+  const setup = new RemoteSetup(catalogue.hosting, () => name, 'none', visitsClone);
   /* the repository the project is made in where it is one already, and its remotes (spec 106, FR-003), for the name,
      the path and the workspace it was asked for */
   let existing: { folder: string; remotes: { name: string; address: string }[] } | null = null;

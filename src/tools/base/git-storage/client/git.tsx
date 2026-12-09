@@ -3,12 +3,12 @@
    and "Git Reset" ask. */
 import type { ComponentChild, VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../icons.tsx';
-import type { Commit, Vcs } from '../../../storage';
-import type { UpdateMethod } from '../../../storage/local';
-import { iconColour, KINDS } from './kinds';
-import { Sash } from './sash.tsx';
-import type { Item } from './types';
+import { ico } from '../../../../core/client/common/tool/kit';
+import type { Commit, Vcs } from '../../../../core/client/common/tool/kit';
+import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
+import { iconColour, KINDS } from './reach';
+import { Sash } from '../../../../core/client/common/tool/kit';
+import type { Item } from '../../../../core/client/common/tool/kit';
 
 /* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and
    whether the log is kept to it; note is what stands behind it. depth is how many folders it is in, and a folder of

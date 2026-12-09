@@ -1,14 +1,20 @@
 /* The Shelf tab of the Commit tool window, and "Shelve Changes" and "Unshelve" wherever they are asked for. */
 import { h, type ComponentChild } from 'preact';
-import { $, $$ } from '../dom';
-import { dialog, menu } from '../popups';
-import { CHANGES, type Changelist, type Done, type FileOf, type Shelved } from '../../../storage';
-import { agoOf } from '../../../storage/text';
+import { $, $$ } from '../../../../core/client/common/tool/kit';
+import { dialog, menu } from './reach';
+import {
+  CHANGES,
+  type Changelist,
+  type Done,
+  type FileOf,
+  type Shelved,
+} from '../../../../core/client/common/tool/kit';
+import { agoOf } from '../../../../core/client/common/tool/kit';
 import { fileKey, ShelveForm, type CommitList } from './commit.tsx';
-import { KEYS, pressed } from './keys';
-import { own } from './state';
+import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
+import { own } from './reach';
 import { DeleteShelved, Shelf, UnshelveForm, type ShelfLine } from './shelf.tsx';
-import { act, project } from './storage';
+import { act, project } from './reach';
 
 /* the rows that show what is under them, and the row that is selected, each by its key: a shelved change is closed
    until it is opened, as "Recently Deleted" is */

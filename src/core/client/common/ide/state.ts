@@ -6,7 +6,7 @@ import { lastLayout, personal, type WindowState } from '../../../storage';
 import { alive, byId, nearest, ROOT } from './model';
 import { type Docked, layoutFrom, PLACES, type Shown } from './places';
 import { project } from './storage';
-import type { DocMode, Item, PropSheet, Severity, View } from './types';
+import type { DocMode, GitLog, Item, PropSheet, Severity, View } from './types';
 
 export interface State {
   /* the selected item, and the item the document area shows */
@@ -41,18 +41,8 @@ export interface State {
   active: Shown;
   /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is.
      root is the linked repository whose log shows, by the id of its link, and nothing for the project's own. */
-  /* The log: the repository whose commits show, which is every one (EVERY_ROOT), the project's own (nothing) or a
-     linked one by the id of its link; what it is kept to; and the commit that is selected, by its hash and the
-     repository it is of, as two repositories may have a commit by one hash. */
-  git: {
-    root: string;
-    branch: string | null;
-    user: string | null;
-    days: number | null;
-    search: string;
-    selected: string;
-    selectedOf: string;
-  };
+  /* the log of the Git tool window (tool/types.ts, GitLog) */
+  git: GitLog;
   /* what the run button starts */
   runTarget: Item | null;
   /* the conversation the Agent tool window shows, by its id and empty for a new one; and whether it shows the list of

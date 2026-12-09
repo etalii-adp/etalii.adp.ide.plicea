@@ -1,9 +1,8 @@
 /* Where a repository goes (spec 106): the set-up of a remote that the New Project wizard and Manage Remotes share. A
    hosting service with what its address needs, another address, or (in the wizard) not now; the address the choice
    makes, which can be typed over; and why it cannot be written, where it cannot. */
-import { addressRefusal, filled, hostOf, repositoryName } from '../../storage/remotes';
-import { type HostingServiceInfo } from '../../storage';
-import { visitsClone } from '../../storage/connect';
+import { addressRefusal, filled, hostOf, repositoryName } from '../../../../storage/remotes';
+import type { HostingServiceInfo } from '../types';
 
 export class RemoteSetup {
   /* a hosting service's id, other, or none */
@@ -20,6 +19,8 @@ export class RemoteSetup {
     /* the name of the project, which the repository is named after until another name is typed */
     private readonly projectName: () => string,
     host = 'none',
+    /* whether the page visits a clone of a published repository, which pushes only to the same service */
+    private readonly visitsClone: () => boolean = () => false,
   ) {
     this.host = host;
     if (host === 'other') this.typed = '';
@@ -75,7 +76,7 @@ export class RemoteSetup {
     const refusal = addressRefusal(address);
     if (refusal) return refusal;
     /* the showcase pushes over HTTPS to the listed hosting services only (spec 106, FR-016) */
-    if (visitsClone() && !this.services.some(one => hostOf(one.address) === hostOf(address)))
+    if (this.visitsClone() && !this.services.some(one => hostOf(one.address) === hostOf(address)))
       return `The showcase pushes over HTTPS to ${this.services.map(one => one.name).join(', ')} only.`;
     return '';
   }

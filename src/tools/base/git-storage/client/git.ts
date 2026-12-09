@@ -1,12 +1,13 @@
 /* The Git tool window: branch tree, commit graph with filters, commit details, and "Update Info" once an update
    brought something in. With it, "Update Project" and "Push Commits", wherever they are asked for. */
 import { Fragment, h, type ComponentChild } from 'preact';
-import { $, clamp, draw } from '../dom';
-import { follow } from '../drag';
-import { copy, dialog, menu, menuAt, toast, type MenuEntry } from '../popups';
+import { $, clamp, draw } from '../../../../core/client/common/tool/kit';
+import { follow } from '../../../../core/client/common/tool/kit';
+import { copy, dialog, menu, menuAt, toast } from './reach';
+import { type MenuEntry } from '../../../../core/client/common/tool/kit';
+import { personal } from './reach';
 import {
   FILES_AT_ONCE,
-  personal,
   PUSH_ACTION,
   Refused,
   REJECTED,
@@ -19,10 +20,10 @@ import {
   type UpdateWay,
   type Vcs,
   type HostingServiceInfo,
-} from '../../../storage';
-import { visitsClone } from '../../../storage/connect';
-import type { UpdateMethod } from '../../../storage/local';
-import { body, show } from './docks';
+} from '../../../../core/client/common/tool/kit';
+import { visitsClone } from './reach';
+import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
+import { body, show } from './reach';
 import { closeHistory, history, historyNamed, openHistory } from './file-history';
 import {
   Compared,
@@ -43,18 +44,18 @@ import {
   type RefRow,
 } from './git.tsx';
 import { commitKey, graphOf, labelsOf } from './git-graph';
-import { byId, linkedRepos } from './model';
-import { openDoc } from './open';
-import { KEYS } from './keys';
+import { byId, linkedRepos } from './reach';
+import { openDoc } from './reach';
+import { KEYS } from '../../../../core/client/common/tool/kit';
 import { inFolders, sync as syncOf } from './refs';
-import { EVERY_ROOT, own, state, type State, update as updateState } from './state';
-import { act, onAction, project, refused, storage } from './storage';
-import { RemoteSetup } from '../repository';
+import { EVERY_ROOT, own, state, type State, update as updateState } from './reach';
+import { act, onAction, project, refused, storage } from './reach';
+import { RemoteSetup } from '../../../../core/client/common/tool/kit';
 import { services } from './remotes';
 import { DefineRemote, TokenAsk } from './remotes.tsx';
-import { hostOf, PLICEA_REPOSITORY } from '../../../storage/remotes';
-import { diffOfCommit, diffWithLocal } from './tools/diff';
-import { inFull, plural, whenOf } from '../../../storage/text';
+import { hostOf, PLICEA_REPOSITORY } from '../../../../core/client/common/tool/kit';
+import { diffOfCommit, diffWithLocal } from './reach';
+import { inFull, plural, whenOf } from '../../../../core/client/common/tool/kit';
 
 /* The log's filters as the window's state has them now. A write takes the place of state.git with a copy that has it,
    so a handler that was drawn before another change still writes to what the state is. */
@@ -317,8 +318,9 @@ function showPush(setup?: RemoteSetup, name = 'origin'): void {
     );
   }, refused);
 }
-/* an update that is refused because the branch follows none offers the push, which shows what goes out first */
-onAction(PUSH_ACTION, askPush);
+/* an update that is refused because the branch follows none offers the push, which shows what goes out first (part.ts
+   offers it when the page starts the part) */
+export const offerPush = (): void => onAction(PUSH_ACTION, askPush);
 
 /* "Update Info": the commits the last update brought in, and the files that are another since */
 function updateInfo(now: Date): ComponentChild {

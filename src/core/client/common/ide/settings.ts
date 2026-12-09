@@ -13,7 +13,7 @@ import { visitsClone } from '../../../storage/connect';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
-import { keyOf } from './keys';
+import { keyOf } from '../keys';
 import { portal, type OwnSettings } from './portal';
 import { AGENT_CONNECTION, agentSettingOf, notSettableWhy, settableAt } from '../../../storage/rules';
 import {

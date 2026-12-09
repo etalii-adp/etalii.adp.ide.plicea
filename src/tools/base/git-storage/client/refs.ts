@@ -1,7 +1,7 @@
 /* How branches are listed, in the Branches popup and beside the log: under the folders their names have, each with how
    far it is from the branch it follows. */
-import type { GitRef } from '../../../storage';
-import { project } from './storage';
+import type { GitRef } from '../../../../core/client/common/tool/kit';
+import { project } from './reach';
 
 /* The branches of a list under the folders their names have: in the order of their names, so that what is in a
    folder is together, with the folder of the branch that is checked out first. A folder is given once, before what

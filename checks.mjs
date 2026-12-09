@@ -73,6 +73,9 @@ const KEPT =
   /\b(localStorage|sessionStorage|indexedDB|WebSocket|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
 /* The modules of the storage a page may import: the stores, what is kept in this browser, the making of ids, and what
    a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
+/* what the kit alone reads of the storage besides: what the changelists and a push of every backend share, and a
+   refusal, which it hands the tools that draw git's windows (etalii.adp spec 113) */
+const KIT_READS = new Set(['storage/changes', 'storage/backend']);
 const OPEN = new Set([
   'storage',
   'storage/index',
@@ -492,6 +495,7 @@ export function findingsIn(file, source, names) {
       const named = reached.startsWith(src + '/') ? reached.slice(src.length + 1) : reached;
       if (
         !OPEN.has(named) &&
+        !(file.startsWith(TOOL_SIDE) && KIT_READS.has(named)) &&
         !(isTool(file) && isBackendTool(reached)) &&
         !(worker && WORKER_READS.has(named)) &&
         !(worker && isProgram(reached)) &&
@@ -746,12 +750,12 @@ export function kindNamesIn(texts, named, allowed = {}) {
 const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
-  ['shared', /^src\/core\/storage\/(rules|text|ids|views|documents|remotes)\./, 1],
+  ['shared', /^src\/core\/storage\/(rules|text|ids|views|documents|remotes|changes|backend|listeners)\./, 1],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
   ['collaborate-kit', /^src\/core\/storage\/collaborate\//, 3],
   ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, icons and addresses */
-  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|icons|pages|menu-icons)\./, 3],
+  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|icons|pages|menu-icons|keys)\./, 3],
   ['disk', /^src\/core\/disk\//, 3],
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [

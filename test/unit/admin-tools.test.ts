@@ -68,7 +68,13 @@ test('the administration portal has five kinds, each a folder with what its tool
     'tools-statements.ts',
     'tools-wizard.ts',
   ]);
-  assert.deepEqual(files(ROOT), ['tools-client.ts', 'tools-languages.ts', 'tools-properties.ts', 'tools-views.ts']);
+  assert.deepEqual(files(ROOT), [
+    'tools-client.ts',
+    'tools-languages.ts',
+    'tools-parts.ts',
+    'tools-properties.ts',
+    'tools-views.ts',
+  ]);
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');

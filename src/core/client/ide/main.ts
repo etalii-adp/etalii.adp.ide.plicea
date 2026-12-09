@@ -9,6 +9,7 @@ import { startShell } from '../common/ide/shell';
 import { LANGUAGES } from '../../../tools/adp/client/tools-languages';
 import { linkedOf, propertiesOf } from '../../../tools/adp/client/tools-properties';
 import { READS } from '../../../tools/adp/tools-reads';
+import { PARTS as BASE_PARTS } from '../../../tools/base/client/tools-parts';
 import {
   keptOf,
   ownTextOf,
@@ -27,6 +28,7 @@ says({
   properties: { linkedOf, propertiesOf },
   languages: LANGUAGES,
   reads: READS,
+  parts: BASE_PARTS,
 });
 
 async function start(): Promise<void> {

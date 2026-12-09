@@ -1,9 +1,10 @@
 /* The Branches popup of the title bar, and what its commands do: a branch made, checked out, renamed, deleted and
    restored, merged, rebased, and put beside what is checked out. */
 import { h } from 'preact';
-import { $ } from '../dom';
-import { dialog, popupAt, toast, type MenuEntry, type MenuItem } from '../popups';
-import { IN_THE_WAY, Refused, type CheckoutWay, type Done, type GitRef } from '../../../storage';
+import { $ } from '../../../../core/client/common/tool/kit';
+import { dialog, popupAt, toast } from './reach';
+import { type MenuEntry, type MenuItem } from '../../../../core/client/common/tool/kit';
+import { IN_THE_WAY, Refused, type CheckoutWay, type Done, type GitRef } from '../../../../core/client/common/tool/kit';
 import {
   Branches,
   InTheWay,
@@ -15,7 +16,7 @@ import {
 } from './branches.tsx';
 import { askPush, offerOnBranch, showCompared, showLogOf, updateLinked, updateProject } from './git';
 import { inFolders, sync } from './refs';
-import { act, project, refused } from './storage';
+import { act, project, refused } from './reach';
 
 /* carries out a command of a branch; what it changed in git's store draws the parts that show it: the log, the
    changes and the bars, and where a merge or a rebase stopped at a conflict, the Problems, the Explorer and the

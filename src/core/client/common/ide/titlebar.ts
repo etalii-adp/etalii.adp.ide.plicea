@@ -15,19 +15,16 @@ import { fullScreen, isFullScreen } from './browser';
 import { toggleAnimated } from './canvas';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename, saveAsEntry } from './explorer';
-import { askNewBranch, openBranches } from './branches';
-import { askCommit, rollbackSelected } from './commit';
 import { editEntries, editKey } from './edits';
-import { askPush, askUpdate, updateProject } from './git';
-import { KEYS, pressed } from './keys';
+import { KEYS, pressed } from '../keys';
 import { KINDS, startedKinds } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
+import { gitPart } from './given-parts';
 import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates } from './app-updates';
-import { askManageRemotes, noRemoteWarning } from './remotes';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
 import { next } from './views';
@@ -87,21 +84,21 @@ const GIT = {
     get shortcut() {
       return KEYS.update;
     },
-    action: updateProject,
+    action: () => gitPart()?.update(),
   },
   commit: {
     label: 'Commit',
     get shortcut() {
       return KEYS.commit;
     },
-    action: () => askCommit(),
+    action: () => gitPart()?.commit(),
   },
   push: {
     label: 'Push',
     get shortcut() {
       return KEYS.push;
     },
-    action: askPush,
+    action: () => gitPart()?.push(),
   },
   fetch: { label: 'Fetch', action: fetched },
 } satisfies Record<string, MenuEntry>;
@@ -223,7 +220,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     GIT.push,
     GIT.update,
     GIT.fetch,
-    { label: 'Manage Remotes', action: () => void askManageRemotes('') },
+    { label: 'Manage Remotes', action: () => gitPart()?.manageRemotes('') },
     { label: 'Forget Credentials', action: () => void act(project.git.forgetCredentials()) },
     {
       label: 'Update Method',
@@ -240,7 +237,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
           action: () => personal.set({ update: 'rebase' }),
         },
         '-',
-        { label: 'Update Project With', action: askUpdate },
+        { label: 'Update Project With', action: () => gitPart()?.askUpdate() },
       ],
     },
     {
@@ -265,7 +262,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     },
     '-',
     { label: 'Branches', action: () => $('#w-branch').click() },
-    { label: 'New Branch', action: () => askNewBranch() },
+    { label: 'New Branch', action: () => gitPart()?.newBranch() },
     { label: 'Show Git Log', action: () => show('git') },
   ],
   Window: [
@@ -290,7 +287,13 @@ const menus = (): Record<string, MenuEntry[]> => ({
 });
 /* the menus this page has, in their order: the shell's, or what the page makes of them (portal.ts), with the desktop
    app's commands where it runs in the app (app.ts) */
-const shownMenus = (): Record<string, MenuEntry[]> => withApp(portal.menus ? portal.menus(menus()) : menus());
+/* the menus of the shell, without Git where no tool holds git's window (page-parts.ts) */
+const ofTools = (): Record<string, MenuEntry[]> => {
+  const all = menus();
+  if (!gitPart()) delete all.Git;
+  return all;
+};
+const shownMenus = (): Record<string, MenuEntry[]> => withApp(portal.menus ? portal.menus(ofTools()) : ofTools());
 
 /* draws what the title bar says of git: the branch, and how many commits it is behind and ahead */
 export function renderTitle(): void {
@@ -348,8 +351,8 @@ export function renderStatus(): void {
       ahead,
       fetched: when,
       storage: note ? { text: note, offline: storage.state === 'offline' } : null,
-      noRemote: noRemoteWarning(),
-      defineRemote: () => void askManageRemotes(),
+      noRemote: gitPart()?.noRemote() ?? '',
+      defineRemote: () => gitPart()?.manageRemotes(),
       toggle,
     }),
   );
@@ -411,14 +414,14 @@ export function mountTitlebar(): void {
       { label: 'Close Project', action: () => go('projects') },
     ]);
   $('#w-branch').onclick = event =>
-    openBranches(at(event), [
+    gitPart()?.branches(at(event), [
       { ...GIT.update, icon: 'update' },
       { ...GIT.commit, icon: 'commit' },
       { ...GIT.push, icon: 'push' },
       { ...GIT.fetch, icon: 'fetch' },
     ]);
-  $('#w-pull').onclick = updateProject;
-  $('#w-push').onclick = askPush;
+  $('#w-pull').onclick = () => gitPart()?.update();
+  $('#w-push').onclick = () => gitPart()?.push();
   draw($('#w-fetch'), ico('fetch'));
   $('#w-fetch').onclick = fetched;
 
@@ -543,19 +546,19 @@ export function mountTitlebar(): void {
     } else if (pressed(event, KEYS.push)) {
       /* before the key of the commit, which it is with one key more held down */
       event.preventDefault();
-      askPush();
+      gitPart()?.push();
     } else if (pressed(event, KEYS.commit)) {
       event.preventDefault();
-      askCommit();
+      gitPart()?.commit();
     } else if (pressed(event, KEYS.rollback)) {
       event.preventDefault();
-      rollbackSelected();
+      gitPart()?.rollbackSelected();
     } else if (!portal.guest && pressed(event, KEYS.settings)) {
       event.preventDefault();
       openSettings();
     } else if (pressed(event, KEYS.update)) {
       event.preventDefault();
-      updateProject();
+      gitPart()?.update();
     } else if (!event.altKey && !typing && (redo || pressed(event, KEYS.undo))) {
       event.preventDefault();
       undo(redo || event.shiftKey);

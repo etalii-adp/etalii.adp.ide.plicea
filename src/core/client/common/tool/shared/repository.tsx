@@ -1,6 +1,6 @@
 /* What the set-up of a remote looks like (spec 106), in the New Project wizard and in Manage Remotes alike. */
 import type { VNode } from 'preact';
-import { ico } from './icons.tsx';
+import { ico } from '../icon.tsx';
 import { LOGOS } from './logos';
 import type { RemoteSetup } from './repository';
 

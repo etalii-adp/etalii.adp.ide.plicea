@@ -1,9 +1,9 @@
 /* What the Branches popup looks like, and what its commands ask. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../icons.tsx';
-import type { MenuEntry, MenuItem } from '../popups';
-import { MenuLine } from '../popups.tsx';
+import { ico } from '../../../../core/client/common/tool/kit';
+import type { MenuEntry, MenuItem } from '../../../../core/client/common/tool/kit';
+import { MenuLine } from './reach';
 
 /* One line under a heading of the popup: a branch or a tag with what can be done with it, or a folder of the branches
    whose names start as it is called. key says which it is, and under which folders it is. */

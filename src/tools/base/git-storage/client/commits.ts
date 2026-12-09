@@ -1,13 +1,13 @@
 /* What is done from a commit of the log: its menu, with cherry-pick, revert, a checkout, a comparison and a new branch,
    and "Git Reset". */
 import { h } from 'preact';
-import { $ } from '../dom';
-import { copy, dialog, menu } from '../popups';
-import type { Commit, ResetWay } from '../../../storage';
+import { $ } from '../../../../core/client/common/tool/kit';
+import { copy, dialog, menu } from './reach';
+import type { Commit, ResetWay } from '../../../../core/client/common/tool/kit';
 import { askNewBranch, checkout, compare } from './branches';
 import { offerOnCommit } from './git';
 import { ResetModes } from './git.tsx';
-import { act, project } from './storage';
+import { act, project } from './reach';
 
 /* carries out what a commit's menu asks; what it changed in git's store shows in the log, the changes and the bars,
    and in what shows a conflict a cherry-pick or a revert stopped at */

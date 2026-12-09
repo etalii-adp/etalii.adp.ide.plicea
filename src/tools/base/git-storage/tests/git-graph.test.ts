@@ -1,8 +1,8 @@
 /* The graph of the Git log and the labels on its commits (src/core/client/common/ide/git-graph.ts), from commits alone. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { commitKey, graphOf, labelsOf, rowFinder, ROW_HEIGHT } from '../../src/core/client/common/ide/git-graph';
-import type { Commit, GitRef } from '../../src/core/storage';
+import { commitKey, graphOf, labelsOf, rowFinder, ROW_HEIGHT } from '../client/git-graph';
+import type { Commit, GitRef } from '../../../../core/client/common/tool/kit';
 
 const commit = (hash: string, lane: number, parents: string[], parentLanes: number[] = [], root = ''): Commit =>
   ({

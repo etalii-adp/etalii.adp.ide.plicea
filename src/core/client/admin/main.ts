@@ -37,6 +37,7 @@ import {
 import { checkGit, checkGitBefore, gitSettings, noticeAdmin } from './git';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
 import { linkedOf, propertiesOf } from '../../../tools/admin/client/tools-properties';
+import { PARTS as BASE_PARTS } from '../../../tools/base/client/tools-parts';
 import {
   keptOf,
   menuOf,
@@ -194,6 +195,8 @@ async function start(): Promise<void> {
       properties: { linkedOf, propertiesOf },
       languages: [],
       reads: {},
+      /* the data folder is a repository: git storage's windows show it */
+      parts: BASE_PARTS,
       /* what the tools of an account ask of the administrator's page (contract.ts, HostAccounts) */
       accounts: { lockOut, unlock, setEmail },
       /* the portal's store as its tools ask it (contract.ts, HostAdministration), each call made of the store itself */

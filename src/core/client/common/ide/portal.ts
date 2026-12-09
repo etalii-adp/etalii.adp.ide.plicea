@@ -8,6 +8,7 @@ import type {
   HostAccounts,
   HostAdministration,
   HostCollaborate,
+  PagePart,
   ToolProperties,
   ToolReads,
   ToolViews,
@@ -67,6 +68,8 @@ export interface Portal {
   /* whether an item opens in the document area; without it every item does. The shared view of a hierarchy opens the
      items the host shares, and not the ones above or between them. */
   opens?: (item: Item) => boolean;
+  /* what the tools add to the page itself (tools-parts.ts, etalii.adp spec 113): git storage's windows */
+  parts?: readonly PagePart[];
   /* What the page says where the computer of the program has no git it can run (git-missing.ts): without it, that the
      administrator sets it right. */
   gitMissing?: (why: string) => void;

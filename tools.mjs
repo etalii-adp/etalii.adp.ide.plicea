@@ -72,6 +72,7 @@ function tools(root, set) {
         reads: has(root, `${of}/${folder}/client/reads.ts`),
         reader: has(root, `${of}/${folder}/disk/html.ts`),
         serve: has(root, `${of}/${folder}/service/serve.ts`),
+        part: has(root, `${of}/${folder}/client/part.ts`),
       });
     }
   return found;
@@ -315,6 +316,19 @@ ${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, 
 export const SHOWN: ReadonlyMap<string, ToolClient> = new Map<string, ToolClient>([
 ${list(shown.map(one => `[kind_${one.id}.name, ${one.id}]`))}
 ]);
+`,
+  );
+  /* what the tools add to the page itself, each from the client/part.ts of its tool (etalii.adp spec 113,
+     contracts/page-part.md), gathered by its being there */
+  const parts = all.filter(one => one.part);
+  client(
+    'tools-parts.ts',
+    `/* What the tools of ${set.called} add to the page besides views of their items, each from the client/part.ts of its
+   tool (etalii.adp spec 113, contracts/page-part.md): the page starts each and draws it when it draws. */
+import type { PagePart } from '../../../core/client/common/tool/kit';
+${parts.map(one => `import { part as ${one.id} } from '${fromGatherer(set, one, 'client/part', 'client')}';`).join('\n')}
+
+export const PARTS: readonly PagePart[] = [${parts.map(one => one.id).join(', ')}];
 `,
   );
   client(

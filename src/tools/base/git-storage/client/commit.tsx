@@ -4,12 +4,12 @@
    Over it, where something is shelved, the tabs "Commit" and "Shelf". Beside it, what its dialogs ask. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../icons.tsx';
-import { Sash } from './sash.tsx';
-import type { ChangedFile, Item, Vcs } from '../../../storage';
-import { KEYS } from './keys';
-import { iconColour, KINDS } from './kinds';
-import { crumbsOf } from './model';
+import { ico } from '../../../../core/client/common/tool/kit';
+import { Sash } from '../../../../core/client/common/tool/kit';
+import type { ChangedFile, Item, Vcs } from '../../../../core/client/common/tool/kit';
+import { KEYS } from '../../../../core/client/common/tool/kit';
+import { iconColour, KINDS } from './reach';
+import { crumbsOf } from './reach';
 
 /* the files of an item that are changed in one changelist */
 export interface CommitGroup {

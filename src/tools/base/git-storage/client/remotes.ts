@@ -2,12 +2,12 @@
    set-up of the New Project wizard), renames, changes the address of and removes one; and the warning of the status
    bar while there is none, which says where the commits stay and opens Manage Remotes. */
 import { h } from 'preact';
-import { dialog } from '../popups';
-import { type Done, type HostingServiceInfo } from '../../../storage';
-import { commitsStay, visitsClone } from '../../../storage/connect';
-import { PLICEA_REPOSITORY } from '../../../storage/remotes';
+import { dialog } from './reach';
+import { type Done, type HostingServiceInfo } from '../../../../core/client/common/tool/kit';
+import { commitsStay, visitsClone } from './reach';
+import { PLICEA_REPOSITORY } from '../../../../core/client/common/tool/kit';
 import { ManageRemotes } from './remotes.tsx';
-import { act, project, storage } from './storage';
+import { act, project, storage } from './reach';
 
 /* the hosting services the quick set-up offers, read once: none where the storage has no list of them */
 let hosting: readonly HostingServiceInfo[] | null = null;

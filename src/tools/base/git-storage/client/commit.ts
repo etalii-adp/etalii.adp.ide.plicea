@@ -1,10 +1,11 @@
 /* The Commit tool window, and "Commit" and "Rollback" wherever they are asked for. Its tab "Shelf" is drawn by
    shelf.ts. */
 import { Fragment, h } from 'preact';
-import { $, $$, $maybe, clamp, draw } from '../dom';
-import { follow } from '../drag';
-import { dialog, menu, toast, type MenuEntry } from '../popups';
-import { CHANGES, type Changelist, type Done, type FileOf, type Item } from '../../../storage';
+import { $, $$, $maybe, clamp, draw } from '../../../../core/client/common/tool/kit';
+import { follow } from '../../../../core/client/common/tool/kit';
+import { dialog, menu, toast } from './reach';
+import { type MenuEntry } from '../../../../core/client/common/tool/kit';
+import { CHANGES, type Changelist, type Done, type FileOf, type Item } from '../../../../core/client/common/tool/kit';
 import {
   ChangelistForm,
   Commit,
@@ -18,17 +19,17 @@ import {
   type CommitTab,
   type Rolled,
 } from './commit.tsx';
-import { body, show } from './docks';
-import { KEYS, pressed } from './keys';
+import { body, show } from './reach';
+import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
 import { askPush, showHistory } from './git';
-import { asText, byId, fileUnder, storedAsFiles } from './model';
-import { openDoc } from './open';
+import { asText, byId, fileUnder, storedAsFiles } from './reach';
+import { openDoc } from './reach';
 import { askShelve, shelfView, shelveSilently } from './shelf';
-import { annotate } from './tools/code';
-import { diffLocal } from './tools/diff';
-import { askConflicts } from './tools/merge';
-import { own, state } from './state';
-import { act, project } from './storage';
+import { annotate } from './reach';
+import { diffLocal } from './reach';
+import { askConflicts } from './reach';
+import { own, state } from './reach';
+import { act, project } from './reach';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 const mine = own();

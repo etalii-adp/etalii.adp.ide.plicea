@@ -3,10 +3,10 @@
    as its coloured name followed in grey by its folder. What was unshelved or deleted is under "Recently Deleted".
    Beside it, what "Unshelve" asks. */
 import type { VNode } from 'preact';
-import { ico } from '../icons.tsx';
-import type { Shelved, ShelvedFile } from '../../../storage';
+import { ico } from '../../../../core/client/common/tool/kit';
+import type { Shelved, ShelvedFile } from '../../../../core/client/common/tool/kit';
 import { files, onRow, tool } from './commit.tsx';
-import { KEYS } from './keys';
+import { KEYS } from '../../../../core/client/common/tool/kit';
 
 /* A row of the tab: a shelved change, a file of one, or "Recently Deleted" where it is neither. key names the row for
    as long as it is there; under says that it is under "Recently Deleted". */

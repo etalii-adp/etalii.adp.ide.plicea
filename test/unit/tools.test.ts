@@ -244,6 +244,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(filesIn(`${BACK}/client`), [
     'tools-client.ts',
     'tools-languages.ts',
+    'tools-parts.ts',
     'tools-properties.ts',
     'tools-views.ts',
   ]);
