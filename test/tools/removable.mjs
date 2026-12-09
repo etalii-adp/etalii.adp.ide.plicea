@@ -6,7 +6,8 @@
    What is left is then run as well (test/tools/run-without.mjs): a project of every recipe of every size of the New
    Project wizard and every example, opened, failing on any error or warning that is logged.
 
-   node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
+   node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time,
+   TOOLS_SHARD=k/n which part of them
 
    A tool may be made of another tool: it says so in its kind.ts (export const needs = ['<folder>', ...]), and
    is taken away with the tool it needs. A library of a set (src/tools/<set>/_lib/<name>/) is named in the same needs
@@ -156,7 +157,11 @@ async function without(folder) {
 
 const asked = process.argv.slice(2);
 for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SETS.join(' or ')}`);
-const queue = [...(asked.length ? asked : folders)];
+/* TOOLS_SHARD=k/n tries every n-th tool from the k-th on, so that n runners share the tools (the Build workflow) */
+const [shard, shards] = (process.env.TOOLS_SHARD ?? '1/1').split('/').map(Number);
+if (!(shards >= 1 && shard >= 1 && shard <= shards))
+  throw new Error(`TOOLS_SHARD is k/n with 1 <= k <= n, not ${process.env.TOOLS_SHARD}`);
+const queue = [...(asked.length ? asked : folders)].filter((_, i) => i % shards === shard - 1);
 const atOnce = Number(process.env.TOOLS_AT_ONCE) || Math.max(1, Math.min(4, cpus().length));
 const results = [];
 await Promise.all(
