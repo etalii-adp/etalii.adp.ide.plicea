@@ -7600,7 +7600,9 @@ await test('walk on a clone: every step works but the ones the clone refuses for
   const through = new URL(new URLSearchParams(s.address('', '').slice(1)).get('git-relay')).origin;
   const page = await context.newPage();
   const refused = JSON.parse(await readFile('test/golden/clone-refused.json', 'utf8')).map(one => one.step);
-  const { problems } = await walk(page, site.url, { backend, through, refused });
+  /* the steps the clone refuses are given the time of any step: some of them do several things one after another, as
+     commit and push answers a dialog that comes a moment after the click, which a shorter time leaves unanswered */
+  const { problems } = await walk(page, site.url, { backend, through });
   const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
   assert(
     JSON.stringify([...failed].sort()) === JSON.stringify([...refused].sort()),
