@@ -49,7 +49,7 @@ test('a page imports the stores, what is kept in this browser and the making of 
     assert.equal(find('src/client/ide/part.ts', `import { a } from '${open}';`).length, 0, open);
   for (const shut of [
     '../../storage/backends',
-    '../../service/backends/_example',
+    '../../service/example',
     '../../storage/gen/adp/storage/v1/git_pb',
     '../../storage/stores/git',
     '../../storage/link',
@@ -109,12 +109,12 @@ test('a name of the example data is found outside its YAML files, as a whole nam
     0,
   );
   assert.equal(
-    find('src/service/backends/_example/kept.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/example/kept.ts', 'const a = "Atlas Platform";', names).length,
     1,
     'the code beside the YAML files names none of it either',
   );
   assert.equal(
-    find('src/service/backends/_example/gen/parts.ts', 'const a = "Atlas Platform";', names).length,
+    find('src/service/example/gen/parts.ts', 'const a = "Atlas Platform";', names).length,
     0,
     'what the build writes from the YAML files',
   );
@@ -469,7 +469,7 @@ test('every backend has a folder of its own, beside what they share and the exam
       .filter(e => e.isDirectory())
       .map(e => e.name)
       .sort(),
-    [...FOLDERS, '_example', 'common'].sort(),
+    [...FOLDERS, 'common'].sort(),
   );
   assert.deepEqual(
     entries.filter(e => !e.isDirectory()).map(e => e.name),

@@ -13,7 +13,7 @@ import {
 import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from './icon-library';
 import { BRIEF, BRIEF_KIND, DEFAULT_ACCEPTS, KINDS, OPTIONS, WORDS } from './kinds';
 import { AREAS, QUESTIONS, RECIPES, SIZES, WIZARD_VERSION } from './wizard';
-import { hosting } from '../../_example/gen/hosting';
+import { hosting } from '../../../example/gen/hosting';
 
 /* changes when anything in this folder does */
 const VERSION = '2026.3-6';

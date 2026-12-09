@@ -83,6 +83,6 @@
   },
   "$defs": {
     "ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$" },
-    "path": { "type": "string", "pattern": "^(\\.|[^/\\\\.][^\\\\]*)$" }
+    "path": { "description": "A file or a folder of examples/, from there; never under source/, which holds what is said around the examples and is no example.", "type": "string", "pattern": "^(\\.|(?!source(/|$))[^/\\\\.][^\\\\]*)$" }
   }
 }

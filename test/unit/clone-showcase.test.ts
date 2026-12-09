@@ -23,7 +23,7 @@ import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
-import { FIRST_WINDOW } from '../../src/service/backends/_example/gen/window';
+import { FIRST_WINDOW } from '../../src/service/example/gen/window';
 import { useGit } from '../../src/git/port';
 import { checked } from '../../src/git/program/answers';
 import { gitIn } from './on-disk';

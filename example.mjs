@@ -1,4 +1,5 @@
-/* Writes what the pages and the worker carry of the YAML files beside the examples (src/service/backends/_example/):
+/* Writes what the pages and the worker carry of the YAML files beside the examples (examples/source/), into
+   src/service/example/gen/:
    the hosting services the wizard offers, the projects the examples' workspace lists, what the example environment
    and agent say, and the first window: node example.mjs. And makes the example archive for the build. It writes
    nothing into examples/. */
@@ -11,7 +12,9 @@ import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { ownFiles } from './own-files.mjs';
 
-const dir = 'src/service/backends/_example/';
+/* what is said around the examples, and where what is carried of it is written */
+const dir = 'examples/source/';
+const written = 'src/service/example/gen/';
 const examples = 'examples';
 
 /* every YAML file of a folder, by its name without the ending */
@@ -85,7 +88,7 @@ export async function exampleNamed() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = await exampleData();
-  const gen = dir + 'gen/';
+  const gen = written;
   await rm(gen, { recursive: true, force: true });
   await mkdir(gen, { recursive: true });
   /* the hosting services are the product's, offered by the wizard of every backend */

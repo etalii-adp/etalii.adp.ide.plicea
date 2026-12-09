@@ -28,12 +28,16 @@ const SAID = parse(readFileSync('examples/examples.yaml', 'utf8')) as {
 const folderOf = (id: string): string => SAID.examples.find(one => one.id === id)!.folder;
 const [OPENS, KNOWLEDGE] = [folderOf('atlas'), folderOf('knowledge')];
 /* the text of every file of an example by its path from the folder of the examples: the files the repository has or
-   would take, without the pictures, the data folder of the administration and what says how the examples are kept */
+   would take, without the pictures, the data folder of the administration, what says how the examples are kept and
+   what is said around them (source/) */
 const examples: Record<string, string> = Object.fromEntries(
   ((await ownFiles('examples')) as string[])
     .filter(
       path =>
-        path.includes('/') && !path.startsWith('administration/') && !pictureType(readFileSync('examples/' + path)),
+        path.includes('/') &&
+        !path.startsWith('administration/') &&
+        !path.startsWith('source/') &&
+        !pictureType(readFileSync('examples/' + path)),
     )
     .map(path => [path, readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n')]),
 );

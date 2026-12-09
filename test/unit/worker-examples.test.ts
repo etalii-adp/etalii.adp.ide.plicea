@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import type { Showcase } from '../../src/client/worker/showcase';
-import { parts } from '../../src/service/backends/_example/gen/parts';
+import { parts } from '../../src/service/example/gen/parts';
 import { noFaults } from '../../src/service/backends/loopback/pair';
 import { REPOSITORY } from '../../src/service/examples-history';
 import { Unreachable } from '../../src/storage';

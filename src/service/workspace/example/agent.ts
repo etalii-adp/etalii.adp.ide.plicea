@@ -3,7 +3,7 @@
    project. It reads the project as the stores have it, the hierarchy, what is wrong in its files, what git says and
    what the environment says, and answers from that in words; it changes nothing. Its answer comes a moment after the
    question, as a change. The conversations that are over when the examples are opened are the example's
-   (src/service/backends/_example/agent.yaml); what is said after is kept in the data folder of the service, as the
+   (examples/source/agent.yaml); what is said after is kept in the data folder of the service, as the
    window's state is, so that a page loaded again has it where the files are kept. A service without the part
    answers that no agent is connected (stores/others.ts). */
 import { join } from 'node:path';

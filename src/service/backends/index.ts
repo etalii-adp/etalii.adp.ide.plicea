@@ -1,6 +1,6 @@
 /* Picks the backend a visit uses. A backend that is code of its own has a folder here; those the worker serves
    (worker/) say only what the worker starts on and where its files are kept. What more than one of them uses is in
-   common/, and what is said around the examples in _example/. Whatever is picked, the stores ask it the same calls;
+   common/; what is said around the examples is in examples/source/ and ../example/. Whatever is picked, the stores ask it the same calls;
    nothing else in the page knows which one it is. */
 import type { Backend } from '../../storage/backend';
 import { admin } from './admin';

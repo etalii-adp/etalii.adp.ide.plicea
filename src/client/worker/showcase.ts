@@ -22,7 +22,7 @@ import { newShortGuid } from '../../storage/ids';
 import { ownValues } from '../../service/workspace/stores/identity';
 import { windowFileOf } from '../../service/workspace/stores/others';
 import { readKept, writeKept } from '../../service/workspace/system';
-import { FIRST_WINDOW } from '../../service/backends/_example/gen/window';
+import { FIRST_WINDOW } from '../../service/example/gen/window';
 import { WorkbenchSnapshotSchema } from '../../storage/gen/adp/storage/v1/workbench_pb';
 import { startedOn } from '../../service/workspace/stores/projects';
 import { CLONE_FAILED, portSocket, sayClosed, sayOpen } from '../../service/backends/worker/port-socket';

@@ -1,7 +1,7 @@
 dist/
 node_modules/
 src/storage/gen/
-src/service/backends/_example/gen/
+src/service/example/gen/
 test/out/
 examples/
 package-lock.json

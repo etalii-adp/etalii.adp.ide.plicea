@@ -38,6 +38,9 @@ export const REPOSITORY = '/plicea';
 export const REMOTES = '/remotes';
 /** Where the examples are in that repository. */
 export const EXAMPLES = 'examples';
+/* the folder of examples/ that holds what is said around the examples (the YAML files the build reads, etalii.adp
+   spec 110): it is no example, and no commit of the history brings it */
+export const SOURCE = 'source';
 
 /** The history a text says, held to its schema. */
 export function readHistory(text: string, schema: object): History {
@@ -70,8 +73,9 @@ function before(path: string, bytes: Bytes, change: { line: string; was?: string
 /** What a history makes of the files of examples/ (by their paths from there): the repository's commits, branches,
     tags and remote, and the files that differ from the last commit once it is made. A rule that does not hold is
     thrown, with the path or the commit it is about. */
-export function historyMade(history: History, files: Map<string, Bytes>): { made: Made; working: Map<string, Bytes> } {
+export function historyMade(history: History, given: Map<string, Bytes>): { made: Made; working: Map<string, Bytes> } {
   const wrong = (why: string): Error => new Error(`history.yaml: ${why}`);
+  const files = new Map([...given].filter(([path]) => !under(path, SOURCE)));
   const day = Date.parse(`${history.date}T00:00:00Z`) / 1000;
   if (Number.isNaN(day)) throw wrong(`${history.date} is no day.`);
   const exists = (path: string): boolean => path === '.' || [...files.keys()].some(file => under(file, path));

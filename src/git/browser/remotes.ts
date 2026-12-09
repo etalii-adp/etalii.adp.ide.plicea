@@ -1,6 +1,6 @@
 /* The remotes of a repository, and what reaches one: a fetch and a clone of the published repository through the
    relay, a visitor's push of their own, and a repository of this browser cloned and fetched from its folder. */
-import { hosting } from '../../service/backends/_example/gen/hosting';
+import { hosting } from '../../service/example/gen/hosting';
 import { refuse, NOT_HERE, SENDS_NOTHING, type Answering, type Repository } from './repository';
 import { localRemote } from './local-remote';
 import git from 'isomorphic-git';

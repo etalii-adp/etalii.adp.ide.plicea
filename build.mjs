@@ -225,7 +225,8 @@ if (publish) {
   const carried = [...[...reached].map(file => outputs[file]), ...Object.values(worker.metafile.outputs)]
     .flatMap(output => Object.entries(output.inputs))
     .filter(
-      ([file, input]) => input.bytesInOutput > 0 && /_example\/gen\/examples\/(?!(folders|window)\.ts$)/.test(file),
+      ([file, input]) =>
+        input.bytesInOutput > 0 && /service\/example\/gen\/examples\/(?!(folders|window)\.ts$)/.test(file),
     )
     .map(([file]) => file);
   if (carried.length) {

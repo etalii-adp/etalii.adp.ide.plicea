@@ -5,7 +5,7 @@ dist-workspace/
 # written by the build from src/storage/contract
 src/storage/gen/
 # written by the build from the YAML files of the example data
-src/service/backends/_example/gen/
+src/service/example/gen/
 # written by the build from the folders of the tools (tools.mjs)
 src/tools/adp/tools-*.ts
 src/tools/adp/client/tools-*.ts

@@ -36,7 +36,7 @@ const GIT_BROWSER = git + 'browser/';
 const GIT_READ = new Set([git + 'program/run.ts', git + 'program/answers.ts']);
 const behind = file =>
   file.startsWith(storage) || file.startsWith(service) || file.startsWith(git) || isBackendTool(file);
-const example = 'src/service/backends/_example/';
+const example = 'src/service/example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
 
@@ -270,11 +270,11 @@ const CLONE_WORKER = 'src/client/worker/';
 const WORKER_READS = new Set([
   'service/examples-archive',
   'service/backends/worker/port-socket',
-  'service/backends/_example/gen/hosting',
-  'service/backends/_example/gen/projects',
-  'service/backends/_example/gen/parts',
-  'service/backends/_example/gen/window',
-  'service/backends/_example/others',
+  'service/example/gen/hosting',
+  'service/example/gen/projects',
+  'service/example/gen/parts',
+  'service/example/gen/window',
+  'service/example/others',
   'storage/gen/adp/storage/v1/workbench_pb',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by
