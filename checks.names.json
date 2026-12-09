@@ -1,3 +1,9 @@
 {
-  "$comment": "What the code that is no one tool's may still name of the tools that can be taken away, per file, with why (checks.mjs, kindNamesIn; etalii.adp spec 110 FR-010). Empty: the administration portal's tools are system tools (src/tools/system.ts), named through it alone."
+  "$comment": "What the code that is no one tool's may still name of the tools that can be taken away, per file, with why (checks.mjs, kindNamesIn; etalii.adp spec 110 FR-010). The administration portal's tools are system tools (src/tools/system.ts), named through it alone; what is left is a word of another API that is spelled as a tool's name.",
+  "src/core/service/workspace/agent/model.ts": {
+    "names": [
+      "model"
+    ],
+    "reason": "Google Gemini's API names the side that answers 'model' in a conversation's turns; it is a word of that API, not the kind of the ai-model tool"
+  }
 }

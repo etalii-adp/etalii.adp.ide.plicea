@@ -338,6 +338,76 @@ test('the levels of the settings are files: the host’s only read, the workspac
   close();
 });
 
+test('the Agent tool window talks with the agent the settings name (spec 115): a model, then a coding agent', async () => {
+  const folder = join(await tempFolder('agent-chat'), 'shop');
+  await write(folder, SHOP);
+  const { page, projectId, close } = await opened(folder);
+  const call = page.wire.call.bind(page.wire);
+  const set = (key: string, value: string) =>
+    call(Layers.method.set, { projectId, layer: Layer.WORKSPACE, key, value: JSON.stringify(value) });
+  const answered = async (conversationId: string, count: number) => {
+    for (let tries = 0; tries < 400; tries++) {
+      const conversation = await call(Agent.method.readConversation, { projectId, conversationId });
+      if (conversation.messages.length >= count && !conversation.about?.answering) return conversation;
+      await soon(25);
+    }
+    throw new Error('the agent did not answer');
+  };
+
+  /* a model through an OpenAI-compatible API, at a server that stands in for one */
+  const { createServer } = await import('node:http');
+  const bodies: string[] = [];
+  const server = createServer((request, response) => {
+    let text = '';
+    request.on('data', chunk => (text += chunk));
+    request.on('end', () => {
+      bodies.push(text);
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ choices: [{ message: { content: `Answer ${bodies.length}` } }] }));
+    });
+  });
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+  await set('agent.connection', 'api');
+  const lacking = await refused(call(Agent.method.ask, { projectId, text: 'Hello?' }));
+  assert.deepEqual(
+    [lacking.code, lacking.message],
+    [
+      'not-set',
+      'Set the API, the address of the API, the model and an API key in Settings › Agent to talk with the agent.',
+    ],
+  );
+  /* nothing nobody would answer is kept */
+  assert.deepEqual((await call(Agent.method.read, { projectId })).conversations, []);
+  await set('agent.model.api', 'openai-compatible');
+  await set('agent.model.endpoint', `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`);
+  await set('agent.model.name', 'local-1');
+  const { conversationId } = await call(Agent.method.ask, { projectId, text: 'Hello?' });
+  const first = await answered(conversationId, 2);
+  assert.deepEqual(
+    first.messages.map(message => message.text),
+    ['Hello?', 'Answer 1'],
+  );
+  assert.deepEqual(first.messages[1]!.steps, ['Asked local-1 through an OpenAI-compatible API']);
+  await call(Agent.method.ask, { projectId, conversationId, text: 'And more?' });
+  await answered(conversationId, 4);
+  /* the follow-up is sent with what was said before */
+  assert.match(bodies[1]!, /Hello\?.*Answer 1.*And more\?/s);
+  server.close();
+
+  /* a coding agent through ACP, in a new conversation */
+  await set('agent.connection', 'acp');
+  await set('agent.acp.command', process.execPath);
+  await set('agent.acp.arguments', join(process.cwd(), 'test/support/acp-agent.mjs'));
+  const acp = await call(Agent.method.ask, { projectId, text: 'What is here?' });
+  const said = await answered(acp.conversationId, 2);
+  assert.match(
+    said.messages[1]!.text,
+    /^You asked "What is here\?" \(prompt 1, .*Permission: cancelled\. File: refused\.$/,
+  );
+  await call(Agent.method.delete, { projectId, conversationId: acp.conversationId });
+  close();
+});
+
 test('the agent’s settings (spec 114): a project sets no command, and a person’s key is kept by the program, never told back', async () => {
   const folder = join(await tempFolder('agent'), 'shop');
   await write(folder, SHOP);
@@ -488,7 +558,10 @@ test('what a real workspace does not have is refused in the words an IDE has for
   const agent = await call(Agent.method.read, { projectId });
   assert.deepEqual(agent.conversations, []);
   const asked = await refused(call(Agent.method.ask, { projectId, text: 'What is this?' }));
-  assert.deepEqual([asked.code, asked.message], ['not-connected', 'No agent is connected to this workspace.']);
+  assert.deepEqual(
+    [asked.code, asked.message],
+    ['not-connected', 'No agent is connected. Choose one in Settings › Agent.'],
+  );
 
   /* a link is made of a repository that can be followed (real-links.test.ts), and of nothing else */
   const linked = await refused(

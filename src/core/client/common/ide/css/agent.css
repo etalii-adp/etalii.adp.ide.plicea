@@ -58,6 +58,60 @@
 .ag-msg.mine {
   align-items: flex-end;
 }
+/* what the agent says is drawn as it reads (Markdown): its blocks keep their own spacing, not the text's line breaks */
+.ag-text.ag-md {
+  white-space: normal;
+}
+.ag-md p,
+.ag-md ul,
+.ag-md ol,
+.ag-md pre,
+.ag-md blockquote {
+  margin: 0.5em 0;
+}
+.ag-md ul,
+.ag-md ol {
+  padding-left: 1.4em;
+}
+.ag-md .mdv-h {
+  margin: 0.8em 0 0.3em;
+  font-size: 1.05em;
+}
+.ag-md > :first-child {
+  margin-top: 0;
+}
+.ag-md > :last-child {
+  margin-bottom: 0;
+}
+.ag-md pre {
+  overflow-x: auto;
+  white-space: pre;
+}
+.ag-md table {
+  display: block;
+  overflow-x: auto;
+}
+/* while an answer comes in, a caret follows its last word */
+.ag-live .ag-md > :last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: ag-caret 1s steps(1) infinite;
+}
+@keyframes ag-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-live .ag-md > :last-child::after {
+    animation: none;
+  }
+}
 .ag-msg.mine .ag-text {
   background: var(--sel);
   border-radius: 10px 10px 2px 10px;
