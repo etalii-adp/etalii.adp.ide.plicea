@@ -2,7 +2,7 @@
    other, the curves of a diagram, dragging an element on a plane, months, and the rows of a sheet. The page has them
    from here as well (src/client/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
 import { $maybe, draw } from '../dom';
-import { host } from './host';
+import type { ToolHost } from './contract';
 import { still, take } from '../drag';
 import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup } from './types';
 
@@ -15,9 +15,22 @@ export interface KeptView<T> {
   empty: () => T;
 }
 
-/* A tool draws an item into the document area. It draws it under the item's id as its key: another item starts from
-   nothing, and the same item drawn again keeps what is still there, with the focus and where it was scrolled to. */
-export type Tool = (area: HTMLElement, item: Item) => void;
+/* A tool draws an item into the document area, with the host of the page it is drawn in, which it is given each time
+   and keeps nowhere of its module (etalii.adp spec 110, FR-032). It draws it under the item's id as its key: another
+   item starts from nothing, and the same item drawn again keeps what is still there, with the focus and where it was
+   scrolled to. */
+export type Tool = (area: HTMLElement, item: Item, host: ToolHost) => void;
+
+/* What a tool remembers while it shows an item, kept per view (etalii.adp spec 110, FR-033): a tool's module declares
+   it once, with what a view starts with, and reads it by the area it draws in, so that two views of one tool in a page
+   do not share it. */
+export function perView<S>(make: () => S): (area: HTMLElement) => S {
+  const kept = new WeakMap<HTMLElement, S>();
+  return area => {
+    if (!kept.has(area)) kept.set(area, make());
+    return kept.get(area)!;
+  };
+}
 
 export const curve = (x1: number, y1: number, x2: number, y2: number): string => {
   const dx = Math.max(30, Math.abs(x2 - x1) / 2);
@@ -57,6 +70,8 @@ export function added(
    opens such an item, whether nothing can be changed, how the document is changed, and what leads a level higher,
    where there is one. */
 export interface Shown<T> {
+  /* the host of the page the tool is drawn in */
+  host: ToolHost;
   item: Item;
   doc: DeepReadonly<T> | null;
   shows: DocMode | undefined;
@@ -78,6 +93,7 @@ export type Change<T> = (by: (doc: T) => void, pick?: string | (() => string)) =
 /* what the sheet of an element is made with: the item, the item a link names, how the document is changed, and
    whether nothing can be */
 export interface Sheets<T> {
+  host: ToolHost;
   item: Item;
   named: Shown<T>['named'];
   change: Change<T>;
@@ -191,11 +207,15 @@ export const choice = (
 export const removes = (what: string, run: () => void, locked: boolean): PropGroup | Falsy =>
   !locked && ['Change', [['', { action: `Remove ${what}`, icon: 'x', run }]]];
 
-/* A tool the page makes from what the host offers, made when it is first drawn: a tool's module is read before the
-   page provided its host, and asks nothing of it then. */
-export function toolBy(make: () => Tool): Tool {
-  let tool: Tool | null = null;
-  return (area, item) => (tool ??= make())(area, item);
+/* A tool made from the host it is given, the first time it is drawn with that host (as with what the host's
+   documents.editor makes of a tool's View and sheets), and made again for another host. */
+export function toolBy(make: (host: ToolHost) => Tool): Tool {
+  const made = new WeakMap<ToolHost, Tool>();
+  return (area, item, host) => {
+    let tool = made.get(host);
+    if (!tool) made.set(host, (tool = make(host)));
+    tool(area, item, host);
+  };
 }
 /* A tool whose module is loaded the first time it draws (load answers the module, whose view is the tool), so that a
    page loads no tool it does not open. Until it is there the document area is empty; once it is, the window is drawn
@@ -203,8 +223,8 @@ export function toolBy(make: () => Tool): Tool {
 export function later(load: () => Promise<{ view: Tool }>): Tool {
   let loaded: Tool | null = null;
   let loading: Promise<void> | null = null;
-  return (area, item) => {
-    if (loaded) return loaded(area, item);
+  return (area, item, host) => {
+    if (loaded) return loaded(area, item, host);
     draw(area, null);
     if (loading) return;
     toolsLoading(1);

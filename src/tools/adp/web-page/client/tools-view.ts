@@ -4,21 +4,20 @@ import { Page } from './tools-view.tsx';
 import { known, sectionIdOf, type PageDocument } from '../tools-document';
 import { kind } from '../disk/tools-kind';
 import { starter } from '../disk/tools-starter';
-import { capability, host } from '../../../../client/common/tool/host';
 import {
   $$,
   added,
   draw,
   escapeHtml,
+  perView,
   type DeepReadonly,
   type Item,
   type Point,
   type PropRow,
   type PropSheet,
   type Tool,
+  type ToolHost,
 } from '../../../../client/common/tool/kit';
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
-const needs = { toolbox: capability('toolbox') } as const;
 
 type Section = PageDocument['sections'][number];
 /* a page without a section is one empty section */
@@ -30,26 +29,28 @@ const EMPTY: Section = {
   refresh: 'On load',
 };
 
-/* the page that shows, the width it is looked at in, once one was chosen, the section that was clicked, by its place,
-   and the sheet the Properties were given for it; another page starts without them */
-let showing = '';
-let width: number | null = null;
-let picked = -1;
-let shown: PropSheet | null = null;
+/* in each view: the page that shows, the width it is looked at in, once one was chosen, the section that was clicked,
+   by its place, and the sheet the Properties were given for it; another page starts without them */
+const views = perView(() => ({
+  showing: '',
+  width: null as number | null,
+  picked: -1,
+  shown: null as PropSheet | null,
+}));
 
 /* True where a page has no document to draw: its files cannot be read as one page, and it says why. No page is drawn
    of a part of it, nor the empty page of one nothing was written of yet (spec 099, FR-017). */
-const unreadPage = (item: Item, doc: DeepReadonly<PageDocument> | null): boolean =>
+const unreadPage = (host: ToolHost, item: Item, doc: DeepReadonly<PageDocument> | null): boolean =>
   host.documents.unread(item, doc) || (doc === null && !!host.stores.state(item)?.notText);
 
 /* draws the designer of a page, or that its document is on its way */
-function paint(area: HTMLElement, item: Item): void {
+function paint(host: ToolHost, area: HTMLElement, item: Item): void {
   const doc = host.stores.doc<PageDocument>(item);
   if (doc === undefined) {
     host.documents.waiting(area, item);
     return;
   }
-  if (unreadPage(item, doc)) {
+  if (unreadPage(host, item, doc)) {
     host.documents.unreadable(area, item);
     return;
   }
@@ -60,15 +61,15 @@ function paint(area: HTMLElement, item: Item): void {
       sections: sectionsOf(doc),
       /* a page nothing was written of yet looks as a new one does */
       css: doc?.css ?? starter().css,
-      width,
-      picked,
+      width: views(area).width,
+      picked: views(area).picked,
       setWidth: chosen => {
-        width = chosen;
-        paint(area, item);
+        views(area).width = chosen;
+        paint(host, area, item);
       },
-      pick: at => pick(area, item, at),
+      pick: at => pick(host, area, item, at),
       open: at => {
-        const own = ownOf(doc?.sections[at]);
+        const own = ownOf(host, doc?.sections[at]);
         if (own) host.open.openDoc(own, own.children ? 'canvas' : 'editor');
       },
     }),
@@ -80,7 +81,7 @@ const sectionsOf = (doc: DeepReadonly<PageDocument> | null): readonly DeepReadon
   doc?.sections.length ? doc.sections : [EMPTY];
 
 /* the item of the project a section is, where its component is one of the project's own */
-const ownOf = (section: DeepReadonly<Section> | undefined): Item | undefined =>
+const ownOf = (host: ToolHost, section: DeepReadonly<Section> | undefined): Item | undefined =>
   section?.component ? host.items.byId(section.component) : undefined;
 
 /* where a component of the project is from: the folder or the repository it is linked in from, at the branch or
@@ -94,13 +95,13 @@ const fromOf = (own: Item): string =>
 
 /* what the Properties show of the section at a place, as the page is now; nothing where the page has no such section
    or cannot be read */
-function sheetOf(item: Item, at: number): PropSheet | null {
+function sheetOf(host: ToolHost, item: Item, at: number): PropSheet | null {
   const doc = host.stores.doc<PageDocument>(item);
-  if (doc === undefined || unreadPage(item, doc)) return null;
+  if (doc === undefined || unreadPage(host, item, doc)) return null;
   const sections = sectionsOf(doc);
   const section = sections[at];
   if (!section) return null;
-  const own = ownOf(section);
+  const own = ownOf(host, section);
   const place: PropRow = ['Position', at + 1 + ' of ' + sections.length];
   /* of a section nothing is known of beside its HTML: its name and its place */
   if (!known(section))
@@ -144,20 +145,21 @@ function sheetOf(item: Item, at: number): PropSheet | null {
 /* Marks a section and shows it in the Properties, as a click on it does. The Properties read the sheet again when
    they are drawn again, for as long as it is this section they show: a page that follows its files says what the
    section is by then. */
-function pick(area: HTMLElement, item: Item, at: number): void {
-  const sheet = sheetOf(item, at);
+function pick(host: ToolHost, area: HTMLElement, item: Item, at: number): void {
+  const sheet = sheetOf(host, item, at);
   if (!sheet) return;
-  picked = at;
-  shown = sheet;
-  paint(area, item);
-  host.open.inspect(sheet, () => (showing === item.id && picked === at ? sheetOf(item, at) : null));
+  const state = views(area);
+  state.picked = at;
+  state.shown = sheet;
+  paint(host, area, item);
+  host.open.inspect(sheet, () => (state.showing === item.id && state.picked === at ? sheetOf(host, item, at) : null));
 }
 
 /* Adds a section that shows a component, and selects it. Dropped at a point of the page, it goes before the section
    whose lower half, or anything under it, the point is over; without a point it goes last, before the footer when the
    page ends with one. Its element has an id made of its name that no other section of the page has: what its line in
    the page's .adp names it by. */
-function add(area: HTMLElement, item: Item, component: string, at?: Point): Promise<void> {
+function add(host: ToolHost, area: HTMLElement, item: Item, component: string, at?: Point): Promise<void> {
   let made = -1;
   const boxes = $$('.bk', area).map(block => block.getBoundingClientRect());
   return host.documents
@@ -183,23 +185,29 @@ function add(area: HTMLElement, item: Item, component: string, at?: Point): Prom
     })
     .then(() =>
       added(area, '.pg', made, host.stores.doc<PageDocument>(item)?.sections[made]?.name === component, section =>
-        pick(area, item, section),
+        pick(host, area, item, section),
       ),
     );
 }
 
-export const view: Tool = (area, item) => {
+export const view: Tool = (area, item, host) => {
   /* The same page drawn again, as when it follows its files, keeps its width, and its marked section for as long as
      the Properties show it; a section that is gone by then is no longer marked. */
-  if (showing !== item.id) width = null;
-  if (showing !== item.id || !shown || host.window.inspected() !== shown || !sheetOf(item, picked)) {
-    if (showing === item.id) host.open.uninspect(shown);
-    picked = -1;
-    shown = null;
+  const state = views(area);
+  if (state.showing !== item.id) state.width = null;
+  if (
+    state.showing !== item.id ||
+    !state.shown ||
+    host.window.inspected() !== state.shown ||
+    !sheetOf(host, item, state.picked)
+  ) {
+    if (state.showing === item.id) host.open.uninspect(state.shown);
+    state.picked = -1;
+    state.shown = null;
   }
-  showing = item.id;
+  state.showing = item.id;
   const doc = host.stores.doc<PageDocument>(item);
-  needs.toolbox.offers(
+  host.capability('toolbox').offers(
     item,
     'the page',
     [
@@ -213,9 +221,9 @@ export const view: Tool = (area, item) => {
         })),
       },
     ],
-    (entry, at) => add(area, item, entry, at),
+    (entry, at) => add(host, area, item, entry, at),
   );
-  paint(area, item);
+  paint(host, area, item);
 };
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */

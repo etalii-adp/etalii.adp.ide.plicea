@@ -137,7 +137,7 @@ What a script draws is in a template file beside it, with the same name: `explor
 - **A tool draws an item under the item's id as its key.** Another item starts from new elements; the same item drawn again keeps the ones it has. What a tool remembers between two draws of the same item, such as the step that was clicked, is a variable of its module that the first draw of an item resets.
 - **What the pages have as elements from the start stays in the HTML files**, wired by the module of its part: the title bar's widgets, the docks and their splitters, the login forms.
 
-Three things are still handed to an element as HTML text, because that is the form they are kept or made in: the drawing of an icon (`common/icons.ts`, as the icon library of the storage delivers its icons too), the lines of the syntax highlighter (`common/ide/tools/code.ts`), and what a document holds, as the storage keeps it. A section of a web page is not among them: its HTML is what somebody wrote in a `page.html`, so the page tool builds it node by node from a closed list of elements and attributes and draws it in a tree of its own (`tools/adp/web-page/tools-safe.ts`, below). `esc` in `common/dom.ts` is for those and for nothing else; a text in a template needs no escaping.
+Three things are still handed to an element as HTML text, because that is the form they are kept or made in: the drawing of an icon (`common/icons.ts`, as the icon library of the storage delivers its icons too), the lines of the syntax highlighter (`tools/designers/code/highlight.ts`), and what a document holds, as the storage keeps it. A section of a web page is not among them: its HTML is what somebody wrote in a `page.html`, so the page tool builds it node by node from a closed list of elements and attributes and draws it in a tree of its own (`tools/adp/web-page/tools-safe.ts`, below). `esc` in `common/dom.ts` is for those and for nothing else; a text in a template needs no escaping.
 
 ## How the scripts fit together
 
@@ -232,7 +232,7 @@ The cloud turns by itself, and a bar under the three buttons fills while a stage
 - Not a service: the storage contract and the wire are here, and no service that implements them is hosted. The program of `src/service/workspace/` runs on a person's own computer and answers only that computer.
 - Not an agent: the Agent tool window answers from what the storage knows of the project. No language model is asked.
 - Not a generator: the New Project wizard makes the hierarchy of a project, and writes none of its code.
-- Not specified as a whole: no feature under `specs/` describes the showcase. Real files and real git repositories are specified by [specs/096-hosted-real-files-git](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/hosted-real-files-git.spec.md), and built: the form of a project on disk ([project-format.md](project-format.md), `src/service/disk/`) and the program (`src/service/workspace/`).
+- Not specified as a whole: no feature under `specs/` describes the showcase. Real files and real git repositories are specified by [specs/096-hosted-real-files-git](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/hosted-real-files-git.spec.md), and built: the form of a project on disk ([project-format.md](project-format.md), `src/disk/`) and the program (`src/service/workspace/`).
 - Not self-contained offline: the fonts (Inter and JetBrains Mono) come from Google Fonts, and the pages fall back to system fonts without a connection.
 
 A real workspace is:

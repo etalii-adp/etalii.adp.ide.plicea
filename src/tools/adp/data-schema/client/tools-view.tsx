@@ -2,7 +2,15 @@
    JSON Schema it stands for. */
 import type { VNode } from 'preact';
 import type { SchemaField, SchemaSettings } from '../tools-document';
-import { Add, Remove, ItemIcon, Required, type DeepReadonly, type Item } from '../../../../client/common/tool/kit';
+import {
+  Add,
+  Remove,
+  ItemIcon,
+  Required,
+  type DeepReadonly,
+  type Item,
+  type ToolHost,
+} from '../../../../client/common/tool/kit';
 
 /* the texts of a field, by their column: its name, its type, its constraint and what it maps to */
 export type TextColumn = 0 | 1 | 3 | 4;
@@ -25,6 +33,7 @@ const offered = (list: readonly string[]): VNode[] => list.map(option => <option
 /* json is the JSON Schema as the lines of the highlighter, when that is what shows; formats, compatibilities and types
    are what the lists offer; used are the items that use the schema */
 export const Schema = ({
+  host,
   fields,
   settings,
   json,
@@ -35,6 +44,7 @@ export const Schema = ({
   locked,
   on,
 }: {
+  host: ToolHost;
   fields: DeepReadonly<SchemaField[]>;
   settings: DeepReadonly<SchemaSettings>;
   json: string | null;
@@ -96,7 +106,7 @@ export const Schema = ({
               {used.length ? (
                 used.map(item => (
                   <button type="button" class="lnk" data-ent={item.id} onClick={() => on.open(item)}>
-                    <ItemIcon item={item} />
+                    <ItemIcon host={host} item={item} />
                     {item.name}
                   </button>
                 ))

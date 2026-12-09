@@ -2,12 +2,12 @@
    beside it, the drawing of what the query finds in the knowledge graph the view is in, and beside the breadcrumbs the
    types that show. */
 import type { VNode } from 'preact';
-import type { KnowledgeGraphDocument } from '../../data-knowledge-graph/tools-document';
-import type { GraphLayout } from '../../data-knowledge-graph/tools-document';
+import type { KnowledgeGraphDocument } from '../../_lib/graph-query/graph';
+import type { GraphLayout } from '../../_lib/graph-query/graph';
 import type { GraphViewDocument } from '../tools-document';
 import { LevelHead, Side, Surface, type DeepReadonly, type Shown } from '../../../../client/common/tool/kit';
-import { Legend, Plane, typesIn } from '../../data-knowledge-graph/client/tools-graph.tsx';
-import { partOf, type Found } from '../../data-knowledge-graph/client/tools-query';
+import { Legend, Plane, typesIn } from '../../_lib/graph-query/plane.tsx';
+import { partOf, type Found } from '../../_lib/graph-query/query';
 
 /* what each way of laying a graph out is called */
 export const LAYOUTS: readonly (readonly [GraphLayout, string])[] = [

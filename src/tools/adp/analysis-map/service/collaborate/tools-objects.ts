@@ -5,7 +5,7 @@
    layers by a number (order.ts), so that a layer moved up or down changes that layer alone. Nothing here draws. */
 import { ordersOf } from '../../../../../storage/collaborate/order';
 import type { Lines, Shared } from '../../../../../storage/collaborate/patch';
-import type { Position } from '../../../data-geojson/tools-document';
+import type { Position } from '../../../_lib/geo/document';
 import { LAYER_ID, newLayerId, type MapDocument, type MapLayer } from '../../tools-document';
 
 /* the object that is the map itself, and a layer, whose object's id is `l.` and its own */

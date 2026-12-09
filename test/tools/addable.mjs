@@ -93,10 +93,10 @@ import { shows, view } from './tools-view';
 
 export const tool = { view, shows } satisfies ToolClient;
 `,
-    'client/tools-view.ts': `import { host } from '../../../../client/common/tool/host';
-import { toolBy, type Tool } from '../../../../client/common/tool/kit';
+    'client/tools-view.ts': `import type { Tool } from '../../../../client/common/tool/kit';
+import { code } from '../../../designers/code';
 
-export const view: Tool = toolBy(() => host.tools.code());
+export const view: Tool = code();
 
 export const shows = ['text'] as const;
 `,

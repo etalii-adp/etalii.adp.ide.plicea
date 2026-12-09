@@ -4,13 +4,20 @@
 import { h, type VNode } from 'preact';
 import type { GeoDocument, Position } from '../tools-document';
 import { GeoData } from './tools-view.tsx';
-import { capability, host } from '../../../../client/common/tool/host';
-import { type Item, type MenuEntry, type Shown, toolBy, type Tool } from '../../../../client/common/tool/kit';
-import type { MapTogether } from './tools-map';
-import { featureSheet } from './tools-feature';
-import { boxOf } from './tools-geo';
-import { addDrawn, DRAW_WAYS, erase } from './tools-draw';
-import { BASE_SETTINGS, baseFor, basesMenu } from './tools-bases';
+import {
+  type Item,
+  type MenuEntry,
+  type Shown,
+  toolBy,
+  type Tool,
+  type ToolHost,
+} from '../../../../client/common/tool/kit';
+import type { MapTogether } from '../../_lib/geo/map';
+import { featureSheet } from '../../_lib/geo/feature';
+import { boxOf } from '../../_lib/geo/geo';
+import { addDrawn, DRAW_WAYS, erase } from '../../_lib/geo/draw';
+import { BASE_SETTINGS } from '../../_lib/geo/bases';
+import { baseFor, basesMenu } from './tools-bases';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button
    under the table adds. A collection that has nothing gets it where longitude and latitude are 0. */
@@ -20,37 +27,34 @@ function addPoint(doc: GeoDocument, shared: boolean): string {
   return `f.${addDrawn(doc, { type: 'Point', coordinates: at }, shared)}`;
 }
 
-/* what this tool needs of the page besides the core of the contract: GeoJSON data can be shared with others (spec
-   102), and its map then shows what they do */
-const collaborate = capability('collaborate');
-const togetherOf = (item: Item): MapTogether => ({
-  presence: () => collaborate.presence(item),
-  watch: changed => collaborate.watch(item, changed),
-  report: what => collaborate.report(item, what),
-  follow: id => collaborate.follow(item, id),
+const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
+  presence: () => host.capability('collaborate').presence(item),
+  watch: changed => host.capability('collaborate').watch(item, changed),
+  report: what => host.capability('collaborate').report(item, what),
+  follow: id => host.capability('collaborate').follow(item, id),
 });
 /* the context menu of the map: Collaborate, where the page offers it */
-const menuOf = (item: Item): ((x: number, y: number) => void) | undefined => {
-  const offer: MenuEntry | null = collaborate.offer(item);
+const menuOf = (host: ToolHost, item: Item): ((x: number, y: number) => void) | undefined => {
+  const offer: MenuEntry | null = host.capability('collaborate').offer(item);
   return offer ? (x, y) => host.ui.menu([offer], x, y) : undefined;
 };
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<GeoDocument>({
     View: (shown: Shown<GeoDocument>): VNode =>
       h(GeoData, {
         ...shown,
         colour: host.catalogue.kind(shown.item.kind).colour,
-        together: togetherOf(shown.item),
-        menu: menuOf(shown.item),
-        shared: !!collaborate.presence(shown.item),
+        together: togetherOf(host, shown.item),
+        menu: menuOf(host, shown.item),
+        shared: !!host.capability('collaborate').presence(shown.item),
         showMap: () => host.open.openDoc(shown.item, 'map'),
         /* the base layer GeoJSON data shows is chosen in this browser alone: the data is GeoJSON and keeps nothing else */
-        base: baseFor(host.window.looked(baseLook(shown.item.id)) as string | undefined),
+        base: baseFor(host, host.window.looked(baseLook(shown.item.id)) as string | undefined),
         chooseBase: (x: number, y: number) => {
           const chose = host.window.looked(baseLook(shown.item.id)) as string | undefined;
           host.ui.menu(
-            basesMenu(baseFor(chose), chose, id => {
+            basesMenu(host, baseFor(host, chose), chose, id => {
               host.window.look(baseLook(shown.item.id), id ?? null);
               host.window.redraw();
             }),
@@ -62,7 +66,7 @@ export const view: Tool = toolBy(() =>
           let made = '';
           void shown.change(
             doc => {
-              made = addPoint(doc, !!collaborate.presence(shown.item));
+              made = addPoint(doc, !!host.capability('collaborate').presence(shown.item));
             },
             () => made,
           );

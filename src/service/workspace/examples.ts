@@ -9,7 +9,7 @@ import { create } from '@bufbuild/protobuf';
 import { parse } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { pictureType } from '../../storage';
-import { readSettings, writeSettings } from '../disk/settings';
+import { readSettings, writeSettings } from '../../disk/settings';
 import { ProjectExampleSchema, type ProjectExample } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { SETTINGS_FILE, slug } from '../../storage/rules';
 import { unpack } from '../examples-archive';

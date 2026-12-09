@@ -9,7 +9,7 @@ import { act, project } from '../storage';
 import { kindEntries, kindOf, offerFor, offers } from '../toolbox';
 import type { Item } from '../types';
 import { Contents } from './contents.tsx';
-import { openNow, reveal, type Tool } from './shared';
+import { openNow, reveal, type PageTool } from './shared';
 
 /* adds an item of a kind to a container and selects it: its row is marked in the list */
 async function add(area: HTMLElement, item: Item, entry: string): Promise<void> {
@@ -22,7 +22,7 @@ async function add(area: HTMLElement, item: Item, entry: string): Promise<void> 
 }
 
 /* an item's child items, what a folder of the File System view holds, or the files an item is kept as */
-export const contentsTool: Tool = (area, item) => {
+export const contentsTool: PageTool = (area, item) => {
   if (item.children && !item.pseudo)
     offers(
       offerFor(item, 'Contents', 'the list', [{ title: 'Items', entries: kindEntries(acceptsOf(item)) }], entry =>

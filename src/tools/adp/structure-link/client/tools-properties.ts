@@ -1,8 +1,7 @@
 import { kind } from '../disk/tools-kind';
-import { host } from '../../../../client/common/tool/host';
-import { type Item, type PropGroup, type PropRow } from '../../../../client/common/tool/kit';
+import { type Item, type PropGroup, type PropRow, type ToolHost } from '../../../../client/common/tool/kit';
 
-export const linked = (item: Item): PropGroup | false =>
+export const linked = (item: Item, host: ToolHost): PropGroup | false =>
   !!item.link && [
     'Linked repository',
     [

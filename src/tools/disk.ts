@@ -1,10 +1,10 @@
 /* What a tool provides to the form of a project on disk (project-format.md, section 11), in the disk/ folder of its
    folder: how a document that is an .adp of its own is read from its text and written back, and what a
    document nothing was written of yet holds. A page and the program both use it, so it knows
-   neither: nothing here reads a disk. src/service/disk/document.ts finds a tool's form through the gatherers of the
+   neither: nothing here reads a disk. src/disk/document.ts finds a tool's form through the gatherers of the
    tool sets (src/tools/<set>/tools-disk.ts), by the type of the kind a file names. */
-import type { DocumentIdentity } from '../service/disk/identity';
-import type { Settings } from '../service/disk/settings';
+import type { DocumentIdentity } from '../disk/identity';
+import type { Settings } from '../disk/settings';
 
 /* what a file read as: what identifies the document and the document; or why it cannot be read */
 export type FormRead<D> = { identity: DocumentIdentity; document: D } | { error: string };
@@ -23,7 +23,7 @@ export interface DiskForm<D> {
    document, and what the folder's .adp keeps of it. Nothing here reads a file: what reads the files back is the tool's
    FolderReader, gathered apart (src/tools/<set>/tools-html.ts) where it reads with a parser that is for Node.
    The storage, the program and the build find a tool's folder form by the type of its kind
-   (src/service/disk/folder.ts), and name none of its files themselves. */
+   (src/disk/folder.ts), and name none of its files themselves. */
 export interface FolderForm<D> {
   /* the files of the folder its document is written to, by their names, in the order they are read in */
   readonly files: readonly string[];

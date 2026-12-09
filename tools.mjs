@@ -144,7 +144,7 @@ export const STARTERS: Record<string, (name: string) => unknown> = Object.fromEn
     'tools-disk.ts',
     `/* The forms on disk of the tools of ${set.called} (src/tools/disk.ts), each from the tool.ts of its tool: those that
    keep a document as an .adp of its own, and those that keep it as the files of a folder, by the type of their kind.
-   src/service/disk/document.ts and src/service/disk/folder.ts read them, with those of the other sets. */
+   src/disk/document.ts and src/disk/folder.ts read them, with those of the other sets. */
 import type { DiskForm, FolderForm } from '../disk';
 import { STATEMENTS } from './tools-statements';
 
@@ -317,15 +317,16 @@ export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => of(kind
   );
   client(
     'tools-properties.ts',
-    `import type { Item, PropGroup } from '../../../client/common/tool/kit';
+    `import type { Item, PropGroup, ToolHost } from '../../../client/common/tool/kit';
 import { SHOWN } from './tools-client';
 
 const LINKED = [...SHOWN.values()].flatMap(tool => (tool.linked ? [tool.linked] : []));
 if (LINKED.length > 1) throw new Error('more than one tool says what a link is');
 /* what a link says of itself; it shows as the element it leads to, so it is asked of an item of any kind */
-export const linkedOf = (item: Item): PropGroup | false => (LINKED[0] ? LINKED[0](item) : false);
+export const linkedOf = (item: Item, host: ToolHost): PropGroup | false => (LINKED[0] ? LINKED[0](item, host) : false);
 /* the group of an item that is of its kind alone, where its tool has one */
-export const propertiesOf = (item: Item): PropGroup | false => SHOWN.get(item.kind)?.properties?.(item) ?? false;
+export const propertiesOf = (item: Item, host: ToolHost): PropGroup | false =>
+  SHOWN.get(item.kind)?.properties?.(item, host) ?? false;
 `,
   );
   client(

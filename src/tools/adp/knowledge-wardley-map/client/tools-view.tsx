@@ -33,6 +33,7 @@ export const placeAt = (at: Point): { visibility: number; evolution: number } =>
 });
 
 export const Wardley = ({
+  host,
   item,
   doc: kept,
   picked,
@@ -143,7 +144,7 @@ export const Wardley = ({
                 <button class={'kn' + (selecting.on(String(i)) ? ' on' : '')} data-el={i}>
                   <span>{component.name}</span>
                 </button>
-                <Leads to={named(component.link)} open={open} short />
+                <Leads host={host} to={named(component.link)} open={open} short />
               </div>
             ))}
           </div>

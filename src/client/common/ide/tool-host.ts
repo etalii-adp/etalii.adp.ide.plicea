@@ -1,12 +1,11 @@
 /* The page's side of the contract with its tools (src/client/common/tool/contract.ts): the ToolHost each tool reaches the
-   page through, made of the parts of the page that answer it. The shell provides it before it draws a tool
-   (startShell); a page whose tools act on accounts says how in its portal (portal.accounts). */
+   page through, made of the parts of the page that answer it. The document area hands it to each tool it draws
+   (etalii.adp spec 110, FR-032); a page whose tools act on accounts says how in its portal (portal.accounts). */
 import { collaboratePanel } from '../collaborate/panel';
 import { hostings } from '../collaborate/hosted';
 import { collaborateOf } from '../collaborate/presence';
 import { ico } from '../tool/icon.tsx';
 import type { HostAccounts, ToolCapabilities, ToolHost } from '../tool/contract';
-import { provideHost } from '../tool/host';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
@@ -19,10 +18,7 @@ import { undo } from './undo';
 import { state, toolChanged, update } from './state';
 import { act, project, refused, storage } from './storage';
 import { kindEntries, kindOf, lockedBy, toolOffers } from './toolbox';
-import { checkTool } from './tools/check';
-import { codeTool, highlight } from './tools/code';
-import { flowTool } from './tools/flow';
-import { formTool } from './tools/form';
+import { codeTool } from './tools/code';
 import {
   edit,
   editor,
@@ -58,6 +54,7 @@ export const toolHost: ToolHost = {
     options: name => storage.catalogue.options(name),
     act,
     refused,
+    run: item => act(project.status.run(item)),
   },
   window: {
     /* a tool says what it shows changed; the page knows which of its parts show it */
@@ -76,7 +73,18 @@ export const toolHost: ToolHost = {
     setting: toolSetting,
   },
   open: { openDoc, openNow, pick, higher, inspect, uninspect },
-  items: { byId, byPath, everyItem, ofKind, ofTool, repositoryOf, lockedWhy, readOnlyBy, unwritable },
+  items: {
+    byId,
+    byPath,
+    everyItem,
+    ofKind,
+    ofTool,
+    repositoryOf,
+    lockedWhy,
+    readOnlyBy,
+    unwritable,
+    problemOf: item => project.status.problems.find(problem => problem.item === item)?.message || '',
+  },
   catalogue: {
     kind: name => KINDS[name],
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
@@ -85,6 +93,7 @@ export const toolHost: ToolHost = {
     editor,
     edit,
     editSeveral,
+    text: (area, item, language, laid) => codeTool(language, laid)(area, item),
     unread,
     waiting,
     unreadable,
@@ -93,11 +102,15 @@ export const toolHost: ToolHost = {
     picture,
     merged: mergedText,
   },
-  tools: { code: codeTool, highlight, form: formTool, check: checkTool, flow: flowTool },
   ui: { menu, toast, dialog, popup, closePopup },
+  capability: name => {
+    const offered = toolCapabilities[name];
+    if (!offered) throw new Error(`This page offers no ${name} to its tools`);
+    return offered;
+  },
 };
 
-/* what the page offers some tools besides; each is asked for by name (capability, src/client/common/tool/host.ts) */
+/* what the page offers some tools besides; each is asked for by name (host.capability, src/client/common/tool/contract.ts) */
 export const toolCapabilities: ToolCapabilities = {
   toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
   edits: { takes: takesEdits, entries: editEntries },
@@ -114,6 +127,3 @@ export const toolCapabilities: ToolCapabilities = {
     return portal.administration as ToolCapabilities['administration'];
   },
 };
-
-/* the page provides its host; the shell does it before it draws a tool */
-export const provideToolHost = (): void => provideHost(toolHost, toolCapabilities);

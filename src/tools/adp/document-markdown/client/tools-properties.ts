@@ -1,7 +1,6 @@
 /* What the Properties say of a Markdown document (spec 107, FR-012): the outline of its headings, each bringing its
    heading into sight, and the number of its words. */
-import { host } from '../../../../client/common/tool/host';
-import type { Item, PropGroup, PropRow } from '../../../../client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../client/common/tool/kit';
 
 /* the headings of a text, by their level and their words, outside its fenced code */
 export function headingsOf(text: string): { level: number; words: string }[] {
@@ -40,7 +39,7 @@ const OUTLINE = 100;
 /* what was counted of the last text, so that a large document is not counted again at every redraw */
 let counted: { text: string; words: number; headings: { level: number; words: string }[] } | null = null;
 
-export const properties = (item: Item): PropGroup | false => {
+export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const text = host.stores.doc<string>(item);
   if (typeof text !== 'string') return false;
   if (counted?.text !== text) counted = { text, words: wordsOf(text), headings: headingsOf(text) };

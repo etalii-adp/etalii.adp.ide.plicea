@@ -2,13 +2,12 @@
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { says } from '../../data-geojson/client/tools-view.tsx';
 import type { MapDocument } from '../tools-document';
 import { Leads, LevelHead, Nothing, Search, Side, ico, wayOfKey, type Shown } from '../../../../client/common/tool/kit';
-import { GEOMETRY, nameOf, propertiesOf } from '../../data-geojson/client/tools-geo';
-import { MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../data-geojson/client/tools-map';
-import { DRAW_WAYS } from '../../data-geojson/client/tools-draw';
-import type { BaseLayer } from '../../data-geojson/client/tools-bases';
+import { GEOMETRY, nameOf, propertiesOf, says } from '../../_lib/geo/geo';
+import { MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../_lib/geo/map';
+import { DRAW_WAYS } from '../../_lib/geo/draw';
+import type { BaseLayer } from '../../_lib/geo/bases';
 import type { ReadLayer } from './tools-layers';
 
 /* the colours a layer can have; the layers of a map get them by turns */
@@ -31,6 +30,7 @@ export interface MapShown extends Shown<MapDocument> {
 }
 
 export const MapView = ({
+  host,
   doc,
   shows,
   layers,
@@ -166,7 +166,7 @@ export const MapView = ({
                   <span class={'sq c-' + one.layer.colour}></span>
                   <span class="gm-called">{one.layer.name}</span>
                   {one.layer.filter ? <span title={one.layer.filter}>{ico('filter')}</span> : ''}
-                  <Leads to={one.item} open={open} short />
+                  <Leads host={host} to={one.item} open={open} short />
                   {one.wrong ? <div class="gm-wrong">{one.wrong}</div> : ''}
                 </div>
               ))}

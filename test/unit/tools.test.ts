@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { parse } from 'yaml';
 import { KINDS, OPTIONS, WORDS } from '../../src/service/backends/common/catalogue/kinds';
 import { RECIPES, AREAS } from '../../src/service/backends/common/catalogue/wizard';
-import { readSettings, writeSettings, type Settings } from '../../src/service/disk/settings';
+import { readSettings, writeSettings, type Settings } from '../../src/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
 import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
@@ -143,12 +143,14 @@ const OWN = [
   'tools-language.ts',
   'tools-live.ts',
   'tools-properties.ts',
+  /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
+  'public.ts',
 ];
 /* the tools that have a folder of the pages */
 const foldersOfTools = (): string[] =>
   SETS.flatMap(set =>
     readdirSync(set, { withFileTypes: true })
-      .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name))
+      .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name) && !entry.name.startsWith('_'))
       .map(entry => entry.name),
   );
 const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(folder)).includes('client'));
@@ -179,6 +181,8 @@ const CAPABILITIES: Record<string, string[]> = {
   collaborate: ['tools-collaborate.ts', 'tools-nodes.ts', 'tools-objects.ts'],
   /* what the tool says of itself to the service (src/tools/service/statement.ts) */
   'tool.ts': [],
+  /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
+  'public.ts': [],
   inside: ['tools-inside.ts'],
 };
 
@@ -205,7 +209,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
         name in CAPABILITIES && (name === 'disk') === (capability === 'disk'),
         `${folder} has a folder ${capability}, which is no capability`,
       );
-      if (name === 'tool.ts') continue;
+      if (name === 'tool.ts' || name === 'public.ts') continue;
       const files = readdirSync(`${at(folder)}/${capability}`);
       assert.deepEqual(
         files.filter(file => !CAPABILITIES[name].includes(file)),

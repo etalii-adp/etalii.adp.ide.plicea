@@ -1,9 +1,8 @@
 import { Dependencies, STATES } from './tools-view.tsx';
 import type { DependencyDocument, DependencyState } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import { choice, removes, typed, type Choice, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<DependencyDocument>({
     View: Dependencies,
     empty: () => ({ nodes: [], edges: [] }),

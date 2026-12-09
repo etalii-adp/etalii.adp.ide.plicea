@@ -1,8 +1,8 @@
-import { calculate, detailsOf, sizeOf, sizeWords, stop, when } from '../../admin-repository/client/tools-facts';
-import { type Item, type PropGroup, type PropRow } from '../../../../client/common/tool/kit';
+import { calculate, detailsOf, sizeOf, sizeWords, stop, when } from '../../admin-repository/client/public';
+import { type Item, type PropGroup, type PropRow, type ToolHost } from '../../../../client/common/tool/kit';
 
-export const sizeGroup = (item: Item): PropGroup => {
-  const size = sizeOf(item);
+export const sizeGroup = (item: Item, host: ToolHost): PropGroup => {
+  const size = sizeOf(host, item);
   const counting = size?.state === 'counting';
   return [
     'Size on disk',
@@ -12,12 +12,13 @@ export const sizeGroup = (item: Item): PropGroup => {
       [
         '',
         counting
-          ? { action: 'Stop', icon: 'x', run: () => stop(item) }
-          : { action: 'Calculate Size', icon: 'clock', run: () => calculate(item) },
+          ? { action: 'Stop', icon: 'x', run: () => stop(host, item) }
+          : { action: 'Calculate Size', icon: 'clock', run: () => calculate(host, item) },
       ],
     ],
   ];
 };
-export const properties = (item: Item): PropGroup | false => sizeGroup(item);
+export const properties = (item: Item, host: ToolHost): PropGroup | false => sizeGroup(item, host);
 /* a repository that is cloned outside the data folder has no size here: where it is is said in its form */
-export const repositoryProperties = (item: Item): PropGroup | false => !detailsOf(item)?.outside && sizeGroup(item);
+export const repositoryProperties = (item: Item, host: ToolHost): PropGroup | false =>
+  !detailsOf(host, item)?.outside && sizeGroup(item, host);

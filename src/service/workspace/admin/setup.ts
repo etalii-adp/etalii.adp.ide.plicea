@@ -6,7 +6,7 @@ import { access, constants, readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import { readSettings } from '../../disk/settings';
+import { readSettings } from '../../../disk/settings';
 import { SETTINGS_FILE } from '../../../storage/rules';
 import { Accounts, type Account, type Clock, type SignInName } from '../accounts';
 import { readKept, writeKept, type Folders } from '../system';

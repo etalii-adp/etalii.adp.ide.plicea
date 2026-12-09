@@ -2,9 +2,9 @@
    to, what differs after folders were read again, and the words a change under a link is refused in. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
-import { type Carried, type DiskError } from '../disk/errors';
-import { type Found } from '../disk/level';
-import { type Settings, type UserSettings } from '../disk/settings';
+import { type Carried, type DiskError } from '../../disk/errors';
+import { type Found } from '../../disk/level';
+import { type Settings, type UserSettings } from '../../disk/settings';
 import { type LevelSchema } from '../../storage/gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../storage/gen/adp/storage/v1/solution_pb';
 import { type Followed } from './links';

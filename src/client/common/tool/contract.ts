@@ -7,7 +7,12 @@
 
    This file declares and does nothing: it holds types alone. The shapes of the data a tool reads and hands back
    (an item, a sheet of the Properties, a document) are the model's (src/client/common/ide/types.ts, src/storage/), named
-   here as types only. A tool that needs more of the page adds it here, to every tool, and the page provides it. */
+   here as types only. A tool that needs more of the page adds it here, to every tool, and the page provides it.
+
+   No member of it is meaningful for one tool alone (etalii.adp spec 110, FR-026): what a single tool needs of the page
+   is no member of the contract, and what several tools are built from that is no part of the page (the form, flow,
+   check and code designers, src/tools/designers/) they import themselves. test/unit/tool-interface.test.ts counts
+   which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
 import type { Copied } from '../../../storage/local';
 import type { Done, ProjectStorage, Storage } from '../../../storage';
@@ -23,7 +28,6 @@ import type {
   Point,
   PropGroup,
   PropSheet,
-  StepType,
   ToolboxEntry,
   ToolboxGroup,
   ToolSetting,
@@ -63,6 +67,8 @@ export interface HostStores {
   act<T extends Done>(command: Promise<T>): Promise<T | null>;
   /* says why something was not done */
   refused(error: unknown): void;
+  /* runs an item whose kind runs (its tools-kind.ts says run), as the Run menu does, and says what came of it */
+  run(item: Item): Promise<unknown>;
 }
 
 /* what changed of what a tool shows: its view (true unless it says otherwise), and the sheet of the Properties */
@@ -128,6 +134,8 @@ export interface HostItems {
   readOnlyBy(item: Item): Item | null;
   /* why the file of an item cannot be written, or null */
   unwritable(item: Item): string | null;
+  /* what the last run or check of an item found wrong with it, or nothing */
+  problemOf(item: Item): string;
 }
 
 /* the kinds of the catalogue as the page has read them */
@@ -190,6 +198,9 @@ export interface HostDocuments {
   ): Promise<boolean>;
   /* whether the tool of an item cannot read its file */
   unread(item: Item, doc: unknown): boolean;
+  /* draws the text of an item as the page's text editor shows it, typed in and saved there, in a language where one
+     is named; with laid, the document of an item whose tool shows it in another way as well */
+  text(area: HTMLElement, item: Item, language?: Language, laid?: boolean): void;
   /* draws that the document is on its way, or that the file cannot be read, in the place of the tool */
   waiting(area: HTMLElement, item: Item): void;
   unreadable(area: HTMLElement, item: Item): void;
@@ -203,15 +214,6 @@ export interface HostDocuments {
   /* a text two people changed from the same text, `was`: both changes kept, and where they overlap what the first
      put there followed by what the second put, so that nothing either typed is lost */
   merged(was: string, first: string, second: string): string;
-}
-
-/* the tools of the page that other tools open in or are made of */
-export interface HostTools {
-  code(of?: Language, laid?: boolean): Tool;
-  highlight(source: string, language?: Language): string;
-  form: Tool;
-  check(column: string): Tool;
-  flow(types: readonly StepType[]): Tool;
 }
 
 /* the menus, messages and dialogs of the page */
@@ -310,8 +312,8 @@ export interface HostCollaborate {
   watch(item: Item, changed: () => void): () => void;
 }
 
-/* What every tool may ask of the page: its stores, its window, opening, the items, the catalogue, the documents, the
-   tools it is built from, and menus, toasts and dialogs. */
+/* What every tool may ask of the page: its stores, its window, opening, the items, the catalogue, the documents, and
+   menus, toasts and dialogs. */
 export interface ToolHost {
   readonly stores: HostStores;
   readonly window: HostWindow;
@@ -319,8 +321,10 @@ export interface ToolHost {
   readonly items: HostItems;
   readonly catalogue: HostCatalogue;
   readonly documents: HostDocuments;
-  readonly tools: HostTools;
   readonly ui: HostUi;
+  /* a capability of the page a tool needs besides the core, asked for by name where it is used; a page that offers no
+     such capability says so */
+  capability<N extends CapabilityName>(name: N): ToolCapabilities[N];
 }
 
 /* What some tools need of the page besides, each a capability a tool asks for by name (capability in host.ts), so
@@ -358,8 +362,8 @@ export interface ToolViews {
 }
 /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
 export interface ToolProperties {
-  linkedOf: (item: Item) => PropGroup | false;
-  propertiesOf: (item: Item) => PropGroup | false;
+  linkedOf: (item: Item, host: ToolHost) => PropGroup | false;
+  propertiesOf: (item: Item, host: ToolHost) => PropGroup | false;
 }
 /* what keeps a tool from reading a document, by its kind (tools-reads.ts) */
 export type ToolReads = Readonly<Record<string, (document: unknown) => string | undefined>>;

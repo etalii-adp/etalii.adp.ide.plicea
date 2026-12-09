@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import { stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
 import { readRepository } from '../../src/tools/admin/admin-repository/disk/tools-disk';
-import { readSettings } from '../../src/service/disk/settings';
+import { readSettings } from '../../src/disk/settings';
 import { newShortGuid } from '../../src/storage/ids';
 import { Accounts } from '../../src/service/workspace/accounts';
 import { DataFolder } from '../../src/service/workspace/admin/data-folder';

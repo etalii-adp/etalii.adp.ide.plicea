@@ -13,7 +13,7 @@ import { openDoc } from '../open';
 import { state, toolChanged, update } from '../state';
 import { act, onConflicts, project } from '../storage';
 import { Conflicts, Merge, type ConflictRow, type MergeBlock, type MergeSide } from './merge.tsx';
-import type { Tool } from './shared';
+import type { PageTool } from './shared';
 import * as three from '../../../../git/diff/three-way';
 
 /* what the repository is in the middle of, as a command names it */
@@ -270,7 +270,7 @@ const countOf = (merge: three.Merging): string => {
 };
 
 /* draws the three panes of the file a tab is of; the file is read once, when the tab opens */
-export const mergeTool: Tool = (area, item) => {
+export const mergeTool: PageTool = (area, item) => {
   const shown = open.get(item);
   if (!shown) return draw(area, null);
   const again = (): void => {

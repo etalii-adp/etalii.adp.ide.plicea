@@ -37,7 +37,7 @@ import type {
   ScribblesText,
   ScribblesWords,
 } from '../../../../storage/documents';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../service/disk/identity';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../disk/identity';
 import {
   fail,
   flag,
@@ -49,7 +49,7 @@ import {
   text,
   Unreadable,
   word,
-} from '../../../../service/disk/settings';
+} from '../../../../disk/settings';
 import type { DiskForm } from '../../../disk';
 
 /* what a file read as: what identifies the document and the drawing; or why it cannot be read */

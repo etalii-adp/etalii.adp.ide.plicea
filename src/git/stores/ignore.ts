@@ -2,7 +2,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
 import { ChangeState, Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { IGNORE_FILE } from '../../service/disk/root-files';
+import { IGNORE_FILE } from '../../disk/root-files';
 import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
 import { added, ignoredIn, lineOf, removed } from '../program/ignore';
 import { path as inside } from '../program/run';

@@ -1,6 +1,5 @@
 import { lasts, placeAt, Timeline } from './tools-view.tsx';
 import type { TimelineDocument } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import {
   choice,
   isMonth,
@@ -31,7 +30,7 @@ function removeElement(doc: TimelineDocument, at: number): void {
 /* how many months an element that is added lasts */
 const LASTS = 3;
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<TimelineDocument>({
     View: Timeline,
     empty: () => ({ elements: [], relations: [] }),

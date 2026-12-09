@@ -15,8 +15,8 @@ import {
   withCorner,
   withNewCorner,
   withoutCorner,
-} from '../client/tools-draw';
-import { toPlane } from '../client/tools-geo';
+} from '../../_lib/geo/draw';
+import { toPlane } from '../../_lib/geo/geo';
 import type { GeoDocument, Geometry, Position } from '../tools-document';
 
 const places: Position[] = [

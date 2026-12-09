@@ -1,10 +1,9 @@
 import type { KnowledgeGraphDocument } from '../tools-document';
-import { addNode, COLOURS, free, Manage } from './tools-view.tsx';
-import { host } from '../../../../client/common/tool/host';
-import { choice, removes, typed, type PropGroup, toolBy, type Tool } from '../../../../client/common/tool/kit';
+import { addNode, COLOURS, Manage } from './tools-view.tsx';
+import { choice, free, removes, typed, type PropGroup, toolBy, type Tool } from '../../../../client/common/tool/kit';
 import { nodeSheet } from './tools-shared';
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<KnowledgeGraphDocument>({
     View: Manage,
     empty: () => ({ types: [], relations: [], nodes: [], edges: [] }),

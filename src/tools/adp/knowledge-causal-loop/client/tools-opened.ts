@@ -9,7 +9,6 @@ import {
   removeLoop,
   removeVariable,
 } from './tools-operations';
-import { capability, host } from '../../../../client/common/tool/host';
 import {
   choice,
   removes,
@@ -22,21 +21,17 @@ import {
 
 type Link = CausalLoopDocument['links'][number];
 
-/* what this tool needs of the page besides the core of the contract: a causal loop diagram can be shared with others
-   (spec 102) */
-const collaborate = capability('collaborate');
-
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<CausalLoopDocument>({
     View: shown =>
       CausalLoops({
         ...shown,
         together: {
-          offer: () => collaborate.offer(shown.item),
-          presence: () => collaborate.presence(shown.item),
-          watch: changed => collaborate.watch(shown.item, changed),
-          report: what => collaborate.report(shown.item, what),
-          follow: id => collaborate.follow(shown.item, id),
+          offer: () => host.capability('collaborate').offer(shown.item),
+          presence: () => host.capability('collaborate').presence(shown.item),
+          watch: changed => host.capability('collaborate').watch(shown.item, changed),
+          report: what => host.capability('collaborate').report(shown.item, what),
+          follow: id => host.capability('collaborate').follow(shown.item, id),
         },
       }),
     empty: () => ({ variables: [], links: [], loops: [] }),

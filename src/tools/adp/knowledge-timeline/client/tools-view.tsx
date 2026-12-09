@@ -54,6 +54,7 @@ export const placeAt = (doc: DeepReadonly<TimelineDocument>, at: Point): { month
 };
 
 export const Timeline = ({
+  host,
   item,
   doc: kept,
   picked,
@@ -158,7 +159,7 @@ export const Timeline = ({
                 >
                   <span>{element.name}</span>
                 </button>
-                <Leads to={named(element.link)} open={open} short />
+                <Leads host={host} to={named(element.link)} open={open} short />
               </div>
             ))}
           </div>

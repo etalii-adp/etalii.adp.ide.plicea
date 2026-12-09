@@ -5,6 +5,7 @@
    or a copy of one, a tool that reaches into the page past its interface, and a declaration of a tool that the
    storage reads and that imports something of a page, the relay to GitHub that imports anything of Plicea's, and the
    worker of a clone that imports something of the IDE's window. */
+import { existsSync, readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
@@ -35,7 +36,11 @@ const GIT_BROWSER = git + 'browser/';
 /* where a row of git is run and what it wrote is read */
 const GIT_READ = new Set([git + 'program/run.ts', git + 'program/answers.ts']);
 const behind = file =>
-  file.startsWith(storage) || file.startsWith(service) || file.startsWith(git) || isBackendTool(file);
+  file.startsWith(storage) ||
+  file.startsWith(service) ||
+  file.startsWith(git) ||
+  file.startsWith('src/disk/') ||
+  isBackendTool(file);
 const example = 'src/service/example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
@@ -176,7 +181,7 @@ function partFindings(file, text) {
 
    One module of the form reads HTML, with a parser that is for Node (spec 099, research R4): it alone imports the
    parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
-const disk = service + 'disk/';
+const disk = 'src/disk/';
 /* A tool provides the form of its documents in the disk/ folder of its folder
    (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and the
    gatherer of its set (src/tools/<set>/tools-disk.ts) names it, through the tool's statement (its tool.ts) and the
@@ -185,9 +190,9 @@ const disk = service + 'disk/';
 const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/tool\.ts$|tools-(disk|html|statements)(\.ts)?$)/;
 const DISK_CONTRACT = 'src/tools/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
-/* a module of the form, as an import names it: one of src/service/disk/, of a tool's disk/ folder, or a gatherer */
+/* a module of the form, as an import names it: one of src/disk/, of a tool's disk/ folder, or a gatherer */
 const FORM_MODULE =
-  /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool)|tools\/[\w-]+\/tools-(disk|html|statements))$/;
+  /^src\/(disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool)|tools\/[\w-]+\/tools-(disk|html|statements))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),
@@ -251,7 +256,7 @@ export function copiesIn(texts) {
 }
 
 /* The contract between the page and its tools (src/client/common/tool/contract.ts), held in both directions. A tool's folder
-   imports src/client/common/tool/host (what it asks of the page, which the page provides), src/client/common/tool/kit (what it is
+   is handed the host where the page calls it (what it asks of the page), and imports src/client/common/tool/kit (what it is
    built from, holding nothing of the window) and src/client/common/tool/contract (the types of both), the contracts of the
    catalogue (src/tools/*.ts, src/tools/client/*.ts), the folders of tools, and packages: nothing else of the page. The
    page reaches a tool only through the gatherers of a tool set (src/tools/<set>/tools-*.ts,
@@ -302,8 +307,39 @@ const typesOnly = (text, at) => {
 /* a tool's own tests (src/tools/<set>/<tool>/tests/) use the shared tests' helpers through test/support/ alone
    (etalii.adp spec 110, FR-030, contracts/checks.md "Tests"), so that a shared test can change without a tool's */
 const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
+/* A tool's public face (etalii.adp spec 110, FR-027, contracts/checks.md "Public face"): another tool imports of it only
+   its public.ts, what both sides may use, and its client/public.ts and service/public.ts, what only a page or only the
+   service may use, so that what a tool keeps to itself can change without another tool's changing. What several tools
+   share is a library of their set (src/tools/<set>/_lib/<name>/): no tool's, imported only within its set, by a tool
+   that names it in its needs (disk/tools-kind.ts), and importing no tool itself. */
+const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
+const toolOf = file => {
+  const m = TOOL_OF.exec(file);
+  return m && !['client', 'service', 'designers'].includes(m[1]) && m[2] !== 'client' && m[2] !== 'service'
+    ? { set: m[1], folder: m[2], lib: m[2].startsWith('_lib') }
+    : undefined;
+};
+/* The generic designers (etalii.adp spec 110, FR-024, src/tools/designers/<name>/): building blocks no set owns, which
+   every tool and the page's own text editor may import, and which reach the page through the tool contract alone and
+   import no tool. */
+const DESIGNERS = 'src/tools/designers/';
+const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
+const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
+/* the tools and libraries a tool names in its needs, as its disk/tools-kind.ts says */
+const needsOf = (set, folder) => {
+  const kind = `src/tools/${set}/${folder}/disk/tools-kind.ts`;
+  const list = existsSync(kind)
+    ? (readFileSync(kind, 'utf8').match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '')
+    : '';
+  return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]);
+};
 /* what a tool may import of src/client/common/tool/ */
-const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
+const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
+/* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
+   so no module of a tool, of a designer or of the tools' kit holds one to be imported, and the page's own, tool-host.ts,
+   is imported by the page alone */
+const TOOL_HOST = 'src/client/common/ide/tool-host';
+const HOLDS_HOST = /^export (?:const|let|var|function) (?:host|toolHost)\b/m;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
    not even its types (the second architecture review, recommendation 4) */
 const CONTRACT = /^src\/client\/common\/tool\/(contract|types)\.ts$/;
@@ -312,6 +348,10 @@ const CONTRACT = /^src\/client\/common\/tool\/(contract|types)\.ts$/;
 export function findingsIn(file, source, names) {
   const found = [];
   const text = bare(source);
+  if ((file.startsWith(tools) || file.startsWith('src/client/common/tool/')) && HOLDS_HOST.test(text))
+    found.push(
+      `${file}:${lineOf(text, text.search(HOLDS_HOST))}: holds a host for others to import; the page hands its host to a tool where it calls one`,
+    );
   for (const m of text.matchAll(IMPORTED)) {
     const named = m[1] ?? m[2];
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
@@ -323,7 +363,11 @@ export function findingsIn(file, source, names) {
       );
     if (isTool(file) && named.startsWith('.') && !isToolFolder(reached) && !TOOL_SIDE_OPEN.test(reached))
       found.push(
-        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/client/common/tool/host, kit and contract alone`,
+        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through the host it is handed, and src/client/common/tool/kit and contract`,
+      );
+    if (reached.replace(/\.ts$/, '') === TOOL_HOST && !file.startsWith('src/client/'))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: imports ${named}, the page's host; the page hands it to a tool where it calls one`,
       );
     if (
       SET_GATHERER.test(reached) &&
@@ -339,6 +383,43 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: a test of a tool imports ${named}; a tool's tests use the shared tests' helpers through test/support/ alone`,
       );
+    const from = toolOf(file);
+    const to = toolOf(reached + '/');
+    if (from && to && !to.lib && (from.set !== to.set || from.folder !== to.folder) && !PUBLIC_FACE.test(reached))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: imports ${named}, a file another tool keeps to itself; a tool uses another through its public.ts (or client/public.ts, service/public.ts), and what several share is a library of their set (_lib/)`,
+      );
+    const library = LIBRARY.exec(reached);
+    if (library && named.startsWith('.') && !(LIBRARY.exec(file)?.[0] === library[0])) {
+      if (!file.startsWith(`src/tools/${library[1]}/`))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: imports ${named}, a library of the tool set ${library[1]}; a library is used within its set alone`,
+        );
+      else if (from && !from.lib && !needsOf(from.set, from.folder).includes(library[2]))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the needs of its disk/tools-kind.ts`,
+        );
+    }
+    if (file.startsWith(DESIGNERS) && to)
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a designer imports ${named}, of a tool; a designer is what tools are built from, and imports none of them`,
+      );
+    if (from?.lib && to && !to.lib)
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a library imports ${named}, a tool's; a library is what tools share, and imports none of them`,
+      );
+    /* the form of a project on disk (src/disk/, etalii.adp spec 110, FR-034, contracts/checks.md "Form on disk") is
+       read by the page's storage, the program, the worker of a clone and the tools' forms on disk, and itself knows
+       none of them: no page and no tool's page side imports it, and it imports nothing of the service, as the rule of the
+       form's own imports holds (formMay) */
+    if (
+      reached.startsWith(disk) &&
+      !file.startsWith(disk) &&
+      ((file.startsWith('src/client/') && !file.startsWith(CLONE_WORKER)) || isTool(file))
+    )
+      found.push(
+        `${file}:${lineOf(text, m.index)}: imports ${named}, the form of a project on disk; the page reaches it through the storage, and a tool through its disk/ folder`,
+      );
     if (CONTRACT.test(file) && reached.startsWith('src/client/common/ide/'))
       found.push(
         `${file}:${lineOf(text, m.index)}: the contract imports ${named}, of the page; its types are its own (src/client/common/tool/types.ts) and the page implements them`,
@@ -348,7 +429,8 @@ export function findingsIn(file, source, names) {
       !isProgram(file) &&
       file.startsWith('src/') &&
       isToolFolder(reached) &&
-      !GATHERER.test(reached)
+      !GATHERER.test(reached) &&
+      !reached.startsWith(DESIGNERS)
     )
       found.push(
         `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the gatherers of its tool set (tools-*.ts)`,
@@ -511,8 +593,8 @@ export function declarationsIn(texts) {
 
 /* What src/client/common/tool/ imports, to the end, leaving types aside: none of the modules the window's state is kept in
    or reached through, and not the page's side of the contract. A part of the kit that held state of the window, or
-   reached it past the host, would be a second way between a tool and the page. host.ts and contract.ts import no
-   module at all but types. */
+   reached it past the host, would be a second way between a tool and the page. contract.ts imports no module at all
+   but types. */
 /* an import or export from a module, whole, whatever lines it takes; the first group says it is of types alone */
 const STATEMENT = /^\s*(?:import|export)\s+(type\s)?(?:[^;'"]*?\sfrom\s+)?'([^']+)'/gm;
 const WINDOW =
@@ -528,7 +610,7 @@ export function toolSideIn(texts) {
         {
           if (m[1]) continue;
           const named = m[2];
-          if (/^src\/client\/common\/tool\/(host|contract)\.ts$/.test(start) && file === start)
+          if (/^src\/client\/common\/tool\/contract\.ts$/.test(start) && file === start)
             found.push(`${start}: imports ${named}; it imports types alone, and the page provides what it stands for`);
           const to = resolvedIn(texts, file, named);
           if (!to || seen.has(to)) continue;

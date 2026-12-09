@@ -103,6 +103,7 @@ const bent = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${x1.toFixed(1)} ${y1}C${x1.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${y2}`;
 
 export const HypeGraph = ({
+  host,
   item,
   doc: kept,
   picked,
@@ -247,7 +248,7 @@ export const HypeGraph = ({
                       ></i>
                     ))}
                   </button>
-                  <Leads to={named(trend.link)} open={open} short />
+                  <Leads host={host} to={named(trend.link)} open={open} short />
                 </div>
               ) : (
                 ''
@@ -265,7 +266,7 @@ export const HypeGraph = ({
                   <span>{`${trigger.name} · ${monthName(trigger.at)}`}</span>
                 </button>
                 <i class="km-dot c-purple"></i>
-                <Leads to={named(trigger.link)} open={open} short />
+                <Leads host={host} to={named(trigger.link)} open={open} short />
               </div>
             ))}
           </div>

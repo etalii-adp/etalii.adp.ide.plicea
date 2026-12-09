@@ -22,6 +22,7 @@ import { inspected } from './open';
 import { portal } from './portal';
 import { Properties } from './properties.tsx';
 import { state } from './state';
+import { toolHost } from './tool-host';
 import { act, project, refused } from './storage';
 import type { Falsy, Item, PropGroup, PropRow, PropSheet } from './types';
 import { capital } from '../../../storage/text';
@@ -119,7 +120,7 @@ function nodeProps(item: Item): PropSheet {
   /* a link says it of itself, and what is under one says where it comes from */
   const linked: PropGroup | false =
     level === item
-      ? portal.properties.linkedOf(item)
+      ? portal.properties.linkedOf(item, toolHost)
       : !!level?.link && [
           'Linked repository',
           [
@@ -147,7 +148,7 @@ function nodeProps(item: Item): PropSheet {
     colour: iconColour(item),
     title: item.name,
     subtitle: KINDS[item.kind].label,
-    groups: [general, portal.properties.propertiesOf(item), storage, linked, git, problems],
+    groups: [general, portal.properties.propertiesOf(item, toolHost), storage, linked, git, problems],
   };
 }
 

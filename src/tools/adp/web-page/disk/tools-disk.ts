@@ -6,7 +6,7 @@
    Nothing here reads a disk, and nothing here reads HTML: `page-html.ts` finds the sections of a `page.html`, and what
    is written is the joining of lines. The page is the document its tool has (tools-document.ts of the page tool). */
 import type { PageDocument, PageSection } from '../../../../storage/documents';
-import type { SectionLine, Settings } from '../../../../service/disk/settings';
+import type { SectionLine, Settings } from '../../../../disk/settings';
 import type { FolderForm } from '../../../disk';
 
 /* a section as `page.html` has it: the `id` of its element where it has one, the element's name, the element as the

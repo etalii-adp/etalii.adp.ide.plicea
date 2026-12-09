@@ -92,7 +92,7 @@ Plicea workspace
 | `system.ts` | The folders of the system, and a file that is kept |
 | `accounts.ts` | The accounts, the check of a password, the start code and the sign-ins |
 | `paths.ts` | A path a page names, held inside the folders of a project: refused where it is absolute, climbs, or leaves them through a link in the file system |
-| `project.ts` | A project read from a folder with `src/service/disk/`: a level when it is asked for, the whole of it in the background for the ids and the errors, and what differs when a folder is read again |
+| `project.ts` | A project read from a folder with `src/disk/`: a level when it is asked for, the whole of it in the background for the ids and the errors, and what differs when a folder is read again |
 | `links.ts` | A link followed: the folder it leads to, as it is checked out or in a work tree of the clone the program keeps of its repository, and why it cannot be followed |
 | `text.ts` | What is text, the version of a file's content, and a text as its file is written: with the line endings, the encoding and the byte order mark the file had |
 | `write.ts` | A command as steps, the journal they are kept in, taking a command back, and the files of a new folder written whole or not at all |

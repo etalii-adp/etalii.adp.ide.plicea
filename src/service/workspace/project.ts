@@ -1,5 +1,5 @@
 /* A project that is a folder in a clone (research R5, R6, R11): where it is, and its hierarchy read from disk a level at
-   a time with the reader every program uses (src/service/disk/). A level is read when it is asked for and kept; the
+   a time with the reader every program uses (src/disk/). A level is read when it is asked for and kept; the
    whole project is read in the background for what spans it, the ids two elements carry and the errors of its files,
    and none of that is sent to a page. When a folder changed it is read again, and what differs is handed back to be
    told. Nothing here writes: opening and browsing a project leave every file as it was (FR-012), and what changes a
@@ -24,12 +24,12 @@ import {
   userSettingsPath,
   type Carried,
   type DiskError,
-} from '../disk/errors';
-import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../disk/level';
+} from '../../disk/errors';
+import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../../disk/level';
 import { folderReaderOf } from '../../tools/readers';
-import { takenBy } from '../disk/project';
-import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../disk/root-files';
-import { readDocument, type DocumentRead } from '../disk/document';
+import { takenBy } from '../../disk/project';
+import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
+import { readDocument, type DocumentRead } from '../../disk/document';
 import {
   isFlow,
   isNote,
@@ -40,7 +40,7 @@ import {
   type Read,
   type Settings,
   type UserSettings,
-} from '../disk/settings';
+} from '../../disk/settings';
 import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { ViewMode } from '../../storage/gen/adp/storage/v1/levels_pb';
 

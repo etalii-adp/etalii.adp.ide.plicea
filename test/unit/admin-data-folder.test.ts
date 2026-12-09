@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { readSettings } from '../../src/service/disk/settings';
+import { readSettings } from '../../src/disk/settings';
 import { DataFolder, IGNORED } from '../../src/service/workspace/admin/data-folder';
 import { tempFolder } from './on-disk';
 

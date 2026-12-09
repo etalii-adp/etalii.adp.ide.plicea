@@ -1,6 +1,5 @@
 import { HypeGraph, PHASES, phasesOf, placeAt } from './tools-view.tsx';
 import type { HypeGraphDocument } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import {
   choice,
   isMonth,
@@ -88,7 +87,7 @@ const without = (list: Influence[], what: 'trend' | 'trigger', at: number): Infl
     );
 };
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<HypeGraphDocument>({
     View: HypeGraph,
     empty: () => ({ trends: [], triggers: [], influences: [] }),

@@ -22,6 +22,7 @@ import {
   choice,
   onPlane,
   removes,
+  perView,
   reveal,
   type Adding,
   type Change,
@@ -29,6 +30,7 @@ import {
   type Shown,
   type Tool,
 } from '../../tool/parts';
+import type { ToolHost } from '../../tool/contract';
 
 /* the parts that hold nothing of the window are in src/client/common/tool/parts.ts, and the page has them from here too */
 export {
@@ -54,6 +56,10 @@ export {
   type Shown,
   type Tool,
 } from '../../tool/parts';
+
+/* what the page itself draws an item with in the document area (its contents, its text, a difference, a merge),
+   which is no tool and is given no host */
+export type PageTool = (area: HTMLElement, item: Item) => void;
 
 /* what a tool shows while the document of its item is on its way */
 export const waiting = (area: HTMLElement, item: Item): void => draw(area, h(Waiting, { key: item.id }));
@@ -192,16 +198,20 @@ export function editor<T>(tool: {
     remove: (doc: T, elements: readonly string[]) => void;
   };
 }): Tool {
-  /* the item that shows, the element of it that was clicked, and the sheet the Properties were given for it */
-  let shows = '';
-  let picked = '';
-  let shown: PropSheet | null = null;
-  /* the way to work that is chosen, of the tool's ways */
-  let way = tool.ways?.[0]?.entries[0]?.id ?? SELECT;
+  /* What each view of the tool remembers (etalii.adp spec 110, FR-033): the item it shows, the element of it that was
+     clicked, the sheet the Properties were given for it, the way to work that is chosen, of the tool's ways, and the
+     host it was drawn with. */
+  const views = perView(() => ({
+    shows: '',
+    picked: '',
+    shown: null as PropSheet | null,
+    way: tool.ways?.[0]?.entries[0]?.id ?? SELECT,
+    host: null as unknown as ToolHost,
+  }));
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
   /* the elements that are selected, of those the document still has */
   const selectedIn = (now: DeepReadonly<T>, item: Item, area: HTMLElement): string[] =>
-    idsOf(picked).filter(element => tool.sheet(now, element, sheets(area, item)));
+    idsOf(views(area).picked).filter(element => tool.sheet(now, element, sheets(area, item)));
   /* the sheet of several elements selected at once: how many, and that they can be removed */
   const several = (elements: readonly string[], area: HTMLElement, item: Item): PropSheet => {
     const { locked, change: changes } = sheets(area, item);
@@ -220,22 +230,23 @@ export function editor<T>(tool: {
   };
   /* shows the marked element in the Properties as it is now; one that is gone is no longer marked */
   const inspectPicked = (area: HTMLElement, item: Item): void => {
+    const view = views(area);
     const read = (): PropSheet | null => {
       const now = project.content.doc<T>(item);
-      if (!picked || !now) return null;
+      if (!view.picked || !now) return null;
       if (tool.selection) {
         const elements = selectedIn(now, item, area);
         if (elements.length > 1) return several(elements, area, item);
         return elements.length ? tool.sheet(now, elements[0], sheets(area, item)) : null;
       }
-      return tool.sheet(now, picked, sheets(area, item));
+      return tool.sheet(now, view.picked, sheets(area, item));
     };
-    const was = shown;
-    shown = read();
+    const was = view.shown;
+    view.shown = read();
     /* the Properties read the sheet again when they are drawn again, for as long as it is this element they show */
-    if (shown) inspect(shown, () => (shows === item.id ? read() : null));
+    if (view.shown) inspect(view.shown, () => (view.shows === item.id ? read() : null));
     else {
-      picked = '';
+      view.picked = '';
       uninspect(was);
     }
   };
@@ -243,20 +254,23 @@ export function editor<T>(tool: {
     (area: HTMLElement, item: Item): Change<T> =>
     (by, pick) =>
       edit(item, tool.empty(), by).then(() => {
-        if (shows !== item.id) return;
+        const view = views(area);
+        if (view.shows !== item.id) return;
         const to = typeof pick === 'function' ? pick() : pick;
-        if (to !== undefined) picked = to;
+        if (to !== undefined) view.picked = to;
         inspectPicked(area, item);
         paint(area, item);
         if (to) reveal(area, `[data-el="${to}"]`);
       });
   const sheets = (area: HTMLElement, item: Item): Sheets<T> => ({
+    host: views(area).host,
     item,
     named,
     change: change(area, item),
     locked: !!lockedWhy(item) || !!unwritable(item),
   });
   const paint = (area: HTMLElement, item: Item): void => {
+    const view = views(area);
     const doc = project.content.doc<T>(item);
     if (doc === undefined) {
       waiting(area, item);
@@ -273,19 +287,20 @@ export function editor<T>(tool: {
       area,
       h(tool.View, {
         key: item.id,
+        host: view.host,
         item,
         doc,
         shows: shownAs(item),
-        way: tool.ways && !locked ? way : SELECT,
-        choose,
-        picked,
+        way: tool.ways && !locked ? view.way : SELECT,
+        choose: choose(area),
+        picked: view.picked,
         named,
         open: openNow,
         locked: !!lockedWhy(item) || !!unwritable(item),
         change: change(area, item),
         up: higher(item),
         pick: element => {
-          picked = element;
+          view.picked = element;
           inspectPicked(area, item);
           paint(area, item);
         },
@@ -293,11 +308,14 @@ export function editor<T>(tool: {
     );
   };
   /* another way to work is chosen: the Toolbox and the tool show it */
-  const choose = (to: string): void => {
-    if (to === way || !tool.ways?.some(group => group.entries.some(entry => entry.id === to))) return;
-    way = to;
-    toolChanged();
-  };
+  const choose =
+    (area: HTMLElement) =>
+    (to: string): void => {
+      const view = views(area);
+      if (to === view.way || !tool.ways?.some(group => group.entries.some(entry => entry.id === to))) return;
+      view.way = to;
+      toolChanged();
+    };
   /* What the Edit menu does to what is selected: Select All selects every element, and Delete takes the selected ones
      away, as one command. */
   const editsOf = (area: HTMLElement, item: Item): Edits => {
@@ -305,7 +323,7 @@ export function editor<T>(tool: {
     const now = project.content.doc<T>(item);
     const elements = now ? selectedIn(now, item, area) : [];
     const select = (to: readonly string[]): void => {
-      picked = pickedOf(to);
+      views(area).picked = pickedOf(to);
       inspectPicked(area, item);
       paint(area, item);
     };
@@ -322,6 +340,7 @@ export function editor<T>(tool: {
   const offer = (area: HTMLElement, item: Item): void => {
     if (!(tool.offers && tool.add) && !tool.ways) return;
     const add = tool.add;
+    const view = views(area);
     const locked = !!lockedWhy(item) || !!unwritable(item);
     toolOffers(
       item,
@@ -334,27 +353,29 @@ export function editor<T>(tool: {
         let made = '';
         return change(area, item)(
           doc => {
-            made = add(doc, { entry, at, picked, item });
+            made = add(doc, { entry, at, picked: view.picked, item });
           },
           () => made,
         );
       },
       undefined,
-      tool.ways && !locked ? { groups: tool.ways, chosen: way, choose } : undefined,
+      tool.ways && !locked ? { groups: tool.ways, chosen: view.way, choose: choose(area) } : undefined,
     );
   };
-  return (area, item) => {
+  return (area, item, host) => {
+    const view = views(area);
+    view.host = host;
     /* the same item drawn again keeps its marked element for as long as the Properties show it */
-    if (shows !== item.id || !shown || state.inspected !== shown) {
-      picked = '';
-      shown = null;
+    if (view.shows !== item.id || !view.shown || state.inspected !== view.shown) {
+      view.picked = '';
+      view.shown = null;
     }
-    shows = item.id;
+    view.shows = item.id;
     /* what led here names an element: it is marked once the document is there to show it in */
     const to = led.get(item.id);
     if (to !== undefined && project.content.doc<T>(item) != null) {
       led.delete(item.id);
-      picked = to;
+      view.picked = to;
       inspectPicked(area, item);
     }
     offer(area, item);

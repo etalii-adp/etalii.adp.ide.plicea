@@ -2,12 +2,12 @@
    the last commit, how far it is ahead and behind, its changed files and its branches, and what it takes on disk.
    Nothing of a user's documents shows, and no address holds what signs in. */
 import { h } from 'preact';
-import { UserForm, type Section } from '../../admin-user/client/tools-view.tsx';
+import { UserForm, type Section } from '../../admin-user/client/public';
 import { checkedOut, detailsOf, sizeOf, sizeWords, when } from './tools-facts';
 import { draw, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = (area, item) => {
-  const read = detailsOf(item);
+export const view: Tool = (area, item, host) => {
+  const read = detailsOf(host, item);
   const sections: Section[] = [];
   if (!read) sections.push(['Repository', [['Name', item.name]]]);
   else if (!read.repository)
@@ -56,7 +56,7 @@ export const view: Tool = (area, item) => {
     );
   }
   if (read && !read.outside) {
-    const size = sizeOf(item);
+    const size = sizeOf(host, item);
     sections.push([
       'Size on disk',
       [['Size', sizeWords(size), 'ar-size'], ...(size?.at ? [['Counted', when(size.at), 'ar-counted'] as const] : [])],

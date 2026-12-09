@@ -345,7 +345,7 @@ sequenceDiagram
 
 ### The program
 
-`src/service/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It registers the handlers of each store on a `Server` (`src/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/service/disk/`).
+`src/service/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It registers the handlers of each store on a `Server` (`src/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/disk/`).
 
 ```mermaid
 flowchart TB
@@ -389,7 +389,7 @@ flowchart TB
 
   accounts["accounts.ts<br/>Accounts · StartCode"]
   system["system.ts<br/>the folders of the system"]
-  diskShared["src/service/disk/<br/>settings · level · differ · errors · names · root-files"]
+  diskShared["src/disk/<br/>settings · level · differ · errors · names · root-files"]
   fs[("files of the clone")]
   gitBin[("git")]
 
@@ -515,7 +515,7 @@ In the showcase every project is in the browser's own worker, so the only tenant
 
 ### A tool's folder
 
-Every tool has one folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them, its `disk/` folder with what every kind declares (its kind, settings schema and starter) and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tools-kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`). `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds, the starters and the shapes, the IDE page the others.
+Every tool has one folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them, its `disk/` folder with what every kind declares (its kind, settings schema and starter) and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tools-kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`), as does a tool that uses a library of its set (`src/tools/<set>/_lib/<name>/`, code several tools share and no tool owns). A tool imports of another only its public face (`public.ts`, `client/public.ts`, `service/public.ts`), which `checks.mjs` holds. `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds, the starters and the shapes, the IDE page the others.
 
 ```mermaid
 flowchart LR
@@ -555,13 +555,13 @@ flowchart LR
 
   gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
   gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
-  view & props --> host["src/client/common/tool/host.ts<br/>ToolHost: stores, window, open, items, catalogue, documents, tools, ui<br/>capability(): toolbox, edits, graph, map, clipboard, accounts, collaborate"]
+  view & props --> host["host, handed to the tool where the page calls it<br/>ToolHost: stores, window, open, items, catalogue, documents, ui<br/>capability(name): toolbox, edits, clipboard, accounts, administration, collaborate"]
   view & props --> kit["src/client/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
   host & kit --> contract["src/client/common/tool/contract.ts and types.ts<br/>the types of both directions, its own words"]
-  toolHost["src/client/common/ide/tool-host.ts<br/>the page's side, provided at start"] -. provides .-> host
+  toolHost["src/client/common/ide/tool-host.ts<br/>the page's side, handed to each tool it calls"] -. hands .-> host
 ```
 
-A tool's view reaches the page through the contract of `src/client/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/client/common/ide/tool-host.ts` and provides when the shell starts) for the core every tool asks of the page, and `capability(name)` for what only some tools need, which a tool names in its own module, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
+A tool's view reaches the page through the contract of `src/client/common/tool/` alone: the `host` it is handed as the third argument of every call (a `ToolHost`, which the page implements in `src/client/common/ide/tool-host.ts`; no module holds one to be imported) for the core every tool asks of the page, and `host.capability(name)` for what only some tools need, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
 ### A tool's service
 
@@ -586,7 +586,7 @@ flowchart LR
   gDeclared --> catalogueB["the catalogue and the starters of the backends"]
   diskF --> gDisk & gHtml
   collabF --> gCollab
-  gDisk --> document["src/service/disk/document.ts<br/>the form by the kind a file names"]
+  gDisk --> document["src/disk/document.ts<br/>the form by the kind a file names"]
   gDisk --> others["backends · the program · the kit"]
   gHtml --> program["the program and the build, no page"]
   gCollab --> forms["src/storage/collaborate/forms.ts<br/>sharedFormOf · SHARED_KINDS"]
@@ -726,14 +726,14 @@ flowchart LR
   kind --> designer["Designer"]
   kind --> editor["Editor"]
 
-  diagram --> dFlow["flow (common/ide/tools/flow)<br/>Data pipeline · Release pipeline"]
+  diagram --> dFlow["flow (tools/designers/flow)<br/>Data pipeline · Release pipeline"]
   diagram --> dOnto["onto<br/>Ontology model"]
   diagram --> dGraph["graphview (common/ide/tools/graph)<br/>Graph view"]
   diagram --> dMap["geomap (common/ide/tools/map)<br/>Map view"]
   diagram --> dKn["mind · timeline · deps · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
 
-  designer --> gForm["form (common/ide/tools/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
-  designer --> gCheck["check (common/ide/tools/check)<br/>Evaluation set · Test suite · Validation procedure"]
+  designer --> gForm["form (tools/designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
+  designer --> gCheck["check (tools/designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
   designer --> gOwn["entity · schema · dash · page · kgraph · geodata · knowledge · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge base · Knowledge table · Hierarchical requirements"]
 
   editor --> eCode["code (common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
@@ -942,7 +942,7 @@ classDiagram
 
 ### The form on disk
 
-What `src/service/disk/` reads and writes, used by the program wherever it runs: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
+What `src/disk/` reads and writes, used by the program wherever it runs: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
 
 ```mermaid
 classDiagram

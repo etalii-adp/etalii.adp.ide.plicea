@@ -2,7 +2,7 @@
    address can be. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BASES, baseOf, DEFAULT_BASE, OWN_BASE, ownTiles } from '../client/tools-bases';
+import { BASES, baseOf, DEFAULT_BASE, OWN_BASE, ownTiles } from '../../_lib/geo/bases';
 
 test('a base layer that is chosen is one of the list, and anything else is the default', () => {
   assert.equal(baseOf('topo', { tiles: '', credit: '' }).id, 'topo');

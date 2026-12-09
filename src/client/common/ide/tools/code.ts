@@ -1,7 +1,8 @@
 /* Editor: plain text with light highlighting. It shows the stored form of an item, and the files of the File System
-   view. The languages it knows are those the tools say (tools-language.ts in the folder of a tool). */
+   view. The languages it knows are those the tools say (tools-language.ts in the folder of a tool), and it highlights
+   them as the code designer does (src/tools/designers/code/), which tools show their text in. */
 import { h } from 'preact';
-import { draw, escapeHtml } from '../../dom';
+import { draw } from '../../dom';
 import type { Language } from '../../../../tools/client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
@@ -14,51 +15,12 @@ import { state as shownNow, toolChanged } from '../state';
 import { project, refused } from '../storage';
 import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
+import { highlight } from '../../../../tools/designers/code/highlight';
 import { compared, difference } from '../../../../git/diff/difference';
-import type { Tool } from './shared';
+import type { PageTool } from './shared';
 
-/* the keywords of a language, as what marks them in a line that has its strings and numbers marked already */
-const keywordsOf = (language: Language): RegExp =>
-  new RegExp(`(<span[^>]*>.*?</span>)|\\b(${language.words})\\b`, language.anyCase ? 'gi' : 'g');
-/* the comment a line ends with, in a text of no language */
-const COMMENT = /^(.*?)((?:--|#|\/\/) .*|#$)$/;
 /* a file of settings such as a project file, which is of no tool: it has no keywords, and its comments start with # */
 const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ };
-
-/* a text as highlighted lines: strings, numbers and comments, the keywords of its language, and without a language the
-   keys of a .adp file */
-export function highlight(source: string, language?: Language): string {
-  const plain = !language || !!language.keys;
-  const keywords = language?.words ? keywordsOf(language) : undefined;
-  const marks = plain
-    ? /(&quot;[^&]*?&quot;|'[^']*')|\b(\d+(?:\.\d+)?)\b|^(\s*-?\s*)([\w.@-]+)(:)(?=\s|$)/g
-    : /(&quot;(?:(?!&quot;).)*&quot;|'[^']*')|(?<![\w.])(\d+(?:\.\d+)?)\b/g;
-  return source
-    .split('\n')
-    .map(line => {
-      const match = line.match(language?.comment ?? COMMENT);
-      const comment = match ? match[2] : '';
-      const before = escapeHtml(match ? match[1] : line);
-      let code = language?.prose
-        ? before
-        : before.replace(
-            marks,
-            (_all, quoted?: string, numeral?: string, lead?: string, key?: string, colon?: string) =>
-              quoted
-                ? `<span class="s">${quoted}</span>`
-                : numeral
-                  ? `<span class="nu">${numeral}</span>`
-                  : `${lead}<span class="ky">${key}</span>${colon}`,
-          );
-      if (keywords)
-        code = code.replace(
-          keywords,
-          (_all, span?: string, word?: string) => span || `<span class="kw">${word}</span>`,
-        );
-      return `<div>${code}${comment ? `<span class="cm">${escapeHtml(comment)}</span>` : ''}</div>`;
-    })
-    .join('');
-}
 
 /* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
 const languageOf = (name: string, said = ''): Language | undefined =>
@@ -277,7 +239,7 @@ function laidOut(text: string): string {
    language the name it has on disk ends as; a file of the File System view is of the language of its own name. With
    laid, what shows is the document of an item whose tool shows it in another way as well. */
 export const codeTool =
-  (of?: Language, laid = false): Tool =>
+  (of?: Language, laid = false): PageTool =>
   (area, item) =>
     show(area, item, item, of, laid);
 /* A file an item has, shown as that item in the way that is its text: the .adp of a level. It is the file the File

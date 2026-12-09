@@ -7,7 +7,7 @@
    settings that belong to no project. */
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { newDiskName } from '../../disk/names';
+import { newDiskName } from '../../../disk/names';
 import { readRepository, writeRepository, type RepositoryDocument } from '../../../tools/admin/admin-repository/public';
 import {
   readSettings,
@@ -17,8 +17,8 @@ import {
   type Entry,
   type KeptSettings,
   type Settings,
-} from '../../disk/settings';
-import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../disk/root-files';
+} from '../../../disk/settings';
+import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../../disk/root-files';
 import { SETTINGS_FILE, slug } from '../../../storage/rules';
 import { commitOwn, init } from '../../../git/program/repository';
 import { changing } from '../../../git/program/run';

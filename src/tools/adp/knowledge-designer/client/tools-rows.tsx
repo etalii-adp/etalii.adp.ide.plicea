@@ -28,7 +28,6 @@ import {
 import type { ColumnLook } from './tools-columns.tsx';
 import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './tools-parts.tsx';
 import { calculated, calculationsOf } from './tools-query';
-import { host } from '../../../../client/common/tool/host';
 import { $, ico, type DeepReadonly, type MenuEntry } from '../../../../client/common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
@@ -102,7 +101,7 @@ export const RowLead = ({
         }
         onClick={event => {
           event.stopPropagation();
-          if (!wasDragged()) menuUnder(event.currentTarget, lines());
+          if (!wasDragged()) menuUnder(shown.host, event.currentTarget, lines());
         }}
       >
         {ico('more')}
@@ -186,7 +185,7 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
             ...sign,
             label: `${name}`,
             action: () =>
-              host.ui.dialog(
+              shown.host.ui.dialog(
                 `Set ${name}`,
                 <>
                   <label for="km-value">
@@ -236,7 +235,11 @@ export const Selected = ({
     <b id="km-count">
       {rows.length} {rows.length === 1 ? 'row' : 'rows'} selected
     </b>
-    <button class="lnk" id="km-set" onClick={event => menuUnder(event.currentTarget, settersOf(of, rows))}>
+    <button
+      class="lnk"
+      id="km-set"
+      onClick={event => menuUnder(of.shown.host, event.currentTarget, settersOf(of, rows))}
+    >
       {ico('edit')}
       Set a property
     </button>
@@ -326,11 +329,11 @@ export const Sums = ({
             title={locked ? undefined : 'Choose what this line shows of the column'}
             tabIndex={locked ? undefined : 0}
             role={locked ? undefined : 'button'}
-            onClick={event => locked || menuUnder(event.currentTarget, lines())}
+            onClick={event => locked || menuUnder(shown.host, event.currentTarget, lines())}
             onKeyDown={event => {
               if (locked || (event.key !== 'Enter' && event.key !== ' ')) return;
               event.preventDefault();
-              menuUnder(event.currentTarget, lines());
+              menuUnder(shown.host, event.currentTarget, lines());
             }}
           >
             {kept && value !== undefined ? (

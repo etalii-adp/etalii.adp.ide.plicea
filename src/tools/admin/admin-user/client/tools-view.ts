@@ -5,8 +5,8 @@ import { factsOf, stateOf, when } from './tools-facts';
 import { UserForm, type Section } from './tools-view.tsx';
 import { draw, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = (area, item) => {
-  const facts = factsOf(item);
+export const view: Tool = (area, item, host) => {
+  const facts = factsOf(host, item);
   const account: Section = [
     'Account',
     [

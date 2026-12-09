@@ -44,6 +44,7 @@ export const alongAt = (across: number): number =>
 const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
 
 export const HypeCycle = ({
+  host,
   item,
   doc: kept,
   picked,
@@ -158,7 +159,7 @@ export const HypeCycle = ({
                   >
                     <span>{trend.name}</span>
                   </button>
-                  <Leads to={named(trend.link)} open={open} short />
+                  <Leads host={host} to={named(trend.link)} open={open} short />
                 </div>
               );
             })}

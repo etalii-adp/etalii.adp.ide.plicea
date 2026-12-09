@@ -1,7 +1,7 @@
 /* The knowledge tables of the examples: each is a file of its level that reads as a table. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Part } from '../../../../service/disk/project';
+import type { Part } from '../../../../disk/project';
 import { readTable } from '../disk/tools-disk';
 import { everyPart, examples, KNOWLEDGE, OPENS, read, typeOf } from '../../../../../test/support/for-tools';
 

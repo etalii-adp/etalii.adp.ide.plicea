@@ -23,7 +23,6 @@ import {
 } from './tools-operations';
 import { COLOURS, colourOf, typedIn, type TableShown } from './tools-parts.tsx';
 import { listOf, optionName, textOf, titleOf, valueOf } from './tools-query';
-import { host } from '../../../../client/common/tool/host';
 import { ItemIcon, Leads, ico, type DeepReadonly, type Item } from '../../../../client/common/tool/kit';
 
 type Property = DeepReadonly<TableProperty>;
@@ -186,7 +185,7 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
   const many = property.type === 'multipleSelection';
   const on = [row.id];
   const options = property.options ?? [];
-  host.ui.popup(
+  shown.host.ui.popup(
     () =>
       h(Picker, {
         lines: options.map(option => ({ id: option.id, label: option.name, colour: colourOf(property, option.id) })),
@@ -213,7 +212,7 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
           return kept && id ? { id, label: name, colour } : undefined;
         },
         done: () => {
-          host.ui.closePopup();
+          shown.host.ui.closePopup();
           cell.focus();
         },
       }),
@@ -225,13 +224,13 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
 function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
-  host.ui.popup(
+  shown.host.ui.popup(
     () =>
       h(Picker, {
         lines: shown.linkable.map(item => ({
           id: item.id,
           label: item.name,
-          icon: <ItemIcon item={item} />,
+          icon: <ItemIcon host={shown.host} item={item} />,
         })),
         holds: listOf(valueOf(row, property)),
         many: false,
@@ -241,7 +240,7 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
           shown.act(table => setLink(table, [row.id], property.id, chosen ? id : ''));
         },
         done: () => {
-          host.ui.closePopup();
+          shown.host.ui.closePopup();
           cell.focus();
         },
       }),
@@ -258,7 +257,7 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
   const box = cell.getBoundingClientRect();
   const { doc } = shown.related(property);
   const many = property.limit !== 'one';
-  host.ui.popup(
+  shown.host.ui.popup(
     () =>
       h(Picker, {
         lines: (doc?.rows ?? []).map(other => ({ id: other.id, label: doc ? titleOf(doc, other) : other.id })),
@@ -274,7 +273,7 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
           return id ? { id, label: name } : undefined;
         },
         done: () => {
-          host.ui.closePopup();
+          shown.host.ui.closePopup();
           cell.focus();
         },
       }),
@@ -514,7 +513,7 @@ export const Cell = ({
           ref={locked ? undefined : opens(from => pickItem(shown, property, row, from))}
           onClick={event => locked || pickItem(shown, property, row, event.currentTarget)}
         >
-          <Leads to={named(textOf(value) || undefined)} open={open} />
+          <Leads host={shown.host} to={named(textOf(value) || undefined)} open={open} />
         </div>
       );
   }

@@ -1,9 +1,8 @@
 import { Knowledge } from './tools-view.tsx';
 import type { KnowledgeDocument } from '../tools-document';
-import { host } from '../../../../client/common/tool/host';
 import { removes, typed, type PropRow, toolBy, type Tool } from '../../../../client/common/tool/kit';
 
-export const view: Tool = toolBy(() =>
+export const view: Tool = toolBy(host =>
   host.documents.editor<KnowledgeDocument>({
     View: Knowledge,
     empty: () => ({ properties: [{ name: 'Title', type: 'title' }], entries: [] }),

@@ -10,7 +10,7 @@ import { project } from '../storage';
 import { plural } from '../../../../storage/text';
 import { compared } from '../../../../git/diff/difference';
 import { Difference, type DiffRow } from './diff.tsx';
-import type { Tool } from './shared';
+import type { PageTool } from './shared';
 
 /* what the file as it is on disk is called beside a commit */
 export const CURRENT = 'Current version';
@@ -130,7 +130,7 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
 }
 
 /* draws the difference a tab is of; what is compared with the disk is read again when the repository's state moved */
-export const diffTool: Tool = (area, item) => {
+export const diffTool: PageTool = (area, item) => {
   const shown = open.get(item);
   if (!shown) return draw(area, null);
   /* the document area is one for every tab: an answer that comes after another tab was shown is kept for when this

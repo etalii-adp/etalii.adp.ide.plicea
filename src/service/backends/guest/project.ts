@@ -15,8 +15,8 @@ import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/sto
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import { ignored } from '../../../log';
 import { starterOf } from '../../common/starters';
-import { stampDocument } from '../../disk/document';
-import { writeProject } from '../../disk/project';
+import { stampDocument } from '../../../disk/document';
+import { writeProject } from '../../../disk/project';
 import {
   isFlow,
   isNote,
@@ -25,7 +25,7 @@ import {
   readUserSettings,
   type CanvasLine,
   type PlaceLine,
-} from '../../disk/settings';
+} from '../../../disk/settings';
 import { asFolder, partOf, type Given } from '../../common/given';
 import { catalogue } from '../common/catalogue';
 

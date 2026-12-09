@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/service/backends/common/catalogue';
 import { Catalogue, ProjectWizardSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
-import { readDocument } from '../../src/service/disk/document';
+import { readDocument } from '../../src/disk/document';
 import { fits, isAdpDocument } from '../../src/storage/rules';
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';

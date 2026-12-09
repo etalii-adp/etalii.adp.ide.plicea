@@ -8,16 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { KINDS } from '../../src/service/backends/common/catalogue/kinds';
-import { changesOf, unchanged } from '../../src/service/disk/differ';
-import {
-  conflictError,
-  disables,
-  duplicateIds,
-  hasConflictMarkers,
-  settingsError,
-} from '../../src/service/disk/errors';
-import { kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/service/disk/level';
-import { newDiskName, refusedIn, refusedName } from '../../src/service/disk/names';
+import { changesOf, unchanged } from '../../src/disk/differ';
+import { conflictError, disables, duplicateIds, hasConflictMarkers, settingsError } from '../../src/disk/errors';
+import { kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/disk/level';
+import { newDiskName, refusedIn, refusedName } from '../../src/disk/names';
 import {
   isNote,
   readSettings,
@@ -27,9 +21,9 @@ import {
   type NoteLine,
   type Settings,
   type UserSettings,
-} from '../../src/service/disk/settings';
-import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/service/disk/root-files';
-import { plainFiles, readProject, takenBy, writeProject } from '../../src/service/disk/project';
+} from '../../src/disk/settings';
+import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/disk/root-files';
+import { plainFiles, readProject, takenBy, writeProject } from '../../src/disk/project';
 import { readTestNote, writeTestNote } from '../support/tools/test-note/disk/tools-disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/storage/rules';
 

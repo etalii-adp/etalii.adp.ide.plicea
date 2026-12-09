@@ -1,0 +1,4 @@
+/* What of the knowledge graph another tool may use (etalii.adp spec 110, FR-027): what the tools made of a knowledge
+   graph (its views and its queries) share with it, the graph an item is in, what a query finds in it and the sheet of
+   a node. How a graph is drawn and queried is the library graph-query's (_lib/graph-query/). */
+export * as graph from './tools-shared';
