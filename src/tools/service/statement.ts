@@ -5,8 +5,11 @@
    no parser for Node. */
 import type { Sharing } from '../../core/storage/collaborate/forms';
 import type { InsideForm } from './inside';
+import type { AgentForm } from './agent';
 
 export interface ToolService {
   readonly collaborate?: Sharing | readonly Sharing[];
   readonly inside?: InsideForm<any>;
+  /* what the agent a person set may read and do with its documents (src/tools/service/agent.ts) */
+  readonly agent?: AgentForm<any>;
 }

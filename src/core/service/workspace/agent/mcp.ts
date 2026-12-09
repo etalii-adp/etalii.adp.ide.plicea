@@ -1,0 +1,138 @@
+/* The functions of Plicea (tools.ts) as an MCP server, for a coding agent Plicea hosts through ACP (acp.ts; an
+   experiment beyond etalii.adp spec 115, which offered it none). One server for the whole program, started the first
+   time an agent is offered it, on this computer's own address alone and at a port the system gives; each session of
+   an agent has an address of its own on it, with a secret no other program can guess, and is answered with the
+   functions of the person and the project its conversation is in. It speaks the Streamable HTTP transport of MCP,
+   answering each request with JSON and keeping no stream open. A request from a web page is refused. */
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import type { AgentTools } from './tools';
+
+/* the versions of MCP this server speaks, the latest first */
+const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+/* the most a request may carry */
+const MOST_BYTES = 1024 * 1024;
+
+interface Message {
+  jsonrpc?: string;
+  id?: string | number | null;
+  method?: string;
+  params?: Record<string, unknown>;
+}
+
+export class McpServer {
+  private server?: Server;
+  private port?: Promise<number>;
+  private readonly bound = new Map<string, AgentTools>();
+
+  /** A new address for one session, answered with the functions it is bound to. */
+  async open(): Promise<{ token: string; url: string }> {
+    const port = await this.listening();
+    const token = randomBytes(24).toString('hex');
+    return { token, url: `http://127.0.0.1:${port}/mcp/${token}` };
+  }
+  /** The functions a session's address answers with: those of the question it is asked now. */
+  bind(token: string, tools: AgentTools): void {
+    this.bound.set(token, tools);
+  }
+  close(token: string): void {
+    this.bound.delete(token);
+  }
+  stop(): void {
+    this.bound.clear();
+    this.server?.close();
+    this.server = undefined;
+    this.port = undefined;
+  }
+
+  private listening(): Promise<number> {
+    return (this.port ??= new Promise<number>((resolve, reject) => {
+      const server = createServer((request, response) => void this.answer(request, response));
+      server.on('error', reject);
+      server.listen(0, '127.0.0.1', () => {
+        const address = server.address();
+        resolve(typeof address === 'object' && address ? address.port : 0);
+      });
+      server.unref();
+      this.server = server;
+    }));
+  }
+
+  private async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const send = (status: number, body?: unknown): void => {
+      response.writeHead(status, body === undefined ? {} : { 'content-type': 'application/json' });
+      response.end(body === undefined ? undefined : JSON.stringify(body));
+    };
+    /* a web page that found the port is not answered: only a program on this computer asks without an Origin */
+    if (request.headers.origin) return send(403);
+    const token = /^\/mcp\/([0-9a-f]{48})$/.exec((request.url ?? '').split('?')[0])?.[1];
+    const tools = token ? this.bound.get(token) : undefined;
+    if (!tools) return send(404);
+    if (request.method === 'DELETE') return send(200);
+    if (request.method !== 'POST') return send(405);
+    let text = '';
+    try {
+      for await (const chunk of request) {
+        text += String(chunk);
+        if (text.length > MOST_BYTES) return send(413);
+      }
+    } catch {
+      return send(400);
+    }
+    let read: unknown;
+    try {
+      read = JSON.parse(text);
+    } catch {
+      return send(400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'What was sent is not JSON.' } });
+    }
+    const messages = (Array.isArray(read) ? read : [read]) as Message[];
+    const answers = (await Promise.all(messages.map(message => this.answerOne(tools, message)))).filter(
+      (one): one is NonNullable<typeof one> => one !== undefined,
+    );
+    if (!answers.length) return send(202);
+    send(200, Array.isArray(read) ? answers : answers[0]);
+  }
+
+  /* one message: a request is answered, a notification or an answer is not */
+  private async answerOne(tools: AgentTools, message: Message): Promise<unknown> {
+    if (message.id === undefined || message.id === null || !message.method) return undefined;
+    const ok = (result: unknown): unknown => ({ jsonrpc: '2.0', id: message.id, result });
+    const refused = (code: number, words: string): unknown => ({
+      jsonrpc: '2.0',
+      id: message.id,
+      error: { code, message: words },
+    });
+    switch (message.method) {
+      case 'initialize': {
+        const asked = String(message.params?.protocolVersion ?? '');
+        return ok({
+          protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
+          capabilities: { tools: { listChanged: false } },
+          serverInfo: { name: 'plicea', title: 'Plicea', version: '0.0.1' },
+          instructions: tools.context,
+        });
+      }
+      case 'ping':
+        return ok({});
+      case 'tools/list':
+        return ok({
+          tools: tools.tools.map(tool => ({
+            name: tool.name,
+            description: tool.description,
+            inputSchema: tool.parameters,
+          })),
+        });
+      case 'tools/call': {
+        const name = String(message.params?.name ?? '');
+        const args = message.params?.arguments;
+        const answer = await tools.run(
+          name,
+          typeof args === 'object' && args !== null ? (args as Record<string, unknown>) : {},
+        );
+        return ok({ content: [{ type: 'text', text: answer.said }], isError: !!answer.failed });
+      }
+      default:
+        return refused(-32601, `Plicea's MCP server answers no ${message.method}.`);
+    }
+  }
+}

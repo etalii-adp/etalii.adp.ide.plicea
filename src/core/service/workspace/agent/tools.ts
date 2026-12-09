@@ -1,0 +1,158 @@
+/* The functions of Plicea that the agent a person set may call (an experiment beyond etalii.adp spec 115, which
+   offered none): finding the documents of a project whose tools offer the agent something, reading one, and the
+   functions each such tool declares in its service/tool.ts (src/tools/service/agent.ts). A function that changes a
+   document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
+   canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
+   through MCP (mcp.ts). */
+import type { AgentForm, AgentParameters } from '../../../../tools/service/agent';
+import { agentFormOf, agentForms } from '../../../../tools/service/agents';
+import { Refused } from '../../../storage/backend';
+import type { Call } from '../../common/core';
+import type { Node } from '../nodes';
+import { changeForAgent, documentForAgent } from '../stores/content';
+import type { Opened } from '../stores/opened';
+import type { Workspace } from '../stores/shared';
+
+/** A function as an agent is offered it. */
+export interface AgentTool {
+  readonly name: string;
+  readonly description: string;
+  readonly parameters: AgentParameters;
+  /* runs it, and answers in words; a mistake is answered as words too, and marked so */
+  readonly run: (args: Readonly<Record<string, unknown>>) => Promise<AgentToolAnswer>;
+}
+export interface AgentToolAnswer {
+  readonly said: string;
+  readonly failed?: boolean;
+  /* the items it changed */
+  readonly changed?: readonly string[];
+  /* what it did, in a few words, as the answer's steps list it */
+  readonly step?: string;
+}
+
+/** The functions an agent is offered in a project, for the person who asks, and what it is told of them. */
+export interface AgentTools {
+  readonly tools: readonly AgentTool[];
+  /* what the agent is told of the tools and of the item the person has open, beside what Plicea tells it */
+  readonly context: string;
+  run(name: string, args: Readonly<Record<string, unknown>>): Promise<AgentToolAnswer>;
+}
+
+const ITEM = { type: 'string', description: 'The id of the document, as list_documents gives it.' } as const;
+const MOST_LISTED = 200;
+
+const kindOf = (opened: Opened, node: Node): string => opened.disk.kind(node)?.type ?? '';
+const formOf = (opened: Opened, node: Node): AgentForm<unknown> | undefined => agentFormOf(kindOf(opened, node));
+const labelOf = (opened: Opened, node: Node): string => opened.disk.kind(node)?.label ?? 'document';
+
+/** The functions of a project, for the person whose call asked: the call each change is a command of. */
+export async function agentTools(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  aboutId: string,
+): Promise<AgentTools> {
+  const forms = agentForms().map(([, form]) => form);
+  let calls = 0;
+  /* each change is a command of its own, by a call of its own, so that History tells them apart */
+  const nextCall = (): Call => ({ ...call, id: `${call.id}.agent${++calls}` });
+
+  const documentOf = async (itemId: string): Promise<{ node: Node; form: AgentForm<unknown> }> => {
+    const node = opened.disk.node(itemId) ?? (await opened.disk.levelsRead(), opened.disk.node(itemId));
+    if (!node) throw new Refused('gone', `No document has the id "${itemId}". list_documents gives the ids.`);
+    const form = formOf(opened, node);
+    if (!form)
+      throw new Refused(
+        'invalid',
+        `"${node.found.name}" is a ${labelOf(opened, node)}, which you cannot read or change yet.`,
+      );
+    return { node, form };
+  };
+
+  const listDocuments: AgentTool = {
+    name: 'list_documents',
+    description: `Lists the documents of the project that you can read and change: ${forms.map(form => form.name.replace(/_/g, ' ')).join(', ')}.`,
+    parameters: { type: 'object', properties: {} },
+    run: async () => {
+      await opened.disk.whole();
+      const found = opened.disk
+        .all()
+        .filter(node => !!formOf(opened, node))
+        .slice(0, MOST_LISTED)
+        .map(node => `- "${node.found.name}", a ${labelOf(opened, node)}, id ${node.id}, at ${node.path}`);
+      return {
+        said: found.length ? found.join('\n') : 'The project has no document you can read or change yet.',
+        step: 'Listed the documents',
+      };
+    },
+  };
+  const readDocument: AgentTool = {
+    name: 'read_document',
+    description: 'Reads a document: what it holds, and what is wrong with it.',
+    parameters: { type: 'object', properties: { item: ITEM }, required: ['item'] },
+    run: async args => {
+      const { node, form } = await documentOf(String(args.item ?? ''));
+      const { text, editable } = await documentForAgent(opened, node.id);
+      return {
+        said: `"${node.found.name}", a ${labelOf(opened, node)}${editable ? '' : ' that cannot be changed here'}:\n\n${form.describe(form.read(text))}`,
+        step: `Read ${node.found.name}`,
+      };
+    },
+  };
+  const own: AgentTool[] = forms.flatMap(form =>
+    form.functions.map((one): AgentTool => ({
+      name: `${form.name}_${one.name}`,
+      description: one.description,
+      parameters: {
+        type: 'object',
+        properties: { item: ITEM, ...one.parameters.properties },
+        required: ['item', ...(one.parameters.required ?? [])],
+      },
+      run: async args => {
+        const { node, form: its } = await documentOf(String(args.item ?? ''));
+        if (its !== form) throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
+        return changeForAgent(workspace, opened, nextCall(), node.id, text => {
+          const done = one.run(form.read(text), args);
+          return {
+            text: done.document === undefined ? undefined : form.write(done.document),
+            label: done.label && `Agent: ${done.label}`,
+            answer: {
+              said: done.said,
+              changed: done.document === undefined ? [] : [node.id],
+              step: done.label ? `${done.label} in ${node.found.name}` : undefined,
+            } satisfies AgentToolAnswer,
+          };
+        });
+      },
+    })),
+  );
+  const tools = [listDocuments, readDocument, ...own];
+
+  const about = aboutId ? opened.disk.node(aboutId) : undefined;
+  const aboutForm = about && formOf(opened, about);
+  const context = [
+    'You can read and change documents of the project with the functions you are given. Each change is one step the person can undo. Say what you changed.',
+    ...forms.map(form => form.about),
+    about
+      ? aboutForm
+        ? `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}: "this diagram" or "it" most likely means that one. Read it before you talk about it or change it.`
+        : `The person has "${about.found.name}" open, a ${labelOf(opened, about)}, which you cannot read yet.`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  return {
+    tools,
+    context,
+    run: async (name, args) => {
+      const tool = tools.find(one => one.name === name);
+      if (!tool) return { said: `There is no function called ${name}.`, failed: true };
+      try {
+        return await tool.run(args);
+      } catch (error) {
+        return { said: error instanceof Error ? error.message : String(error), failed: true };
+      }
+    },
+  };
+}

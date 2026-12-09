@@ -408,6 +408,136 @@ test('the Agent tool window talks with the agent the settings name (spec 115): a
   close();
 });
 
+test('the agent reads and changes a causal loop diagram through its functions (an experiment): a model, then a coding agent over MCP', async () => {
+  const folder = join(await tempFolder('agent-tools'), 'shop');
+  const cld = {
+    variables: [
+      { name: 'Demand', x: 0, y: 0 },
+      { name: 'Revenue', x: 300, y: 0 },
+    ],
+    links: [{ from: 0, to: 1, sign: '+' }],
+    loops: [],
+  };
+  await write(folder, {
+    ...SHOP,
+    '.adp': adp('root0000', 'Shop', 'structure-solution', [
+      'id: docs0000, folder: docs',
+      `id: loop0000, file: growth.cld, name: "Growth", kind: adp/knowledge-causal-loop@0.0.1`,
+    ]),
+    'growth.cld': JSON.stringify(cld, null, 2) + '\n',
+  });
+  const { page, projectId, close } = await opened(folder);
+  const call = page.wire.call.bind(page.wire);
+  const set = (key: string, value: string) =>
+    call(Layers.method.set, { projectId, layer: Layer.WORKSPACE, key, value: JSON.stringify(value) });
+  const answered = async (conversationId: string, count: number) => {
+    for (let tries = 0; tries < 400; tries++) {
+      const conversation = await call(Agent.method.readConversation, { projectId, conversationId });
+      if (conversation.messages.length >= count && !conversation.about?.answering) return conversation;
+      await soon(25);
+    }
+    throw new Error('the agent did not answer');
+  };
+  const onDisk = async () => JSON.parse(await readFile(join(folder, 'growth.cld'), 'utf8')) as typeof cld;
+
+  /* a model that reads the diagram the person has open, adds a variable, and says so */
+  const { createServer } = await import('node:http');
+  const bodies: {
+    messages: { role: string; content: string | null; tool_calls?: unknown[] }[];
+    tools?: { function: { name: string } }[];
+  }[] = [];
+  const toolCall = (name: string, args: unknown) => ({
+    choices: [
+      {
+        message: {
+          content: null,
+          tool_calls: [
+            { id: `c${bodies.length}`, type: 'function', function: { name, arguments: JSON.stringify(args) } },
+          ],
+        },
+      },
+    ],
+  });
+  const server = createServer((request, response) => {
+    let text = '';
+    request.on('data', chunk => (text += chunk));
+    request.on('end', () => {
+      bodies.push(JSON.parse(text) as (typeof bodies)[number]);
+      const answer = [
+        toolCall('read_document', { item: 'loop0000' }),
+        toolCall('causal_loop_add_variable', { item: 'loop0000', name: 'Profit' }),
+        { choices: [{ message: { content: 'I added **Profit**.' } }] },
+      ][bodies.length - 1];
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(answer));
+    });
+  });
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+  await set('agent.connection', 'api');
+  await set('agent.model.api', 'openai-compatible');
+  await set('agent.model.endpoint', `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`);
+  await set('agent.model.name', 'local-1');
+  const { conversationId } = await call(Agent.method.ask, {
+    projectId,
+    text: 'Add profit to this diagram',
+    aboutItemId: 'loop0000',
+  });
+  const said = await answered(conversationId, 2);
+  server.close();
+  assert.equal(said.messages[1]!.text, 'I added **Profit**.');
+  assert.deepEqual(said.messages[1]!.steps, [
+    'Asked local-1 through an OpenAI-compatible API',
+    'Read Growth',
+    'Add Profit in Growth',
+  ]);
+  assert.deepEqual(said.messages[1]!.itemIds, ['loop0000']);
+  /* the model was told which diagram is open, offered the functions, and read the diagram in words */
+  assert.match(
+    bodies[0]!.messages[0]!.content!,
+    /The person has "Growth" open, a Causal loop diagram with the id loop0000/,
+  );
+  assert.ok(bodies[0]!.tools!.some(tool => tool.function.name === 'causal_loop_set_arrow'));
+  assert.match(bodies[1]!.messages.at(-1)!.content!, /- "Demand" → "Revenue" \(\+\)/);
+  assert.deepEqual(
+    (await onDisk()).variables.map(variable => variable.name),
+    ['Demand', 'Revenue', 'Profit'],
+  );
+  /* the change is the person's command, which Undo takes back */
+  const history = await call(History.method.read, { projectId });
+  assert.equal(history.undoLabel, 'Agent: Add Profit');
+  await call(History.method.undo, { projectId });
+  assert.deepEqual(await onDisk(), cld);
+
+  /* a coding agent that takes Plicea's MCP server, and draws an arrow through it */
+  await set('agent.connection', 'acp');
+  await set('agent.acp.command', process.execPath);
+  await set('agent.acp.arguments', `${join(process.cwd(), 'test/support/acp-agent.mjs')}\n--mcp`);
+  const acp = await call(Agent.method.ask, {
+    projectId,
+    text: 'call causal_loop_set_arrow {"item":"loop0000","from":"Revenue","to":"Demand","sign":"+"}',
+    aboutItemId: 'loop0000',
+  });
+  const drawn = await answered(acp.conversationId, 2);
+  assert.match(
+    drawn.messages[1]!.text,
+    /^Told 1 before\. Functions: \d+\. Answered: Drew the arrow "Revenue" → "Demand" \(\+\)\.$/,
+  );
+  assert.deepEqual(drawn.messages[1]!.itemIds, ['loop0000']);
+  assert.deepEqual((await onDisk()).links.at(-1), { from: 1, to: 0, sign: '+' });
+  assert.equal((await call(History.method.read, { projectId })).undoLabel, 'Agent: Draw arrow Revenue → Demand');
+  /* what it was told of Plicea goes once, and a mistake is answered as a refusal */
+  await call(Agent.method.ask, {
+    projectId,
+    conversationId: acp.conversationId,
+    text: 'call causal_loop_remove_variable {"item":"loop0000","variable":"Profit"}',
+    aboutItemId: 'loop0000',
+  });
+  const again = await answered(acp.conversationId, 4);
+  assert.match(again.messages[3]!.text, /^Told 0 before\. Functions: \d+\. Refused: No variable is called "Profit"\./);
+  await call(Agent.method.delete, { projectId, conversationId: acp.conversationId });
+  close();
+});
+
 test('the agent’s settings (spec 114): a project sets no command, and a person’s key is kept by the program, never told back', async () => {
   const folder = join(await tempFolder('agent'), 'shop');
   await write(folder, SHOP);
