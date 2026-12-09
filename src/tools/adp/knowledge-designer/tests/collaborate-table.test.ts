@@ -163,7 +163,7 @@ function page(start: KnowledgeTableDocument) {
     },
     now: item => item,
     onArrive: () => () => undefined,
-    repaint: () => undefined,
+    redraw: () => undefined,
     wire: () => room.join(),
     sharedView: () => 'https://example.test/adp/collaborate/',
   };

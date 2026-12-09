@@ -30,6 +30,8 @@ export class Link {
   private readonly own = new Set<string>();
   private readonly stores = new Map<string, (event: Event) => void>();
   private readonly foreign = new Listeners();
+  /* told of each store whose change was taken, the page's own as well, by the store's name */
+  private readonly applied = new Listeners<[string]>();
   private readonly waits = new Listeners<[waiting: boolean]>();
   private readonly resyncs = new Set<() => Promise<void>>();
   private readonly quiet = new Set<string>();
@@ -72,6 +74,7 @@ export class Link {
     try {
       const answer = await this.backend.call(method, request, limitMs ? { id, limitMs } : { id });
       if (!reading) await this.idle();
+      this.answered(method.parent.name);
       return answer;
     } catch (error) {
       /* the storage has accounts and nobody is signed in over this connection: the page shows the sign-in page */
@@ -81,6 +84,20 @@ export class Link {
       this.own.delete(id);
       this.count(-1);
     }
+  }
+
+  /* A call of a store was answered: what the store keeps of the answer is in it once the code that waited for the
+     answer ran, so the page is told a moment later, once for every store that was answered by then. A store's own
+     reads that come with no event, such as the next commits of a log, are told so as well. */
+  private readonly answeredOf = new Set<string>();
+  private answered(store: string): void {
+    if (!this.answeredOf.size)
+      setTimeout(() => {
+        const stores = [...this.answeredOf];
+        this.answeredOf.clear();
+        for (const one of stores) this.applied.tell(one);
+      }, 0);
+    this.answeredOf.add(store);
   }
 
   /* the calls of one project: each is handed the project with what it asks; limitMs is how long one may take, where
@@ -114,6 +131,7 @@ export class Link {
     const taken = (snapshot: Snapshot, told: boolean): void => {
       revision = snapshot.revision;
       take(snapshot, told);
+      this.applied.tell(store);
     };
     this.listen(
       store,
@@ -143,6 +161,10 @@ export class Link {
   /* told once after changes this page did not cause: another window, another user, or a connection that was away */
   onForeign(listener: () => void): () => void {
     return this.foreign.add(listener);
+  }
+  /* told of each change a store took, by the store's name: what a part of the page read of that store changed */
+  onApplied(listener: (store: string) => void): () => void {
+    return this.applied.add(listener);
   }
   /* tells the page of a change it did not ask for and has to draw */
   tell(): void {
@@ -179,6 +201,7 @@ export class Link {
     const apply = this.stores.get(event.store + '/' + event.projectId);
     if (!apply) return;
     apply(event);
+    this.applied.tell(event.store);
     if (this.own.has(event.cause) || this.quiet.has(event.store)) return;
     /* the page is told once the stores have read what the change made them read */
     if (!this.work.size) this.tell();

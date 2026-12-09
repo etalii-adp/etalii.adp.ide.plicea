@@ -72,6 +72,8 @@ const assert = (ok, what) => {
   if (!ok) throw new Error(what);
 };
 
+/* how long one test may take: the longest, a walk, takes about three minutes on a runner */
+const TEST_LIMIT = Number(process.env.E2E_TEST_LIMIT_MS) || 7 * 60_000;
 async function test(name, run) {
   if (only && !only.split('|').some(part => name.includes(part))) return;
   if (skipped.some(start => name.startsWith(start))) return;
@@ -80,8 +82,18 @@ async function test(name, run) {
   const errors = [];
   const context = await newContext();
   const started = Date.now();
+  let limit;
   try {
-    await run(context, errors);
+    /* a test that hangs fails by itself, and the others still run (test/watchdog.mjs ends a script that hangs anyway) */
+    await Promise.race([
+      run(context, errors),
+      new Promise((_, refuse) => {
+        limit = setTimeout(
+          () => refuse(new Error(`it took more than ${Math.round(TEST_LIMIT / 60_000)} minutes, and was stopped`)),
+          TEST_LIMIT,
+        );
+      }),
+    ]);
     assert(!errors.length, errors.join('; '));
     console.log(`ok    ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
   } catch (e) {
@@ -96,7 +108,9 @@ async function test(name, run) {
           .join('\n'),
       );
   }
-  await context.close();
+  clearTimeout(limit);
+  /* a context whose page hangs may not close either */
+  await Promise.race([context.close(), new Promise(done => setTimeout(done, 10_000))]);
 }
 
 /* one walk, on a page of its own: every step works but the ones the examples refuse, each with its reason in
@@ -396,10 +410,12 @@ await test('browser storage: another tab shows a change without a reload, and ke
     (await one.locator('#tree .row.sel .nm').textContent()) === 'Customer feed',
     'one tab took over the selection of the other',
   );
-  assert(
-    (await two.locator('#tree .row.sel .nm').textContent()) === 'Weather enrichment',
-    'the other tab lost its own selection',
-  );
+  /* the tab that took the delete back selects what came back once its Undo was answered, which the first tab may hear
+     of before */
+  await two
+    .locator('#tree .row.sel .nm', { hasText: 'Weather enrichment' })
+    .waitFor()
+    .catch(() => assert(false, 'the other tab lost its own selection'));
 });
 
 await test('explorer: an item is moved to another level with Move, F6 and a drag, another tab shows it where it is now, and Undo takes it back', async (context, errors) => {
@@ -660,7 +676,8 @@ await test('slow storage: a document that arrives leaves a name that is being ty
   await page.keyboard.press('Tab');
   await row(page, 'Customer feed').waitFor();
 
-  /* a field somebody is in without typing stays as well, and the Properties are drawn when it is left */
+  /* a field somebody is in without typing stays as well; the Properties are drawn around it, and it shows what the
+     page has once it is left (spec 109, FR-020) */
   await row(page, 'Meter readings to Bronze').click();
   await page.locator('#p-name').focus();
   await arrives();
@@ -670,7 +687,11 @@ await test('slow storage: a document that arrives leaves a name that is being ty
     `the field was taken away while somebody was in it: ${JSON.stringify(resting)}`,
   );
   await page.evaluate(() => document.activeElement.blur());
-  assert(!(await field()).there, 'what arrived is not shown in the Properties when the field is left');
+  const left = await field();
+  assert(
+    !left.focused && (await page.locator('#p-name').inputValue()) === 'Meter readings to Bronze',
+    `what the page has is not shown in the Properties when the field is left: ${JSON.stringify(left)}`,
+  );
   assert((await row(page, 'Meter readings to Bronze').count()) === 1, 'leaving the field changed the name');
 });
 
@@ -3005,10 +3026,15 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   /* a double click adds one where the layout has it, selects it, and the canvas shows every card */
   await entry(page, 'kind:group').dblclick();
-  await page.waitForFunction(
-    () =>
-      document.querySelectorAll('#doc .card').length === 14 && document.querySelectorAll('#doc .card.on').length === 1,
-  );
+  /* the card that was dropped is still the selected one until the new item is made and picked: it is the last card */
+  await page.waitForFunction(() => {
+    const cards = document.querySelectorAll('#doc .card');
+    return (
+      cards.length === 14 &&
+      cards[13].classList.contains('on') &&
+      document.querySelectorAll('#doc .card.on').length === 1
+    );
+  });
   const all = await page.locator('#doc .card').evaluateAll(list =>
     list.map(c => {
       const r = c.getBoundingClientRect();
@@ -3169,15 +3195,19 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
   const steps = await page.locator('#doc .dn').count();
   const lines = await page.locator('#doc .dg svg > path').count();
   await entry(page, 'Validate').dblclick();
-  await page.locator('#doc .dn.on').waitFor();
-  assert(
-    (await page.locator('#doc .dn').count()) === steps + 1 &&
-      (await page
-        .locator('#doc .dn.on')
-        .innerText()
-        .then(t => /VALIDATE\s+New validate/i.test(t))),
-    'a double click on a step did not add it to the diagram, selected',
-  );
+  /* the step is added once the storage answered, and selected after: the diagram is drawn for each */
+  const added = await page
+    .waitForFunction(
+      count =>
+        document.querySelectorAll('#doc .dn').length === count &&
+        /VALIDATE\s+New validate/i.test(document.querySelector('#doc .dn.on')?.innerText ?? ''),
+      steps + 1,
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+  assert(added, 'a double click on a step did not add it to the diagram, selected');
   assert(
     (await page.locator('#doc .dg svg > path').count()) === lines + 1,
     'a step that was added by a double click is not connected to the step before it',
@@ -4364,6 +4394,40 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   await field(two).fill('readingAt');
   await two.keyboard.press('Tab');
   await fieldIs(one, 'readingAt');
+});
+
+await test('typing: a field of the Properties is typed in while another tab changes the same project, 100 times, and no character and no place in it is lost (spec 109, SC-006)', async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+  }
+  /* the name of the selected item, in the Properties of this tab */
+  await one.bringToFront();
+  await row(one, 'Customer sync').click();
+  if (await one.locator('[data-panel="properties"]').isHidden()) await one.locator('[data-tw="properties"]').click();
+  await one.locator('#p-name').click();
+  await one.keyboard.press(KEYS.lineEnd);
+  /* the other tab names another item back and forth, and each change is drawn in this tab while it is typed in */
+  const names = ['Weather enrichment', 'Weather join'];
+  let typedSoFar = 'Customer sync';
+  for (let change = 0; change < 100; change++) {
+    const letter = String.fromCharCode(97 + (change % 26));
+    await one.keyboard.type(letter);
+    typedSoFar += letter;
+    await rename(two, names[change % 2], names[(change + 1) % 2]);
+    if (change % 10 === 9) {
+      await row(one, names[(change + 1) % 2]).waitFor({ state: 'attached' });
+      const now = await typingIn(one);
+      assert(now === `p-name "${typedSoFar}" at ${typedSoFar.length}`, `after ${change + 1} changes: ${now}`);
+    }
+  }
+  /* the name is taken when the field is left, and the other tab shows it */
+  await one.keyboard.press('Enter');
+  await row(two, typedSoFar).waitFor({ state: 'attached' });
 });
 
 await test('typing: the next question stays in its field while the agent answers the one before', async (context, errors) => {

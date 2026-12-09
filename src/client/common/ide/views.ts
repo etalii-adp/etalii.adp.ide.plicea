@@ -5,8 +5,7 @@
 import { KINDS } from './kinds';
 import { lockedWhy, storedAsFiles, unwritable } from './model';
 import { portal } from './portal';
-import { repaint } from './repaint';
-import { state, update } from './state';
+import { state, toolChanged, update } from './state';
 import { project } from './storage';
 import { isDiff } from './tools/diff';
 import { isMerge } from './tools/merge';
@@ -89,9 +88,9 @@ export function choose(view: View): void {
     update('documentModes', all => void delete all[item.id]);
     /* the document may keep it already, under another way this window had chosen */
     if (kept.of(project.content.doc(item)) !== view)
-      void edit(item, kept.empty(), doc => kept.set(doc, view)).then(() => repaint('editor', 'properties'));
+      void edit(item, kept.empty(), doc => kept.set(doc, view)).then(() => toolChanged({ view: true, sheet: true }));
   } else update('documentModes', all => void (all[item.id] = view));
-  repaint('editor', 'properties');
+  toolChanged({ view: true, sheet: true });
 }
 
 /* shows the open item in the next of its ways, from the right to the left and around */

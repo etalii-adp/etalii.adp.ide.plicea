@@ -5,10 +5,20 @@
 
    Until every part is registered here, repaint.ts asks for a part by its name as before: for a part of this module that
    is a nudge of its own signal, which runs its effect. */
-import { effect, signal, type Signal, untracked } from '@preact/signals-core';
+import { batch, effect, signal, type Signal, untracked } from '@preact/signals-core';
 
 export type Part =
-  'explorer' | 'editor' | 'properties' | 'status' | 'title' | 'problems' | 'commit' | 'git' | 'agent' | 'marks';
+  | 'explorer'
+  | 'editor'
+  | 'tabs'
+  | 'properties'
+  | 'status'
+  | 'title'
+  | 'problems'
+  | 'commit'
+  | 'git'
+  | 'agent'
+  | 'marks';
 
 interface Registered {
   /* raised to draw the part again without a change it read, as repaint asks while code still names parts */
@@ -62,5 +72,35 @@ export function waitsHere(): boolean {
 export function arrived(): void {
   arrivals.value = untracked(() => arrivals.value) + 1;
 }
-/* the part being drawn, for what keeps the parts that wait in repaint.ts */
-export const drawingNow = (): Part | null => drawing;
+/* said by a lookup that does not have what it was asked for yet, as an item by its id: the part being drawn waits for
+   it */
+export function awaited(): void {
+  waitsHere();
+}
+
+/* What a part reads of a store of the storage counts as read: the store's change, the page's own as well, draws the
+   part again. By the store's name in the contract (Solution, Git, Content, Status, …). */
+const stores = new Map<string, Signal<number>>();
+const storeSignal = (name: string): Signal<number> => {
+  let found = stores.get(name);
+  if (!found) stores.set(name, (found = signal(0)));
+  return found;
+};
+export function readsStore(...names: string[]): void {
+  for (const name of names) void storeSignal(name).value;
+}
+/* the stores that changed at one time draw what read them once, together */
+const changedStores = new Set<string>();
+export function storeChanged(name: string): void {
+  if (!changedStores.size)
+    queueMicrotask(() =>
+      batch(() => {
+        for (const one of changedStores) {
+          const changed = storeSignal(one);
+          changed.value = untracked(() => changed.value) + 1;
+        }
+        changedStores.clear();
+      }),
+    );
+  changedStores.add(name);
+}

@@ -568,7 +568,9 @@ export const QueueView = (page: QueuePage): VNode => {
     selectAll: () => select(shown.map(entry => entry.key)),
     remove: page.locked ?? (ats.length ? () => remove(ats) : 'Select the entries to delete'),
   });
-  useEffect(() => page.edits(() => editsRef.current()), []);
+  /* taken again with every drawing: the page lets go of what a document took each time it draws it, as when the
+     storage tells of a change, while this view stays as it is */
+  useLayoutEffect(() => page.edits(() => editsRef.current()));
 
   /* the prompt of a new entry takes the caret once it is drawn */
   useLayoutEffect(() => {

@@ -1,11 +1,9 @@
 /* Which levels of the hierarchy the window holds open. The storage sends the children of a level when it is held open,
    and tells what changes among them for as long as it is: the Explorer holds the rows that are open, and the document
    area the level it shows, the levels its cards show the first items of, and the levels the open tabs are in. After a
-   part was drawn the levels are held that it needs now, the ones it no longer needs are let go, and what arrived is
-   drawn. */
+   part was drawn the levels are held that it needs now, and the ones it no longer needs are let go. */
 import { ownerOf, ROOT } from './model';
 import { levelOf } from './open';
-import { repaint, type Part } from './repaint';
 import { state } from './state';
 import { project } from './storage';
 import type { Item } from './types';
@@ -51,18 +49,10 @@ function hold(holder: object, needed: Set<Item>): Promise<boolean>[] {
     .map(level => project.solution.expand(level, holder).catch(() => false));
 }
 const held = (): Promise<boolean>[] => [...hold(EXPLORER, rows()), ...hold(DOCUMENTS, documents())];
-/* a part is drawn again once the levels that were read for it are here, and no other part is */
-function then(reading: Promise<boolean>[], part: Part): void {
-  if (reading.length)
-    void Promise.all(reading).then(read => {
-      if (read.some(Boolean)) repaint(part);
-    });
-}
-
-/* after a part was drawn: what it shows now is held, and it is drawn again once its children are here */
+/* after a part was drawn: what it shows now is held; the children that arrive are a change of the hierarchy, which
+   draws the parts that read it again */
 export function holdLevels(): void {
-  then(hold(EXPLORER, rows()), 'explorer');
-  then(hold(DOCUMENTS, documents()), 'editor');
+  void Promise.all([...hold(EXPLORER, rows()), ...hold(DOCUMENTS, documents())]);
 }
 /* when the page starts: everything the window shows is read before it is drawn, level under level */
 export async function readLevels(): Promise<void> {

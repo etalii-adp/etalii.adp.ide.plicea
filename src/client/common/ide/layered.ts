@@ -11,8 +11,7 @@ import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from './keys';
 import { switchOff, toolKinds } from './kinds';
 import { portal } from './portal';
-import { repaint } from './repaint';
-import { state } from './state';
+import { pageChanged, state, toolChanged } from './state';
 import { project } from './storage';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
@@ -318,14 +317,13 @@ export function applyLayered(): void {
   applyKeymap(keys);
   /* the tools that are switched off; what shows is drawn again where that changed */
   const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
-  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length)))))
-    repaint('editor', 'explorer', 'properties', 'title');
+  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length))))) pageChanged();
   /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
   document.documentElement.classList.toggle('no-grid', resolved(settingOf('appearance.grid')!).value === false);
   updateEvery(Number(resolved(settingOf(UPDATE_EVERY)!).value));
   const toolSettingsAre = JSON.stringify(toolSettings().map(setting => resolved(setting).value));
   if (toolSettingsAre !== toolSettingsWere) {
-    if (toolSettingsWere) repaint('editor');
+    if (toolSettingsWere) toolChanged();
     toolSettingsWere = toolSettingsAre;
   }
   const animate = resolved(settingOf('appearance.animate')!);

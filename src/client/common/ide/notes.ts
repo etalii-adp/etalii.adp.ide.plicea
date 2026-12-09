@@ -8,7 +8,6 @@ import { read, tick } from './markdown';
 import { fromLink, linkOf } from './model';
 import { enter, indent, list, wrap, type Typed } from './note-text';
 import type { Format, NoteActions, NoteView } from './notes.tsx';
-import { repaint, repaintEverything } from './repaint';
 import { settle, state } from './state';
 import { inTurn, project, refused, storage } from './storage';
 import type { Item, Note, NoteBox, NoteChange, Point, PropSheet, View } from './types';
@@ -101,12 +100,11 @@ function show(): void {
     selected = null;
   }
   stage?.paint();
-  repaint('properties');
 }
-/* after a note changed: the level is modified, which the Explorer, the Commit tool window and the bars show */
+/* after a note changed: the level is modified, which the Explorer, the Commit tool window and the bars show as the
+   stores they read tell them */
 function changed(): void {
   show();
-  repaint('explorer', 'commit', 'status', 'title');
 }
 const change = (id: string, what: NoteChange): Promise<void> => {
   const level = stage?.level;
@@ -244,10 +242,7 @@ function remove(id: string): void {
     changed();
     stage?.surface()?.focus();
     toast(done.message, 'Undo', () => {
-      inTurn(() => project.history.undo(done.undo)).then(() => {
-        settle();
-        repaintEverything();
-      }, refused);
+      inTurn(() => project.history.undo(done.undo)).then(settle, refused);
     });
   }, refused);
 }
@@ -326,7 +321,6 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
       if (editing) commit();
       selected = id;
       state.inspected = sheet = sheetOf(note, on.level);
-      repaint('properties');
     }
     moving = {
       id,

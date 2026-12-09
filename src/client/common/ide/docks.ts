@@ -10,7 +10,7 @@ import { menu } from '../popups';
 import { Panel, Stripe, type StripeButton, type StripeGroup } from './docks.tsx';
 import { portal } from './portal';
 import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
-import { keep, state, update } from './state';
+import { state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
 
 /* the tool windows: title and icon */
@@ -165,7 +165,6 @@ export function layout(): void {
     }),
   );
   requestAnimationFrame(() => state.fitCanvas?.(true));
-  keep();
 }
 export function toggle(id: PanelId): void {
   const place = state.docks[id];

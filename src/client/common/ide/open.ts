@@ -3,10 +3,9 @@
 import { hostings } from '../collaborate/hosted';
 import { show } from './docks';
 import { asText, fileUnder, ROOT } from './model';
-import { repaint, repaintAll } from './repaint';
 import { PLACES_OF } from './places';
 import { portal } from './portal';
-import { state, update } from './state';
+import { changes, state, toolChanged, update } from './state';
 import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
 
@@ -22,19 +21,22 @@ export function reveal(item: Item): void {
    an item in the way that was chosen for it where that is no canvas. */
 export function openDoc(item: Item, mode?: DocMode): void {
   if (portal.opens && !portal.opens(item)) return pick(item);
-  state.document = state.selected = item;
-  state.inspected = null;
-  const chosen = state.documentModes[item.id];
-  if (mode && !item.pseudo && (mode !== 'editor' || !chosen || chosen === 'canvas'))
-    update('documentModes', all => void (all[item.id] = mode));
-  if (!state.tabs.includes(item)) {
-    update('tabs', tabs => void tabs.push(item));
-    /* a shared document keeps its tab: closing it would end the collaboration (FR-034) */
-    const oldest = state.tabs.findIndex(tab => tab !== item && !hostings.of(tab));
-    if (state.tabs.length > 7 && oldest >= 0) update('tabs', tabs => void tabs.splice(oldest, 1));
-  }
-  reveal(item);
-  repaintAll();
+  /* one change of the window: the parts that show it are drawn once, with all of it */
+  changes(() => {
+    state.document = state.selected = item;
+    state.inspected = null;
+    const chosen = state.documentModes[item.id];
+    if (mode && !item.pseudo && (mode !== 'editor' || !chosen || chosen === 'canvas'))
+      update('documentModes', all => void (all[item.id] = mode));
+    if (!state.tabs.includes(item)) {
+      update('tabs', tabs => void tabs.push(item));
+      /* a shared document keeps its tab: closing it would end the collaboration (FR-034) */
+      const oldest = state.tabs.findIndex(tab => tab !== item && !hostings.of(tab));
+      if (state.tabs.length > 7 && oldest >= 0) update('tabs', tabs => void tabs.splice(oldest, 1));
+    }
+    reveal(item);
+  });
+  toolChanged({ view: true, sheet: true });
 }
 
 /* Opens the file at a path from the project's root folder as text: the item whose file it is where that opens as
@@ -54,10 +56,11 @@ export async function openAsText(path: string): Promise<void> {
 
 /* selects an item without opening it */
 export function pick(item: Item): void {
-  state.selected = item;
-  state.inspected = null;
-  reveal(item);
-  repaint('explorer', 'properties', 'status', 'marks');
+  changes(() => {
+    state.selected = item;
+    state.inspected = null;
+    reveal(item);
+  });
 }
 
 /* How the sheet the Properties show is read again. A sheet is made when a part is clicked, and what it asked the
@@ -66,12 +69,14 @@ export function pick(item: Item): void {
 let reads: { of: PropSheet; again: () => PropSheet | null; fresh: boolean } | null = null;
 /* the sheet the Properties show: read again, where the part it is of says how and it was not made just now */
 export function inspected(): PropSheet | null {
-  if (reads && state.inspected === reads.of) {
-    const now = reads.fresh ? null : reads.again();
+  const sheet = state.inspected;
+  if (!reads || sheet !== reads.of) return sheet;
+  if (reads.fresh) {
     reads.fresh = false;
-    if (now) state.inspected = reads.of = now;
+    return sheet;
   }
-  return state.inspected;
+  /* read again as it is now, without changing the state: what draws the Properties changes nothing (FR-017) */
+  return reads.again() ?? sheet;
 }
 
 /* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays
@@ -80,7 +85,7 @@ export function inspected(): PropSheet | null {
 export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked = true): void {
   state.inspected = sheet;
   reads = again ? { of: sheet, again, fresh: true } : null;
-  repaint('properties');
+  toolChanged({ view: false, sheet: true });
   if (
     asked &&
     state.active[state.docks.properties] !== 'properties' &&
@@ -95,5 +100,5 @@ export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked 
 export function uninspect(sheet: PropSheet | null): void {
   if (!sheet || state.inspected !== sheet) return;
   state.inspected = null;
-  repaint('properties');
+  toolChanged({ view: false, sheet: true });
 }

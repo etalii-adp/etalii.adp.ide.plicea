@@ -6,7 +6,6 @@ import { dialog } from '../popups';
 import { commitsStay, visitsClone, type Done, type HostingServiceInfo } from '../../../storage';
 import { PLICEA_REPOSITORY } from '../../../storage/remotes';
 import { ManageRemotes } from './remotes.tsx';
-import { repaintGit } from './repaint';
 import { act, project, storage } from './storage';
 
 /* the hosting services the quick set-up offers, read once: none where the storage has no list of them */
@@ -22,10 +21,10 @@ export async function services(): Promise<readonly HostingServiceInfo[]> {
   return hosting;
 }
 
-/* what a change of the remotes does: it is carried out, git's state is drawn again, and whether it was done is said */
+/* what a change of the remotes does: it is carried out, and whether it was done is said; what it changed in git's
+   store draws what shows it */
 async function change(command: Promise<Done>): Promise<boolean> {
   const done = await act(command);
-  repaintGit();
   return done !== null;
 }
 

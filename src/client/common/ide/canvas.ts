@@ -22,8 +22,7 @@ import {
   showNotes,
 } from './notes';
 import { openDoc, pick } from './open';
-import { repaint, repaintAll } from './repaint';
-import { keep, state, update } from './state';
+import { state, toolChanged, update } from './state';
 import { act, project, refused } from './storage';
 import { kindEntries, kindOf, lockedBy, offerFor, offers } from './toolbox';
 import type { ToolboxGroup } from './toolbox.tsx';
@@ -461,7 +460,6 @@ function arrowsOf(canvas: Live): Arrows {
 /* shows the plane as it was moved or zoomed, and keeps that for the level */
 function apply(canvas: Live): void {
   update('views', all => void (all[canvas.level.id] = canvas.view));
-  keep();
   paint();
 }
 function fit(canvas: Live): void {
@@ -818,12 +816,12 @@ const on: CanvasActions = {
       project.levels.resetLayout(level).then(() => {
         update('views', all => void delete all[level.id]);
         /* the Properties say where the settings are from, which is its .adp alone from now on */
-        repaint('editor', 'properties');
+        toolChanged({ view: true, sheet: true });
       }, refused);
   },
   share: () => {
     const level = live?.level;
-    if (level) void act(project.levels.shareLayout(level)).then(() => repaint('editor'));
+    if (level) void act(project.levels.shareLayout(level)).then(() => toolChanged());
   },
 };
 
@@ -836,7 +834,7 @@ const CANVAS_WAYS: readonly ToolboxGroup[] = relationWays(
 function chooseWay(way: string): void {
   if ((way === RELATION) === relating) return;
   relating = way === RELATION;
-  repaint('editor');
+  toolChanged();
 }
 
 /* Draws the canvas of a level afresh: the cards where the layout has them, and the plane where it was left, or so that
@@ -927,7 +925,7 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
   if (!made) return;
   update('expanded', set => void set.add(level.id));
   /* the canvas is drawn afresh, with the card of the new item on it */
-  repaintAll();
+  toolChanged({ view: true, sheet: true });
   const canvas = live;
   const surface = canvas?.level === level ? $maybe('.cv', canvas.area) : null;
   const i = canvas ? canvas.items.indexOf(made.item) : -1;

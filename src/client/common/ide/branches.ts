@@ -15,15 +15,13 @@ import {
 } from './branches.tsx';
 import { askPush, offerOnBranch, showCompared, showLogOf, updateLinked, updateProject } from './git';
 import { inFolders, sync } from './refs';
-import { repaintGit } from './repaint';
 import { act, project, refused } from './storage';
 
-/* what a branch that moved shows in: the log, the changes and the bars, and where a merge or a rebase stopped at a
-   conflict, the Problems, the Explorer and the document area */
-const moved = repaintGit;
-/* carries out a command of a branch, and shows what it answers */
+/* carries out a command of a branch; what it changed in git's store draws the parts that show it: the log, the
+   changes and the bars, and where a merge or a rebase stopped at a conflict, the Problems, the Explorer and the
+   document area */
 const run = (command: Promise<Done>): void => {
-  void act(command).then(moved);
+  void act(command);
 };
 
 /* Checks out a branch, a tag or a commit. Where local changes are in the way the storage names them, and the person
@@ -46,7 +44,6 @@ export async function checkout(ref: string, how: CheckoutWay = ''): Promise<void
       );
     }
   }
-  moved();
 }
 /* "New Branch": a branch at what is checked out, or at the branch, tag or commit that is named */
 export function askNewBranch(from = ''): void {
@@ -86,7 +83,6 @@ async function remove(ref: GitRef): Promise<void> {
   } catch (error) {
     refused(error);
   }
-  moved();
 }
 export async function compare(ref: string): Promise<void> {
   try {
@@ -176,7 +172,7 @@ function groupsOf(query: string): BranchGroup[] {
           icon: 'link',
           hint: one.at,
           actions: [
-            { label: 'Update', action: () => void updateLinked(one.id).then(moved) },
+            { label: 'Update', action: () => void updateLinked(one.id) },
             { label: 'Show in Log', action: () => showLogOf(one.id) },
           ],
         })),

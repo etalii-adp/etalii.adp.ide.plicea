@@ -43,7 +43,7 @@ export interface Page {
   /* tells the page that a document it holds may have changed; answers how to stop */
   onArrive(listener: () => void): () => void;
   /* draws the document again, once it changed */
-  repaint(): void;
+  redraw(): void;
   /* a wire into a room; the connection is loaded once it is first asked for */
   wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
   /* the address of the shared view */
@@ -187,7 +187,7 @@ export class Hosting {
         this.seenDoc = doc;
         if (this.form.files) await this.writeWithFiles(doc as WithFiles);
         else await this.page.write(this.item, doc);
-        this.page.repaint();
+        this.page.redraw();
       },
       trail: () => trailOf(this.item),
     };
@@ -439,7 +439,7 @@ export class ScopeHosting {
         } finally {
           this.writing--;
         }
-        this.page.repaint();
+        this.page.redraw();
         this.look();
       },
     };

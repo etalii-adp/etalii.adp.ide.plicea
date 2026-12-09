@@ -101,7 +101,7 @@ function page(at: Tree) {
     write: async (item, next) => void at.docs.set(item.id, JSON.parse(JSON.stringify(next))),
     now: one => find(at.root, one.id),
     onArrive: () => () => undefined,
-    repaint: () => undefined,
+    redraw: () => undefined,
     wire: () => room.join(),
     sharedView: () => 'https://example.test/adp/collaborate/',
     children: one => one.children,

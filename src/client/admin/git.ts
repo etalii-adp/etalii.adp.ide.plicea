@@ -11,7 +11,6 @@ import { GIT_NOTICE } from '../common/ide/git-missing';
 import { PAGES } from '../common/ide/layered';
 import type { OwnSettings } from '../common/ide/portal';
 import { openSettings } from '../common/ide/settings';
-import { repaintGit } from '../common/ide/repaint';
 import { project, storage } from '../common/ide/storage';
 import { GIT_PATH, GitSettings, saying } from './git-settings.tsx';
 
@@ -19,7 +18,7 @@ import { GIT_PATH, GitSettings, saying } from './git-settings.tsx';
 const WORDS = ['git', 'executable', 'path', 'install', 'version', 'download'];
 
 /* what git says of the data folder, read again once another git runs */
-const readAgain = (): void => void project.git.load().then(repaintGit, () => undefined);
+const readAgain = (): void => void project.git.load().catch(() => undefined);
 
 /* installs git where the program can, and says how it went; the git that runs then */
 async function install(): Promise<GitInfo | undefined> {

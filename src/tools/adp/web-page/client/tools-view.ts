@@ -150,11 +150,7 @@ function pick(area: HTMLElement, item: Item, at: number): void {
   picked = at;
   shown = sheet;
   paint(area, item);
-  host.open.inspect(sheet, () => {
-    const again = showing === item.id && picked === at ? sheetOf(item, at) : null;
-    if (again) shown = again;
-    return again;
-  });
+  host.open.inspect(sheet, () => (showing === item.id && picked === at ? sheetOf(item, at) : null));
 }
 
 /* Adds a section that shows a component, and selects it. Dropped at a point of the page, it goes before the section

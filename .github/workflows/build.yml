@@ -128,7 +128,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
       - name: Install the browser the tests drive
         run: npx playwright install --with-deps chromium
+      # a test script that hangs says where and ends, rather than holding the job until its limit (test/watchdog.mjs)
       - name: Run the tests of this part
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/plicea/test/watchdog.mjs
         run: ${{ matrix.tests }}
 
   # A folder with ten thousand files in a repository with ten thousand commits opens with the first screen of the

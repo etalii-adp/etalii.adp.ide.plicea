@@ -10,8 +10,7 @@ import { showCommit, showHistory } from '../git';
 import { KEYS } from '../keys';
 import { binary, disk, fileOf, ownerOf } from '../model';
 import { portal } from '../portal';
-import { repaint } from '../repaint';
-import { state as shownNow } from '../state';
+import { state as shownNow, toolChanged } from '../state';
 import { project, refused } from '../storage';
 import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
@@ -110,10 +109,8 @@ function save(item: Item, typed: Typed): Promise<void> {
         typed.base = version;
         typed.saved = text;
         /* A text that is saved can be what was wrong with its file, or what is wrong now, and can say that its item
-           is another: an .adp that is put right is the table again. The storage tells of that as this page's own
-           change, which nobody but the one who called draws (storage/link.ts): so the parts that name it are drawn
-           here, and do not wait for something else to change. */
-        repaint('problems', 'explorer', 'status');
+           is another: an .adp that is put right is the table again. The stores tell of that, the page's own change as
+           well, and the parts that read them are drawn again. */
       },
       async (error: unknown) => {
         if (!(error instanceof Refused) || error.code !== 'conflict') return refused(error);
@@ -192,7 +189,7 @@ export const annotated = (item: Item): boolean => annotations.has(item.id);
 export function annotate(item: Item, on = true): void {
   if (on) annotations.set(item.id, { asked: '' });
   else annotations.delete(item.id);
-  repaint('editor');
+  toolChanged();
 }
 const linesOf = (text: string): string[] => text.split('\n').map(line => line.replace(/\r$/, ''));
 /* the annotations of a text as they stand beside it, or nothing where it has none; they are read where they were not
@@ -208,14 +205,14 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
       ([lines, both]) => {
         if (annotations.get(item.id) !== notes || notes.asked !== asked) return;
         [notes.lines, notes.head, notes.beside] = [lines, both.before ?? '', undefined];
-        repaint('editor');
+        toolChanged();
       },
       (error: unknown) => {
         /* a file that was never committed has no line a commit changed: it is said, and nothing is annotated */
         if (annotations.get(item.id) !== notes) return;
         annotations.delete(item.id);
         refused(error);
-        repaint('editor');
+        toolChanged();
       },
     );
   }

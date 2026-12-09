@@ -4,8 +4,7 @@ import { draw } from '../../dom';
 import { acceptsOf } from '../kinds';
 import { filesIn } from '../model';
 import { pick } from '../open';
-import { repaint } from '../repaint';
-import { state, update } from '../state';
+import { state, toolChanged, update } from '../state';
 import { act, project } from '../storage';
 import { kindEntries, kindOf, offerFor, offers } from '../toolbox';
 import type { Item } from '../types';
@@ -18,7 +17,7 @@ async function add(area: HTMLElement, item: Item, entry: string): Promise<void> 
   if (!made) return;
   update('expanded', set => void set.add(item.id));
   pick(made.item);
-  repaint('editor');
+  toolChanged();
   reveal(area, `tr[data-id="${made.item.id}"]`);
 }
 

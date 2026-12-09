@@ -59,6 +59,9 @@ export interface State {
      conversations in its place */
   conversationId: string;
   showsConversations: boolean;
+  /* raised when a tool says that its view (the document area) or its sheet (the Properties) changed: the part that
+     shows it read this, and is drawn again (host.window.redraw, FR-022); not kept */
+  redrawn: { view: number; sheet: number; page: number };
 }
 
 /* what the log's repository is where it is every one: no id of a link is this */
@@ -89,6 +92,7 @@ const MEMBERS = [
   'runTarget',
   'conversationId',
   'showsConversations',
+  'redrawn',
 ] as const satisfies readonly (keyof State)[];
 /* a member State has and MEMBERS lacks is an error here */
 type Missing = Exclude<keyof State, (typeof MEMBERS)[number]>;
@@ -120,7 +124,49 @@ export function update<K extends keyof State>(member: K, change: (copy: State[K]
   const now = state[member] as unknown;
   const copy = (now instanceof Set ? new Set(now) : Array.isArray(now) ? [...now] : { ...(now as object) }) as State[K];
   change(copy);
-  state[member] = copy;
+  /* a change that changed nothing is none: what read the member is not drawn again */
+  if (!same(now, copy)) state[member] = copy;
+}
+/* whether two lists, sets or records hold the same, member by member */
+function same(one: unknown, other: unknown): boolean {
+  if (one instanceof Set && other instanceof Set)
+    return one.size === other.size && [...one].every(member => other.has(member));
+  if (Array.isArray(one) && Array.isArray(other))
+    return one.length === other.length && one.every((member, at) => member === other[at]);
+  if (!one || !other || typeof one !== 'object' || typeof other !== 'object') return one === other;
+  const keys = Object.keys(one);
+  return (
+    keys.length === Object.keys(other).length &&
+    keys.every(key => (one as Record<string, unknown>)[key] === (other as Record<string, unknown>)[key])
+  );
+}
+/* What a module keeps for itself beside the window's state and draws from, such as a list it read from the storage:
+   read() where it is drawn and changed() where it changed, so that the part that drew it is drawn again, and no
+   other. */
+export interface Own {
+  read(): void;
+  changed(): void;
+}
+export function own(): Own {
+  const counter = signal(0);
+  return {
+    read: () => void counter.value,
+    changed: () => void (counter.value = counter.peek() + 1),
+  };
+}
+/* What a tool, or the page for the tool it shows, says changed in what it draws: its view, which the document area
+   draws, and its sheet, which the Properties draw (host.window.redraw, FR-022). Each is a counter those parts read. */
+export function toolChanged({ view = true, sheet = false }: { view?: boolean; sheet?: boolean } = {}): void {
+  if (view || sheet)
+    update('redrawn', counts => {
+      if (view) counts.view++;
+      if (sheet) counts.sheet++;
+    });
+}
+/* Something every part shows changed that is no member of the state and no store of the storage, as which tools are
+   switched off: every part reads this counter (parts.ts). */
+export function pageChanged(): void {
+  update('redrawn', counts => void counts.page++);
 }
 /* several changes of one action, after which what follows from them runs once */
 export const changes = <T>(change: () => T): T => batch(change);
@@ -170,6 +216,7 @@ export function bindState(): void {
     runTarget: item(saved.runTargetId) ?? null,
     conversationId: saved.agentConversationId,
     showsConversations: false,
+    redrawn: { view: 0, sheet: 0, page: 0 },
   });
 }
 /* fills the state with what it starts from, and starts the effect that keeps it, unless a test has no storage */
@@ -225,6 +272,9 @@ export function keep(): void {
 /* After the hierarchy changed under the window: what is selected, open or in a tab and is no longer there gives way to
    the nearest item that is. */
 export function settle(): void {
+  changes(settleNow);
+}
+function settleNow(): void {
   state.tabs = state.tabs.filter(alive);
   if (!alive(state.document)) {
     state.document = nearest(state.document);

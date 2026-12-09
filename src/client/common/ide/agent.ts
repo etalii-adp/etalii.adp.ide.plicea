@@ -16,7 +16,7 @@ import {
 import { body, panelElements } from './docks';
 import { alive, ownerOf, ROOT } from './model';
 import { openDoc } from './open';
-import { itemAt, keep, state } from './state';
+import { itemAt, own, state } from './state';
 import { act, project, refused } from './storage';
 import type { Item } from './types';
 
@@ -51,6 +51,8 @@ let shown = '';
 /* a question that is on its way to the storage: that it is, its text, and how much the conversation held when it
    left */
 let sending = false;
+/* what the tool window keeps for itself: a question on its way, the search; the part that draws it reads it */
+const mine = own();
 let pending = '';
 let heldAtSend = 0;
 
@@ -61,12 +63,10 @@ const search = (): HTMLInputElement => $<HTMLInputElement>('#ag-q', panelElement
 const showConversation = (id: string): void => {
   state.conversationId = id;
   state.showsConversations = false;
-  renderAgent();
-  keep();
 };
 
 const on: AgentActions = {
-  search: () => renderAgent(),
+  search: () => mine.changed(),
   say: text => say(text),
   /* a question can be sent once there is one */
   typed: text => {
@@ -98,13 +98,10 @@ function paint(): void {
       fresh: () => {
         state.conversationId = '';
         state.showsConversations = false;
-        renderAgent();
-        keep();
         field().focus();
       },
       all: () => {
         state.showsConversations = !state.showsConversations;
-        renderAgent();
         if (state.showsConversations) search().focus();
       },
     }),
@@ -116,7 +113,7 @@ function paint(): void {
 export function mountAgent(): void {
   paint();
   /* an answer, and what was said in a conversation that was asked for, are shown when they are there */
-  project.agent.onChange(renderAgent);
+  project.agent.onChange(mine.changed);
 }
 
 function conversationMenu(id: string, x: number, y: number): void {
@@ -156,13 +153,12 @@ function say(text: string): void {
   heldAtSend = state.conversationId ? (project.agent.messages(state.conversationId)?.length ?? 0) : 0;
   field().value = '';
   state.showsConversations = false;
-  renderAgent();
+  mine.changed();
   project.agent
     .ask(question, state.conversationId, about)
     .then(
       id => {
         state.conversationId = id;
-        keep();
       },
       (error: unknown) => {
         refused(error);
@@ -171,7 +167,7 @@ function say(text: string): void {
     )
     .finally(() => {
       sending = false;
-      renderAgent();
+      mine.changed();
     });
 }
 
@@ -186,10 +182,15 @@ export function agentFollowsSelection(): void {
 }
 
 export function renderAgent(): void {
+  mine.read();
   const agent = project.agent;
-  if (state.conversationId && !agent.conversation(state.conversationId) && !sending) {
-    state.conversationId = '';
-    keep();
+  /* a conversation that is gone is no longer the one that shows: the state says so once this is drawn */
+  const gone = state.conversationId && !agent.conversation(state.conversationId) && !sending;
+  if (gone) {
+    const was = state.conversationId;
+    queueMicrotask(() => {
+      if (state.conversationId === was && !project.agent.conversation(was)) state.conversationId = '';
+    });
   }
   const open = agent.conversation(state.conversationId);
   title = state.showsConversations ? 'Conversations' : (open?.title ?? 'New conversation');

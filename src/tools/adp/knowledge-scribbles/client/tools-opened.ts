@@ -501,15 +501,7 @@ function showPen(item: Item, locked: boolean): void {
     penShown = null;
   } else if (!penShown || host.window.inspected() !== penShown) {
     penShown = sheet;
-    host.open.inspect(
-      sheet,
-      () => {
-        const again = penSheet();
-        if (again) penShown = again;
-        return again;
-      },
-      false,
-    );
+    host.open.inspect(sheet, () => penSheet(), false);
   }
 }
 

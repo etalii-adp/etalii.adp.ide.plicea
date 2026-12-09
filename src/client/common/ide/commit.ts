@@ -23,13 +23,15 @@ import { KEYS, pressed } from './keys';
 import { askPush, showHistory } from './git';
 import { asText, byId, fileUnder, storedAsFiles } from './model';
 import { openDoc } from './open';
-import { repaint, repaintAll } from './repaint';
 import { askShelve, shelfView, shelveSilently } from './shelf';
 import { annotate } from './tools/code';
 import { diffLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
-import { keep, state } from './state';
+import { own, state } from './state';
 import { act, project } from './storage';
+
+/* what this module keeps for itself and draws from; the part that draws it reads it */
+const mine = own();
 
 /* What a person ticked in or out of the next commit, by item and file. Nothing is in until it is ticked, by its box or
    by asking for "Commit"; what was ticked stays so until it is ticked again or the file is no longer changed. */
@@ -114,10 +116,7 @@ function filesOf(lists: readonly CommitList[], row: CommitRow): Rolled[] {
 
 /* shows the tool window again, and everything else that reads what git says */
 function shown(): void {
-  renderCommit();
-  repaint('git');
-  repaintAll();
-  repaint('title', 'problems');
+  mine.changed();
 }
 const then = (command: Promise<Done>): void => {
   void act(command).then(done => {
@@ -135,7 +134,7 @@ export function askCommit(asked?: readonly FileOf[]): void {
   for (const file of files) chosen.set(fileKey(file.item.id, file.file), true);
   tab = 'commit';
   show('commit');
-  renderCommit();
+  mine.changed();
   $maybe<HTMLTextAreaElement>('#cm-msg', body('commit'))?.focus();
 }
 
@@ -341,6 +340,7 @@ const firstLine = (message: string): string => {
 };
 
 export function renderCommit(): void {
+  mine.read();
   const panel = body('commit');
   const git = project.git;
   /* the tabs are there once something is shelved, and the Shelf tab for as long as something is */
@@ -350,7 +350,7 @@ export function renderCommit(): void {
         tab,
         pick: to => {
           tab = to;
-          renderCommit();
+          mine.changed();
         },
       })
     : null;
@@ -377,8 +377,7 @@ export function renderCommit(): void {
   const message = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('#cm-msg', panel);
   const says = (text: string): void => {
     state.commitMessage = text;
-    keep();
-    renderCommit();
+    mine.changed();
   };
   const commit = async (push: boolean): Promise<void> => {
     const field = message();
@@ -395,13 +394,12 @@ export function renderCommit(): void {
   const tick = (row: CommitRow, on: boolean): void => {
     for (const file of filesOf(lists, row)) chosen.set(fileKey(file.item.id, file.file), on);
     state.commitMessage = message().value;
-    renderCommit();
-    keep();
+    mine.changed();
   };
   /* what is typed stays as it is over a row that is selected, opened or closed */
   const again = (): void => {
     state.commitMessage = message().value;
-    renderCommit();
+    mine.changed();
   };
   const select = (line: CommitLine | undefined): void => {
     if (!line) return;
@@ -481,7 +479,6 @@ export function renderCommit(): void {
           },
           message: text => {
             state.commitMessage = text;
-            keep();
           },
           /* the bar is followed until it is let go: dragged up the message grows and the changes have less room, down
              to a few rows of them */

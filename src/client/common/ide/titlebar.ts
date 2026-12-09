@@ -27,24 +27,25 @@ import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates } from './app-updates';
 import { askManageRemotes, noRemoteWarning } from './remotes';
-import { repaint } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
 import { next } from './views';
 import { undo, undoLabels } from './undo';
-import { keep, state } from './state';
+import { own, state } from './state';
 import { act, project, refused, storage } from './storage';
 import { goingEntries } from './tools/merge';
+
+/* what this module keeps for itself and draws from; the part that draws it reads it */
+const mine = own();
 
 const search = (): void => {
   show('explorer');
   $('#ex-q').focus();
 };
-/* what the Git commands answer shows where the branch does: the log, the title bar and the status bar */
+/* what the Git commands answer shows where the branch does, the log, the title bar and the status bar, as git's
+   store tells them */
 const git = (command: Promise<{ message: string }>): void => {
-  void act(command).then(done => {
-    if (done) repaint('git', 'title', 'status');
-  });
+  void act(command);
 };
 const fetched = (): void => git(project.git.fetch());
 const signOut = (): void => {
@@ -310,6 +311,7 @@ const storageNote = (): string =>
 
 /* draws the status bar, for the selected item */
 export function renderStatus(): void {
+  mine.read();
   const item = state.selected;
   const count = (severity: string) => project.status.problems.filter(problem => problem.severity === severity).length;
   const { branch, behind, ahead, fetched: when } = project.git;
@@ -430,7 +432,6 @@ export function mountTitlebar(): void {
             action: () => {
               state.runTarget = item;
               runButton();
-              keep();
             },
           })),
         ]
@@ -516,10 +517,10 @@ export function mountTitlebar(): void {
 
   storage.onWaiting(on => {
     waiting = on;
-    renderStatus();
+    mine.changed();
   });
-  storage.onState(renderStatus);
-  storage.onNotice(renderStatus);
+  storage.onState(mine.changed);
+  storage.onNotice(mine.changed);
 
   /* Alt+C shows the open item in the next of its ways; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
      field, where they belong to the typing. The keys of the commands for what is selected in the document that shows

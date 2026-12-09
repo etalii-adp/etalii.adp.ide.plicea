@@ -6,7 +6,7 @@ import { CHANGES, type Changelist, type Done, type FileOf, type Shelved } from '
 import { agoOf } from '../../../storage/text';
 import { fileKey, ShelveForm, type CommitList } from './commit.tsx';
 import { KEYS, pressed } from './keys';
-import { repaint, repaintAll } from './repaint';
+import { own } from './state';
 import { DeleteShelved, Shelf, UnshelveForm, type ShelfLine } from './shelf.tsx';
 import { act, project } from './storage';
 
@@ -14,16 +14,14 @@ import { act, project } from './storage';
    until it is opened, as "Recently Deleted" is */
 const opened = new Set<string>();
 let selected = '';
+/* the row that is selected and what is open: the part that draws the shelf reads it */
+const mine = own();
 const DELETED = 'deleted';
 const keyOf = (one: Shelved): string => 's:' + one.id;
 
-/* everything that shows the shelf or what git says, drawn again: the shelf was read again by then, whether what was
-   asked was done or refused */
-function shown(): void {
-  repaintAll();
-  repaint('title', 'problems');
-}
-const then = (command: Promise<Done>): void => void act(command).then(shown);
+/* what was asked is carried out; what shows the shelf or what git says is drawn again as git's store tells it, whether
+   what was asked was done or refused */
+const then = (command: Promise<Done>): void => void act(command);
 
 /* "Shelve Changes": a dialog with every change, of which the ones that were asked for are ticked, and the name the
    ticked ones are set aside under */
@@ -74,7 +72,6 @@ function askUnshelve(one: Shelved, paths: readonly string[]): void {
         if (there && active && !there.active && !(await act(git.setActiveChangelist(there.id)))) return;
         const to = listNamed(name);
         if (to) await act(git.unshelve(one.id, paths, to.id, remove));
-        shown();
       })();
     },
   );
@@ -116,10 +113,11 @@ const pathsOf = (line: ShelfLine): string[] => (line.file ? [line.file.path] : [
 
 /* the Shelf tab as it is now */
 export function shelfView(): ComponentChild {
+  mine.read();
   const shelf = project.git.shelf;
   const lines = linesOf(shelf);
   const now = new Date();
-  const again = (): void => repaint('commit');
+  const again = mine.changed;
   const select = (line: ShelfLine | undefined): void => {
     if (!line) return;
     selected = line.key;

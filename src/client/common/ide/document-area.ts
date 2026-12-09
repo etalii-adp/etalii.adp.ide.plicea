@@ -1,6 +1,7 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
+import { untracked } from '@preact/signals-core';
 import { h } from 'preact';
-import { hostings } from '../collaborate/hosted';
+import { hostings, sharingShown, tabsShared } from '../collaborate/hosted';
 import { ScopeHosting } from '../collaborate/session';
 import { $, $maybe, draw } from '../dom';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
@@ -11,7 +12,6 @@ import { SETTINGS_FILE } from '../../../storage/rules';
 import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
 import { levelOf, openAsText, openDoc } from './open';
 import { portal } from './portal';
-import { repaint } from './repaint';
 import { state, update } from './state';
 import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
@@ -65,12 +65,12 @@ export function mountDocumentArea(): void {
     const shared = hostings.summary();
     if (shared !== summed) {
       summed = shared;
-      repaint('explorer');
+      sharingShown.changed();
     }
     const now = state.tabs.map(sharedBy).join();
     if (now === counted) return;
     counted = now;
-    renderEditor();
+    tabsShared.changed();
   });
   $('#doc').addEventListener('pointerup', event => {
     if (event.button !== 3 && event.button !== 4) return;
@@ -107,7 +107,12 @@ function renderDisabled(item: Item): void {
 /* the item the document area shows in its tool, when it shows no level: going higher from it zooms out of its card */
 let inTool: Item | null = null;
 
+/* The document area as a part (etalii.adp spec 109, T045): what it decides from is read, the open item, its tabs and
+   the way it shows in, and the counter a tool raises when its view changed (host.window.redraw); the tool then draws
+   its view without what it reads counting, as a tool tells itself when its view changed. A selection is shown by the
+   part marks, without the open item being drawn again. */
 export function renderEditor(): void {
+  void state.redrawn.view;
   const item = state.document;
   const views = viewsOf(item);
   const shows = viewOf(item);
@@ -156,11 +161,21 @@ export function renderEditor(): void {
               : kindTool
                 ? WORD[kindTool]
                 : '';
+  untracked(() => drawEditor(item, { views, shows, word, ownFile, asFolder, levelView, view }));
+}
+/* what renderEditor decided the open item shows as */
+interface Shows {
+  views: ReturnType<typeof viewsOf>;
+  shows: ReturnType<typeof viewOf>;
+  word: string;
+  ownFile: Item | null;
+  asFolder: boolean;
+  levelView: ((area: HTMLElement, item: Item) => void) | undefined;
+  view: ((area: HTMLElement, item: Item) => void) | undefined;
+}
+function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelView, view }: Shows): void {
   visited(item, shows ?? 'editor');
-  counted = state.tabs.map(sharedBy).join();
-  draw($('#tabs'), h(Tabs, { tabs: state.tabs, open: item, show, close, shared: sharedBy }));
   draw($('#dm'), h(Modes, { views, shows, choose }));
-  $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
   renderDisabled(shows === 'canvas' ? levelOf(item) : item);
@@ -200,7 +215,21 @@ export function renderEditor(): void {
   holdLevels();
 }
 
+/* The tabs of the document area: the items that are open, the one that shows, whether each is changed, as git says,
+   and with how many it is shared. They are drawn by themselves, so that a change git tells of does not draw the open
+   tool again. */
+export function renderTabs(): void {
+  tabsShared.read();
+  const tabs = state.tabs;
+  const item = state.document;
+  untracked(() => {
+    counted = tabs.map(sharedBy).join();
+    draw($('#tabs'), h(Tabs, { tabs, open: item, show, close, shared: sharedBy }));
+    $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
 /* marks the selected item in what the document area shows, without drawing the open item again */
 export function markSelected(): void {
+  void state.selected;
   markCanvas();
 }
