@@ -160,6 +160,32 @@ async function without(folder) {
   }
 }
 
+/* The tools of the base other tools are made of (etalii.adp spec 113, FR-022): taking one away takes with it exactly
+   the tools that name it, and nothing else. A tool that starts or stops sharing its document changes this list. */
+const MADE_OF = {
+  collaborate: [
+    'ai-prompt-queue',
+    'analysis-map',
+    'data-geojson',
+    'document-html',
+    'document-markdown',
+    'github-spec-kit',
+    'knowledge-causal-loop',
+    'knowledge-designer',
+    'knowledge-mind-map',
+    'knowledge-scribbles',
+  ],
+  'git-storage': [],
+};
+for (const [folder, expected] of Object.entries(MADE_OF)) {
+  if (!folders.includes(folder)) continue;
+  const gone = withDependents(folder)
+    .filter(one => one !== folder)
+    .sort();
+  if (JSON.stringify(gone) !== JSON.stringify(expected))
+    throw new Error(`${folder} takes ${gone.join(', ') || 'nothing'} with it, not ${expected.join(', ') || 'nothing'}`);
+}
+
 const asked = process.argv.slice(2);
 for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SETS.join(' or ')}`);
 const queue = [...(asked.length ? asked : folders)];
