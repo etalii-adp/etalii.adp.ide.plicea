@@ -5,7 +5,7 @@
    lines of what changed, as one command, on the file as it was read. A file that cannot be read as a drawing is an
    error in the words of the form: the document is disabled, no command and no tool changes it, it is repaired as
    text, and the error is gone when it reads again. */
-import '../../../../../test/unit/no-git';
+import '../../../../../test/support/no-git';
 import assert from 'node:assert/strict';
 import { chmod, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -17,10 +17,17 @@ import { addStroke, setLook } from '../client/tools-operations';
 import { STARTERS } from '../../tools-starters';
 import type { Opened } from '../../../../service/workspace/stores/opened';
 import type { Done } from '../../../../service/workspace/write';
-import { IDENTITY, largeDrawing, OBJECTS } from '../../../../../test/unit/large-drawing';
-import { adp, commit, moments, tempFolder, write } from '../../../../../test/unit/on-disk';
-import { onProject, until } from '../../../../../test/unit/on-project';
-import { refused } from '../../../../../test/unit/support';
+import { IDENTITY, largeDrawing, OBJECTS } from './large-drawing';
+import {
+  adp,
+  commit,
+  moments,
+  onProject,
+  refused,
+  tempFolder,
+  until,
+  write,
+} from '../../../../../test/support/for-tools';
 
 const SCRIBBLES = 'adp/knowledge-scribbles@0.0.1';
 const LINE = '*.adp text eol=lf merge=union';

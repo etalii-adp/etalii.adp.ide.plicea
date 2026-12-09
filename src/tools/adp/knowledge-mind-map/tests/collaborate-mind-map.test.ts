@@ -21,7 +21,7 @@ import {
   type MindTreeNode,
 } from '../service/collaborate/tools-nodes';
 import { applied, changeOf, Steps } from '../../../../storage/collaborate/patch';
-import { Room, settle } from '../../../../../test/unit/collaborate-wires';
+import { Room, settle } from '../../../../../test/support/for-tools';
 
 /* a mind map whose nodes have ids: the central topic r, its branches a, b, c, d, and x under a */
 const tree = (): MindTree => ({

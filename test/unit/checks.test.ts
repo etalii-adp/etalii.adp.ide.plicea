@@ -660,3 +660,16 @@ test('a part changes no state while it draws', () => {
   );
   assert.equal(find('src/client/common/ide/shell.ts', registered('  renderTitle();')).length, 0);
 });
+
+test("a tool's tests use the shared tests' helpers through test/support/ alone", () => {
+  const file = 'src/tools/adp/knowledge-designer/tests/real-table.test.ts';
+  const refused =
+    /a test of a tool imports .*; a tool's tests use the shared tests' helpers through test\/support\/ alone/;
+  assert.ok(
+    find(file, "const a = 1;\nimport { adp } from '../../../../../test/unit/on-disk';").some(
+      f => f.startsWith(`${file}:2:`) && refused.test(f),
+    ),
+  );
+  assert.ok(!find(file, "import { adp } from '../../../../../test/support/for-tools';").some(f => refused.test(f)));
+  assert.ok(!find('test/unit/disk.test.ts', "import { adp } from './on-disk';").some(f => refused.test(f)));
+});

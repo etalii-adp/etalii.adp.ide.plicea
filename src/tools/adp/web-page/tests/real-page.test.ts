@@ -12,10 +12,18 @@ import { readPageHtml } from '../disk/tools-html';
 import { readSettings } from '../../../../service/disk/settings';
 import { Content } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE } from '../../../../storage/rules';
-import { cloneOfExamples, EXAMPLES } from '../../../../../test/unit/on-disk';
+import {
+  cloneOfExamples,
+  CODE,
+  EXAMPLES,
+  page,
+  PASSWORD,
+  program,
+  refused,
+  SILENT,
+  soon,
+} from '../../../../../test/support/for-tools';
 import type { Timing } from '../../../../service/workspace/watch';
-import { CODE, page, PASSWORD, program, SILENT } from '../../../../../test/unit/program';
-import { refused, soon } from '../../../../../test/unit/support';
 
 /* the pages of the Atlas Platform example: where each is in the project, and where its files are from there */
 const PAGES: Record<string, string> = {

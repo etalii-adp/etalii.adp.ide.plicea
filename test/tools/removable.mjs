@@ -11,8 +11,7 @@
    A tool may be made of another tool: it says so in its tools-kind.ts (export const needs = ['<folder>', ...]), and
    is taken away with the tool it needs.
 
-   The tools that cannot be taken away yet are in removable.json, each with what still knows it outside its folders.
-   One of them that can be taken away now fails this too, so that it is taken off the list and stays removable. The
+   Every tool can be taken away (etalii.adp spec 110, SC-001): there is no list of tools that cannot. The
    system tools (src/tools/system.ts) cannot be taken away and are not tried. */
 import { execFile } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
@@ -152,28 +151,14 @@ await Promise.all(
     while (queue.length) results.push(await without(queue.shift()));
   }),
 );
-const KNOWN = JSON.parse(readFileSync(new URL('./removable.json', import.meta.url), 'utf8'));
-for (const one of Object.keys(KNOWN))
-  if (!folders.includes(one)) throw new Error(`removable.json names ${one}, no tool`);
 let failures = 0;
-let known = 0;
 for (const { folder, gone, failed } of results.sort((a, b) => a.folder.localeCompare(b.folder))) {
   const others = gone.filter(one => one !== folder);
   const also = others.length
     ? ` (with ${others.join(', ')}, which ${others.length > 1 ? 'are' : 'is'} made of it)`
     : '';
-  if (!failed.length && Object.hasOwn(KNOWN, folder)) {
-    failures++;
-    console.log(`FAIL  ${folder}${also} can be taken away now: take it off test/tools/removable.json`);
-    continue;
-  }
   if (!failed.length) {
     console.log(`ok    ${folder}${also}`);
-    continue;
-  }
-  if (Object.hasOwn(KNOWN, folder)) {
-    known++;
-    console.log(`known ${folder}${also}: ${KNOWN[folder]}`);
     continue;
   }
   failures++;
@@ -184,7 +169,5 @@ for (const { folder, gone, failed } of results.sort((a, b) => a.folder.localeCom
   );
   for (const line of failed.slice(0, 8)) console.log(`      ${line.slice(0, 200)}`);
 }
-console.log(
-  `${results.length - failures - known} of ${results.length} tools can be taken away by removing their folders; ${known} are known not to yet`,
-);
+console.log(`${results.length - failures} of ${results.length} tools can be taken away by removing their folders`);
 process.exit(failures ? 1 : 0);

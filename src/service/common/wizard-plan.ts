@@ -38,7 +38,8 @@ export interface Plan {
   /* every element, the root first, in the order they were made */
   all: Planned[];
   /* the document that says what the wizard was told */
-  brief: Planned;
+  /* none where no tool of the build is the one a brief is of */
+  brief: Planned | undefined;
   /* what the list of projects says of it */
   about: string;
 }
@@ -127,35 +128,36 @@ export function planOf(
   }
 
   /* what the wizard was told, as the first document of the project */
-  const brief = make(root, { name: wizard.brief, kind: BRIEF_KIND });
-  brief.fresh = false;
+  const brief = BRIEF_KIND ? make(root, { name: wizard.brief, kind: BRIEF_KIND }) : undefined;
   const answers = answersOf(wizard.questions, chosen);
-  brief.document = [
-    `# ${markdownText(name)}`,
-    `${markdownText(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${markdownText(size.label.toLowerCase())}. ${markdownText(size.about)}`,
-    ...(answers.length
-      ? [
-          '## What it is built with',
-          answers
-            .map(([title, labels]) => `- **${markdownText(title)}**: ${markdownText(labels.join(', '))}`)
-            .join('\n'),
-        ]
-      : []),
-    ...(recipes.length
-      ? [
-          '## The recipes it started from',
-          'Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.',
-          recipes
-            .map(
-              recipe =>
-                `- **${markdownText(recipe.name)}**, in ${markdownText(recipe.area)}. ${markdownText(recipe.about)}`,
-            )
-            .join('\n'),
-        ]
-      : ['No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.']),
-  ].join('\n\n');
+  if (brief) brief.fresh = false;
+  if (brief)
+    brief.document = [
+      `# ${markdownText(name)}`,
+      `${markdownText(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${markdownText(size.label.toLowerCase())}. ${markdownText(size.about)}`,
+      ...(answers.length
+        ? [
+            '## What it is built with',
+            answers
+              .map(([title, labels]) => `- **${markdownText(title)}**: ${markdownText(labels.join(', '))}`)
+              .join('\n'),
+          ]
+        : []),
+      ...(recipes.length
+        ? [
+            '## The recipes it started from',
+            'Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.',
+            recipes
+              .map(
+                recipe =>
+                  `- **${markdownText(recipe.name)}**, in ${markdownText(recipe.area)}. ${markdownText(recipe.about)}`,
+              )
+              .join('\n'),
+          ]
+        : ['No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.']),
+    ].join('\n\n');
 
-  const made = all.filter(one => one !== root && one.kind !== AREA).length - 1;
+  const made = all.filter(one => one !== root && one.kind !== AREA).length - (brief ? 1 : 0);
   return {
     size,
     recipes,

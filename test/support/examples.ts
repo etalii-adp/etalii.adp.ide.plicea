@@ -1,0 +1,58 @@
+/* The examples as projects on disk (examples/), for the tests that read them: the shared tests and those of the tools
+   whose documents the examples hold (src/tools/<set>/<tool>/tests/). */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import { catalogue } from '../../src/service/backends/common/catalogue';
+import { pictureType } from '../../src/storage';
+import { readProject, type Part } from '../../src/service/disk/project';
+// @ts-expect-error a script of the build, without types of its own
+import { ownFiles } from '../../own-files.mjs';
+
+export const CATALOGUE = catalogue();
+export const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
+export const TAKEN = CATALOGUE.defaultAccepts.map(name =>
+  typeOf(CATALOGUE.kinds.find(kind => kind.name === name)!.type),
+);
+/* what examples/examples.yaml says of them: the folder they are in their repository, and the folder of each */
+export const SAID = parse(readFileSync('examples/examples.yaml', 'utf8')) as {
+  inRepository: string;
+  examples: { id: string; folder: string; branch: string }[];
+};
+export const folderOf = (id: string): string => SAID.examples.find(one => one.id === id)!.folder;
+export const [OPENS, KNOWLEDGE] = [folderOf('atlas'), folderOf('knowledge')];
+/* the text of every file of an example by its path from the folder of the examples: the files the repository has or
+   would take, without the pictures, the data folder of the administration, what says how the examples are kept and
+   what is said around them (source/) */
+export const examples: Record<string, string> = Object.fromEntries(
+  ((await ownFiles('examples')) as string[])
+    .filter(
+      path =>
+        path.includes('/') &&
+        !path.startsWith('administration/') &&
+        !path.startsWith('source/') &&
+        !pictureType(readFileSync('examples/' + path)),
+    )
+    .map(path => [path, readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n')]),
+);
+
+/* the files of one folder of the examples, by their path from that folder */
+export const under = (folder: string): Map<string, string> =>
+  new Map(
+    Object.entries(examples)
+      .filter(([path]) => path.startsWith(folder + '/'))
+      .map(([path, text]) => [path.slice(folder.length + 1), text]),
+  );
+/* every folder of the examples that is the root of a project: it has the files a project's root has */
+export const ROOTS = Object.keys(examples)
+  .filter(path => path.endsWith('/.gitattributes'))
+  .map(path => path.slice(0, -'/.gitattributes'.length));
+export const read = (folder: string): Part => {
+  const project = readProject(under(folder), CATALOGUE.kinds, TAKEN);
+  assert.deepEqual(project.errors, [], `examples/${folder}`);
+  return project.root!;
+};
+export const everyPart = (part: Part, each: (part: Part) => void): void => {
+  each(part);
+  part.folder?.parts.forEach(child => everyPart(child, each));
+};

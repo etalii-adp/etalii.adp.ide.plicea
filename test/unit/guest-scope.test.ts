@@ -3,6 +3,7 @@
    document is there once the host sent it, and a write of it goes to the host; the canvas of a level is the host's,
    and a card the guest moves, an arrow and a note go to the host as the canvas after them; items that are renamed,
    added and taken away show; every other command is refused. */
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { Storage, type Item } from '../../src/storage';
@@ -11,7 +12,7 @@ import { ONLY_DRAWN } from '../../src/service/backends/guest';
 import type { CanvasDocument } from '../../src/storage/collaborate/canvas';
 import { sharedFormOf } from '../../src/storage/collaborate/forms';
 import type { SharedItem } from '../../src/storage/collaborate/protocol';
-import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
+import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
 import { guestServer } from './example-server';
 import { soon } from './support';
 
@@ -21,14 +22,13 @@ const [ROOT, AREA, SKETCH, NOTES, PAGE, LATER] = ['root', 'area', 'sket', 'note'
 const ITEMS: SharedItem[] = [
   { id: ROOT, parent: '', name: 'Atlas Platform', kind: 'solution', open: false },
   { id: AREA, parent: ROOT, name: 'Ingestion', kind: 'area', icon: 'inbox', open: true },
-  { id: SKETCH, parent: AREA, name: 'Sketch', kind: 'scribbles', open: true },
-  { id: NOTES, parent: AREA, name: 'Field notes', kind: 'doc', open: true },
-  { id: PAGE, parent: AREA, name: 'Outage map', kind: 'page', open: false },
+  { id: SKETCH, parent: AREA, name: 'Sketch', kind: 'testnote', open: true },
+  { id: NOTES, parent: AREA, name: 'Field notes', kind: 'testnote', open: true },
+  { id: PAGE, parent: AREA, name: 'Outage map', kind: 'testfoldernote', open: false },
 ];
-const shape = (id: string, x = 0): ScribblesObject =>
-  ({ id, type: 'shape', order: 1, x, y: 0, width: 40, height: 20, primitive: 'basic/rectangle' }) as ScribblesObject;
+const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const identityOf = (id: string, name: string, kind: string) => ({ header: [], id, name, kind });
-const [scribbles, text, area] = [sharedFormOf('scribbles')!, sharedFormOf('doc')!, sharedFormOf('area')!];
+const [scribbles, text, area] = [sharedFormOf('testnote')!, sharedFormOf('testnote')!, sharedFormOf('area')!];
 const CANVAS: CanvasDocument = {
   places: [
     { item: SKETCH, x: 40, y: 60 },
@@ -80,9 +80,9 @@ test('the items the host shares are a project with the items above them, and onl
   assert.deepEqual(
     (areaItem.children ?? []).map(item => [item.id, item.name, item.kind]),
     [
-      [SKETCH, 'Sketch', 'scribbles'],
-      [NOTES, 'Field notes', 'doc'],
-      [PAGE, 'Outage map', 'page'],
+      [SKETCH, 'Sketch', 'testnote'],
+      [NOTES, 'Field notes', 'testnote'],
+      [PAGE, 'Outage map', 'testfoldernote'],
     ],
   );
   assert.deepEqual(
@@ -95,11 +95,18 @@ test('a document is there once the host sent it, what the host sends later shows
   const { backend, project, found, changes, undos } = await opened();
   const [sketch, notes] = [await found(SKETCH), await found(NOTES)];
   backend.shown({ objects: [shape('aaaaaaaaaa')] }, identityOf(SKETCH, 'Sketch', scribbles.fileKind), scribbles);
-  backend.shown(text.sharedOf('# Field notes\n\nFirst line.\n'), identityOf(NOTES, 'Field notes', text.fileKind), text);
+  backend.shown(
+    text.sharedOf({ objects: [{ id: 'f', text: 'First line.' }] }),
+    identityOf(NOTES, 'Field notes', text.fileKind),
+    text,
+  );
   const ids = (): string[] =>
-    ((project.content.doc(sketch) as ScribblesDocument | null)?.objects ?? []).map(object => object.id);
+    ((project.content.doc(sketch) as TestNoteDocument | null)?.objects ?? []).map(object => object.id);
   await until(() => ids().length === 1, 'the drawing did not arrive');
-  await until(() => String(project.content.doc(notes) ?? '').includes('First line.'), 'the text did not arrive');
+  await until(
+    () => JSON.stringify(project.content.doc(notes) ?? '').includes('First line.'),
+    'the text did not arrive',
+  );
   backend.shown(
     { objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 60)] },
     identityOf(SKETCH, 'Sketch', scribbles.fileKind),
@@ -169,11 +176,11 @@ test('items the host renames, adds and takes away show, with what they hold', as
   backend.shown({ objects: [shape('aaaaaaaaaa')] }, identityOf(SKETCH, 'Sketch', scribbles.fileKind), scribbles);
   const sketch = await found(SKETCH);
   const ids = (): string[] =>
-    ((project.content.doc(sketch) as ScribblesDocument | null)?.objects ?? []).map(object => object.id);
+    ((project.content.doc(sketch) as TestNoteDocument | null)?.objects ?? []).map(object => object.id);
   await until(() => ids().length === 1, 'the drawing did not arrive');
   backend.items([
     ...ITEMS.filter(item => item.id !== NOTES).map(item => (item.id === SKETCH ? { ...item, name: 'Overview' } : item)),
-    { id: LATER, parent: AREA, name: 'Later', kind: 'scribbles', open: true },
+    { id: LATER, parent: AREA, name: 'Later', kind: 'testnote', open: true },
   ]);
   const names = (): string[] => (level.children ?? []).map(item => item.name);
   await until(() => names().join() === 'Overview,Outage map,Later', `the items show as ${names().join()}`);

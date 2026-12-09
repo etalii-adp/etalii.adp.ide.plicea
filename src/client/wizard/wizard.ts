@@ -223,7 +223,7 @@ async function start(): Promise<void> {
     if (id === 'recipes') {
       const all = offered();
       const root = catalogue.kind(SOLUTION);
-      const brief = catalogue.kind(catalogue.briefKind);
+      const brief = catalogue.briefKind ? catalogue.kind(catalogue.briefKind) : undefined;
       if (!all.length) return h(NoRecipes, { key: id });
       return h(Recipes, {
         key: id,
@@ -234,7 +234,7 @@ async function start(): Promise<void> {
         tree: hierarchy(),
         name,
         root,
-        brief: { name: catalogue.brief, icon: brief.icon, colour: brief.colour },
+        brief: brief && { name: catalogue.brief, icon: brief.icon, colour: brief.colour },
         toggle: toggleRecipe,
         all: keepAll,
       });

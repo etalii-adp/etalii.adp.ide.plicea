@@ -2,6 +2,7 @@
    that gives a link, what the others do as a tool reads it, what the host does sent to the guests, following, the
    host's own changes and Undo as steps of the collaboration that the guests see, a change made otherwise sent too,
    and a stop (FR-001 to FR-004, FR-011, FR-014 to FR-016, FR-019, FR-020, FR-026, FR-027). */
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { collaborateOf } from '../../src/client/common/collaborate/presence';
@@ -10,14 +11,13 @@ import type { Item } from '../../src/client/common/ide/types';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { linkOf } from '../../src/storage/collaborate/link';
 import type { Participant } from '../../src/storage/collaborate/protocol';
-import { lineOfObject, objectOfLine } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
-import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
+import { lineOfNote, noteOfLine } from '../support/tools/test-note/disk/tools-disk';
+import type { TestNote, TestNoteDocument } from '../support/tools/test-note/tools-document';
 import { Room, settle } from './collaborate-wires';
 
-const shape = (id: string, x = 0): ScribblesObject =>
-  ({ id, type: 'shape', order: 1, x, y: 0, width: 40, height: 20, primitive: 'basic/rectangle' }) as ScribblesObject;
+const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const SKETCH = { id: 'sket000000', name: 'Sketch', kind: 'scribbles', parent: ROOT } as unknown as Item;
+const SKETCH = { id: 'sket000000', name: 'Sketch', kind: 'testnote', parent: ROOT } as unknown as Item;
 const NOTE = { id: 'note000000', name: 'Note', kind: 'note', parent: ROOT } as unknown as Item;
 /* what a report waits for before it is sent, and a little more */
 const REPORTED = async (): Promise<void> => {
@@ -26,16 +26,16 @@ const REPORTED = async (): Promise<void> => {
 };
 
 /* a page that holds one drawing in memory and writes it as a collaboration does */
-function page(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
+function page(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
   const room = new Room();
-  let drawing: ScribblesDocument = { objects };
+  let drawing: TestNoteDocument = { objects };
   const arrivals = new Set<() => void>();
-  const written: ScribblesDocument[] = [];
+  const written: TestNoteDocument[] = [];
   const ide: Page = {
     doc: () => drawing,
     write: async (_item, doc) => {
-      drawing = doc as ScribblesDocument;
-      written.push(doc as ScribblesDocument);
+      drawing = doc as TestNoteDocument;
+      written.push(doc as TestNoteDocument);
     },
     now: item => item,
     onArrive: listener => {
@@ -57,7 +57,7 @@ function page(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
     written,
     drawing: () => drawing,
     /* the drawing changed otherwise, as outside the IDE */
-    outside: (next: ScribblesDocument) => {
+    outside: (next: TestNoteDocument) => {
       drawing = next;
       for (const listener of arrivals) listener();
     },
@@ -69,12 +69,12 @@ function guest(room: Room, address: string, name = 'Ana') {
   const parts = linkOf(new URL(address).hash);
   assert.ok(!('wrong' in parts));
   const told = {
-    drawing: undefined as ScribblesDocument | undefined,
+    drawing: undefined as TestNoteDocument | undefined,
     roster: [] as readonly Participant[],
     presence: [] as unknown[],
   };
   const collaboration = new GuestCollaboration(room.join(), parts.host, {
-    drawing: drawing => void (told.drawing = drawing as ScribblesDocument),
+    drawing: drawing => void (told.drawing = drawing as TestNoteDocument),
     roster: participants => void (told.roster = participants),
     presence: (by, doing) => void told.presence.push({ by, ...doing }),
   });
@@ -121,7 +121,7 @@ test('what a guest does reaches the tool as the others: its avatar, pointer, sel
   ana.collaboration.doing({
     pointer: { x: 10, y: 20 },
     selection: ['aaaaaaaaaa'],
-    live: lineOfObject(shape('livelivel1', 5)),
+    live: lineOfNote(shape('livelivel1', 5)),
   });
   await REPORTED();
   const presence = collaborate.presence(SKETCH);
@@ -133,7 +133,7 @@ test('what a guest does reaches the tool as the others: its avatar, pointer, sel
   assert.ok(other.figure && other.colour);
   assert.deepEqual(other.pointer, { x: 10, y: 20 });
   assert.deepEqual(other.selection, ['aaaaaaaaaa']);
-  assert.equal(objectOfLine(other.live ?? '')?.id, 'livelivel1');
+  assert.equal(noteOfLine(other.live ?? '')?.id, 'livelivel1');
   assert.ok(told > 0, 'the tool is told that the presence changed');
   unwatch();
   await hostings.stopAll();
@@ -224,6 +224,6 @@ test('a stop ends the sharing: no presence, the tool is told, and the guests are
 test('the breadcrumb of a shared document is the path from the root, with names and kinds', () => {
   assert.deepEqual(trailOf(SKETCH), [
     { name: 'Atlas Platform', kind: 'structure-solution' },
-    { name: 'Sketch', kind: 'scribbles' },
+    { name: 'Sketch', kind: 'testnote' },
   ]);
 });

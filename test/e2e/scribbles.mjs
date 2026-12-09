@@ -47,7 +47,7 @@ const objectLines = now => now.split('\n').filter(line => line.startsWith('  - {
 /* a second document nothing was drawn in, for what is copied from the first */
 const OTHER = `${LEVEL}/sketch-pad.adp`;
 const OTHER_BLANK = 'id: pad0000000000000000000000\nname: "Sketch pad"\nkind: adp/knowledge-scribbles@0.0.1\n';
-/* The large drawing of the measurements (test/unit/large-drawing.ts; SC-005) as its file holds it: five thousand
+/* The large drawing of the measurements (src/tools/adp/knowledge-scribbles/tests/large-drawing.ts; SC-005) as its file holds it: five thousand
    strokes with two hundred thousand points between them, the same in every run. */
 const LARGE = `${LEVEL}/large.adp`;
 const STROKES = 5000;

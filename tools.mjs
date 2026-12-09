@@ -30,6 +30,8 @@ import { format } from 'prettier';
 const SETS = [
   { at: 'src/tools/adp', of: ['src/tools/adp', 'src/tools/github'], called: 'ADP', offers: true },
   { at: 'src/tools/admin', of: ['src/tools/admin'], called: 'the administration portal' },
+  /* the tools of the tests (test/support/tools/README.md), which no entry point of Plicea gives */
+  { at: 'test/support/tools', of: ['test/support/tools'], called: 'the tests' },
 ];
 /* what is in the folder of a set and is no tool: the gatherers of each side */
 const SIDES = new Set(['client', 'service']);
@@ -339,11 +341,32 @@ export const LANGUAGES: readonly Language[] = [...SHOWN.values()].flatMap(tool =
   return files;
 }
 
+/* The gatherers are written as from a set's folder in src/tools/; those of a set elsewhere import what is not of the
+   set from where it is. */
+const AS_IF = 'src/tools/_set';
+function placed(set, files) {
+  if (set.at.startsWith('src/tools/')) return files;
+  return Object.fromEntries(
+    Object.entries(files).map(([file, text]) => {
+      const as = AS_IF + file.slice(set.at.length);
+      return [
+        file,
+        text.replace(/(from|import) '(\.\.?\/[^']*)'/g, (all, word, named) => {
+          const reached = posix.join(posix.dirname(as), named);
+          const real = reached.startsWith(AS_IF + '/') ? set.at + reached.slice(AS_IF.length) : reached;
+          const path = posix.relative(posix.dirname(file), real);
+          return `${word} '${path.startsWith('.') ? path : './' + path}'`;
+        }),
+      ];
+    }),
+  );
+}
+
 /* writes the gatherers of every set whose folders are under root, or, with check, answers those that differ */
 export async function writeGatherers({ root = '.', check = false } = {}) {
   const options = JSON.parse(readFileSync(join(root, '.prettierrc.json'), 'utf8'));
   const differ = [];
-  const written = Object.assign({}, ...SETS.map(set => gatherers(set, tools(root, set))));
+  const written = Object.assign({}, ...SETS.map(set => placed(set, gatherers(set, tools(root, set)))));
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);

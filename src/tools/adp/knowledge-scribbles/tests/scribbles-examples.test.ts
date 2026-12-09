@@ -12,7 +12,7 @@ import { readSettings } from '../../../../service/disk/settings';
 import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '../tools-document';
 import { PRIMITIVE_GROUPS, primitiveOf } from '../client/tools-primitives';
 import { reads } from '../client/tools-reads';
-import { exampleServer, opened } from '../../../../../test/unit/support';
+import { exampleServer, opened } from '../../../../../test/support/for-tools';
 
 /* the three documents: the example each is of, its level, its file and what it is called */
 const DRAWINGS = [

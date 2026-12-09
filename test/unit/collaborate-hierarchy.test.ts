@@ -2,6 +2,7 @@
    card known by its item, an arrow by the two it joins and a note by its own id; and a whole collaboration of a host's
    page with a guest, which is sent the items that are shared and the ones above them, the canvas of the area and the
    document of each shared item, and is told of an item that is added under the area, renamed or taken away. */
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Hostings, type Page } from '../../src/client/common/collaborate/session';
@@ -74,17 +75,17 @@ const item = (id: string, name: string, kind: string, parent: Item | null, child
   return made;
 };
 function tree(): Tree {
-  const map = item('map0000000', 'Platform map', 'mindmap', null);
-  const loops = item('loop000000', 'Dynamics', 'causalloop', null);
-  const text = item('text000000', 'Overview', 'document', null);
+  const map = item('map0000000', 'Platform map', 'testnote', null);
+  const loops = item('loop000000', 'Dynamics', 'testnote', null);
+  const text = item('text000000', 'Overview', 'testfoldernote', null);
   const empty = item('empt000000', 'Notes', 'group', null, []);
   const area = item('area000000', 'Documentation', 'area', null, [map, loops, text, empty]);
   const root = item('root000000', 'Atlas Platform', 'structure-solution', null, [area]);
   return {
     root,
     docs: new Map<string, unknown>([
-      [map.id, { root: { id: 'r', text: 'Platform', children: [] } }],
-      [loops.id, { variables: [{ id: 'a', name: 'Demand', x: 0, y: 0 }], links: [], loops: [] }],
+      [map.id, { objects: [{ id: 'r', text: 'Platform' }] }],
+      [loops.id, { objects: [{ id: 'a', text: 'Demand' }] }],
     ]),
     canvases: new Map([[area.id, canvas()]]),
   };
@@ -140,8 +141,8 @@ test('an area is shared with what is under it: its items, its canvas and its doc
   await settle();
   const ana = guest(host.room, link);
   await settle();
-  /* the project above it, which opens nothing; the area, the mind map, the causal loop diagram and the empty group,
-     which open; and not the text, which no tool shares */
+  /* the project above it, which opens nothing; the area, the two notes and the empty group, which open; and not the
+     folder note, which no tool shares */
   assert.deepEqual(
     ana.told.items.map(one => [one.name, one.open]),
     [
@@ -164,20 +165,20 @@ test('an area is shared with what is under it: its items, its canvas and its doc
   ana.collaboration.changed(moved, 'Move', 'area000000');
   await settle();
   assert.deepEqual(at.canvases.get('area000000')?.places[0], { item: 'map0000000', x: 120, y: 0 });
-  /* and a variable in the causal loop diagram: only that document changes */
-  const grown = structuredClone(ana.told.docs.get('loop000000')) as { variables: unknown[] };
-  grown.variables.push({ id: 'b', name: 'Price', x: 100, y: 0 });
+  /* and a note of the second document: only that document changes */
+  const grown = structuredClone(ana.told.docs.get('loop000000')) as { objects: unknown[] };
+  grown.objects.push({ id: 'b', text: 'Price' });
   ana.collaboration.changed(grown, 'Change', 'loop000000');
   await settle();
-  assert.equal((at.docs.get('loop000000') as { variables: unknown[] }).variables.length, 2);
+  assert.equal((at.docs.get('loop000000') as { objects: unknown[] }).objects.length, 2);
   /* her Undo takes back her own step of that document, and leaves the canvas as she moved it */
   ana.collaboration.undo(false, 'loop000000');
   await settle();
-  assert.equal((at.docs.get('loop000000') as { variables: unknown[] }).variables.length, 1);
+  assert.equal((at.docs.get('loop000000') as { objects: unknown[] }).objects.length, 1);
   assert.equal(at.canvases.get('area000000')?.places[0].x, 120);
 
-  /* the host adds a Scribbles drawing under the area: Ana is sent it, with its document */
-  const sketch = item('skch000000', 'Sketch', 'scribbles', area);
+  /* the host adds a test note under the area: Ana is sent it, with its document */
+  const sketch = item('skch000000', 'Sketch', 'testnote', area);
   (area.children as Item[]).push(sketch);
   at.docs.set(sketch.id, { objects: [] });
   host.tell();

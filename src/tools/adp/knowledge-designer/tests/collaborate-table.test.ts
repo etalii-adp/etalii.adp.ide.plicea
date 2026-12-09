@@ -15,7 +15,7 @@ import { GuestCollaboration } from '../../../../storage/collaborate/guest';
 import { linkOf } from '../../../../storage/collaborate/link';
 import { ordersOf } from '../../../../storage/collaborate/order';
 import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../storage/collaborate/patch';
-import { Room, settle } from '../../../../../test/unit/collaborate-wires';
+import { Room, settle } from '../../../../../test/support/for-tools';
 
 const table = (): KnowledgeTableDocument => ({
   activeView: 'board',

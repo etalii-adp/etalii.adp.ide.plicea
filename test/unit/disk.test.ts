@@ -1,5 +1,6 @@
 /* The form of a project on disk (project-format.md): the settings files of a folder read and written, the names a
    folder can hold, a folder's listing as a level, and a whole project as its files. */
+import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,7 +30,7 @@ import {
 } from '../../src/service/disk/settings';
 import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/service/disk/root-files';
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/service/disk/project';
-import { readTable, writeTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
+import { readTestNote, writeTestNote } from '../support/tools/test-note/disk/tools-disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/storage/rules';
 
 /* the kinds as the catalogue serves them */
@@ -718,18 +719,14 @@ test('what is wrong between an .adp and its folder is an error with the files it
   assert.deepEqual(readLevel('data', level, listing, CATALOGUE).errors, []);
 });
 
-/* a table as the text of its own .adp file */
-const TABLE = 'adp/knowledge-designer@0.0.1';
+/* a test note as the text of its own .adp file (test/support/tools/) */
+const TABLE = 'adp/test-note@0.0.1';
 const tableText = (id: string, name: string, kind = TABLE, icon?: string, colour?: string): string =>
-  writeTable(
+  writeTestNote(
     { header: [], id, name, kind, ...(icon ? { icon } : {}), ...(colour ? { colour } : {}) },
-    {
-      properties: [{ id: 'name', name: 'Name', type: 'text', title: true }],
-      views: [{ id: 'table', name: 'Table' }],
-      rows: [{ id: 'r1', cells: [{ property: 'name', text: 'One' }] }],
-    },
+    { objects: [{ id: 'n1', text: 'One' }] },
   );
-const tableFile = (name: string, text: string): Listed => ({ name, folder: false, document: readTable(text) });
+const tableFile = (name: string, text: string): Listed => ({ name, folder: false, document: readTestNote(text) });
 
 test('a document that is an .adp of its own is entered by its id and its file, and its name, kind and icon are in it', () => {
   const entered = group(C, 'Knowledge', [
@@ -780,7 +777,7 @@ test('a document that is an .adp of its own is entered by its id and its file, a
       [D, 'knowledge/milestones.adp', 'knowledge/milestones.adp'],
     ],
   );
-  /* a level that takes no table has such a file beside its elements */
+  /* a level that takes no test note has such a file beside its elements */
   const without = readLevel(
     'knowledge',
     group(C, 'Knowledge'),
@@ -802,11 +799,11 @@ test('an entered .adp of its own that is gone, cannot be read or carries another
     'knowledge',
     entered,
     [
-      { name: 'broken.adp', folder: false, document: readTable('id: [') },
+      { name: 'broken.adp', folder: false, document: readTestNote('id: [') },
       tableFile('other.adp', tableText(A, 'Other')),
       tableFile('query.adp', tableText(D, 'Query', 'adp/analysis-query@0.0.1')),
       /* one nobody entered that cannot be read is an error and a file beside the elements */
-      { name: 'loose.adp', folder: false, document: readTable('') },
+      { name: 'loose.adp', folder: false, document: readTestNote('') },
     ],
     CATALOGUE,
   );

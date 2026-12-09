@@ -299,6 +299,9 @@ const typesOnly = (text, at) => {
   const start = Math.max(before.lastIndexOf('\nimport '), before.lastIndexOf('\nexport '));
   return /^\n(import|export)\s+type\b/.test(before.slice(start, start + 20));
 };
+/* a tool's own tests (src/tools/<set>/<tool>/tests/) use the shared tests' helpers through test/support/ alone
+   (etalii.adp spec 110, FR-030, contracts/checks.md "Tests"), so that a shared test can change without a tool's */
+const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
 /* what a tool may import of src/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
@@ -331,6 +334,10 @@ export function findingsIn(file, source, names) {
     )
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, a gatherer of a tool set; the shared code reads the sets it is given (src/tools/set.ts), and only an entry point imports a gatherer (its tools-given.ts)`,
+      );
+    if (TOOL_TEST.test(file) && reached.startsWith('test/') && !reached.startsWith('test/support/'))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a test of a tool imports ${named}; a tool's tests use the shared tests' helpers through test/support/ alone`,
       );
     if (CONTRACT.test(file) && reached.startsWith('src/client/common/ide/'))
       found.push(
