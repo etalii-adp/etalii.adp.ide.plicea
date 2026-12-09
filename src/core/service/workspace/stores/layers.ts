@@ -8,10 +8,22 @@ import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { Layer, Layers, LayersSnapshotSchema } from '../../../storage/gen/adp/storage/v1/layers_pb';
-import { HOST_LOCKED } from '../../../storage/stores/layers';
+import { HOST_LOCKED, SECRETS_LOCKED } from '../../../storage/stores/layers';
+import { agentValueRefused, notSettableWhy, settableAt, type AgentLevel } from '../../../storage/rules';
 import { readKept, writeKept } from '../system';
+import type { Account } from '../accounts';
+import { ownValues } from './identity';
 import type { Opened } from './opened';
-import type { Workspace } from './shared';
+import {
+  accountSecretsFile,
+  agentSettingsFrom,
+  hostSecretsFile,
+  keepSecret,
+  secretNamesIn,
+  secretsIn,
+  type AgentHeld,
+} from './secrets';
+import { accountOf, type Workspace } from './shared';
 
 /* the names of the files the levels are kept in */
 export const HOST_SETTINGS = 'host-settings.yaml';
@@ -48,26 +60,38 @@ async function writeLevel(file: string, level: Record<string, string>): Promise<
   );
 }
 
-/* a setting as it is asked to be set: named by its key, and set as JSON text or taken away with nothing */
-function checked(key: string, value: string): void {
+/* A setting as it is asked to be set at a level: named by its key, and set as JSON text or taken away with nothing. A
+   setting of the agent is set only at the levels it allows, a secret never as a setting, and only as its check allows
+   (etalii.adp spec 114, FR-024, FR-025); taking one away is always allowed, so a hand-edited file can be cleaned. */
+function checked(key: string, value: string, level: AgentLevel): void {
   if (!key) throw new Refused('invalid', 'A setting is named by its key.');
-  if (value)
-    try {
-      JSON.parse(value);
-    } catch {
-      throw new Refused('invalid', 'A setting is set as JSON text.');
-    }
+  if (!value) return;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new Refused('invalid', 'A setting is set as JSON text.');
+  }
+  if (!settableAt(key, level)) throw new Refused('read-only', notSettableWhy(key, level));
+  const refused = agentValueRefused(key, parsed);
+  if (refused) throw new Refused('invalid', refused);
+}
+/* a secret as it is asked to be set at a level: a secret of the agent, at a level that may keep it */
+function secretChecked(key: string, level: AgentLevel): void {
+  if (!settableAt(key, level)) throw new Refused('read-only', notSettableWhy(key, level));
 }
 
 /* The levels at the administration portal (spec 101): the host instance alone, which its administrator sets for every
    person of the user portal, in the file the user portal reads it from. The workspace and the project are the people's
    of the user portal, and are neither shown nor written here. Every call there is the administrator's. */
-export function serveHostLayer(server: Workspace['server'], file: string): void {
+export function serveHostLayer(server: Workspace['server'], file: string, settingsFolder: string): void {
   const LOCKED = 'Set by the people of the user portal, not here.';
+  const secrets = hostSecretsFile(settingsFolder);
   let revision = 0;
   const snapshotOf = async () => ({
     revision,
     host: await levelIn(file),
+    hostSecrets: await secretNamesIn(secrets),
     hostWhere: `${HOST_SETTINGS} in the settings folder of the program, read by the user portal`,
     hostLocked: '',
     workspaceLocked: LOCKED,
@@ -75,8 +99,8 @@ export function serveHostLayer(server: Workspace['server'], file: string): void 
   });
   server.on(Layers.method.read, () => snapshotOf(), true);
   server.on(Layers.method.set, async (request, call) => {
-    checked(request.key, request.value);
     if (request.layer !== Layer.HOST) throw new Refused('read-only', LOCKED);
+    checked(request.key, request.value, 'host');
     const level = await levelIn(file);
     if (request.value) level[request.key] = request.value;
     else delete level[request.key];
@@ -86,21 +110,62 @@ export function serveHostLayer(server: Workspace['server'], file: string): void 
     server.emit('Layers', request.projectId, revision, call, LayersSnapshotSchema, snapshot);
     return {};
   });
+  server.on(Layers.method.setSecret, async (request, call) => {
+    if (request.layer !== Layer.HOST) throw new Refused('read-only', LOCKED);
+    secretChecked(request.key, 'host');
+    await keepSecret(secrets, request.key, request.value);
+    const snapshot = await snapshotOf();
+    snapshot.revision = ++revision;
+    server.emit('Layers', request.projectId, revision, call, LayersSnapshotSchema, snapshot);
+    return {};
+  });
 }
+
+/* What holds of every setting of the agent for an account in a project of the program: the four levels as their files
+   and the account's own settings keep them, and the secrets of the host instance and of the account (etalii.adp spec
+   114, FR-021). The part of the program that reaches the agent reads it here, and nothing else does. */
+export async function agentSettingsOf(
+  workspace: Workspace,
+  account: Account,
+  project: Opened,
+): Promise<Record<string, AgentHeld>> {
+  const at = filesOf(workspace, project);
+  return agentSettingsFrom(
+    {
+      host: await levelIn(at.host),
+      user: await ownValues(workspace, account),
+      workspace: await levelIn(at.workspace),
+      project: await levelIn(at.project),
+    },
+    {
+      host: await secretsIn(hostSecretsFile(workspace.folders.settings)),
+      user: await secretsIn(accountSecretsFile(workspace.folders.settings, account)),
+    },
+  );
+}
+/* the files the levels of a project are kept in */
+const filesOf = (workspace: Workspace, project: Opened) => ({
+  host: join(workspace.folders.settings, HOST_SETTINGS),
+  workspace: join(workspace.folders.data, WORKSPACE_SETTINGS),
+  project: join(project.disk.folder, PROJECT_SETTINGS),
+});
 
 export function serveLayers(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
     workspace.opened.of(call, request.projectId);
-  const files = (project: Opened) => ({
-    host: join(workspace.folders.settings, HOST_SETTINGS),
-    workspace: join(workspace.folders.data, WORKSPACE_SETTINGS),
-    project: join(project.disk.folder, PROJECT_SETTINGS),
-  });
+  const files = (project: Opened) => filesOf(workspace, project);
   let revision = 0;
-  const snapshotOf = async (project: Opened) => {
+  const snapshotOf = async (project: Opened, account: Account) => {
     const at = files(project);
     return {
+      /* the showcase runs in a browser, which keeps no secret (FR-016): it says so, and keeps none */
+      ...(workspace.inBrowser
+        ? { secretsLocked: SECRETS_LOCKED }
+        : {
+            hostSecrets: await secretNamesIn(hostSecretsFile(workspace.folders.settings)),
+            userSecrets: await secretNamesIn(accountSecretsFile(workspace.folders.settings, account)),
+          }),
       revision,
       host: await levelIn(at.host),
       workspace: await levelIn(at.workspace),
@@ -112,10 +177,14 @@ export function serveLayers(workspace: Workspace): void {
     };
   };
 
-  server.on(Layers.method.read, async (request, call) => snapshotOf(await opened(request, call)), true);
+  server.on(
+    Layers.method.read,
+    async (request, call) => snapshotOf(await opened(request, call), accountOf(workspace, call)),
+    true,
+  );
   server.on(Layers.method.set, async (request, call) => {
     const project = await opened(request, call);
-    checked(request.key, request.value);
+    checked(request.key, request.value, request.layer === Layer.PROJECT ? 'project' : 'workspace');
     const at = files(project);
     const file = request.layer === Layer.PROJECT ? at.project : request.layer === Layer.WORKSPACE ? at.workspace : '';
     if (!file)
@@ -127,7 +196,28 @@ export function serveLayers(workspace: Workspace): void {
     if (request.value) level[request.key] = request.value;
     else delete level[request.key];
     await writeLevel(file, level);
-    const snapshot = await snapshotOf(project);
+    const snapshot = await snapshotOf(project, accountOf(workspace, call));
+    snapshot.revision = ++revision;
+    server.emit('Layers', project.disk.id, revision, call, LayersSnapshotSchema, snapshot);
+    return {};
+  });
+  /* A person's own secret, kept for their account; the host instance's are its administrator's. What the snapshot
+     tells of it is the account's own names, so only the connections of the account that set it are told again. */
+  server.on(Layers.method.setSecret, async (request, call) => {
+    const project = await opened(request, call);
+    const account = accountOf(workspace, call);
+    if (request.layer !== Layer.USER)
+      throw new Refused(
+        'read-only',
+        request.layer === Layer.HOST
+          ? HOST_LOCKED
+          : notSettableWhy(request.key, request.layer === Layer.PROJECT ? 'project' : 'workspace') ||
+              'A secret is kept for you or for the host instance.',
+      );
+    if (workspace.inBrowser) throw new Refused('read-only', SECRETS_LOCKED);
+    secretChecked(request.key, 'user');
+    await keepSecret(accountSecretsFile(workspace.folders.settings, account), request.key, request.value);
+    const snapshot = await snapshotOf(project, account);
     snapshot.revision = ++revision;
     server.emit('Layers', project.disk.id, revision, call, LayersSnapshotSchema, snapshot);
     return {};

@@ -6,6 +6,18 @@
    follow what holds, from the moment the project is open and every time a level changes. */
 import { updateEvery } from './app-updates';
 import { personal } from '../../../storage';
+import {
+  AGENT_API,
+  AGENT_ARGUMENTS,
+  AGENT_COMMAND,
+  AGENT_CONNECTION,
+  AGENT_ENDPOINT,
+  AGENT_KEY,
+  AGENT_MODEL,
+  agentSettingOf,
+  agentValueRefused,
+  settableAt,
+} from '../../../storage/rules';
 import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from './keys';
@@ -29,7 +41,8 @@ export interface Setting {
   readonly key: string;
   readonly page: string;
   readonly label: string;
-  readonly kind: 'choice' | 'toggle' | 'key' | 'text';
+  /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line */
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines';
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
   readonly fallback: string | boolean;
@@ -46,6 +59,7 @@ export const PAGES = {
   collaboration: 'Collaboration',
   git: 'Git',
   updates: 'Updates',
+  agent: 'Agent',
 } as const;
 /* what a page says above its settings, where it says something */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
@@ -53,6 +67,8 @@ export const PAGE_ABOUT: Partial<Record<string, string>> = {
     'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. Latest is the newest release of a tool, Latest preview its newest preview; today every tool is the one this Plicea comes with, whichever is chosen.',
   [PAGES.updates]:
     'How often Plicea looks for a newer version on GitHub. A preview is told of previews too, a release only of releases. Where Plicea can install it, it is downloaded at once and installed when Plicea restarts.',
+  [PAGES.agent]:
+    'The agent the Agent tool window talks with: a model Plicea reaches through its API with your key, or a coding agent Plicea starts on this computer and talks with through the Agent Client Protocol (ACP). Nothing is set until you set it. A key is kept by the Plicea program, for you or for the host instance, and never in a project, a workspace or this browser; an address, a command and its arguments are never taken from a project’s files.',
   [PAGES.git]:
     'Who your commits in the showcase are by. They stay in this browser and reach no repository. Left empty, they are by the visitor of the showcase.',
 };
@@ -87,6 +103,50 @@ const DENSITIES = [
   ['24px', 'Default'],
   ['28px', 'Comfortable'],
 ] as const;
+
+/* the agent's settings (etalii.adp spec 114): none has a default, so that nothing is reached or run until a person or
+   the administrator chose it; "Not set" takes a choice away at the level that is chosen */
+const NOT_SET = ['', 'Not set'] as const;
+const AGENT: readonly Setting[] = [
+  {
+    key: AGENT_CONNECTION,
+    page: PAGES.agent,
+    label: 'Connection',
+    kind: 'choice',
+    options: [NOT_SET, ['api', 'A model through its API'], ['acp', 'A coding agent through ACP']],
+    fallback: '',
+  },
+  {
+    key: AGENT_API,
+    page: PAGES.agent,
+    label: 'API',
+    kind: 'choice',
+    options: [
+      NOT_SET,
+      ['anthropic', 'Anthropic Messages'],
+      ['openai', 'OpenAI'],
+      ['gemini', 'Google Gemini'],
+      ['openai-compatible', 'OpenAI-compatible (Ollama, LM Studio, vLLM, …)'],
+    ],
+    fallback: '',
+  },
+  { key: AGENT_ENDPOINT, page: PAGES.agent, label: 'Address of the API', kind: 'text', fallback: '' },
+  { key: AGENT_MODEL, page: PAGES.agent, label: 'Model', kind: 'text', fallback: '' },
+  { key: AGENT_KEY, page: PAGES.agent, label: 'API key', kind: 'secret', fallback: '' },
+  { key: AGENT_COMMAND, page: PAGES.agent, label: 'Command of the coding agent', kind: 'text', fallback: '' },
+  {
+    key: AGENT_ARGUMENTS,
+    page: PAGES.agent,
+    label: 'Arguments, one on each line',
+    kind: 'lines',
+    fallback: '',
+  },
+];
+/* the words for the connection a setting is used with, where it is used with one */
+export const AGENT_WHEN: Record<'api' | 'acp', string> = {
+  api: 'a model through its API',
+  acp: 'a coding agent through ACP',
+};
 
 const FIXED: readonly Setting[] = [
   {
@@ -177,6 +237,7 @@ const FIXED: readonly Setting[] = [
    the page read has them: whether it is used, and at which version, drawn on one row */
 export const settings = (): readonly Setting[] => [
   ...FIXED,
+  ...AGENT,
   ...toolKinds().flatMap((kind): Setting[] => [
     {
       key: TOOL_KEY + kind.name,
@@ -234,6 +295,19 @@ export function toolVersion(kind: string): string {
 
 /* what a level sets of a setting, or undefined where it sets nothing */
 export function valueAt(level: LevelName, setting: Setting): string | boolean | undefined {
+  /* a setting of the agent's is passed over where it cannot be set, as in a project's file, or is no value of it */
+  if (!settableAt(setting.key, level)) return undefined;
+  if (setting.kind === 'secret') return secretsAt(level).includes(setting.key) || undefined;
+  const value = ownValueAt(level, setting);
+  return value !== undefined && agentSettingOf(setting.key) && agentValueRefused(setting.key, value)
+    ? undefined
+    : value;
+}
+/* the secrets a level holds, by their keys alone: the host instance's and the person's, as the program keeps them */
+const secretsAt = (level: LevelName): readonly string[] =>
+  level === 'host' || level === 'user' ? (project?.layers.secrets[level] ?? []) : [];
+/* what a level's own file or the person's own settings say of a setting, whether or not it holds there */
+export function ownValueAt(level: LevelName, setting: Setting): string | boolean | undefined {
   if (level === 'user') {
     if (setting.own) {
       const own = personal.get()[setting.own];
@@ -245,6 +319,10 @@ export function valueAt(level: LevelName, setting: Setting): string | boolean | 
   const text = project?.layers[level].values[setting.key];
   return text === undefined ? undefined : parsed(text);
 }
+/* what holds of the agent's connection: 'api', 'acp' or nothing */
+export const agentConnection = (): string => String(resolved(settingOf(AGENT_CONNECTION)!).value);
+/* why a secret cannot be written at a level, where it cannot: by a storage that keeps none, as in the showcase */
+export const secretsLockedWhy = (): string => project?.layers.secrets.locked ?? 'No project is open.';
 const parsed = (text: string): string | boolean | undefined => {
   try {
     const value = JSON.parse(text) as unknown;
@@ -276,6 +354,13 @@ export function whereOf(level: LevelName): string {
 
 /* sets a setting at a level, or takes it away from there where value is undefined */
 export async function setAt(level: LevelName, setting: Setting, value: string | boolean | undefined): Promise<void> {
+  /* the agent's settings have no value that is empty: an empty one is taken away (FR-027) */
+  if (agentSettingOf(setting.key) && value === '') value = undefined;
+  if (setting.kind === 'secret') {
+    if (level !== 'host' && level !== 'user') throw new Error('A secret is kept for you or for the host instance.');
+    await project.layers.setSecret(level, setting.key, typeof value === 'string' ? value : '');
+    return;
+  }
   if (level === 'user') {
     if (setting.own)
       personal.set({ [setting.own]: value === '' && setting.own === 'theme' ? null : value } as Personal);

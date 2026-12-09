@@ -140,7 +140,7 @@ export function makeAdmin(given: {
   /* the data folder opens on its users */
   serveOthers(workspace, true);
   /* the settings of the host instance, which the user portal reads from the program's settings folder */
-  serveHostLayer(server, join(given.folders.settings, HOST_SETTINGS));
+  serveHostLayer(server, join(given.folders.settings, HOST_SETTINGS), given.folders.settings);
   /* Projects: the one there is, read and opened; nothing is added to the list, cloned, made or taken off it */
   let revision = 1;
   const project = async (errors = 0) => {

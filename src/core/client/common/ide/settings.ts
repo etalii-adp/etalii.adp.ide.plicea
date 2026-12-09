@@ -15,11 +15,15 @@ import { $ } from '../dom';
 import { dialog, toast } from '../popups';
 import { keyOf } from './keys';
 import { portal, type OwnSettings } from './portal';
+import { AGENT_CONNECTION, agentSettingOf, notSettableWhy, settableAt } from '../../../storage/rules';
 import {
+  AGENT_WHEN,
   LEVEL_NAMES,
   LEVELS,
   lockedWhy,
+  ownValueAt,
   PAGES,
+  secretsLockedWhy,
   toolPages,
   setAt,
   settings,
@@ -29,7 +33,7 @@ import {
   whereOf,
   type LevelName,
 } from './layered';
-import { SettingsDialog, type SettingRow } from '../settings/dialog.tsx';
+import { NOT_SET_FROM, SettingsDialog, type SettingRow } from '../settings/dialog.tsx';
 import { COLLABORATION_WORDS, CollaborationSettings, type CollaborationShown } from './settings.tsx';
 import { storage } from './storage';
 
@@ -98,8 +102,11 @@ function rowsOf(
       if (value !== undefined) return { value, from: LEVEL_NAMES[one] };
     }
     const setting = settingOf(key)!;
-    return { value: setting.fallback, from: 'Default' };
+    /* the agent's settings have no default: nothing holds of them where no level sets them */
+    return { value: setting.fallback, from: agentSettingOf(key) ? NOT_SET_FROM : 'Default' };
   };
+  /* the connection that holds, with the changes that wait for OK, which says which of the agent's settings are used */
+  const connection = String(holds(AGENT_CONNECTION).value);
   const keys = new Map<string, string[]>();
   for (const setting of settings())
     if (setting.kind === 'key') {
@@ -132,6 +139,7 @@ function rowsOf(
             ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
             : [],
         ...(setting.beside ? { besideOf: setting.beside } : {}),
+        ...agentRow(setting.key, level, connection),
       };
     });
   /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row */
@@ -141,6 +149,25 @@ function rowsOf(
       const beside = shown.find(other => other.besideOf === one.key);
       return beside ? { ...one, beside } : one;
     });
+}
+
+/* what a row of the agent's settings says: why the level that is chosen cannot set it, and that it is not used now */
+function agentRow(key: string, level: LevelName, connection: string): Pick<SettingRow, 'locked' | 'note'> {
+  const agent = agentSettingOf(key);
+  if (!agent) return {};
+  const locked = notSettableWhy(key, level) || (agent.secret ? secretsLockedWhy() : '');
+  const setting = settingOf(key)!;
+  /* a project's file can say what its level cannot set, as a clone of a project made elsewhere: it is not used */
+  const ignored = (['project', 'workspace'] as const).find(
+    one => !settableAt(key, one) && ownValueAt(one, setting) !== undefined,
+  );
+  const notes = [
+    ...(agent.when && connection && connection !== agent.when
+      ? [`Not used while the connection is not ${AGENT_WHEN[agent.when]}.`]
+      : []),
+    ...(ignored ? [`Set in the ${LEVEL_NAMES[ignored].toLowerCase()}’s file, and not used there.`] : []),
+  ];
+  return { ...(locked ? { locked } : {}), ...(notes.length ? { note: notes.join(' ') } : {}) };
 }
 
 /* the pages and the levels the dialog shows on this page: everything, where the page says nothing less */
@@ -157,6 +184,7 @@ const shownHere = (): {
       PAGES.tools,
       ...toolPages(),
       PAGES.collaboration,
+      PAGES.agent,
       ...(visitsClone() ? [PAGES.git] : []),
       ...(inApp() ? [PAGES.updates] : []),
     ],
@@ -215,6 +243,8 @@ const Body = ({
       seek,
       level: one => setLevel(one as LevelName),
       change: (key, value) => {
+        /* "Not set", or a field left empty, takes an agent's setting away at the level: none has an empty value */
+        if (value === '' && agentSettingOf(key)) value = undefined;
         staged.set(stagedKey(level, key), { level, key, value });
         redraw(count => count + 1);
       },
