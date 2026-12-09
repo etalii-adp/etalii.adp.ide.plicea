@@ -50,7 +50,7 @@ import {
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
 import { portal } from './portal';
-import { toolCapabilities } from './tool-host';
+import { toolCapabilities, toolHost } from './tool-host';
 import { hostings, sharingShown } from '../collaborate/hosted';
 import { viewsOf } from './views';
 import { own, settle, state, update } from './state';
@@ -666,6 +666,8 @@ function shellMenu(item: Item): MenuEntry[] {
     },
     /* sharing it with others, an area or a group with what is under it, where the page offers it (spec 102) */
     ...collaborateEntry(item),
+    /* what the tool of its kind offers of its own, as Generate visualization of a causal loop diagram */
+    ...(portal.views.menuOf?.(item.kind)(item, toolHost) ?? []),
     '-',
     { label: 'Rename', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
     {

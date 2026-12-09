@@ -18,6 +18,7 @@ const loop = object((members, at) =>
     needed(members.type, `${at}.type`, oneOf('R', 'B')),
     needed(members.x, `${at}.x`, number),
     needed(members.y, `${at}.y`, number),
+    maybe(members.members, `${at}.members`, list(text)),
   ),
 );
 
@@ -34,6 +35,7 @@ export const reads = document(doc => {
             needed(members.to, `${at}.to`, number),
             needed(members.sign, `${at}.sign`, oneOf('+', '-')),
             maybe(members.delay, `${at}.delay`, flag),
+            maybe(members.flipped, `${at}.flipped`, flag),
           ),
         ),
       ),

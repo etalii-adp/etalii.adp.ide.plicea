@@ -23,9 +23,16 @@ import {
   removeElements,
   removeLoop,
   removeVariable,
+  flipCurve,
+  invertLink,
+  invertSign,
   setCause,
   setEnd,
+  setLoopCycle,
+  unturnable,
 } from './operations';
+import { arrow, BOX, laidOut } from './layout';
+import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, type Finding } from './loops';
 import {
   Arrow,
   ArrowEnds,
@@ -47,7 +54,7 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  widthOf,
+  ico,
   type DeepReadonly,
   type Doing,
   type MenuEntry,
@@ -72,134 +79,6 @@ export const WAYS = relationWays(
   'Drag from one variable to another to draw the arrow of a cause between them; drag an end of a selected arrow to another variable to change it',
 );
 
-/* how high a variable is, and the margin around the diagram */
-const BOX = { height: 30, margin: 28 } as const;
-
-/* one arrow as it is drawn: its path, where it starts and ends, where its sign goes, and the strokes of a change that
-   comes late */
-interface Drawn {
-  d: string;
-  start: Point;
-  end: Point;
-  sign: [x: number, y: number];
-  late: string;
-  /* how far its bend takes it: the point halfway along it */
-  reach: [x: number, y: number];
-}
-/* a variable as it is drawn: its middle, and half its size */
-interface Box extends Point {
-  w: number;
-  h: number;
-}
-/* The arrow between two boxes, each given by its middle and half its size: bent, from edge to edge. It bends around the
-   loop it is part of: away from the mark of a loop that is nearest to it (around), and to its left where there is
-   none. Two variables that change each other (both) are a loop by themselves: their arrows bend to their left, each
-   away from the other, and further. */
-function arrow(from: Box, to: Box, around: readonly Point[], both: boolean): Drawn {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-  const far = (point: Point): number => Math.hypot(point.x - middle.x, point.y - middle.y);
-  const mark = both ? undefined : [...around].sort((a, b) => far(a) - far(b))[0];
-  const side = mark && (mark.x - middle.x) * dy - (mark.y - middle.y) * dx > 0 ? -1 : 1;
-  const by = side * (both ? 0.3 : 0.2);
-  /* the point the arrow bends towards: off the straight line */
-  const bend = { x: middle.x + dy * by, y: middle.y - dx * by };
-  /* where the way from the middle of a box to a point leaves the box, with a little room */
-  const leave = (box: Box, towards: Point, room: number): [number, number] => {
-    const ux = towards.x - box.x;
-    const uy = towards.y - box.y;
-    const reach = Math.min(box.w / (Math.abs(ux) || 1e-6), box.h / (Math.abs(uy) || 1e-6));
-    const length = Math.hypot(ux, uy) || 1;
-    return [box.x + ux * reach + (ux / length) * room, box.y + uy * reach + (uy / length) * room];
-  };
-  const start = leave(from, bend, 2);
-  const end = leave(to, bend, 5);
-  const at = (t: number): [number, number] => [
-    (1 - t) ** 2 * start[0] + 2 * (1 - t) * t * bend.x + t ** 2 * end[0],
-    (1 - t) ** 2 * start[1] + 2 * (1 - t) * t * bend.y + t ** 2 * end[1],
-  ];
-  const along = (t: number): [number, number] => {
-    const tx = 2 * (1 - t) * (bend.x - start[0]) + 2 * t * (end[0] - bend.x);
-    const ty = 2 * (1 - t) * (bend.y - start[1]) + 2 * t * (end[1] - bend.y);
-    const length = Math.hypot(tx, ty) || 1;
-    return [tx / length, ty / length];
-  };
-  const near = at(0.8);
-  const [nx, ny] = along(0.8);
-  const half = at(0.5);
-  const [mx, my] = along(0.5);
-  const stroke = (shift: number): string => {
-    const x = half[0] + mx * shift;
-    const y = half[1] + my * shift;
-    return `M${(x - my * 5).toFixed(1)} ${(y + mx * 5).toFixed(1)}L${(x + my * 5).toFixed(1)} ${(y - mx * 5).toFixed(1)}`;
-  };
-  return {
-    d: `M${start[0].toFixed(1)} ${start[1].toFixed(1)}Q${bend.x.toFixed(1)} ${bend.y.toFixed(1)} ${end[0].toFixed(1)} ${end[1].toFixed(1)}`,
-    start: { x: start[0], y: start[1] },
-    end: { x: end[0], y: end[1] },
-    sign: [near[0] + ny * 11 * side, near[1] - nx * 11 * side],
-    late: stroke(-2.5) + stroke(2.5),
-    reach: half,
-  };
-}
-
-/* how much room the mark of a loop takes around its middle: half the name under it, and the name's height */
-const MARK = { across: 84, up: 18, down: 36 } as const;
-
-/* A causal loop diagram as it is laid out: everything where the document places it, inside the margin. What the
-   document places left of or over where it starts moves the whole of it, so that nothing is cut off; nothing else
-   does, so what is dragged away from an edge stays where it was let go. */
-function laidOut(doc: DeepReadonly<CausalLoopDocument>) {
-  const boxes = doc.variables.map(variable => {
-    const width = widthOf(variable.name) + (variable.link ? 26 : 0);
-    return {
-      width,
-      x: variable.x + width / 2,
-      y: variable.y + BOX.height / 2,
-      w: width / 2,
-      h: BOX.height / 2,
-    };
-  });
-  const arrows = doc.links.map(link =>
-    boxes[link.from] && boxes[link.to]
-      ? arrow(
-          boxes[link.from],
-          boxes[link.to],
-          doc.loops,
-          doc.links.some(other => other.from === link.to && other.to === link.from),
-        )
-      : null,
-  );
-  const reaches = arrows.flatMap(drawn => (drawn ? [drawn.reach] : []));
-  const left = Math.min(
-    ...boxes.map(box => box.x - box.w),
-    ...doc.loops.map(loop => loop.x - MARK.across),
-    ...reaches.map(reach => reach[0] - 16),
-  );
-  const top = Math.min(
-    ...boxes.map(box => box.y - box.h),
-    ...doc.loops.map(loop => loop.y - MARK.up),
-    ...reaches.map(reach => reach[1] - 16),
-  );
-  const right = Math.max(
-    ...boxes.map(box => box.x + box.w),
-    ...doc.loops.map(loop => loop.x + MARK.across),
-    ...reaches.map(reach => reach[0] + 16),
-  );
-  const bottom = Math.max(
-    ...boxes.map(box => box.y + box.h),
-    ...doc.loops.map(loop => loop.y + MARK.down),
-    ...reaches.map(reach => reach[1] + 16),
-  );
-  return {
-    boxes,
-    arrows,
-    moved: { x: BOX.margin - Math.min(0, left), y: BOX.margin - Math.min(0, top) },
-    width: right - Math.min(0, left) + 2 * BOX.margin,
-    height: bottom - Math.min(0, top) + 2 * BOX.margin,
-  };
-}
 /* where the document places what is at a point of the diagram as it shows */
 export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point => {
   const { moved } = laidOut(doc);
@@ -239,6 +118,18 @@ export const CausalLoops = ({
   /* the arrow that is being drawn, from a variable to the pointer, as the svg draws it */
   const [band, drawBand] = useState<string | null>(null);
   const relating = way === RELATION && !locked;
+  /* the loop whose mark is held down, which shows the arrows it runs through while it is */
+  const [pulling, pull] = useState<number | null>(null);
+  useEffect(() => {
+    if (pulling === null) return;
+    const letGo = (): void => pull(null);
+    window.addEventListener('pointerup', letGo);
+    window.addEventListener('pointercancel', letGo);
+    return () => {
+      window.removeEventListener('pointerup', letGo);
+      window.removeEventListener('pointercancel', letGo);
+    };
+  }, [pulling]);
   /* Shift held chooses Select for as long as it is, where Relation is chosen */
   const held = useHeldSelect(() => ({
     way: way ?? '',
@@ -317,8 +208,15 @@ export const CausalLoops = ({
     { label: 'Add Reinforcing Loop', disabled: no, action: () => run(d => addLoop(d, 'R', place), true) },
     { label: 'Add Balancing Loop', disabled: no, action: () => run(d => addLoop(d, 'B', place), true) },
   ];
+  /* the visualization of the diagram, which the browser saves as a page of its own */
+  const visualized = (): MenuEntry => ({
+    label: 'Generate visualization',
+    icon: 'motion',
+    disabled: doc?.variables.length ? null : 'The diagram has no variables yet.',
+    action: () => void import('./visualize').then(({ visualize }) => doc && visualize(host, item, doc)),
+  });
   /* what can be done to the whole diagram, for the context menu beside its variables */
-  const everything = (place: Point): MenuEntry[] => [...adds(place), ...offered()];
+  const everything = (place: Point): MenuEntry[] => [...adds(place), '-', visualized(), ...offered()];
   if (!doc || !(doc.variables.length + doc.loops.length))
     return (
       <div
@@ -371,6 +269,29 @@ export const CausalLoops = ({
         },
       ];
     });
+  /* the cycles of the arrows, and those of them a loop can be said to be, as a submenu that says it */
+  const cycles = cyclesOf(doc);
+  const runsThrough = (at: number): MenuEntry[] => {
+    const now = cycleKey(doc.loops[at]?.members ?? []);
+    if (!cycles.length) return [{ label: 'The arrows make no loop yet', disabled: true }];
+    return [
+      ...cycles.map(cycle => ({
+        label: cycleName(doc, cycle),
+        checked: !!now && cycleKey(idsOfCycle(doc, cycle) ?? []) === now,
+        disabled: no,
+        action: () => run(d => setLoopCycle(d, at, cycle)),
+      })),
+      '-',
+      { label: 'None', checked: !now, disabled: no, action: () => run(d => setLoopCycle(d, at, null)) },
+    ];
+  };
+  /* what is wrong with the diagram, and what with each element of it */
+  const findings = findingsOf(doc);
+  const findingOf = new Map<string, Finding>();
+  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  /* the dashed lines from the mark of the loop that is held down to the middle of each arrow it runs through */
+  const pulled = pulling !== null && doc.loops[pulling] ? loopState(doc, pulling) : null;
+  const pulledArrows = pulled ? [...(pulled.links ?? []), ...pulled.against] : [];
   /* what can be done to a variable, a loop or an arrow, for its context menu; to several that are selected, Delete */
   const actions = (element: string): MenuEntry[] => {
     const [what, place] = element.split('.');
@@ -410,6 +331,24 @@ export const CausalLoops = ({
           disabled: no,
           action: () => run(d => ((d.links[at].delay = !d.links[at].delay || undefined), element)),
         },
+        {
+          label: 'Flip curve',
+          icon: 'line-curve',
+          checked: !!link.flipped,
+          disabled: no,
+          action: () => run(d => flipCurve(d, at)),
+        },
+        {
+          label: 'Invert direction',
+          icon: 'relation',
+          disabled: no ?? unturnable(doc, at),
+          action: () => run(d => invertLink(d, at)),
+        },
+        {
+          label: 'Invert polarity',
+          disabled: no,
+          action: () => run(d => invertSign(d, at)),
+        },
         '-',
         {
           label: 'Delete',
@@ -435,6 +374,7 @@ export const CausalLoops = ({
             action: () => run(d => ((d.loops[at].type = type), element)),
           })),
         },
+        { label: 'Runs through', submenu: runsThrough(at) },
         '-',
         { label: 'Delete', shortcut: 'Del', icon: 'trash', disabled: no, action: () => run(d => removeLoop(d, at)) },
         ...offered(),
@@ -630,6 +570,21 @@ export const CausalLoops = ({
                   );
                 })}
                 {band ? <path class="band" marker-end="url(#ar-on)" d={band} /> : ''}
+                {pulling !== null && doc.loops[pulling]
+                  ? pulledArrows.map(at =>
+                      arrows[at] ? (
+                        <line
+                          class="km-pull"
+                          x1={doc.loops[pulling].x}
+                          y1={doc.loops[pulling].y}
+                          x2={arrows[at]!.reach[0].toFixed(1)}
+                          y2={arrows[at]!.reach[1].toFixed(1)}
+                        />
+                      ) : (
+                        ''
+                      ),
+                    )
+                  : ''}
                 {/* what the pointer selects an arrow by: a wider line along it that does not show */}
                 {doc.links.map((_, i) => {
                   const drawn = arrows[i];
@@ -644,7 +599,8 @@ export const CausalLoops = ({
             {doc.variables.map((variable, i) => (
               <div
                 key={variable.id ?? 'v' + i}
-                class="kx"
+                class={'kx' + (findingOf.has(`v.${i}`) ? ' km-' + findingOf.get(`v.${i}`)!.severity : '')}
+                title={findingOf.get(`v.${i}`)?.message}
                 data-move={`v.${i}`}
                 data-var={i}
                 style={`left:${(moved.x + boxes[i].x - boxes[i].w).toFixed(1)}px;top:${(moved.y + boxes[i].y - boxes[i].h).toFixed(1)}px;width:${boxes[i].width}px;height:${BOX.height}px`}
@@ -667,13 +623,24 @@ export const CausalLoops = ({
             {doc.loops.map((loop, i) => (
               <button
                 key={loop.id ?? 'o' + i}
-                class={'km-loop ' + loop.type + (selecting.on(`o.${i}`) ? ' on' : '')}
+                class={
+                  'km-loop ' +
+                  loop.type +
+                  (selecting.on(`o.${i}`) ? ' on' : '') +
+                  (findingOf.has(`o.${i}`) ? ' km-' + findingOf.get(`o.${i}`)!.severity : '')
+                }
                 data-el={`o.${i}`}
                 data-move={`o.${i}`}
                 style={`left:${(moved.x + loop.x).toFixed(1)}px;top:${(moved.y + loop.y).toFixed(1)}px`}
-                title={loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop'}
+                title={
+                  findingOf.get(`o.${i}`)?.message ??
+                  (loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop') +
+                    (loop.members?.length ? '' : ': right-click it and choose Runs through to say which loop it is')
+                }
                 onPointerDown={event => {
-                  if (renaming !== `o.${i}`) selecting.press(`o.${i}`)(event);
+                  if (renaming === `o.${i}`) return;
+                  if (event.button === 0) pull(i);
+                  selecting.press(`o.${i}`)(event);
                 }}
                 onDblClick={() => !locked && rename(`o.${i}`)}
               >
@@ -713,6 +680,16 @@ export const CausalLoops = ({
             ) : null}
           </div>
         </Surface>
+        {findings.length ? (
+          <div class="km-findings" aria-label="Problems of this causal loop diagram">
+            {findings.map(finding => (
+              <button class={'km-finding ' + finding.severity} title="Select it" onClick={() => pick(finding.element)}>
+                {ico(finding.severity, finding.severity === 'error' ? 'c-red' : 'c-yellow')}
+                <span>{finding.message}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
       </div>
     </div>
