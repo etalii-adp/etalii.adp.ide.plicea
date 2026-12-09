@@ -10,7 +10,8 @@
    is taken away with the tool it needs.
 
    The tools that cannot be taken away yet are in removable.json, each with what still knows it outside its folders.
-   One of them that can be taken away now fails this too, so that it is taken off the list and stays removable. */
+   One of them that can be taken away now fails this too, so that it is taken off the list and stays removable. The
+   system tools (src/tools/system.ts) cannot be taken away and are not tried. */
 import { execFile } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
@@ -63,7 +64,11 @@ const setOf = new Map(
       : [],
   ),
 );
-const folders = [...setOf.keys()].sort();
+/* the system tools (system: true in their tools-kind.ts, named in src/tools/system.ts) cannot be taken away, and are
+   not tried */
+const isSystem = folder =>
+  /^\s*system: true,/m.test(readFileSync(join(setOf.get(folder), folder, 'disk/tools-kind.ts'), 'utf8'));
+const folders = [...setOf.keys()].filter(folder => !isSystem(folder)).sort();
 /* the tools each tool is made of, as its tools-kind.ts says */
 const needs = new Map(
   folders.map(folder => {

@@ -189,9 +189,9 @@ const FORM_MODULE =
   /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/disk\/[\w-]+|tools\/[\w-]+\/tools-(disk|html))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
-   (src/tools/*.ts, src/tools/client/*.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),
+   (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),
    which hold nothing of Node or of a page either */
-const CATALOGUE = /^src\/tools\/(kind|starting|client\/[\w-]+|[\w-]+\/[\w-]+\/tools-document)$/;
+const CATALOGUE = /^src\/tools\/(kind|starting|system|client\/[\w-]+|[\w-]+\/[\w-]+\/tools-document)$/;
 const HTML_READER = 'src/tools/adp/web-page/disk/tools-html';
 /* and the gatherer that hands it on to the program */
 const HTML_READERS = [HTML_READER, 'src/tools/adp/tools-html', 'src/tools/readers'];

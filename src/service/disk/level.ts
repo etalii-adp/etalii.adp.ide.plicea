@@ -8,6 +8,7 @@ import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
 import type { DocumentIdentity } from './identity';
 import { toolOf as typeOf } from '../../tools/kind';
+import { FILE_TYPE } from '../../tools/system';
 
 /* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
    its folder, or inside the file of its parent */
@@ -61,7 +62,7 @@ export interface Level {
 
 /* The kind of a file that is entered and is no element: it is a file beside the elements, and shows where the files
    of the folder show. That is how a file with the ending of a kind the level takes stays a plain file. */
-export const PLAIN_FILE = 'adp/structure-file';
+export const PLAIN_FILE = FILE_TYPE;
 export const isPlainFile = (found: { kind: string }): boolean => typeOf(found.kind) === PLAIN_FILE;
 
 /* the files a folder has beside its elements that are never an element */

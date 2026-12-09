@@ -13,8 +13,7 @@ export type ItemInit = MessageInitShape<typeof ItemSchema>;
 export type LevelInit = MessageInitShape<typeof LevelSchema>;
 
 /* the kind the .adp of a link is of, and of a project's root folder */
-export const LINK = 'adp/structure-link';
-export const SOLUTION = 'adp/structure-solution';
+export { LINK_TYPE as LINK, SOLUTION_TYPE as SOLUTION } from '../../tools/system';
 
 /* What a project is where it is not a solution of the user portal (spec 101: the data folder, which is the one
    project of the administration portal). */

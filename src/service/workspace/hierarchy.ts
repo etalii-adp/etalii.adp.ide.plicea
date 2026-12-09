@@ -43,6 +43,7 @@ import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
 import { toolOf as typeOf } from '../../tools/kind';
+import { LINK as LINK_KIND } from '../../tools/system';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -555,7 +556,7 @@ export async function link(
 ): Promise<Worked<{ itemId: string; message: string }>> {
   if (disk.isLink(parent)) throw invalid(`A repository cannot be linked into ${parent.found.name}.`);
   levelOf(disk, parent);
-  const kind = disk.kindNamed('link');
+  const kind = disk.kindNamed(LINK_KIND);
   if (!kind) throw new Refused('unknown-kind', 'There is no kind of item called link.');
   const repository = given.repository.trim();
   if (!repository) throw invalid(`Name the repository, or ${OWN} for the one this project is in.`);

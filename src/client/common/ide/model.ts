@@ -8,6 +8,7 @@ import { KINDS, switchedOff } from './kinds';
 import { awaited } from './parts';
 import { project, storage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
+import { FILE } from '../../../tools/system';
 
 /* the root of the project that is open */
 export let ROOT: Item;
@@ -198,7 +199,7 @@ const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
     file = {
       pseudo: true,
       name,
-      kind: 'file',
+      kind: FILE,
       parent,
       id: shortGuidOf('file/' + parent.id + '/' + name),
       get ignored(): boolean {
@@ -224,7 +225,7 @@ export function tabItem(key: string, name: string, what: string): Item {
     tab = {
       pseudo: true,
       name,
-      kind: 'file',
+      kind: FILE,
       parent: ROOT,
       id: shortGuidOf('tab/' + key),
       icon: 'diff',

@@ -8,6 +8,7 @@ import { answersOf, fits } from '../../storage/rules';
 import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
 import { BRIEF_KIND, DEFAULT_ACCEPTS } from '../backends/common/catalogue/kinds';
+import { AREA, GROUP, SOLUTION } from '../../tools/system';
 
 /* an element of a project that is to be made */
 export interface Planned {
@@ -96,8 +97,8 @@ export function planOf(
     const level = accepts.length > 0 || element.children.length > 0;
     /* a group that is there already takes what this recipe brings for it */
     const same =
-      element.kind === 'group'
-        ? parent.children.find(sibling => sibling.kind === 'group' && sibling.name === element.name)
+      element.kind === GROUP
+        ? parent.children.find(sibling => sibling.kind === GROUP && sibling.name === element.name)
         : undefined;
     const made =
       same ??
@@ -109,11 +110,11 @@ export function planOf(
     for (const child of element.children) put(made, child);
   };
 
-  const root = make(null, { name, kind: 'solution', accepts: ['area', ...DEFAULT_ACCEPTS], level: true });
+  const root = make(null, { name, kind: SOLUTION, accepts: [AREA, ...DEFAULT_ACCEPTS], level: true });
   for (const area of wizard.areas) {
     const mine = recipes.filter(recipe => recipe.area === area.name);
     if (!mine.length) continue;
-    const level = make(root, { name: area.name, kind: 'area', icon: area.icon, accepts: area.accepts, level: true });
+    const level = make(root, { name: area.name, kind: AREA, icon: area.icon, accepts: area.accepts, level: true });
     for (const recipe of mine) for (const element of recipe.elements) put(level, element);
   }
 
@@ -146,7 +147,7 @@ export function planOf(
       : ['No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.']),
   ].join('\n\n');
 
-  const made = all.filter(one => one !== root && one.kind !== 'area').length - 1;
+  const made = all.filter(one => one !== root && one.kind !== AREA).length - 1;
   return {
     size,
     recipes,

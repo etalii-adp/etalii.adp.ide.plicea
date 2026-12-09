@@ -11,6 +11,7 @@ import {
   type CatalogueSnapshot,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { toolOf } from '../../../tools/kind';
+import { FILE_TYPE } from '../../../tools/system';
 
 /* The kinds whose tool shows here what their text holds, and changes nothing, are those that say so themselves
    (shownFromText in the tools-kind.ts of their folder): their document is the JSON their tool reads, so it is drawn
@@ -21,7 +22,7 @@ export const SHOWN_WORDS = 'Shown from its text here, read-only. Its file is cha
 
 /* the tool that shows text, and the kind of a file that is of no other */
 const TEXT = 'code';
-const PLAIN_FILE = 'adp/structure-file';
+const PLAIN_FILE = FILE_TYPE;
 
 /** The catalogue of a workspace. `ownTools` leaves a kind that keeps a document in its own tool, where the service is
     told that the files it serves are examples (shared.ts, `parts.ownTools`). */

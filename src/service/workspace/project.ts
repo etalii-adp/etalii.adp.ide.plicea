@@ -71,6 +71,7 @@ import {
   type ProjectForm,
 } from './nodes';
 import { toolOf as typeOf } from '../../tools/kind';
+import { FILE_TYPE, GROUP_TYPE } from '../../tools/system';
 
 /* how many characters of its hash a commit is named by */
 const SHORT = 7;
@@ -852,7 +853,7 @@ export class DiskProject {
     const led = node.linked?.settings;
     const kind = this.kind(node);
     /* a kind no tool here knows shows as a file or as a group, and is an error of the element */
-    const shown = kind ?? this.byType.get(found.folder ? 'adp/structure-group' : 'adp/structure-file');
+    const shown = kind ?? this.byType.get(found.folder ? GROUP_TYPE : FILE_TYPE);
     const element = {
       name: found.name,
       folder: found.folder && !!found.own,

@@ -10,6 +10,7 @@ export const kind = {
   stored: ['component.ded', 'component.tsx', 'component.css'],
   tool: 'form',
   word: 'Designer',
+  holdsFiles: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

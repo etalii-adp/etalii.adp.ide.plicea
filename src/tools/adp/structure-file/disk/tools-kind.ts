@@ -7,6 +7,7 @@ export const kind = {
   label: 'File',
   icon: 'file',
   colour: 'muted',
+  system: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

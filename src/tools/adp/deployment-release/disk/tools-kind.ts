@@ -12,6 +12,7 @@ export const kind = {
   word: 'Diagram',
   shownFromText: true,
   run: 'started',
+  holdsFiles: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

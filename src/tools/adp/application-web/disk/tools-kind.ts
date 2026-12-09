@@ -9,6 +9,8 @@ export const kind = {
   icon: 'window',
   colour: 'teal',
   takes: ['group', 'page', 'component', 'tscomponent', 'theme'],
+  holdsFiles: true,
+  holdsGroups: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */
