@@ -119,7 +119,11 @@ export class GuestBackend extends GuestWire {
       const from = before === undefined ? undefined : this.welcomed.form.pageDoc(before);
       /* written here as a write for the collaboration, no step of a history: the steps are the host's */
       const answer = await this.project.write(this.documentId, documents[0].text ?? '', options);
-      this.port.changed(read.doc, (several && asked.label) || 'Change', from && 'doc' in from ? from.doc : undefined);
+      this.port.changed(
+        read.doc,
+        (several && asked.label) || 'Change',
+        from === undefined || 'error' in from ? undefined : from.doc,
+      );
       return create(
         method.output,
         (several ? { versions: [answer.version] } : answer) as unknown as MessageInitShape<O>,

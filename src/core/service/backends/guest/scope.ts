@@ -138,7 +138,7 @@ export class ScopeGuestBackend extends GuestWire {
         read.doc,
         (several && asked.label) || 'Change',
         one.itemId!,
-        from && 'doc' in from ? from.doc : undefined,
+        from === undefined || 'error' in from ? undefined : from.doc,
       );
       this.made(one.itemId!);
       return create(

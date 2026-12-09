@@ -140,7 +140,7 @@ test("Undo of a participant's typing takes back only those words, where another 
    that away: the HTML document of the browser test lost the host's words and the break between two paragraphs
    (2026-12-09). */
 test("a guest's page that writes on a text from before the host's typing reached it keeps the host's words", async () => {
-  const form = textForm('htmldoc', 'adp/document-html@0.0.1', 'HTML document');
+  const form = textForm('page', 'adp/document-html@0.0.1', 'HTML document');
   const identity: DocumentIdentity = { header: [], id: 'html0000', name: 'Release notes', kind: form.fileKind };
   const room = new Room();
   let drawing: Shared = form.sharedOf('<p>Typed by Ana.</p>\n<p>Q4 numbers.</p>\n');
@@ -150,7 +150,7 @@ test("a guest's page that writes on a text from before the host's typing reached
       form,
       drawing: () => ({ identity, drawing }),
       write: async next => void (drawing = next),
-      trail: () => [{ name: 'Release notes', kind: 'htmldoc' }],
+      trail: () => [{ name: 'Release notes', kind: 'page' }],
       wait: async () => {},
     },
     'Peter',
