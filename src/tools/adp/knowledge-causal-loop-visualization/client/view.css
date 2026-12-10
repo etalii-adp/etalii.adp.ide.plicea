@@ -1,15 +1,9 @@
-/* The Visualize view of a causal loop diagram: a bar with Save as a page over the frame of its flow page, which has
-   colours of its own. */
+/* The Visualize view of a causal loop diagram: Save as a page beside the breadcrumbs, over the frame of its flow page,
+   which has colours of its own. */
 .kv-visualized {
   display: flex;
   flex-direction: column;
   padding: 0;
-}
-.kv-bar {
-  display: flex;
-  justify-content: flex-end;
-  padding: 4px 8px;
-  border-bottom: 1px solid var(--line);
 }
 .kv-frame {
   flex: 1;
