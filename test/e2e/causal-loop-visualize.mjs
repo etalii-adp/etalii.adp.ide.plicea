@@ -39,7 +39,7 @@ try {
   const title = await frame.locator('h1').textContent();
   if (title !== 'Data quality dynamics') fail(`the flow page is called ${title}`);
   if ((await frame.locator('#loops .loop').count()) < 1) fail('the flow page shows no loop');
-  await page.locator('#doc .kv-save', { hasText: 'Save as a page' }).waitFor();
+  await page.locator('#crumb-side .kv-save', { hasText: 'Save as a page' }).waitFor();
 
   /* the context menu of the diagram's file offers its visualization */
   await row(page, 'Data quality dynamics').click({ button: 'right' });

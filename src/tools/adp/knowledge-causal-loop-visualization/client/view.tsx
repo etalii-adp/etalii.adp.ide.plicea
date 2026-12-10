@@ -1,9 +1,16 @@
 /* The Visualize view of a causal loop diagram: its flow page (flow-page/page.ts), the diagram animated as flows of
    influence, in a frame of the page the tool serves (flow-page/frame.ts), with the diagram in the frame's address. It
-   is made as the diagram is laid out on its canvas, and made again as it changes; Save as a page saves it as a page of
-   its own, as Generate visualization does. */
+   is made as the diagram is laid out on its canvas, and made again as it changes; Save as a page, beside the
+   breadcrumbs, saves it as a page of its own, as Generate visualization does. */
 import type { VNode } from 'preact';
-import { ico, Nothing, type DeepReadonly, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
+import {
+  ico,
+  Nothing,
+  Side,
+  type DeepReadonly,
+  type Item,
+  type ToolHost,
+} from '../../../../core/client/common/tool/kit';
 import { laidOut } from '../../knowledge-causal-loop/client/public';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
 import { FRAME_PAGE, frameHash } from './flow-page/frame';
@@ -41,7 +48,7 @@ export const Visualized = ({
   const address = frameAddress(doc, item.name);
   return (
     <div class="tool kv-visualized">
-      <div class="kv-bar">
+      <Side>
         <button
           type="button"
           class="btn kv-save"
@@ -50,7 +57,7 @@ export const Visualized = ({
         >
           {ico('download')} Save as a page
         </button>
-      </div>
+      </Side>
       {/* a frame of its own for each state of the diagram: a frame that only its address's hash changes keeps its page */}
       <iframe key={address} class="kv-frame" src={address} title={`The visualization of ${item.name}`} />
     </div>
