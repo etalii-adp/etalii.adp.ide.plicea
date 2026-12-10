@@ -47,9 +47,7 @@ body { background: url("https://attacker.example/c.png"); }
 
 /* what the page may fetch: what the program serves — the fonts of the IDE among them — and the pictures it made itself */
 const own = (program, url) =>
-  url.startsWith(program.url) ||
-  url.startsWith('http://127.0.0.1:') ||
-  /^(?:blob|data):/.test(url);
+  url.startsWith(program.url) || url.startsWith('http://127.0.0.1:') || /^(?:blob|data):/.test(url);
 /* what Plicea around the document is: the panes and the bars, which a document may not change */
 const around = page =>
   page.evaluate(() =>

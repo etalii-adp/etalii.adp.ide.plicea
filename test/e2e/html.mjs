@@ -17,9 +17,7 @@ const assert = (ok, message) => {
   if (!ok) throw new Error(message);
 };
 /* what the page may fetch: its own files — the fonts of the IDE among them — and the pictures it made itself */
-const OWN = url =>
-  url.startsWith(site.url) ||
-   /^(?:blob|data):/.test(url);
+const OWN = url => url.startsWith(site.url) || /^(?:blob|data):/.test(url);
 
 async function test(name, body) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
