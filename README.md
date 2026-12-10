@@ -235,7 +235,7 @@ The cloud turns by itself, and a bar under the three buttons fills while a stage
 - Not an agent of its own: the program talks with the model or coding agent a person sets in Settings › Agent, and the showcase in a browser answers from its example agent, from what the storage knows of the project, asking no language model.
 - Not a generator: the New Project wizard makes the hierarchy of a project, and writes none of its code.
 - Not specified as a whole: no feature under `specs/` describes the showcase. Real files and real git repositories are specified by [specs/096-hosted-real-files-git](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/hosted-real-files-git.spec.md), and built: the form of a project on disk ([project-format.md](project-format.md), `src/core/disk/`) and the program (`src/core/service/workspace/`).
-- Not self-contained offline: the fonts (Inter and JetBrains Mono) come from Google Fonts, and the pages fall back to system fonts without a connection.
+- Not self-contained offline: the map tiles come from the tile layer a person chooses. The fonts are kept with the pages (Inter and JetBrains Mono, under the SIL Open Font License in `src/core/client/common/css/fonts/`), and a page draws in them without a connection.
 
 A real workspace is:
 

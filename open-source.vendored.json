@@ -18,7 +18,7 @@
   {
     "name": "Inter",
     "version": "Google Fonts",
-    "description": "The typeface of Plicea's pages, loaded from Google Fonts.",
+    "description": "The typeface of Plicea's pages, kept with Plicea and served from it (src/core/client/common/css/fonts/), as Google Fonts serves it.",
     "website": "https://rsms.me/inter/",
     "license": "OFL-1.1",
     "textUrl": "https://openfontlicense.org/open-font-license-official-text/"
@@ -26,7 +26,7 @@
   {
     "name": "JetBrains Mono",
     "version": "Google Fonts",
-    "description": "The typeface of code and text files in Plicea's pages, loaded from Google Fonts.",
+    "description": "The typeface of code and text files in Plicea's pages, kept with Plicea and served from it (src/core/client/common/css/fonts/), as Google Fonts serves it.",
     "website": "https://www.jetbrains.com/lp/mono/",
     "license": "OFL-1.1",
     "textUrl": "https://openfontlicense.org/open-font-license-official-text/"

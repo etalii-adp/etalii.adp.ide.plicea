@@ -240,7 +240,7 @@ export async function writeOpenSource(out, lists, version, vendored) {
 <nav class="parts"><a href="#in-plicea">In Plicea</a><a href="#in-the-app">In the desktop app</a><a href="#vendored">Marks and fonts</a><a href="#tools">Used to build and test</a></nav>
 ${table('in-plicea', 'In Plicea', 'Code of these packages is part of the pages, of the showcase and of the program that serves a workspace.', lists.inPlicea)}
 ${table('in-the-app', 'In the desktop app', 'The desktop app is Plicea’s program in a window of Electron, which brings Chromium and Node.js; the notices of Chromium’s own parts come with the app, in its file LICENSES.chromium.html.', lists.inApp)}
-${table('vendored', 'Marks and fonts', 'What Plicea draws or loads that is not a package: marks of other services, and the fonts its pages ask a browser for.', vendored)}
+${table('vendored', 'Marks and fonts', 'What Plicea draws or loads that is not a package: marks of other services, and the fonts its pages keep and serve themselves.', vendored)}
 ${table('tools', 'Used to build and test', 'These packages build and test Plicea and are not part of what it delivers; the packages they use in turn are not listed.', lists.tools)}
 <p class="own">Plicea itself is licensed under the <a href="https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/LICENSE">Apache License 2.0</a>. Copyright © 2026 Peter Vrenken.</p>
 </main>
