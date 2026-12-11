@@ -558,12 +558,13 @@ test('the agent’s settings (spec 114): a project sets no command, and a person
     }),
   );
   assert.equal(command.code, 'read-only');
+  /* an address that is neither an https:// nor an http:// address is refused, with the reason */
   const address = await refused(
     page.wire.call(Layers.method.set, {
       projectId,
       layer: Layer.WORKSPACE,
       key: 'agent.model.endpoint',
-      value: '"http://example.com"',
+      value: '"file:///etc/passwd"',
     }),
   );
   assert.equal(address.code, 'invalid');

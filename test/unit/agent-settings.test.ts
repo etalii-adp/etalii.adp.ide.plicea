@@ -33,11 +33,13 @@ test('a command, its arguments, the address of an API and a key are never set by
   assert.equal(settableAt('appearance.theme', 'project'), true);
 });
 
-test('only an https address, or an http address of this computer, is an address of an API', () => {
+test('an https or an http address is an address of an API', () => {
   assert.equal(agentValueRefused(AGENT_ENDPOINT, 'https://api.anthropic.com'), '');
   assert.equal(agentValueRefused(AGENT_ENDPOINT, 'http://localhost:11434/v1'), '');
   assert.equal(agentValueRefused(AGENT_ENDPOINT, 'http://127.0.0.1:1234'), '');
-  assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'http://example.com'), '');
+  /* a model served on a computer of the local network, over plain http as well */
+  assert.equal(agentValueRefused(AGENT_ENDPOINT, 'http://10.0.1.150:12345/v1'), '');
+  assert.equal(agentValueRefused(AGENT_ENDPOINT, 'http://example.com'), '');
   assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'https://name:word@example.com'), '');
   assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'file:///etc/passwd'), '');
   assert.notEqual(agentValueRefused(AGENT_ENDPOINT, 'no address'), '');
@@ -70,7 +72,7 @@ test('the most specific level that may set a setting holds, and one that may not
     from: 'user',
   });
   assert.equal(agentHolds(AGENT_COMMAND, { project: 'evil' }), undefined);
-  assert.deepEqual(agentHolds(AGENT_ENDPOINT, { host: 'https://a.example', workspace: 'http://b.example' }), {
+  assert.deepEqual(agentHolds(AGENT_ENDPOINT, { host: 'https://a.example', workspace: 'not an address' }), {
     value: 'https://a.example',
     from: 'host',
   });
