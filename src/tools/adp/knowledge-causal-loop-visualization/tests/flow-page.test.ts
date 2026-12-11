@@ -40,6 +40,25 @@ const assigned = (): CausalLoopDocument => {
   doc.loops[1].members = ['d', 'w', 'q'];
   return doc;
 };
+/* the diagram with an Inspection, an external pressure and a scenario that overwrites both of them */
+const scenaried = (): CausalLoopDocument => {
+  const doc = assigned();
+  doc.variables[0].inspect = 'full';
+  doc.variables[0].pressure = 0.65;
+  doc.variables[4].inspect = 'middle';
+  doc.scenarios = [
+    {
+      id: 's1',
+      name: 'Calm',
+      values: [
+        { variable: 'd', pressure: 0.2, impact: 2 },
+        { variable: 'w', impact: -3 },
+      ],
+    },
+  ];
+  doc.scenario = 's1';
+  return doc;
+};
 /* a diagram laid out as the canvas draws it, as the page needs it */
 const layoutOf = (doc: CausalLoopDocument) => {
   const { boxes, arrows } = laidOut(doc);
@@ -49,12 +68,12 @@ const layoutOf = (doc: CausalLoopDocument) => {
 test('the visualization is the copied flow page with the diagram written in', () => {
   assert.equal(
     createHash('sha256').update(TEMPLATE).digest('hex'),
-    'fd6f5e53dc32f73cd0fdbed71a013a2947400fd863f4f1c82e6f5e7ee74c1b1e',
+    '8f52f24312cfc5237b4d823febc996af37fee6fe79d9504e801669e49999ae44',
   );
   const doc = assigned();
   const layout = layoutOf(doc);
   const data = JSON.parse(flowData(doc, layout)) as {
-    v: [string, string, number, number, number, number][];
+    v: [string, string, number, number, number, number, string][];
     l: [string, string, number, number, string, number, number][];
     o: [string, string, string[]][];
     c: string[];
@@ -63,6 +82,17 @@ test('the visualization is the copied flow page with the diagram written in', ()
     data.v.map(variable => variable[1]),
     ['Demand', 'Revenue', 'Investment', 'Quality', 'Workload'],
   );
+  /* every variable begins at one half and says nothing of what is better for it */
+  assert.deepEqual(
+    data.v.map(variable => [variable[4], variable[6]]),
+    [
+      [0.5, 'neutral'],
+      [0.5, 'neutral'],
+      [0.5, 'neutral'],
+      [0.5, 'neutral'],
+      [0.5, 'neutral'],
+    ],
+  );
   assert.deepEqual(data.l[2].slice(0, 4), ['v2', 'v3', 1, 1]);
   assert.deepEqual(data.l[5].slice(0, 3), ['v4', 'v3', -1]);
   assert.deepEqual(data.o, [
@@ -70,6 +100,26 @@ test('the visualization is the copied flow page with the diagram written in', ()
     ['B1', 'Limits', ['v0', 'v4', 'v3']],
   ]);
   assert.deepEqual(data.c.slice(0, 2), ['v0', 'v3']);
+
+  /* the Inspection, the external pressure and the scenario of a diagram, as the page reads them */
+  const withScenario = JSON.parse(flowData(scenaried(), layoutOf(scenaried()))) as {
+    v: (string | number)[][];
+    s: [string, string, number, [string, number | null, number | null][]][];
+  };
+  assert.equal(withScenario.v[0][4], 0.65);
+  assert.equal(withScenario.v[0][6], 'full');
+  assert.equal(withScenario.v[4][6], 'middle');
+  assert.deepEqual(withScenario.s, [
+    [
+      's1',
+      'Calm',
+      1,
+      [
+        ['v0', 0.2, 2],
+        ['v4', null, -3],
+      ],
+    ],
+  ]);
 
   /* a diagram whose loops say no cycle shows every cycle of its arrows */
   const found = JSON.parse(flowData(diagram(), layout)) as { o: [string, string, string[]][] };

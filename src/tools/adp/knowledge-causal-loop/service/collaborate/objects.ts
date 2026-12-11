@@ -6,6 +6,7 @@
    order of the variables is the order of their objects, which every participant keeps alike: a new one comes last.
    Nothing here draws. */
 import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import type { Inspection } from '../../document';
 
 /* a variable, a link and a loop as the file holds them, as the causal loop diagram's own tool has them */
 export interface LoopsVariable {
@@ -14,6 +15,8 @@ export interface LoopsVariable {
   x: number;
   y: number;
   link?: string;
+  inspect?: Inspection;
+  pressure?: number;
 }
 export interface LoopsLink {
   from: number;
@@ -30,18 +33,43 @@ export interface LoopsLoop {
   y: number;
   members?: string[];
 }
+/* what a scenario overwrites of one variable, as the diagram's own tool has it */
+export interface LoopsScenarioValue {
+  variable: string;
+  pressure?: number;
+  impact?: number;
+}
+/* a scenario of the diagram, as the diagram's own tool has it */
+export interface LoopsScenario {
+  id?: string;
+  name: string;
+  values?: LoopsScenarioValue[];
+}
 export interface LoopsDocument {
   variables: LoopsVariable[];
   links: LoopsLink[];
   loops: LoopsLoop[];
+  scenarios?: LoopsScenario[];
+  scenario?: string;
 }
 
 /* the objects of a shared causal loop diagram: a variable (v), a link between two variables (l) and a loop (o), whose
-   type is called loop here, as Undo leaves a member called type alone */
+   type is called loop here, as Undo leaves a member called type alone, and a scenario of the diagram (s), of which at
+   most one is said selected */
 export type LoopsObject =
-  | { id: string; t: 'v'; name: string; x: number; y: number; link?: string }
+  | {
+      id: string;
+      t: 'v';
+      name: string;
+      x: number;
+      y: number;
+      link?: string;
+      inspect?: Inspection;
+      pressure?: number;
+    }
   | { id: string; t: 'l'; from: string; to: string; sign: '+' | '-'; delay?: true; flipped?: true }
-  | { id: string; t: 'o'; name: string; loop: 'R' | 'B'; x: number; y: number; members?: string[] };
+  | { id: string; t: 'o'; name: string; loop: 'R' | 'B'; x: number; y: number; members?: string[] }
+  | { id: string; t: 's'; name: string; values?: LoopsScenarioValue[]; selected?: true };
 export type LoopsShared = Shared<LoopsObject>;
 
 /* an id a variable or a loop may have: what an id of the protocol may be, of letters, digits, - and _, short enough
@@ -58,13 +86,29 @@ export const linkId = (from: string, to: string): string => `${from}.${to}`;
 const MOST_TEXT = 100_000;
 /* the most variables a loop runs through */
 const MOST_MEMBERS = 1000;
+const INSPECTIONS = new Set(['neutral', 'full', 'empty', 'middle']);
 const KEYS = {
-  v: new Set(['id', 't', 'name', 'x', 'y', 'link']),
+  v: new Set(['id', 't', 'name', 'x', 'y', 'link', 'inspect', 'pressure']),
   l: new Set(['id', 't', 'from', 'to', 'sign', 'delay', 'flipped']),
   o: new Set(['id', 't', 'name', 'loop', 'x', 'y', 'members']),
+  s: new Set(['id', 't', 'name', 'values', 'selected']),
 } as const;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length <= MOST_TEXT;
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+/* a value from 0 to 1, as a pressure is */
+const isShare = (value: unknown): value is number => isNumber(value) && value >= 0 && value <= 1;
+/* the overwrites of a scenario: each of a variable named by its id, a pressure from 0 to 1 and an impact */
+const isValues = (value: unknown): value is LoopsScenarioValue[] =>
+  Array.isArray(value) &&
+  value.every(one => {
+    if (typeof one !== 'object' || one === null || Array.isArray(one)) return false;
+    const each = one as LoopsScenarioValue;
+    return (
+      typeof each.variable === 'string' &&
+      (each.pressure === undefined || isShare(each.pressure)) &&
+      (each.impact === undefined || isNumber(each.impact))
+    );
+  });
 
 /* an object as one line: its members in one order, so that the same object is the same line */
 export function lineOfLoops(object: LoopsObject): string {
@@ -77,6 +121,8 @@ export function lineOfLoops(object: LoopsObject): string {
         x: object.x,
         y: object.y,
         ...(object.link !== undefined ? { link: object.link } : {}),
+        ...(object.inspect !== undefined ? { inspect: object.inspect } : {}),
+        ...(object.pressure !== undefined ? { pressure: object.pressure } : {}),
       });
     case 'l':
       return JSON.stringify({
@@ -98,6 +144,22 @@ export function lineOfLoops(object: LoopsObject): string {
         y: object.y,
         ...(object.members ? { members: object.members } : {}),
       });
+    case 's':
+      return JSON.stringify({
+        id: object.id,
+        t: 's',
+        name: object.name,
+        ...(object.values?.length
+          ? {
+              values: object.values.map(one => ({
+                variable: one.variable,
+                ...(one.pressure !== undefined ? { pressure: one.pressure } : {}),
+                ...(one.impact !== undefined ? { impact: one.impact } : {}),
+              })),
+            }
+          : {}),
+        ...(object.selected ? { selected: true } : {}),
+      });
   }
 }
 /* the object a line holds, where it is one a causal loop diagram can hold */
@@ -111,7 +173,7 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'v' && t !== 'l' && t !== 'o') return undefined;
+  if (t !== 'v' && t !== 'l' && t !== 'o' && t !== 's') return undefined;
   if (Object.keys(object).some(key => !KEYS[t].has(key))) return undefined;
   if (typeof object.id !== 'string') return undefined;
   if (t === 'l') {
@@ -123,9 +185,20 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
     if (object.flipped !== undefined && object.flipped !== true) return undefined;
     return object as unknown as LoopsObject;
   }
+  if (t === 's') {
+    if (!ID.test(object.id) || !isText(object.name)) return undefined;
+    if (object.values !== undefined && !isValues(object.values)) return undefined;
+    if (object.selected !== undefined && object.selected !== true) return undefined;
+    return object as unknown as LoopsObject;
+  }
   if (!ID.test(object.id) || !isText(object.name) || !isNumber(object.x) || !isNumber(object.y)) return undefined;
-  if (t === 'v')
-    return object.link === undefined || isText(object.link) ? (object as unknown as LoopsObject) : undefined;
+  if (t === 'v') {
+    if (object.link !== undefined && !isText(object.link)) return undefined;
+    if (object.inspect !== undefined && (typeof object.inspect !== 'string' || !INSPECTIONS.has(object.inspect)))
+      return undefined;
+    if (object.pressure !== undefined && !isShare(object.pressure)) return undefined;
+    return object as unknown as LoopsObject;
+  }
   if (object.loop !== 'R' && object.loop !== 'B') return undefined;
   const members = object.members;
   if (
@@ -141,13 +214,32 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
 }
 
 /* The objects that are in the diagram: a link whose variable another took away while it was added is in it no more,
-   at the host and at every guest alike. */
+   at the host and at every guest alike; a scenario's overwrite of a variable that is gone goes with it, and only the
+   first scenario said selected stays selected. */
 export function settledLoops(document: LoopsShared): LoopsShared {
   const variables = new Set(document.objects.filter(object => object.t === 'v').map(object => object.id));
-  const objects = document.objects.filter(
+  const kept = document.objects.filter(
     object => object.t !== 'l' || (variables.has(object.from) && variables.has(object.to)),
   );
-  return objects.length === document.objects.length ? document : { ...document, objects };
+  let changed = kept.length !== document.objects.length;
+  let picked = false;
+  const objects = kept.flatMap((object): LoopsObject[] => {
+    if (object.t !== 's') return [object];
+    const values = object.values?.filter(one => variables.has(one.variable));
+    const selected = !!object.selected && !picked;
+    if (object.selected) picked = true;
+    if ((values?.length ?? 0) !== (object.values?.length ?? 0) || selected !== !!object.selected) changed = true;
+    return [
+      {
+        id: object.id,
+        t: 's',
+        name: object.name,
+        ...(values?.length ? { values } : {}),
+        ...(selected ? { selected: true as const } : {}),
+      },
+    ];
+  });
+  return changed ? { ...document, objects } : document;
 }
 
 export const LOOPS_LINES: Lines<LoopsObject> = {
@@ -159,10 +251,12 @@ export const LOOPS_LINES: Lines<LoopsObject> = {
 /* ---- the document, from the objects and back ---------------------------------------------------------------- */
 
 /* the document of a causal loop diagram, made of its objects: the variables and loops in the order of their objects,
-   and each link naming its variables by their place */
+   each link naming its variables by their place, and the scenarios of which one is said selected */
 export function loopsDocOf(shared: LoopsShared): LoopsDocument {
   const variables = shared.objects.filter(object => object.t === 'v');
+  const scenarios = shared.objects.filter(object => object.t === 's');
   const place = new Map(variables.map((variable, at) => [variable.id, at]));
+  const selected = scenarios.find(object => object.selected);
   return {
     variables: variables.map(variable => ({
       id: variable.id,
@@ -170,6 +264,8 @@ export function loopsDocOf(shared: LoopsShared): LoopsDocument {
       x: variable.x,
       y: variable.y,
       ...(variable.link !== undefined ? { link: variable.link } : {}),
+      ...(variable.inspect !== undefined ? { inspect: variable.inspect } : {}),
+      ...(variable.pressure !== undefined ? { pressure: variable.pressure } : {}),
     })),
     links: shared.objects.flatMap(object =>
       object.t === 'l' && place.has(object.from) && place.has(object.to)
@@ -198,6 +294,16 @@ export function loopsDocOf(shared: LoopsShared): LoopsDocument {
           ]
         : [],
     ),
+    ...(scenarios.length
+      ? {
+          scenarios: scenarios.map(object => ({
+            id: object.id,
+            name: object.name,
+            ...(object.values ? { values: object.values.map(one => ({ ...one })) } : {}),
+          })),
+        }
+      : {}),
+    ...(selected ? { scenario: selected.id } : {}),
   };
 }
 
@@ -207,13 +313,15 @@ export function loopsDocOf(shared: LoopsShared): LoopsDocument {
    link joins already, or one that names a variable that is not there, is left out. */
 export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsShared {
   const taken = new Set<string>();
-  const named = new Set([...doc.variables, ...doc.loops].flatMap(one => (one.id ? [one.id] : [])));
+  const named = new Set(
+    [...doc.variables, ...doc.loops, ...(doc.scenarios ?? [])].flatMap(one => (one.id ? [one.id] : [])),
+  );
   const unclaimed = (before?.objects ?? []).filter(object => object.t !== 'l' && !named.has(object.id)) as Exclude<
     LoopsObject,
     { t: 'l' }
   >[];
   const was = new Set((before?.objects ?? []).map(object => object.id));
-  const idOf = (one: { id?: string; name: string }, t: 'v' | 'o'): string => {
+  const idOf = (one: { id?: string; name: string }, t: 'v' | 'o' | 's'): string => {
     if (one.id && ID.test(one.id) && !taken.has(one.id)) return one.id;
     const same = unclaimed.findIndex(object => object.t === t && object.name === one.name && !taken.has(object.id));
     if (same >= 0) return unclaimed.splice(same, 1)[0].id;
@@ -232,6 +340,8 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
       x: variable.x,
       y: variable.y,
       ...(variable.link !== undefined ? { link: variable.link } : {}),
+      ...(variable.inspect !== undefined ? { inspect: variable.inspect } : {}),
+      ...(variable.pressure !== undefined ? { pressure: variable.pressure } : {}),
     });
     return id;
   });
@@ -264,14 +374,35 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
       ...(members ? { members } : {}),
     });
   }
+  /* the scenarios, of which the one that is selected is said selected; an overwrite of a variable that the document
+     has no more is left out */
+  const held = new Set(ids);
+  for (const scenario of doc.scenarios ?? []) {
+    const id = idOf(scenario, 's');
+    taken.add(id);
+    const values = scenario.values
+      ?.filter(one => typeof one.variable === 'string' && held.has(one.variable))
+      .map(one => ({
+        variable: one.variable,
+        ...(one.pressure !== undefined && one.pressure >= 0 && one.pressure <= 1 ? { pressure: one.pressure } : {}),
+        ...(one.impact !== undefined && Number.isFinite(one.impact) ? { impact: one.impact } : {}),
+      }));
+    objects.push({
+      id,
+      t: 's',
+      name: scenario.name,
+      ...(values?.length ? { values } : {}),
+      ...(scenario.id && scenario.id === doc.scenario ? { selected: true as const } : {}),
+    });
+  }
   return { objects };
 }
 
-/* whether a document has a variable or a loop without an id, or two of one id, which a collaboration gives one before
-   it shares it */
+/* whether a document has a variable, a loop or a scenario without an id, or two of one id, which a collaboration
+   gives one before it shares it */
 export function loopsNeedIds(doc: LoopsDocument): boolean {
   const seen = new Set<string>();
-  return [...doc.variables, ...doc.loops].some(one => {
+  return [...doc.variables, ...doc.loops, ...(doc.scenarios ?? [])].some(one => {
     if (!one.id || !ID.test(one.id) || seen.has(one.id)) return true;
     seen.add(one.id);
     return false;

@@ -1,27 +1,112 @@
-import { CausalLoops, placeAt, WAYS } from './view.tsx';
-import type { CausalLoopDocument } from '../document';
+import { CausalLoops, placeAt, WAYS, CANVAS } from './view.tsx';
+import type { CausalLoopDocument, Inspection } from '../document';
 import {
   addLoop,
+  addScenario,
   addVariable,
   below,
   elementsOf,
+  IMPACTS,
+  impactOf,
+  impactText,
+  INSPECTS,
+  INSPECT_LABELS,
+  originating,
+  pressureOf,
   removeElements,
   removeLoop,
+  removeScenario,
   removeVariable,
+  renameScenario,
+  selectScenario,
+  selectedScenario,
+  setImpact,
+  setInspection,
   setLoopCycle,
+  setPressure,
 } from './operations';
 import { cycleKey, cycleName, cyclesOf, idsOfCycle, loopState } from './loops';
 import {
   choice,
   removes,
+  slid,
+  stepped,
   typed,
   type Choice,
+  type DeepReadonly,
   type PropField,
+  type PropGroup,
+  type PropRow,
+  type PropSheet,
+  type Sheets,
   toolBy,
   type Tool,
 } from '../../../../core/client/common/tool/kit';
 
 type Link = CausalLoopDocument['links'][number];
+
+/* The sheet of the diagram itself, which a click on its empty surface marks: the external pressure of its originating
+   variables — those with outputs and without any inputs — as sliders over the values they start with, and its
+   scenarios. Where a scenario is selected, what those sliders say overwrites the diagram's own values; where None is
+   selected, the diagram's own values are what they are. */
+function canvasOf(doc: DeepReadonly<CausalLoopDocument>, sheets: Sheets<CausalLoopDocument>): PropSheet {
+  const { change, locked } = sheets;
+  const selected = selectedScenario(doc);
+  const scenarios = doc.scenarios ?? [];
+  const pressures: PropRow[] = originating(doc).map(at => [
+    doc.variables[at].name,
+    slid(pressureOf(doc, at), 0, 1, 0.05, pressure => void change(doc => setPressure(doc, at, pressure)), locked),
+  ]);
+  return {
+    icon: 'causalloop',
+    title: sheets.item.name,
+    subtitle: selected ? `Causal loop diagram · scenario ${selected.name}` : 'Causal loop diagram',
+    groups: [
+      [
+        'External pressure',
+        pressures.length ? pressures : [['Originating', 'None — every variable is moved by the diagram']],
+      ],
+      [
+        'Scenarios',
+        [
+          [
+            'Selected',
+            choice(
+              doc.scenario ?? '',
+              [['', 'None'], ...scenarios.map((one): Choice => [one.id ?? '', one.name])],
+              id => void change(doc => selectScenario(doc, id)),
+              locked,
+            ),
+          ],
+          ...(!locked
+            ? ([
+                ['', { action: 'Add scenario', icon: 'plus', run: () => void change(doc => addScenario(doc)) }],
+              ] as PropRow[])
+            : []),
+        ],
+      ],
+      ...scenarios.map((one): PropGroup => [
+        one.name,
+        [
+          ['Name', typed(one.name, name => void change(doc => renameScenario(doc, one.id ?? '', name)), locked)],
+          ['Overwrites', String(one.values?.length ?? 0)],
+          ...(!locked
+            ? ([
+                [
+                  '',
+                  {
+                    action: 'Remove scenario',
+                    icon: 'x',
+                    run: () => void change(doc => removeScenario(doc, one.id ?? '')),
+                  },
+                ],
+              ] as PropRow[])
+            : []),
+        ],
+      ]),
+    ],
+  };
+}
 
 export const view: Tool = toolBy(host =>
   host.documents.editor<CausalLoopDocument>({
@@ -59,6 +144,8 @@ export const view: Tool = toolBy(host =>
       const [what, place] = element.split('.');
       const at = Number(place);
       const { change, locked } = sheets;
+      /* the diagram itself, marked by a click on its empty surface */
+      if (what === CANVAS) return canvasOf(doc, sheets);
       if (what === 'l') {
         const link = doc.links[at];
         const [from, to] = link ? [doc.variables[link.from], doc.variables[link.to]] : [];
@@ -191,6 +278,22 @@ export const view: Tool = toolBy(host =>
         lock: locked,
       });
       const late = doc.links.filter(link => link.from === at);
+      /* the factor the selected scenario multiplies the variable's outgoing influence with; where None is selected
+         there is no scenario to configure one for, and the row is not there */
+      const impact: PropRow[] = selectedScenario(doc)
+        ? [
+            [
+              'Impact',
+              stepped(
+                String(impactOf(doc, at)),
+                IMPACTS.map(String),
+                factor => void change(doc => setImpact(doc, at, Number(factor))),
+                locked,
+                impactText(impactOf(doc, at)),
+              ),
+            ],
+          ]
+        : [];
       return {
         icon: 'causalloop',
         title: variable.name,
@@ -207,6 +310,16 @@ export const view: Tool = toolBy(host =>
                   locked,
                 ),
               ],
+              [
+                'Inspection',
+                choice(
+                  variable.inspect ?? 'neutral',
+                  INSPECTS.map((one): Choice => [one, INSPECT_LABELS[one]]),
+                  inspect => void change(doc => setInspection(doc, at, inspect as Inspection)),
+                  locked,
+                ),
+              ],
+              ...impact,
               ['In', sheets.item.name],
             ],
           ],
