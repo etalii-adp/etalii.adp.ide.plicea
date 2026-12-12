@@ -191,6 +191,13 @@
 .dlg.wide {
   width: min(880px, calc(100vw - 48px));
 }
+/* a dialog the person can resize (the Settings dialog): dragged by its bottom right corner, never smaller than it opened */
+.dlg.sizable {
+  resize: both;
+  overflow: auto;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+}
 /* the button that confirms with more under an arrow beside it: the two read as one */
 .dlg .acts .split {
   border-top-right-radius: 0;

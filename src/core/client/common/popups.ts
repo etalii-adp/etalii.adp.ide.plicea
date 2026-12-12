@@ -166,6 +166,8 @@ export interface DialogExtras {
   more?: readonly { label: string; why?: string; action: (dialogElement: HTMLElement) => void }[];
   disabled?: boolean;
   wide?: boolean;
+  /* can be resized, the size it opens at as the least; the size chosen is kept under this name */
+  sizeKept?: string;
 }
 /* a dialog with a form; accept gets the dialog when it is confirmed. other is a third button, apart from the two,
    that closes the dialog and does something else with what it held */
@@ -206,6 +208,7 @@ export function dialog(
       })),
       disabled: extras.disabled,
       wide: extras.wide,
+      sizeKept: extras.sizeKept,
     }),
   );
   $maybe('input', element)?.focus();

@@ -331,6 +331,6 @@ export function openSettings(page: string = PAGES.appearance): void {
     },
     'Cancel',
     undefined,
-    { wide: true },
+    { wide: true, sizeKept: 'settings-dialog-size' },
   );
 }
