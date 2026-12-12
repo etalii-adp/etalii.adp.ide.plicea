@@ -1,7 +1,7 @@
 /* What a map view looks like: beside the breadcrumbs the search of its features, over it the filter of one of its layers, and under that the map, with the box of its layers at the top
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { LAYER_COLOURS, type MapDocument } from '../document';
 import {
   Leads,
@@ -32,6 +32,8 @@ export interface MapShown extends Shown<MapDocument> {
   remember: (where: MapAt | null) => void;
   edit?: MapEdit;
   base: BaseLayer;
+  /* what is wrong with the base layer the map view chose, which the Problems list */
+  baseWrong?: string;
   chooseBase: (x: number, y: number) => void;
   /* what the map shows of the others while it is shared (spec 102), and its context menu */
   together?: MapTogether;
@@ -53,13 +55,20 @@ export const MapView = ({
   remember,
   edit,
   choose,
+  item,
   base,
+  baseWrong,
   chooseBase,
   together,
   menu,
 }: MapShown): VNode => {
   const [at, take] = useState<MapAt | null>(where);
   const [search, find] = useState('');
+  /* a base layer the map cannot show is listed in the Problems while it shows, and picking it there shows the Properties of the map, where another is chosen */
+  useEffect(() =>
+    host.problems.report(item, baseWrong ? [{ severity: 'warning', message: baseWrong, select: () => pick('') }] : []),
+  );
+  useEffect(() => () => host.problems.report(item, []), [item.id]);
   if (!doc || !layers.length)
     return (
       <Nothing says="This map view has no layers yet. The Toolbox adds one.">

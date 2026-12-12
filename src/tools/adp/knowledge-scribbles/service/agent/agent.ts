@@ -4,7 +4,7 @@
    the tool's own canvas carries out (client/operations.ts), so a drawing the agent makes is one a person could have
    drawn. A stroke is drawn by a pen, not by the agent. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
-import { agentFunction as fn, numberArg, textArg, textsArg } from '../../../../service/agent-kit';
+import { agentFunction as fn, numberArg, textArg, textsArg, withMeta } from '../../../../service/agent-kit';
 import type { DocumentIdentity } from '../../../../../core/disk/identity';
 import {
   DASHES,
@@ -29,6 +29,7 @@ import {
   type Look,
 } from '../../client/operations';
 import { primitiveOf, primitives, spelled } from '../../client/primitives';
+import { meta } from './meta';
 
 interface Doc {
   identity: DocumentIdentity;
@@ -136,16 +137,31 @@ const FILL = {
 const LOOK = {
   colour: COLOUR,
   fill: FILL,
-  size: { type: 'number', description: 'How thick its line is, 0.5 to 64; 2 where none is said.' },
+  size: {
+    type: 'number',
+    minimum: 0.5,
+    maximum: 64,
+    description: 'How thick its line is, 0.5 to 64; 2 where none is said.',
+  },
   dash: { type: 'string', description: 'How its line is drawn.', enum: DASHES },
-  text_size: { type: 'number', description: 'How large its letters are, 4 to 256; 16 where none is said.' },
+  text_size: {
+    type: 'number',
+    minimum: 4,
+    maximum: 256,
+    description: 'How large its letters are, 4 to 256; 16 where none is said.',
+  },
 } as const;
 const LINE_LOOK = {
   route: { type: 'string', description: 'How a line goes from end to end.', enum: ROUTES },
   begin: { type: 'string', description: 'What a line begins with.', enum: LINE_ENDS },
   end: { type: 'string', description: 'What a line ends with; an arrow points at its "to".', enum: LINE_ENDS },
 } as const;
-const OBJECTS = { type: 'array', items: { type: 'string' }, description: 'The ids of the objects.' } as const;
+const OBJECTS = {
+  type: 'array',
+  items: { type: 'string' },
+  minItems: 1,
+  description: 'The ids of the objects.',
+} as const;
 
 /* the drawing after a change, and the document it is part of */
 const changed = (before: Doc, drawing: ScribblesDocument, said: string, label: string) => ({
@@ -328,5 +344,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => writeScribbles(doc.identity, doc.drawing),
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };

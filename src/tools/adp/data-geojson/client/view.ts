@@ -7,6 +7,7 @@ import { GeoData } from './view.tsx';
 import {
   type Item,
   type MenuEntry,
+  type PropGroup,
   type Shown,
   toolBy,
   type Tool,
@@ -18,7 +19,7 @@ import { boxOf } from '../../_lib/geo/geo';
 import { addDrawn, erase } from '../../_lib/geo/draw';
 import { DRAW_WAYS } from '../../_lib/geo/ways';
 import { BASE_SETTINGS } from '../../_lib/geo/bases';
-import { baseFor, basesMenu } from './bases';
+import { baseChoice, baseFor, basesMenu } from './bases';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button
    under the table adds. A collection that has nothing gets it where longitude and latitude are 0. */
@@ -57,7 +58,7 @@ export const view: Tool = toolBy(host =>
           host.shell.menu(
             basesMenu(host, baseFor(host, chose), chose, id => {
               host.shell.look(baseLook(shown.item.id), id ?? null);
-              host.shell.redraw();
+              host.shell.redraw({ view: true, sheet: true });
             }),
             x,
             y,
@@ -93,6 +94,25 @@ export const view: Tool = toolBy(host =>
 /* the settings of maps, which a map view reads too: the base layer, and the tiles of a person's own */
 export const settings = BASE_SETTINGS;
 const baseLook = (id: string): string => `geodata.base.${id}`;
+/* what the Properties say of GeoJSON data beside what they say of every item: the base layer its map shows, chosen in
+   this browser alone, as on the button beside the zoom */
+export const properties = (item: Item, host: ToolHost): PropGroup => [
+  'Map',
+  [
+    [
+      'Base layer',
+      baseChoice(
+        host,
+        (host.shell.looked(baseLook(item.id)) as string | undefined) || undefined,
+        id => {
+          host.shell.look(baseLook(item.id), id ?? null);
+          host.shell.redraw({ view: true, sheet: true });
+        },
+        false,
+      ),
+    ],
+  ],
+];
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'map', 'table'] as const;

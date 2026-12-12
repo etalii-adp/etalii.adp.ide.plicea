@@ -26,6 +26,8 @@ import {
   setInspection,
   setPressure,
 } from '../../client/scenarios';
+import { withMeta } from '../../../../service/agent-kit';
+import { meta } from './meta';
 
 type Doc = CausalLoopDocument;
 
@@ -171,7 +173,10 @@ export function describe(raw: Doc): string {
     const ids = idsOfCycle(doc, cycle);
     return !ids || !marked.has(cycleKey(ids));
   });
-  lines.push('', `Cycles of the arrows that no loop marks (${unmarked.length}):`);
+  lines.push(
+    '',
+    `Cycles of the arrows that no loop marks (${unmarked.length}), which the visualization does not show:`,
+  );
   for (const cycle of unmarked) lines.push(`- ${typeOfCycle(doc, cycle)}: ${cycleName(doc, cycle)}`);
   /* the external pressures: the values the originating variables — those only with arrows out — start with, as they
      are now: where a scenario is selected, its overwrite of them */
@@ -359,6 +364,7 @@ const changing: readonly AgentFunction<Doc>[] = [
       variables: {
         type: 'array',
         items: { type: 'string' },
+        minItems: 2,
         description: 'Its variables in the order the arrows run.',
       },
       type: { type: 'string', enum: ['R', 'B'], description: 'R reinforcing, B balancing.' },
@@ -469,7 +475,7 @@ const changing: readonly AgentFunction<Doc>[] = [
     "Sets the external pressure of a variable: the value it starts with in the visualization, from 0 to 1. It is the value of the variables that originate, those only with arrows out. Where a scenario is selected, it overwrites the diagram's own value in that scenario; where None is selected, the diagram's own value is what it is.",
     {
       variable: VARIABLE,
-      pressure: { type: 'number', description: 'From 0 to 1; it is kept to steps of 0.05.' },
+      pressure: { type: 'number', minimum: 0, maximum: 1, description: 'From 0 to 1; it is kept to steps of 0.05.' },
     },
     ['variable', 'pressure'],
     (before, args) => {
@@ -494,6 +500,8 @@ const changing: readonly AgentFunction<Doc>[] = [
       variable: VARIABLE,
       impact: {
         type: 'number',
+        minimum: -10,
+        maximum: 10,
         description: 'One of -10, -5, -3, -2, 1, 2, 3, 5, 10.',
       },
     },
@@ -617,7 +625,7 @@ const isDocument = (value: unknown): value is Doc =>
 export const agent: AgentForm<Doc> = {
   name: 'causal_loop',
   about:
-    "A causal loop diagram shows what drives what: variables (quantities that go up or down), arrows between them that raise (+) or lower (-) what they lead to, sometimes late (a delay), and the loops the arrows make: reinforcing (R, an even count of - arrows) or balancing (B, an odd count). Read a diagram before you change it. Place new variables so the diagram stays readable: they are about 30 high and 90 to 250 wide, and look best 150 to 250 apart. A variable may say what is better for it (an Inspection: neutral, full, empty or middle), which its visualization colours it by. The variables that originate (only arrows out) carry an external pressure: the value they start with, from 0 to 1. Scenarios overwrite those pressures and the factor a variable's outgoing influence is multiplied with (its impact); the scenario that is selected is what the visualization shows, and where None is selected the diagram's own values are what they are.",
+    "A causal loop diagram shows what drives what: variables (quantities that go up or down), arrows between them that raise (+) or lower (-) what they lead to, sometimes late (a delay), and the loops the arrows make: reinforcing (R, an even count of - arrows) or balancing (B, an odd count). Read a diagram before you change it. Place new variables so the diagram stays readable: they are about 30 high and 90 to 250 wide, and look best 150 to 250 apart. A variable may say what is better for it (an Inspection: neutral, full, empty or middle), which its visualization colours it by. The variables that originate (only arrows out) carry an external pressure: the value they start with, from 0 to 1. Scenarios overwrite those pressures and the factor a variable's outgoing influence is multiplied with (its impact); the scenario that is selected is what the visualization shows, and where None is selected the diagram's own values are what they are. The visualization shows only the loops marked on the diagram that say which cycle they are; a cycle of the arrows that no loop marks is not shown there, so mark a loop on a cycle to show it.",
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { variables: [], links: [], loops: [] };
     if (!isDocument(doc)) throw new Error('A causal loop diagram has variables, links and loops.');
@@ -625,5 +633,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };

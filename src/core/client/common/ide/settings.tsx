@@ -2,6 +2,7 @@
    servers and a TURN server a collaboration connects through. An empty field leaves the default in place, which it
    shows. The dialog itself, with its search, its pages and its levels, is drawn by src/core/client/common/settings/. */
 import type { VNode } from 'preact';
+import { InfoTip } from '../settings/info-tip.tsx';
 
 export interface CollaborationShown {
   relays: string;
@@ -35,7 +36,13 @@ export const CollaborationSettings = (shown: CollaborationShown): VNode => (
     <textarea class="in mono" id="set-stun" rows={2} placeholder={shown.defaults.stun} spellcheck={false}>
       {shown.stun}
     </textarea>
-    <label for="set-turn">TURN server, for networks that allow no direct connection</label>
+    <span class="st-label">
+      <label for="set-turn">TURN server</label>
+      <InfoTip
+        label="TURN server"
+        text="Used on networks that allow no direct connection between the pages of a shared drawing."
+      />
+    </span>
     <input
       class="in mono"
       id="set-turn"

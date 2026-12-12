@@ -49,6 +49,8 @@ export interface Setting {
   readonly key: string;
   readonly page: string;
   readonly label: string;
+  /* what the setting is for, where its name does not say it all: the dialog says it in a tooltip beside the name */
+  readonly about?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
   readonly options?: readonly (readonly [string, string])[];
@@ -69,7 +71,7 @@ export const PAGES = {
   updates: 'Updates',
   agent: 'Agent',
 } as const;
-/* what a page says above its settings, where it says something */
+/* what a page is about, where it says something: the dialog says it in a tooltip beside the page's name */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
     'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
@@ -145,21 +147,26 @@ const AGENT: readonly Setting[] = [
   {
     key: AGENT_WEB_SEARCH,
     page: PAGES.agent,
-    label: 'Web search: the model searches the web, and says where it read what it answers',
+    label: 'Web search',
+    about:
+      'The model searches the web, and lists the pages it cites under its answer. Anthropic runs it, and charges for each search.',
     kind: 'toggle',
     fallback: false,
   },
   {
     key: AGENT_WEB_FETCH,
     page: PAGES.agent,
-    label: 'Web fetch: the model reads a web page whose address is in the conversation',
+    label: 'Web fetch',
+    about: 'The model reads a web page whose address is in the conversation. Anthropic runs it.',
     kind: 'toggle',
     fallback: false,
   },
   {
     key: AGENT_CODE_EXECUTION,
     page: PAGES.agent,
-    label: 'Code execution: the model runs code in a sandbox of Anthropic’s',
+    label: 'Code execution',
+    about:
+      'The model runs code in a sandbox of Anthropic’s, to calculate or to analyse what it was given. Anthropic runs it.',
     kind: 'toggle',
     fallback: false,
   },
@@ -174,7 +181,9 @@ const AGENT: readonly Setting[] = [
   {
     key: AGENT_PROMPT,
     page: PAGES.agent,
-    label: 'System prompt ({person} and {project} are filled in); Plicea’s own where empty',
+    label: 'System prompt',
+    about:
+      'What the agent is told before the conversation. {person} and {project} are filled in with your name and the project’s. Where it is empty, Plicea’s own is used.',
     kind: 'prose',
     placeholder: AGENT_PROMPT_PLICEA,
     fallback: '',
@@ -347,6 +356,7 @@ const toolSettings = (): Setting[] =>
       key: `${TOOL_SETTING_KEY}${kind.name}.${one.key}`,
       page: one.page ?? PAGES.tools,
       label: one.label,
+      ...(one.about ? { about: one.about } : {}),
       kind: one.kind,
       ...(one.options ? { options: one.options } : {}),
       ...(one.placeholder ? { placeholder: one.placeholder } : {}),

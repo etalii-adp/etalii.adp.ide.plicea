@@ -1,0 +1,136 @@
+# Runs one test command many times on GitHub's own runners, to find out how often a test that fails now and then fails,
+# and why: a failure that only shows on the runners of the Build workflow is looked for where it happens. Started by
+# hand (or with `gh workflow run diagnose.yml`) on any branch, so a branch that only adds logging can be run too. Each
+# runner sets itself up as the plicea job of the Build workflow does, then runs the command the number of times asked,
+# a few at once where asked. The summary counts the failures, and the logs of every failed run are kept as an artifact.
+# It is never a required check and runs on no pull request.
+name: Diagnose
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 'The test command, run in the repository (e.g. node test/e2e/run.mjs "toolbox")'
+        required: true
+        type: string
+      runs:
+        description: 'How many times each runner runs it'
+        required: true
+        default: '10'
+        type: string
+      runners:
+        description: 'On how many runners at once (1 to 8)'
+        required: true
+        default: '4'
+        type: string
+      parallel:
+        description: 'How many runs at once on a runner (1 for tests that take fixed ports)'
+        required: true
+        default: '1'
+        type: string
+      load:
+        description: 'Busy loops beside the runs, to make a runner as slow as a busy one (0 for none)'
+        required: true
+        default: '0'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runners: ${{ steps.runners.outputs.list }}
+    steps:
+      - id: runners
+        env:
+          RUNNERS: ${{ inputs.runners }}
+        run: |
+          n=$(( RUNNERS < 1 ? 1 : RUNNERS > 8 ? 8 : RUNNERS ))
+          echo "list=[$(seq -s, 1 "$n")]" >> "$GITHUB_OUTPUT"
+
+  runs:
+    name: runs (runner ${{ matrix.runner }})
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.plan.outputs.runners) }}
+    defaults:
+      run:
+        working-directory: plicea
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plicea
+      # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp, as the Build workflow has them
+      - uses: actions/checkout@v7
+        with:
+          repository: etalii-adp/etalii.adp
+          ref: develop
+          path: etalii.adp
+          sparse-checkout: |
+            definitions/designers
+            specs/102-hosted-scribbles-collaborate
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Check the types and build the pages
+        run: npm run check
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
+      - name: Install the browser the tests drive
+        timeout-minutes: 18
+        run: bash .github/install-browser.sh
+      - name: Run the command again and again
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/plicea/test/watchdog.mjs
+          COMMAND: ${{ inputs.command }}
+          RUNS: ${{ inputs.runs }}
+          PARALLEL: ${{ inputs.parallel }}
+          LOAD: ${{ inputs.load }}
+          RUNNER: ${{ matrix.runner }}
+        run: |
+          out="$RUNNER_TEMP/diagnose"; mkdir -p "$out/logs"
+          for _ in $(seq 1 "$LOAD"); do (while :; do :; done) & done
+          run_one() {
+            start=$(date +%s)
+            bash -c "$COMMAND" > "$out/logs/$1.log" 2>&1
+            echo "$1 $? $(( $(date +%s) - start ))" >> "$out/results"
+          }
+          export -f run_one; export out
+          seq 1 "$RUNS" | xargs -P "$PARALLEL" -I{} bash -c 'run_one {}'
+          jobs -p | xargs -r kill
+          failed=$(awk '$2 != 0' "$out/results" | wc -l)
+          {
+            echo "### Runner $RUNNER: $failed of $RUNS failed"
+            echo
+            echo "\`$COMMAND\`, $PARALLEL at once, $LOAD busy loops; seconds per run: $(sort -n "$out/results" | awk '{printf "%s%s", sep, $3; sep=" "}')"
+            for n in $(awk '$2 != 0 {print $1}' "$out/results" | sort -n); do
+              echo
+              echo "<details><summary>Run $n failed</summary>"
+              echo
+              echo '```'
+              grep -E '✖|not ok|Error|error:|failed|FAIL' "$out/logs/$n.log" | head -30
+              echo '```'
+              echo "</details>"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          for n in $(awk '$2 == 0 {print $1}' "$out/results"); do rm "$out/logs/$n.log"; done
+          cp "$out/results" "$out/logs/results"
+          echo "failed=$failed" >> "$GITHUB_ENV"
+      - name: Keep the logs of the failed runs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnose-runner-${{ matrix.runner }}
+          path: ${{ runner.temp }}/diagnose/logs
+          if-no-files-found: ignore
+      - name: Say whether a run failed
+        run: test "${failed:-1}" = 0 || { echo "::error::$failed of ${{ inputs.runs }} runs failed"; exit 1; }

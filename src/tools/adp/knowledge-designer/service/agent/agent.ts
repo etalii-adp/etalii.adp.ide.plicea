@@ -4,7 +4,7 @@
    page carries out (client/operations.ts), so what the agent does is what a person could do. A property, an option and
    a row are named by their id or their name (a row by its title). Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
-import { agentFunction as fn, copyOf, namedIn, textArg, textsArg } from '../../../../service/agent-kit';
+import { agentFunction as fn, copyOf, namedIn, textArg, textsArg, withMeta } from '../../../../service/agent-kit';
 import { COLOURS, TYPES, type KnowledgeTableDocument, type TableProperty, type TableRow } from '../../document';
 import { readTable, writeTable, type TableIdentity } from '../../disk/disk';
 import {
@@ -32,6 +32,7 @@ import {
   type Outcome,
 } from '../../client/operations';
 import { saidOf, titleIn, titleOf, UNNAMED, valueOf } from '../../client/query';
+import { meta } from './meta';
 
 interface Doc {
   identity: TableIdentity;
@@ -181,6 +182,7 @@ const PROPERTY = { type: 'string', description: 'A property: its name, or its id
 const ROWS = {
   type: 'array',
   items: { type: 'string' },
+  minItems: 1,
   description: 'The rows: their titles, or their ids.',
 } as const;
 const VALUE = {
@@ -416,5 +418,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => writeTable(doc.identity, doc.table),
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };

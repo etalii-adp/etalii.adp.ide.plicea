@@ -1,7 +1,7 @@
 /* What the agent statements of the tools (src/tools/service/agent.ts) share: a function made of its parts, the
    arguments it was given read as what they are, and a thing of a document found by its id or its name. A mistake is
    thrown as an Error, whose words the agent is answered with. */
-import type { AgentFunction, AgentParameter } from './agent';
+import type { AgentFunction, AgentFunctionMeta, AgentParameter } from './agent';
 
 /** A function of a tool's agent statement, from its name, what it does, its parameters and what it runs. */
 export const agentFunction = <D>(
@@ -11,6 +11,23 @@ export const agentFunction = <D>(
   required: readonly string[],
   run: AgentFunction<D>['run'],
 ): AgentFunction<D> => ({ name, description, parameters: { type: 'object', properties, required }, run });
+
+/** The functions of a tool's agent statement, each with what it tells the agent beside its name, description and
+    parameters, by its name. A function that has none, or a name no function has, is refused while the module loads,
+    so that a function added to a tool cannot reach the agent without it. */
+export function withMeta<D>(
+  functions: readonly AgentFunction<D>[],
+  metas: Readonly<Record<string, AgentFunctionMeta>>,
+): readonly AgentFunction<D>[] {
+  const names = new Set(functions.map(one => one.name));
+  const stray = Object.keys(metas).filter(name => !names.has(name));
+  const missing = [...names].filter(name => !Object.hasOwn(metas, name));
+  if (stray.length || missing.length)
+    throw new Error(
+      `The agent functions and what they tell the agent differ: ${[...missing.map(name => `${name} tells nothing`), ...stray.map(name => `there is no ${name}`)].join(', ')}.`,
+    );
+  return functions.map(one => ({ ...one, meta: metas[one.name] }));
+}
 
 type Args = Readonly<Record<string, unknown>>;
 /** A text that is not empty, or, where optional, empty where it was not given. */
