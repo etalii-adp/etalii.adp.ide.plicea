@@ -4,9 +4,10 @@
    longitude and latitude in degrees, as GeoJSON has it. Features are added and reshaped as the designer's own drawing
    does (_lib/geo/draw.ts). Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
-import { agentFunction as fn, copyOf, textArg, textsArg } from '../../../../service/agent-kit';
+import { agentFunction as fn, copyOf, textArg, textsArg, withMeta } from '../../../../service/agent-kit';
 import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../../document';
 import { addDrawn, AREA, drawn, erase, LINE, POINT, reshape, rounded, type DrawWay } from '../../../_lib/geo/draw';
+import { meta } from './meta';
 
 type Doc = GeoDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -83,10 +84,16 @@ function valueOf(text: string, as: string): GeoValue {
 const PLACES = {
   type: 'array',
   items: { type: 'number' },
+  minItems: 2,
   description:
     'Its places, as longitude, latitude, longitude, latitude and so on: one place for a point, two or more for a line, three or more for an area (not closed: it is closed for you).',
 } as const;
-const FEATURES = { type: 'array', items: { type: 'string' }, description: 'The ids of the features.' } as const;
+const FEATURES = {
+  type: 'array',
+  items: { type: 'string' },
+  minItems: 1,
+  description: 'The ids of the features.',
+} as const;
 
 export const functions: readonly AgentFunction<Doc>[] = [
   fn(
@@ -187,5 +194,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };

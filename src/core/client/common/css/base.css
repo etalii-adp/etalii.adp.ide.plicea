@@ -152,6 +152,15 @@ a {
   font: inherit;
   min-width: 0;
 }
+/* the list of a simple dropdown: Chromium draws it in a popup of its own (on Windows always), coloured from the
+   select's background and text. A select that is transparent where it sits, as in the property grid, gave a list with
+   the theme's light text on the popup's white backdrop. Each option carries the theme's popup colours itself, so the
+   list of every dropdown follows the theme whatever the select itself is coloured. */
+select option,
+select optgroup {
+  background-color: var(--pop);
+  color: var(--fg);
+}
 textarea.in {
   height: auto;
   padding: 6px 8px;

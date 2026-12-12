@@ -825,6 +825,32 @@ await test('agent: a question names where it is asked, down to a part of a tool,
       'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.prompt',
     `a model through its API shows: ${await shown()}`,
   );
+  /* what the page and a setting are about is no text that always shows: it is the tooltip of an info icon, shown while
+     the pointer rests on the icon or the icon has the focus, and Escape hides it without closing the dialog */
+  assert(
+    !(await page.locator('#settings .set-about, #settings .st-where').count()),
+    'the Settings dialog shows what a page is about as text',
+  );
+  const pageTip = page.locator('#settings .st-crumb .st-info');
+  const tip = page.locator('#settings [role="tooltip"]:not([hidden])');
+  assert(!(await tip.count()), 'a tooltip of the Settings shows before it is asked for');
+  await pageTip.hover();
+  assert(
+    (await tip.innerText()).startsWith('The agent the Agent tool window talks with'),
+    `resting on the info icon of the Agent page shows: ${await tip.allInnerTexts()}`,
+  );
+  await page.mouse.move(0, 0);
+  await tip.waitFor({ state: 'detached' });
+  assert(!(await tip.count()), 'the tooltip of the Agent page stays after the pointer left it');
+  const promptTip = page.locator('.st-row[data-key="agent.prompt"] .st-info');
+  await promptTip.focus();
+  assert(
+    (await tip.innerText()).includes('{person} and {project} are filled in'),
+    `the focus on the info icon of the system prompt shows: ${await tip.allInnerTexts()}`,
+  );
+  await page.keyboard.press('Escape');
+  assert(!(await tip.count()), 'Escape does not hide the tooltip of the system prompt');
+  assert(await page.locator('#settings').isVisible(), 'Escape over a tooltip closed the Settings dialog');
   await page.locator('.dlg button', { hasText: 'Cancel' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
 });

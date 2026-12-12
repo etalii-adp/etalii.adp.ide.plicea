@@ -134,6 +134,7 @@ function rowsOf(
         key: setting.key,
         page: setting.page,
         label: setting.label,
+        ...(setting.about ? { about: setting.about } : {}),
         kind: setting.kind,
         ...(setting.options ? { options: setting.options } : {}),
         ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
