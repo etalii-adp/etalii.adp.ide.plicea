@@ -7,6 +7,10 @@ import type { CausalLoopDocument, CausalVariable, Inspection } from '../../docum
 import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../client/loops';
 import {
   addScenario,
+  changeInScenario,
+  deltasOf,
+  deltaText,
+  effectiveOf,
   IMPACTS,
   newLoopsId,
   impactText,
@@ -137,8 +141,9 @@ function freePlace(doc: Doc, name: string): { x: number; y: number } {
   return { x: Math.round(middle.x), y: Math.max(...boxes.map(box => box.y + box.h)) + 80 };
 }
 
-/* the diagram in words */
-export function describe(doc: Doc): string {
+/* the diagram in words: as the selected scenario has it, and what each scenario changes of it */
+export function describe(raw: Doc): string {
+  const doc = effectiveOf(raw);
   const name = (at: number): string => `"${doc.variables[at]?.name ?? '?'}"`;
   const lines: string[] = [];
   lines.push(`Variables (${doc.variables.length}), each at its top left corner:`);
@@ -177,27 +182,17 @@ export function describe(doc: Doc): string {
   );
   if (origins.length) for (const at of origins) lines.push(`- "${doc.variables[at].name}": ${pressureOf(doc, at)}`);
   else lines.push('- none: every variable is moved by the diagram');
-  /* the scenarios, and the one that is selected: what the visualization shows, and what its overwrites overwrite */
-  const scenarios = doc.scenarios ?? [];
-  const selected = selectedScenario(doc);
+  /* the scenarios, and the one that is selected: what the diagram above is, and what a change changes */
+  const scenarios = raw.scenarios ?? [];
+  const selected = selectedScenario(raw);
   lines.push(
     '',
-    `Scenarios (${scenarios.length}); ${selected ? `"${selected.name}" is selected` : "None is selected, where the diagram's own values are what they are"}:`,
+    `Scenarios (${scenarios.length}); ${selected ? `"${selected.name}" is selected: the diagram above is as it has it, and a change is kept as one of it` : 'None is selected: the diagram above is the diagram itself, and a change changes it'}:`,
   );
   for (const scenario of scenarios) {
-    const overwrites = (scenario.values ?? [])
-      .map(one => {
-        const at = doc.variables.findIndex(variable => variable.id === one.variable);
-        const who = at >= 0 ? `"${doc.variables[at].name}"` : `"${one.variable}" (gone)`;
-        const bits = [
-          one.pressure !== undefined ? `at ${one.pressure}` : '',
-          one.impact !== undefined ? `impact ${impactText(one.impact)}` : '',
-        ].filter(Boolean);
-        return bits.length ? `${who} ${bits.join(', ')}` : '';
-      })
-      .filter(Boolean);
+    const deltas = deltasOf(raw, scenario).map(delta => `"${delta.of}" ${deltaText(delta)}`);
     lines.push(
-      `- "${scenario.name}"${scenario.id ? ` (id ${scenario.id})` : ''}${scenario === selected ? ' (selected)' : ''}${overwrites.length ? `: ${overwrites.join('; ')}` : ': overwrites nothing'}`,
+      `- "${scenario.name}"${scenario.id ? ` (id ${scenario.id})` : ''}${scenario === selected ? ' (selected)' : ''}${deltas.length ? `: ${deltas.join('; ')}` : ': changes nothing'}`,
     );
   }
   const findings = findingsOf(doc);
@@ -214,9 +209,29 @@ const fn = (
   run: AgentFunction<Doc>['run'],
 ): AgentFunction<Doc> => ({ name, description, parameters: { type: 'object', properties, required }, run });
 
+/* A function that changes the diagram changes it as the selected scenario has it, and what it changed is kept as a
+   change of that scenario, as the Properties do; where None is selected it changes the diagram itself. */
+const inScenario = (one: AgentFunction<Doc>): AgentFunction<Doc> => ({
+  ...one,
+  run: (before, args) => {
+    const doc = copyOf(before);
+    let told: ReturnType<AgentFunction<Doc>['run']> | undefined;
+    changeInScenario(doc, shown => {
+      told = one.run(shown, args);
+      const changed = told.document;
+      if (!changed) return;
+      shown.variables = changed.variables;
+      shown.links = changed.links;
+      shown.loops = changed.loops;
+    });
+    return { ...told!, document: doc };
+  },
+});
+
 const VARIABLE = { type: 'string', description: 'The name of a variable, or its id where two have one name.' } as const;
 
-export const functions: readonly AgentFunction<Doc>[] = [
+/* the functions that change the diagram */
+const changing: readonly AgentFunction<Doc>[] = [
   fn(
     'add_variable',
     'Adds a variable. Without x and y it is put where nothing is yet, near the others.',
@@ -500,6 +515,10 @@ export const functions: readonly AgentFunction<Doc>[] = [
       };
     },
   ),
+];
+
+export const functions: readonly AgentFunction<Doc>[] = [
+  ...changing.map(inScenario),
   fn(
     'add_scenario',
     'Adds a scenario of the diagram: overwrites of the values its variables hold of themselves, which the pressures and impacts of its variables overwrite. A name a scenario already has gets a number behind it. Select it to change what it overwrites.',

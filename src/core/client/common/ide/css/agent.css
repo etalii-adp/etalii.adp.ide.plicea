@@ -266,6 +266,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ag-on .ag-up {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.ag-on .ag-last {
+  flex: 0 0 auto;
+  max-width: 75%;
+  color: var(--fg);
+}
 .ag-on .i {
   width: 12px;
   height: 12px;

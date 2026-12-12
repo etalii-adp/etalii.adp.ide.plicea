@@ -150,6 +150,22 @@
 .pr .pswatch .sw:disabled {
   opacity: 0.5;
 }
+/* a row whose value can be taken back: the value, and the button that takes it back at its end */
+.pr .pback {
+  gap: 4px;
+  padding-right: 4px;
+}
+.pr .pback > span:first-child {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.pr .pback > .ib {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
 /* a number with a slider and the number it holds, and a value with a button on each side of it */
 .pr .pslider {
   gap: 8px;

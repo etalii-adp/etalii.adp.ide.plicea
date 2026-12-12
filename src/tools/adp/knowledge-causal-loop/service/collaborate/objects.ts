@@ -39,8 +39,45 @@ export interface LoopsScenarioValue {
   pressure?: number;
   impact?: number;
 }
+/* a variable, an arrow (by the ids of its variables) and a loop a scenario adds, takes away or says otherwise, as
+   the diagram's own tool has them */
+export interface LoopsScenarioVariable {
+  id: string;
+  added?: true;
+  removed?: true;
+  name?: string;
+  x?: number;
+  y?: number;
+  link?: string;
+  inspect?: Inspection;
+}
+export interface LoopsScenarioLink {
+  from: string;
+  to: string;
+  added?: true;
+  removed?: true;
+  sign?: '+' | '-';
+  delay?: boolean;
+  flipped?: boolean;
+}
+export interface LoopsScenarioLoop {
+  id: string;
+  added?: true;
+  removed?: true;
+  name?: string;
+  type?: 'R' | 'B';
+  x?: number;
+  y?: number;
+  members?: string[];
+}
+/* what a scenario changes of the diagram, beside its values */
+interface LoopsScenarioChanges {
+  variables?: LoopsScenarioVariable[];
+  links?: LoopsScenarioLink[];
+  loops?: LoopsScenarioLoop[];
+}
 /* a scenario of the diagram, as the diagram's own tool has it */
-export interface LoopsScenario {
+export interface LoopsScenario extends LoopsScenarioChanges {
   id?: string;
   name: string;
   values?: LoopsScenarioValue[];
@@ -69,7 +106,7 @@ export type LoopsObject =
     }
   | { id: string; t: 'l'; from: string; to: string; sign: '+' | '-'; delay?: true; flipped?: true }
   | { id: string; t: 'o'; name: string; loop: 'R' | 'B'; x: number; y: number; members?: string[] }
-  | { id: string; t: 's'; name: string; values?: LoopsScenarioValue[]; selected?: true };
+  | ({ id: string; t: 's'; name: string; values?: LoopsScenarioValue[]; selected?: true } & LoopsScenarioChanges);
 export type LoopsShared = Shared<LoopsObject>;
 
 /* an id a variable or a loop may have: what an id of the protocol may be, of letters, digits, - and _, short enough
@@ -91,7 +128,7 @@ const KEYS = {
   v: new Set(['id', 't', 'name', 'x', 'y', 'link', 'inspect', 'pressure']),
   l: new Set(['id', 't', 'from', 'to', 'sign', 'delay', 'flipped']),
   o: new Set(['id', 't', 'name', 'loop', 'x', 'y', 'members']),
-  s: new Set(['id', 't', 'name', 'values', 'selected']),
+  s: new Set(['id', 't', 'name', 'values', 'variables', 'links', 'loops', 'selected']),
 } as const;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length <= MOST_TEXT;
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -109,6 +146,122 @@ const isValues = (value: unknown): value is LoopsScenarioValue[] =>
       (each.impact === undefined || isNumber(each.impact))
     );
   });
+
+/* a list of objects, each of only the members it may have, each of what it may be */
+const isListOf = (
+  value: unknown,
+  keys: ReadonlySet<string>,
+  fits: (one: Record<string, unknown>) => boolean,
+): boolean =>
+  Array.isArray(value) &&
+  value.length <= MOST_MEMBERS &&
+  value.every(
+    one =>
+      typeof one === 'object' &&
+      one !== null &&
+      !Array.isArray(one) &&
+      Object.keys(one).every(key => keys.has(key)) &&
+      fits(one as Record<string, unknown>),
+  );
+const isTrue = (value: unknown): boolean => value === undefined || value === true;
+const isMaybe = (value: unknown, is: (value: unknown) => boolean): boolean => value === undefined || is(value);
+const isMembers = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  value.length <= MOST_MEMBERS &&
+  value.every(member => typeof member === 'string' && ID.test(member));
+/* what a scenario changes of the variables, the arrows and the loops of the diagram */
+const isScenarioVariables = (value: unknown): value is LoopsScenarioVariable[] =>
+  isListOf(
+    value,
+    new Set(['id', 'added', 'removed', 'name', 'x', 'y', 'link', 'inspect']),
+    one =>
+      typeof one.id === 'string' &&
+      ID.test(one.id) &&
+      isTrue(one.added) &&
+      isTrue(one.removed) &&
+      isMaybe(one.name, isText) &&
+      isMaybe(one.x, isNumber) &&
+      isMaybe(one.y, isNumber) &&
+      isMaybe(one.link, isText) &&
+      isMaybe(one.inspect, inspect => typeof inspect === 'string' && INSPECTIONS.has(inspect)),
+  );
+const isScenarioLinks = (value: unknown): value is LoopsScenarioLink[] =>
+  isListOf(
+    value,
+    new Set(['from', 'to', 'added', 'removed', 'sign', 'delay', 'flipped']),
+    one =>
+      typeof one.from === 'string' &&
+      ID.test(one.from) &&
+      typeof one.to === 'string' &&
+      ID.test(one.to) &&
+      isTrue(one.added) &&
+      isTrue(one.removed) &&
+      isMaybe(one.sign, sign => sign === '+' || sign === '-') &&
+      isMaybe(one.delay, delay => typeof delay === 'boolean') &&
+      isMaybe(one.flipped, flipped => typeof flipped === 'boolean'),
+  );
+const isScenarioLoops = (value: unknown): value is LoopsScenarioLoop[] =>
+  isListOf(
+    value,
+    new Set(['id', 'added', 'removed', 'name', 'type', 'x', 'y', 'members']),
+    one =>
+      typeof one.id === 'string' &&
+      ID.test(one.id) &&
+      isTrue(one.added) &&
+      isTrue(one.removed) &&
+      isMaybe(one.name, isText) &&
+      isMaybe(one.type, type => type === 'R' || type === 'B') &&
+      isMaybe(one.x, isNumber) &&
+      isMaybe(one.y, isNumber) &&
+      isMaybe(one.members, isMembers),
+  );
+/* what a scenario changes, each of its members in one order, so that the same change is the same line */
+const changesOf = (scenario: LoopsScenarioChanges): LoopsScenarioChanges => ({
+  ...(scenario.variables?.length
+    ? {
+        variables: scenario.variables.map(one => ({
+          id: one.id,
+          ...(one.added ? { added: true as const } : {}),
+          ...(one.removed ? { removed: true as const } : {}),
+          ...(one.name !== undefined ? { name: one.name } : {}),
+          ...(one.x !== undefined ? { x: one.x } : {}),
+          ...(one.y !== undefined ? { y: one.y } : {}),
+          ...(one.link !== undefined ? { link: one.link } : {}),
+          ...(one.inspect !== undefined ? { inspect: one.inspect } : {}),
+        })),
+      }
+    : {}),
+  ...(scenario.links?.length
+    ? {
+        links: scenario.links.map(one => ({
+          from: one.from,
+          to: one.to,
+          ...(one.added ? { added: true as const } : {}),
+          ...(one.removed ? { removed: true as const } : {}),
+          ...(one.sign !== undefined ? { sign: one.sign } : {}),
+          ...(one.delay !== undefined ? { delay: one.delay } : {}),
+          ...(one.flipped !== undefined ? { flipped: one.flipped } : {}),
+        })),
+      }
+    : {}),
+  ...(scenario.loops?.length
+    ? {
+        loops: scenario.loops.map(one => ({
+          id: one.id,
+          ...(one.added ? { added: true as const } : {}),
+          ...(one.removed ? { removed: true as const } : {}),
+          ...(one.name !== undefined ? { name: one.name } : {}),
+          ...(one.type !== undefined ? { type: one.type } : {}),
+          ...(one.x !== undefined ? { x: one.x } : {}),
+          ...(one.y !== undefined ? { y: one.y } : {}),
+          ...(one.members ? { members: [...one.members] } : {}),
+        })),
+      }
+    : {}),
+});
+/* the ids of the variables a scenario adds */
+const addedBy = (scenario: LoopsScenarioChanges): string[] =>
+  (scenario.variables ?? []).flatMap(one => (one.added ? [one.id] : []));
 
 /* an object as one line: its members in one order, so that the same object is the same line */
 export function lineOfLoops(object: LoopsObject): string {
@@ -158,6 +311,7 @@ export function lineOfLoops(object: LoopsObject): string {
               })),
             }
           : {}),
+        ...changesOf(object),
         ...(object.selected ? { selected: true } : {}),
       });
   }
@@ -188,6 +342,9 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
   if (t === 's') {
     if (!ID.test(object.id) || !isText(object.name)) return undefined;
     if (object.values !== undefined && !isValues(object.values)) return undefined;
+    if (object.variables !== undefined && !isScenarioVariables(object.variables)) return undefined;
+    if (object.links !== undefined && !isScenarioLinks(object.links)) return undefined;
+    if (object.loops !== undefined && !isScenarioLoops(object.loops)) return undefined;
     if (object.selected !== undefined && object.selected !== true) return undefined;
     return object as unknown as LoopsObject;
   }
@@ -225,7 +382,8 @@ export function settledLoops(document: LoopsShared): LoopsShared {
   let picked = false;
   const objects = kept.flatMap((object): LoopsObject[] => {
     if (object.t !== 's') return [object];
-    const values = object.values?.filter(one => variables.has(one.variable));
+    const added = new Set(addedBy(object));
+    const values = object.values?.filter(one => variables.has(one.variable) || added.has(one.variable));
     const selected = !!object.selected && !picked;
     if (object.selected) picked = true;
     if ((values?.length ?? 0) !== (object.values?.length ?? 0) || selected !== !!object.selected) changed = true;
@@ -235,6 +393,7 @@ export function settledLoops(document: LoopsShared): LoopsShared {
         t: 's',
         name: object.name,
         ...(values?.length ? { values } : {}),
+        ...changesOf(object),
         ...(selected ? { selected: true as const } : {}),
       },
     ];
@@ -300,6 +459,7 @@ export function loopsDocOf(shared: LoopsShared): LoopsDocument {
             id: object.id,
             name: object.name,
             ...(object.values ? { values: object.values.map(one => ({ ...one })) } : {}),
+            ...changesOf(object),
           })),
         }
       : {}),
@@ -380,8 +540,9 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
   for (const scenario of doc.scenarios ?? []) {
     const id = idOf(scenario, 's');
     taken.add(id);
+    const added = new Set(addedBy(scenario));
     const values = scenario.values
-      ?.filter(one => typeof one.variable === 'string' && held.has(one.variable))
+      ?.filter(one => typeof one.variable === 'string' && (held.has(one.variable) || added.has(one.variable)))
       .map(one => ({
         variable: one.variable,
         ...(one.pressure !== undefined && one.pressure >= 0 && one.pressure <= 1 ? { pressure: one.pressure } : {}),
@@ -392,6 +553,11 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
       t: 's',
       name: scenario.name,
       ...(values?.length ? { values } : {}),
+      ...changesOf({
+        variables: isScenarioVariables(scenario.variables) ? scenario.variables : undefined,
+        links: isScenarioLinks(scenario.links) ? scenario.links : undefined,
+        loops: isScenarioLoops(scenario.loops) ? scenario.loops : undefined,
+      }),
       ...(scenario.id && scenario.id === doc.scenario ? { selected: true as const } : {}),
     });
   }

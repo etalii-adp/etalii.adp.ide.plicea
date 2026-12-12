@@ -21,6 +21,7 @@ import {
 import { inspected } from './open';
 import { portal } from './portal';
 import { Properties } from './properties.tsx';
+import { problemsNow } from './reported';
 import { state } from './state';
 import { toolHost } from './tool-host';
 import { act, project, refused } from './storage';
@@ -87,7 +88,7 @@ function nodeProps(item: Item): PropSheet {
   const level = linkOf(item);
   const box = !!item.children;
   const lockedBy = lockedWhy(item);
-  const mine = project.status.problems.filter(problem => problem.item === item);
+  const mine = problemsNow().filter(problem => problem.item === item);
   const general: PropGroup = [
     'General',
     [

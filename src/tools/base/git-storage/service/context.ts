@@ -30,6 +30,7 @@ import { remotesOf } from '../../../../core/git/program/remotes';
 import type { CommitRead, FileRead, Taking } from '../../../../core/git/program/update';
 import {
   conflictedIn,
+  inTurn,
   type Account,
   type Call,
   type DiskProject,
@@ -388,7 +389,10 @@ export function gitContext(workspace: Workspace) {
       await workspace.opened.tellStatus(opened, call);
     }
   };
-  workspace.opened.gitChanged = opened => void tell(opened).catch(ignored('git/stores/context'));
+  /* What git says changed is told in the project's turn, after the command that is being carried out: git sees a
+     command's files in the middle of it, as a folder renamed before the .adp that names it is written, and the
+     levels read for them then would tell the windows of a hierarchy that never was. */
+  workspace.opened.gitChanged = opened => void inTurn(opened, () => tell(opened)).catch(ignored('git/stores/context'));
 
   const project = (request: { projectId: string }, call: Call): Promise<Opened> =>
     workspace.opened.of(call, request.projectId);

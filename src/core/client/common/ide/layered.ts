@@ -142,11 +142,6 @@ const AGENT: readonly Setting[] = [
     fallback: '',
   },
 ];
-/* the words for the connection a setting is used with, where it is used with one */
-export const AGENT_WHEN: Record<'api' | 'acp', string> = {
-  api: 'a model through its API',
-  acp: 'a coding agent through ACP',
-};
 
 const FIXED: readonly Setting[] = [
   {
