@@ -8,7 +8,7 @@
 import { inApp } from './app';
 import { h, type ComponentChild } from 'preact';
 import { useState } from 'preact/hooks';
-import { personal } from '../../../storage';
+import { looks, personal } from '../../../storage';
 import { visitsClone } from '../../../storage/connect';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
@@ -286,6 +286,9 @@ async function keep(staged: ReadonlyMap<string, Staged>): Promise<void> {
   );
 }
 
+/* the name this browser keeps the size of the Settings dialog under */
+const SIZE_KEPT = 'settings-dialog-size';
+
 /* opens the Settings dialog, at a page where one is named */
 export function openSettings(page: string = PAGES.appearance): void {
   const now = personal.get().collaborate;
@@ -331,6 +334,17 @@ export function openSettings(page: string = PAGES.appearance): void {
     },
     'Cancel',
     undefined,
-    { wide: true, sizeKept: 'settings-dialog-size' },
+    {
+      wide: true,
+      sizeKept: {
+        get: () => {
+          const kept = looks.get(SIZE_KEPT) as { width?: unknown; height?: unknown } | null;
+          return kept && typeof kept.width === 'number' && typeof kept.height === 'number'
+            ? { width: kept.width, height: kept.height }
+            : null;
+        },
+        set: size => looks.set(SIZE_KEPT, size),
+      },
+    },
   );
 }

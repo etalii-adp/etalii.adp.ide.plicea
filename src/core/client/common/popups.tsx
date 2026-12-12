@@ -1,7 +1,6 @@
 /* What menus, toasts and dialogs look like, and what a click in one of them does. */
 import type { ComponentChild, VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { looks } from '../../storage/local';
 import { hit } from './dom';
 import { ico } from './icons.tsx';
 import { menuIcon } from './menu-icons';
@@ -138,6 +137,11 @@ export const Notice = ({
 );
 
 /* a dialog with a form around its body */
+/* where a resizable dialog keeps the size its person chose */
+export interface KeptSize {
+  get(): { width: number; height: number } | null;
+  set(size: { width: number; height: number }): void;
+}
 export const Dialog = ({
   title,
   body,
@@ -167,7 +171,7 @@ export const Dialog = ({
   /* a dialog with two parts beside each other */
   wide?: boolean;
   /* the dialog can be resized, from its size as it opens as the least, and the size chosen is kept in this browser under this name */
-  sizeKept?: string;
+  sizeKept?: KeptSize;
 }): VNode => {
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -180,14 +184,17 @@ export const Dialog = ({
     element.style.minHeight = `${least.height}px`;
     element.style.height = `${least.height}px`;
     element.classList.add('sized');
-    const kept = looks.get(sizeKept) as { width?: unknown; height?: unknown } | null;
-    if (kept && typeof kept.width === 'number' && typeof kept.height === 'number') {
+    const kept = sizeKept.get();
+    if (kept) {
       element.style.width = `${Math.max(kept.width, least.width)}px`;
       element.style.height = `${Math.max(kept.height, least.height)}px`;
     }
     const watch = new ResizeObserver(() => {
+      /* a dialog taken out of the page is not resized */
+      if (!element.isConnected) return;
       const now = element.getBoundingClientRect();
-      looks.set(sizeKept, { width: Math.round(now.width), height: Math.round(now.height) });
+      if (!now.width || !now.height) return;
+      sizeKept.set({ width: Math.round(now.width), height: Math.round(now.height) });
     });
     /* the opening size is not a choice: observe once the first layout is done */
     const start = setTimeout(() => watch.observe(element), 0);
