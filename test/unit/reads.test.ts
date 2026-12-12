@@ -53,8 +53,9 @@ test('every file of the examples that such a tool reads is read by it, and is la
       assert.equal(laidOut(document), text, `${file} is not laid out as its tool writes it`);
     }
   }
-  /* the ten documents the specification counts, the mind map of the Atlas Platform and the two causal loop diagrams */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 13);
+  /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams and
+     the two dependency graphs */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 15);
 });
 
 test('what a new document of such a kind starts with is read by its tool', () => {
@@ -93,6 +94,29 @@ test('a mind map is a central topic with a text, and branches that are nodes', (
         doc => (doc.root.children[1].children = [{ text: 'Deep' }, { note: 'no text' }]),
         'root.children[1].children[1].text is missing',
       ],
+    ],
+  );
+});
+
+test('a dependency graph is nodes placed on rows and the dependencies between them, by their ids', () => {
+  refusals(
+    'depgraph',
+    {
+      elements: [
+        { id: 'a', label: 'A', x: 0, row: 0, state: 'done', owner: 'Ana', link: 'an id' },
+        { id: 'b', label: 'B', x: 240.5, row: -1 },
+      ],
+      relations: [{ id: 'r', from: 'a', to: 'b', label: 'needs' }],
+    },
+    [
+      [doc => delete doc.elements, 'elements is missing'],
+      [doc => delete doc.relations, 'relations is missing'],
+      [doc => delete doc.elements[0].id, 'elements[0].id is missing'],
+      [doc => (doc.elements[1].label = 2), 'elements[1].label is not a text'],
+      [doc => (doc.elements[1].row = 0.5), 'elements[1].row is not a whole number'],
+      [doc => (doc.elements[0].state = 'late'), 'elements[0].state is not "done" or "doing" or "blocked" or "todo"'],
+      [doc => delete doc.relations[0].to, 'relations[0].to is missing'],
+      [doc => (doc.relations[0].label = {}), 'relations[0].label is not a text'],
     ],
   );
 });

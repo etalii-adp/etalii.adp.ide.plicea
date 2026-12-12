@@ -1,101 +1,139 @@
 {
-  "nodes": [
+  "elements": [
     {
-      "name": "Meter readings in Bronze",
+      "id": "meter-readings-in-bronze",
+      "label": "Meter readings in Bronze",
+      "x": 720,
+      "row": 0,
+      "link": "0bi8o9am0axw43r5kmxiutm9x",
       "state": "done",
-      "owner": "Jonas Weber",
-      "link": "0bi8o9am0axw43r5kmxiutm9x"
+      "owner": "Jonas Weber"
     },
     {
-      "name": "Release pipelines",
+      "id": "release-pipelines",
+      "label": "Release pipelines",
+      "x": 720,
+      "row": 1,
+      "link": "4zazcjyn380diwty3eeqs8zvg",
       "state": "done",
-      "owner": "Sam Rivera",
-      "link": "4zazcjyn380diwty3eeqs8zvg"
+      "owner": "Sam Rivera"
     },
     {
-      "name": "Outage map page",
+      "id": "outage-map-page",
+      "label": "Outage map page",
+      "x": 480,
+      "row": 0,
+      "link": "38949x0itgc1vihp3jkdw4jlt",
       "state": "doing",
-      "owner": "Priya Nair",
-      "link": "38949x0itgc1vihp3jkdw4jlt"
+      "owner": "Priya Nair"
     },
     {
-      "name": "Tariff classes in the ontology",
+      "id": "tariff-classes-in-the-on",
+      "label": "Tariff classes in the ontology",
+      "x": 480,
+      "row": 1,
+      "link": "3hrboxpt181yl7wr39nh9hhbv",
       "state": "doing",
-      "owner": "Jonas Weber",
-      "link": "3hrboxpt181yl7wr39nh9hhbv"
+      "owner": "Jonas Weber"
     },
     {
-      "name": "2025 readings for the backtest",
+      "id": "2025-readings-for-the-ba",
+      "label": "2025 readings for the backtest",
+      "x": 720,
+      "row": 2,
       "state": "blocked",
       "owner": "Priya Nair"
     },
     {
-      "name": "Load forecast backtest",
+      "id": "load-forecast-backtest",
+      "label": "Load forecast backtest",
+      "x": 480,
+      "row": 2,
+      "link": "6akhq95mtlk7sb266c0ziufi6",
       "state": "todo",
-      "owner": "Priya Nair",
-      "link": "6akhq95mtlk7sb266c0ziufi6"
+      "owner": "Priya Nair"
     },
     {
-      "name": "Release 0.9",
+      "id": "release-0-9",
+      "label": "Release 0.9",
+      "x": 240,
+      "row": 0,
+      "link": "9k9gy7rmnio59la2z1klawthc",
       "state": "todo",
-      "owner": "Sam Rivera",
-      "link": "9k9gy7rmnio59la2z1klawthc"
+      "owner": "Sam Rivera"
     },
     {
-      "name": "Outage reports from customers",
-      "state": "todo",
-      "link": "eh1p7tna4nevp2wabvv51d853"
+      "id": "outage-reports-from-cust",
+      "label": "Outage reports from customers",
+      "x": 240,
+      "row": 1,
+      "link": "eh1p7tna4nevp2wabvv51d853",
+      "state": "todo"
     },
     {
-      "name": "Release 1.0",
+      "id": "release-1-0",
+      "label": "Release 1.0",
+      "x": 0,
+      "row": 1,
       "state": "todo",
       "owner": "Sam Rivera"
     }
   ],
-  "edges": [
-    [
-      2,
-      0
-    ],
-    [
-      3,
-      0
-    ],
-    [
-      5,
-      4
-    ],
-    [
-      5,
-      0
-    ],
-    [
-      6,
-      1
-    ],
-    [
-      6,
-      2
-    ],
-    [
-      6,
-      3
-    ],
-    [
-      6,
-      5
-    ],
-    [
-      7,
-      2
-    ],
-    [
-      8,
-      6
-    ],
-    [
-      8,
-      7
-    ]
+  "relations": [
+    {
+      "id": "qn1zqbn1",
+      "from": "outage-map-page",
+      "to": "meter-readings-in-bronze"
+    },
+    {
+      "id": "tq70llz7",
+      "from": "tariff-classes-in-the-on",
+      "to": "meter-readings-in-bronze"
+    },
+    {
+      "id": "98q4acqd",
+      "from": "load-forecast-backtest",
+      "to": "2025-readings-for-the-ba"
+    },
+    {
+      "id": "y1lxyj4n",
+      "from": "load-forecast-backtest",
+      "to": "meter-readings-in-bronze"
+    },
+    {
+      "id": "ylkzl0zu",
+      "from": "release-0-9",
+      "to": "release-pipelines"
+    },
+    {
+      "id": "jlsnhc1e",
+      "from": "release-0-9",
+      "to": "outage-map-page"
+    },
+    {
+      "id": "nluu87iy",
+      "from": "release-0-9",
+      "to": "tariff-classes-in-the-on"
+    },
+    {
+      "id": "useqe2km",
+      "from": "release-0-9",
+      "to": "load-forecast-backtest"
+    },
+    {
+      "id": "f46i5k76",
+      "from": "outage-reports-from-cust",
+      "to": "outage-map-page"
+    },
+    {
+      "id": "3mfrs181",
+      "from": "release-1-0",
+      "to": "release-0-9"
+    },
+    {
+      "id": "iab7d566",
+      "from": "release-1-0",
+      "to": "outage-reports-from-cust"
+    }
   ]
 }

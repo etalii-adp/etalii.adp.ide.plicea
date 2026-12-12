@@ -49,7 +49,7 @@ const tableLinks = (doc: Json): string[] => {
 const TOOLS: [option: string, name: string, kind: string, holds: string][] = [
   ['km-mindmap', 'Mind map', 'mindmap', 'root'],
   ['km-timeline', 'Timeline', 'timeline', 'elements'],
-  ['km-dependencies', 'Dependency graph', 'depgraph', 'nodes'],
+  ['km-dependencies', 'Dependency graph', 'depgraph', 'elements'],
   ['km-designer', 'Knowledge', 'knowledgetable', 'rows'],
   ['km-knowledge', 'Knowledge base', 'knowledgebase', 'properties'],
   ['km-hypegraph', 'Hype cycle graph', 'hypegraph', 'trends'],
@@ -102,7 +102,8 @@ test('the wizard asks about knowledge management for every kind of solution, and
   const loops = await started('causalloop');
   for (const link of loops!.links) assert.ok(loops!.variables[link.from] && loops!.variables[link.to]);
   const graph = await started('depgraph');
-  for (const [node, needs] of graph!.edges) assert.ok(graph!.nodes[node] && graph!.nodes[needs]);
+  const nodes = new Set(graph!.elements.map((node: Json) => node.id));
+  for (const relation of graph!.relations) assert.ok(nodes.has(relation.from) && nodes.has(relation.to));
   const map = await started('wardley');
   for (const [component, needs] of map!.needs) assert.ok(map!.components[component] && map!.components[needs]);
   const timeline = await started('timeline');
