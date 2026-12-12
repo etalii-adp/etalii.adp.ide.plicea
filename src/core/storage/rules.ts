@@ -193,7 +193,6 @@ export function notSettableWhy(key: string, level: AgentLevel): string {
   if (setting.key === AGENT_ENDPOINT) return 'An address your key is sent to is never taken from a project’s files.';
   return 'A command that runs on your computer is never taken from a project’s files.';
 }
-const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 /* why a value of an agent setting is refused, in words for the person; empty where it is not. A value is a string. */
 export function agentValueRefused(key: string, value: unknown): string {
   const setting = agentSettingOf(key);
@@ -211,9 +210,9 @@ export function agentValueRefused(key: string, value: unknown): string {
       return 'It is an address, as https://… .';
     }
     if (address.username || address.password) return 'An address holds no name or password.';
-    if (address.protocol === 'https:') return '';
-    if (address.protocol === 'http:' && LOOPBACK.has(address.hostname)) return '';
-    return 'It is an https:// address, or an http:// address of this computer.';
+    /* https:// and http:// alike: a model may be served on a computer of the local network, over plain http as well */
+    if (address.protocol === 'https:' || address.protocol === 'http:') return '';
+    return 'It is an https:// or an http:// address.';
   }
   if ((key === AGENT_COMMAND || key === AGENT_MODEL) && /[\r\n]/.test(value)) return 'It is one line.';
   if (!value.trim()) return 'It is not empty.';
