@@ -1,5 +1,5 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
-import './tools-given';
+import { GIVEN, USER_STATEMENTS } from './tools-given';
 import './git-host';
 import pages from 'adp-pages';
 import { startLogging } from './logging';
@@ -28,5 +28,6 @@ const started = await start(
     return page && { type: page.type, body: Buffer.from(page.body, 'base64') };
   },
   text => process.stdout.write(text),
+  { tools: { tools: GIVEN, statements: USER_STATEMENTS } },
 );
 if (!started) process.exit(1);

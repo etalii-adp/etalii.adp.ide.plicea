@@ -22,9 +22,9 @@ const views = perView(() => ({ picked: -1, pickedIn: '' }));
 
 /* draws the diagram of an item, or that its document is on its way */
 function paint(area: HTMLElement, item: Item, host: ToolHost): void {
-  const doc = host.stores.doc<FlowDocument>(item);
+  const doc = host.hierarchy.doc<FlowDocument>(item);
   if (doc === undefined) {
-    host.documents.waiting(area, item);
+    host.shell.waiting(area, item);
     return;
   }
   draw(
@@ -32,23 +32,23 @@ function paint(area: HTMLElement, item: Item, host: ToolHost): void {
     h(Flow, {
       key: item.id,
       item,
-      called: host.catalogue.kind(item.kind).label,
+      called: host.hierarchy.kind(item.kind).label,
       doc,
       picked: views(area).picked,
-      run: () => void host.stores.run(item),
+      run: () => void host.hierarchy.run(item),
       pick: step => pick(area, item, host, step),
-      up: host.open.higher(item),
+      up: host.shell.higher(item),
     }),
   );
 }
 
 /* marks a step and shows it in the Properties, as a click on it does */
 function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void {
-  const node = host.stores.doc<FlowDocument>(item)?.nodes[step];
+  const node = host.hierarchy.doc<FlowDocument>(item)?.nodes[step];
   if (!node) return;
   views(area).picked = step;
   paint(area, item, host);
-  host.open.inspect({
+  host.properties.inspect({
     icon: 'flow',
     title: node.n,
     subtitle: node.t + ' step',
@@ -69,7 +69,7 @@ function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void
           ['Timeout', '5 min'],
         ],
       ],
-      node.f === 'err' && ['Problem', [['Error', host.items.problemOf(item), 1]]],
+      node.f === 'err' && ['Problem', [['Error', host.problems.problemOf(item), 1]]],
       node.f === 'new' && ['Git', [['Status', 'Added, not committed']]],
     ],
   });
@@ -80,7 +80,7 @@ function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void
    step to it. */
 function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?: Point): Promise<void> {
   let made = -1;
-  return host.documents
+  return host.shell
     .edit<FlowDocument>(item, { nodes: [], edges: [] }, doc => {
       const taken = (column: number, row: number): boolean =>
         doc.nodes.some(node => node.x === column && node.y === row);
@@ -98,7 +98,7 @@ function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?:
       if (!at && last >= 0) doc.edges.push([last, made]);
     })
     .then(() =>
-      added(area, '.dg,.surf', made, host.stores.doc<FlowDocument>(item)?.nodes[made]?.t === type, step =>
+      added(area, '.dg,.surf', made, host.hierarchy.doc<FlowDocument>(item)?.nodes[made]?.t === type, step =>
         pick(area, item, host, step),
       ),
     );
@@ -111,7 +111,7 @@ export const flow =
     const view = views(area);
     if (view.pickedIn !== item.id) view.picked = -1;
     view.pickedIn = item.id;
-    host.capability('toolbox').offers(
+    host.toolbox.offers(
       item,
       'the diagram',
       [

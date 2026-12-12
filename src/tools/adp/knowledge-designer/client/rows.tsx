@@ -179,7 +179,7 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
             ...sign,
             label: `${name}`,
             action: () =>
-              shown.host.ui.dialog(
+              shown.host.shell.dialog(
                 `Set ${name}`,
                 <>
                   <label for="km-value">

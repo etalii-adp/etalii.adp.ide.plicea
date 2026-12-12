@@ -1,4 +1,4 @@
-/* What the tools found wrong with the documents they show (host.items.report), beside what the storage found wrong with
+/* What the tools found wrong with the documents they show (host.problems.report), beside what the storage found wrong with
    the project's files: the Problems tool window, the status bar, the Explorer and the Properties list them alike. What a
    tool reported is its own until it reports again, or stops showing the document. */
 import { own } from './state';

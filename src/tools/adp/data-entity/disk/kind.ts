@@ -31,4 +31,4 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 80;
 /* the tools it is made of, which it is taken away with, and the libraries of its set it uses (test/tools/removable.mjs) */
-export const needs = ['data-ontology'];
+export const needs = ['data-ontology', 'ide-shell', 'ide-hierarchy', 'ide-toolbox'];

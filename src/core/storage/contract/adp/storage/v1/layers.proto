@@ -47,6 +47,28 @@ message LayersSnapshot {
   repeated string user_secrets = 12;
   // Why this storage keeps no secrets, where it keeps none; empty where it keeps them.
   string secrets_locked = 13;
+  // The versions of the tools that are there: the one each tool Plicea comes with is at, and each version the places
+  // tools are found in (the settings toolLocations.folders and toolLocations.repositories, as they hold for the
+  // account that reads) have of a tool, as they were last looked at.
+  repeated ToolVersion tool_versions = 14;
+}
+
+// A version of a tool that is there.
+message ToolVersion {
+  // What the tool is called, as its type has it after adp/ (knowledge-mind-map).
+  string tool = 1;
+  // Its semantic version (0.2.0, 0.3.0-preview.1).
+  string version = 2;
+  // Where it is: empty for the one Plicea comes with, or the folder or the address of the repository it was found in.
+  string location = 3;
+  // True where the version is a preview: a semantic version with a part after a hyphen.
+  bool preview = 4;
+  // True where the project runs this version of the tool.
+  bool loaded = 5;
+  // The files of its package a page takes in, where the project runs it and it is no version Plicea comes with: its
+  // code for the pages and its styles, served at /plicea-tools/<tool>@<version>/<file>.
+  string client = 6;
+  string style = 7;
 }
 
 message SetSecretRequest {

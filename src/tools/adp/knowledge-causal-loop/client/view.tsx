@@ -225,7 +225,7 @@ export const CausalLoops = ({
         style="display:contents"
         onContextMenu={event => {
           event.preventDefault();
-          host.ui.menu(everything(doc ? below(doc) : { x: 0, y: 0 }), event.clientX, event.clientY);
+          host.shell.menu(everything(doc ? below(doc) : { x: 0, y: 0 }), event.clientX, event.clientY);
         }}
       >
         <Nothing says="This causal loop diagram has no variables yet. The Toolbox adds one.">
@@ -292,7 +292,7 @@ export const CausalLoops = ({
   for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
   /* they are listed in the Problems tool window while the diagram shows, and picking one there selects what it is about */
   useEffect(() =>
-    host.items.report(
+    host.problems.report(
       item,
       findings.map(finding => ({
         severity: finding.severity,
@@ -301,7 +301,7 @@ export const CausalLoops = ({
       })),
     ),
   );
-  useEffect(() => () => host.items.report(item, []), [item.id]);
+  useEffect(() => () => host.problems.report(item, []), [item.id]);
   /* the dashed lines from the mark of the loop that is held down to the middle of each arrow it runs through */
   const pulled = pulling !== null && doc.loops[pulling] ? loopState(doc, pulling) : null;
   const pulledArrows = pulled ? [...(pulled.links ?? []), ...pulled.against] : [];
@@ -551,7 +551,7 @@ export const CausalLoops = ({
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
             if (element && !selecting.on(element)) pick(element);
-            host.ui.menu(element ? actions(element) : everything(placeOf(event)), event.clientX, event.clientY);
+            host.shell.menu(element ? actions(element) : everything(placeOf(event)), event.clientX, event.clientY);
           }}
         >
           <div

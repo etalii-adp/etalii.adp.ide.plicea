@@ -499,7 +499,7 @@ export const MindMap = ({
           opens={centred}
           menu={event => {
             if ((event.target as Element).closest('.kx,.km-fold')) return;
-            host.ui.menu(everything(), event.clientX, event.clientY);
+            host.shell.menu(everything(), event.clientX, event.clientY);
           }}
         >
           <div
@@ -585,7 +585,7 @@ export const MindMap = ({
                     onContextMenu={event => {
                       event.preventDefault();
                       pick(path);
-                      host.ui.menu(actions(path), event.clientX, event.clientY);
+                      host.shell.menu(actions(path), event.clientX, event.clientY);
                     }}
                   >
                     <span>{one.text}</span>

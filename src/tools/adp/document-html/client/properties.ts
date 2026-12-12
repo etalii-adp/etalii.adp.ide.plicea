@@ -34,7 +34,7 @@ const OUTLINE = 100;
 let counted: { text: string; title: string; words: number; headings: { level: number; words: string }[] } | null = null;
 
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
-  const text = host.stores.doc<string>(item);
+  const text = host.hierarchy.doc<string>(item);
   if (typeof text !== 'string') return false;
   if (counted?.text !== text)
     counted = { text, title: titleOf(text), words: wordsOf(text), headings: headingsOf(text) };

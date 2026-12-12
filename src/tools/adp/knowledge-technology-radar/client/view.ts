@@ -7,7 +7,7 @@ import { choice, placesOf, removes, typed, toolBy, type Tool } from '../../../..
 const PEAK = 22;
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<HypeCycleDocument>({
+  host.shell.editor<HypeCycleDocument>({
     View: HypeCycle,
     empty: () => ({ trends: [] }),
     /* several can be selected: every trend by Select All, and Delete takes what is selected away */
@@ -77,7 +77,7 @@ export const view: Tool = toolBy(host =>
               ],
             ],
           ],
-          host.documents.leads(trend.link, sheets, (doc, link) => void (doc.trends[at].link = link)),
+          host.properties.leads(trend.link, sheets, (doc, link) => void (doc.trends[at].link = link)),
           removes('trend', () => void change(doc => void doc.trends.splice(at, 1), ''), locked),
         ],
       };

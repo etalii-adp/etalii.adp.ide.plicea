@@ -117,6 +117,8 @@ export interface Answers {
   remoteRename: void;
   remoteSetUrl: void;
   remoteRemove: void;
+  /* the names of the tags a repository has at an address, without refs/tags/ */
+  remoteTags: string[];
   /* empty where no branch is checked out, or no tag names the commit */
   headBranch: string;
   headTag: string;
@@ -186,6 +188,7 @@ export interface GitRows {
   remoteRename: [from: string, to: string];
   remoteSetUrl: [name: string, to: string];
   remoteRemove: [name: string];
+  remoteTags: [at: string];
   headBranch: [];
   headTag: [];
   lastCommit: [];

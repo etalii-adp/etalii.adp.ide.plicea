@@ -51,7 +51,15 @@ test('an item that names a tool without a kind as its kind is refused as a kind 
   }
 });
 
-test("the code that is no one tool's names no tool without a kind either (checks.mjs)", async () => {
+test("the code that is no one tool's names no tool without a kind either, but a system tool (checks.mjs)", async () => {
   const named = new Set(((await toolNames()) as readonly { folder: string }[]).map(one => one.folder));
-  for (const folder of UNPLACED) assert.ok(named.has(folder), `checks.mjs does not hold the name ${folder}`);
+  /* a system tool (src/tools/system.ts) is no tool that can be taken away, so the code may name it */
+  for (const folder of UNPLACED) {
+    const { tool } = (await import(`../../${BASE}/${folder}/tool.ts`)) as { tool: ToolShared };
+    assert.equal(
+      named.has(folder),
+      !tool.system,
+      `checks.mjs ${tool.system ? 'holds' : 'does not hold'} the name ${folder}`,
+    );
+  }
 });

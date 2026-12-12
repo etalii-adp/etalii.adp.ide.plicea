@@ -198,7 +198,7 @@ function insert(
 /* Asks the name and the type of a new property, and for a relation its table and how many rows a cell holds, and
    adds it there. Nothing is written before it is confirmed. */
 export function askProperty({ shown, view }: Of, after: string | null | undefined): void {
-  shown.host.ui.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
+  shown.host.shell.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
     const name = $<HTMLInputElement>('#kp-name', form).value;
     const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
     const relation = type === 'relation' ? relationIn(form) : undefined;
@@ -211,7 +211,7 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
 /* "Edit relation": the table a relation names rows of and how many rows a cell holds, as one change once it is
    confirmed. */
 function askRelation({ shown }: Of, property: Property): void {
-  shown.host.ui.dialog('Edit Relation', <RelationAsked shown={shown} of={property} />, 'Save', form => {
+  shown.host.shell.dialog('Edit Relation', <RelationAsked shown={shown} of={property} />, 'Save', form => {
     const { target, limit } = relationIn(form);
     shown.act(
       table => {
@@ -337,7 +337,7 @@ function linesOf(
       label: 'Delete',
       action: () =>
         values
-          ? shown.host.ui.dialog(
+          ? shown.host.shell.dialog(
               'Delete Property',
               <p>{`Delete ${property.name} and its values in ${values} ${values === 1 ? 'row' : 'rows'}?`}</p>,
               'Delete',
@@ -531,7 +531,7 @@ export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc;
     const gone = (): void => act(table => deleteOption(table, property.id, id));
     if (!uses) gone();
     else
-      shown.host.ui.dialog(
+      shown.host.shell.dialog(
         'Delete Option',
         <p>
           {uses === 1

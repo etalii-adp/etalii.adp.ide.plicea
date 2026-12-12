@@ -318,7 +318,11 @@ const GATHERER =
    it. A type is no import of a module. */
 const SET_GATHERER = /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$/;
 const GIVES_TOOLS =
-  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/client\/common\/tools-loaded\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+/* What Plicea lends the code of a version of a tool it loads (tool-modules.mjs, src/tools/loaded.ts): the modules the
+   tools of ADP import of what is not their own, each side's in one gatherer. It imports what the tools import, so the
+   rules of what a tool and a page may import are the tools' own, held in their folders, and not this list's. */
+const LENDS = /^src\/tools\/(client|service)\/tools-modules\.ts$/;
 const setOf = file => /^src\/tools\/([\w-]+)\//.exec(file)?.[1];
 /* whether the statement an import is in takes types alone */
 const typesOnly = (text, at) => {
@@ -389,6 +393,7 @@ export function findingsIn(file, source, names) {
       );
     if (
       isTool(file) &&
+      !LENDS.test(file) &&
       named.startsWith('.') &&
       !isToolFolder(reached) &&
       !TOOL_SIDE_OPEN.test(reached) &&
@@ -422,7 +427,7 @@ export function findingsIn(file, source, names) {
         `${file}:${lineOf(text, m.index)}: imports ${named}, a file another tool keeps to itself; a tool uses another through its public.ts (or client/public.ts, service/public.ts), and what several share is a library of their set (_lib/)`,
       );
     const library = LIBRARY.exec(reached);
-    if (library && named.startsWith('.') && !(LIBRARY.exec(file)?.[0] === library[0])) {
+    if (library && named.startsWith('.') && !LENDS.test(file) && !(LIBRARY.exec(file)?.[0] === library[0])) {
       if (!file.startsWith(`src/tools/${library[1]}/`))
         found.push(
           `${file}:${lineOf(text, m.index)}: imports ${named}, a library of the tool set ${library[1]}; a library is used within its set alone`,
@@ -447,6 +452,7 @@ export function findingsIn(file, source, names) {
     if (
       reached.startsWith(disk) &&
       !file.startsWith(disk) &&
+      !LENDS.test(file) &&
       ((file.startsWith('src/core/client/') && !file.startsWith(CLONE_WORKER)) || isTool(file))
     )
       found.push(
@@ -512,7 +518,8 @@ export function findingsIn(file, source, names) {
         !(isTool(file) && isBackendTool(reached)) &&
         !(worker && WORKER_READS.has(named)) &&
         !(worker && isProgram(reached)) &&
-        !(GIVES_TOOLS.test(file) && (SET_GATHERER.test(reached) || reached === 'src/tools/set'))
+        !(GIVES_TOOLS.test(file) && (SET_GATHERER.test(reached) || reached === 'src/tools/set')) &&
+        !LENDS.test(file)
       )
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}; pages read through storage/index`);
     }

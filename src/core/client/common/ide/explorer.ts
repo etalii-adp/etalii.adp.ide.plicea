@@ -50,7 +50,7 @@ import {
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
 import { portal } from './portal';
-import { toolCapabilities, toolHost } from './tool-host';
+import { toolHost } from './tool-host';
 import { sharing, sharingShown } from './sharing';
 import { lookingAt } from './following';
 import { viewsOf } from './views';
@@ -536,7 +536,7 @@ function gitOfFile(item: Item): MenuEntry[] {
 }
 /* the entry Collaborate of an item whose tool collaborates, where the page offers it */
 function collaborateEntry(item: Item): MenuEntry[] {
-  const entry = toolCapabilities.collaborate.offer(item);
+  const entry = toolHost.collaboration.offer(item);
   return entry ? [entry] : [];
 }
 /* The entries that make a plain folder of the File System view into an element that holds items, one for each kind

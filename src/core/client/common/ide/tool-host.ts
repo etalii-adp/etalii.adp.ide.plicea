@@ -39,8 +39,46 @@ const noAccounts: HostAccounts = {
   setEmail: () => toast('Accounts are managed in the administration portal.'),
 };
 
+/* a face the page does not offer says so where it is asked */
+const none = (what: string): never => {
+  throw new Error(`This page offers no ${what} to its tools`);
+};
+
 export const toolHost: ToolHost = {
-  stores: {
+  shell: {
+    /* a tool says what it shows changed; the page knows which of its parts show it */
+    redraw: toolChanged,
+    document: () => state.document,
+    viewOf: id => state.views[id],
+    setView: (id, view) => {
+      update('views', all => void (all[id] = view));
+    },
+    shownAs,
+    looked: name => looks.get(name),
+    look: (name, look) => looks.set(name, look),
+    setting: toolSetting,
+    openDoc,
+    openNow,
+    higher,
+    editor,
+    edit,
+    editSeveral,
+    text: (area, item, language, laid) => codeTool(language, laid)(area, item),
+    unread,
+    waiting,
+    unreadable,
+    undo: redo => undo(redo),
+    picture,
+    merged: mergedText,
+    menu,
+    toast,
+    dialog,
+    popup,
+    closePopup,
+    edits: { takes: takesEdits, entries: editEntries },
+    clipboard: copied,
+  },
+  hierarchy: {
     doc: item => project.content.doc(item),
     state: item => project.content.state(item),
     held: item => project.content.held(item),
@@ -52,25 +90,6 @@ export const toolHost: ToolHost = {
     act,
     refused,
     run: item => act(project.status.run(item)),
-  },
-  window: {
-    /* a tool says what it shows changed; the page knows which of its parts show it */
-    redraw: toolChanged,
-    selected: () => state.selected,
-    document: () => state.document,
-    inspected: () => state.inspected,
-    expand: id => update('expanded', set => void set.add(id)),
-    viewOf: id => state.views[id],
-    setView: (id, view) => {
-      update('views', all => void (all[id] = view));
-    },
-    shownAs,
-    looked: name => looks.get(name),
-    look: (name, look) => looks.set(name, look),
-    setting: toolSetting,
-  },
-  open: { openDoc, openNow, pick, higher, inspect, uninspect },
-  items: {
     byId,
     byPath,
     everyItem,
@@ -80,45 +99,30 @@ export const toolHost: ToolHost = {
     lockedWhy,
     readOnlyBy,
     unwritable,
+    kind: name => KINDS[name],
+    itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
+    selected: () => state.selected,
+    pick,
+    expand: id => update('expanded', set => void set.add(id)),
+  },
+  properties: { inspected: () => state.inspected, inspect, uninspect, leads },
+  problems: {
     problemOf: item => problemsNow().find(problem => problem.item === item)?.message || '',
     report,
   },
-  catalogue: {
-    kind: name => KINDS[name],
-    itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
+  toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
+  /* the host's collaborations, or the shared view's own where the page is one */
+  get collaboration() {
+    return portal.collaborate ?? sharing().collaborate;
   },
-  documents: {
-    editor,
-    edit,
-    editSeveral,
-    text: (area, item, language, laid) => codeTool(language, laid)(area, item),
-    unread,
-    waiting,
-    unreadable,
-    leads,
-    undo: redo => undo(redo),
-    picture,
-    merged: mergedText,
-  },
-  ui: { menu, toast, dialog, popup, closePopup },
-  capability: name => {
-    const offered = toolCapabilities[name];
-    if (!offered) throw new Error(`This page offers no ${name} to its tools`);
-    return offered;
-  },
+  capability: name => toolCapabilities[name] ?? none(name),
 };
 
-/* what the page offers some tools besides; each is asked for by name (host.capability, src/core/client/common/tool/contract.ts) */
+/* what the administration portal offers its own tools besides; each is asked for by name (host.capability,
+   src/core/client/common/tool/contract.ts) */
 export const toolCapabilities: ToolCapabilities = {
-  toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
-  edits: { takes: takesEdits, entries: editEntries },
-  clipboard: copied,
   get accounts() {
     return portal.accounts ?? noAccounts;
-  },
-  /* the host's collaborations, or the shared view's own where the page is one */
-  get collaborate() {
-    return portal.collaborate ?? sharing().collaborate;
   },
   /* the administration portal's store, where the page is that portal; elsewhere none is offered */
   get administration() {

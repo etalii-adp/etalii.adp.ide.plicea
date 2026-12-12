@@ -16,10 +16,13 @@ import {
   AGENT_ENDPOINT,
   AGENT_KEY,
   AGENT_MODEL,
-  agentSettingOf,
-  agentValueRefused,
+  levelledSettingOf,
+  levelledValueRefused,
   settableAt,
+  TOOL_FOLDERS,
+  TOOL_REPOSITORIES,
 } from '../../../storage/rules';
+import { chosenVersion, compareVersions, LATEST, LATEST_PREVIEW } from '../../../../tools/loaded';
 import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from '../keys';
@@ -66,7 +69,7 @@ export const PAGES = {
 /* what a page says above its settings, where it says something */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
-    'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. Latest is the newest release of a tool, Latest preview its newest preview; today every tool is the one this Plicea comes with, whichever is chosen.',
+    'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
   [PAGES.updates]:
     'How often Plicea looks for a newer version on GitHub. A preview is told of previews too, a release only of releases. Where Plicea can install it, it is downloaded at once and installed when Plicea restarts.',
   [PAGES.agent]:
@@ -243,6 +246,7 @@ const FIXED: readonly Setting[] = [
 export const settings = (): readonly Setting[] => [
   ...FIXED,
   ...AGENT,
+  ...TOOL_PLACES,
   ...toolKinds().flatMap((kind): Setting[] => [
     {
       key: TOOL_KEY + kind.name,
@@ -256,13 +260,61 @@ export const settings = (): readonly Setting[] => [
       page: PAGES.tools,
       label: `${kind.label} version`,
       kind: 'choice',
-      options: TOOL_VERSIONS,
+      options: versionOptions(kind.name, kind.type ?? ''),
       fallback: TOOL_VERSIONS[0][0],
       beside: TOOL_KEY + kind.name,
     },
   ]),
   ...toolSettings(),
 ];
+/* the places tools are found in, beside the ones Plicea comes with (src/core/storage/rules.ts) */
+const TOOL_PLACES: readonly Setting[] = [
+  {
+    key: TOOL_FOLDERS,
+    page: PAGES.tools,
+    label: 'Folders tools are found in, one on each line',
+    kind: 'lines',
+    fallback: '',
+    placeholder: 'C:\\tools or ~/tools',
+  },
+  {
+    key: TOOL_REPOSITORIES,
+    page: PAGES.tools,
+    label: 'Git repositories tools are found in, one address on each line',
+    kind: 'lines',
+    fallback: '',
+    placeholder: 'https://github.com/…',
+  },
+];
+/* What the version of the tool of a kind can be chosen at: Latest and Latest preview, each with the version it is now,
+   and every version there is of the tool, newest first, with where it is. A version a level chose that is no longer
+   found is listed as such. */
+function versionOptions(kindName: string, type: string): readonly (readonly [string, string])[] {
+  const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
+  const there = (project?.layers.toolVersions ?? []).filter(one => one.tool === tool);
+  if (!there.length) return TOOL_VERSIONS;
+  const seen = new Set<string>();
+  const versions = [...there]
+    .sort((one, other) => compareVersions(other.version, one.version))
+    .filter(one => !seen.has(one.version) && seen.add(one.version));
+  const chosen = (['host', 'workspace', 'project'] as const)
+    .map(level => project?.layers[level].values[TOOL_VERSION_KEY + kindName])
+    .flatMap(text => {
+      const value = text === undefined ? undefined : parsed(text);
+      return typeof value === 'string' && value !== LATEST && value !== LATEST_PREVIEW && !seen.has(value)
+        ? [value]
+        : [];
+    });
+  return [
+    [LATEST, `Latest (${chosenVersion(LATEST, there, tool).version.version})`],
+    [LATEST_PREVIEW, `Latest preview (${chosenVersion(LATEST_PREVIEW, there, tool).version.version})`],
+    ...versions.map((one): [string, string] => [
+      one.version,
+      `${one.version} · ${one.location || 'comes with Plicea'}`,
+    ]),
+    ...[...new Set(chosen)].map((version): [string, string] => [version, `${version} · not found`]),
+  ];
+}
 /* the settings the tools have of their own, each on the page it names, or on Tools */
 const toolSettings = (): Setting[] =>
   toolKinds().flatMap(kind =>
@@ -304,7 +356,7 @@ export function valueAt(level: LevelName, setting: Setting): string | boolean | 
   if (!settableAt(setting.key, level)) return undefined;
   if (setting.kind === 'secret') return secretsAt(level).includes(setting.key) || undefined;
   const value = ownValueAt(level, setting);
-  return value !== undefined && agentSettingOf(setting.key) && agentValueRefused(setting.key, value)
+  return value !== undefined && levelledSettingOf(setting.key) && levelledValueRefused(setting.key, value)
     ? undefined
     : value;
 }
@@ -359,8 +411,8 @@ export function whereOf(level: LevelName): string {
 
 /* sets a setting at a level, or takes it away from there where value is undefined */
 export async function setAt(level: LevelName, setting: Setting, value: string | boolean | undefined): Promise<void> {
-  /* the agent's settings have no value that is empty: an empty one is taken away (FR-027) */
-  if (agentSettingOf(setting.key) && value === '') value = undefined;
+  /* the agent's settings and the places of tools have no value that is empty: an empty one is taken away (FR-027) */
+  if (levelledSettingOf(setting.key) && value === '') value = undefined;
   if (setting.kind === 'secret') {
     if (level !== 'host' && level !== 'user') throw new Error('A secret is kept for you or for the host instance.');
     await project.layers.setSecret(level, setting.key, typeof value === 'string' ? value : '');
@@ -416,6 +468,14 @@ export function applyLayered(): void {
     if (toolSettingsWere) toolChanged();
     toolSettingsWere = toolSettingsAre;
   }
+  /* the versions of tools the project runs that the page did not come with: taken in, and what shows drawn again */
+  const running = (project?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
+  void portal?.loadTools?.(running).then(changed => {
+    if (changed) {
+      toolChanged();
+      pageChanged();
+    }
+  });
   const animate = resolved(settingOf('appearance.animate')!);
   if (animate.from !== 'default') state.animated = animate.value === true;
 }

@@ -8,16 +8,16 @@ const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
 export { nodeAt };
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<MindMapDocument>({
+  host.shell.editor<MindMapDocument>({
     View: shown =>
       MindMap({
         ...shown,
         together: {
-          offer: () => host.capability('collaborate').offer(shown.item),
-          presence: () => host.capability('collaborate').presence(shown.item),
-          watch: changed => host.capability('collaborate').watch(shown.item, changed),
-          report: what => host.capability('collaborate').report(shown.item, what),
-          follow: id => host.capability('collaborate').follow(shown.item, id),
+          offer: () => host.collaboration.offer(shown.item),
+          presence: () => host.collaboration.presence(shown.item),
+          watch: changed => host.collaboration.watch(shown.item, changed),
+          report: what => host.collaboration.report(shown.item, what),
+          follow: id => host.collaboration.follow(shown.item, id),
         },
       }),
     empty: () => ({ root: { id: newNodeId(), text: 'Central topic' } }),
@@ -90,7 +90,7 @@ export const view: Tool = toolBy(host =>
               ],
             ],
           ],
-          host.documents.leads(node.link, sheets, (doc, link) => void (nodeAt(doc, path)!.link = link)),
+          host.properties.leads(node.link, sheets, (doc, link) => void (nodeAt(doc, path)!.link = link)),
           /* the central topic stays: a mind map is around one */
           !!depth &&
             removes(

@@ -189,6 +189,8 @@ export function remotes(r: Repository): Answering {
         await git.deleteRef({ ...at(dir), ref: `refs/remotes/${remote}/${ref}` });
       await git.deleteRemote({ ...at(dir), remote });
     },
+    /* a browser reaches no repository but the published one, and that through the relay */
+    remoteTags: async () => refuse(NOT_HERE, 1),
     fetch: async (dir, [from]) => {
       /* with no remote, git fetches nothing and says nothing */
       if (!from && !(await git.listRemotes({ ...at(dir) })).length) return;

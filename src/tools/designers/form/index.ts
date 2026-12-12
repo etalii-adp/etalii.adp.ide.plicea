@@ -7,9 +7,9 @@ import { Form } from './form.tsx';
 
 /* the designer of form-based settings, as a tool's view */
 export const form = (): Tool => (area, item, host) => {
-  const doc = host.stores.doc<FormDocument>(item);
+  const doc = host.hierarchy.doc<FormDocument>(item);
   if (doc === undefined) {
-    host.documents.waiting(area, item);
+    host.shell.waiting(area, item);
     return;
   }
   /* an item nothing was written of yet has its name to set, and no more */
@@ -21,10 +21,10 @@ export const form = (): Tool => (area, item, host) => {
     h(Form, {
       key: item.id,
       sections,
-      locked: !!host.items.lockedWhy(item) || !!host.items.unwritable(item),
-      itemOf: host.items.byId,
-      icon: host.catalogue.itemIcon,
-      open: item => host.open.openDoc(item),
+      locked: !!host.hierarchy.lockedWhy(item) || !!host.hierarchy.unwritable(item),
+      itemOf: host.hierarchy.byId,
+      icon: host.hierarchy.itemIcon,
+      open: item => host.shell.openDoc(item),
     }),
   );
 };

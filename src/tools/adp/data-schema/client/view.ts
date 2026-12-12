@@ -26,7 +26,7 @@ const EMPTY: SchemaDocument = { fields: [], settings: { format: 'JSON', version:
 function mappingExists(host: ToolHost, mapping: string): boolean {
   if (!mapping) return true;
   const [entityName, attribute] = mapping.split('.');
-  for (const item of host.items.ofKind('entity'))
+  for (const item of host.hierarchy.ofKind('entity'))
     if (!item.definedIn && item.name === entityName && item.attributes?.some(attr => attr.startsWith(attribute + ':')))
       return true;
   return false;
@@ -66,28 +66,28 @@ const jsonSchema = (item: Item, fields: DeepReadonly<SchemaField[]>): string =>
 /* An edit of a field writes the document and leaves the designer as it is, with what is being typed; taking a field
    away or adding one draws it again. */
 export const view: Tool = (area, schemaItem, host) => {
-  const doc = host.stores.doc<SchemaDocument>(schemaItem);
+  const doc = host.hierarchy.doc<SchemaDocument>(schemaItem);
   if (doc === undefined) {
-    host.documents.waiting(area, schemaItem);
+    host.shell.waiting(area, schemaItem);
     return;
   }
   const { fields, settings } = doc ?? EMPTY;
-  const options = (list: string) => host.stores.options(list);
-  const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => host.documents.edit(schemaItem, EMPTY, by);
+  const options = (list: string) => host.hierarchy.options(list);
+  const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => host.shell.edit(schemaItem, EMPTY, by);
   /* adds a field of a type, in the designer, and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
     change(schema => {
       schema.fields.push(['newField', type, false, '', '']);
     }).then(() => {
-      host.window.redraw();
+      host.shell.redraw();
       const added = $$<HTMLInputElement>('input[data-c="0"]', area).pop();
       added?.focus();
       added?.select();
     });
   /* as text it is read, and nothing is added to it */
-  const asText = host.window.shownAs(schemaItem) === 'text';
+  const asText = host.shell.shownAs(schemaItem) === 'text';
   if (!asText)
-    host.capability('toolbox').offers(
+    host.toolbox.offers(
       schemaItem,
       'the designer',
       [
@@ -109,8 +109,8 @@ export const view: Tool = (area, schemaItem, host) => {
       formats: options('schema-formats'),
       compatibilities: options('schema-compatibility'),
       types: options('field-types'),
-      used: (doc?.usedBy ?? []).map(host.items.byId).filter((found): found is Item => !!found),
-      locked: !!host.items.readOnlyBy(schemaItem),
+      used: (doc?.usedBy ?? []).map(host.hierarchy.byId).filter((found): found is Item => !!found),
+      locked: !!host.hierarchy.readOnlyBy(schemaItem),
       on: {
         setting: (setting, value) => {
           void change(schema => {
@@ -130,10 +130,10 @@ export const view: Tool = (area, schemaItem, host) => {
         remove: at => {
           void change(schema => {
             schema.fields.splice(at, 1);
-          }).then(() => host.window.redraw());
+          }).then(() => host.shell.redraw());
         },
         add: () => void add('string'),
-        open: host.open.openNow,
+        open: host.shell.openNow,
         mark: (field, maps) => {
           field.classList.toggle('badmap', !mappingExists(host, maps));
           field.title = mapTitle(host, maps);

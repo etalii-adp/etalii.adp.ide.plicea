@@ -11,7 +11,7 @@ import { keep, loaded, ready } from './filter';
 type Feature = DeepReadonly<GeoFeature>;
 
 /* the items of the project that hold GeoJSON data */
-export const geoItems = (host: ToolHost): readonly Item[] => host.items.ofKind(geodata.name);
+export const geoItems = (host: ToolHost): readonly Item[] => host.hierarchy.ofKind(geodata.name);
 
 /* A layer of a map as it is read: the layer, its place, the item that holds its data and that data, the features it
    has and the ones its filter keeps, and what is wrong with the filter. */
@@ -28,9 +28,9 @@ export interface ReadLayer {
    storage read documents again; a map goes on showing what it had until they are there. */
 const had = new Map<string, DeepReadonly<GeoDocument> | null>();
 const dataOf = (host: ToolHost, item: Item): DeepReadonly<GeoDocument> | null | undefined => {
-  const read = host.stores.doc<GeoDocument>(item);
+  const read = host.hierarchy.doc<GeoDocument>(item);
   /* data its own tool cannot read is no data: the layer draws nothing, and the file is the error in the Problems */
-  const now = read != null && host.documents.unread(item, read) ? null : read;
+  const now = read != null && host.shell.unread(item, read) ? null : read;
   if (now !== undefined) had.set(item.id, now);
   return now !== undefined ? now : had.get(item.id);
 };

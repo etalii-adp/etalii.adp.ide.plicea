@@ -17,6 +17,9 @@ import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from './deployment';
 import { foldersOf, type Folders } from './system';
 import { readGitPath, useGitPath } from '../../git/program/executable';
 import { VERSION } from '../version';
+import { ProjectTools } from './tool-loading';
+import type { GivenTools } from '../../../tools/set';
+import type { Statements } from '../../../tools/loaded';
 
 export interface Arguments {
   /* a folder in a clone: the project to open; the folder the program was started in where none is named */
@@ -174,7 +177,14 @@ export async function start(
   given: readonly string[],
   pages: (path: string) => Page | undefined,
   says: (text: string) => void,
-  with_: { folders?: Folders; open?: (address: string) => void; env?: Record<string, string | undefined> } = {},
+  with_: {
+    folders?: Folders;
+    open?: (address: string) => void;
+    env?: Record<string, string | undefined>;
+    /* the sets the program comes with, where it loads versions of tools from the places they are found in
+       (tool-loading.ts) */
+    tools?: { tools: GivenTools; statements: Statements };
+  } = {},
 ): Promise<Started | null> {
   const parsed = parse(given);
   if ('error' in parsed) {
@@ -218,6 +228,12 @@ export async function start(
     /* the shared view of a collaboration: the program's own where others reach it, else the published page (R11) */
     sharedView: deployment.publicUrl ? `${deployment.publicUrl}collaborate/` : PUBLISHED_SHARED_VIEW,
   });
+  /* the versions of tools each project runs, where the program is given its sets to load others in place of */
+  if (with_.tools) {
+    const tools = new ProjectTools({ folders, ...with_.tools }, projectId => workspace.toolsChanged?.(projectId));
+    workspace.tools = tools;
+    workspace.server.within = (projectId, run) => tools.within(projectId, run);
+  }
   /* what the computer had before the set-up is taken into the data folder when it is made, and what the users' files
      say is the accounts' from the start */
   setUp.fill = data => workspace.users!.takeIn(data);
@@ -237,7 +253,18 @@ export async function start(
     onReady: () => says(`The administration portal is set up. The user portal is open at ${shown()}\n`),
     says,
   });
-  const portals = portalsOf(pages, () => setUp.ready, {
+  /* the files of the versions of tools the program loaded, which a page of a project that runs one loads */
+  const served = (path: string): Page | undefined => {
+    if (!path.startsWith('plicea-tools/')) return pages(path);
+    const body = workspace.tools?.fileOf(path);
+    const type = path.endsWith('.css')
+      ? 'text/css; charset=utf-8'
+      : path.endsWith('.json')
+        ? 'application/json; charset=utf-8'
+        : 'text/javascript; charset=utf-8';
+    return body && { type, body };
+  };
+  const portals = portalsOf(served, () => setUp.ready, {
     user: socket => attach(workspace, socket),
     admin: socket => attachAdmin(admin, socket),
   });

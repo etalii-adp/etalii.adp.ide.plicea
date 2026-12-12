@@ -31,7 +31,7 @@ function removeElement(doc: TimelineDocument, at: number): void {
 const LASTS = 3;
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<TimelineDocument>({
+  host.shell.editor<TimelineDocument>({
     View: Timeline,
     empty: () => ({ elements: [], relations: [] }),
     /* several can be selected: every element by Select All, and Delete takes what is selected away */
@@ -185,7 +185,7 @@ export const view: Tool = toolBy(host =>
               ],
             ],
           ],
-          host.documents.leads(shown.link, sheets, (doc, link) => void (doc.elements[at].link = link)),
+          host.properties.leads(shown.link, sheets, (doc, link) => void (doc.elements[at].link = link)),
           removes(shown.end ? 'element' : 'moment', () => void change(doc => removeElement(doc, at), ''), locked),
         ],
       };

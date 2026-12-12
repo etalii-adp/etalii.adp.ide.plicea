@@ -19,6 +19,15 @@ import type { MenuEntry } from '../popups';
 import type { SettingsSection } from '../settings/dialog.tsx';
 import type { Item, PanelId } from './types';
 
+/* a version of a tool the project runs that the page did not come with: its tool, its version, and the files of its
+   package for the pages (layers.proto, ToolVersion) */
+export interface LoadedFiles {
+  readonly tool: string;
+  readonly version: string;
+  readonly client: string;
+  readonly style: string;
+}
+
 export interface Portal {
   /* true where the page shows the one project its storage has, and has no other page for projects; without it the
      page opens the project the visit remembers, or the one that was open last */
@@ -73,6 +82,9 @@ export interface Portal {
   opens?: (item: Item) => boolean;
   /* what the tools add to the page itself (tools-parts.ts, etalii.adp spec 113): git storage's windows */
   parts?: readonly PagePart[];
+  /* takes in the versions of tools the project runs that the page did not come with (tools-loaded.ts), and answers
+     whether what it shows changed; a page without it shows the tools it came with */
+  loadTools?: (versions: readonly LoadedFiles[]) => Promise<boolean>;
   /* What the page says where the computer of the program has no git it can run (git-missing.ts): without it, that the
      administrator sets it right. */
   gitMissing?: (why: string) => void;

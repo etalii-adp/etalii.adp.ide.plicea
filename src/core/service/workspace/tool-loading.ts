@@ -1,0 +1,346 @@
+/* The versions of tools each project runs (src/tools/loaded.ts): the ones Plicea comes with, and the versions the
+   places tools are found in have (the settings toolLocations.folders and toolLocations.repositories), as the project
+   chose them (toolVersions.<kind>). Every project has its own: a call for a project is answered with its own sets
+   (Server.within, src/tools/set.ts useToolScope), and once its settings change, its sets are made again and its pages
+   are told (the Layers snapshot), which take in the versions they are told of.
+
+   What a project runs is what its project, workspace and host instance levels say, never a person's own: everyone who
+   works in a project runs the same versions of its tools, as a collaboration needs. The places are taken from the
+   workspace and the host instance alone (src/core/storage/rules.ts): a version found there is code the program runs,
+   which a project's files never name. */
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { git } from '../../git/port';
+import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../storage/rules';
+import { useToolScope, type GivenTools } from '../../../tools/set';
+import {
+  chosenVersion,
+  COMES_WITH,
+  isPreview,
+  isToolName,
+  isVersion,
+  LATEST,
+  PACKAGE_FILE,
+  packageRefused,
+  setWithLoaded,
+  type LoadedTool,
+  type Statements,
+  type ToolPackage,
+  type ToolVersionThere,
+} from '../../../tools/loaded';
+import type { ToolKind } from '../../../tools/kind';
+import { HOST_SETTINGS, levelIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
+import type { Folders } from './system';
+
+/* the key of the setting that says which version of a kind's tool is used (src/core/client/common/ide/layered.ts) */
+const VERSION_KEY = 'toolVersions.';
+/* how long what a place has is taken as it was last looked at */
+const LOOKED_FOR = 5 * 60_000;
+/* how deep in a folder a package is looked for */
+const DEPTH = 3;
+
+/* a version of a tool as it was found: where it is, and where its package is or is to be fetched from */
+interface Found extends ToolVersionThere {
+  /* the folder of its package, where it is in a folder */
+  readonly folder?: string;
+  /* the tag of the repository it is at, where it is in one */
+  readonly tag?: string;
+}
+/* what a project runs: its sets, the versions it runs, and what went wrong */
+interface Running {
+  readonly signature: string;
+  readonly given?: GivenTools;
+  readonly versions: readonly (ToolVersionThere & { loaded: boolean; client?: string; style?: string })[];
+  readonly problems: readonly string[];
+}
+
+/* a value of a level, as the JSON text a level's file holds it */
+const valueOf = (level: Record<string, string>, key: string): unknown => {
+  const text = level[key];
+  if (text === undefined) return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+};
+/* a folder as a line names it: from the person's home folder where it starts with ~ */
+const folderOf = (line: string): string =>
+  resolve(line === '~' || /^~[\\/]/.test(line) ? homedir() + line.slice(1) : line);
+
+export class ProjectTools {
+  /* the project a call is answered for, and what is done after it, as a watch of its files that was started then */
+  private readonly scope = new AsyncLocalStorage<string>();
+  private readonly running = new Map<string, Running>();
+  private readonly looked = new Map<string, { at: number; found: Found[]; problems: string[] }>();
+  private readonly loading = new Map<string, Promise<LoadedTool>>();
+  /* the folders of the packages that were loaded, by tool@version, which the pages load their side of */
+  private readonly packages = new Map<string, { folder: string; package: ToolPackage }>();
+
+  constructor(
+    private readonly given: { folders: Folders; tools: GivenTools; statements: Statements },
+    /* told of a project whose versions changed, so that its pages are told */
+    private readonly told: (projectId: string) => void = () => undefined,
+  ) {
+    useToolScope(() => {
+      const projectId = this.scope.getStore();
+      return projectId ? this.running.get(projectId)?.given : undefined;
+    });
+  }
+
+  /* answers within the sets of a project: its own where it runs versions of its own */
+  within<T>(projectId: string, run: () => T): T {
+    return projectId ? this.scope.run(projectId, run) : run();
+  }
+  /* the versions there are of the tools of a project, each said to be the one it runs or not */
+  versionsOf(projectId: string): Running['versions'] {
+    return this.running.get(projectId)?.versions ?? this.bundled().map(one => ({ ...one, loaded: true }));
+  }
+  /* what went wrong in finding and loading the versions a project chose, in words */
+  problemsOf(projectId: string): readonly string[] {
+    return this.running.get(projectId)?.problems ?? [];
+  }
+  /* a file of a package the program loaded, by the path a page asks for it at: plicea-tools/<tool>@<version>/<file> */
+  fileOf(path: string): Buffer | undefined {
+    const parts = /^plicea-tools\/([^/]+)\/([\w.-]+)$/.exec(path);
+    const loaded = parts && this.packages.get(decodeURIComponent(parts[1]!));
+    const file = parts?.[2];
+    if (!loaded || !file || ![PACKAGE_FILE, loaded.package.client, loaded.package.style].includes(file))
+      return undefined;
+    try {
+      return readFileSync(join(loaded.folder, file));
+    } catch {
+      return undefined;
+    }
+  }
+
+  /* Makes the sets of a project again from what its levels say now: at once where nothing it runs changed, and after
+     the versions it chose were found and loaded otherwise. Its pages are told where what it runs changed. */
+  async follow(projectId: string, projectFolder: string): Promise<void> {
+    const { folders } = this.given;
+    const host = await levelIn(join(folders.settings, HOST_SETTINGS));
+    const workspace = await levelIn(join(folders.data, WORKSPACE_SETTINGS));
+    const project = await levelIn(join(projectFolder, PROJECT_SETTINGS));
+    const places = (key: string): string[] => {
+      for (const level of [workspace, host]) {
+        const value = valueOf(level, key);
+        if (value !== undefined && !levelledValueRefused(key, value)) return locationsIn(value);
+      }
+      return [];
+    };
+    const choices = new Map<string, string>();
+    for (const kind of this.kinds()) {
+      const value = [project, workspace, host].map(level => valueOf(level, VERSION_KEY + kind.name)).find(one => one);
+      choices.set(kind.called, typeof value === 'string' ? value : LATEST);
+    }
+    const folderPlaces = places(TOOL_FOLDERS);
+    const repositoryPlaces = places(TOOL_REPOSITORIES);
+    const { found, problems } = await this.find(folderPlaces, repositoryPlaces);
+    const there: Found[] = [...this.bundled(), ...found];
+    const chosen = new Map<string, Found>();
+    for (const [tool, choice] of choices) {
+      const { version, missing } = chosenVersion(choice, there, tool);
+      if (missing)
+        problems.push(
+          `No version ${choice} of ${tool} is found in the places tools are found in: ${tool} ${version.version} runs.`,
+        );
+      chosen.set(tool, version as Found);
+    }
+    const signature = JSON.stringify(
+      [...chosen.values()].filter(one => one.location).map(one => [one.tool, one.version, one.location]),
+    );
+    const was = this.running.get(projectId);
+    const loaded: LoadedTool[] = [];
+    for (const one of chosen.values()) {
+      if (!one.location) continue;
+      try {
+        loaded.push(await this.load(one));
+      } catch (error) {
+        problems.push(`${one.tool} ${one.version} of ${one.location} could not be loaded: ${(error as Error).message}`);
+        chosen.set(
+          one.tool,
+          there.find(other => other.tool === one.tool && !other.location)!,
+        );
+      }
+    }
+    const runs = (one: ToolVersionThere): boolean => {
+      const running = chosen.get(one.tool);
+      return !!running && running.version === one.version && running.location === one.location;
+    };
+    const next: Running = {
+      signature,
+      given: loaded.length ? this.withLoaded(loaded) : undefined,
+      versions: there.map(({ tool, version, location, preview }) => {
+        const loaded = runs({ tool, version, location, preview });
+        const pack = loaded && location ? this.packages.get(`${tool}@${version}`)?.package : undefined;
+        return {
+          tool,
+          version,
+          location,
+          preview,
+          loaded,
+          ...(pack?.client ? { client: pack.client } : {}),
+          ...(pack?.style ? { style: pack.style } : {}),
+        };
+      }),
+      problems,
+    };
+    this.running.set(projectId, next);
+    if (
+      !was ||
+      was.signature !== signature ||
+      JSON.stringify(was.versions) !== JSON.stringify(next.versions) ||
+      was.problems.join('\n') !== problems.join('\n')
+    )
+      this.told(projectId);
+  }
+
+  /* the kinds of the user portal's set as it was given, with a tool of their own */
+  private kinds(): ToolKind[] {
+    return this.given.statements.shared.flatMap(one => (one.kind?.tool ? [one.kind] : []));
+  }
+  /* the versions Plicea comes with, one for each tool of a kind */
+  private bundled(): Found[] {
+    return this.kinds().map(kind => ({ tool: kind.called, version: COMES_WITH, location: '', preview: false }));
+  }
+  private withLoaded(loaded: readonly LoadedTool[]): GivenTools {
+    const { tools, statements } = this.given;
+    return { ...tools, user: setWithLoaded(tools.user, statements, loaded) };
+  }
+
+  /* what the places have, as they were last looked at where that is recent */
+  private async find(folders: readonly string[], repositories: readonly string[]) {
+    const found: Found[] = [];
+    const problems: string[] = [];
+    for (const place of [
+      ...folders.map(one => ({ one, folder: true })),
+      ...repositories.map(one => ({ one, folder: false })),
+    ]) {
+      const key = `${place.folder ? 'folder' : 'repository'}:${place.one}`;
+      let looked = this.looked.get(key);
+      if (!looked || Date.now() - looked.at > LOOKED_FOR) {
+        looked = place.folder ? await this.inFolder(place.one) : await this.inRepository(place.one);
+        this.looked.set(key, looked);
+      }
+      found.push(
+        ...looked.found.filter(one => !found.some(other => other.tool === one.tool && other.version === one.version)),
+      );
+      problems.push(...looked.problems);
+    }
+    return { found, problems };
+  }
+  /* the packages in a folder, as deep as DEPTH */
+  private async inFolder(line: string): Promise<{ at: number; found: Found[]; problems: string[] }> {
+    const found: Found[] = [];
+    const problems: string[] = [];
+    const root = folderOf(line);
+    if (!(await stat(root).catch(() => null))?.isDirectory())
+      return {
+        at: Date.now(),
+        found,
+        problems: [`${line}, a folder tools are found in, is no folder on this computer.`],
+      };
+    const walk = async (folder: string, depth: number): Promise<void> => {
+      if (existsSync(join(folder, PACKAGE_FILE))) {
+        const read = await this.packageIn(folder);
+        if (typeof read === 'string') problems.push(`${join(folder, PACKAGE_FILE)} is no package of a tool: ${read}`);
+        else
+          found.push({
+            tool: read.tool,
+            version: read.version,
+            location: line,
+            preview: isPreview(read.version),
+            folder,
+          });
+        return;
+      }
+      if (depth >= DEPTH) return;
+      for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => []))
+        if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules')
+          await walk(join(folder, entry.name), depth + 1);
+    };
+    await walk(root, 0);
+    return { at: Date.now(), found, problems };
+  }
+  /* the versions a repository has: its tags <tool>@<version> */
+  private async inRepository(address: string): Promise<{ at: number; found: Found[]; problems: string[] }> {
+    try {
+      await mkdir(this.given.folders.data, { recursive: true });
+      const tags = await git().remoteTags(this.given.folders.data, address);
+      const found = tags.flatMap((tag): Found[] => {
+        const at = tag.lastIndexOf('@');
+        const tool = tag.slice(0, at);
+        const version = tag.slice(at + 1);
+        return at > 0 && isToolName(tool) && isVersion(version)
+          ? [{ tool, version, location: address, preview: isPreview(version), tag }]
+          : [];
+      });
+      return { at: Date.now(), found, problems: [] };
+    } catch (error) {
+      return {
+        at: Date.now(),
+        found: [],
+        problems: [`${address}, a repository tools are found in, could not be read: ${(error as Error).message}`],
+      };
+    }
+  }
+  /* what a package's tool.json says, or why it is none */
+  private async packageIn(folder: string): Promise<ToolPackage | string> {
+    let said: unknown;
+    try {
+      said = JSON.parse(await readFile(join(folder, PACKAGE_FILE), 'utf8')) as unknown;
+    } catch {
+      return 'It is no JSON.';
+    }
+    return packageRefused(said) || (said as ToolPackage);
+  }
+
+  /* a version that was found, loaded once: fetched where it is in a repository, and its service side imported */
+  private load(one: Found): Promise<LoadedTool> {
+    const key = `${one.tool}@${one.version}@${one.location}`;
+    let going = this.loading.get(key);
+    if (!going) {
+      going = this.loaded(one);
+      this.loading.set(key, going);
+      going.catch(() => this.loading.delete(key));
+    }
+    return going;
+  }
+  private async loaded(one: Found): Promise<LoadedTool> {
+    const folder = one.folder ?? (await this.fetched(one));
+    const read = await this.packageIn(folder);
+    if (typeof read === 'string') throw new Error(read);
+    if (read.tool !== one.tool || read.version !== one.version)
+      throw new Error(`its ${PACKAGE_FILE} says it is ${read.tool} ${read.version}.`);
+    if (!read.service) throw new Error('it has no code for the service.');
+    const file = resolve(folder, read.service);
+    if (!file.startsWith(resolve(folder) + sep)) throw new Error('its code is not in its folder.');
+    const made = (await import(pathToFileURL(file).href)) as Partial<Omit<LoadedTool, 'package'>> & {
+      tool?: LoadedTool['shared'];
+    };
+    if (!made.tool || made.tool.kind?.called !== one.tool) throw new Error(`its code is no tool ${one.tool}.`);
+    this.packages.set(`${one.tool}@${one.version}`, { folder, package: read });
+    return {
+      package: read,
+      shared: made.tool,
+      ...(made.service ? { service: made.service } : {}),
+      ...(made.reads ? { reads: made.reads } : {}),
+    };
+  }
+  /* a version of a repository, cloned at its tag into the data folder once: its package is the folder of its tool, or
+     the root where the root's tool.json is that tool's */
+  private async fetched(one: Found): Promise<string> {
+    const place = createHash('sha256').update(one.location).digest('hex').slice(0, 16);
+    const into = join(this.given.folders.data, 'tools', place, `${one.tool}@${one.version}`);
+    if (!existsSync(join(into, '.git'))) {
+      await mkdir(join(this.given.folders.data, 'tools', place), { recursive: true });
+      await git().clone(this.given.folders.data, one.location, into, one.tag!);
+    }
+    return existsSync(join(into, one.tool, PACKAGE_FILE)) ? join(into, one.tool) : into;
+  }
+}

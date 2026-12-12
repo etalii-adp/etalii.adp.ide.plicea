@@ -259,13 +259,13 @@ export function later(load: () => Promise<{ view: Tool }>): Tool {
     loading = load().then(
       module => {
         loaded = module.view;
-        host.window.redraw();
+        host.shell.redraw();
         toolsLoading(-1);
       },
       () => {
         loading = null;
         toolsLoading(-1);
-        host.ui.toast('The tool could not be loaded. Check the connection and open the item again.');
+        host.shell.toast('The tool could not be loaded. Check the connection and open the item again.');
       },
     );
   };

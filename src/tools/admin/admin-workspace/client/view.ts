@@ -22,7 +22,7 @@ export const view: Tool = (area, item, host) => {
     };
   });
   const of = (id: string, then: (item: Item) => void): void => {
-    const repository = host.items.byId(id);
+    const repository = host.hierarchy.byId(id);
     if (repository) then(repository);
   };
   draw(
@@ -30,13 +30,13 @@ export const view: Tool = (area, item, host) => {
     h(Repositories, {
       key: item.id,
       rows,
-      selected: host.window.selected().id,
+      selected: host.hierarchy.selected().id,
       pick: id =>
         of(id, repository => {
-          host.open.pick(repository);
-          host.window.redraw();
+          host.hierarchy.pick(repository);
+          host.shell.redraw();
         }),
-      open: id => of(id, host.open.openDoc),
+      open: id => of(id, host.shell.openDoc),
       calculate: id => of(id, repository => calculate(host, repository)),
       stop: id => of(id, repository => stop(host, repository)),
     }),

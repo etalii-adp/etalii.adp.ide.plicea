@@ -66,25 +66,33 @@ function Styled({ css }: { css: string }): null {
 
 /* writes the text of a document as one change, made from the text from */
 const written = (host: ToolHost, item: Item) => (text: string, label: string, from: string) =>
-  void host.documents.editSeveral(() => [{ item, doc: text, from }], label);
+  void host.shell.editSeveral(() => [{ item, doc: text, from }], label);
 const linksOf = (host: ToolHost, item: Item) =>
-  richLinks({ ...host.ui, byPath: host.items.byPath, open: item => host.open.openDoc(item) }, item);
+  richLinks(
+    {
+      dialog: host.shell.dialog,
+      menu: host.shell.menu,
+      byPath: host.hierarchy.byPath,
+      open: item => host.shell.openDoc(item),
+    },
+    item,
+  );
 
 /* the width each document is looked at in, once one was chosen, by its id: kept while the page is open */
 const widths = new Map<string, number>();
 
 const togetherOf = (host: ToolHost, item: Item) => ({
-  offer: () => host.capability('collaborate').offer(item),
-  presence: () => host.capability('collaborate').presence(item),
-  watch: (changed: () => void) => host.capability('collaborate').watch(item, changed),
-  report: (what: Doing) => host.capability('collaborate').report(item, what),
-  follow: (id: string | null) => host.capability('collaborate').follow(item, id),
+  offer: () => host.collaboration.offer(item),
+  presence: () => host.collaboration.presence(item),
+  watch: (changed: () => void) => host.collaboration.watch(item, changed),
+  report: (what: Doing) => host.collaboration.report(item, what),
+  follow: (id: string | null) => host.collaboration.follow(item, id),
 });
 
 export const view: Tool = (area, item, host) => {
-  const doc = host.stores.doc<HtmlDocument>(item);
+  const doc = host.hierarchy.doc<HtmlDocument>(item);
   if (doc === undefined) {
-    host.documents.waiting(area, item);
+    host.shell.waiting(area, item);
     return;
   }
   const text = typeof doc === 'string' ? doc : '';
@@ -104,13 +112,13 @@ export const view: Tool = (area, item, host) => {
         key: item.id,
         text,
         format: HTML,
-        locked: host.items.unwritable(item),
+        locked: host.hierarchy.unwritable(item),
         write: written(host, item),
-        undo: redo => host.documents.undo(redo),
-        picture: (address: string) => host.documents.picture(item, address),
-        merged: host.documents.merged,
+        undo: redo => host.shell.undo(redo),
+        picture: (address: string) => host.shell.picture(item, address),
+        merged: host.shell.merged,
         together: togetherOf(host, item),
-        menu: host.ui.menu,
+        menu: host.shell.menu,
         ...linksOf(host, item),
         className: 'htmldoc',
         width: widths.get(item.id) ?? null,
