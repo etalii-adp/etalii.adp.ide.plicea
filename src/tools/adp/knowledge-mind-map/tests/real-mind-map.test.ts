@@ -1,6 +1,7 @@
 /* A mind map on real files (spec 097): served with its own tool, read as it reads it and written as its lines, a file
    it cannot read is an error in its own words, a new one gets a file, and a large one is written and read within its
    limits. */
+// tag: timing
 // tag: real git
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

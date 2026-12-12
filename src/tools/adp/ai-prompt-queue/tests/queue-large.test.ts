@@ -1,6 +1,7 @@
 /* A queue of 1,000 entries (etalii.adp spec 111, T025, SC-004): read, and changed by writing the lines of what changed
    alone, well within the budget that lets the queue open in under two seconds and a key show in under 100 ms. The
    budgets are loose for the Build workflow's computers; the browser's own timing is test/e2e/prompt-queue-large.mjs. */
+// tag: timing
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addedEntry, changedEntries, changedEntry, readQueue } from '../client/queue';

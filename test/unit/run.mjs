@@ -14,6 +14,10 @@
    test file as a whole, not each test in it, so the 30 seconds it was failed every test still running in a file that
    took longer, as files do on a computer that is busy with many at once.
 
+   A file that holds what it does to a time, as a write within a second, says so with a line `// tag: timing`: those files
+   run after the others, one at a time (TEST_TIMING_CONCURRENCY where it is set), since beside seven others on a runner
+   of four processors a write of theirs waited for seconds now and then.
+
    --browser-git runs the files of real git (real-git*.test.ts) once more with every row of git answered by the
    showcase's browser's git (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
 import '../git-settings.mjs';
@@ -53,6 +57,7 @@ const folders = [
         ])),
 ];
 const slow = file => /^\/\/ tag: real git$/m.test(readFileSync(file, 'utf8'));
+const timing = file => /^\/\/ tag: timing$/m.test(readFileSync(file, 'utf8'));
 const tests = folders
   .flatMap(folder => readdirSync(folder).map(f => ({ name: f.replace(/\.ts$/, ''), file: `${folder}/${f}` })))
   .filter(
@@ -81,20 +86,26 @@ await build({
   outExtension: { '.js': '.mjs' },
   inject: ['test/unit/tools-given.ts', ...(browserGit ? ['test/unit/browser-runner.ts'] : [])],
 });
-const run = spawn(
-  process.execPath,
-  [
-    '--test',
-    /* a file whose tests are over ends, though something of it is still open (a worker, a port, a watcher or a
-       socket that a test which failed did not close): without it such a file kept the whole run waiting */
-    '--test-force-exit',
-    `--test-concurrency=${concurrency}`,
-    `--test-timeout=${timeout}`,
-    '--enable-source-maps',
-    ...tests.map(one => `${out}/${one.name}.mjs`),
-  ],
-  { stdio: 'inherit' },
-);
+/* the files of each pass, run with Node's test runner, at most `at` at once */
+let run;
+const pass = (files, at) =>
+  new Promise(done => {
+    run = spawn(
+      process.execPath,
+      [
+        '--test',
+        /* a file whose tests are over ends, though something of it is still open (a worker, a port, a watcher or a
+           socket that a test which failed did not close): without it such a file kept the whole run waiting */
+        '--test-force-exit',
+        `--test-concurrency=${at}`,
+        `--test-timeout=${timeout}`,
+        '--enable-source-maps',
+        ...files.map(one => `${out}/${one.name}.mjs`),
+      ],
+      { stdio: 'inherit' },
+    );
+    run.on('exit', code => done(code ?? 1));
+  });
 /* What would still hold the run, as a file whose test waits for what never comes after its timeout or a process that
    does not end, holds it without a word until CI's limit cancels it. Past TEST_HANG_MS the run says which test files
    still run (each runs in a process of its own, which names that one file), and fails. */
@@ -125,7 +136,10 @@ const watchdog = setTimeout(() => {
   run.kill('SIGKILL');
   process.exit(1);
 }, hang);
-run.on('exit', code => {
-  clearTimeout(watchdog);
-  process.exit(code ?? 1);
-});
+const timed = tests.filter(one => timing(one.file));
+const others = tests.filter(one => !timed.includes(one));
+const codes = [];
+if (others.length) codes.push(await pass(others, concurrency));
+if (timed.length) codes.push(await pass(timed, Number(process.env.TEST_TIMING_CONCURRENCY) || 1));
+clearTimeout(watchdog);
+process.exit(codes.find(code => code !== 0) ?? 0);

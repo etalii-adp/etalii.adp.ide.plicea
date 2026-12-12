@@ -439,8 +439,16 @@ test('validation and runs answer in words, and the window keeps its state', asyn
   };
   one.project.workbench.keepSoon(() => state);
   one.project.workbench.keepNow();
-  await soon(100);
-  const two = await page(one.server);
+  /* the window's state is written a moment after it is kept, later on a busy computer: a page opened before then reads
+     what was there before, so a page is opened again until the write is in */
+  let two = await page(one.server);
+  for (
+    const by = Date.now() + 10_000;
+    two.project.workbench.state.selectedId !== state.selectedId && Date.now() < by;
+  ) {
+    await soon(100);
+    two = await page(one.server);
+  }
   assert.equal(two.project.workbench.state.selectedId, state.selectedId);
   assert.equal(two.project.workbench.state.commitMessage, 'Half a message');
 });
