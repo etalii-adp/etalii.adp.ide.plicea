@@ -573,13 +573,13 @@ test('a page reaches what is behind the storage only through the gatherers of th
   const page = 'src/core/client/common/ide/explorer.ts';
   /* a backend, and a file of a tool's form on disk that no gatherer is */
   assert.ok(find(page, "import { x } from '../../../service/backends/slow';").length >= 1);
-  assert.ok(find(page, "import { kind } from '../../../../tools/adp/web-page/disk/kind';").length >= 1);
+  assert.ok(find(page, "import { kind } from '../../../../tools/adp/web-page/kind';").length >= 1);
   /* the gatherer of the forms on disk: a page asks a form by the kind, and hands no tool's form on to the tools */
   assert.ok(
     find('src/core/client/common/tool/kit.ts', "import { FORMS } from '../../../../tools/adp/tools-disk';").length >= 1,
   );
-  /* a tool of the pages and what it declares in its disk/ folder */
-  assert.equal(find('src/tools/adp/web-page/client/view.ts', "import { kind } from '../disk/kind';").length, 0);
+  /* a tool of the pages and the kind it declares beside them */
+  assert.equal(find('src/tools/adp/web-page/client/view.ts', "import { kind } from '../kind';").length, 0);
   /* what is behind the storage may keep and reach what a page may not */
   assert.equal(
     find('src/core/service/backends/hosted/web-socket.ts', 'const socket = new WebSocket(address);').length,

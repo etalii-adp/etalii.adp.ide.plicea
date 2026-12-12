@@ -71,5 +71,5 @@ export interface SharingKit {
   jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): SharedForm;
   ordersOf(ids: readonly string[], was: ReadonlyMap<string, number>): number[];
 }
-/* how a tool says its document is shared, in its service/tool.ts: the form itself, or made with what collaborate hands */
+/* how a tool says its document is shared, in its service/service.ts: the form itself, or made with what collaborate hands */
 export type Sharing = SharedForm | ((kit: SharingKit) => SharedForm);

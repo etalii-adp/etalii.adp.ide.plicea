@@ -1,4 +1,4 @@
-/* What a tool's folder declares of itself to the pages, in its client/tool.ts (etalii.adp spec 110, FR-022): how it
+/* What a tool's folder declares of itself to the pages, in its client/client.ts (etalii.adp spec 110, FR-022): how it
    shows, what the Properties say of it, and the language of its files. Typed, so that a mistake in its shape is a type
    error, and gathered by tools.mjs from the file alone. */
 import type { VNode } from 'preact';

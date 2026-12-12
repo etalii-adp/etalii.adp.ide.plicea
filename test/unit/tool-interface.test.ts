@@ -271,11 +271,9 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     }
     return used;
   };
-  /* what a tool says it needs: its disk/kind.ts, or its tool.ts where it has no kind */
+  /* what a tool says it needs: its kind.ts, or its tool.ts where it has no kind */
   const needsOf = async (folder: string): Promise<string[]> => {
-    const said = await readFile(join(folder, 'disk/kind.ts'), 'utf8').catch(() =>
-      readFile(join(folder, 'tool.ts'), 'utf8'),
-    );
+    const said = await readFile(join(folder, 'kind.ts'), 'utf8').catch(() => readFile(join(folder, 'tool.ts'), 'utf8'));
     const list = /^export const needs = \[([^\]]*)\]/m.exec(said)?.[1] ?? '';
     return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]!);
   };

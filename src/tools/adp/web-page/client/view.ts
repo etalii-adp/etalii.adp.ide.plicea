@@ -2,7 +2,7 @@
 import { h } from 'preact';
 import { Page } from './view.tsx';
 import { known, sectionIdOf, type PageDocument } from '../document';
-import { kind } from '../disk/kind';
+import { kind } from '../kind';
 import { starter } from '../disk/starter';
 import {
   $$,

@@ -33,7 +33,7 @@ export function allSchemas(): string {
     $defs: {
       common: read(`${SETS[0]}/tools-settings-common-schema.json`),
       ...Object.fromEntries(
-        KINDS.map(kind => [folderOf(kind), read(`${homeOf(folderOf(kind))}/${folderOf(kind)}/disk/${SETTINGS}`)]),
+        KINDS.map(kind => [folderOf(kind), read(`${homeOf(folderOf(kind))}/${folderOf(kind)}/${SETTINGS}`)]),
       ),
     },
   };
