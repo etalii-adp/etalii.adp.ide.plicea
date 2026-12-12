@@ -481,6 +481,7 @@ test('the agent reads and changes a causal loop diagram through its functions (a
     projectId,
     text: 'Add profit to this diagram',
     aboutItemId: 'loop0000',
+    aboutPart: 'Variable "Revenue"',
   });
   const said = await answered(conversationId, 2);
   server.close();
@@ -496,6 +497,8 @@ test('the agent reads and changes a causal loop diagram through its functions (a
     bodies[0]!.messages[0]!.content!,
     /The person has "Growth" open, a Causal loop diagram with the id loop0000/,
   );
+  /* and which part of it was picked in the diagram */
+  assert.match(bodies[0]!.messages[0]!.content!, /Within it, the person picked Variable "Revenue": "this" or "it"/);
   assert.ok(bodies[0]!.tools!.some(tool => tool.function.name === 'causal_loop_set_arrow'));
   assert.match(bodies[1]!.messages.at(-1)!.content!, /- "Demand" → "Revenue" \(\+\)/);
   assert.deepEqual(

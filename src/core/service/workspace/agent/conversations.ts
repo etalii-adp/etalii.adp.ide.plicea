@@ -27,6 +27,8 @@ import { ignored } from '../../../log';
 /* how much of a question is its conversation's title, and how much of a message a list shows */
 export const TITLE = 56;
 export const LAST = 90;
+/* the most of the name of a picked part the agent is told */
+const PART = 200;
 /* the agent itself, as the one who caused a change */
 const AGENT: Call = { id: '', user: 'Agent' };
 
@@ -45,6 +47,8 @@ export type Answering = (
   asked: string,
   aboutId: string,
   partial: SaidSoFar,
+  /* what of the item was picked in its tool, as the Properties name it, or '' */
+  part?: string,
 ) => Promise<Answer>;
 /* how often what an agent said so far is told to the windows, at most */
 const PARTIAL_MS = 120;
@@ -168,6 +172,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     answering: Answering,
     asked: string,
     aboutId: string,
+    part = '',
   ): Promise<void> => {
     let growing: AgentMessage | undefined;
     let told = 0;
@@ -196,7 +201,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       }
       tellSoon();
     };
-    const said = await answering(conversation, asked, aboutId, partial).catch((error: unknown): Answer => ({
+    const said = await answering(conversation, asked, aboutId, partial, part).catch((error: unknown): Answer => ({
       text: error instanceof Error ? error.message : String(error),
       itemIds: [],
       steps: [],
@@ -252,7 +257,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     say(found, Author.USER, text, aboutId ? [aboutId] : []);
     found.about!.answering = true;
     tell(project, talk, call, found);
-    void answer(project, talk, found, answering, text, aboutId);
+    void answer(project, talk, found, answering, text, aboutId, aboutId ? cut(request.aboutPart.trim(), PART) : '');
     return { conversationId: found.about!.id };
   });
   server.on(Agent.method.rename, async (request, call) => {
