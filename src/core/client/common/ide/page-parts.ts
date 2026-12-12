@@ -6,9 +6,10 @@ import { closeNotice, copy, dialog, menu, menuAt, notice, popupAt, toast } from 
 import { MenuLine } from '../popups.tsx';
 import { personal } from '../../../storage';
 import { commitsStay, visitsClone } from '../../../storage/connect';
-import { body, show } from './docks';
+import { body, panelElements, show } from './docks';
 import { iconColour, KINDS, WORD } from './kinds';
 import {
+  alive,
   AS_CHECKED_OUT,
   asText,
   byId,
@@ -18,12 +19,14 @@ import {
   linkedRepos,
   linkOf,
   modeOf,
+  ownerOf,
+  ROOT,
   refsOf,
   showAll,
   shownOnly,
   storedAsFiles,
 } from './model';
-import { inspected, openAsText, openDoc } from './open';
+import { inspected, openAsText, openDoc, pickedPart } from './open';
 import { actionsOf, sheetOf } from './properties';
 import { portal } from './portal';
 import { own, state, update } from './state';
@@ -56,6 +59,9 @@ const reach: PageReach = {
       const from = linkOf(item);
       return from?.link ? `Read-only, from ${fromLink(from)}` : shownOnly(item);
     },
+    alive,
+    ownerOf,
+    root: () => ROOT,
   },
   properties: {
     shown: () => {
@@ -68,10 +74,11 @@ const reach: PageReach = {
     showAll,
     refsOf,
     asCheckedOut: AS_CHECKED_OUT,
+    picked: pickedPart,
   },
   open: openDoc,
   openAsText,
-  windows: { body, show },
+  windows: { body, element: id => panelElements[id], show, offered: id => portal.panels.includes(id) },
   kinds: { of: KINDS, colour: iconColour, word: tool => WORD[tool] },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },
   popups: { menu, menuAt, popupAt, dialog, notice, closeNotice, toast, copy, MenuLine },

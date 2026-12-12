@@ -8,6 +8,8 @@
 
 /* the shapes of the data a tool reads and hands back */
 export type {
+  AgentMessage,
+  ConversationInfo,
   ChangedFile,
   Changelist,
   CheckoutWay,
@@ -155,7 +157,7 @@ export { richLinks } from './shared/rich-links';
 export { Widths } from './shared/widths.tsx';
 
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
-export { $, $$, $maybe, clamp, draw, drop, escapeHtml, raise, redraw } from '../dom';
+export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../dom';
 export { KEYS, pressed } from '../keys';
 export { Sash } from './shared/sash.tsx';
 export { RemoteSetup } from './shared/repository';
