@@ -624,8 +624,8 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
     /Notes \(2\)[^]*: "Ask Lee"\n- note \S+ \(green\) at x \d+, y 0, 220 × 150: "Grow \*\*here\*\*"/,
   );
   assert.match(canvas, /What add_item can add to it: .*group \(Group\)/);
-  /* a document no tool reads for it is read as its text */
-  assert.match(result(6), /^"Notes", a .+, as its text:\n\n# Notes\n$/);
+  /* a Markdown document is read as its tool tells it: its outline, then its text */
+  assert.match(result(6), /^"Notes", a Markdown document:\n\nOutline \(1 headings\):\n- Notes\n/);
   /* a mistake is said, and changes nothing */
   assert.match(result(7), /^"Notes" is a .+, which has no canvas\.$/);
 
