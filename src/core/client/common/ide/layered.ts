@@ -12,10 +12,13 @@ import {
   AGENT_PROMPT,
   AGENT_PROMPT_PLICEA,
   AGENT_COMMAND,
+  AGENT_CODE_EXECUTION,
   AGENT_CONNECTION,
   AGENT_ENDPOINT,
   AGENT_KEY,
   AGENT_MODEL,
+  AGENT_WEB_FETCH,
+  AGENT_WEB_SEARCH,
   levelledSettingOf,
   levelledValueRefused,
   settableAt,
@@ -73,7 +76,7 @@ export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.updates]:
     'How often Plicea looks for a newer version on GitHub. A preview is told of previews too, a release only of releases. Where Plicea can install it, it is downloaded at once and installed when Plicea restarts.',
   [PAGES.agent]:
-    'The agent the Agent tool window talks with: a model Plicea reaches through its API with your key, or a coding agent Plicea starts on this computer and talks with through the Agent Client Protocol (ACP). Nothing is set until you set it. A key is kept by the Plicea program, for you or for the host instance, and never in a project, a workspace or this browser; an address, a command and its arguments are never taken from a project’s files.',
+    'The agent the Agent tool window talks with: a model Plicea reaches through its API with your key, or a coding agent Plicea starts on this computer and talks with through the Agent Client Protocol (ACP). Nothing is set until you set it. A key is kept by the Plicea program, for you or for the host instance, and never in a project, a workspace or this browser; an address, a command and its arguments are never taken from a project’s files. With Anthropic Messages, the tools Anthropic runs on its own servers can be switched on for the model: web search, web fetch and code execution, which Anthropic charges for beside the words.',
   [PAGES.git]:
     'Who your commits in the showcase are by. They stay in this browser and reach no repository. Left empty, they are by the visitor of the showcase.',
 };
@@ -138,6 +141,28 @@ const AGENT: readonly Setting[] = [
   { key: AGENT_ENDPOINT, page: PAGES.agent, label: 'Address of the API', kind: 'text', fallback: '' },
   { key: AGENT_MODEL, page: PAGES.agent, label: 'Model', kind: 'text', fallback: '' },
   { key: AGENT_KEY, page: PAGES.agent, label: 'API key', kind: 'secret', fallback: '' },
+  /* Anthropic's server tools, shown only while the API is Anthropic Messages */
+  {
+    key: AGENT_WEB_SEARCH,
+    page: PAGES.agent,
+    label: 'Web search: the model searches the web, and says where it read what it answers',
+    kind: 'toggle',
+    fallback: false,
+  },
+  {
+    key: AGENT_WEB_FETCH,
+    page: PAGES.agent,
+    label: 'Web fetch: the model reads a web page whose address is in the conversation',
+    kind: 'toggle',
+    fallback: false,
+  },
+  {
+    key: AGENT_CODE_EXECUTION,
+    page: PAGES.agent,
+    label: 'Code execution: the model runs code in a sandbox of Anthropic’s',
+    kind: 'toggle',
+    fallback: false,
+  },
   { key: AGENT_COMMAND, page: PAGES.agent, label: 'Command of the coding agent', kind: 'text', fallback: '' },
   {
     key: AGENT_ARGUMENTS,

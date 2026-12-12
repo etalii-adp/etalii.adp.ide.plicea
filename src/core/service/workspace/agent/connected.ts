@@ -17,6 +17,9 @@ import {
   AGENT_MODEL,
   AGENT_PROMPT,
   AGENT_PROMPT_PLICEA,
+  AGENT_CODE_EXECUTION,
+  AGENT_WEB_FETCH,
+  AGENT_WEB_SEARCH,
 } from '../../../storage/rules';
 import type { AgentHeld } from '../stores/secrets';
 import { agentSettingsOf } from '../stores/layers';
@@ -25,7 +28,7 @@ import type { Opened } from '../stores/opened';
 import type { Call } from '../../common/core';
 import { AcpSessions } from './acp';
 import type { Answerer, Answering } from './conversations';
-import { askModel, type ModelApi } from './model';
+import { askModel, type ModelApi, type ServerTool } from './model';
 import { agentTools } from './tools';
 
 export const NOT_CONNECTED = 'not-connected';
@@ -76,7 +79,14 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
       if (connection === 'api') {
         const api = value(AGENT_API) as ModelApi;
         lacks([AGENT_API, AGENT_ENDPOINT, AGENT_MODEL, ...(api === 'openai-compatible' ? [] : [AGENT_KEY])]);
-        const settings = { api, endpoint: value(AGENT_ENDPOINT), model: value(AGENT_MODEL), key: value(AGENT_KEY) };
+        const settings = {
+          api,
+          endpoint: value(AGENT_ENDPOINT),
+          model: value(AGENT_MODEL),
+          key: value(AGENT_KEY),
+          /* Anthropic's server tools that are switched on, with Anthropic Messages alone */
+          serverTools: api === 'anthropic' ? serverToolsOn(value) : [],
+        };
         return async (conversation, _asked, aboutId, partial, part) => {
           const tools = await agentTools(workspace, project, call, aboutId, part);
           const system = systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context);
@@ -95,6 +105,14 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
   };
 }
 
+/* the server tools a level switched on */
+const SERVER_TOOLS: readonly (readonly [string, ServerTool])[] = [
+  [AGENT_WEB_SEARCH, 'web_search'],
+  [AGENT_WEB_FETCH, 'web_fetch'],
+  [AGENT_CODE_EXECUTION, 'code_execution'],
+];
+const serverToolsOn = (value: (key: string) => string): ServerTool[] =>
+  SERVER_TOOLS.filter(([key]) => value(key) === 'true').map(([, tool]) => tool);
 const valueOf = (held: AgentHeld | undefined): string => (held && 'value' in held ? held.value : '');
 const listed = (names: string[]): string =>
   names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? '');

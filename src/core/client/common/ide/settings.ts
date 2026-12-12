@@ -18,6 +18,7 @@ import { portal, type OwnSettings } from './portal';
 import {
   AGENT_CONNECTION,
   agentSettingOf,
+  AGENT_API,
   levelledSettingOf,
   notSettableWhy,
   settableAt,
@@ -112,6 +113,7 @@ function rowsOf(
   };
   /* the connection that holds, with the changes that wait for OK, which says which of the agent's settings are used */
   const connection = String(holds(AGENT_CONNECTION).value);
+  const api = String(holds(AGENT_API).value);
   const keys = new Map<string, string[]>();
   for (const setting of settings())
     if (setting.kind === 'key') {
@@ -126,7 +128,7 @@ function rowsOf(
         pages.includes(setting.page) &&
         (setting.page !== PAGES.git || visitsClone()) &&
         (setting.page !== PAGES.updates || inApp()) &&
-        usedWith(setting.key, connection),
+        usedWith(setting.key, connection, api),
     )
     .map(setting => {
       const now = holds(setting.key);
@@ -158,9 +160,12 @@ function rowsOf(
 }
 
 /* whether a setting is shown with the connection that holds: a setting of the agent's that belongs to one connection is
-   hidden while another one, or none, is chosen, as the API key while the connection is a coding agent through ACP */
-const usedWith = (key: string, connection: string): boolean => {
-  const when = agentSettingOf(key)?.when;
+   hidden while another one, or none, is chosen, as the API key while the connection is a coding agent through ACP; one
+   that belongs to one API, as Anthropic's server tools, is hidden while another API, or none, is chosen */
+const usedWith = (key: string, connection: string, api: string): boolean => {
+  const setting = agentSettingOf(key);
+  const when = setting?.when;
+  if (setting?.api && setting.api !== api) return false;
   return !when || when === connection || (when === 'any' && connection !== '');
 };
 
