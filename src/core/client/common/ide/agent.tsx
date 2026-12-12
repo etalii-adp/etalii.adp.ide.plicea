@@ -33,7 +33,22 @@ export interface About {
   item: Item;
   whole: boolean;
   selected: boolean;
+  /* the names from the project down to what the question is asked of, and the icon of a part of a tool, where it is
+     one */
+  path: readonly string[];
+  icon?: string;
 }
+
+/* where a question is asked: the names above it, which give way first where there is no room, and its own name */
+const Where = ({ path }: { path: readonly string[] }): VNode =>
+  path.length > 1 ? (
+    <>
+      <span class="ag-up">{`About ${path.slice(0, -1).join(' › ')}`}</span>
+      <span class="ag-last">{`› ${path[path.length - 1]}`}</span>
+    </>
+  ) : (
+    <span>{`About ${path[0] ?? 'the whole project'}`}</span>
+  );
 
 /* what the Agent tool window asks for; a conversation is named by its id */
 export interface AgentActions {
@@ -228,12 +243,12 @@ export const Agent = ({
             onClick={on.about}
             title={
               about.selected
-                ? 'The question is asked of the selected item. Click to ask of the whole project.'
-                : 'Click to ask of the selected item.'
+                ? `The question is asked of ${about.path.join(' › ')}. Click to ask of the whole project.`
+                : `Click to ask of ${about.path.join(' › ')}.`
             }
           >
-            {ico(about.item.icon || KINDS[about.item.kind].icon)}
-            <span>{about.selected ? 'About ' + about.item.name : 'About the whole project'}</span>
+            {ico(about.selected && about.icon ? about.icon : about.item.icon || KINDS[about.item.kind].icon)}
+            {about.selected ? <Where path={about.path} /> : <span>About the whole project</span>}
           </button>
         )}
       </div>
@@ -252,8 +267,8 @@ export const Agent = ({
             }
           }}
         />
-        <button class="ib" id="ag-send" title="Send" disabled={talk.unsendable}>
-          {ico('up')}
+        <button class="ib" id="ag-send" title="Send (Enter)" disabled={talk.unsendable}>
+          {ico('enter')}
         </button>
       </div>
     </form>

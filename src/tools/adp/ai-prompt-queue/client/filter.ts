@@ -5,11 +5,16 @@
 import type { Entry, EntryState, Queue } from './queue';
 
 export type QueueTab = 'all' | EntryState;
+/* how the Type column orders the rows: as the file has them, or by type, up or down */
+export type QueueSort = 'none' | 'asc' | 'desc';
 export interface QueueFilter {
   readonly tab: QueueTab;
   readonly search: string;
+  readonly sort: QueueSort;
 }
-export const NO_FILTER: QueueFilter = { tab: 'all', search: '' };
+export const NO_FILTER: QueueFilter = { tab: 'all', search: '', sort: 'none' };
+/* what a press on the Type header does: ascending, then descending, then the order of the file again */
+export const NEXT_SORT: Record<QueueSort, QueueSort> = { none: 'asc', asc: 'desc', desc: 'none' };
 
 export const STATE_NAMES: Record<EntryState, string> = {
   prepared: 'Prepared',
@@ -42,10 +47,28 @@ export const countsOf = (queue: Queue): Record<QueueTab, number> => {
   return counts;
 };
 
-/* the entries that show, in the order of the queue: those the filter keeps, and those added while it is on (`kept`,
-   by their keys), which stay in sight until it changes (FR-036) */
+/* Entries by their type, ignoring case and reading numbers as numbers; entries with no type come last whichever way it
+   goes, and entries of one type stay in the order of the file (the sort of an array is stable). */
+export function sortedByType(entries: readonly Entry[], sort: QueueSort): Entry[] {
+  if (sort === 'none') return [...entries];
+  const sign = sort === 'asc' ? 1 : -1;
+  return [...entries].sort((a, b) => {
+    const [x, y] = [a.type.trim(), b.type.trim()];
+    if (!x || !y) return x === y ? 0 : x ? -1 : 1;
+    return sign * x.localeCompare(y, undefined, { sensitivity: 'base', numeric: true });
+  });
+}
+
+/* the entries that show: those the filter keeps, and those added while it is on (`kept`, by their keys), which stay in
+   sight until it changes (FR-036), in the order of the queue or, where the Type column sorts, by type */
 export const shownOf = (queue: Queue, filter: QueueFilter, kept: ReadonlySet<string> = new Set()): Entry[] =>
-  queue.entries.filter(entry => kept.has(entry.key) || keeps(filter, entry));
+  sortedByType(
+    queue.entries.filter(entry => kept.has(entry.key) || keeps(filter, entry)),
+    filter.sort,
+  );
+
+/* whether the Type column sorts the rows */
+export const sorting = (filter: QueueFilter): boolean => filter.sort !== 'none';
 
 /* whether a filter leaves anything out */
 export const filtering = (filter: QueueFilter): boolean => filter.tab !== 'all' || !!filter.search.trim();
@@ -54,10 +77,11 @@ export const filtering = (filter: QueueFilter): boolean => filter.tab !== 'all' 
    conditions, keeps its search and shows All. */
 export function filterOf(kept: unknown): QueueFilter {
   if (!kept || typeof kept !== 'object') return NO_FILTER;
-  const { tab, search } = kept as Record<string, unknown>;
+  const { tab, search, sort } = kept as Record<string, unknown>;
   return {
     tab: TABS.includes(tab as QueueTab) ? (tab as QueueTab) : 'all',
     search: typeof search === 'string' ? search : '',
+    sort: sort === 'asc' || sort === 'desc' ? sort : 'none',
   };
 }
 

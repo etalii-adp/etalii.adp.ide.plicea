@@ -44,7 +44,8 @@ export const view: Tool = (area, item, host) => {
       toast: message => host.shell.toast(message),
       clipboard: text => navigator.clipboard.writeText(text),
       kept: filterOf(host.shell.looked(LOOK(item.id))),
-      keep: filter => host.shell.look(LOOK(item.id), filter.tab !== 'all' || filter.search ? filter : null),
+      keep: filter =>
+        host.shell.look(LOOK(item.id), filter.tab !== 'all' || filter.search || filter.sort !== 'none' ? filter : null),
       typeWidth: widthOf(host.shell.looked(WIDTH(item.id))),
       keepTypeWidth: width => host.shell.look(WIDTH(item.id), width),
       edits: what => takes(host, what),

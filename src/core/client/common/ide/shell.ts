@@ -90,6 +90,7 @@ export async function startShell(): Promise<boolean> {
   if (agent)
     effect(() => {
       void state.selected;
+      void state.inspected;
       untracked(agentFollowsSelection);
     });
   /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
