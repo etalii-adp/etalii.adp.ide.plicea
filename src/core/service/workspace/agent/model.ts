@@ -6,7 +6,7 @@
    FR-017. */
 import { Author, type Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { Answer } from './conversations';
-import type { AgentParameters } from '../../../../tools/service/agent';
+import type { AgentParameters } from '../../../../tools/_service/agent';
 import type { AgentToolAnswer } from './tools';
 import { DOWNLOAD_CHECK, logUnchecked, uncheckedOf, uncheckedSaid } from './downloads';
 

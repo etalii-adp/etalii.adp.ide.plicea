@@ -7,7 +7,7 @@
    holds a loaded version in place of the one it came with. */
 import type { ToolKind, ToolShared } from './kind';
 import type { SharedTools, ToolSet } from './set';
-import type { ToolService } from './service/statement';
+import type { ToolService } from './_service/statement';
 
 /* what a package's tool.json says of it */
 export interface ToolPackage {

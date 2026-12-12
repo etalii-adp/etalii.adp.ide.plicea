@@ -1,7 +1,7 @@
 /* What the Agent tool window looks like: a conversation with the field to ask in, or the list of the conversations
    there are, and what it adds to the header of its tool window. */
 import type { VNode } from 'preact';
-import { Markdown, treeOf } from '../../../client/markdown';
+import { Markdown, treeOf } from '../../../_client/markdown';
 import { hit, ico, type AgentMessage, type ConversationInfo, type Item } from '../../../../core/client/common/tool/kit';
 import { page } from './reach';
 

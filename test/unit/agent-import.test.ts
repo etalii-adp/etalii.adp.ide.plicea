@@ -1,11 +1,11 @@
-/* What every import of many things at once (src/tools/service/agent-kit.ts, importEach) does, and how the program holds
+/* What every import of many things at once (src/tools/_service/agent-kit.ts, importEach) does, and how the program holds
    a list of objects or of lists to its parameter (src/core/service/workspace/agent/tools.ts, wrongArgs): an entry that
    is wrong is refused alone, by its place in the list, and a call that took nothing is refused as a whole. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { importEach, refusedSaid } from '../../src/tools/service/agent-kit';
+import { importEach, refusedSaid } from '../../src/tools/_service/agent-kit';
 import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
-import type { AgentParameters } from '../../src/tools/service/agent';
+import type { AgentParameters } from '../../src/tools/_service/agent';
 
 test('an import takes the entries that are right and refuses the others by their place', () => {
   const taken: number[] = [];

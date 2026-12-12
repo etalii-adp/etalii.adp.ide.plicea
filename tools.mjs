@@ -1,7 +1,7 @@
 /* Writes the gatherers of every set of tools from the statements of the tools' folders: node tools.mjs (etalii.adp
-   spec 110, FR-020 to FR-022). A set is a folder of src/tools/ whose folders are tools: ADP's set, src/tools/adp/, whose
+   spec 110, FR-020 to FR-022). A set is a folder of src/tools/ whose folders are tools: ADP's set, src/tools/adp-users/, whose
    gatherers gather the GitHub set, src/tools/github/, too (etalii.adp spec 112), and the administration portal's,
-   src/tools/admin/. A tool is added by adding its folder and removed by removing it; no other file names it, and
+   src/tools/adp-admin/. A tool is added by adding its folder and removed by removing it; no other file names it, and
    nothing is written into a tool's folder. A folder of a set whose name starts with _ is a library, never a tool, and
    a set's client/ and service/ folders hold its gatherers of each side.
 
@@ -10,8 +10,8 @@
    src/tools/<set>/<tool>/tool.ts            what both sides read (src/tools/kind.ts, ToolShared): its kind, where it
                                              stands, what it is made of, what a new one starts with, what it brings to
                                              the New Project wizard, its form on disk. Every tool has it.
-   src/tools/<set>/<tool>/client/client.ts   what the pages read (src/tools/client/statement.ts, ToolClient)
-   src/tools/<set>/<tool>/service/service.ts what the service reads (src/tools/service/statement.ts, ToolService)
+   src/tools/<set>/<tool>/client/client.ts   what the pages read (src/tools/_client/statement.ts, ToolClient)
+   src/tools/<set>/<tool>/service/service.ts what the service reads (src/tools/_service/statement.ts, ToolService)
 
    Three files are gathered by their being there, as what they hold is types, or is read by both sides apart from the
    statements, or must stay out of what a page takes in: document.ts, the shape of its document,
@@ -30,16 +30,17 @@ import { lendingText, lentModules } from './tool-modules.mjs';
 
 /* the sets that are gathered, each in its own folder, and the folders of the tools each gathers */
 const SETS = [
-  { at: 'src/tools/adp', of: ['src/tools/adp', 'src/tools/github'], called: 'ADP', offers: true },
-  { at: 'src/tools/admin', of: ['src/tools/admin'], called: 'the administration portal' },
+  { at: 'src/tools/adp-users', of: ['src/tools/adp-users', 'src/tools/github'], called: 'ADP', offers: true },
+  { at: 'src/tools/adp-admin', of: ['src/tools/adp-admin'], called: 'the administration portal' },
   /* the tools other tools are made of, which every portal is given and none can place in the hierarchy (etalii.adp
      spec 113): git storage and collaboration */
   { at: 'src/tools/base', of: ['src/tools/base'], called: 'the base' },
   /* the tools of the tests (test/support/tools/README.md), which no entry point of Plicea gives */
   { at: 'test/support/tools', of: ['test/support/tools'], called: 'the tests' },
 ];
-/* what is in the folder of a set and is no tool: the gatherers of each side */
-const SIDES = new Set(['client', 'service']);
+/* what is in the folder of a set and is no tool: the gatherers of each side, and the generic designers of the base
+   (src/tools/base/designers/) */
+const SIDES = new Set(['client', 'service', 'designers']);
 const HEADER =
   "/* Written by tools.mjs from the statements of the tools: never edit it, add or remove a tool's folder. */\n";
 
@@ -215,8 +216,8 @@ ${documents.length ? '' : 'export {};\n'}`,
   service(
     'tools-service.ts',
     `/* What the service reads of the tools of ${set.called}, each from the service/service.ts of its tool
-   (src/tools/service/statement.ts, ToolService), with the name of its kind and its type, where it has a kind. */
-import type { ToolService } from '../../service/statement';
+   (src/tools/_service/statement.ts, ToolService), with the name of its kind and its type, where it has a kind. */
+import type { ToolService } from '../../_service/statement';
 ${serviceImports}
 
 export const SERVED: readonly { name?: string; type?: string; tool: ToolService }[] = [
@@ -237,8 +238,8 @@ export const SHARED: readonly Sharing[] = SERVED.flatMap(one => (one.tool.collab
   service(
     'tools-inside.ts',
     `/* The tools of ${set.called} whose documents hold items of their own, each with how it holds them, by the type of
-   their kind, from its service/service.ts (src/tools/service/inside.ts). src/tools/service/insides.ts reads them. */
-import type { InsideForm } from '../../service/inside';
+   their kind, from its service/service.ts (src/tools/_service/inside.ts). src/tools/_service/insides.ts reads them. */
+import type { InsideForm } from '../../_service/inside';
 import { SERVED } from './tools-service';
 
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.fromEntries(
@@ -251,9 +252,9 @@ export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.from
   service(
     'tools-agent.ts',
     `/* The tools of ${set.called} that the agent a person set may read and change the documents of, each with what it
-   offers the agent, by the type of their kind, from its service/service.ts (src/tools/service/agent.ts).
-   src/tools/service/agents.ts reads them. */
-import type { AgentForm } from '../../service/agent';
+   offers the agent, by the type of their kind, from its service/service.ts (src/tools/_service/agent.ts).
+   src/tools/_service/agents.ts reads them. */
+import type { AgentForm } from '../../_service/agent';
 import { SERVED } from './tools-service';
 
 export const AGENTS: Readonly<Record<string, AgentForm<unknown>>> = Object.fromEntries(
@@ -284,7 +285,7 @@ ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as
     `/* The tools of ${set.called} that answer a service of the storage contract, each from the service/serve.ts of its
    tool (etalii.adp spec 113, contracts/store-host.md), gathered by its being there: what answers runs in the program
    and the worker, so no page takes it in. Their entry points hand them on (src/core/service/workspace/store-host.ts). */
-import type { StoreHost } from '../../service/store-host';
+import type { StoreHost } from '../../_service/store-host';
 ${stores.map(one => `import { serve as serve_${one.id} } from '${fromGatherer(set, one, 'service/serve', 'service')}';`).join('\n')}
 
 export const SERVES: readonly ((host: StoreHost) => void)[] = [${stores.map(one => `serve_${one.id}`).join(', ')}];
@@ -327,9 +328,9 @@ export const SET: ToolSet = {
   client(
     'tools-client.ts',
     `/* What the pages read of the tools of ${set.called}, each from the client/client.ts of its tool
-   (src/tools/client/statement.ts, ToolClient), by the name of its kind. A page takes in no form on disk: the kind of
+   (src/tools/_client/statement.ts, ToolClient), by the name of its kind. A page takes in no form on disk: the kind of
    each is read from its kind.ts. */
-import type { ToolClient } from '../../client/statement';
+import type { ToolClient } from '../../_client/statement';
 ${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'kind', 'client')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
 ${adding.map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
 
@@ -357,7 +358,7 @@ export const PARTS: readonly PagePart[] = [${parts.map(one => one.id).join(', ')
   client(
     'tools-views.ts',
     `import type { VNode } from 'preact';
-import type { ToolClient } from '../../client/statement';
+import type { ToolClient } from '../../_client/statement';
 import type { Tool } from '../../../core/client/common/tool/kit';
 import { ADDING, SHOWN } from './tools-client';
 
@@ -411,7 +412,7 @@ export const propertiesOf = (item: Item, host: ToolHost): PropGroup | false =>
     'tools-languages.ts',
     `/* The languages the code editor highlights a text as: each from the client/client.ts of the tool of its files. A file
    is of the language its name ends as. */
-import type { Language } from '../../client/language';
+import type { Language } from '../../_client/language';
 import { SHOWN } from './tools-client';
 
 export const LANGUAGES: readonly Language[] = [...SHOWN.values()].flatMap(tool => (tool.language ? [tool.language] : []));
@@ -459,7 +460,7 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
   /* what Plicea lends the code of a version of a tool it loads, on each side (tool-modules.mjs) */
   const lent = lentModules(root);
   for (const side of ['client', 'service'])
-    written[`src/tools/${side}/tools-modules.ts`] = HEADER + lendingText(side, lent[side]);
+    written[`src/tools/_${side}/tools-modules.ts`] = HEADER + lendingText(side, lent[side]);
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);

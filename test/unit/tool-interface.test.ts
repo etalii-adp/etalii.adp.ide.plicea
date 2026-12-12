@@ -15,7 +15,7 @@ async function sources(dir: string): Promise<string[]> {
   return found;
 }
 /* the files of the tools that the page reads: of a tool's client/ folder and beside it, and the gatherers and
-   contracts of the page (src/tools/<set>/client/, src/tools/client/) */
+   contracts of the page (src/tools/<set>/client/, src/tools/_client/) */
 const toolSources = async (): Promise<string[]> =>
   (await sources('src/tools')).filter(file => !/\/(service|disk|tests)\//.test(file));
 /* the names a module of the interface gives, from its export statements */
@@ -135,8 +135,8 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     assert.doesNotMatch(text, /\brepaint\(/, `${file} names parts of the page`);
   }
   assert.deepEqual(await capabilitiesByFolder(), {
-    'src/tools/admin/admin-repository': ['administration'],
-    'src/tools/admin/admin-user': ['accounts', 'administration'],
+    'src/tools/adp-admin/admin-repository': ['administration'],
+    'src/tools/adp-admin/admin-user': ['accounts', 'administration'],
   });
 });
 
@@ -149,7 +149,7 @@ test('the contract imports nothing of the page', async () => {
 
 /* The core of the contract serves every tool alike (etalii.adp spec 110, FR-026): a member that a single tool uses is
    one that means something to any tool and that one tool happens to use, and is listed here with why; a member that
-   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/designers/) counts as
+   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/base/designers/) counts as
    every tool that is built from it. The faces of the Toolbox and of the collaboration, the Edit menu and the clipboard
    are what a few tools need, and are not counted, nor are the capabilities of the administration portal. */
 const USED_BY_ONE: Record<string, string> = {
@@ -181,21 +181,25 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   const FEW = new Set(['shell.edits', 'shell.clipboard']);
   const files = await toolSources();
   const texts = new Map(await Promise.all(files.map(async file => [file, await readFile(file, 'utf8')] as const)));
-  const folderOf = (file: string): string => file.split('/').slice(0, 4).join('/');
+  const folderOf = (file: string): string =>
+    file
+      .split('/')
+      .slice(0, file.startsWith('src/tools/base/designers/') ? 5 : 4)
+      .join('/');
   /* the tools each generic designer is built into: the folders that import it */
   const builtInto = (designer: string): Set<string> =>
     new Set(
       [...texts]
         .filter(
           ([file, text]) =>
-            !file.startsWith('src/tools/designers/') && text.includes(designer.slice('src/tools/'.length)),
+            !file.startsWith('src/tools/base/designers/') && text.includes(designer.slice('src/tools/'.length)),
         )
         .map(([file]) => folderOf(file)),
     );
   const users = new Map<string, Set<string>>();
   for (const [file, text] of texts) {
     const folder = folderOf(file);
-    const by = folder.startsWith('src/tools/designers/') ? builtInto(folder) : new Set([folder]);
+    const by = folder.startsWith('src/tools/base/designers/') ? builtInto(folder) : new Set([folder]);
     for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g))
       if (core.has(m[1]!) && !FEW.has(`${m[1]}.${m[2]}`))
         for (const one of by)
@@ -235,7 +239,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     'a member of ToolHost is a face of no IDE tool',
   );
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
-  const SHARED = /^src\/tools\/(designers\/|[\w-]+\/_lib\/|client\/)/;
+  const SHARED = /^src\/tools\/(base\/designers\/|[\w-]+\/_lib\/|_client\/)/;
   const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
   const resolve = async (from: string, named: string): Promise<string | undefined> => {
     const path = join(from, '..', named);
@@ -284,7 +288,8 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     const [, , set, tool] = file.split('/');
     if (
       file.split('/').length < 5 ||
-      ['client', 'service', 'designers'].includes(set!) ||
+      set!.startsWith('_') ||
+      (set === 'base' && tool === 'designers') ||
       /^(client|service|_|ide-)/.test(tool)
     )
       continue;

@@ -3,12 +3,12 @@
    with, as the Layers snapshot tells it, and back again once the project runs the one it came with. Plicea lends the
    code of such a version what it has of its own (tools-modules.ts). */
 import { provideTools } from '../../../tools/set';
-import { SHOWN } from '../../../tools/adp/client/tools-client';
-import { READS } from '../../../tools/adp/tools-reads';
-import { STATEMENTS } from '../../../tools/adp/tools-statements';
-import { SERVED } from '../../../tools/adp/service/tools-service';
-import { MODULES } from '../../../tools/client/tools-modules';
-import type { ToolClient } from '../../../tools/client/statement';
+import { SHOWN } from '../../../tools/adp-users/client/tools-client';
+import { READS } from '../../../tools/adp-users/tools-reads';
+import { STATEMENTS } from '../../../tools/adp-users/tools-statements';
+import { SERVED } from '../../../tools/adp-users/service/tools-service';
+import { MODULES } from '../../../tools/_client/tools-modules';
+import type { ToolClient } from '../../../tools/_client/statement';
 import { lendModules, packageAddress, sharedWithLoaded, type LoadedTool } from '../../../tools/loaded';
 import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES } from './tools-given';

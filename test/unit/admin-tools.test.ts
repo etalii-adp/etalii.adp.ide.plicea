@@ -1,5 +1,5 @@
-/* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/admin/, which
-   holds what the tool declares, as src/tools/adp/ has for the user portal: what the kind is, what it takes (kind.ts), and the schema of what its .adp keeps (settings-schema.json); the folder of each that the portal shows has a client/ folder
+/* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/adp-admin/, which
+   holds what the tool declares, as src/tools/adp-users/ has for the user portal: what the kind is, what it takes (kind.ts), and the schema of what its .adp keeps (settings-schema.json); the folder of each that the portal shows has a client/ folder
    too. The two catalogues share no kind. */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { readSettings } from '../../src/core/disk/settings';
 import { placedIn } from '../../src/tools/relations';
 
 /* the folder of the set, with the folders of its tools and the gatherers of the page in its client/ folder */
-const BACK = 'src/tools/admin';
+const BACK = 'src/tools/adp-admin';
 const ROOT = `${BACK}/client`;
 const declared = (folder: string): string => `${BACK}/${folder}`;
 const BASE = 'https://plicea.net/admin/tools/';
@@ -20,7 +20,7 @@ const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
 const folderOf = (type: string): string => toolOf(type).slice('adp/'.length);
 
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
-schemas.addSchema(JSON.parse(readFileSync('src/tools/adp/tools-settings-common-schema.json', 'utf8')));
+schemas.addSchema(JSON.parse(readFileSync('src/tools/adp-users/tools-settings-common-schema.json', 'utf8')));
 for (const kind of KINDS)
   schemas.addSchema(JSON.parse(readFileSync(`${declared(folderOf(kind.type))}/settings-schema.json`, 'utf8')));
 const wrong = (folder: string, value: unknown): string => {

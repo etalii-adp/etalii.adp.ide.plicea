@@ -6,12 +6,12 @@
    import this first; the shared view is given the whole sets (collaborate/tools-given.ts), and the login, projects and
    wizard pages read nothing of a tool and import it not. */
 import { provideTools, type GivenToPages } from '../../../tools/set';
-import { FORMS as ADP_FORMS, UNNAMED as ADP_UNNAMED } from '../../../tools/adp/tools-disk';
-import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/admin/tools-disk';
-import { SHARED as ADP_SHARED } from '../../../tools/adp/service/tools-collaborate';
-import { INSIDE as ADP_INSIDE } from '../../../tools/adp/service/tools-inside';
-import { SHARED as ADMIN_SHARED } from '../../../tools/admin/service/tools-collaborate';
-import { INSIDE as ADMIN_INSIDE } from '../../../tools/admin/service/tools-inside';
+import { FORMS as ADP_FORMS, UNNAMED as ADP_UNNAMED } from '../../../tools/adp-users/tools-disk';
+import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/adp-admin/tools-disk';
+import { SHARED as ADP_SHARED } from '../../../tools/adp-users/service/tools-collaborate';
+import { INSIDE as ADP_INSIDE } from '../../../tools/adp-users/service/tools-inside';
+import { SHARED as ADMIN_SHARED } from '../../../tools/adp-admin/service/tools-collaborate';
+import { INSIDE as ADMIN_INSIDE } from '../../../tools/adp-admin/service/tools-inside';
 import { FORMS as BASE_FORMS } from '../../../tools/base/tools-disk';
 import { SHARED as BASE_SHARED } from '../../../tools/base/service/tools-collaborate';
 import { INSIDE as BASE_INSIDE } from '../../../tools/base/service/tools-inside';

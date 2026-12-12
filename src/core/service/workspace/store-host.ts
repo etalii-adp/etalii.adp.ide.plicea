@@ -2,7 +2,7 @@
    contracts/store-host.md): its workspace, which holds the server, the projects that are open, the accounts and its
    folders, with the few functions of the service a store tool uses besides. A store tool is made with what the
    program made: the project it is handed back is the one the workspace opened. */
-import type { OpenedProject, StoreHost, StoreNode, StoreServer } from '../../../tools/service/store-host';
+import type { OpenedProject, StoreHost, StoreNode, StoreServer } from '../../../tools/_service/store-host';
 import type { Node } from './nodes';
 import { readOnly } from './nodes';
 import { versionOf } from './text';

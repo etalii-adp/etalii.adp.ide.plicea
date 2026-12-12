@@ -6,8 +6,8 @@
 import type { Sharing } from '../core/storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from './disk';
 import type { ToolKind, WizardPart } from './kind';
-import type { InsideForm } from './service/inside';
-import type { AgentForm } from './service/agent';
+import type { InsideForm } from './_service/inside';
+import type { AgentForm } from './_service/agent';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
    on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of

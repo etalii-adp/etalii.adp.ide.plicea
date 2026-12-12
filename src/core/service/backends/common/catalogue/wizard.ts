@@ -161,7 +161,7 @@ const made = once(() => {
   const HOSTING = brought('hosting');
   const AI = brought('ai');
   /* knowledge management: one option for each of the ADP tools a team thinks with, as each tool offers itself
-     (src/tools/adp/tools-kinds.ts, OFFERED) */
+     (src/tools/adp-users/tools-kinds.ts, OFFERED) */
   const KNOWLEDGE = options(
     ...OFFERED.map(({ offer }): [string, string, string] => [`km-${offer.id}`, offer.option, offer.about]),
   );

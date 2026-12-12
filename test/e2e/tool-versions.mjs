@@ -28,7 +28,7 @@ await test('a version of a tool in a folder the host instance names is listed, r
 }) => {
   const home = await newHome();
   const places = join(home, 'tool-packages');
-  const made = await packageTool(join('src', 'tools', 'adp', 'knowledge-mind-map'), '0.2.0', places);
+  const made = await packageTool(join('src', 'tools', 'adp-users', 'knowledge-mind-map'), '0.2.0', places);
   /* what shows that its code is what runs: a mark each side leaves where it is loaded */
   await appendFile(join(made, 'client.js'), '\nglobalThis.mindMapOfThePackage = "0.2.0";\n');
   const system = systemOf(home);

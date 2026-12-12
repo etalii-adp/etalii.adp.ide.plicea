@@ -1,6 +1,6 @@
 /* The functions of Plicea that the agent a person set may call (an experiment beyond etalii.adp spec 115, which
    offered none): finding the documents of a project whose tools offer the agent something, reading one, and the
-   functions each such tool declares in its service/service.ts (src/tools/service/agent.ts). A function that changes a
+   functions each such tool declares in its service/service.ts (src/tools/_service/agent.ts). A function that changes a
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */
@@ -12,8 +12,8 @@ import type {
   AgentItems,
   AgentParameter,
   AgentParameters,
-} from '../../../../tools/service/agent';
-import { agentFormOf, agentForms } from '../../../../tools/service/agents';
+} from '../../../../tools/_service/agent';
+import { agentFormOf, agentForms } from '../../../../tools/_service/agents';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { Node } from '../nodes';
@@ -28,7 +28,7 @@ export interface AgentTool {
   readonly name: string;
   readonly description: string;
   readonly parameters: AgentParameters;
-  /* what a person reads it as, and what calling it does (src/tools/service/agent.ts, AgentFunctionMeta): MCP's title
+  /* what a person reads it as, and what calling it does (src/tools/_service/agent.ts, AgentFunctionMeta): MCP's title
      and tool annotations are made of them, and the description an agent is offered says the effect in a sentence */
   readonly title?: string;
   readonly effect?: AgentEffect;

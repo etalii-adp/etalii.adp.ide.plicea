@@ -14,7 +14,7 @@ import {
   type MenuEntry,
   type Presence,
 } from '../../../../core/client/common/tool/kit';
-import { headingsOf, Markdown, treeOf } from '../../../client/markdown.tsx';
+import { headingsOf, Markdown, treeOf } from '../../../_client/markdown.tsx';
 import {
   companionOf,
   headOf,

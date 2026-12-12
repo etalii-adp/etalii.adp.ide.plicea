@@ -1,4 +1,4 @@
-/* Every kind of the catalogue is a tool with a folder, src/tools/adp/<tool>/, whose disk/ folder says what the
+/* Every kind of the catalogue is a tool with a folder, src/tools/adp-users/<tool>/, whose disk/ folder says what the
    catalogue says of it, the schema of its settings, which are what an .adp file holds, what it can be placed in and
    hold, and where it has one what a new one starts with. What the service alone reads of it is in its service/
    folder. A tool the pages show has a client/ folder too, with its view, its styles and the language of its files,
@@ -18,13 +18,13 @@ import {
 } from '../../src/core/service/backends/common/catalogue/kinds';
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/backends/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
-import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
-import { LANGUAGES } from '../../src/tools/adp/client/tools-languages';
-import { STARTERS } from '../../src/tools/adp/tools-starters';
+import { KINDS as SAID } from '../../src/tools/adp-users/tools-kinds';
+import { LANGUAGES } from '../../src/tools/adp-users/client/tools-languages';
+import { STARTERS } from '../../src/tools/adp-users/tools-starters';
 import type { ToolKind, ToolShared } from '../../src/tools/kind';
-import type { ToolClient } from '../../src/tools/client/statement';
-import { TOOLS as ADP_TOOLS } from '../../src/tools/adp/tools-statements';
-import { TOOLS as ADMIN_TOOLS } from '../../src/tools/admin/tools-statements';
+import type { ToolClient } from '../../src/tools/_client/statement';
+import { TOOLS as ADP_TOOLS } from '../../src/tools/adp-users/tools-statements';
+import { TOOLS as ADMIN_TOOLS } from '../../src/tools/adp-admin/tools-statements';
 import { SYSTEM_TYPES } from '../../src/tools/system';
 import { placedIn } from '../../src/tools/relations';
 import type { Item } from '../../src/core/storage';
@@ -39,7 +39,7 @@ const OPTIONS = optionsOf();
 const WORDS = wordsOf();
 
 /* the folder of the set, which has the folders of its tools */
-const BACK = 'src/tools/adp';
+const BACK = 'src/tools/adp-users';
 /* the sets of tools: the folders of tools beside adp's, whose gatherers are adp's (etalii.adp spec 112) */
 const SETS = [BACK, 'src/tools/github'];
 /* the folder of the set a tool's folder is in */
@@ -108,7 +108,7 @@ const said = (check: ValidateFunction): string =>
    what it finds there, the list of what it works on and how Markdown is shown (project, tasks,
    tools-markdown); and where its document holds scenarios of itself, what they overwrite (scenarios) */
 const OWN = [
-  /* what the tool says of itself to the pages (src/tools/client/statement.ts) */
+  /* what the tool says of itself to the pages (src/tools/_client/statement.ts) */
   'client.ts',
   'view.ts',
   'view.tsx',
@@ -163,14 +163,16 @@ const OWN = [
   'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
   'public.ts',
-  /* the pages of its own it serves, which a page frames (src/tools/client/statement.ts, ToolPages) */
+  /* the pages of its own it serves, which a page frames (src/tools/_client/statement.ts, ToolPages) */
   'pages.ts',
 ];
 /* the folders of the tools of the sets */
 const foldersOfAll = (): string[] =>
   SETS.flatMap(set =>
     readdirSync(set, { withFileTypes: true })
-      .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name) && !entry.name.startsWith('_'))
+      .filter(
+        entry => entry.isDirectory() && ![...SIDES, 'designers'].includes(entry.name) && !entry.name.startsWith('_'),
+      )
       .map(entry => entry.name),
   );
 /* a tool without a kind of its own, which adds ways to show the kinds of others (ToolClient.adds): it has no kind.ts */
@@ -196,12 +198,12 @@ const having = (file: string): string[] =>
 const CAPABILITIES: Record<string, string[]> = {
   disk: ['starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts'],
   collaborate: ['collaborate.ts', 'nodes.ts', 'objects.ts'],
-  /* what the tool says of itself to the service (src/tools/service/statement.ts) */
+  /* what the tool says of itself to the service (src/tools/_service/statement.ts) */
   'service.ts': [],
   /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
   'public.ts': [],
   inside: ['inside.ts'],
-  /* what the agent a person set may read and do with its documents (src/tools/service/agent.ts), and what each of its
+  /* what the agent a person set may read and do with its documents (src/tools/_service/agent.ts), and what each of its
      functions tells the agent beside its description (AgentFunctionMeta) */
   agent: ['agent.ts', 'meta.ts'],
 };

@@ -47,8 +47,8 @@ const colours = 'common/css/tokens.css';
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
    GitHub set (etalii.adp spec 112) */
 const toolSets = {
-  'tools/adp': ['src/tools/adp', 'src/tools/github'],
-  'admin/tools': ['src/tools/admin'],
+  'tools/adp': ['src/tools/adp-users', 'src/tools/github'],
+  'admin/tools': ['src/tools/adp-admin'],
 };
 
 /* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
@@ -110,7 +110,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
   );
 }
 
-/* The pages of their own that tools serve (ToolPages, src/tools/client/statement.ts), each from the client/pages.ts of
+/* The pages of their own that tools serve (ToolPages, src/tools/_client/statement.ts), each from the client/pages.ts of
    its tool, under tools/pages/<tool>/: what a tool shows in a frame, as the visualization of a causal loop diagram
    shows its flow page. A page of a tool is written as its pages.ts makes it when the pages are built, so it cannot be
    out of step with what it is made from, and the program serves it as the one kind of page another page may frame

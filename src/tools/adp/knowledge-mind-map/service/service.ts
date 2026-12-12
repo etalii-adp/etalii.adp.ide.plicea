@@ -1,6 +1,0 @@
-/* What the tool says of itself to the service (src/tools/service/statement.ts, ToolService): gathered by tools.mjs. */
-import type { ToolService } from '../../../service/statement';
-import { form as collaborate } from './collaborate/collaborate';
-import { agent } from './agent/agent';
-
-export const tool = { collaborate, agent } satisfies ToolService;
