@@ -5,6 +5,7 @@
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
    architecture review, recommendation 4). */
 import type { VNode } from 'preact';
+import type { Severity } from '../../../storage';
 
 export type {
   CanvasView as View,
@@ -54,6 +55,14 @@ export interface GitLog {
   search: string;
   selected: string;
   selectedOf: string;
+}
+
+/* What a tool found wrong with the document it shows, as the Problems tool window lists it beside what is wrong with
+   the project's files: how bad it is, in words, and what picking it in the list selects in the tool, where it says. */
+export interface ToolProblem {
+  readonly severity: Severity;
+  readonly message: string;
+  readonly select?: () => void;
 }
 
 /* something to choose: what is kept, and what it is called */
