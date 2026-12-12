@@ -8,6 +8,7 @@ import { $, $$, clamp, draw, elementOf } from '../dom';
 import { follow, still } from '../drag';
 import { menu } from '../popups';
 import { Panel, Stripe, type StripeButton, type StripeGroup } from './docks.tsx';
+import { pageParts } from './given-parts';
 import { portal } from './portal';
 import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
 import { state, update } from './state';
@@ -26,7 +27,7 @@ export const PANELS: Record<PanelId, [title: string, icon: string]> = {
 const everyPanel = Object.keys(PANELS) as PanelId[];
 /* the tool windows the page has (portal.ts); those a tool draws, only where the page was given that tool (page-parts.ts) */
 const drawnByTools = (): ReadonlySet<string> =>
-  new Set((portal.parts ?? []).flatMap(one => (one.drawn ?? []).map(drawn => drawn.window)));
+  new Set(pageParts().flatMap(one => (one.drawn ?? []).map(drawn => drawn.window)));
 const OF_TOOLS: ReadonlySet<PanelId> = new Set<PanelId>(['git', 'commit', 'problems']);
 export const panelIds = (): PanelId[] =>
   everyPanel.filter(id => portal.panels.includes(id) && (!OF_TOOLS.has(id) || drawnByTools().has(id)));

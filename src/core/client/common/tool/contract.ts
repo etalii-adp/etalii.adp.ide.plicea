@@ -468,20 +468,24 @@ export interface PageProblems {
   report(item: Item, found: readonly ToolProblem[]): void;
   now(): readonly ShownProblem[];
 }
-/* What the page asks of the part that holds git's window: the commands of the title bar, its keys and the Explorer. */
+/* What the page asks of the part that holds git's window (ide-git): the commands of the title bar, its keys and the
+   Explorer. */
 export interface PageGit {
   update(): void;
   askUpdate(): void;
-  commit(files?: readonly FileOf[]): void;
   push(): void;
-  rollback(files: readonly FileOf[]): void;
-  rollbackSelected(): void;
   manageRemotes(root?: string): void;
   noRemote(): string;
   newBranch(): void;
   branches(button: HTMLElement, commands: readonly MenuItem[]): void;
   history(file: FileNamed, name: string): void;
   commitShown(hash: string): void;
+}
+/* What the page asks of the part that holds the Commit tool window (ide-commit): committing and rolling back. */
+export interface PageCommit {
+  commit(files?: readonly FileOf[]): void;
+  rollback(files: readonly FileOf[]): void;
+  rollbackSelected(): void;
 }
 /* What the page asks of a collaboration where several documents are shared together, as an area with what is under
    it: who looks where, which the Explorer shows, and where a page that follows another is led */
@@ -540,9 +544,15 @@ export interface PartDrawn {
 }
 /* What a tool adds to the page: started once the page shows its project, its windows drawn as the page draws them */
 export interface PagePart {
+  /* what the part serves the IDE (git storage serves 'git'), and what a part shows of what another serves: a part that
+     uses what no part of the page serves is left out of the page, as the Git and Commit tool windows are without git
+     storage */
+  readonly serves?: string;
+  readonly uses?: string;
   start?(reach: PageReach): void;
   readonly drawn?: readonly PartDrawn[];
   readonly git?: PageGit;
+  readonly commit?: PageCommit;
   readonly sharing?: PageSharing;
   readonly problems?: PageProblems;
   /* the presence the shared view of a guest draws, of the guest's collaboration */
