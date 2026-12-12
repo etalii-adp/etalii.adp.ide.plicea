@@ -4,6 +4,8 @@
    nothing is left unsent. */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
+import { create, toBinary } from '@bufbuild/protobuf';
+import { IdentityChangesSchema, SettingsSchema } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
 import { personal } from '../../src/core/storage/local';
 import { IdentityStore } from '../../src/core/storage/stores/identity';
 import type { Link } from '../../src/core/storage/link';
@@ -27,18 +29,22 @@ afterEach(() => delete browser.localStorage);
 const OLD = { theme: '', fontSize: '', density: '', update: '', pushRejected: '', values: {} };
 const SET = ['wss://relay.example.org'];
 
-/* a storage that keeps the settings it is sent once `answers` says so, and has the old ones until then */
+/* a storage that keeps the settings it is sent once `answers` says so, and has the old ones until then; as the service
+   does, it tells the pages of the account of the settings it kept before it answers the one that sent them */
 function storage(answers: boolean) {
   const sent: unknown[] = [];
   let kept: unknown = OLD;
+  let told: ((event: { changes: Uint8Array }) => void) | undefined;
   const link = {
-    listen: () => {},
-    call: (method: { name: string }, request: { settings?: unknown }) => {
+    listen: (_store: string, _project: string, apply: typeof told) => (told = apply),
+    call: (method: { name: string }, request: { settings?: Record<string, unknown> }) => {
       if (method.name === 'Read')
         return Promise.resolve({ signedIn: true, providers: [], ways: [], accounts: [], settings: kept });
       sent.push(request.settings);
       if (!answers) return new Promise(() => {});
       kept = request.settings;
+      const settings = create(SettingsSchema, request.settings);
+      told?.({ changes: toBinary(IdentityChangesSchema, create(IdentityChangesSchema, { settings })) });
       return Promise.resolve({});
     },
   } as unknown as Link;
@@ -69,4 +75,15 @@ test("with nothing left unsent, the storage's copy wins", async () => {
   await new IdentityStore(next.link).load();
   assert.equal(personal.get().collaborate, undefined, "the browser's copy stays over the storage's");
   assert.equal(next.sent.length, 0);
+});
+
+test('a change the storage tells of while the page waits for its answer is not sent again', async () => {
+  browser.localStorage = store();
+  const one = storage(true);
+  await new IdentityStore(one.link).load();
+  personal.set({ collaborate: { relays: SET, stun: [] } });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(one.sent.length, 1, 'the page sent its settings more than once');
+  assert.deepEqual(personal.get().collaborate?.relays, SET);
+  assert.equal(personal.unsent(), false);
 });
