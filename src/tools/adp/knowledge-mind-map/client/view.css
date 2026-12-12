@@ -44,6 +44,11 @@
   cursor: grabbing;
   box-shadow: var(--shadow);
 }
+/* the node a dragged node goes under once it is let go */
+.km-mind .kx.km-onto .kn {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
 /* the text of a node, typed in place (F2, a double click, a node that was just added) */
 .km-mind .km-edit {
   flex: 1;
