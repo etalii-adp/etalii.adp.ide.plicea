@@ -285,8 +285,9 @@ test('a page that was cut off reads again what it missed, and is told once', asy
   const added = await other.solution.add(find('Pipelines'), 'pipeline');
   await other.solution.rename(added.item, 'While you were away');
   await until(() => mine.state === 'ready');
-  await until(() => !!project.solution.byId(added.item.id));
-  assert.equal(project.solution.byId(added.item.id)!.name, 'While you were away');
+  /* the page may be back before the rename is made, as on a busy computer: it read the item as it was added then, and
+     the rename is told to it afterwards */
+  await until(() => project.solution.byId(added.item.id)?.name === 'While you were away');
   await until(() => project.solution.byId(added.item.id)!.parent?.name === 'Pipelines');
   await until(() => project.solution.byId(added.item.id)!.vcs === 'U');
   assert.ok(told >= 1);

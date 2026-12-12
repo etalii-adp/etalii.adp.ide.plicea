@@ -30,7 +30,9 @@ const browser = browserGit({
 });
 
 const plain = (dir: string, ...args: string[]): string =>
-  execFileSync('git', ['-c', 'core.quotepath=false', ...args], {
+  /* git's maintenance after a commit runs on its own, in the background, and changes the folder of the objects while
+     the test copies or reads the repository */
+  execFileSync('git', ['-c', 'core.quotepath=false', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', ...args], {
     cwd: dir,
     encoding: 'utf8',
     env: { ...process.env, GIT_AUTHOR_DATE: `${time} +0000`, GIT_COMMITTER_DATE: `${time} +0000` },
