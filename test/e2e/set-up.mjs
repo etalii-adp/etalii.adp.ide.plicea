@@ -221,16 +221,18 @@ await test('on two ports each portal answers its own alone, and a sign-in of one
   errors,
 }) => {
   await program.stop();
-  const free = async () => {
-    const { createServer } = await import('node:net');
-    return new Promise(found => {
-      const server = createServer().listen(0, '127.0.0.1', () => {
-        const { port } = server.address();
-        server.close(() => found(port));
-      });
-    });
-  };
-  const [userPort, adminPort] = [await free(), await free()];
+  /* two free ports, both held until both are known, so that the system cannot hand out the same port twice */
+  const { createServer } = await import('node:net');
+  const held = await Promise.all(
+    [0, 1].map(
+      () =>
+        new Promise(found => {
+          const server = createServer().listen(0, '127.0.0.1', () => found(server));
+        }),
+    ),
+  );
+  const [userPort, adminPort] = held.map(server => server.address().port);
+  await Promise.all(held.map(server => new Promise(closed => server.close(closed))));
   program = await startProgram({
     home,
     setUp: false,
