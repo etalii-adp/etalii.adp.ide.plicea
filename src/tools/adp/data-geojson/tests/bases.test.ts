@@ -2,7 +2,9 @@
    address can be. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BASES, baseOf, DEFAULT_BASE, OWN_BASE, ownTiles } from '../../_lib/geo/bases';
+import { BASE_IDS, BASES, baseOf, DEFAULT_BASE, OWN_BASE, ownTiles } from '../../_lib/geo/bases';
+import type { ToolHost } from '../../../../core/client/common/tool/kit';
+import { baseChoice, baseFor, baseWrong } from '../client/bases';
 
 test('a base layer that is chosen is one of the list, and anything else is the default', () => {
   assert.equal(baseOf('topo', { tiles: '', credit: '' }).id, 'topo');
@@ -27,4 +29,43 @@ test("tiles of a person's own are an https address with {z}, {x} and {y}; anythi
   assert.equal(own.id, OWN_BASE);
   assert.deepEqual(own.credit, { text: '© Mine' });
   assert.equal(baseOf(OWN_BASE, { tiles: 'nothing', credit: '' }).id, DEFAULT_BASE);
+});
+
+/* a host whose Settings, Maps say these */
+const hostSaying = (settings: Record<string, string>): ToolHost =>
+  ({ shell: { setting: (_kind: string, key: string) => settings[key] } }) as unknown as ToolHost;
+
+test("a map's own base layer shows in place of the Settings', and one it cannot show is a warning, never a silent default", () => {
+  const host = hostSaying({ base: 'topo' });
+  assert.equal(baseFor(host).id, 'topo', 'without a choice of its own a map shows what the Settings say');
+  assert.equal(baseFor(host, 'humanitarian').id, 'humanitarian', 'its own choice wins');
+  assert.equal(baseWrong(host, 'humanitarian'), undefined);
+  assert.equal(baseWrong(host), undefined);
+  assert.equal(baseFor(host, 'satellite').id, 'topo', 'a layer that is not there shows what the Settings say');
+  assert.match(baseWrong(host, 'satellite') ?? '', /"satellite".*shows OpenTopoMap, as the Settings say/);
+  assert.equal(baseFor(host, OWN_BASE).id, 'topo', 'own tiles without an address show what the Settings say');
+  assert.match(baseWrong(host, OWN_BASE) ?? '', /your own tiles.*name no https address/);
+  const own = hostSaying({ tiles: 'https://t.example.org/{z}/{x}/{y}.png' });
+  assert.equal(baseFor(own, OWN_BASE).id, OWN_BASE);
+  assert.equal(baseWrong(own, OWN_BASE), undefined);
+});
+
+test('the row of the Properties offers what the Settings say, every base layer and own tiles, and keeps an unknown one listed', () => {
+  const host = hostSaying({});
+  let chosen: string | undefined = 'x';
+  const row = baseChoice(host, undefined, id => (chosen = id), false);
+  assert.equal(row.field, '');
+  assert.deepEqual(
+    row.options?.map(([id]) => id),
+    ['', ...BASE_IDS],
+  );
+  assert.match(row.options?.[0]?.[1] ?? '', /As the Settings say \(OpenStreetMap\)/);
+  row.set?.('topo');
+  assert.equal(chosen, 'topo');
+  row.set?.('');
+  assert.equal(chosen, undefined, 'choosing what the Settings say forgets the choice');
+  const odd = baseChoice(host, 'satellite', () => {}, true);
+  assert.equal(odd.field, 'satellite');
+  assert.equal(odd.options?.at(-1)?.[0], 'satellite');
+  assert.equal(odd.lock, true);
 });
