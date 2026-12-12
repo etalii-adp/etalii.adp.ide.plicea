@@ -27,6 +27,9 @@ export interface MapDocument {
   base?: string;
 }
 
+/* the colours a layer can have; the layers of a map get them by turns */
+export const LAYER_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];
+
 /* what an id of a layer may be: letters, digits, - and _, short enough that the id of its object is one of the
    protocol (spec 102) */
 export const LAYER_ID = /^[A-Za-z0-9_-]{1,62}$/;

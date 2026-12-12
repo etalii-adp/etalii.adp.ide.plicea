@@ -1,0 +1,46 @@
+/* What a map view offers the agent a person set (service/agent/agent.ts; an experiment): its layers in words, and the
+   functions that add, change, order and take away layers and say where the map opens. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { agent } from '../service/agent/agent';
+import { loaded } from '../client/filter';
+
+const run = (doc: ReturnType<typeof agent.read>, name: string, args: Record<string, unknown>) => {
+  const one = agent.functions.find(fn => fn.name === name);
+  assert.ok(one, name);
+  return one.run(doc, args);
+};
+
+test('the agent adds layers over the others, filters and orders them, and says where the map opens', async () => {
+  await loaded();
+  const start = agent.read('{ "layers": [] }');
+  let doc = run(start, 'add_layer', { name: 'Regions', data: 'regions01', labels: true }).document!;
+  assert.deepEqual(start.layers, [], 'the document it was given stays as it was');
+  doc = run(doc, 'add_layer', {
+    name: 'Outages',
+    data: 'outages01',
+    colour: 'red',
+    filter: "status = 'open'",
+  }).document!;
+  assert.deepEqual(
+    doc.layers.map(layer => layer.name),
+    ['Outages', 'Regions'],
+  );
+  doc = run(doc, 'move_layer', { layer: 'regions', place: 1 }).document!;
+  doc = run(doc, 'change_layer', { layer: 'Outages', hidden: true, filter: '' }).document!;
+  doc = run(doc, 'set_view', { longitude: 5.1, latitude: 52.1, zoom: 12, base: 'topo' }).document!;
+  const described = agent.describe(doc);
+  assert.match(
+    described,
+    /^Layers \(2\), the first drawn over the others:\n- "Regions" \(id \w+\): shows the GeoJSON data of item regions01, colour blue, with names\n- "Outages" \(id \w+\): shows the GeoJSON data of item outages01, colour red, hidden\n/,
+  );
+  assert.match(
+    described,
+    /It opens at longitude 5\.1, latitude 52\.1, zoom 12\.\nIt shows as map, over the base layer topo\.$/,
+  );
+  assert.deepEqual(agent.read(agent.write(doc)), doc);
+  /* a filter the map could not read is refused in the map's own words */
+  assert.throws(() => run(doc, 'change_layer', { layer: 'Outages', filter: 'status = ' }), /./);
+  assert.throws(() => run(doc, 'remove_layer', { layer: 'Roads' }), /No layer is called "Roads"/);
+  assert.throws(() => run(doc, 'set_view', { longitude: 5 }), /go together/);
+});

@@ -2,7 +2,7 @@
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import type { MapDocument } from '../document';
+import { LAYER_COLOURS, type MapDocument } from '../document';
 import {
   Leads,
   LevelHead,
@@ -20,7 +20,7 @@ import type { BaseLayer } from '../../_lib/geo/bases';
 import type { ReadLayer } from './layers';
 
 /* the colours a layer can have; the layers of a map get them by turns */
-export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];
+export const COLOURS = LAYER_COLOURS;
 /* how wide the box of the layers is on the map, with the room at its sides */
 const LAYERS_WIDE = 284;
 /* layers is what the layers of the map hold and keep, where is where the map was left, null for a map that shows
