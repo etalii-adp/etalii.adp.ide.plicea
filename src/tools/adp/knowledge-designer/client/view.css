@@ -276,10 +276,6 @@
 .km-pick.none:hover {
   border-color: var(--ctl);
 }
-.km-pick option {
-  background: var(--pop);
-  color: var(--fg);
-}
 .km-sheet tfoot td {
   position: sticky;
   background: var(--editor);
