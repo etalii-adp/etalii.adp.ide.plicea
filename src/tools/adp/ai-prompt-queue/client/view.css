@@ -164,6 +164,18 @@
   position: relative;
   align-self: stretch;
 }
+.pq-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pq-sort:hover,
+.pq-sort:not([data-sort='none']) {
+  color: var(--fg);
+}
 .pq-size {
   position: absolute;
   top: -4px;

@@ -6,7 +6,7 @@
    "Processing" changes the states of what it copied in one step of Undo; a state is set from the icon; an entry is
    added, typed in and deleted; entries move with Alt+arrows; the tabs All, Prepared, Processing and Processed and the
    search keep the rows they match, say how many show, act on those alone, and are there again after a reload, never in
-   the file; the Type column is made wider by dragging its border, and keeps its width after a reload. Each
+   the file; the Type column is made wider by dragging its border, and keeps its width after a reload, and its header sorts the rows by type. Each
    change writes the lines of what changed alone, as the Text view shows. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -365,6 +365,37 @@ await test('the Type column is made wider and narrower by dragging its border, a
   await page.locator('#doc .pq-cols .pq-size').dblclick();
   assert(Math.abs((await width()) - was) <= 1, 'a double click gives the first width back');
   same(await textOf(page), before, 'the file after resizing');
+});
+
+await test('the Type header sorts the rows by type, ascending, descending and as in the file, keeps it after a reload, and leaves the file alone', async page => {
+  await opened(page);
+  const before = await textOf(page);
+  const types = () =>
+    page.locator('#doc .pq-row[data-at] .pq-type').evaluateAll(fields => fields.map(field => field.value));
+  const sort = page.locator('#doc .pq-cols .pq-sort');
+  same(await types(), ['Fix', 'Docs', 'Feature', 'Test', ''], 'as in the file');
+  await sort.click();
+  same(await types(), ['Docs', 'Feature', 'Fix', 'Test', ''], 'ascending, with no type last');
+  same(await sort.getAttribute('data-sort'), 'asc', 'ascending says so');
+  await sort.click();
+  same(await types(), ['Test', 'Fix', 'Feature', 'Docs', ''], 'descending, with no type last');
+  await page.locator('#doc [data-tab="prepared"]').click();
+  same(await types(), ['Test', 'Feature', ''], 'sorted within a tab');
+  await page.locator('#doc [data-tab="all"]').click();
+  same(await page.locator('#doc .pq-grip').first().getAttribute('draggable'), 'false', 'sorted rows are not dragged');
+  /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
+     Text and Designer may bring the queue back as Text: what is checked here is the sort, in the Designer view */
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
+  const designer = page.locator('#dm button[data-dm="designer"]');
+  if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
+  await page.locator('#doc .pq-row[data-at]').first().waitFor();
+  same(await types(), ['Test', 'Fix', 'Feature', 'Docs', ''], 'descending after a reload');
+  await sort.click();
+  same(await types(), ['Fix', 'Docs', 'Feature', 'Test', ''], 'as in the file again');
+  same(await sort.getAttribute('data-sort'), 'none', 'no sort says so');
+  same(await textOf(page), before, 'the file after sorting');
 });
 
 /* T026: a person new to Plicea, from the start of the showcase: they find the example queue in the Explorer, add an
