@@ -1,25 +1,114 @@
 /* What a dependency graph draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css). */
-.km-dep {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 1px;
-  overflow: hidden;
+   (ide/css/knowledge.css): as the mind map draws its nodes and branches, a node is framed in its colour, that of how far
+   it is, and a dependency is a soft line in the colour of the node that depends. */
+.km-deps .kn {
+  border-color: currentColor;
+  border-radius: 14px;
+  touch-action: none;
 }
-.km-dep small {
+.km-deps .kn.on {
+  border-color: var(--accent);
+}
+.km-deps path.km-line {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+.km-deps path.km-line.on {
+  stroke: var(--accent);
+  opacity: 1;
+}
+/* how far a node is, as a dot of its colour before its label */
+.km-deps .km-state {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.km-deps .km-done .kn > span {
+  color: var(--muted);
+}
+/* the anchors on the two sides of a node, which a dependency is drawn from: they show where the pointer is on the node,
+   and on the node that is selected */
+.km-anchor {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: crosshair;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.km-anchor.l {
+  left: -6px;
+}
+.km-anchor.r {
+  right: -6px;
+}
+.km-deps .kx:hover .km-anchor,
+.km-deps .kx:has(.kn.on) .km-anchor,
+.km-deps.relating .km-anchor {
+  opacity: 1;
+}
+.km-anchor:hover {
+  background: currentColor;
+}
+.km-deps.relating [data-node] {
+  cursor: crosshair;
+}
+/* the label of a node, or of a dependency, typed in place (F2, a double click, a node that was just added) */
+.km-deps .km-edit {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.km-dep-label {
+  position: absolute;
+  z-index: 3;
+  width: 140px;
+  height: 24px;
   display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
 }
-.km-dep.blocked {
-  border-color: var(--red);
+/* what a drag that was let go was refused for */
+.km-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
 }
-.km-dep.done > span {
-  color: var(--muted);
+/* what is wrong: a node with no id or one held twice, a dependency that names no node or its own node */
+.km-deps .kx.km-warning .kn {
+  border-color: var(--yellow);
+  border-style: dashed;
+}
+.km-deps path.km-line.km-warning {
+  stroke: var(--yellow);
+  stroke-dasharray: 5 4;
+}
+/* what the others do while the graph is shared (spec 102): above the nodes, and in the way of no pointer */
+.km-deps > svg.km-others {
+  z-index: 4;
+}
+.km-deps .km-others path {
+  opacity: 1;
 }

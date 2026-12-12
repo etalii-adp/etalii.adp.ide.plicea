@@ -1,99 +1,137 @@
 {
-  "nodes": [
+  "elements": [
     {
-      "name": "Decision to go",
+      "id": "decision-to-go",
+      "label": "Decision to go",
+      "x": 960,
+      "row": 0,
+      "link": "6zpwr0v5jl80kf2y0nms439sz",
       "state": "done",
-      "owner": "Sam Rivera",
-      "link": "6zpwr0v5jl80kf2y0nms439sz"
+      "owner": "Sam Rivera"
     },
     {
-      "name": "Signal to the charge points",
+      "id": "signal-to-the-charge-poi",
+      "label": "Signal to the charge points",
+      "x": 720,
+      "row": 0,
       "state": "doing",
       "owner": "Jonas Weber"
     },
     {
-      "name": "App, first version",
+      "id": "app-first-version",
+      "label": "App, first version",
+      "x": 720,
+      "row": 1,
+      "link": "6na27zobvo2xf4vw4o0xkdhqt",
       "state": "doing",
-      "owner": "Priya Nair",
-      "link": "6na27zobvo2xf4vw4o0xkdhqt"
+      "owner": "Priya Nair"
     },
     {
-      "name": "Installers certified",
+      "id": "installers-certified",
+      "label": "Installers certified",
+      "x": 720,
+      "row": 2,
       "state": "done",
       "owner": "Jonas Weber"
     },
     {
-      "name": "Tariff approved by the regulator",
+      "id": "tariff-approved-by-the-r",
+      "label": "Tariff approved by the regulator",
+      "x": 960,
+      "row": 1,
+      "link": "cj8pkwig2c0z648oyjl1ljawa",
       "state": "blocked",
-      "owner": "Priya Nair",
-      "link": "cj8pkwig2c0z648oyjl1ljawa"
+      "owner": "Priya Nair"
     },
     {
-      "name": "Pilot in two neighbourhoods",
+      "id": "pilot-in-two-neighbourho",
+      "label": "Pilot in two neighbourhoods",
+      "x": 480,
+      "row": 0,
+      "link": "83vpel7ngqzz6hu3r20qyb4ya",
       "state": "todo",
-      "owner": "Sam Rivera",
-      "link": "83vpel7ngqzz6hu3r20qyb4ya"
+      "owner": "Sam Rivera"
     },
     {
-      "name": "Dynamic tariff in the app",
+      "id": "dynamic-tariff-in-the-ap",
+      "label": "Dynamic tariff in the app",
+      "x": 480,
+      "row": 1,
       "state": "todo",
       "owner": "Priya Nair"
     },
     {
-      "name": "Evaluation of the pilot",
+      "id": "evaluation-of-the-pilot",
+      "label": "Evaluation of the pilot",
+      "x": 240,
+      "row": 1,
       "state": "todo"
     },
     {
-      "name": "Smart by default",
+      "id": "smart-by-default",
+      "label": "Smart by default",
+      "x": 0,
+      "row": 1,
+      "link": "6ya0hsyna514n8p8mr5y4ljwy",
       "state": "todo",
-      "owner": "Sam Rivera",
-      "link": "6ya0hsyna514n8p8mr5y4ljwy"
+      "owner": "Sam Rivera"
     }
   ],
-  "edges": [
-    [
-      1,
-      0
-    ],
-    [
-      2,
-      0
-    ],
-    [
-      3,
-      0
-    ],
-    [
-      5,
-      1
-    ],
-    [
-      5,
-      2
-    ],
-    [
-      5,
-      3
-    ],
-    [
-      6,
-      2
-    ],
-    [
-      6,
-      4
-    ],
-    [
-      7,
-      5
-    ],
-    [
-      7,
-      6
-    ],
-    [
-      8,
-      7
-    ]
+  "relations": [
+    {
+      "id": "jcl85v28",
+      "from": "signal-to-the-charge-poi",
+      "to": "decision-to-go"
+    },
+    {
+      "id": "rz9cqmiu",
+      "from": "app-first-version",
+      "to": "decision-to-go"
+    },
+    {
+      "id": "pkty3m6c",
+      "from": "installers-certified",
+      "to": "decision-to-go"
+    },
+    {
+      "id": "eu7akvvr",
+      "from": "pilot-in-two-neighbourho",
+      "to": "signal-to-the-charge-poi"
+    },
+    {
+      "id": "hfae1789",
+      "from": "pilot-in-two-neighbourho",
+      "to": "app-first-version"
+    },
+    {
+      "id": "ijml9z1l",
+      "from": "pilot-in-two-neighbourho",
+      "to": "installers-certified"
+    },
+    {
+      "id": "2op07hgc",
+      "from": "dynamic-tariff-in-the-ap",
+      "to": "app-first-version"
+    },
+    {
+      "id": "l45obmhp",
+      "from": "dynamic-tariff-in-the-ap",
+      "to": "tariff-approved-by-the-r"
+    },
+    {
+      "id": "4zoevwmf",
+      "from": "evaluation-of-the-pilot",
+      "to": "pilot-in-two-neighbourho"
+    },
+    {
+      "id": "ibyxojxj",
+      "from": "evaluation-of-the-pilot",
+      "to": "dynamic-tariff-in-the-ap"
+    },
+    {
+      "id": "jwk6076x",
+      "from": "smart-by-default",
+      "to": "evaluation-of-the-pilot"
+    }
   ]
 }

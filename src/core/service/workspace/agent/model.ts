@@ -10,12 +10,33 @@ import type { AgentParameters } from '../../../../tools/service/agent';
 import type { AgentToolAnswer } from './tools';
 
 export type ModelApi = 'anthropic' | 'openai' | 'gemini' | 'openai-compatible';
+/* the tools Anthropic runs on its own servers that a model may use where the API is Anthropic Messages */
+export type ServerTool = 'web_search' | 'web_fetch' | 'code_execution';
 export interface ModelSettings {
   api: ModelApi;
   endpoint: string;
   model: string;
   /* empty where none is set: only an OpenAI-compatible server is asked without one */
   key: string;
+  /* the server tools that are switched on, used with Anthropic Messages alone */
+  serverTools?: readonly ServerTool[];
+}
+
+/* a model of Claude older than 4.6 (Claude 3, Claude Opus or Sonnet 4 to 4.5, Claude Haiku 4.5), which takes only the
+   first versions of the web tools; a name Plicea does not know is taken as a newer one */
+const OLDER_CLAUDE = /^claude-(?:3[-.]|(?:opus|sonnet|haiku)-[34](?:-[0-5])?(?:-\d{8}|@|$))/;
+/** The server tools that are switched on, as Anthropic Messages takes them, at the newest version the model takes:
+    the web tools of 2026-03-18 filter what they read with code of their own, from Claude 4.6 on. */
+export function serverToolsOf(model: string, on: readonly ServerTool[]): Record<string, unknown>[] {
+  const older = OLDER_CLAUDE.test(model);
+  const versions: Record<ServerTool, string> = {
+    web_search: older ? 'web_search_20250305' : 'web_search_20260318',
+    web_fetch: older ? 'web_fetch_20250910' : 'web_fetch_20260318',
+    code_execution: older ? 'code_execution_20250825' : 'code_execution_20260521',
+  };
+  return (['web_search', 'web_fetch', 'code_execution'] as const)
+    .filter(tool => on.includes(tool))
+    .map(tool => ({ type: versions[tool], name: tool }));
 }
 /* the words of the APIs, as an answer's steps say them */
 export const API_NAMES: Record<ModelApi, string> = {
@@ -69,11 +90,14 @@ export function requestOf(
   stream = true,
   offered: readonly ModelFunction[] = [],
   exchanged: readonly unknown[] = [],
+  /* the sandbox Anthropic ran code in earlier in this answer, which it goes on in */
+  container = '',
 ): { url: string; headers: Record<string, string>; body: unknown } {
   const turns = turnsOf(conversation);
   const json = { 'content-type': 'application/json' };
   switch (settings.api) {
-    case 'anthropic':
+    case 'anthropic': {
+      const server = serverToolsOf(settings.model, settings.serverTools ?? []);
       return {
         url: addressOf(settings.endpoint, '/v1', '/messages'),
         headers: { ...json, 'x-api-key': settings.key, 'anthropic-version': '2023-06-01' },
@@ -82,18 +106,23 @@ export function requestOf(
           max_tokens: MAX_TOKENS,
           ...(stream ? { stream: true } : {}),
           system,
-          ...(offered.length
+          ...(offered.length || server.length
             ? {
-                tools: offered.map(one => ({
-                  name: one.name,
-                  description: one.description,
-                  input_schema: one.parameters,
-                })),
+                tools: [
+                  ...offered.map(one => ({
+                    name: one.name,
+                    description: one.description,
+                    input_schema: one.parameters,
+                  })),
+                  ...server,
+                ],
               }
             : {}),
+          ...(container ? { container } : {}),
           messages: [...turns.map(turn => ({ role: turn.role, content: turn.text })), ...exchanged],
         },
       };
+    }
     case 'gemini':
       return {
         url: geminiAddress(settings, stream),
@@ -249,6 +278,21 @@ interface Block {
   id: string;
   name: string;
   json: string;
+  /* a block of a server tool (its call, and what it answered), given back as it came */
+  raw?: Record<string, unknown>;
+}
+/* the blocks of Anthropic's server tools: their calls, and what they answered */
+const SERVER_CALL = 'server_tool_use';
+const isServerResult = (type: string): boolean => type.endsWith('_tool_result') && type !== 'tool_result';
+const isServerBlock = (type: string): boolean => type === SERVER_CALL || isServerResult(type);
+/* what a call of a server tool was given: streamed as JSON in parts, or whole where the answer came whole */
+const serverInput = (one: Block): Record<string, unknown> =>
+  (one.json ? argsOf(one.json) : undefined) ??
+  (typeof one.raw?.input === 'object' && one.raw.input !== null ? (one.raw.input as Record<string, unknown>) : {});
+/** A page a model's answer cites, as a web search found it. */
+export interface Source {
+  readonly url: string;
+  readonly title: string;
 }
 const blockOf = (type: string, from: Partial<Block> = {}): Block => ({
   type,
@@ -267,6 +311,10 @@ class Gathered {
   text = '';
   /* why the answer ended, in the API's words, where it says so */
   stopped = '';
+  /* the sandbox Anthropic ran code in, where it did */
+  container = '';
+  /* the pages the answer cites, each once */
+  readonly sources = new Map<string, Source>();
   private readonly blocks = new Map<number, Block>();
   private readonly calls = new Map<number, { id: string; name: string; json: string }>();
   private readonly parts: unknown[] = [];
@@ -291,6 +339,7 @@ class Gathered {
         thinking?: string;
         signature?: string;
         data?: string;
+        citations?: unknown[];
       };
       delta?: {
         type?: string;
@@ -299,7 +348,10 @@ class Gathered {
         thinking?: string;
         signature?: string;
         stop_reason?: string | null;
+        citation?: unknown;
+        container?: { id?: string } | null;
       };
+      message?: { container?: { id?: string } | null };
       choices?: {
         finish_reason?: string | null;
         delta?: { tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[] };
@@ -308,18 +360,23 @@ class Gathered {
     };
     if (this.api === 'anthropic') {
       const at = kept.index ?? 0;
+      if (kept.type === 'message_start' && kept.message?.container?.id) this.container = kept.message.container.id;
       if (kept.type === 'content_block_start' && kept.content_block) {
         const block = kept.content_block;
-        this.blocks.set(
-          at,
-          blockOf(block.type ?? 'text', {
-            id: block.id ?? (block.type === 'tool_use' ? `call${at}` : ''),
-            name: block.name ?? '',
-            text: block.thinking ?? block.text ?? '',
-            signature: block.signature ?? '',
-            data: block.data ?? '',
-          }),
-        );
+        for (const citation of block.citations ?? []) this.cite(citation);
+        if (isServerBlock(block.type ?? ''))
+          this.blocks.set(at, blockOf(block.type!, { raw: { ...(block as Record<string, unknown>) } }));
+        else
+          this.blocks.set(
+            at,
+            blockOf(block.type ?? 'text', {
+              id: block.id ?? (block.type === 'tool_use' ? `call${at}` : ''),
+              name: block.name ?? '',
+              text: block.thinking ?? block.text ?? '',
+              signature: block.signature ?? '',
+              data: block.data ?? '',
+            }),
+          );
       }
       if (kept.type === 'content_block_delta' && kept.delta) {
         /* a server that leaves out the start of a block of words still has its words kept */
@@ -328,8 +385,10 @@ class Gathered {
         if (kept.delta.type === 'text_delta') block.text += kept.delta.text ?? '';
         if (kept.delta.type === 'thinking_delta') block.text += kept.delta.thinking ?? '';
         if (kept.delta.type === 'signature_delta') block.signature += kept.delta.signature ?? '';
+        if (kept.delta.type === 'citations_delta') this.cite(kept.delta.citation);
       }
       if (kept.type === 'message_delta' && kept.delta?.stop_reason) this.stopped = kept.delta.stop_reason;
+      if (kept.type === 'message_delta' && kept.delta?.container?.id) this.container = kept.delta.container.id;
     } else if (this.api === 'gemini') {
       this.parts.push(...(kept.candidates?.[0]?.content?.parts ?? []));
       if (kept.candidates?.[0]?.finishReason) this.stopped = kept.candidates[0].finishReason;
@@ -353,6 +412,7 @@ class Gathered {
     this.text = textOf(this.api, answered);
     const kept = answered as {
       stop_reason?: string | null;
+      container?: { id?: string } | null;
       content?: {
         type?: string;
         id?: string;
@@ -362,6 +422,7 @@ class Gathered {
         thinking?: string;
         signature?: string;
         data?: string;
+        citations?: unknown[];
       }[];
       choices?: {
         finish_reason?: string | null;
@@ -371,19 +432,23 @@ class Gathered {
     };
     if (this.api === 'anthropic') {
       this.stopped = kept.stop_reason ?? '';
-      (kept.content ?? []).forEach((part, at) =>
+      this.container = kept.container?.id ?? '';
+      (kept.content ?? []).forEach((part, at) => {
+        for (const citation of part.citations ?? []) this.cite(citation);
         this.blocks.set(
           at,
-          blockOf(part.type ?? 'text', {
-            id: part.id ?? (part.type === 'tool_use' ? `call${at}` : ''),
-            name: part.name ?? '',
-            json: part.type === 'tool_use' ? JSON.stringify(part.input ?? {}) : '',
-            text: part.thinking ?? part.text ?? '',
-            signature: part.signature ?? '',
-            data: part.data ?? '',
-          }),
-        ),
-      );
+          isServerBlock(part.type ?? '')
+            ? blockOf(part.type!, { raw: { ...(part as Record<string, unknown>) } })
+            : blockOf(part.type ?? 'text', {
+                id: part.id ?? (part.type === 'tool_use' ? `call${at}` : ''),
+                name: part.name ?? '',
+                json: part.type === 'tool_use' ? JSON.stringify(part.input ?? {}) : '',
+                text: part.thinking ?? part.text ?? '',
+                signature: part.signature ?? '',
+                data: part.data ?? '',
+              }),
+        );
+      });
     } else if (this.api === 'gemini') {
       this.parts.push(...(kept.candidates?.[0]?.content?.parts ?? []));
       this.stopped = kept.candidates?.[0]?.finishReason ?? '';
@@ -397,6 +462,54 @@ class Gathered {
         }),
       );
     }
+  }
+
+  /* a page a part of the answer cites, where it names one */
+  private cite(citation: unknown): void {
+    const kept = citation as { url?: unknown; title?: unknown } | null | undefined;
+    /* only a web page's address is listed: nothing else becomes a link */
+    if (!kept || typeof kept.url !== 'string' || !/^https?:\/\//i.test(kept.url) || this.sources.has(kept.url)) return;
+    this.sources.set(kept.url, { url: kept.url, title: typeof kept.title === 'string' ? kept.title : '' });
+  }
+
+  /* whether Anthropic paused the answer, while its server tools were at work: it goes on where it is asked again with
+     what it said so far, unchanged */
+  get paused(): boolean {
+    return this.api === 'anthropic' && this.stopped === 'pause_turn';
+  }
+  /* what it said so far, as the request that lets it go on takes it */
+  resumed(): unknown[] {
+    const content = this.content([]);
+    return content.length ? [{ role: 'assistant', content }] : [];
+  }
+
+  /* what Anthropic's server tools did in this answer, in words for its steps: what was searched, read and run, and
+     what failed */
+  serverSteps(): string[] {
+    const steps: string[] = [];
+    const names = new Map<string, string>();
+    for (const [, one] of [...this.blocks.entries()].sort(([a], [b]) => a - b)) {
+      const raw = one.raw;
+      if (!raw) continue;
+      if (one.type === SERVER_CALL) {
+        const name = String(raw.name ?? '');
+        names.set(String(raw.id ?? ''), name);
+        const input = serverInput(one);
+        if (name === 'web_search') steps.push(`Searched the web for “${cut(String(input.query ?? ''), 120)}”`);
+        else if (name === 'web_fetch') steps.push(`Read ${cut(String(input.url ?? ''), 120)}`);
+        else steps.push('Ran code in Anthropic’s sandbox');
+        continue;
+      }
+      /* a server tool that failed answers with an error in place of what it found */
+      const content = raw.content as { error_code?: unknown; type?: unknown } | unknown[] | undefined;
+      const code =
+        content && !Array.isArray(content) && typeof content.error_code === 'string' ? content.error_code : '';
+      if (code) {
+        const name = names.get(String(raw.tool_use_id ?? '')) ?? one.type.replace(/_tool_result$/, '');
+        steps.push(`${name.replace(/_/g, ' ')} failed: ${code.replace(/_/g, ' ')}`);
+      }
+    }
+    return steps;
   }
 
   /* the functions it called */
@@ -431,6 +544,9 @@ class Gathered {
         if (one.type === 'tool_use')
           return given.has(one.id) ? [{ type: 'tool_use', id: one.id, name: one.name, input: given.get(one.id) }] : [];
         if (one.type === 'text') return one.text ? [{ type: 'text', text: one.text }] : [];
+        /* a call of a server tool goes back with what it was given, whole; what it answered as it came */
+        if (one.type === SERVER_CALL && one.raw) return [{ ...one.raw, input: serverInput(one) }];
+        if (one.raw) return [one.raw];
         return [];
       });
   }
@@ -521,8 +637,9 @@ async function askOnce(
   exchanged: readonly unknown[],
   partial: (text: string) => void,
   timeoutMs: number,
+  container = '',
 ): Promise<Asked> {
-  const { url, headers, body } = requestOf(settings, system, conversation, true, offered, exchanged);
+  const { url, headers, body } = requestOf(settings, system, conversation, true, offered, exchanged, container);
   const gathered = new Gathered(settings.api);
   const failed = (why: string): Asked => ({ failed: why, text: '' });
   /* the request ends where nothing came for a while: the time starts again with every part that comes */
@@ -620,6 +737,11 @@ export async function askModel(
   const exchanged: unknown[] = [];
   let words = '';
   let nudges = 0;
+  /* the sandbox Anthropic's server tools ran code in, which the next request of this answer goes on in, and the pages
+     the answer cites */
+  let container = '';
+  const sources = new Map<string, Source>();
+  const cited = (text: string): string => withSources(text, [...sources.values()]);
   for (let round = 1; ; round++) {
     const asked = await askOnce(
       settings,
@@ -629,13 +751,31 @@ export async function askModel(
       exchanged,
       text => partial(after(words, text), steps),
       timeoutMs,
+      container,
     );
     if ('failed' in asked) {
       const so = after(words, asked.text.trim());
-      return { text: so ? `${so}\n\n(${asked.failed})` : asked.failed, itemIds: [...itemIds], steps };
+      return { text: cited(so ? `${so}\n\n(${asked.failed})` : asked.failed), itemIds: [...itemIds], steps };
     }
     const { gathered } = asked;
     words = after(words, gathered.text.trim());
+    container = gathered.container || container;
+    for (const [url, source] of gathered.sources) if (!sources.has(url)) sources.set(url, source);
+    const searched = gathered.serverSteps();
+    if (searched.length) {
+      steps.push(...searched);
+      partial(words, steps);
+    }
+    /* an answer Anthropic paused while its server tools were at work goes on where it is asked again with what it said
+       so far, and no word more */
+    if (gathered.paused) {
+      if (round > MOST_ROUNDS) {
+        words = after(words, `(Stopped: ${settings.model} paused ${MOST_ROUNDS} times in one answer.)`);
+        break;
+      }
+      exchanged.push(...gathered.resumed());
+      continue;
+    }
     const calls = tools ? gathered.called() : [];
     if (!calls.length) {
       /* a model that stopped without a word, or was cut off before it was done, is asked to go on, a few times */
@@ -669,8 +809,23 @@ export async function askModel(
     }
     exchanged.push(...gathered.exchanged(calls, answers));
   }
-  return { text: words || `${settings.model} answered without words.`, itemIds: [...itemIds], steps };
+  return { text: cited(words || `${settings.model} answered without words.`), itemIds: [...itemIds], steps };
 }
+
+/* an answer with the pages it cites listed after it, each a link, where it cites any */
+const withSources = (text: string, sources: readonly Source[]): string =>
+  sources.length
+    ? `${text}\n\n**Sources**\n\n${sources.map(one => `- [${markdownLabel(one.title || one.url)}](${markdownUrl(one.url)})`).join('\n')}`
+    : text;
+/* a label and an address as a link of Markdown takes them: the brackets of a label and the parentheses and spaces of
+   an address escaped, so a page's title cannot end the link */
+const markdownLabel = (text: string): string =>
+  text
+    .replace(/[\\[\]]/g, '\\$&')
+    .replace(/\s+/g, ' ')
+    .trim();
+const markdownUrl = (url: string): string =>
+  url.replace(/[()\s]/g, char => (char === '(' ? '%28' : char === ')' ? '%29' : '%20'));
 
 const cut = (text: string, most: number): string => (text.length > most ? text.slice(0, most) + '…' : text);
 

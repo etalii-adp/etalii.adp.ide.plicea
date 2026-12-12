@@ -7,7 +7,13 @@ import type { AddressInfo } from 'node:net';
 import { after, test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { AgentMessageSchema, Author, ConversationSchema } from '../../src/core/storage/gen/adp/storage/v1/agent_pb';
-import { askModel, MAX_TOKENS, type ModelApi } from '../../src/core/service/workspace/agent/model';
+import {
+  askModel,
+  MAX_TOKENS,
+  requestOf,
+  serverToolsOf,
+  type ModelApi,
+} from '../../src/core/service/workspace/agent/model';
 import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 
 interface Seen {
@@ -552,4 +558,191 @@ test('every argument a function is given is held to its parameters before it run
     )!,
     /"sign" must be one of "\+", "-"/,
   );
+});
+
+/* Anthropic's server tools (web search, web fetch, code execution): offered where they are switched on and the API is
+   Anthropic Messages, at the newest version the model takes; what they did is told in the answer's steps, the pages the
+   answer cites are listed after it, and an answer Anthropic paused while they worked is asked to go on, unchanged. */
+test('the server tools that are switched on are offered to Claude, at the version its model takes', () => {
+  assert.deepEqual(serverToolsOf('claude-opus-5-5', ['web_search', 'web_fetch', 'code_execution']), [
+    { type: 'web_search_20260318', name: 'web_search' },
+    { type: 'web_fetch_20260318', name: 'web_fetch' },
+    { type: 'code_execution_20260521', name: 'code_execution' },
+  ]);
+  assert.deepEqual(serverToolsOf('claude-opus-4-8', ['web_search']), [
+    { type: 'web_search_20260318', name: 'web_search' },
+  ]);
+  for (const older of [
+    'claude-sonnet-4-5',
+    'claude-sonnet-4-5-20250929',
+    'claude-opus-4-20250514',
+    'claude-3-7-sonnet-latest',
+  ])
+    assert.deepEqual(
+      serverToolsOf(older, ['web_fetch', 'web_search']),
+      [
+        { type: 'web_search_20250305', name: 'web_search' },
+        { type: 'web_fetch_20250910', name: 'web_fetch' },
+      ],
+      older,
+    );
+  assert.deepEqual(serverToolsOf('claude-opus-5-5', []), []);
+  /* beside the functions of Plicea, and with no other API */
+  const settings = { api: 'anthropic' as const, endpoint: base, model: 'claude-opus-5-5', key: KEY };
+  const anthropic = requestOf({ ...settings, serverTools: ['web_search'] }, 's', conversation, true, offered.tools)
+    .body as { tools: { name: string; type?: string }[] };
+  assert.deepEqual(
+    anthropic.tools.map(tool => tool.type ?? tool.name),
+    ['causal_loop_add_variable', 'web_search_20260318'],
+  );
+  const alone = requestOf({ ...settings, serverTools: ['web_fetch'] }, 's', conversation).body as { tools: unknown[] };
+  assert.deepEqual(alone.tools, [{ type: 'web_fetch_20260318', name: 'web_fetch' }]);
+  assert.equal('tools' in (requestOf(settings, 's', conversation).body as object), false);
+  const openai = requestOf({ ...settings, api: 'openai', serverTools: ['web_search'] }, 's', conversation);
+  assert.doesNotMatch(JSON.stringify(openai.body), /web_search/);
+});
+
+/* the events of an answer in which Claude searched the web and cited what it found */
+const SEARCHED = [
+  { type: 'message_start', message: { container: { id: 'container_1' } } },
+  {
+    type: 'content_block_start',
+    index: 0,
+    content_block: { type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: {} },
+  },
+  { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: '{"query":"context ' } },
+  { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: 'map"}' } },
+  {
+    type: 'content_block_start',
+    index: 1,
+    content_block: {
+      type: 'web_search_tool_result',
+      tool_use_id: 'srvtoolu_1',
+      content: [
+        { type: 'web_search_result', url: 'https://example.org/map', title: 'Context map', encrypted_content: 'e1' },
+      ],
+    },
+  },
+  { type: 'content_block_start', index: 2, content_block: { type: 'text', text: '', citations: [] } },
+  { type: 'content_block_delta', index: 2, delta: { type: 'text_delta', text: 'A map of bounded contexts.' } },
+  {
+    type: 'content_block_delta',
+    index: 2,
+    delta: {
+      type: 'citations_delta',
+      citation: {
+        type: 'web_search_result_location',
+        url: 'https://example.org/map',
+        title: 'Context [map] (DDD)',
+        cited_text: 'A context map…',
+        encrypted_index: 'i1',
+      },
+    },
+  },
+];
+
+test('anthropic: a web search is told in the steps, and the pages the answer cites are listed after it', async () => {
+  seen.length = 0;
+  reply = () => ({
+    status: 200,
+    body: {},
+    events: [...SEARCHED, { type: 'message_delta', delta: { stop_reason: 'end_turn' } }],
+  });
+  const answer = await askModel(
+    { api: 'anthropic', endpoint: base, model: 'claude-opus-5-5', key: KEY, serverTools: ['web_search'] },
+    's',
+    conversation,
+  );
+  assert.equal(seen.length, 1);
+  assert.deepEqual((seen[0]!.body.tools as unknown[]).at(-1), { type: 'web_search_20260318', name: 'web_search' });
+  assert.equal(
+    answer.text,
+    'A map of bounded contexts.\n\n**Sources**\n\n- [Context \\[map\\] (DDD)](https://example.org/map)',
+  );
+  assert.ok(answer.steps.includes('Searched the web for “context map”'), answer.steps.join(' | '));
+});
+
+test('anthropic: an answer paused while its server tools work goes on, with what it said given back unchanged', async () => {
+  seen.length = 0;
+  reply = () =>
+    seen.length === 1
+      ? {
+          status: 200,
+          body: {},
+          events: [...SEARCHED.slice(0, 4), { type: 'message_delta', delta: { stop_reason: 'pause_turn' } }],
+        }
+      : {
+          status: 200,
+          body: {},
+          events: [
+            ...SEARCHED.slice(4).map(event => ({ ...event, index: (event as { index: number }).index - 1 })),
+            { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+          ],
+        };
+  const answer = await askModel(
+    { api: 'anthropic', endpoint: base, model: 'claude-opus-5-5', key: KEY, serverTools: ['web_search'] },
+    's',
+    conversation,
+    () => {},
+    undefined,
+    offered,
+  );
+  assert.equal(seen.length, 2);
+  const messages = seen[1]!.body.messages as { role: string; content: unknown }[];
+  /* no word is added: the call of the server tool goes back whole, as the last part of the conversation */
+  assert.deepEqual(messages.at(-1), {
+    role: 'assistant',
+    content: [{ type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: { query: 'context map' } }],
+  });
+  /* the sandbox it ran in goes with the next request */
+  assert.equal(seen[1]!.body.container, 'container_1');
+  assert.match(answer.text, /^A map of bounded contexts\.\n\n\*\*Sources\*\*/);
+});
+
+test('anthropic: what a server tool answered goes back with what the functions answered; a failure is a step', async () => {
+  seen.length = 0;
+  offered.ran.length = 0;
+  reply = () =>
+    seen.length === 1
+      ? {
+          status: 200,
+          body: {
+            stop_reason: 'tool_use',
+            content: [
+              { type: 'server_tool_use', id: 'srvtoolu_2', name: 'web_fetch', input: { url: 'https://example.org/a' } },
+              {
+                type: 'web_fetch_tool_result',
+                tool_use_id: 'srvtoolu_2',
+                content: { type: 'web_fetch_tool_error', error_code: 'url_not_accessible' },
+              },
+              {
+                type: 'tool_use',
+                id: 'toolu_2',
+                name: 'causal_loop_add_variable',
+                input: { item: 'cld1', name: 'Profit' },
+              },
+            ],
+          },
+        }
+      : { status: 200, body: { content: [{ type: 'text', text: 'Done.' }] } };
+  const answer = await askModel(
+    { api: 'anthropic', endpoint: base, model: 'claude-opus-5-5', key: KEY, serverTools: ['web_fetch'] },
+    's',
+    conversation,
+    () => {},
+    undefined,
+    offered,
+  );
+  assert.equal(answer.text, 'Done.');
+  assert.deepEqual((seen[1]!.body.messages as { content: unknown }[]).at(-2)!.content, [
+    { type: 'server_tool_use', id: 'srvtoolu_2', name: 'web_fetch', input: { url: 'https://example.org/a' } },
+    {
+      type: 'web_fetch_tool_result',
+      tool_use_id: 'srvtoolu_2',
+      content: { type: 'web_fetch_tool_error', error_code: 'url_not_accessible' },
+    },
+    { type: 'tool_use', id: 'toolu_2', name: 'causal_loop_add_variable', input: { item: 'cld1', name: 'Profit' } },
+  ]);
+  assert.ok(answer.steps.includes('Read https://example.org/a'), answer.steps.join(' | '));
+  assert.ok(answer.steps.includes('web fetch failed: url not accessible'), answer.steps.join(' | '));
 });

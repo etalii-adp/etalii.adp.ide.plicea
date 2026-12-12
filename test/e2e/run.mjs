@@ -825,6 +825,15 @@ await test('agent: a question names where it is asked, down to a part of a tool,
       'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.prompt',
     `a model through its API shows: ${await shown()}`,
   );
+  /* Anthropic's server tools show while the API is Anthropic Messages, and with no other API */
+  await page.locator('[id="st-agent.model.api"]').selectOption('anthropic');
+  assert(
+    (await shown()) ===
+      'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.model.webSearch agent.model.webFetch agent.model.codeExecution agent.prompt',
+    `Anthropic Messages shows: ${await shown()}`,
+  );
+  await page.locator('[id="st-agent.model.api"]').selectOption('openai');
+  assert(!(await shown()).includes('webSearch'), `OpenAI shows Anthropic's server tools: ${await shown()}`);
   /* what the page and a setting are about is no text that always shows: it is the tooltip of an info icon, shown while
      the pointer rests on the icon or the icon has the focus, and Escape hides it without closing the dialog */
   assert(
@@ -5649,18 +5658,30 @@ await test('editing: every other tool of knowledge management is changed in the 
   await properties(page);
   await page.locator('[data-panel="properties"] [data-act^="Remove"]').click();
   await mark(page, 'r.0.3').waitFor({ state: 'detached' });
-  /* a dependency graph: what a node is at, and what it needs */
+  /* a dependency graph: what a node is at, and what it depends on; a drag from a node's side to the empty graph makes
+     a node there that depends on it (its left side) */
   await openTool(page, 'Rollout dependencies');
-  await mark(page, 4).click();
+  await mark(page, 'n.4').click();
   await properties(page);
   await field(page, 'State').selectOption('done');
-  await page.waitForFunction(() => document.querySelectorAll('#doc .km-dep.done').length === 3);
+  await page.waitForFunction(() => document.querySelectorAll('#doc .kx.km-done').length === 3);
   assert((await head()) === 'Tariff approved by the regulator Done', `the Properties of a node say: ${await head()}`);
-  await page.locator('[data-panel="properties"] [aria-label="Add to Needs"]').selectOption({ label: 'Decision to go' });
-  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 12);
+  await page
+    .locator('[data-panel="properties"] [aria-label="Add to Depends on"]')
+    .selectOption({ label: 'Decision to go' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path.km-line').length === 12);
   await toolbox(page);
   await entry(page, 'node').dblclick();
-  await mark(page, 9).and(page.locator('.on')).waitFor();
+  await mark(page, 'n.9').and(page.locator('.on')).waitFor();
+  await dragBy(page, page.locator('#doc .kx:has([data-el="n.9"]) .km-anchor.l'), -40, 160);
+  /* the node it made is named in place, as a node that was just added is */
+  await page.locator('#doc .km-edit').waitFor();
+  await page.keyboard.press('Escape');
+  await mark(page, 'n.10').waitFor();
+  assert(
+    (await countOf(page, '.dg > svg > path.km-line')) === 13,
+    'a dependency let go on the empty graph made no node and dependency there',
+  );
   /* a knowledge base: an entry is answered */
   await openTool(page, 'Decision log');
   await markRow(page, 5);
