@@ -1,57 +1,129 @@
-/* What the diagram of a timeline looks like: each element as a box from when it begins to when it ends, a moment as a
-   diamond with its name beside it, a bent line from an element to what it leads to, and the years and months on a
-   ruler that stays at the bottom. */
+/* What a timeline looks like and how it is worked, as ADP's timeline diagram is on every host (etalii.adp's
+   timeline.md): time runs across, fitted to the timeline when it is first drawn and kept while it is changed, with a
+   ruler at the bottom that says round times as often as there is room for; an element is a box from its begin to its
+   end on its row, a moment a diamond with its label beside it, and a connection a curve from the end of one element
+   into the begin of what it leads to, which loops forward where that begins earlier.
+
+   It is selected in and moved as every canvas is (common/tool/shared/select.tsx): a click selects an element or a
+   connection, Shift or Ctrl adds it, a frame drawn from the empty surface selects what it touches, and a drag moves
+   what is selected by whole days (by whole seconds where its times carry a time of day) and whole rows, as one step
+   of Undo. A selected period has a grip on each edge, which moves that edge alone and stops at the other one. A drag
+   from the dot at an element's end to another element relates the two; from the dot at its begin, the other one
+   leads to it; let go on the empty canvas, it adds an element there, related. Tab adds an element after the selected
+   one on its row, Enter one below it, F2 or a double click renames it, Delete takes what is selected away, and the
+   context menu offers the rest. What is wrong is listed in the Problems, never shown as a notice of its own. While it
+   is shared with others (spec 102), their pointers and what they selected show on it. */
 import type { VNode } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { TimelineDocument, TimelineElement } from '../document';
 import {
+  NOTHING_TO_ARRANGE,
+  SELF,
+  addAfter,
+  addBelow,
+  addElement,
+  addRelated,
+  arrange,
+  connectionAt,
+  connectionKey,
+  connectionsOf,
+  elementAt,
+  elementKey,
+  findingsOf,
+  idOfKey,
+  keyOfId,
+  moveBy,
+  placeOfId,
+  relate,
+  removeAll,
+  resize,
+  shownLabel,
+  whyNotEnd,
+  type Finding,
+} from './operations';
+import { GRID, laidOut, placed, ticks, type Laid, type Placed } from './layout';
+import { DAY, hasClock, readTime, textLike, timeName } from './times';
+import {
+  $,
   Arrow,
   Leads,
   LevelHead,
   Nothing,
-  Ruler,
+  PointerMark,
+  PresenceRow,
+  RELATION,
+  SelectionFrame,
   Surface,
-  curve,
-  monthName,
+  follow,
+  middleOf,
+  onPlane,
+  relationWays,
   selectingOf,
+  showMiddle,
+  still,
+  take,
+  thingAt,
+  useHeldSelect,
   useLive,
-  monthOf,
-  monthText,
+  useZoom,
+  wayOfKey,
   type DeepReadonly,
+  type Doing,
+  type MenuEntry,
   type Point,
+  type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 
-/* how wide a month is, and how wide in a timeline of many; how high a row and a box in it; how wide a diamond; the
-   margin around the plane */
-const GRID = { month: 56, narrow: 34, row: 46, box: 30, diamond: 20, margin: 20 } as const;
-
-/* the last month of an element; a moment is over in the month it is in */
-const endOf = (element: DeepReadonly<TimelineElement>): number => monthOf(element.end ?? element.begin);
-/* how long an element lasts, in words */
-export const lasts = (element: DeepReadonly<TimelineElement>): string => {
-  if (!element.end) return 'A moment';
-  const months = endOf(element) - monthOf(element.begin) + 1;
-  return months === 1 ? '1 month' : `${months} months`;
-};
-
-/* A timeline as it is laid out: the month it begins with, one before the first of its elements, how many months it
-   shows, and how wide each of them is. */
-function laidOut(doc: DeepReadonly<TimelineDocument>) {
-  const begins = doc.elements.map(element => monthOf(element.begin));
-  const first = Math.min(...begins) - 1;
-  const count = Math.max(...doc.elements.map(endOf)) + 2 - first;
-  const wide = count > 26 ? GRID.narrow : GRID.month;
-  const rows = Math.max(...doc.elements.map(element => element.row)) + 1;
-  return { first, count, wide, rows };
+/* what a timeline asks of a collaboration, for the document it shows (spec 102) */
+export interface Together {
+  offer(): MenuEntry | null;
+  presence(): Presence | null;
+  watch(changed: () => void): () => void;
+  report(what: Doing): void;
+  follow(id: string | null): void;
 }
-/* the month and the row at a point of the plane */
-export const placeAt = (doc: DeepReadonly<TimelineDocument>, at: Point): { month: number; row: number } => {
-  const { first, wide } = laidOut(doc);
-  return {
-    month: first + Math.floor((at.x - GRID.margin) / wide),
-    row: Math.max(0, Math.floor((at.y - GRID.margin) / GRID.row)),
-  };
+
+/* the ways to work on a timeline: select and move, or relate its elements */
+export const WAYS = relationWays(
+  'Click an element or a connection to select it, Shift-click to add to the selection, drag over the empty timeline to select with a frame, and drag what is selected to another time or row',
+  'Drag from one element to another to connect them; let go on the empty timeline to add an element there, connected',
+);
+
+/* a connection from the end of one element into the begin of another: level where it leaves and arrives, and looping
+   forward out of the one and back into the other where that begins before the first ends */
+export function connectionPath(from: Point, to: Point): string {
+  if (to.x - from.x >= 24) {
+    const bend = (to.x - from.x) / 2;
+    return `M${from.x} ${from.y}C${from.x + bend} ${from.y} ${to.x - bend} ${to.y} ${to.x} ${to.y}`;
+  }
+  const reach = Math.max(40, Math.abs(to.y - from.y) / 2);
+  return `M${from.x} ${from.y}C${from.x + reach} ${from.y} ${to.x - reach} ${to.y} ${to.x} ${to.y}`;
+}
+/* where a connection leaves an element and where it arrives at one: the middle of its right and of its left */
+const outOf = (box: Placed): Point => ({ x: box.right + (box.moment ? 2 : 0), y: box.middle });
+const into = (box: Placed): Point => ({ x: box.left - (box.moment ? 2 : 0), y: box.middle });
+
+/* The ruler at the bottom of the room: as wide as the diagram is zoomed, saying round times as often as there is room
+   for each, a year more strongly. */
+const TimeRuler = ({ laid }: { laid: Laid }): VNode => {
+  const zoom = useZoom();
+  const shown = ticks(laid.timeAt(0), laid.timeAt(laid.width), laid.per * zoom);
+  return (
+    <div class="km-ruler" style={`width:${laid.width * zoom}px`}>
+      {shown.map(tick => (
+        <span key={tick.time} class={tick.year ? 'y' : undefined} style={`left:${laid.x(tick.time) * zoom}px`}>
+          {tick.year ? <b>{tick.label}</b> : tick.label}
+        </span>
+      ))}
+    </div>
+  );
 };
+
+/* what an element says of itself where the pointer rests on it */
+const titleOf = (element: DeepReadonly<TimelineElement>, finding?: Finding): string =>
+  finding?.message ??
+  `${shownLabel(element)}: ${timeName(element.begin)}${element.end !== undefined ? ` to ${timeName(element.end)}` : ''}`;
 
 export const Timeline = ({
   host,
@@ -64,77 +136,456 @@ export const Timeline = ({
   locked,
   change,
   up,
-}: Shown<TimelineDocument>): VNode => {
-  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  way,
+  choose,
+  together,
+}: Shown<TimelineDocument> & { together?: Together }): VNode => {
+  /* the document as it is drawn: while something is dragged or resized, with it where the pointer has it */
   const [doc, live] = useLive<TimelineDocument>(kept);
-  if (!doc?.elements.length)
-    return (
-      <Nothing says="This timeline has no elements yet. The Toolbox adds one.">
-        <LevelHead up={up} />
-      </Nothing>
-    );
-  const { first, count, wide, rows } = laidOut(doc);
-  const x = (month: number): number => GRID.margin + (month - first) * wide;
-  const y = (row: number): number => GRID.margin + row * GRID.row;
-  const width = GRID.margin * 2 + count * wide;
-  const height = GRID.margin * 2 + rows * GRID.row;
-  /* where an element is drawn: its left edge, its width, and the middle of its height */
-  const boxes = doc.elements.map(element => ({
-    left: x(monthOf(element.begin)) + (element.end ? 2 : 0),
-    width: element.end ? (endOf(element) - monthOf(element.begin) + 1) * wide - 4 : GRID.diamond,
-    middle: y(element.row) + GRID.row / 2,
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  const shared = together?.presence() ?? null;
+  /* the element whose label is typed in place */
+  const [renaming, rename] = useState<string | null>(null);
+  const renamingNow = useRef<string | null>(null);
+  renamingNow.current = renaming;
+  const plane = useRef<HTMLDivElement>(null);
+  const marked = useRef<{ id?: string; doc?: object }>({});
+  /* the connection that is being drawn, from an element to the pointer */
+  const [band, drawBand] = useState<string | null>(null);
+  const relating = way === RELATION && !locked;
+  const held = useHeldSelect(() => ({
+    way: way ?? '',
+    locked,
+    busy: !!renamingNow.current || band !== null,
+    choose: to => choose?.(to),
   }));
-  /* What is selected, as on every canvas: an element is dragged to another time and another row, a month and a row at
-     a time, and what is selected with it goes as far. */
+  const laid = doc ? laidOut(item.id, doc) : null;
+  /* what is selected, and how it moves: an element by time and rows, a connection not at all */
   const selecting = selectingOf(
     { picked, pick, change, locked },
-    selected => {
-      const element = doc.elements[Number(selected)];
-      if (!element) return undefined;
-      const to = (dx: number, dy: number): [months: number, rows: number] => [
-        Math.round(dx / wide),
-        Math.max(-element.row, Math.round(dy / GRID.row)),
-      ];
-      return {
-        within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
-        by: (doc, dx, dy) => moveBy(doc.elements[Number(selected)], ...to(dx, dy)),
-      };
-    },
-    { live },
+    element =>
+      element.startsWith('e.') && laid
+        ? {
+            by: (doc, dx, dy) =>
+              doc.elements[Number(element.slice(2))] &&
+              moveBy(doc.elements[Number(element.slice(2))], dx / laid.per, Math.round(dy / GRID.row)),
+          }
+        : undefined,
+    { held, live },
   );
+  useLayoutEffect(() => {
+    const field = renaming ? plane.current?.querySelector<HTMLInputElement>('.km-edit') : null;
+    if (field && document.activeElement !== field) {
+      field.focus();
+      field.select();
+    }
+  });
+  /* what this page selected, told to the others while the timeline is shared, and kept selected where another's
+     change gave it another place */
+  const markedNow = doc && selecting.ids.length === 1 ? idOfKey(doc, selecting.ids[0]) : undefined;
+  const markedAll = doc ? selecting.ids.flatMap(key => idOfKey(doc, key) ?? []) : [];
+  useEffect(() => {
+    if (shared) together?.report({ selection: markedAll });
+  }, [!!shared, markedAll.join(' ')]);
+  useLayoutEffect(() => {
+    if (!shared || !doc) return;
+    const was = marked.current;
+    marked.current = { id: markedNow, doc };
+    if (!was.id || was.doc === doc || markedNow === was.id) return;
+    const key = keyOfId(doc, was.id);
+    if (key && key !== picked) {
+      marked.current = { id: was.id, doc };
+      pick(key);
+    }
+  });
+  const followed = shared?.following?.view;
+  useLayoutEffect(() => {
+    const surface = plane.current?.closest<HTMLElement>('.surf');
+    if (followed && surface) showMiddle(surface, item.id, followed);
+  }, [followed?.x, followed?.y]);
+  const looked = (): void => {
+    if (!shared) return;
+    requestAnimationFrame(() => {
+      const surface = plane.current?.closest<HTMLElement>('.surf');
+      const view = surface && middleOf(surface);
+      if (view) together?.report({ view });
+    });
+  };
+  useEffect(looked, [!!shared]);
+  /* what is wrong, listed in the Problems while the timeline shows; picking one there selects what it is about */
+  const findings = doc ? findingsOf(doc) : [];
+  useEffect(() =>
+    host.problems.report(
+      item,
+      findings.map(finding => ({
+        severity: finding.severity,
+        message: finding.message,
+        select: () => pick(finding.element),
+      })),
+    ),
+  );
+  useEffect(() => () => host.problems.report(item, []), [item.id]);
+
+  const no = locked ? 'The timeline cannot be changed.' : null;
+  /* changes the document and selects what the change answers; typing starts in what it added */
+  const run = (operation: (doc: TimelineDocument) => string, typing = false): void => {
+    if (locked) return;
+    let next = '';
+    void change(
+      doc => void (next = operation(doc)),
+      () => next,
+    ).then(() => {
+      if (typing && next) rename(next);
+    });
+  };
+  const offered = (): MenuEntry[] => {
+    const entry = together?.offer();
+    return entry ? ['-', entry] : [];
+  };
+  const arranging = (): MenuEntry => ({
+    label: 'Arrange diagram',
+    icon: 'layout',
+    disabled: no ?? (doc?.elements.length ? null : NOTHING_TO_ARRANGE),
+    action: () => run(d => (arrange(d), picked)),
+  });
+  /* what can be added where the menu was opened */
+  const adds = (time: number, row: number): MenuEntry[] => [
+    {
+      label: 'Add element here',
+      icon: 'plus',
+      disabled: no,
+      action: () => run(d => addElement(d, { begin: time, end: time + 14 * DAY, row }), true),
+    },
+    { label: 'Add moment here', disabled: no, action: () => run(d => addElement(d, { begin: time, row }), true) },
+  ];
+  if (!doc || !laid || !doc.elements.length)
+    return (
+      <div
+        class="km-time-empty"
+        style="display:contents"
+        onContextMenu={event => {
+          event.preventDefault();
+          const now = Math.floor(Date.now() / DAY) * DAY;
+          host.shell.menu([...adds(now, 0), arranging(), ...offered()], event.clientX, event.clientY);
+        }}
+      >
+        <Nothing says="This timeline has no elements yet. The Toolbox adds one.">
+          <LevelHead up={up} />
+        </Nothing>
+      </div>
+    );
+  const boxes = doc.elements.map(element => placed(laid, element));
+  const connections = doc.connections ?? [];
+  const findingOf = new Map<string, Finding>();
+  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  /* where a point of the page is on the plane, and the time and the row there */
+  const onIt = (x: number, y: number): Point => (plane.current ? onPlane(plane.current, { x, y }) : { x: 0, y: 0 });
+  const placeOf = (x: number, y: number): { time: number; row: number } => {
+    const at = onIt(x, y);
+    return { time: laid.timeAt(at.x), row: laid.rowAt(at.y) };
+  };
+  /* asks for a text in a dialog, and gives it to done */
+  const ask = (title: string, label: string, value: string, ok: string, done: (text: string) => void): void => {
+    host.shell.dialog(
+      title,
+      <>
+        <label for="tl-ask">{label}</label>
+        <input class="in" id="tl-ask" autocomplete="off" value={value} />
+      </>,
+      ok,
+      form => done($<HTMLInputElement>('#tl-ask', form).value.trim()),
+    );
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.dlg #tl-ask')?.select());
+  };
+  const giveEnd = (at: number): void =>
+    ask('Give it an end', 'End', doc.elements[at].begin, 'Set', end => {
+      const why = whyNotEnd(doc.elements[at], end);
+      if (why) host.shell.toast(why);
+      else run(d => ((d.elements[at].end = end), elementKey(at)));
+    });
+  const relabel = (at: number): void =>
+    ask('Relabel', 'Label', connections[at]?.label ?? '', 'Set', label =>
+      run(d => {
+        const one = d.connections?.[at];
+        if (one) {
+          if (label) one.label = label;
+          else delete one.label;
+        }
+        return connectionKey(at);
+      }),
+    );
+  /* what can be done to an element, a connection, or several that are selected */
+  const actions = (key: string): MenuEntry[] => {
+    if (selecting.ids.length > 1 && selecting.on(key)) {
+      const all = selecting.ids;
+      return [
+        {
+          label: `Delete ${all.length} selected`,
+          shortcut: 'Del',
+          icon: 'trash',
+          disabled: no,
+          action: () => run(d => removeAll(d, all)),
+        },
+        arranging(),
+        ...offered(),
+      ];
+    }
+    const connection = connectionAt(doc, key);
+    if (connection >= 0)
+      return [
+        { label: 'Relabel…', shortcut: 'F2', disabled: no, action: () => relabel(connection) },
+        '-',
+        {
+          label: 'Remove relation',
+          shortcut: 'Del',
+          icon: 'trash',
+          disabled: no,
+          action: () => run(d => removeAll(d, [key])),
+        },
+        arranging(),
+        ...offered(),
+      ];
+    const at = elementAt(doc, key);
+    if (at < 0) return [];
+    const element = doc.elements[at];
+    const count = connectionsOf(doc, at).length;
+    return [
+      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(key) },
+      element.end === undefined
+        ? { label: 'Give it an end…', disabled: no, action: () => giveEnd(at) }
+        : { label: 'Remove its end', disabled: no, action: () => run(d => (delete d.elements[at].end, key)) },
+      '-',
+      {
+        label: 'Add element after',
+        shortcut: 'Tab',
+        icon: 'plus',
+        disabled: no,
+        action: () => run(d => addAfter(d, at), true),
+      },
+      { label: 'Add element below', shortcut: 'Enter', disabled: no, action: () => run(d => addBelow(d, at), true) },
+      '-',
+      arranging(),
+      {
+        label: count ? `Remove, with ${count === 1 ? 'its relation' : `its ${count} relations`}` : 'Remove',
+        shortcut: 'Del',
+        icon: 'trash',
+        disabled: no,
+        action: () => run(d => removeAll(d, [key])),
+      },
+      ...offered(),
+    ];
+  };
+  /* the label typed in place is the element's label */
+  const typed = (key: string, text: string): void => {
+    renamingNow.current = null;
+    rename(null);
+    const at = elementAt(doc, key);
+    const was = doc.elements[at]?.label;
+    const label = text.trim() || (doc.elements[at]?.end === undefined ? 'Moment' : 'Element');
+    if (locked || was === undefined || label === was) return;
+    void change(d => void (d.elements[at].label = label));
+  };
+  /* the keys: a way by its key, Escape for what is selected, F2 renames, Tab adds after and Enter below; Delete is
+     the Edit menu's */
+  const key = (event: KeyboardEvent): void => {
+    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
+    const to = locked ? undefined : wayOfKey(event, WAYS);
+    if (to) {
+      event.preventDefault();
+      choose?.(to);
+      return;
+    }
+    if (selecting.key(event)) return;
+    if (selecting.ids.length !== 1) return;
+    const connection = connectionAt(doc, picked);
+    if (connection >= 0 && event.key === 'F2') {
+      event.preventDefault();
+      if (!locked) relabel(connection);
+      return;
+    }
+    const at = elementAt(doc, picked);
+    if (at < 0 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'F2') {
+      event.preventDefault();
+      if (!locked) rename(picked);
+    } else if (event.key === 'Tab' && !event.shiftKey) {
+      event.preventDefault();
+      run(d => addAfter(d, at));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      run(d => addBelow(d, at));
+    }
+  };
+  const field = (key: string, label: string): VNode => (
+    <input
+      class="km-edit"
+      defaultValue={label}
+      aria-label="Label"
+      onPointerDown={event => event.stopPropagation()}
+      onKeyDown={event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          event.stopPropagation();
+          typed(key, event.currentTarget.value);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          renamingNow.current = null;
+          rename(null);
+        }
+      }}
+      onBlur={event => {
+        if (renamingNow.current === key) typed(key, event.currentTarget.value);
+      }}
+    />
+  );
+  /* Draws a connection from an element to the pointer (from its begin: from the pointer to it), and once it is let go
+     over another element connects the two; let go on the empty timeline, it adds an element there, connected. */
+  const relateFrom = (event: PointerEvent, at: number, backwards: boolean): void => {
+    const surface = plane.current;
+    if (!surface || locked || event.button) return;
+    event.stopPropagation();
+    event.preventDefault();
+    take(event);
+    surface.closest<HTMLElement>('.surf')?.focus({ preventScroll: true });
+    let moved = false;
+    follow(event, event.currentTarget as HTMLElement, {
+      move: (dx, dy, now) => {
+        if (!moved && still(dx, dy)) return;
+        moved = true;
+        const pointer = onIt(now.clientX, now.clientY);
+        drawBand(backwards ? connectionPath(pointer, into(boxes[at])) : connectionPath(outOf(boxes[at]), pointer));
+      },
+      up: now => {
+        drawBand(null);
+        if (!moved) {
+          pick(elementKey(at));
+          return;
+        }
+        const target = thingAt(surface, now.clientX, now.clientY, 'data-elm');
+        if (target !== null) {
+          const other = Number(target);
+          if (other === at) host.shell.toast(SELF);
+          else run(d => (backwards ? relate(d, other, at) : relate(d, at, other)));
+          return;
+        }
+        if (thingAt(surface, now.clientX, now.clientY, 'data-link') !== null) return;
+        const place = placeOf(now.clientX, now.clientY);
+        run(d => addRelated(d, at, place.time, place.row, backwards), true);
+      },
+      cancel: () => drawBand(null),
+    });
+  };
+  /* A press on an element: with Relation it starts a connection from its end, and otherwise selects it and moves
+     what is selected. */
+  const pressElement = (at: number) => {
+    const press = selecting.press(elementKey(at));
+    return (event: PointerEvent): void => {
+      if (renaming === elementKey(at)) return;
+      if (relating && !event.shiftKey && !event.ctrlKey && !event.metaKey) relateFrom(event, at, false);
+      else press(event);
+    };
+  };
+  /* A grip of a selected period is dragged: that edge follows the pointer, and stops at the other edge. */
+  const grip = (at: number, edge: 'begin' | 'end') => (event: PointerEvent) => {
+    if (locked || event.button || !plane.current) return;
+    event.stopPropagation();
+    event.preventDefault();
+    take(event);
+    const to = (x: number, y: number): number => placeOf(x, y).time;
+    let time: number | null = null;
+    follow(event, event.currentTarget as HTMLElement, {
+      move: (dx, dy, now) => {
+        if (time === null && still(dx, dy)) return;
+        time = to(now.clientX, now.clientY);
+        const draft = structuredClone(live.doc) as TimelineDocument | null;
+        if (!draft?.elements[at]) return;
+        resize(draft.elements[at], edge, time);
+        live.show(draft);
+      },
+      up: () => {
+        if (time === null) return;
+        const at2 = time;
+        void change(d => void (d.elements[at] && resize(d.elements[at], edge, at2)), elementKey(at));
+      },
+      cancel: () => live.show(null),
+    });
+  };
+  /* while something is dragged: the time its left edge would land on and its row, above it */
+  const dragging = doc !== kept;
+  const hint = (element: DeepReadonly<TimelineElement>): string => {
+    const begin = readTime(element.begin);
+    return `${begin === undefined ? element.begin : textLike(begin, hasClock(element.begin) ? element.begin : undefined)} · row ${element.row}`;
+  };
+  const lone = selecting.ids.length === 1 ? elementAt(doc, selecting.ids[0]) : -1;
+  const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
+    const at = placeOfId(doc, id);
+    if (at < 0) return undefined;
+    const box = boxes[at];
+    return { x: box.left - 4, y: box.middle - GRID.box / 2 - 4, width: box.right - box.left + 8, height: GRID.box + 8 };
+  };
+  const others = shared?.others ?? [];
   return (
-    <div class="tool" onKeyDown={event => selecting.key(event)}>
-      <div class="tbody">
+    <div class="tool" onKeyDown={key} onPointerEnter={() => held.over(true)} onPointerLeave={() => held.over(false)}>
+      <div
+        class="tbody"
+        onPointerDown={event => {
+          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) together?.follow(null);
+        }}
+        onPointerUp={looked}
+        onWheel={looked}
+        onClick={looked}
+      >
         <LevelHead up={up} />
-        <Surface of={item.id} ruled band={locked ? undefined : selecting.band}>
-          <div class="dg km-time" style={`width:${width}px;min-height:${height}px`}>
+        <Surface
+          of={item.id}
+          ruled
+          band={locked ? undefined : selecting.band}
+          menu={event => {
+            const on = (event.target as Element).closest('[data-el],[data-link]');
+            const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
+            if (element && !selecting.on(element)) pick(element);
+            const place = placeOf(event.clientX, event.clientY);
+            host.shell.menu(
+              element
+                ? actions(element)
+                : [...adds(Math.floor(place.time / DAY) * DAY, place.row), '-', arranging(), ...offered()],
+              event.clientX,
+              event.clientY,
+            );
+          }}
+        >
+          <div
+            class={'dg km-time' + (relating ? ' relating' : '')}
+            ref={plane}
+            style={`width:${laid.width}px;height:${laid.height}px`}
+            onPointerMove={event => {
+              if (shared)
+                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
+            }}
+            onPointerLeave={() => {
+              if (shared) together?.report({ pointer: null });
+            }}
+          >
             <svg>
               <Arrow />
-              {doc.relations.map((relation, i) => {
-                const [from, to] = [boxes[relation.from], boxes[relation.to]];
-                if (!from || !to) return '';
-                const x2 = to.left - 5;
-                /* The name of a moment is beside it, so what leaves a moment for another row leaves it from under or
-                   over its diamond, and bends into what it leads to. */
-                const turns = !doc.elements[relation.from].end && from.middle !== to.middle;
-                const x1 = turns ? from.left + GRID.diamond / 2 : from.left + from.width + 2;
-                const y1 = turns
-                  ? from.middle + (to.middle > from.middle ? 1 : -1) * (GRID.diamond / 2 + 2)
-                  : from.middle;
+              {connections.map((one, i) => {
+                const [from, to] = [placeOfId(doc, one.from), placeOfId(doc, one.to)];
+                if (from < 0 || to < 0) return '';
+                const [a, b] = [outOf(boxes[from]), into(boxes[to])];
+                const on = selecting.on(connectionKey(i));
                 return (
                   <>
                     <path
-                      key={i}
-                      marker-end="url(#ar)"
-                      d={
-                        turns
-                          ? `M${x1} ${y1}C${x1} ${to.middle} ${Math.min(x1, x2 - 30)} ${to.middle} ${x2} ${to.middle}`
-                          : curve(x1, y1, x2, to.middle)
-                      }
+                      key={one.id ?? i}
+                      class={on ? 'on' : undefined}
+                      marker-end={on ? 'url(#ar-on)' : 'url(#ar)'}
+                      d={connectionPath(a, b)}
                     />
-                    {relation.label ? (
-                      <text x={(x1 + x2) / 2} y={(y1 + to.middle) / 2 - 5} text-anchor="middle">
-                        {relation.label}
+                    {one.label ? (
+                      <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 6} text-anchor="middle">
+                        {one.label}
                       </text>
                     ) : (
                       ''
@@ -142,48 +593,103 @@ export const Timeline = ({
                   </>
                 );
               })}
+              {band ? <path class="band" marker-end="url(#ar-on)" d={band} /> : ''}
+              {/* what the pointer selects a connection by: a wider line along it that does not show */}
+              {connections.map((one, i) => {
+                const [from, to] = [placeOfId(doc, one.from), placeOfId(doc, one.to)];
+                return from < 0 || to < 0 ? (
+                  ''
+                ) : (
+                  <path
+                    class="hit"
+                    data-link={connectionKey(i)}
+                    d={connectionPath(outOf(boxes[from]), into(boxes[to]))}
+                    onPointerDown={selecting.press(connectionKey(i))}
+                  />
+                );
+              })}
             </svg>
-            {doc.elements.map((element, i) => (
-              <div
-                key={i}
-                class={'kx ' + (element.end ? 'km-span' : 'km-moment')}
-                style={`left:${boxes[i].left}px;top:${boxes[i].middle - GRID.box / 2}px;height:${GRID.box}px;${element.end ? `width:${boxes[i].width}px` : ''}`}
-                data-move={i}
-                onPointerDown={selecting.press(String(i))}
-              >
-                {element.end ? '' : <i class="km-diamond"></i>}
-                <button
-                  class={'kn' + (selecting.on(String(i)) ? ' on' : '')}
-                  data-el={i}
-                  title={`${element.name}: ${monthName(element.begin)}${element.end ? ` to ${monthName(element.end)}` : ''}`}
+            {doc.elements.map((element, i) => {
+              const box = boxes[i];
+              const key = elementKey(i);
+              const finding = findingOf.get(key);
+              const on = selecting.on(key);
+              return (
+                <div
+                  key={element.id ?? 'e' + i}
+                  class={
+                    'kx ' +
+                    (box.moment ? 'km-moment' : 'km-span') +
+                    (finding ? ' km-' + finding.severity : '') +
+                    (on ? ' km-on' : '')
+                  }
+                  title={titleOf(element, finding)}
+                  data-move={key}
+                  data-elm={i}
+                  style={`left:${box.left}px;top:${box.middle - GRID.box / 2}px;height:${GRID.box}px;${box.moment ? '' : `width:${box.right - box.left}px`}`}
+                  onPointerDown={pressElement(i)}
                 >
-                  <span>{element.name}</span>
-                </button>
-                <Leads host={host} to={named(element.link)} open={open} short />
-              </div>
-            ))}
+                  {box.moment ? <i class="km-diamond"></i> : ''}
+                  {renaming === key ? (
+                    field(key, element.label)
+                  ) : (
+                    <button class={'kn' + (on ? ' on' : '')} data-el={key} onDblClick={() => !locked && rename(key)}>
+                      <span>{shownLabel(element)}</span>
+                    </button>
+                  )}
+                  <Leads host={host} to={named(element.link)} open={open} short />
+                  {locked ? (
+                    ''
+                  ) : (
+                    <>
+                      <span
+                        class="km-anchor km-begin"
+                        title="Drag to an element that leads to this one"
+                        onPointerDown={event => relateFrom(event, i, true)}
+                      ></span>
+                      <span
+                        class="km-anchor km-end"
+                        title="Drag to an element this one leads to"
+                        onPointerDown={event => relateFrom(event, i, false)}
+                      ></span>
+                    </>
+                  )}
+                  {lone === i && !box.moment && !locked ? (
+                    <>
+                      <span
+                        class="km-grip km-grip-begin"
+                        title="Drag to change when it begins"
+                        onPointerDown={grip(i, 'begin')}
+                      ></span>
+                      <span
+                        class="km-grip km-grip-end"
+                        title="Drag to change when it ends"
+                        onPointerDown={grip(i, 'end')}
+                      ></span>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                  {dragging && on ? <span class="km-hint">{hint(element)}</span> : ''}
+                </div>
+              );
+            })}
+            {shared ? (
+              <svg class="km-others" id="co-others">
+                {others.map(who => {
+                  const box = who.selection.map(boxOf).find(found => found);
+                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
+                })}
+                {others.map(who => (
+                  <PointerMark who={who} k={1} />
+                ))}
+              </svg>
+            ) : null}
           </div>
-          <Ruler first={first} count={count} months={wide >= GRID.month} at={x} width={width} />
+          <TimeRuler laid={laid} />
         </Surface>
+        {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
       </div>
     </div>
   );
 };
-
-/* moves an element so many months and so many rows */
-export function moveBy(element: TimelineElement, months: number, rows: number): void {
-  element.begin = monthText(monthOf(element.begin) + months);
-  if (element.end) element.end = monthText(monthOf(element.end) + months);
-  element.row = Math.max(0, element.row + rows);
-}
-
-/* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
-export const Thumb = () => (
-  <>
-    <rect x="6" y="4" width="52" height="10" rx="3" />
-    <rect x="84" y="4" width="64" height="10" rx="3" />
-    <rect x="40" y="22" width="56" height="10" rx="3" />
-    <path d="M58 9h26M96 27c14 0 8-18 22-18M150 27l5-5 5 5-5 5z" />
-    <path d="M4 38h184M30 36v4M82 36v4M134 36v4M186 36v4" opacity=".5" />
-  </>
-);

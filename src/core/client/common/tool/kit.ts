@@ -124,6 +124,7 @@ export {
   showMiddle,
   Side,
   Surface,
+  useZoom,
   Waiting,
   ZoomBar,
 } from './shared/shared.tsx';

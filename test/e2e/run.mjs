@@ -4820,7 +4820,7 @@ const markRow = (page, element) => mark(page, element).click({ position: { x: 12
 const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
 /* what a timeline draws: its elements, its moments and its relations */
 const timelineOf = async page =>
-  `${await countOf(page, '.km-span')} elements, ${await countOf(page, '.km-moment')} moments, ${await countOf(page, '.dg > svg > path')} relations`;
+  `${await countOf(page, '.km-span')} elements, ${await countOf(page, '.km-moment')} moments, ${await countOf(page, '.dg > svg > path.hit')} relations`;
 /* what a hype cycle graph draws: its trends, its triggers and its influences */
 const graphOf = async page =>
   `${await countOf(page, '[data-el^="t."]')} trends, ${await countOf(page, '[data-el^="g."]')} triggers, ${await countOf(page, '.dg > svg > path')} influences`;
@@ -4840,13 +4840,12 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   await charging(page, '?backend=browser');
   /* a timeline: an element is named in the Properties, and the diagram, the Properties and the Explorer say so */
   await openTool(page, 'Rollout roadmap');
-  /* the relations are drawn once the boxes they join have their places, a frame or more after the boxes */
   await page
     .waitForFunction(
       () =>
         document.querySelectorAll('#doc .km-span').length === 6 &&
         document.querySelectorAll('#doc .km-moment').length === 3 &&
-        document.querySelectorAll('#doc .dg > svg > path').length === 9,
+        document.querySelectorAll('#doc .dg > svg > path.hit').length === 9,
       null,
       { timeout: 10000 },
     )
@@ -4855,13 +4854,13 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
     (await timelineOf(page)) === '6 elements, 3 moments, 9 relations',
     `the timeline does not draw its elements as boxes, its moments as diamonds and its relations: ${await timelineOf(page)}`,
   );
-  await mark(page, 1).click();
+  await mark(page, 'e.1').click();
   await properties(page);
-  await typeIn(page, 'Name', 'App, second version');
-  await page.locator('#doc [data-el="1"]:has-text("App, second version")').waitFor();
+  await typeIn(page, 'Label', 'App, second version');
+  await page.locator('#doc [data-el="e.1"]:has-text("App, second version")').waitFor();
   assert(
     (await page.locator('.pg-head b').innerText()) === 'App, second version' &&
-      (await mark(page, 1).evaluate(e => e.classList.contains('on'))) &&
+      (await mark(page, 'e.1').evaluate(e => e.classList.contains('on'))) &&
       /* a project the wizard made is in no commit yet: git has every file of it as one it does not know, as it has
          after the change too */
       (await row(page, 'Rollout roadmap')
@@ -4869,88 +4868,100 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
         .evaluate(e => e.classList.contains('vM') || e.classList.contains('vU'))),
     'an element that was named is not marked under its new name, or its timeline does not show as changed',
   );
-  /* without an end it is a moment, and with one an element again, as long as its months */
-  await typeIn(page, 'Ends', '');
-  await page.waitForFunction(() => document.querySelectorAll('#doc .km-moment').length === 4);
+  /* a time that is none is not taken, nor an end before the begin: marked again, it has the times it had */
+  await typeIn(page, 'Begin', 'soon');
+  await typeIn(page, 'End', '2026-06-01');
+  await mark(page, 'e.0').click();
+  await mark(page, 'e.1').click();
   assert(
-    (await page.locator('.pg-head').innerText()).includes('Moment') && (await field(page, 'Ends').inputValue()) === '',
-    'an element without an end is not a moment in the Properties',
+    (await field(page, 'Begin').inputValue()) === '2027-01-01' &&
+      (await field(page, 'End').inputValue()) === '2027-03-31',
+    `something that is no time, or an end before the begin, was taken: ${await field(page, 'Begin').inputValue()} to ${await field(page, 'End').inputValue()}`,
   );
-  await typeIn(page, 'Ends', '2027-04');
-  await page.waitForFunction(() => document.querySelectorAll('#doc .km-moment').length === 3);
-  const month = (await mark(page, 1).boundingBox()).width / 4;
-  assert(Math.abs(month - 56) < 1.5, `an element of four months is not four months wide: a month is ${month}`);
-  /* a month that is none is not taken */
-  await typeIn(page, 'Begins', 'soon');
-  await page.waitForTimeout(100);
-  assert((await field(page, 'Begins').inputValue()) === '2027-01', 'something that is no month was taken as one');
-  /* dragged, it goes to another time and another row, a month and a row at a time, with its relations */
+  /* dragged, it goes to a later day and another row, a row at a time, as long as it was, with its relations */
   const lines = () =>
-    page.locator('#doc .dg > svg > path').evaluateAll(list => list.map(path => path.getAttribute('d')));
+    page
+      .locator('#doc .dg > svg > path:not(.hit):not(.band)')
+      .evaluateAll(list => list.map(path => path.getAttribute('d')));
   const drawn = await lines();
-  const from = await mark(page, 1).boundingBox();
-  await dragBy(page, mark(page, 1), 2 * 56 + 9, 46 - 7);
+  const from = await page.locator('#doc .kx[data-move="e.1"]').boundingBox();
+  await dragBy(page, mark(page, 'e.1'), 120, 2 * 46 - 7);
   await page.waitForFunction(
-    () => document.querySelector('[data-panel="properties"] [data-f="Begins"]').value === '2027-03',
+    () => document.querySelector('[data-panel="properties"] [data-f="Begin"]').value !== '2027-01-01',
   );
-  const to = await mark(page, 1).boundingBox();
+  const to = await page.locator('#doc .kx[data-move="e.1"]').boundingBox();
+  const days = text => Date.parse(text) / 86400000;
+  const [begin, finish] = [await field(page, 'Begin').inputValue(), await field(page, 'End').inputValue()];
   assert(
-    (await field(page, 'Ends').inputValue()) === '2027-06' &&
-      (await field(page, 'Row').inputValue()) === '2' &&
-      near([to.x - from.x, to.y - from.y], [2 * 56, 46], 2),
-    `an element that was dragged is not two months later and a row lower: ${[to.x - from.x, to.y - from.y]}`,
+    /^\d{4}-\d{2}-\d{2}$/.test(begin) &&
+      days(finish) - days(begin) === 89 &&
+      (await field(page, 'Row').inputValue()) === '3' &&
+      Math.abs(to.x - from.x - 120) <= 4 &&
+      Math.abs(to.y - from.y - 2 * 46) <= 2,
+    `an element that was dragged is not later, two rows lower and as long: ${begin} to ${finish}, ${[to.x - from.x, to.y - from.y]}`,
   );
   assert(
     (await lines()).filter((d, i) => d !== drawn[i]).length === 3,
     'the relations of an element that was dragged did not go with it, or others did',
   );
-  /* a relation to another element, what it says, and without it again */
-  await page
-    .locator('[data-panel="properties"] [aria-label="Add to Followed by"]')
-    .selectOption({ label: 'Every new charge point' });
-  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 10);
-  await typeIn(page, 'Says, to Every new charge point', 'feeds');
-  await page.locator('#doc .dg > svg > text:text-is("feeds")').waitFor();
-  await field(page, 'Followed by').locator('[title="Remove Every new charge point"]').click();
-  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 9);
-  assert(
-    (await page.locator('#doc .dg > svg > text:text-is("feeds")').count()) === 0,
-    'a relation that is gone still says something',
-  );
-  /* the Toolbox: a moment after the marked element, in its row and related to it */
+  /* related from its end to another element, and without it again */
+  const ending = page.locator('#doc .kx[data-move="e.1"] .km-end');
+  const target = await page.locator('#doc .kx[data-move="e.8"]').boundingBox();
+  const anchor = await ending.boundingBox();
+  await page.mouse.move(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x + 10, target.y + target.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path.hit').length === 10);
+  const half = await page.locator('#doc .dg > svg > path.hit[data-link="c.9"]').evaluate(path => {
+    /* a point of it that nothing is over */
+    for (let along = 0.5; along < 1; along += 0.05)
+      for (const at of [along, 1 - along]) {
+        const point = path.getPointAtLength(path.getTotalLength() * at);
+        const { x, y } = point.matrixTransform(path.getScreenCTM());
+        if (document.elementFromPoint(x, y) === path) return [x, y];
+      }
+    return [0, 0];
+  });
+  await page.mouse.click(half[0], half[1]);
+  await properties(page);
+  await page.locator('[data-panel="properties"] [data-act="Remove relation"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path.hit').length === 9);
+  /* the Toolbox: a moment the day after the marked element, in its row */
+  await mark(page, 'e.1').click();
   await toolbox(page);
   assert(
     (await offeredFor(page)) === 'Rollout roadmap Diagram' && (await offered(page)) === 'element moment',
     `the Toolbox of a timeline offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   await entry(page, 'moment').dblclick();
-  await page.locator('#doc .km-moment:has([data-el="9"].on)').waitFor();
+  await page.locator('#doc .km-moment:has([data-el="e.9"].on)').waitFor();
   assert(
-    (await timelineOf(page)) === '6 elements, 4 moments, 10 relations' &&
-      (await mark(page, 9).innerText()) === 'New moment',
-    `a moment that was added is not drawn, with its relation: ${await timelineOf(page)}`,
+    (await timelineOf(page)) === '6 elements, 4 moments, 9 relations' &&
+      (await mark(page, 'e.9').innerText()) === 'New moment',
+    `a moment that was added is not drawn: ${await timelineOf(page)}`,
   );
-  const after = await mark(page, 1).boundingBox();
-  const made = await page.locator('#doc .kx:has([data-el="9"])').boundingBox();
+  const after = await page.locator('#doc .kx[data-move="e.1"]').boundingBox();
+  const made = await page.locator('#doc .kx[data-move="e.9"]').boundingBox();
   assert(
     Math.abs(made.y + made.height / 2 - (after.y + after.height / 2)) < 2 && made.x >= after.x + after.width - 1,
     'a moment that was added is not after the marked element, in its row',
   );
-  /* An element that is dropped is at the month and the row of the plane that were under the pointer, related to
+  /* An element that is dropped begins on the day and the row of the plane that were under the pointer, related to
      nothing. The rows it adds make the plane higher, and the plane stays in the middle of its surface: so the place is
      taken on the plane, before and after. */
   const plane = await page.locator('#doc .dg').boundingBox();
-  const on = [20 + 9 * 56 + 30, 20 + 6 * 46 + 20];
+  const on = [plane.width / 2, plane.height - 10];
   await dragEntry(page, 'element', plane.x + on[0], plane.y + on[1]);
-  await page.locator('#doc .km-span:has([data-el="10"].on)').waitFor();
+  await page.locator('#doc .km-span:has([data-el="e.10"].on)').waitFor();
   const grown = await page.locator('#doc .dg').boundingBox();
-  const box = await page.locator('#doc .kx:has([data-el="10"])').boundingBox();
+  const box = await page.locator('#doc .kx[data-move="e.10"]').boundingBox();
   const dropped = { x: box.x - grown.x, y: box.y - grown.y, height: box.height };
   assert(
     dropped.x <= on[0] &&
-      on[0] < dropped.x + 56 &&
+      on[0] - dropped.x < 4 &&
       Math.abs(dropped.y + dropped.height / 2 - on[1]) <= 23 &&
-      (await timelineOf(page)) === '7 elements, 4 moments, 10 relations',
+      (await timelineOf(page)) === '7 elements, 4 moments, 9 relations',
     `an element that was dropped is not where the pointer was on the plane: ${JSON.stringify(dropped)} for ${on}`,
   );
   const [room, middle] = await page.locator('#doc .surf').evaluate(surface => {
@@ -4961,28 +4972,28 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
     grown.height > plane.height && Math.abs(room - middle) < 1.5,
     `a timeline that got a row is not in the middle of its surface: ${middle} for ${room}`,
   );
-  /* taken away, with the relations that named it */
-  await mark(page, 9).click();
+  /* taken away */
+  await mark(page, 'e.9').click();
   await properties(page);
   await page.locator('[data-panel="properties"] [data-act="Remove moment"]').click();
   await page.waitForFunction(() => document.querySelectorAll('#doc .km-moment').length === 3);
   assert(
     (await timelineOf(page)) === '7 elements, 3 moments, 9 relations' &&
       (await page.locator('#doc [data-el].on').count()) === 0 &&
-      (await mark(page, 9).innerText()) === 'New element',
+      (await mark(page, 'e.9').innerText()) === 'New element',
     `a moment that was removed is still drawn, or marked: ${await timelineOf(page)}`,
   );
-  /* the months are under the diagram, where they stay */
+  /* the times are under the diagram, where they stay */
   const pinned = () =>
     page.locator('#doc .surf').evaluate(surface => {
       const ruler = surface.querySelector('.km-ruler').getBoundingClientRect();
       const area = surface.getBoundingClientRect();
       return [Math.round(area.top + surface.clientTop + surface.clientHeight - ruler.bottom), ruler.height > 20];
     });
-  assert((await pinned()).join() === '0,true', `the months are not at the foot of the timeline: ${await pinned()}`);
+  assert((await pinned()).join() === '0,true', `the times are not at the foot of the timeline: ${await pinned()}`);
   assert(
     (await page.locator('#doc .km-ruler b').allInnerTexts()).join() === '2027,2028',
-    'the ruler does not say the years where they begin',
+    `the ruler does not say the years where they begin: ${await page.locator('#doc .km-ruler b').allInnerTexts()}`,
   );
 
   /* a hype cycle graph: trends as banners of their phases over the years, triggers, and the influences between them */
@@ -5117,7 +5128,7 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   await ready(page);
   await openTool(page, 'Rollout roadmap');
   assert(
-    (await mark(page, 1).innerText()) === 'App, second version' &&
+    (await mark(page, 'e.1').innerText()) === 'App, second version' &&
       (await timelineOf(page)) === '7 elements, 3 moments, 9 relations',
     'what was changed of the timeline is not kept',
   );
@@ -6943,7 +6954,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   assert((await zoomBar(page)).says === '25%', 'a diagram is not zoomed as it was left');
 
   /* A timeline that is zoomed out: an element that is dragged goes as far over the diagram as the pointer goes over
-     the page, which is more months than at 100%. */
+     the page, which is more days than at 100%. */
   await openTool(page, 'Rollout roadmap');
   await page.locator('#doc .km-time').waitFor();
   const whole = (await zoomBar(page)).plane.width;
@@ -6955,29 +6966,29 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   assert(k < 0.9, `a timeline is not zoomed out: ${k}`);
   const dragged = page.locator('#doc .kx:has(.kn:has-text("Dynamic tariff in the app"))');
   const from = await dragged.boundingBox();
-  const was = await dragged.locator('.kn').getAttribute('title');
-  await dragBy(page, dragged, 2 * 56 * k, 0);
+  const was = await dragged.getAttribute('title');
+  await dragBy(page, dragged, 120 * k, 0);
   await page.waitForFunction(
-    was => document.querySelector('#doc .kn[title^="Dynamic tariff in the app"]').title !== was,
+    was => document.querySelector('#doc .kx[title^="Dynamic tariff in the app"]').title !== was,
     was,
   );
   const went = ((await dragged.boundingBox()).x - (await zoomBar(page)).plane.left - (from.x - small.plane.left)) / k;
   assert(
-    Math.abs(went - 2 * 56) < 3,
-    `an element of a zoomed timeline that was dragged ${2 * 56 * k} went ${went} over the diagram, not two months`,
+    Math.abs(went - 120) < 4,
+    `an element of a zoomed timeline that was dragged ${120 * k} went ${went} over the diagram, not 120`,
   );
-  /* and an element that is dropped is at the month and the row that were under the pointer */
+  /* and an element that is dropped begins on the day and the row that were under the pointer */
   await toolbox(page);
   const elements = await countOf(page, '.kx');
   const onto = (await zoomBar(page)).plane;
-  const on = [20 + 9 * 56 + 30, 20 + 6 * 46 + 20];
+  const on = [whole / 2, (onto.bottom - onto.top) / k - 10];
   await dragEntry(page, 'element', onto.left + on[0] * k, onto.top + on[1] * k);
-  await page.locator(`#doc .km-span:has([data-el="${elements}"].on)`).waitFor();
+  await page.locator(`#doc .km-span:has([data-el="e.${elements}"].on)`).waitFor();
   const grown = (await zoomBar(page)).plane;
-  const box = await page.locator(`#doc .kx:has([data-el="${elements}"])`).boundingBox();
+  const box = await page.locator(`#doc .kx[data-move="e.${elements}"]`).boundingBox();
   const dropped = { x: (box.x - grown.left) / k, y: (box.y + box.height / 2 - grown.top) / k };
   assert(
-    dropped.x <= on[0] + 1 && on[0] < dropped.x + 56 + 1 && Math.abs(dropped.y - on[1]) <= 24,
+    dropped.x <= on[0] + 1 && on[0] - dropped.x < 5 && Math.abs(dropped.y - on[1]) <= 24,
     `an element that was dropped on a zoomed timeline is not where the pointer was: ${JSON.stringify(dropped)} for ${on}`,
   );
 
