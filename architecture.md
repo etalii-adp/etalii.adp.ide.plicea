@@ -518,14 +518,14 @@ In the showcase every project is in the browser's own worker, so the only tenant
 
 ### A tool's folder
 
-Every tool has one folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them, its `disk/` folder with what every kind declares (its kind, settings schema and starter) and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`), as does a tool that uses a library of its set (`src/tools/<set>/_lib/<name>/`, code several tools share and no tool owns). A tool imports of another only its public face (`public.ts`, `client/public.ts`, `service/public.ts`), which `checks.mjs` holds. `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds, the starters and the shapes, the IDE page the others.
+Every tool has one folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them: what every kind declares (its `kind.ts` and `settings-schema.json`), its `disk/` folder with its starter and form on disk, and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`), as does a tool that uses a library of its set (`src/tools/<set>/_lib/<name>/`, code several tools share and no tool owns). A tool imports of another only its public face (`public.ts`, `client/public.ts`, `service/public.ts`), which `checks.mjs` holds. `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds, the starters and the shapes, the IDE page the others.
 
 ```mermaid
 flowchart LR
-  subgraph declared["src/tools/adp/&lt;family-name&gt;/disk/"]
+  subgraph declared["src/tools/adp/&lt;family-name&gt;/"]
     kind["kind.ts<br/>name, label, icon, colour, kept as, tool, word, takes, options"]
     schema["settings-schema.json<br/>.adp (and .user.adp)"]
-    starter["starter.ts"]
+    starter["disk/starter.ts"]
   end
 
   subgraph folder["src/tools/adp/&lt;family-name&gt;/"]
@@ -568,12 +568,12 @@ A tool's view reaches the page through the contract of `src/core/client/common/t
 
 ### A tool's service
 
-What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/`, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, which the pages read too, and under `service/` the folders `collaborate/` and `inside/`, where its document holds the items under one of its items (an ontology model its entity types). The gatherers of a set are the only modules that name a tool's folder, but that a view of a tool may import its own declarations.
+What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/`, with its kind and settings schema at its root (`kind.ts`, `settings-schema.json`) and one folder per capability the tool provides: `disk/` with its starter and its form on disk, which the pages read too, and under `service/` the folders `collaborate/` and `inside/`, where its document holds the items under one of its items (an ontology model its entity types). The gatherers of a set are the only modules that name a tool's folder, but that a view of a tool may import its own declarations.
 
 ```mermaid
 flowchart LR
   subgraph tool["src/tools/adp/&lt;family-name&gt;/"]
-    declF["disk/kind.ts · starter.ts<br/>settings-schema.json"]
+    declF["kind.ts · disk/starter.ts<br/>settings-schema.json"]
     diskF["disk/disk.ts<br/>DiskForm: read, write, empty"]
     collabF["service/collaborate/collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
   end

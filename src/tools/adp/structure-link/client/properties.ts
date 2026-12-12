@@ -1,4 +1,4 @@
-import { kind } from '../disk/kind';
+import { kind } from '../kind';
 import { type Item, type PropGroup, type PropRow, type ToolHost } from '../../../../core/client/common/tool/kit';
 
 export const linked = (item: Item, host: ToolHost): PropGroup | false =>

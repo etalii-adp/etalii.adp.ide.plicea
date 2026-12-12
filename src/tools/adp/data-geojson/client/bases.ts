@@ -2,7 +2,7 @@
    themselves are the library geo's (_lib/geo/bases.ts). */
 import type { MenuEntry, ToolHost } from '../../../../core/client/common/tool/kit';
 import { baseOf, BASES, DEFAULT_BASE, OWN_BASE, ownTiles, type BaseLayer } from '../../_lib/geo/bases';
-import { kind as geodata } from '../disk/kind';
+import { kind as geodata } from '../kind';
 
 /* what the Settings say of maps, as the tool of GeoJSON data has them */
 const said = (host: ToolHost, key: string): string => String(host.shell.setting(geodata.name, key) ?? '');

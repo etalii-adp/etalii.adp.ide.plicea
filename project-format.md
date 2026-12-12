@@ -64,7 +64,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `components` | For a web page only: the names of the components that can be added to it, as a list on the key's own line | When it has any |
 | `sections` | For a web page only: what is known of each section beside its HTML, a line a section (section 12) | When it has any |
 
-The JSON Schema of each kind's `.adp` is the `settings-schema.json` in the `disk/` folder of that tool's folder (`src/tools/adp/<tool>/disk/`), with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
+The JSON Schema of each kind's `.adp` is the `settings-schema.json` at the root of that tool's folder (`src/tools/adp/<tool>/`), with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
 
 Lines of comment before the first key are kept when a program writes the file. A comment anywhere else is not.
 

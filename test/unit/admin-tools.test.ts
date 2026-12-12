@@ -1,5 +1,5 @@
-/* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/admin/, whose disk/
-   folder holds what the tool declares, as src/tools/adp/ has for the user portal: what the kind is, what it takes, and the schema of what its .adp keeps; the folder of each that the portal shows has a client/ folder
+/* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/admin/, which
+   holds what the tool declares, as src/tools/adp/ has for the user portal: what the kind is, what it takes (kind.ts), and the schema of what its .adp keeps (settings-schema.json); the folder of each that the portal shows has a client/ folder
    too. The two catalogues share no kind. */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { placedIn } from '../../src/tools/relations';
 /* the folder of the set, with the folders of its tools and the gatherers of the page in its client/ folder */
 const BACK = 'src/tools/admin';
 const ROOT = `${BACK}/client`;
-const declared = (folder: string): string => `${BACK}/${folder}/disk`;
+const declared = (folder: string): string => `${BACK}/${folder}`;
 const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
 const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
@@ -79,7 +79,7 @@ test('the administration portal has five kinds, each a folder with what its tool
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');
     for (const needed of ['kind.ts', 'settings-schema.json'])
-      assert.ok(readdirSync(declared(folder)).includes(needed), `${folder}/disk has no ${needed}`);
+      assert.ok(readdirSync(declared(folder)).includes(needed), `${folder} has no ${needed}`);
     assert.ok(readdirSync(`${BACK}/${folder}`).includes('tool.ts'), `${folder} has no tool.ts`);
   }
   /* a repository is one file, and every other kind a folder */

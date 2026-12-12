@@ -1,6 +1,6 @@
 /* The functions of Plicea that the agent a person set may call (an experiment beyond etalii.adp spec 115, which
    offered none): finding the documents of a project whose tools offer the agent something, reading one, and the
-   functions each such tool declares in its service/tool.ts (src/tools/service/agent.ts). A function that changes a
+   functions each such tool declares in its service/service.ts (src/tools/service/agent.ts). A function that changes a
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */

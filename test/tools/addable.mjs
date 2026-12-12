@@ -30,8 +30,8 @@ try {
 
   /* the sample tool: everything a tool says of itself, in its own folder */
   const files = {
-    'disk/kind.ts': `/* A sample tool, added by test/tools/addable.mjs. */
-import type { ToolKind } from '../../../kind';
+    'kind.ts': `/* A sample tool, added by test/tools/addable.mjs. */
+import type { ToolKind } from '../../kind';
 
 export const kind = {
   name: 'sampleaddable',
@@ -67,7 +67,7 @@ export const wizard = {
   ],
 } satisfies WizardPart;
 `,
-    'disk/settings-schema.json':
+    'settings-schema.json':
       JSON.stringify(
         {
           $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -82,13 +82,13 @@ export const wizard = {
         2,
       ) + '\n',
     'tool.ts': `import type { ToolShared } from '../../kind';
-import { at, kind } from './disk/kind';
+import { at, kind } from './kind';
 import { starter } from './disk/starter';
 import { wizard } from './disk/wizard';
 
 export const tool = { kind, at, starter, wizard } satisfies ToolShared;
 `,
-    'client/tool.ts': `import type { ToolClient } from '../../../client/statement';
+    'client/client.ts': `import type { ToolClient } from '../../../client/statement';
 import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;

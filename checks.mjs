@@ -22,7 +22,7 @@ const storage = 'src/core/storage/';
 const tools = 'src/tools/';
 /* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
 const BACKEND_TOOL =
-  /^src\/tools\/(([\w-]+\/)?service\/|[\w-]+\/[\w-]+\/(disk|service)\/|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
+  /^src\/tools\/(([\w-]+\/)?service\/|[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|client\/[\w-]+)(\.ts)?$/;
@@ -194,18 +194,18 @@ function partFindings(file, text) {
    parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
 const disk = 'src/core/disk/';
 /* A tool provides the form of its documents in the disk/ folder of its folder
-   (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and the
-   gatherer of its set (src/tools/<set>/tools-disk.ts) names it, through the tool's statement (its tool.ts) and the
+   (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and its kind beside it
+   (src/tools/<set>/<tool>/kind.ts); the gatherer of its set (src/tools/<set>/tools-disk.ts) names it, through the tool's statement (its tool.ts) and the
    set's statements (tools-statements.ts): those are of the form too, and import what the form's own modules import,
    and the modules of the form. */
-const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/tool\.ts$|tools-(disk|html|statements)(\.ts)?$)/;
+const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/(tool|kind)\.ts$|tools-(disk|html|statements)(\.ts)?$)/;
 const DISK_CONTRACT = 'src/tools/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
-/* a module of the form, as an import names it: one of src/core/disk/, of a tool's disk/ folder, or a gatherer */
+/* a module of the form, as an import names it: one of src/core/disk/, of a tool's disk/ folder, its kind, or a gatherer */
 const FORM_MODULE =
-  /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool)|src\/tools\/[\w-]+\/tools-(disk|html|statements))$/;
+  /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool|kind)|src\/tools\/[\w-]+\/tools-(disk|html|statements))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
-/* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
+/* what a tool declares of itself (its kind, and its starter in its disk/ folder) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
 const CATALOGUE = /^src\/tools\/(kind|starting|system|set|client\/[\w-]+|[\w-]+\/[\w-]+\/document)$/;
@@ -337,7 +337,7 @@ const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
    its public.ts, what both sides may use, and its client/public.ts and service/public.ts, what only a page or only the
    service may use, so that what a tool keeps to itself can change without another tool's changing. What several tools
    share is a library of their set (src/tools/<set>/_lib/<name>/): no tool's, imported only within its set, by a tool
-   that names it in its needs (disk/kind.ts), and importing no tool itself. */
+   that names it in its needs (kind.ts), and importing no tool itself. */
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
@@ -351,9 +351,9 @@ const toolOf = file => {
 const DESIGNERS = 'src/tools/designers/';
 const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
-/* the tools and libraries a tool names in its needs, as its disk/kind.ts says */
+/* the tools and libraries a tool names in its needs, as its kind.ts says */
 const needsOf = (set, folder) => {
-  const kind = `src/tools/${set}/${folder}/disk/kind.ts`;
+  const kind = `src/tools/${set}/${folder}/kind.ts`;
   const list = existsSync(kind)
     ? (readFileSync(kind, 'utf8').match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '')
     : '';
@@ -434,7 +434,7 @@ export function findingsIn(file, source, names) {
         );
       else if (from && !from.lib && !needsOf(from.set, from.folder).includes(library[2]))
         found.push(
-          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the needs of its disk/kind.ts`,
+          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the needs of its kind.ts`,
         );
     }
     if (file.startsWith(DESIGNERS) && to)
@@ -693,7 +693,7 @@ export async function toolNames(root = '.') {
       /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
          whether it is a system tool */
       const own = file => readFile(posix.join(root, tools, set.name, tool.name, file), 'utf8').catch(() => undefined);
-      const text = (await own('disk/kind.ts')) ?? (await own('tool.ts'));
+      const text = (await own('kind.ts')) ?? (await own('tool.ts'));
       if (text === undefined) continue;
       if (/^\s*system: true,/m.test(text)) continue;
       const name = text.match(/^\s*name: '([^']+)'/m)?.[1];
