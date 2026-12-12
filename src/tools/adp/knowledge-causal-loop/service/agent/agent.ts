@@ -3,15 +3,30 @@
    away its variables, arrows and loops. A variable is named by its name, or by its id where two have one name. A
    variable that is added without a place is put where nothing is yet, near the others. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
-import type { CausalLoopDocument, CausalVariable } from '../../document';
+import type { CausalLoopDocument, CausalVariable, Inspection } from '../../document';
 import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../client/loops';
+import {
+  addScenario,
+  IMPACTS,
+  newLoopsId,
+  impactText,
+  INSPECT_LABELS,
+  inspectionOf,
+  originating,
+  pressureOf,
+  removeScenario,
+  renameScenario,
+  selectScenario,
+  selectedScenario,
+  setImpact,
+  setInspection,
+  setPressure,
+} from '../../client/scenarios';
 
 type Doc = CausalLoopDocument;
 
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a new id of a variable or a loop, as the tool gives one: twelve letters and digits at random */
-const newId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(12))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of a variable, a loop or a scenario, as the tool gives one */
+const newId = newLoopsId;
 
 /* a copy of a document, which a function changes and answers */
 const copyOf = (doc: Doc): Doc => JSON.parse(JSON.stringify(doc)) as Doc;
@@ -56,6 +71,37 @@ function loopAt(doc: Doc, named: string): number {
     `No loop is called "${named}". The loops are: ${doc.loops.map(loop => `"${loop.name}"`).join(', ') || 'none yet'}.`,
   );
 }
+/* the place of a scenario, by its id or its name (case aside); refused where none or two have it */
+function scenarioAt(doc: Doc, named: string): number {
+  const scenarios = doc.scenarios ?? [];
+  const byId = scenarios.findIndex(one => one.id === named);
+  if (byId >= 0) return byId;
+  const lower = named.toLowerCase();
+  const found = scenarios.flatMap((one, at) => (one.name.toLowerCase() === lower ? [at] : []));
+  if (found.length === 1) return found[0];
+  if (found.length > 1) throw new Error(`${found.length} scenarios are called "${named}": name one by its id.`);
+  throw new Error(
+    `No scenario is called "${named}". The scenarios are: ${scenarios.map(one => `"${one.name}"`).join(', ') || 'none yet'}.`,
+  );
+}
+/* the places of the variables a loop runs through, named in the order the arrows run; refused where they are fewer
+   than two or an arrow between two of them is missing */
+function cycleNamed(doc: Doc, given: unknown): number[] {
+  const named = Array.isArray(given) ? given.filter((one): one is string => typeof one === 'string') : [];
+  if (named.length < 2) throw new Error('A loop runs through two variables at least.');
+  const places = named.map(one => variableAt(doc, one));
+  const missing = places.flatMap((from, i) => {
+    const to = places[(i + 1) % places.length];
+    return doc.links.some(link => link.from === from && link.to === to)
+      ? []
+      : [`"${doc.variables[from].name}" → "${doc.variables[to].name}"`];
+  });
+  if (missing.length)
+    throw new Error(
+      `No arrow leads ${missing.join(', ')}: draw it first, or name the variables in the order the arrows run.`,
+    );
+  return places;
+}
 const namesOf = (doc: Doc): string => doc.variables.map(variable => `"${variable.name}"`).join(', ');
 const idOf = (variable: CausalVariable): string => (variable.id ??= newId());
 
@@ -96,11 +142,18 @@ export function describe(doc: Doc): string {
   const name = (at: number): string => `"${doc.variables[at]?.name ?? '?'}"`;
   const lines: string[] = [];
   lines.push(`Variables (${doc.variables.length}), each at its top left corner:`);
-  for (const variable of doc.variables)
-    lines.push(`- "${variable.name}"${variable.id ? ` (id ${variable.id})` : ''} at x ${variable.x}, y ${variable.y}`);
+  for (const variable of doc.variables) {
+    const inspect = inspectionOf(variable);
+    lines.push(
+      `- "${variable.name}"${variable.id ? ` (id ${variable.id})` : ''} at x ${variable.x}, y ${variable.y}` +
+        (inspect === 'neutral' ? '' : `, what is better for it: ${INSPECT_LABELS[inspect].toLowerCase()}`),
+    );
+  }
   lines.push('', `Arrows (${doc.links.length}); + raises what it leads to, - lowers it:`);
   for (const link of doc.links)
-    lines.push(`- ${name(link.from)} → ${name(link.to)} (${link.sign})${link.delay ? ', with a delay' : ''}`);
+    lines.push(
+      `- ${name(link.from)} → ${name(link.to)} (${link.sign})${link.delay ? ', with a delay' : ''}${link.flipped ? ', curve flipped' : ''}`,
+    );
   lines.push('', `Loops marked on the diagram (${doc.loops.length}); R reinforcing, B balancing:`);
   const marked = new Set<string>();
   doc.loops.forEach((loop, at) => {
@@ -115,6 +168,38 @@ export function describe(doc: Doc): string {
   });
   lines.push('', `Cycles of the arrows that no loop marks (${unmarked.length}):`);
   for (const cycle of unmarked) lines.push(`- ${typeOfCycle(doc, cycle)}: ${cycleName(doc, cycle)}`);
+  /* the external pressures: the values the originating variables — those only with arrows out — start with, as they
+     are now: where a scenario is selected, its overwrite of them */
+  const origins = originating(doc);
+  lines.push(
+    '',
+    `External pressures (${origins.length}); the variables that originate, and the values they start with (0 to 1):`,
+  );
+  if (origins.length) for (const at of origins) lines.push(`- "${doc.variables[at].name}": ${pressureOf(doc, at)}`);
+  else lines.push('- none: every variable is moved by the diagram');
+  /* the scenarios, and the one that is selected: what the visualization shows, and what its overwrites overwrite */
+  const scenarios = doc.scenarios ?? [];
+  const selected = selectedScenario(doc);
+  lines.push(
+    '',
+    `Scenarios (${scenarios.length}); ${selected ? `"${selected.name}" is selected` : "None is selected, where the diagram's own values are what they are"}:`,
+  );
+  for (const scenario of scenarios) {
+    const overwrites = (scenario.values ?? [])
+      .map(one => {
+        const at = doc.variables.findIndex(variable => variable.id === one.variable);
+        const who = at >= 0 ? `"${doc.variables[at].name}"` : `"${one.variable}" (gone)`;
+        const bits = [
+          one.pressure !== undefined ? `at ${one.pressure}` : '',
+          one.impact !== undefined ? `impact ${impactText(one.impact)}` : '',
+        ].filter(Boolean);
+        return bits.length ? `${who} ${bits.join(', ')}` : '';
+      })
+      .filter(Boolean);
+    lines.push(
+      `- "${scenario.name}"${scenario.id ? ` (id ${scenario.id})` : ''}${scenario === selected ? ' (selected)' : ''}${overwrites.length ? `: ${overwrites.join('; ')}` : ': overwrites nothing'}`,
+    );
+  }
   const findings = findingsOf(doc);
   lines.push('', `What is wrong (${findings.length}):`);
   for (const finding of findings) lines.push(`- ${finding.severity}: ${finding.message}`);
@@ -209,6 +294,10 @@ export const functions: readonly AgentFunction<Doc>[] = [
         description: '+ when more of from makes more of to; - when it makes less.',
       },
       delay: { type: 'boolean', description: 'Whether the effect comes late.' },
+      flipped: {
+        type: 'boolean',
+        description: 'Whether the arrow bends to its right, as the canvas draws it flipped.',
+      },
     },
     ['from', 'to', 'sign'],
     (before, args) => {
@@ -217,12 +306,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
       if (from === to) throw new Error('A variable leads to itself by no arrow.');
       const sign = signOf(args);
       const delay = args.delay === true ? true : undefined;
+      const flipped = args.flipped === true ? true : undefined;
       const found = doc.links.find(link => link.from === from && link.to === to);
       if (found) {
         found.sign = sign;
         if (args.delay !== undefined) found.delay = delay;
-      } else doc.links.push({ from, to, sign, ...(delay ? { delay } : {}) });
-      const words = `"${doc.variables[from].name}" → "${doc.variables[to].name}" (${sign})${delay ? ' with a delay' : ''}`;
+        if (args.flipped !== undefined) found.flipped = flipped;
+      } else doc.links.push({ from, to, sign, ...(delay ? { delay } : {}), ...(flipped ? { flipped } : {}) });
+      const words = `"${doc.variables[from].name}" → "${doc.variables[to].name}" (${sign})${delay ? ' with a delay' : ''}${flipped ? ', curve flipped' : ''}`;
       return {
         document: doc,
         said: `${found ? 'Changed' : 'Drew'} the arrow ${words}.`,
@@ -261,21 +352,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const doc = copyOf(before);
       const name = text(args, 'name');
-      const named = Array.isArray(args.variables)
-        ? args.variables.filter((one): one is string => typeof one === 'string')
-        : [];
-      if (named.length < 2) throw new Error('A loop runs through two variables at least.');
-      const places = named.map(one => variableAt(doc, one));
-      const missing = places.flatMap((from, i) => {
-        const to = places[(i + 1) % places.length];
-        return doc.links.some(link => link.from === from && link.to === to)
-          ? []
-          : [`"${doc.variables[from].name}" → "${doc.variables[to].name}"`];
-      });
-      if (missing.length)
-        throw new Error(
-          `No arrow leads ${missing.join(', ')}: draw it first, or name the variables in the order the arrows run.`,
-        );
+      const places = cycleNamed(doc, args.variables);
       const type = args.type === 'R' || args.type === 'B' ? args.type : typeOfCycle(doc, places);
       const x = Math.round(
         places.reduce((sum, at) => sum + doc.variables[at].x + WIDTH(doc.variables[at].name) / 2, 0) / places.length,
@@ -293,11 +370,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'change_loop',
-    'Renames a loop, or says its type.',
+    'Renames a loop, says its type, says which cycle it is (the variables it runs through), or moves its mark: where the diagram places it, across and down.',
     {
       loop: { type: 'string', description: 'The name of a loop, or its id.' },
       name: { type: 'string', description: 'Its new name.' },
       type: { type: 'string', enum: ['R', 'B'], description: 'R reinforcing, B balancing.' },
+      variables: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'The variables it runs through, in the order the arrows run; an empty list says no cycle.',
+      },
+      x: { type: 'number', description: 'Where its mark goes, across; it goes with y.' },
+      y: { type: 'number', description: 'Where its mark goes, down; it goes with x.' },
     },
     ['loop'],
     (before, args) => {
@@ -307,7 +391,21 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const name = text(args, 'name', true);
       if (name) loop.name = name;
       if (args.type === 'R' || args.type === 'B') loop.type = args.type;
-      return { document: doc, said: `Loop "${was}" is now ${loop.type} "${loop.name}".`, label: `Change loop ${was}` };
+      const recycled = Array.isArray(args.variables);
+      if (recycled) {
+        const places = (args.variables as unknown[]).length ? cycleNamed(doc, args.variables) : [];
+        if (places.length) loop.members = places.map(at => idOf(doc.variables[at]));
+        else delete loop.members;
+      }
+      const [x, y] = [number(args, 'x'), number(args, 'y')];
+      const moved = x !== undefined || y !== undefined;
+      if (moved && (x === undefined || y === undefined)) throw new Error('x and y go together, as numbers.');
+      if (moved) [loop.x, loop.y] = [x!, y!];
+      return {
+        document: doc,
+        said: `Loop "${was}" is now ${loop.type} "${loop.name}"${recycled ? (loop.members ? `, running through ${loop.members.length} variables` : ', saying no cycle') : ''}${moved ? `, its mark at x ${x}, y ${y}` : ''}.`,
+        label: `Change loop ${was}`,
+      };
     },
   ),
   fn(
@@ -319,6 +417,173 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const doc = copyOf(before);
       const [loop] = doc.loops.splice(loopAt(doc, text(args, 'loop')), 1);
       return { document: doc, said: `Took the mark of loop "${loop.name}" away.`, label: `Remove loop ${loop.name}` };
+    },
+  ),
+  fn(
+    'set_inspection',
+    'Says what is better for a variable, which its visualization colours it by in the Inspection heatmap: "neutral" (nothing in particular, shown in blue), "full" (more of it is better), "empty" (less of it is better) or "middle" (a middle value is better). "neutral" takes the saying away.',
+    {
+      variable: VARIABLE,
+      inspection: {
+        type: 'string',
+        enum: ['neutral', 'full', 'empty', 'middle'],
+        description: 'What is better for the variable.',
+      },
+    },
+    ['variable', 'inspection'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const at = variableAt(doc, text(args, 'variable'));
+      const inspection = args.inspection;
+      if (inspection !== 'neutral' && inspection !== 'full' && inspection !== 'empty' && inspection !== 'middle')
+        throw new Error('inspection is "neutral", "full", "empty" or "middle".');
+      setInspection(doc, at, inspection as Inspection);
+      const variable = doc.variables[at].name;
+      return {
+        document: doc,
+        said:
+          inspection === 'neutral'
+            ? `Took the Inspection of "${variable}" away: it says nothing, and is neutral.`
+            : `"${variable}" now says ${INSPECT_LABELS[inspection as Inspection].toLowerCase()}.`,
+        label: `Inspect ${variable}`,
+      };
+    },
+  ),
+  fn(
+    'set_pressure',
+    "Sets the external pressure of a variable: the value it starts with in the visualization, from 0 to 1. It is the value of the variables that originate, those only with arrows out. Where a scenario is selected, it overwrites the diagram's own value in that scenario; where None is selected, the diagram's own value is what it is.",
+    {
+      variable: VARIABLE,
+      pressure: { type: 'number', description: 'From 0 to 1; it is kept to steps of 0.05.' },
+    },
+    ['variable', 'pressure'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const at = variableAt(doc, text(args, 'variable'));
+      const pressure = args.pressure;
+      if (typeof pressure !== 'number' || !Number.isFinite(pressure) || pressure < 0 || pressure > 1)
+        throw new Error('pressure is a number from 0 to 1.');
+      const scenario = selectedScenario(doc);
+      setPressure(doc, at, pressure);
+      return {
+        document: doc,
+        said: `Set the pressure of "${doc.variables[at].name}" to ${pressureOf(doc, at)}${scenario ? `, in scenario "${scenario.name}"` : ''}.`,
+        label: `Pressurize ${doc.variables[at].name}`,
+      };
+    },
+  ),
+  fn(
+    'set_impact',
+    "Sets the factor a variable's outgoing influence is multiplied with in the scenario that is selected: one of -10, -5, -3, -2, 1, 2, 3, 5, 10, where 1 leaves it as it is and a negative flips what it does. A scenario must be selected first; where None is selected there is no scenario to overwrite.",
+    {
+      variable: VARIABLE,
+      impact: {
+        type: 'number',
+        description: 'One of -10, -5, -3, -2, 1, 2, 3, 5, 10.',
+      },
+    },
+    ['variable', 'impact'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const scenario = selectedScenario(doc);
+      if (!scenario)
+        throw new Error('No scenario is selected: select one first, for an impact is an overwrite of a scenario.');
+      const at = variableAt(doc, text(args, 'variable'));
+      const impact = args.impact;
+      if (typeof impact !== 'number' || !(IMPACTS as readonly number[]).includes(impact))
+        throw new Error(`impact is one of ${IMPACTS.join(', ')}.`);
+      setImpact(doc, at, impact);
+      return {
+        document: doc,
+        said: `Set the impact of "${doc.variables[at].name}" in "${scenario.name}" to ${impactText(impact)}.`,
+        label: `Impact ${doc.variables[at].name} ${impactText(impact)}`,
+      };
+    },
+  ),
+  fn(
+    'add_scenario',
+    'Adds a scenario of the diagram: overwrites of the values its variables hold of themselves, which the pressures and impacts of its variables overwrite. A name a scenario already has gets a number behind it. Select it to change what it overwrites.',
+    { name: { type: 'string', description: 'What the scenario is called; "New scenario" where none is given.' } },
+    [],
+    (before, args) => {
+      const doc = copyOf(before);
+      const name = text(args, 'name', true) || 'New scenario';
+      addScenario(doc, name);
+      const added = doc.scenarios?.at(-1)!;
+      return {
+        document: doc,
+        said: `Added scenario "${added.name}". Select it to change what its overwrites say.`,
+        label: `Add scenario ${added.name}`,
+      };
+    },
+  ),
+  fn(
+    'rename_scenario',
+    'Renames a scenario; a name another scenario has gets a number behind it.',
+    {
+      scenario: { type: 'string', description: 'The name of a scenario, or its id.' },
+      name: { type: 'string', description: 'Its new name.' },
+    },
+    ['scenario', 'name'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const scenario = doc.scenarios![scenarioAt(doc, text(args, 'scenario'))];
+      const id = (scenario.id ??= newId());
+      const was = scenario.name;
+      renameScenario(doc, id, text(args, 'name'));
+      return {
+        document: doc,
+        said: `Renamed scenario "${was}" to "${doc.scenarios?.find(one => one.id === id)?.name ?? was}".`,
+        label: `Rename scenario ${was}`,
+      };
+    },
+  ),
+  fn(
+    'remove_scenario',
+    'Takes a scenario away, with its overwrites; where it was the one that is selected, None is selected.',
+    { scenario: { type: 'string', description: 'The name of a scenario, or its id.' } },
+    ['scenario'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const at = scenarioAt(doc, text(args, 'scenario'));
+      const scenario = doc.scenarios![at];
+      const id = (scenario.id ??= newId());
+      removeScenario(doc, id);
+      return {
+        document: doc,
+        said: `Took scenario "${scenario.name}" away.`,
+        label: `Remove scenario ${scenario.name}`,
+      };
+    },
+  ),
+  fn(
+    'select_scenario',
+    'Selects the scenario that is selected: what the visualization shows, and what the pressures and impacts of its variables overwrite. "none" selects None, where the diagram\'s own values are what they are.',
+    {
+      scenario: {
+        type: 'string',
+        description: 'The name or id of a scenario, or "none" for None.',
+      },
+    },
+    ['scenario'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const named = text(args, 'scenario');
+      if (named.toLowerCase() === 'none') {
+        selectScenario(doc, '');
+        return {
+          document: doc,
+          said: "Selected None: the diagram's own values are what they are.",
+          label: 'Select None',
+        };
+      }
+      const scenario = doc.scenarios![scenarioAt(doc, named)];
+      selectScenario(doc, (scenario.id ??= newId()));
+      return {
+        document: doc,
+        said: `Selected scenario "${scenario.name}": what its overwrites say is what the visualization shows.`,
+        label: `Select scenario ${scenario.name}`,
+      };
     },
   ),
 ];
@@ -333,7 +598,7 @@ const isDocument = (value: unknown): value is Doc =>
 export const agent: AgentForm<Doc> = {
   name: 'causal_loop',
   about:
-    'A causal loop diagram shows what drives what: variables (quantities that go up or down), arrows between them that raise (+) or lower (-) what they lead to, sometimes late (a delay), and the loops the arrows make: reinforcing (R, an even count of - arrows) or balancing (B, an odd count). Read a diagram before you change it. Place new variables so the diagram stays readable: they are about 30 high and 90 to 250 wide, and look best 150 to 250 apart.',
+    "A causal loop diagram shows what drives what: variables (quantities that go up or down), arrows between them that raise (+) or lower (-) what they lead to, sometimes late (a delay), and the loops the arrows make: reinforcing (R, an even count of - arrows) or balancing (B, an odd count). Read a diagram before you change it. Place new variables so the diagram stays readable: they are about 30 high and 90 to 250 wide, and look best 150 to 250 apart. A variable may say what is better for it (an Inspection: neutral, full, empty or middle), which its visualization colours it by. The variables that originate (only arrows out) carry an external pressure: the value they start with, from 0 to 1. Scenarios overwrite those pressures and the factor a variable's outgoing influence is multiplied with (its impact); the scenario that is selected is what the visualization shows, and where None is selected the diagram's own values are what they are.",
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { variables: [], links: [], loops: [] };
     if (!isDocument(doc)) throw new Error('A causal loop diagram has variables, links and loops.');

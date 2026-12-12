@@ -85,6 +85,11 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
   return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
 };
 
+/* What the diagram itself is selected as, when its empty surface is clicked: no variable or arrow is, and its sheet in
+   the Properties holds what the diagram as a whole has — the external pressure of its originating variables and its
+   scenarios. It is no element of the document: nothing moves it, and it is marked of no collaboration. */
+export const CANVAS = 'canvas';
+
 export const CausalLoops = ({
   host,
   item,
@@ -137,10 +142,14 @@ export const CausalLoops = ({
     busy: !!renamingNow.current || band !== null,
     choose: to => choose?.(to),
   }));
-  /* what is selected, and how it is selected and moved: a variable and a loop move, an arrow follows them */
+  /* what is selected, and how it is selected and moved: a variable and a loop move, an arrow follows them, and the
+     diagram itself (CANVAS) moves nothing */
   const selecting = selectingOf(
     { picked, pick, change, locked },
-    element => (element.startsWith('l.') ? undefined : { by: (doc, dx, dy) => moveElement(doc, element, dx, dy) }),
+    element =>
+      element === CANVAS || element.startsWith('l.')
+        ? undefined
+        : { by: (doc, dx, dy) => moveElement(doc, element, dx, dy) },
     { nudge: true, held, live },
   );
   useLayoutEffect(() => {
@@ -517,7 +526,16 @@ export const CausalLoops = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          band={locked ? undefined : selecting.band}
+          band={
+            locked
+              ? undefined
+              : (elements, adds) => {
+                  /* a click on the empty surface selects the diagram itself, whose sheet holds its external
+                     pressures and its scenarios */
+                  if (!elements.length && !adds) pick(CANVAS);
+                  else selecting.band(elements, adds);
+                }
+          }
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;

@@ -81,6 +81,8 @@ export {
   removes,
   reveal,
   perView,
+  slid,
+  stepped,
   toolBy,
   typed,
   widthOf,

@@ -2,12 +2,13 @@
    document and answers the element to mark afterwards ("v.2" a variable, "o.0" a loop, "" nothing). A variable and a
    loop get an id when they are made, by which the changes of several people are told apart while the diagram is shared
    (spec 102). Nothing here draws. */
-import { newShortGuid, type DeepReadonly, type Point } from '../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../core/client/common/tool/kit';
 import type { CausalLink, CausalLoopDocument } from '../document';
+import { newLoopsId } from './scenarios';
 
-/* how many characters the id of a variable or a loop has */
-const ID_LENGTH = 12;
-export const newLoopsId = (): string => newShortGuid().slice(-ID_LENGTH);
+/* what a person says of what is better for a variable, its external pressure and the scenarios of the diagram, which
+   the agent does too, are in scenarios.ts, which imports nothing of a page */
+export * from './scenarios';
 
 /* a new variable at a place */
 export function addVariable(doc: CausalLoopDocument, place: Point, name = 'New variable'): string {
