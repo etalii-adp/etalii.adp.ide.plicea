@@ -91,7 +91,14 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
           deferTools: api === 'anthropic' && value(AGENT_TOOL_SEARCH) !== 'false',
         };
         return async (conversation, _asked, aboutId, partial, part) => {
-          const tools = await agentTools(workspace, project, call, aboutId, part);
+          const tools = await agentTools(
+            workspace,
+            project,
+            call,
+            aboutId,
+            part,
+            settings.serverTools.includes('web_fetch'),
+          );
           const system = systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context);
           return askModel(settings, system, conversation, partial, undefined, tools);
         };

@@ -8,6 +8,7 @@ import { Author, type Conversation } from '../../../storage/gen/adp/storage/v1/a
 import type { Answer } from './conversations';
 import type { AgentParameters } from '../../../../tools/service/agent';
 import type { AgentToolAnswer } from './tools';
+import { DOWNLOAD_CHECK, logUnchecked, uncheckedOf, uncheckedSaid } from './downloads';
 
 export type ModelApi = 'anthropic' | 'openai' | 'gemini' | 'openai-compatible';
 /* the tools Anthropic runs on its own servers that a model may use where the API is Anthropic Messages */
@@ -543,6 +544,25 @@ class Gathered {
     return steps;
   }
 
+  /* the addresses Anthropic's web fetch read in this answer, in the order they were asked for: those it failed to
+     read are left out, as nothing was downloaded */
+  fetched(): string[] {
+    const asked = new Map<string, string>();
+    const failed = new Set<string>();
+    for (const [, one] of [...this.blocks.entries()].sort(([a], [b]) => a - b)) {
+      const raw = one.raw;
+      if (!raw) continue;
+      if (one.type === SERVER_CALL) {
+        if (raw.name === 'web_fetch') asked.set(String(raw.id ?? ''), String(serverInput(one).url ?? ''));
+        continue;
+      }
+      const content = raw.content as { error_code?: unknown } | unknown[] | undefined;
+      if (content && !Array.isArray(content) && typeof content.error_code === 'string')
+        failed.add(String(raw.tool_use_id ?? ''));
+    }
+    return [...asked.entries()].filter(([id, url]) => url && !failed.has(id)).map(([, url]) => url);
+  }
+
   /* the functions it called */
   called(): ModelCall[] {
     const calls: ModelCall[] =
@@ -773,6 +793,12 @@ export async function askModel(
   let container = '';
   const sources = new Map<string, Source>();
   const cited = (text: string): string => withSources(text, [...sources.values()]);
+  /* where the check of a download is offered (downloads.ts), what web fetch read and what was checked; a model that
+     stops with a download unchecked is told to check it, once */
+  const checks = !!tools?.tools.some(one => one.name === DOWNLOAD_CHECK);
+  const fetched: string[] = [];
+  const checked: string[] = [];
+  let reminded = false;
   for (let round = 1; ; round++) {
     const asked = await askOnce(
       settings,
@@ -792,6 +818,7 @@ export async function askModel(
     words = after(words, gathered.text.trim());
     container = gathered.container || container;
     for (const [url, source] of gathered.sources) if (!sources.has(url)) sources.set(url, source);
+    fetched.push(...gathered.fetched());
     const searched = gathered.serverSteps();
     if (searched.length) {
       steps.push(...searched);
@@ -822,6 +849,14 @@ export async function askModel(
         exchanged.push(...gathered.nudged(gathered.cut ? CUT_OFF : SILENT));
         continue;
       }
+      const unchecked = checks ? uncheckedOf(fetched, checked) : [];
+      if (unchecked.length && !reminded && round <= MOST_ROUNDS) {
+        reminded = true;
+        steps.push(`${settings.model} read ${unchecked.length} download(s) without checking them, and was told to`);
+        partial(words, steps);
+        exchanged.push(...gathered.nudged(uncheckedSaid(unchecked)));
+        continue;
+      }
       break;
     }
     if (round > MOST_ROUNDS) {
@@ -832,6 +867,7 @@ export async function askModel(
     for (const call of calls) {
       const answer = call.broken ? { said: BROKEN, failed: true } : await tools!.run(call.name, call.args);
       answers.push(answer);
+      if (call.name === DOWNLOAD_CHECK && !answer.failed) checked.push(String(call.args.url ?? ''));
       for (const id of answer.changed ?? []) itemIds.add(id);
       steps.push(
         answer.failed ? `${call.name} was refused: ${cut(answer.said, 120)}` : (answer.step ?? `Called ${call.name}`),
@@ -839,6 +875,11 @@ export async function askModel(
       partial(words, steps);
     }
     exchanged.push(...gathered.exchanged(calls, answers));
+  }
+  const unchecked = checks ? uncheckedOf(fetched, checked) : [];
+  if (unchecked.length) {
+    logUnchecked(unchecked);
+    steps.push(`Not checked: ${unchecked.map(url => cut(url, 120)).join(', ')}`);
   }
   return { text: cited(words || `${settings.model} answered without words.`), itemIds: [...itemIds], steps };
 }
