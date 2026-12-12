@@ -60,7 +60,7 @@ const reach: PageReach = {
   properties: {
     shown: () => {
       void state.redrawn.sheet;
-      return { item: state.selected, picked: inspected() };
+      return { item: state.selected, picked: inspected(), kept: state.inspected };
     },
     sheetOf,
     on: actionsOf,

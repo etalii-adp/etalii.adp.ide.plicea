@@ -434,7 +434,9 @@ export interface PageReach {
      sheet of an item, and what its controls do; the way an item shows in the Explorer, its branches and tags, and the
      words for the ref that is checked out */
   readonly properties: {
-    shown(): { item: Item; picked: PropSheet | null };
+    /* kept is the sheet as it was picked, which stays the same while the picked part is drawn again: the elements of
+       the sheet are made new only for another one */
+    shown(): { item: Item; picked: PropSheet | null; kept: PropSheet | null };
     sheetOf(item: Item): PropSheet;
     on(item: Item): PropActions;
     modeOf(item: Item): ViewMode;

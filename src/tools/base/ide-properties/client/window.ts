@@ -28,7 +28,7 @@ export function renderProps(): void {
   draw(
     reach.windows.body('properties'),
     h(Properties, {
-      key: sheetKey(shown.item, shown.picked),
+      key: sheetKey(shown.item, shown.kept),
       sheet: shown.picked || reach.properties.sheetOf(shown.item),
       item: shown.item,
       on: reach.properties.on(shown.item),
