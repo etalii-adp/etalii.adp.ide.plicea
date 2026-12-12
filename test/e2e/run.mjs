@@ -7578,6 +7578,74 @@ await test('mind map: keys add, rename, move, fold and delete a node, its contex
   assert(!(await under('r.0')).includes(was[0]), 'Delete did not take the node away');
 });
 
+await test('mind map: a node goes under another node with everything under it, dragged onto it, by Ctrl and an arrow, and by Move To of its menu', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Platform map').click();
+  await page.locator('#doc .km-mind').waitFor();
+  const equal = (actual, expected, what) => assert(actual === expected, `${what}: ${actual}, not ${expected}`);
+  const text = path => page.locator(`#doc .kn[data-el="${path}"]`).textContent();
+  const count = path =>
+    page
+      .locator('#doc .km-mind .kn')
+      .evaluateAll(
+        (nodes, of) =>
+          nodes.filter(node => new RegExp(`^${of.replace(/\./g, '\\.')}\\.\\d+$`).test(node.dataset.el)).length,
+        path,
+      );
+  /* the first branch of the first main branch is dragged onto the second main branch, and goes under it, last */
+  const moved = await text('r.0.0');
+  const target = await text('r.1');
+  const was = await count('r.1');
+  const from = await page.locator('#doc [data-el="r.0.0"]').boundingBox();
+  const onto = await page.locator('#doc [data-el="r.1"]').boundingBox();
+  await page.mouse.move(from.x + 20, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 30, from.y + from.height / 2 + 10, { steps: 4 });
+  await page.mouse.move(onto.x + onto.width / 2, onto.y + onto.height / 2, { steps: 12 });
+  await page.locator('#doc .kx.km-onto [data-el="r.1"]').waitFor();
+  await page.mouse.up();
+  await page.waitForFunction(
+    ([at, said]) => document.querySelector(`#doc .kn[data-el="${at}"]`)?.textContent === said,
+    [`r.1.${was}`, moved],
+  );
+  equal(await count('r.1'), was + 1, 'the node it was dragged onto has one more branch');
+  await page.locator(`#doc .kn.on[data-el="r.1.${was}"]`).waitFor();
+  /* Ctrl and the arrow towards the central topic takes it out again, next to the node it was under */
+  const towards =
+    (await page.locator('#doc .kn[data-el="r.1"]').boundingBox()).x >
+    (await page.locator('#doc .kn[data-el="r"]').boundingBox()).x
+      ? 'Left'
+      : 'Right';
+  await page.keyboard.press(`Control+Arrow${towards}`);
+  await page.waitForFunction(said => document.querySelector('#doc .kn[data-el="r.2"]')?.textContent === said, moved);
+  equal(await text('r.1'), target, 'the node it was under stays where it was');
+  /* and Ctrl and the arrow away from it puts it under the branch before it again */
+  await page.keyboard.press(`Control+Arrow${towards === 'Left' ? 'Right' : 'Left'}`);
+  await page.waitForFunction(
+    ([at, said]) => document.querySelector(`#doc .kn[data-el="${at}"]`)?.textContent === said,
+    [`r.1.${was}`, moved],
+  );
+  /* Move To of its menu lists the nodes it can go under, and puts it under the central topic's first branch */
+  await page.locator(`#doc [data-el="r.1.${was}"]`).click({ button: 'right' });
+  const menu = page.locator('body > .menu');
+  for (const entry of ['Move In', 'Move Out', 'Move To'])
+    assert((await menu.innerText()).includes(entry), `the context menu has no ${entry}`);
+  const first = await text('r.0');
+  await menu.getByText('Move To', { exact: true }).click();
+  await menu.locator('.menu').getByText(first, { exact: true }).first().click();
+  await page.waitForFunction(
+    said =>
+      [...document.querySelectorAll('#doc .kn')].some(
+        node => /^r\.0\.\d+$/.test(node.dataset.el) && node.textContent === said,
+      ),
+    moved,
+  );
+  equal(await count('r.1'), was, 'the node is no longer under the second main branch');
+});
+
 await test('mind map: a right click on the background, beside the mind map as well as between its nodes, opens the menu of the whole map and never the menu of the browser', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
