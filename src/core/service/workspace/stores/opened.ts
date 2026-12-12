@@ -51,6 +51,8 @@ export interface Opened {
   knowing: Promise<void>;
   /* ends the watching of its folder */
   stop: () => void;
+  /* the program stopped it: what was still being worked out for it is said to nobody, and kept nowhere */
+  stopped: boolean;
   /* what ends the watching of a folder a link leads to, by the link's place and that folder */
   linked: Map<string, () => void>;
 }
@@ -150,6 +152,7 @@ export class OpenProjects {
       asked: new Set(),
       knowing: Promise.resolve(),
       stop: () => undefined,
+      stopped: false,
       linked: new Map(),
     };
     /* The whole of it is read beside what is asked for; what goes wrong in it is found by whoever waits for it. A
@@ -180,6 +183,7 @@ export class OpenProjects {
       this.workspace.watching?.watcher,
     );
     opened.stop = () => {
+      opened.stopped = true;
       unwatch();
       for (const stop of opened.linked.values()) stop();
       opened.linked.clear();

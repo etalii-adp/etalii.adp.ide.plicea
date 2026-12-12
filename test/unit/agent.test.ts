@@ -189,9 +189,10 @@ test('taking a change back leaves the conversations as they are', async () => {
 });
 
 test('a question the agent was still answering when its part stopped is answered by the part that starts again', async () => {
-  /* the part that stops: it would answer after five seconds, long after it is gone */
-  const first = await served(5_000);
+  /* the part that stops: it would answer after a second and a half, after it is gone */
+  const first = await served(1_500);
   const { project } = await page(first);
+  const asked = Date.now();
   const id = await project.agent.ask('What is wrong in this project?');
   assert.ok(project.agent.conversations[0].answering);
   /* what it kept says the agent is answering; a page's storage that starts again reads that */
@@ -199,6 +200,13 @@ test('a question the agent was still answering when its part stopped is answered
   for (const until = Date.now() + 5_000; Date.now() < until; await wait(10))
     if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) break;
   await first.shown.close();
+  /* the part that stopped says nothing more: what it kept still says the agent is answering once its answer would have
+     come, so the answer below is the one of the part that starts again */
+  await wait(Math.max(0, asked + 2_500 - Date.now()));
+  assert.ok(
+    (await keptFiles(kept)).some(text => text.includes('"answering":true')),
+    'the part that stopped answered the question',
+  );
   const again = workerOn(first.folder, 'examples', { answerMs: 0 });
   const other = pageOf(again);
   try {
