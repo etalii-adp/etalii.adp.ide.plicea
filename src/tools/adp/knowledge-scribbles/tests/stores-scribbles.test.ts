@@ -82,6 +82,8 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
   /* moved into a group of its level, its file and its entry are there; deleted, both are gone, and Undo has them back */
   const { item: group } = await project.solution.add(explore, 'group');
   await project.solution.rename(group, 'Sketches');
+  /* the group is held open, as the Explorer holds a level it shows: what comes back in it is told to this page */
+  await project.solution.expand(group, {});
   await project.solution.move(sketch, group);
   assert.equal(sketch.parent, group);
   assert.doesNotMatch(await level(), /load-curve\.adp/);
