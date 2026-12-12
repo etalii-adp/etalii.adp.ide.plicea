@@ -92,6 +92,8 @@ export const ICONS: Record<string, string> = {
   info: circle(8, 8, 6.2) + '<path d="M8 7.500v4M8 5h.01"/>',
   down: '<path d="M8 2.500v10M4 9l4 4 4-4"/>',
   up: '<path d="M8 13.500v-10M4 7l4-4 4 4"/>',
+  /* the Enter key, as its key shows it: an arrow that goes down and then to the left */
+  enter: '<path d="M12.500 2.500V8a1.500 1.500 0 0 1-1.500 1.500H3.500M6.500 6.500l-3 3 3 3"/>',
   /* a relation between two items of a canvas: two boxes and an arrow from one to the other */
   relation: '<path d="M1.500 2.500h5v4h-5zM9.500 9.500h5v4h-5zM4 6.500v4.500h4M6.500 9.500L8 11l-1.500 1.500"/>',
   cursor: '<path d="M3.500 2l9 5-4 1.200-1.500 4.300z"/>',
