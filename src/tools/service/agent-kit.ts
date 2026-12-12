@@ -80,3 +80,53 @@ export function namedIn<T>(
     names.length > 40 ? `${names.slice(0, 40).join(', ')} and ${names.length - 40} more` : names.join(', ');
   throw new Error(`No ${what} is called "${named}". The ${whats} are: ${listed || 'none yet'}.`);
 }
+
+/** What an import of many things at once did: how many it took, and each one it refused, by its place in the list
+    (counted from 1) and why. */
+export interface Imported {
+  readonly taken: number;
+  readonly refused: readonly string[];
+}
+/** The most things one call imports; more go in another call. */
+export const MOST_IMPORTED = 500;
+/** Imports the entries of a list one by one, in their order: each that is wrong is refused alone, with its place and
+    why, and the others are taken. take answers nothing, or throws the reason an entry is refused; it leaves the
+    document as it was for an entry it refuses. A list that is not one, is empty or is longer than most is refused as
+    a whole, and so is a list of which every entry was refused, so that a call that took nothing changes nothing. */
+const isObject = (entry: unknown): entry is Args =>
+  typeof entry === 'object' && entry !== null && !Array.isArray(entry);
+export function importEach<E = Args>(
+  args: Args,
+  name: string,
+  take: (entry: E, place: number) => void,
+  most = MOST_IMPORTED,
+  isEntry: (entry: unknown) => entry is E = isObject as (entry: unknown) => entry is E,
+): Imported {
+  const list = args[name];
+  if (!Array.isArray(list) || !list.length) throw new Error(`${name} is a list of one thing to import at least.`);
+  if (list.length > most)
+    throw new Error(
+      `${name} holds ${list.length}: one call imports ${most} at most. Import the first ${most}, then the rest in further calls.`,
+    );
+  const refused: string[] = [];
+  let taken = 0;
+  list.forEach((entry: unknown, at) => {
+    try {
+      if (!isEntry(entry)) throw new Error('it is not of the form the list asks for');
+      take(entry, at + 1);
+      taken++;
+    } catch (error) {
+      refused.push(`${at + 1}: ${(error instanceof Error ? error.message : String(error)).replace(/\.$/, '')}`);
+    }
+  });
+  if (!taken)
+    throw new Error(`Nothing was imported: every one of the ${list.length} was refused. ${refusedSaid(refused)}`);
+  return { taken, refused };
+}
+/** What was refused, in a sentence the agent can act on; nothing where nothing was. */
+export function refusedSaid(refused: readonly string[]): string {
+  if (!refused.length) return '';
+  const shown = refused.slice(0, 40).join('; ');
+  const more = refused.length > 40 ? `; and ${refused.length - 40} more` : '';
+  return `Refused ${refused.length} (by their place in the list, counted from 1): ${shown}${more}. Correct those and import them again; what was taken stays.`;
+}

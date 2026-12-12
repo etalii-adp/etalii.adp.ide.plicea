@@ -9,6 +9,7 @@ import type {
   AgentEffectKind,
   AgentForm,
   AgentFunctionMeta,
+  AgentItems,
   AgentParameter,
   AgentParameters,
 } from '../../../../tools/service/agent';
@@ -76,21 +77,34 @@ function fits(parameter: AgentParameter, value: unknown): boolean {
     case 'boolean':
       return typeof value === 'boolean';
     case 'array':
-      return (
-        Array.isArray(value) &&
-        value.every(one =>
-          parameter.items?.type === 'number'
-            ? typeof one === 'number' && Number.isFinite(one)
-            : typeof one === 'string',
-        )
-      );
+      return Array.isArray(value) && value.every(one => fitsEntry(parameter.items, one));
   }
 }
+/* an entry of a list: a text, a number, a list (of texts, which the function checks) or an object (whose members the
+   function checks, so that it refuses one entry and takes the others) */
+function fitsEntry(items: AgentItems | undefined, one: unknown): boolean {
+  switch (items?.type ?? 'string') {
+    case 'number':
+      return typeof one === 'number' && Number.isFinite(one);
+    case 'array':
+      return Array.isArray(one);
+    case 'object':
+      return typeof one === 'object' && one !== null && !Array.isArray(one);
+    default:
+      return typeof one === 'string';
+  }
+}
+const ENTRIES: Record<AgentItems['type'], string> = {
+  string: 'texts',
+  number: 'numbers',
+  array: 'lists of texts',
+  object: 'objects',
+};
 const kindText = (parameter: AgentParameter): string =>
   parameter.enum
     ? `one of ${parameter.enum.map(one => JSON.stringify(one)).join(', ')}`
     : parameter.type === 'array'
-      ? `a list of ${parameter.items?.type ?? 'string'}s`
+      ? `a list of ${ENTRIES[parameter.items?.type ?? 'string']}`
       : `a ${parameter.type}`;
 
 /** What is wrong with what a function was given, held to its parameters: a parameter it needs that is missing or

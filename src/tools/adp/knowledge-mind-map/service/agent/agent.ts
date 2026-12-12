@@ -15,11 +15,12 @@ import {
   newNodeId,
   nodeAt,
   parentOf,
+  pathOf,
   placeOf,
   remove,
   whyNotUnder,
 } from '../../client/operations';
-import { withMeta } from '../../../../service/agent-kit';
+import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../service/agent-kit';
 import { meta } from './meta';
 
 type Doc = MindMapDocument;
@@ -199,6 +200,67 @@ export const functions: readonly AgentFunction<Doc>[] = [
         document: doc,
         said: `Added ${ids.length} node${ids.length === 1 ? '' : 's'} under ${quoted(nodeAt(doc, parent))}: ${(texts as string[]).map((one, at) => `"${one.trim()}" (id ${ids[at]})`).join(', ')}.`,
         label: `Add ${ids.length} under ${nodeAt(doc, parent)!.text}`,
+      };
+    },
+  ),
+  fn(
+    'import_nodes',
+    `Imports many nodes at once, in the order given, as one change: a whole outline, each node under a node of the map or under one earlier in the list, after its last branch. A node that is wrong is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} at most in one call.`,
+    {
+      parent: {
+        ...NODE,
+        description:
+          'The node every node of the list goes under where it names no parent of its own; the central topic where none is given.',
+      },
+      nodes: {
+        type: 'array',
+        minItems: 1,
+        maxItems: MOST_IMPORTED,
+        description: 'The nodes to import, each after the node it goes under.',
+        items: {
+          type: 'object',
+          properties: {
+            text: { type: 'string', description: 'What the node says: a few words.' },
+            key: {
+              type: 'string',
+              description:
+                'A name of your own for it, unique in this list, by which a later node of the list names it as its parent.',
+            },
+            parent: {
+              ...NODE,
+              description:
+                'The node it goes under: one of the map (its id or text), or the key of one earlier in this list.',
+            },
+            note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
+            link: { type: 'string', description: 'A link to another document or an https address.' },
+            colour: COLOUR,
+          },
+          required: ['text'],
+        },
+      },
+    },
+    ['nodes'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const named = text(args, 'parent', true);
+      const first = named ? nodeAt(doc, nodeNamed(doc, named))!.id! : doc.root.id!;
+      const keys = new Map<string, string>();
+      const { taken, refused } = importEach(args, 'nodes', entry => {
+        const said = text(entry, 'text');
+        const key = text(entry, 'key', true);
+        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier node's already.`);
+        const own = text(entry, 'parent', true);
+        const parent = !own ? pathOf(doc, first)! : keys.has(own) ? pathOf(doc, keys.get(own)!)! : nodeNamed(doc, own);
+        /* what it says besides its text is checked before anything is added */
+        setDetails({ text: said }, entry);
+        const node = nodeAt(doc, addChild(doc, parent, said))!;
+        setDetails(node, entry);
+        if (key) keys.set(key, node.id!);
+      });
+      return {
+        document: doc,
+        said: [`Imported ${taken} node${taken === 1 ? '' : 's'}.`, refusedSaid(refused)].filter(Boolean).join(' '),
+        label: `Import ${taken} node${taken === 1 ? '' : 's'}`,
       };
     },
   ),

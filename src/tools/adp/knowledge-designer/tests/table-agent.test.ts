@@ -71,3 +71,33 @@ test('what cannot be done is said in words, and changes nothing', () => {
   const removed = run(row, 'remove_rows', { rows: ['A'] });
   assert.equal(removed.document!.table.rows.length, 0);
 });
+
+test('the agent imports rows as a table of texts in one change, refusing a row that is wrong alone and leaving no trace of it', () => {
+  let doc = agent.read(SOURCE);
+  doc = run(doc, 'add_property', { name: 'Severity', type: 'selection', options: ['High', 'Low'] }).document!;
+  doc = run(doc, 'add_property', { name: 'Chance', type: 'number' }).document!;
+  const before = structuredClone(doc);
+  const done = run(doc, 'import_rows', {
+    columns: ['Name', 'Severity', 'Chance', 'Tags'],
+    rows: [
+      ['Flood', 'High', '0.1', 'Water; Weather'],
+      ['Fire', 'Medium', 'often', 'Heat'],
+      ['Drought', '', 3, ''],
+    ],
+    add_properties: true,
+  });
+  assert.deepEqual(doc, before, 'the document it was given stays as it was');
+  const table = done.document!.table;
+  const described = agent.describe(done.document!);
+  assert.match(described, /- "Flood" \(id [^)]+\): Severity: High; Chance: 0\.1; Tags: Water/);
+  assert.match(described, /- "Drought" \(id [^)]+\): Chance: 3/);
+  assert.equal(table.rows.length, 2);
+  assert.deepEqual(
+    table.properties.find(one => one.name === 'Severity')!.options!.map(one => one.name),
+    ['High', 'Low'],
+    'the option a refused row would have made is not there',
+  );
+  assert.match(done.said, /^Imported 2 rows, and added the text property "Tags"\./);
+  assert.match(done.said, /2: Chance: "often" is not a number/);
+  assert.throws(() => run(doc, 'import_rows', { columns: ['Nope'], rows: [['x']] }), /No property is called "Nope"/);
+});

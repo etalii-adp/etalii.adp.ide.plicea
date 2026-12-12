@@ -74,3 +74,45 @@ test('the agent changes, moves, relabels and takes away, and arranges the rows',
     [0, 0],
   );
 });
+
+test('the agent imports many elements as one change, following each other by their keys, and refuses one that is wrong alone', () => {
+  const before = structuredClone(START);
+  const done = run(before, 'import_elements', {
+    elements: [
+      { label: 'Design', begin: '2027-01-04', end: '2027-02-01', key: 'design', after: 'Pilot' },
+      { label: 'Build', begin: '2027-02-01', end: '2027-03-01', key: 'build', after: 'design' },
+      { label: 'Broken', begin: 'next week' },
+      { label: 'Ship', begin: '2027-03-05', after: 'build' },
+    ],
+    arrange: true,
+  });
+  assert.deepEqual(before, START, 'the document it was given stays as it was');
+  const doc = done.document!;
+  assert.deepEqual(
+    doc.elements.map(one => one.label),
+    ['Pilot', 'Go live', 'Design', 'Build', 'Ship'],
+  );
+  const id = (label: string) => doc.elements.find(one => one.label === label)!.id;
+  assert.deepEqual(
+    doc.connections!.slice(1).map(one => [one.from, one.to]),
+    [
+      ['pilot', id('Design')],
+      [id('Design'), id('Build')],
+      [id('Build'), id('Ship')],
+    ],
+  );
+  assert.match(done.said, /^Imported 3 elements, with 3 connections, and arranged the rows/);
+  assert.match(done.said, /Refused 1 .*3: begin 'next week' is not a time a timeline reads/);
+  assert.equal(done.label, 'Import 3 elements');
+  assert.throws(
+    () => run(START, 'import_elements', { elements: [{ label: 'X', begin: 'never' }] }),
+    /Nothing was imported: every one of the 1 was refused/,
+  );
+  assert.throws(
+    () =>
+      run(START, 'import_elements', {
+        elements: Array.from({ length: 501 }, () => ({ label: 'X', begin: '2027-01-01' })),
+      }),
+    /one call imports 500 at most/,
+  );
+});

@@ -105,3 +105,38 @@ test('the agent is refused what the tool refuses, in words', () => {
   assert.throws(() => run(START, 'remove_dependency', { dependency: 'r9' }), /No dependency has the id "r9"/);
   assert.throws(() => run(START, 'remove_dependency', { from: 'auth', to: 'api' }), /does not depend on/);
 });
+
+test('the agent imports nodes with what they depend on as one change, laid out with what depends to the left', () => {
+  const before = structuredClone(START);
+  const done = run(before, 'import_nodes', {
+    nodes: [
+      { label: 'Launch', key: 'launch', depends_on: ['tests', 'docs', 'API gateway'] },
+      { label: 'Tests', key: 'tests', state: 'doing', depends_on: ['build'] },
+      { label: 'Docs', key: 'docs', owner: 'Ada' },
+      { label: 'Build', key: 'build', state: 'later' },
+      { label: 'Build', key: 'build' },
+      { label: 'Odd', depends_on: ['Odd'] },
+    ],
+  });
+  assert.deepEqual(before, START, 'the document it was given stays as it was');
+  const doc = done.document!;
+  const node = (label: string) => doc.elements.find(one => one.label === label)!;
+  assert.equal(doc.elements.length, 7);
+  assert.deepEqual(
+    ['Launch', 'Tests', 'Docs', 'Build'].map(label => [node(label).x, node(label).row]),
+    [
+      [0, 1],
+      [240, 1],
+      [480, 1],
+      [480, 2],
+    ],
+  );
+  const on = (from: string) =>
+    doc.relations.filter(one => one.from === node(from).id).map(one => doc.elements.find(e => e.id === one.to)!.label);
+  assert.deepEqual(on('Launch'), ['Tests', 'Docs', 'API gateway']);
+  assert.deepEqual(on('Tests'), ['Build']);
+  assert.equal(node('Docs').owner, 'Ada');
+  assert.match(done.said, /^Imported 5 nodes, with 4 dependencies\./);
+  assert.match(done.said, /4: state is one of/);
+  assert.match(done.said, /6: its dependency on "Odd" was not made: A node cannot depend on itself/);
+});
