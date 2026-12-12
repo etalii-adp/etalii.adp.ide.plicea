@@ -10,6 +10,7 @@ export const kind = {
   stored: '.dgr',
   tool: 'deps',
   word: 'Diagram',
+  files: true,
   areas: ['Knowledge management'],
   offer: {
     id: 'dependencies',
@@ -25,4 +26,4 @@ export const at = 370;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
 export const offered = 3;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-hierarchy', 'ide-properties'];
+export const needs = ['ide-shell', 'ide-hierarchy', 'ide-properties', 'ide-problems', 'ide-collaboration', 'ide-agent'];
