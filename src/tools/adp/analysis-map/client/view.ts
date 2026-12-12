@@ -24,7 +24,8 @@ import {
 /* what a map reads of its layers, and the sheet of a feature, which is the data's */
 import { featureSheet } from '../../_lib/geo/feature';
 import type { MapAt, MapEdit, MapTogether } from '../../_lib/geo/map';
-import { addDrawn, DRAW_WAYS, emptyCollection, erase, reshape } from '../../_lib/geo/draw';
+import { addDrawn, emptyCollection, erase, reshape } from '../../_lib/geo/draw';
+import { DRAW_WAYS } from '../../_lib/geo/ways';
 import type { GeoDocument } from '../../_lib/geo/document';
 import { baseFor, basesMenu } from '../../data-geojson/client/public';
 import type { ReadLayer } from './layers';

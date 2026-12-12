@@ -2,8 +2,6 @@
    Area and Delete), what a drawing that is finished adds, and how a feature that is selected is moved, or reshaped by
    its places. A place is moved on the plane of the map, in pixels at the zoom it shows, so that it goes as far as the
    pointer went whatever the latitude. Nothing here draws. */
-import type { ToolboxGroup } from '../../../../core/client/common/tool/kit';
-import { SELECT } from '../../../../core/client/common/tool/kit';
 import type { GeoDocument, GeoFeature, Geometry, Position } from './document';
 import { toPlace, toPlane } from './geo';
 
@@ -15,55 +13,6 @@ export const AREA = 'area';
 export const ERASE = 'erase';
 export type DrawWay = typeof POINT | typeof LINE | typeof AREA;
 export const isDrawing = (way: string | undefined): way is DrawWay => way === POINT || way === LINE || way === AREA;
-
-/* the ways as the Toolbox shows them, each with its key and how it is worked with */
-export const DRAW_WAYS: readonly ToolboxGroup[] = [
-  {
-    title: 'Draw',
-    entries: [
-      {
-        id: SELECT,
-        label: 'Select',
-        icon: 'cursor',
-        colour: 'muted',
-        key: 'V',
-        hint: 'Click a feature to select it, Shift-click to add to the selection, drag a feature to move it, drag a corner of a selected line or area to move that place, drag the dot between two corners to add a place, and double-click a corner to take it away; drag the map to move around',
-      },
-      {
-        id: POINT,
-        label: 'Point',
-        icon: 'pin',
-        colour: 'teal',
-        key: 'P',
-        hint: 'Click the map to put a point there',
-      },
-      {
-        id: LINE,
-        label: 'Line',
-        icon: 'flow',
-        colour: 'teal',
-        key: 'L',
-        hint: 'Click the map for every place of the line; double-click, press Enter or click its last place again to finish it, Backspace takes the last place back and Escape stops',
-      },
-      {
-        id: AREA,
-        label: 'Area',
-        icon: 'shapes',
-        colour: 'teal',
-        key: 'A',
-        hint: 'Click the map for every corner of the area; click its first corner, double-click or press Enter to close it, Backspace takes the last corner back and Escape stops',
-      },
-      {
-        id: ERASE,
-        label: 'Delete',
-        icon: 'trash',
-        colour: 'red',
-        key: 'E',
-        hint: 'Click a feature to take it away',
-      },
-    ],
-  },
-];
 
 /* how many places a line and an area need at the least before they are finished */
 export const LEAST = { [LINE]: 2, [AREA]: 3 } as const;
