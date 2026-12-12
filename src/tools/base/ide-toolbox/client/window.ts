@@ -4,33 +4,33 @@
    Enter or by Space, and stays chosen until another is: it is not dragged and adds nothing. Where the one that
    offers asks for it, a field searches what can be added by its name. */
 import { h } from 'preact';
-import { $, $maybe, draw, drop, raise, redraw } from '../dom';
-import { follow, still } from '../drag';
-import { body } from './docks';
-import { iconColour, KINDS, WORD } from './kinds';
-import { fromLink, linkOf, shownOnly } from './model';
-import { Ghost, Toolbox, type ToolboxEntry, type ToolboxGroup } from './toolbox.tsx';
-import type { Ways } from '../tool/types';
-export type { Ways };
-import type { Item, KindName, Point } from './types';
+import {
+  $,
+  $maybe,
+  draw,
+  drop,
+  follow,
+  raise,
+  redraw,
+  still,
+  type Item,
+  type KindName,
+  type Offer,
+  type PageReach,
+  type Point,
+  type ToolboxEntry,
+  type ToolboxGroup,
+  type Ways,
+} from '../../../../core/client/common/tool/kit';
+import { Ghost, Toolbox } from './window.tsx';
 
-/* What the document area offers: what it adds to, the groups of what can be added, why nothing can be when that is so,
-   and how an entry is added, at a point of the page where it was dropped, or where it goes by itself; and the ways to
-   work on it, where it has any. */
-export interface Offer {
-  readonly icon: string;
-  readonly colour: string;
-  readonly name: string;
-  readonly what: string;
-  readonly groups: readonly ToolboxGroup[];
-  readonly locked?: string;
-  /* onto what an entry is dragged, as the Toolbox says it: the canvas, the diagram, the page */
-  readonly onto: string;
-  readonly add: (entry: string, at?: Point) => void | Promise<void>;
-  readonly ways?: Ways;
-  /* what a field that searches the entries says it searches, as "Search shapes": without it there is no field */
-  readonly search?: string;
-}
+/* what the Toolbox reaches of the page: handed to the part when the page starts it (PageReach) */
+let reach: PageReach | undefined;
+export const reachOf = (given: PageReach): void => void (reach = given);
+const page = (): PageReach => {
+  if (!reach) throw new Error('the Toolbox is asked before the page started it');
+  return reach;
+};
 
 let offer: Offer | null = null;
 /* the entry that is being dragged */
@@ -58,10 +58,7 @@ export function found(groups: readonly ToolboxGroup[], text: string): readonly T
 
 /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one, or the storage shows its
    document and does not change it, and says why */
-export const lockedBy = (item: Item): string => {
-  const from = linkOf(item);
-  return from?.link ? `Read-only, from ${fromLink(from)}` : shownOnly(item);
-};
+export const lockedBy = (item: Item): string => page().model.lockedBy(item);
 /* What an item offers, as it shows in a way (what) with something entries are dragged onto. Without groups and without
    ways to work it offers nothing, and the Toolbox says so. */
 export const offerFor = (
@@ -74,8 +71,8 @@ export const offerFor = (
   ways?: Ways,
   search?: string,
 ): Offer => ({
-  icon: item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || KINDS[item.kind].icon,
-  colour: iconColour(item),
+  icon: item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || page().kinds.of[item.kind].icon,
+  colour: page().kinds.colour(item),
   name: item.name,
   what,
   onto,
@@ -95,16 +92,16 @@ export const toolOffers = (
   ways?: Ways,
   search?: string,
 ): void => {
-  const tool = KINDS[item.kind].tool;
-  offers(offerFor(item, tool ? WORD[tool] : '', onto, groups, add, locked, ways, search));
+  const tool = page().kinds.of[item.kind].tool;
+  offers(offerFor(item, tool ? page().kinds.word(tool) : '', onto, groups, add, locked, ways, search));
 };
 /* the kinds of item a level takes, as entries */
 export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
   kinds.map(kind => ({
     id: 'kind:' + kind,
-    label: KINDS[kind].label,
-    icon: KINDS[kind].icon,
-    colour: KINDS[kind].colour,
+    label: page().kinds.of[kind].label,
+    icon: page().kinds.of[kind].icon,
+    colour: page().kinds.of[kind].colour,
   }));
 /* the kind an entry of kindEntries stands for */
 export const kindOf = (entry: string): KindName => entry.slice(5);
@@ -186,7 +183,7 @@ const toggled = new Set<string>();
 export function renderToolbox(): void {
   const current = offer;
   draw(
-    body('toolbox'),
+    page().windows.body('toolbox'),
     h(Toolbox, {
       view: current && {
         icon: current.icon,

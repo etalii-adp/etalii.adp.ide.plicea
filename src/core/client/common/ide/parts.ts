@@ -15,7 +15,8 @@ export type Part =
   | 'commit'
   | 'git'
   | 'agent'
-  | 'marks';
+  | 'marks'
+  | 'toolbox';
 
 interface Registered {
   stop: () => void;

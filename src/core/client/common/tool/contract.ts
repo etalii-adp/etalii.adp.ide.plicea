@@ -45,13 +45,18 @@ import type {
   KindName,
   Point,
   PropGroup,
+  PropActions,
   PropSheet,
   ToolboxEntry,
   ToolboxGroup,
   ToolProblem,
+  ShownProblem,
+  Offer,
+  Severity,
   ToolSetting,
   ToolName,
   View,
+  ViewMode,
   Ways,
 } from './types';
 import type {
@@ -384,6 +389,8 @@ export type CapabilityName = keyof ToolCapabilities;
 export interface PartState {
   git: GitLog;
   commitMessage?: string;
+  /* the severities the Problems show */
+  shownSeverities: Record<Severity, boolean>;
 }
 /* what a part keeps for itself beside the window's state: read() where it is drawn, changed() where it changed */
 export interface PartOwn {
@@ -391,7 +398,7 @@ export interface PartOwn {
   changed(): void;
 }
 /* the tool windows a part draws */
-export type PartWindow = 'git' | 'commit';
+export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties';
 /* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
    project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
    popups. Each is the page's own, read when it is used. */
@@ -418,12 +425,34 @@ export interface PageReach {
     fileUnder(owner: Item, name: string): Item;
     linkedRepos(): Item[];
     storedAsFiles(item: Item): boolean;
+    /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one, or the storage shows
+       its document and does not change it, and says why */
+    lockedBy(item: Item): string;
+  };
+  /* what the Properties tool window shows (ide-properties): the selected item and the sheet of a tool's part that was
+     picked, read where the window is drawn, so that it is drawn again when either changes or a tool's sheet did; the
+     sheet of an item, and what its controls do; the way an item shows in the Explorer, its branches and tags, and the
+     words for the ref that is checked out */
+  readonly properties: {
+    /* kept is the sheet as it was picked, which stays the same while the picked part is drawn again: the elements of
+       the sheet are made new only for another one */
+    shown(): { item: Item; picked: PropSheet | null; kept: PropSheet | null };
+    sheetOf(item: Item): PropSheet;
+    on(item: Item): PropActions;
+    modeOf(item: Item): ViewMode;
+    showAll(item: Item): boolean;
+    refsOf(item: Item): readonly string[];
+    readonly asCheckedOut: string;
   };
   open(item: Item, mode?: DocMode): void;
+  /* opens a file of the project, by its path from the project's root folder, as text */
+  openAsText(path: string): Promise<void>;
   readonly windows: { body(id: PartWindow): HTMLElement; show(id: PartWindow): void };
   readonly kinds: {
     readonly of: Readonly<Record<KindName, KindInfo>>;
     colour(item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string;
+    /* the word for what a tool is: a diagram, a designer or an editor */
+    word(tool: ToolName): string;
   };
   readonly editors: {
     /* the annotations of the code editor, of which commit wrote each line */
@@ -455,20 +484,47 @@ export interface PageReach {
   /* what a collaboration needs of the page that hosts it */
   readonly sharedPage: SharedPage;
 }
-/* What the page asks of the part that holds git's window: the commands of the title bar, its keys and the Explorer. */
+/* What the page asks of the part that holds the Toolbox (ide-toolbox): what the document area offers from here on, an
+   offer made of an item, the kinds of item a level takes as entries, and drawing it again */
+export interface PageToolbox extends HostToolbox {
+  show(what: Offer | null): void;
+  offerFor(
+    item: Item,
+    what: string,
+    onto?: string,
+    groups?: readonly ToolboxGroup[],
+    add?: Offer['add'],
+    locked?: string,
+    ways?: Ways,
+    search?: string,
+  ): Offer;
+  render(): void;
+}
+/* What the page asks of the part that holds the Problems (ide-problems): what the tools report they found wrong with the
+   documents they show, and every problem there is now, which the Problems, the status bar, the Explorer and the
+   Properties list alike */
+export interface PageProblems {
+  report(item: Item, found: readonly ToolProblem[]): void;
+  now(): readonly ShownProblem[];
+}
+/* What the page asks of the part that holds git's window (ide-git): the commands of the title bar, its keys and the
+   Explorer. */
 export interface PageGit {
   update(): void;
   askUpdate(): void;
-  commit(files?: readonly FileOf[]): void;
   push(): void;
-  rollback(files: readonly FileOf[]): void;
-  rollbackSelected(): void;
   manageRemotes(root?: string): void;
   noRemote(): string;
   newBranch(): void;
   branches(button: HTMLElement, commands: readonly MenuItem[]): void;
   history(file: FileNamed, name: string): void;
   commitShown(hash: string): void;
+}
+/* What the page asks of the part that holds the Commit tool window (ide-commit): committing and rolling back. */
+export interface PageCommit {
+  commit(files?: readonly FileOf[]): void;
+  rollback(files: readonly FileOf[]): void;
+  rollbackSelected(): void;
 }
 /* What the page asks of a collaboration where several documents are shared together, as an area with what is under
    it: who looks where, which the Explorer shows, and where a page that follows another is led */
@@ -527,10 +583,18 @@ export interface PartDrawn {
 }
 /* What a tool adds to the page: started once the page shows its project, its windows drawn as the page draws them */
 export interface PagePart {
+  /* what the part serves the IDE (git storage serves 'git'), and what a part shows of what another serves: a part that
+     uses what no part of the page serves is left out of the page, as the Git and Commit tool windows are without git
+     storage */
+  readonly serves?: string;
+  readonly uses?: string;
   start?(reach: PageReach): void;
   readonly drawn?: readonly PartDrawn[];
   readonly git?: PageGit;
+  readonly commit?: PageCommit;
   readonly sharing?: PageSharing;
+  readonly problems?: PageProblems;
+  readonly toolbox?: PageToolbox;
   /* the presence the shared view of a guest draws, of the guest's collaboration */
   guest?(collaboration: GuestCollaboration): GuestPresenceOf;
   /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */

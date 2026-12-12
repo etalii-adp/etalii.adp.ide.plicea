@@ -76,6 +76,8 @@ message AskRequest {
   string text = 3;
   // The item the question is asked of, when there is one.
   string about_item_id = 4;
+  // What of that item was picked in its tool, as the Properties name it ("Variable \"Revenue\""), when something was.
+  string about_part = 5;
 }
 
 message Asked {

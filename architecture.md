@@ -170,13 +170,13 @@ flowchart TB
   end
 
   subgraph right["Right dock"]
-    properties["properties.ts"]
-    toolbox["toolbox.ts"]
+    properties["Properties<br/>ide-properties/client/window.ts"]
+    toolbox["Toolbox<br/>ide-toolbox/client/window.ts"]
     agent["agent.ts"]
   end
 
   subgraph bottom["Bottom dock"]
-    problems["problems.ts"]
+    problems["Problems<br/>ide-problems/client/window.ts"]
     gitPanel["git.ts · commits.ts · branches.ts · refs.ts · file-history.ts"]
   end
 

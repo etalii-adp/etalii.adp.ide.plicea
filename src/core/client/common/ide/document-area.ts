@@ -18,7 +18,7 @@ import { diffTool, isDiff } from './tools/diff';
 import { takesEdits } from './edits';
 import { isMerge, mergeTool } from './tools/merge';
 import { contentsTool } from './tools/contents';
-import { offerFor, offers, renderToolbox } from './toolbox';
+import { toolboxPart } from './given-parts';
 import { toolHost } from './tool-host';
 import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
@@ -202,7 +202,7 @@ function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelVi
   leaveCanvas(level);
   /* what is drawn next says what the Toolbox offers for it; until it does, nothing can be added. It says as well
      what it takes of the commands for what is selected in it; until it does, it takes none */
-  offers(offerFor(item, level ? 'Canvas' : word));
+  toolboxPart().show(toolboxPart().offerFor(item, level ? 'Canvas' : word));
   takesEdits(null);
   /* each draws the item as a piece of the page of its own: another item, or the same one in another way, starts from
      nothing */
@@ -216,7 +216,7 @@ function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelVi
   else if (isBox(item) || asFolder) contentsTool(area, item);
   else if (view) view(area, item, toolHost);
   else draw(area, null);
-  renderToolbox();
+  toolboxPart().render();
   if (motion) play(motion, area);
   holdLevels();
 }

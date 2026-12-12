@@ -2,10 +2,7 @@
    has any, and what can be added there, group by group, with a field that searches it where the one that offers it
    asks for one. */
 import type { VNode } from 'preact';
-import { ico } from '../icons.tsx';
-
-import type { ToolboxEntry, ToolboxGroup } from '../tool/types';
-export type { ToolboxEntry, ToolboxGroup };
+import { ico, type ToolboxEntry, type ToolboxGroup } from '../../../../core/client/common/tool/kit';
 /* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; the ways to work on
    it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes. search
    is what its search field says it searches, where it has one, sought what was typed there, and groups what that

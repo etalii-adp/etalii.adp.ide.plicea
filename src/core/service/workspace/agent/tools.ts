@@ -114,6 +114,8 @@ export async function agentTools(
   opened: Opened,
   call: Call,
   aboutId: string,
+  /* what of that item was picked in its tool, as the Properties name it, or '' */
+  part = '',
 ): Promise<AgentTools> {
   const forms = agentForms().map(([, form]) => form);
   let calls = 0;
@@ -220,6 +222,9 @@ export async function agentTools(
         : opened.disk.isLevel(about)
           ? `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}: "this canvas", "here" or "it" most likely means that one. read_canvas reads it.`
           : `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}, which you can read as its text.`
+      : '',
+    about && part
+      ? `Within it, the person picked ${part}: "this" or "it" most likely means that part rather than the whole.`
       : '',
   ]
     .filter(Boolean)

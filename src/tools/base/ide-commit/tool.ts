@@ -4,6 +4,10 @@
    (src/tools/base/git-storage/), which can be taken away; without it the IDE commits nothing. */
 import type { ToolShared } from '../../kind';
 
+/* it reaches the page through what the Git tool window was handed */
+export const needs = ['ide-git'];
+
 export const tool = {
   system: true,
+  needs,
 } satisfies ToolShared;

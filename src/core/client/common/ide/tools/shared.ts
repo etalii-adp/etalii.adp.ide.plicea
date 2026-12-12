@@ -13,10 +13,9 @@ import { mergedText } from '../../../../storage';
 import { SETTINGS_FILE } from '../../../../storage/rules';
 import { act, inTurn, project } from '../storage';
 import { takesEdits } from '../edits';
-import { toolOffers } from '../toolbox';
-import type { ToolboxGroup } from '../toolbox.tsx';
+import { toolboxPart } from '../given-parts';
 import { idsOf, pickedOf, SELECT } from '../../tool/shared/select.tsx';
-import type { Choice, DeepReadonly, DocMode, Edits, Item, PropGroup, PropSheet } from '../types';
+import type { Choice, DeepReadonly, DocMode, Edits, Item, PropGroup, PropSheet, ToolboxGroup } from '../types';
 import { Unread, Waiting } from '../../tool/shared/shared.tsx';
 import {
   choice,
@@ -343,7 +342,7 @@ export function editor<T>(tool: {
     const add = tool.add;
     const view = views(area);
     const locked = !!lockedWhy(item) || !!unwritable(item);
-    toolOffers(
+    toolboxPart().offers(
       item,
       tool.onto ?? 'the diagram',
       tool.offers ?? [],

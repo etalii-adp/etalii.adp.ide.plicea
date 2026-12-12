@@ -2,12 +2,12 @@
    with a text or a control. */
 import { Fragment, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../icons.tsx';
-import { iconColour, KINDS } from './kinds';
-import { AS_CHECKED_OUT, modeOf, refsOf, showAll } from './model';
+import { ico } from '../../../../core/client/common/tool/kit';
+import { page } from './reach';
 import type {
   Item,
   PropAction,
+  PropActions,
   PropControl,
   PropField,
   PropGroup,
@@ -17,17 +17,7 @@ import type {
   PropStepper,
   PropSwatches,
   ViewMode,
-} from './types';
-
-/* what the controls of a sheet ask for; the name and the icon get their element, for what was typed and for where the
-   icon picker goes */
-export interface PropActions {
-  rename: (field: HTMLInputElement) => void;
-  icon: (button: HTMLElement) => void;
-  mode: (mode: ViewMode) => void;
-  all: (on: boolean) => void;
-  ref: (ref: string) => void;
-}
+} from '../../../../core/client/common/tool/kit';
 
 /* what a field says where the things it is of do not have the same */
 const DIFFERS = 'Differs';
@@ -253,7 +243,7 @@ const Control = ({
           disabled={control.lock}
           onClick={event => on.icon(event.currentTarget)}
         >
-          {ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item))}
+          {ico(item.icon || page()!.kinds.of[item.kind].icon, 'c-' + page()!.kinds.colour(item))}
           {item.icon ? 'Custom' : 'Default'}
         </button>
       </span>
@@ -265,7 +255,7 @@ const Control = ({
           class="in"
           id="p-mode"
           aria-label="View as"
-          value={modeOf(item)}
+          value={page()!.properties.modeOf(item)}
           onChange={event => on.mode(event.currentTarget.value as ViewMode)}
         >
           <option value="logical">Logical Structure</option>
@@ -280,8 +270,8 @@ const Control = ({
           type="checkbox"
           id="p-all"
           aria-label="Show all files"
-          checked={showAll(item)}
-          disabled={modeOf(item) !== 'files'}
+          checked={page()!.properties.showAll(item)}
+          disabled={page()!.properties.modeOf(item) !== 'files'}
           onChange={event => on.all(event.currentTarget.checked)}
         />
       </span>
@@ -295,7 +285,9 @@ const Control = ({
         value={item.link?.ref}
         onChange={event => on.ref(event.currentTarget.value)}
       >
-        {refsOf(item).map(ref => (ref ? <option>{ref}</option> : <option value="">{AS_CHECKED_OUT}</option>))}
+        {page()!
+          .properties.refsOf(item)
+          .map(ref => (ref ? <option>{ref}</option> : <option value="">{page()!.properties.asCheckedOut}</option>))}
       </select>
     </span>
   );
