@@ -79,6 +79,15 @@ export class OpenProjects {
 
   constructor(private readonly workspace: Workspace) {}
 
+  /* a project that is open or being opened, by its id, without a call: undefined where it is not */
+  known(projectId: string): Promise<Opened> | undefined {
+    return this.open.get(projectId);
+  }
+  /* the ids of the projects that are open or being opened */
+  ids(): string[] {
+    return [...this.open.keys()];
+  }
+
   /* The project a call names. It has to be one of the list of who makes the call: nobody opens a folder by an id they
      were not given. */
   async of(call: Call, projectId: string): Promise<Opened> {
@@ -95,6 +104,13 @@ export class OpenProjects {
     return opened;
   }
   private async start(projectId: string, folder: string): Promise<Opened> {
+    /* the versions of the tools the project runs, before anything of it is read with them */
+    const tools = this.workspace.tools;
+    if (!tools) return this.started(projectId, folder);
+    await tools.follow(projectId, folder);
+    return tools.within(projectId, () => this.started(projectId, folder));
+  }
+  private async started(projectId: string, folder: string): Promise<Opened> {
     const disk = await DiskProject.open(
       projectId,
       folder,

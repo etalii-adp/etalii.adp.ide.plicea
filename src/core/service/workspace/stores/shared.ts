@@ -1,5 +1,6 @@
 /* What the stores of the program share: the object that answers the calls, the accounts, the folders of the system, and
    who a call is made by. */
+import type { ProjectTools } from '../tool-loading';
 import type { Answerer } from '../agent/conversations';
 import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
@@ -93,6 +94,11 @@ export interface Workspace {
   /* tells the windows an account is signed in on that it is signed out, and takes the sign-in off their connections:
      set by who answers Identity, for who ends sign-ins from elsewhere (the administrator, spec 101) */
   signedOut?: (account: Account) => void;
+  /* the versions of tools each project runs, where the program loads versions from the places tools are found in
+     (tool-loading.ts) */
+  tools?: ProjectTools;
+  /* told when the versions of tools a project runs, or what went wrong in finding them, changed (serveLayers) */
+  toolsChanged?: (projectId: string) => void;
   /* told after files of one of its projects changed, whoever changed them (the administration portal, spec 101) */
   touched?: (projectId: string) => Promise<void>;
   /* what is connected to the workspace besides its files (etalii.adp spec 109, research R9): an environment things are

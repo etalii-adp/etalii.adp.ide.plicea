@@ -2,6 +2,7 @@
    project set, as the storage keeps them, told again when another window or person changed one. A person's own level
    is not here: it is kept with the identity's settings (local.ts, `values`). */
 import { Layer, Layers, LayersSnapshotSchema, type LayersSnapshot } from '../gen/adp/storage/v1/layers_pb';
+import type { ToolVersionThere } from '../../../tools/loaded';
 import type { Link, ProjectCall } from '../link';
 import type { Done } from '../views';
 
@@ -31,6 +32,13 @@ export class LayersStore {
     user: [],
     locked: SECRETS_LOCKED,
   };
+  /* the versions there are of the tools of the project, and which it runs, where the program loads versions of tools
+     (layers.proto, tool_versions); none where it loads none */
+  toolVersions: readonly (ToolVersionThere & {
+    readonly loaded: boolean;
+    readonly client: string;
+    readonly style: string;
+  })[] = [];
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
   /* reads it again */
@@ -93,6 +101,15 @@ export class LayersStore {
       locked: snapshot.workspaceLocked,
     };
     this.project = { values: { ...snapshot.project }, where: snapshot.projectWhere, locked: snapshot.projectLocked };
+    this.toolVersions = snapshot.toolVersions.map(({ tool, version, location, preview, loaded, client, style }) => ({
+      tool,
+      version,
+      location,
+      preview,
+      loaded,
+      client,
+      style,
+    }));
     for (const listener of this.listeners) listener();
   }
 }
