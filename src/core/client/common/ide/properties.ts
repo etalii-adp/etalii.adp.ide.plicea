@@ -1,7 +1,5 @@
-/* The Properties tool window: a property grid for the selected item or the selected part of a tool. */
-import { h } from 'preact';
-import { draw } from '../dom';
-import { body } from './docks';
+/* The sheet of an item that the Properties tool window (ide-properties) shows: what it is, how it is stored, where it
+   comes from, and what git and validation say of it; and what the controls of that sheet do. */
 import { iconPick, setMode } from './explorer';
 import { iconColour, KINDS } from './kinds';
 import {
@@ -18,14 +16,11 @@ import {
   tabOf,
   unwritable,
 } from './model';
-import { inspected } from './open';
 import { portal } from './portal';
-import { Properties } from './properties.tsx';
 import { problemsPart } from './given-parts';
-import { state } from './state';
 import { toolHost } from './tool-host';
 import { act, project, refused } from './storage';
-import type { Falsy, Item, PropGroup, PropRow, PropSheet } from './types';
+import type { Falsy, Item, PropActions, PropGroup, PropRow, PropSheet } from './types';
 import { capital } from '../../../storage/text';
 import type { Vcs } from '../../../storage';
 import { gitPart } from './given-parts';
@@ -44,7 +39,7 @@ const present = <T>(list: (T | Falsy)[]): T[] => list.filter(Boolean) as T[];
 
 /* the sheet of an item: what it is, what its tool says of its kind alone, how it is stored, where it comes from, and
    what git and validation say of it */
-function nodeProps(item: Item): PropSheet {
+export function sheetOf(item: Item): PropSheet {
   const tab = tabOf(item);
   if (tab)
     return {
@@ -157,52 +152,26 @@ function nodeProps(item: Item): PropSheet {
   };
 }
 
-/* The Properties are drawn again for something that arrived as for anything else: the sheet of one thing keeps its
-   elements while it is drawn again, so a field somebody types in keeps what they typed, and the place in it, until
-   they leave it (FR-020, dom.ts draw). */
-
-/* The sheet's elements are made new only for another thing: another selected item, or another part of a tool */
-const sheets = new WeakMap<PropSheet, number>();
-let sheetsMade = 0;
-const sheetKey = (item: Item, sheet: PropSheet | null): string => {
-  if (!sheet) return item.id;
-  let made = sheets.get(sheet);
-  if (made === undefined) sheets.set(sheet, (made = ++sheetsMade));
-  return `${item.id} ${made}`;
-};
-
-/* Draws the sheet of the selected item, or of the part of a tool that was picked: the Properties as a part
-   (etalii.adp spec 109, T046). It reads the selection, the sheet that was picked, the counter a tool raises when its
-   sheet changed (host.shell.redraw) and the stores a sheet is made of. */
-export function renderProps(): void {
-  void state.redrawn.sheet;
-  const item = state.selected;
-  draw(
-    body('properties'),
-    h(Properties, {
-      key: sheetKey(item, state.inspected),
-      sheet: inspected() || nodeProps(item),
-      item,
-      on: {
-        /* a name the storage does not take is put back, with the reason */
-        rename: field => {
-          project.solution.rename(item, field.value.trim()).catch((error: unknown) => {
-            refused(error);
-            field.value = item.name;
-          });
-        },
-        icon: button => {
-          const rect = button.getBoundingClientRect();
-          iconPick(item, rect.left - 120, rect.bottom + 3);
-        },
-        mode: mode => void setMode(item, mode),
-        all: on => {
-          project.levels.setShowAll(item, on).catch(refused);
-        },
-        ref: ref => {
-          void act(project.solution.setRef(item, ref));
-        },
-      },
-    }),
-  );
+/* What the Properties tool window (ide-properties) asks of an item's sheet: what its controls do */
+export function actionsOf(item: Item): PropActions {
+  return {
+    /* a name the storage does not take is put back, with the reason */
+    rename: field => {
+      project.solution.rename(item, field.value.trim()).catch((error: unknown) => {
+        refused(error);
+        field.value = item.name;
+      });
+    },
+    icon: button => {
+      const rect = button.getBoundingClientRect();
+      iconPick(item, rect.left - 120, rect.bottom + 3);
+    },
+    mode: mode => void setMode(item, mode),
+    all: on => {
+      project.levels.setShowAll(item, on).catch(refused);
+    },
+    ref: ref => {
+      void act(project.solution.setRef(item, ref));
+    },
+  };
 }

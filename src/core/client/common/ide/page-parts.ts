@@ -8,8 +8,23 @@ import { personal } from '../../../storage';
 import { commitsStay, visitsClone } from '../../../storage/connect';
 import { body, show } from './docks';
 import { iconColour, KINDS, WORD } from './kinds';
-import { asText, byId, crumbsOf, fileUnder, fromLink, linkedRepos, linkOf, shownOnly, storedAsFiles } from './model';
-import { openAsText, openDoc } from './open';
+import {
+  AS_CHECKED_OUT,
+  asText,
+  byId,
+  crumbsOf,
+  fileUnder,
+  fromLink,
+  linkedRepos,
+  linkOf,
+  modeOf,
+  refsOf,
+  showAll,
+  shownOnly,
+  storedAsFiles,
+} from './model';
+import { inspected, openAsText, openDoc } from './open';
+import { actionsOf, sheetOf } from './properties';
 import { portal } from './portal';
 import { own, state, update } from './state';
 import { act, onAction, project, refused, storage } from './storage';
@@ -41,6 +56,18 @@ const reach: PageReach = {
       const from = linkOf(item);
       return from?.link ? `Read-only, from ${fromLink(from)}` : shownOnly(item);
     },
+  },
+  properties: {
+    shown: () => {
+      void state.redrawn.sheet;
+      return { item: state.selected, picked: inspected() };
+    },
+    sheetOf,
+    on: actionsOf,
+    modeOf,
+    showAll,
+    refsOf,
+    asCheckedOut: AS_CHECKED_OUT,
   },
   open: openDoc,
   openAsText,

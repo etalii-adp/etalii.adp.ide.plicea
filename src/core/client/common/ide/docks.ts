@@ -28,7 +28,7 @@ const everyPanel = Object.keys(PANELS) as PanelId[];
 /* the tool windows the page has (portal.ts); those a tool draws, only where the page was given that tool (page-parts.ts) */
 const drawnByTools = (): ReadonlySet<string> =>
   new Set(pageParts().flatMap(one => (one.drawn ?? []).map(drawn => drawn.window)));
-const OF_TOOLS: ReadonlySet<PanelId> = new Set<PanelId>(['git', 'commit', 'problems']);
+const OF_TOOLS: ReadonlySet<PanelId> = new Set<PanelId>(['git', 'commit', 'problems', 'properties']);
 export const panelIds = (): PanelId[] =>
   everyPanel.filter(id => portal.panels.includes(id) && (!OF_TOOLS.has(id) || drawnByTools().has(id)));
 const docks = Object.keys(PLACES_OF) as DockId[];

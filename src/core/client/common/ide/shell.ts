@@ -10,7 +10,6 @@ import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
 import { PLACES_OF } from './places';
 import { portal } from './portal';
-import { renderProps } from './properties';
 import { bindState, settle, state, update } from './state';
 import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
@@ -103,7 +102,7 @@ export async function startShell(): Promise<boolean> {
   shown('status', ['Git', 'Status', 'Solution'], () => {
     renderStatus();
   });
-  /* the tool windows the tools draw: the Problems (ide-problems, T048) and git storage's Commit and Git tool windows
+  /* the tool windows the tools draw: the Properties (ide-properties, T046), the Problems (ide-problems, T048) and git storage's Commit and Git tool windows
      (T049, etalii.adp spec 113) */
   for (const one of pageParts()) for (const drawn of one.drawn ?? []) shown(drawn.window, drawn.stores, drawn.draw);
   /* the Agent tool window shows its conversations (T049) */
@@ -111,10 +110,6 @@ export async function startShell(): Promise<boolean> {
     shown('agent', ['Agent', 'Solution'], () => {
       renderAgent();
     });
-  /* the Properties show the sheet of what is selected, or of the part of a tool that was picked (T046) */
-  shown('properties', ['Solution', 'Git', 'Content', 'Levels', 'Admin'], () => {
-    renderProps();
-  });
   /* the document area shows the open item in its tool, and marks what is selected in it without drawing the open item
      again; it reads what the Properties show, so it is drawn after them (T045), and the layouts of the levels, so a
      card placed after an earlier drawing shows where it was placed. The administration portal's own store (its users,

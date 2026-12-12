@@ -45,6 +45,7 @@ import type {
   KindName,
   Point,
   PropGroup,
+  PropActions,
   PropSheet,
   ToolboxEntry,
   ToolboxGroup,
@@ -55,6 +56,7 @@ import type {
   ToolSetting,
   ToolName,
   View,
+  ViewMode,
   Ways,
 } from './types';
 import type {
@@ -396,7 +398,7 @@ export interface PartOwn {
   changed(): void;
 }
 /* the tool windows a part draws */
-export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox';
+export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties';
 /* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
    project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
    popups. Each is the page's own, read when it is used. */
@@ -426,6 +428,19 @@ export interface PageReach {
     /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one, or the storage shows
        its document and does not change it, and says why */
     lockedBy(item: Item): string;
+  };
+  /* what the Properties tool window shows (ide-properties): the selected item and the sheet of a tool's part that was
+     picked, read where the window is drawn, so that it is drawn again when either changes or a tool's sheet did; the
+     sheet of an item, and what its controls do; the way an item shows in the Explorer, its branches and tags, and the
+     words for the ref that is checked out */
+  readonly properties: {
+    shown(): { item: Item; picked: PropSheet | null };
+    sheetOf(item: Item): PropSheet;
+    on(item: Item): PropActions;
+    modeOf(item: Item): ViewMode;
+    showAll(item: Item): boolean;
+    refsOf(item: Item): readonly string[];
+    readonly asCheckedOut: string;
   };
   open(item: Item, mode?: DocMode): void;
   /* opens a file of the project, by its path from the project's root folder, as text */

@@ -5,7 +5,7 @@
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
    architecture review, recommendation 4). */
 import type { VNode } from 'preact';
-import type { Point, Problem, Severity } from '../../../storage';
+import type { Point, Problem, Severity, ViewMode } from '../../../storage';
 
 export type {
   CanvasView as View,
@@ -239,4 +239,14 @@ export interface Offer {
   readonly ways?: Ways;
   /* what a field that searches the entries says it searches, as "Search shapes": without it there is no field */
   readonly search?: string;
+}
+
+/* what the controls of a sheet ask for (PageProperties.on); the name and the icon get their element, for what was typed and for where the
+   icon picker goes */
+export interface PropActions {
+  rename: (field: HTMLInputElement) => void;
+  icon: (button: HTMLElement) => void;
+  mode: (mode: ViewMode) => void;
+  all: (on: boolean) => void;
+  ref: (ref: string) => void;
 }
