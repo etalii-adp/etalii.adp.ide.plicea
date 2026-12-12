@@ -200,13 +200,12 @@ test('a question the agent was still answering when its part stopped is answered
   for (const until = Date.now() + 5_000; Date.now() < until; await wait(10))
     if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) break;
   await first.shown.close();
-  /* the part that stopped says nothing more: what it kept still says the agent is answering once its answer would have
-     come, so the answer below is the one of the part that starts again */
+  /* the part that stopped says nothing more: what it kept is as it was left once its answer would have come, so the
+     answer below is the one of the part that starts again (on a busy computer its answer may have come before it
+     stopped, and is then what it left) */
+  const left = await keptFiles(kept);
   await wait(Math.max(0, asked + 2_500 - Date.now()));
-  assert.ok(
-    (await keptFiles(kept)).some(text => text.includes('"answering":true')),
-    'the part that stopped answered the question',
-  );
+  assert.deepEqual(await keptFiles(kept), left, 'the part that stopped kept an answer after it stopped');
   const again = workerOn(first.folder, 'examples', { answerMs: 0 });
   const other = pageOf(again);
   try {

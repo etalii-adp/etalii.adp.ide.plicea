@@ -72,8 +72,10 @@ test('a call crosses the wire and back, a refusal arrives as one, and a change i
   assert.equal(wire.state, 'ready');
   events.length = 0;
   let toldFirst = false;
+  /* what is tested here is what crosses, not how soon: the short time of the wire is for the tests of what is lost, and
+     a call on a busy runner took longer */
   const added = await wire
-    .call(Solution.method.add, { projectId, parentId: pipelines, kind: 'pipeline' }, { id: 'add-1' })
+    .call(Solution.method.add, { projectId, parentId: pipelines, kind: 'pipeline' }, { id: 'add-1', limitMs: 20_000 })
     .then(r => {
       toldFirst = events.length > 0;
       return r;
@@ -81,9 +83,12 @@ test('a call crosses the wire and back, a refusal arrives as one, and a change i
   assert.ok(toldFirst);
   assert.ok(events.some(e => e.cause === 'add-1'));
   const no = await wire
-    .call(Solution.method.rename, { projectId, itemId: added.itemId, name: 'Customer sync' })
+    .call(Solution.method.rename, { projectId, itemId: added.itemId, name: 'Customer sync' }, { limitMs: 20_000 })
     .catch((e: unknown) => e);
-  assert.ok(no instanceof Refused && no.message === '"Customer sync" already exists in Pipelines.');
+  assert.ok(
+    no instanceof Refused && no.message === '"Customer sync" already exists in Pipelines.',
+    `the rename was refused as a name that is taken, not ${String(no)}`,
+  );
   /* git asks the remote before it refuses, which takes longer than the short time of the other calls on a runner */
   const push = await wire.call(Git.method.push, { projectId }, { limitMs: 20_000 }).catch((e: unknown) => e);
   assert.ok(
