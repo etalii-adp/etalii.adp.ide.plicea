@@ -3,6 +3,7 @@
    file is wrong. So a file that is empty and changed a moment ago is read again once the change has settled, and is
    empty only when it still is then. A file that is being emptied is empty before it says that it changed, so one that
    is empty with the moment of change it had when it held something is read again as well. */
+// tag: timing
 // tag: real git
 import assert from 'node:assert/strict';
 import { readFile, stat, utimes, writeFile } from 'node:fs/promises';

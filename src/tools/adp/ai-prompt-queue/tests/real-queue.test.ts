@@ -3,6 +3,7 @@
    writes is the text of the file with the lines of the entries that changed, so git diff names those lines and no
    other. A file another program changes shows anew, and a `.prompts.md` that is dropped into a level shows as a
    queue. */
+// tag: timing
 import '../../../../../test/support/no-git';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
