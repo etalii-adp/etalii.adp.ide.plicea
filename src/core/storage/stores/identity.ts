@@ -130,7 +130,7 @@ export class IdentityStore {
     this.collaborateDefaults = i.collaborateDefaults ? collaborateOf(i.collaborateDefaults) : undefined;
     this.sharedView = i.sharedView;
     if (i.user) this.user = { id: i.user.id, name: i.user.name, email: i.user.email, initials: i.user.initials };
-    this.took(i.settings);
+    this.took(i.settings, true);
     /* a token the storage no longer takes is dropped, and a page that needs a sign-in shows the sign-in page */
     if (i.fixedWorkspace && !i.signedIn && session.get()) session.end();
   }
@@ -176,12 +176,14 @@ export class IdentityStore {
     if (answer.session) session.set(answer.session, keep);
     this.took(answer.settings);
   }
-  /* the settings the storage keeps take the place of the browser's copy, unless a change made here never reached it */
-  private took(settings: Settings | undefined): void {
+  /* The settings the storage keeps take the place of the browser's copy. On the page's first reading they do not where
+     a change made on a page before it never reached the storage: that one is sent again. A change the storage tells of
+     while this page waits for an answer is taken, or every send would answer a send. */
+  private took(settings: Settings | undefined, first = false): void {
     if (!settings) return;
     this.keepsSettings = true;
-    if (this.signedIn && personal.unsent()) return this.send(personal.get());
-    personal.sending(false);
+    if (first && this.signedIn && personal.unsent()) return this.send(personal.get());
+    if (first) personal.sending(false);
     personal.take(personalOf(settings));
   }
   /* asks the storage to keep the settings; until it has, the browser's copy is the one that counts */
