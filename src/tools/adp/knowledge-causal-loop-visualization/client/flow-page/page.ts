@@ -8,8 +8,8 @@
      with and inspect what is better for it, as its Inspection says;
    - `l`, each link as [from, to, sign, delayed, note, weight, flipped], flipped where it bends to its right;
    - `o`, each loop as [id, name, [member ids], x, y], where x and y are where the diagram places its mark, as the
-     page draws it: the loops that say which cycle they are and whose arrows close it, or, where none does, every
-     cycle the arrows make, named by their type and counted per type, and without a place of their own;
+     page draws it: only the loops the user configured, those that say which cycle they are and whose arrows close
+     it; a cycle of the arrows that no loop says it is, is not shown, and a diagram whose loops say none shows none;
    - `c`, the ids of the variables the chart follows, those in the most loops first;
    - `s`, each scenario of the diagram as [id, name, selected, [[variable, pressure, impact], ...], state]: the
      overwrites of the values the variables start with and of the factor their outgoing influence is multiplied with,
@@ -21,16 +21,7 @@
    sign (1, -1, or 0 where it is not there) and whether it comes late. A diagram without scenarios has no states. */
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/public';
-import {
-  cyclesOf,
-  cycleName,
-  effectiveOf,
-  everythingOf,
-  laidOut,
-  loopState,
-  typeOfCycle,
-  type Cycle,
-} from '../../../knowledge-causal-loop/client/public';
+import { effectiveOf, everythingOf, laidOut, loopState } from '../../../knowledge-causal-loop/client/public';
 import { TEMPLATE } from './template';
 
 /* where the page's title and heading are written, HTML-escaped, and where its data is */
@@ -100,9 +91,10 @@ export const htmlEscaped = (text: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 
-/* the loops the page shows: the loops of the diagram whose arrows close them, each with where the diagram places its
-   mark as the page draws it, or every cycle where none does, without a place of its own */
-type Loop = readonly [id: string, name: string, members: readonly number[], x?: number, y?: number, key?: string];
+/* the loops the page shows: only those the user configured, the loops of the diagram that say which cycle they are and
+   whose arrows close it, each with where the diagram places its mark as the page draws it; the cycles of the arrows
+   that no loop says it is are not shown */
+type Loop = readonly [id: string, name: string, members: readonly number[], x: number, y: number, key?: string];
 
 function loopsOf(doc: DeepReadonly<CausalLoopDocument>): Loop[] {
   /* a loop is called by its type and its count among the loops of that type, R1, B1, R2, as the page shows it */
@@ -113,16 +105,11 @@ function loopsOf(doc: DeepReadonly<CausalLoopDocument>): Loop[] {
     Math.round(loop.x * SPREAD),
     Math.round(loop.y * SPREAD),
   ];
-  const stated: Loop[] = doc.loops.flatMap((loop, at) => {
+  return doc.loops.flatMap((loop, at) => {
     const state = loopState(doc, at);
     if (!state.places || !state.links) return [];
     const [x, y] = placed(loop);
     return [[`${loop.type}${++counted[loop.type]}`, loop.name, state.places, x, y, loop.id] as Loop];
-  });
-  if (stated.length) return stated;
-  return cyclesOf(doc).map((cycle: Cycle): Loop => {
-    const type = typeOfCycle(doc, cycle);
-    return [`${type}${++counted[type]}`, cycleName(doc, cycle), cycle];
   });
 }
 
@@ -154,7 +141,7 @@ export function flowData(given: DeepReadonly<CausalLoopDocument>, layout: FlowLa
     .map(id);
   const loopTexts = loops.map(
     ([loop, name, members, x, y]) =>
-      `[${jsonText(loop)},${jsonText(name)},[${members.map(id).join(',')}]${x !== undefined && y !== undefined ? `,${numberText(x)},${numberText(y)}` : ''}]`,
+      `[${jsonText(loop)},${jsonText(name)},[${members.map(id).join(',')}],${numberText(x)},${numberText(y)}]`,
   );
   /* which variables, arrows and loops are there as a scenario, or None, has them, and how each arrow is */
   const keyOf = (from: string | undefined, to: string | undefined): string | undefined =>

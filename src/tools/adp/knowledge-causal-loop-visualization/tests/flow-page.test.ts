@@ -176,15 +176,17 @@ test('the visualization is the copied flow page with the diagram written in', ()
     o: [0, 1],
   });
 
-  /* a diagram whose loops say no cycle shows every cycle of its arrows, and those have no place of their own */
-  const found = JSON.parse(flowData(diagram(), layout)) as { o: [string, string, string[], number?, number?][] };
+  /* a diagram whose loops say no cycle shows no loop: the cycles of its arrows are not shown of themselves */
+  const none = JSON.parse(flowData(diagram(), layout)) as { o: unknown[] };
+  assert.deepEqual(none.o, []);
+
+  /* only the loops the user configured are shown: a cycle of the arrows that no loop says it is, is not */
+  const one = assigned();
+  one.loops[1].members = undefined;
+  const configured = JSON.parse(flowData(one, layoutOf(one))) as { o: [string, string, string[], number, number][] };
   assert.deepEqual(
-    found.o.map(loop => loop[0]),
-    ['B1', 'R1'],
-  );
-  assert.deepEqual(
-    found.o.map(loop => loop.length),
-    [3, 3],
+    configured.o.map(loop => [loop[0], loop[1]]),
+    [['R1', one.loops[0].name]],
   );
 
   const page = flowPage(doc, layout, 'Growth <and> limits');
