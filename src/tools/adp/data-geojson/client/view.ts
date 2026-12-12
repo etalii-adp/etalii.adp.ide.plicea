@@ -15,7 +15,8 @@ import {
 import type { MapTogether } from '../../_lib/geo/map';
 import { featureSheet } from '../../_lib/geo/feature';
 import { boxOf } from '../../_lib/geo/geo';
-import { addDrawn, DRAW_WAYS, erase } from '../../_lib/geo/draw';
+import { addDrawn, erase } from '../../_lib/geo/draw';
+import { DRAW_WAYS } from '../../_lib/geo/ways';
 import { BASE_SETTINGS } from '../../_lib/geo/bases';
 import { baseFor, basesMenu } from './bases';
 
