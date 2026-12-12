@@ -1,7 +1,8 @@
-/* The filter and the search of a prompt queue's Designer view (etalii.adp spec 111, FR-035 to FR-037). */
+/* What of a prompt queue its Designer view shows: the tab and the search (etalii.adp spec 111, FR-035 to FR-037; the
+   tabs All, Prepared, Processing and Processed took the place of the filter's conditions, Peter, 2026-12-12). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filterOf, keeps, NO_FILTER, saysOf, shownOf, type QueueFilter } from '../client/filter';
+import { countsOf, filterOf, filtering, keeps, NO_FILTER, shownOf, widthOf, type QueueFilter } from '../client/filter';
 import { readQueue } from '../client/queue';
 import { EXAMPLE } from './queue-example';
 
@@ -9,81 +10,50 @@ const queue = readQueue(EXAMPLE);
 const shown = (filter: Partial<QueueFilter>, kept?: ReadonlySet<string>): string[] =>
   shownOf(queue, { ...NO_FILTER, ...filter }, kept).map(entry => entry.type || '(none)');
 
-test('no filter shows every entry', () => {
+test('All shows every entry', () => {
   assert.deepEqual(shown({}), ['Fix', 'Docs', 'Feature', '(none)']);
+  assert.equal(filtering(NO_FILTER), false);
 });
 
-test('a type is compared ignoring case, with is, is not, contains, is empty and is not empty', () => {
-  assert.deepEqual(shown({ conditions: [{ on: 'type', operator: 'is', values: ['docs', 'FIX'] }] }), ['Fix', 'Docs']);
-  assert.deepEqual(shown({ conditions: [{ on: 'type', operator: 'is-not', values: ['Docs'] }] }), [
-    'Fix',
-    'Feature',
-    '(none)',
-  ]);
-  assert.deepEqual(shown({ conditions: [{ on: 'type', operator: 'contains', values: ['f'] }] }), ['Fix', 'Feature']);
-  assert.deepEqual(shown({ conditions: [{ on: 'type', operator: 'is-empty', values: [] }] }), ['(none)']);
-  assert.deepEqual(shown({ conditions: [{ on: 'type', operator: 'is-not-empty', values: [] }] }), [
-    'Fix',
-    'Docs',
-    'Feature',
-  ]);
+test('each other tab shows the entries of its state', () => {
+  assert.deepEqual(shown({ tab: 'prepared' }), ['Feature', '(none)']);
+  assert.deepEqual(shown({ tab: 'processing' }), ['Docs']);
+  assert.deepEqual(shown({ tab: 'processed' }), ['Fix']);
+  assert.equal(filtering({ tab: 'processed', search: '' }), true);
 });
 
-test('a status is one of the states, or none of them', () => {
-  assert.deepEqual(shown({ conditions: [{ on: 'status', operator: 'is', values: ['prepared'] }] }), [
-    'Feature',
-    '(none)',
-  ]);
-  assert.deepEqual(shown({ conditions: [{ on: 'status', operator: 'is-not', values: ['prepared', 'processed'] }] }), [
-    'Docs',
-  ]);
+test('each tab counts its entries', () => {
+  assert.deepEqual(countsOf(queue), { all: 4, prepared: 2, processing: 1, processed: 1 });
 });
 
-test('conditions hold all together, or any one is enough', () => {
-  const conditions = [
-    { on: 'status', operator: 'is', values: ['prepared'] },
-    { on: 'type', operator: 'is', values: ['Fix'] },
-  ] as const;
-  assert.deepEqual(shown({ conditions }), []);
-  assert.deepEqual(shown({ match: 'any', conditions }), ['Fix', 'Feature', '(none)']);
-});
-
-test('a condition given nothing to compare with keeps every entry', () => {
-  assert.deepEqual(shown({ conditions: [{ on: 'type', operator: 'is', values: [] }] }).length, 4);
-});
-
-test('the search finds the type and the prompt, ignoring case', () => {
+test('the search finds the type and the prompt, ignoring case, within the tab', () => {
   assert.deepEqual(shown({ search: 'readme' }), ['Docs']);
   assert.deepEqual(shown({ search: 'FEAT' }), ['Feature']);
+  assert.deepEqual(shown({ tab: 'prepared', search: 'readme' }), []);
+  assert.deepEqual(shown({ tab: 'prepared', search: 'without' }), ['(none)']);
 });
 
-test('an entry added while the filter is on stays in sight', () => {
+test('an entry added while a tab or a search leaves entries out stays in sight', () => {
   const kept = new Set([queue.entries[0].key]);
-  assert.deepEqual(shown({ conditions: [{ on: 'status', operator: 'is', values: ['prepared'] }] }, kept), [
-    'Fix',
-    'Feature',
-    '(none)',
-  ]);
-});
-
-test('a condition says itself as the knowledge designer says its own', () => {
-  assert.equal(
-    saysOf({ on: 'status', operator: 'is', values: ['prepared', 'processing'] }),
-    'Status is Prepared, Processing',
-  );
-  assert.equal(saysOf({ on: 'type', operator: 'is-empty', values: ['x'] }), 'Type is empty');
-  assert.equal(saysOf({ on: 'type', operator: 'contains', values: ['Fix'] }), 'Type contains Fix');
+  assert.deepEqual(shown({ tab: 'prepared' }, kept), ['Fix', 'Feature', '(none)']);
 });
 
 test('what the browser kept is read again, and what is not a filter is none', () => {
   assert.deepEqual(filterOf(null), NO_FILTER);
+  assert.deepEqual(filterOf({ tab: 'processing', search: 'x' }), { tab: 'processing', search: 'x' });
+  assert.deepEqual(filterOf({ tab: 'later', search: 3 }), NO_FILTER);
+  /* a filter kept before the tabs keeps its search and shows All */
   assert.deepEqual(
-    filterOf({
-      match: 'any',
-      search: 'x',
-      conditions: [{ on: 'status', operator: 'is', values: ['prepared', 3] }, { on: 'size', operator: 'is' }, 7],
-    }),
-    { match: 'any', search: 'x', conditions: [{ on: 'status', operator: 'is', values: ['prepared'] }] },
+    filterOf({ match: 'any', search: 'x', conditions: [{ on: 'status', operator: 'is', values: ['prepared'] }] }),
+    { tab: 'all', search: 'x' },
   );
   assert.equal(keeps(NO_FILTER, queue.entries[0]), true);
+});
+
+test('a width of the Type column kept in the browser is read again within its bounds', () => {
+  assert.equal(widthOf(null), null);
+  assert.equal(widthOf('wide'), null);
+  assert.equal(widthOf(240.4), 240);
+  assert.equal(widthOf(5), 60);
+  assert.equal(widthOf(5000), 600);
 });
