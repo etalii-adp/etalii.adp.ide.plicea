@@ -7603,15 +7603,18 @@ await test('mind map: keys add, rename, move, fold and delete a node, its contex
   for (const entry of ['Add Branch', 'Add Sibling', 'Rename', 'Collapse', 'Move Up', 'Move Down', 'Delete'])
     assert(menu.includes(entry), `the context menu has no ${entry}`);
   await page.keyboard.press('Escape');
-  /* dragged onto the last of its siblings, it goes there */
+  /* dragged past the middle of the last of its siblings, it goes there (onto the near part of a sibling, or onto
+     another node, it would go under that node) */
   const from = await page.locator('#doc [data-el="r.0.1"]').boundingBox();
   const last = (await under('r.0')).length - 1;
   const to = await page.locator(`#doc [data-el="r.0.${last}"]`).boundingBox();
   await page.mouse.move(from.x + 20, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(from.x + 20, from.y + from.height / 2 + 20, { steps: 4 });
-  await page.mouse.move(to.x + 20, to.y + to.height / 2 + 40, { steps: 12 });
+  await page.mouse.move(to.x + 20, to.y + to.height * 0.85, { steps: 12 });
   await page.mouse.up();
+  /* the map shows the node at its new place while it is dragged; the drop has landed once nothing is dragged */
+  await page.locator('#doc .km-mind:not(.km-moving)').waitFor();
   await page.waitForFunction(
     ([at, text]) => document.querySelector(`#doc [data-el="${at}"]`)?.textContent === text,
     [`r.0.${last}`, was[0]],
@@ -7655,6 +7658,8 @@ await test('mind map: a node goes under another node with everything under it, d
   await page.mouse.move(onto.x + onto.width / 2, onto.y + onto.height / 2, { steps: 12 });
   await page.locator('#doc .kx.km-onto [data-el="r.1"]').waitFor();
   await page.mouse.up();
+  /* the map shows the node at its new place while it is dragged; the drop has landed once nothing is dragged */
+  await page.locator('#doc .km-mind:not(.km-moving)').waitFor();
   await page.waitForFunction(
     ([at, said]) => document.querySelector(`#doc .kn[data-el="${at}"]`)?.textContent === said,
     [`r.1.${was}`, moved],
