@@ -169,8 +169,7 @@ export function hierarchyTools(
         parent: ITEM('the project, area or group it goes in'),
         kind: {
           type: 'string',
-          description:
-            'Its kind, by the name reading the canvas of the parent gives, such as "group", "doc", "causalloop" or "scribbles".',
+          description: 'Its kind, by the name read_canvas gives for what the parent can hold.',
         },
         name: { type: 'string', description: 'What it is called.' },
       },
