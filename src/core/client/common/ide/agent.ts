@@ -18,7 +18,7 @@ import { alive, crumbsOf, ownerOf, ROOT } from './model';
 import { openDoc, pickedPart } from './open';
 import { itemAt, own, state } from './state';
 import { act, project, refused } from './storage';
-import type { Item } from './types';
+import type { Item, PropSheet } from './types';
 
 /* what a new conversation offers to start with */
 const STARTERS = [
@@ -166,11 +166,15 @@ function conversationMenu(id: string, x: number, y: number): void {
   );
 }
 
+/* a picked part as the agent is told of it: what the Properties call it and its name */
+const partNamed = (part: PropSheet): string => (part.subtitle ? `${part.subtitle} "${part.title}"` : `"${part.title}"`);
+
 /* asks the agent, in the conversation that is open or in a new one */
 function say(text: string): void {
   const question = text.trim();
   if (!question || sending) return;
   const about = aboutSelected && selected() !== ROOT ? selected() : undefined;
+  const part = about && about === ownerOf(state.document) ? pickedPart() : null;
   const typed = field().value;
   sending = true;
   pending = question;
@@ -179,7 +183,7 @@ function say(text: string): void {
   state.showsConversations = false;
   mine.changed();
   project.agent
-    .ask(question, state.conversationId, about)
+    .ask(question, state.conversationId, about, part ? partNamed(part) : '')
     .then(
       id => {
         state.conversationId = id;

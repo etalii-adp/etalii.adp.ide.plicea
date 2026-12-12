@@ -100,14 +100,15 @@ export class AgentStore {
     return undefined;
   }
 
-  /* Says something to the agent, in a conversation or to start one, about an item when one is given. Gives the id of
+  /* Says something to the agent, in a conversation or to start one, about an item when one is given, and the part of it that was picked in its tool. Gives the id of
      the conversation; the answer follows as a change. */
-  async ask(text: string, conversationId = '', about?: Item): Promise<string> {
+  async ask(text: string, conversationId = '', about?: Item, part = ''): Promise<string> {
     return (
       await this.call(Agent.method.ask, {
         conversationId,
         text,
         aboutItemId: about?.id ?? '',
+        aboutPart: about ? part : '',
       })
     ).conversationId;
   }
