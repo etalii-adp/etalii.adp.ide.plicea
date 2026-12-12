@@ -12,6 +12,7 @@ import {
   MAX_TOKENS,
   requestOf,
   serverToolsOf,
+  defersTools,
   type ModelApi,
 } from '../../src/core/service/workspace/agent/model';
 import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
@@ -745,4 +746,58 @@ test('anthropic: what a server tool answered goes back with what the functions a
   ]);
   assert.ok(answer.steps.includes('Read https://example.org/a'), answer.steps.join(' | '));
   assert.ok(answer.steps.includes('web fetch failed: url not accessible'), answer.steps.join(' | '));
+});
+
+/* An experiment: with Anthropic Messages, the functions of the tools other than the one in focus are left for the model
+   to find with tool search, where it is switched on and the model takes it; every other API is shown them all. */
+test('other tools’ functions are deferred to tool search with Anthropic alone, where it is on and the model takes it', () => {
+  const tools = [
+    { name: 'list_items', description: 'Lists.', parameters: { type: 'object' as const, properties: {} } },
+    { name: 'causal_loop_add_variable', description: 'Adds.', parameters: { type: 'object' as const, properties: {} } },
+    {
+      name: 'mind_map_add_node',
+      description: 'Adds.',
+      parameters: { type: 'object' as const, properties: {} },
+      deferrable: true,
+    },
+  ];
+  const settings = { api: 'anthropic' as const, endpoint: base, model: 'claude-opus-5-5', key: KEY, deferTools: true };
+  const body = (one: Parameters<typeof requestOf>[0]) =>
+    requestOf(one, 's', conversation, true, tools).body as {
+      system: string;
+      tools: { name: string; type?: string; defer_loading?: boolean }[];
+    };
+  const deferred = body(settings);
+  assert.deepEqual(
+    deferred.tools.map(tool => [tool.type ?? tool.name, tool.defer_loading ?? false]),
+    [
+      ['tool_search_tool_bm25_20251119', false],
+      ['list_items', false],
+      ['causal_loop_add_variable', false],
+      ['mind_map_add_node', true],
+    ],
+  );
+  assert.match(deferred.system, /^s\n\n.*tool_search_tool_bm25/s);
+  assert.ok(defersTools(settings, tools));
+  /* switched off, with a model that takes no tool search, with nothing to defer, and with any other API: all shown */
+  for (const one of [
+    { ...settings, deferTools: false },
+    { ...settings, model: 'claude-opus-4-1-20250805' },
+    { ...settings, model: 'claude-3-5-haiku-latest' },
+  ]) {
+    const all = body(one);
+    assert.equal(all.system, 's');
+    assert.deepEqual(
+      all.tools.map(tool => [tool.name, tool.defer_loading ?? false]),
+      tools.map(tool => [tool.name, false]),
+    );
+  }
+  assert.equal(defersTools(settings, tools.slice(0, 2)), false);
+  assert.ok(defersTools({ ...settings, model: 'claude-sonnet-4-5' }, tools));
+  for (const api of ['openai', 'openai-compatible', 'gemini'] as const)
+    assert.doesNotMatch(
+      JSON.stringify(requestOf({ ...settings, api }, 's', conversation, true, tools).body),
+      /defer_loading|tool_search/,
+      api,
+    );
 });

@@ -32,6 +32,9 @@ export interface AgentTool {
   readonly effect?: AgentEffect;
   /* the name of the tool whose function it is, as its functions' names begin with it; none for Plicea's own */
   readonly family?: string;
+  /* a function of a tool other than the one of the document in focus, which a model may be left to find with tool
+     search rather than be shown (model.ts, defersTools); MCP lists every function as it is */
+  readonly deferrable?: boolean;
   /* runs it, and answers in words; a mistake is answered as words too, and marked so */
   readonly run: (args: Readonly<Record<string, unknown>>) => Promise<AgentToolAnswer>;
 }
@@ -237,6 +240,9 @@ export async function agentTools(
       };
     },
   };
+  /* the tool of the document in focus, whose functions are always shown; another's a model may have to look for */
+  const focused = aboutId ? opened.disk.node(aboutId) : undefined;
+  const focusedForm = focused && formOf(opened, focused);
   const own: AgentTool[] = forms.flatMap(form =>
     form.functions.map((one): AgentTool => ({
       name: `${form.name}_${one.name}`,
@@ -244,6 +250,7 @@ export async function agentTools(
       title: one.meta?.title,
       effect: one.meta?.effect,
       family: form.name,
+      deferrable: form !== focusedForm,
       parameters: {
         type: 'object',
         properties: { item: ITEM, ...one.parameters.properties },

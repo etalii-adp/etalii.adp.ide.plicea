@@ -20,7 +20,31 @@ export interface ModelSettings {
   key: string;
   /* the server tools that are switched on, used with Anthropic Messages alone */
   serverTools?: readonly ServerTool[];
+  /* whether the functions of the tools other than the one of the document in focus are left out of what the model is
+     shown, for it to find with Anthropic's tool search where it needs one: used with Anthropic Messages alone */
+  deferTools?: boolean;
 }
+
+/* a model of Claude that takes no tool search (Claude 3, Claude Opus or Sonnet 4 and 4.1); a name Plicea does not know
+   is taken as a newer one, which does */
+const NO_TOOL_SEARCH = /^claude-(?:3[-.]|(?:opus|sonnet)-4(?:-[01])?(?:-\d{8}|@|$))/;
+/** Whether a request leaves functions out of what the model is shown, for it to find with tool search: with Anthropic
+    Messages, where it is switched on, the model takes tool search, and a function may be deferred. Plicea's own
+    functions and those of the tool in focus are always shown, so that at least one is. */
+export function defersTools(settings: ModelSettings, offered: readonly ModelFunction[]): boolean {
+  return (
+    settings.api === 'anthropic' &&
+    !!settings.deferTools &&
+    !NO_TOOL_SEARCH.test(settings.model) &&
+    offered.some(one => one.deferrable) &&
+    offered.some(one => !one.deferrable)
+  );
+}
+/* the tool search Anthropic runs on its own servers: the model asks in words, and the functions it finds are shown to it */
+const TOOL_SEARCH = { type: 'tool_search_tool_bm25_20251119', name: 'tool_search_tool_bm25' } as const;
+/** What the model is told beside the system prompt where functions are deferred: that they are there to be found. */
+export const DEFERRED_SAID =
+  'The functions of the tools other than the one of the document in focus are not shown to you until you look for them: search for them with tool_search_tool_bm25 by what you want to do and the kind of document, such as "add a node to a mind map", before you say you cannot do something.';
 
 /* a model of Claude older than 4.6 (Claude 3, Claude Opus or Sonnet 4 to 4.5, Claude Haiku 4.5), which takes only the
    first versions of the web tools; a name Plicea does not know is taken as a newer one */
@@ -98,6 +122,7 @@ export function requestOf(
   switch (settings.api) {
     case 'anthropic': {
       const server = serverToolsOf(settings.model, settings.serverTools ?? []);
+      const defer = defersTools(settings, offered);
       return {
         url: addressOf(settings.endpoint, '/v1', '/messages'),
         headers: { ...json, 'x-api-key': settings.key, 'anthropic-version': '2023-06-01' },
@@ -105,14 +130,16 @@ export function requestOf(
           model: settings.model,
           max_tokens: MAX_TOKENS,
           ...(stream ? { stream: true } : {}),
-          system,
+          system: defer ? `${system}\n\n${DEFERRED_SAID}` : system,
           ...(offered.length || server.length
             ? {
                 tools: [
+                  ...(defer ? [TOOL_SEARCH] : []),
                   ...offered.map(one => ({
                     name: one.name,
                     description: one.description,
                     input_schema: one.parameters,
+                    ...(defer && one.deferrable ? { defer_loading: true } : {}),
                   })),
                   ...server,
                 ],
@@ -234,6 +261,8 @@ export interface ModelFunction {
   readonly name: string;
   readonly description: string;
   readonly parameters: AgentParameters;
+  /* a function the model may be left to find with tool search, rather than be shown, where the request defers */
+  readonly deferrable?: boolean;
 }
 /** A function a model called, with what it gave it. */
 export interface ModelCall {
@@ -497,6 +526,8 @@ class Gathered {
         const input = serverInput(one);
         if (name === 'web_search') steps.push(`Searched the web for “${cut(String(input.query ?? ''), 120)}”`);
         else if (name === 'web_fetch') steps.push(`Read ${cut(String(input.url ?? ''), 120)}`);
+        else if (name.startsWith('tool_search'))
+          steps.push(`Looked for functions: “${cut(String(input.query ?? input.pattern ?? ''), 120)}”`);
         else steps.push('Ran code in Anthropic’s sandbox');
         continue;
       }
