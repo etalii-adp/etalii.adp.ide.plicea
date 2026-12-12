@@ -77,8 +77,8 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
         const api = value(AGENT_API) as ModelApi;
         lacks([AGENT_API, AGENT_ENDPOINT, AGENT_MODEL, ...(api === 'openai-compatible' ? [] : [AGENT_KEY])]);
         const settings = { api, endpoint: value(AGENT_ENDPOINT), model: value(AGENT_MODEL), key: value(AGENT_KEY) };
-        return async (conversation, _asked, aboutId, partial) => {
-          const tools = await agentTools(workspace, project, call, aboutId);
+        return async (conversation, _asked, aboutId, partial, part) => {
+          const tools = await agentTools(workspace, project, call, aboutId, part);
           const system = systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context);
           return askModel(settings, system, conversation, partial, undefined, tools);
         };
@@ -86,8 +86,8 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
       lacks([AGENT_COMMAND]);
       const settings = { command: value(AGENT_COMMAND), arguments: value(AGENT_ARGUMENTS) };
       const folder = project.disk.folder;
-      return async (conversation, asked, aboutId, partial) => {
-        const tools = await agentTools(workspace, project, call, aboutId);
+      return async (conversation, asked, aboutId, partial, part) => {
+        const tools = await agentTools(workspace, project, call, aboutId, part);
         const context = `${systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context)}\n\nThe functions are those of the MCP server "plicea".`;
         return sessions().ask(conversation.about!.id, settings, folder, asked, partial, { ...tools, context });
       };
