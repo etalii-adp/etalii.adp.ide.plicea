@@ -9,7 +9,7 @@ import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { Layer, Layers, LayersSnapshotSchema } from '../../../storage/gen/adp/storage/v1/layers_pb';
 import { HOST_LOCKED, SECRETS_LOCKED } from '../../../storage/stores/layers';
-import { agentValueRefused, notSettableWhy, settableAt, type AgentLevel } from '../../../storage/rules';
+import { levelledValueRefused, notSettableWhy, settableAt, type AgentLevel } from '../../../storage/rules';
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
 import { ownValues } from './identity';
@@ -31,7 +31,7 @@ export const WORKSPACE_SETTINGS = 'workspace-settings.yaml';
 export const PROJECT_SETTINGS = 'adp-settings.yaml';
 
 /* A level as its file has it: each key with the JSON text of its value. A file that cannot be read sets nothing. */
-async function levelIn(file: string): Promise<Record<string, string>> {
+export async function levelIn(file: string): Promise<Record<string, string>> {
   const text = await readKept(file);
   if (!text) return {};
   let kept: unknown;
@@ -73,7 +73,7 @@ function checked(key: string, value: string, level: AgentLevel): void {
     throw new Refused('invalid', 'A setting is set as JSON text.');
   }
   if (!settableAt(key, level)) throw new Refused('read-only', notSettableWhy(key, level));
-  const refused = agentValueRefused(key, parsed);
+  const refused = levelledValueRefused(key, parsed);
   if (refused) throw new Refused('invalid', refused);
 }
 /* a secret as it is asked to be set at a level: a secret of the agent, at a level that may keep it */
@@ -174,7 +174,41 @@ export function serveLayers(workspace: Workspace): void {
       hostLocked: HOST_LOCKED,
       workspaceWhere: `${WORKSPACE_SETTINGS} in the data folder of the program`,
       projectWhere: `${PROJECT_SETTINGS} in the root folder of the project, committed with it`,
+      /* the versions there are of its tools, and which it runs (tool-loading.ts); none where the program loads none */
+      toolVersions: (workspace.tools?.versionsOf(project.disk.id) ?? []).map(one => ({ ...one })),
     };
+  };
+  /* Tells every connection of a project what holds now, each as its account reads it: after the versions of tools it
+     runs changed, or a level changed what they are. */
+  const tellAll = async (project: Opened, call: Call): Promise<void> => {
+    const accounts = new Set<string>();
+    server.connections(connection => {
+      if (connection.account) accounts.add(connection.account);
+    });
+    const told = new Map<string, Awaited<ReturnType<typeof snapshotOf>>>();
+    for (const id of accounts) {
+      const account = workspace.accounts.byId(id);
+      if (account) told.set(id, { ...(await snapshotOf(project, account)), revision: ++revision });
+    }
+    server.emit(
+      'Layers',
+      project.disk.id,
+      revision,
+      call,
+      LayersSnapshotSchema,
+      connection => told.get(connection.account) ?? null,
+    );
+  };
+  workspace.toolsChanged = projectId => {
+    const opened = workspace.opened.known(projectId);
+    if (opened)
+      void opened
+        .then(async project => {
+          await tellAll(project, { id: '', user: '' });
+          /* what went wrong in finding them is in the project's Problems */
+          await workspace.opened.tellStatus(project);
+        })
+        .catch(() => undefined);
   };
 
   server.on(
@@ -196,9 +230,19 @@ export function serveLayers(workspace: Workspace): void {
     if (request.value) level[request.key] = request.value;
     else delete level[request.key];
     await writeLevel(file, level);
-    const snapshot = await snapshotOf(project, accountOf(workspace, call));
-    snapshot.revision = ++revision;
-    server.emit('Layers', project.disk.id, revision, call, LayersSnapshotSchema, snapshot);
+    /* a level that changed what versions of tools the project runs, or where they are found, has them found again */
+    if (workspace.tools && /^tool(Versions|Locations)\./.test(request.key)) {
+      const tools = workspace.tools;
+      await tools.follow(project.disk.id, project.disk.folder);
+      /* the workspace's level holds for every project that does not say otherwise */
+      if (request.layer === Layer.WORKSPACE)
+        for (const id of workspace.opened.ids().filter(one => one !== project.disk.id))
+          void workspace.opened
+            .known(id)
+            ?.then(other => tools.follow(other.disk.id, other.disk.folder))
+            .catch(() => undefined);
+    }
+    await tellAll(project, call);
     return {};
   });
   /* A person's own secret, kept for their account; the host instance's are its administrator's. What the snapshot

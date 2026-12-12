@@ -212,6 +212,12 @@ const READ: { [N in GitRow]: (ran: Ran) => Answers[N] } = {
   remoteRename: nothing,
   remoteSetUrl: nothing,
   remoteRemove: nothing,
+  /* a line for each tag: its commit, a tab, and refs/tags/ and its name */
+  remoteTags: ran =>
+    lines(ran.out)
+      .map(one => one.split('\t')[1] ?? '')
+      .filter(name => name.startsWith('refs/tags/'))
+      .map(name => name.slice('refs/tags/'.length)),
   headBranch: ran => line(ran.out),
   headTag: ran => line(ran.out),
   lastCommit: ran => {

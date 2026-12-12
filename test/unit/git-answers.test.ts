@@ -110,6 +110,7 @@ const REFUSED: Asked[] = [
   ['rebase', 'side'],
   ['rebaseGoing', 'abort'],
   ['mergePreview', 'develop', 'side'],
+  ['remoteTags', 'https://github.com/etalii-adp/etalii.adp.ide.plicea'],
 ];
 /* Asked apart: git itself refuses `check-ignore` with the literal paths the program starts it with, and the two gits
    are not one version (both below); a side of a conflict is asked in a repository that is in the middle of a merge

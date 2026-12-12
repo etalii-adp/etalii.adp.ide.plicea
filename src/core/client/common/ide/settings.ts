@@ -15,7 +15,13 @@ import { $ } from '../dom';
 import { dialog, toast } from '../popups';
 import { keyOf } from '../keys';
 import { portal, type OwnSettings } from './portal';
-import { AGENT_CONNECTION, agentSettingOf, notSettableWhy, settableAt } from '../../../storage/rules';
+import {
+  AGENT_CONNECTION,
+  agentSettingOf,
+  levelledSettingOf,
+  notSettableWhy,
+  settableAt,
+} from '../../../storage/rules';
 import {
   LEVEL_NAMES,
   LEVELS,
@@ -161,7 +167,7 @@ const usedWith = (key: string, connection: string): boolean => {
 /* what a row of the agent's settings says: why the level that is chosen cannot set it, and that a file sets it at a
    level where it is not used */
 function agentRow(key: string, level: LevelName): Pick<SettingRow, 'locked' | 'note'> {
-  const agent = agentSettingOf(key);
+  const agent = levelledSettingOf(key);
   if (!agent) return {};
   const locked = notSettableWhy(key, level) || (agent.secret ? secretsLockedWhy() : '');
   const setting = settingOf(key)!;
@@ -247,7 +253,7 @@ const Body = ({
       level: one => setLevel(one as LevelName),
       change: (key, value) => {
         /* "Not set", or a field left empty, takes an agent's setting away at the level: none has an empty value */
-        if (value === '' && agentSettingOf(key)) value = undefined;
+        if (value === '' && levelledSettingOf(key)) value = undefined;
         staged.set(stagedKey(level, key), { level, key, value });
         redraw(count => count + 1);
       },

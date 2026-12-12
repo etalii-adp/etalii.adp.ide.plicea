@@ -1,5 +1,6 @@
 /* Starts the IDE page: says what this page is, and mounts the shell with it. */
 import '../common/tools-given';
+import { loadTools } from '../common/tools-loaded';
 import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
@@ -31,6 +32,7 @@ says({
   languages: LANGUAGES,
   reads: READS,
   parts: BASE_PARTS,
+  loadTools,
 });
 
 async function start(): Promise<void> {

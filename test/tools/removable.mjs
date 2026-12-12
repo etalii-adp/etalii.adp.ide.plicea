@@ -40,6 +40,10 @@ const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-setting
 const COPIED = [
   'src',
   'own-files.mjs',
+  /* what a test of the versions of tools makes packages with (test/unit/tool-versions.test.ts) */
+  'tool-package.mjs',
+  'tool-modules.mjs',
+  'tool-package.d.mts',
   'test/tools',
   'tsconfig.json',
   '.prettierrc.json',

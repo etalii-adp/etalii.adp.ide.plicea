@@ -151,6 +151,9 @@ const TABLE = {
   remoteRename: (from: string, to: string) => does('remote', 'rename', remote(from), remote(to)),
   remoteSetUrl: (name: string, to: string) => does('remote', 'set-url', remote(name), address(to)),
   remoteRemove: (name: string) => does('remote', 'remove', remote(name)),
+  /* the tags of a repository at an address, without cloning it: where the versions of the tools a repository holds are
+     found (the setting toolLocations.repositories) */
+  remoteTags: (at: string) => reads('ls-remote', '--tags', '--refs', '--', address(at)),
   headBranch: (): Row => ({ args: ['symbolic-ref', '--quiet', '--short', 'HEAD'], reads: true, answers: [1] }),
   headTag: (): Row => ({ args: ['describe', '--tags', '--exact-match', 'HEAD'], reads: true, answers: [128] }),
   lastCommit: (): Row => ({
