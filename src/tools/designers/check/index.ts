@@ -10,9 +10,9 @@ import { Check } from './check.tsx';
 export const check =
   ({ column }: { column: string }): Tool =>
   (area, item, host) => {
-    const doc = host.stores.doc<CheckDocument>(item);
+    const doc = host.hierarchy.doc<CheckDocument>(item);
     if (doc === undefined) {
-      host.documents.waiting(area, item);
+      host.shell.waiting(area, item);
       return;
     }
     draw(
@@ -21,7 +21,7 @@ export const check =
         key: item.id,
         doc,
         column,
-        run: () => void host.stores.run(item),
+        run: () => void host.hierarchy.run(item),
       }),
     );
   };

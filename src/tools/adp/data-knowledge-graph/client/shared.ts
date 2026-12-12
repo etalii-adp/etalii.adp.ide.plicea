@@ -135,7 +135,7 @@ export function nodeSheet(
 export function graphOf(host: ToolHost, item: Item): { holder: Item; graph: Graph } | null | undefined {
   const holder = item.parent;
   if (!holder || holder.kind !== kind.name) return null;
-  const graph = host.stores.doc<KnowledgeGraphDocument>(holder);
+  const graph = host.hierarchy.doc<KnowledgeGraphDocument>(holder);
   if (graph === undefined) return undefined;
   return { holder, graph: graph ?? { types: [], relations: [], nodes: [], edges: [] } };
 }
@@ -149,7 +149,7 @@ export function asked(
 ): { waits: VNode } | { graph: Graph | null; holder?: Item; found: Found | { error: string } | null } {
   const of = graphOf(host, item);
   if (of === undefined || !ready()) {
-    if (!ready()) void loaded().then(() => host.window.redraw());
+    if (!ready()) void loaded().then(() => host.shell.redraw());
     return { waits: h(Waiting, { key: item.id }) as VNode };
   }
   if (!of) return { graph: null, found: null };

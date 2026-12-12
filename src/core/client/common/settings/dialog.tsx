@@ -11,7 +11,7 @@ import { found } from './search';
 export interface SettingRow {
   key: string;
   label: string;
-  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines';
+  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
   options?: readonly (readonly [string, string])[];
   /* what a text field shows where it is left empty */
   placeholder?: string;
@@ -186,6 +186,18 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
             .join('\n'),
         )
       }
+    />
+  ) : row.kind === 'prose' ? (
+    <textarea
+      class="in st-lines st-prose"
+      id={'st-' + row.key}
+      value={String(row.value)}
+      rows={6}
+      placeholder={row.placeholder}
+      aria-label={row.label}
+      title={row.locked || undefined}
+      disabled={off || !!row.locked}
+      onChange={event => on.change(row.key, event.currentTarget.value.replace(/\r\n?/g, '\n').trim())}
     />
   ) : row.kind === 'toggle' ? (
     <input

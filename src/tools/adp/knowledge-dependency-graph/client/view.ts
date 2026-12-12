@@ -3,7 +3,7 @@ import type { DependencyDocument, DependencyState } from '../document';
 import { choice, removes, typed, type Choice, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<DependencyDocument>({
+  host.shell.editor<DependencyDocument>({
     View: Dependencies,
     empty: () => ({ nodes: [], edges: [] }),
     offers: [{ title: 'Nodes', entries: [{ id: 'node', label: 'Node', icon: 'depgraph', colour: 'teal' }] }],
@@ -79,7 +79,7 @@ export const view: Tool = toolBy(host =>
               ],
             ],
           ],
-          host.documents.leads(node.link, sheets, (doc, link) => void (doc.nodes[at].link = link)),
+          host.properties.leads(node.link, sheets, (doc, link) => void (doc.nodes[at].link = link)),
           removes(
             'node',
             () =>

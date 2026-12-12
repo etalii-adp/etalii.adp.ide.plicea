@@ -15,6 +15,8 @@ import {
   AGENT_ENDPOINT,
   AGENT_KEY,
   AGENT_MODEL,
+  AGENT_PROMPT,
+  AGENT_PROMPT_PLICEA,
 } from '../../../storage/rules';
 import type { AgentHeld } from '../stores/secrets';
 import { agentSettingsOf } from '../stores/layers';
@@ -37,9 +39,10 @@ const NEEDED: Record<string, string> = {
   [AGENT_COMMAND]: 'the command of the coding agent',
 };
 
-/* what the model is told of where it is: Plicea, the project and the person, and what its functions let it do */
-const systemOf = (project: string, person: string, tools: string): string =>
-  `You are the agent of Plicea, where a solution's knowledge is gathered into one hierarchy that people and agents work in. You are talking with ${person || 'a person'} about the project "${project}". Answer in Markdown.\n\n${tools}`;
+/* What the agent is told first: the prompt the settings set (Settings › Agent › System prompt), or Plicea's own, with
+   the person and the project filled in, and then what its functions let it do, which no prompt takes away. */
+export const systemOf = (prompt: string, project: string, person: string, tools: string): string =>
+  `${(prompt || AGENT_PROMPT_PLICEA).replace(/\{person\}/g, person || 'a person').replace(/\{project\}/g, project)}\n\n${tools}`;
 
 /** The agent a person set, before the agent the workspace was given (the showcase's example agent), where there is one. */
 export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer {
@@ -76,7 +79,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
         const settings = { api, endpoint: value(AGENT_ENDPOINT), model: value(AGENT_MODEL), key: value(AGENT_KEY) };
         return async (conversation, _asked, aboutId, partial) => {
           const tools = await agentTools(workspace, project, call, aboutId);
-          const system = systemOf(project.disk.root.found.name, account.name, tools.context);
+          const system = systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context);
           return askModel(settings, system, conversation, partial, undefined, tools);
         };
       }
@@ -85,7 +88,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
       const folder = project.disk.folder;
       return async (conversation, asked, aboutId, partial) => {
         const tools = await agentTools(workspace, project, call, aboutId);
-        const context = `${systemOf(project.disk.root.found.name, account.name, tools.context)}\n\nThe functions are those of the MCP server "plicea".`;
+        const context = `${systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context)}\n\nThe functions are those of the MCP server "plicea".`;
         return sessions().ask(conversation.about!.id, settings, folder, asked, partial, { ...tools, context });
       };
     },

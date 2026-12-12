@@ -5,9 +5,9 @@ import type { DashboardDocument } from '../document';
 import { draw, type Tool } from '../../../../core/client/common/tool/kit';
 
 export const view: Tool = (area, item, host) => {
-  const doc = host.stores.doc<DashboardDocument>(item);
+  const doc = host.hierarchy.doc<DashboardDocument>(item);
   if (doc === undefined) {
-    host.documents.waiting(area, item);
+    host.shell.waiting(area, item);
     return;
   }
   draw(area, h(Dashboard, { key: item.id, doc }));

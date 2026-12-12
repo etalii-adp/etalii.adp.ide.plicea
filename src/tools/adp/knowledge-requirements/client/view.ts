@@ -20,7 +20,7 @@ const STATES = ['Draft', 'Approved', 'Implemented', 'Verified'];
 const PRIORITIES = ['Must', 'Should', 'Could'];
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<RequirementsDocument>({
+  host.shell.editor<RequirementsDocument>({
     View: Requirements,
     empty: () => ({ requirements: [] }),
     onto: 'the designer',
@@ -105,7 +105,7 @@ export const view: Tool = toolBy(host =>
               ],
             ],
           ],
-          host.documents.leads(requirement.link, sheets, (doc, link) => {
+          host.properties.leads(requirement.link, sheets, (doc, link) => {
             const found = requirementAt(doc, path);
             if (found) found.link = link;
           }),

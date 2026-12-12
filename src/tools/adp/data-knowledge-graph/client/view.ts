@@ -12,7 +12,7 @@ import {
 import { nodeSheet } from './shared';
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<KnowledgeGraphDocument>({
+  host.shell.editor<KnowledgeGraphDocument>({
     View: Manage,
     empty: () => ({ types: [], relations: [], nodes: [], edges: [] }),
     onto: 'the knowledge graph',
@@ -128,7 +128,7 @@ export const view: Tool = toolBy(host =>
           subtitle: 'Node type',
           groups: [
             group,
-            host.documents.leads(type.link, sheets, (doc, link) => void (doc.types[at].link = link)),
+            host.properties.leads(type.link, sheets, (doc, link) => void (doc.types[at].link = link)),
             /* a type that nodes are of stays */
             !used &&
               removes(

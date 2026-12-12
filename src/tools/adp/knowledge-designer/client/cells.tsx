@@ -185,7 +185,7 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
   const many = property.type === 'multipleSelection';
   const on = [row.id];
   const options = property.options ?? [];
-  shown.host.ui.popup(
+  shown.host.shell.popup(
     () =>
       h(Picker, {
         lines: options.map(option => ({ id: option.id, label: option.name, colour: colourOf(property, option.id) })),
@@ -212,7 +212,7 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
           return kept && id ? { id, label: name, colour } : undefined;
         },
         done: () => {
-          shown.host.ui.closePopup();
+          shown.host.shell.closePopup();
           cell.focus();
         },
       }),
@@ -224,7 +224,7 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
 function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
-  shown.host.ui.popup(
+  shown.host.shell.popup(
     () =>
       h(Picker, {
         lines: shown.linkable.map(item => ({
@@ -240,7 +240,7 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
           shown.act(table => setLink(table, [row.id], property.id, chosen ? id : ''));
         },
         done: () => {
-          shown.host.ui.closePopup();
+          shown.host.shell.closePopup();
           cell.focus();
         },
       }),
@@ -257,7 +257,7 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
   const box = cell.getBoundingClientRect();
   const { doc } = shown.related(property);
   const many = property.limit !== 'one';
-  shown.host.ui.popup(
+  shown.host.shell.popup(
     () =>
       h(Picker, {
         lines: (doc?.rows ?? []).map(other => ({ id: other.id, label: doc ? titleOf(doc, other) : other.id })),
@@ -273,7 +273,7 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
           return id ? { id, label: name } : undefined;
         },
         done: () => {
-          shown.host.ui.closePopup();
+          shown.host.shell.closePopup();
           cell.focus();
         },
       }),

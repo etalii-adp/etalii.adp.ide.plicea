@@ -8,7 +8,7 @@ import { type Shown, toolBy, type Tool } from '../../../../core/client/common/to
 import { graph } from '../../data-knowledge-graph/client/public';
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<GraphViewDocument>({
+  host.shell.editor<GraphViewDocument>({
     View: (shown: Shown<GraphViewDocument>): VNode => {
       const read = graph.asked(host, shown.item, shown.doc?.query ?? '');
       return 'waits' in read ? read.waits : (h(GraphView, { ...shown, graph: read.graph, found: read.found }) as VNode);

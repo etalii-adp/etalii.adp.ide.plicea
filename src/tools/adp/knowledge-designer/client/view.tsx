@@ -1207,7 +1207,7 @@ export const Table = (shown: TableShown): VNode => {
     const entry = together?.offer();
     if (!entry) return;
     event.preventDefault();
-    shown.host.ui.menu([entry], event.clientX, event.clientY);
+    shown.host.shell.menu([entry], event.clientX, event.clientY);
   };
   return (
     <div class="tool km-table" onContextMenu={onContextMenu}>

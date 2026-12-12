@@ -12,6 +12,7 @@ import type { Node } from '../nodes';
 import { changeForAgent, documentForAgent } from '../stores/content';
 import type { Opened } from '../stores/opened';
 import type { Workspace } from '../stores/shared';
+import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
 
 /** A function as an agent is offered it. */
 export interface AgentTool {
@@ -41,9 +42,11 @@ export interface AgentTools {
 const ITEM = {
   type: 'string',
   description:
-    'The id of the document, as list_documents gives it. Every call that reads or changes a document needs it.',
+    'The id of the document, as list_items or list_documents gives it. Every call that reads or changes a document needs it.',
 } as const;
 const MOST_LISTED = 200;
+/* how much of a document no tool reads for the agent it is given as text */
+const MOST_TEXT = 40000;
 
 /* whether a value is of the kind a parameter takes */
 function fits(parameter: AgentParameter, value: unknown): boolean {
@@ -148,13 +151,29 @@ export async function agentTools(
   };
   const readDocument: AgentTool = {
     name: 'read_document',
-    description: 'Reads a document: what it holds, and what is wrong with it.',
+    description:
+      'Reads a document: what it holds, and what is wrong with it. A document whose tool gives you no functions is read as its text.',
     parameters: { type: 'object', properties: { item: ITEM }, required: ['item'] },
     run: async args => {
-      const { node, form } = await documentOf(String(args.item ?? ''));
+      const itemId = String(args.item ?? '');
+      const node = opened.disk.node(itemId) ?? (await opened.disk.levelsRead(), opened.disk.node(itemId));
+      if (!node) throw new Refused('gone', `No document has the id "${itemId}". list_items gives the ids.`);
+      if (opened.disk.isLevel(node) && !formOf(opened, node))
+        throw new Refused(
+          'invalid',
+          `"${node.found.name}" is a ${labelOf(opened, node)}: read_canvas reads it, and list_items lists what it holds.`,
+        );
+      const form = formOf(opened, node);
       const { text, editable } = await documentForAgent(opened, node.id);
+      const can = editable ? '' : ' that cannot be changed here';
+      /* a document no tool reads for the agent is given as its text */
+      const read = form
+        ? form.describe(form.read(text))
+        : text.length > MOST_TEXT
+          ? `${text.slice(0, MOST_TEXT)}\n\n… and ${text.length - MOST_TEXT} characters more.`
+          : text;
       return {
-        said: `"${node.found.name}", a ${labelOf(opened, node)}${editable ? '' : ' that cannot be changed here'}:\n\n${form.describe(form.read(text))}`,
+        said: `"${node.found.name}", a ${labelOf(opened, node)}${can}${form ? '' : ', as its text'}:\n\n${read}`,
         step: `Read ${node.found.name}`,
       };
     },
@@ -186,17 +205,21 @@ export async function agentTools(
       },
     })),
   );
-  const tools = [listDocuments, readDocument, ...own];
+  const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
+  const tools = [...hierarchy, listDocuments, readDocument, ...own];
 
   const about = aboutId ? opened.disk.node(aboutId) : undefined;
   const aboutForm = about && formOf(opened, about);
   const context = [
-    'You can read and change documents of the project with the functions you are given. Each change is one step the person can undo. Every function that reads or changes a document takes "item", the id of that document, as list_documents gives it: give it in every call. When you are asked to change a document, change it with the functions rather than describing what you would do, then say what you changed. A large change can take many calls: make them in turns of a few calls each, until it is done.',
+    'You can read and change documents of the project with the functions you are given. Each change is one step the person can undo. Every function that reads or changes a document takes "item", the id of that document, as list_items gives it: give it in every call. When you are asked to change a document, change it with the functions rather than describing what you would do, then say what you changed. A large change can take many calls: make them in turns of a few calls each, until it is done.',
+    HIERARCHY_ABOUT,
     ...forms.map(form => form.about),
     about
       ? aboutForm
         ? `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}: "this diagram" or "it" most likely means that one. Read it before you talk about it or change it.`
-        : `The person has "${about.found.name}" open, a ${labelOf(opened, about)}, which you cannot read yet.`
+        : opened.disk.isLevel(about)
+          ? `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}: "this canvas", "here" or "it" most likely means that one. read_canvas reads it.`
+          : `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}, which you can read as its text.`
       : '',
   ]
     .filter(Boolean)

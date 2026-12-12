@@ -17,3 +17,5 @@ export const kind = {
 
 /* where it stands in the catalogue of the administration portal */
 export const at = 50;
+/* the system tools of the IDE it reaches (src/tools/system.ts) */
+export const needs = ['ide-shell', 'ide-hierarchy'];

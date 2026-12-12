@@ -159,7 +159,7 @@ export interface PropSheet {
    the steps of a diagram have, or a drawing of its own, as a primitive of a drawing has; key is the key that chooses
    a way */
 /* A setting of a tool, which the Settings dialog shows at every level and the tool reads as what holds
-   (host.window.setting): what it is called among the tool's settings, its label, whether it is a choice, a toggle or a
+   (host.shell.setting): what it is called among the tool's settings, its label, whether it is a choice, a toggle or a
    text, what can be chosen, what it is where nothing sets it, and the page of the dialog it is on, which is Tools where
    it names none. */
 export interface ToolSetting {

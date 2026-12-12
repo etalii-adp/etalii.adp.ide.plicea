@@ -13,7 +13,7 @@ export function detailsOf(host: ToolHost, repository: Item): Details | undefined
       .then(
         read => {
           details.set(repository.id, read);
-          host.window.redraw({ sheet: true });
+          host.shell.redraw({ sheet: true });
         },
         () => asked.delete(repository.id),
       );
@@ -32,7 +32,7 @@ export function sizeOf(host: ToolHost, item: Item) {
   sizes ??= host
     .capability('administration')
     .loadSizes()
-    .then(() => host.window.redraw({ sheet: true }));
+    .then(() => host.shell.redraw({ sheet: true }));
   return host.capability('administration').sizes.get(item.id);
 }
 /* counts it, or stops the count; how far it is arrives by itself */
@@ -40,13 +40,13 @@ export const calculate = (host: ToolHost, item: Item): void => {
   host
     .capability('administration')
     .calculateSize(item.id)
-    .then(() => host.window.redraw({ sheet: true }), host.stores.refused);
+    .then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
 };
 export const stop = (host: ToolHost, item: Item): void => {
   host
     .capability('administration')
     .stopSize(item.id)
-    .then(() => host.window.redraw({ sheet: true }), host.stores.refused);
+    .then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
 };
 
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB'];

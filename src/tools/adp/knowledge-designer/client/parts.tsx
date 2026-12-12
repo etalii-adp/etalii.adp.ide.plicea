@@ -221,7 +221,7 @@ export function dragAmong(
 /* the menu of a button, under it */
 export const menuUnder = (host: ToolHost, button: HTMLElement, items: MenuEntry[]): void => {
   const box = button.getBoundingClientRect();
-  host.ui.menu(items, box.left, box.bottom + 3);
+  host.shell.menu(items, box.left, box.bottom + 3);
 };
 /* a field that is typed in as soon as it shows: it starts with a text, where one is given, all of it selected */
 export const typedIn =

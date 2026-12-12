@@ -124,8 +124,8 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
-  assert.deepEqual(core, ['stores', 'window', 'open', 'items', 'catalogue', 'documents', 'ui']);
-  assert.deepEqual(capabilities, ['toolbox', 'edits', 'clipboard', 'accounts', 'collaborate', 'administration']);
+  assert.deepEqual(core, ['shell', 'hierarchy', 'properties', 'problems', 'toolbox', 'collaboration']);
+  assert.deepEqual(capabilities, ['accounts', 'administration']);
   const tools = await toolSources();
   for (const file of tools) {
     const text = await readFile(file, 'utf8');
@@ -137,21 +137,6 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   assert.deepEqual(await capabilitiesByFolder(), {
     'src/tools/admin/admin-repository': ['administration'],
     'src/tools/admin/admin-user': ['accounts', 'administration'],
-    'src/tools/adp/ai-prompt-queue': ['collaborate', 'edits'],
-    'src/tools/adp/analysis-map': ['collaborate'],
-    'src/tools/adp/data-entity': ['toolbox'],
-    'src/tools/adp/data-geojson': ['collaborate'],
-    'src/tools/adp/data-ontology': ['toolbox'],
-    'src/tools/adp/data-schema': ['toolbox'],
-    'src/tools/adp/document-html': ['collaborate'],
-    'src/tools/adp/document-markdown': ['collaborate'],
-    'src/tools/adp/knowledge-causal-loop': ['collaborate'],
-    'src/tools/adp/knowledge-designer': ['collaborate'],
-    'src/tools/adp/knowledge-mind-map': ['collaborate'],
-    'src/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
-    'src/tools/adp/web-page': ['toolbox'],
-    'src/tools/designers/flow': ['toolbox'],
-    'src/tools/github/github-spec-kit': ['collaborate'],
   });
 });
 
@@ -165,33 +150,37 @@ test('the contract imports nothing of the page', async () => {
 /* The core of the contract serves every tool alike (etalii.adp spec 110, FR-026): a member that a single tool uses is
    one that means something to any tool and that one tool happens to use, and is listed here with why; a member that
    is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/designers/) counts as
-   every tool that is built from it. The capabilities are asked for by name, by the few tools that need them, and are
-   not counted. */
+   every tool that is built from it. The faces of the Toolbox and of the collaboration, the Edit menu and the clipboard
+   are what a few tools need, and are not counted, nor are the capabilities of the administration portal. */
 const USED_BY_ONE: Record<string, string> = {
-  'documents.unreadable': 'any tool that reads its document itself draws that it cannot read it',
-  'items.everyItem': 'every item of the project, which any tool that looks across the project reads',
-  'items.repositoryOf': 'the repository a link reads, for any tool that shows a link',
-  'items.report':
+  'shell.unreadable': 'any tool that reads its document itself draws that it cannot read it',
+  'hierarchy.everyItem': 'every item of the project, which any tool that looks across the project reads',
+  'hierarchy.repositoryOf': 'the repository a link reads, for any tool that shows a link',
+  'hierarchy.act': 'the one way any tool carries out a command',
+  'hierarchy.add': 'adds an item of a kind under another, as any tool that makes items does',
+  'hierarchy.file': 'the text of a file beside the elements of a level, which any tool of a folder reads',
+  'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
+  'hierarchy.held': 'what is held of a document here, for any tool that shows what is still on its way',
+  'hierarchy.state': 'what is known of the file of a document, for any tool that shows it',
+  'shell.closePopup': 'the popups of the page, which any tool opens',
+  'shell.popup': 'the popups of the page, which any tool opens',
+  'shell.document': 'the item the document area shows, which any tool reads',
+  'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
+  'shell.setView': 'keeps how a plane was left, for any tool with a plane',
+  'shell.viewOf': 'how a plane was left, for any tool with a plane',
+  'shell.setting': 'the Settings of the tool of a kind, which any tool with settings reads',
+  'shell.shownAs': 'the way an item shows, which any tool that shows in several ways reads',
+  'problems.report':
     'what a tool found wrong with the document it shows, which the Problems list for any tool that checks one',
-  'stores.act': 'the one way any tool carries out a command',
-  'stores.add': 'adds an item of a kind under another, as any tool that makes items does',
-  'stores.file': 'the text of a file beside the elements of a level, which any tool of a folder reads',
-  'stores.saveFile': 'saves such a file, as any tool of a folder does',
-  'stores.held': 'what is held of a document here, for any tool that shows what is still on its way',
-  'stores.state': 'what is known of the file of a document, for any tool that shows it',
-  'ui.closePopup': 'the popups of the page, which any tool opens',
-  'ui.dialog': 'the dialogs of the page, which any tool opens',
-  'ui.popup': 'the popups of the page, which any tool opens',
-  'window.document': 'the item the document area shows, which any tool reads',
-  'window.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
-  'window.setView': 'keeps how a plane was left, for any tool with a plane',
-  'window.viewOf': 'how a plane was left, for any tool with a plane',
-  'window.setting': 'the Settings of the tool of a kind, which any tool with settings reads',
-  'window.shownAs': 'the way an item shows, which any tool that shows in several ways reads',
 };
 test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
-  const core = new Set(groupsOf(contract, 'ToolHost').map(([group]) => group));
+  const core = new Set(
+    groupsOf(contract, 'ToolHost')
+      .map(([group]) => group)
+      .filter(group => group !== 'toolbox' && group !== 'collaboration'),
+  );
+  const FEW = new Set(['shell.edits', 'shell.clipboard']);
   const files = await toolSources();
   const texts = new Map(await Promise.all(files.map(async file => [file, await readFile(file, 'utf8')] as const)));
   const folderOf = (file: string): string => file.split('/').slice(0, 4).join('/');
@@ -210,7 +199,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
     const folder = folderOf(file);
     const by = folder.startsWith('src/tools/designers/') ? builtInto(folder) : new Set([folder]);
     for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g))
-      if (core.has(m[1]!))
+      if (core.has(m[1]!) && !FEW.has(`${m[1]}.${m[2]}`))
         for (const one of by)
           (users.get(`${m[1]}.${m[2]}`) ?? users.set(`${m[1]}.${m[2]}`, new Set()).get(`${m[1]}.${m[2]}`)!).add(one);
   }
@@ -230,4 +219,85 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
     [],
     'a member listed as used by one tool is used by more, or by none',
   );
+});
+
+/* Every tool reaches the IDE through its system tools (src/tools/system.ts, IDE_TOOLS): a member of ToolHost is a face
+   of one of them (IDE_FACES), and a tool names in its needs each that it reaches, and none that it does not. What it
+   reaches counts what the generic designers, the libraries of its set and the tools' shared client code it imports
+   reach, and the kit's Leads and ItemIcon (the hierarchy's icons) and later (which draws the shell again). */
+test('a tool names in its needs the IDE tools it reaches, and no other', async () => {
+  const { IDE_FACES, IDE_TOOLS } = await import('../../src/tools/system');
+  const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
+  assert.deepEqual(
+    groupsOf(contract, 'ToolHost')
+      .map(([group]) => group)
+      .filter(group => !(group in IDE_FACES)),
+    [],
+    'a member of ToolHost is a face of no IDE tool',
+  );
+  const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
+  const SHARED = /^src\/tools\/(designers\/|[\w-]+\/_lib\/|client\/)/;
+  const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
+  const resolve = async (from: string, named: string): Promise<string | undefined> => {
+    const path = join(from, '..', named);
+    for (const one of [path, path + '.ts', path + '.tsx', join(path, 'index.ts')])
+      if (
+        await readFile(one, 'utf8').then(
+          () => true,
+          () => false,
+        )
+      )
+        return one;
+    return undefined;
+  };
+  /* the IDE tools a tool's files reach, following them into what tools share */
+  const reached = async (files: readonly string[]): Promise<Set<string>> => {
+    const seen = new Set(files);
+    const queue = [...files];
+    const used = new Set<string>();
+    while (queue.length) {
+      const file = queue.pop()!;
+      const text = await readFile(file, 'utf8');
+      for (const m of text.matchAll(/\bhost\s*\.\s*(\w+)/g)) if (IDE_FACES[m[1]!]) used.add(IDE_FACES[m[1]!]!);
+      if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.hierarchy!);
+      if (new RegExp(String.raw`\blater\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.shell!);
+      for (const m of text.matchAll(IMPORT)) {
+        const to = await resolve(file, (m[1] ?? m[2])!);
+        if (to && SHARED.test(to) && !seen.has(to)) {
+          seen.add(to);
+          queue.push(to);
+        }
+      }
+    }
+    return used;
+  };
+  /* what a tool says it needs: its disk/kind.ts, or its tool.ts where it has no kind */
+  const needsOf = async (folder: string): Promise<string[]> => {
+    const said = await readFile(join(folder, 'disk/kind.ts'), 'utf8').catch(() =>
+      readFile(join(folder, 'tool.ts'), 'utf8'),
+    );
+    const list = /^export const needs = \[([^\]]*)\]/m.exec(said)?.[1] ?? '';
+    return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]!);
+  };
+  const byFolder = new Map<string, string[]>();
+  for (const file of await toolSources()) {
+    const [, , set, tool] = file.split('/');
+    if (
+      file.split('/').length < 5 ||
+      ['client', 'service', 'designers'].includes(set!) ||
+      /^(client|service|_|ide-)/.test(tool)
+    )
+      continue;
+    const folder = file.split('/').slice(0, 4).join('/');
+    (byFolder.get(folder) ?? byFolder.set(folder, []).get(folder)!).push(file);
+  }
+  assert.ok(byFolder.size > 40, String(byFolder.size));
+  const wrong: string[] = [];
+  for (const [folder, files] of byFolder) {
+    const uses = [...(await reached(files))].sort();
+    const named = (await needsOf(folder)).filter(one => IDE_TOOLS.includes(one)).sort();
+    if (uses.join() !== named.join())
+      wrong.push(`${folder} reaches ${uses.join(', ') || 'none'}, needs ${named.join(', ') || 'none'}`);
+  }
+  assert.deepEqual(wrong, [], 'a tool does not name in its needs the IDE tools it reaches');
 });

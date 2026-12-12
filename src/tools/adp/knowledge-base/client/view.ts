@@ -3,7 +3,7 @@ import type { KnowledgeDocument } from '../document';
 import { removes, typed, type PropRow, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<KnowledgeDocument>({
+  host.shell.editor<KnowledgeDocument>({
     View: Knowledge,
     empty: () => ({ properties: [{ name: 'Title', type: 'title' }], entries: [] }),
     onto: 'the designer',
@@ -37,7 +37,7 @@ export const view: Tool = toolBy(host =>
               ['In', sheets.item.name],
             ],
           ],
-          host.documents.leads(entry.link, sheets, (doc, link) => void (doc.entries[at].link = link)),
+          host.properties.leads(entry.link, sheets, (doc, link) => void (doc.entries[at].link = link)),
           removes('entry', () => void change(doc => void doc.entries.splice(at, 1), ''), locked),
         ],
       };
