@@ -57,22 +57,22 @@ const signOut = (): void => {
     .catch(ignored('client/common/ide/titlebar'))
     .finally(() => go('login'));
 };
-/* "Start Over" of the showcase on a clone (etalii.adp spec 105, FR-021): asks first, since what the visitor did is gone
+/* "Start Over" of the online version on a clone (etalii.adp spec 105, FR-021): asks first, since what the visitor did is gone
    after it, then opens the published version afresh */
 const startOver = (): void =>
   dialog(
     'Start Over',
-    'Everything you changed in the showcase, your commits and branches included, is removed from this browser, and the newest published version is taken again.',
+    'Everything you changed in the online version, your commits and branches included, is removed from this browser, and the newest published version is taken again.',
     'Start Over',
     () => {
       toast('Taking the published version again…');
       void storage.startOver().then(() => location.reload());
     },
   );
-/* the showcase's administration portal is signed in by the showcase itself, and has nothing to sign out of (spec 105,
+/* the online version's administration portal is signed in by the online version itself, and has nothing to sign out of (spec 105,
    FR-023); every other page of it signs out as the program's do (amendment 1, FR-036) */
 const signsOut = (): boolean => !(visitsClone() && portal.single);
-/* Sign Out, and Start Over in the showcase on a clone (FR-021) */
+/* Sign Out, and Start Over in the online version on a clone (FR-021) */
 const leaving = (): MenuEntry[] => [
   ...(storage.canStartOver ? [{ label: 'Start Over', action: startOver }] : []),
   ...(signsOut() ? [{ label: 'Sign Out', action: signOut }] : []),

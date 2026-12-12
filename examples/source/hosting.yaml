@@ -1,6 +1,6 @@
 # The hosting services a new project's repository can be set to go to, as the New Project wizard and Manage Remotes offer them (etalii.adp spec 106, research R2).
 # asks: what the set-up asks, in that order. address: the remote's address, and new: the service's page for a new repository, each with every {field} filled in; a field of a page that names none is shown to type there.
-# token: the service's page that makes a token, and username: the user name a token goes with, where the showcase pushes (research R5).
+# token: the service's page that makes a token, and username: the user name a token goes with, where the online version pushes (research R5).
 # Nothing here calls a service: no account, no programming interface.
 
 - id: github

@@ -1,5 +1,5 @@
 /* A guest that does not keep the rules (spec 102, US6, SC-006): node test/safety/collaborate-guest.mjs. A host in the
-   showcase shares one drawing through the tests' relay on the loopback. A page that speaks to the host straight
+   online version shares one drawing through the tests' relay on the loopback. A page that speaks to the host straight
    through the channel (collaborate-hostile.ts) sends what a guest page would never send: changes and Undo while it
    may only look, a join with a code that is no link's, changes that cannot be read, and messages of no kind the host
    knows. Each is refused, and the host's files and history are as they were. A guest that kept the rules and left

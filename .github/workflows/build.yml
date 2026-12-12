@@ -73,16 +73,16 @@ jobs:
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
           # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below)
           - part: pages 1
-            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs
+            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs
           - part: pages 2
-            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs
+            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs
           - part: pages 3
-            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs
-          # and, after them, the published showcase on a clone against a stand-in of GitHub behind the relay's code
-          # (etalii.adp spec 105): the published build, which carries no example, and the tests of the showcase on it,
+            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs
+          # and, after them, the published online version on a clone against a stand-in of GitHub behind the relay's code
+          # (etalii.adp spec 105): the published build, which carries no example, and the tests of the online version on it,
           # which run there only, since only the published build is what plicea.net serves
           - part: pages 4
-            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=4/4 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node build.mjs && node test/e2e/run.mjs "showcase clone:"
+            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=4/4 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node build.mjs && node test/e2e/run.mjs "online clone:"
     defaults:
       run:
         working-directory: plicea

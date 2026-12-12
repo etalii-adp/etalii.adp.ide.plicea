@@ -281,7 +281,7 @@ export type GitWatcher = (
   hint: (path: string | null) => void,
   failed: (error: unknown) => void,
 ) => () => void;
-/** A hosting service a remote may be at, as the showcase lists them. */
+/** A hosting service a remote may be at, as the online version lists them. */
 export interface GitHosting {
   id: string;
   name: string;
@@ -291,7 +291,7 @@ export interface GitHosting {
 }
 /** What git's adapters need of whoever runs them, handed through the port so that git reads nothing of the program:
     the files the program keeps of its own (the git settings, an account's changelists and shelf), the watching of a
-    folder, and the hosting services a remote of the showcase may be at. */
+    folder, and the hosting services a remote of the online version may be at. */
 export interface GitHost {
   read: (file: string) => Promise<string | null>;
   write: (file: string, text: string) => Promise<void>;

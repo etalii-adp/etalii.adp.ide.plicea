@@ -1,7 +1,7 @@
 /* The program's service in the test's own process (etalii.adp spec 109, T035, research R11): what a worker runs in a
    page, on the example archive written into a folder of this computer, with the browser's git and the example parts.
    A page of it is the examples' person without signing in, as a page of the examples is. Node's file system stands
-   in for the worker's, as in clone-showcase. */
+   in for the worker's, as in clone-online. */
 import { FIRST_WINDOW } from '../../src/core/service/example/gen/window';
 import { otherProjects } from '../../src/core/service/example/others';
 import * as fs from 'node:fs';
@@ -12,7 +12,7 @@ import http from 'isomorphic-git/http/node';
 // @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../own-files.mjs';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
-import { showcase, type CloneState, type Showcase } from '../../src/core/client/worker/showcase';
+import { online, type CloneState, type Online } from '../../src/core/client/worker/online';
 import { browserGit } from '../../src/core/git/browser';
 import type { RunnerFs } from '../../src/core/git/browser/file-system';
 import { useGit } from '../../src/core/git/port';
@@ -61,9 +61,9 @@ export interface WorkerOptions {
   answerMs?: number;
 }
 
-/** A worker's showcase on a folder of this computer: what the archive writes at the root of the worker's file system
+/** A worker's online version on a folder of this computer: what the archive writes at the root of the worker's file system
     is written under that folder. */
-export function workerOn(folder: string, start: 'examples' | 'nothing', options: WorkerOptions = {}): Showcase {
+export function workerOn(folder: string, start: 'examples' | 'nothing', options: WorkerOptions = {}): Online {
   const under = (path: string): string => (path.startsWith(folder) ? path : join(folder, path));
   const files = {
     ...fs,
@@ -88,7 +88,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
   useGit(checked(browser));
   if (start === 'examples') useExamples(examplesInFolder(join(folder, REPOSITORY, 'examples')));
   const words = { ...parts, answerMs: options.answerMs ?? 0 };
-  return showcase({
+  return online({
     fs: files,
     http,
     address: ADDRESS,
@@ -121,7 +121,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
 
 /** What a page has of a worker: its control port, what the worker told it of where it stands, and a connection each
     time one is asked for. */
-export function connects(of: Showcase): { control: MessagePort; states: CloneState[]; connect: () => PortSocket } {
+export function connects(of: Online): { control: MessagePort; states: CloneState[]; connect: () => PortSocket } {
   const { port1: control, port2 } = new MessageChannel();
   const states: CloneState[] = [];
   control.onmessage = event => states.push(event.data as CloneState);
@@ -139,7 +139,7 @@ export function connects(of: Showcase): { control: MessagePort; states: CloneSta
 }
 
 /** A page of a worker: it is signed in with what the worker tells its connection, as a page of the examples is. */
-export function pageOf(of: Showcase, faults?: Faults, options: Partial<WireOptions> = {}) {
+export function pageOf(of: Online, faults?: Faults, options: Partial<WireOptions> = {}) {
   const { control, states, connect } = connects(of);
   let socket: PortSocket | undefined;
   let signedOut = false;

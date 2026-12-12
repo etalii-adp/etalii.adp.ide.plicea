@@ -23,7 +23,7 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
     throw error;
   }
   /* a worker that starts on the examples writes them before it answers the first call that needs them: the page
-     waits for that too. The showcase on a clone says where its clone stands on a page of its own. */
+     waits for that too. The online version on a clone says where its clone stands on a page of its own. */
   const worker = backend as {
     clone?: { state: string };
     onClone?(listener: (state: { state: string }) => void): () => void;
@@ -38,7 +38,7 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   return new Storage(backend);
 }
 
-/** Whether this visit is the showcase on a clone (etalii.adp spec 105), whose accounts are kept in this browser
+/** Whether this visit is the online version on a clone (etalii.adp spec 105), whose accounts are kept in this browser
     (amendment 1). */
 export const visitsClone = (): boolean => chosen().split(':')[0] === 'clone';
 
@@ -71,7 +71,7 @@ function chosen(inPage?: BackendName): string {
   /* a page that has a storage in the page of its own, as the administration portal has its example, starts with that
      one wherever no program served it: the storage a visit asked for holds the example of the user portal */
   const visited = visit.get('backend');
-  /* the showcase on a clone has the administration portal in its worker too (etalii.adp spec 105, T028) */
+  /* the online version on a clone has the administration portal in its worker too (etalii.adp spec 105, T028) */
   return inPage && !own
     ? inPage === 'administration' && visited.split(':')[0] === 'clone'
       ? 'clone:admin'

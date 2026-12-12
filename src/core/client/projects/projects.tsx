@@ -141,7 +141,7 @@ export const WorkspaceName = ({ name }: { name: string }): VNode => (
   </>
 );
 /* what "Delete" of a workspace asks */
-/* In the showcase (etalii.adp spec 105, FR-044), losses are the projects of the workspace with what of each is lost for
+/* In the online version (etalii.adp spec 105, FR-044), losses are the projects of the workspace with what of each is lost for
    good, and the name is typed to confirm the delete. */
 export const WorkspaceGoes = ({
   workspace,

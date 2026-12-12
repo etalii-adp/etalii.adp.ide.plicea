@@ -20,20 +20,20 @@ import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
-import { adminShowcase } from './admin-showcase-walk.mjs';
+import { adminOnline } from './admin-online-walk.mjs';
 import {
   noRelay,
   quietPages,
-  showcaseAdmin,
-  showcaseBlocked,
-  showcaseNewer,
-  showcaseAccounts,
-  showcaseWorkspaces,
-  showcaseClone,
-  showcasePush,
-  showcaseWizard,
+  onlineAdmin,
+  onlineBlocked,
+  onlineNewer,
+  onlineAccounts,
+  onlineWorkspaces,
+  onlineClone,
+  onlinePush,
+  onlineWizard,
   standIn,
-} from './showcase-clone.mjs';
+} from './online-clone.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
@@ -43,7 +43,7 @@ const only = process.argv[2];
    FR-016); every other test goes to the other parts in turn. With one or two parts, every test goes in turn. */
 const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
 /* E2E_SKIP names, separated by |, the beginnings of the names of tests this run leaves out: the Build workflow leaves
-   the showcase on a clone to the published build, and on a pull request that changed nothing they cover the walks on
+   the online version on a clone to the published build, and on a pull request that changed nothing they cover the walks on
    the backends whose code is the same as on memory */
 const skipped = (process.env.E2E_SKIP ?? '').split('|').filter(Boolean);
 let numbered = 0;
@@ -138,7 +138,7 @@ const same = (a, b, name) => {
   );
 };
 
-/* File's Start Over drops what a visitor did in the showcase (spec 105, FR-021): a page of a hosted service has none */
+/* File's Start Over drops what a visitor did in the online version (spec 105, FR-021): a page of a hosted service has none */
 const withoutStartOver = trace =>
   trace.map(step =>
     step.popups
@@ -5369,7 +5369,7 @@ await test('editing: the views of a knowledge table are worked with on their tab
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Risks');
-  /* the gestures of a clone (test/e2e/tables.mjs, "views"), on the table the showcase holds */
+  /* the gestures of a clone (test/e2e/tables.mjs, "views"), on the table the online version holds */
   await viewsOfRisks(page, {
     leave: async () => {
       await openTool(page, 'Technologies');
@@ -5388,7 +5388,7 @@ await test('editing: the columns of a knowledge table are worked with on their h
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Risks');
-  /* the gestures of a clone (test/e2e/tables.mjs, "columns"), on the table the showcase holds */
+  /* the gestures of a clone (test/e2e/tables.mjs, "columns"), on the table the online version holds */
   await columnsOfRisks(page, {});
 });
 
@@ -5396,7 +5396,7 @@ await test('editing: the rows and cells of a knowledge table are worked with in 
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Technologies');
-  /* the gestures of a clone (test/e2e/tables.mjs, "rows and cells"), on the table the showcase holds */
+  /* the gestures of a clone (test/e2e/tables.mjs, "rows and cells"), on the table the online version holds */
   await rowsOfTechnologies(page, {});
 });
 
@@ -5450,7 +5450,7 @@ await test('editing: the relations between knowledge tables are worked with, as 
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Risks');
-  /* the gestures of a clone (test/e2e/tables.mjs, "relations"), on the tables the showcase holds */
+  /* the gestures of a clone (test/e2e/tables.mjs, "relations"), on the tables the online version holds */
   await relationsOfRisks(page, {});
 });
 
@@ -7192,7 +7192,7 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
   }
 });
 
-/* ---- Scribbles (spec 100): what a clone shows of a document (test/e2e/scribbles.mjs), in the showcase ---- */
+/* ---- Scribbles (spec 100): what a clone shows of a document (test/e2e/scribbles.mjs), in the online version ---- */
 
 /* a Scribbles document that is added to "Explore" of the knowledge example from the Toolbox, named and opened */
 const scribbled = async (page, name) => {
@@ -7229,7 +7229,7 @@ await test('scribbles: added: a Scribbles document that is added from the Toolbo
 
 await test('scribbles: surface: the wheel, the controls, a drag with the middle button and two fingers zoom and move the surface of a document, and where it was left is kept for the document, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
-  /* the gestures of a clone (test/e2e/scribbles.mjs, "surface"), on a document that holds nothing yet: the showcase
+  /* the gestures of a clone (test/e2e/scribbles.mjs, "surface"), on a document that holds nothing yet: the online version
      has no document with strokes until a pen draws one */
   await scribbled(page, 'Load curve');
   await surface(page, {
@@ -7447,21 +7447,21 @@ await test('scribbles: text: a label is typed where the surface is clicked and a
   await writes(page);
 });
 
-/* an example drawing, open in the showcase: of the Atlas example the showcase opens with, or of the knowledge example */
+/* an example drawing, open in the online version: of the Atlas example the online version opens with, or of the knowledge example */
 const exampleDrawing = async (page, [example, level, , name]) => {
   if (example === 'atlas-platform') {
     await page.goto(site.url + 'ide/index.html?backend=browser');
     await ready(page);
     assert(
       (await page.locator('#tree .row .nm').first().innerText()) === 'Atlas Platform',
-      'the showcase does not open with the Atlas example',
+      'the online version does not open with the Atlas example',
     );
     await expand(page, level);
   } else await charging(page, '?backend=browser');
   await openTool(page, name);
 };
-await test('scribbles: examples: the three drawings of the examples open in the showcase without an error, each under its level in the Explorer, and each draws as many objects as its file holds, of every type the file has', async (context, errors) => {
-  /* each in a browser of its own after the first, as a person who opens the showcase comes to it */
+await test('scribbles: examples: the three drawings of the examples open in the online version without an error, each under its level in the Explorer, and each draws as many objects as its file holds, of every type the file has', async (context, errors) => {
+  /* each in a browser of its own after the first, as a person who opens the online version comes to it */
   for (const [i, drawing] of EXAMPLE_DRAWINGS.entries()) {
     const own = i ? await newContext() : context;
     const page = await newPage(own, errors);
@@ -7474,7 +7474,7 @@ await test('scribbles: examples: the three drawings of the examples open in the 
 });
 
 await test('scribbles: themes: every object of an example drawing is drawn in the colours of the palette its file names, as the light and the dark theme have them, and none of them is the colour of the surface; a stroke made in the dark theme is read in the light one and the other way round, and its file names its colour', async (context, errors) => {
-  /* each in a browser of its own after the first, as a person who opens the showcase comes to it */
+  /* each in a browser of its own after the first, as a person who opens the online version comes to it */
   for (const [i, drawing] of EXAMPLE_DRAWINGS.entries()) {
     const own = i ? await newContext() : context;
     const page = await newPage(own, errors);
@@ -7814,40 +7814,40 @@ await test('mind map: a right click on the background, beside the mind map as we
 });
 
 await test('admin: the administration portal opens on the example data folder with no set-up and no sign-in, and its two views, a lock-out, a new user, a size and a commit work on the storage in the page', async (context, errors) => {
-  await adminShowcase(await newPage(context, errors), site.url);
+  await adminOnline(await newPage(context, errors), site.url);
 });
 
-/* the showcase on a clone (etalii.adp spec 105), against a stand-in of GitHub behind the relay's code; made once, for
+/* the online version on a clone (etalii.adp spec 105), against a stand-in of GitHub behind the relay's code; made once, for
    the tests of this part that need it */
 let stand = null;
 const standing = async () => (stand ??= await standIn());
-await test('showcase clone: Atlas opens from a real clone, a commit and a rename are kept and seen by a second tab, Push sends nothing, a second visit asks nothing, and the other projects are listed', async (context, errors) => {
-  await showcaseClone(context, site.url, one => newPage(one, errors), await standing());
+await test('online clone: Atlas opens from a real clone, a commit and a rename are kept and seen by a second tab, Push sends nothing, a second visit asks nothing, and the other projects are listed', async (context, errors) => {
+  await onlineClone(context, site.url, one => newPage(one, errors), await standing());
 });
-await test('showcase clone: a new account has Examples and Default, and adds, renames and deletes a workspace of its own, a delete naming what is lost for good', async (context, errors) => {
-  await showcaseWorkspaces(context, site.url, one => newPage(one, errors), await standing());
+await test('online clone: a new account has Examples and Default, and adds, renames and deletes a workspace of its own, a delete naming what is lost for good', async (context, errors) => {
+  await onlineWorkspaces(context, site.url, one => newPage(one, errors), await standing());
 });
-await test('showcase clone: two accounts of one browser sign up, out and in, each sees Atlas, and a project of one is in its list only', async (context, errors) => {
-  await showcaseAccounts(context, site.url, one => newPage(one, errors), await standing());
+await test('online clone: two accounts of one browser sign up, out and in, each sees Atlas, and a project of one is in its list only', async (context, errors) => {
+  await onlineAccounts(context, site.url, one => newPage(one, errors), await standing());
 });
-await test('showcase clone: the splash, offline and sign-in pages ask nothing of the repository, and an account is made without a start code', async (context, errors) => {
+await test('online clone: the splash, offline and sign-in pages ask nothing of the repository, and an account is made without a start code', async (context, errors) => {
   await quietPages(context, site.url, one => newPage(one, errors), await standing());
 });
-await test('showcase clone: the New Project wizard offers the examples of the clone, and a copy of one opens', async (context, errors) => {
-  await showcaseWizard(context, site.url, one => newPage(one, errors), await standing());
+await test('online clone: the New Project wizard offers the examples of the clone, and a copy of one opens', async (context, errors) => {
+  await onlineWizard(context, site.url, one => newPage(one, errors), await standing());
 });
-await test("showcase clone: a new project gets a remote on the visitor's hosting service and pushes there with their token, which is kept only where asked", async (context, errors) => {
-  await showcasePush(context, site.url, one => newPage(one, errors), await standing());
+await test("online clone: a new project gets a remote on the visitor's hosting service and pushes there with their token, which is kept only where asked", async (context, errors) => {
+  await onlinePush(context, site.url, one => newPage(one, errors), await standing());
 });
-await test('showcase clone: the administration portal opens on the example data folder of the clone, signed in, and a lock-out is a change to commit', async (context, errors) => {
-  await showcaseAdmin(context, site.url, one => newPage(one, errors), await standing());
+await test('online clone: the administration portal opens on the example data folder of the clone, signed in, and a lock-out is a change to commit', async (context, errors) => {
+  await onlineAdmin(context, site.url, one => newPage(one, errors), await standing());
 });
-await test('showcase clone: a page of a newer version is answered at once, and a page of the older one loads again', async (context, errors) => {
-  await showcaseNewer(context, site.url, one => newPage(one, []), await standing());
+await test('online clone: a page of a newer version is answered at once, and a page of the older one loads again', async (context, errors) => {
+  await onlineNewer(context, site.url, one => newPage(one, []), await standing());
 });
-await test('showcase clone: GitHub out of reach with nothing kept is said, with Try Again', async (context, errors) => {
+await test('online clone: GitHub out of reach with nothing kept is said, with Try Again', async (context, errors) => {
   /* the page that cannot reach the repository says so in the console too */
-  await showcaseBlocked(context, site.url, one => newPage(one, []), await standing());
+  await onlineBlocked(context, site.url, one => newPage(one, []), await standing());
   errors.length = 0;
 });
 /* the whole walk on the clone (etalii.adp spec 105, T030): every step works but those the clone refuses, each with its

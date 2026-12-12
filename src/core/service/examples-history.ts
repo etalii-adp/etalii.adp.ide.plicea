@@ -33,7 +33,7 @@ export interface History {
   changed: Change[];
 }
 
-/** The folder of the repository the examples are in, as the showcase's clone of Plicea has it, and of its remotes. */
+/** The folder of the repository the examples are in, as the online version's clone of Plicea has it, and of its remotes. */
 export const REPOSITORY = '/plicea';
 export const REMOTES = '/remotes';
 /** Where the examples are in that repository. */

@@ -1,6 +1,6 @@
 /* The views of a knowledge table as a person works with them (spec 098, user story 2), made on the table "Risks" of
    the Smart Charging Strategy example, which is open in the page: the tabs of the views, the bar with its search, its
-   settings and its items, the four editors under the bar, and the headings of the groups. The showcase and a clone
+   settings and its items, the four editors under the bar, and the headings of the groups. The online version and a clone
    make the same gestures, so they are written once. Where the table is a file, read gives what the file holds, and
    each gesture is compared with what the definition of the designer says it leaves (definitions/designers/
    knowledge.md, "Views" and "Gestures and operations"). */

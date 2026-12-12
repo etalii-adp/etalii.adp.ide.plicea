@@ -1,4 +1,4 @@
-/* The showcase's program in its worker (etalii.adp spec 105, T019, research R2): the clone is made at the published
+/* The online version's program in its worker (etalii.adp spec 105, T019, research R2): the clone is made at the published
    version through the relay, the program's own service runs on it with git in the browser, and a page reaches it over
    ports. People make accounts and sign in over them, kept in the browser (amendment 1). Atlas opens, its log is the
    repository's real history, a commit is kept in the clone, a second page hears it, and GitHub out of reach is said
@@ -14,7 +14,7 @@ import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
 import { AUTHOR_EMAIL, AUTHOR_NAME, BRANCH } from '../../src/core/client/worker/published';
 import { browserGit } from '../../src/core/git/browser';
-import { showcase, type CloneState, type Showcase } from '../../src/core/client/worker/showcase';
+import { online, type CloneState, type Online } from '../../src/core/client/worker/online';
 import { portSocket, type PortSocket } from '../../src/core/service/backends/worker/port-socket';
 import { Wire } from '../../src/core/service/backends/common/wire/client';
 import { Admin, AdminState } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
@@ -36,10 +36,10 @@ let source: string;
 let into: string;
 let served: Relayed;
 let published: string;
-let shown: Showcase;
+let shown: Online;
 
-/* a page of the showcase: its control port, and a wire that asks the worker for a connection over it */
-function pageOf(of: Showcase, portal: 'user' | 'admin' = 'user') {
+/* a page of the online version: its control port, and a wire that asks the worker for a connection over it */
+function pageOf(of: Online, portal: 'user' | 'admin' = 'user') {
   const { port1: control, port2 } = new MessageChannel();
   const states: CloneState[] = [];
   control.onmessage = event => states.push(event.data as CloneState);
@@ -79,8 +79,8 @@ function pageOf(of: Showcase, portal: 'user' | 'admin' = 'user') {
 }
 
 before(async () => {
-  source = await mkdtemp(join(tmpdir(), 'clone-showcase-source-'));
-  into = await mkdtemp(join(tmpdir(), 'clone-showcase-'));
+  source = await mkdtemp(join(tmpdir(), 'clone-online-source-'));
+  into = await mkdtemp(join(tmpdir(), 'clone-online-'));
   await cp('examples', join(source, 'examples'), { recursive: true });
   const run = gitIn(source);
   run('init', '--quiet', '--initial-branch=develop');
@@ -91,7 +91,7 @@ before(async () => {
   const headers = { Origin: ORIGIN };
   const browser = browserGit({ fs, http, address: ADDRESS, through: served.url, headers });
   useGit(checked(browser));
-  shown = showcase({
+  shown = online({
     fs,
     http,
     address: ADDRESS,
@@ -124,7 +124,7 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   await one.wire.call(Projects.method.open, { projectId: atlas.id });
   const solution = await hierarchy(one.wire, atlas.id);
   assert.ok(solution.items.length > 10);
-  /* the first window is the one the showcase in the page opens with: its tabs and the levels that are open */
+  /* the first window is the one the online version in the page opens with: its tabs and the levels that are open */
   const window = await one.wire.call(Workbench.method.read, { projectId: atlas.id });
   const named = new Map(solution.items.map(item => [item.id, item.name]));
   assert.deepEqual(
@@ -159,7 +159,7 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   });
   const after = await two.wire.call(Git.method.log, { projectId: atlas.id });
   assert.equal(after.commits[0].message, 'Rename the pipelines');
-  assert.equal(after.commits[0].author, 'Visitor of the showcase');
+  assert.equal(after.commits[0].author, 'Visitor of the online version');
   const head = await git.resolveRef({ fs, dir: join(into, 'plicea'), ref: BRANCH });
   assert.ok(head.startsWith(after.commits[0].hash));
   /* with an author on the Settings dialog's page "Git", the next commit is by that author (FR-012) */
@@ -258,11 +258,11 @@ test('two accounts of one browser each sign in and out, see Atlas, and have proj
 });
 
 test('the first account made where the former visitor worked takes the visitorâ€™s projects over (FR-038)', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'clone-showcase-visitor-'));
-  const of = showcase({ ...settingsOf(shown), settings: join(folder, 'settings'), commit: published });
-  /* the visitor as the showcase made it before amendment 1: its account, a project of its own, and visitor.json */
+  const folder = await mkdtemp(join(tmpdir(), 'clone-online-visitor-'));
+  const of = online({ ...settingsOf(shown), settings: join(folder, 'settings'), commit: published });
+  /* the visitor as the online version made it before amendment 1: its account, a project of its own, and visitor.json */
   const before = pageOf(of);
-  const { session } = await before.create('Visitor of the showcase', 'visitor@showcase.plicea.net');
+  const { session } = await before.create('Visitor of the online version', 'visitor@showcase.plicea.net');
   await before.wire.call(Projects.method.create, {
     name: 'Visitor Notes',
     sizeId: 'web',
@@ -384,9 +384,38 @@ test('the worker reads the author of commits by the keys of the Settings dialog'
   assert.ok(page.includes(`export const AUTHOR_EMAIL = '${AUTHOR_EMAIL}';`));
 });
 
+test('a later visit opens the project that was open last, not the one the worker starts on', async () => {
+  const first = online({ ...settingsOf(shown), commit: published });
+  const page = pageOf(first);
+  await page.create('Eve', 'eve@example.org');
+  const listed = await page.wire.call(Projects.method.read, {});
+  assert.match(listed.projects.find(project => project.id === listed.lastOpenedId)?.name ?? '', /Atlas/);
+  const other = (
+    await page.wire.call(Projects.method.create, { name: 'Eve Notes', sizeId: 'web', path: join(into, 'eve-notes') })
+  ).project;
+  assert.ok(other, 'there is another project to open');
+  await page.wire.call(Projects.method.open, { projectId: other.id });
+  page.close();
+  await first.close();
+
+  /* the next visit is another worker: signing in again, the project opened last is the one to open */
+  const again = online({ ...settingsOf(shown), commit: published });
+  const later = pageOf(again);
+  await later.signIn('eve@example.org');
+  const read = await later.wire.call(Projects.method.read, {});
+  assert.equal(read.lastOpenedId, other.id, 'the project that was open last opens again');
+  assert.ok(
+    read.projects.some(project => /Atlas/.test(project.name)),
+    'Atlas stays in the list',
+  );
+  later.close();
+  await again.close();
+  await wait(10);
+});
+
 test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a kept clone is worked from', async () => {
   const asked = served.standIn.requests.length;
-  const again = showcase({ ...settingsOf(shown), commit: published });
+  const again = online({ ...settingsOf(shown), commit: published });
   const page = pageOf(again);
   await page.signIn('ada@example.org');
   await page.wire.call(Projects.method.read, {});
@@ -396,7 +425,7 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
 
   /* a newer version, and GitHub not reachable: the kept clone is worked from, and the page is told why */
   served.standIn.block(true);
-  const blocked = showcase({ ...settingsOf(shown), commit: 'f'.repeat(40) });
+  const blocked = online({ ...settingsOf(shown), commit: 'f'.repeat(40) });
   const kept = pageOf(blocked);
   await kept.signIn('ada@example.org');
   await kept.wire.call(Projects.method.read, {});
@@ -407,8 +436,8 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
   (await blocked.ready())?.opened.close();
 
   /* a browser that keeps nothing cannot show a project: it says why, and tries again when asked */
-  const empty = await mkdtemp(join(tmpdir(), 'clone-showcase-empty-'));
-  const none = showcase({
+  const empty = await mkdtemp(join(tmpdir(), 'clone-online-empty-'));
+  const none = online({
     ...settingsOf(shown),
     dir: join(empty, 'plicea'),
     settings: join(empty, 'settings'),
@@ -431,8 +460,8 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
   await rm(empty, { recursive: true, force: true });
 });
 
-/* the settings a showcase was made with, for another made on the same folders */
-const settingsOf = (_: Showcase) => ({
+/* the settings an online version was made with, for another made on the same folders */
+const settingsOf = (_: Online) => ({
   fs,
   http,
   address: ADDRESS,

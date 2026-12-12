@@ -1,4 +1,4 @@
-/* The clone backend (etalii.adp spec 105, T021, research R2): the storage of the showcase is the program's own service,
+/* The clone backend (etalii.adp spec 105, T021, research R2): the storage of the online version is the program's own service,
    run in a worker of the page on a real clone of Plicea's repository that the browser keeps. Every call goes over the
    wire's envelopes as it does to the program on a computer, through a MessagePort instead of a WebSocket. What the
    worker says of the clone (preparing, ready, working from what is kept, failed and why) the backend holds, so that a
@@ -27,7 +27,7 @@ import { workerPort } from './tabs';
 declare const PLICEA_COMMIT: string | undefined;
 declare const PLICEA_RELAY: string | undefined;
 
-/* the other projects of the example workspace, right after the project that opens, as the showcase in the page lists
+/* the other projects of the example workspace, right after the project that opens, as the online version in the page lists
    them, where a list of the projects has them not */
 function withOthers(snapshot: { projects: { id: string; name: string }[] }): void {
   const named = new Set(snapshot.projects.map(project => project.name));
@@ -39,7 +39,7 @@ function withOthers(snapshot: { projects: { id: string; name: string }[] }): voi
   );
 }
 
-/** Where the clone stands, as the worker says it (src/core/client/worker/showcase.ts). */
+/** Where the clone stands, as the worker says it (src/core/client/worker/online.ts). */
 export type CloneState =
   | { state: 'preparing' }
   | { state: 'ready'; outcome: string; record: { differs?: boolean } }
@@ -124,7 +124,7 @@ export class CloneWire extends Wire {
       for (const listener of this.cloneListeners) listener(data);
     });
   }
-  /* The other projects of the example workspace are listed beside the one that opens from the clone, as the showcase
+  /* The other projects of the example workspace are listed beside the one that opens from the clone, as the online version
      in the page lists them, and say, when one is opened, that only that one is there (Peter, 2026-12-07). */
   override async call<I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
@@ -168,7 +168,7 @@ export class CloneWire extends Wire {
     const said = this.said;
     if (said.state === 'ready') return said.record.differs ? DIFFERS : '';
     if (said.state === 'kept')
-      return `${said.reason} The showcase works from what this browser keeps.${said.record.differs ? ' ' + DIFFERS : ''}`;
+      return `${said.reason} The online version works from what this browser keeps.${said.record.differs ? ' ' + DIFFERS : ''}`;
     return '';
   }
   onNotice(listener: () => void): () => void {
@@ -198,7 +198,7 @@ export class CloneWire extends Wire {
 
 /** What the page says where the visitor's work could not be placed on a newer published version (FR-022). */
 export const DIFFERS =
-  'Your work here differs from the newest published version of the showcase. File › Start Over takes that version.';
+  'Your work here differs from the newest published version of the online version. File › Start Over takes that version.';
 
 /* a first clone takes longer than a call: the page waits for it rather than counting the storage as offline */
 const CLONING: Partial<WireOptions> = { limitMs: 120_000, retryMs: [500, 1000, 2000, 4000, 8000] };
@@ -206,7 +206,7 @@ const CLONING: Partial<WireOptions> = { limitMs: 120_000, retryMs: [500, 1000, 2
 /** The portal a connection is to: the user portal, or the administration portal (etalii.adp spec 105, T028). */
 export type Portal = 'user' | 'admin';
 
-/** The backend of the showcase on a clone, of one of its portals; `worker` is the address of the worker's script. */
+/** The backend of the online version on a clone, of one of its portals; `worker` is the address of the worker's script. */
 export function clone(portal: Portal = 'user', worker = '../worker/main.js'): CloneWire {
   const { commit, relay } = published();
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
@@ -216,7 +216,7 @@ export function clone(portal: Portal = 'user', worker = '../worker/main.js'): Cl
 }
 
 /** The files a page writes into a worker that started on nothing, and reads back from it, over its control port
-    (src/core/client/worker/showcase.ts): what the guest of a shared view holds (etalii.adp spec 109, research R10). */
+    (src/core/client/worker/online.ts): what the guest of a shared view holds (etalii.adp spec 109, research R10). */
 export function filesOver(control: MessagePort): {
   files(changes: readonly (readonly [path: string, text: string | null])[]): Promise<string>;
   read(paths: readonly string[]): Promise<(string | null)[]>;

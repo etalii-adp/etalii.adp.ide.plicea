@@ -1,4 +1,4 @@
-/* The administration portal in the showcase (spec 101, FR-050; T053): `admin/` of the built pages opens on the example
+/* The administration portal in the online version (spec 101, FR-050; T053): `admin/` of the built pages opens on the example
    data folder with no set-up and no sign-in, on the storage in the page, and what the administrator does there works
    on that data: the two views of the Explorer, a lock-out, a new user, a size and a commit. Nothing is kept: the page
    loaded again shows the example as it was. */
@@ -34,7 +34,7 @@ const cells = page =>
 
 export const USERS = ['Sam Rivera', 'Priya Nair', 'Jonas Weber', 'Mei Tanaka', 'Lena Okafor'];
 
-/* opens the administration portal of the showcase: the shell, with the data folder of the example */
+/* opens the administration portal of the online version: the shell, with the data folder of the example */
 export async function openAdmin(page, site) {
   await page.goto(site + 'admin/');
   await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
@@ -42,9 +42,9 @@ export async function openAdmin(page, site) {
   return page.locator('#w-proj').getAttribute('title');
 }
 
-export async function adminShowcase(page, site) {
+export async function adminOnline(page, site) {
   /* no set-up and no sign-in: the page opens on the data folder, with "Users" as its document */
-  /* the program in the page keeps the data folder among the showcase's own settings, which Start Over clears */
+  /* the program in the page keeps the data folder among the online version's own settings, which Start Over clears */
   equal(await openAdmin(page, site), '/settings/admin-data', 'the data folder the shell says it shows');
   equal(await page.locator('#ad-step form').count(), 0, 'the forms of a set-up or a sign-in');
   equal(
@@ -58,12 +58,12 @@ export async function adminShowcase(page, site) {
     USERS.map(name => [
       name,
       name.toLowerCase().replace(' ', '.') + '@example.com',
-      /* the example's users have no password in the showcase: none has an account to sign in with */
+      /* the example's users have no password in the online version: none has an account to sign in with */
       name === 'Mei Tanaka' ? 'Locked out' : 'No password',
     ]),
     'the table of the users',
   );
-  /* none of the example's users signed in to the showcase */
+  /* none of the example's users signed in to the online version */
   equal(
     (await cells(page)).map(line => line[4] === 'Never').filter(Boolean).length,
     USERS.length,
@@ -106,7 +106,7 @@ export async function adminShowcase(page, site) {
     await fromMenu(page, 'Users', 'New User');
     await page.fill('#nu-name', 'Noor Haddad');
     await page.fill('#nu-email', email);
-    await page.fill('#nu-pw', 'a pass phrase of the showcase');
+    await page.fill('#nu-pw', 'a pass phrase of the online version');
     await page.click('.dlg .btn.pri');
   };
   await newUser('PRIYA.NAIR@example.com');
@@ -118,7 +118,7 @@ export async function adminShowcase(page, site) {
   await expand(page, 'Noor Haddad');
   await row(page, 'Default').waitFor();
 
-  /* the repositories of a workspace, as the data folder names them: the showcase clones none of them, so none is
+  /* the repositories of a workspace, as the data folder names them: the online version clones none of them, so none is
      checked out and none has a size yet */
   await expand(page, 'Sam Rivera');
   await row(page, 'Shared').click();

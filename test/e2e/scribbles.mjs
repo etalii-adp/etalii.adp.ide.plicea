@@ -1,7 +1,7 @@
 /* The Scribbles documents of a clone in a browser on the program (spec 100): node test/e2e/scribbles.mjs [name]. A
    document that is added is one new file and one line of its level; a file that was written by hand is drawn as its
    pens and stroke types say, on a surface that zooms and pans and writes nothing; a file its tool cannot read says so
-   and is repaired as text. The gestures the showcase makes too are in scribbles-walk.mjs. */
+   and is repaired as text. The gestures the online version makes too are in scribbles-walk.mjs. */
 import '../git-settings.mjs';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

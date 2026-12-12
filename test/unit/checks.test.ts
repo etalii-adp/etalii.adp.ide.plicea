@@ -251,7 +251,7 @@ test('a call of the storage contract is answered by the program alone', () => {
     'src/core/service/backends/slow/index.ts',
     'src/core/service/backends/guest/wire.ts',
     'src/core/service/common/core.ts',
-    'src/core/client/worker/showcase.ts',
+    'src/core/client/worker/online.ts',
     'src/core/client/ide/part.ts',
   ])
     assert.equal(answered(file).length, 1, file);
@@ -563,13 +563,13 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
   /* it keeps the clone in the browser's database, and holds the worker's end of the wire's connection over a port */
   assert.equal(
     find(
-      'src/core/client/worker/showcase.ts',
+      'src/core/client/worker/online.ts',
       "import { portSocket } from '../../service/backends/worker/port-socket';\nvoid navigator.locks.request('x', () => 1);",
     ).length,
     0,
   );
   assert.ok(
-    find('src/core/client/worker/showcase.ts', "import { x } from '../../service/backends/hosted';").some(found =>
+    find('src/core/client/worker/online.ts', "import { x } from '../../service/backends/hosted';").some(found =>
       /pages read through storage\/index/.test(found),
     ),
   );

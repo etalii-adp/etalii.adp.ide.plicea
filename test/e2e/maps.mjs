@@ -1,5 +1,5 @@
 /* The map views, the GeoJSON data and the mind map of a clone in a browser on the program: node test/e2e/maps.mjs
-   [name]. They open in their own tools, as in the showcase, and read their files; what is changed in a tool is that
+   [name]. They open in their own tools, as in the online version, and read their files; what is changed in a tool is that
    change in its file and nothing else, a change in a terminal shows, what was changed is there when the program is
    started again, and a file its tool cannot read says so and is repaired as text. */
 import '../git-settings.mjs';
@@ -390,7 +390,7 @@ await test('a mind map of a clone opens as the mind map and a Wardley map as tex
     equal(await countOf(page, '.code'), 0, 'how many texts show for a mind map');
     /* a branch leads to the item it names, though nobody opened the level that holds it */
     await page.locator('#doc .km-mind .kl[title="Open Smart charging requirements"]').waitFor();
-    /* the Toolbox offers what the showcase offers for a mind map */
+    /* the Toolbox offers what the online version offers for a mind map */
     await toolbox(page);
     await entry(page, 'branch').waitFor();
 
@@ -511,7 +511,7 @@ const layerNames = async page => (await page.locator('#doc #gm-layers .gm-called
 const problems = page => page.locator('[data-panel="problems"] .prb > button');
 const GRID = 'data-analysis/maps/grid-map.gmap';
 
-await test('each map view of a clone draws what the showcase draws with the level of its data never opened, a layer is given other data, a name, a filter and names, hidden, moved, added and removed and the map shown as a table, each a change of its file that Undo takes back, and a layer whose data cannot be read or is gone draws nothing', async ({
+await test('each map view of a clone draws what the online version draws with the level of its data never opened, a layer is given other data, a name, a filter and names, hidden, moved, added and removed and the map shown as a table, each a change of its file that Undo takes back, and a layer whose data cannot be read or is gone draws nothing', async ({
   another,
   errors,
 }) => {
@@ -520,7 +520,7 @@ await test('each map view of a clone draws what the showcase draws with the leve
     await expand(page, 'Atlas Platform');
     await expand(page, 'Data analysis');
     await expand(page, 'Maps');
-    /* what the showcase draws of each, layer by layer; the last layer of the last map is hidden there too */
+    /* what the online version draws of each, layer by layer; the last layer of the last map is hidden there too */
     for (const [name, layers, draws] of [
       ['Open outages', 'Open outages,Feeders,Substations,Regions', '3,8,4,2'],
       ['Loaded transformers', 'Transformers at 80 % and more,Other transformers,Feeders,Substations', '4,8,8,4'],

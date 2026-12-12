@@ -1,4 +1,4 @@
-/* The showcase's clone brought to the version a page was published from (etalii.adp spec 105, T018, data-model.md,
+/* The online version's clone brought to the version a page was published from (etalii.adp spec 105, T018, data-model.md,
    research R4 and R8), against the stand-in of GitHub behind the relay's own code: the first visit clones the published
    commit onto the visitor's branch `showcase`; a visit at the same version asks nothing of the network; a newer version
    is fetched and the visitor's commits and changes are put on it; a conflict leaves the visitor's branch as it was and

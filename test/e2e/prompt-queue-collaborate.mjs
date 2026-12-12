@@ -1,4 +1,4 @@
-/* Collaborate on a prompt queue (spec 102, applied to etalii.adp spec 111's queue): a host in the showcase and a
+/* Collaborate on a prompt queue (spec 102, applied to etalii.adp spec 111's queue): a host in the online version and a
    guest, each in a browser context of its own, connected through the tests' signalling relay on the loopback. The
    host starts collaborating from the context menu of a row; the guest joins and sees the queue as the host has it;
    each sees the row the other selected; a state the guest sets and a type the host changes show at the other; Undo of

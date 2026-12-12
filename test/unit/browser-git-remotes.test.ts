@@ -93,7 +93,7 @@ test('the remote rows leave a repository as git leaves it, and refuse what git r
   assert.deepEqual(await both('remotesWithAddresses'), []);
 });
 
-test('the clone of the published examples keeps its remotes as the showcase made them', async () => {
+test('the clone of the published examples keeps its remotes as the online version made them', async () => {
   const C = join(top, 'examples');
   fs.mkdirSync(C);
   plain(C, 'init', '--quiet', '--initial-branch=develop');

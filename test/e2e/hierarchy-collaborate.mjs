@@ -2,7 +2,7 @@
    guest's shared view shows the Explorer with the area, the items under it whose tool collaborates and the items above
    it, which open nothing; the area's canvas and each shared document open there as the host has them, and a change at
    one shows at the other; an item the host adds under the area shows at the guest, and one it deletes goes. A host in
-   the showcase and a guest, each in a browser context of its own, connected through the tests' signalling relay on the
+   the online version and a guest, each in a browser context of its own, connected through the tests' signalling relay on the
    loopback. node test/e2e/hierarchy-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';

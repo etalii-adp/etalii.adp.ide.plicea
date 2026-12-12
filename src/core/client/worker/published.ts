@@ -1,4 +1,4 @@
-/* The showcase's clone of Plicea's repository, brought to the version a page was published from (etalii.adp spec 105,
+/* The online version's clone of Plicea's repository, brought to the version a page was published from (etalii.adp spec 105,
    data-model.md "States of the clone", research R4 and R8):
 
    - none: the published commit is cloned, one commit deep, through the relay, and the visitor works on a branch of
@@ -16,7 +16,9 @@ import git from 'isomorphic-git';
 import type { Git } from '../../git/port';
 import type { BrowserGitSettings, RunnerFs } from '../../git/browser';
 
-/** The visitor's branch (data-model.md). */
+/** The visitor's branch (data-model.md). This name, the database `plicea-showcase`, the record `showcase.json`, the
+    worker's name and the visitor's address `visitor@showcase.plicea.net` are kept in visitors' browsers from before the
+    showcase was named the online version of Plicea, and stay as they are, so that nothing a visitor did is lost. */
 export const BRANCH = 'showcase';
 /** The branch that is the published version, as `develop` of the repository was when the page was published: the
     links of a project to its own repository follow it (the examples' links name `develop`). */
@@ -37,7 +39,7 @@ export interface CloneRecord {
     "Git" (src/core/client/common/ide/layered.ts), which the worker, being no page, does not import; a unit test holds them equal. */
 export const AUTHOR_NAME = 'git.authorName';
 export const AUTHOR_EMAIL = 'git.authorEmail';
-export const VISITOR = { name: 'Visitor of the showcase', email: 'visitor@showcase.plicea.net' };
+export const VISITOR = { name: 'Visitor of the online version', email: 'visitor@showcase.plicea.net' };
 
 export interface Published {
   fs: RunnerFs & {

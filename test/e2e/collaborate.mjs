@@ -1,4 +1,4 @@
-/* Collaborate on a Scribbles document (spec 102, US1 to US3): a host in the showcase and two guests, each in a browser
+/* Collaborate on a Scribbles document (spec 102, US1 to US3): a host in the online version and two guests, each in a browser
    context of its own, connected through the tests' signalling relay on the loopback. The guests join within five
    seconds and see the drawing as the host has it; pointers, strokes as they grow, selections and finished gestures
    of each are shown at the others and written in the host's document; Undo and Redo take back one's own steps and

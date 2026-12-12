@@ -210,7 +210,7 @@ export class GitStore {
   setRemoteAddress(name: string, address: string): Promise<Done> {
     return this.call(Git.method.setRemoteAddress, { name, address });
   }
-  /* the tokens the showcase remembers for pushes, all of them */
+  /* the tokens the online version remembers for pushes, all of them */
   forgetCredentials(): Promise<Done> {
     return this.call(Git.method.forgetCredentials, {});
   }
@@ -342,7 +342,7 @@ export class GitStore {
   /* Sends the branch that is checked out to the one it follows. force writes over what the remote has, unless
      somebody pushed there since the last fetch. */
   /* where the repository has no remote yet, define names the one the push adds first and the branch then follows */
-  /* in the showcase, credential is the visitor's token for this push and whether this browser remembers it */
+  /* in the online version, credential is the visitor's token for this push and whether this browser remembers it */
   push(
     force = false,
     define?: { name: string; address: string },

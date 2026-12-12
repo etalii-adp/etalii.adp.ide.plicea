@@ -1,5 +1,5 @@
 /* The texts of a Scribbles document (spec 100, user story 5, step 7), on a document that is open in the page and
-   holds nothing. The showcase and a clone make the same gestures, so they are written once: a label is typed where
+   holds nothing. The online version and a clone make the same gestures, so they are written once: a label is typed where
    the surface is clicked, over two lines, and a memo in a box that is drawn, where what it says wraps; nothing is
    written while a text is typed, and leaving it is one command; every font, three sizes, every weight, italic, every
    alignment and a colour are chosen after the text was typed; a text is typed into again by a double click, with the

@@ -1,5 +1,5 @@
 /* A Scribbles document as a person sees it and moves over it (spec 100, user story 1), made on a document that is
-   open in the page. The showcase and a clone make the same gestures, so they are written once: `handWritten` reads
+   open in the page. The online version and a clone make the same gestures, so they are written once: `handWritten` reads
    what is drawn of a file that was written by hand, with a stroke of every pen and every stroke type, and `surface`
    zooms and pans it. Where the document is a file, read gives what the file holds. */
 

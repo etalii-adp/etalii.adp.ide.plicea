@@ -1,4 +1,4 @@
-/* Collaborate on a map view and on GeoJSON data (spec 102, applied to both): a host in the showcase and a guest, each in
+/* Collaborate on a map view and on GeoJSON data (spec 102, applied to both): a host in the online version and a guest, each in
    a browser context of its own, connected through the tests' signalling relay on the loopback. A right click on the map
    offers Collaborate; the guest joins and sees the map with every feature the host sees, the GeoJSON data of the layers
    among the items it can open; a point the guest draws on the map goes into the data of the layer it marked and shows

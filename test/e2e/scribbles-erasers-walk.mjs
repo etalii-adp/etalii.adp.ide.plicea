@@ -1,5 +1,5 @@
 /* The two erasers of a Scribbles document (spec 100, user story 2, step 6), on a document that is open in the page
-   and holds nothing. The showcase and a clone make the same gestures, so they are written once: strokes are drawn
+   and holds nothing. The online version and a clone make the same gestures, so they are written once: strokes are drawn
    with the pen, three of them through one place, beside a shape and a line; the stroke eraser takes every stroke its
    circle came over, as a whole, and shows which it will take while it is dragged; the area eraser takes what is under
    its circle, which is as large as the Properties and the keys [ and ] say, also in the middle of a drag, and leaves

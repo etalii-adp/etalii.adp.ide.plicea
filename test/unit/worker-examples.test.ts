@@ -4,7 +4,7 @@
    what is not committed yet shows as changed, the environment and the run button are the example environment's, the
    agent answers from what the program reads, a file system that holds the examples already keeps what was done in
    it, and Start Over writes them again. A worker that starts on nothing has a workspace without a project. Node's
-   file system stands in for the browser's here, as in clone-showcase. */
+   file system stands in for the browser's here, as in clone-online. */
 // tag: real git
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
@@ -12,7 +12,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { Showcase } from '../../src/core/client/worker/showcase';
+import type { Online } from '../../src/core/client/worker/online';
 import { parts } from '../../src/core/service/example/gen/parts';
 import { noFaults } from '../../src/core/service/backends/loopback/pair';
 import { REPOSITORY } from '../../src/core/service/examples-history';
@@ -31,7 +31,7 @@ import { hierarchy, refused, wait } from './support';
 let into: string;
 let archive: Uint8Array;
 let fetches = 0;
-const made: Showcase[] = [];
+const made: Online[] = [];
 /* every page is closed at the end as well: a test that fails before it closes its pages leaves their ports open,
    which keep the file's process from ending */
 const pages: ReturnType<typeof pageOf>[] = [];
@@ -43,7 +43,7 @@ const pageOn = (...given: Parameters<typeof pageOf>): ReturnType<typeof pageOf> 
   pages.push(kept);
   return kept;
 };
-const worker = (folder: string, start: 'examples' | 'nothing'): Showcase => {
+const worker = (folder: string, start: 'examples' | 'nothing'): Online => {
   const shown = workerOn(folder, start, { archive: async () => (fetches++, archive) });
   made.push(shown);
   return shown;

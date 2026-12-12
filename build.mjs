@@ -154,16 +154,16 @@ const shared = {
   logLevel: 'info',
 };
 /* The commit the pages are built from (etalii.adp spec 105, research R9): a workflow names it, else git does; a working
-   tree that differs from it names none, since what the pages show would not be that commit, and the showcase on a
+   tree that differs from it names none, since what the pages show would not be that commit, and the online version on a
    clone then refuses to start (FR-028). */
 const git = (...args) => spawnSync('git', args, { encoding: 'utf8' });
 const clean = git('status', '--porcelain').stdout === '';
 const commit = clean ? process.env.GITHUB_SHA || git('rev-parse', 'HEAD').stdout.trim() : '';
 const published = /^[0-9a-f]{40}$/.test(commit) ? { PLICEA_COMMIT: JSON.stringify(commit) } : {};
-/* The published showcase (PLICEA_PUBLISH=1, spec 105 T027, FR-002, FR-028): the showcase on a clone of the commit it
+/* The published online version (PLICEA_PUBLISH=1, spec 105 T027, FR-002, FR-028): the online version on a clone of the commit it
    is built from is what every page starts on, through the relay PLICEA_RELAY names (the deployed one where it names
    none); the backends that start from the examples bundled in the page are left out, and so are the examples. A
-   published build that knows no commit is refused: the showcase would not know what to clone. */
+   published build that knows no commit is refused: the online version would not know what to clone. */
 const publish = process.env.PLICEA_PUBLISH === '1';
 const RELAY = process.env.PLICEA_RELAY || 'https://plicea-git.notion-adp.workers.dev';
 if (publish && !published.PLICEA_COMMIT) {
@@ -209,7 +209,7 @@ const result = await build({
   define: defined,
 });
 
-/* The worker of the showcase on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
+/* The worker of the online version on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
    of Node answered by src/core/client/worker/shims/. A page starts it by its address and imports nothing of it. */
 const shims = `${src}/worker/shims`;
 const worker = await build({
@@ -232,7 +232,7 @@ const worker = await build({
   },
 });
 
-/* What the published showcase carries of the examples: nothing (FR-002). The backends that start from them are left
+/* What the published online version carries of the examples: nothing (FR-002). The backends that start from them are left
    out of its code, but esbuild still writes the chunks they would have loaded: those that no page loads are removed,
    and none that is loaded may hold a module the build wrote of examples/, but the list of its folders. */
 if (publish) {
@@ -261,7 +261,7 @@ if (publish) {
     )
     .map(([file]) => file);
   if (carried.length) {
-    console.error('The published showcase carries the examples:\n  ' + [...new Set(carried)].join('\n  '));
+    console.error('The published online version carries the examples:\n  ' + [...new Set(carried)].join('\n  '));
     process.exit(1);
   }
 }
@@ -405,7 +405,7 @@ const listed = await writeOpenSource(
 );
 console.log(`Open-source software: ${listed} listed`);
 
-/* The examples as one file the worker starts on (etalii.adp spec 109, contracts/backends.md); the published showcase
+/* The examples as one file the worker starts on (etalii.adp spec 109, contracts/backends.md); the published online version
    carries no example data and gets none. */
 const archive = await examplesArchive();
 if (!publish) {
@@ -435,7 +435,7 @@ const served = {};
 for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())) {
   const path = `${file.parentPath}/${file.name}`.replaceAll('\\', '/').slice(out.length + 1);
   const ending = path.slice(path.lastIndexOf('.') + 1);
-  /* the program has its files on the computer, so what the showcase's worker starts on is not served; the worker is,
+  /* the program has its files on the computer, so what the online version's worker starts on is not served; the worker is,
      since a guest's page of a shared view keeps what it is shown in one that starts on nothing */
   if (ending === 'map' || path === 'examples.bin') continue;
   let body = await readFile(`${out}/${path}`);

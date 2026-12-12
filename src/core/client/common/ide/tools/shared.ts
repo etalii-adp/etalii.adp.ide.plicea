@@ -165,7 +165,7 @@ export const shownAs = (item: Item): DocMode | undefined => way(item);
 const refused = new WeakMap<object, boolean>();
 /* True where the tool of an item cannot read its file. A real file, which has a version, is read by its tool when it
    holds a document and the tool's own folder refuses nothing of it (client/reads.ts): an empty file is none. In the
-   showcase a document nothing was written of yet is an empty one, and only a text that is no document is unread; but
+   online version a document nothing was written of yet is an empty one, and only a text that is no document is unread; but
    a document that is an .adp of its own is read by the form a real one is read by, and is looked at there too. */
 export function unread(item: Item, doc: unknown): boolean {
   const real = !!project.content.state(item)?.version;

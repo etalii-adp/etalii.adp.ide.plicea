@@ -73,7 +73,7 @@ const valuesOf = (kept: unknown): Record<string, string> =>
     : {};
 
 /* the values of the person's own level of the Settings dialog, as kept for an account: what a part of the program
-   that is no page reads of them (the author of the showcase's commits, etalii.adp spec 105 FR-012) */
+   that is no page reads of them (the author of the online version's commits, etalii.adp spec 105 FR-012) */
 export async function ownValues(workspace: Workspace, account: Account): Promise<Record<string, string>> {
   if (workspace.users)
     return valuesOf(((await workspace.users.settingsOf(account)) as Partial<Settings> | null)?.values);
@@ -162,7 +162,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
     Identity.method.createAccount,
     async (request, call) => {
       if (!creates) throw new Refused('not-offered', 'The administrator of this portal is made when it is set up.');
-      /* in the showcase anybody makes an account in their own browser, which no start code could guard (R12) */
+      /* in the online version anybody makes an account in their own browser, which no start code could guard (R12) */
       if (!workspace.inBrowser) await withCode(request.startCode);
       await inLine(call);
       const account =
@@ -179,7 +179,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       if (workspace.inBrowser)
         throw new Refused(
           'not-offered',
-          'Accounts of the showcase are kept in this browser only: a password cannot be reset.',
+          'Accounts of the online version are kept in this browser only: a password cannot be reset.',
         );
       await withCode(request.startCode);
       end(await accounts.setPassword(request.email, request.password), call);

@@ -398,7 +398,7 @@ await test('the Type header sorts the rows by type, ascending, descending and as
   same(await textOf(page), before, 'the file after sorting');
 });
 
-/* T026: a person new to Plicea, from the start of the showcase: they find the example queue in the Explorer, add an
+/* T026: a person new to Plicea, from the start of the online version: they find the example queue in the Explorer, add an
    entry and type it, copy it with its state set to Processing from its context menu, and find it marked; and a queue
    they start themselves says what to do first */
 await test('a new user finds the example queue, adds an entry, copies it with Copy + Set state to "Processing" and finds it marked; a new queue says how to start', async page => {

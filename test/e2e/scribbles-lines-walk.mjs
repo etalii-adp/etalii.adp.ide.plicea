@@ -1,5 +1,5 @@
 /* The connection lines of a Scribbles document (spec 100, user story 2, step 5), made on a document that is open in
-   the page and holds nothing. The showcase and a clone make the same gestures, so they are written once: a line of
+   the page and holds nothing. The online version and a clone make the same gestures, so they are written once: a line of
    every route is drawn between shapes, with the anchor points of the shape under the pointer showing and each end on
    the one that is nearest, or loose beside every shape; a line is drawn with what the Properties say it is drawn with
    next; every type of begin and end, the size, the stroke type, the colour and the route are changed afterwards, for

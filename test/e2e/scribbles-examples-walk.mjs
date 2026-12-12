@@ -1,4 +1,4 @@
-/* The drawings of the examples (spec 100, FR-037, SC-007, SC-008), as the showcase shows them: each opens without an
+/* The drawings of the examples (spec 100, FR-037, SC-007, SC-008), as the online version shows them: each opens without an
    error and draws every object its file holds, and what is drawn in a colour of the palette is drawn in the colour
    the theme that shows has for it, which is never the colour of the surface. A stroke that is made in one theme is read
    in the other, because its file names its colour and holds no value of a theme. */

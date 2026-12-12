@@ -19,7 +19,7 @@
    of four processors a write of theirs waited for seconds now and then.
 
    --browser-git runs the files of real git (real-git*.test.ts) once more with every row of git answered by the
-   showcase's browser's git (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
+   online version's browser's git (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
 import '../git-settings.mjs';
 import { build } from 'esbuild';
 import { execFileSync, spawn } from 'node:child_process';

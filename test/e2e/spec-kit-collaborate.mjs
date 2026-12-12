@@ -1,5 +1,5 @@
 /* Collaborate on a Spec Kit item (spec 102, applied to etalii.adp spec 112): a host and a guest, each in a browser
-   context of its own, connected through the tests' signalling relay on the loopback. In the showcase the host starts
+   context of its own, connected through the tests' signalling relay on the loopback. In the online version the host starts
    collaborating from the context menu of the designer; the guest joins and reads the same project, its features,
    specification and tasks, from what the host sent; a box the host's page cannot save is one the guest cannot tick
    either. On the program, with a clone of the example, a task the guest ticks is saved in the host's tasks.md and
@@ -89,7 +89,7 @@ async function joined(link) {
   return guest;
 }
 
-await test('spec kit: in the showcase a guest reads the project the host shares, and a task the guest ticks shows at the host', async () => {
+await test('spec kit: in the online version a guest reads the project the host shares, and a task the guest ticks shows at the host', async () => {
   const host = await pageOf({ width: 1440, height: 900 });
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
   await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
@@ -108,7 +108,7 @@ await test('spec kit: in the showcase a guest reads the project the host shares,
   await feature(ana, 'specs/002-tariff-classes');
   await tab(ana, 'Specification');
   await ana.locator('#doc .sk-detail h1, #doc .sk-detail h2').first().waitFor();
-  /* the showcase saves a tick as the program does (etalii.adp spec 109): the guest's shows at the host */
+  /* the online version saves a tick as the program does (etalii.adp spec 109): the guest's shows at the host */
   for (const page of [host, ana]) {
     if (page === host) await feature(page, 'specs/002-tariff-classes');
     await tab(page, 'Tasks');

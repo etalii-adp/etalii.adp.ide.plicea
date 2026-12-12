@@ -1,5 +1,5 @@
 /* The knowledge tables of a clone in a browser on the program: node test/e2e/tables.mjs [name]. A table opens in its
-   own tool, as in the showcase, and is read from its file; what is changed in the tool is that line of its file and
+   own tool, as in the online version, and is read from its file; what is changed in the tool is that line of its file and
    nothing else, a change in a terminal shows, what was changed is there when the program is started again, and a
    file its tool cannot read says so and is repaired as text. */
 import '../git-settings.mjs';
@@ -148,7 +148,7 @@ const problems = page => page.locator('[data-panel="problems"] .prb > button');
 const menuItem = (page, name) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
 
-await test('opens: each of the four tables of a clone opens with the table tool and shows what the showcase shows, read from its file', async ({
+await test('opens: each of the four tables of a clone opens with the table tool and shows what the online version shows, read from its file', async ({
   another,
   errors,
 }) => {
@@ -172,7 +172,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
       equal(await views(page), has, `the views of ${name}`);
       equal(await countOf(page, '.code'), 0, `how many texts show for ${name}`);
     }
-    /* what the showcase shows of a table: what its columns come to, each value as its type, a view with its filter
+    /* what the online version shows of a table: what its columns come to, each value as its type, a view with its filter
        and its order, and a relation that leads to the table its rows are of */
     await openTool(page, 'Technologies');
     equal(
@@ -221,7 +221,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
       (await shownRows(page)).includes('Charge point operators'),
       'A relation does not lead to the table its rows are of.',
     );
-    /* the Toolbox offers for a table what it offers in the showcase */
+    /* the Toolbox offers for a table what it offers in the online version */
     await toolbox(page);
     equal(
       (await page.locator('#toolbox [data-entry]').evaluateAll(list => list.map(one => one.dataset.entry))).join(' '),

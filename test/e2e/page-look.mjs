@@ -1,12 +1,12 @@
 /* The look of a web page, held to a record (spec 099, FR-013, FR-014):
    node test/e2e/page-look.mjs [--write]
 
-   It opens the six web pages of the Atlas example in the showcase and, on the program, in a real workspace (spec 099,
+   It opens the six web pages of the Atlas example in the online version and, on the program, in a real workspace (spec 099,
    T021), each at Desktop, Tablet and Phone and in the dark and in the light theme, and reads what the browser
    computed for the parts a page is drawn of: the sheet, the box of a section and its mark, the header, the hero, a
    heading, a card, the map, a bar, a table, a form, the footer and a warning. Fonts, colours, spacing, borders and
    radii. It reads how wide and how high the sheet and every section are as well. What it reads of each is compared with test/golden/page-look.json: a page of a real workspace has the
-   look of the showcase. --write writes the record anew from the showcase, for a change of the look that is meant.
+   look of the online version. --write writes the record anew from the online version, for a change of the look that is meant.
 
    A part is looked for among the elements of the tool and in the open shadow tree of every element below it, so the
    test reads a page whose sections are elements of the tool and one whose sections are in a tree of their own.
@@ -237,8 +237,8 @@ async function newWindow() {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   return { page, errors };
 }
-/* the pages of the showcase */
-async function ofShowcase() {
+/* the pages of the online version */
+async function ofOnline() {
   const { page, errors } = await newWindow();
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
@@ -247,7 +247,7 @@ async function ofShowcase() {
   return read;
 }
 /* The pages of a real workspace (spec 099, T021): the example in a repository that holds the components beside it, as
-   this one does, opened on the program. The page tool is handed what the files hold, and draws what the showcase
+   this one does, opened on the program. The page tool is handed what the files hold, and draws what the online version
    draws. */
 async function ofClone() {
   const program = await startProgram();
@@ -267,12 +267,12 @@ async function ofClone() {
   }
 }
 
-/* what is read: of the showcase, and of a real workspace beside it unless the record is written, which is of the
-   showcase */
+/* what is read: of the online version, and of a real workspace beside it unless the record is written, which is of the
+   online version */
 const reads = [];
 let failed = '';
 try {
-  reads.push(['the showcase', await ofShowcase()]);
+  reads.push(['the online version', await ofOnline()]);
   if (!write) reads.push(['a real workspace', await ofClone()]);
 } catch (error) {
   failed = String(error.message).split('\n').slice(0, 6).join('\n');

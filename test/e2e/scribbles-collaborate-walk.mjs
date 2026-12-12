@@ -1,4 +1,4 @@
-/* "Collaborate" on a Scribbles document, at the host (spec 102, phase 2), in the showcase and on a clone alike: the
+/* "Collaborate" on a Scribbles document, at the host (spec 102, phase 2), in the online version and on a clone alike: the
    context menu offers it on the empty canvas and on a selection, the panel starts a collaboration in two actions and
    gives a link to the shared view, the tab and the canvas show that the document is shared and by how many, and a
    stop ends it. While it runs the host draws on, and Undo takes back the host's own step. The guests come with the shared view (phase 3). */
