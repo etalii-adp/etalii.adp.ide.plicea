@@ -7,8 +7,8 @@ import { MenuLine } from '../popups.tsx';
 import { personal } from '../../../storage';
 import { commitsStay, visitsClone } from '../../../storage/connect';
 import { body, show } from './docks';
-import { iconColour, KINDS } from './kinds';
-import { asText, byId, crumbsOf, fileUnder, linkedRepos, storedAsFiles } from './model';
+import { iconColour, KINDS, WORD } from './kinds';
+import { asText, byId, crumbsOf, fileUnder, fromLink, linkedRepos, linkOf, shownOnly, storedAsFiles } from './model';
 import { openAsText, openDoc } from './open';
 import { portal } from './portal';
 import { own, state, update } from './state';
@@ -30,11 +30,22 @@ const reach: PageReach = {
   personal,
   commitsStay,
   visitsClone,
-  model: { asText, byId, crumbsOf, fileUnder, linkedRepos, storedAsFiles },
+  model: {
+    asText,
+    byId,
+    crumbsOf,
+    fileUnder,
+    linkedRepos,
+    storedAsFiles,
+    lockedBy: item => {
+      const from = linkOf(item);
+      return from?.link ? `Read-only, from ${fromLink(from)}` : shownOnly(item);
+    },
+  },
   open: openDoc,
   openAsText,
   windows: { body, show },
-  kinds: { of: KINDS, colour: iconColour },
+  kinds: { of: KINDS, colour: iconColour, word: tool => WORD[tool] },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },
   popups: { menu, menuAt, popupAt, dialog, notice, closeNotice, toast, copy, MenuLine },
   get gitMissing() {

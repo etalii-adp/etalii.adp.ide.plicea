@@ -160,6 +160,8 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     properties: { linkedOf, propertiesOf },
     languages: LANGUAGES,
     reads: READS,
+    /* the Toolbox is ide-toolbox's tool window: the guest's page is given that part alone */
+    parts: PARTS.filter(one => one.toolbox),
     ...(scoped ? { itemMenu: () => [], opens: (item: Item) => scoped.opens(item.id) } : {}),
   };
 }

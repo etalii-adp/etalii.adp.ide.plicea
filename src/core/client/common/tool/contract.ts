@@ -50,6 +50,7 @@ import type {
   ToolboxGroup,
   ToolProblem,
   ShownProblem,
+  Offer,
   Severity,
   ToolSetting,
   ToolName,
@@ -395,7 +396,7 @@ export interface PartOwn {
   changed(): void;
 }
 /* the tool windows a part draws */
-export type PartWindow = 'git' | 'commit' | 'problems';
+export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox';
 /* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
    project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
    popups. Each is the page's own, read when it is used. */
@@ -422,6 +423,9 @@ export interface PageReach {
     fileUnder(owner: Item, name: string): Item;
     linkedRepos(): Item[];
     storedAsFiles(item: Item): boolean;
+    /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one, or the storage shows
+       its document and does not change it, and says why */
+    lockedBy(item: Item): string;
   };
   open(item: Item, mode?: DocMode): void;
   /* opens a file of the project, by its path from the project's root folder, as text */
@@ -430,6 +434,8 @@ export interface PageReach {
   readonly kinds: {
     readonly of: Readonly<Record<KindName, KindInfo>>;
     colour(item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string;
+    /* the word for what a tool is: a diagram, a designer or an editor */
+    word(tool: ToolName): string;
   };
   readonly editors: {
     /* the annotations of the code editor, of which commit wrote each line */
@@ -460,6 +466,22 @@ export interface PageReach {
   readonly gitMissing?: (why: string) => void;
   /* what a collaboration needs of the page that hosts it */
   readonly sharedPage: SharedPage;
+}
+/* What the page asks of the part that holds the Toolbox (ide-toolbox): what the document area offers from here on, an
+   offer made of an item, the kinds of item a level takes as entries, and drawing it again */
+export interface PageToolbox extends HostToolbox {
+  show(what: Offer | null): void;
+  offerFor(
+    item: Item,
+    what: string,
+    onto?: string,
+    groups?: readonly ToolboxGroup[],
+    add?: Offer['add'],
+    locked?: string,
+    ways?: Ways,
+    search?: string,
+  ): Offer;
+  render(): void;
 }
 /* What the page asks of the part that holds the Problems (ide-problems): what the tools report they found wrong with the
    documents they show, and every problem there is now, which the Problems, the status bar, the Explorer and the
@@ -555,6 +577,7 @@ export interface PagePart {
   readonly commit?: PageCommit;
   readonly sharing?: PageSharing;
   readonly problems?: PageProblems;
+  readonly toolbox?: PageToolbox;
   /* the presence the shared view of a guest draws, of the guest's collaboration */
   guest?(collaboration: GuestCollaboration): GuestPresenceOf;
   /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */

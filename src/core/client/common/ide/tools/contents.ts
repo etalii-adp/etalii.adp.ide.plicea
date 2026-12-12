@@ -6,14 +6,14 @@ import { filesIn } from '../model';
 import { pick } from '../open';
 import { state, toolChanged, update } from '../state';
 import { act, project } from '../storage';
-import { kindEntries, kindOf, offerFor, offers } from '../toolbox';
+import { toolboxPart } from '../given-parts';
 import type { Item } from '../types';
 import { Contents } from './contents.tsx';
 import { openNow, reveal, type PageTool } from './shared';
 
 /* adds an item of a kind to a container and selects it: its row is marked in the list */
 async function add(area: HTMLElement, item: Item, entry: string): Promise<void> {
-  const made = await act(project.solution.add(item, kindOf(entry)));
+  const made = await act(project.solution.add(item, toolboxPart().kindOf(entry)));
   if (!made) return;
   update('expanded', set => void set.add(item.id));
   pick(made.item);
@@ -24,9 +24,13 @@ async function add(area: HTMLElement, item: Item, entry: string): Promise<void> 
 /* an item's child items, what a folder of the File System view holds, or the files an item is kept as */
 export const contentsTool: PageTool = (area, item) => {
   if (item.children && !item.pseudo)
-    offers(
-      offerFor(item, 'Contents', 'the list', [{ title: 'Items', entries: kindEntries(acceptsOf(item)) }], entry =>
-        add(area, item, entry),
+    toolboxPart().show(
+      toolboxPart().offerFor(
+        item,
+        'Contents',
+        'the list',
+        [{ title: 'Items', entries: toolboxPart().kindEntries(acceptsOf(item)) }],
+        entry => add(area, item, entry),
       ),
     );
   draw(

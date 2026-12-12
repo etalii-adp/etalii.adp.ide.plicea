@@ -16,7 +16,7 @@ import { undo } from './undo';
 import { problemsPart } from './given-parts';
 import { state, toolChanged, update } from './state';
 import { act, project, refused, storage } from './storage';
-import { kindEntries, kindOf, lockedBy, toolOffers } from './toolbox';
+import { toolboxPart } from './given-parts';
 import { codeTool } from './tools/code';
 import {
   edit,
@@ -113,7 +113,10 @@ export const toolHost: ToolHost = {
         .find(problem => problem.item === item)?.message || '',
     report: (item, found) => problemsPart().report(item, found),
   },
-  toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
+  /* the Toolbox's own part (ide-toolbox) */
+  get toolbox() {
+    return toolboxPart();
+  },
   /* the host's collaborations, or the shared view's own where the page is one */
   get collaboration() {
     return portal.collaborate ?? sharing().collaborate;

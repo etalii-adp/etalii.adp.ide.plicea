@@ -40,10 +40,13 @@ export type {
   PropSheet,
   Relation,
   Edits,
+  Offer,
   Severity,
   ShownProblem,
+  ToolboxEntry,
   ToolboxGroup,
   ToolProblem,
+  Ways,
   ToolSetting,
 } from './types';
 export type { MenuEntry, MenuItem } from '../popups';
@@ -145,7 +148,7 @@ export { richLinks } from './shared/rich-links';
 export { Widths } from './shared/widths.tsx';
 
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
-export { $, $$, $maybe, clamp, draw, escapeHtml } from '../dom';
+export { $, $$, $maybe, clamp, draw, drop, escapeHtml, raise, redraw } from '../dom';
 export { KEYS, pressed } from '../keys';
 export { Sash } from './shared/sash.tsx';
 export { RemoteSetup } from './shared/repository';

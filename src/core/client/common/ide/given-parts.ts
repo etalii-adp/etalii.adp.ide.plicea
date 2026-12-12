@@ -1,6 +1,6 @@
 /* The parts the tools add to the page (portal.ts, parts; etalii.adp spec 113), as the shell's modules ask for them:
    page-parts.ts starts them. Where no part holds git's window, the page offers nothing of git. */
-import type { PageCommit, PageGit, PagePart, PageProblems } from '../tool/contract';
+import type { PageCommit, PageGit, PagePart, PageProblems, PageToolbox } from '../tool/contract';
 import { portal } from './portal';
 
 /* the parts this page was given, but one that uses what no part serves, as the Git and Commit tool windows without git
@@ -19,3 +19,9 @@ export const gitPart = (): (PageGit & PageCommit) | undefined => {
    and takes no report */
 const noProblems: PageProblems = { report: () => undefined, now: () => [] };
 export const problemsPart = (): PageProblems => pageParts().find(one => one.problems)?.problems ?? noProblems;
+/* the part that holds the Toolbox (ide-toolbox, a system tool every page with a Toolbox is given) */
+export const toolboxPart = (): PageToolbox => {
+  const found = pageParts().find(one => one.toolbox)?.toolbox;
+  if (!found) throw new Error('This page was given no Toolbox');
+  return found;
+};

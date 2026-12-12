@@ -171,7 +171,7 @@ flowchart TB
 
   subgraph right["Right dock"]
     properties["properties.ts"]
-    toolbox["toolbox.ts"]
+    toolbox["Toolbox<br/>ide-toolbox/client/window.ts"]
     agent["agent.ts"]
   end
 

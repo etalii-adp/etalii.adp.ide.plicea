@@ -24,8 +24,8 @@ import {
 import { openDoc, pick } from './open';
 import { state, toolChanged, update } from './state';
 import { act, project, refused } from './storage';
-import { kindEntries, kindOf, lockedBy, offerFor, offers } from './toolbox';
-import type { ToolboxGroup } from './toolbox.tsx';
+import { toolboxPart } from './given-parts';
+import type { ToolboxGroup } from './types';
 import { curve, curveLeft } from './tools/shared';
 import { layoutOf } from './card-places';
 import { toolHost } from './tool-host';
@@ -406,7 +406,7 @@ function edges({ area, level, items, places }: Live): Edge[] {
     }));
 }
 /* whether the arrows of a level are its own to draw and change: those of a model are the relations of its document */
-const editable = (level: Item): boolean => !level.relations && !lockedBy(level);
+const editable = (level: Item): boolean => !level.relations && !toolboxPart().lockedBy(level);
 
 /* Draws the canvas as it is now. The arrows follow from how large the cards turned out, so when they differ from the
    ones that were drawn, it is drawn once more with them. */
@@ -778,7 +778,7 @@ const on: CanvasActions = {
       return;
     }
     const arrow = ARROWS[event.key];
-    if (arrow && selected.length && !lockedBy(level)) {
+    if (arrow && selected.length && !toolboxPart().lockedBy(level)) {
       event.preventDefault();
       const far = event.shiftKey ? 10 : 1;
       for (const id of selected) {
@@ -877,16 +877,16 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
     if (live === canvas) paint();
   });
   /* the Toolbox offers what a canvas takes: a note, and the kinds of item its level takes */
-  offers(
-    offerFor(
+  toolboxPart().show(
+    toolboxPart().offerFor(
       level,
       'Canvas',
       'the canvas',
       [
         { title: 'Canvas', entries: [{ id: 'note', label: 'Note', icon: 'note', colour: 'yellow' }] },
-        { title: 'Items', entries: kindEntries(acceptsOf(level)) },
+        { title: 'Items', entries: toolboxPart().kindEntries(acceptsOf(level)) },
       ],
-      (entry, at) => (entry === 'note' ? addNote(at) : addToCanvas(kindOf(entry), at)),
+      (entry, at) => (entry === 'note' ? addNote(at) : addToCanvas(toolboxPart().kindOf(entry), at)),
       undefined,
       editable(level) ? { groups: CANVAS_WAYS, chosen: relating ? RELATION : SELECT, choose: chooseWay } : undefined,
     ),
