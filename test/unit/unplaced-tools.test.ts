@@ -16,7 +16,9 @@ import { toolNames } from '../../checks.mjs';
 
 const BASE = 'src/tools/base';
 const UNPLACED = readdirSync(BASE, { withFileTypes: true })
-  .filter(one => one.isDirectory() && !['client', 'service'].includes(one.name) && !one.name.startsWith('_'))
+  .filter(
+    one => one.isDirectory() && !['client', 'service', 'designers'].includes(one.name) && !one.name.startsWith('_'),
+  )
   .map(one => one.name);
 
 test('the base set has tools, and none of them has a kind', async () => {

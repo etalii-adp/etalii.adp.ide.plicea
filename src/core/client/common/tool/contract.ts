@@ -2,7 +2,7 @@
    through ToolHost, which the page provides (host.ts), and the page reaches a tool only through what a tool's folder
    gives the gatherers of its tool set (src/tools/<set>/tools-*.ts, src/tools/<set>/client/tools-*.ts), whose shapes are the
    App side types below. checks.mjs holds both: a tool's folder imports nothing but src/core/client/common/tool/ (host, kit and
-   this file), the contracts of the catalogue (src/tools/*.ts, src/tools/client/*.ts), the folders of other tools and packages; nothing of src/core/client/common/tool/ imports a module
+   this file), the contracts of the catalogue (src/tools/*.ts, src/tools/_client/*.ts), the folders of other tools and packages; nothing of src/core/client/common/tool/ imports a module
    that holds state of the window; and nothing outside the tool folders imports a file of one but a gatherer.
 
    This file declares and does nothing: it holds types alone. The shapes of the data a tool reads and hands back
@@ -11,7 +11,7 @@
 
    No member of it is meaningful for one tool alone (etalii.adp spec 110, FR-026): what a single tool needs of the page
    is no member of the contract, and what several tools are built from that is no part of the page (the form, flow,
-   check and code designers, src/tools/designers/) they import themselves. test/unit/tool-interface.test.ts counts
+   check and code designers, src/tools/base/designers/) they import themselves. test/unit/tool-interface.test.ts counts
    which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
 import type { Copied, personal, UpdateMethod } from '../../../storage/local';
@@ -28,7 +28,7 @@ import type {
   Storage,
   UserFacts,
 } from '../../../storage';
-import type { Language } from '../../../../tools/client/language';
+import type { Language } from '../../../../tools/_client/language';
 import type { Connecting, Wire } from '../../../storage/collaborate/wire';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import type { GuestCollaboration } from '../../../storage/collaborate/guest';

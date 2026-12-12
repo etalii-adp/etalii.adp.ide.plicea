@@ -1,7 +1,7 @@
 /* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of the
-   user portal's sets (ADP's, src/tools/adp/, and the GitHub set, src/tools/github/), a copy of the sources without the tool's folder (src/tools/adp/<tool>/, with its client/ and service/ folders),
+   user portal's sets (ADP's, src/tools/adp-users/, and the GitHub set, src/tools/github/), a copy of the sources without the tool's folder (src/tools/adp-users/<tool>/, with its client/ and service/ folders),
    with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
-   storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp/<tool>/tests/) and
+   storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp-users/<tool>/tests/) and
    go with it; a test of test/unit/ that still knows a tool fails here. A tool that fails names a file outside its folder that knows it.
    What is left is then run as well (test/tools/run-without.mjs): a project of every recipe of every size of the New
    Project wizard and every example, opened, failing on any error or warning that is logged.
@@ -31,9 +31,9 @@ const run = promisify(execFile);
 const ROOT = resolve('.');
 /* the sets of the user portal, whose gatherers tools.mjs writes, and the tools other tools are made of, which every
    portal is given (etalii.adp spec 113) */
-const SETS = ['src/tools/adp', 'src/tools/github', 'src/tools/base'];
-/* what is no tool in the folder of the set: the gatherers of each side */
-const SIDES = new Set(['client', 'service']);
+const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base'];
+/* what is no tool in the folder of the set: the gatherers of each side, and the base's generic designers */
+const SIDES = new Set(['client', 'service', 'designers']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
 const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-settings.mjs', 'test/temp-folder.mjs'];

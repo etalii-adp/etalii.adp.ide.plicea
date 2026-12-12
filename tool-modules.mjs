@@ -1,13 +1,13 @@
 /* What Plicea lends the code of a version of a tool that it loads (src/tools/loaded.ts): every module that the tools of
-   ADP import of what is not their own, for each side. tools.mjs writes them as src/tools/client/tools-modules.ts and
-   src/tools/service/tools-modules.ts, and tool-package.mjs writes each import of such a module in a package as a
+   ADP import of what is not their own, for each side. tools.mjs writes them as src/tools/_client/tools-modules.ts and
+   src/tools/_service/tools-modules.ts, and tool-package.mjs writes each import of such a module in a package as a
    module Plicea lends. A module is named by its path from the root of the repository without its ending
    (src/core/client/common/tool/kit), and a package of npm by its name (preact). */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, posix, relative, sep } from 'node:path';
 
 /* the sets whose tools can be loaded in another version: the user portal's */
-export const LOADABLE = ['src/tools/adp', 'src/tools/github'];
+export const LOADABLE = ['src/tools/adp-users', 'src/tools/github'];
 /* the files of a tool that each side starts from; a tool's folder has them in one of two shapes, before and after its
    files were named for their side */
 export const STARTS = {
@@ -98,9 +98,9 @@ export function lentModules(root) {
   return { client: [...sides.client].sort(), service: [...sides.service].sort() };
 }
 
-/* the text of the gatherer that lends a side's modules, as written in src/tools/<side>/ */
+/* the text of the gatherer that lends a side's modules, as written in src/tools/_<side>/ */
 export function lendingText(side, modules) {
-  const from = `src/tools/${side}`;
+  const from = `src/tools/_${side}`;
   const id = at => `m${at}`;
   const imported = modules.map((name, at) => {
     const path = name.startsWith('src/') ? posix.relative(from, name) : name;

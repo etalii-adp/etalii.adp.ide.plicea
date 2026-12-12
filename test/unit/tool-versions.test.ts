@@ -90,9 +90,9 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     await mkdir(folders.data, { recursive: true });
     /* a folder with the mind map at 0.2.0, and a repository with the causal loop at 0.3.0-preview.1 */
     const places = join(home, 'packages');
-    const mindMap = await packageTool(join('src', 'tools', 'adp', 'knowledge-mind-map'), '0.2.0', places);
+    const mindMap = await packageTool(join('src', 'tools', 'adp-users', 'knowledge-mind-map'), '0.2.0', places);
     const repository = join(home, 'repository');
-    await packageTool(join('src', 'tools', 'adp', 'knowledge-causal-loop'), '0.3.0-preview.1', repository);
+    await packageTool(join('src', 'tools', 'adp-users', 'knowledge-causal-loop'), '0.3.0-preview.1', repository);
     const git = (...args: string[]) =>
       execFileSync('git', ['-c', 'user.name=A test', '-c', 'user.email=test@example.test', ...args], {
         cwd: repository,

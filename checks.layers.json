@@ -12,7 +12,7 @@
   "tool-documents": {
     "reason": "The shapes of the tools' documents that a page and the storage read are gathered from the tools (types only).",
     "imports": [
-      "src/core/storage/documents.ts -> src/tools/adp/tools-documents"
+      "src/core/storage/documents.ts -> src/tools/adp-users/tools-documents"
     ]
   },
   "tool-contract": {

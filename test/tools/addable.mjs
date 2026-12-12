@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 const ROOT = resolve('.');
-const SAMPLE = 'src/tools/adp/sample-addable';
+const SAMPLE = 'src/tools/adp-users/sample-addable';
 /* what the build writes and the type check reads, which no commit holds */
 const WRITTEN = ['src/core/storage/gen', 'src/core/service/example/gen'];
 
@@ -107,7 +107,7 @@ export const shows = ['text'] as const;
   }
 
   execFileSync('node', ['tools.mjs'], { cwd: copy, stdio: 'inherit' });
-  const kinds = readFileSync(join(copy, 'src/tools/adp/tools-statements.ts'), 'utf8');
+  const kinds = readFileSync(join(copy, 'src/tools/adp-users/tools-statements.ts'), 'utf8');
   if (!kinds.includes('sample-addable')) throw new Error('tools.mjs did not gather the sample tool');
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')

@@ -12,7 +12,7 @@ import { folderOf } from '../../common/project';
 import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../../disk/errors';
 import type { FolderForm } from '../../../../tools/disk';
 import { folderReaderOf } from '../../../../tools/readers';
-import { insideFormOf } from '../../../../tools/service/insides';
+import { insideFormOf } from '../../../../tools/_service/insides';
 import { readSettings, writeSettings, type Settings } from '../../../disk/settings';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { inSentence, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';

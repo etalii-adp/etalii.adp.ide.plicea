@@ -22,10 +22,10 @@ const storage = 'src/core/storage/';
 const tools = 'src/tools/';
 /* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
 const BACKEND_TOOL =
-  /^src\/tools\/(([\w-]+\/)?service\/|[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
+  /^src\/tools\/((_|[\w-]+\/)service\/|[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
-const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|client\/[\w-]+)(\.ts)?$/;
+const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|_client\/[\w-]+)(\.ts)?$/;
 /* what is behind the storage, the service: the backends, the form of a project on disk, the tools' files of the
    service and the program */
 const service = 'src/core/service/';
@@ -45,7 +45,7 @@ const behind = file =>
   isBackendTool(file);
 /* pages of their own that a tool writes as files, copied unchanged from where they are made: their scripts run in the
    page a person opens from the file, never in Plicea's, so what they draw is no template's */
-const OWN_PAGES = new Set(['src/tools/adp/knowledge-causal-loop-visualization/client/flow-page/template.ts']);
+const OWN_PAGES = new Set(['src/tools/adp-users/knowledge-causal-loop-visualization/client/flow-page/template.ts']);
 const example = 'src/core/service/example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
@@ -206,12 +206,13 @@ const FORM_MODULE =
   /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool|kind)|src\/tools\/[\w-]+\/tools-(disk|html|statements))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares of itself (its kind, and its starter in its disk/ folder) goes by the contracts of the catalogue
-   (src/tools/*.ts, src/tools/client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
+   (src/tools/*.ts, src/tools/_client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
-const CATALOGUE = /^src\/tools\/(kind|starting|system|set|client\/[\w-]+|[\w-]+\/[\w-]+\/document)$/;
-const HTML_READER = 'src/tools/adp/web-page/disk/html';
+const CATALOGUE =
+  /^src\/tools\/(kind|starting|system|set|_client\/[\w-]+|base\/designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document)$/;
+const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 /* and the gatherer that hands it on to the program */
-const HTML_READERS = [HTML_READER, 'src/tools/adp/tools-html', 'src/tools/readers'];
+const HTML_READERS = [HTML_READER, 'src/tools/adp-users/tools-html', 'src/tools/readers'];
 const HTML_PARSER = 'parse5';
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(core\/)?(storage\/)?documents'/g;
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
@@ -239,7 +240,7 @@ const PROGRAM_GIT = [git + 'program', git + 'browser', git + 'port', git + 'port
 /* and so is the Git store, which the git-storage tool serves, with what the program hands what tools serve
    (etalii.adp spec 113) */
 const GIT_STORE = tools + 'base/git-storage/service';
-const STORE_TOOLS = [GIT_STORE, tools + 'service/store-host.ts'];
+const STORE_TOOLS = [GIT_STORE, tools + '_service/store-host.ts'];
 const SERVE_GATHERER = /^src\/tools\/[\w-]+\/service\/tools-serve\.ts$/;
 /* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
 const EXAMPLE_ARCHIVE = ['src/core/service/examples-archive.ts', 'src/core/service/examples-history.ts'];
@@ -280,7 +281,7 @@ export function copiesIn(texts) {
 /* The contract between the page and its tools (src/core/client/common/tool/contract.ts), held in both directions. A tool's folder
    is handed the host where the page calls it (what it asks of the page), and imports src/core/client/common/tool/kit (what it is
    built from, holding nothing of the window) and src/core/client/common/tool/contract (the types of both), the contracts of the
-   catalogue (src/tools/*.ts, src/tools/client/*.ts), the folders of tools, and packages: nothing else of the page. The
+   catalogue (src/tools/*.ts, src/tools/_client/*.ts), the folders of tools, and packages: nothing else of the page. The
    page reaches a tool only through the gatherers of a tool set (src/tools/<set>/tools-*.ts,
    src/tools/<set>/client/tools-*.ts). What kit and host import, to the end, holds nothing of the window (toolSideIn). */
 const TOOL_SIDE = 'src/core/client/common/tool/';
@@ -306,11 +307,11 @@ const WORKER_READS = new Set([
   'storage/gen/adp/storage/v1/workbench_pb',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by
-   (src/tools/kind.ts, src/tools/starting.ts, src/tools/client/*.ts) */
+   (src/tools/kind.ts, src/tools/starting.ts, src/tools/_client/*.ts) */
 const inToolFolder = file => file.startsWith(tools) && !CATALOGUE_CONTRACT.test(file);
 /* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
 const GATHERER =
-  /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$|^src\/tools\/((client|service)\/)?[\w-]+(\.ts)?$/;
+  /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$|^src\/tools\/((_client|_service)\/)?[\w-]+(\.ts)?$/;
 /* a set's gatherers, which tools.mjs writes (src/tools/<set>/tools-*.ts and its client/ and service/ ones), and who may
    import them (etalii.adp spec 110, FR-020, contracts/checks.md "Gatherers"): the modules of the set itself, and the
    entry points, which hand the sets to the shared code (their tools-given.ts, src/tools/set.ts) and the page's tools to
@@ -322,7 +323,7 @@ const GIVES_TOOLS =
 /* What Plicea lends the code of a version of a tool it loads (tool-modules.mjs, src/tools/loaded.ts): the modules the
    tools of ADP import of what is not their own, each side's in one gatherer. It imports what the tools import, so the
    rules of what a tool and a page may import are the tools' own, held in their folders, and not this list's. */
-const LENDS = /^src\/tools\/(client|service)\/tools-modules\.ts$/;
+const LENDS = /^src\/tools\/(_client|_service)\/tools-modules\.ts$/;
 const setOf = file => /^src\/tools\/([\w-]+)\//.exec(file)?.[1];
 /* whether the statement an import is in takes types alone */
 const typesOnly = (text, at) => {
@@ -341,14 +342,18 @@ const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
-  return m && !['client', 'service', 'designers'].includes(m[1]) && m[2] !== 'client' && m[2] !== 'service'
+  return m &&
+    !m[1].startsWith('_') &&
+    !(m[1] === 'base' && m[2] === 'designers') &&
+    m[2] !== 'client' &&
+    m[2] !== 'service'
     ? { set: m[1], folder: m[2], lib: m[2].startsWith('_lib') }
     : undefined;
 };
-/* The generic designers (etalii.adp spec 110, FR-024, src/tools/designers/<name>/): building blocks no set owns, which
+/* The generic designers (etalii.adp spec 110, FR-024, src/tools/base/designers/<name>/): building blocks no set owns, which
    every tool and the page's own text editor may import, and which reach the page through the tool contract alone and
    import no tool. */
-const DESIGNERS = 'src/tools/designers/';
+const DESIGNERS = 'src/tools/base/designers/';
 const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
 /* the tools and libraries a tool names in its needs, as its kind.ts says */
@@ -686,7 +691,7 @@ const GATHERED = /^\/\* Written by tools\.mjs/;
 export async function toolNames(root = '.') {
   const named = [];
   for (const set of await readdir(posix.join(root, tools), { withFileTypes: true })) {
-    if (!set.isDirectory() || set.name === 'client' || set.name === 'service') continue;
+    if (!set.isDirectory() || set.name.startsWith('_')) continue;
     for (const tool of await readdir(posix.join(root, tools, set.name), { withFileTypes: true })) {
       if (!tool.isDirectory() || tool.name === 'client' || tool.name === 'service' || tool.name.startsWith('_'))
         continue;
@@ -785,7 +790,11 @@ const LAYERS = [
     7,
   ],
   ['gatherer', /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+\./, 4],
-  ['tools-framework', /^src\/tools\/([\w-]+\.|(client|service|designers)\/|[\w-]+\/(_lib|client|service)\/)/, 3],
+  [
+    'tools-framework',
+    /^src\/tools\/([\w-]+\.|(_client|_service|base\/designers)\/|[\w-]+\/(_lib|client|service)\/)/,
+    3,
+  ],
   ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],
   ['storage', /^src\/core\/storage\//, 5],
   ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
