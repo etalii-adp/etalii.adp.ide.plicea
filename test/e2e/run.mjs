@@ -712,6 +712,9 @@ await test('storage that is away: every page says so and offers to try again', a
 
 await test('storage that takes no changes: a command is refused in words and nothing changes', async (context, errors) => {
   const page = await newPage(context, errors);
+  /* every answer takes 700 ms, so the Explorer is there later than the five seconds a step may take, as the other tests
+     of a slow storage allow for */
+  page.setDefaultTimeout(15000);
   await page.goto(site.url + 'ide/index.html?backend=slow:read-only');
   await ready(page);
   await expand(page, 'Ingestion');
