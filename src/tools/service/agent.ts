@@ -16,6 +16,34 @@ export interface AgentParameter {
   readonly description: string;
   readonly enum?: readonly string[];
   readonly items?: { readonly type: 'string' | 'number' };
+  /* the bounds of a number and of the length of a list, as JSON Schema says them: told to the agent so that it gives a
+     value that fits, and never checked against what it gives, which a function takes as it always did */
+  readonly minimum?: number;
+  readonly maximum?: number;
+  readonly minItems?: number;
+  readonly maxItems?: number;
+}
+
+/** What calling a function does, for the agent to choose by: whether it only reads, adds and takes nothing away,
+    changes what is there, or takes away or writes over what is there; and whether calling it again with the same
+    arguments does nothing more (repeatable). Where repeatable is not said, it follows from what it does: an addition
+    adds again, a reading, a change and a removal do nothing more. MCP's tool annotations are made of it
+    (readOnlyHint, destructiveHint, idempotentHint), and a model is told it in a sentence of the description. */
+export type AgentEffectKind = 'reads' | 'adds' | 'changes' | 'removes';
+export interface AgentEffect {
+  readonly does: AgentEffectKind;
+  readonly repeatable?: boolean;
+}
+
+/** What a function tells the agent beside its name, description and parameters, so that it picks the right one and
+    gives it what it needs: a title a person reads, what calling it does, when to use it rather than another, and a few
+    of the arguments it takes, as examples (without "item", which every function of a document takes). All of it is
+    told, never run: a function does what it did without it. */
+export interface AgentFunctionMeta {
+  readonly title: string;
+  readonly effect: AgentEffect;
+  readonly when?: string;
+  readonly examples?: readonly Readonly<Record<string, unknown>>[];
 }
 
 /** What a function answers: its words, and the document as it is afterwards where it changed it, with the name of
@@ -34,6 +62,8 @@ export interface AgentFunction<D> {
   /* runs on the document of one item; a mistake in what was asked is thrown as an Error, whose words the agent is
      answered with */
   readonly run: (document: D, args: Readonly<Record<string, unknown>>) => AgentDone<D>;
+  /* what it tells the agent beside them; every function of a tool has it (test/unit/agent-meta.test.ts) */
+  readonly meta?: AgentFunctionMeta;
 }
 
 export interface AgentForm<D> {

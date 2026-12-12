@@ -26,6 +26,8 @@ import {
   setInspection,
   setPressure,
 } from '../../client/scenarios';
+import { withMeta } from '../../../../service/agent-kit';
+import { meta } from './meta';
 
 type Doc = CausalLoopDocument;
 
@@ -362,6 +364,7 @@ const changing: readonly AgentFunction<Doc>[] = [
       variables: {
         type: 'array',
         items: { type: 'string' },
+        minItems: 2,
         description: 'Its variables in the order the arrows run.',
       },
       type: { type: 'string', enum: ['R', 'B'], description: 'R reinforcing, B balancing.' },
@@ -472,7 +475,7 @@ const changing: readonly AgentFunction<Doc>[] = [
     "Sets the external pressure of a variable: the value it starts with in the visualization, from 0 to 1. It is the value of the variables that originate, those only with arrows out. Where a scenario is selected, it overwrites the diagram's own value in that scenario; where None is selected, the diagram's own value is what it is.",
     {
       variable: VARIABLE,
-      pressure: { type: 'number', description: 'From 0 to 1; it is kept to steps of 0.05.' },
+      pressure: { type: 'number', minimum: 0, maximum: 1, description: 'From 0 to 1; it is kept to steps of 0.05.' },
     },
     ['variable', 'pressure'],
     (before, args) => {
@@ -497,6 +500,8 @@ const changing: readonly AgentFunction<Doc>[] = [
       variable: VARIABLE,
       impact: {
         type: 'number',
+        minimum: -10,
+        maximum: 10,
         description: 'One of -10, -5, -3, -2, 1, 2, 3, 5, 10.',
       },
     },
@@ -628,5 +633,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };

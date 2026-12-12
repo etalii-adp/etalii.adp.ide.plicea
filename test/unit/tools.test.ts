@@ -200,8 +200,9 @@ const CAPABILITIES: Record<string, string[]> = {
   /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
   'public.ts': [],
   inside: ['inside.ts'],
-  /* what the agent a person set may read and do with its documents (src/tools/service/agent.ts) */
-  agent: ['agent.ts'],
+  /* what the agent a person set may read and do with its documents (src/tools/service/agent.ts), and what each of its
+     functions tells the agent beside its description (AgentFunctionMeta) */
+  agent: ['agent.ts', 'meta.ts'],
 };
 
 test('every kind of the catalogue has a folder with what its tool declares, and no folder is of another', () => {

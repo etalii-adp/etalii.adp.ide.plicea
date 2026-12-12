@@ -3,8 +3,9 @@
    another, and text added at its end. A section is everything from its heading to the next heading of its level or
    higher. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
-import { agentFunction as fn, textArg } from '../../../../service/agent-kit';
+import { agentFunction as fn, textArg, withMeta } from '../../../../service/agent-kit';
 import type { MarkdownDocument } from '../../document';
+import { meta } from './meta';
 
 type Doc = MarkdownDocument;
 
@@ -65,7 +66,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
         type: 'string',
         description: 'What it says under the heading, in Markdown; its own subsections included.',
       },
-      level: { type: 'integer', description: 'The level of a heading that is added: 1 to 6; 2 where none.' },
+      level: {
+        type: 'integer',
+        minimum: 1,
+        maximum: 6,
+        description: 'The level of a heading that is added: 1 to 6; 2 where none.',
+      },
     },
     ['heading', 'text'],
     (before, args) => {
@@ -143,5 +149,5 @@ export const agent: AgentForm<Doc> = {
   read: source => source,
   write: doc => doc,
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };

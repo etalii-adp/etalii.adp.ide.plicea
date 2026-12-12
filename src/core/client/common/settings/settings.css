@@ -13,6 +13,9 @@
   box-sizing: border-box;
 }
 .st-own-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin: 0 0 4px;
   font-size: 13px;
 }
@@ -79,7 +82,66 @@
   overflow: auto;
 }
 .st-crumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-weight: 600;
+}
+/* what a page, a section or a setting is about: an info icon, and its text in a tooltip while the pointer rests on the
+   icon or the icon has the focus (info-tip.tsx places it, fixed, so that nothing that scrolls cuts it off) */
+.st-info-at {
+  display: inline-flex;
+  flex: none;
+}
+.st-info {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--dim);
+  cursor: help;
+}
+.st-info .i {
+  width: 14px;
+  height: 14px;
+}
+.st-info:hover,
+.st-info:focus-visible {
+  color: var(--fg);
+  background: var(--hover);
+}
+.st-info:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.st-tip {
+  position: fixed;
+  z-index: 70;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border: 1px solid var(--popb);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.45;
+  white-space: normal;
+  pointer-events: none;
+}
+.st-tip[hidden] {
+  display: none;
+}
+/* a setting's name, and the icon that says what it is for beside it */
+.st-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 .st-levels {
   display: flex;
@@ -109,11 +171,6 @@
 .st-seg button:disabled {
   opacity: 0.5;
   cursor: default;
-}
-.st-where {
-  margin: 0;
-  color: var(--dim);
-  font-size: 12px;
 }
 .st-rows {
   display: flex;
