@@ -10,6 +10,18 @@ import { SERVES as ADMIN_SERVES } from '../../../tools/admin/service/tools-serve
 import { SERVES as BASE_SERVES } from '../../../tools/base/service/tools-serve';
 import { provideStores } from './store-host';
 import { READERS } from '../../../tools/adp/tools-html';
+import { STATEMENTS as ADP_STATEMENTS } from '../../../tools/adp/tools-statements';
+import { SERVED as ADP_SERVED } from '../../../tools/adp/service/tools-service';
+import { MODULES } from '../../../tools/service/tools-modules';
+import { lendModules, type Statements } from '../../../tools/loaded';
+import type { GivenTools } from '../../../tools/set';
 
-provideTools({ user: ADP, admin: ADMIN, base: BASE, readers: READERS });
+/* the sets as the program comes with them, and what each tool of the user portal's says of itself, of which a project
+   that runs a version of a tool of its own takes the other tools (tool-loading.ts) */
+export const GIVEN: GivenTools = { user: ADP, admin: ADMIN, base: BASE, readers: READERS };
+export const USER_STATEMENTS: Statements = { shared: ADP_STATEMENTS, served: ADP_SERVED };
+
+provideTools(GIVEN);
+/* what the service side of a version of a tool that is loaded asks of Plicea's own (src/tools/loaded.ts) */
+lendModules(MODULES);
 provideStores([...ADP_SERVES, ...ADMIN_SERVES, ...BASE_SERVES]);

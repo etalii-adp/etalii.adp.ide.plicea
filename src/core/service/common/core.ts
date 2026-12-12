@@ -48,6 +48,9 @@ export class Server {
   /* the conversations with the agent are the user's own: another window takes them in, and the project is as it was */
   readonly talked = new Set<string>();
   user = '';
+  /* Answers a call within what holds for the project it names: the program has a project's own versions of tools hold
+     while it answers for that project (src/core/service/workspace/tool-loading.ts); elsewhere nothing more is done. */
+  within: <T>(projectId: string, run: () => T) => T = (_projectId, run) => run();
 
   on<I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
@@ -96,11 +99,15 @@ export class Server {
     connection?: Connection,
   ): Promise<Uint8Array> {
     try {
-      const result = await handler.run(fromBinary(handler.input, request) as never, {
-        id,
-        user: this.user,
-        connection,
-      });
+      const decoded = fromBinary(handler.input, request) as { projectId?: unknown };
+      const projectId = typeof decoded.projectId === 'string' ? decoded.projectId : '';
+      const result = await this.within(projectId, () =>
+        handler.run(decoded as never, {
+          id,
+          user: this.user,
+          connection,
+        }),
+      );
       const bytes = toBinary(handler.output, create(handler.output, result as MessageInitShape<DescMessage>));
       if (!handler.afresh) this.remember(key, bytes);
       return bytes;

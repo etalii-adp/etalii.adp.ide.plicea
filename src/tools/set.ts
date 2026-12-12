@@ -55,6 +55,13 @@ export interface GivenToPages {
 }
 
 let given: GivenTools | GivenToPages | undefined;
+/* the sets of the project a call is answered for, where it has sets of its own: versions of tools that were loaded from
+   the places tools are found in, as the project's settings chose them (src/tools/loaded.ts). The program says which
+   they are at each call (useToolScope); elsewhere, and where a project has none, the sets that were given hold. */
+let scoped: () => GivenTools | undefined = () => undefined;
+export function useToolScope(scope: () => GivenTools | undefined): void {
+  scoped = scope;
+}
 
 /* Sets are read when they are asked for, never while a module loads (modularity analysis F5): an entry point gives
    them before it asks anything of the storage or the service, in whatever order its modules are loaded. */
@@ -62,6 +69,8 @@ export function provideTools(tools: GivenTools | GivenToPages): void {
   given = tools;
 }
 const shared = (): GivenTools | GivenToPages => {
+  const own = scoped();
+  if (own) return own;
   if (!given) throw new Error('No tool set was given: the entry point gives its sets first (provideTools)');
   return given;
 };
@@ -116,6 +125,12 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
 /* the result of reading the sets once, the first time it is asked for: what is made of them is made then, not while a
    module loads */
 export function once<T>(make: () => T): () => T {
-  let made: { value: T } | undefined;
-  return () => (made ??= { value: make() }).value;
+  /* once for each sets that hold: a project with tools of its own reads what is made of its own */
+  const made = new WeakMap<object, { value: T }>();
+  return () => {
+    const of = shared();
+    let one = made.get(of);
+    if (!one) made.set(of, (one = { value: make() }));
+    return one.value;
+  };
 }

@@ -181,13 +181,83 @@ export const AGENT_SETTINGS: readonly AgentSetting[] = [
 export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
 export const AGENT_APIS = ['anthropic', 'openai', 'gemini', 'openai-compatible'] as const;
 export const agentSettingOf = (key: string): AgentSetting | undefined => AGENT_SETTINGS.find(one => one.key === key);
-/* whether a setting may be set at a level: every setting that is not the agent's may be set at every level */
+
+/* The places tools are found in, beside the ones Plicea comes with: folders of the computer the program runs on, and
+   git repositories. A version of a tool found there is code that Plicea runs, so neither is ever taken from a
+   project's files, which are committed and cloned: a project would have the computer that opens it run what it names.
+   Each is one place a line, and a level that sets one sets all of them: the most specific level that sets it holds,
+   as of every setting. */
+export const TOOL_FOLDERS = 'toolLocations.folders';
+export const TOOL_REPOSITORIES = 'toolLocations.repositories';
+export const TOOL_LOCATION_SETTINGS: readonly AgentSetting[] = [
+  { key: TOOL_FOLDERS, levels: NOT_PROJECT, secret: false },
+  { key: TOOL_REPOSITORIES, levels: NOT_PROJECT, secret: false },
+];
+/* a setting that is set only at some levels, and has no value where no level sets it: the agent's, and the places
+   tools are found in */
+/* the version of the tool of a kind (toolVersions.<kind>): everyone who works in a project runs the versions it chose,
+   which a person's own level would make another for each, so it is chosen for the project, the workspace or the host
+   instance */
+export const TOOL_VERSION_PREFIX = 'toolVersions.';
+export const levelledSettingOf = (key: string): AgentSetting | undefined =>
+  agentSettingOf(key) ??
+  TOOL_LOCATION_SETTINGS.find(one => one.key === key) ??
+  (key.startsWith(TOOL_VERSION_PREFIX) ? { key, levels: ['host', 'workspace', 'project'], secret: false } : undefined);
+/* the places of a setting of places, one a line, without the empty lines */
+export const locationsIn = (value: unknown): string[] =>
+  typeof value === 'string'
+    ? value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+    : [];
+/* whether a line names a folder by its whole path: from the root of a disk, or from the person's home folder */
+const isFolderPath = (line: string): boolean => /^(?:\/|~(?:\/|$)|[A-Za-z]:[\\/]|\\\\)/.test(line);
+/* why a line is no address of a git repository, in words; empty where it is one */
+function repositoryRefused(line: string): string {
+  let address: URL;
+  try {
+    address = new URL(line);
+  } catch {
+    return `"${line}" is no address, as https://github.com/… .`;
+  }
+  if (address.username || address.password) return `"${line}" holds a name or a password, which an address never does.`;
+  /* file:// for a repository of this computer, as a tool's own clone is while it is made */
+  if (!['https:', 'http:', 'file:'].includes(address.protocol))
+    return `"${line}" is no https://, http:// or file:// address.`;
+  return '';
+}
+/* why a value of a setting of the places tools are found in is refused, in words; empty where it is not */
+export function toolLocationsRefused(key: string, value: unknown): string {
+  if (key !== TOOL_FOLDERS && key !== TOOL_REPOSITORIES) return '';
+  if (typeof value !== 'string') return 'It is set as text, one place a line.';
+  for (const line of locationsIn(value)) {
+    if (key === TOOL_FOLDERS && !isFolderPath(line))
+      return `"${line}" is no whole path of a folder, as C:\\tools or /home/me/tools.`;
+    if (key === TOOL_REPOSITORIES) {
+      const refused = repositoryRefused(line);
+      if (refused) return refused;
+    }
+  }
+  return '';
+}
+/* why a value of a setting that is set only at some levels is refused; empty where it is not, or where it is no such
+   setting */
+export const levelledValueRefused = (key: string, value: unknown): string =>
+  agentValueRefused(key, value) || toolLocationsRefused(key, value);
+
+/* whether a setting may be set at a level: every setting that is neither the agent's nor a place of tools may be set
+   at every level */
 export const settableAt = (key: string, level: AgentLevel): boolean =>
-  agentSettingOf(key)?.levels.includes(level) ?? true;
+  levelledSettingOf(key)?.levels.includes(level) ?? true;
 /* why a setting cannot be set at a level, in words for the person; empty where it can */
 export function notSettableWhy(key: string, level: AgentLevel): string {
-  const setting = agentSettingOf(key);
+  const setting = levelledSettingOf(key);
   if (!setting || setting.levels.includes(level)) return '';
+  if (key.startsWith(TOOL_VERSION_PREFIX))
+    return 'Everyone who works in a project runs the same versions of its tools: a version is chosen for the project, the workspace or the host instance.';
+  if (setting.key === TOOL_FOLDERS || setting.key === TOOL_REPOSITORIES)
+    return 'A place tools are loaded from is never taken from a project’s files: a project would have your computer run its code.';
   if (setting.secret)
     return 'A secret is kept by the program for you or for the host instance, never in a shared file.';
   if (setting.key === AGENT_ENDPOINT) return 'An address your key is sent to is never taken from a project’s files.';

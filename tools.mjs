@@ -26,6 +26,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { format } from 'prettier';
+import { lendingText, lentModules } from './tool-modules.mjs';
 
 /* the sets that are gathered, each in its own folder, and the folders of the tools each gathers */
 const SETS = [
@@ -456,6 +457,10 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
       where.set(one.folder, SETS[at].at);
     }
   const written = Object.assign({}, ...SETS.map((set, at) => placed(set, gatherers(set, found[at]))));
+  /* what Plicea lends the code of a version of a tool it loads, on each side (tool-modules.mjs) */
+  const lent = lentModules(root);
+  for (const side of ['client', 'service'])
+    written[`src/tools/${side}/tools-modules.ts`] = HEADER + lendingText(side, lent[side]);
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);

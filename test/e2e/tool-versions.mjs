@@ -1,0 +1,75 @@
+/* Versions of tools from the places they are found in (src/tools/loaded.ts): a package of the mind map at 0.2.0 in a
+   folder the host instance names is listed beside the one Plicea comes with, and once the project chooses it, the
+   project runs it, its page takes its code in, and choosing the one Plicea comes with gives that back, while the page
+   stays open. */
+import '../git-settings.mjs';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { packageTool } from '../../tool-package.mjs';
+import { cloneOfExample, equal, inIde, newHome, newPage, runner, startProgram, systemOf } from './program.mjs';
+import { expand, row } from './page.mjs';
+
+const browser = await chromium.launch();
+const { test, done } = runner(browser);
+
+const settingsOpen = async page => {
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Tools"]').click();
+};
+const ok = async page => {
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+};
+
+await test('a version of a tool in a folder the host instance names is listed, runs once the project chooses it, and gives the one Plicea comes with back', async ({
+  another,
+  errors,
+}) => {
+  const home = await newHome();
+  const places = join(home, 'tool-packages');
+  const made = await packageTool(join('src', 'tools', 'adp', 'knowledge-mind-map'), '0.2.0', places);
+  /* what shows that its code is what runs: a mark each side leaves where it is loaded */
+  await appendFile(join(made, 'client.js'), '\nglobalThis.mindMapOfThePackage = "0.2.0";\n');
+  const system = systemOf(home);
+  await mkdir(system.settings, { recursive: true });
+  await writeFile(join(system.settings, 'host-settings.yaml'), `toolLocations.folders: ${JSON.stringify(places)}\n`);
+  const program = await startProgram({ home });
+  try {
+    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    await settingsOpen(page);
+    const version = page.locator('[id="st-toolVersions.mindmap"]');
+    await version.waitFor();
+    const offered = await version.locator('option').allInnerTexts();
+    equal(
+      offered,
+      ['Latest (0.2.0)', 'Latest preview (0.2.0)', `0.2.0 · ${places}`, '0.0.1 · comes with Plicea'],
+      'the versions of the mind map',
+    );
+    await version.selectOption('0.2.0');
+    await ok(page);
+    await page.waitForFunction(() => globalThis.mindMapOfThePackage === '0.2.0', null, { timeout: 15000 });
+    equal(
+      await page.locator('link[data-tool-version]').evaluateAll(links => links.map(link => link.dataset.toolVersion)),
+      ['knowledge-mind-map@0.2.0'],
+      'the styles of the version the project runs',
+    );
+    /* the mind map of the example opens in it */
+    await expand(page, 'Documentation');
+    await row(page, 'Platform map').click();
+    await page.locator('#doc .km-mind').waitFor();
+
+    /* the one Plicea comes with, chosen again, is the one that runs */
+    await settingsOpen(page);
+    await version.selectOption('0.0.1');
+    await ok(page);
+    await page.waitForFunction(() => !document.querySelector('link[data-tool-version]'), null, { timeout: 15000 });
+    await page.locator('#doc .km-mind').waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
+process.exit(done('tests of the versions of tools'));

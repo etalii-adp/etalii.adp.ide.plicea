@@ -5,7 +5,7 @@
    analysis F1). The pages that open a project
    import this first; the shared view is given the whole sets (collaborate/tools-given.ts), and the login, projects and
    wizard pages read nothing of a tool and import it not. */
-import { provideTools } from '../../../tools/set';
+import { provideTools, type GivenToPages } from '../../../tools/set';
 import { FORMS as ADP_FORMS, UNNAMED as ADP_UNNAMED } from '../../../tools/adp/tools-disk';
 import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/admin/tools-disk';
 import { SHARED as ADP_SHARED } from '../../../tools/adp/service/tools-collaborate';
@@ -16,8 +16,11 @@ import { FORMS as BASE_FORMS } from '../../../tools/base/tools-disk';
 import { SHARED as BASE_SHARED } from '../../../tools/base/service/tools-collaborate';
 import { INSIDE as BASE_INSIDE } from '../../../tools/base/service/tools-inside';
 
-provideTools({
+/* what the pages read of the sets as Plicea comes with them, of which a project that runs a version of a tool of its own
+   takes the other tools (tools-loaded.ts) */
+export const GIVEN_TO_PAGES: GivenToPages = {
   user: { forms: ADP_FORMS, unnamed: ADP_UNNAMED, collaborate: ADP_SHARED, insides: ADP_INSIDE },
   admin: { forms: ADMIN_FORMS, unnamed: ADMIN_UNNAMED, collaborate: ADMIN_SHARED, insides: ADMIN_INSIDE },
   base: { forms: BASE_FORMS, collaborate: BASE_SHARED, insides: BASE_INSIDE },
-});
+};
+provideTools(GIVEN_TO_PAGES);

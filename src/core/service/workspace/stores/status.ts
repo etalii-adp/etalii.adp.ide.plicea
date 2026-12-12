@@ -82,7 +82,13 @@ export async function statusOf(
   project: Pick<Opened, 'disk' | 'conflicted'>,
 ): Promise<{ problems: ProblemInit[] } & Partial<Awaited<ReturnType<EnvironmentPart['status']>>>> {
   const of = await workspace.parts?.environment?.status(project.disk);
-  return { ...of, problems: [...problemsOf(project.disk, project.conflicted), ...(of?.problems ?? [])] };
+  /* what went wrong in finding and loading the versions of tools the project chose (tool-loading.ts) */
+  const tools = (workspace.tools?.problemsOf(project.disk.id) ?? []).map((message): ProblemInit => ({
+    severity: Severity.WARNING,
+    message,
+    itemId: project.disk.root.id,
+  }));
+  return { ...of, problems: [...problemsOf(project.disk, project.conflicted), ...tools, ...(of?.problems ?? [])] };
 }
 
 export function serveStatus(workspace: Workspace): void {
