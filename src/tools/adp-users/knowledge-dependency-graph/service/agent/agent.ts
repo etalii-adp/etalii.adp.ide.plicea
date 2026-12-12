@@ -6,7 +6,18 @@
    that one. What a function is given is checked before anything changes, and a mistake is answered in words. Nothing
    here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../_service/agent';
-import { agentFunction, copyOf, namedIn, numberArg, textArg, textsArg, withMeta } from '../../../../_service/agent-kit';
+import {
+  agentFunction,
+  copyOf,
+  importEach,
+  MOST_IMPORTED,
+  namedIn,
+  numberArg,
+  refusedSaid,
+  textArg,
+  textsArg,
+  withMeta,
+} from '../../../../_service/agent-kit';
 import { meta } from './meta';
 import type { DependencyDocument, DependencyState } from '../../document';
 import {
@@ -146,6 +157,36 @@ function relate(doc: Doc, at: number, args: Args): string[] {
   return said;
 }
 
+/* Lays out the nodes of an import that were given no place: in columns by how far each is from depending on nothing
+   among them, so that what depends on something stands to its left, one column 240 from the next, on rows from the
+   first free one down. A loop of dependencies is cut where it closes. */
+function layOut(doc: Doc, ids: ReadonlySet<string>, firstRow: number): void {
+  if (!ids.size) return;
+  const depth = new Map<string, number>();
+  const deep = (id: string, going: Set<string>): number => {
+    const known = depth.get(id);
+    if (known !== undefined) return known;
+    if (going.has(id)) return 0;
+    going.add(id);
+    const on = doc.relations.filter(relation => relation.from === id && ids.has(relation.to));
+    const found = on.length ? 1 + Math.max(...on.map(relation => deep(relation.to, going))) : 0;
+    going.delete(id);
+    depth.set(id, found);
+    return found;
+  };
+  for (const id of ids) deep(id, new Set());
+  const deepest = Math.max(...depth.values());
+  const rows = new Map<number, number>();
+  for (const node of doc.elements) {
+    const found = depth.get(node.id);
+    if (found === undefined) continue;
+    const row = rows.get(found) ?? 0;
+    rows.set(found, row + 1);
+    node.x = (deepest - found) * STEP;
+    node.row = firstRow + row;
+  }
+}
+
 export const functions: readonly AgentFunction<Doc>[] = [
   agentFunction<Doc>(
     'add_node',
@@ -210,6 +251,96 @@ export const functions: readonly AgentFunction<Doc>[] = [
         document: doc,
         said: `Added ${places.length} node${places.length === 1 ? '' : 's'} on row ${row}: ${places.map(at => `"${doc.elements[at].label}" (id ${doc.elements[at].id})`).join(', ')}${args.chain ? ', each depending on the next' : ''}.`,
         label: `Add ${places.length} nodes`,
+      };
+    },
+  ),
+  agentFunction<Doc>(
+    'import_nodes',
+    `Imports many nodes at once, as one change, with what each depends on: a node of the graph, or one of the list, wherever it is in it. A node without a place is laid out with the others of the list that have none, on new rows under every node, what depends on something to its left. A node that is wrong is refused alone, and so is a dependency that cannot be, each with its place in the list and why; the others are imported. ${MOST_IMPORTED} at most in one call.`,
+    {
+      nodes: {
+        type: 'array',
+        minItems: 1,
+        maxItems: MOST_IMPORTED,
+        description: 'The nodes to import.',
+        items: {
+          type: 'object',
+          properties: {
+            label: { type: 'string', description: 'What the node is called: a few words.' },
+            key: {
+              type: 'string',
+              description:
+                'A name of your own for it, unique in this list, by which another node of the list names it in depends_on.',
+            },
+            depends_on: {
+              type: 'array',
+              items: { type: 'string' },
+              description:
+                'The nodes it depends on: of the graph (their ids or labels), or of this list (their keys or labels).',
+            },
+            x: { type: 'number', description: 'Its left edge across the graph, where you place it yourself.' },
+            row: { type: 'integer', description: 'Its row, a whole number, where you place it yourself.' },
+            state: STATE,
+            owner: { type: 'string', description: 'Who looks after it.' },
+            link: { type: 'string', description: 'A link to another document or an https address.' },
+          },
+          required: ['label'],
+        },
+      },
+    },
+    ['nodes'],
+    (before, args) => {
+      const doc = copyOf(current(before));
+      const firstRow = placeForNew(doc).row;
+      /* the node each entry of the list made, by its place in the list; and those that were given no place */
+      const made = new Map<number, string>();
+      const keys = new Map<string, string>();
+      const unplaced = new Set<string>();
+      const { taken, refused: refusedNodes } = importEach(args, 'nodes', (entry, place) => {
+        const label = textArg(entry, 'label');
+        const key = textArg(entry, 'key', true);
+        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier node's already.`);
+        const [x, row] = [numberArg(entry, 'x'), rowArg(entry)];
+        stateArg(entry);
+        for (const name of ['owner', 'link'] as const)
+          if (entry[name] !== undefined && entry[name] !== null && typeof entry[name] !== 'string')
+            throw new Error(`${name} is a text.`);
+        textsArg(entry, 'depends_on');
+        const at = Number(addNode(doc, x ?? 0, row ?? firstRow, label).slice(2));
+        setDetails(doc, at, entry);
+        const id = doc.elements[at].id;
+        made.set(place, id);
+        if (key) keys.set(key, id);
+        if (x === undefined && row === undefined) unplaced.add(id);
+      });
+      const refused = [...refusedNodes];
+      /* the dependencies, once every node of the list is there, so that one may name a node later in the list */
+      let dependencies = 0;
+      for (const [place, id] of made)
+        for (const named of textsArg((args.nodes as Args[])[place - 1], 'depends_on')) {
+          try {
+            const on = keys.get(named) ?? doc.elements[nodeNamed(doc, named)].id;
+            const why = whyNotDependency(doc, id, on);
+            if (why) throw new Error(why);
+            if (doc.relations.some(relation => relation.from === id && relation.to === on)) continue;
+            addDependency(doc, nodeOf(doc, id), nodeOf(doc, on));
+            dependencies++;
+          } catch (error) {
+            refused.push(
+              `${place}: its dependency on "${named}" was not made: ${(error instanceof Error ? error.message : String(error)).replace(/\.$/, '')}`,
+            );
+          }
+        }
+      layOut(doc, unplaced, firstRow);
+      return {
+        document: doc,
+        said: [
+          `Imported ${taken} node${taken === 1 ? '' : 's'}${dependencies ? `, with ${dependencies} dependenc${dependencies === 1 ? 'y' : 'ies'}` : ''}.`,
+          refusedSaid(refused),
+        ]
+          .filter(Boolean)
+          .join(' '),
+        label: `Import ${taken} node${taken === 1 ? '' : 's'}`,
       };
     },
   ),

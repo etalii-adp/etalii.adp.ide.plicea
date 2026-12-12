@@ -4,7 +4,17 @@
    page carries out (client/operations.ts), so what the agent does is what a person could do. A property, an option and
    a row are named by their id or their name (a row by its title). Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../_service/agent';
-import { agentFunction as fn, copyOf, namedIn, textArg, textsArg, withMeta } from '../../../../_service/agent-kit';
+import {
+  agentFunction as fn,
+  copyOf,
+  importEach,
+  MOST_IMPORTED,
+  namedIn,
+  refusedSaid,
+  textArg,
+  textsArg,
+  withMeta,
+} from '../../../../_service/agent-kit';
 import { COLOURS, TYPES, type KnowledgeTableDocument, type TableProperty, type TableRow } from '../../document';
 import { readTable, writeTable, type TableIdentity } from '../../disk/disk';
 import {
@@ -292,6 +302,103 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const { made } = done(addRow(table));
       done(setText(table, [made!], names.id, title));
       return { said: `Added the row "${title}" (id ${made}).`, label: `Add row ${title}` };
+    }),
+  ),
+  fn(
+    'import_rows',
+    `Imports many rows at once, as a table of texts, as one change: the properties its columns are, and each row a list of cells in that order, as set_cell reads a value. A cell left empty is left empty; several options or rows in one cell are separated by ";". A row that is wrong is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} rows at most in one call.`,
+    {
+      columns: {
+        type: 'array',
+        items: { type: 'string' },
+        minItems: 1,
+        description:
+          'The properties of the columns, in their order: their names or ids. The property that names each row is one of them where the rows have titles.',
+      },
+      rows: {
+        type: 'array',
+        items: { type: 'array', items: { type: 'string' } },
+        minItems: 1,
+        maxItems: MOST_IMPORTED,
+        description: 'The rows, each a list of its cells in the order of columns.',
+      },
+      add_properties: {
+        type: 'boolean',
+        description:
+          'Whether a column no property has is added as a text property; where false (or none is given) it is refused.',
+      },
+    },
+    ['columns', 'rows'],
+    change((table, args) => {
+      const names = textsArg(args, 'columns');
+      if (!names.length || names.some(name => !name))
+        throw new Error('columns is a list of property names, one at least.');
+      if (args.add_properties !== undefined && args.add_properties !== null && typeof args.add_properties !== 'boolean')
+        throw new Error('add_properties is true or false.');
+      const added: string[] = [];
+      const columns = names.map(name => {
+        try {
+          return propertyAt(table, name);
+        } catch (error) {
+          if (args.add_properties !== true) throw error;
+          const { made } = done(addProperty(table, name, 'text'));
+          added.push(name);
+          return propertyAt(table, made!);
+        }
+      });
+      if (new Set(columns.map(one => one.id)).size < columns.length) throw new Error('Two columns are one property.');
+      const { taken, refused } = importEach<unknown[]>(
+        args,
+        'rows',
+        cells => {
+          if (cells.length > columns.length)
+            throw new Error(`it has ${cells.length} cells, and there are ${columns.length} columns.`);
+          const texts = cells.map((cell, at) => {
+            if (cell === null || cell === undefined) return '';
+            if (typeof cell === 'string') return cell.trim();
+            if (typeof cell === 'number' || typeof cell === 'boolean') return String(cell);
+            throw new Error(`its cell ${at + 1} is not a text.`);
+          });
+          /* a row that is refused leaves the table as it was: the options its cells made go with it */
+          const properties = structuredClone(table.properties);
+          const { made } = done(addRow(table));
+          try {
+            texts.forEach((value, at) => {
+              const property = columns[at]!;
+              if (!value) return;
+              if (property.title) done(setText(table, [made!], property.id, value));
+              else
+                try {
+                  const several = property.type === 'multipleSelection' || property.type === 'relation';
+                  const values = several
+                    ? value
+                        .split(';')
+                        .map(one => one.trim())
+                        .filter(Boolean)
+                    : [];
+                  setCell(table, [made!], property, value, values);
+                } catch (error) {
+                  throw new Error(`${property.name}: ${error instanceof Error ? error.message : String(error)}`);
+                }
+            });
+          } catch (error) {
+            table.rows = table.rows.filter(row => row.id !== made);
+            table.properties = properties;
+            throw error;
+          }
+        },
+        MOST_IMPORTED,
+        (entry): entry is unknown[] => Array.isArray(entry),
+      );
+      return {
+        said: [
+          `Imported ${taken} row${taken === 1 ? '' : 's'}${added.length ? `, and added the text propert${added.length === 1 ? 'y' : 'ies'} ${added.map(name => `"${name}"`).join(', ')}` : ''}.`,
+          refusedSaid(refused),
+        ]
+          .filter(Boolean)
+          .join(' '),
+        label: `Import ${taken} row${taken === 1 ? '' : 's'}`,
+      };
     }),
   ),
   fn(

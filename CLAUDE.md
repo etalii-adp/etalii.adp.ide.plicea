@@ -36,3 +36,4 @@ Nothing here publishes anything itself. The website at plicea.net is built from 
 
 - End commit messages written by an agent with a `Co-Authored-By:` trailer naming the model.
 - When writing markdown files do not split lines to ensure a maximum line length is honored.
+- A menu item never ends in "..." or "…", in a context menu, a gear menu, a menu of the title bar or the application menu (Peter, 2026-12-12); `test/unit/menu-labels.test.ts` refuses a `label` that does.

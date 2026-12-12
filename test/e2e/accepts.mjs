@@ -41,7 +41,7 @@ async function test(name, body) {
 
 const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
-const ACCEPTED = 'Accepted Tools…';
+const ACCEPTED = 'Accepted Tools';
 const popupOf = async (page, name) => {
   await row(page, name).click({ button: 'right' });
   await menuItem(page, ACCEPTED).click();

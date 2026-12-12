@@ -9,6 +9,20 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'adds' },
     when: 'Use it rather than add_node to add several nodes on one row in one call, or a chain of them.',
   },
+  import_nodes: {
+    title: 'Import dependency graph nodes',
+    effect: { does: 'adds' },
+    when: 'Use it rather than add_node or add_nodes to add many nodes and what they depend on in one call, as from a list or a plan read before.',
+    examples: [
+      {
+        nodes: [
+          { label: 'Launch', key: 'launch', depends_on: ['tests', 'docs'] },
+          { label: 'Tests', key: 'tests', state: 'doing' },
+          { label: 'Docs', key: 'docs', owner: 'Ada' },
+        ],
+      },
+    ],
+  },
   change_node: { title: 'Change a dependency graph node', effect: { does: 'changes' } },
   remove_node: { title: 'Remove a dependency graph node', effect: { does: 'removes' } },
   add_dependency: { title: 'Add a dependency', effect: { does: 'adds' } },

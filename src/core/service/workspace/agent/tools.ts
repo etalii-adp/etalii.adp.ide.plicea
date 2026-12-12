@@ -9,6 +9,7 @@ import type {
   AgentEffectKind,
   AgentForm,
   AgentFunctionMeta,
+  AgentItems,
   AgentParameter,
   AgentParameters,
 } from '../../../../tools/_service/agent';
@@ -19,6 +20,7 @@ import type { Node } from '../nodes';
 import { changeForAgent, documentForAgent } from '../stores/content';
 import type { Opened } from '../stores/opened';
 import type { Workspace } from '../stores/shared';
+import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from './downloads';
 import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
 
 /** A function as an agent is offered it. */
@@ -76,21 +78,34 @@ function fits(parameter: AgentParameter, value: unknown): boolean {
     case 'boolean':
       return typeof value === 'boolean';
     case 'array':
-      return (
-        Array.isArray(value) &&
-        value.every(one =>
-          parameter.items?.type === 'number'
-            ? typeof one === 'number' && Number.isFinite(one)
-            : typeof one === 'string',
-        )
-      );
+      return Array.isArray(value) && value.every(one => fitsEntry(parameter.items, one));
   }
 }
+/* an entry of a list: a text, a number, a list (of texts, which the function checks) or an object (whose members the
+   function checks, so that it refuses one entry and takes the others) */
+function fitsEntry(items: AgentItems | undefined, one: unknown): boolean {
+  switch (items?.type ?? 'string') {
+    case 'number':
+      return typeof one === 'number' && Number.isFinite(one);
+    case 'array':
+      return Array.isArray(one);
+    case 'object':
+      return typeof one === 'object' && one !== null && !Array.isArray(one);
+    default:
+      return typeof one === 'string';
+  }
+}
+const ENTRIES: Record<AgentItems['type'], string> = {
+  string: 'texts',
+  number: 'numbers',
+  array: 'lists of texts',
+  object: 'objects',
+};
 const kindText = (parameter: AgentParameter): string =>
   parameter.enum
     ? `one of ${parameter.enum.map(one => JSON.stringify(one)).join(', ')}`
     : parameter.type === 'array'
-      ? `a list of ${parameter.items?.type ?? 'string'}s`
+      ? `a list of ${ENTRIES[parameter.items?.type ?? 'string']}`
       : `a ${parameter.type}`;
 
 /** What is wrong with what a function was given, held to its parameters: a parameter it needs that is missing or
@@ -172,6 +187,9 @@ export async function agentTools(
   aboutId: string,
   /* what of that item was picked in its tool, as the Properties name it, or '' */
   part = '',
+  /* whether the model may read the web with Anthropic's web fetch (Settings › Agent › Web fetch): it is then offered
+     the check of a download (downloads.ts), which it must call for each one */
+  webFetch = false,
 ): Promise<AgentTools> {
   const forms = agentForms().map(([, form]) => form);
   let calls = 0;
@@ -277,10 +295,12 @@ export async function agentTools(
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
   /* Plicea's own say what calling them does in their description, as a tool's functions do (toldOf) */
   const tools = [
-    ...[...hierarchy, listDocuments, readDocument].map((one): AgentTool => ({
-      ...one,
-      description: toldOf(one.description, { effect: one.effect }),
-    })),
+    ...[...hierarchy, listDocuments, readDocument, ...(webFetch ? [downloadCheckTool()] : [])].map(
+      (one): AgentTool => ({
+        ...one,
+        description: toldOf(one.description, { effect: one.effect }),
+      }),
+    ),
     ...own,
   ];
 
@@ -289,6 +309,7 @@ export async function agentTools(
   const context = [
     'You can read and change documents of the project with the functions you are given. Each change is one step the person can undo. Every function that reads or changes a document takes "item", the id of that document, as list_items gives it: give it in every call. When you are asked to change a document, change it with the functions rather than describing what you would do, then say what you changed. A large change can take many calls: make them in turns of a few calls each, until it is done.',
     HIERARCHY_ABOUT,
+    webFetch ? DOWNLOAD_CHECK_SAID : '',
     ...forms.map(form => form.about),
     about
       ? aboutForm

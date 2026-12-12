@@ -24,7 +24,7 @@ import {
   elementKey,
 } from '../../client/operations';
 import { hasClock, readTime } from '../../client/times';
-import { withMeta } from '../../../../_service/agent-kit';
+import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../_service/agent-kit';
 import { meta } from './meta';
 
 type Doc = TimelineDocument;
@@ -180,6 +180,84 @@ export const functions: readonly AgentFunction<Doc>[] = [
         document: doc,
         said: `Added ${end === undefined ? 'the moment' : 'the element'} "${label}" (id ${added.id}) ${end === undefined ? `at ${begin}` : `from ${begin} to ${end}`} on row ${row}${from >= 0 ? `, connected from ${quoted(doc.elements[from])}` : ''}.`,
         label: `Add ${label}`,
+      };
+    },
+  ),
+  fn(
+    'import_elements',
+    `Imports many elements at once, in the order given, as one change: each a period or a moment, as add_element adds one, and each may follow an element there already or one earlier in the list. An element that is wrong is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} at most in one call.`,
+    {
+      elements: {
+        type: 'array',
+        minItems: 1,
+        maxItems: MOST_IMPORTED,
+        description: 'The elements to import, in their order.',
+        items: {
+          type: 'object',
+          properties: {
+            label: { type: 'string', description: 'What it is called: a few words.' },
+            begin: TIME('When it begins'),
+            end: TIME('When it ends; leave it out for a moment'),
+            row: { ...ROW, description: `${ROW.description} Under the others where none is given.` },
+            key: {
+              type: 'string',
+              description:
+                'A name of your own for it, unique in this list, by which a later element of the list names it in after.',
+            },
+            after: {
+              ...ELEMENT,
+              description:
+                'An element that leads to it: one of the timeline (its id or label), or the key or label of one earlier in this list. A connection from that one to this one is added.',
+            },
+            link: { type: 'string', description: 'The id of an item of the project it leads to.' },
+          },
+          required: ['label', 'begin'],
+        },
+      },
+      arrange: {
+        type: 'boolean',
+        description:
+          'Whether every element of the timeline is put on the row that keeps it least cluttered afterwards, as arrange does; false where none is given.',
+      },
+    },
+    ['elements'],
+    (before, args) => {
+      const doc = copyOf(before);
+      if (args.arrange !== undefined && args.arrange !== null && typeof args.arrange !== 'boolean')
+        throw new Error('arrange is true or false.');
+      const keys = new Map<string, string>();
+      let connected = 0;
+      const { taken, refused } = importEach(args, 'elements', entry => {
+        const label = text(entry, 'label');
+        const begin = timeOf(entry, 'begin');
+        const end = text(entry, 'end', true) ? timeOf(entry, 'end') : undefined;
+        if (end !== undefined) {
+          const why = whyNotEnd({ label, begin, row: 0 }, end);
+          if (why) throw new Error(why);
+        }
+        const key = text(entry, 'key', true);
+        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier element's already.`);
+        const after = text(entry, 'after', true);
+        const from = !after ? -1 : keys.has(after) ? placeOfId(doc, keys.get(after)) : elementNamed(doc, after);
+        const link = text(entry, 'link', true);
+        const row = rowOf(entry) ?? (doc.elements.length ? Math.max(...doc.elements.map(one => one.row)) + 1 : 0);
+        const made = elementAt(doc, addElement(doc, { label, begin, end, row, ...(link ? { link } : {}) }));
+        if (from >= 0) {
+          relate(doc, from, made);
+          connected++;
+        }
+        if (key) keys.set(key, doc.elements[made].id!);
+      });
+      const arranged = args.arrange === true ? arrange(doc) : 0;
+      return {
+        document: doc,
+        said: [
+          `Imported ${taken} element${taken === 1 ? '' : 's'}${connected ? `, with ${connected} connection${connected === 1 ? '' : 's'}` : ''}${args.arrange === true ? `, and arranged the rows (${arranged} element${arranged === 1 ? '' : 's'} on another row)` : ''}.`,
+          refusedSaid(refused),
+        ]
+          .filter(Boolean)
+          .join(' '),
+        label: `Import ${taken} element${taken === 1 ? '' : 's'}`,
       };
     },
   ),

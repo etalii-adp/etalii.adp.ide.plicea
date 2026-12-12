@@ -158,7 +158,8 @@ const AGENT: readonly Setting[] = [
     key: AGENT_WEB_FETCH,
     page: PAGES.agent,
     label: 'Web fetch',
-    about: 'The model reads a web page whose address is in the conversation. Anthropic runs it.',
+    about:
+      'The model reads a web page whose address is in the conversation, and checks each page or file it read before it uses it. Anthropic runs it.',
     kind: 'toggle',
     fallback: false,
   },

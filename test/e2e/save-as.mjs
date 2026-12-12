@@ -64,7 +64,7 @@ async function fileSystem(page) {
 }
 const saveAs = async (page, name) => {
   await row(page, name).click({ button: 'right' });
-  await menuItem(page, 'Save As…').click();
+  await menuItem(page, 'Save As').click();
 };
 
 /* the entries of a ZIP archive as its central directory names them, with their bytes */
@@ -152,7 +152,7 @@ await test(
     await fileSystem(page);
     await row(page, YAML).click({ button: 'right' });
     await menuItem(page, 'Copy').waitFor();
-    assert(!(await menuItem(page, 'Save As…').count()), 'the desktop app offers Save As');
+    assert(!(await menuItem(page, 'Save As').count()), 'the desktop app offers Save As');
   },
   () => {
     window.pliceaApp = {

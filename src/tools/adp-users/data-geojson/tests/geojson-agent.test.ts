@@ -38,3 +38,75 @@ test('the agent adds a point, a line and an area, sets their properties, reshape
   assert.throws(() => run(doc, 'add_feature', { kind: 'point', places: [500, 52], name: 'x' }), /is not a place/);
   assert.throws(() => run(doc, 'set_property', { features: ['f9'], property: 'x', value: '1' }), /no feature f9/);
 });
+
+test('the agent imports GeoJSON as one change: parts of a multi-geometry as features of their own, properties along, a wrong feature refused alone', () => {
+  const start = agent.read('');
+  const geojson = JSON.stringify({
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        id: 'ut',
+        geometry: { type: 'Point', coordinates: [5.11, 52.09] },
+        properties: { NAME: 'Utrecht', homes: 120, tags: ['a'], nothing: null },
+      },
+      {
+        type: 'Feature',
+        id: 7,
+        geometry: {
+          type: 'MultiPoint',
+          coordinates: [
+            [5, 52],
+            [6, 53],
+          ],
+        },
+        properties: { NAME: 'Pair' },
+      },
+      {
+        type: 'Feature',
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [5, 52],
+              [5.2, 52],
+              [5.1, 52.2],
+            ],
+          ],
+        },
+        properties: {},
+      },
+      { type: 'Feature', geometry: { type: 'Point', coordinates: [500, 52] }, properties: {} },
+      { type: 'Feature', geometry: { type: 'GeometryCollection', geometries: [] }, properties: {} },
+    ],
+  });
+  const done = run(start, 'import_features', { geojson, name_property: 'NAME' });
+  assert.deepEqual(start.features, [], 'the document it was given stays as it was');
+  const doc = done.document!;
+  assert.deepEqual(
+    doc.features.map(one => [one.id, one.geometry.type, one.properties.name]),
+    [
+      ['ut', 'Point', 'Utrecht'],
+      ['7-1', 'Point', 'Pair'],
+      ['7-2', 'Point', 'Pair'],
+      ['f4', 'Polygon', 'New area'],
+    ],
+  );
+  assert.deepEqual(doc.features[0]!.properties, { name: 'Utrecht', homes: 120, tags: '["a"]' });
+  const ring = doc.features[3]!.geometry.coordinates as number[][][];
+  assert.deepEqual(ring[0]!.at(-1), [5, 52], 'an area is closed');
+  assert.match(done.said, /^Imported 3 features as 4 features of the data\./);
+  assert.match(done.said, /4: 500 52 is not a place/);
+  assert.match(done.said, /5: its geometry is a GeometryCollection/);
+  assert.throws(() => run(start, 'import_features', { geojson: '{oops' }), /geojson is not JSON/);
+  /* a feature that has an id the data has already is given another */
+  const again = run(doc, 'import_features', {
+    geojson: JSON.stringify({
+      type: 'Feature',
+      id: 'ut',
+      geometry: { type: 'Point', coordinates: [1, 1] },
+      properties: {},
+    }),
+  });
+  assert.notEqual(again.document!.features.at(-1)!.id, 'ut');
+});
