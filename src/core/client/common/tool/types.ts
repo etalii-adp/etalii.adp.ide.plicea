@@ -133,7 +133,9 @@ export type PropControl =
   | PropSlider
   | PropStepper
   | PropAction;
-export type PropRow = [label: string, value: string | PropControl, red?: boolean | number];
+/* a row: its label, its text or control, whether the text is said in red, and what takes its value back to what it was
+   before it was changed, as a button at its end (as a scenario's change is taken back to what the diagram says) */
+export type PropRow = [label: string, value: string | PropControl, red?: boolean | number, back?: () => void];
 export type PropGroup = [title: string, rows: PropRow[]];
 export type Falsy = false | null | undefined | '' | 0;
 export interface PropSheet {
