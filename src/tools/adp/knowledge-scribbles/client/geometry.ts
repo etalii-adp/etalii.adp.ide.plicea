@@ -14,7 +14,7 @@ import {
 } from '../document';
 import { outlined, primitiveOf, type Side } from './primitives';
 import { distanceTo, markOf, routed, type Route, type RouteEnd, type Vector } from './routes';
-import { type DeepReadonly, type PlaneView } from '../../../../core/client/common/tool/kit';
+import type { DeepReadonly, PlaneView } from '../../../../core/client/common/tool/kit';
 
 export interface Box {
   x: number;
