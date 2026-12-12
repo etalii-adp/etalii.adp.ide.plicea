@@ -2376,7 +2376,10 @@ await test('git: a commit of the log is selected by itself and shows its message
 
 /* the Toolbox tool window, the entry of it that stands for something, and what it says it is for */
 const toolbox = async page => {
-  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  /* the window says whether it is open by its button: its place may be shown a moment later, as on a busy computer,
+     and a click on the button of an open window closes it */
+  const button = page.locator('[data-tw="toolbox"]');
+  if (!/\bon\b/.test((await button.getAttribute('class')) ?? '')) await button.click();
   await page.locator('#toolbox').waitFor();
 };
 const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
