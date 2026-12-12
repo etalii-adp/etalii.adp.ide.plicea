@@ -11,10 +11,9 @@ import {
   type Item,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
-import { laidOut } from '../../knowledge-causal-loop/client/public';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
 import { FRAME_PAGE, frameHash } from './flow-page/frame';
-import { flowData } from './flow-page/page';
+import { flowData, flowLayout } from './flow-page/page';
 import { visualize } from './visualize';
 
 /* where the page the tool serves is, from a page of the program (build.mjs, tools/pages/<tool>/) */
@@ -22,11 +21,7 @@ const FRAMED = `../tools/pages/knowledge-causal-loop-visualization/${FRAME_PAGE}
 
 /* the address of the frame that shows a diagram */
 export function frameAddress(doc: DeepReadonly<CausalLoopDocument>, title: string): string {
-  const { boxes, arrows } = laidOut(doc);
-  const data = flowData(doc, {
-    middles: boxes.map(box => ({ x: box.x, y: box.y })),
-    sides: arrows.map(drawn => drawn?.side),
-  });
+  const data = flowData(doc, flowLayout(doc));
   return FRAMED + frameHash(data, title.replace(/\.cld$/i, ''));
 }
 

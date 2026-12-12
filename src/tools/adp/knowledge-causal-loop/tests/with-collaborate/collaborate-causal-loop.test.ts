@@ -178,3 +178,41 @@ test('a causal loop diagram is shared: Collaborate is offered on it, its variabl
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   await host.hostings.stopAll();
 });
+
+test("a scenario's changes of the diagram are shared with it, and a value of a variable it adds stays", () => {
+  const doc: CausalLoopDocument = {
+    ...diagram(),
+    scenarios: [
+      {
+        id: 's',
+        name: 'Stress',
+        values: [
+          { variable: 'n', pressure: 0.2 },
+          { variable: 'gone', pressure: 0.4 },
+        ],
+        variables: [
+          { id: 'n', added: true, name: 'Cost', x: 10, y: 20 },
+          { id: 'c', removed: true },
+        ],
+        links: [
+          { from: 'a', to: 'b', sign: '-', delay: true },
+          { from: 'n', to: 'a', added: true, sign: '+' },
+        ],
+        loops: [{ id: 'g', removed: true }],
+      },
+    ],
+    scenario: 's',
+  };
+  const shared = loopsSharedOf(doc);
+  for (const object of shared.objects) assert.deepEqual(loopsOfLine(LOOPS_LINES.lineOf(object)), object);
+  const back = loopsDocOf(shared);
+  assert.deepEqual(back.scenarios?.[0].values, [{ variable: 'n', pressure: 0.2 }]);
+  assert.deepEqual(back.scenarios?.[0].variables, doc.scenarios![0].variables);
+  assert.deepEqual(back.scenarios?.[0].links, doc.scenarios![0].links);
+  assert.deepEqual(back.scenarios?.[0].loops, doc.scenarios![0].loops);
+  assert.equal(
+    loopsOfLine('{"id":"s","t":"s","name":"S","links":[{"from":"a","to":"b","sign":"x"}]}'),
+    undefined,
+    'an arrow of a scenario says + or -',
+  );
+});

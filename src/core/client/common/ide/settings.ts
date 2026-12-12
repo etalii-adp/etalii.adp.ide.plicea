@@ -17,7 +17,6 @@ import { keyOf } from '../keys';
 import { portal, type OwnSettings } from './portal';
 import { AGENT_CONNECTION, agentSettingOf, notSettableWhy, settableAt } from '../../../storage/rules';
 import {
-  AGENT_WHEN,
   LEVEL_NAMES,
   LEVELS,
   lockedWhy,
@@ -120,7 +119,8 @@ function rowsOf(
       setting =>
         pages.includes(setting.page) &&
         (setting.page !== PAGES.git || visitsClone()) &&
-        (setting.page !== PAGES.updates || inApp()),
+        (setting.page !== PAGES.updates || inApp()) &&
+        usedWith(setting.key, connection),
     )
     .map(setting => {
       const now = holds(setting.key);
@@ -139,7 +139,7 @@ function rowsOf(
             ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
             : [],
         ...(setting.beside ? { besideOf: setting.beside } : {}),
-        ...agentRow(setting.key, level, connection),
+        ...agentRow(setting.key, level),
       };
     });
   /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row */
@@ -151,8 +151,16 @@ function rowsOf(
     });
 }
 
-/* what a row of the agent's settings says: why the level that is chosen cannot set it, and that it is not used now */
-function agentRow(key: string, level: LevelName, connection: string): Pick<SettingRow, 'locked' | 'note'> {
+/* whether a setting is shown with the connection that holds: a setting of the agent's that belongs to one connection is
+   hidden while another one, or none, is chosen, as the API key while the connection is a coding agent through ACP */
+const usedWith = (key: string, connection: string): boolean => {
+  const when = agentSettingOf(key)?.when;
+  return !when || when === connection || (when === 'any' && connection !== '');
+};
+
+/* what a row of the agent's settings says: why the level that is chosen cannot set it, and that a file sets it at a
+   level where it is not used */
+function agentRow(key: string, level: LevelName): Pick<SettingRow, 'locked' | 'note'> {
   const agent = agentSettingOf(key);
   if (!agent) return {};
   const locked = notSettableWhy(key, level) || (agent.secret ? secretsLockedWhy() : '');
@@ -161,12 +169,7 @@ function agentRow(key: string, level: LevelName, connection: string): Pick<Setti
   const ignored = (['project', 'workspace'] as const).find(
     one => !settableAt(key, one) && ownValueAt(one, setting) !== undefined,
   );
-  const notes = [
-    ...(agent.when && connection && connection !== agent.when
-      ? [`Not used while the connection is not ${AGENT_WHEN[agent.when]}.`]
-      : []),
-    ...(ignored ? [`Set in the ${LEVEL_NAMES[ignored].toLowerCase()}’s file, and not used there.`] : []),
-  ];
+  const notes = [...(ignored ? [`Set in the ${LEVEL_NAMES[ignored].toLowerCase()}’s file, and not used there.`] : [])];
   return { ...(locked ? { locked } : {}), ...(notes.length ? { note: notes.join(' ') } : {}) };
 }
 
