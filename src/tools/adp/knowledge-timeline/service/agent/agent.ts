@@ -24,6 +24,8 @@ import {
   elementKey,
 } from '../../client/operations';
 import { hasClock, readTime } from '../../client/times';
+import { withMeta } from '../../../../service/agent-kit';
+import { meta } from './meta';
 
 type Doc = TimelineDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -390,5 +392,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };
