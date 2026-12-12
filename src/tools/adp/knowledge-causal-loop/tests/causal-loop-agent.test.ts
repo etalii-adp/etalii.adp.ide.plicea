@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { CausalLoopDocument } from '../document';
-import { variationsOf } from '../client/scenarios';
+import { deltasOf, deltaText } from '../client/scenarios';
 
 const run = (doc: CausalLoopDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -134,16 +134,15 @@ test('the agent sets the pressures and the scenarios that overwrite them, as the
   );
   assert.match(
     agent.describe(impacted.document!),
-    /- "Calm" \(id [0-9a-z]{12}\) \(selected\): "Demand" at 0.2; "Revenue" impact -3x/,
+    /- "Calm" \(id [0-9a-z]{12}\) \(selected\): "Demand" pressure 0.2; "Revenue" impact -3x/,
   );
 
   /* the Properties list the variations a scenario makes rather than count them; an overwrite that says nothing is none */
-  assert.deepEqual(variationsOf(impacted.document!, impacted.document!.scenarios![0]), [
-    ['Demand', 'pressure 0.2'],
-    ['Revenue', 'impact -3x'],
-  ]);
+  const listed = (doc: CausalLoopDocument) =>
+    deltasOf(doc, doc.scenarios![0]).map(delta => `${delta.of}: ${deltaText(delta)}`);
+  assert.deepEqual(listed(impacted.document!), ['Demand: pressure 0.2', 'Revenue: impact -3x']);
   const undone = run(impacted.document!, 'set_impact', { variable: 'Revenue', impact: 1 });
-  assert.deepEqual(variationsOf(undone.document!, undone.document!.scenarios![0]), [['Demand', 'pressure 0.2']]);
+  assert.deepEqual(listed(undone.document!), ['Demand: pressure 0.2']);
 
   /* renamed, taken away with the one that is selected, and None selected again */
   const renamed = run(impacted.document!, 'rename_scenario', { scenario: 'Calm', name: 'Stress' });

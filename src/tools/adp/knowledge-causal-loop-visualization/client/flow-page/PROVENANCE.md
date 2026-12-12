@@ -10,7 +10,9 @@
 **Extended locally** (`features/cld-inspection-scenarios`): this copy carries changes the desktop host does not have
 yet — the Inspection heatmap (green to red by what is better for a variable, blue where nothing is said), the
 scenarios of the diagram with the pressures and impacts they overwrite, the external pressure sliders stepping by
-0.05, the impact a variable's outgoing influence is multiplied with, and loop marks placed where the diagram places
-them rather than in the middle of their variables. Its `TEMPLATE` is no longer the copy above;
+0.05, the impact a variable's outgoing influence is multiplied with, loop marks placed where the diagram places
+them rather than in the middle of their variables, scenarios that add or take away variables, arrows and loops or say
+an arrow's effect or delay otherwise, None in place of "Diagram as saved", and what a change of scenario changed lit
+up for a moment. Its `TEMPLATE` is no longer the copy above;
 `tests/flow-page.test.ts` holds the SHA-256 of the extended one. These changes go to the desktop host, to arrive here
 with a newer copy.

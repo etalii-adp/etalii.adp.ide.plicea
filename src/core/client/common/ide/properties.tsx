@@ -333,18 +333,33 @@ export const Properties = ({ sheet, item, on }: { sheet: PropSheet; item: Item; 
              drawn again, also where rows come and go around it (FR-020) */
           <Fragment key={title}>
             <div class="pc">{title}</div>
-            {rows.map(([label, value, red]) => (
-              <div class="pr" key={label}>
-                <span>
-                  <span class="v">{label}</span>
-                </span>
-                {typeof value === 'string' ? (
+            {rows.map(([label, value, red, back]) => {
+              const shown =
+                typeof value === 'string' ? (
                   <Text text={value} red={red} />
                 ) : (
                   <Control control={value} label={label} item={item} on={on} />
-                )}
-              </div>
-            ))}
+                );
+              return (
+                <div class="pr" key={label}>
+                  <span>
+                    <span class="v" title={label}>
+                      {label}
+                    </span>
+                  </span>
+                  {back ? (
+                    <span class="pback">
+                      {shown}
+                      <button class="ib" title="Take back" aria-label={`Take back ${label}`} onClick={back}>
+                        {ico('undo')}
+                      </button>
+                    </span>
+                  ) : (
+                    shown
+                  )}
+                </div>
+              );
+            })}
           </Fragment>
         ))}
     </div>

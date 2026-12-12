@@ -54,7 +54,6 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  ico,
   type DeepReadonly,
   type Doing,
   type MenuEntry,
@@ -291,6 +290,18 @@ export const CausalLoops = ({
   const findings = findingsOf(doc);
   const findingOf = new Map<string, Finding>();
   for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  /* they are listed in the Problems tool window while the diagram shows, and picking one there selects what it is about */
+  useEffect(() =>
+    host.items.report(
+      item,
+      findings.map(finding => ({
+        severity: finding.severity,
+        message: finding.message,
+        select: () => pick(finding.element),
+      })),
+    ),
+  );
+  useEffect(() => () => host.items.report(item, []), [item.id]);
   /* the dashed lines from the mark of the loop that is held down to the middle of each arrow it runs through */
   const pulled = pulling !== null && doc.loops[pulling] ? loopState(doc, pulling) : null;
   const pulledArrows = pulled ? [...(pulled.links ?? []), ...pulled.against] : [];
@@ -689,16 +700,6 @@ export const CausalLoops = ({
             ) : null}
           </div>
         </Surface>
-        {findings.length ? (
-          <div class="km-findings" aria-label="Problems of this causal loop diagram">
-            {findings.map(finding => (
-              <button class={'km-finding ' + finding.severity} title="Select it" onClick={() => pick(finding.element)}>
-                {ico(finding.severity, finding.severity === 'error' ? 'c-red' : 'c-yellow')}
-                <span>{finding.message}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
       </div>
     </div>
