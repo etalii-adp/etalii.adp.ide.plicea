@@ -93,6 +93,8 @@ export class IdentityStore {
   sharedView = '';
   /* whether the storage keeps the person's settings; where it does not, the browser's copy is the only one */
   private keepsSettings = false;
+  /* how many changes of the settings were sent; only the answer to the last one says that nothing is left unsent */
+  private sent = 0;
 
   constructor(private readonly link: Link) {
     /* a sign-in that ended in another window ends here, and settings that were changed there are the ones here */
@@ -112,10 +114,7 @@ export class IdentityStore {
     );
     /* a setting the person changes is kept by the storage, where somebody is signed in to one that keeps them */
     personal.onSet(kept => {
-      if (this.signedIn && this.keepsSettings)
-        void this.link
-          .call(Identity.method.setSettings, { settings: settingsOf(kept) })
-          .catch(ignored('storage/stores/identity'));
+      if (this.signedIn && this.keepsSettings) this.send(kept);
     });
   }
 
@@ -161,6 +160,7 @@ export class IdentityStore {
       if (!(error instanceof Refused) || error.code !== 'signed-out') throw error;
     }
     this.signedIn = false;
+    personal.sending(false);
     session.clear();
   }
 
@@ -176,10 +176,23 @@ export class IdentityStore {
     if (answer.session) session.set(answer.session, keep);
     this.took(answer.settings);
   }
-  /* the settings the storage keeps take the place of the browser's copy */
+  /* the settings the storage keeps take the place of the browser's copy, unless a change made here never reached it */
   private took(settings: Settings | undefined): void {
     if (!settings) return;
     this.keepsSettings = true;
+    if (this.signedIn && personal.unsent()) return this.send(personal.get());
+    personal.sending(false);
     personal.take(personalOf(settings));
+  }
+  /* asks the storage to keep the settings; until it has, the browser's copy is the one that counts */
+  private send(kept: Personal): void {
+    const one = ++this.sent;
+    personal.sending(true);
+    void this.link
+      .call(Identity.method.setSettings, { settings: settingsOf(kept) })
+      .then(() => {
+        if (one === this.sent) personal.sending(false);
+      })
+      .catch(ignored('storage/stores/identity'));
   }
 }

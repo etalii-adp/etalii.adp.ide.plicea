@@ -464,6 +464,8 @@ export async function shapes(page, { read } = {}) {
   await redo('Scale shape');
   await is('Redo of a scaling', rectangle, { x: 70, y: 60, width: 180, height: 120, rotation: 0 });
   await undo('Scale shape');
+  /* the toast of the first Undo of the scaling may still show: the turn grip is read once the frame is back */
+  await is('Undo of a scaling', rectangle, { x: 70, y: 60, width: 120, height: 80, rotation: 0 });
   grip = await handle('turn');
   await pull(grip, [130 + 90, 100 + 5], { held: 'Shift' });
   await is('a quarter turn', rectangle, { x: 70, y: 60, width: 120, height: 80, rotation: 90 });
