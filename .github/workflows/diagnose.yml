@@ -2,7 +2,8 @@
 # and why: a failure that only shows on the runners of the Build workflow is looked for where it happens. Started by
 # hand (or with `gh workflow run diagnose.yml`) on any branch, so a branch that only adds logging can be run too. Each
 # runner sets itself up as the plicea job of the Build workflow does, then runs the command the number of times asked,
-# a few at once where asked. The summary counts the failures, and the logs of every failed run are kept as an artifact.
+# a few at once where asked. The summary, and the log of the job, count the failures and show the failing lines of each
+# failed run; the whole logs of the failed runs are kept as an artifact.
 # It is never a required check and runs on no pull request.
 name: Diagnose
 
@@ -121,7 +122,7 @@ jobs:
               echo '```'
               echo "</details>"
             done
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           for n in $(awk '$2 == 0 {print $1}' "$out/results"); do rm "$out/logs/$n.log"; done
           cp "$out/results" "$out/logs/results"
           echo "failed=$failed" >> "$GITHUB_ENV"
