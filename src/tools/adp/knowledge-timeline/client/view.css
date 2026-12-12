@@ -89,7 +89,7 @@
   opacity: 1;
 }
 /* the grips of a selected period, which move its begin or its end */
-.km-grip {
+.km-time .km-grip {
   position: absolute;
   top: 3px;
   bottom: 3px;
@@ -100,10 +100,10 @@
   z-index: 2;
   touch-action: none;
 }
-.km-grip-begin {
+.km-time .km-grip-begin {
   left: -2px;
 }
-.km-grip-end {
+.km-time .km-grip-end {
   right: -2px;
 }
 /* while an element is dragged: the time it would begin at and its row, above it */
