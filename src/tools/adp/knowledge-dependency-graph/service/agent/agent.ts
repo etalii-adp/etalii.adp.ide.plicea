@@ -6,7 +6,8 @@
    that one. What a function is given is checked before anything changes, and a mistake is answered in words. Nothing
    here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
-import { agentFunction, copyOf, namedIn, numberArg, textArg, textsArg } from '../../../../service/agent-kit';
+import { agentFunction, copyOf, namedIn, numberArg, textArg, textsArg, withMeta } from '../../../../service/agent-kit';
+import { meta } from './meta';
 import type { DependencyDocument, DependencyState } from '../../document';
 import {
   addDependency,
@@ -366,5 +367,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };
