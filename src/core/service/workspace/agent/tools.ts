@@ -4,7 +4,7 @@
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */
-import type { AgentForm, AgentParameters } from '../../../../tools/service/agent';
+import type { AgentForm, AgentParameter, AgentParameters } from '../../../../tools/service/agent';
 import { agentFormOf, agentForms } from '../../../../tools/service/agents';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
@@ -38,8 +38,68 @@ export interface AgentTools {
   run(name: string, args: Readonly<Record<string, unknown>>): Promise<AgentToolAnswer>;
 }
 
-const ITEM = { type: 'string', description: 'The id of the document, as list_documents gives it.' } as const;
+const ITEM = {
+  type: 'string',
+  description:
+    'The id of the document, as list_documents gives it. Every call that reads or changes a document needs it.',
+} as const;
 const MOST_LISTED = 200;
+
+/* whether a value is of the kind a parameter takes */
+function fits(parameter: AgentParameter, value: unknown): boolean {
+  switch (parameter.type) {
+    case 'string':
+      return typeof value === 'string' && (!parameter.enum || parameter.enum.includes(value));
+    case 'number':
+      return typeof value === 'number' && Number.isFinite(value);
+    case 'integer':
+      return typeof value === 'number' && Number.isInteger(value);
+    case 'boolean':
+      return typeof value === 'boolean';
+    case 'array':
+      return (
+        Array.isArray(value) &&
+        value.every(one =>
+          parameter.items?.type === 'number'
+            ? typeof one === 'number' && Number.isFinite(one)
+            : typeof one === 'string',
+        )
+      );
+  }
+}
+const kindText = (parameter: AgentParameter): string =>
+  parameter.enum
+    ? `one of ${parameter.enum.map(one => JSON.stringify(one)).join(', ')}`
+    : parameter.type === 'array'
+      ? `a list of ${parameter.items?.type ?? 'string'}s`
+      : `a ${parameter.type}`;
+
+/** What is wrong with what a function was given, held to its parameters: a parameter it needs that is missing or
+    empty, one it does not take, or a value of another kind; nothing where it is whole. Every function is held to
+    this before it runs, whoever calls it: a model through its API, or a coding agent through MCP or ACP. */
+export function wrongArgs(parameters: AgentParameters, args: Readonly<Record<string, unknown>>): string | undefined {
+  const missing = (parameters.required ?? []).filter(name => {
+    const value = args[name];
+    return value === undefined || value === null || (typeof value === 'string' && !value.trim());
+  });
+  const unknown = Object.keys(args).filter(name => !(name in parameters.properties));
+  const wrong = Object.entries(parameters.properties).filter(
+    ([name, parameter]) =>
+      args[name] !== undefined && args[name] !== null && !missing.includes(name) && !fits(parameter, args[name]),
+  );
+  const said = [
+    ...missing.map(name => `"${name}" is missing: ${parameters.properties[name]?.description ?? ''}`.trim()),
+    ...wrong.map(([name, parameter]) => `"${name}" must be ${kindText(parameter)}, not ${JSON.stringify(args[name])}`),
+    ...(unknown.length
+      ? [
+          `it takes no ${unknown.map(name => `"${name}"`).join(', ')}; it takes ${Object.keys(parameters.properties)
+            .map(name => `"${name}"`)
+            .join(', ')}`,
+        ]
+      : []),
+  ];
+  return said.length ? said.join('; ') : undefined;
+}
 
 const kindOf = (opened: Opened, node: Node): string => opened.disk.kind(node)?.type ?? '';
 const formOf = (opened: Opened, node: Node): AgentForm<unknown> | undefined => agentFormOf(kindOf(opened, node));
@@ -131,7 +191,7 @@ export async function agentTools(
   const about = aboutId ? opened.disk.node(aboutId) : undefined;
   const aboutForm = about && formOf(opened, about);
   const context = [
-    'You can read and change documents of the project with the functions you are given. Each change is one step the person can undo. Say what you changed.',
+    'You can read and change documents of the project with the functions you are given. Each change is one step the person can undo. Every function that reads or changes a document takes "item", the id of that document, as list_documents gives it: give it in every call. When you are asked to change a document, change it with the functions rather than describing what you would do, then say what you changed. A large change can take many calls: make them in turns of a few calls each, until it is done.',
     ...forms.map(form => form.about),
     about
       ? aboutForm
@@ -148,6 +208,9 @@ export async function agentTools(
     run: async (name, args) => {
       const tool = tools.find(one => one.name === name);
       if (!tool) return { said: `There is no function called ${name}.`, failed: true };
+      const wrong = wrongArgs(tool.parameters, args);
+      if (wrong)
+        return { said: `${name} was not run: ${wrong}. Call it again with every argument it needs.`, failed: true };
       try {
         return await tool.run(args);
       } catch (error) {

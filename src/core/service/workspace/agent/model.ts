@@ -24,9 +24,11 @@ export const API_NAMES: Record<ModelApi, string> = {
   gemini: 'Google Gemini',
   'openai-compatible': 'an OpenAI-compatible API',
 };
-/* how long a model may be silent before its answer is given up (FR-011), and how many words it may answer with */
+/* how long a model may be silent before its answer is given up (FR-011), and how many words it may answer with: a
+   model that thinks before it answers (as Claude's do unless told not to) spends its thinking from the same allowance,
+   so it is ample, lest an answer end in the thinking, before a word or a whole call */
 export const MODEL_MS = 120_000;
-const MAX_TOKENS = 4096;
+export const MAX_TOKENS = 32_000;
 /* how much of what a server says back an answer shows */
 const SAID = 300;
 
@@ -209,33 +211,71 @@ export interface ModelCall {
   readonly id: string;
   readonly name: string;
   readonly args: Record<string, unknown>;
+  /* a call that came cut off, or whose arguments are no JSON object: it is answered so, and not run */
+  readonly broken?: boolean;
 }
 /** The functions offered to a model, and how one of them is run. */
 export interface ModelTools {
   readonly tools: readonly ModelFunction[];
   run(name: string, args: Readonly<Record<string, unknown>>): Promise<AgentToolAnswer>;
 }
-/* how many times a model may call functions in one answer before it is stopped */
+/* how many times a model may call functions in one answer before it is stopped, and how many times a model that
+   stopped without a word, or was cut off, is asked to go on */
 export const MOST_ROUNDS = 16;
+export const MOST_NUDGES = 2;
 
-const argsOf = (text: string): Record<string, unknown> => {
+/* the arguments of a call, from their JSON; none where they are no JSON object */
+const argsOf = (text: string): Record<string, unknown> | undefined => {
   if (!text.trim()) return {};
   try {
     const read: unknown = JSON.parse(text);
-    return typeof read === 'object' && read !== null && !Array.isArray(read) ? (read as Record<string, unknown>) : {};
+    return typeof read === 'object' && read !== null && !Array.isArray(read)
+      ? (read as Record<string, unknown>)
+      : undefined;
   } catch {
-    return {};
+    return undefined;
   }
 };
+/* the reasons an API gives for an answer that ended at the length allowed */
+const CUT = new Set(['max_tokens', 'length', 'MAX_TOKENS']);
+
+/* one part of what Claude answered, kept as it came, to be given back as it was: its thinking with it (the API asks
+   that it be given back unchanged with the answers of the functions) */
+interface Block {
+  type: string;
+  text: string;
+  signature: string;
+  data: string;
+  id: string;
+  name: string;
+  json: string;
+}
+const blockOf = (type: string, from: Partial<Block> = {}): Block => ({
+  type,
+  text: '',
+  signature: '',
+  data: '',
+  id: '',
+  name: '',
+  json: '',
+  ...from,
+});
 
 /* What one request to a model answers, gathered from its events or from its whole answer: its words, the functions
    it called, and what it said as the API takes it back in the next request. */
 class Gathered {
   text = '';
-  private readonly blocks = new Map<number, { id: string; name: string; json: string }>();
+  /* why the answer ended, in the API's words, where it says so */
+  stopped = '';
+  private readonly blocks = new Map<number, Block>();
   private readonly calls = new Map<number, { id: string; name: string; json: string }>();
   private readonly parts: unknown[] = [];
   constructor(private readonly api: ModelApi) {}
+
+  /* whether the answer ended at the length allowed, before it was whole */
+  get cut(): boolean {
+    return CUT.has(this.stopped);
+  }
 
   /* one event of a streamed answer; answers the words it adds, and throws an error it reports */
   event(event: unknown): string {
@@ -243,26 +283,58 @@ class Gathered {
     const kept = event as {
       type?: string;
       index?: number;
-      content_block?: { type?: string; id?: string; name?: string };
-      delta?: { type?: string; partial_json?: string };
+      content_block?: {
+        type?: string;
+        id?: string;
+        name?: string;
+        text?: string;
+        thinking?: string;
+        signature?: string;
+        data?: string;
+      };
+      delta?: {
+        type?: string;
+        text?: string;
+        partial_json?: string;
+        thinking?: string;
+        signature?: string;
+        stop_reason?: string | null;
+      };
       choices?: {
+        finish_reason?: string | null;
         delta?: { tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[] };
       }[];
-      candidates?: { content?: { parts?: unknown[] } }[];
+      candidates?: { finishReason?: string; content?: { parts?: unknown[] } }[];
     };
     if (this.api === 'anthropic') {
-      if (kept.type === 'content_block_start' && kept.content_block?.type === 'tool_use')
-        this.blocks.set(kept.index ?? this.blocks.size, {
-          id: kept.content_block.id ?? `call${this.blocks.size + 1}`,
-          name: kept.content_block.name ?? '',
-          json: '',
-        });
-      if (kept.type === 'content_block_delta' && kept.delta?.type === 'input_json_delta') {
-        const block = this.blocks.get(kept.index ?? 0);
-        if (block) block.json += kept.delta.partial_json ?? '';
+      const at = kept.index ?? 0;
+      if (kept.type === 'content_block_start' && kept.content_block) {
+        const block = kept.content_block;
+        this.blocks.set(
+          at,
+          blockOf(block.type ?? 'text', {
+            id: block.id ?? (block.type === 'tool_use' ? `call${at}` : ''),
+            name: block.name ?? '',
+            text: block.thinking ?? block.text ?? '',
+            signature: block.signature ?? '',
+            data: block.data ?? '',
+          }),
+        );
       }
-    } else if (this.api === 'gemini') this.parts.push(...(kept.candidates?.[0]?.content?.parts ?? []));
-    else
+      if (kept.type === 'content_block_delta' && kept.delta) {
+        /* a server that leaves out the start of a block of words still has its words kept */
+        const block = this.blocks.get(at) ?? (this.blocks.set(at, blockOf('text')), this.blocks.get(at)!);
+        if (kept.delta.type === 'input_json_delta') block.json += kept.delta.partial_json ?? '';
+        if (kept.delta.type === 'text_delta') block.text += kept.delta.text ?? '';
+        if (kept.delta.type === 'thinking_delta') block.text += kept.delta.thinking ?? '';
+        if (kept.delta.type === 'signature_delta') block.signature += kept.delta.signature ?? '';
+      }
+      if (kept.type === 'message_delta' && kept.delta?.stop_reason) this.stopped = kept.delta.stop_reason;
+    } else if (this.api === 'gemini') {
+      this.parts.push(...(kept.candidates?.[0]?.content?.parts ?? []));
+      if (kept.candidates?.[0]?.finishReason) this.stopped = kept.candidates[0].finishReason;
+    } else {
+      if (kept.choices?.[0]?.finish_reason) this.stopped = kept.choices[0].finish_reason;
       for (const call of kept.choices?.[0]?.delta?.tool_calls ?? []) {
         const at = call.index ?? 0;
         const found = this.calls.get(at) ?? { id: '', name: '', json: '' };
@@ -271,6 +343,7 @@ class Gathered {
         if (call.function?.arguments) found.json += call.function.arguments;
         this.calls.set(at, found);
       }
+    }
     this.text += added;
     return added;
   }
@@ -279,21 +352,43 @@ class Gathered {
   whole(answered: unknown): void {
     this.text = textOf(this.api, answered);
     const kept = answered as {
-      content?: { type?: string; id?: string; name?: string; input?: unknown }[];
-      choices?: { message?: { tool_calls?: { id?: string; function?: { name?: string; arguments?: string } }[] } }[];
-      candidates?: { content?: { parts?: unknown[] } }[];
+      stop_reason?: string | null;
+      content?: {
+        type?: string;
+        id?: string;
+        name?: string;
+        input?: unknown;
+        text?: string;
+        thinking?: string;
+        signature?: string;
+        data?: string;
+      }[];
+      choices?: {
+        finish_reason?: string | null;
+        message?: { tool_calls?: { id?: string; function?: { name?: string; arguments?: string } }[] };
+      }[];
+      candidates?: { finishReason?: string; content?: { parts?: unknown[] } }[];
     };
-    if (this.api === 'anthropic')
-      (kept.content ?? []).forEach((part, at) => {
-        if (part.type === 'tool_use')
-          this.blocks.set(at, {
-            id: part.id ?? `call${at}`,
+    if (this.api === 'anthropic') {
+      this.stopped = kept.stop_reason ?? '';
+      (kept.content ?? []).forEach((part, at) =>
+        this.blocks.set(
+          at,
+          blockOf(part.type ?? 'text', {
+            id: part.id ?? (part.type === 'tool_use' ? `call${at}` : ''),
             name: part.name ?? '',
-            json: JSON.stringify(part.input ?? {}),
-          });
-      });
-    else if (this.api === 'gemini') this.parts.push(...(kept.candidates?.[0]?.content?.parts ?? []));
-    else
+            json: part.type === 'tool_use' ? JSON.stringify(part.input ?? {}) : '',
+            text: part.thinking ?? part.text ?? '',
+            signature: part.signature ?? '',
+            data: part.data ?? '',
+          }),
+        ),
+      );
+    } else if (this.api === 'gemini') {
+      this.parts.push(...(kept.candidates?.[0]?.content?.parts ?? []));
+      this.stopped = kept.candidates?.[0]?.finishReason ?? '';
+    } else {
+      this.stopped = kept.choices?.[0]?.finish_reason ?? '';
       (kept.choices?.[0]?.message?.tool_calls ?? []).forEach((call, at) =>
         this.calls.set(at, {
           id: call.id ?? `call${at}`,
@@ -301,36 +396,67 @@ class Gathered {
           json: call.function?.arguments ?? '',
         }),
       );
+    }
   }
 
   /* the functions it called */
   called(): ModelCall[] {
-    if (this.api === 'anthropic')
-      return [...this.blocks.values()].map(one => ({ id: one.id, name: one.name, args: argsOf(one.json) }));
-    if (this.api === 'gemini')
-      return this.parts.flatMap((part, at) => {
-        const call = (part as { functionCall?: { id?: string; name?: string; args?: Record<string, unknown> } })
-          .functionCall;
-        return call ? [{ id: call.id ?? `call${at}`, name: call.name ?? '', args: call.args ?? {} }] : [];
+    const calls: ModelCall[] =
+      this.api === 'anthropic'
+        ? [...this.blocks.entries()]
+            .sort(([a], [b]) => a - b)
+            .filter(([, one]) => one.type === 'tool_use')
+            .map(([, one]) => called(one.id, one.name, argsOf(one.json)))
+        : this.api === 'gemini'
+          ? this.parts.flatMap((part, at) => {
+              const call = (part as { functionCall?: { id?: string; name?: string; args?: Record<string, unknown> } })
+                .functionCall;
+              return call ? [called(call.id ?? `call${at}`, call.name ?? '', call.args ?? {})] : [];
+            })
+          : [...this.calls.values()].map((one, at) => called(one.id || `call${at}`, one.name, argsOf(one.json)));
+    /* an answer cut off at the length allowed ends in the middle of its last call, whatever its JSON reads as */
+    if (this.cut && calls.length) calls[calls.length - 1] = { ...calls[calls.length - 1]!, broken: true };
+    return calls;
+  }
+
+  /* what Claude answered, its parts in the order they came, as the next request takes them back */
+  private content(calls: readonly ModelCall[]): unknown[] {
+    const given = new Map(calls.map(call => [call.id, call.args]));
+    return [...this.blocks.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([, one]) => one)
+      .flatMap((one): unknown[] => {
+        if (one.type === 'thinking') return [{ type: 'thinking', thinking: one.text, signature: one.signature }];
+        if (one.type === 'redacted_thinking') return [{ type: 'redacted_thinking', data: one.data }];
+        if (one.type === 'tool_use')
+          return given.has(one.id) ? [{ type: 'tool_use', id: one.id, name: one.name, input: given.get(one.id) }] : [];
+        if (one.type === 'text') return one.text ? [{ type: 'text', text: one.text }] : [];
+        return [];
       });
-    return [...this.calls.values()].map((one, at) => ({
-      id: one.id || `call${at}`,
-      name: one.name,
-      args: argsOf(one.json),
-    }));
+  }
+
+  /* what it said, where it called no function, and a word to it to go on: it stopped without a word, or was cut off */
+  nudged(nudge: string): unknown[] {
+    if (this.api === 'anthropic') {
+      const content = this.content([]);
+      return [
+        ...(content.length ? [{ role: 'assistant', content }] : []),
+        { role: 'user', content: [{ type: 'text', text: nudge }] },
+      ];
+    }
+    if (this.api === 'gemini')
+      return [
+        ...(this.parts.length ? [{ role: 'model', parts: this.parts }] : []),
+        { role: 'user', parts: [{ text: nudge }] },
+      ];
+    return [...(this.text ? [{ role: 'assistant', content: this.text }] : []), { role: 'user', content: nudge }];
   }
 
   /* what it said and what the functions answered, as the next request takes them back */
   exchanged(calls: readonly ModelCall[], answers: readonly AgentToolAnswer[]): unknown[] {
     if (this.api === 'anthropic')
       return [
-        {
-          role: 'assistant',
-          content: [
-            ...(this.text ? [{ type: 'text', text: this.text }] : []),
-            ...calls.map(call => ({ type: 'tool_use', id: call.id, name: call.name, input: call.args })),
-          ],
-        },
+        { role: 'assistant', content: this.content(calls) },
         {
           role: 'user',
           content: calls.map((call, at) => ({
@@ -369,6 +495,18 @@ class Gathered {
     ];
   }
 }
+
+const called = (id: string, name: string, args: Record<string, unknown> | undefined): ModelCall =>
+  args ? { id, name, args } : { id, name, args: {}, broken: true };
+
+/* what a call that came broken is answered */
+const BROKEN =
+  'This call was not run: it came cut off, before its arguments were whole (the answer reached the length it may have). Make it again, and make fewer calls in one answer.';
+/* what a model is told that stopped without a word, or was cut off, where it called no function */
+const SILENT =
+  'You stopped without saying anything and without calling a function. Go on: do what was asked, with the functions where it changes a document, then say in words what you did, or why you cannot.';
+const CUT_OFF =
+  'Your answer was cut off: it reached the length it may have. Go on from where it stopped, in shorter steps.';
 
 /* What one request answered: what it gathered, or why it failed, with the words that came before it did. */
 type Asked = { gathered: Gathered } | { failed: string; text: string };
@@ -481,6 +619,7 @@ export async function askModel(
   const itemIds = new Set<string>();
   const exchanged: unknown[] = [];
   let words = '';
+  let nudges = 0;
   for (let round = 1; ; round++) {
     const asked = await askOnce(
       settings,
@@ -498,14 +637,29 @@ export async function askModel(
     const { gathered } = asked;
     words = after(words, gathered.text.trim());
     const calls = tools ? gathered.called() : [];
-    if (!calls.length) break;
+    if (!calls.length) {
+      /* a model that stopped without a word, or was cut off before it was done, is asked to go on, a few times */
+      const silent = !gathered.text.trim() && !!tools;
+      if (tools && (silent || gathered.cut) && nudges < MOST_NUDGES && round <= MOST_ROUNDS) {
+        nudges++;
+        steps.push(
+          gathered.cut
+            ? `${settings.model} was cut off, and asked to go on`
+            : `${settings.model} stopped without a word, and was asked to go on`,
+        );
+        partial(words, steps);
+        exchanged.push(...gathered.nudged(gathered.cut ? CUT_OFF : SILENT));
+        continue;
+      }
+      break;
+    }
     if (round > MOST_ROUNDS) {
       words = after(words, `(Stopped: ${settings.model} called functions ${MOST_ROUNDS} times in one answer.)`);
       break;
     }
     const answers: AgentToolAnswer[] = [];
     for (const call of calls) {
-      const answer = await tools!.run(call.name, call.args);
+      const answer = call.broken ? { said: BROKEN, failed: true } : await tools!.run(call.name, call.args);
       answers.push(answer);
       for (const id of answer.changed ?? []) itemIds.add(id);
       steps.push(

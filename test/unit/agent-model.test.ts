@@ -7,7 +7,8 @@ import type { AddressInfo } from 'node:net';
 import { after, test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { AgentMessageSchema, Author, ConversationSchema } from '../../src/core/storage/gen/adp/storage/v1/agent_pb';
-import { askModel, type ModelApi } from '../../src/core/service/workspace/agent/model';
+import { askModel, MAX_TOKENS, type ModelApi } from '../../src/core/service/workspace/agent/model';
+import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 
 interface Seen {
   path: string;
@@ -405,4 +406,150 @@ test('a model that keeps calling functions is stopped', async () => {
   );
   assert.equal(seen.length, 17);
   assert.equal(answer.text, '(Stopped: m-1 called functions 16 times in one answer.)');
+});
+
+/* What a model thinks comes back with what its functions answered, as Claude's API asks; a call that came cut off at
+   the length allowed is not run, and is answered so; a model that stops without a word is asked to go on. */
+test('anthropic: its thinking is given back unchanged with what the functions answered', async () => {
+  seen.length = 0;
+  offered.ran.length = 0;
+  reply = () =>
+    seen.length === 1
+      ? {
+          status: 200,
+          body: {},
+          events: [
+            { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '' } },
+            { type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'Add it.' } },
+            { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'sig-1' } },
+            {
+              type: 'content_block_start',
+              index: 1,
+              content_block: { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: {} },
+            },
+            {
+              type: 'content_block_delta',
+              index: 1,
+              delta: { type: 'input_json_delta', partial_json: '{"item":"cld1","name":"Profit"}' },
+            },
+            { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+          ],
+        }
+      : {
+          status: 200,
+          body: {},
+          events: [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Done.' } }],
+        };
+  const answer = await askModel(
+    { api: 'anthropic', endpoint: base, model: 'm-1', key: KEY },
+    's',
+    conversation,
+    () => {},
+    undefined,
+    offered,
+  );
+  assert.equal(answer.text, 'Done.');
+  assert.equal(seen[0]!.body.max_tokens, MAX_TOKENS);
+  assert.deepEqual((seen[1]!.body.messages as { content: unknown }[]).at(-2)!.content, [
+    { type: 'thinking', thinking: 'Add it.', signature: 'sig-1' },
+    { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: { item: 'cld1', name: 'Profit' } },
+  ]);
+});
+
+test('anthropic: a call cut off at the length allowed is not run, and the model is told so', async () => {
+  seen.length = 0;
+  offered.ran.length = 0;
+  reply = () =>
+    seen.length === 1
+      ? {
+          status: 200,
+          body: {},
+          events: [
+            {
+              type: 'content_block_start',
+              index: 0,
+              content_block: { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: {} },
+            },
+            {
+              type: 'content_block_delta',
+              index: 0,
+              delta: { type: 'input_json_delta', partial_json: '{"item":"cld1","name":"Profit"}' },
+            },
+            {
+              type: 'content_block_start',
+              index: 1,
+              content_block: { type: 'tool_use', id: 'toolu_2', name: 'causal_loop_add_variable', input: {} },
+            },
+            { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '{"item":"cl' } },
+            { type: 'message_delta', delta: { stop_reason: 'max_tokens' } },
+          ],
+        }
+      : {
+          status: 200,
+          body: {},
+          events: [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Done.' } }],
+        };
+  const answer = await askModel(
+    { api: 'anthropic', endpoint: base, model: 'm-1', key: KEY },
+    's',
+    conversation,
+    () => {},
+    undefined,
+    offered,
+  );
+  assert.deepEqual(offered.ran, [{ name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } }]);
+  const results = (seen[1]!.body.messages as { content: { is_error?: boolean; content: string }[] }[]).at(-1)!.content;
+  assert.equal(results.length, 2);
+  assert.equal(results[1]!.is_error, true);
+  assert.match(results[1]!.content, /cut off/);
+  assert.match(answer.steps.join('\n'), /causal_loop_add_variable was refused: This call was not run/);
+});
+
+for (const api of ['anthropic', 'openai'] as const)
+  test(`${api}: a model that stops without a word is asked to go on, and its answer is given`, async () => {
+    seen.length = 0;
+    offered.ran.length = 0;
+    const said = (text: string): unknown[] =>
+      api === 'anthropic'
+        ? [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } }]
+        : [{ choices: [{ delta: { content: text } }] }, '[DONE]'];
+    reply = () =>
+      seen.length === 1
+        ? {
+            status: 200,
+            body: {},
+            events:
+              api === 'anthropic'
+                ? [{ type: 'message_delta', delta: { stop_reason: 'end_turn' } }]
+                : [{ choices: [{ delta: {}, finish_reason: 'stop' }] }, '[DONE]'],
+          }
+        : { status: 200, body: {}, events: said('Done.') };
+    const answer = await askModel(
+      { api, endpoint: base, model: 'm-1', key: KEY },
+      's',
+      conversation,
+      () => {},
+      undefined,
+      offered,
+    );
+    assert.equal(seen.length, 2);
+    assert.equal(answer.text, 'Done.');
+    assert.match(JSON.stringify((seen[1]!.body.messages as unknown[]).at(-1)), /Go on/);
+    assert.match(answer.steps.join('\n'), /stopped without a word/);
+  });
+
+test('every argument a function is given is held to its parameters before it runs', () => {
+  const parameters = offered.tools[0]!.parameters;
+  assert.equal(wrongArgs(parameters, { item: 'cld1', name: 'Profit' }), undefined);
+  assert.match(wrongArgs(parameters, { name: 'Profit' })!, /"item" is missing/);
+  assert.match(wrongArgs(parameters, { item: '  ', name: 'Profit' })!, /"item" is missing/);
+  assert.match(wrongArgs(parameters, { item: 'cld1', name: 3 })!, /"name" must be a string, not 3/);
+  assert.match(wrongArgs(parameters, { item: 'cld1', name: 'P', x: 1 })!, /takes no "x"/);
+  assert.match(
+    wrongArgs(
+      { type: 'object', properties: { sign: { type: 'string', description: 's', enum: ['+', '-'] } } },
+      { sign: '*' },
+    )!,
+    /"sign" must be one of "\+", "-"/,
+  );
 });
