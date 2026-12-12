@@ -4,6 +4,7 @@
    field that searches, the tree of the pages, the level picker, the rows of the settings, and a section a page draws
    itself, such as Collaboration, which the field finds by the names of its fields. Its style is settings.css. */
 import type { ComponentChild, VNode } from 'preact';
+import { InfoTip } from './info-tip.tsx';
 import { found } from './search';
 
 /* a setting as a row of a page: what holds of it, the level that says so, what the level changes are kept at sets of
@@ -11,6 +12,8 @@ import { found } from './search';
 export interface SettingRow {
   key: string;
   label: string;
+  /* what the setting is for, said in a tooltip beside its name */
+  about?: string;
   kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
   options?: readonly (readonly [string, string])[];
   /* what a text field shows where it is left empty */
@@ -26,7 +29,8 @@ export interface SettingRow {
   beside?: SettingRow;
   /* why the level that is chosen cannot set it, where it cannot: its field is then not to be changed */
   locked?: string;
-  /* what the row says below its field, as that it is not used while another connection is chosen */
+  /* what the row says below its field, as that it is not used while another connection is chosen: a state, not a
+     description, so it stays in sight */
   note?: string;
 }
 /* what the row says where nothing sets it, and where only the default does */
@@ -45,13 +49,14 @@ export interface LevelChoice {
 export interface SettingsSection {
   page: string;
   words: readonly string[];
+  /* what the page is about, said in a tooltip beside its name */
   about: string;
   content: ComponentChild;
 }
 export interface SettingsShown {
   pages: readonly string[];
   page: string;
-  /* what the page says above its settings */
+  /* what the page is about, said in a tooltip beside its name */
   about: string;
   sought: string;
   levels: readonly LevelChoice[];
@@ -119,27 +124,31 @@ export const LevelPicker = ({
   levels: readonly LevelChoice[];
   level: string;
   choose: (level: string) => void;
-}): VNode => (
-  <div class="st-levels">
-    <span>Store changes in</span>
-    <div class="st-seg" role="radiogroup" aria-label="Store changes in">
-      {levels.map(one => (
-        <button
-          type="button"
-          role="radio"
-          class={one.id === level ? 'on' : ''}
-          aria-checked={one.id === level}
-          data-level={one.id}
-          disabled={!!one.locked}
-          title={one.locked || `Kept in ${one.where}`}
-          onClick={() => choose(one.id)}
-        >
-          {one.name}
-        </button>
-      ))}
+}): VNode => {
+  const chosen = levels.find(one => one.id === level);
+  return (
+    <div class="st-levels">
+      <span>Store changes in</span>
+      <div class="st-seg" role="radiogroup" aria-label="Store changes in">
+        {levels.map(one => (
+          <button
+            type="button"
+            role="radio"
+            class={one.id === level ? 'on' : ''}
+            aria-checked={one.id === level}
+            data-level={one.id}
+            disabled={!!one.locked}
+            title={one.locked || `Kept in ${one.where}`}
+            onClick={() => choose(one.id)}
+          >
+            {one.name}
+          </button>
+        ))}
+      </div>
+      {chosen ? <InfoTip label="where changes are kept" text={`Kept in ${chosen.where}.`} /> : ''}
     </div>
-  </div>
-);
+  );
+};
 
 /* whether a secret is held: what holds of it is true where a level holds it, and what was typed where it waits for OK */
 const secretSet = (row: SettingRow): boolean => row.value === true || (typeof row.value === 'string' && !!row.value);
@@ -274,7 +283,10 @@ export const SettingRowShown = ({
   const here = all.filter(one => one.setHere);
   return (
     <div class={'st-row' + (beside ? ' st-pair' : '')} data-key={row.key}>
-      <label for={'st-' + row.key}>{row.label}</label>
+      <span class="st-label">
+        <label for={'st-' + row.key}>{row.label}</label>
+        {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}
+      </span>
       {beside ? (
         <div class="st-both" data-key={beside.key}>
           <Control row={row} on={on} />
@@ -316,7 +328,14 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
   const level = shown.levels.find(one => one.id === shown.level);
   const seeking = !!shown.sought;
   const rows = seeking
-    ? shown.rows.filter(row => found(shown.sought, [row.label, row.page, ...(row.beside ? [row.beside.label] : [])]))
+    ? shown.rows.filter(row =>
+        found(shown.sought, [
+          row.label,
+          row.page,
+          ...(row.about ? [row.about] : []),
+          ...(row.beside ? [row.beside.label] : []),
+        ]),
+      )
     : shown.rows.filter(row => row.page === shown.page);
   /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */
   const sections = shown.sections.filter(section =>
@@ -331,10 +350,20 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
         <PageTree pages={shown.pages} chosen={seeking ? '' : shown.page} choose={on.page} />
       </div>
       <div class="st-main">
-        <div class="st-crumb">{seeking ? `Settings with "${shown.sought}"` : shown.page}</div>
+        <div class="st-crumb">
+          {seeking ? `Settings with "${shown.sought}"` : shown.page}
+          {/* what the page is about: its own, or, where it is a page of its own, the section's */}
+          {seeking ? (
+            ''
+          ) : own ? (
+            sections.map(section => (section.about ? <InfoTip label={section.page} text={section.about} /> : ''))
+          ) : shown.about ? (
+            <InfoTip label={shown.page} text={shown.about} />
+          ) : (
+            ''
+          )}
+        </div>
         {own ? '' : <LevelPicker levels={shown.levels} level={shown.level} choose={on.level} />}
-        {own || !level ? '' : <p class="st-where">{`Kept in ${level.where}.`}</p>}
-        {shown.about && !own ? <p class="set-about st-about">{shown.about}</p> : ''}
         <div class="st-rows" hidden={own}>
           {rows.length ? (
             rows.map(row => (
@@ -351,8 +380,14 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
         </div>
         {shown.sections.map(section => (
           <div class="st-own" data-page={section.page} hidden={!sections.includes(section)}>
-            {seeking ? <h3 class="st-own-head">{section.page}</h3> : ''}
-            <p class="set-about">{section.about}</p>
+            {seeking ? (
+              <h3 class="st-own-head">
+                {section.page}
+                {section.about ? <InfoTip label={section.page} text={section.about} /> : ''}
+              </h3>
+            ) : (
+              ''
+            )}
             {section.content}
           </div>
         ))}

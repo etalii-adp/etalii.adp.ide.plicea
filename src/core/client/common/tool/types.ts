@@ -172,6 +172,8 @@ export interface PropSheet {
 export interface ToolSetting {
   readonly key: string;
   readonly label: string;
+  /* what the setting is for, said in a tooltip beside its name in the Settings dialog */
+  readonly about?: string;
   readonly kind: 'choice' | 'toggle' | 'text';
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
