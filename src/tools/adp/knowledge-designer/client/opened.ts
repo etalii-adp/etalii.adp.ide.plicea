@@ -65,15 +65,15 @@ const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number
 };
 
 const togetherOf = (host: ToolHost, item: Item): NonNullable<TableShown['together']> => ({
-  offer: () => host.capability('collaborate').offer(item),
-  presence: () => host.capability('collaborate').presence(item),
-  watch: changed => host.capability('collaborate').watch(item, changed),
-  report: what => host.capability('collaborate').report(item, what),
-  follow: id => host.capability('collaborate').follow(item, id),
+  offer: () => host.collaboration.offer(item),
+  presence: () => host.collaboration.presence(item),
+  watch: changed => host.collaboration.watch(item, changed),
+  report: what => host.collaboration.report(item, what),
+  follow: id => host.collaboration.follow(item, id),
 });
 
 /* the tables of the project: the items a relation can name rows of */
-const tables = (host: ToolHost): readonly Item[] => host.items.ofTool('table');
+const tables = (host: ToolHost): readonly Item[] => host.hierarchy.ofTool('table');
 /* the table a relation names rows of, with the item that holds it */
 const relatedTo = (
   host: ToolHost,
@@ -82,15 +82,15 @@ const relatedTo = (
   property: DeepReadonly<TableProperty>,
 ): { item: Item | undefined; doc: Doc | null | undefined } => {
   if (!property.target) return { item, doc };
-  const other = host.items.byId(property.target);
-  return { item: other, doc: other && host.stores.doc<KnowledgeTableDocument>(other) };
+  const other = host.hierarchy.byId(property.target);
+  return { item: other, doc: other && host.hierarchy.doc<KnowledgeTableDocument>(other) };
 };
 
 /* The table of an item once it is read: nothing for one that cannot be read, and for one the storage does not
    answer for within the time a person waits. */
 const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
   new Promise(done => {
-    const now = host.stores.doc<KnowledgeTableDocument>(item);
+    const now = host.hierarchy.doc<KnowledgeTableDocument>(item);
     if (now !== undefined) return done(now);
     const end = (read: Doc | null): void => {
       stop();
@@ -98,8 +98,8 @@ const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
       done(read);
     };
     /* what is held is looked at without asking again: a reading that failed is not started over and over */
-    const stop = host.stores.onArrive(() => {
-      if (host.stores.held(item)) end(host.stores.doc<KnowledgeTableDocument>(item) ?? null);
+    const stop = host.hierarchy.onArrive(() => {
+      if (host.hierarchy.held(item)) end(host.hierarchy.doc<KnowledgeTableDocument>(item) ?? null);
     });
     const late = setTimeout(() => end(null), 3000);
   });
@@ -127,7 +127,7 @@ function removing(host: ToolHost, item: Item, rows: readonly string[], run: () =
   void relatingTo(host, item, rows).then(relating => {
     if (!relating) return run();
     const one = relating === 1;
-    host.ui.dialog(
+    host.shell.dialog(
       rows.length === 1 ? 'Delete Row' : 'Delete Rows',
       h(
         'p',
@@ -149,7 +149,7 @@ const namesOf = (host: ToolHost, item: Item, doc: Doc): Named => ({
     const row = other?.rows.find(one => one.id === id);
     return row && other ? titleOf(other, row) : undefined;
   },
-  item: id => host.items.byId(id)?.name,
+  item: id => host.hierarchy.byId(id)?.name,
 });
 
 /* A row that is added: it has what the view that shows filters by, so it shows there. */
@@ -199,7 +199,7 @@ function attempted(
 ): { after?: KnowledgeTableDocument; refused: boolean } {
   const after = structuredClone(doc) as KnowledgeTableDocument;
   const outcome = by(after);
-  if (outcome.refused) host.ui.toast(outcome.refused);
+  if (outcome.refused) host.shell.toast(outcome.refused);
   if (outcome.refused) return { refused: true };
   return { after: JSON.stringify(after) === JSON.stringify(doc) ? undefined : after, refused: false };
 }
@@ -277,7 +277,7 @@ function valueControl(
         textOf(value),
         [
           ['', 'Nothing'],
-          ...host.items
+          ...host.hierarchy
             .everyItem()
             .filter(other => other !== item && !!other.parent)
             .map((other): Choice => [other.id, other.name]),
@@ -308,7 +308,7 @@ function valueControl(
 }
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<KnowledgeTableDocument>({
+  host.shell.editor<KnowledgeTableDocument>({
     /* a table nothing was written of yet shows as an empty one, which a row can be added to */
     View: (shown: Shown<KnowledgeTableDocument>): VNode => {
       const doc = shown.doc ?? emptyTable();
@@ -323,7 +323,7 @@ export const view: Tool = toolBy(host =>
        taken for one that changes nothing. */
       const id = shown.item.id;
       const ahead = aheadOf(id);
-      const now = (): Doc => ahead.now() ?? host.stores.doc<KnowledgeTableDocument>(shown.item) ?? doc;
+      const now = (): Doc => ahead.now() ?? host.hierarchy.doc<KnowledgeTableDocument>(shown.item) ?? doc;
       const does: TableShown['does'] = (by, pick) => {
         const { after, refused } = attempted(host, now(), by);
         if (after) {
@@ -364,11 +364,11 @@ export const view: Tool = toolBy(host =>
           return kept && made ? made : undefined;
         }
         const why =
-          host.items.lockedWhy(other) ??
-          host.items.unwritable(other) ??
+          host.hierarchy.lockedWhy(other) ??
+          host.hierarchy.unwritable(other) ??
           (theirs ? null : `${other.name} cannot be read.`);
         if (why) {
-          host.ui.toast(why);
+          host.shell.toast(why);
           return undefined;
         }
         if (!theirs || attempted(host, theirs, named).refused) return undefined;
@@ -377,12 +377,12 @@ export const view: Tool = toolBy(host =>
         /* what is done in this table next, before this is answered, is tried on the table with the row related */
         const over = mine.after ? ahead.put(mine.after) : undefined;
         const madeRow = made;
-        void host.documents
+        void host.shell
           .editSeveral(() => {
             /* worked out again on the two tables as they are when its turn comes */
             const [there, held] = [
-              host.stores.doc<KnowledgeTableDocument>(other),
-              host.stores.doc<KnowledgeTableDocument>(shown.item),
+              host.hierarchy.doc<KnowledgeTableDocument>(other),
+              host.hierarchy.doc<KnowledgeTableDocument>(shown.item),
             ];
             if (!there || !held) return undefined;
             const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
@@ -417,7 +417,7 @@ export const view: Tool = toolBy(host =>
         names: namesOf(host, shown.item, doc),
         related: property => relatedTo(host, shown.item, doc, property),
         tables: tables(host).filter(other => other.id !== shown.item.id),
-        linkable: linkableFrom(host.items.everyItem(), shown.item),
+        linkable: linkableFrom(host.hierarchy.everyItem(), shown.item),
         act,
         does,
         makes,

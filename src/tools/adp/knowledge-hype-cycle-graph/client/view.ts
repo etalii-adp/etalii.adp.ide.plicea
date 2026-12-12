@@ -88,7 +88,7 @@ const without = (list: Influence[], what: 'trend' | 'trigger', at: number): Infl
 };
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<HypeGraphDocument>({
+  host.shell.editor<HypeGraphDocument>({
     View: HypeGraph,
     empty: () => ({ trends: [], triggers: [], influences: [] }),
     /* several can be selected: every trend and trigger by Select All, and Delete takes what is selected away */
@@ -184,7 +184,7 @@ export const view: Tool = toolBy(host =>
                   ],
                 ],
                 influences(doc, 'trigger', at, sheets),
-                host.documents.leads(trigger.link, sheets, (doc, link) => void (doc.triggers[at].link = link)),
+                host.properties.leads(trigger.link, sheets, (doc, link) => void (doc.triggers[at].link = link)),
                 removes(
                   'trigger',
                   () =>
@@ -310,7 +310,7 @@ export const view: Tool = toolBy(host =>
             ],
           ],
           influences(doc, 'trend', at, sheets),
-          host.documents.leads(trend.link, sheets, (doc, link) => void (doc.trends[at].link = link)),
+          host.properties.leads(trend.link, sheets, (doc, link) => void (doc.trends[at].link = link)),
           removes(
             'trend',
             () =>

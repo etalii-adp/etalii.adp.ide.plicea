@@ -20,8 +20,8 @@ export const view: Tool = (area, item, host) => {
       repositories: facts?.repositories ?? 0,
     };
   });
-  const of = (id: string, then: (item: NonNullable<ReturnType<typeof host.items.byId>>) => void): void => {
-    const user = host.items.byId(id);
+  const of = (id: string, then: (item: NonNullable<ReturnType<typeof host.hierarchy.byId>>) => void): void => {
+    const user = host.hierarchy.byId(id);
     if (user) then(user);
   };
   draw(
@@ -29,15 +29,15 @@ export const view: Tool = (area, item, host) => {
     h(Users, {
       key: item.id,
       rows,
-      selected: host.window.selected().id,
+      selected: host.hierarchy.selected().id,
       /* the users that were deleted have no account, and so no state */
       states: !factsRead(host) || !rows.length || rows.some(row => row.state),
       pick: id =>
         of(id, user => {
-          host.open.pick(user);
-          host.window.redraw();
+          host.hierarchy.pick(user);
+          host.shell.redraw();
         }),
-      open: id => of(id, host.open.openDoc),
+      open: id => of(id, host.shell.openDoc),
     }),
   );
 };

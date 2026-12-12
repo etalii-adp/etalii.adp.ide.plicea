@@ -171,7 +171,7 @@ const sheetKey = (item: Item, sheet: PropSheet | null): string => {
 
 /* Draws the sheet of the selected item, or of the part of a tool that was picked: the Properties as a part
    (etalii.adp spec 109, T046). It reads the selection, the sheet that was picked, the counter a tool raises when its
-   sheet changed (host.window.redraw) and the stores a sheet is made of. */
+   sheet changed (host.shell.redraw) and the stores a sheet is made of. */
 export function renderProps(): void {
   void state.redrawn.sheet;
   const item = state.selected;

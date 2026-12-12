@@ -12,7 +12,7 @@ const item = { id: 'n', name: 'Notes', kind: 'scribbles' } as unknown as Item;
 
 test('a page given no part that shares offers no Collaborate and shares nothing', async () => {
   says({ parts: [] } as unknown as Portal);
-  /* what host.capability('collaborate') answers where the page is no shared view (tool-host.ts) */
+  /* what host.collaboration answers where the page is no shared view (tool-host.ts) */
   const collaborate = portal.collaborate ?? sharing().collaborate;
   assert.equal(collaborate.offer(item), null, 'no Collaborate entry');
   assert.equal(collaborate.presence(item), null);

@@ -6,9 +6,9 @@ import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
 import { Visualized } from './view.tsx';
 
 export const view: Tool = (area, item, host) => {
-  const doc = host.stores.doc<CausalLoopDocument>(item);
+  const doc = host.hierarchy.doc<CausalLoopDocument>(item);
   if (doc === undefined) {
-    host.documents.waiting(area, item);
+    host.shell.waiting(area, item);
     return;
   }
   draw(area, h(Visualized, { key: item.id, item, host, doc }));

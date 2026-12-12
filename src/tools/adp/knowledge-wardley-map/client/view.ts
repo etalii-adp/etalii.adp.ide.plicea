@@ -23,7 +23,7 @@ function removeComponent(doc: WardleyDocument, at: number): void {
 }
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<WardleyDocument>({
+  host.shell.editor<WardleyDocument>({
     View: Wardley,
     empty: () => ({ components: [], needs: [] }),
     /* several can be selected: every component by Select All, and Delete takes what is selected away */
@@ -139,7 +139,7 @@ export const view: Tool = toolBy(host =>
               ],
             ],
           ],
-          host.documents.leads(component.link, sheets, (doc, link) => void (doc.components[at].link = link)),
+          host.properties.leads(component.link, sheets, (doc, link) => void (doc.components[at].link = link)),
           removes('component', () => void change(doc => removeComponent(doc, at), ''), locked),
         ],
       };

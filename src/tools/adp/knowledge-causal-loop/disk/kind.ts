@@ -25,3 +25,5 @@ export const kind = {
 export const at = 440;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
 export const offered = 9;
+/* the system tools of the IDE it reaches (src/tools/system.ts) */
+export const needs = ['ide-shell', 'ide-hierarchy', 'ide-properties', 'ide-problems', 'ide-collaboration'];

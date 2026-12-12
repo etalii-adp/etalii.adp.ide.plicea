@@ -6,7 +6,7 @@ export function factsOf(host: ToolHost, user: Item) {
   read ??= host
     .capability('administration')
     .loadUsers()
-    .then(() => host.window.redraw({ sheet: true }));
+    .then(() => host.shell.redraw({ sheet: true }));
   return host.capability('administration').users.get(user.id);
 }
 /* whether the facts were read: until then nothing is said of a user that is not known */

@@ -21,7 +21,7 @@ const lookOf = (kept: unknown): Look =>
 /* a file of a level as the page has it now, or as it was last read */
 function readOf(host: ToolHost, owner: Item, path: string): Read | null | undefined {
   const key = owner.id + '/' + path;
-  const file = host.stores.file(owner, path);
+  const file = host.hierarchy.file(owner, path);
   if (file) {
     if (file.notText) {
       lastRead.delete(key);
@@ -40,27 +40,27 @@ async function tick(host: ToolHost, owner: Item, path: string, lines: readonly n
   if (!lines.length) return;
   const read = readOf(host, owner, path);
   if (!read) {
-    host.ui.toast(`${path} is not read yet. Try again in a moment.`);
+    host.shell.toast(`${path} is not read yet. Try again in a moment.`);
     return;
   }
   const text = ticked(read.text, lines, done);
   if (text === read.text) return;
   try {
-    const version = await host.stores.saveFile(owner, path, text, read.version);
+    const version = await host.hierarchy.saveFile(owner, path, text, read.version);
     lastRead.set(owner.id + '/' + path, { ...read, text, version });
   } catch (error) {
     lastRead.delete(owner.id + '/' + path);
-    host.stores.refused(error);
+    host.hierarchy.refused(error);
   }
-  host.window.redraw();
+  host.shell.redraw();
 }
 
 const togetherOf = (host: ToolHost, item: Item): Together => ({
-  offer: () => host.capability('collaborate').offer(item),
-  presence: () => host.capability('collaborate').presence(item),
-  watch: changed => host.capability('collaborate').watch(item, changed),
-  report: what => host.capability('collaborate').report(item, what),
-  follow: id => host.capability('collaborate').follow(item, id),
+  offer: () => host.collaboration.offer(item),
+  presence: () => host.collaboration.presence(item),
+  watch: changed => host.collaboration.watch(item, changed),
+  report: what => host.collaboration.report(item, what),
+  follow: id => host.collaboration.follow(item, id),
 });
 
 /* A Spec Kit item as a guest's page holds it, where it is shared: its files are those the host sent, and a tick is a
@@ -81,15 +81,15 @@ function sharedPage(host: ToolHost, item: Item, shared: SharedSpecKit, locked: s
       const text = ticked(was.text, lines, done);
       if (text === was.text) return;
       const doc = sharedText({ ...shared, files: { ...shared.files, [path]: text } });
-      void host.documents.editSeveral(() => [{ item, doc }], done ? 'Tick tasks' : 'Untick tasks');
+      void host.shell.editSeveral(() => [{ item, doc }], done ? 'Tick tasks' : 'Untick tasks');
     },
   };
 }
 
 export const view: Tool = (area, item, host) => {
-  const doc = host.stores.doc<SpecKitDocument>(item);
+  const doc = host.hierarchy.doc<SpecKitDocument>(item);
   if (doc === undefined) {
-    host.documents.waiting(area, item);
+    host.shell.waiting(area, item);
     return;
   }
   const shared = typeof doc === 'string' ? sharedOfText(doc) : undefined;
@@ -101,22 +101,22 @@ export const view: Tool = (area, item, host) => {
       key: item.id,
       page: {
         ...(shared
-          ? sharedPage(host, item, shared, host.items.unwritable(item))
+          ? sharedPage(host, item, shared, host.hierarchy.unwritable(item))
           : {
               text: typeof doc === 'string' ? doc : '',
               paths: owner!.files ?? [],
               read: (path: string) => readOf(host, owner!, path),
-              locked: host.items.lockedWhy(owner!) ?? host.items.unwritable(item),
+              locked: host.hierarchy.lockedWhy(owner!) ?? host.hierarchy.unwritable(item),
               tick: (path: string, lines: readonly number[], done: boolean) =>
                 void tick(host, owner!, path, lines, done),
             }),
         together: togetherOf(host, item),
-        menu: host.ui.menu,
-        toast: message => host.ui.toast(message),
+        menu: host.shell.menu,
+        toast: message => host.shell.toast(message),
         clipboard: text => navigator.clipboard.writeText(text),
         highlight: text => highlight(text),
-        kept: lookOf(host.window.looked(LOOK(item.id))),
-        keep: look => host.window.look(LOOK(item.id), look),
+        kept: lookOf(host.shell.looked(LOOK(item.id))),
+        keep: look => host.shell.look(LOOK(item.id), look),
       },
     }),
   );

@@ -110,7 +110,7 @@ function renderDisabled(item: Item): void {
 let inTool: Item | null = null;
 
 /* The document area as a part (etalii.adp spec 109, T045): what it decides from is read, the open item, its tabs and
-   the way it shows in, and the counter a tool raises when its view changed (host.window.redraw); the tool then draws
+   the way it shows in, and the counter a tool raises when its view changed (host.shell.redraw); the tool then draws
    its view without what it reads counting, as a tool tells itself when its view changed. A selection is shown by the
    part marks, without the open item being drawn again. */
 export function renderEditor(): void {

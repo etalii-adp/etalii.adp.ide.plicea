@@ -5,7 +5,7 @@ export const linked = (item: Item, host: ToolHost): PropGroup | false =>
   !!item.link && [
     'Linked repository',
     [
-      ['Repository', host.items.repositoryOf(item.link)],
+      ['Repository', host.hierarchy.repositoryOf(item.link)],
       ...(item.link.root ? [['Folder', item.link.root] satisfies PropRow] : []),
       ['Branch or tag', { ref: 1 }],
       ...(item.link.resolved ? [['Resolved commit', item.link.resolved] satisfies PropRow] : []),
