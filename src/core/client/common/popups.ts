@@ -1,7 +1,7 @@
 /* Menus with submenus, toasts and dialogs. */
 import { h, type ComponentChild } from 'preact';
 import { $$, $maybe, clamp, drop, hit, raise } from './dom';
-import { Dialog, Menu, Notice, Toast } from './popups.tsx';
+import { Dialog, Menu, Notice, Toast, type KeptSize } from './popups.tsx';
 
 /* One line of a menu: its label, and optionally a shortcut, an icon, a check mark, a submenu and what choosing it
    does. disabled takes the line out of use; when it is a text, the text says why. hint is a few words at its end,
@@ -166,6 +166,8 @@ export interface DialogExtras {
   more?: readonly { label: string; why?: string; action: (dialogElement: HTMLElement) => void }[];
   disabled?: boolean;
   wide?: boolean;
+  /* can be resized, the size it opens at as the least; the size chosen is kept under this name */
+  sizeKept?: KeptSize;
 }
 /* a dialog with a form; accept gets the dialog when it is confirmed. other is a third button, apart from the two,
    that closes the dialog and does something else with what it held */
@@ -206,6 +208,7 @@ export function dialog(
       })),
       disabled: extras.disabled,
       wide: extras.wide,
+      sizeKept: extras.sizeKept,
     }),
   );
   $maybe('input', element)?.focus();

@@ -334,7 +334,7 @@ export const Timeline = ({
     const connection = connectionAt(doc, key);
     if (connection >= 0)
       return [
-        { label: 'Relabel…', shortcut: 'F2', disabled: no, action: () => relabel(connection) },
+        { label: 'Relabel', shortcut: 'F2', disabled: no, action: () => relabel(connection) },
         '-',
         {
           label: 'Remove relation',
@@ -353,7 +353,7 @@ export const Timeline = ({
     return [
       { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(key) },
       element.end === undefined
-        ? { label: 'Give it an end…', disabled: no, action: () => giveEnd(at) }
+        ? { label: 'Give it an end', disabled: no, action: () => giveEnd(at) }
         : { label: 'Remove its end', disabled: no, action: () => run(d => (delete d.elements[at].end, key)) },
       '-',
       {

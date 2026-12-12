@@ -619,7 +619,7 @@ export const saveAsEntry = (item: Item): MenuEntry[] =>
   offersSaveAs() && !tabOf(item)
     ? [
         {
-          label: 'Save As…',
+          label: 'Save As',
           disabled: unsavable(item),
           action: () => void saveAs(item),
         },
@@ -708,7 +708,7 @@ function shellMenu(item: Item): MenuEntry[] {
     },
     /* what a person may add to a level, where it is the project's own to change (etalii.adp spec 110) */
     box && {
-      label: 'Accepted Tools…',
+      label: 'Accepted Tools',
       disabled: why ?? (linkOf(item) ? `Read-only, from ${item.name}` : unwritable(item)),
       action: () => {
         const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();

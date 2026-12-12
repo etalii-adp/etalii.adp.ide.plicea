@@ -1,5 +1,5 @@
 /* What the administrator does with a user (spec 101, FR-022 to FR-026): "New User", "Lock Out", "Unlock", "Set
-   Password…", "End Sign-ins" and "Delete", in the menu of a user in the Explorer and in the menu "Users" of the
+   Password", "End Sign-ins" and "Delete", in the menu of a user in the Explorer and in the menu "Users" of the
    title bar. What asks for something asks it in a dialog; what cannot be taken back says so before it is done. */
 import { h } from 'preact';
 import { $ } from '../common/dom';

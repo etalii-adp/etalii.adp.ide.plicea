@@ -37,6 +37,12 @@
   margin-top: 6px;
 }
 
+/* once the dialog is resizable (popups.css, .sizable) its pages fill the height it was dragged to */
+.dlg.sized .st-dialog {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
 /* The Settings dialog, as IntelliJ has it (st-dialog, not st, which is every item of the status bar): the pages in a tree at the left under a field that searches every setting,
    and the page that is chosen at the right, with the level its changes are kept at over its settings. */
 .st-dialog {
