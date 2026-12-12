@@ -806,7 +806,8 @@ await test('agent: a question names where it is asked, down to a part of a tool,
     (await page.locator('#ag-send').getAttribute('title')) === 'Send (Enter)',
     'the button that sends does not say that Enter sends',
   );
-  /* the agent's settings show those of the connection that is chosen, and nothing of a connection while none is */
+  /* the agent's settings show those of the connection that is chosen and the system prompt, and nothing of a connection
+     while none is */
   const shown = async () =>
     page.locator('.st-row[data-key^="agent."]').evaluateAll(rows => rows.map(one => one.dataset.key).join(' '));
   await page.keyboard.press('Control+Alt+s');
@@ -815,12 +816,13 @@ await test('agent: a question names where it is asked, down to a part of a tool,
   assert((await shown()) === 'agent.connection', `the agent's settings show without a connection: ${await shown()}`);
   await page.locator('[id="st-agent.connection"]').selectOption('acp');
   assert(
-    (await shown()) === 'agent.connection agent.acp.command agent.acp.arguments',
+    (await shown()) === 'agent.connection agent.acp.command agent.acp.arguments agent.prompt',
     `a coding agent through ACP shows: ${await shown()}`,
   );
   await page.locator('[id="st-agent.connection"]').selectOption('api');
   assert(
-    (await shown()) === 'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key',
+    (await shown()) ===
+      'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.prompt',
     `a model through its API shows: ${await shown()}`,
   );
   await page.locator('.dlg button', { hasText: 'Cancel' }).click();

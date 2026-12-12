@@ -156,8 +156,9 @@ export interface AgentSetting {
   readonly key: string;
   readonly levels: readonly AgentLevel[];
   readonly secret: boolean;
-  /* the connection the setting belongs to, where it belongs to one */
-  readonly when?: 'api' | 'acp';
+  /* the connection the setting belongs to, where it belongs to one, or 'any' where it is used with either and not
+     without one */
+  readonly when?: 'api' | 'acp' | 'any';
 }
 export const AGENT_CONNECTION = 'agent.connection';
 export const AGENT_API = 'agent.model.api';
@@ -184,7 +185,7 @@ export const AGENT_SETTINGS: readonly AgentSetting[] = [
   { key: AGENT_KEY, levels: ['host', 'user'], secret: true, when: 'api' },
   { key: AGENT_COMMAND, levels: NOT_PROJECT, secret: false, when: 'acp' },
   { key: AGENT_ARGUMENTS, levels: NOT_PROJECT, secret: false, when: 'acp' },
-  { key: AGENT_PROMPT, levels: EVERY, secret: false },
+  { key: AGENT_PROMPT, levels: EVERY, secret: false, when: 'any' },
 ];
 /* the connections, and the APIs a model is reached through, as they are kept */
 export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
