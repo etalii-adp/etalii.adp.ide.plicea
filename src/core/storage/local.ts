@@ -41,6 +41,8 @@ export type VisitKey =
 const KEPT_UNDER = 'plicea-';
 const VISIT = KEPT_UNDER;
 const PERSONAL = `${KEPT_UNDER}prefs`;
+/* set while the storage was asked to keep a change of the settings and has not answered yet */
+const UNSENT = `${KEPT_UNDER}prefs-unsent`;
 /* where the animation setting was kept before it joined the others */
 const LEGACY_ANIM = 'adp-ide-anim';
 
@@ -146,6 +148,25 @@ export const personal = {
     known = settings;
     keep();
     if (JSON.stringify(known) !== before) for (const listener of arrived) listener();
+  },
+  /* Whether a change made here was sent to the storage and not yet kept there. A page that went away before the
+     storage answered, as one that is reloaded right after its Settings dialog closed, leaves it set: the next page then
+     sends its copy again rather than take the storage's older one in its place. */
+  unsent(): boolean {
+    try {
+      return area('localStorage')?.getItem(UNSENT) === '1';
+    } catch {
+      return false;
+    }
+  },
+  sending(on: boolean): void {
+    try {
+      if (on) area('localStorage')?.setItem(UNSENT, '1');
+      else area('localStorage')?.removeItem(UNSENT);
+    } catch (error) {
+      /* storage is off: the storage's copy wins, as it did */
+      log.debug('storage/local', 'An error was let go', error);
+    }
   },
   /* told when the person changed a setting in this page */
   onSet(listener: (settings: Personal) => void): void {
