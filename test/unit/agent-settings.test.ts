@@ -11,7 +11,9 @@ import {
   AGENT_ENDPOINT,
   AGENT_KEY,
   AGENT_MODEL,
+  AGENT_SERVER_TOOLS,
   AGENT_SETTINGS,
+  AGENT_WEB_SEARCH,
   agentHolds,
   agentValueRefused,
   notSettableWhy,
@@ -77,4 +79,18 @@ test('the most specific level that may set a setting holds, and one that may not
     from: 'host',
   });
   assert.deepEqual(agentHolds(AGENT_KEY, { host: 'k1', workspace: 'k2' }), { value: 'k1', from: 'host' });
+});
+
+test('a server tool of Anthropic is switched on or off, and is off where no level switches it on', () => {
+  for (const key of AGENT_SERVER_TOOLS) {
+    assert.equal(agentValueRefused(key, true), '');
+    assert.equal(agentValueRefused(key, false), '');
+    assert.notEqual(agentValueRefused(key, 'true'), '');
+    assert.equal(settableAt(key, 'project'), true);
+    assert.equal(agentHolds(key, {}), undefined);
+    assert.deepEqual(agentHolds(key, { user: true, project: false }), { value: 'false', from: 'project' });
+    assert.deepEqual(agentHolds(key, { user: true }), { value: 'true', from: 'user' });
+  }
+  assert.deepEqual(AGENT_SERVER_TOOLS, [AGENT_WEB_SEARCH, 'agent.model.webFetch', 'agent.model.codeExecution']);
+  assert.ok(AGENT_SETTINGS.filter(one => one.api === 'anthropic').every(one => one.when === 'api'));
 });

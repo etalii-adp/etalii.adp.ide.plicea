@@ -159,6 +159,8 @@ export interface AgentSetting {
   /* the connection the setting belongs to, where it belongs to one, or 'any' where it is used with either and not
      without one */
   readonly when?: 'api' | 'acp' | 'any';
+  /* the API the setting belongs to, where it is used with one API alone, as Anthropic's server tools */
+  readonly api?: 'anthropic';
 }
 export const AGENT_CONNECTION = 'agent.connection';
 export const AGENT_API = 'agent.model.api';
@@ -173,6 +175,13 @@ export const AGENT_PROMPT = 'agent.prompt';
    level sets as well */
 export const AGENT_PROMPT_PLICEA =
   'You are the agent of Plicea, where a solution\'s knowledge is gathered into one hierarchy that people and agents work in. You are talking with {person} about the project "{project}". Answer in Markdown.';
+/* the tools Anthropic runs on its own servers that the model may use where the API is Anthropic Messages, each switched
+   on or off: searching the web, fetching a page of it, and running code. They are off where no level switches them on,
+   as nothing is reached that was not chosen. */
+export const AGENT_WEB_SEARCH = 'agent.model.webSearch';
+export const AGENT_WEB_FETCH = 'agent.model.webFetch';
+export const AGENT_CODE_EXECUTION = 'agent.model.codeExecution';
+export const AGENT_SERVER_TOOLS = [AGENT_WEB_SEARCH, AGENT_WEB_FETCH, AGENT_CODE_EXECUTION] as const;
 /* the most a prompt holds */
 const LONGEST_PROMPT = 20000;
 const EVERY: readonly AgentLevel[] = ['host', 'user', 'workspace', 'project'];
@@ -186,6 +195,13 @@ export const AGENT_SETTINGS: readonly AgentSetting[] = [
   { key: AGENT_COMMAND, levels: NOT_PROJECT, secret: false, when: 'acp' },
   { key: AGENT_ARGUMENTS, levels: NOT_PROJECT, secret: false, when: 'acp' },
   { key: AGENT_PROMPT, levels: EVERY, secret: false, when: 'any' },
+  ...AGENT_SERVER_TOOLS.map((key): AgentSetting => ({
+    key,
+    levels: EVERY,
+    secret: false,
+    when: 'api',
+    api: 'anthropic',
+  })),
 ];
 /* the connections, and the APIs a model is reached through, as they are kept */
 export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
@@ -273,10 +289,13 @@ export function notSettableWhy(key: string, level: AgentLevel): string {
   if (setting.key === AGENT_ENDPOINT) return 'An address your key is sent to is never taken from a project’s files.';
   return 'A command that runs on your computer is never taken from a project’s files.';
 }
-/* why a value of an agent setting is refused, in words for the person; empty where it is not. A value is a string. */
+/* why a value of an agent setting is refused, in words for the person; empty where it is not. A value is a string, and a switch of a server tool true or false. */
 export function agentValueRefused(key: string, value: unknown): string {
   const setting = agentSettingOf(key);
   if (!setting) return '';
+  /* a server tool is switched on or off */
+  if ((AGENT_SERVER_TOOLS as readonly string[]).includes(key))
+    return typeof value === 'boolean' ? '' : 'It is switched on or off.';
   if (typeof value !== 'string') return 'It is set as text.';
   if (key === AGENT_CONNECTION && !(AGENT_CONNECTIONS as readonly string[]).includes(value))
     return 'It is a model through its API or a coding agent through ACP.';
@@ -309,7 +328,8 @@ export function agentHolds(
   for (const level of ['project', 'workspace', 'user', 'host'] as const) {
     const value = at[level];
     if (value === undefined || !settableAt(key, level) || agentValueRefused(key, value)) continue;
-    return { value: value as string, from: level };
+    /* a switch holds as "true" or "false" */
+    return { value: String(value), from: level };
   }
   return undefined;
 }
