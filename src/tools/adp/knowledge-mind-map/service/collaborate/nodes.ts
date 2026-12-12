@@ -96,22 +96,47 @@ function underEach(objects: readonly MindObject[]): Map<string, MindObject[]> {
 
 /* The nodes that are in the mind map: those under its central topic, which is the first node under none. A node whose
    branch was taken away while another added it, or one that is under none besides the central topic, is in it no
-   more, at the host and at every guest alike. */
+   more, at the host and at every guest alike. Two nodes that were each moved under the other at once, by two people,
+   are under each other and under nothing else: of such a ring of nodes, the one of the least id goes under the
+   central topic, with the others under it as they are, so that no one's nodes are lost, alike everywhere. */
 export function settledNodes(document: MindShared): MindShared {
-  const under = underEach(document.objects);
+  let objects = document.objects;
+  let under = underEach(objects);
   const root = under.get('')?.[0];
   if (!root) return { ...document, objects: [] };
   const kept = new Set<string>();
-  const walk = [root];
-  while (walk.length) {
-    const node = walk.pop()!;
-    if (kept.has(node.id)) continue;
-    kept.add(node.id);
-    walk.push(...(under.get(node.id) ?? []));
+  const keep = (from: MindObject): void => {
+    const walk = [from];
+    while (walk.length) {
+      const node = walk.pop()!;
+      if (kept.has(node.id)) continue;
+      kept.add(node.id);
+      walk.push(...(under.get(node.id) ?? []));
+    }
+  };
+  keep(root);
+  const byId = new Map(objects.map(object => [object.id, object]));
+  for (const object of objects) {
+    if (kept.has(object.id)) continue;
+    /* up from the node, until a node of the map, a node that is gone, or a node met before: a ring */
+    const seen: MindObject[] = [];
+    let at: MindObject | undefined = object;
+    while (at && !kept.has(at.id) && !seen.includes(at)) {
+      seen.push(at);
+      at = at.parent ? byId.get(at.parent) : undefined;
+    }
+    if (!at || kept.has(at.id)) continue;
+    const ring = seen.slice(seen.indexOf(at));
+    const least = ring.reduce((one, other) => (other.id < one.id ? other : one));
+    const rescued: MindObject = { ...least, parent: root.id };
+    objects = objects.map(one => (one === least ? rescued : one));
+    byId.set(least.id, rescued);
+    under = underEach(objects);
+    keep(rescued);
   }
-  return kept.size === document.objects.length
+  return kept.size === document.objects.length && objects === document.objects
     ? document
-    : { ...document, objects: document.objects.filter(object => kept.has(object.id)) };
+    : { ...document, objects: objects.filter(object => kept.has(object.id)) };
 }
 
 export const MIND_LINES: Lines<MindObject> = {

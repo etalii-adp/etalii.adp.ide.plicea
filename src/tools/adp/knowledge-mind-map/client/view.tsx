@@ -2,8 +2,10 @@
    branches to the right and half to the left, each in a colour of its own or the one a person gave it. A node is
    marked by a click and walked to with the arrow keys; the keys of the other ADP hosts add, rename, delete, fold and
    move it (Insert or Tab a branch under it, Enter one after it, F2 renames, Delete takes it away, Space folds or
-   unfolds, Ctrl+Up and Ctrl+Down move it among its siblings), and so does its context menu. A node is dragged up or
-   down among its siblings, which move aside while it is dragged. While the mind map is shared with others (spec 102),
+   unfolds, Ctrl+Up and Ctrl+Down move it among its siblings, Ctrl and the arrow away from the central topic moves it
+   under the sibling before it, and Ctrl and the arrow towards it out from under its node), and so does its context
+   menu, whose Move To lists every node it can go under. A node is dragged up or down among its siblings, which move
+   aside while it is dragged, or onto another node, which it goes under, with everything under it, once let go. While the mind map is shared with others (spec 102),
    their pointers and the nodes they marked show on it, with the row of who takes part at the bottom, and a click on one
    of them follows where that one looks. */
 import type { VNode } from 'preact';
@@ -16,13 +18,20 @@ import {
   COLOURS,
   foldAll,
   movedCopy,
+  moveIn,
+  moveOut,
   moveTo,
+  moveUnder,
   nodeAt,
   parentOf,
   pathOf,
   placeOf,
+  placesFor,
   remove,
   toggleFold,
+  whyNotIn,
+  whyNotOut,
+  whyNotUnder,
 } from './operations';
 import {
   Leads,
@@ -186,6 +195,30 @@ const centred = (surface: HTMLElement | null): void => {
   surface.scrollLeft += (box.left + box.right) / 2 - (room.left + room.right) / 2;
 };
 
+/* The node a dragged node is let go onto, where the pointer is over one, and where it is not the place among its
+   siblings it goes to: a node that is not one of its siblings takes it wherever the pointer is on it; a sibling takes
+   it while the pointer is on the half of it nearer to the dragged node, and changes places with it once the pointer is
+   further, so that a sibling can be reached to be let go onto before it moves aside. None of the dragged node's own,
+   nor the dragged node itself, takes it. */
+function dropOn(
+  nodes: readonly Placed[],
+  dragged: string,
+  at: { x: number; y: number },
+): { onto?: string; swap?: number } | undefined {
+  /* nothing where the pointer is over no node, and neither onto nor swap where it is over the dragged node's own */
+  const own = nodes.find(one => one.path === dragged);
+  for (const one of nodes) {
+    const high = one.side ? NODE.height : 36;
+    if (at.x < one.x || at.x > one.x + one.width || at.y < one.y || at.y > one.y + high) continue;
+    if (one.path === dragged || one.path.startsWith(`${dragged}.`)) return {};
+    if (one.path === 'r' || parentOf(one.path) !== parentOf(dragged) || !own) return { onto: one.path };
+    /* how far into the sibling the pointer is, from the side the dragged node is on: 0 at its near edge, 1 at its far */
+    const into = own.y < one.y ? (at.y - one.y) / high : (one.y + high - at.y) / high;
+    return into < 0.6 ? { onto: one.path } : { swap: placeOf(one.path) };
+  }
+  return undefined;
+}
+
 /* the node a key walks to from a node: the one above or below it among the siblings that show on its side, the first
    of its branches that show on a side, or the node it is under */
 function walk(nodes: readonly Placed[], from: Placed, key: string): Placed | undefined {
@@ -223,8 +256,9 @@ export const MindMap = ({
   const shared = together?.presence() ?? null;
   /* the node that is marked, by its id, and the document it was marked in */
   const marked = useRef<{ id?: string; doc?: object }>({});
-  /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on */
-  const [dragging, drag] = useState<{ path: string; to: number; of: object } | null>(null);
+  /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on, and the node
+     it goes under where it is let go now, by its path as the dragged map is drawn */
+  const [dragging, drag] = useState<{ path: string; to: number; of: object; onto?: string } | null>(null);
   /* the node whose text is typed in place */
   const [renaming, rename] = useState<string | null>(null);
   /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
@@ -287,6 +321,7 @@ export const MindMap = ({
     );
   const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
   const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
+  const onto = dragging && dragging.of === doc ? (dragging.onto ?? '') : '';
   const { nodes, width, height } = laidOut(drawn);
   laid.current = nodes;
   /* the others' marked nodes, where they show */
@@ -316,6 +351,10 @@ export const MindMap = ({
       () => next,
     ).then(() => {
       if (typing && next) rename(next);
+      /* the marked node takes the focus once more where it is now: a node that moved to another parent is drawn anew,
+         and the one that had the focus may be gone, with the keys that would have reached the map */
+      focusing.current = true;
+      again(times => times + 1);
     });
   };
   const typed = (path: string, text: string): void => {
@@ -327,6 +366,8 @@ export const MindMap = ({
     void change(doc => void (nodeAt(doc, path)!.text = text.trim() || (path === 'r' ? 'Central topic' : 'Branch')));
   };
   const node = (path: string): DeepReadonly<MindNode> | undefined => (path ? nodeAt(doc, path) : undefined);
+  /* the side of the central topic a node is drawn on: 1 to the right, -1 to the left, 0 for the topic */
+  const sideOf = (path: string): number => laid.current.find(one => one.path === path)?.side ?? 1;
   /* what can be done to a node, for its context menu */
   const actions = (path: string): MenuEntry[] => {
     const one = node(path);
@@ -367,6 +408,30 @@ export const MindMap = ({
         shortcut: 'Ctrl+Down',
         disabled: no || (placeOf(path) === siblings - 1 ? 'It is the last.' : null),
         action: () => run(d => moveTo(d, path, placeOf(path) + 1)),
+      },
+      !root && {
+        label: 'Move In',
+        sub: 'Under the branch before it',
+        shortcut: sideOf(path) < 0 ? 'Ctrl+Left' : 'Ctrl+Right',
+        disabled: no || whyNotIn(doc, path),
+        action: () => run(d => moveIn(d, path)),
+      },
+      !root && {
+        label: 'Move Out',
+        sub: 'Next to the node it is under',
+        shortcut: sideOf(path) < 0 ? 'Ctrl+Right' : 'Ctrl+Left',
+        disabled: no || whyNotOut(doc, path),
+        action: () => run(d => moveOut(d, path)),
+      },
+      !root && {
+        label: 'Move To',
+        disabled: no,
+        submenu: placesFor(doc, path).map(place => ({
+          label: place.text || '(no text)',
+          depth: place.depth,
+          disabled: whyNotUnder(doc, path, place.path),
+          action: () => run(d => moveUnder(d, path, place.path)),
+        })),
       },
       !root && '-',
       !root && {
@@ -418,6 +483,11 @@ export const MindMap = ({
     } else if (control && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       handled();
       if (!root) run(d => moveTo(d, path, placeOf(path) + (event.key === 'ArrowUp' ? -1 : 1)));
+    } else if (control && !root && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      handled();
+      /* the arrow away from the central topic moves it in, under the branch before it; towards it, out */
+      const outward = (event.key === 'ArrowRight' ? 1 : -1) === (sideOf(path) < 0 ? -1 : 1);
+      run(d => (outward ? moveIn(d, path) : moveOut(d, path)));
     } else if (event.key === 'Insert' || (event.key === 'Tab' && !event.shiftKey && !control)) {
       handled();
       run(d => addChild(d, path), true);
@@ -435,7 +505,8 @@ export const MindMap = ({
       if (node(path)?.children?.length) run(d => toggleFold(d, path));
     }
   };
-  /* a node that is pressed and moved goes up or down among its siblings, which make room for it at once */
+  /* a node that is pressed and moved goes up or down among its siblings, which make room for it at once, or onto
+     another node, which it goes under once it is let go there */
   const press = (event: PointerEvent, path: string): void => {
     if (event.button || path === 'r' || locked || renaming) return;
     /* the node is moved among its siblings, and the plane stays where it is */
@@ -443,21 +514,37 @@ export const MindMap = ({
     const [x, y] = [event.clientX, event.clientY];
     const parent = parentOf(path);
     let to: number | null = null;
+    let target: string | undefined;
     const move = (moved: PointerEvent): void => {
       if (to === null && still(moved.clientX - x, moved.clientY - y)) return;
       const at = plane.current && onPlane(plane.current, { x: moved.clientX, y: moved.clientY });
       if (!at) return;
-      /* the sibling nearest the pointer, where they are drawn now, is the place the node goes to */
-      let nearest = to ?? placeOf(path);
-      let best = Infinity;
-      for (const one of laid.current) {
-        if (one.path === 'r' || parentOf(one.path) !== parent) continue;
-        const far = Math.hypot(one.x + one.width / 2 - at.x, one.y + NODE.height / 2 - at.y);
-        if (far < best) [best, nearest] = [far, placeOf(one.path)];
+      const was = to;
+      to ??= placeOf(path);
+      /* the node it is dragged over, as the map is drawn now, with the dragged node where it is now */
+      const now = `${parent}.${to}`;
+      const over = dropOn(laid.current, now, at);
+      if (over?.swap !== undefined) to = over.swap;
+      else if (!over) {
+        /* Over no node: the sibling nearest the pointer, where they are drawn now, is the place it goes to, once the
+           pointer is past its middle from where the dragged node is, so that a sibling is not moved aside before it
+           can be reached and let go onto. */
+        const own = laid.current.find(one => one.path === now);
+        let nearest: Placed | undefined;
+        let best = Infinity;
+        for (const one of laid.current) {
+          if (one.path === 'r' || one.path === now || parentOf(one.path) !== parent) continue;
+          const far = Math.hypot(one.x + one.width / 2 - at.x, one.y + NODE.height / 2 - at.y);
+          if (far < best) [best, nearest] = [far, one];
+        }
+        const middle = nearest && nearest.y + NODE.height / 2;
+        if (own && nearest && middle !== undefined && (own.y < nearest.y ? at.y > middle : at.y < middle))
+          to = placeOf(nearest.path);
       }
-      if (nearest !== to) {
-        to = nearest;
-        drag({ path, to, of: doc });
+      const onto = over?.onto;
+      if (to !== was || onto !== target) {
+        target = onto;
+        drag({ path, to, of: doc, onto });
       }
     };
     const end = (): void => {
@@ -470,12 +557,32 @@ export const MindMap = ({
       addEventListener('click', swallow, { capture: true, once: true });
       setTimeout(() => removeEventListener('click', swallow, true), 0);
       const place = to;
+      if (target !== undefined) {
+        /* the node goes under the one it was let go onto: in the map as it was drawn, the dragged node at its place */
+        const under = target;
+        let next = '';
+        focusing.current = true;
+        void change(
+          doc => {
+            moveTo(doc, path, place);
+            next = moveUnder(doc, `${parent}.${place}`, under);
+          },
+          () => next,
+        ).finally(() => {
+          focusing.current = true;
+          drag(null);
+        });
+        return;
+      }
       if (place === placeOf(path)) {
         drag(null);
         return;
       }
       focusing.current = true;
-      void change(doc => void moveTo(doc, path, place), `${parent}.${place}`).finally(() => drag(null));
+      void change(doc => void moveTo(doc, path, place), `${parent}.${place}`).finally(() => {
+        focusing.current = true;
+        drag(null);
+      });
     };
     addEventListener('pointermove', move, true);
     addEventListener('pointerup', end, true);
@@ -544,7 +651,12 @@ export const MindMap = ({
             {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side }) => (
               <div
                 key={path}
-                class={'kx' + (side ? '' : ' root') + (path === moving ? ' km-dragged' : '')}
+                class={
+                  'kx' +
+                  (side ? '' : ' root') +
+                  (path === moving ? ' km-dragged' : '') +
+                  (path === onto ? ' km-onto' : '')
+                }
                 style={
                   `left:${x}px;top:${y}px;width:${nodeWidth}px;height:${side ? NODE.height : 36}px` +
                   (side ? `;color:${colourCss(colour)}` : '')

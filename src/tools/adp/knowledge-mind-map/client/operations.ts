@@ -1,14 +1,16 @@
 /* What a person does to the nodes of a mind map, with its keys, its context menu and the pointer: each changes a
    document and answers the node to mark afterwards, by its path (the places of the branches from the central topic
    down, with dots between them: "r", "r.0", "r.0.2"). Nothing here draws. */
-import { newShortGuid, type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
 
-/* how many characters the id of a node has */
-const NODE_ID_LENGTH = 12;
-/* A new id of a node. Every node has one from when it is made, by which the changes of several people are told
-   apart while the mind map is shared (spec 102). */
-export const newNodeId = (): string => newShortGuid().slice(-NODE_ID_LENGTH);
+const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
+/* A new id of a node: twelve letters and digits at random, as a new mind map's nodes get (disk/starter.ts). Every
+   node has one from when it is made, by which the changes of several people are told apart while the mind map is
+   shared (spec 102). Made here rather than by the kit, so that the service, whose agent changes a mind map as a
+   person does, reads nothing of a page. */
+export const newNodeId = (): string =>
+  [...crypto.getRandomValues(new Uint8Array(12))].map(byte => DIGITS[byte % DIGITS.length]).join('');
 
 /* the node a path names */
 export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>>(
@@ -74,6 +76,80 @@ export function moveTo(doc: MindMapDocument, path: string, to: number): string {
   const [node] = parent.children.splice(from, 1);
   parent.children.splice(place, 0, node);
   return `${parentOf(path)}.${place}`;
+}
+/* Why a node cannot go under another, or nothing where it can: the central topic goes under none, and a node goes
+   under none of its own branches, nor under itself. Under the node it is under already it can go: it then comes last. */
+export function whyNotUnder(doc: DeepReadonly<MindMapDocument>, path: string, under: string): string | null {
+  if (path === 'r') return 'The central topic is under no node.';
+  if (!nodeAt(doc, path) || !nodeAt(doc, under)) return 'There is no such node.';
+  if (under === path) return 'A node cannot go under itself.';
+  if (under.startsWith(`${path}.`)) return 'A node cannot go under one of its own branches.';
+  return null;
+}
+/* the path of a node of a document, found as itself */
+function pathOfNode(doc: MindMapDocument, wanted: MindNode): string | undefined {
+  const find = (node: MindNode, path: string): string | undefined => {
+    if (node === wanted) return path;
+    for (const [place, child] of (node.children ?? []).entries()) {
+      const found = find(child, `${path}.${place}`);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return find(doc.root, 'r');
+}
+/* Moves a node, with everything under it, under another node: at a place among that node's branches, or after its last
+   one where none is given (a place beyond the first or the last is the first or the last). The node it goes under is
+   unfolded to show it. Answers its path there; where it cannot go there (whyNotUnder), nothing changes and its path is
+   answered as it was. The node keeps its id, so that a mind map that is shared moves that one node to another parent. */
+export function moveUnder(doc: MindMapDocument, path: string, under: string, place?: number): string {
+  if (whyNotUnder(doc, path, under)) return path;
+  const target = nodeAt(doc, under)!;
+  const parent = nodeAt(doc, parentOf(path))!;
+  const [node] = parent.children!.splice(placeOf(path), 1);
+  if (!parent.children!.length) delete parent.children;
+  target.children ??= [];
+  delete target.folded;
+  const at = Math.max(0, Math.min(target.children.length, place ?? target.children.length));
+  target.children.splice(at, 0, node);
+  return pathOfNode(doc, node) ?? path;
+}
+/* Whether a node can go in or out, by the keys of the side it is drawn on: in is under the sibling before it, after that
+   one's last branch; out is under the node its own node is under, right after its own. Why not, or nothing where it
+   can. */
+export function whyNotIn(_doc: DeepReadonly<MindMapDocument>, path: string): string | null {
+  if (path === 'r') return 'The central topic is under no node.';
+  return placeOf(path) === 0 ? 'No branch comes before it to go under.' : null;
+}
+export function whyNotOut(_doc: DeepReadonly<MindMapDocument>, path: string): string | null {
+  if (path === 'r') return 'The central topic is under no node.';
+  return parentOf(path) === 'r' ? 'It is a main branch: it is under the central topic already.' : null;
+}
+/* a node moved under the sibling before it, as its last branch; answers its path there */
+export function moveIn(doc: MindMapDocument, path: string): string {
+  if (whyNotIn(doc, path)) return path;
+  return moveUnder(doc, path, `${parentOf(path)}.${placeOf(path) - 1}`);
+}
+/* a node moved out, under the node its own node is under, right after its own; answers its path there */
+export function moveOut(doc: MindMapDocument, path: string): string {
+  if (whyNotOut(doc, path)) return path;
+  const parent = parentOf(path);
+  return moveUnder(doc, path, parentOf(parent), placeOf(parent) + 1);
+}
+/* The nodes a node can go under, for a menu that offers them: every node of the mind map in the order it is read, but
+   the node itself, its own branches and the node it is under already, each with how deep it is. */
+export function placesFor(
+  doc: DeepReadonly<MindMapDocument>,
+  path: string,
+): { path: string; text: string; depth: number }[] {
+  const places: { path: string; text: string; depth: number }[] = [];
+  const walk = (node: DeepReadonly<MindNode>, at: string, depth: number): void => {
+    if (at === path) return;
+    if (at !== parentOf(path)) places.push({ path: at, text: node.text, depth });
+    (node.children ?? []).forEach((child, place) => walk(child, `${at}.${place}`, depth + 1));
+  };
+  walk(doc.root, 'r', 0);
+  return places;
 }
 /* folds a node that has branches, or unfolds it */
 export function toggleFold(doc: MindMapDocument, path: string): string {

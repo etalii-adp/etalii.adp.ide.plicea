@@ -9,10 +9,17 @@ import {
   foldAll,
   inherited,
   movedCopy,
+  moveIn,
+  moveOut,
   moveTo,
+  moveUnder,
   nodeAt,
+  placesFor,
   remove,
   toggleFold,
+  whyNotIn,
+  whyNotOut,
+  whyNotUnder,
 } from '../client/operations';
 import { READS } from '../../tools-reads';
 
@@ -57,6 +64,60 @@ test('a node moves among its siblings with what is under it, no further than the
   const shown = movedCopy(was, 'r.0.2', 0);
   assert.deepEqual(texts(shown as MindMapDocument, 'r.0'), ['A3', 'A1', 'A2']);
   assert.deepEqual(texts(was, 'r.0'), ['A1', 'A2', 'A3']);
+});
+
+test('a node goes under another node with everything under it, and the node it goes under unfolds', () => {
+  const doc = map();
+  const a2 = nodeAt(doc, 'r.0.1')!;
+  /* A goes under C, after its last branch (it has none), and takes A1, A2 and A3 with it */
+  assert.equal(moveUnder(doc, 'r.0', 'r.2'), 'r.1.0');
+  assert.deepEqual(texts(doc, 'r'), ['B', 'C']);
+  assert.deepEqual(texts(doc, 'r.1.0'), ['A1', 'A2', 'A3']);
+  assert.equal(nodeAt(doc, 'r.1.0.1'), a2, 'the node itself moved, not a copy of it');
+  /* at a place among the branches of the node it goes under; one beyond the last is the last */
+  doc.root.children![0].folded = true;
+  assert.equal(moveUnder(doc, 'r.1.0.2', 'r.0', 0), 'r.0.0');
+  assert.deepEqual(texts(doc, 'r.0'), ['A3', 'B1']);
+  assert.equal(nodeAt(doc, 'r.0')!.folded, undefined);
+  assert.equal(moveUnder(doc, 'r.1.0.0', 'r', 99), 'r.2');
+  assert.deepEqual(texts(doc, 'r'), ['B', 'C', 'A1']);
+  /* a node whose last branch went is left without branches */
+  assert.equal(moveUnder(doc, 'r.1.0.0', 'r.0'), 'r.0.2');
+  assert.equal(nodeAt(doc, 'r.1.0')!.children, undefined);
+});
+
+test('a node goes under none of its own, nor under itself, and the central topic under none', () => {
+  const doc = map();
+  assert.match(whyNotUnder(doc, 'r.0', 'r.0.1')!, /its own branches/);
+  assert.match(whyNotUnder(doc, 'r.0', 'r.0')!, /itself/);
+  assert.match(whyNotUnder(doc, 'r', 'r.1')!, /central topic/);
+  assert.equal(whyNotUnder(doc, 'r.0.1', 'r.1'), null);
+  /* where it cannot go, nothing changes */
+  assert.equal(moveUnder(doc, 'r.0', 'r.0.1'), 'r.0');
+  assert.equal(JSON.stringify(doc), JSON.stringify(map()));
+  /* the menu offers every node but itself, its own and the node it is under, each with how deep it is */
+  assert.deepEqual(
+    placesFor(doc, 'r.0.1').map(place => `${place.depth}:${place.text}`),
+    ['0:Topic', '2:A1', '2:A3', '1:B', '2:B1', '1:C'],
+  );
+});
+
+test('a node goes in under the branch before it, and out next to the node it is under', () => {
+  const doc = map();
+  assert.match(whyNotIn(doc, 'r.0.0')!, /No branch comes before it/);
+  assert.equal(moveIn(doc, 'r.0.0'), 'r.0.0');
+  assert.equal(moveIn(doc, 'r.0.1'), 'r.0.0.0');
+  assert.deepEqual(texts(doc, 'r.0'), ['A1', 'A3']);
+  assert.deepEqual(texts(doc, 'r.0.0'), ['A2']);
+  /* out: right after the node it was under */
+  assert.equal(moveOut(doc, 'r.0.0.0'), 'r.0.1');
+  assert.deepEqual(texts(doc, 'r.0'), ['A1', 'A2', 'A3']);
+  assert.equal(nodeAt(doc, 'r.0.0')!.children, undefined);
+  assert.equal(moveOut(doc, 'r.0.2'), 'r.1');
+  assert.deepEqual(texts(doc, 'r'), ['A', 'A3', 'B', 'C']);
+  /* a main branch is under the central topic already */
+  assert.match(whyNotOut(doc, 'r.1')!, /main branch/);
+  assert.equal(moveOut(doc, 'r.1'), 'r.1');
 });
 
 test('a node is taken away, and the one after it is marked, or the one before it, or the node it was under', () => {

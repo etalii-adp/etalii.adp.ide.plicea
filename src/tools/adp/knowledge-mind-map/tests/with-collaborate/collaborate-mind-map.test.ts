@@ -129,6 +129,44 @@ test('a branch that is added under a node another deleted is gone everywhere', (
   assert.equal(after.objects.length, 4);
 });
 
+test('a node moved under another node is that one node changed, and goes there everywhere with what is under it', () => {
+  const start = nodesOf(tree());
+  /* A, with X under it, goes under C */
+  const moving = structuredClone(tree());
+  const [a] = moving.root.children!.splice(0, 1);
+  moving.root.children![1].children = [a];
+  const move = changeOf(start, nodesOf(moving, start), MIND_LINES);
+  assert.deepEqual(
+    move.set.map(node => [node.id, node.parent]),
+    [['a', 'c']],
+  );
+  const after = treeOf(applied(start, move, MIND_LINES));
+  assert.deepEqual(under(after), ['B', 'C', 'D']);
+  assert.deepEqual(under(after, 'c'), ['A']);
+  assert.deepEqual(under(after, 'a'), ['X']);
+});
+
+test('two nodes each moved under the other at once are both kept, alike everywhere', () => {
+  const start = nodesOf(tree());
+  /* Ana moves B under C while Bo moves C under B, both on the mind map as it was */
+  const under0 = (child: number, parent: number): MindTree => {
+    const copy = structuredClone(tree());
+    const row = copy.root.children!;
+    const [node] = row.splice(child, 1);
+    (row[parent > child ? parent - 1 : parent].children ??= []).push(node);
+    return copy;
+  };
+  const ana = changeOf(start, nodesOf(under0(1, 2), start), MIND_LINES);
+  const bo = changeOf(start, nodesOf(under0(2, 1), start), MIND_LINES);
+  const one = applied(applied(start, ana, MIND_LINES), bo, MIND_LINES);
+  const other = applied(applied(start, bo, MIND_LINES), ana, MIND_LINES);
+  assert.equal(one.objects.length, 6, 'no node is lost');
+  assert.deepEqual(treeOf(one), treeOf(other));
+  /* of the ring of B and C, B (the least id) is under the central topic again, by the order it had, with C under it */
+  assert.deepEqual(under(treeOf(one)), ['A', 'B', 'D']);
+  assert.deepEqual(under(treeOf(one), 'b'), ['C']);
+});
+
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
