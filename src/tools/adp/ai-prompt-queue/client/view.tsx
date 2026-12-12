@@ -19,7 +19,18 @@ import {
   type Presence,
 } from '../../../../core/client/common/tool/kit';
 import { FindBox } from '../../../client/filter-bar.tsx';
-import { countsOf, filtering, shownOf, STATE_NAMES, TAB_NAMES, TABS, TYPE_WIDTHS, type QueueFilter } from './filter';
+import {
+  countsOf,
+  filtering,
+  NEXT_SORT,
+  shownOf,
+  sorting,
+  STATE_NAMES,
+  TAB_NAMES,
+  TABS,
+  TYPE_WIDTHS,
+  type QueueFilter,
+} from './filter';
 import {
   addedEntry,
   changedEntries,
@@ -89,6 +100,8 @@ const sharedId = (key: string): string => {
   }
   return `e${one.toString(36)}${two.toString(36)}`;
 };
+const NOT_MOVED = 'The rows are sorted by type: press Type to put them in the order of the file, then move them';
+const SORTS = { none: '', asc: ' ↑', desc: ' ↓' } as const;
 const prompts = (count: number): string => `${count} ${count === 1 ? 'prompt' : 'prompts'}`;
 const entries = (count: number): string => `${count} ${count === 1 ? 'entry' : 'entries'}`;
 
@@ -293,6 +306,8 @@ export const QueueView = (page: QueuePage): VNode => {
   for (const other of shared?.others ?? [])
     for (const one of other.selection) if (!pickedBy.has(one)) pickedBy.set(one, other);
 
+  /* where the Type column sorts, the rows are by type and not as the file has them, so they are not moved */
+  const ordered = sorting(filter);
   const shown = shownOf(queue, filter, kept);
   const shownKeys = new Set(shown.map(entry => entry.key));
   /* what is selected and shows, in the order of the queue */
@@ -360,7 +375,7 @@ export const QueueView = (page: QueuePage): VNode => {
     select([]);
   };
   const move = (on: readonly number[], by: -1 | 1): void => {
-    if (locked || !on.length) return;
+    if (locked || ordered || !on.length) return;
     const moved = movedEntries(now.current, on, by);
     write(moved.text, by < 0 ? 'Move up' : 'Move down');
     pickAt(moved.text, moved.ats);
@@ -450,11 +465,16 @@ export const QueueView = (page: QueuePage): VNode => {
           action: () => add(last + 1 < queue.entries.length ? last + 1 : undefined, queue.entries[last]?.type ?? ''),
         },
         '-',
-        { label: 'Move up', shortcut: 'Alt+↑', disabled: why ?? first === 0, action: () => move(on, -1) },
+        {
+          label: 'Move up',
+          shortcut: 'Alt+↑',
+          disabled: why ?? (ordered ? NOT_MOVED : first === 0),
+          action: () => move(on, -1),
+        },
         {
           label: 'Move down',
           shortcut: 'Alt+↓',
-          disabled: why ?? last === queue.entries.length - 1,
+          disabled: why ?? (ordered ? NOT_MOVED : last === queue.entries.length - 1),
           action: () => move(on, 1),
         },
         '-',
@@ -604,8 +624,8 @@ export const QueueView = (page: QueuePage): VNode => {
       >
         <span
           class="pq-grip"
-          title={locked ? undefined : 'Drag to move'}
-          draggable={!locked}
+          title={locked ? undefined : ordered ? NOT_MOVED : 'Drag to move'}
+          draggable={!locked && !ordered}
           onDragStart={event => {
             const moving = on && ats.length ? ats : [entry.at];
             drag(moving);
@@ -660,17 +680,18 @@ export const QueueView = (page: QueuePage): VNode => {
   };
 
   /* the rows in the order of the file: the entries that show, and the notes where no filter leaves rows out */
-  const rows = filtering(filter)
-    ? shown.map(row)
-    : queue.rows.map(one =>
-        one.row === 'entry' ? (
-          row(one)
-        ) : (
-          <div key={`n.${one.from}`} class="pq-note" data-note={one.from} title="Kept as it is in the file">
-            {one.text}
-          </div>
-        ),
-      );
+  const rows =
+    filtering(filter) || ordered
+      ? shown.map(row)
+      : queue.rows.map(one =>
+          one.row === 'entry' ? (
+            row(one)
+          ) : (
+            <div key={`n.${one.from}`} class="pq-note" data-note={one.from} title="Kept as it is in the file">
+              {one.text}
+            </div>
+          ),
+        );
 
   return (
     <div class="tool pq" tabIndex={-1} onKeyDown={keys} onPaste={paste} onContextMenu={menuOfQueue}>
@@ -770,7 +791,15 @@ export const QueueView = (page: QueuePage): VNode => {
               {ico('check')}
             </span>
             <span class="pq-col pq-col-type" data-col="type">
-              Type
+              <button
+                class="pq-sort"
+                data-sort={filter.sort}
+                aria-label={`Type, sorted ${filter.sort === 'none' ? 'as in the file' : filter.sort === 'asc' ? 'ascending' : 'descending'}`}
+                title="Sort by type: ascending, descending, and as in the file"
+                onClick={() => setFilter({ ...filter, sort: NEXT_SORT[filter.sort] })}
+              >
+                Type{SORTS[filter.sort]}
+              </button>
               <span
                 class="pq-size"
                 title="Drag to make the column wider or narrower; double-click for its first width"
