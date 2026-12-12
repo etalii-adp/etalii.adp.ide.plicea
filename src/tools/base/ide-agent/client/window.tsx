@@ -1,12 +1,9 @@
 /* What the Agent tool window looks like: a conversation with the field to ask in, or the list of the conversations
    there are, and what it adds to the header of its tool window. */
 import type { VNode } from 'preact';
-import { Markdown, treeOf } from '../../../../tools/client/markdown';
-import { hit } from '../dom';
-import { ico } from '../icons.tsx';
-import type { AgentMessage, ConversationInfo } from '../../../storage';
-import { iconColour, KINDS } from './kinds';
-import type { Item } from './types';
+import { Markdown, treeOf } from '../../../client/markdown';
+import { hit, ico, type AgentMessage, type ConversationInfo, type Item } from '../../../../core/client/common/tool/kit';
+import { page } from './reach';
 
 /* What the log shows: the questions a new conversation offers to start with, or what was said; pending is a question
    that is on its way, and waiting says that the agent is answering. With it go the field's hint and whether a question
@@ -66,7 +63,7 @@ export interface AgentActions {
 
 const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): VNode => (
   <button type="button" class="ag-item" data-i={item.id} title={`Open ${item.name}`} onClick={() => open(item.id)}>
-    {ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item))}
+    {ico(item.icon || page()!.kinds.of[item.kind].icon, 'c-' + page()!.kinds.colour(item))}
     <span>{item.name}</span>
   </button>
 );
@@ -231,7 +228,7 @@ export const Agent = ({
           ''
         ) : about.whole ? (
           <span class="ag-on">
-            {ico(about.item.icon || KINDS[about.item.kind].icon)}
+            {ico(about.item.icon || page()!.kinds.of[about.item.kind].icon)}
             <span>About the whole project</span>
           </span>
         ) : (
@@ -247,7 +244,7 @@ export const Agent = ({
                 : `Click to ask of ${about.path.join(' › ')}.`
             }
           >
-            {ico(about.selected && about.icon ? about.icon : about.item.icon || KINDS[about.item.kind].icon)}
+            {ico(about.selected && about.icon ? about.icon : about.item.icon || page()!.kinds.of[about.item.kind].icon)}
             {about.selected ? <Where path={about.path} /> : <span>About the whole project</span>}
           </button>
         )}

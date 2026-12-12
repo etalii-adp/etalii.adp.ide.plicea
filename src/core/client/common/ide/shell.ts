@@ -2,18 +2,17 @@
    (portal.ts), and registers every part, which draws it once and again whenever what it read changed. */
 import { followLayers } from './layered';
 import { addIcons } from '../icons';
-import { agentFollowsSelection, mountAgent, renderAgent } from './agent';
 import { layout, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderEditor, renderTabs } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
 import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
 import { PLACES_OF } from './places';
-import { portal } from './portal';
 import { bindState, settle, state, update } from './state';
 import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
 import { openStorage, project, storage } from './storage';
+import { portal } from './portal';
 import { pageParts } from './given-parts';
 import { startParts } from './page-parts';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
@@ -36,8 +35,6 @@ export async function startShell(): Promise<boolean> {
   /* every part shows the shape of what it will show while the project is opened and read */
   showSkeleton();
   if (!(await openStorage())) return false;
-  /* a page without the Agent tool window mounts and draws nothing of it */
-  const agent = portal.panels.includes('agent');
   addIcons(storage.catalogue.icons.drawings);
   bindModel();
   /* what the window kept was read with the project; the levels it shows and the linked repositories are read beside
@@ -54,7 +51,6 @@ export async function startShell(): Promise<boolean> {
   mountDocks();
   mountExplorer();
   mountDocumentArea();
-  if (agent) mountAgent();
   mountTitlebar();
   addEventListener('resize', () => state.fitCanvas?.(true));
   /* the window's state is kept at once when the page is left */
@@ -79,18 +75,22 @@ export async function startShell(): Promise<boolean> {
 
   layout();
   /* What a store took, the page's own change as well, draws the parts that read that store (contracts/window-state.md);
-     "Conflicts" shows the files that are in conflict now, and the Agent tool window asks of what is selected */
+     "Conflicts" shows the files that are in conflict now, and a part that follows the selection (the Agent tool window of
+     ide-agent asks of what is selected) follows it */
   storage.onApplied(storeChanged);
   effect(() => {
     readsStore('Git');
     untracked(conflictsFollow);
   });
-  if (agent)
-    effect(() => {
-      void state.selected;
-      void state.inspected;
-      untracked(agentFollowsSelection);
-    });
+  for (const one of pageParts())
+    if (one.follows) {
+      const follows = one.follows;
+      effect(() => {
+        void state.selected;
+        void state.inspected;
+        untracked(follows);
+      });
+    }
   /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
   shown('explorer', ['Solution', 'Git', 'Levels', 'Admin'], () => {
     renderExplorer();
@@ -102,14 +102,12 @@ export async function startShell(): Promise<boolean> {
   shown('status', ['Git', 'Status', 'Solution'], () => {
     renderStatus();
   });
-  /* the tool windows the tools draw: the Properties (ide-properties, T046), the Problems (ide-problems, T048) and git storage's Commit and Git tool windows
+  /* the tool windows the tools draw: the Properties (ide-properties, T046), the Agent (ide-agent, T049), the Problems (ide-problems, T048) and git storage's Commit and Git tool windows
      (T049, etalii.adp spec 113) */
-  for (const one of pageParts()) for (const drawn of one.drawn ?? []) shown(drawn.window, drawn.stores, drawn.draw);
-  /* the Agent tool window shows its conversations (T049) */
-  if (agent)
-    shown('agent', ['Agent', 'Solution'], () => {
-      renderAgent();
-    });
+  /* a page without one of those tool windows draws nothing of it */
+  for (const one of pageParts())
+    for (const drawn of one.drawn ?? [])
+      if (portal.panels.includes(drawn.window)) shown(drawn.window, drawn.stores, drawn.draw);
   /* the document area shows the open item in its tool, and marks what is selected in it without drawing the open item
      again; it reads what the Properties show, so it is drawn after them (T045), and the layouts of the levels, so a
      card placed after an earlier drawing shows where it was placed. The administration portal's own store (its users,

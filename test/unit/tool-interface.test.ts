@@ -224,7 +224,8 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
 /* Every tool reaches the IDE through its system tools (src/tools/system.ts, IDE_TOOLS): a member of ToolHost is a face
    of one of them (IDE_FACES), and a tool names in its needs each that it reaches, and none that it does not. What it
    reaches counts what the generic designers, the libraries of its set and the tools' shared client code it imports
-   reach, and the kit's Leads and ItemIcon (the hierarchy's icons) and later (which draws the shell again). */
+   reach, and the kit's Leads and ItemIcon (the hierarchy's icons) and later (which draws the shell again); a tool that
+   gives the agent functions (its service's agent) is reached by ide-agent. */
 test('a tool names in its needs the IDE tools it reaches, and no other', async () => {
   const { IDE_FACES, IDE_TOOLS } = await import('../../src/tools/system');
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
@@ -261,6 +262,9 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       for (const m of text.matchAll(/\bhost\s*\.\s*(\w+)/g)) if (IDE_FACES[m[1]!]) used.add(IDE_FACES[m[1]!]!);
       if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.hierarchy!);
       if (new RegExp(String.raw`\blater\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.shell!);
+      /* a tool that gives the agent functions is reached by the IDE's agent */
+      if (/\/service\/(tool|service)\.ts$/.test(file) && /\bconst tool = \{[^}]*\bagent\b[^}]*\}/.test(text))
+        used.add('ide-agent');
       for (const m of text.matchAll(IMPORT)) {
         const to = await resolve(file, (m[1] ?? m[2])!);
         if (to && SHARED.test(to) && !seen.has(to)) {
@@ -292,6 +296,16 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     (byFolder.get(folder) ?? byFolder.set(folder, []).get(folder)!).push(file);
   }
   assert.ok(byFolder.size > 40, String(byFolder.size));
+  /* a tool's service says whether it gives the agent functions */
+  for (const [folder, files] of byFolder)
+    for (const name of ['service/tool.ts', 'service/service.ts'])
+      if (
+        await readFile(join(folder, name)).then(
+          () => true,
+          () => false,
+        )
+      )
+        files.push(join(folder, name));
   const wrong: string[] = [];
   for (const [folder, files] of byFolder) {
     const uses = [...(await reached(files))].sort();

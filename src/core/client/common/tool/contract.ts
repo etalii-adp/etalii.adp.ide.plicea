@@ -391,6 +391,12 @@ export interface PartState {
   commitMessage?: string;
   /* the severities the Problems show */
   shownSeverities: Record<Severity, boolean>;
+  /* what is selected, and the item the document area shows */
+  readonly selected: Item;
+  readonly document: Item;
+  /* the conversation the Agent tool window shows, and whether it lists the conversations instead */
+  conversationId: string;
+  showsConversations: boolean;
 }
 /* what a part keeps for itself beside the window's state: read() where it is drawn, changed() where it changed */
 export interface PartOwn {
@@ -398,7 +404,7 @@ export interface PartOwn {
   changed(): void;
 }
 /* the tool windows a part draws */
-export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties';
+export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties' | 'agent';
 /* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
    project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
    popups. Each is the page's own, read when it is used. */
@@ -428,6 +434,10 @@ export interface PageReach {
     /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one, or the storage shows
        its document and does not change it, and says why */
     lockedBy(item: Item): string;
+    /* whether an item is still in the hierarchy, the item a file of the File System view belongs to, and the root */
+    alive(item: Item): boolean;
+    ownerOf(item: Item): Item;
+    root(): Item;
   };
   /* what the Properties tool window shows (ide-properties): the selected item and the sheet of a tool's part that was
      picked, read where the window is drawn, so that it is drawn again when either changes or a tool's sheet did; the
@@ -443,11 +453,19 @@ export interface PageReach {
     showAll(item: Item): boolean;
     refsOf(item: Item): readonly string[];
     readonly asCheckedOut: string;
+    /* the sheet of the part of a tool that was picked in the document that shows, if one was */
+    picked(): PropSheet | null;
   };
   open(item: Item, mode?: DocMode): void;
   /* opens a file of the project, by its path from the project's root folder, as text */
   openAsText(path: string): Promise<void>;
-  readonly windows: { body(id: PartWindow): HTMLElement; show(id: PartWindow): void };
+  /* a tool window's body, the whole of it, showing it, and whether this page offers it at all */
+  readonly windows: {
+    body(id: PartWindow): HTMLElement;
+    element(id: PartWindow): HTMLElement;
+    show(id: PartWindow): void;
+    offered(id: PartWindow): boolean;
+  };
   readonly kinds: {
     readonly of: Readonly<Record<KindName, KindInfo>>;
     colour(item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string;
@@ -590,6 +608,8 @@ export interface PagePart {
   readonly uses?: string;
   start?(reach: PageReach): void;
   readonly drawn?: readonly PartDrawn[];
+  /* what a part does when the selection, or the part of a tool that was picked, changed */
+  readonly follows?: () => void;
   readonly git?: PageGit;
   readonly commit?: PageCommit;
   readonly sharing?: PageSharing;

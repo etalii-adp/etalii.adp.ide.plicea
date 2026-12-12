@@ -8,6 +8,8 @@ import type { VNode } from 'preact';
 import type { Point, Problem, Severity, ViewMode } from '../../../storage';
 
 export type {
+  AgentMessage,
+  ConversationInfo,
   CanvasView as View,
   ChangedFile,
   Changelist,

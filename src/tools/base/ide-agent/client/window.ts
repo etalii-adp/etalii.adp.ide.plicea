@@ -2,8 +2,7 @@
    question is asked of the selected item unless that is switched off; the agent's answer arrives a moment later, and
    names the items it is about. */
 import { h } from 'preact';
-import { $, draw } from '../dom';
-import { dialog, menu } from '../popups';
+import { $, draw, type Item, type PartOwn, type PropSheet } from '../../../../core/client/common/tool/kit';
 import {
   Agent,
   AgentButtons,
@@ -12,13 +11,23 @@ import {
   type AgentActions,
   type Listing,
   type Talk,
-} from './agent.tsx';
-import { body, panelElements } from './docks';
-import { alive, crumbsOf, ownerOf, ROOT } from './model';
-import { openDoc, pickedPart } from './open';
-import { itemAt, own, state } from './state';
-import { act, project, refused } from './storage';
-import type { Item, PropSheet } from './types';
+} from './window.tsx';
+import { page } from './reach';
+
+/* the page, once it started the part; nothing here is asked before that */
+const reach = () => page()!;
+const project = () => reach().project();
+const act: ReturnType<typeof reach>['act'] = command => reach().act(command);
+const refused = (error: unknown): void => reach().refused(error);
+const alive = (item: Item): boolean => reach().model.alive(item);
+const ownerOf = (item: Item): Item => reach().model.ownerOf(item);
+const crumbsOf = (item: Item): Item[] => reach().model.crumbsOf(item);
+const root = (): Item => reach().model.root();
+const itemAt = (id: string): Item | undefined => reach().model.byId(id);
+const openDoc = (item: Item): void => reach().open(item);
+const pickedPart = (): PropSheet | null => reach().properties.picked();
+const element = (): HTMLElement => reach().windows.element('agent');
+const body = (): HTMLElement => reach().windows.body('agent');
 
 /* what a new conversation offers to start with */
 const STARTERS = [
@@ -53,40 +62,41 @@ let shown = '';
    left */
 let sending = false;
 /* what the tool window keeps for itself: a question on its way, the search; the part that draws it reads it */
-const mine = own();
+let kept: PartOwn | undefined;
+const mine = (): PartOwn => (kept ??= reach().own());
 let pending = '';
 let heldAtSend = 0;
 
 /* the item a question is asked of: the selected one, or the item a file of the File System view belongs to */
-const selected = (): Item => ownerOf(state.selected);
+const selected = (): Item => ownerOf(reach().state.selected);
 /* What a question is asked of, with where it is: the names from the project down to the selected item, and the part of
    its tool that was picked in it, where one was. The project itself is not named: a question about it is about the
    whole project. */
 function aboutNow(): About {
   const item = selected();
-  const part = item === ownerOf(state.document) ? pickedPart() : null;
+  const part = item === ownerOf(reach().state.document) ? pickedPart() : null;
   return {
     item,
-    whole: item === ROOT && !part,
+    whole: item === root() && !part,
     selected: aboutSelected,
     path: [
       ...crumbsOf(item)
-        .filter(one => one !== ROOT)
+        .filter(one => one !== root())
         .map(one => one.name),
       ...(part ? [part.title] : []),
     ],
     ...(part ? { icon: part.icon } : {}),
   };
 }
-const field = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('.ag-ask textarea', panelElements.agent);
-const search = (): HTMLInputElement => $<HTMLInputElement>('#ag-q', panelElements.agent);
+const field = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('.ag-ask textarea', element());
+const search = (): HTMLInputElement => $<HTMLInputElement>('#ag-q', element());
 const showConversation = (id: string): void => {
-  state.conversationId = id;
-  state.showsConversations = false;
+  reach().state.conversationId = id;
+  reach().state.showsConversations = false;
 };
 
 const on: AgentActions = {
-  search: () => mine.changed(),
+  search: () => mine().changed(),
   say: text => say(text),
   /* a question can be sent once there is one */
   typed: text => {
@@ -116,48 +126,53 @@ const on: AgentActions = {
 /* draws the tool window from its parts as they are */
 function paint(): void {
   draw(
-    $('[data-pa]', panelElements.agent),
+    $('[data-pa]', element()),
     h(AgentButtons, {
-      lists: state.showsConversations,
+      lists: reach().state.showsConversations,
       fresh: () => {
-        state.conversationId = '';
-        state.showsConversations = false;
+        reach().state.conversationId = '';
+        reach().state.showsConversations = false;
         field().focus();
       },
       all: () => {
-        state.showsConversations = !state.showsConversations;
-        if (state.showsConversations) search().focus();
+        reach().state.showsConversations = !reach().state.showsConversations;
+        if (reach().state.showsConversations) search().focus();
       },
     }),
   );
-  draw(body('agent'), h(Agent, { title, lists: state.showsConversations, talk, listing, about, on }));
+  draw(body(), h(Agent, { title, lists: reach().state.showsConversations, talk, listing, about, on }));
   drawn = true;
 }
 
 export function mountAgent(): void {
   paint();
   /* an answer, and what was said in a conversation that was asked for, are shown when they are there */
-  project.agent.onChange(mine.changed);
+  project().agent.onChange(mine().changed);
 }
 
 function conversationMenu(id: string, x: number, y: number): void {
-  const conversation = project.agent.conversation(id);
+  const conversation = project().agent.conversation(id);
   if (!conversation) return;
-  menu(
+  reach().popups.menu(
     [
       { label: 'Open', action: () => showConversation(id) },
       {
         label: 'Rename',
         action: () =>
-          dialog('Rename Conversation', h(RenameConversation, { title: conversation.title }), 'Rename', dlg => {
-            void act(project.agent.rename(id, $<HTMLInputElement>('input', dlg).value));
-          }),
+          reach().popups.dialog(
+            'Rename Conversation',
+            h(RenameConversation, { title: conversation.title }),
+            'Rename',
+            dlg => {
+              void act(project().agent.rename(id, $<HTMLInputElement>('input', dlg).value));
+            },
+          ),
       },
       '-',
       {
         label: 'Delete',
         action: () => {
-          void act(project.agent.remove(id));
+          void act(project().agent.remove(id));
         },
       },
     ],
@@ -173,20 +188,20 @@ const partNamed = (part: PropSheet): string => (part.subtitle ? `${part.subtitle
 function say(text: string): void {
   const question = text.trim();
   if (!question || sending) return;
-  const about = aboutSelected && selected() !== ROOT ? selected() : undefined;
-  const part = about && about === ownerOf(state.document) ? pickedPart() : null;
+  const about = aboutSelected && selected() !== root() ? selected() : undefined;
+  const part = about && about === ownerOf(reach().state.document) ? pickedPart() : null;
   const typed = field().value;
   sending = true;
   pending = question;
-  heldAtSend = state.conversationId ? (project.agent.messages(state.conversationId)?.length ?? 0) : 0;
+  heldAtSend = reach().state.conversationId ? (project().agent.messages(reach().state.conversationId)?.length ?? 0) : 0;
   field().value = '';
-  state.showsConversations = false;
-  mine.changed();
-  project.agent
-    .ask(question, state.conversationId, about, part ? partNamed(part) : '')
+  reach().state.showsConversations = false;
+  mine().changed();
+  project()
+    .agent.ask(question, reach().state.conversationId, about, part ? partNamed(part) : '')
     .then(
       id => {
-        state.conversationId = id;
+        reach().state.conversationId = id;
       },
       (error: unknown) => {
         refused(error);
@@ -195,7 +210,7 @@ function say(text: string): void {
     )
     .finally(() => {
       sending = false;
-      mine.changed();
+      mine().changed();
     });
 }
 
@@ -205,24 +220,24 @@ function renderAbout(): void {
 }
 /* the item a question is asked of follows the selection */
 export function agentFollowsSelection(): void {
-  if (drawn && !panelElements.agent.hidden) renderAbout();
+  if (drawn && !element().hidden) renderAbout();
 }
 
 export function renderAgent(): void {
-  mine.read();
-  const agent = project.agent;
+  mine().read();
+  const agent = project().agent;
   /* a conversation that is gone is no longer the one that shows: the state says so once this is drawn */
-  const gone = state.conversationId && !agent.conversation(state.conversationId) && !sending;
+  const gone = reach().state.conversationId && !agent.conversation(reach().state.conversationId) && !sending;
   if (gone) {
-    const was = state.conversationId;
+    const was = reach().state.conversationId;
     queueMicrotask(() => {
-      if (state.conversationId === was && !project.agent.conversation(was)) state.conversationId = '';
+      if (reach().state.conversationId === was && !project().agent.conversation(was)) reach().state.conversationId = '';
     });
   }
-  const open = agent.conversation(state.conversationId);
-  title = state.showsConversations ? 'Conversations' : (open?.title ?? 'New conversation');
+  const open = agent.conversation(reach().state.conversationId);
+  title = reach().state.showsConversations ? 'Conversations' : (open?.title ?? 'New conversation');
 
-  if (state.showsConversations) {
+  if (reach().state.showsConversations) {
     const query = drawn ? search().value.trim().toLowerCase() : '';
     const found = agent.conversations.filter(
       conversation =>
@@ -230,7 +245,7 @@ export function renderAgent(): void {
     );
     listing = {
       found,
-      open: state.conversationId,
+      open: reach().state.conversationId,
       none: agent.conversations.length ? 'No conversation matches that search.' : 'There are no conversations yet.',
     };
     paint();
@@ -241,9 +256,9 @@ export function renderAgent(): void {
   const last = said?.at(-1);
   /* the agent's answer is coming in where the conversation answers and its last message is the agent's */
   const streaming = !!open?.answering && !!last && !last.mine;
-  const now = `${state.conversationId}/${said?.length ?? -1}/${open?.answering ?? sending}/${last?.text.length ?? 0}`;
+  const now = `${reach().state.conversationId}/${said?.length ?? -1}/${open?.answering ?? sending}/${last?.text.length ?? 0}`;
   talk = {
-    hello: !open && !sending ? { project: ROOT.name, starters: STARTERS } : null,
+    hello: !open && !sending ? { project: root().name, starters: STARTERS } : null,
     said: said ?? [],
     alive,
     pending: sending && (said?.length ?? 0) <= heldAtSend ? pending : null,
@@ -255,14 +270,14 @@ export function renderAgent(): void {
   about = aboutNow();
   /* what is new is at the end, so the log shows its end when it changed: while an answer comes in, only where the
      person had not scrolled up to read what was said before */
-  const log = drawn ? $('.ag-log', panelElements.agent) : null;
+  const log = drawn ? $('.ag-log', element()) : null;
   const atEnd = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   const grew = now.slice(0, now.lastIndexOf('/')) === shown.slice(0, shown.lastIndexOf('/'));
   paint();
   if (now !== shown) {
     shown = now;
     if (!grew || atEnd) {
-      const drawnLog = $('.ag-log', panelElements.agent);
+      const drawnLog = $('.ag-log', element());
       drawnLog.scrollTop = drawnLog.scrollHeight;
     }
   }
