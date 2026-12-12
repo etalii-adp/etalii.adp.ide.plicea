@@ -67,6 +67,23 @@ export class Server {
     return this.handlers.has(methodName(method));
   }
 
+  /* Makes a call of the contract from inside the program, as a page would make it over a connection: encoded, answered
+     by the store that registered it, remembered and told as any call. The agent a person set changes the hierarchy
+     this way, so that what it does is the same command a person's page sends. */
+  async run<I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    call: Call,
+  ): Promise<MessageShape<O>> {
+    const bytes = await this.handle(
+      methodName(method),
+      toBinary(method.input, create(method.input, request)),
+      call.id,
+      call.connection,
+    );
+    return fromBinary(method.output, bytes);
+  }
+
   /* answers one call: the encoded response, or a Refused thrown */
   async handle(method: string, request: Uint8Array, id: string, connection?: Connection): Promise<Uint8Array> {
     /* an answer is remembered for who it was given to: another account that sends the same id is answered afresh */

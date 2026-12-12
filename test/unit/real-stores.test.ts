@@ -538,6 +538,105 @@ test('the agent reads and changes a causal loop diagram through its functions (a
   close();
 });
 
+test('the agent finds what the project holds, adds to it and draws on a canvas, told the prompt the settings set (an experiment)', async () => {
+  const folder = join(await tempFolder('agent-hierarchy'), 'shop');
+  await write(folder, SHOP);
+  const { page, projectId, close } = await opened(folder);
+  const call = page.wire.call.bind(page.wire);
+  const set = (key: string, value: string, layer = Layer.WORKSPACE) =>
+    call(Layers.method.set, { projectId, layer, key, value: JSON.stringify(value) });
+  const answered = async (conversationId: string, count: number) => {
+    for (let tries = 0; tries < 400; tries++) {
+      const conversation = await call(Agent.method.readConversation, { projectId, conversationId });
+      if (conversation.messages.length >= count && !conversation.about?.answering) return conversation;
+      await soon(25);
+    }
+    throw new Error('the agent did not answer');
+  };
+  const { createServer } = await import('node:http');
+  const bodies: { messages: { role: string; content: string | null }[] }[] = [];
+  const toolCall = (name: string, args: unknown) => ({
+    choices: [
+      {
+        message: {
+          content: null,
+          tool_calls: [
+            { id: `c${bodies.length}`, type: 'function', function: { name, arguments: JSON.stringify(args) } },
+          ],
+        },
+      },
+    ],
+  });
+  const script = [
+    toolCall('list_items', {}),
+    toolCall('add_item', { parent: 'root0000', kind: 'group', name: 'Ideas' }),
+    toolCall('canvas_add_arrow', { level: 'root0000', from: 'Docs', to: 'Ideas' }),
+    toolCall('canvas_add_note', { level: 'root0000', text: 'Grow **here**', colour: 'green' }),
+    toolCall('read_canvas', { level: 'root0000' }),
+    toolCall('read_document', { item: 'note0000' }),
+    toolCall('add_item', { parent: 'note0000', kind: 'group' }),
+    { choices: [{ message: { content: 'Done.' } }] },
+  ];
+  const server = createServer((request, response) => {
+    let text = '';
+    request.on('data', chunk => (text += chunk));
+    request.on('end', () => {
+      bodies.push(JSON.parse(text) as (typeof bodies)[number]);
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(script[bodies.length - 1]));
+    });
+  });
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+  await set('agent.connection', 'api');
+  await set('agent.model.api', 'openai-compatible');
+  await set('agent.model.endpoint', `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`);
+  await set('agent.model.name', 'local-1');
+  /* a project may say what its agent is told first */
+  await set('agent.prompt', 'You help {person} plan "{project}". Be brief.', Layer.PROJECT);
+  const { conversationId } = await call(Agent.method.ask, {
+    projectId,
+    text: 'Add a group of ideas',
+    aboutItemId: 'root0000',
+  });
+  const said = await answered(conversationId, 2);
+  server.close();
+  assert.equal(said.messages[1]!.text, 'Done.');
+
+  const result = (at: number): string => bodies[at]!.messages.at(-1)!.content!;
+  /* the prompt of the settings, filled in, and what the functions let it do after it */
+  assert.match(bodies[0]!.messages[0]!.content!, /^You help .+ plan "Shop"\. Be brief\.\n\nYou can read and change/);
+  assert.match(bodies[0]!.messages[0]!.content!, /The person has "Shop" open, .* read_canvas reads it/);
+  /* the hierarchy, to the depth asked */
+  assert.match(
+    result(1),
+    /^- "Shop", a .+, id root0000, holds 2\n {2}- "Docs", a Area, id docs0000, holds 1\n {4}- "Guide"/m,
+  );
+  assert.match(result(2), /^Added "Ideas", a Group, to "Shop": its id is (\S+)\.$/);
+  const ideas = /its id is (\S+)\./.exec(result(2))![1]!;
+  assert.equal(result(3), 'Drew the arrow "Docs" → "Ideas".');
+  assert.match(result(4), /^Added note \S+ to "Shop" at x \d+, y 0\.$/);
+  const canvas = result(5);
+  assert.match(canvas, /- "Docs", a Area \(id docs0000\) at x 40, y 60/);
+  assert.match(canvas, new RegExp(`- "Ideas", a Group \\(id ${ideas}\\), placed by the canvas`));
+  assert.match(canvas, /Arrows \(1\):\n- "Docs" → "Ideas"/);
+  assert.match(
+    canvas,
+    /Notes \(2\)[^]*: "Ask Lee"\n- note \S+ \(green\) at x \d+, y 0, 220 × 150: "Grow \*\*here\*\*"/,
+  );
+  assert.match(canvas, /What add_item can add to it: .*group \(Group\)/);
+  /* a Markdown document is read as its tool tells it: its outline, then its text */
+  assert.match(result(6), /^"Notes", a Markdown document:\n\nOutline \(1 headings\):\n- Notes\n/);
+  /* a mistake is said, and changes nothing */
+  assert.match(result(7), /^"Notes" is a .+, which has no canvas\.$/);
+
+  /* every change is the person's command, which Undo takes back, newest first */
+  const levels = await call(Levels.method.read, { projectId });
+  assert.equal(levels.levels.find(level => level.itemId === 'root0000')!.notes.length, 2);
+  const history = await call(History.method.read, { projectId });
+  assert.match(history.undoLabel, /note/i);
+  close();
+});
+
 test('the agent’s settings (spec 114): a project sets no command, and a person’s key is kept by the program, never told back', async () => {
   const folder = join(await tempFolder('agent'), 'shop');
   await write(folder, SHOP);

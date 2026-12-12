@@ -1,0 +1,73 @@
+/* What the knowledge table offers the agent a person set (service/agent/agent.ts; an experiment): the table in words,
+   and the functions that add properties, options and rows and fill their cells, each answering a new document and
+   leaving the one it was given as it was. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { agent } from '../service/agent/agent';
+
+const SOURCE = `id: cj8pkwig2c0z648oyjl1ljawa
+name: "Risks"
+kind: adp/knowledge-designer@0.0.1
+properties:
+  - { id: name, name: "Name", type: text, title: true }
+views:
+  - { id: all, name: "All risks" }
+`;
+type Doc = ReturnType<typeof agent.read>;
+const run = (doc: Doc, name: string, args: Record<string, unknown>) => {
+  const one = agent.functions.find(fn => fn.name === name);
+  assert.ok(one, name);
+  return one.run(doc, args);
+};
+
+test('the agent builds a table: properties with options, rows by their titles, and cells of every kind', () => {
+  const start = agent.read(SOURCE);
+  const before = structuredClone(start);
+  let doc = run(start, 'add_property', { name: 'Severity', type: 'selection', options: ['High', 'Low'] }).document!;
+  assert.deepEqual(start, before, 'the document it was given stays as it was');
+  doc = run(doc, 'add_property', { name: 'Chance', type: 'number' }).document!;
+  doc = run(doc, 'add_property', { name: 'Handled', type: 'checkbox' }).document!;
+  doc = run(doc, 'add_property', { name: 'Blocks', type: 'relation' }).document!;
+  doc = run(doc, 'add_row', { title: 'No tariff' }).document!;
+  const added = run(doc, 'add_row', { title: 'Late meters' });
+  assert.match(added.said, /^Added the row "Late meters" \(id row\d+\)\.$/);
+  doc = added.document!;
+  doc = run(doc, 'set_cell', { rows: ['no tariff'], property: 'Severity', value: 'High' }).document!;
+  /* an option that is not there yet is made */
+  const medium = run(doc, 'set_cell', { rows: ['Late meters'], property: 'severity', value: 'Medium' });
+  assert.equal(medium.said, 'Severity of "Late meters" is Medium.');
+  doc = medium.document!;
+  doc = run(doc, 'set_cell', { rows: ['No tariff', 'Late meters'], property: 'Chance', value: '2' }).document!;
+  doc = run(doc, 'set_cell', { rows: ['No tariff'], property: 'Handled', value: 'yes' }).document!;
+  doc = run(doc, 'set_cell', { rows: ['Late meters'], property: 'Blocks', values: ['No tariff'] }).document!;
+
+  const described = agent.describe(doc);
+  assert.match(
+    described,
+    /- "Severity" \(id property\d+\), selection; options: "High" \(default\), "Low" \(default\), "Medium" \(default\)/,
+  );
+  assert.match(described, /- "No tariff" \(id row\d+\): Severity: High; Chance: 2; Handled: yes/);
+  assert.match(described, /- "Late meters" \(id row\d+\): Severity: Medium; Chance: 2; Blocks: No tariff/);
+  /* written as the tool writes it, and read back the same */
+  assert.deepEqual(agent.read(agent.write(doc)), doc);
+});
+
+test('what cannot be done is said in words, and changes nothing', () => {
+  const doc = agent.read(SOURCE);
+  assert.throws(
+    () => run(doc, 'set_cell', { rows: ['Nope'], property: 'Name', value: 'x' }),
+    /No row is called "Nope"/,
+  );
+  const withNumber = run(doc, 'add_property', { name: 'Chance', type: 'number' }).document!;
+  const row = run(withNumber, 'add_row', { title: 'A' }).document!;
+  assert.throws(
+    () => run(row, 'set_cell', { rows: ['A'], property: 'Chance', value: 'many' }),
+    /"many" is not a number/,
+  );
+  assert.throws(
+    () => run(row, 'remove_property', { property: 'Colour' }),
+    /No property is called "Colour"\. The properties are: "Name", "Chance"\./,
+  );
+  const removed = run(row, 'remove_rows', { rows: ['A'] });
+  assert.equal(removed.document!.table.rows.length, 0);
+});

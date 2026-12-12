@@ -155,7 +155,7 @@ function rowsOf(
    hidden while another one, or none, is chosen, as the API key while the connection is a coding agent through ACP */
 const usedWith = (key: string, connection: string): boolean => {
   const when = agentSettingOf(key)?.when;
-  return !when || when === connection;
+  return !when || when === connection || (when === 'any' && connection !== '');
 };
 
 /* what a row of the agent's settings says: why the level that is chosen cannot set it, and that a file sets it at a
