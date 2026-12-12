@@ -444,7 +444,7 @@ test('the agent reads and changes a causal loop diagram through its functions (a
   const { createServer } = await import('node:http');
   const bodies: {
     messages: { role: string; content: string | null; tool_calls?: unknown[] }[];
-    tools?: { function: { name: string } }[];
+    tools?: { function: { name: string; description: string } }[];
   }[] = [];
   const toolCall = (name: string, args: unknown) => ({
     choices: [
@@ -500,6 +500,14 @@ test('the agent reads and changes a causal loop diagram through its functions (a
   /* and which part of it was picked in the diagram */
   assert.match(bodies[0]!.messages[0]!.content!, /Within it, the person picked Variable "Revenue": "this" or "it"/);
   assert.ok(bodies[0]!.tools!.some(tool => tool.function.name === 'causal_loop_set_arrow'));
+  /* every function it was offered says what calling it does, and the open diagram's are named (an experiment) */
+  for (const tool of bodies[0]!.tools!)
+    assert.match(
+      tool.function.description,
+      /It (only reads|adds|changes what is there|takes away)/,
+      tool.function.name,
+    );
+  assert.match(bodies[0]!.messages[0]!.content!, /The functions that change it begin with causal_loop_\./);
   assert.match(bodies[1]!.messages.at(-1)!.content!, /- "Demand" → "Revenue" \(\+\)/);
   assert.deepEqual(
     (await onDisk()).variables.map(variable => variable.name),

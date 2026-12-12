@@ -123,6 +123,8 @@ export function hierarchyTools(
 
   const listItems: AgentTool = {
     name: 'list_items',
+    title: 'List the hierarchy of the project',
+    effect: { does: 'reads' },
     description:
       'Lists the hierarchy of the project: its areas, groups, diagrams, designers, documents and files, each with its kind and id, and how many items each holds. Start here to find what the project holds.',
     parameters: {
@@ -131,6 +133,8 @@ export function hierarchyTools(
         under: { type: 'string', description: 'The id of the item to list from; the whole project where none.' },
         depth: {
           type: 'integer',
+          minimum: 1,
+          maximum: DEEPEST,
           description: `How many levels deep to list: ${DEPTH} where none, ${DEEPEST} at most.`,
         },
       },
@@ -161,6 +165,8 @@ export function hierarchyTools(
 
   const addItem: AgentTool = {
     name: 'add_item',
+    title: 'Add an item to the hierarchy',
+    effect: { does: 'adds' },
     description:
       'Adds a new item to an area or group (or to the project itself): a diagram, a designer, a document, a group and so on, of a kind the place takes. It starts as its tool starts a new one; give it a name, then fill it with its own functions.',
     parameters: {
@@ -203,6 +209,8 @@ export function hierarchyTools(
 
   const renameItem: AgentTool = {
     name: 'rename_item',
+    title: 'Rename an item of the hierarchy',
+    effect: { does: 'changes' },
     description: 'Renames an item of the hierarchy.',
     parameters: {
       type: 'object',
@@ -220,6 +228,8 @@ export function hierarchyTools(
 
   const readCanvas: AgentTool = {
     name: 'read_canvas',
+    title: 'Read a canvas of the hierarchy',
+    effect: { does: 'reads' },
     description:
       'Reads the canvas of the project, an area or a group: the items on it and where they stand, the arrows between them, its notes, and the kinds add_item can add to it.',
     parameters: { type: 'object', properties: { level: LEVEL }, required: ['level'] },
@@ -236,8 +246,10 @@ export function hierarchyTools(
   const COLOUR = { type: 'string', description: 'Its colour.', enum: colours } as const;
   const addNote: AgentTool = {
     name: 'canvas_add_note',
+    title: 'Add a note to a canvas',
+    effect: { does: 'adds' },
     description:
-      'Adds a note to the canvas of the project, an area or a group. Its text is Markdown. Without x and y it goes beside what is on the canvas.',
+      'Adds a note to the canvas of the project, an area or a group. Its text is Markdown. Without x and y it goes beside what is on the canvas. It is for the canvas of the hierarchy, not for a document: text in a scribbles document goes there with its own functions.',
     parameters: {
       type: 'object',
       properties: {
@@ -289,6 +301,8 @@ export function hierarchyTools(
   const NOTE = { type: 'string', description: 'The id of the note, as read_canvas gives it.' } as const;
   const changeNote: AgentTool = {
     name: 'canvas_change_note',
+    title: 'Change a note on a canvas',
+    effect: { does: 'changes' },
     description: 'Changes a note on a canvas: its text, its colour, its place or its size. Only what is given changes.',
     parameters: {
       type: 'object',
@@ -336,6 +350,8 @@ export function hierarchyTools(
   };
   const removeNote: AgentTool = {
     name: 'canvas_remove_note',
+    title: 'Remove a note from a canvas',
+    effect: { does: 'removes' },
     description: 'Takes a note away from a canvas.',
     parameters: { type: 'object', properties: { level: LEVEL, note: NOTE }, required: ['level', 'note'] },
     run: async args => {
@@ -361,6 +377,8 @@ export function hierarchyTools(
     };
   const connect: AgentTool = {
     name: 'canvas_add_arrow',
+    title: 'Draw an arrow on a canvas',
+    effect: { does: 'adds', repeatable: true },
     description: 'Draws an arrow on a canvas, from one of its items to another: one arrow at most for each pair.',
     parameters: {
       type: 'object',
@@ -371,12 +389,16 @@ export function hierarchyTools(
   };
   const disconnect: AgentTool = {
     name: 'canvas_remove_arrow',
+    title: 'Remove an arrow from a canvas',
+    effect: { does: 'removes' },
     description: 'Takes an arrow away from a canvas.',
     parameters: connect.parameters,
     run: arrow(false),
   };
   const moveItem: AgentTool = {
     name: 'canvas_move_item',
+    title: 'Move an item on a canvas',
+    effect: { does: 'changes' },
     description:
       'Moves an item of a canvas to a place: the middle of its card. It is where the person sees it; it is not a step Undo takes back.',
     parameters: {

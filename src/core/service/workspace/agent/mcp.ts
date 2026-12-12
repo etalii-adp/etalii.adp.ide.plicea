@@ -6,7 +6,7 @@
    answering each request with JSON and keeping no stream open. A request from a web page is refused. */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import type { AgentTools } from './tools';
+import { annotationsOf, type AgentTools } from './tools';
 
 /* the versions of MCP this server speaks, the latest first */
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -118,8 +118,14 @@ export class McpServer {
         return ok({
           tools: tools.tools.map(tool => ({
             name: tool.name,
+            ...(tool.title ? { title: tool.title } : {}),
             description: tool.description,
             inputSchema: tool.parameters,
+            /* what calling it does, as MCP's tool annotations say it: a client may let a reading through unasked and
+               ask before a removal */
+            ...(tool.effect
+              ? { annotations: { ...(tool.title ? { title: tool.title } : {}), ...annotationsOf(tool.effect) } }
+              : {}),
           })),
         });
       case 'tools/call': {

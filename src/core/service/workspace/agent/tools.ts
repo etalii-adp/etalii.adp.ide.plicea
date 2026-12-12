@@ -4,7 +4,14 @@
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */
-import type { AgentForm, AgentParameter, AgentParameters } from '../../../../tools/service/agent';
+import type {
+  AgentEffect,
+  AgentEffectKind,
+  AgentForm,
+  AgentFunctionMeta,
+  AgentParameter,
+  AgentParameters,
+} from '../../../../tools/service/agent';
 import { agentFormOf, agentForms } from '../../../../tools/service/agents';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
@@ -19,6 +26,12 @@ export interface AgentTool {
   readonly name: string;
   readonly description: string;
   readonly parameters: AgentParameters;
+  /* what a person reads it as, and what calling it does (src/tools/service/agent.ts, AgentFunctionMeta): MCP's title
+     and tool annotations are made of them, and the description an agent is offered says the effect in a sentence */
+  readonly title?: string;
+  readonly effect?: AgentEffect;
+  /* the name of the tool whose function it is, as its functions' names begin with it; none for Plicea's own */
+  readonly family?: string;
   /* runs it, and answers in words; a mistake is answered as words too, and marked so */
   readonly run: (args: Readonly<Record<string, unknown>>) => Promise<AgentToolAnswer>;
 }
@@ -104,6 +117,46 @@ export function wrongArgs(parameters: AgentParameters, args: Readonly<Record<str
   return said.length ? said.join('; ') : undefined;
 }
 
+/* what calling a function does, in a sentence of its description */
+const EFFECT_SAID: Record<AgentEffectKind, string> = {
+  reads: 'It only reads: it changes nothing.',
+  adds: 'It adds, and takes nothing away.',
+  changes: 'It changes what is there.',
+  removes: 'It takes away or writes over what is there: call it only where that is what was asked.',
+};
+
+/** The description an agent is offered of a function: what it does, when to use it, what calling it does, and
+    examples of its arguments (besides "item" where every function of a document takes it). */
+export function toldOf(
+  description: string,
+  meta: Partial<Pick<AgentFunctionMeta, 'when' | 'effect' | 'examples'>>,
+  besidesItem = false,
+): string {
+  const examples = meta.examples?.length
+    ? `Examples of its arguments${besidesItem ? ', besides item' : ''}: ${meta.examples.map(one => JSON.stringify(one)).join('; ')}.`
+    : '';
+  return [description, meta.when ?? '', meta.effect ? EFFECT_SAID[meta.effect.does] : '', examples]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** MCP's tool annotations of what calling a function does: whether it only reads, whether it may take away or write
+    over what is there, whether calling it again with the same arguments does nothing more, and that it reaches nothing
+    beyond the project. */
+export function annotationsOf(effect: AgentEffect): {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
+  idempotentHint: boolean;
+  openWorldHint: boolean;
+} {
+  return {
+    readOnlyHint: effect.does === 'reads',
+    destructiveHint: effect.does === 'removes',
+    idempotentHint: effect.repeatable ?? effect.does !== 'adds',
+    openWorldHint: false,
+  };
+}
+
 const kindOf = (opened: Opened, node: Node): string => opened.disk.kind(node)?.type ?? '';
 const formOf = (opened: Opened, node: Node): AgentForm<unknown> | undefined => agentFormOf(kindOf(opened, node));
 const labelOf = (opened: Opened, node: Node): string => opened.disk.kind(node)?.label ?? 'document';
@@ -136,6 +189,8 @@ export async function agentTools(
 
   const listDocuments: AgentTool = {
     name: 'list_documents',
+    title: 'List the documents the agent can read and change',
+    effect: { does: 'reads' },
     description: `Lists the documents of the project that you can read and change: ${forms.map(form => form.name.replace(/_/g, ' ')).join(', ')}.`,
     parameters: { type: 'object', properties: {} },
     run: async () => {
@@ -153,6 +208,8 @@ export async function agentTools(
   };
   const readDocument: AgentTool = {
     name: 'read_document',
+    title: 'Read a document',
+    effect: { does: 'reads' },
     description:
       'Reads a document: what it holds, and what is wrong with it. A document whose tool gives you no functions is read as its text.',
     parameters: { type: 'object', properties: { item: ITEM }, required: ['item'] },
@@ -183,7 +240,10 @@ export async function agentTools(
   const own: AgentTool[] = forms.flatMap(form =>
     form.functions.map((one): AgentTool => ({
       name: `${form.name}_${one.name}`,
-      description: one.description,
+      description: one.meta ? toldOf(one.description, one.meta, true) : one.description,
+      title: one.meta?.title,
+      effect: one.meta?.effect,
+      family: form.name,
       parameters: {
         type: 'object',
         properties: { item: ITEM, ...one.parameters.properties },
@@ -208,7 +268,14 @@ export async function agentTools(
     })),
   );
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
-  const tools = [...hierarchy, listDocuments, readDocument, ...own];
+  /* Plicea's own say what calling them does in their description, as a tool's functions do (toldOf) */
+  const tools = [
+    ...[...hierarchy, listDocuments, readDocument].map((one): AgentTool => ({
+      ...one,
+      description: toldOf(one.description, { effect: one.effect }),
+    })),
+    ...own,
+  ];
 
   const about = aboutId ? opened.disk.node(aboutId) : undefined;
   const aboutForm = about && formOf(opened, about);
@@ -218,7 +285,7 @@ export async function agentTools(
     ...forms.map(form => form.about),
     about
       ? aboutForm
-        ? `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}: "this diagram" or "it" most likely means that one. Read it before you talk about it or change it.`
+        ? `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}: "this diagram" or "it" most likely means that one. Read it before you talk about it or change it. The functions that change it begin with ${aboutForm.name}_.`
         : opened.disk.isLevel(about)
           ? `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}: "this canvas", "here" or "it" most likely means that one. read_canvas reads it.`
           : `The person has "${about.found.name}" open, a ${labelOf(opened, about)} with the id ${about.id}, which you can read as its text.`

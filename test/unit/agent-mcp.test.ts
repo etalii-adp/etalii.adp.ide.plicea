@@ -17,6 +17,14 @@ const tools: AgentTools = {
       parameters: { type: 'object', properties: {} },
       run: async () => ({ said: 'none' }),
     },
+    {
+      name: 'remove_thing',
+      title: 'Remove a thing',
+      effect: { does: 'removes' },
+      description: 'Takes a thing away.',
+      parameters: { type: 'object', properties: {} },
+      run: async () => ({ said: 'gone' }),
+    },
   ],
   run: async (name, args) =>
     name === 'list_documents'
@@ -46,6 +54,20 @@ test('a session’s address answers initialize, tools/list and tools/call, and a
   };
   assert.deepEqual(listed.result.tools, [
     { name: 'list_documents', description: 'Lists them.', inputSchema: { type: 'object', properties: {} } },
+    /* a function that says what calling it does is listed with its title and MCP's tool annotations */
+    {
+      name: 'remove_thing',
+      title: 'Remove a thing',
+      description: 'Takes a thing away.',
+      inputSchema: { type: 'object', properties: {} },
+      annotations: {
+        title: 'Remove a thing',
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
   ]);
   const both = (await (
     await post(url, [
