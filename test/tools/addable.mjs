@@ -88,13 +88,13 @@ import { wizard } from './disk/wizard';
 
 export const tool = { kind, at, starter, wizard } satisfies ToolShared;
 `,
-    'client/client.ts': `import type { ToolClient } from '../../../client/statement';
+    'client/client.ts': `import type { ToolClient } from '../../../_client/statement';
 import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;
 `,
     'client/view.ts': `import type { Tool } from '../../../../core/client/common/tool/kit';
-import { code } from '../../../designers/code';
+import { code } from '../../../base/designers/code';
 
 export const view: Tool = code();
 
