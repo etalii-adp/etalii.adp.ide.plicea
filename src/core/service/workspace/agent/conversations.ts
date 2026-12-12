@@ -207,7 +207,9 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       steps: [],
     }));
     if (later) clearTimeout(later);
-    if (!talk.conversations.includes(conversation)) return;
+    /* an answer that arrives after the program stopped the project is not kept: the conversation stays as it was left,
+       answering, and the part that starts again answers it */
+    if (project.stopped || !talk.conversations.includes(conversation)) return;
     const text = said.text || 'The agent said nothing.';
     if (growing && conversation.messages.includes(growing)) {
       growing.text = text;
