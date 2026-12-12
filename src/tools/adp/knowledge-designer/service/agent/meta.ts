@@ -17,6 +17,20 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   add_option: { title: 'Add an option to a selection', effect: { does: 'adds' } },
   remove_option: { title: 'Remove an option of a selection', effect: { does: 'removes' } },
   add_row: { title: 'Add a table row', effect: { does: 'adds' }, examples: [{ title: 'Replace the old meters' }] },
+  import_rows: {
+    title: 'Import table rows',
+    effect: { does: 'adds' },
+    when: 'Use it rather than add_row and set_cell to add many rows with their cells in one call, as from a CSV, a spreadsheet or a list read before. Add the properties first, or set add_properties.',
+    examples: [
+      {
+        columns: ['Name', 'Status', 'Tags'],
+        rows: [
+          ['Replace the old meters', 'Open', 'Field work; Urgent'],
+          ['Read the meters', 'Done', ''],
+        ],
+      },
+    ],
+  },
   set_cell: {
     title: 'Set table cells',
     effect: { does: 'changes' },

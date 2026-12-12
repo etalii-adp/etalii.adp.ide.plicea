@@ -15,7 +15,7 @@ export interface AgentParameter {
   readonly type: 'string' | 'number' | 'integer' | 'boolean' | 'array';
   readonly description: string;
   readonly enum?: readonly string[];
-  readonly items?: { readonly type: 'string' | 'number' };
+  readonly items?: AgentItems;
   /* the bounds of a number and of the length of a list, as JSON Schema says them: told to the agent so that it gives a
      value that fits, and never checked against what it gives, which a function takes as it always did */
   readonly minimum?: number;
@@ -23,6 +23,19 @@ export interface AgentParameter {
   readonly minItems?: number;
   readonly maxItems?: number;
 }
+
+/** What each entry of a list is: a text or a number; a list of texts (a row of a table); or an object with properties
+    of its own, as one of many things a function imports at once. Where an entry is a list or an object, what it
+    holds is the function's to check, entry by entry, so that one that is wrong is refused alone and the others are
+    taken; the program checks only that it is a list or an object. */
+export type AgentItems =
+  | { readonly type: 'string' | 'number' }
+  | { readonly type: 'array'; readonly items: { readonly type: 'string' } }
+  | {
+      readonly type: 'object';
+      readonly properties: Readonly<Record<string, AgentParameter>>;
+      readonly required?: readonly string[];
+    };
 
 /** What calling a function does, for the agent to choose by: whether it only reads, adds and takes nothing away,
     changes what is there, or takes away or writes over what is there; and whether calling it again with the same

@@ -93,3 +93,32 @@ test('the agent changes, folds and takes away a node', () => {
   assert.equal(removed.said, 'Took "Approach" away, with the 2 nodes under it.');
   assert.deepEqual(agent.read(agent.write(removed.document!)), removed.document);
 });
+
+test('the agent imports a whole outline as one change, each node under its parent by key, and refuses one that is wrong alone', () => {
+  const before = structuredClone(START);
+  const done = run(before, 'import_nodes', {
+    parent: 'How',
+    nodes: [
+      { text: 'Plan', key: 'plan' },
+      { text: 'Week 1', parent: 'plan', note: 'Kick-off' },
+      { text: 'Week 2', parent: 'plan', colour: 'green' },
+      { text: 'Bad colour', colour: 'sparkly' },
+      { text: 'Lost', parent: 'nowhere' },
+      { text: 'Team', parent: 'Launch' },
+    ],
+  });
+  assert.deepEqual(before, START, 'the document it was given stays as it was');
+  const doc = done.document!;
+  const how = doc.root.children![1]!;
+  const plan = how.children!.find(one => one.text === 'Plan')!;
+  assert.deepEqual(
+    plan.children!.map(one => [one.text, one.note, one.colour]),
+    [
+      ['Week 1', 'Kick-off', undefined],
+      ['Week 2', undefined, 'green'],
+    ],
+  );
+  assert.equal(doc.root.children!.at(-1)!.text, 'Team');
+  assert.match(done.said, /^Imported 4 nodes\. Refused 2 .*4: colour is one of .*; 5: No node says "nowhere"/);
+  assert.equal(JSON.stringify(doc).includes('Bad colour'), false, 'a node that is refused is not added');
+});

@@ -12,6 +12,18 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       { kind: 'area', places: [5.1, 52.08, 5.13, 52.08, 5.13, 52.1], name: 'Centre' },
     ],
   },
+  import_features: {
+    title: 'Import GeoJSON features',
+    effect: { does: 'adds' },
+    when: 'Use it rather than add_feature to add many features in one call, as from GeoJSON that was fetched or read before.',
+    examples: [
+      {
+        geojson:
+          '{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[5.12,52.09]},"properties":{"NAME":"Utrecht Centraal"}}]}',
+        name_property: 'NAME',
+      },
+    ],
+  },
   reshape_feature: { title: 'Reshape a GeoJSON feature', effect: { does: 'changes' } },
   set_property: {
     title: 'Set a property of GeoJSON features',
