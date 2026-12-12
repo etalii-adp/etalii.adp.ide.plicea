@@ -3,7 +3,7 @@
 import { Fragment, h } from 'preact';
 import { $, $$, $maybe, clamp, draw } from '../../../../core/client/common/tool/kit';
 import { follow } from '../../../../core/client/common/tool/kit';
-import { dialog, menu, toast } from './reach';
+import { dialog, menu, toast } from '../../ide-git/client/public';
 import { type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { CHANGES, type Changelist, type Done, type FileOf, type Item } from '../../../../core/client/common/tool/kit';
 import {
@@ -19,17 +19,17 @@ import {
   type CommitTab,
   type Rolled,
 } from './commit.tsx';
-import { body, show } from './reach';
+import { body, show } from '../../ide-git/client/public';
 import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
-import { askPush, showHistory } from './git';
-import { asText, byId, fileUnder, storedAsFiles } from './reach';
-import { openDoc } from './reach';
+import { askPush, showHistory } from '../../ide-git/client/public';
+import { asText, byId, fileUnder, storedAsFiles } from '../../ide-git/client/public';
+import { openDoc } from '../../ide-git/client/public';
 import { askShelve, shelfView, shelveSilently } from './shelf';
-import { annotate } from './reach';
-import { diffLocal } from './reach';
-import { askConflicts } from './reach';
-import { own, state } from './reach';
-import { act, project } from './reach';
+import { annotate } from '../../ide-git/client/public';
+import { diffLocal } from '../../ide-git/client/public';
+import { askConflicts } from '../../ide-git/client/public';
+import { own, state } from '../../ide-git/client/public';
+import { act, project } from '../../ide-git/client/public';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 const mine = own();

@@ -7,9 +7,24 @@ import { MenuLine } from '../popups.tsx';
 import { personal } from '../../../storage';
 import { commitsStay, visitsClone } from '../../../storage/connect';
 import { body, show } from './docks';
-import { iconColour, KINDS } from './kinds';
-import { asText, byId, crumbsOf, fileUnder, linkedRepos, storedAsFiles } from './model';
-import { openDoc } from './open';
+import { iconColour, KINDS, WORD } from './kinds';
+import {
+  AS_CHECKED_OUT,
+  asText,
+  byId,
+  crumbsOf,
+  fileUnder,
+  fromLink,
+  linkedRepos,
+  linkOf,
+  modeOf,
+  refsOf,
+  showAll,
+  shownOnly,
+  storedAsFiles,
+} from './model';
+import { inspected, openAsText, openDoc } from './open';
+import { actionsOf, sheetOf } from './properties';
 import { portal } from './portal';
 import { own, state, update } from './state';
 import { act, onAction, project, refused, storage } from './storage';
@@ -30,10 +45,34 @@ const reach: PageReach = {
   personal,
   commitsStay,
   visitsClone,
-  model: { asText, byId, crumbsOf, fileUnder, linkedRepos, storedAsFiles },
+  model: {
+    asText,
+    byId,
+    crumbsOf,
+    fileUnder,
+    linkedRepos,
+    storedAsFiles,
+    lockedBy: item => {
+      const from = linkOf(item);
+      return from?.link ? `Read-only, from ${fromLink(from)}` : shownOnly(item);
+    },
+  },
+  properties: {
+    shown: () => {
+      void state.redrawn.sheet;
+      return { item: state.selected, picked: inspected(), kept: state.inspected };
+    },
+    sheetOf,
+    on: actionsOf,
+    modeOf,
+    showAll,
+    refsOf,
+    asCheckedOut: AS_CHECKED_OUT,
+  },
   open: openDoc,
+  openAsText,
   windows: { body, show },
-  kinds: { of: KINDS, colour: iconColour },
+  kinds: { of: KINDS, colour: iconColour, word: tool => WORD[tool] },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },
   popups: { menu, menuAt, popupAt, dialog, notice, closeNotice, toast, copy, MenuLine },
   get gitMissing() {

@@ -1,9 +1,7 @@
 /* What the Problems tool window looks like: a button per severity that shows or hides its problems, and the
    problems. */
 import type { VNode } from 'preact';
-import { ico } from '../icons.tsx';
-import { crumbsOf } from './model';
-import type { Problem, Severity, SeverityFilter } from './types';
+import { ico, type Item, type Severity, type ShownProblem } from '../../../../core/client/common/tool/kit';
 
 const severities: readonly Severity[] = ['error', 'warning', 'info'];
 /* icon and colour of each severity */
@@ -18,12 +16,15 @@ const look: Record<Severity, [icon: string, colour: string]> = {
 export const Problems = ({
   found,
   shown,
+  where,
   toggle,
   open,
   act,
 }: {
-  found: readonly Problem[];
-  shown: SeverityFilter;
+  found: readonly ShownProblem[];
+  shown: Readonly<Record<Severity, boolean>>;
+  /* the levels an item is under, from the root's child down */
+  where: (item: Item) => readonly string[];
   toggle: (severity: Severity) => void;
   open: (problem: number) => void;
   act: (problem: number) => void;
@@ -44,12 +45,7 @@ export const Problems = ({
             {ico(look[problem.severity][0], 'c-' + look[problem.severity][1])}
             <span>
               {problem.message}
-              <small>
-                {crumbsOf(problem.item)
-                  .slice(1)
-                  .map(crumb => crumb.name)
-                  .join(' › ')}
-              </small>
+              <small>{where(problem.item).join(' › ')}</small>
               {problem.paths.length ? <small class="files mono">{problem.paths.join('  ')}</small> : ''}
             </span>
             {problem.action ? (

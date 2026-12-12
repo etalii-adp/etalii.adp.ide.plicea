@@ -5,7 +5,7 @@
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
    architecture review, recommendation 4). */
 import type { VNode } from 'preact';
-import type { Severity } from '../../../storage';
+import type { Point, Problem, Severity, ViewMode } from '../../../storage';
 
 export type {
   CanvasView as View,
@@ -62,6 +62,11 @@ export interface GitLog {
 export interface ToolProblem {
   readonly severity: Severity;
   readonly message: string;
+  readonly select?: () => void;
+}
+/** A problem as the Problems list it: what the storage found wrong with the project's files, or what a tool reported,
+    which selects what it is about when it is picked. */
+export interface ShownProblem extends Problem {
   readonly select?: () => void;
 }
 
@@ -217,3 +222,31 @@ export const EDITS = [
 ] as const;
 export type EditCommand = (typeof EDITS)[number][0];
 export type Edits = Partial<Record<EditCommand, (() => void) | string>>;
+
+/* What the document area offers the Toolbox (ide-toolbox): what it adds to, the groups of what can be added, why nothing
+   can be when that is so, and how an entry is added, at a point of the page where it was dropped, or where it goes by
+   itself; and the ways to work on it, where it has any. */
+export interface Offer {
+  readonly icon: string;
+  readonly colour: string;
+  readonly name: string;
+  readonly what: string;
+  readonly groups: readonly ToolboxGroup[];
+  readonly locked?: string;
+  /* onto what an entry is dragged, as the Toolbox says it: the canvas, the diagram, the page */
+  readonly onto: string;
+  readonly add: (entry: string, at?: Point) => void | Promise<void>;
+  readonly ways?: Ways;
+  /* what a field that searches the entries says it searches, as "Search shapes": without it there is no field */
+  readonly search?: string;
+}
+
+/* what the controls of a sheet ask for (PageProperties.on); the name and the icon get their element, for what was typed and for where the
+   icon picker goes */
+export interface PropActions {
+  rename: (field: HTMLInputElement) => void;
+  icon: (button: HTMLElement) => void;
+  mode: (mode: ViewMode) => void;
+  all: (on: boolean) => void;
+  ref: (ref: string) => void;
+}

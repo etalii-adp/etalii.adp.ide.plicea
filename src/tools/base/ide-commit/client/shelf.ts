@@ -1,7 +1,7 @@
 /* The Shelf tab of the Commit tool window, and "Shelve Changes" and "Unshelve" wherever they are asked for. */
 import { h, type ComponentChild } from 'preact';
 import { $, $$ } from '../../../../core/client/common/tool/kit';
-import { dialog, menu } from './reach';
+import { dialog, menu } from '../../ide-git/client/public';
 import {
   CHANGES,
   type Changelist,
@@ -12,9 +12,9 @@ import {
 import { agoOf } from '../../../../core/client/common/tool/kit';
 import { fileKey, ShelveForm, type CommitList } from './commit.tsx';
 import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
-import { own } from './reach';
+import { own } from '../../ide-git/client/public';
 import { DeleteShelved, Shelf, UnshelveForm, type ShelfLine } from './shelf.tsx';
-import { act, project } from './reach';
+import { act, project } from '../../ide-git/client/public';
 
 /* the rows that show what is under them, and the row that is selected, each by its key: a shelved change is closed
    until it is opened, as "Recently Deleted" is */

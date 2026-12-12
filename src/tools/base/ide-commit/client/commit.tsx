@@ -8,8 +8,8 @@ import { ico } from '../../../../core/client/common/tool/kit';
 import { Sash } from '../../../../core/client/common/tool/kit';
 import type { ChangedFile, Item, Vcs } from '../../../../core/client/common/tool/kit';
 import { KEYS } from '../../../../core/client/common/tool/kit';
-import { iconColour, KINDS } from './reach';
-import { crumbsOf } from './reach';
+import { iconColour, KINDS } from '../../ide-git/client/public';
+import { crumbsOf } from '../../ide-git/client/public';
 
 /* the files of an item that are changed in one changelist */
 export interface CommitGroup {
