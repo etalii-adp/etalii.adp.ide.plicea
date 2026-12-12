@@ -1,6 +1,7 @@
 /* What the Properties tool window looks like: a head that says what the sheet is of, and groups of rows, each a label
    with a text or a control. */
 import { Fragment, type VNode } from 'preact';
+import { useState } from 'preact/hooks';
 import { ico } from '../icons.tsx';
 import { iconColour, KINDS } from './kinds';
 import { AS_CHECKED_OUT, modeOf, refsOf, showAll } from './model';
@@ -12,6 +13,8 @@ import type {
   PropGroup,
   PropMany,
   PropSheet,
+  PropSlider,
+  PropStepper,
   PropSwatches,
   ViewMode,
 } from './types';
@@ -143,6 +146,63 @@ const Swatches = ({ control, label }: { control: PropSwatches; label: string }):
     ))}
   </span>
 );
+/* a number between two bounds: the slider shows what it holds while it is dragged, and tells it once it is let go */
+const Slider = ({ control, label }: { control: PropSlider; label: string }): VNode => {
+  const [held, hold] = useState<number | null>(null);
+  const shown = held ?? control.slider.value;
+  const said = control.slider.step < 1 ? shown.toFixed(2) : String(shown);
+  return (
+    <span class="pslider" data-f={label}>
+      <input
+        type="range"
+        aria-label={label}
+        min={control.slider.min}
+        max={control.slider.max}
+        step={control.slider.step}
+        value={shown}
+        disabled={control.lock}
+        onInput={event => hold(Number(event.currentTarget.value))}
+        onChange={event => {
+          hold(null);
+          control.slider.set(Number(event.currentTarget.value));
+        }}
+      />
+      <output>{said}</output>
+    </span>
+  );
+};
+/* a value stepped through a list: − at the left of the value it holds and + at its right */
+const Stepper = ({ control, label }: { control: PropStepper; label: string }): VNode => {
+  const at = control.among.indexOf(control.stepper);
+  const go = (by: number): void => {
+    const to =
+      at < 0 ? (by > 0 ? 0 : control.among.length - 1) : Math.min(control.among.length - 1, Math.max(0, at + by));
+    if (to !== at && control.among[to] !== undefined) control.set(control.among[to]);
+  };
+  return (
+    <span class="pstep" data-f={label}>
+      <button
+        class="ib"
+        title="Less"
+        aria-label={`Less ${label}`}
+        disabled={control.lock || at <= 0}
+        onClick={() => go(-1)}
+      >
+        −
+      </button>
+      <output>{control.say ?? control.stepper}</output>
+      <button
+        class="ib"
+        title="More"
+        aria-label={`More ${label}`}
+        disabled={control.lock || at >= control.among.length - 1}
+        onClick={() => go(1)}
+      >
+        +
+      </button>
+    </span>
+  );
+};
 const Action = ({ control }: { control: PropAction }): VNode => (
   <span>
     <button class="btn" data-act={control.action} onClick={control.run}>
@@ -167,6 +227,8 @@ const Control = ({
   if ('field' in control) return <Field control={control} label={label} />;
   if ('many' in control) return <Many control={control} label={label} />;
   if ('swatch' in control) return <Swatches control={control} label={label} />;
+  if ('slider' in control) return <Slider control={control} label={label} />;
+  if ('stepper' in control) return <Stepper control={control} label={label} />;
   if ('action' in control) return <Action control={control} />;
   if ('name' in control)
     return (

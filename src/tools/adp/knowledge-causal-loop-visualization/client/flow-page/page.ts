@@ -3,13 +3,17 @@
    is the template (template.ts) with the diagram's title and data written in at its two markers; what it reads is
    what flowPage of etalii.adp.ide.vscode writes, made of this tool's document:
 
-   - `v`, each variable as [id, label, x, y, start, push], placed by its middle as the diagram shows it, spread
-     further apart, as the page draws a variable larger;
+   - `v`, each variable as [id, label, x, y, start, push, inspect], placed by its middle as the diagram shows it,
+     spread further apart, as the page draws a variable larger; start is the external pressure the variable begins
+     with and inspect what is better for it, as its Inspection says;
    - `l`, each link as [from, to, sign, delayed, note, weight, flipped], flipped where it bends to its right;
-   - `o`, each loop as [id, name, [member ids]]: the loops that say which cycle they are and whose arrows close it,
-     or, where none does, every cycle the arrows make, named by their type and counted per type;
-   - `c`, the ids of the variables the chart follows, those in the most loops first; and `p`, the page's settings,
-     at their defaults. */
+   - `o`, each loop as [id, name, [member ids], x, y], where x and y are where the diagram places its mark, as the
+     page draws it: the loops that say which cycle they are and whose arrows close it, or, where none does, every
+     cycle the arrows make, named by their type and counted per type, and without a place of their own;
+   - `c`, the ids of the variables the chart follows, those in the most loops first;
+   - `s`, each scenario of the diagram as [id, name, selected, [[variable, pressure, impact], ...]]: the overwrites
+     of the values the variables start with and of the factor their outgoing influence is multiplied with, of which
+     the one selected is what the page begins with; and `p`, the page's settings, at their defaults. */
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/public';
 import { cyclesOf, cycleName, loopState, typeOfCycle, type Cycle } from '../../../knowledge-causal-loop/client/public';
@@ -76,15 +80,24 @@ export const htmlEscaped = (text: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 
-type Loop = readonly [id: string, name: string, members: readonly number[]];
+/* the loops the page shows: the loops of the diagram whose arrows close them, each with where the diagram places its
+   mark as the page draws it, or every cycle where none does, without a place of its own */
+type Loop = readonly [id: string, name: string, members: readonly number[], x?: number, y?: number];
 
-/* the loops the page shows: the loops of the diagram whose arrows close them, or every cycle where none does */
 function loopsOf(doc: DeepReadonly<CausalLoopDocument>): Loop[] {
   /* a loop is called by its type and its count among the loops of that type, R1, B1, R2, as the page shows it */
   const counted = { R: 0, B: 0 };
-  const stated = doc.loops.flatMap((loop, at): Loop[] => {
+  /* where the diagram places the mark of a loop, as the page draws it: the variables are spread further apart, and
+     the mark goes with them */
+  const placed = (loop: { x: number; y: number }): [number, number] => [
+    Math.round(loop.x * SPREAD),
+    Math.round(loop.y * SPREAD),
+  ];
+  const stated: Loop[] = doc.loops.flatMap((loop, at) => {
     const state = loopState(doc, at);
-    return state.places && state.links ? [[`${loop.type}${++counted[loop.type]}`, loop.name, state.places]] : [];
+    if (!state.places || !state.links) return [];
+    const [x, y] = placed(loop);
+    return [[`${loop.type}${++counted[loop.type]}`, loop.name, state.places, x, y] as Loop];
   });
   if (stated.length) return stated;
   return cyclesOf(doc).map((cycle: Cycle): Loop => {
@@ -96,9 +109,13 @@ function loopsOf(doc: DeepReadonly<CausalLoopDocument>): Loop[] {
 /* the page's data, as one line of JSON whose keys are in one order */
 export function flowData(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayout): string {
   const id = (at: number): string => jsonText(`v${at}`);
+  const place = (variableId: string): number => doc.variables.findIndex(one => one.id === variableId);
   const variables = doc.variables.map((variable, at) => {
     const middle = layout.middles[at] ?? { x: variable.x, y: variable.y };
-    return `[${id(at)},${jsonText(variable.name)},${numberText(Math.round(middle.x * SPREAD))},${numberText(Math.round(middle.y * SPREAD))},0.5,0]`;
+    /* the external pressure the variable begins with, and what is better for it as its Inspection says */
+    const start =
+      variable.pressure !== undefined && variable.pressure >= 0 && variable.pressure <= 1 ? variable.pressure : 0.5;
+    return `[${id(at)},${jsonText(variable.name)},${numberText(Math.round(middle.x * SPREAD))},${numberText(Math.round(middle.y * SPREAD))},${numberText(start)},0,${jsonText(variable.inspect ?? 'neutral')}]`;
   });
   const drawn = doc.links.flatMap((link, at) => (doc.variables[link.from] && doc.variables[link.to] ? [at] : []));
   const links = drawn.map(at => {
@@ -114,9 +131,20 @@ export function flowData(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayo
     .slice(0, SERIES)
     .map(id);
   const loopTexts = loops.map(
-    ([loop, name, members]) => `[${jsonText(loop)},${jsonText(name)},[${members.map(id).join(',')}]]`,
+    ([loop, name, members, x, y]) =>
+      `[${jsonText(loop)},${jsonText(name)},[${members.map(id).join(',')}]${x !== undefined && y !== undefined ? `,${numberText(x)},${numberText(y)}` : ''}]`,
   );
-  return `{"c":[${chart.join(',')}],"l":[${links.join(',')}],"o":[${loopTexts.join(',')}],"p":${SETTINGS},"v":[${variables.join(',')}]}`;
+  /* the scenarios of the diagram, each naming the variables its overwrites are of by the page's ids of them */
+  const scenarios = (doc.scenarios ?? []).map(scenario => {
+    const values = (scenario.values ?? [])
+      .filter(one => place(one.variable) >= 0)
+      .map(
+        one =>
+          `[${id(place(one.variable))},${one.pressure !== undefined ? numberText(one.pressure) : 'null'},${one.impact !== undefined ? numberText(one.impact) : 'null'}]`,
+      );
+    return `[${jsonText(scenario.id ?? '')},${jsonText(scenario.name)},${doc.scenario && doc.scenario === scenario.id ? 1 : 0},[${values.join(',')}]]`;
+  });
+  return `{"c":[${chart.join(',')}],"l":[${links.join(',')}],"o":[${loopTexts.join(',')}],"p":${SETTINGS},"s":[${scenarios.join(',')}],"v":[${variables.join(',')}]}`;
 }
 
 /* the flow page of a diagram, titled by the name of its item */

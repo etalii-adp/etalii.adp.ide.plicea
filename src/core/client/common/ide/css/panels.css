@@ -150,6 +150,38 @@
 .pr .pswatch .sw:disabled {
   opacity: 0.5;
 }
+/* a number with a slider and the number it holds, and a value with a button on each side of it */
+.pr .pslider {
+  gap: 8px;
+}
+.pr .pslider input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  accent-color: var(--accent);
+}
+.pr .pslider output,
+.pr .pstep output {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 34px;
+  text-align: right;
+}
+.pr .pstep {
+  gap: 6px;
+}
+.pr .pstep output {
+  text-align: center;
+  color: var(--fg);
+}
+.pr .pstep .ib {
+  width: 20px;
+  height: 20px;
+}
+.pr .pstep .ib:disabled {
+  opacity: 0.4;
+}
 .pr .btn {
   height: 22px;
   padding: 0 9px;

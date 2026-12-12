@@ -90,6 +90,30 @@ export interface PropSwatches {
   lock?: boolean;
   differs?: boolean;
 }
+/* A number between two bounds: a slider, and the number it holds beside it, told once the slider is let go. What the
+   slider holds is kept under `slider`, so that the `set` of a sheet's rows stays one shape over the whole union of
+   controls, and a field of one knows the shape of none of the others. */
+export interface PropSliderValue {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  set: (value: number) => void;
+}
+export interface PropSlider {
+  slider: PropSliderValue;
+  lock?: boolean;
+}
+/* A value stepped through a list: the value it holds, with a button on each side of it, − at the left and + at the
+   right, which step it through the list. say is what the value is shown as, where what it holds is not what it is
+   said ("2" is said "+2x"). */
+export interface PropStepper {
+  stepper: string;
+  among: readonly string[];
+  set: (value: string) => void;
+  say?: string;
+  lock?: boolean;
+}
 /* something that is done to a part of a tool, as taking it away */
 export interface PropAction {
   action: string;
@@ -106,6 +130,8 @@ export type PropControl =
   | PropField
   | PropMany
   | PropSwatches
+  | PropSlider
+  | PropStepper
   | PropAction;
 export type PropRow = [label: string, value: string | PropControl, red?: boolean | number];
 export type PropGroup = [title: string, rows: PropRow[]];
