@@ -170,6 +170,8 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
   'shell.setting': 'the Settings of the tool of a kind, which any tool with settings reads',
   'shell.shownAs': 'the way an item shows, which any tool that shows in several ways reads',
+  'problems.report':
+    'what a tool found wrong with the document it shows, which the Problems list for any tool that checks one',
 };
 test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');

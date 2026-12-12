@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { laidOut } from '../../knowledge-causal-loop/client/public';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
-import { flowData, flowPage, pageName } from '../client/flow-page/page';
+import { flowData, flowLayout, flowPage, pageName } from '../client/flow-page/page';
 import { TEMPLATE } from '../client/flow-page/template';
 import { FRAME_PAGE, FRAME_SCRIPT, frameHash, framePage, frameScript } from '../client/flow-page/frame';
 import { pages } from '../client/pages';
@@ -68,7 +68,7 @@ const layoutOf = (doc: CausalLoopDocument) => {
 test('the visualization is the copied flow page with the diagram written in', () => {
   assert.equal(
     createHash('sha256').update(TEMPLATE).digest('hex'),
-    '7a50b2046d2c7c9f6c426181b4bcbd90475ff086bc432ae493d54191ce69ed0c',
+    '5a136f80c0750e8b8d3cbd8619c06bbb2feed026f70280bcdcef478603cf6acb',
   );
   const doc = assigned();
   const layout = layoutOf(doc);
@@ -105,22 +105,76 @@ test('the visualization is the copied flow page with the diagram written in', ()
   /* the Inspection, the external pressure and the scenario of a diagram, as the page reads them */
   const withScenario = JSON.parse(flowData(scenaried(), layoutOf(scenaried()))) as {
     v: (string | number)[][];
-    s: [string, string, number, [string, number | null, number | null][]][];
+    s: [string, string, number, [string, number | null, number | null][], unknown][];
+    n: unknown;
   };
   assert.equal(withScenario.v[0][4], 0.65);
   assert.equal(withScenario.v[0][6], 'full');
   assert.equal(withScenario.v[4][6], 'middle');
-  assert.deepEqual(withScenario.s, [
+  assert.deepEqual(
+    withScenario.s.map(one => one.slice(0, 4)),
     [
-      's1',
-      'Calm',
-      1,
       [
-        ['v0', 0.2, 2],
-        ['v4', null, -3],
+        's1',
+        'Calm',
+        1,
+        [
+          ['v0', 0.2, 2],
+          ['v4', null, -3],
+        ],
       ],
     ],
-  ]);
+  );
+  /* a scenario that changes no variable, arrow or loop has everything there as None has it */
+  assert.deepEqual(withScenario.s[0][4], withScenario.n);
+
+  /* a scenario that takes an arrow and a loop away and adds a variable with an arrow: the page holds them all, and
+     says of None and of the scenario which are there */
+  const changed = scenaried();
+  changed.scenarios![0].links = [
+    { from: 'd', to: 'r', removed: true },
+    { from: 'n', to: 'q', added: true, sign: '-', delay: true },
+    { from: 'r', to: 'i', sign: '-' },
+  ];
+  changed.scenarios![0].variables = [{ id: 'n', added: true, name: 'Noise', x: 500, y: 300 }];
+  changed.scenarios![0].loops = [{ id: 'g', removed: true }];
+  const states = JSON.parse(flowData(changed, flowLayout(changed))) as {
+    v: string[][];
+    l: [string, string, number][];
+    n: { v: number[]; l: number[][]; o: number[] };
+    s: [string, string, number, unknown, { v: number[]; l: number[][]; o: number[] }][];
+  };
+  assert.deepEqual(
+    states.v.map(one => one[1]),
+    ['Demand', 'Revenue', 'Investment', 'Quality', 'Workload', 'Noise'],
+  );
+  assert.deepEqual(states.l.at(-1)?.slice(0, 3), ['v5', 'v3', -1]);
+  assert.deepEqual(states.n, {
+    v: [1, 1, 1, 1, 1, 0],
+    l: [
+      [1, 0],
+      [1, 0],
+      [1, 1],
+      [1, 0],
+      [1, 0],
+      [-1, 0],
+      [0, 0],
+    ],
+    o: [1, 1],
+  });
+  assert.deepEqual(states.s[0][4], {
+    v: [1, 1, 1, 1, 1, 1],
+    l: [
+      [0, 0],
+      [-1, 0],
+      [1, 1],
+      [1, 0],
+      [1, 0],
+      [-1, 0],
+      [-1, 1],
+    ],
+    o: [0, 1],
+  });
 
   /* a diagram whose loops say no cycle shows every cycle of its arrows, and those have no place of their own */
   const found = JSON.parse(flowData(diagram(), layout)) as { o: [string, string, string[], number?, number?][] };

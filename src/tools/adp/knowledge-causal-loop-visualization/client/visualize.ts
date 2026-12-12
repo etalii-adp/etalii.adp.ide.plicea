@@ -4,8 +4,7 @@
    for, so that no page carries the template it does not use. */
 import type { DeepReadonly, Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
-import { flowPage, pageName } from './flow-page/page';
-import { laidOut } from '../../knowledge-causal-loop/client/public';
+import { flowLayout, flowPage, pageName } from './flow-page/page';
 
 /* how long the document of a file that was not opened yet is waited for */
 const WAIT = 15_000;
@@ -34,12 +33,7 @@ export function visualization(
   name: string,
   moment = new Date(),
 ): { file: string; page: string } {
-  const { boxes, arrows } = laidOut(doc);
-  const page = flowPage(
-    doc,
-    { middles: boxes.map(box => ({ x: box.x, y: box.y })), sides: arrows.map(drawn => drawn?.side) },
-    name,
-  );
+  const page = flowPage(doc, flowLayout(doc), name);
   return { file: pageName(name.replace(/\.cld$/i, ''), moment), page };
 }
 
