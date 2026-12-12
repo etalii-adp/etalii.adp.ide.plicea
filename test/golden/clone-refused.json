@@ -85,22 +85,22 @@
   },
   {
     "step": "title: push with commits to take in",
-    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+    "why": "the online version sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
   },
   {
     "step": "title: update project",
-    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+    "why": "the online version sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
   },
   {
     "step": "title: update from the toast",
-    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+    "why": "the online version sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
   },
   {
     "step": "title: push",
-    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+    "why": "the online version sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
   },
   {
     "step": "commit: commit and push",
-    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+    "why": "the online version sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
   }
 ]

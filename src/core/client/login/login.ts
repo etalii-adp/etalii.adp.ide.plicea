@@ -22,9 +22,12 @@ async function start(): Promise<void> {
   /* Where signing in leads: the list of projects, or, on a workspace that was started on a project, that project in
      the IDE. A list that cannot be read leads to the list, which says so. */
   const onward = async (): Promise<void> => {
-    /* the showcase opens Atlas, which it is started on, without waiting here for the clone: the IDE says how the clone
-       stands, and offers to try again where the repository cannot be reached (etalii.adp spec 105, FR-025) */
+    /* the online version of Plicea opens the project the person had open last, Atlas the first time, without
+       waiting here for the clone: the IDE says how the clone stands, and offers to try again where the repository
+       cannot be reached (etalii.adp spec 105, FR-025). What this tab had open is somebody else's where another
+       person signed out in it, so the account's own last project decides. */
     if (identity.inBrowser) {
+      visit.set('project', '');
       go('ide');
       return;
     }
@@ -151,10 +154,10 @@ async function start(): Promise<void> {
       return;
     }
     field('#lg-ws').readOnly = true;
-    /* the showcase keeps its accounts in this browser: made without a start code, never reset (etalii.adp spec 105,
+    /* the online version keeps its accounts in this browser: made without a start code, never reset (etalii.adp spec 105,
        amendment 1) */
     const inBrowser = identity.inBrowser;
-    /* the showcase's workspaces are chosen on the projects page, never at sign-in (etalii.adp spec 105, FR-039) */
+    /* the online version's workspaces are chosen on the projects page, never at sign-in (etalii.adp spec 105, FR-039) */
     if (inBrowser) for (const shown of [field('#lg-ws'), $('label[for=lg-ws]')]) shown.hidden = true;
     $('#loginForm').append(elementOf(h(AccountLinks, { resets: !inBrowser })));
     if (inBrowser) $('#loginForm').append(elementOf(h('p', { class: 'lg-hint', id: 'lg-in-browser' }, IN_BROWSER)));

@@ -1,6 +1,6 @@
 /* The web pages of a clone in a browser on the program (spec 099, phase 2): node test/e2e/pages.mjs [name]. The Atlas
    example is in a repository as it is in this one, beside the components its links lead to. Each of its six pages
-   opens with the page tool and shows what the showcase shows; looking at a page changes no file; a section that is a
+   opens with the page tool and shows what the online version shows; looking at a page changes no file; a section that is a
    component of the project opens it; a page follows its page.html and its page.css; a page made to do harm runs and
    loads nothing; a page.html that is cut short is an error and no page, and is repaired as text; and a page of a
    hundred sections opens and scrolls. The scenarios of the specification's quickstart.md name the tests by a word of
@@ -119,7 +119,7 @@ const watchEmpty = page =>
     }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
   });
 
-await test('each of the six pages of a clone opens with the page tool and shows what the showcase shows, at the three widths; a section that is clicked is marked and shows in the Properties as in the showcase, without a way to change it; and page.html, page.css and a loose .html file open as text', async ({
+await test('each of the six pages of a clone opens with the page tool and shows what the online version shows, at the three widths; a section that is clicked is marked and shows in the Properties as in the online version, without a way to change it; and page.html, page.css and a loose .html file open as text', async ({
   another,
   errors,
 }) => {
@@ -127,51 +127,51 @@ await test('each of the six pages of a clone opens with the page tool and shows 
     writeFile(join(at, 'portal/loose.html'), '<!doctype html>\n<p>Loose</p>\n'),
   );
   try {
-    const showcase = await newPage(await another(), errors);
-    await showcase.goto(site.url + 'ide/index.html?backend=browser');
-    await showcase.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    const inBrowser = await newPage(await another(), errors);
+    await inBrowser.goto(site.url + 'ide/index.html?backend=browser');
+    await inBrowser.waitForFunction(() => document.documentElement.classList.contains('ready'));
 
     for (const one of PAGES) {
       await openPage(page, one);
-      await openPage(showcase, one);
+      await openPage(inBrowser, one);
       equal(
         await page.locator('#dm button').allInnerTexts(),
-        await showcase.locator('#dm button').allInnerTexts(),
+        await inBrowser.locator('#dm button').allInnerTexts(),
         `the ways ${one.name} shows in`,
       );
       for (const width of WIDTHS) {
-        for (const window of [page, showcase]) {
+        for (const window of [page, inBrowser]) {
           await window.locator(`#pg-dev [data-w="${width}"]`).click();
           await window.locator(`#pg-dev [data-w="${width}"].on`).waitFor();
         }
         const real = await shown(page);
-        const example = await shown(showcase);
+        const example = await shown(inBrowser);
         assert(real.sections.length >= 2, `${one.name} shows ${real.sections.length} sections.`);
         assert(
           real.sections.every(section => section.rules > 0 && section.html.length > 20),
           `${one.name} has a section that shows nothing: ${JSON.stringify(real.sections.map(s => s.name))}`,
         );
-        equal(real, example, `${one.name} at ${width}, beside the showcase`);
+        equal(real, example, `${one.name} at ${width}, beside the online version`);
         assert(real.sheet <= width, `${one.name} is ${real.sheet} wide at ${width}.`);
       }
-      /* each section is marked by a click and shows in the Properties, as in the showcase, and nothing there changes
+      /* each section is marked by a click and shows in the Properties, as in the online version, and nothing there changes
          it */
       const count = await page.locator('#doc .bk').count();
       /* where the page says its components are from, in its .adp */
       const from = /^from: "(.+)"$/m.exec(await text(folder, `${one.folder}/.adp`))?.[1];
       assert(from, `${one.name} does not say where its components are from.`);
-      /* The showcase says it of the design system as the project has it; a page says it in its own .adp, and one
+      /* The online version says it of the design system as the project has it; a page says it in its own .adp, and one
          that a link brings may follow another version. */
-      const fromShowcase = sheet => sheet.replace(/ From Design system @ \S+ /, ` From ${from} `);
+      const fromOnline = sheet => sheet.replace(/ From Design system @ \S+ /, ` From ${from} `);
       for (let at = 0; at < count; at++) {
-        for (const window of [page, showcase]) {
+        for (const window of [page, inBrowser]) {
           await window.locator('#doc .bk').nth(at).click();
           await window.locator(`#doc .bk.on[data-el="${at}"]`).waitFor();
         }
         equal(await page.locator('#doc .bk.on').count(), 1, `how many sections of ${one.name} are marked`);
         const name = await page.locator('#doc .bk.on .bl').innerText();
         await (await properties(page)).locator('.pg-head b', { hasText: name }).first().waitFor();
-        await (await properties(showcase)).locator('.pg-head b', { hasText: name }).first().waitFor();
+        await (await properties(inBrowser)).locator('.pg-head b', { hasText: name }).first().waitFor();
         const sheet = await said(page);
         assert(
           sheet.includes(`Section on ${one.name}`) && sheet.includes(`Position ${at + 1} of ${count}`),
@@ -179,8 +179,8 @@ await test('each of the six pages of a clone opens with the page tool and shows 
         );
         equal(
           sheet,
-          fromShowcase(await said(showcase)),
-          `the Properties of section ${at + 1} of ${one.name}, beside the showcase`,
+          fromOnline(await said(inBrowser)),
+          `the Properties of section ${at + 1} of ${one.name}, beside the online version`,
         );
         assert(
           sheet.includes(` From ${from} `) || / From \S+ @ \S+ Position /.test(sheet),
@@ -193,7 +193,7 @@ await test('each of the six pages of a clone opens with the page tool and shows 
         );
       }
     }
-    equal(status(git), [], 'what git says changed after every page was opened beside the showcase');
+    equal(status(git), [], 'what git says changed after every page was opened beside the online version');
 
     /* the two files of a page are text in the File System view, and so is an .html file that is of no page */
     await row(page, 'Pages').click({ button: 'right' });

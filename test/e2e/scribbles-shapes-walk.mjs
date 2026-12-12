@@ -1,5 +1,5 @@
 /* The primitives of a Scribbles document (spec 100, user story 2, step 4), made on a document that is open in the page
-   and holds nothing. The showcase and a clone make the same gestures, so they are written once: the Toolbox offers the
+   and holds nothing. The online version and a clone make the same gestures, so they are written once: the Toolbox offers the
    primitives group by group, each with its drawing and its name, and its search finds one by its name; a primitive of
    every group is dragged to where it is let go, one is added by a double click, and one at another zoom; a shape is
    given a fill, a fill by its value and none again, another line colour, size and stroke type; it is moved, scaled

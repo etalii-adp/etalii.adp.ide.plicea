@@ -1,4 +1,4 @@
-/* The wire's connection over a MessagePort (etalii.adp spec 105, T020, research R2): the page of the showcase reaches
+/* The wire's connection over a MessagePort (etalii.adp spec 105, T020, research R2): the page of the online version reaches
    the program in its worker as it reaches the program on a computer over a WebSocket, with the same envelopes. One port
    is one connection. Besides an envelope, a port carries two words of its own: `open`, with the token of the sign-in
    the worker made for the visitor, which the page's side waits for before it counts as open, and `closed`, with why,

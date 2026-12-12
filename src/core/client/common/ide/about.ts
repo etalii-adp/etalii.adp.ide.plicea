@@ -23,18 +23,20 @@ export interface AboutFacts {
 export function aboutFacts(): AboutFacts {
   const built = typeof PLICEA_BUILT === 'string' && PLICEA_BUILT ? `Built on ${dayOf(PLICEA_BUILT)}` : 'Built locally';
   const commit = typeof PLICEA_COMMIT === 'string' && PLICEA_COMMIT ? `, from commit ${PLICEA_COMMIT.slice(0, 7)}` : '';
-  /* the program serves its pages with the storage they talk to (frame.mjs); the showcase's pages carry none */
+  /* the program serves its pages with the storage they talk to (frame.mjs); the online version's pages carry none */
   const served = document.documentElement.dataset.storage;
   return {
     version: storage.catalogue.product || 'dev',
     built: built + commit,
     runtime: runtimeOf(navigator.userAgent, inApp()),
-    storage: served ? 'Workspace served by the Plicea program' : 'Showcase that runs entirely in this browser',
+    storage: served
+      ? 'Workspace served by the Plicea program'
+      : 'Online version of Plicea, which runs entirely in this browser',
   };
 }
 
 /* the address of the page of the open-source software, in the documentation beside the pages: plicea.net/docs/open-source/
-   for the showcase, and the same address of the program for a workspace */
+   for the online version, and the same address of the program for a workspace */
 export const openSourcePage = (): string => new URL(`${base}docs/open-source/`, location.href).href;
 
 /* the text Copy and Close puts on the clipboard, as the dialog says it */

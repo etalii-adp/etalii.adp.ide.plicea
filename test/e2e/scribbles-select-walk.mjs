@@ -1,5 +1,5 @@
 /* Selecting in a Scribbles document, and what is done to a selection (spec 100, user story 3), made on a document that
-   is open in the page and holds nothing. The showcase and a clone make the same gestures, so they are written once:
+   is open in the page and holds nothing. The online version and a clone make the same gestures, so they are written once:
    one object and several are selected by a click, by Shift and Ctrl and a click, by a frame and by Select All; moved,
    scaled, turned, given another colour and deleted; copied and pasted twice in the same document and once into
    another; cut; duplicated; brought to the front and sent to the back, which is still so after the page is loaded

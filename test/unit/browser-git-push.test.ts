@@ -1,4 +1,4 @@
-/* A visitor's push of their own repository from the showcase (etalii.adp spec 106, T017; FR-019, FR-020, FR-025,
+/* A visitor's push of their own repository from the online version (etalii.adp spec 106, T017; FR-019, FR-020, FR-025,
    FR-026): the browser's git pushes through the relay's second passage to a stand-in of a hosting service with the
    token given for the push; a token the service refuses is not kept; one the visitor asked to remember is used again;
    forgetting takes it away; the examples' clone sends nothing. */
@@ -126,7 +126,7 @@ test("a visitor's repository is pushed through the relay with the token of the p
     await credentials.lend(ADDRESS, TOKEN, false);
     assert.equal(await refusal(browser.push(dir, 'origin', 'main', 'main', false)), SENDS_NOTHING);
 
-    /* an address the showcase does not push to */
+    /* an address the online version does not push to */
     plain(dir, 'remote', 'set-url', 'origin', 'https://example.org/dana/shop.git');
     assert.match(await refusal(browser.push(dir, 'origin', 'main', 'main', false)), /pushes over HTTPS to GitHub/);
   } finally {
@@ -193,7 +193,7 @@ test('a push reaches a stand-in of each listed hosting service through the relay
   }
 });
 
-test('the showcase takes only an https address of a listed hosting service for a remote', async () => {
+test('the online version takes only an https address of a listed hosting service for a remote', async () => {
   const browser = browserGit({
     fs,
     address: 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git',

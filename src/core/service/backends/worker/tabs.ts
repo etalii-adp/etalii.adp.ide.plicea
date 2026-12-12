@@ -1,4 +1,4 @@
-/* The showcase's worker, from a page (etalii.adp spec 105, T021, research R7): one SharedWorker for every tab of the
+/* The online version's worker, from a page (etalii.adp spec 105, T021, research R7): one SharedWorker for every tab of the
    site where the browser has it; elsewhere a worker of this tab's own, of which only the one holding the lock runs the
    program (src/core/client/worker/main.ts). Either way the page holds one control port to it. */
 

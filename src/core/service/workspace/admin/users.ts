@@ -34,7 +34,7 @@ export interface UserFacts {
 const key = (email: string): string => email.trim().toLowerCase();
 /* A user's file keeps one line of plain settings: the person's own level of the Settings dialog (`values`, one text
    per key) is kept there as one setting per key, `values.<key>`, and read back as the group (etalii.adp spec 105,
-   FR-012: the author of the showcase's commits is one of them). */
+   FR-012: the author of the online version's commits is one of them). */
 const VALUES = 'values.';
 /* how a collaboration connects (spec 102, R11) is kept the same way, one setting per part: the relays and the STUN
    servers each as one text with a space between the addresses, which hold none */
@@ -216,7 +216,7 @@ export class Users {
   async created(account: Account): Promise<void> {
     const data = this.data();
     if (!data) return;
-    /* an account that took over another's work (the showcase's first account, FR-038) is that user already */
+    /* an account that took over another's work (the online version's first account, FR-038) is that user already */
     const there = (await data.read()).users.find(user => user.id === account.id);
     this.users.set(
       account.id,

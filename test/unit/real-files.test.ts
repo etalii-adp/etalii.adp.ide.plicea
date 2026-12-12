@@ -378,7 +378,11 @@ test('a kind that is kept as the files of a folder answers the first of them, an
 test('the kinds of a real workspace open as text, but for the kinds whose tool reads and writes real files', () => {
   const all = catalogue();
   const real = realCatalogue();
-  assert.notEqual(real.version, all.version, 'A page that kept the catalogue of the showcase would keep it here.');
+  assert.notEqual(
+    real.version,
+    all.version,
+    'A page that kept the catalogue of the online version would keep it here.',
+  );
   const shown = new Map(real.kinds.map(kind => [kind.name, kind]));
   const inside = all.kinds.filter(kind => kind.storedInside).map(kind => kind.name);
   assert.ok(inside.length > 0);

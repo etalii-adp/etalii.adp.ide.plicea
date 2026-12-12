@@ -1,6 +1,6 @@
 /* The links of the Atlas example in a browser on the program (user story 7; FR-026, FR-038 to FR-040, SC-003):
    node test/e2e/links.mjs [name]. The example is in a repository as it is in this one, beside the components its four
-   links lead to, on the branch they name. Each link shows what it leads to as the showcase has it, read-only and with
+   links lead to, on the branch they name. Each link shows what it leads to as the online version has it, read-only and with
    where it comes from; nothing is written into the repository and nothing is cloned beside the project; a link is made
    with "Link Repository" and taken away again; a root that is changed by hand to a folder that is not there is an
    error with nothing under the link, which leaves when the file is put right; and each linked repository is a root of
@@ -31,7 +31,7 @@ const LINKS = {
   'Identity and access': 'identity-access',
   'Audit logging': 'audit-logging',
 };
-/* what a real workspace does not show of the showcase: an element that is kept inside the file of its model */
+/* what a real workspace does not show of the online version: an element that is kept inside the file of its model */
 const INSIDE = ['Entity type'];
 /* within how long a change in a terminal shows (SC-006) */
 const SOON = 2000;
@@ -56,7 +56,7 @@ async function atlas(another, errors) {
   return { program, repository, folder: join(repository, PROJECT), git, page };
 }
 
-await test('the four links of the example show what they lead to, as the showcase has it, and nothing is written', async ({
+await test('the four links of the example show what they lead to, as the online version has it, and nothing is written', async ({
   another,
   errors,
 }) => {
@@ -67,12 +67,12 @@ await test('the four links of the example show what they lead to, as the showcas
     const real = await rowsOf(page);
     const realKinds = await kindsOf(page, real);
 
-    const showcase = await newPage(await another(), errors);
-    await showcase.goto(site.url + 'ide/index.html?backend=browser');
-    await showcase.waitForFunction(() => document.documentElement.classList.contains('ready'));
-    await openEveryRow(showcase);
-    const shown = await rowsOf(showcase);
-    const shownKinds = await kindsOf(showcase, shown);
+    const inBrowser = await newPage(await another(), errors);
+    await inBrowser.goto(site.url + 'ide/index.html?backend=browser');
+    await inBrowser.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await openEveryRow(inBrowser);
+    const shown = await rowsOf(inBrowser);
+    const shownKinds = await kindsOf(inBrowser, shown);
 
     const expected = shown.flatMap((item, at) => (INSIDE.includes(shownKinds[at]) ? [] : line(item, shownKinds[at])));
     const found = real.map((item, at) => line(item, realKinds[at]));
@@ -86,14 +86,14 @@ await test('the four links of the example show what they lead to, as the showcas
     const more = found.filter(one => !expected.includes(one));
     assert(
       !missing.length && !more.length,
-      `The project lacks ${JSON.stringify(missing)} and has ${JSON.stringify(more)} beside the showcase.`,
+      `The project lacks ${JSON.stringify(missing)} and has ${JSON.stringify(more)} beside the online version.`,
     );
     equal(found, expected, 'the order of the items');
-    /* the showcase's git views know its links as the program's do, so its log is filtered by repository as well (etalii.adp spec 109) */
+    /* the online version's git views know its links as the program's do, so its log is filtered by repository as well (etalii.adp spec 109) */
     equal(
-      [await showcase.locator('#g-fb').count(), await showcase.locator('#g-fr').count()],
+      [await inBrowser.locator('#g-fb').count(), await inBrowser.locator('#g-fr').count()],
       [1, await page.locator('#g-fr').count()],
-      'the filters of the log of the showcase: of the branch, and of the repository',
+      'the filters of the log of the online version: of the branch, and of the repository',
     );
 
     /* nothing is wrong, nothing in the repository was touched, and what was cloned is in the data folder alone */

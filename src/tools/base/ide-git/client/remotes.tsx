@@ -267,7 +267,7 @@ export const DefineRemote = ({ setup, name }: { setup: RemoteSetup; name: string
   );
 };
 
-/* What the showcase's push asks of a visitor (spec 106, FR-020): a token of the hosting service, with the service's
+/* What the online version's push asks of a visitor (spec 106, FR-020): a token of the hosting service, with the service's
    page that makes one, and whether this browser remembers it. One left empty is the one this browser remembers. */
 export const TokenAsk = ({ service }: { service: HostingServiceInfo | undefined }): VNode => (
   <div class="rs-form rm-token" id="push-credential">

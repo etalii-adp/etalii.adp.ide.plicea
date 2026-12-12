@@ -61,7 +61,7 @@ export async function makeWorkspace(given: {
   /* how a collaboration connects, and its shared view, from the deployment (spec 102, R11) */
   collaborate?: Workspace['collaborate'];
   sharedView?: string;
-  /* the showcase in a browser (spec 105, amendment 1) */
+  /* the online version in a browser (spec 105, amendment 1) */
   inBrowser?: Workspace['inBrowser'];
   /* what is connected besides the files: the example parts, where the service runs on the examples (spec 109) */
   parts?: Workspace['parts'];
@@ -115,7 +115,7 @@ export async function makeWorkspace(given: {
 
 /* serves a page over its connection: the sign-in its hello carries is looked up, and from then on every call is held
    against who is signed in over the connection at that moment */
-/* before, where given, is waited for ahead of every call but Identity's: the showcase brings its clone up then, so that
+/* before, where given, is waited for ahead of every call but Identity's: the online version brings its clone up then, so that
    signing in fetches nothing of the repository (etalii.adp spec 105, amendment 1, research R13) */
 export function attach(workspace: Workspace, socket: Socket, before?: (account: string) => Promise<void>): void {
   serveOn(workspace.server, socket, {

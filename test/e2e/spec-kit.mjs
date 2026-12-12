@@ -2,7 +2,7 @@
 
    The example's Spec Kit item opens on its Overview with the counts of its features and tasks; Features lists every
    feature with its stage; a feature opens on its tabs, its spec reads as Markdown and its Tasks tab lists its tasks by
-   phase; Copy prompt puts the task and where it is on the clipboard; the showcase, which writes no file, lets no box
+   phase; Copy prompt puts the task and where it is on the clipboard; the online version, which writes no file, lets no box
    be ticked and says why (ticking is tested on real files in spec-kit-real.test.ts); the Constitution reads. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -109,12 +109,12 @@ await test('Copy prompt puts the task and its feature on the clipboard', async p
   assert(copied.includes(`\n\n${id} `), copied);
 });
 
-await test('a task is ticked in the showcase as on a computer, and Mark done is offered', async page => {
+await test('a task is ticked in the online version as on a computer, and Mark done is offered', async page => {
   await opened(page);
   await feature(page, 'specs/002-tariff-classes');
   await tab(page, 'Tasks');
   await page.locator('#doc .sk-task').first().waitFor();
-  /* ticking writes one character of tasks.md (spec-kit-real.test.ts); the showcase is the program on the examples
+  /* ticking writes one character of tasks.md (spec-kit-real.test.ts); the online version is the program on the examples
      (etalii.adp spec 109), so its boxes are ticked as a project's on a person's computer are */
   const boxes = page.locator('#doc .sk-task input[type="checkbox"]');
   assert((await boxes.count()) === 7, 'a box a task');

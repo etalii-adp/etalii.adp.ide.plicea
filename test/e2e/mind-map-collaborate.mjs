@@ -1,4 +1,4 @@
-/* Collaborate on a mind map (spec 102, applied to the mind map): a host in the showcase and a guest, each in a browser
+/* Collaborate on a mind map (spec 102, applied to the mind map): a host in the online version and a guest, each in a browser
    context of its own, connected through the tests' signalling relay on the loopback. The guest joins and sees the mind
    map as the host has it; a branch the guest adds and names, a node the host moves and a node the host renames show
    at the other; each sees the other's pointer and marked node; Undo of the guest takes back its own branch and keeps

@@ -1,5 +1,5 @@
 /* git in the browser (etalii.adp spec 105, contracts/browser-git.md; spec 109, contracts/git-questions.md): what
-   answers the questions of git (src/core/git/port.ts) in the showcase's worker, where no git can be started. Each question
+   answers the questions of git (src/core/git/port.ts) in the online version's worker, where no git can be started. Each question
    is answered with isomorphic-git from the clone's file system, as what the port names for it: nothing is printed as
    git prints it to be read again. A question the browser cannot answer is refused in words, and nothing is sent to a
    repository but a visitor's own push. The git of a computer is the reference: where the two answer differently, this

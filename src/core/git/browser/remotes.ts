@@ -12,21 +12,21 @@ export function remotes(r: Repository): Answering {
 
   const hasRemote = async (dir: string, name: string): Promise<boolean> =>
     (await git.listRemotes({ ...at(dir) })).some(one => one.remote === name);
-  /* the clone of the published examples: where it goes stays as the showcase made it (spec 106, FR-019) */
+  /* the clone of the published examples: where it goes stays as the online version made it (spec 106, FR-019) */
   const examplesClone = async (dir: string): Promise<boolean> =>
     (await git.listRemotes({ ...at(dir) })).some(one => one.url === settings.address);
 
-  /* the showcase takes only an https:// address of a listed hosting service for a visitor's remote (FR-016) */
+  /* the online version takes only an https:// address of a listed hosting service for a visitor's remote (FR-016) */
   const { hosting } = gitHost();
-  const SHOWCASE_ONLY = `The showcase pushes over HTTPS to ${hosting.map(one => one.name).join(', ')} only.`;
+  const ONLINE_ONLY = `The online version pushes over HTTPS to ${hosting.map(one => one.name).join(', ')} only.`;
   const serviceOf = (address: string) => {
     const parsed = /^https:\/\/([^/@:]+)(\/[^?#]+)$/i.exec(address);
     const host = parsed?.[1].toLowerCase();
     const service = host && hosting.find(one => new URL(one.address.replace(/\{\w+\}/g, 'x')).host === host);
     return parsed && service ? { host: host as string, path: parsed[2], service } : undefined;
   };
-  const showcaseAddress = (address: string): void => {
-    if (settings.credentials && !serviceOf(address)) refuse(`${SHOWCASE_ONLY} ${address} is not one of them.`, 1);
+  const onlineAddress = (address: string): void => {
+    if (settings.credentials && !serviceOf(address)) refuse(`${ONLINE_ONLY} ${address} is not one of them.`, 1);
   };
   /* A visitor's push of their own repository (spec 106, FR-020): through the relay's second passage, with the token
      given for this push or the one this browser remembers for the repository. The examples' clone sends nothing
@@ -50,7 +50,7 @@ export function remotes(r: Repository): Answering {
       );
     const reached = serviceOf(address);
     if (!reached || !settings.relay || !settings.http || !settings.credentials)
-      return refuse(`${SHOWCASE_ONLY} ${address} is not one of them.`, 1);
+      return refuse(`${ONLINE_ONLY} ${address} is not one of them.`, 1);
     const { service } = reached;
     const credentials = settings.credentials;
     const token = await credentials.forPush(address);
@@ -127,7 +127,7 @@ export function remotes(r: Repository): Answering {
   return {
     remoteAdd: async (dir, [name, to]) => {
       if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
-      showcaseAddress(String(to));
+      onlineAddress(String(to));
       const remote = String(name);
       if (await hasRemote(dir, remote)) return refuse(`error: remote ${remote} already exists.`, 3);
       await git.addRemote({ ...at(dir), remote, url: String(to) });
@@ -171,7 +171,7 @@ export function remotes(r: Repository): Answering {
     },
     remoteSetUrl: async (dir, [name, to]) => {
       if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
-      showcaseAddress(String(to));
+      onlineAddress(String(to));
       const remote = String(name);
       if (!(await hasRemote(dir, remote))) return refuse(`error: No such remote '${remote}'`, 2);
       await git.setConfig({ ...at(dir), path: `remote.${remote}.url`, value: String(to) });

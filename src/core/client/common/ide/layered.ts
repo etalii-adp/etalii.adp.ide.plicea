@@ -81,13 +81,13 @@ export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.agent]:
     'The agent the Agent tool window talks with: a model Plicea reaches through its API with your key, or a coding agent Plicea starts on this computer and talks with through the Agent Client Protocol (ACP). Nothing is set until you set it. A key is kept by the Plicea program, for you or for the host instance, and never in a project, a workspace or this browser; an address, a command and its arguments are never taken from a project’s files. With Anthropic Messages, the tools Anthropic runs on its own servers can be switched on for the model: web search, web fetch and code execution, which Anthropic charges for beside the words.',
   [PAGES.git]:
-    'Who your commits in the showcase are by. They stay in this browser and reach no repository. Left empty, they are by the visitor of the showcase.',
+    'Who your commits in the online version are by. They stay in this browser and reach no repository. Left empty, they are by the visitor of the online version.',
 };
 /* how often the desktop app looks for a newer version, in minutes, 0 for only at its start and when asked (src/desktop/
    updates.cjs); the page is the app's alone */
 export const UPDATE_EVERY = 'updates.every';
-/* the keys of the author of the commits a visitor of the showcase makes (etalii.adp spec 105, FR-012); the worker
-   that answers for the showcase reads them of the person's own level */
+/* the keys of the author of the commits a visitor of the online version makes (etalii.adp spec 105, FR-012); the worker
+   that answers for the online version reads them of the person's own level */
 export const AUTHOR_NAME = 'git.authorName';
 export const AUTHOR_EMAIL = 'git.authorEmail';
 /* the key of the setting that switches the tool of a kind on or off */
@@ -267,7 +267,7 @@ const FIXED: readonly Setting[] = [
     label: 'Author name',
     kind: 'text',
     fallback: '',
-    placeholder: 'Visitor of the showcase',
+    placeholder: 'Visitor of the online version',
   },
   {
     key: AUTHOR_EMAIL,
@@ -423,7 +423,7 @@ export function ownValueAt(level: LevelName, setting: Setting): string | boolean
 }
 /* what holds of the agent's connection: 'api', 'acp' or nothing */
 export const agentConnection = (): string => String(resolved(settingOf(AGENT_CONNECTION)!).value);
-/* why a secret cannot be written at a level, where it cannot: by a storage that keeps none, as in the showcase */
+/* why a secret cannot be written at a level, where it cannot: by a storage that keeps none, as in the online version */
 export const secretsLockedWhy = (): string => project?.layers.secrets.locked ?? 'No project is open.';
 const parsed = (text: string): string | boolean | undefined => {
   try {

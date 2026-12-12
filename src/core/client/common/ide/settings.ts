@@ -121,7 +121,7 @@ function rowsOf(
       if (typeof value === 'string' && value) keys.set(value, [...(keys.get(value) ?? []), setting.label]);
     }
   const shown = settings()
-    /* the author of commits is the showcase's alone: a page of its own named Git, as the administration portal's, does
+    /* the author of commits is the online version's alone: a page of its own named Git, as the administration portal's, does
        not show it */
     .filter(
       setting =>
@@ -192,7 +192,7 @@ const shownHere = (): {
   sections?: () => readonly OwnSettings[];
 } =>
   portal.settings ?? {
-    /* the author of commits is a page of the showcase on a clone alone: elsewhere git's own configuration says it */
+    /* the author of commits is a page of the online version on a clone alone: elsewhere git's own configuration says it */
     pages: [
       PAGES.appearance,
       PAGES.keymap,

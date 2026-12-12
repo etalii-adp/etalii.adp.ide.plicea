@@ -159,7 +159,7 @@ export function serveLayers(workspace: Workspace): void {
   const snapshotOf = async (project: Opened, account: Account) => {
     const at = files(project);
     return {
-      /* the showcase runs in a browser, which keeps no secret (FR-016): it says so, and keeps none */
+      /* the online version runs in a browser, which keeps no secret (FR-016): it says so, and keeps none */
       ...(workspace.inBrowser
         ? { secretsLocked: SECRETS_LOCKED }
         : {

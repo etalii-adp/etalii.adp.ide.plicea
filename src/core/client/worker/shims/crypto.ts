@@ -1,4 +1,4 @@
-/* `node:crypto` in the worker of the showcase (etalii.adp spec 105, research R2): the hashes with @noble/hashes, random
+/* `node:crypto` in the worker of the online version (etalii.adp spec 105, research R2): the hashes with @noble/hashes, random
    bytes from Web Crypto. */
 import { Buffer } from 'buffer';
 import { hmac } from '@noble/hashes/hmac.js';
@@ -12,7 +12,7 @@ const encoder = new TextEncoder();
 const bytesOf = (data: string | Uint8Array): Uint8Array => (typeof data === 'string' ? encoder.encode(data) : data);
 const hashOf = (algorithm: string) => {
   const hash = HASHES[algorithm.toLowerCase() as Algorithm];
-  if (!hash) throw new Error(`The showcase has no hash ${algorithm}.`);
+  if (!hash) throw new Error(`The online version has no hash ${algorithm}.`);
   return hash;
 };
 

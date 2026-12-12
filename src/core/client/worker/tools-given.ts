@@ -1,4 +1,4 @@
-/* The tool sets the worker of the showcase is made with (etalii.adp spec 110, FR-020, src/tools/set.ts): those of the
+/* The tool sets the worker of the online version is made with (etalii.adp spec 110, FR-020, src/tools/set.ts): those of the
    program, the readers of folders included, since the worker runs the program's own service with Node's modules
    replaced by shims. main.ts imports this first. */
 import { provideTools } from '../../../tools/set';

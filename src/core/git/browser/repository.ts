@@ -24,7 +24,7 @@ export interface BrowserGitSettings {
   now?: () => Date;
   /** what isomorphic-git says it is */
   version?: string;
-  /** who commits where a repository names nobody, as git's global configuration says it: the showcase's visitor */
+  /** who commits where a repository names nobody, as git's global configuration says it: the online version's visitor */
   identity?: { name: string; email: string };
   /** the relay's address, whose second passage takes a visitor's push of their own repository (spec 106) */
   relay?: string;
@@ -44,10 +44,11 @@ export const OUTSIDE: ReadonlySet<GitRow> = new Set<GitRow>([
   'checkName',
 ]);
 
-/** What the showcase cannot do in a browser (FR-004). */
-export const NOT_HERE = 'This is not available in the showcase: it keeps its repository in this browser.';
+/** What the online version cannot do in a browser (FR-004). */
+export const NOT_HERE = 'This is not available in the online version: it keeps its repository in this browser.';
 /** What would send something to the repository (FR-019). */
-export const SENDS_NOTHING = 'The showcase keeps its commits in this browser and sends nothing to the repository.';
+export const SENDS_NOTHING =
+  'The online version keeps its commits in this browser and sends nothing to the repository.';
 
 export const NOT_AVAILABLE: readonly GitRow[] = ['rebase', 'rebaseGoing', 'mergePreview'];
 

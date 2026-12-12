@@ -1,5 +1,5 @@
 /* A clone of the Atlas example in a browser on the program (user stories 2 and 3; FR-003, FR-006, FR-012, FR-014 to
-   FR-016, SC-003, SC-006): node test/e2e/clone.mjs [name]. Every item of the showcase is there under its name, kind
+   FR-016, SC-003, SC-006): node test/e2e/clone.mjs [name]. Every item of the online version is there under its name, kind
    and icon, a document opens as text and a level as its canvas, nothing in the clone is touched by looking at it, and
    what is changed in a terminal shows without a reload, also after the program was stopped and started again. And a
    repository is cloned from the project overview, with a branch, a tag and a root folder, as git in a terminal then
@@ -37,7 +37,7 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 const site = await serve(resolve('dist'));
 
-/* What a real workspace does not show of the showcase: an element that is kept inside the file of its model is none
+/* What a real workspace does not show of the online version: an element that is kept inside the file of its model is none
    of the files'. And this clone is of the project's folder alone, without the components its links lead to, so each
    link shows as a link, under its own name and with the branch it follows, with nothing under it (links.mjs has the
    example with its components). */
@@ -68,21 +68,24 @@ async function shows(what, wait) {
   return took;
 }
 
-await test('every item of the showcase is in a clone under its name, kind and icon', async ({ another, errors }) => {
+await test('every item of the online version is in a clone under its name, kind and icon', async ({
+  another,
+  errors,
+}) => {
   const { program, page } = await atlas(another, errors);
   try {
     await openEveryRow(page);
     const real = await rowsOf(page);
     const realKinds = await kindsOf(page, real);
 
-    const showcase = await newPage(await another(), errors);
-    await showcase.goto(site.url + 'ide/index.html?backend=browser');
-    await showcase.waitForFunction(() => document.documentElement.classList.contains('ready'));
-    await openEveryRow(showcase);
-    const shown = await rowsOf(showcase);
-    const shownKinds = await kindsOf(showcase, shown);
+    const inBrowser = await newPage(await another(), errors);
+    await inBrowser.goto(site.url + 'ide/index.html?backend=browser');
+    await inBrowser.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await openEveryRow(inBrowser);
+    const shown = await rowsOf(inBrowser);
+    const shownKinds = await kindsOf(inBrowser, shown);
 
-    /* the showcase as a real workspace has it: without what is kept inside a file, and with a link as itself */
+    /* the online version as a real workspace has it: without what is kept inside a file, and with a link as itself */
     const expected = [];
     let underLink = Infinity;
     shown.forEach((item, at) => {
@@ -94,17 +97,17 @@ await test('every item of the showcase is in a clone under its name, kind and ic
     const found = real.map((item, at) =>
       item.link ? `${item.depth} ${item.name} | ${realKinds[at]} | ${item.link}` : line(item, realKinds[at]),
     );
-    assert(expected.length > 100, `The showcase shows ${expected.length} items, which is not all of it.`);
-    /* the showcase is the program on the examples (etalii.adp spec 109): it shows no item kept inside a file either */
+    assert(expected.length > 100, `The online version shows ${expected.length} items, which is not all of it.`);
+    /* the online version is the program on the examples (etalii.adp spec 109): it shows no item kept inside a file either */
     assert(
       shown.some(item => item.link),
-      'The showcase lost its links, and this test with them.',
+      'The online version lost its links, and this test with them.',
     );
     const missing = expected.filter(one => !found.includes(one));
     const more = found.filter(one => !expected.includes(one));
     assert(
       !missing.length && !more.length,
-      `The clone lacks ${JSON.stringify(missing)} and has ${JSON.stringify(more)} beside the showcase.`,
+      `The clone lacks ${JSON.stringify(missing)} and has ${JSON.stringify(more)} beside the online version.`,
     );
     equal(found, expected, 'the order of the items');
   } finally {

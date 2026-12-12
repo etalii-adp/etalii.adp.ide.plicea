@@ -1,4 +1,4 @@
-/* `node:path` in the worker of the showcase (etalii.adp spec 105, research R2): POSIX, because the browser's file system
+/* `node:path` in the worker of the online version (etalii.adp spec 105, research R2): POSIX, because the browser's file system
    is. The working folder is the root. */
 
 export const sep = '/';

@@ -1,5 +1,5 @@
 /* Put in front of a test file by `node test/unit/run.mjs --browser-git` (etalii.adp spec 105, T015): every question of
-   git the program asks in that file is answered by the browser's git on the disk, as the showcase's worker answers it in
+   git the program asks in that file is answered by the browser's git on the disk, as the online version's worker answers it in
    a browser, so that the program's own tests of git say what of it works there. */
 import * as fs from 'node:fs';
 import { browserGit } from '../../src/core/git/browser';

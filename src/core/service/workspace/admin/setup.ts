@@ -68,7 +68,7 @@ export class SetUp {
   ) {}
 
   /* what the system's data folder says of the set-up; `passwordCost` as Accounts has it, smaller where nobody types
-     the password (the showcase) */
+     the password (the online version) */
   static async open(folders: Folders, clock: Clock, newId: () => string, passwordCost?: number): Promise<SetUp> {
     const made = new SetUp(
       join(folders.data, 'admin.yaml'),

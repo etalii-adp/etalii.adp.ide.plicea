@@ -194,7 +194,7 @@ message HostingService {
   // The remote's address, and the service's page for a new repository.
   string address = 4;
   string new_page = 5;
-  // The service's page that makes a token, and the user name a token goes with, where the showcase pushes.
+  // The service's page that makes a token, and the user name a token goes with, where the online version pushes.
   string token_page = 6;
   string username = 7;
 }

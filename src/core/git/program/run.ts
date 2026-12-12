@@ -388,7 +388,7 @@ const starts: Record<string, number> = {};
 /* how many times git itself was started for each row since the program began: a start is what a read of git costs,
    on Windows above all, and a test counts them */
 export const gitStarts = (): Readonly<Record<string, number>> => starts;
-/* The showcase's tokens (etalii.adp spec 106, FR-020): where the browser's git pushes for a visitor, the token given with a push
+/* The online version's tokens (etalii.adp spec 106, FR-020): where the browser's git pushes for a visitor, the token given with a push
    is lent to it for that push, and it forgets the ones it keeps on "Forget Credentials". git itself is never handed
    one: the program's credentials are the person's own, with git's credential helper. */
 export interface PushCredentials {
@@ -428,7 +428,7 @@ export function tracked<N extends GitRow, T>(
   } catch (error) {
     return Promise.reject(error);
   }
-  /* a question another than git answers counts as a start as well: in the showcase's worker, every one is answered so */
+  /* a question another than git answers counts as a start as well: in the online version's worker, every one is answered so */
   starts[name] = (starts[name] ?? 0) + 1;
   const began = Date.now();
   if (!row.reads) writes.begun++;

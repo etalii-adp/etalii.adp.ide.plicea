@@ -3,7 +3,7 @@
    what no package manager knows of (open-source.vendored.json): the list follows from what the build bundled, from
    what the desktop app installs, and from what Plicea is built and tested with, so it is current with every build.
 
-   - In Plicea: each package a page, the showcase's worker or the program has code of, as esbuild's metafiles say.
+   - In Plicea: each package a page, the online version's worker or the program has code of, as esbuild's metafiles say.
    - In the desktop app: Electron and what the app installs beside it, as src/desktop/package-lock.json says. Those are
      not in node_modules/ when the pages are built, so their own files are taken from their packages on the npm
      registry (npm pack), once per version, into node_modules/.cache/plicea-open-source/.
@@ -238,7 +238,7 @@ export async function writeOpenSource(out, lists, version, vendored) {
 <h1>Open-source software</h1>
 <p class="lead">Plicea ${escaped(version)} is built on the open-source software below. Each package links to its website, and each license to its own text. The build writes these lists from what Plicea is made of, so they always match this version.</p>
 <nav class="parts"><a href="#in-plicea">In Plicea</a><a href="#in-the-app">In the desktop app</a><a href="#vendored">Marks and fonts</a><a href="#tools">Used to build and test</a></nav>
-${table('in-plicea', 'In Plicea', 'Code of these packages is part of the pages, of the showcase and of the program that serves a workspace.', lists.inPlicea)}
+${table('in-plicea', 'In Plicea', 'Code of these packages is part of the pages, of the online version and of the program that serves a workspace.', lists.inPlicea)}
 ${table('in-the-app', 'In the desktop app', 'The desktop app is Plicea’s program in a window of Electron, which brings Chromium and Node.js; the notices of Chromium’s own parts come with the app, in its file LICENSES.chromium.html.', lists.inApp)}
 ${table('vendored', 'Marks and fonts', 'What Plicea draws or loads that is not a package: marks of other services, and the fonts its pages keep and serve themselves.', vendored)}
 ${table('tools', 'Used to build and test', 'These packages build and test Plicea and are not part of what it delivers; the packages they use in turn are not listed.', lists.tools)}

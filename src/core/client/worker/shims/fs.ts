@@ -1,4 +1,4 @@
-/* `node:fs` in the worker of the showcase (etalii.adp spec 105, research R2): `watch` hears what the program and git
+/* `node:fs` in the worker of the online version (etalii.adp spec 105, research R2): `watch` hears what the program and git
    wrote through the browser's file system (shims/current.ts); `promises` is shims/fs-promises.ts. Nothing reads a file
    at once there, so the calls that would wait for one refuse. */
 import * as promises from './fs-promises';
@@ -19,7 +19,7 @@ export function watch(
 }
 
 const notAtOnce = (name: string) => (): never => {
-  throw new Error(`The showcase reads no file at once (${name}).`);
+  throw new Error(`The online version reads no file at once (${name}).`);
 };
 export const existsSync = notAtOnce('existsSync');
 export const readdirSync = notAtOnce('readdirSync');

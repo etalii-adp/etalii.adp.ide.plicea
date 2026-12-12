@@ -35,7 +35,7 @@ export interface WorkspaceData {
   environment: string;
   /* what the New Project wizard says of the project that opens, where it offers it as an example */
   example: { id: string; about: string; icon: string; parts: string[] };
-  /* the examples the showcase is built from */
+  /* the examples the online version is built from */
   examples: {
     /* their folder in the repository they are in, which a link into that repository names its root from */
     inRepository: string;

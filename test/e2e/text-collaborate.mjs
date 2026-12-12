@@ -1,4 +1,4 @@
-/* Collaborate on a Markdown document and an HTML document (etalii.adp spec 107, phase 3): a host in the showcase and a
+/* Collaborate on a Markdown document and an HTML document (etalii.adp spec 107, phase 3): a host in the online version and a
    guest, each in a browser context of its own, connected through the tests' signalling relay on the loopback. The
    host starts from the Collaborate button of the bar; the guest joins and sees the document as the host has it; a word
    the guest types shows at the host and one the host types at the guest, and two people typing in different blocks at

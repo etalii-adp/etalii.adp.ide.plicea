@@ -3,7 +3,7 @@
    asked (FR-002). A model through its API answers through model.ts, a coding agent through ACP through acp.ts. Where no
    connection is set, the example agent answers where the workspace has one, and otherwise the question is refused as
    "not connected", in words that say where an agent is set (FR-003). A setting a connection needs and lacks is named
-   before the question is kept. The showcase in a browser reaches no model and starts no program (FR-006). Beyond
+   before the question is kept. The online version in a browser reaches no model and starts no program (FR-006). Beyond
    FR-017, as an experiment, both are offered the functions of Plicea (tools.ts): those the tools declare, such as the
    causal loop diagram's. */
 import { Refused } from '../../../storage/backend';
@@ -48,7 +48,7 @@ const NEEDED: Record<string, string> = {
 export const systemOf = (prompt: string, project: string, person: string, tools: string): string =>
   `${(prompt || AGENT_PROMPT_PLICEA).replace(/\{person\}/g, person || 'a person').replace(/\{project\}/g, project)}\n\n${tools}`;
 
-/** The agent a person set, before the agent the workspace was given (the showcase's example agent), where there is one. */
+/** The agent a person set, before the agent the workspace was given (the online version's example agent), where there is one. */
 export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer {
   /* the programs of the coding agents, started only where the program can start one */
   let acp: AcpSessions | undefined;
@@ -59,14 +59,14 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
 
   return {
     seed: given?.seed ? project => given.seed!(project) : undefined,
-    /* only the showcase's example agent answers a question again: an agent a person set may change things */
+    /* only the online version's example agent answers a question again: an agent a person set may change things */
     resumes: !!workspace.inBrowser && given?.resumes === true,
     forget: conversationId => {
       acp?.forget(conversationId);
       given?.forget?.(conversationId);
     },
     prepare: async (project: Opened, call: Call): Promise<Answering> => {
-      /* the showcase keeps its example agent: a browser reaches no model of a person's and starts no program */
+      /* the online version keeps its example agent: a browser reaches no model of a person's and starts no program */
       if (workspace.inBrowser) return given ? given.prepare(project, call) : notConnected();
       const account = accountOf(workspace, call);
       const held = await agentSettingsOf(workspace, account, project);

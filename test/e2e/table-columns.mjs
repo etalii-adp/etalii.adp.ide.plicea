@@ -1,7 +1,7 @@
 /* The columns and properties of a knowledge table as a person works with them on the table itself (spec 098, user
    story 3), made on the table "Risks" of the Smart Charging Strategy example, which is open in the page in its view
    "All risks": the menu of a column, a column dragged and made narrower, a new property, a change of type, and the
-   panel of the options. The showcase and a clone make the same gestures, so they are written once. Where the table
+   panel of the options. The online version and a clone make the same gestures, so they are written once. Where the table
    is a file, read gives what the file holds, and each gesture is compared with what the definition of the designer
    says it leaves (definitions/designers/knowledge.md, "Changing a property's type" and "Gestures and operations"). */
 import { walker } from './table-walk.mjs';

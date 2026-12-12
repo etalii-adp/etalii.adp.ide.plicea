@@ -12,7 +12,7 @@ import { connect, servedInPage } from '../../storage/connect';
 import { cloneFolderName, folderIn } from '../../storage/rules';
 import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
 
-/* the id of the showcase's workspace of the published examples (etalii.adp spec 105, amendment 2) */
+/* the id of the online version's workspace of the published examples (etalii.adp spec 105, amendment 2) */
 const EXAMPLES = 'examples';
 
 async function start(): Promise<void> {
@@ -73,10 +73,10 @@ async function start(): Promise<void> {
     dialog(title, h(WorkspaceName, { name }), ok, form => {
       done($<HTMLInputElement>('#ws-name', form).value).then(renderProjects, said);
     });
-  /* the showcase's Examples are the published examples: never renamed or deleted (etalii.adp spec 105, FR-041) */
+  /* the online version's Examples are the published examples: never renamed or deleted (etalii.adp spec 105, FR-041) */
   const fixed = (workspace: WorkspaceInfo): string | false =>
     workspace.id === EXAMPLES && `${workspace.name} holds the published examples. Start Over takes them afresh.`;
-  /* In the showcase a deleted workspace is gone for good: what is lost is named, and the name is typed before Delete
+  /* In the online version a deleted workspace is gone for good: what is lost is named, and the name is typed before Delete
      can be pressed (FR-044); elsewhere the dialog asks as it did. */
   const deleting = async (workspace: WorkspaceInfo): Promise<void> => {
     if (!servedInPage())

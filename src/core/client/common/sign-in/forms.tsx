@@ -28,7 +28,7 @@ export const CodeField = ({ id }: { id: string }): VNode => (
 );
 
 /* under the sign-in form: the ways to an account, and to a password that is known again */
-/* resets is false in the showcase, whose accounts are kept in the browser and whose passwords are not reset (etalii.adp
+/* resets is false in the online version, whose accounts are kept in the browser and whose passwords are not reset (etalii.adp
    spec 105, FR-037) */
 export const AccountLinks = ({ resets = true }: { resets?: boolean }): VNode => (
   <div class="lg-more">
@@ -43,11 +43,11 @@ export const AccountLinks = ({ resets = true }: { resets?: boolean }): VNode => 
   </div>
 );
 
-/* what the showcase's sign-in page says of its accounts (FR-037) */
+/* what the online version's sign-in page says of its accounts (FR-037) */
 export const IN_BROWSER =
-  'Accounts of the showcase are kept in this browser only: nothing of them leaves it, and a forgotten password cannot be reset.';
+  'Accounts of the online version are kept in this browser only: nothing of them leaves it, and a forgotten password cannot be reset.';
 
-/* first is true while the computer has no account: there is no sign-in to go back to then. inBrowser is the showcase's:
+/* first is true while the computer has no account: there is no sign-in to go back to then. inBrowser is the online version's:
    no start code, the password twice, and where the account is kept (FR-032, FR-037) */
 export const CreateAccount = ({ first, inBrowser = false }: { first: boolean; inBrowser?: boolean }): VNode => (
   <form class="lg-step" id="createForm" novalidate hidden>

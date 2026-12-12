@@ -42,12 +42,12 @@ service Git {
   rpc Outgoing(RootRef) returns (OutgoingCommits);
   rpc Push(PushRequest) returns (Done);
 
-  // The remotes of a root. A read-only root and the showcase's examples are refused.
+  // The remotes of a root. A read-only root and the online version's examples are refused.
   rpc AddRemote(RemoteRequest) returns (Done);
   rpc RenameRemote(RenameRemoteRequest) returns (Done);
   rpc SetRemoteAddress(RemoteRequest) returns (Done);
   rpc RemoveRemote(RemoteRef) returns (Done);
-  // The showcase only: forgets every token this browser remembered for a push.
+  // The online version only: forgets every token this browser remembered for a push.
   rpc ForgetCredentials(ForgetCredentialsRequest) returns (Done);
 
   rpc CreateBranch(CreateBranchRequest) returns (Done);
@@ -261,7 +261,7 @@ message GitSnapshot {
   // The messages the person committed with, the last one first.
   repeated string recent_messages = 16;
   // Why no git can be run on the computer of the program, or why its git will not do: it is not installed, not where
-  // the program finds it, or too old. Empty where git can be run, and always in the showcase.
+  // the program finds it, or too old. Empty where git can be run, and always in the online version.
   string git_missing = 17;
 }
 
@@ -507,7 +507,7 @@ message PushRequest {
   bool force_with_lease = 3;
   // A remote to add first, which the branch then follows: the push of a root that had none.
   GitRemote define = 4;
-  // The showcase only: a token for this push, never kept by the call itself, and whether this browser remembers it.
+  // The online version only: a token for this push, never kept by the call itself, and whether this browser remembers it.
   string credential = 5;
   bool remember = 6;
 }

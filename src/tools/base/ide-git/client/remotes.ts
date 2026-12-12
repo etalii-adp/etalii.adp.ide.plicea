@@ -60,7 +60,7 @@ export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Prom
       services: offered,
       projectName: () => project.info.name,
       adding: !root && !project.git.remotes.length,
-      /* the showcase's copy of the examples keeps where it comes from (FR-019) */
+      /* the online version's copy of the examples keeps where it comes from (FR-019) */
       readOnly: visitsClone() && project.git.remotes.some(remote => remote.address === PLICEA_REPOSITORY),
       add: (name: string, address: string) => change(project.git.addRemote(name, address)),
       rename: (from: string, to: string) => change(project.git.renameRemote(from, to)),

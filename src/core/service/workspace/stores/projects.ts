@@ -230,7 +230,7 @@ export function serveProjects(workspace: Workspace): void {
       await place.data.addRepository(place.user, held, basename(folder), { folder: basename(folder) });
   };
   /* The workspace a listed project is shown in: the one of the data folder that holds its repository; in the
-     showcase, Examples for the clone's, and the person's Default for one outside the data folder, as the projects
+     online version, Examples for the clone's, and the person's Default for one outside the data folder, as the projects
      made before workspaces were (etalii.adp spec 105, amendment 2, research R16) */
   const workspaceIdOf = (listed: Pick<Listed, 'repository'>, place?: Place): string => {
     const { examples } = workspace;
@@ -252,7 +252,7 @@ export function serveProjects(workspace: Workspace): void {
     root: listed.root,
   });
   /* enters a project in an account's list, as the first of it and the one that was opened last */
-  const list = async (account: Account, at: Placed): Promise<Listed> => {
+  const list = async (account: Account, at: Placed, opens = true): Promise<Listed> => {
     const kept = await listOf(account);
     const listed: Listed = kept.projects.find(project => project.id === at.id) ?? {
       id: at.id,
@@ -263,11 +263,11 @@ export function serveProjects(workspace: Workspace): void {
     };
     listed.name = at.name;
     kept.projects = [listed, ...kept.projects.filter(project => project.id !== at.id)];
-    kept.lastOpenedId = at.id;
+    if (opens || !kept.projects.some(project => project.id === kept.lastOpenedId)) kept.lastOpenedId = at.id;
     await keep(account, kept);
     return listed;
   };
-  /* The other projects of the showcase's Examples are in every account's list too, once, after the ones there,
+  /* The other projects of the online version's Examples are in every account's list too, once, after the ones there,
      without becoming the one that was opened last (spec 105, FR-041) */
   const examplesFor = new Map<string, Promise<unknown>>();
   const withExamples = (account: Account): Promise<unknown> => {
@@ -297,13 +297,15 @@ export function serveProjects(workspace: Workspace): void {
     return once;
   };
   /* The project the program was started on is in the list of whoever signs in, first: entered once for an account in
-     a run of the program, so that a list somebody arranged since, or took the project off, stays as it is. */
+     a run of the program, so that a list somebody arranged since, or took the project off, stays as it is. It is the
+     project opened last only for an account that has none yet: the online version of Plicea starts a worker on Atlas
+     at every visit, and a person signing in again finds the project they had open last. */
   const startedFor = new Map<string, Promise<unknown>>();
   const withStarted = (account: Account): Promise<unknown> => {
     const { started } = workspace;
     if (!started) return Promise.resolve();
     let once = startedFor.get(account.id);
-    if (!once) startedFor.set(account.id, (once = list(account, started)));
+    if (!once) startedFor.set(account.id, (once = list(account, started, false)));
     return once;
   };
   const snapshot = async (account: Account) => {
@@ -581,7 +583,7 @@ export function serveProjects(workspace: Workspace): void {
     const place = await placeOf(account);
     if (!place) throw NO_WORKSPACES();
     const held = chosen(place, request.workspaceId || '-');
-    /* in the showcase a delete is lost for good: the name is typed to confirm it, and checked here (FR-044) */
+    /* in the online version a delete is lost for good: the name is typed to confirm it, and checked here (FR-044) */
     if (workspace.inBrowser && request.confirmName !== held.name)
       throw new Refused('confirm', `Type ${held.name} to delete it.`);
     if (place.workspaces.length === 1) throw new Refused('last', `${held.name} is your only workspace, and stays.`);
@@ -605,7 +607,7 @@ export function serveProjects(workspace: Workspace): void {
   });
 }
 
-/* the workspace "Examples" of the showcase, by its id and its name (spec 105, amendment 2) */
+/* the workspace "Examples" of the online version, by its id and its name (spec 105, amendment 2) */
 export const EXAMPLES = 'examples';
 export const EXAMPLES_NAME = 'Examples';
 
