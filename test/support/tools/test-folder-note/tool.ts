@@ -1,6 +1,6 @@
 /* What the test folder note says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
 import type { ToolShared } from '../../../../src/tools/kind';
-import { kind, at } from './disk/kind';
+import { kind, at } from './kind';
 import { starter } from './disk/starter';
 import { folder } from './disk/disk';
 

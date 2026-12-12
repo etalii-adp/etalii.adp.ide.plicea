@@ -76,7 +76,7 @@ const setOf = new Map(
    not tried */
 /* what a tool says of itself: its kind.ts, or its tool.ts where it has no kind (etalii.adp spec 113, FR-007) */
 const said = folder => {
-  const kind = join(setOf.get(folder), folder, 'disk/kind.ts');
+  const kind = join(setOf.get(folder), folder, 'kind.ts');
   return readFileSync(existsSync(kind) ? kind : join(setOf.get(folder), folder, 'tool.ts'), 'utf8');
 };
 const isSystem = folder => /^\s*system: true,/m.test(said(folder));

@@ -154,8 +154,8 @@ export interface WizardPart {
 
 /* What a tool's folder declares of itself to both sides, in its tool.ts (etalii.adp spec 110, FR-022): typed, so that
    a mistake in its shape is a type error, and gathered by tools.mjs from the file alone. Its form on disk is imported
-   with its declarations; what the pages alone read of it is in client/tool.ts (src/tools/client/statement.ts), what
-   the service alone reads in service/tool.ts (src/tools/service/statement.ts). The shape of its document is the
+   with its declarations; what the pages alone read of it is in client/client.ts (src/tools/client/statement.ts), what
+   the service alone reads in service/service.ts (src/tools/service/statement.ts). The shape of its document is the
    types of its document.ts, and what keeps it from reading a document is its client/reads.ts, which both
    sides read and which neither statement imports, so that neither side takes in what the other alone reads. */
 export interface ToolShared {

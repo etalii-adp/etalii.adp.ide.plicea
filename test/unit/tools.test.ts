@@ -72,7 +72,7 @@ const TOOLS = KINDS.map(toolOf);
 
 const common = json(COMMON);
 const settings = new Map(
-  KINDS.map(kind => [toolOf(kind), JSON.parse(readFileSync(`${declared(folderOf(kind))}/${SETTINGS}`, 'utf8'))]),
+  KINDS.map(kind => [toolOf(kind), JSON.parse(readFileSync(`${at(folderOf(kind))}/${SETTINGS}`, 'utf8'))]),
 );
 
 /* the schemas, each known by its $id as the others refer to it */
@@ -109,7 +109,7 @@ const said = (check: ValidateFunction): string =>
    tools-markdown); and where its document holds scenarios of itself, what they overwrite (scenarios) */
 const OWN = [
   /* what the tool says of itself to the pages (src/tools/client/statement.ts) */
-  'tool.ts',
+  'client.ts',
   'view.ts',
   'view.tsx',
   'view.css',
@@ -172,8 +172,8 @@ const foldersOfAll = (): string[] =>
       .filter(entry => entry.isDirectory() && !SIDES.includes(entry.name) && !entry.name.startsWith('_'))
       .map(entry => entry.name),
   );
-/* a tool without a kind of its own, which adds ways to show the kinds of others (ToolClient.adds): it has no disk/ */
-const adding = (folder: string): boolean => !existsSync(`${at(folder)}/disk/kind.ts`);
+/* a tool without a kind of its own, which adds ways to show the kinds of others (ToolClient.adds): it has no kind.ts */
+const adding = (folder: string): boolean => !existsSync(`${at(folder)}/kind.ts`);
 /* the folders of the tools that are kinds of the catalogue */
 const foldersOfTools = (): string[] => foldersOfAll().filter(folder => !adding(folder));
 const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(folder)).includes('client'));
@@ -183,20 +183,20 @@ const having = (file: string): string[] =>
   KINDS.map(folderOf)
     .filter(folder =>
       file === 'starter.ts'
-        ? readdirSync(declared(folder)).includes(file)
+        ? existsSync(`${declared(folder)}/${file}`)
         : file === 'document.ts'
           ? readdirSync(at(folder)).includes(file)
           : shown().includes(folder) && readdirSync(client(folder)).includes(file),
     )
     .sort();
-/* what the folder of a tool can hold, by its capabilities: in disk/ what it declares and its form on disk, and in
+/* what the folder of a tool can hold, by its capabilities: in disk/ its form on disk and what a new item starts with, and in
    service/ how a collaboration shares it, what the example data asks of it, how it holds items of its own and what it
    offers the agent */
 const CAPABILITIES: Record<string, string[]> = {
-  disk: ['kind.ts', SETTINGS, 'starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts'],
+  disk: ['starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts'],
   collaborate: ['collaborate.ts', 'nodes.ts', 'objects.ts'],
   /* what the tool says of itself to the service (src/tools/service/statement.ts) */
-  'tool.ts': [],
+  'service.ts': [],
   /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
   'public.ts': [],
   inside: ['inside.ts'],
@@ -209,11 +209,11 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(folders.sort(), KINDS.map(folderOf).sort());
   for (const kind of KINDS) {
     const folder = folderOf(kind);
-    /* the folder of a tool holds its form on disk and the shape of its document, what each side reads of it, and
-       the tests of the tool alone, which go with it when it is taken away */
+    /* the folder of a tool holds its kind and the schema of its settings, its form on disk and the shape of its
+       document, what each side reads of it, and the tests of the tool alone, which go with it when it is taken away */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
-        one => !['disk', 'tool.ts', 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
+        one => !['disk', 'tool.ts', 'kind.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
       ),
       [],
       `${folder} holds what is of neither side and of both`,
@@ -221,13 +221,14 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     const service = readdirSync(at(folder)).includes('service')
       ? readdirSync(`${at(folder)}/service`).map(one => `service/${one}`)
       : [];
-    for (const capability of ['disk', ...service]) {
+    const disk = readdirSync(at(folder)).includes('disk') ? ['disk'] : [];
+    for (const capability of [...disk, ...service]) {
       const name = capability.replace(/^service\//, '');
       assert.ok(
         name in CAPABILITIES && (name === 'disk') === (capability === 'disk'),
         `${folder} has a folder ${capability}, which is no capability`,
       );
-      if (name === 'tool.ts' || name === 'public.ts') continue;
+      if (name === 'service.ts' || name === 'public.ts') continue;
       const files = readdirSync(`${at(folder)}/${capability}`);
       assert.deepEqual(
         files.filter(file => !CAPABILITIES[name].includes(file)),
@@ -235,8 +236,8 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
         `${folder}/${capability} holds a file no tool has there`,
       );
     }
-    const files = readdirSync(declared(folder));
-    for (const needed of ['kind.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder}/disk has no ${needed}`);
+    const files = readdirSync(at(folder));
+    for (const needed of ['kind.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder} has no ${needed}`);
     assert.ok(existsSync(`${at(folder)}/tool.ts`), `${folder} has no tool.ts`);
   }
   /* beside the folders: the schemas every folder shares, and what gathers the folders, of both sides and of each */
@@ -307,7 +308,7 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
       [],
       `${folder} holds a file no folder of a tool has`,
     );
-    const { tool } = (await import(`../../${at(folder)}/client/tool.ts`)) as { tool: ToolClient };
+    const { tool } = (await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient };
     const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
     assert.ok(tool.adds?.length, `${folder} has no kind and adds no way to show one`);
     for (const added of tool.adds ?? []) {
