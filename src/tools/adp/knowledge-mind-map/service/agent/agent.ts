@@ -19,6 +19,8 @@ import {
   remove,
   whyNotUnder,
 } from '../../client/operations';
+import { withMeta } from '../../../../service/agent-kit';
+import { meta } from './meta';
 
 type Doc = MindMapDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -120,6 +122,7 @@ const NODE = {
 } as const;
 const POSITION = {
   type: 'integer',
+  minimum: 0,
   description:
     'Its place among the branches of the node it is under, 0 for the first; after the last where none is given.',
 } as const;
@@ -311,5 +314,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };

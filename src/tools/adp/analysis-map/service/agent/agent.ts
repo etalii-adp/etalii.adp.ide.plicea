@@ -5,10 +5,11 @@
    functions change them. A filter is checked as the map reads it, once the language of filters is loaded. Nothing
    here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
-import { agentFunction as fn, copyOf, namedIn, numberArg, textArg } from '../../../../service/agent-kit';
+import { agentFunction as fn, copyOf, namedIn, numberArg, textArg, withMeta } from '../../../../service/agent-kit';
 import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../../document';
 import { BASES } from '../../../_lib/geo/bases';
 import { loaded, parse, ready } from '../../client/filter';
+import { meta } from './meta';
 
 type Doc = MapDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -128,7 +129,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'move_layer',
     'Puts a layer at a place in the order: 1 is drawn over all others.',
-    { layer: LAYER, place: { type: 'integer', description: 'Its place from the top, from 1.' } },
+    { layer: LAYER, place: { type: 'integer', minimum: 1, description: 'Its place from the top, from 1.' } },
     ['layer', 'place'],
     (before, args) => {
       const doc = copyOf(before);
@@ -147,9 +148,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     'set_view',
     'Says where the map opens, whether it shows as a map or a table, and over which base layer. Only what is given changes; open_on_all forgets where it opens, so that it opens on everything.',
     {
-      longitude: { type: 'number', description: 'The middle, east of Greenwich.' },
-      latitude: { type: 'number', description: 'The middle, north of the equator.' },
-      zoom: { type: 'number', description: 'How close: 3 (far) to 18 (close).' },
+      longitude: { type: 'number', minimum: -180, maximum: 180, description: 'The middle, east of Greenwich.' },
+      latitude: { type: 'number', minimum: -90, maximum: 90, description: 'The middle, north of the equator.' },
+      zoom: { type: 'number', minimum: 3, maximum: 18, description: 'How close: 3 (far) to 18 (close).' },
       open_on_all: { type: 'boolean', description: 'true opens it on everything it shows.' },
       shows: { type: 'string', description: 'How it shows what its layers keep.', enum: ['map', 'table'] },
       base: { type: 'string', description: 'The base layer it is drawn over.', enum: BASES.map(one => one.id) },
@@ -197,5 +198,5 @@ export const agent: AgentForm<Doc> = {
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',
   describe,
-  functions,
+  functions: withMeta(functions, meta),
 };
