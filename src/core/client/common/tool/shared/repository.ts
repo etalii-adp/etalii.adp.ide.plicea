@@ -75,9 +75,9 @@ export class RemoteSetup {
     if (missing) return `Fill in the ${missing[1]} of the address.`;
     const refusal = addressRefusal(address);
     if (refusal) return refusal;
-    /* the showcase pushes over HTTPS to the listed hosting services only (spec 106, FR-016) */
+    /* the online version pushes over HTTPS to the listed hosting services only (spec 106, FR-016) */
     if (this.visitsClone() && !this.services.some(one => hostOf(one.address) === hostOf(address)))
-      return `The showcase pushes over HTTPS to ${this.services.map(one => one.name).join(', ')} only.`;
+      return `The online version pushes over HTTPS to ${this.services.map(one => one.name).join(', ')} only.`;
     return '';
   }
 }

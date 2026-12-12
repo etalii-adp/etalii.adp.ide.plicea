@@ -1,5 +1,5 @@
 /* The Web Locks API as far as lightning-fs asks it (navigator.locks.request with ifAvailable, signal and steal), for the
-   tests that run the showcase's file system in Node, which has no such API: a lock is held until its callback's
+   tests that run the online version's file system in Node, which has no such API: a lock is held until its callback's
    promise settles, and the next asker of its name waits for that. */
 type Grant = (lock: { name: string } | null) => unknown;
 interface Asked {

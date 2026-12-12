@@ -1,4 +1,4 @@
-/* The showcase's program, in its worker (etalii.adp spec 105, T019, research R2, R7): the clone is brought to the
+/* The online version's program, in its worker (etalii.adp spec 105, T019, research R2, R7): the clone is brought to the
    page's published version (published.ts), the program's own service is made on the browser's file system with the
    browser's git in place of git, and every connection a page asks for is served by that service, as the program
    serves a window over a WebSocket. People make accounts and sign in on the sign-in page, as on a computer, and the
@@ -67,7 +67,7 @@ export type Portal = 'user' | 'admin';
     commit, the example archive, or no project. */
 export type Start = 'published' | 'examples' | 'nothing';
 
-export interface ShowcaseSettings extends Omit<Published, 'record'> {
+export interface OnlineSettings extends Omit<Published, 'record'> {
   /** what it starts on; the published clone where nothing is said */
   start?: Start;
   /** the bytes of the example archive, asked for where it starts on the examples and has none yet */
@@ -112,7 +112,7 @@ export function reasonOf(error: unknown): string {
   return `The repository cannot be reached: this browser may be offline. (${what})`;
 }
 
-export interface Showcase {
+export interface Online {
   /** serves a page: its control port */
   serve(control: MessagePort): void;
   /** where it stands now */
@@ -129,7 +129,7 @@ export interface Showcase {
 /** What a worker tells its pages where a worker of another published version waits for the browser's database. */
 export const NEWER = { newer: true } as const;
 
-export function showcase(settings: ShowcaseSettings): Showcase {
+export function online(settings: OnlineSettings): Online {
   const published: Published = { ...settings, record: `${settings.settings}/showcase.json` };
   const controls = new Set<MessagePort>();
   let now: CloneState = { state: 'preparing' };
@@ -144,12 +144,12 @@ export function showcase(settings: ShowcaseSettings): Showcase {
 
   const made = async () => {
     const folders = { data: `${settings.settings}/data`, settings: `${settings.settings}/config` };
-    /* the showcase's own data folder in the browser: a user per account with its workspaces, Default first
+    /* the online version's own data folder in the browser: a user per account with its workspaces, Default first
        (amendment 2, research R15); the examples are the clone, listed as the workspace Examples (R16) */
     let data: DataFolder | undefined;
     const workspace: Workspace = await makeWorkspace({
       folders,
-      name: 'showcase',
+      name: 'online',
       says: settings.says,
       data: () => data,
       /* a password is kept as the program keeps one, at a cost the browser's scrypt computes in about a second */
@@ -237,7 +237,8 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     const workspace = await prepare();
     /* the page says it as a storage that cannot be reached, with Try Again (FR-025, FR-027); the connection stays,
        since signing in needs no clone */
-    if (!workspace) throw new Refused(CLONE_FAILED, now.state === 'failed' ? now.reason : 'The showcase is not ready.');
+    if (!workspace)
+      throw new Refused(CLONE_FAILED, now.state === 'failed' ? now.reason : 'The online version is not ready.');
     /* once for an account: the calls a page sends together wait for the one making of it */
     if (account) {
       let made = windowed.get(account);
@@ -251,7 +252,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
   const connect = async (port: MessagePort, portal: Portal = 'user') => {
     if (portal === 'admin') {
       if (!(await prepare()))
-        return sayClosed(port, now.state === 'failed' ? now.reason : 'The showcase is not ready.');
+        return sayClosed(port, now.state === 'failed' ? now.reason : 'The online version is not ready.');
       admin ??= administration(settings, settings.userPortal ?? '');
       const made = await admin.catch((error: unknown) => {
         admin = undefined;
@@ -276,9 +277,9 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     await prepare();
   };
   const fresh = async () => {
-    (await program?.catch(ignored('client/worker/showcase')))?.opened.close();
+    (await program?.catch(ignored('client/worker/online')))?.opened.close();
     windowed.clear();
-    (await admin?.catch(ignored('client/worker/showcase')))?.portal.close();
+    (await admin?.catch(ignored('client/worker/online')))?.portal.close();
     program = undefined;
     preparing = undefined;
     admin = undefined;
@@ -378,19 +379,19 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     },
     ready: prepare,
     async close() {
-      (await program?.catch(ignored('client/worker/showcase')))?.opened.close();
-      (await admin?.catch(ignored('client/worker/showcase')))?.portal.close();
+      (await program?.catch(ignored('client/worker/online')))?.opened.close();
+      (await admin?.catch(ignored('client/worker/online')))?.portal.close();
     },
     async retire() {
       await this.close();
-      await settings.kept?.().catch(ignored('client/worker/showcase'));
+      await settings.kept?.().catch(ignored('client/worker/online'));
       for (const control of controls) control.postMessage(NEWER);
     },
   };
 }
 
 /* Who a commit of the visitor is by: the author the Settings dialog's page "Git" names at the person's own level, and
-   the visitor of the showcase where it names none, as git's configuration of the clone says (FR-012). */
+   the visitor of the online version where it names none, as git's configuration of the clone says (FR-012). */
 async function authorOf(
   workspace: Workspace,
   account: Parameters<NonNullable<Workspace['commitsAs']>>[0],
@@ -409,7 +410,7 @@ async function authorOf(
   return name || email ? { name: name || VISITOR.name, email: email || VISITOR.email } : undefined;
 }
 
-/* The account the showcase made for its visitor before amendment 1, given to the first account made in this browser,
+/* The account the online version made for its visitor before amendment 1, given to the first account made in this browser,
    with the name, email address and password typed for it (FR-038, research R14): its projects, windows and settings
    stay where they are. The file that named it goes once it is given, so later accounts are new. */
 async function adopted(
@@ -421,7 +422,7 @@ async function adopted(
 ): Promise<Account | undefined> {
   const kept = await readFile(file, 'utf8')
     .then(text => JSON.parse(String(text)) as { session?: string })
-    .catch(ignored('client/worker/showcase'));
+    .catch(ignored('client/worker/online'));
   if (!kept) return undefined;
   const visitor =
     (kept.session ? workspace.accounts.who(kept.session) : undefined) ??
@@ -440,7 +441,7 @@ async function adopted(
   return workspace.accounts.setPasswordOf(visitor.id, password, { name, email });
 }
 
-/* The visitor's first window of the project that opens is the one the showcase in the page opens with: its tabs, what
+/* The visitor's first window of the project that opens is the one the online version in the page opens with: its tabs, what
    is selected and the levels that are open, by the names of its items (FR-003). A window the visitor kept is left as
    it is. */
 async function firstWindow(workspace: Workspace, accountId: string): Promise<void> {

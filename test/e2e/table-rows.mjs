@@ -1,7 +1,7 @@
 /* The rows and cells of a knowledge table as a person works with them in the table itself (spec 098, user story 4):
    a cell of every type is changed in its place by the editor of its type, the keys move through the sheet, rows are
    added at the end, under a row and in a group, selected, set together, deleted and moved, and a calculation is
-   chosen under a column. The same walk is made in the showcase (test/e2e/run.mjs) and on a clone
+   chosen under a column. The same walk is made in the online version (test/e2e/run.mjs) and on a clone
    (test/e2e/tables.mjs), where what each gesture leaves in the file is compared with what the definition of the
    designer says (definitions/designers/knowledge.md, "Gestures and operations"). */
 import { walker } from './table-walk.mjs';

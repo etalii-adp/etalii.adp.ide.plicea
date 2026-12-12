@@ -1,4 +1,4 @@
-/* The wire's connection over a MessagePort (etalii.adp spec 105, T020): a page reaches the program in the showcase's
+/* The wire's connection over a MessagePort (etalii.adp spec 105, T020): a page reaches the program in the online version's
    worker with the same envelopes as over a WebSocket. A call, a refusal and a change cross it as they cross the
    loopback's connection; the page's side opens only when the worker says so, with the visitor's token; a connection the
    worker closes is made again; and one the worker cannot serve says why. */

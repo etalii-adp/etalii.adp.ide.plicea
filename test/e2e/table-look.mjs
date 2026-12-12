@@ -1,7 +1,7 @@
 /* The look of the knowledge table, held to a record (spec 098, FR-028, SC-005):
    node test/e2e/table-look.mjs [--write]
 
-   It opens the four tables of the Smart Charging Strategy example in the showcase, in the dark and in the light theme,
+   It opens the four tables of the Smart Charging Strategy example in the online version, in the dark and in the light theme,
    and reads what the browser computed for the parts a table is drawn of: its tabs, a chip, a header, a row, a cell of
    every type the example has, a tag, the row for a new one and the sums. Fonts, colours, spacing and radii, and no
    size that depends on the text or the window. What it reads is compared with test/golden/table-look.json; --write

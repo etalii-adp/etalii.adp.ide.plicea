@@ -90,7 +90,7 @@ export function makeAdmin(given: {
   watching?: Workspace['watching'];
   /* the user portal, once there is one: its accounts are the users' */
   users?: () => Workspace | undefined;
-  /* the git there is where no program is run, as in the showcase: answered as it is, and never looked for */
+  /* the git there is where no program is run, as in the online version: answered as it is, and never looked for */
   git?: GitExecutable;
 }): AdminPortal {
   const server = new Server();

@@ -249,7 +249,7 @@ function showPush(setup?: RemoteSetup, name = 'origin'): void {
       : (setup ?? new RemoteSetup(offered, () => project.info.name, offered[0]?.id ?? 'other'));
     const target = `${out.remote}/${out.remoteBranch}`;
     const now = new Date();
-    /* the showcase pushes a visitor's own repository with a token of theirs (FR-020); the examples' clone sends
+    /* the online version pushes a visitor's own repository with a token of theirs (FR-020); the examples' clone sends
          nothing, so nothing is asked of it */
     const address = project.git.remotes.find(remote => remote.name === out.remote)?.address ?? '';
     const asksToken = visitsClone() && address !== PLICEA_REPOSITORY;

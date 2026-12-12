@@ -1,6 +1,6 @@
 /* A web page made to do harm (spec 099, FR-016, SC-005): everything a page.html and a page.css of a repository could
    try on whoever opens them. Each address it names is under harm, on the site of the test, so a request for it is seen.
-   The showcase is handed it as a document (run.mjs), and a real workspace reads it from files (pages.mjs). */
+   The online version is handed it as a document (run.mjs), and a real workspace reads it from files (pages.mjs). */
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 export const harmfulPage = harm => ({

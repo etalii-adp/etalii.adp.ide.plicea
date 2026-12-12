@@ -1,6 +1,6 @@
 /* The causal loop diagram's context menus, and Collaborate on it (spec 102, applied to the causal loop diagram): a
    right click on a variable, on a loop and beside them opens a menu of the diagram's own and never the browser's; a
-   host in the showcase and a guest, each in a browser context of its own, connected through the tests' signalling
+   host in the online version and a guest, each in a browser context of its own, connected through the tests' signalling
    relay on the loopback. The guest joins and sees the diagram as the host has it; a variable the guest adds and names
    and a variable the host renames show at the other; each sees the other's pointer and marked variable; Undo of the
    guest takes back its own variable and keeps the host's work. node test/e2e/causal-loop-collaborate.mjs */

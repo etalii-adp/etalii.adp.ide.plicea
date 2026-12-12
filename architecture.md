@@ -30,11 +30,11 @@ The diagrams are Mermaid, which GitHub draws. A diagram names folders and module
 
 ### The two forms
 
-The same pages run in two forms. In the showcase the program's service runs in a worker of the page, on the examples as a git repository in the worker's own file system; in a real workspace the program on a person's computer serves the pages and answers their storage from the files of a clone and the git of that computer.
+The same pages run in two forms. In the online version the program's service runs in a worker of the page, on the examples as a git repository in the worker's own file system; in a real workspace the program on a person's computer serves the pages and answers their storage from the files of a clone and the git of that computer.
 
 ```mermaid
 flowchart LR
-  subgraph showcase["Showcase (plicea.net)"]
+  subgraph online["Online version of Plicea (plicea.net)"]
     direction TB
     pagesA["Pages<br/>dist/"]
     inpage["The program's service in a worker<br/>memory · browser · empty · slow · loopback · clone"]
@@ -288,9 +288,9 @@ flowchart TB
   worker --> program
 ```
 
-### The showcase on a clone
+### The online version on a clone
 
-The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/core/client/worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is the browser's git (`src/core/git/browser/`), which answers the questions of the git port (`src/core/git/port.ts`) with isomorphic-git as what each asks for, as the computer's git answers them, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). People make accounts and sign in on the sign-in page as on a computer, without a start code; the accounts are kept in that browser only, and the clone is brought up at the first call that is not of signing in, so the sign-in page fetches nothing of the repository (spec 105, amendment 1). Each account has workspaces, as a user of the program's data folder has (spec 101): the worker keeps a data folder in the browser with a user per account and its workspace Default, and the program lists the clone itself as the workspace Examples, which is never renamed, deleted or made in. Deleting a workspace names every project whose work is on no remote, and is refused unless the workspace's name is typed (spec 105, amendment 2). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
+The published online version (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/core/client/worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is the browser's git (`src/core/git/browser/`), which answers the questions of the git port (`src/core/git/port.ts`) with isomorphic-git as what each asks for, as the computer's git answers them, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). People make accounts and sign in on the sign-in page as on a computer, without a start code; the accounts are kept in that browser only, and the clone is brought up at the first call that is not of signing in, so the sign-in page fetches nothing of the repository (spec 105, amendment 1). Each account has workspaces, as a user of the program's data folder has (spec 101): the worker keeps a data folder in the browser with a user per account and its workspace Default, and the program lists the clone itself as the workspace Examples, which is never renamed, deleted or made in. Deleting a workspace names every project whose work is on no remote, and is refused unless the workspace's name is typed (spec 105, amendment 2). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
 
 ```mermaid
 flowchart LR
@@ -314,7 +314,7 @@ flowchart LR
   runner -- "git-receive-pack, Authorization" --> relay --> own
 ```
 
-Tenancy (the architecture review's recommendation 9): the showcase runs one program per browser, for the accounts made in that browser, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing. Its first passage carries no credential; its second passes on the visitor's own Authorization to the service of their repository and logs nothing of it.
+Tenancy (the architecture review's recommendation 9): the online version runs one program per browser, for the accounts made in that browser, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing. Its first passage carries no credential; its second passes on the visitor's own Authorization to the service of their repository and logs nothing of it.
 
 ### A call over the wire
 
@@ -412,7 +412,7 @@ flowchart TB
 
 ### The administration portal
 
-The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on a port of its own (the first free one after the user portal's, or the one `--admin-port` names), so that its pages are of another origin than the user portal's, or on the user portal's port with `--admin-on-user-port`, with the data folder as its one project. In the showcase the worker runs the same administration service in the page, on a copy of the example data folder.
+The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on a port of its own (the first free one after the user portal's, or the one `--admin-port` names), so that its pages are of another origin than the user portal's, or on the user portal's port with `--admin-on-user-port`, with the data folder as its one project. In the online version the worker runs the same administration service in the page, on a copy of the example data folder.
 
 ```mermaid
 flowchart TB
@@ -436,7 +436,7 @@ flowchart TB
     sizesA["sizes.ts<br/>counted on request"]
   end
 
-  subgraph inPageA["The showcase (in the page)"]
+  subgraph inPageA["The online version (in the page)"]
     backendA["backends/worker/<br/>administration · clone:admin"]
     serveA["src/core/client/worker/<br/>the same service, in a worker"]
     exampleA[("a copy of examples/administration/<br/>in the worker's file system")]
@@ -514,7 +514,7 @@ flowchart TB
 | A TURN credential of a collaboration | A signed-in account, made for twelve hours from the secret the TURN server shares | `deployment.ts` (`turnFor`), `stores/identity.ts` |
 | The administrator's account and what authenticates | The administration portal alone; no call answers it | The system's data folder, `admin/` |
 
-In the showcase every project is in the browser's own worker, so the only tenant is the browser: the browser keeps what it keeps under `plicea-` and the database `plicea`, and a collaboration's guest sees only what its host shares.
+In the online version every project is in the browser's own worker, so the only tenant is the browser: the browser keeps what it keeps under `plicea-` and the database `plicea`, and a collaboration's guest sees only what its host shares.
 
 ### A tool's folder
 
@@ -746,7 +746,7 @@ flowchart LR
 
 ### What a level takes
 
-What can be placed in what is said by no tool of another (etalii.adp spec 110): among the system tools (`src/tools/system.ts`) the system's rules say it, and otherwise what a level accepts, which starts as what its kind takes (`takes` in its `kind.ts`) and is in the `accepts` of its `.adp`. The program and the showcase's server ask it (`placedIn`, `src/tools/relations.ts`) before an element is added to a level or moved into one. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
+What can be placed in what is said by no tool of another (etalii.adp spec 110): among the system tools (`src/tools/system.ts`) the system's rules say it, and otherwise what a level accepts, which starts as what its kind takes (`takes` in its `kind.ts`) and is in the `accepts` of its `.adp`. The program and the online version's server ask it (`placedIn`, `src/tools/relations.ts`) before an element is added to a level or moved into one. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
 
 ```mermaid
 flowchart TB

@@ -157,7 +157,7 @@
   {
     "field": "panels\\.git\\.html",
     "either": "<div class=\"git\"(?: style=\"[^\"]*\")?>|(?:<div class=\"sash\" id=\"g-sash-br\"></div>)?<div class=\"g-log\">|(?:<div class=\"sash\" id=\"g-sash-det\"></div>)?<div class=\"g-det\" id=\"g-det\">.*",
-    "why": "the branches, the log and the details of a commit in the Git part are sized with a bar between them, as in a JetBrains IDE, and are as wide as they were dragged to (spec 096, FR-027, FR-034). The showcase test of the parts that are sized drags both bars"
+    "why": "the branches, the log and the details of a commit in the Git part are sized with a bar between them, as in a JetBrains IDE, and are as wide as they were dragged to (spec 096, FR-027, FR-034). The online version test of the parts that are sized drags both bars"
   },
   {
     "field": "titlebar|panels\\.git\\.html",

@@ -84,7 +84,7 @@ export class IdentityStore {
   /* true where the workspace is the computer itself: its name shows and cannot be changed, and accounts are made on
      the sign-in page */
   fixedWorkspace = false;
-  /* true where the accounts are kept in this browser only, the showcase's (etalii.adp spec 105, amendment 1): an account
+  /* true where the accounts are kept in this browser only, the online version's (etalii.adp spec 105, amendment 1): an account
      is made without a start code, and a password is not reset */
   inBrowser = false;
   /* how a collaboration connects where the person set nothing, and the shared view its links open, where the

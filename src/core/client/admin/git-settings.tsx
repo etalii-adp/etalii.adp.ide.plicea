@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import type { GitInfo } from '../../storage';
 
 export const GIT_PATH = 'set-git-path';
-/* what the showcase answers for its git (server/admin.ts): nothing is run there, so nothing is set */
+/* what the online version answers for its git (server/admin.ts): nothing is run there, so nothing is set */
 export const IN_PAGE = 'The git in this page';
 
 /* what is said of a git that was looked at */

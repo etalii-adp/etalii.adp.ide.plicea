@@ -73,7 +73,7 @@ test('a file that is empty, that is not JSON, and that is JSON its tool does not
 /* a file as it is laid out, without the ids of the nodes of a mind map, which each new one gets anew at random */
 const idless = (text: string): string => text.replace(/^ *"id": "[0-9a-z]{12}",\n/gm, '');
 
-test('a new mind map gets a file with what the showcase gives a new one, which its tool reads', async () => {
+test('a new mind map gets a file with what the online version gives a new one, which its tool reads', async () => {
   /* a document as a tool writes it to a real file */
   const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
   for (const [example, level, kind, ending] of [['smart-charging-strategy', 'explore', 'mindmap', '.mm']] as const) {

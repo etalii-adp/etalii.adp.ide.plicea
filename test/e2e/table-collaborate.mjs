@@ -1,5 +1,5 @@
 /* A knowledge table's rows that are seen to move while they are dragged, and Collaborate on a knowledge table (spec
-   102, applied to the knowledge designer): a host in the showcase and a guest, each in a browser context of its own,
+   102, applied to the knowledge designer): a host in the online version and a guest, each in a browser context of its own,
    connected through the tests' signalling relay on the loopback. While a row is dragged it is lifted and follows the
    pointer, and the rows between move aside to open the gap it lands in. The host starts collaborating from the context
    menu of the table; the guest joins and sees the table as the host has it; each sees the row the other picked; a
@@ -124,7 +124,7 @@ await test('table: a row that is dragged is lifted and follows the pointer, the 
   );
   if ((await shiftsOf(host)).some(shift => shift !== 0)) fail('a row is still moved once the drag is over');
   if (await host.locator('body > .menu').count()) fail('a handle that was dragged opened its menu');
-  /* Undo puts the order back, so that the collaboration starts from the table as the showcase holds it */
+  /* Undo puts the order back, so that the collaboration starts from the table as the online version holds it */
   await host.evaluate(() => document.activeElement?.blur?.());
   await host.keyboard.press('Control+z');
   await until(

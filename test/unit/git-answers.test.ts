@@ -194,7 +194,7 @@ test('nothing is sent to the repository the examples came from', async () => {
 
 /* A file changed to the same size in the second the index was written keeps the time the index has of it (racily
    clean, as git calls it): git compares its content and says it is modified, and so does the browser's git, as when a
-   user of the showcase's administration portal is locked out at once (`state: active` becomes `state: locked`). */
+   user of the online version's administration portal is locked out at once (`state: active` becomes `state: locked`). */
 test('a file changed to the same size in the second of the index is modified', async () => {
   const racy = join(example.top, 'racy');
   fs.mkdirSync(racy);

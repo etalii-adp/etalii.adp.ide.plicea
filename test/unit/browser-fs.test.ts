@@ -1,4 +1,4 @@
-/* The file system of the showcase's clone (etalii.adp spec 105, T010, research R3): lightning-fs, kept in memory here
+/* The file system of the online version's clone (etalii.adp spec 105, T010, research R3): lightning-fs, kept in memory here
    in place of IndexedDB, answers what the program asks of `node:fs/promises`, tells of every write, and is a file
    system isomorphic-git works on. */
 import assert from 'node:assert/strict';

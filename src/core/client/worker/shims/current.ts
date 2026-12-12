@@ -1,4 +1,4 @@
-/* The one file system the worker of the showcase runs the program on, and who listens to its writes (etalii.adp spec
+/* The one file system the worker of the online version runs the program on, and who listens to its writes (etalii.adp spec
    105, research R2): `node:fs` and `node:fs/promises` of the worker answer from it, and its `watch` hears what was
    written through it, which is all that is ever written there. */
 import type { BrowserFs } from '../fs';
@@ -11,7 +11,7 @@ export function useFs(fs: BrowserFs): void {
 }
 
 export function current(): BrowserFs {
-  if (!used) throw new Error('The showcase has no file system yet.');
+  if (!used) throw new Error('The online version has no file system yet.');
   return used;
 }
 

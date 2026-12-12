@@ -2,7 +2,7 @@
    another table from a cell and related there in one step, a related row leads to its table with the row selected, a
    new relation asks its table and how many rows a cell holds, rows that rows of other tables relate to are deleted
    after it was said how many do, a related row that is gone shows as not found, and a view grouped by the parent
-   relation nests its rows, each parent with a fold. The same walk is made in the showcase (test/e2e/run.mjs) and on
+   relation nests its rows, each parent with a fold. The same walk is made in the online version (test/e2e/run.mjs) and on
    a clone (test/e2e/tables.mjs), where what each gesture leaves in the two files is compared with what the definition
    of the designer says (definitions/designers/knowledge.md, "Relations and the steps that write two files"). */
 import { row } from './page.mjs';

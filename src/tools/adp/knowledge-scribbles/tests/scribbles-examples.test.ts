@@ -179,7 +179,7 @@ test('no example drawing says of itself that it is an example, and each says wha
   }
 });
 
-/* The showcase gives a drawing of an example to the tool as its file holds it. The example of knowledge management
+/* The online version gives a drawing of an example to the tool as its file holds it. The example of knowledge management
    read every document but a text and a table as JSON, to follow the items it names: a drawing names none and is no
    JSON, so reading one threw, and the page asked for it again and again without an end. */
 test('a copy of each example gives its drawings to the tool as their files hold them, under the id and name the copy has', async () => {
@@ -207,7 +207,7 @@ test('a copy of each example gives its drawings to the tool as their files hold 
   assert.deepEqual(
     found.sort(),
     DRAWINGS.map(drawing => drawing[3]).sort(),
-    'a drawing is in no example of the showcase',
+    'a drawing is in no example of the online version',
   );
   await server.close();
 });

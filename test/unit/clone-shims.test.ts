@@ -1,4 +1,4 @@
-/* What the worker of the showcase gives the program in the place of Node (etalii.adp spec 105, T016, research R2): each
+/* What the worker of the online version gives the program in the place of Node (etalii.adp spec 105, T016, research R2): each
    answers as Node does for what the program asks of it, and `watch` hears what is written through the browser's file
    system, which is how the program learns of a change there. */
 import assert from 'node:assert/strict';

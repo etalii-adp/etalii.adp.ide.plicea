@@ -31,7 +31,7 @@ export function storeHost(workspace: Workspace): StoreHost {
       },
     },
     accounts: { byId: id => workspace.accounts.byId(id) },
-    /* asked when a commit is made: the showcase says who commits only once its visitor is known */
+    /* asked when a commit is made: the online version says who commits only once its visitor is known */
     commitsAs: account => workspace.commitsAs?.(account as Account),
     folders: workspace.folders,
     clock: workspace.clock,

@@ -1,4 +1,4 @@
-/* The tokens a visitor of the showcase pushes their own repository with (etalii.adp spec 106, FR-020, FR-025,
+/* The tokens a visitor of the online version pushes their own repository with (etalii.adp spec 106, FR-020, FR-025,
    FR-026): the one given for a push is used for that push only; one the visitor asked this browser to remember is kept
    in the browser's database under the repository's address, and nowhere else. A token the hosting service refused is
    forgotten at once. "Forget Credentials" and Start Over forget every one. Nothing here is sent anywhere but to the

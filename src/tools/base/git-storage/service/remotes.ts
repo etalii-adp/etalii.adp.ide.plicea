@@ -60,7 +60,7 @@ export function serveRemotes(context: GitContext): void {
   });
   /* the program keeps no credential: git's own helper does */
   server.on(Git.method.forgetCredentials, async () => {
-    /* the showcase forgets the tokens this browser remembers; the program keeps none of its own */
+    /* the online version forgets the tokens this browser remembers; the program keeps none of its own */
     const kept = pushCredentials();
     if (!kept) return { message: 'This computer keeps no credentials of its own.' };
     await kept.forgetAll();

@@ -1,4 +1,4 @@
-/* The worker of the showcase (etalii.adp spec 105, T019, research R2, R7): one for every tab of the site where the
+/* The worker of the online version (etalii.adp spec 105, T019, research R2, R7): one for every tab of the site where the
    browser has SharedWorker, else one per tab of which the tabs elect one (src/core/service/backends/worker/tabs.ts). It keeps
    the clone in the browser's database, runs the program's own service on it with git in the browser, and serves every
    page that connects. The page that starts it names, in the worker's address, the version it was published from
@@ -23,10 +23,10 @@ import { fetched } from './examples-start';
 import { browserGit } from '../../git/browser';
 import { VISITOR } from './published';
 import { examplesInFolder, useExamples } from '../../service/workspace/examples';
-import { showcase, type Start } from './showcase';
+import { online, type Start } from './online';
 import { useFs, written } from './shims/current';
 
-/** The repository the showcase is a clone of. */
+/** The repository the online version is a clone of. */
 export const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
 const PATH = '/etalii-adp/etalii.adp.ide.plicea.git';
 /** Who the examples are opened as, and who their commits are by: the person of the example workspace. */
@@ -37,7 +37,7 @@ const relay = (given.get('relay') ?? '').replace(/\/+$/, '');
 /* What this worker starts on and where it keeps its files, as the page that started it names them in its address
    (etalii.adp spec 109, data-model.md): `start` is `published` (a clone of Plicea's repository through the relay),
    `examples` (the example archive) or `nothing`; `keep` is `database:<name>` (the browser's database of that name) or
-   `memory`. A page of the published showcase names neither, and gets the clone in `plicea-showcase`. */
+   `memory`. A page of the published online version names neither, and gets the clone in `plicea-showcase`. */
 const start: Start =
   (['published', 'examples', 'nothing'] as const).find(one => one === given.get('start')) ?? 'published';
 const keep = given.get('keep') ?? 'database:plicea-showcase';
@@ -86,7 +86,7 @@ const browser = browserGit({
 useGit(checked(browser));
 
 const made = () =>
-  showcase({
+  online({
     fs,
     http,
     address: ADDRESS,

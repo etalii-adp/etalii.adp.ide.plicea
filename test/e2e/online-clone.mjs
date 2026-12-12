@@ -1,4 +1,4 @@
-/* The showcase on a clone (etalii.adp spec 105, T025, T026): the built pages with `?backend=clone`, against a stand-in
+/* The online version on a clone (etalii.adp spec 105, T025, T026): the built pages with `?backend=clone`, against a stand-in
    of GitHub behind the relay's own code (test/unit/relayed.ts), so that nothing reaches the internet. Atlas opens from
    a real clone, a commit and a rename are kept over a reload and seen by a second tab, Push sends nothing, a second
    visit asks nothing of the repository, the example's other projects are listed, GitHub out of reach is said with
@@ -32,19 +32,19 @@ async function becomes(read, expected, what, within = SOON) {
 }
 const drawn = page =>
   page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 30000 });
-/* A person makes an account on the showcase's sign-in page, as amendment 1 of spec 105 has it: no start code, the
+/* A person makes an account on the online version's sign-in page, as amendment 1 of spec 105 has it: no start code, the
    password twice, kept in this browser; signing up leads on to the projects. */
 export async function signedUp(page, stand, site, { name = 'Ada Lovelace', email = 'ada@example.org', commit } = {}) {
   await page.goto(stand.address(site, 'login/', commit ?? stand.commit));
   await drawn(page);
   await createForm(page);
-  equal(await page.locator('#cr-code').count(), 0, 'the start code field of the showcase');
+  equal(await page.locator('#cr-code').count(), 0, 'the start code field of the online version');
   await page.fill('#cr-name', name);
   await page.fill('#cr-email', email);
   await page.fill('#cr-pw', 'a password of theirs');
   await page.fill('#cr-pw2', 'a password of theirs');
   await page.locator('#createForm [type=submit]').click();
-  /* on to the projects, or to Atlas in the IDE, which the showcase is started on as the program can be */
+  /* on to the projects, or to Atlas in the IDE, which the online version is started on as the program can be */
   await page.waitForURL(/\/(projects|ide)\//, { timeout: 60000 });
   await drawn(page);
   if (!/\/projects\//.test(page.url())) {
@@ -99,7 +99,7 @@ export async function standIn() {
   );
   /* a visitor's own repository on GitHub, as the relay's second passage reaches it (spec 106) */
   const hosting = await startHostingStandIn({ path: '/dana/smart-charging-strategy.git', token: VISITOR_TOKEN });
-  const source = await mkdtemp(join(tmpdir(), 'showcase-clone-'));
+  const source = await mkdtemp(join(tmpdir(), 'online-clone-'));
   await cp('examples', join(source, 'examples'), { recursive: true });
   const git = (...args) => execFileSync('git', args, { cwd: source, encoding: 'utf8' });
   git('init', '--quiet', '--initial-branch=develop');
@@ -136,7 +136,7 @@ export async function standIn() {
   };
 }
 
-export async function showcaseClone(context, site, newPage, stand) {
+export async function onlineClone(context, site, newPage, stand) {
   const page = await newPage(context);
   await signedUp(page, stand, site);
   await page.goto(stand.address(site));
@@ -198,7 +198,7 @@ export async function showcaseClone(context, site, newPage, stand) {
   await row(page, 'Pipelines kept').waitFor({ timeout: SOON });
   equal(stand.asked(), asked, 'the requests to the repository of a second visit');
 
-  /* a person signs out of the showcase as of the program, and can start over */
+  /* a person signs out of the online version as of the program, and can start over */
   await page.click('#menus [data-m="File"]');
   await page.locator('body > .menu > .mi').first().waitFor();
   const entries = (await page.locator('body > .menu > .mi').allInnerTexts()).map(text => text.split('\n')[0].trim());
@@ -223,7 +223,7 @@ export async function showcaseClone(context, site, newPage, stand) {
 }
 
 /* GitHub out of reach, with nothing kept: the page says why and offers to try again */
-export async function showcaseBlocked(context, site, newPage, stand) {
+export async function onlineBlocked(context, site, newPage, stand) {
   const page = await newPage(context);
   await signedUp(page, stand, site, { commit: 'f'.repeat(40) });
   await page.goto(stand.address(site, 'ide/', 'f'.repeat(40)));
@@ -233,7 +233,7 @@ export async function showcaseBlocked(context, site, newPage, stand) {
 /* A page of another published version while a page of this one is open: the worker of this one hands the browser's
    database over, its page loads again, and the other version's page is answered at once instead of waiting until it
    says the storage does not answer. */
-export async function showcaseNewer(context, site, newPage, stand) {
+export async function onlineNewer(context, site, newPage, stand) {
   const older = await newPage(context);
   await signedUp(older, stand, site);
   await older.goto(stand.address(site));
@@ -247,7 +247,7 @@ export async function showcaseNewer(context, site, newPage, stand) {
   equal(await newer.locator('#away-t').count(), 0, 'the notice that the storage does not answer');
 }
 
-/* the program's pages, and the showcase on another backend, ask nothing of a relay (FR-005, SC-007) */
+/* the program's pages, and the online version on another backend, ask nothing of a relay (FR-005, SC-007) */
 export async function noRelay(context, site, newPage, stand) {
   const asked = stand.asked();
   const page = await newPage(context);
@@ -260,7 +260,7 @@ export async function noRelay(context, site, newPage, stand) {
 
 /* The New Project wizard on the clone (T029, FR-013): it offers the examples the clone holds, and a copy of one is made
    in the clone and opens. */
-export async function showcaseWizard(context, site, newPage, stand) {
+export async function onlineWizard(context, site, newPage, stand) {
   const page = await newPage(context);
   await signedUp(page, stand, site);
   await page.locator('#pj-new').click();
@@ -289,7 +289,7 @@ export async function showcaseWizard(context, site, newPage, stand) {
 
 /* The administration portal on the clone (T028): the example data folder of the clone, signed in with no set-up, its
    users listed, and a lock-out a change to commit in the data folder's own repository. */
-export async function showcaseAdmin(context, site, newPage, stand) {
+export async function onlineAdmin(context, site, newPage, stand) {
   const page = await newPage(context);
   await page.goto(stand.address(site, 'admin/'));
   await drawn(page);
@@ -347,7 +347,7 @@ export async function quietPages(context, site, newPage, stand) {
 
 /* Two accounts in one browser (amendment 1, SC-008): each signs out and in again, each sees Atlas from the clone, and
    a project one makes is in its list only. */
-export async function showcaseAccounts(context, site, newPage, stand) {
+export async function onlineAccounts(context, site, newPage, stand) {
   const page = await newPage(context);
   const names = async () => {
     await page.goto(stand.address(site, 'projects/'));
@@ -418,11 +418,11 @@ export async function showcaseAccounts(context, site, newPage, stand) {
   );
 }
 
-/* A visitor's own repository (spec 106, T019; SC-004, SC-005): a new project of the showcase gets a remote on GitHub in
+/* A visitor's own repository (spec 106, T019; SC-004, SC-005): a new project of the online version gets a remote on GitHub in
    the wizard and pushes there through the relay's second passage, with a token of theirs. A wrong token is refused
    and nothing is kept; after a reload a token that was not to be remembered is asked again; the examples' clone sends
    nothing. */
-export async function showcasePush(context, site, newPage, stand) {
+export async function onlinePush(context, site, newPage, stand) {
   const page = await newPage(context);
   await signedUp(page, stand, site);
   await page.locator('#pj-new').click();
@@ -518,10 +518,10 @@ export async function showcasePush(context, site, newPage, stand) {
   equal(received(), pushes, 'what was sent without a token');
 }
 
-/* Workspaces in the showcase (amendment 2, SC-009): a new account has Examples, with Atlas, and Default; a workspace is
+/* Workspaces in the online version (amendment 2, SC-009): a new account has Examples, with Atlas, and Default; a workspace is
    added and renamed, a project is made in it, and its delete names that project as lost for good and waits for the
    name to be typed; a second account sees none of it. */
-export async function showcaseWorkspaces(context, site, newPage, stand) {
+export async function onlineWorkspaces(context, site, newPage, stand) {
   const page = await newPage(context);
   await signedUp(page, stand, site, { name: 'Hal Workspaces', email: 'hal@example.org' });
   await page.locator('.pj-ws[data-ws="examples"]').waitFor({ timeout: 30000 });

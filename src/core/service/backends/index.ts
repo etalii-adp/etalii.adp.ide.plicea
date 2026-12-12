@@ -25,14 +25,14 @@ export async function backendFor(choice: string, service: string): Promise<Backe
       return workspace();
     case 'admin':
       return admin();
-    /* the showcase on a real clone of Plicea's repository, in a worker of the page (etalii.adp spec 105): loaded only
+    /* the online version on a real clone of Plicea's repository, in a worker of the page (etalii.adp spec 105): loaded only
        by a visit that asks for it */
     case 'clone':
       return (await import('./worker')).clone(how === 'admin' ? 'admin' : 'user');
     default:
     /* the others start from the examples, below */
   }
-  /* the published showcase has no backend that starts from bundled examples: whatever else is asked is the clone. The
+  /* the published online version has no backend that starts from bundled examples: whatever else is asked is the clone. The
      test names what the build writes in, so that the build leaves the others out of the code (build.mjs) */
   return typeof PLICEA_PUBLISH !== 'undefined' && PLICEA_PUBLISH
     ? (await import('./worker')).clone(name === 'administration' ? 'admin' : 'user')
@@ -56,7 +56,7 @@ async function fromExamples(name: BackendName, how: string): Promise<Backend> {
         refuseCommands: how === 'read-only',
       });
     }
-    /* the administration portal of the showcase: the worker in the administration portal's mode, on the example data
+    /* the administration portal of the online version: the worker in the administration portal's mode, on the example data
        folder */
     case 'administration':
       return served('administration', 'examples', 'memory', 'admin');

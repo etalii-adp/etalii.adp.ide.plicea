@@ -9,7 +9,7 @@ export type SpecKitDocument = string;
 export interface SharedSpecKit {
   text: string;
   files: Record<string, string | null>;
-  /* the files the host's page cannot save, as a showcase's, whose tasks nobody ticks */
+  /* the files the host's page cannot save, as an online version's, whose tasks nobody ticks */
   unwritable: string[];
 }
 /* the text a guest's page holds of a Spec Kit item that is shared: what it is, under a name no .speckit.yaml has */

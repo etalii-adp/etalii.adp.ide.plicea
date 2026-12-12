@@ -80,7 +80,7 @@ async function start(): Promise<void> {
   /* the shell is in the page beside the steps, and out of sight until it is mounted: hidden before the storage is
      connected, which loads its backend first, so that the IDE's header never shows over the set-up */
   $('#v-ide').hidden = true;
-  /* where no program served the page, as in the showcase, the storage is in the page and starts from the example data
+  /* where no program served the page, as in the online version, the storage is in the page and starts from the example data
      folder (FR-050) */
   const { admin, identity } = await connect('administration');
   /* the program opened the browser with its start code after the #, which is taken from the address at once */

@@ -65,11 +65,11 @@ export interface Workspace {
   /* the projects that are open, and a project of an account's list by its id */
   opened: OpenProjects;
   listed: (account: Account, projectId: string) => Promise<Listed | undefined>;
-  /* the showcase in a browser (etalii.adp spec 105, amendment 1, research R12): accounts are made without the start
+  /* the online version in a browser (etalii.adp spec 105, amendment 1, research R12): accounts are made without the start
      code and kept in this browser only, and a password is not reset, since no mail reaches anybody from here. adopts
-     gives the first account made where the former visitor of the showcase worked that visitor's account (R14) */
+     gives the first account made where the former visitor of the online version worked that visitor's account (R14) */
   inBrowser?: { adopts?: (name: string, email: string, password: string) => Promise<Account | undefined> };
-  /* the workspace "Examples" of the showcase (spec 105, amendment 2, research R16): the clone, listed for every account
+  /* the workspace "Examples" of the online version (spec 105, amendment 2, research R16): the clone, listed for every account
      beside the workspaces of the data folder and never one of them; its projects are the project the program was
      started on and those of also */
   examples?: { folder: string; also: Placed[] };
@@ -110,9 +110,9 @@ export interface Workspace {
        writes, where the files are examples: a kind whose tool was not made for real files is not held to them */
     ownTools?: boolean;
     /* the window a project whose items have these names opens with the first time, by the names of its items: the
-       showcase's examples and every copy of them (its tabs, what is selected and shows, and the levels that are open) */
+       online version's examples and every copy of them (its tabs, what is selected and shows, and the levels that are open) */
     firstWindow?: NamedWindow;
-    /* projects that are listed and do not open, as the showcase lists the other projects of its example workspace:
+    /* projects that are listed and do not open, as the online version lists the other projects of its example workspace:
        right after the one named, and refused in the words given when one is opened */
     others?: OtherProjects;
   };
@@ -133,7 +133,7 @@ export interface NamedWindow {
   expanded: readonly string[];
 }
 
-/** An agent a workspace is given, as the showcase's example agent: made once, when the workspace is made, it answers
+/** An agent a workspace is given, as the online version's example agent: made once, when the workspace is made, it answers
     the questions no agent a person set answers (agent/connected.ts). */
 export type AgentPart = (workspace: Workspace) => Answerer;
 

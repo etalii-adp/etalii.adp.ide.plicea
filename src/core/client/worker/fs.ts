@@ -1,4 +1,4 @@
-/* The file system of the showcase's clone (etalii.adp spec 105, research R3): lightning-fs, which keeps its files in
+/* The file system of the online version's clone (etalii.adp spec 105, research R3): lightning-fs, which keeps its files in
    the browser's IndexedDB and holds what lies where in memory, made to answer as much of `node:fs/promises` as the
    program reads (recursive `mkdir` and `rm`, `cp`, entries with their types, the `Stats` it asks), and to tell of
    every write, since a browser has no watcher of a folder. isomorphic-git and the program use the same object, so a

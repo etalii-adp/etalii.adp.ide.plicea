@@ -87,7 +87,7 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
   const problems = [];
   page.setDefaultTimeout(STEP_MS);
   on.errorsTo(page, problems);
-  /* nothing is asked of another site, but of the relay a walk of the showcase on a clone goes through (etalii.adp
+  /* nothing is asked of another site, but of the relay a walk of the online version on a clone goes through (etalii.adp
      spec 105) */
   await page.route(
     u => !u.href.startsWith(base) && !(through && u.href.startsWith(through)),

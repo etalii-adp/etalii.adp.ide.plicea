@@ -10,7 +10,7 @@ import type { Link } from '../link';
 import { Listeners } from '../listeners';
 import type { ProjectAnswers, ProjectInfo, WorkspaceInfo } from '../views';
 
-/** The id of the showcase's workspace of the published examples (etalii.adp spec 105, amendment 2). */
+/** The id of the online version's workspace of the published examples (etalii.adp spec 105, amendment 2). */
 export const EXAMPLES_WORKSPACE = 'examples';
 
 const info = (project: Project): ProjectInfo => ({
@@ -32,7 +32,7 @@ export class ProjectsStore {
   list: readonly ProjectInfo[] = [];
   /* the workspaces of who is signed in, in their order; none where the storage has no workspaces */
   workspaces: readonly WorkspaceInfo[] = [];
-  /* the workspaces something is made or cloned into: all but the showcase's Examples, which holds the published
+  /* the workspaces something is made or cloned into: all but the online version's Examples, which holds the published
      examples alone (etalii.adp spec 105, FR-041) */
   get makesIn(): readonly WorkspaceInfo[] {
     return this.workspaces.filter(workspace => workspace.id !== EXAMPLES_WORKSPACE);

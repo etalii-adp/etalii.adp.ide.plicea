@@ -1,7 +1,7 @@
 /* The git the program runs, in the administration portal: the Git page of its Settings (git-settings.tsx draws it),
    and the notice that says git cannot be run, with what sets it right, as IntelliJ's "Git is not installed" with
    "Download and Install" and "Configure". The path is kept in the program's settings folder (git.yaml), for every user
-   of the program; in the showcase nothing is run, and the page says which git answers there. */
+   of the program; in the online version nothing is run, and the page says which git answers there. */
 import { h, type ComponentChild } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { GitInfo } from '../../storage';
