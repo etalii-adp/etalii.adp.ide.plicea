@@ -38,8 +38,6 @@ export type {
   PropGroup,
   PropRow,
   PropSheet,
-  PropSlider,
-  PropStepper,
   Relation,
   Edits,
   ToolboxGroup,
