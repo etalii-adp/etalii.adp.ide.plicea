@@ -153,4 +153,3 @@ export { Refused } from '../../../storage/backend';
 export { follow, still, take } from '../drag';
 export { free } from './shared/free';
 export { slug } from '../../../storage/rules';
-export { newShortGuid } from '../../../storage/ids';
