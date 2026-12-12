@@ -24,6 +24,7 @@ import {
   setInspection,
   setLoopCycle,
   setPressure,
+  variationsOf,
 } from './operations';
 import { cycleKey, cycleName, cyclesOf, idsOfCycle, loopState } from './loops';
 import {
@@ -85,25 +86,29 @@ function canvasOf(doc: DeepReadonly<CausalLoopDocument>, sheets: Sheets<CausalLo
             : []),
         ],
       ],
-      ...scenarios.map((one): PropGroup => [
-        one.name,
-        [
-          ['Name', typed(one.name, name => void change(doc => renameScenario(doc, one.id ?? '', name)), locked)],
-          ['Overwrites', String(one.values?.length ?? 0)],
-          ...(!locked
-            ? ([
-                [
-                  '',
-                  {
-                    action: 'Remove scenario',
-                    icon: 'x',
-                    run: () => void change(doc => removeScenario(doc, one.id ?? '')),
-                  },
-                ],
-              ] as PropRow[])
-            : []),
-        ],
-      ]),
+      ...scenarios.map((one): PropGroup => {
+        /* the variations the scenario makes, one row each: the variable and what the scenario overwrites of it */
+        const variations: PropRow[] = variationsOf(doc, one);
+        return [
+          one.name,
+          [
+            ['Name', typed(one.name, name => void change(doc => renameScenario(doc, one.id ?? '', name)), locked)],
+            ...(variations.length ? variations : ([['Variations', 'None yet']] as PropRow[])),
+            ...(!locked
+              ? ([
+                  [
+                    '',
+                    {
+                      action: 'Remove scenario',
+                      icon: 'x',
+                      run: () => void change(doc => removeScenario(doc, one.id ?? '')),
+                    },
+                  ],
+                ] as PropRow[])
+              : []),
+          ],
+        ];
+      }),
     ],
   };
 }

@@ -7,8 +7,9 @@
      spread further apart, as the page draws a variable larger; start is the external pressure the variable begins
      with and inspect what is better for it, as its Inspection says;
    - `l`, each link as [from, to, sign, delayed, note, weight, flipped], flipped where it bends to its right;
-   - `o`, each loop as [id, name, [member ids]]: the loops that say which cycle they are and whose arrows close it,
-     or, where none does, every cycle the arrows make, named by their type and counted per type;
+   - `o`, each loop as [id, name, [member ids], x, y], where x and y are where the diagram places its mark, as the
+     page draws it: the loops that say which cycle they are and whose arrows close it, or, where none does, every
+     cycle the arrows make, named by their type and counted per type, and without a place of their own;
    - `c`, the ids of the variables the chart follows, those in the most loops first;
    - `s`, each scenario of the diagram as [id, name, selected, [[variable, pressure, impact], ...]]: the overwrites
      of the values the variables start with and of the factor their outgoing influence is multiplied with, of which
@@ -79,15 +80,24 @@ export const htmlEscaped = (text: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 
-type Loop = readonly [id: string, name: string, members: readonly number[]];
+/* the loops the page shows: the loops of the diagram whose arrows close them, each with where the diagram places its
+   mark as the page draws it, or every cycle where none does, without a place of its own */
+type Loop = readonly [id: string, name: string, members: readonly number[], x?: number, y?: number];
 
-/* the loops the page shows: the loops of the diagram whose arrows close them, or every cycle where none does */
 function loopsOf(doc: DeepReadonly<CausalLoopDocument>): Loop[] {
   /* a loop is called by its type and its count among the loops of that type, R1, B1, R2, as the page shows it */
   const counted = { R: 0, B: 0 };
-  const stated = doc.loops.flatMap((loop, at): Loop[] => {
+  /* where the diagram places the mark of a loop, as the page draws it: the variables are spread further apart, and
+     the mark goes with them */
+  const placed = (loop: { x: number; y: number }): [number, number] => [
+    Math.round(loop.x * SPREAD),
+    Math.round(loop.y * SPREAD),
+  ];
+  const stated: Loop[] = doc.loops.flatMap((loop, at) => {
     const state = loopState(doc, at);
-    return state.places && state.links ? [[`${loop.type}${++counted[loop.type]}`, loop.name, state.places]] : [];
+    if (!state.places || !state.links) return [];
+    const [x, y] = placed(loop);
+    return [[`${loop.type}${++counted[loop.type]}`, loop.name, state.places, x, y] as Loop];
   });
   if (stated.length) return stated;
   return cyclesOf(doc).map((cycle: Cycle): Loop => {
@@ -121,7 +131,8 @@ export function flowData(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayo
     .slice(0, SERIES)
     .map(id);
   const loopTexts = loops.map(
-    ([loop, name, members]) => `[${jsonText(loop)},${jsonText(name)},[${members.map(id).join(',')}]]`,
+    ([loop, name, members, x, y]) =>
+      `[${jsonText(loop)},${jsonText(name)},[${members.map(id).join(',')}]${x !== undefined && y !== undefined ? `,${numberText(x)},${numberText(y)}` : ''}]`,
   );
   /* the scenarios of the diagram, each naming the variables its overwrites are of by the page's ids of them */
   const scenarios = (doc.scenarios ?? []).map(scenario => {

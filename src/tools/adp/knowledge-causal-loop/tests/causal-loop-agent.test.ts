@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { CausalLoopDocument } from '../document';
+import { variationsOf } from '../client/scenarios';
 
 const run = (doc: CausalLoopDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -70,4 +71,87 @@ test('a document is read from its file and written as the tool writes it', () =>
   assert.deepEqual(agent.read(agent.write(START)), START);
   assert.equal(agent.write(START), JSON.stringify(START, null, 2) + '\n');
   assert.throws(() => agent.read('{"variables": []}'), /variables, links and loops/);
+});
+
+test("the agent says what is better for a variable, and an arrow is flipped or a loop's mark moved", () => {
+  const inspected = run(START, 'set_inspection', { variable: 'demand', inspection: 'full' });
+  assert.equal(inspected.document!.variables[0].inspect, 'full');
+  assert.equal(inspected.document!.variables[1].inspect, undefined);
+  assert.match(agent.describe(inspected.document!), /- "Demand" at x 0, y 0, what is better for it: full is better/);
+  const neutral = run(inspected.document!, 'set_inspection', { variable: 'Demand', inspection: 'neutral' });
+  assert.equal(neutral.document!.variables[0].inspect, undefined);
+  assert.throws(() => run(START, 'set_inspection', { variable: 'Demand', inspection: 'high' }), /"neutral", "full"/);
+
+  const flipped = run(START, 'set_arrow', { from: 'Demand', to: 'Revenue', sign: '+', flipped: true });
+  assert.equal(flipped.document!.links[0].flipped, true);
+  assert.match(flipped.said, /curve flipped/);
+  const unflipped = run(flipped.document!, 'set_arrow', { from: 'Demand', to: 'Revenue', sign: '+', flipped: false });
+  assert.equal(unflipped.document!.links[0].flipped, undefined);
+
+  const two = run(START, 'set_arrow', { from: 'Revenue', to: 'Demand', sign: '-' }).document!;
+  const marked = run(two, 'mark_loop', { name: 'Growth', variables: ['Demand', 'Revenue'] });
+  const moved = run(marked.document!, 'change_loop', { loop: 'Growth', x: 120, y: 60 });
+  assert.deepEqual([moved.document!.loops[0].x, moved.document!.loops[0].y], [120, 60]);
+  assert.throws(() => run(marked.document!, 'change_loop', { loop: 'Growth', x: 120 }), /x and y go together/);
+  const uncycled = run(marked.document!, 'change_loop', { loop: 'Growth', variables: [] });
+  assert.equal(uncycled.document!.loops[0].members, undefined);
+  const recycled = run(uncycled.document!, 'change_loop', { loop: 'Growth', variables: ['Revenue', 'Demand'] });
+  assert.equal(recycled.document!.loops[0].members?.length, 2);
+  assert.throws(() => run(START, 'change_loop', { loop: 'Growth', variables: ['Demand'] }), /No loop|two variables/);
+});
+
+test('the agent sets the pressures and the scenarios that overwrite them, as the property grid does', () => {
+  /* the pressure of an originating variable, where None is selected, is the diagram's own value, kept to 0.05 */
+  const pressed = run(START, 'set_pressure', { variable: 'Demand', pressure: 0.62 });
+  assert.equal(pressed.document!.variables[0].pressure, 0.6);
+  assert.match(pressed.said, /Set the pressure of "Demand" to 0.6\./);
+  assert.match(agent.describe(pressed.document!), /- "Demand": 0.6/);
+  assert.throws(() => run(START, 'set_pressure', { variable: 'Demand', pressure: 1.5 }), /from 0 to 1/);
+
+  /* a scenario, selected; what is set now overwrites the diagram's own value in it */
+  const added = run(pressed.document!, 'add_scenario', { name: 'Calm' });
+  const chosen = run(added.document!, 'select_scenario', { scenario: 'calm' });
+  assert.equal(chosen.document!.scenario, chosen.document!.scenarios![0].id);
+  assert.match(agent.describe(chosen.document!), /Scenarios \(1\); "Calm" is selected/);
+
+  const over = run(chosen.document!, 'set_pressure', { variable: 'Demand', pressure: 0.2 });
+  assert.equal(over.document!.variables[0].pressure, 0.6, "the diagram's own value stays");
+  const entry = over.document!.scenarios![0].values!.find(one => one.variable === over.document!.variables[0].id);
+  assert.equal(entry?.pressure, 0.2);
+  assert.match(over.said, /Set the pressure of "Demand" to 0.2, in scenario "Calm"/);
+
+  /* the impact of a variable in the scenario that is selected */
+  const impacted = run(over.document!, 'set_impact', { variable: 'Revenue', impact: -3 });
+  const factor = impacted.document!.scenarios![0].values!.find(
+    one => one.variable === impacted.document!.variables[1].id,
+  );
+  assert.equal(factor?.impact, -3);
+  assert.match(impacted.said, /Set the impact of "Revenue" in "Calm" to -3x\./);
+  assert.throws(() => run(START, 'set_impact', { variable: 'Demand', impact: 2 }), /No scenario is selected/);
+  assert.throws(
+    () => run(chosen.document!, 'set_impact', { variable: 'Demand', impact: 4 }),
+    /impact is one of -10, -5, -3, -2, 1, 2, 3, 5, 10/,
+  );
+  assert.match(
+    agent.describe(impacted.document!),
+    /- "Calm" \(id [0-9a-z]{12}\) \(selected\): "Demand" at 0.2; "Revenue" impact -3x/,
+  );
+
+  /* the Properties list the variations a scenario makes rather than count them; an overwrite that says nothing is none */
+  assert.deepEqual(variationsOf(impacted.document!, impacted.document!.scenarios![0]), [
+    ['Demand', 'pressure 0.2'],
+    ['Revenue', 'impact -3x'],
+  ]);
+  const undone = run(impacted.document!, 'set_impact', { variable: 'Revenue', impact: 1 });
+  assert.deepEqual(variationsOf(undone.document!, undone.document!.scenarios![0]), [['Demand', 'pressure 0.2']]);
+
+  /* renamed, taken away with the one that is selected, and None selected again */
+  const renamed = run(impacted.document!, 'rename_scenario', { scenario: 'Calm', name: 'Stress' });
+  assert.equal(renamed.document!.scenarios![0].name, 'Stress');
+  const removed = run(renamed.document!, 'remove_scenario', { scenario: 'Stress' });
+  assert.equal(removed.document!.scenarios, undefined);
+  assert.equal(removed.document!.scenario, undefined, 'the one selected was taken away: None is selected');
+  const none = run(chosen.document!, 'select_scenario', { scenario: 'none' });
+  assert.equal(none.document!.scenario, undefined);
+  assert.throws(() => run(START, 'select_scenario', { scenario: 'Nowhere' }), /No scenario is called "Nowhere"/);
 });

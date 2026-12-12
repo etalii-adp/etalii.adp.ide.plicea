@@ -68,14 +68,14 @@ const layoutOf = (doc: CausalLoopDocument) => {
 test('the visualization is the copied flow page with the diagram written in', () => {
   assert.equal(
     createHash('sha256').update(TEMPLATE).digest('hex'),
-    '8f52f24312cfc5237b4d823febc996af37fee6fe79d9504e801669e49999ae44',
+    '7a50b2046d2c7c9f6c426181b4bcbd90475ff086bc432ae493d54191ce69ed0c',
   );
   const doc = assigned();
   const layout = layoutOf(doc);
   const data = JSON.parse(flowData(doc, layout)) as {
     v: [string, string, number, number, number, number, string][];
     l: [string, string, number, number, string, number, number][];
-    o: [string, string, string[]][];
+    o: [string, string, string[], number?, number?][];
     c: string[];
   };
   assert.deepEqual(
@@ -95,9 +95,10 @@ test('the visualization is the copied flow page with the diagram written in', ()
   );
   assert.deepEqual(data.l[2].slice(0, 4), ['v2', 'v3', 1, 1]);
   assert.deepEqual(data.l[5].slice(0, 3), ['v4', 'v3', -1]);
+  /* each loop carries where the diagram places its mark, as the page draws it: spread with the variables */
   assert.deepEqual(data.o, [
-    ['R1', 'Growth', ['v0', 'v1', 'v2', 'v3']],
-    ['B1', 'Limits', ['v0', 'v4', 'v3']],
+    ['R1', 'Growth', ['v0', 'v1', 'v2', 'v3'], 640, 320],
+    ['B1', 'Limits', ['v0', 'v4', 'v3'], 269, 291],
   ]);
   assert.deepEqual(data.c.slice(0, 2), ['v0', 'v3']);
 
@@ -121,11 +122,15 @@ test('the visualization is the copied flow page with the diagram written in', ()
     ],
   ]);
 
-  /* a diagram whose loops say no cycle shows every cycle of its arrows */
-  const found = JSON.parse(flowData(diagram(), layout)) as { o: [string, string, string[]][] };
+  /* a diagram whose loops say no cycle shows every cycle of its arrows, and those have no place of their own */
+  const found = JSON.parse(flowData(diagram(), layout)) as { o: [string, string, string[], number?, number?][] };
   assert.deepEqual(
     found.o.map(loop => loop[0]),
     ['B1', 'R1'],
+  );
+  assert.deepEqual(
+    found.o.map(loop => loop.length),
+    [3, 3],
   );
 
   const page = flowPage(doc, layout, 'Growth <and> limits');
