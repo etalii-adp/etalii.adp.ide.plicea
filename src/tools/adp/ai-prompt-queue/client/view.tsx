@@ -1,6 +1,6 @@
 /* What the designer of a prompt queue looks like (etalii.adp spec 111): the fields of its header above its list; the
-   bar with the filter's items, how many rows show of how many, Filter and Search, whose editor opens under it; and the
-   list: a header row that names the columns, a row for each entry with its status icon, its type on one line and its
+   bar with the tabs All, Prepared, Processing and Processed, how many rows show of how many, and Search; and the
+   list: a header row that names the columns, the border of Type dragged to make it wider or narrower, a row for each entry with its status icon, its type on one line and its
    prompt in as many lines as it has, a line between every two rows, and what adds one at the end. Rows are selected as
    a list is everywhere, and the context menu of a row copies the prompts, sets their state and adds, moves and deletes
    entries. Every change is a splice of the file's text (queue.ts), written as one step of Undo. */
@@ -9,6 +9,7 @@ import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Markdown, treeOf } from '../../../client/markdown.tsx';
 import {
+  follow,
   ico,
   PresenceRow,
   type Collaborator,
@@ -17,21 +18,18 @@ import {
   type MenuEntry,
   type Presence,
 } from '../../../../core/client/common/tool/kit';
-import { ConditionLine, Conditions, FilterItem, FindBox } from '../../../client/filter-bar.tsx';
+import { FindBox } from '../../../client/filter-bar.tsx';
 import {
-  comparesNothing,
-  COMPARES,
+  countsOf,
   filtering,
-  NO_FILTER,
-  ON,
-  OPERATORS,
-  saysOf,
+  NEXT_SORT,
   shownOf,
+  sorting,
   STATE_NAMES,
-  type FilterOn,
-  type QueueCondition,
+  TAB_NAMES,
+  TABS,
+  TYPE_WIDTHS,
   type QueueFilter,
-  type QueueOperator,
 } from './filter';
 import {
   addedEntry,
@@ -47,7 +45,6 @@ import {
   readQueue,
   removedEntries,
   STATES,
-  typesOf,
   type Entry,
   type EntryState,
   type FieldName,
@@ -63,9 +60,13 @@ export interface QueuePage {
   menu: (items: MenuEntry[], x: number, y: number) => void;
   toast: (message: string) => void;
   clipboard: (text: string) => Promise<void>;
-  /* the filter as this browser kept it for the queue, and keeping it */
+  /* the tab and the search as this browser kept them for the queue, and keeping them */
   kept: QueueFilter;
   keep: (filter: QueueFilter) => void;
+  /* the width of the Type column as this browser kept it for the queue, or nothing for the width it has at first, and
+     keeping it */
+  typeWidth: number | null;
+  keepTypeWidth: (width: number | null) => void;
   /* says what the Edit menu and its keys do while the queue shows */
   edits: (edits: () => Edits) => void;
   /* the collaboration on the queue, where the page offers one (spec 102) */
@@ -99,6 +100,8 @@ const sharedId = (key: string): string => {
   }
   return `e${one.toString(36)}${two.toString(36)}`;
 };
+const NOT_MOVED = 'The rows are sorted by type: press Type to put them in the order of the file, then move them';
+const SORTS = { none: '', asc: ' ↑', desc: ' ↓' } as const;
 const prompts = (count: number): string => `${count} ${count === 1 ? 'prompt' : 'prompts'}`;
 const entries = (count: number): string => `${count} ${count === 1 ? 'entry' : 'entries'}`;
 
@@ -265,91 +268,6 @@ const HeaderField = ({
   </label>
 );
 
-/* One condition of the filter: Type or Status, how it compares, and with what: one or more states, or a type chosen
-   from those of the queue or typed. */
-const Condition = ({
-  condition,
-  at,
-  types,
-  set,
-  remove,
-}: {
-  condition: QueueCondition;
-  at: number;
-  types: readonly string[];
-  set: (to: QueueCondition) => void;
-  remove: () => void;
-}): VNode => (
-  <ConditionLine at={String(at)} remove={remove}>
-    <select
-      class="in"
-      aria-label="Column"
-      data-by={at}
-      value={condition.on}
-      onChange={event => {
-        const on = event.currentTarget.value as FilterOn;
-        set({ on, operator: OPERATORS[on][0], values: [] });
-      }}
-    >
-      {(['type', 'status'] as const).map(on => (
-        <option value={on}>{ON[on]}</option>
-      ))}
-    </select>
-    <select
-      class="in"
-      aria-label="Comparison"
-      data-compares={at}
-      value={condition.operator}
-      onChange={event => set({ ...condition, operator: event.currentTarget.value as QueueOperator })}
-    >
-      {OPERATORS[condition.on].map(operator => (
-        <option value={operator}>{COMPARES[operator]}</option>
-      ))}
-    </select>
-    {comparesNothing(condition.operator) ? (
-      ''
-    ) : condition.on === 'status' ? (
-      STATES.map(state => (
-        <label class="pq-choice">
-          <input
-            type="checkbox"
-            data-state-of={at}
-            value={state}
-            checked={condition.values.includes(state)}
-            onChange={event =>
-              set({
-                ...condition,
-                values: event.currentTarget.checked
-                  ? STATES.filter(one => one === state || condition.values.includes(one))
-                  : condition.values.filter(one => one !== state),
-              })
-            }
-          />
-          {ico(LOOKS[state].icon, LOOKS[state].colour)}
-          {STATE_NAMES[state]}
-        </label>
-      ))
-    ) : (
-      <>
-        <input
-          class="in"
-          aria-label="What the type is compared with"
-          data-value={at}
-          list={`pq-types-${at}`}
-          value={condition.values[0] ?? ''}
-          onChange={event => set({ ...condition, values: [event.currentTarget.value.trim()].filter(Boolean) })}
-          onKeyDown={event => event.key === 'Enter' && event.currentTarget.blur()}
-        />
-        <datalist id={`pq-types-${at}`}>
-          {types.map(type => (
-            <option value={type} />
-          ))}
-        </datalist>
-      </>
-    )}
-  </ConditionLine>
-);
-
 export const QueueView = (page: QueuePage): VNode => {
   /* what this view wrote last, with the texts the page may still hand before it: the one it had then, and what this
      view wrote in between, which a storage that answers a moment later hands one after the other. It is shown until
@@ -367,7 +285,7 @@ export const QueueView = (page: QueuePage): VNode => {
   const [filter, filterWith] = useState<QueueFilter>(page.kept);
   const [kept, keepIn] = useState<ReadonlySet<string>>(new Set());
   const [finding, seek] = useState(false);
-  const [editing, edit] = useState(false);
+  const [typeWidth, widen] = useState<number | null>(page.typeWidth);
   const [selected, select] = useState<readonly string[]>([]);
   const anchor = useRef<string>('');
   /* the entry whose prompt takes the caret once it is drawn */
@@ -388,6 +306,8 @@ export const QueueView = (page: QueuePage): VNode => {
   for (const other of shared?.others ?? [])
     for (const one of other.selection) if (!pickedBy.has(one)) pickedBy.set(one, other);
 
+  /* where the Type column sorts, the rows are by type and not as the file has them, so they are not moved */
+  const ordered = sorting(filter);
   const shown = shownOf(queue, filter, kept);
   const shownKeys = new Set(shown.map(entry => entry.key));
   /* what is selected and shows, in the order of the queue */
@@ -455,7 +375,7 @@ export const QueueView = (page: QueuePage): VNode => {
     select([]);
   };
   const move = (on: readonly number[], by: -1 | 1): void => {
-    if (locked || !on.length) return;
+    if (locked || ordered || !on.length) return;
     const moved = movedEntries(now.current, on, by);
     write(moved.text, by < 0 ? 'Move up' : 'Move down');
     pickAt(moved.text, moved.ats);
@@ -545,11 +465,16 @@ export const QueueView = (page: QueuePage): VNode => {
           action: () => add(last + 1 < queue.entries.length ? last + 1 : undefined, queue.entries[last]?.type ?? ''),
         },
         '-',
-        { label: 'Move up', shortcut: 'Alt+↑', disabled: why ?? first === 0, action: () => move(on, -1) },
+        {
+          label: 'Move up',
+          shortcut: 'Alt+↑',
+          disabled: why ?? (ordered ? NOT_MOVED : first === 0),
+          action: () => move(on, -1),
+        },
         {
           label: 'Move down',
           shortcut: 'Alt+↓',
-          disabled: why ?? last === queue.entries.length - 1,
+          disabled: why ?? (ordered ? NOT_MOVED : last === queue.entries.length - 1),
           action: () => move(on, 1),
         },
         '-',
@@ -626,21 +551,35 @@ export const QueueView = (page: QueuePage): VNode => {
     add(last !== undefined && last + 1 < queue.entries.length ? last + 1 : undefined, '', pasted);
   };
 
-  /* ---- the filter ---- */
-  const types = typesOf(queue);
-  const addCondition = (on: FilterOn): void => {
-    setFilter({ ...filter, conditions: [...filter.conditions, { on, operator: 'is', values: [] }] });
-    edit(true);
+  /* ---- the Type column ---- */
+  /* Its right border is dragged: the column follows the pointer, between the narrowest and the widest it may be, and
+     its width is kept once the border is let go. A double click gives it back the width it has at first. */
+  const resizeType = (event: PointerEvent): void => {
+    const handle = event.currentTarget as HTMLElement;
+    const column = handle.parentElement;
+    if (event.button !== 0 || !column) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const from = column.getBoundingClientRect().width;
+    let width = Math.round(from);
+    follow(event, handle, {
+      move(dx) {
+        width = Math.round(Math.min(TYPE_WIDTHS.most, Math.max(TYPE_WIDTHS.least, from + dx)));
+        widen(width);
+      },
+      up() {
+        page.keepTypeWidth(width);
+      },
+      cancel() {
+        widen(page.typeWidth);
+      },
+    });
   };
-  const conditionMenu = (button: HTMLElement): void =>
-    under(page, button, [
-      { label: 'Type', icon: 'tagi', action: () => addCondition('type') },
-      { label: 'Status', icon: 'check', action: () => addCondition('status') },
-    ]);
-  const headerMenu = (on: FilterOn, event: MouseEvent): void =>
-    under(page, event.currentTarget as HTMLElement, [
-      { label: `Filter by ${ON[on]}`, icon: 'filter', action: () => addCondition(on) },
-    ]);
+  const resetType = (): void => {
+    widen(null);
+    page.keepTypeWidth(null);
+  };
+  const counts = countsOf(queue);
 
   const row = (entry: Entry): VNode => {
     const look = LOOKS[entry.state];
@@ -685,8 +624,8 @@ export const QueueView = (page: QueuePage): VNode => {
       >
         <span
           class="pq-grip"
-          title={locked ? undefined : 'Drag to move'}
-          draggable={!locked}
+          title={locked ? undefined : ordered ? NOT_MOVED : 'Drag to move'}
+          draggable={!locked && !ordered}
           onDragStart={event => {
             const moving = on && ats.length ? ats : [entry.at];
             drag(moving);
@@ -741,17 +680,18 @@ export const QueueView = (page: QueuePage): VNode => {
   };
 
   /* the rows in the order of the file: the entries that show, and the notes where no filter leaves rows out */
-  const rows = filtering(filter)
-    ? shown.map(row)
-    : queue.rows.map(one =>
-        one.row === 'entry' ? (
-          row(one)
-        ) : (
-          <div key={`n.${one.from}`} class="pq-note" data-note={one.from} title="Kept as it is in the file">
-            {one.text}
-          </div>
-        ),
-      );
+  const rows =
+    filtering(filter) || ordered
+      ? shown.map(row)
+      : queue.rows.map(one =>
+          one.row === 'entry' ? (
+            row(one)
+          ) : (
+            <div key={`n.${one.from}`} class="pq-note" data-note={one.from} title="Kept as it is in the file">
+              {one.text}
+            </div>
+          ),
+        );
 
   return (
     <div class="tool pq" tabIndex={-1} onKeyDown={keys} onPaste={paste} onContextMenu={menuOfQueue}>
@@ -809,31 +749,26 @@ export const QueueView = (page: QueuePage): VNode => {
           )}
         </div>
         <div class="tb fb-bar pq-bar">
-          {filter.conditions.map((condition, at) => (
-            <FilterItem
-              key={at}
-              says="filter"
-              at={at}
-              icon="filter"
-              words={saysOf(condition)}
-              open={() => edit(true)}
-              remove={() => setFilter({ ...filter, conditions: filter.conditions.filter((_, other) => other !== at) })}
-              openTitle="Change the filter"
-              removeTitle="Remove this condition"
-            />
-          ))}
+          <div class="pq-tabs" role="tablist" aria-label="Status">
+            {TABS.map(tab => (
+              <button
+                key={tab}
+                role="tab"
+                data-tab={tab}
+                aria-selected={filter.tab === tab}
+                class={filter.tab === tab ? 'on' : ''}
+                onClick={() => setFilter({ ...filter, tab })}
+              >
+                {tab === 'all' ? '' : ico(LOOKS[tab].icon, LOOKS[tab].colour)}
+                {TAB_NAMES[tab]}
+                <span class="pq-tab-count">{counts[tab]}</span>
+              </button>
+            ))}
+          </div>
           <span class="sp"></span>
           <span class="pq-count" data-count>
             {filtering(filter) ? `${shown.length} of ${queue.entries.length}` : entries(queue.entries.length)}
           </span>
-          <button
-            class={'ib' + (editing ? ' on' : '')}
-            id="pq-filter"
-            title="Filter by type and status"
-            onClick={() => edit(!editing)}
-          >
-            {ico('filter')}
-          </button>
           <FindBox
             id="pq-find"
             title="Search the prompts"
@@ -843,71 +778,43 @@ export const QueueView = (page: QueuePage): VNode => {
             seek={seek}
           />
         </div>
-        {editing ? (
-          <div class="fb-editor pq-editor" data-editor="filter">
-            <div class="fb-line">
-              <b>Filter</b>
-              <span class="sp"></span>
-              <button class="ib" id="pq-filter-x" title="Close" onClick={() => edit(false)}>
-                {ico('x')}
-              </button>
-            </div>
-            <Conditions
-              at=""
-              match={filter.match}
-              setMatch={match => setFilter({ ...filter, match })}
-              adds={
-                <>
-                  <button class="lnk" data-add="condition" onClick={event => conditionMenu(event.currentTarget)}>
-                    {ico('plus')}
-                    Condition
-                  </button>
-                  {filtering(filter) ? (
-                    <button class="lnk" data-clear onClick={() => setFilter({ ...NO_FILTER })}>
-                      {ico('x')}
-                      Clear
-                    </button>
-                  ) : (
-                    ''
-                  )}
-                </>
-              }
-            >
-              {filter.conditions.map((condition, at) => (
-                <Condition
-                  key={at}
-                  at={at}
-                  condition={condition}
-                  types={types}
-                  set={to =>
-                    setFilter({
-                      ...filter,
-                      conditions: filter.conditions.map((one, other) => (other === at ? to : one)),
-                    })
-                  }
-                  remove={() =>
-                    setFilter({ ...filter, conditions: filter.conditions.filter((_, other) => other !== at) })
-                  }
-                />
-              ))}
-            </Conditions>
-          </div>
-        ) : (
-          ''
-        )}
-        <div class="pq-list" role="grid" aria-multiselectable="true" aria-rowcount={shown.length}>
+        <div
+          class="pq-list"
+          role="grid"
+          aria-multiselectable="true"
+          aria-rowcount={shown.length}
+          style={typeWidth ? `--pq-type:${typeWidth}px` : undefined}
+        >
           <div class="pq-row pq-cols" role="row">
             <span></span>
-            <button class="pq-col" title="Status" onClick={event => headerMenu('status', event)}>
+            <span class="pq-col" title="Status">
               {ico('check')}
-            </button>
-            <button class="pq-col" onClick={event => headerMenu('type', event)}>
-              Type
-            </button>
+            </span>
+            <span class="pq-col pq-col-type" data-col="type">
+              <button
+                class="pq-sort"
+                data-sort={filter.sort}
+                aria-label={`Type, sorted ${filter.sort === 'none' ? 'as in the file' : filter.sort === 'asc' ? 'ascending' : 'descending'}`}
+                title="Sort by type: ascending, descending, and as in the file"
+                onClick={() => setFilter({ ...filter, sort: NEXT_SORT[filter.sort] })}
+              >
+                Type{SORTS[filter.sort]}
+              </button>
+              <span
+                class="pq-size"
+                title="Drag to make the column wider or narrower; double-click for its first width"
+                onPointerDown={resizeType}
+                onDblClick={resetType}
+              ></span>
+            </span>
             <span class="pq-col">Prompt</span>
           </div>
           {rows}
-          {shownKeys.size === 0 && queue.entries.length ? <div class="pq-none">No entry matches the filter.</div> : ''}
+          {shownKeys.size === 0 && queue.entries.length ? (
+            <div class="pq-none">No entry matches the tab and the search.</div>
+          ) : (
+            ''
+          )}
           {queue.entries.length === 0 && !locked ? (
             <div class="pq-none" data-hint>
               Press Add entry or Ctrl+Enter to add your first prompt

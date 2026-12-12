@@ -1,112 +1,94 @@
-/* The filter and the search of a prompt queue's Designer view (etalii.adp spec 111, FR-035 to FR-037), with the
-   concepts of the knowledge designer's table: conditions on the type and the status of an entry, all of which have to
-   hold or any one of which is enough, and a search of the type and the prompt, ignoring case. The filter is a person's
-   view of the queue: it is never written into the file, and the page keeps it in the browser by the queue's item. */
+/* What of a prompt queue its Designer view shows (etalii.adp spec 111, FR-035 to FR-037): the tab of the header, All or
+   the entries of one state (Prepared, Processing, Processed), and a search of the type and the prompt, ignoring case
+   (Peter, 2026-12-12: the tabs take the place of the filter's conditions). It is a person's view of the queue: it is
+   never written into the file, and the page keeps it in the browser by the queue's item. */
 import type { Entry, EntryState, Queue } from './queue';
 
-export type FilterOn = 'type' | 'status';
-export type QueueOperator = 'is' | 'is-not' | 'contains' | 'is-empty' | 'is-not-empty';
-export interface QueueCondition {
-  readonly on: FilterOn;
-  readonly operator: QueueOperator;
-  /* the types or the states it compares with; any one of them is enough for is and contains */
-  readonly values: readonly string[];
-}
+export type QueueTab = 'all' | EntryState;
+/* how the Type column orders the rows: as the file has them, or by type, up or down */
+export type QueueSort = 'none' | 'asc' | 'desc';
 export interface QueueFilter {
-  readonly match: 'all' | 'any';
-  readonly conditions: readonly QueueCondition[];
+  readonly tab: QueueTab;
   readonly search: string;
+  readonly sort: QueueSort;
 }
-export const NO_FILTER: QueueFilter = { match: 'all', conditions: [], search: '' };
+export const NO_FILTER: QueueFilter = { tab: 'all', search: '', sort: 'none' };
+/* what a press on the Type header does: ascending, then descending, then the order of the file again */
+export const NEXT_SORT: Record<QueueSort, QueueSort> = { none: 'asc', asc: 'desc', desc: 'none' };
 
-/* what each column is called, and the comparisons of each, in the words of the knowledge designer */
-export const ON: Record<FilterOn, string> = { type: 'Type', status: 'Status' };
-export const OPERATORS: Record<FilterOn, readonly QueueOperator[]> = {
-  type: ['is', 'is-not', 'contains', 'is-empty', 'is-not-empty'],
-  status: ['is', 'is-not'],
-};
-export const COMPARES: Record<QueueOperator, string> = {
-  is: 'is',
-  'is-not': 'is not',
-  contains: 'contains',
-  'is-empty': 'is empty',
-  'is-not-empty': 'is not empty',
-};
 export const STATE_NAMES: Record<EntryState, string> = {
   prepared: 'Prepared',
   processing: 'Processing',
   processed: 'Processed',
 };
-export const comparesNothing = (operator: QueueOperator): boolean =>
-  operator === 'is-empty' || operator === 'is-not-empty';
+/* the tabs of the header, in their order, and what each is called */
+export const TABS: readonly QueueTab[] = ['all', 'prepared', 'processing', 'processed'];
+export const TAB_NAMES: Record<QueueTab, string> = { all: 'All', ...STATE_NAMES };
 
-/* Whether an entry holds a condition. A condition that is given nothing to compare with asks nothing, and every entry
-   holds it, as an unfinished condition of the knowledge designer keeps every row. */
-export function holds(entry: Entry, condition: QueueCondition): boolean {
-  const value = condition.on === 'type' ? entry.type.trim().toLowerCase() : entry.state;
-  if (condition.operator === 'is-empty') return condition.on === 'type' && !value;
-  if (condition.operator === 'is-not-empty') return condition.on !== 'type' || !!value;
-  const wanted = condition.values.map(one => (condition.on === 'type' ? one.trim().toLowerCase() : one));
-  if (!wanted.length || wanted.every(one => !one)) return true;
-  const found =
-    condition.operator === 'contains'
-      ? wanted.some(one => one && value.includes(one))
-      : wanted.some(one => one === value);
-  return condition.operator === 'is-not' ? !found : found;
-}
+/* whether an entry is in a tab */
+export const inTab = (tab: QueueTab, entry: Entry): boolean => tab === 'all' || entry.state === tab;
 
-/* whether an entry is kept by a filter: its conditions, as all or any, and its search */
+/* whether an entry is kept by a filter: its tab and its search */
 export function keeps(filter: QueueFilter, entry: Entry): boolean {
-  const results = filter.conditions.map(condition => holds(entry, condition));
-  const passes = !results.length || (filter.match === 'any' ? results.some(Boolean) : results.every(Boolean));
   const find = filter.search.trim().toLowerCase();
-  return passes && (!find || entry.type.toLowerCase().includes(find) || entry.prompt.toLowerCase().includes(find));
+  return (
+    inTab(filter.tab, entry) &&
+    (!find || entry.type.toLowerCase().includes(find) || entry.prompt.toLowerCase().includes(find))
+  );
 }
 
-/* the entries that show, in the order of the queue: those the filter keeps, and those added while it is on (`kept`,
-   by their keys), which stay in sight until it changes (FR-036) */
+/* how many entries each tab holds */
+export const countsOf = (queue: Queue): Record<QueueTab, number> => {
+  const counts: Record<QueueTab, number> = { all: 0, prepared: 0, processing: 0, processed: 0 };
+  for (const entry of queue.entries) {
+    counts.all++;
+    counts[entry.state]++;
+  }
+  return counts;
+};
+
+/* Entries by their type, ignoring case and reading numbers as numbers; entries with no type come last whichever way it
+   goes, and entries of one type stay in the order of the file (the sort of an array is stable). */
+export function sortedByType(entries: readonly Entry[], sort: QueueSort): Entry[] {
+  if (sort === 'none') return [...entries];
+  const sign = sort === 'asc' ? 1 : -1;
+  return [...entries].sort((a, b) => {
+    const [x, y] = [a.type.trim(), b.type.trim()];
+    if (!x || !y) return x === y ? 0 : x ? -1 : 1;
+    return sign * x.localeCompare(y, undefined, { sensitivity: 'base', numeric: true });
+  });
+}
+
+/* the entries that show: those the filter keeps, and those added while it is on (`kept`, by their keys), which stay in
+   sight until it changes (FR-036), in the order of the queue or, where the Type column sorts, by type */
 export const shownOf = (queue: Queue, filter: QueueFilter, kept: ReadonlySet<string> = new Set()): Entry[] =>
-  queue.entries.filter(entry => kept.has(entry.key) || keeps(filter, entry));
+  sortedByType(
+    queue.entries.filter(entry => kept.has(entry.key) || keeps(filter, entry)),
+    filter.sort,
+  );
+
+/* whether the Type column sorts the rows */
+export const sorting = (filter: QueueFilter): boolean => filter.sort !== 'none';
 
 /* whether a filter leaves anything out */
-export const filtering = (filter: QueueFilter): boolean => filter.conditions.length > 0 || !!filter.search.trim();
+export const filtering = (filter: QueueFilter): boolean => filter.tab !== 'all' || !!filter.search.trim();
 
-/* what a condition says in the bar, as the knowledge designer says its conditions: "Status is Prepared, Processing" */
-export const saysOf = (condition: QueueCondition): string =>
-  [
-    ON[condition.on],
-    COMPARES[condition.operator],
-    comparesNothing(condition.operator)
-      ? ''
-      : condition.values
-          .map(one => (condition.on === 'status' ? (STATE_NAMES[one as EntryState] ?? one) : one))
-          .filter(Boolean)
-          .join(', '),
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-/* a filter as the browser kept it, read again; whatever is not a filter is none */
+/* A filter as the browser kept it, read again; whatever is not a filter is none. A filter kept before the tabs, with
+   conditions, keeps its search and shows All. */
 export function filterOf(kept: unknown): QueueFilter {
   if (!kept || typeof kept !== 'object') return NO_FILTER;
-  const { match, conditions, search } = kept as Record<string, unknown>;
-  const list = Array.isArray(conditions)
-    ? conditions.flatMap((one): QueueCondition[] => {
-        if (!one || typeof one !== 'object') return [];
-        const { on, operator, values } = one as Record<string, unknown>;
-        if ((on !== 'type' && on !== 'status') || !OPERATORS[on].includes(operator as QueueOperator)) return [];
-        return [
-          {
-            on,
-            operator: operator as QueueOperator,
-            values: Array.isArray(values) ? values.filter((value): value is string => typeof value === 'string') : [],
-          },
-        ];
-      })
-    : [];
+  const { tab, search, sort } = kept as Record<string, unknown>;
   return {
-    match: match === 'any' ? 'any' : 'all',
-    conditions: list,
+    tab: TABS.includes(tab as QueueTab) ? (tab as QueueTab) : 'all',
     search: typeof search === 'string' ? search : '',
+    sort: sort === 'asc' || sort === 'desc' ? sort : 'none',
   };
 }
+
+/* the widths the Type column may be given by dragging its border, in pixels */
+export const TYPE_WIDTHS = { least: 60, most: 600 } as const;
+/* a width of the Type column as the browser kept it, read again; whatever is not a width is none */
+export const widthOf = (kept: unknown): number | null =>
+  typeof kept === 'number' && Number.isFinite(kept)
+    ? Math.round(Math.min(TYPE_WIDTHS.most, Math.max(TYPE_WIDTHS.least, kept)))
+    : null;

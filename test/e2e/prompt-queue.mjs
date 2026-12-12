@@ -4,8 +4,9 @@
    its state, its type and its prompt. Rows are selected with a click, Ctrl-click, Shift-click and Ctrl+A; the context
    menu copies one prompt as it is and several as numbered requests under the copy preamble, and Copy + Set state to
    "Processing" changes the states of what it copied in one step of Undo; a state is set from the icon; an entry is
-   added, typed in and deleted; entries move with Alt+arrows; the filter by status and by type and the search keep the
-   rows they match, say how many show, act on those alone, and are there again after a reload, never in the file. Each
+   added, typed in and deleted; entries move with Alt+arrows; the tabs All, Prepared, Processing and Processed and the
+   search keep the rows they match, say how many show, act on those alone, and are there again after a reload, never in
+   the file; the Type column is made wider by dragging its border, and keeps its width after a reload, and its header sorts the rows by type. Each
    change writes the lines of what changed alone, as the Text view shows. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -293,41 +294,108 @@ await test('a prompt shows as Markdown reads, is typed in as its text, and is wr
   );
 });
 
-await test('the filter by status and type and the search keep their rows, act on those alone, and stay out of the file', async page => {
+await test('the tabs and the search keep their rows, act on those alone, and stay out of the file', async page => {
   await opened(page);
   const before = await textOf(page);
-  await page.locator('#doc .pq-cols button[title="Status"]').click();
-  await menuItem(page, 'Filter by Status').click();
-  await page.locator('#doc [data-state-of="0"][value="prepared"]').check();
-  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'the status filter');
+  same(
+    await page.locator('#doc .pq-tabs [role="tab"]').evaluateAll(tabs => tabs.map(tab => tab.textContent.trim())),
+    ['All5', 'Prepared3', 'Processing1', 'Processed1'],
+    'the tabs and their counts',
+  );
+  same(await page.locator('#doc #pq-filter').count(), 0, 'no filter button');
+  await page.locator('#doc [data-tab="prepared"]').click();
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'the Prepared tab');
   same((await page.locator('#doc [data-count]').innerText()).trim(), '3 of 5', 'the count');
-  same((await page.locator('#doc .fb-bar [data-says="filter"]').innerText()).trim(), 'Status is Prepared', 'the item');
   await page.locator('#doc .pq').focus();
   await page.keyboard.press('Control+a');
   same(await picked(page), [2, 3, 4], 'Ctrl+A selects what shows');
-  await page.locator('#doc [data-add="condition"]').click();
-  await menuItem(page, 'Type').click();
-  await page.locator('#doc [data-value="1"]').fill('Test');
-  await page.locator('#doc [data-value="1"]').press('Enter');
-  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the type filter');
-  await page.locator('#doc [data-match=""]').selectOption('any');
-  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'any of the two');
+  await page.locator('#doc [data-tab="processing"]').click();
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the Processing tab');
+  same(await page.locator('#doc .pq-row[data-at]').getAttribute('data-state'), 'processing', 'its row');
+  await page.locator('#doc [data-tab="processed"]').click();
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the Processed tab');
+  same(await page.locator('#doc .pq-row[data-at]').getAttribute('data-state'), 'processed', 'its row');
+  await page.locator('#doc [data-tab="prepared"]').click();
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'Prepared again');
   /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
-     Text and Designer may bring the queue back as Text: what is checked here is the filter, in the Designer view */
+     Text and Designer may bring the queue back as Text: what is checked here is the tab, in the Designer view */
   await page.reload();
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
   if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
   await page.locator('#doc .pq-row[data-at]').first().waitFor();
-  same((await page.locator('#doc [data-count]').innerText()).trim(), '3 of 5', 'the filter after a reload');
-  await page.locator('#doc .fb-bar [data-says="filter"][data-at="0"] .fb-x').click();
-  await page.locator('#doc .fb-bar [data-says="filter"][data-at="0"] .fb-x').click();
-  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 5, 'the filter removed');
+  same((await page.locator('#doc [data-count]').innerText()).trim(), '3 of 5', 'the tab after a reload');
+  same(await page.locator('#doc [data-tab="prepared"]').getAttribute('aria-selected'), 'true', 'Prepared chosen');
   await page.locator('#doc #pq-find').click();
-  await page.keyboard.type('readme');
-  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the search');
-  same(await textOf(page), before, 'the file after filtering');
+  await page.keyboard.type('test');
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the search in a tab');
+  await page.locator('#doc [data-tab="all"]').click();
+  await page.locator('#doc label.find input').fill('readme');
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 1, 'the search in All');
+  same(await page.locator('#doc .pq-row[data-at]').getAttribute('data-state'), 'processing', 'the row found');
+  await page.locator('#doc label.find input').fill('');
+  await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 5, 'All');
+  same(await textOf(page), before, 'the file after the tabs and the search');
+});
+
+await test('the Type column is made wider and narrower by dragging its border, and keeps its width', async page => {
+  await opened(page);
+  const before = await textOf(page);
+  const width = () =>
+    page.locator('#doc .pq-row[data-at="0"] .pq-type').evaluate(field => field.getBoundingClientRect().width);
+  const was = await width();
+  const border = await page.locator('#doc .pq-cols .pq-size').boundingBox();
+  const x = border.x + border.width / 2;
+  const y = border.y + border.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y, { steps: 4 });
+  await page.mouse.move(x + 120, y, { steps: 4 });
+  await page.mouse.up();
+  const wider = await width();
+  assert(Math.abs(wider - (was + 120)) <= 4, `the column is 120 pixels wider: ${was} became ${wider}`);
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
+  const designer = page.locator('#dm button[data-dm="designer"]');
+  if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
+  await page.locator('#doc .pq-row[data-at]').first().waitFor();
+  assert(Math.abs((await width()) - wider) <= 1, 'the width after a reload');
+  await page.locator('#doc .pq-cols .pq-size').dblclick();
+  assert(Math.abs((await width()) - was) <= 1, 'a double click gives the first width back');
+  same(await textOf(page), before, 'the file after resizing');
+});
+
+await test('the Type header sorts the rows by type, ascending, descending and as in the file, keeps it after a reload, and leaves the file alone', async page => {
+  await opened(page);
+  const before = await textOf(page);
+  const types = () =>
+    page.locator('#doc .pq-row[data-at] .pq-type').evaluateAll(fields => fields.map(field => field.value));
+  const sort = page.locator('#doc .pq-cols .pq-sort');
+  same(await types(), ['Fix', 'Docs', 'Feature', 'Test', ''], 'as in the file');
+  await sort.click();
+  same(await types(), ['Docs', 'Feature', 'Fix', 'Test', ''], 'ascending, with no type last');
+  same(await sort.getAttribute('data-sort'), 'asc', 'ascending says so');
+  await sort.click();
+  same(await types(), ['Test', 'Fix', 'Feature', 'Docs', ''], 'descending, with no type last');
+  await page.locator('#doc [data-tab="prepared"]').click();
+  same(await types(), ['Test', 'Feature', ''], 'sorted within a tab');
+  await page.locator('#doc [data-tab="all"]').click();
+  same(await page.locator('#doc .pq-grip').first().getAttribute('draggable'), 'false', 'sorted rows are not dragged');
+  /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
+     Text and Designer may bring the queue back as Text: what is checked here is the sort, in the Designer view */
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
+  const designer = page.locator('#dm button[data-dm="designer"]');
+  if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
+  await page.locator('#doc .pq-row[data-at]').first().waitFor();
+  same(await types(), ['Test', 'Fix', 'Feature', 'Docs', ''], 'descending after a reload');
+  await sort.click();
+  same(await types(), ['Fix', 'Docs', 'Feature', 'Test', ''], 'as in the file again');
+  same(await sort.getAttribute('data-sort'), 'none', 'no sort says so');
+  same(await textOf(page), before, 'the file after sorting');
 });
 
 /* T026: a person new to Plicea, from the start of the showcase: they find the example queue in the Explorer, add an

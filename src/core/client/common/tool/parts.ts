@@ -4,7 +4,18 @@
 import { $maybe, draw } from '../dom';
 import type { ToolHost } from './contract';
 import { still, take } from '../drag';
-import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup } from './types';
+import type {
+  Choice,
+  DeepReadonly,
+  DocMode,
+  Falsy,
+  Item,
+  Point,
+  PropField,
+  PropGroup,
+  PropSlider,
+  PropStepper,
+} from './types';
 
 /* Where a tool keeps which of its ways it shows in: in its document, for the ways it names here, so that the next
    person who opens the document sees it as it was left. of reads it from a document, and set puts it into one. */
@@ -203,6 +214,23 @@ export const choice = (
   lock: locked,
   options: options.map(option => (typeof option === 'string' ? [option, option] : option)),
 });
+/* a number between two bounds, dragged with a slider and told once it is let go */
+export const slid = (
+  value: number,
+  min: number,
+  max: number,
+  step: number,
+  set: (value: number) => void,
+  locked: boolean,
+): PropSlider => ({ slider: { value, min, max, step, set }, lock: locked });
+/* a value stepped through a list, with a button on each side of it */
+export const stepped = (
+  value: string,
+  among: readonly string[],
+  set: (value: string) => void,
+  locked: boolean,
+  say?: string,
+): PropStepper => ({ stepper: value, among, set, say, lock: locked });
 /* the rows that take a part of a tool away, by what it is called; none where nothing can be changed */
 export const removes = (what: string, run: () => void, locked: boolean): PropGroup | Falsy =>
   !locked && ['Change', [['', { action: `Remove ${what}`, icon: 'x', run }]]];

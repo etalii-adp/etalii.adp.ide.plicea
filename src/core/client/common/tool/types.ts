@@ -5,6 +5,7 @@
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
    architecture review, recommendation 4). */
 import type { VNode } from 'preact';
+import type { Severity } from '../../../storage';
 
 export type {
   CanvasView as View,
@@ -56,6 +57,14 @@ export interface GitLog {
   selectedOf: string;
 }
 
+/* What a tool found wrong with the document it shows, as the Problems tool window lists it beside what is wrong with
+   the project's files: how bad it is, in words, and what picking it in the list selects in the tool, where it says. */
+export interface ToolProblem {
+  readonly severity: Severity;
+  readonly message: string;
+  readonly select?: () => void;
+}
+
 /* something to choose: what is kept, and what it is called */
 export type Choice = readonly [value: string, label: string];
 /* A field of a part of a tool that can be changed: a text, a longer one (long), a tick (tick, where a text that is
@@ -90,6 +99,30 @@ export interface PropSwatches {
   lock?: boolean;
   differs?: boolean;
 }
+/* A number between two bounds: a slider, and the number it holds beside it, told once the slider is let go. What the
+   slider holds is kept under `slider`, so that the `set` of a sheet's rows stays one shape over the whole union of
+   controls, and a field of one knows the shape of none of the others. */
+export interface PropSliderValue {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  set: (value: number) => void;
+}
+export interface PropSlider {
+  slider: PropSliderValue;
+  lock?: boolean;
+}
+/* A value stepped through a list: the value it holds, with a button on each side of it, − at the left and + at the
+   right, which step it through the list. say is what the value is shown as, where what it holds is not what it is
+   said ("2" is said "+2x"). */
+export interface PropStepper {
+  stepper: string;
+  among: readonly string[];
+  set: (value: string) => void;
+  say?: string;
+  lock?: boolean;
+}
 /* something that is done to a part of a tool, as taking it away */
 export interface PropAction {
   action: string;
@@ -106,8 +139,12 @@ export type PropControl =
   | PropField
   | PropMany
   | PropSwatches
+  | PropSlider
+  | PropStepper
   | PropAction;
-export type PropRow = [label: string, value: string | PropControl, red?: boolean | number];
+/* a row: its label, its text or control, whether the text is said in red, and what takes its value back to what it was
+   before it was changed, as a button at its end (as a scenario's change is taken back to what the diagram says) */
+export type PropRow = [label: string, value: string | PropControl, red?: boolean | number, back?: () => void];
 export type PropGroup = [title: string, rows: PropRow[]];
 export type Falsy = false | null | undefined | '' | 0;
 export interface PropSheet {

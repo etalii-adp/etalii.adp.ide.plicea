@@ -29,6 +29,7 @@ import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status
 import type { Item } from './types';
 import { next } from './views';
 import { undo, undoLabels } from './undo';
+import { problemsNow } from './reported';
 import { own, state } from './state';
 import { act, project, refused, storage } from './storage';
 import { goingEntries } from './tools/merge';
@@ -319,7 +320,7 @@ const storageNote = (): string =>
 export function renderStatus(): void {
   mine.read();
   const item = state.selected;
-  const count = (severity: string) => project.status.problems.filter(problem => problem.severity === severity).length;
+  const count = (severity: string) => problemsNow().filter(problem => problem.severity === severity).length;
   const { branch, behind, ahead, fetched: when } = project.git;
   const note = storageNote();
   const tab = tabOf(item);

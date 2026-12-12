@@ -106,7 +106,7 @@ const said = (check: ValidateFunction): string =>
    (shared), its drawing, its layout, its query or filter language and its grammar, the earth and the map, the
    sheet of a feature, and the layers a map reads; and where it reads a folder of documents written by another program,
    what it finds there, the list of what it works on and how Markdown is shown (project, tasks,
-   tools-markdown) */
+   tools-markdown); and where its document holds scenarios of itself, what they overwrite (scenarios) */
 const OWN = [
   /* what the tool says of itself to the pages (src/tools/client/statement.ts) */
   'tool.ts',
@@ -135,6 +135,7 @@ const OWN = [
   'blocks.ts',
   'links.ts',
   'operations.ts',
+  'scenarios.ts',
   'query.ts',
   'shared.ts',
   'graph.tsx',

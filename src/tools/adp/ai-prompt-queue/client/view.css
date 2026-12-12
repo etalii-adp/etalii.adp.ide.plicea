@@ -83,13 +83,38 @@
 .pq-count {
   color: var(--muted);
 }
-.pq-editor {
-  max-height: none;
+/* the tabs of the bar: All, and the entries of each state, with how many each holds */
+.pq-tabs {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
 }
-.pq-choice {
+.pq-tabs button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pq-tabs button:hover {
+  color: var(--fg);
+}
+.pq-tabs button.on {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+.pq-tabs .i {
+  width: 13px;
+  height: 13px;
+}
+.pq-tab-count {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 /* the list: a row for each entry, with a line between every two rows */
 .pq-list {
@@ -99,7 +124,8 @@
 }
 .pq-row {
   display: grid;
-  grid-template-columns: 18px 28px minmax(100px, 180px) 1fr;
+  /* the Type column is as wide as its border was dragged to (--pq-type), and otherwise as wide as it is at first */
+  grid-template-columns: 18px 28px var(--pq-type, minmax(100px, 180px)) 1fr;
   align-items: start;
   gap: 6px;
   padding: 6px 10px;
@@ -133,8 +159,35 @@
   text-align: left;
   color: inherit;
 }
-button.pq-col:hover {
+/* the right border of the Type header, dragged to make the column wider or narrower */
+.pq-col-type {
+  position: relative;
+  align-self: stretch;
+}
+.pq-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pq-sort:hover,
+.pq-sort:not([data-sort='none']) {
   color: var(--fg);
+}
+.pq-size {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  bottom: -4px;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.pq-size:hover {
+  background: var(--accent);
+  opacity: 0.5;
 }
 .pq-grip {
   height: 26px;
@@ -156,6 +209,8 @@ button.pq-col:hover {
   height: 15px;
 }
 .pq-type.in {
+  width: 100%;
+  min-width: 0;
   height: 26px;
   font-weight: 500;
 }

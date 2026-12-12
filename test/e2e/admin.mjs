@@ -408,8 +408,10 @@ await test('a name changed in the Properties is a change until the administrator
     COMMITTED,
   );
   equal(git('log', '-1', '--format=%an|%s'), `${ADMIN.name}|Sam has a new name`, 'the commit as git reads it');
-  equal(git('status', '--porcelain'), '', 'what is left to commit');
+  /* git moves the branch before it writes its index of what is committed: what is left is read once the commit is
+     done, when the Commit tool window says so, and not in between */
   await becomes(() => changed(page), [], 'the Commit tool window after the commit');
+  equal(git('status', '--porcelain'), '', 'what is left to commit');
 
   /* the other window names what it changes, and this one sees it */
   await row(second, 'Lee Park').click();

@@ -64,9 +64,12 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   assert.equal(risks.colour, undefined);
   assert.equal(now.split('\n').slice(5).join('\n'), written.split('\n').slice(3).join('\n'));
   assert.doesNotMatch(await level(), /name: "Open risks"|icon: shield/);
-  /* a table the tool writes after that still says the name and the icon the element has */
+  /* a table the tool writes after that still says the name and the icon the element has: it is written once the
+     table is read again after those changes, as a tool's write waits for it; until then the page goes on showing
+     the table as it was, and a write on that is refused */
   project.content.doc(risks);
   await storesUntil(() => project.content.doc(risks) !== undefined, 'the table did not arrive');
+  await project.content.settled(risks);
   changed.rows.pop();
   await project.content.write(risks, changed);
   assert.equal(
