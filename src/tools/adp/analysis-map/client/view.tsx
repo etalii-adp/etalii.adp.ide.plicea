@@ -15,7 +15,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { GEOMETRY, nameOf, propertiesOf, says } from '../../_lib/geo/geo';
 import { MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../_lib/geo/map';
-import { DRAW_WAYS } from '../../_lib/geo/draw';
+import { DRAW_WAYS } from '../../_lib/geo/ways';
 import type { BaseLayer } from '../../_lib/geo/bases';
 import type { ReadLayer } from './layers';
 
