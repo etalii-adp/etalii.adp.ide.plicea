@@ -17,6 +17,7 @@ import {
   AGENT_ENDPOINT,
   AGENT_KEY,
   AGENT_MODEL,
+  AGENT_TOOL_SEARCH,
   AGENT_WEB_FETCH,
   AGENT_WEB_SEARCH,
   levelledSettingOf,
@@ -169,6 +170,15 @@ const AGENT: readonly Setting[] = [
       'The model runs code in a sandbox of Anthropic’s, to calculate or to analyse what it was given. Anthropic runs it.',
     kind: 'toggle',
     fallback: false,
+  },
+  {
+    key: AGENT_TOOL_SEARCH,
+    page: PAGES.agent,
+    label: 'Tool search',
+    about:
+      'The model is shown Plicea’s own functions and those of the document you have open, and finds the functions of the other tools with Anthropic’s tool search when it needs them: fewer functions to choose from, and fewer words per question. Switched off, it is shown every function, as with every other API.',
+    kind: 'toggle',
+    fallback: true,
   },
   { key: AGENT_COMMAND, page: PAGES.agent, label: 'Command of the coding agent', kind: 'text', fallback: '' },
   {

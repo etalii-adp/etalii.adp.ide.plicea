@@ -825,15 +825,15 @@ await test('agent: a question names where it is asked, down to a part of a tool,
       'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.prompt',
     `a model through its API shows: ${await shown()}`,
   );
-  /* Anthropic's server tools show while the API is Anthropic Messages, and with no other API */
+  /* Anthropic's server tools and tool search show while the API is Anthropic Messages, and with no other API */
   await page.locator('[id="st-agent.model.api"]').selectOption('anthropic');
   assert(
     (await shown()) ===
-      'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.model.webSearch agent.model.webFetch agent.model.codeExecution agent.prompt',
+      'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.model.webSearch agent.model.webFetch agent.model.codeExecution agent.model.toolSearch agent.prompt',
     `Anthropic Messages shows: ${await shown()}`,
   );
   await page.locator('[id="st-agent.model.api"]').selectOption('openai');
-  assert(!(await shown()).includes('webSearch'), `OpenAI shows Anthropic's server tools: ${await shown()}`);
+  assert(!/webSearch|toolSearch/.test(await shown()), `OpenAI shows Anthropic's server tools: ${await shown()}`);
   /* what the page and a setting are about is no text that always shows: it is the tooltip of an info icon, shown while
      the pointer rests on the icon or the icon has the focus, and Escape hides it without closing the dialog */
   assert(

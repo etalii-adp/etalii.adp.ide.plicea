@@ -182,6 +182,12 @@ export const AGENT_WEB_SEARCH = 'agent.model.webSearch';
 export const AGENT_WEB_FETCH = 'agent.model.webFetch';
 export const AGENT_CODE_EXECUTION = 'agent.model.codeExecution';
 export const AGENT_SERVER_TOOLS = [AGENT_WEB_SEARCH, AGENT_WEB_FETCH, AGENT_CODE_EXECUTION] as const;
+/* whether, where the API is Anthropic Messages, the functions of the tools other than the one of the document in focus
+   are found by the model with Anthropic's tool search rather than shown to it at once; on where no level switches it
+   off, as it costs nothing and the model is shown fewer functions. Every other API is shown them all. */
+export const AGENT_TOOL_SEARCH = 'agent.model.toolSearch';
+/* the agent's settings that are switched on or off */
+const AGENT_SWITCHES: readonly string[] = [...AGENT_SERVER_TOOLS, AGENT_TOOL_SEARCH];
 /* the most a prompt holds */
 const LONGEST_PROMPT = 20000;
 const EVERY: readonly AgentLevel[] = ['host', 'user', 'workspace', 'project'];
@@ -202,6 +208,7 @@ export const AGENT_SETTINGS: readonly AgentSetting[] = [
     when: 'api',
     api: 'anthropic',
   })),
+  { key: AGENT_TOOL_SEARCH, levels: EVERY, secret: false, when: 'api', api: 'anthropic' },
 ];
 /* the connections, and the APIs a model is reached through, as they are kept */
 export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
@@ -293,9 +300,8 @@ export function notSettableWhy(key: string, level: AgentLevel): string {
 export function agentValueRefused(key: string, value: unknown): string {
   const setting = agentSettingOf(key);
   if (!setting) return '';
-  /* a server tool is switched on or off */
-  if ((AGENT_SERVER_TOOLS as readonly string[]).includes(key))
-    return typeof value === 'boolean' ? '' : 'It is switched on or off.';
+  /* a server tool, and tool search, is switched on or off */
+  if (AGENT_SWITCHES.includes(key)) return typeof value === 'boolean' ? '' : 'It is switched on or off.';
   if (typeof value !== 'string') return 'It is set as text.';
   if (key === AGENT_CONNECTION && !(AGENT_CONNECTIONS as readonly string[]).includes(value))
     return 'It is a model through its API or a coding agent through ACP.';

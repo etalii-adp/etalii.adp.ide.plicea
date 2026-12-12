@@ -18,6 +18,7 @@ import {
   AGENT_PROMPT,
   AGENT_PROMPT_PLICEA,
   AGENT_CODE_EXECUTION,
+  AGENT_TOOL_SEARCH,
   AGENT_WEB_FETCH,
   AGENT_WEB_SEARCH,
 } from '../../../storage/rules';
@@ -86,6 +87,8 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
           key: value(AGENT_KEY),
           /* Anthropic's server tools that are switched on, with Anthropic Messages alone */
           serverTools: api === 'anthropic' ? serverToolsOn(value) : [],
+          /* other tools' functions found with tool search, with Anthropic Messages alone: on unless switched off */
+          deferTools: api === 'anthropic' && value(AGENT_TOOL_SEARCH) !== 'false',
         };
         return async (conversation, _asked, aboutId, partial, part) => {
           const tools = await agentTools(workspace, project, call, aboutId, part);

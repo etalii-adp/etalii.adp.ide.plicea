@@ -13,6 +13,7 @@ import {
   AGENT_MODEL,
   AGENT_SERVER_TOOLS,
   AGENT_SETTINGS,
+  AGENT_TOOL_SEARCH,
   AGENT_WEB_SEARCH,
   agentHolds,
   agentValueRefused,
@@ -93,4 +94,21 @@ test('a server tool of Anthropic is switched on or off, and is off where no leve
   }
   assert.deepEqual(AGENT_SERVER_TOOLS, [AGENT_WEB_SEARCH, 'agent.model.webFetch', 'agent.model.codeExecution']);
   assert.ok(AGENT_SETTINGS.filter(one => one.api === 'anthropic').every(one => one.when === 'api'));
+});
+
+test('tool search is switched on or off, with Anthropic Messages alone, and is on where no level switches it off', () => {
+  assert.equal(agentValueRefused(AGENT_TOOL_SEARCH, false), '');
+  assert.notEqual(agentValueRefused(AGENT_TOOL_SEARCH, 'false'), '');
+  assert.equal(agentHolds(AGENT_TOOL_SEARCH, {}), undefined);
+  assert.deepEqual(agentHolds(AGENT_TOOL_SEARCH, { user: false }), { value: 'false', from: 'user' });
+  assert.deepEqual(
+    AGENT_SETTINGS.find(one => one.key === AGENT_TOOL_SEARCH),
+    {
+      key: AGENT_TOOL_SEARCH,
+      levels: ['host', 'user', 'workspace', 'project'],
+      secret: false,
+      when: 'api',
+      api: 'anthropic',
+    },
+  );
 });
