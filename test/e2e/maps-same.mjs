@@ -124,14 +124,19 @@ function difference(real, example) {
   const index = at < 0 ? Math.min(real.length, example.length) : at;
   return `element ${index + 1} of ${real.length} and ${example.length}: a real workspace draws ${real[index] ?? 'nothing'} where the showcase draws ${example[index] ?? 'nothing'}`;
 }
-/* waits until both draw the same, and says where they differ when they do not */
+/* waits until both draw the same, and says where they differ when they do not; two pages that have drawn only the
+   first element of a map so far are the same too, so both are waited for until they draw more (FEW) */
+const FEW = 20;
 async function same(name, page, showcase) {
   const until = Date.now() + DRAWN;
   for (;;) {
     const [real, example] = [await elements(page), await elements(showcase)];
     const differs = difference(real, example);
-    if (!differs) return real;
-    assert(Date.now() < until, `${name} is not drawn as in the showcase within ${DRAWN} ms, at ${differs}`);
+    if (!differs && real.length > FEW) return real;
+    assert(
+      Date.now() < until,
+      `${name} is not drawn as in the showcase within ${DRAWN} ms, at ${differs || `${real.length} elements on both`}`,
+    );
     await page.waitForTimeout(100);
   }
 }
@@ -160,7 +165,7 @@ await test('each of the four map views and the five GeoJSON data of the Atlas ex
       await openDocument(page, name, under);
       await openDocument(showcase, name, under);
       const real = await same(name, page, showcase);
-      assert(real.length > 20, `${name} draws ${real.length} elements.`);
+      assert(real.length > FEW, `${name} draws ${real.length} elements.`);
       assert(!real.some(element => element.includes('class="code"')), `${name} shows as text.`);
     }
     equal(
@@ -184,7 +189,7 @@ await test('the mind map of the Smart Charging Strategy example is drawn in a re
     await openDocument(page, 'Charging options', ['Explore']);
     await openDocument(showcase, 'Charging options', ['Explore']);
     const real = await same('Charging options', page, showcase);
-    assert(real.length > 20, `Charging options draws ${real.length} elements.`);
+    assert(real.length > FEW, `Charging options draws ${real.length} elements.`);
     assert(!real.some(element => element.includes('class="code"')), 'Charging options shows as text.');
     equal(
       clone.git('status', '--porcelain', '--untracked-files=all').split('\n').filter(Boolean),
