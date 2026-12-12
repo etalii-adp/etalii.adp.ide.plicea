@@ -9,6 +9,8 @@ import { personal } from '../../../storage';
 import {
   AGENT_API,
   AGENT_ARGUMENTS,
+  AGENT_PROMPT,
+  AGENT_PROMPT_PLICEA,
   AGENT_COMMAND,
   AGENT_CONNECTION,
   AGENT_ENDPOINT,
@@ -41,8 +43,8 @@ export interface Setting {
   readonly key: string;
   readonly page: string;
   readonly label: string;
-  /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line */
-  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines';
+  /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
   readonly fallback: string | boolean;
@@ -139,6 +141,14 @@ const AGENT: readonly Setting[] = [
     page: PAGES.agent,
     label: 'Arguments, one on each line',
     kind: 'lines',
+    fallback: '',
+  },
+  {
+    key: AGENT_PROMPT,
+    page: PAGES.agent,
+    label: 'System prompt ({person} and {project} are filled in); Plicea’s own where empty',
+    kind: 'prose',
+    placeholder: AGENT_PROMPT_PLICEA,
     fallback: '',
   },
 ];

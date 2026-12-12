@@ -166,6 +166,14 @@ export const AGENT_MODEL = 'agent.model.name';
 export const AGENT_KEY = 'agent.model.key';
 export const AGENT_COMMAND = 'agent.acp.command';
 export const AGENT_ARGUMENTS = 'agent.acp.arguments';
+/* what the agent is told first, whichever answers: Plicea's own words where no level sets it */
+export const AGENT_PROMPT = 'agent.prompt';
+/* Plicea's own words for it; {person} and {project} are the person who asks and the project asked in, in a prompt a
+   level sets as well */
+export const AGENT_PROMPT_PLICEA =
+  'You are the agent of Plicea, where a solution\'s knowledge is gathered into one hierarchy that people and agents work in. You are talking with {person} about the project "{project}". Answer in Markdown.';
+/* the most a prompt holds */
+const LONGEST_PROMPT = 20000;
 const EVERY: readonly AgentLevel[] = ['host', 'user', 'workspace', 'project'];
 const NOT_PROJECT: readonly AgentLevel[] = ['host', 'user', 'workspace'];
 export const AGENT_SETTINGS: readonly AgentSetting[] = [
@@ -176,6 +184,7 @@ export const AGENT_SETTINGS: readonly AgentSetting[] = [
   { key: AGENT_KEY, levels: ['host', 'user'], secret: true, when: 'api' },
   { key: AGENT_COMMAND, levels: NOT_PROJECT, secret: false, when: 'acp' },
   { key: AGENT_ARGUMENTS, levels: NOT_PROJECT, secret: false, when: 'acp' },
+  { key: AGENT_PROMPT, levels: EVERY, secret: false },
 ];
 /* the connections, and the APIs a model is reached through, as they are kept */
 export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
@@ -216,6 +225,7 @@ export function agentValueRefused(key: string, value: unknown): string {
     return 'It is an https:// address, or an http:// address of this computer.';
   }
   if ((key === AGENT_COMMAND || key === AGENT_MODEL) && /[\r\n]/.test(value)) return 'It is one line.';
+  if (key === AGENT_PROMPT && value.length > LONGEST_PROMPT) return `It holds ${LONGEST_PROMPT} characters at most.`;
   if (!value.trim()) return 'It is not empty.';
   return '';
 }
