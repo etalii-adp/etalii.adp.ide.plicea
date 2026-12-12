@@ -14,7 +14,15 @@ import type {
   TableView,
 } from '../document';
 import { calculationsOf, held, KEYS, titleOf, type Named } from './query';
-import { slug, type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
+
+/* a name made into a key, as a file name is made of it (slug in src/core/storage/rules.ts); written here because the
+   program reads this file for the agent, and a tool imports nothing of the storage */
+const slug = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {

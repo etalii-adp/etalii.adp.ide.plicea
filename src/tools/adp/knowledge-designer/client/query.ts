@@ -11,7 +11,7 @@ import type {
   TableRow,
   TableView,
 } from '../document';
-import { type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
