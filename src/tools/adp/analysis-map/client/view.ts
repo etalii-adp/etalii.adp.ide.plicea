@@ -15,6 +15,7 @@ import {
   typed,
   type KeptView,
   type PropField,
+  type PropGroup,
   type PropRow,
   type Shown,
   toolBy,
@@ -27,7 +28,7 @@ import type { MapAt, MapEdit, MapTogether } from '../../_lib/geo/map';
 import { addDrawn, emptyCollection, erase, reshape } from '../../_lib/geo/draw';
 import { DRAW_WAYS } from '../../_lib/geo/ways';
 import type { GeoDocument } from '../../_lib/geo/document';
-import { baseFor, basesMenu } from '../../data-geojson/client/public';
+import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-geojson/client/public';
 import type { ReadLayer } from './layers';
 import { geoItems, readLayers } from './layers';
 
@@ -99,6 +100,37 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
   };
 };
 
+/* keeps the base layer a map view chose, or forgets it, so that it shows what the Settings say */
+const setBase = (doc: MapDocument, id: string | undefined): void => {
+  if (id) doc.base = id;
+  else delete doc.base;
+};
+/* What the Properties say of a map view beside what they say of every item: the base layer it is drawn over, its own
+   choice kept in it, or what the Settings say. It is changed as the button beside the zoom changes it, one step of
+   the map view's history, and not where the map view cannot be changed. */
+export const properties = (item: Item, host: ToolHost): PropGroup | false => {
+  const doc = host.hierarchy.doc<MapDocument>(item);
+  if (!doc || typeof doc !== 'object' || !Array.isArray(doc.layers)) return false;
+  const locked = !!host.hierarchy.lockedWhy(item) || !!host.hierarchy.unwritable(item);
+  return [
+    'Map',
+    [
+      [
+        'Base layer',
+        baseChoice(
+          host,
+          doc.base,
+          id =>
+            void host.shell
+              .edit<MapDocument>(item, { layers: [] }, doc => setBase(doc, id))
+              .then(() => host.shell.redraw({ view: true, sheet: true })),
+          locked,
+        ),
+      ],
+    ],
+  ];
+};
+
 /* where a person left each map that showed, by the id of its item, for as long as the page is there */
 const left = new Map<string, MapAt | null>();
 
@@ -119,10 +151,12 @@ export const view: Tool = toolBy(host =>
         menu: ((offer: MenuEntry | null) =>
           offer ? (x: number, y: number) => host.shell.menu([offer], x, y) : undefined)(host.collaboration.offer(item)),
         base: baseFor(host, doc?.base),
-        /* the base layer is the map view's own, kept in it, where it chooses one */
+        /* the base layer is the map view's own, kept in it, where it chooses one; one it cannot show is a warning in the
+           Problems, and the map shows what the Settings say */
+        baseWrong: baseWrong(host, doc?.base),
         chooseBase: (x: number, y: number) =>
           host.shell.menu(
-            basesMenu(host, baseFor(host, doc?.base), doc?.base, id => void shown.change(doc => void (doc.base = id))),
+            basesMenu(host, baseFor(host, doc?.base), doc?.base, id => void shown.change(doc => void setBase(doc, id))),
             x,
             y,
           ),

@@ -43,4 +43,12 @@ test('the agent adds layers over the others, filters and orders them, and says w
   assert.throws(() => run(doc, 'change_layer', { layer: 'Outages', filter: 'status = ' }), /./);
   assert.throws(() => run(doc, 'remove_layer', { layer: 'Roads' }), /No layer is called "Roads"/);
   assert.throws(() => run(doc, 'set_view', { longitude: 5 }), /go together/);
+  /* a map view chooses its own base layer, own tiles among them, and forgets it again to show what the Settings say */
+  const base = agent.functions.find(fn => fn.name === 'set_view')!.parameters.properties.base;
+  assert.ok(base?.enum?.includes('own') && base.enum.includes('settings') && base.enum.includes('osm'));
+  doc = run(doc, 'set_view', { base: 'own' }).document!;
+  assert.equal(doc.base, 'own');
+  doc = run(doc, 'set_view', { base: 'settings' }).document!;
+  assert.equal('base' in doc, false);
+  assert.match(agent.describe(doc), /over the base layer the Settings choose\.$/);
 });

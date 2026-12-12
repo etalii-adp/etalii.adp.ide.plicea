@@ -7,7 +7,7 @@
 import type { AgentForm, AgentFunction } from '../../../../service/agent';
 import { agentFunction as fn, copyOf, namedIn, numberArg, textArg } from '../../../../service/agent-kit';
 import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../../document';
-import { BASES } from '../../../_lib/geo/bases';
+import { BASE_IDS } from '../../../_lib/geo/bases';
 import { loaded, parse, ready } from '../../client/filter';
 
 type Doc = MapDocument;
@@ -56,6 +56,8 @@ export function describe(doc: Doc): string {
   return lines.join('\n');
 }
 
+/* what the agent says for a base layer to forget the map view's own choice of one */
+const AS_SETTINGS = 'settings';
 const LAYER = { type: 'string', description: 'A layer: its name, or its id.' } as const;
 const SETS = {
   data: { type: 'string', description: 'The id of the GeoJSON data item it shows, as list_items gives it.' },
@@ -152,7 +154,11 @@ export const functions: readonly AgentFunction<Doc>[] = [
       zoom: { type: 'number', description: 'How close: 3 (far) to 18 (close).' },
       open_on_all: { type: 'boolean', description: 'true opens it on everything it shows.' },
       shows: { type: 'string', description: 'How it shows what its layers keep.', enum: ['map', 'table'] },
-      base: { type: 'string', description: 'The base layer it is drawn over.', enum: BASES.map(one => one.id) },
+      base: {
+        type: 'string',
+        description: `The base layer this map view is drawn over, in place of the one the Settings (Maps) choose: ${BASE_IDS.join(', ')} (own is the tiles whose address the Settings name). ${AS_SETTINGS} forgets its own choice, so that it shows what the Settings say.`,
+        enum: [...BASE_IDS, AS_SETTINGS],
+      },
     },
     [],
     (before, args) => {
@@ -177,7 +183,8 @@ export const functions: readonly AgentFunction<Doc>[] = [
       if (shows === 'table') doc.shows = 'table';
       else if (shows === 'map') delete doc.shows;
       const base = textArg(args, 'base', true);
-      if (base) doc.base = base;
+      if (base === AS_SETTINGS) delete doc.base;
+      else if (base) doc.base = base;
       return { document: doc, said: describe(doc).split('\n').slice(-2).join(' '), label: 'Change map view' };
     },
   ),

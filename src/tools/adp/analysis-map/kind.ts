@@ -23,5 +23,6 @@ export const needs = [
   'ide-shell',
   'ide-hierarchy',
   'ide-collaboration',
+  'ide-problems',
   'ide-agent',
 ];

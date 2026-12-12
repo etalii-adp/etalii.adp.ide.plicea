@@ -65,6 +65,9 @@ export const BASES: readonly BaseLayer[] = [
   { id: 'none', label: 'No base layer', tinted: false, most: ZOOM.most },
 ];
 
+/* the ids of every base layer a map can choose: those of the list, and the tiles of a person's own */
+export const BASE_IDS: readonly string[] = [...BASES.map(base => base.id), OWN_BASE];
+
 /* The address of a tile of a person's own as it can be used: https, and with {z}, {x} and {y} in it, which name the
    level and the tile. Anything else is no address of tiles. */
 export function ownTiles(address: string): BaseLayer['tile'] | undefined {
