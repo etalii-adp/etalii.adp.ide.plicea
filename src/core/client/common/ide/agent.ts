@@ -14,8 +14,8 @@ import {
   type Talk,
 } from './agent.tsx';
 import { body, panelElements } from './docks';
-import { alive, ownerOf, ROOT } from './model';
-import { openDoc } from './open';
+import { alive, crumbsOf, ownerOf, ROOT } from './model';
+import { openDoc, pickedPart } from './open';
 import { itemAt, own, state } from './state';
 import { act, project, refused } from './storage';
 import type { Item } from './types';
@@ -59,6 +59,25 @@ let heldAtSend = 0;
 
 /* the item a question is asked of: the selected one, or the item a file of the File System view belongs to */
 const selected = (): Item => ownerOf(state.selected);
+/* What a question is asked of, with where it is: the names from the project down to the selected item, and the part of
+   its tool that was picked in it, where one was. The project itself is not named: a question about it is about the
+   whole project. */
+function aboutNow(): About {
+  const item = selected();
+  const part = item === ownerOf(state.document) ? pickedPart() : null;
+  return {
+    item,
+    whole: item === ROOT && !part,
+    selected: aboutSelected,
+    path: [
+      ...crumbsOf(item)
+        .filter(one => one !== ROOT)
+        .map(one => one.name),
+      ...(part ? [part.title] : []),
+    ],
+    ...(part ? { icon: part.icon } : {}),
+  };
+}
 const field = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('.ag-ask textarea', panelElements.agent);
 const search = (): HTMLInputElement => $<HTMLInputElement>('#ag-q', panelElements.agent);
 const showConversation = (id: string): void => {
@@ -177,8 +196,7 @@ function say(text: string): void {
 }
 
 function renderAbout(): void {
-  const item = selected();
-  about = { item, whole: item === ROOT, selected: aboutSelected };
+  about = aboutNow();
   paint();
 }
 /* the item a question is asked of follows the selection */
@@ -230,8 +248,7 @@ export function renderAgent(): void {
     hint: open ? 'Ask a follow-up' : 'Ask about this project',
     unsendable: sending || !(drawn && field().value.trim()) || !!open?.answering,
   };
-  const item = selected();
-  about = { item, whole: item === ROOT, selected: aboutSelected };
+  about = aboutNow();
   /* what is new is at the end, so the log shows its end when it changed: while an answer comes in, only where the
      person had not scrolled up to read what was said before */
   const log = drawn ? $('.ag-log', panelElements.agent) : null;

@@ -156,8 +156,9 @@ export interface AgentSetting {
   readonly key: string;
   readonly levels: readonly AgentLevel[];
   readonly secret: boolean;
-  /* the connection the setting belongs to, where it belongs to one */
-  readonly when?: 'api' | 'acp';
+  /* the connection the setting belongs to, where it belongs to one, or 'any' where it is used with either and not
+     without one */
+  readonly when?: 'api' | 'acp' | 'any';
 }
 export const AGENT_CONNECTION = 'agent.connection';
 export const AGENT_API = 'agent.model.api';
@@ -184,7 +185,7 @@ export const AGENT_SETTINGS: readonly AgentSetting[] = [
   { key: AGENT_KEY, levels: ['host', 'user'], secret: true, when: 'api' },
   { key: AGENT_COMMAND, levels: NOT_PROJECT, secret: false, when: 'acp' },
   { key: AGENT_ARGUMENTS, levels: NOT_PROJECT, secret: false, when: 'acp' },
-  { key: AGENT_PROMPT, levels: EVERY, secret: false },
+  { key: AGENT_PROMPT, levels: EVERY, secret: false, when: 'any' },
 ];
 /* the connections, and the APIs a model is reached through, as they are kept */
 export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
@@ -202,7 +203,6 @@ export function notSettableWhy(key: string, level: AgentLevel): string {
   if (setting.key === AGENT_ENDPOINT) return 'An address your key is sent to is never taken from a project’s files.';
   return 'A command that runs on your computer is never taken from a project’s files.';
 }
-const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 /* why a value of an agent setting is refused, in words for the person; empty where it is not. A value is a string. */
 export function agentValueRefused(key: string, value: unknown): string {
   const setting = agentSettingOf(key);
@@ -220,9 +220,9 @@ export function agentValueRefused(key: string, value: unknown): string {
       return 'It is an address, as https://… .';
     }
     if (address.username || address.password) return 'An address holds no name or password.';
-    if (address.protocol === 'https:') return '';
-    if (address.protocol === 'http:' && LOOPBACK.has(address.hostname)) return '';
-    return 'It is an https:// address, or an http:// address of this computer.';
+    /* https:// and http:// alike: a model may be served on a computer of the local network, over plain http as well */
+    if (address.protocol === 'https:' || address.protocol === 'http:') return '';
+    return 'It is an https:// or an http:// address.';
   }
   if ((key === AGENT_COMMAND || key === AGENT_MODEL) && /[\r\n]/.test(value)) return 'It is one line.';
   if (key === AGENT_PROMPT && value.length > LONGEST_PROMPT) return `It holds ${LONGEST_PROMPT} characters at most.`;

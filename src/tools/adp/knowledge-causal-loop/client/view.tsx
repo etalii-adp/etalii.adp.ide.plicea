@@ -54,7 +54,6 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  ico,
   type DeepReadonly,
   type Doing,
   type MenuEntry,
@@ -84,6 +83,11 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
   const { moved } = laidOut(doc);
   return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
 };
+
+/* What the diagram itself is selected as, when its empty surface is clicked: no variable or arrow is, and its sheet in
+   the Properties holds what the diagram as a whole has — the external pressure of its originating variables and its
+   scenarios. It is no element of the document: nothing moves it, and it is marked of no collaboration. */
+export const CANVAS = 'canvas';
 
 export const CausalLoops = ({
   host,
@@ -137,10 +141,14 @@ export const CausalLoops = ({
     busy: !!renamingNow.current || band !== null,
     choose: to => choose?.(to),
   }));
-  /* what is selected, and how it is selected and moved: a variable and a loop move, an arrow follows them */
+  /* what is selected, and how it is selected and moved: a variable and a loop move, an arrow follows them, and the
+     diagram itself (CANVAS) moves nothing */
   const selecting = selectingOf(
     { picked, pick, change, locked },
-    element => (element.startsWith('l.') ? undefined : { by: (doc, dx, dy) => moveElement(doc, element, dx, dy) }),
+    element =>
+      element === CANVAS || element.startsWith('l.')
+        ? undefined
+        : { by: (doc, dx, dy) => moveElement(doc, element, dx, dy) },
     { nudge: true, held, live },
   );
   useLayoutEffect(() => {
@@ -282,6 +290,18 @@ export const CausalLoops = ({
   const findings = findingsOf(doc);
   const findingOf = new Map<string, Finding>();
   for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  /* they are listed in the Problems tool window while the diagram shows, and picking one there selects what it is about */
+  useEffect(() =>
+    host.items.report(
+      item,
+      findings.map(finding => ({
+        severity: finding.severity,
+        message: finding.message,
+        select: () => pick(finding.element),
+      })),
+    ),
+  );
+  useEffect(() => () => host.items.report(item, []), [item.id]);
   /* the dashed lines from the mark of the loop that is held down to the middle of each arrow it runs through */
   const pulled = pulling !== null && doc.loops[pulling] ? loopState(doc, pulling) : null;
   const pulledArrows = pulled ? [...(pulled.links ?? []), ...pulled.against] : [];
@@ -517,7 +537,16 @@ export const CausalLoops = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          band={locked ? undefined : selecting.band}
+          band={
+            locked
+              ? undefined
+              : (elements, adds) => {
+                  /* a click on the empty surface selects the diagram itself, whose sheet holds its external
+                     pressures and its scenarios */
+                  if (!elements.length && !adds) pick(CANVAS);
+                  else selecting.band(elements, adds);
+                }
+          }
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
@@ -671,16 +700,6 @@ export const CausalLoops = ({
             ) : null}
           </div>
         </Surface>
-        {findings.length ? (
-          <div class="km-findings" aria-label="Problems of this causal loop diagram">
-            {findings.map(finding => (
-              <button class={'km-finding ' + finding.severity} title="Select it" onClick={() => pick(finding.element)}>
-                {ico(finding.severity, finding.severity === 'error' ? 'c-red' : 'c-yellow')}
-                <span>{finding.message}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
       </div>
     </div>

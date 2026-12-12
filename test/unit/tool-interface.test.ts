@@ -171,6 +171,8 @@ const USED_BY_ONE: Record<string, string> = {
   'documents.unreadable': 'any tool that reads its document itself draws that it cannot read it',
   'items.everyItem': 'every item of the project, which any tool that looks across the project reads',
   'items.repositoryOf': 'the repository a link reads, for any tool that shows a link',
+  'items.report':
+    'what a tool found wrong with the document it shows, which the Problems list for any tool that checks one',
   'stores.act': 'the one way any tool carries out a command',
   'stores.add': 'adds an item of a kind under another, as any tool that makes items does',
   'stores.file': 'the text of a file beside the elements of a level, which any tool of a folder reads',

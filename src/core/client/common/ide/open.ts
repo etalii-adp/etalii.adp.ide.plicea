@@ -82,11 +82,17 @@ export function inspected(): PropSheet | null {
   return reads.again() ?? sheet;
 }
 
+/* the sheet of the part of a tool a person picked, as long as the Properties show it: what the Agent's question is
+   asked of goes down to that part. A sheet nobody clicked for is no part a person picked. */
+let picked: PropSheet | null = null;
+export const pickedPart = (): PropSheet | null => (picked && state.inspected === picked ? picked : null);
+
 /* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays
    where it shows in their place, so what is added from it can be added to. A sheet nobody clicked for, as the one a
    tool shows when it opens, leaves the tool windows as they are: asked is false for it. */
 export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked = true): void {
   state.inspected = sheet;
+  picked = asked ? sheet : null;
   reads = again ? { of: sheet, again, fresh: true } : null;
   toolChanged({ view: false, sheet: true });
   if (

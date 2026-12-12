@@ -779,6 +779,56 @@ const answered = (page, count) =>
     timeout: 15_000,
   });
 
+await test('agent: a question names where it is asked, down to a part of a tool, and the Settings show what the connection uses', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await page.locator('[data-tw="agent"]').click();
+  const about = async () => (await page.locator('.ag-on').innerText()).replace(/\s+/g, ' ').trim();
+  /* the whole path from the project down, which leaves the project itself out */
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await row(page, 'Telemetry stream').click();
+  await page.locator('#doc .dn').first().waitFor();
+  assert(
+    (await about()) === 'About Ingestion › Pipelines › Telemetry stream',
+    `the question does not name the whole path of the selected item: ${await about()}`,
+  );
+  /* a part picked in a document goes on the path */
+  await page.locator('#doc .dn').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('.ag-on .ag-up, .ag-on .ag-last').length === 2);
+  const part = (await page.locator('.ag-on .ag-last').innerText()).replace(/^›\s*/, '');
+  assert(
+    (await about()) === `About Ingestion › Pipelines › Telemetry stream › ${part}` && part.trim() !== '',
+    `the question does not name the part that was picked in the document: ${await about()}`,
+  );
+  assert(
+    (await page.locator('#ag-send').getAttribute('title')) === 'Send (Enter)',
+    'the button that sends does not say that Enter sends',
+  );
+  /* the agent's settings show those of the connection that is chosen and the system prompt, and nothing of a connection
+     while none is */
+  const shown = async () =>
+    page.locator('.st-row[data-key^="agent."]').evaluateAll(rows => rows.map(one => one.dataset.key).join(' '));
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Agent"]').click();
+  await page.locator('.st-seg [data-level="user"]').click();
+  assert((await shown()) === 'agent.connection', `the agent's settings show without a connection: ${await shown()}`);
+  await page.locator('[id="st-agent.connection"]').selectOption('acp');
+  assert(
+    (await shown()) === 'agent.connection agent.acp.command agent.acp.arguments agent.prompt',
+    `a coding agent through ACP shows: ${await shown()}`,
+  );
+  await page.locator('[id="st-agent.connection"]').selectOption('api');
+  assert(
+    (await shown()) ===
+      'agent.connection agent.model.api agent.model.endpoint agent.model.name agent.model.key agent.prompt',
+    `a model through its API shows: ${await shown()}`,
+  );
+  await page.locator('.dlg button', { hasText: 'Cancel' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+});
+
 await test('agent: conversations that are over open, a question is answered from the project, and it is all there after a reload', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
