@@ -13,7 +13,7 @@ import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { toolSetting } from './layered';
 import { undo } from './undo';
-import { problemsNow, report } from './reported';
+import { problemsPart } from './given-parts';
 import { state, toolChanged, update } from './state';
 import { act, project, refused, storage } from './storage';
 import { kindEntries, kindOf, lockedBy, toolOffers } from './toolbox';
@@ -107,8 +107,11 @@ export const toolHost: ToolHost = {
   },
   properties: { inspected: () => state.inspected, inspect, uninspect, leads },
   problems: {
-    problemOf: item => problemsNow().find(problem => problem.item === item)?.message || '',
-    report,
+    problemOf: item =>
+      problemsPart()
+        .now()
+        .find(problem => problem.item === item)?.message || '',
+    report: (item, found) => problemsPart().report(item, found),
   },
   toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
   /* the host's collaborations, or the shared view's own where the page is one */

@@ -40,7 +40,10 @@ export type {
   PropSheet,
   Relation,
   Edits,
+  Severity,
+  ShownProblem,
   ToolboxGroup,
+  ToolProblem,
   ToolSetting,
 } from './types';
 export type { MenuEntry, MenuItem } from '../popups';
@@ -52,6 +55,7 @@ export type {
   PageReach,
   PageFollowing,
   PageSharing,
+  PartOwn,
   PartState,
   Presence,
   SharedPage,

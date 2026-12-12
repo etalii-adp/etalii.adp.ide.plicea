@@ -49,6 +49,8 @@ import type {
   ToolboxEntry,
   ToolboxGroup,
   ToolProblem,
+  ShownProblem,
+  Severity,
   ToolSetting,
   ToolName,
   View,
@@ -384,6 +386,8 @@ export type CapabilityName = keyof ToolCapabilities;
 export interface PartState {
   git: GitLog;
   commitMessage?: string;
+  /* the severities the Problems show */
+  shownSeverities: Record<Severity, boolean>;
 }
 /* what a part keeps for itself beside the window's state: read() where it is drawn, changed() where it changed */
 export interface PartOwn {
@@ -391,7 +395,7 @@ export interface PartOwn {
   changed(): void;
 }
 /* the tool windows a part draws */
-export type PartWindow = 'git' | 'commit';
+export type PartWindow = 'git' | 'commit' | 'problems';
 /* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
    project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
    popups. Each is the page's own, read when it is used. */
@@ -420,6 +424,8 @@ export interface PageReach {
     storedAsFiles(item: Item): boolean;
   };
   open(item: Item, mode?: DocMode): void;
+  /* opens a file of the project, by its path from the project's root folder, as text */
+  openAsText(path: string): Promise<void>;
   readonly windows: { body(id: PartWindow): HTMLElement; show(id: PartWindow): void };
   readonly kinds: {
     readonly of: Readonly<Record<KindName, KindInfo>>;
@@ -454,6 +460,13 @@ export interface PageReach {
   readonly gitMissing?: (why: string) => void;
   /* what a collaboration needs of the page that hosts it */
   readonly sharedPage: SharedPage;
+}
+/* What the page asks of the part that holds the Problems (ide-problems): what the tools report they found wrong with the
+   documents they show, and every problem there is now, which the Problems, the status bar, the Explorer and the
+   Properties list alike */
+export interface PageProblems {
+  report(item: Item, found: readonly ToolProblem[]): void;
+  now(): readonly ShownProblem[];
 }
 /* What the page asks of the part that holds git's window: the commands of the title bar, its keys and the Explorer. */
 export interface PageGit {
@@ -531,6 +544,7 @@ export interface PagePart {
   readonly drawn?: readonly PartDrawn[];
   readonly git?: PageGit;
   readonly sharing?: PageSharing;
+  readonly problems?: PageProblems;
   /* the presence the shared view of a guest draws, of the guest's collaboration */
   guest?(collaboration: GuestCollaboration): GuestPresenceOf;
   /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */

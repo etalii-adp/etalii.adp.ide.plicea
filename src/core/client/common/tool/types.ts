@@ -5,7 +5,7 @@
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
    architecture review, recommendation 4). */
 import type { VNode } from 'preact';
-import type { Severity } from '../../../storage';
+import type { Problem, Severity } from '../../../storage';
 
 export type {
   CanvasView as View,
@@ -62,6 +62,11 @@ export interface GitLog {
 export interface ToolProblem {
   readonly severity: Severity;
   readonly message: string;
+  readonly select?: () => void;
+}
+/** A problem as the Problems list it: what the storage found wrong with the project's files, or what a tool reported,
+    which selects what it is about when it is picked. */
+export interface ShownProblem extends Problem {
   readonly select?: () => void;
 }
 

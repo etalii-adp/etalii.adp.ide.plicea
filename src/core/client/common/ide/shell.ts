@@ -10,7 +10,6 @@ import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
 import { PLACES_OF } from './places';
 import { portal } from './portal';
-import { renderProblems } from './problems';
 import { renderProps } from './properties';
 import { bindState, settle, state, update } from './state';
 import { arrived, part, type Part, readsStore, storeChanged } from './parts';
@@ -104,11 +103,8 @@ export async function startShell(): Promise<boolean> {
   shown('status', ['Git', 'Status', 'Solution'], () => {
     renderStatus();
   });
-  /* the Problems name what is wrong in the hierarchy and its documents, the Commit tool window the changed files (T048) */
-  shown('problems', ['Solution', 'Content', 'Git'], () => {
-    renderProblems();
-  });
-  /* the tool windows the tools draw: git storage's Commit and Git tool windows (T049, etalii.adp spec 113) */
+  /* the tool windows the tools draw: the Problems (ide-problems, T048) and git storage's Commit and Git tool windows
+     (T049, etalii.adp spec 113) */
   for (const one of pageParts()) for (const drawn of one.drawn ?? []) shown(drawn.window, drawn.stores, drawn.draw);
   /* the Agent tool window shows its conversations (T049) */
   if (agent)

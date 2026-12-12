@@ -9,7 +9,7 @@ import { commitsStay, visitsClone } from '../../../storage/connect';
 import { body, show } from './docks';
 import { iconColour, KINDS } from './kinds';
 import { asText, byId, crumbsOf, fileUnder, linkedRepos, storedAsFiles } from './model';
-import { openDoc } from './open';
+import { openAsText, openDoc } from './open';
 import { portal } from './portal';
 import { own, state, update } from './state';
 import { act, onAction, project, refused, storage } from './storage';
@@ -32,6 +32,7 @@ const reach: PageReach = {
   visitsClone,
   model: { asText, byId, crumbsOf, fileUnder, linkedRepos, storedAsFiles },
   open: openDoc,
+  openAsText,
   windows: { body, show },
   kinds: { of: KINDS, colour: iconColour },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },

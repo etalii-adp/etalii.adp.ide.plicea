@@ -176,7 +176,7 @@ flowchart TB
   end
 
   subgraph bottom["Bottom dock"]
-    problems["problems.ts"]
+    problems["Problems<br/>ide-problems/client/window.ts"]
     gitPanel["git.ts · commits.ts · branches.ts · refs.ts · file-history.ts"]
   end
 
