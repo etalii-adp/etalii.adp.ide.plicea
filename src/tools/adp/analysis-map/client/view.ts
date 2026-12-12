@@ -31,10 +31,10 @@ import type { ReadLayer } from './layers';
 import { geoItems, readLayers } from './layers';
 
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
-  presence: () => host.capability('collaborate').presence(item),
-  watch: changed => host.capability('collaborate').watch(item, changed),
-  report: what => host.capability('collaborate').report(item, what),
-  follow: id => host.capability('collaborate').follow(item, id),
+  presence: () => host.collaboration.presence(item),
+  watch: changed => host.collaboration.watch(item, changed),
+  report: what => host.collaboration.report(item, what),
+  follow: id => host.collaboration.follow(item, id),
 });
 
 /* The features a map view draws are changed in the GeoJSON data of their layers, each change one command of that data:
@@ -47,8 +47,8 @@ const changeable = (
   !!read?.item &&
   !!read.data &&
   !read.layer.hidden &&
-  !host.items.lockedWhy(read.item) &&
-  !host.items.unwritable(read.item);
+  !host.hierarchy.lockedWhy(read.item) &&
+  !host.hierarchy.unwritable(read.item);
 const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly ReadLayer[]): MapEdit | undefined => {
   if (shown.locked) return undefined;
   const of = (element: string): { read: ReadLayer; id: string } | undefined => {
@@ -59,7 +59,7 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
   /* a change of the data of a layer, after which the map is drawn again, as the page draws only the Explorer and the
      Properties again after the change of another item's document */
   const data = (read: ReadLayer, by: (doc: GeoDocument) => void): Promise<unknown> =>
-    host.documents.edit<GeoDocument>(read.item!, emptyCollection(), by).then(() => host.window.redraw());
+    host.shell.edit<GeoDocument>(read.item!, emptyCollection(), by).then(() => host.shell.redraw());
   return {
     way: shown.way ?? '',
     can: key => !!of(`${key}.x`),
@@ -71,16 +71,16 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
         ...layers,
       ].find(read => changeable(host, read));
       if (!onto) {
-        host.ui.toast('Add a layer that shows GeoJSON data to draw on this map.');
+        host.shell.toast('Add a layer that shows GeoJSON data to draw on this map.');
         return;
       }
       let made = '';
-      const shared = !!host.capability('collaborate').presence(shown.item);
+      const shared = !!host.collaboration.presence(shown.item);
       void data(onto, doc => void (made = addDrawn(doc, geometry, shared))).then(() => {
         if (made) shown.pick(`f.${onto.at}.${made}`);
         /* what a filter keeps from the map is in the data all the same: a new user is told where it went */
         if (made && onto.layer.filter?.trim())
-          host.ui.toast(
+          host.shell.toast(
             `It was added to ${onto.item.name}; the filter of the layer ${onto.layer.name} may keep it off the map.`,
           );
       });
@@ -102,10 +102,10 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
 const left = new Map<string, MapAt | null>();
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<MapDocument>({
+  host.shell.editor<MapDocument>({
     View: (shown: Shown<MapDocument>): VNode => {
       const { item, doc } = shown;
-      const layers = doc ? readLayers(host, doc, shown.named, () => host.window.redraw()) : [];
+      const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw()) : [];
       if (!layers) return h(Waiting, { key: item.id }) as VNode;
       const opens: MapAt | null =
         doc?.at && doc.zoom !== undefined ? { at: [doc.at[0], doc.at[1]], zoom: doc.zoom } : null;
@@ -116,13 +116,11 @@ export const view: Tool = toolBy(host =>
         together: togetherOf(host, item),
         /* the context menu of the map: Collaborate, where the page offers it */
         menu: ((offer: MenuEntry | null) =>
-          offer ? (x: number, y: number) => host.ui.menu([offer], x, y) : undefined)(
-          host.capability('collaborate').offer(item),
-        ),
+          offer ? (x: number, y: number) => host.shell.menu([offer], x, y) : undefined)(host.collaboration.offer(item)),
         base: baseFor(host, doc?.base),
         /* the base layer is the map view's own, kept in it, where it chooses one */
         chooseBase: (x: number, y: number) =>
-          host.ui.menu(
+          host.shell.menu(
             basesMenu(host, baseFor(host, doc?.base), doc?.base, id => void shown.change(doc => void (doc.base = id))),
             x,
             y,
@@ -157,7 +155,7 @@ export const view: Tool = toolBy(host =>
       const at = Number(place);
       const layer = doc.layers[at];
       if (!layer) return null;
-      const read = readLayers(host, doc, named, () => host.window.redraw())?.[at];
+      const read = readLayers(host, doc, named, () => host.shell.redraw())?.[at];
       if (what === 'f')
         return read?.data && read.item
           ? featureSheet(

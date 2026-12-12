@@ -70,15 +70,126 @@ import type { MenuLine } from '../popups.tsx';
 import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
 
 /* ------------------------------------------------------------------------------------------------------------------
-   Tool side to page: what a tool may ask of the page it is drawn in. Each group says what it is for.
+   Tool side to page: what a tool may ask of the page it is drawn in. Every member belongs to one of the IDE's system
+   tools (src/tools/base/ide-<name>/, src/tools/system.ts), and a tool reaches it as host.<that tool>: the frame of the IDE
+   (ide-shell), the hierarchy of the project (ide-hierarchy), the Properties (ide-properties), the Problems
+   (ide-problems), the Toolbox (ide-toolbox) and the collaboration of a document (ide-collaboration). A tool names in its
+   needs the IDE tools it reaches so (test/unit/tool-interface.test.ts holds the two together). Each face says what it
+   is for.
    ------------------------------------------------------------------------------------------------------------------ */
 
-/* What a tool reads of the stores of the page, and the one way it carries out a command on them. A tool reaches no
-   store itself: it reads the documents of the open project and the lists of the catalogue through these, and asks
-   for a change with act. Every member is spelled out here rather than borrowed from a store, so that a store that
-   changes is refused where the page hands it to the tools (tool-host.ts), not changed for the tools without a word
-   (modularity analysis F7). */
-export interface HostStores {
+/* what changed of what a tool shows: its view (true unless it says otherwise), and the sheet of the Properties */
+export interface Redraw {
+  view?: boolean;
+  sheet?: boolean;
+}
+
+/* the commands of the Edit menu the tool takes while it shows */
+export interface HostEdits {
+  takes(edits: (() => Edits) | null): void;
+  entries(which: readonly EditCommand[]): MenuEntry[];
+}
+
+/* what was copied, kept across the tabs of the browser */
+export interface HostClipboard {
+  get(of: string): Copied | null;
+  set(what: Copied): void;
+}
+
+/* ide-shell, the frame of the IDE: what the window shows and remembers as far as a tool reads or changes it, opening
+   items, the document area a tool shows a document in and changes it through, the menus, messages and dialogs, the
+   commands of the Edit menu and what was copied */
+export interface HostShell {
+  /* Says that what a tool shows changed: its own view is drawn again, and the Properties too where sheet is true. A
+     tool names what it shows, never the parts of the page (the second architecture review, recommendation 4). */
+  redraw(what?: Redraw): void;
+  /* the item the document area shows */
+  document(): Item;
+  /* how a plane of an item was left (pan and zoom), and keeping how it is left now */
+  viewOf(id: string): View | undefined;
+  setView(id: string, view: View): void;
+  /* the way an item shows in, of the row of views of the document area */
+  shownAs(item: Item): DocMode | undefined;
+  /* how a person looks at an item in this browser alone, as the filter of a list: what a tool kept under a name it
+     makes of the item's id, and keeping it (null forgets it); it is never written into a file */
+  looked(name: string): unknown;
+  look(name: string, look: unknown): void;
+  /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
+     default; undefined for a setting the tool does not have */
+  setting(kind: string, key: string): string | boolean | undefined;
+  /* opens an item, in a way of it where one is named */
+  openDoc(item: Item, mode?: DocMode): void;
+  /* opens an item as it is now, with an element of it marked; one that is gone meanwhile is not opened */
+  openNow(item: Item, element?: string): void;
+  /* what leads a level higher from the tool of an item; nothing for the root */
+  higher(item: Item): (() => void) | undefined;
+  /* a tool that shows a document and changes it, with what the Properties, the Toolbox and the pointer change of it */
+  editor<T>(tool: {
+    View: (shown: Shown<T>) => VNode;
+    sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
+    empty: () => T;
+    onto?: string;
+    offers?: readonly ToolboxGroup[];
+    add?: (doc: T, adding: Adding) => string;
+    /* the ways to work it offers (Select, Relation), and that several of its elements can be selected at once: what
+       Select All selects, and how Delete takes what is selected away */
+    ways?: readonly ToolboxGroup[];
+    selection?: {
+      all: (doc: DeepReadonly<T>) => string[];
+      remove: (doc: T, elements: readonly string[]) => void;
+    };
+  }): Tool;
+  /* changes the document of an item (held by holder where that is another), one command */
+  edit<T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item): Promise<unknown>;
+  /* changes the documents of several items as one command; answers whether it was written. A document's `from` is
+     the document the tool made it from: what reached the document since, as another's change where it is shared, is
+     kept beside it, by the kind where it is shared and by merged where it is a text */
+  editSeveral(
+    made: () => readonly { item: Item; doc: unknown; from?: unknown }[] | undefined,
+    label: string,
+  ): Promise<boolean>;
+  /* whether the tool of an item cannot read its file */
+  unread(item: Item, doc: unknown): boolean;
+  /* draws the text of an item as the page's text editor shows it, typed in and saved there, in a language where one
+     is named; with laid, the document of an item whose tool shows it in another way as well */
+  text(area: HTMLElement, item: Item, language?: Language, laid?: boolean): void;
+  /* draws that the document is on its way, or that the file cannot be read, in the place of the tool */
+  waiting(area: HTMLElement, item: Item): void;
+  unreadable(area: HTMLElement, item: Item): void;
+  /* takes the last change back, or makes it again, as Undo and Redo of the page do */
+  undo(redo: boolean): void;
+  /* a picture a document of an item shows that is a file of the project, as an address an img can show, and none
+     where it is refused or not there */
+  picture(item: Item, address: string): Promise<string | undefined>;
+  /* a text two people changed from the same text, `was`: both changes kept, and where they overlap what the first
+     put there followed by what the second put, so that nothing either typed is lost */
+  merged(was: string, first: string, second: string): string;
+  /* the menus, messages and dialogs of the page */
+  menu(items: MenuEntry[], x: number, y: number): void;
+  toast(message: string, actionLabel?: string, action?: () => void): void;
+  dialog(
+    title: string,
+    body: ComponentChild,
+    okLabel: string,
+    accept: (dialogElement: HTMLElement) => void,
+    leaveLabel?: string,
+    other?: { label: string; action: (dialogElement: HTMLElement) => void },
+    extras?: DialogExtras,
+  ): void;
+  popup(what: (choose: (item: MenuItem) => void) => ComponentChild, x: number, y: number): HTMLElement;
+  closePopup(): void;
+  /* the commands of the Edit menu, and what was copied; a page that offers none says so where it is asked */
+  readonly edits: HostEdits;
+  readonly clipboard: HostClipboard;
+}
+
+/* ide-hierarchy, the hierarchy of the project as the window has it: its items and their documents, the kinds of the
+   catalogue, which item is selected, and the one way a tool carries out a command on the stores. A tool reaches no
+   store itself: it reads the documents of the open project and the lists of the catalogue through these, and asks for a
+   change with act. Every member is spelled out here rather than borrowed from a store, so that a store that changes is
+   refused where the page hands it to the tools (tool-host.ts), not changed for the tools without a word (modularity
+   analysis F7). */
+export interface HostHierarchy {
   /* the document of an item as its tool reads it: null where it cannot be read, undefined until it arrives */
   doc<T>(item: Item): DeepReadonly<T> | null | undefined;
   /* what is known of the file of an item's document, and what of it is held here */
@@ -102,57 +213,7 @@ export interface HostStores {
   refused(error: unknown): void;
   /* runs an item whose kind runs (its kind.ts says run), as the Run menu does, and says what came of it */
   run(item: Item): Promise<unknown>;
-}
-
-/* what changed of what a tool shows: its view (true unless it says otherwise), and the sheet of the Properties */
-export interface Redraw {
-  view?: boolean;
-  sheet?: boolean;
-}
-
-/* what the window shows and remembers, as far as a tool reads or changes it */
-export interface HostWindow {
-  /* Says that what a tool shows changed: its own view is drawn again, and the Properties too where sheet is true. A
-     tool names what it shows, never the parts of the page (the second architecture review, recommendation 4). */
-  redraw(what?: Redraw): void;
-  /* the selected item, the item the document area shows, and the part of a tool the Properties show */
-  selected(): Item;
-  document(): Item;
-  inspected(): PropSheet | null;
-  /* shows an item expanded in the Explorer */
-  expand(id: string): void;
-  /* how a plane of an item was left (pan and zoom), and keeping how it is left now */
-  viewOf(id: string): View | undefined;
-  setView(id: string, view: View): void;
-  /* the way an item shows in, of the row of views of the document area */
-  shownAs(item: Item): DocMode | undefined;
-  /* how a person looks at an item in this browser alone, as the filter of a list: what a tool kept under a name it
-     makes of the item's id, and keeping it (null forgets it); it is never written into a file */
-  looked(name: string): unknown;
-  look(name: string, look: unknown): void;
-  /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
-     default; undefined for a setting the tool does not have */
-  setting(kind: string, key: string): string | boolean | undefined;
-}
-
-/* opening and selecting items, and the Properties */
-export interface HostOpen {
-  /* opens an item, in a way of it where one is named */
-  openDoc(item: Item, mode?: DocMode): void;
-  /* opens an item as it is now, with an element of it marked; one that is gone meanwhile is not opened */
-  openNow(item: Item, element?: string): void;
-  /* selects an item */
-  pick(item: Item): void;
-  /* what leads a level higher from the tool of an item; nothing for the root */
-  higher(item: Item): (() => void) | undefined;
-  /* shows a part of the tool in the Properties in place of the selection; again reads it anew when they are drawn */
-  inspect(sheet: PropSheet, again?: () => PropSheet | null, asked?: boolean): void;
-  /* stops showing a sheet, where it is the one the Properties show */
-  uninspect(sheet: PropSheet | null): void;
-}
-
-/* the items of the project as the window has them */
-export interface HostItems {
+  /* the items of the project */
   byId(id: string): Item | undefined;
   /* the item whose file a relative address in the document of another leads to, if any */
   byPath(from: Item, address: string): Item | undefined;
@@ -167,18 +228,36 @@ export interface HostItems {
   readOnlyBy(item: Item): Item | null;
   /* why the file of an item cannot be written, or null */
   unwritable(item: Item): string | null;
+  /* the kinds of the catalogue as the page has read them */
+  kind(name: KindName): KindInfo;
+  /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
+  itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
+  /* the selected item, selecting one, and showing one expanded */
+  selected(): Item;
+  pick(item: Item): void;
+  expand(id: string): void;
+}
+
+/* ide-properties, the Properties: the part of a tool they show in place of the selection, and the rows a tool shows
+   there */
+export interface HostProperties {
+  /* the part of a tool the Properties show */
+  inspected(): PropSheet | null;
+  /* shows a part of the tool in the Properties in place of the selection; again reads it anew when they are drawn */
+  inspect(sheet: PropSheet, again?: () => PropSheet | null, asked?: boolean): void;
+  /* stops showing a sheet, where it is the one the Properties show */
+  uninspect(sheet: PropSheet | null): void;
+  /* the rows that say where an element leads, and change it */
+  leads<T>(link: string | undefined, sheets: Sheets<T>, set: (doc: T, link: string | undefined) => void): PropGroup;
+}
+
+/* ide-problems, the Problems: what was found wrong with an item */
+export interface HostProblems {
   /* what the last run or check of an item found wrong with it, or nothing */
   problemOf(item: Item): string;
 }
 
-/* the kinds of the catalogue as the page has read them */
-export interface HostCatalogue {
-  kind(name: KindName): KindInfo;
-  /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
-  itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
-}
-
-/* what the Toolbox offers while the tool shows */
+/* ide-toolbox, the Toolbox: what it offers while the tool shows */
 export interface HostToolbox {
   offers(
     item: Item,
@@ -195,83 +274,6 @@ export interface HostToolbox {
   /* why nothing can be added to an item */
   lockedBy(item: Item): string;
 }
-
-/* the commands of the Edit menu the tool takes while it shows */
-export interface HostEdits {
-  takes(edits: (() => Edits) | null): void;
-  entries(which: readonly EditCommand[]): MenuEntry[];
-}
-
-/* how a tool shows a document and changes it */
-export interface HostDocuments {
-  /* a tool that shows a document and changes it, with what the Properties, the Toolbox and the pointer change of it */
-  editor<T>(tool: {
-    View: (shown: Shown<T>) => VNode;
-    sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
-    empty: () => T;
-    onto?: string;
-    offers?: readonly ToolboxGroup[];
-    add?: (doc: T, adding: Adding) => string;
-    /* the ways to work it offers (Select, Relation), and that several of its elements can be selected at once: what
-       Select All selects, and how Delete takes what is selected away */
-    ways?: readonly ToolboxGroup[];
-    selection?: {
-      all: (doc: DeepReadonly<T>) => string[];
-      remove: (doc: T, elements: readonly string[]) => void;
-    };
-  }): Tool;
-  /* changes the document of an item (held by holder where that is another), one command */
-  edit<T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item): Promise<unknown>;
-  /* changes the documents of several items as one command; answers whether it was written. A document's `from` is
-     the document the tool made it from: what reached the document since, as another's change where it is shared, is
-     kept beside it, by the kind where it is shared and by documents.merged where it is a text */
-  editSeveral(
-    made: () => readonly { item: Item; doc: unknown; from?: unknown }[] | undefined,
-    label: string,
-  ): Promise<boolean>;
-  /* whether the tool of an item cannot read its file */
-  unread(item: Item, doc: unknown): boolean;
-  /* draws the text of an item as the page's text editor shows it, typed in and saved there, in a language where one
-     is named; with laid, the document of an item whose tool shows it in another way as well */
-  text(area: HTMLElement, item: Item, language?: Language, laid?: boolean): void;
-  /* draws that the document is on its way, or that the file cannot be read, in the place of the tool */
-  waiting(area: HTMLElement, item: Item): void;
-  unreadable(area: HTMLElement, item: Item): void;
-  /* the rows that say where an element leads, and change it */
-  leads<T>(link: string | undefined, sheets: Sheets<T>, set: (doc: T, link: string | undefined) => void): PropGroup;
-  /* takes the last change back, or makes it again, as Undo and Redo of the page do */
-  undo(redo: boolean): void;
-  /* a picture a document of an item shows that is a file of the project, as an address an img can show, and none
-     where it is refused or not there */
-  picture(item: Item, address: string): Promise<string | undefined>;
-  /* a text two people changed from the same text, `was`: both changes kept, and where they overlap what the first
-     put there followed by what the second put, so that nothing either typed is lost */
-  merged(was: string, first: string, second: string): string;
-}
-
-/* the menus, messages and dialogs of the page */
-export interface HostUi {
-  menu(items: MenuEntry[], x: number, y: number): void;
-  toast(message: string, actionLabel?: string, action?: () => void): void;
-  dialog(
-    title: string,
-    body: ComponentChild,
-    okLabel: string,
-    accept: (dialogElement: HTMLElement) => void,
-    leaveLabel?: string,
-    other?: { label: string; action: (dialogElement: HTMLElement) => void },
-    extras?: DialogExtras,
-  ): void;
-  popup(what: (choose: (item: MenuItem) => void) => ComponentChild, x: number, y: number): HTMLElement;
-  closePopup(): void;
-}
-
-/* what was copied, kept across the tabs of the browser */
-export interface HostClipboard {
-  get(of: string): Copied | null;
-  set(what: Copied): void;
-}
-
 /* what an administrator does to an account; a page without an administrator refuses it */
 /* what the administration portal has and no project has (spec 101): its users, repositories and their sizes, which
    only the portal's own tools read; each is the portal's store's own */
@@ -344,30 +346,26 @@ export interface HostCollaborate {
   watch(item: Item, changed: () => void): () => void;
 }
 
-/* What every tool may ask of the page: its stores, its window, opening, the items, the catalogue, the documents, and
-   menus, toasts and dialogs. */
+/* What every tool may ask of the page: a face of each of the IDE's system tools (src/tools/system.ts, IDE_TOOLS), by
+   the tool's name without ide-. A face a page does not offer (as a shared view offers no Toolbox) says so where it is
+   asked. The administration portal's own store and accounts are no part of the IDE: a tool of that portal asks for
+   them by name (capability). */
 export interface ToolHost {
-  readonly stores: HostStores;
-  readonly window: HostWindow;
-  readonly open: HostOpen;
-  readonly items: HostItems;
-  readonly catalogue: HostCatalogue;
-  readonly documents: HostDocuments;
-  readonly ui: HostUi;
-  /* a capability of the page a tool needs besides the core, asked for by name where it is used; a page that offers no
-     such capability says so */
+  readonly shell: HostShell;
+  readonly hierarchy: HostHierarchy;
+  readonly properties: HostProperties;
+  readonly problems: HostProblems;
+  readonly toolbox: HostToolbox;
+  readonly collaboration: HostCollaborate;
+  /* what the administration portal offers its own tools, asked for by name where it is used; a page that offers no
+     such thing says so */
   capability<N extends CapabilityName>(name: N): ToolCapabilities[N];
 }
 
-/* What some tools need of the page besides, each a capability a tool asks for by name (capability in host.ts), so
-   that the core above stays what every tool uses and a page that offers no such thing (as a project without an
-   administrator offers no administration) is said to offer none. Which tool asks for which is held by test/unit/tool-interface.test.ts. */
+/* What the administration portal offers its own tools besides the IDE (spec 101). Which tool asks for which is held by
+   test/unit/tool-interface.test.ts. */
 export interface ToolCapabilities {
-  readonly toolbox: HostToolbox;
-  readonly edits: HostEdits;
-  readonly clipboard: HostClipboard;
   readonly accounts: HostAccounts;
-  readonly collaborate: HostCollaborate;
   readonly administration: HostAdministration;
 }
 export type CapabilityName = keyof ToolCapabilities;

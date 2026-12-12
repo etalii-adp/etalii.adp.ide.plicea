@@ -9,5 +9,5 @@ import type { Language } from '../../client/language';
 export const code =
   ({ language, laid }: { language?: Language; laid?: boolean } = {}): Tool =>
   (area, item, host) =>
-    host.documents.text(area, item, language, laid);
+    host.shell.text(area, item, language, laid);
 export { highlight } from './highlight';

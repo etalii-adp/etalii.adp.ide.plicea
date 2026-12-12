@@ -50,7 +50,7 @@ export interface State {
   conversationId: string;
   showsConversations: boolean;
   /* raised when a tool says that its view (the document area) or its sheet (the Properties) changed: the part that
-     shows it read this, and is drawn again (host.window.redraw, FR-022); not kept */
+     shows it read this, and is drawn again (host.shell.redraw, FR-022); not kept */
   redrawn: { view: number; sheet: number; page: number };
 }
 
@@ -145,7 +145,7 @@ export function own(): Own {
   };
 }
 /* What a tool, or the page for the tool it shows, says changed in what it draws: its view, which the document area
-   draws, and its sheet, which the Properties draw (host.window.redraw, FR-022). Each is a counter those parts read. */
+   draws, and its sheet, which the Properties draw (host.shell.redraw, FR-022). Each is a counter those parts read. */
 export function toolChanged({ view = true, sheet = false }: { view?: boolean; sheet?: boolean } = {}): void {
   if (view || sheet)
     update('redrawn', counts => {

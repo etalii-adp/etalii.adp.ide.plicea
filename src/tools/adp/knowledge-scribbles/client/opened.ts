@@ -151,16 +151,16 @@ const written = (
   label: string,
   by: (doc: ScribblesDocument) => ScribblesDocument,
 ): Promise<boolean> =>
-  host.documents
+  host.shell
     .editSeveral(() => {
-      const held = host.stores.doc<ScribblesDocument>(item);
+      const held = host.hierarchy.doc<ScribblesDocument>(item);
       if (held === undefined) return undefined;
       const doc = (held ?? { objects: [] }) as ScribblesDocument;
       const next = by(doc);
       return next === doc ? undefined : [{ item, doc: next }];
     }, label)
     .then(done => {
-      host.window.redraw();
+      host.shell.redraw();
       return done;
     });
 
@@ -169,8 +169,8 @@ const valued = (host: ToolHost, value: string, set: (colour: string) => void): v
   const colour = value.toLowerCase();
   if (COLOUR_VALUE.test(colour)) set(colour);
   else {
-    if (value) host.ui.toast('A colour value is written as #rrggbb, as #1a7f5c.');
-    host.window.redraw({ view: false, sheet: true });
+    if (value) host.shell.toast('A colour value is written as #rrggbb, as #1a7f5c.');
+    host.shell.redraw({ view: false, sheet: true });
   }
 };
 /* what no fill is shown as among the colours of a fill: a square with a line through it */
@@ -444,8 +444,8 @@ const eraserSheet = (host: ToolHost): PropSheet => ({
             String(chosen.eraser),
             ERASER_SIZES.map(size => [String(size), `${size} px`] as const),
             value => {
-              if (setEraserOf(chosen, Number(value))) host.window.redraw();
-              host.window.redraw({ view: false, sheet: true });
+              if (setEraserOf(chosen, Number(value))) host.shell.redraw();
+              host.shell.redraw({ view: false, sheet: true });
             },
             false,
           ),
@@ -457,8 +457,8 @@ const eraserSheet = (host: ToolHost): PropSheet => ({
 /* the sheet of the label or of the memo that is chosen: how a text is written next, a memo on its background */
 const textSheet = (host: ToolHost, way: typeof LABEL | typeof MEMO): PropSheet => {
   const writesOtherwise = (to: Look): void => {
-    if (setTextLookOf(chosen, to)) host.window.redraw();
-    host.window.redraw({ view: false, sheet: true });
+    if (setTextLookOf(chosen, to)) host.shell.redraw();
+    host.shell.redraw({ view: false, sheet: true });
   };
   const has: (keyof Look)[] = ['font', 'textSize', 'weight', 'italic', 'align', 'colour'];
   if (way === MEMO) has.push('fill');
@@ -481,8 +481,8 @@ const penSheet = (host: ToolHost): PropSheet | null => {
   if (isText(way)) return textSheet(host, way);
   if (!isPen(way) && !isLine(way)) return null;
   const drawsOtherwise = (to: Look): void => {
-    if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) host.window.redraw();
-    host.window.redraw({ view: false, sheet: true });
+    if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) host.shell.redraw();
+    host.shell.redraw({ view: false, sheet: true });
   };
   const draws: SharedLook = isPen(way)
     ? { has: ['dash', 'size', 'colour'], look: lookOf(chosen, way) }
@@ -499,19 +499,19 @@ const penSheet = (host: ToolHost): PropSheet | null => {
    with; otherwise they show what they showed without it. The sheet brings no tool window up: a document that is
    opened leaves the Problems, or whatever shows in the place of the Properties, where they show. */
 function showPen(host: ToolHost, item: Item, locked: boolean): void {
-  const sheet = locked || host.window.selected() !== item ? null : penSheet(host);
+  const sheet = locked || host.hierarchy.selected() !== item ? null : penSheet(host);
   if (!sheet) {
-    host.open.uninspect(penShown);
+    host.properties.uninspect(penShown);
     penShown = null;
-  } else if (!penShown || host.window.inspected() !== penShown) {
+  } else if (!penShown || host.properties.inspected() !== penShown) {
     penShown = sheet;
-    host.open.inspect(sheet, () => penSheet(host), false);
+    host.properties.inspect(sheet, () => penSheet(host), false);
   }
 }
 
 /* another way is chosen: the document area shows it, and with it the Toolbox and the Properties */
 function choose(host: ToolHost, way: string): void {
-  if (chooseWay(chosen, way)) host.window.redraw({ sheet: true });
+  if (chooseWay(chosen, way)) host.shell.redraw({ sheet: true });
 }
 
 /* ---- the commands of the Edit menu and of the menu of a selection (FR-042, FR-043) ----------------------------- */
@@ -602,7 +602,7 @@ function addsOf(host: ToolHost, shown: Shown<ScribblesDocument>): (entry: string
    pasted or duplicated is selected afterwards, and so is everything by Select All, for which Select is chosen. */
 function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
   const { item, doc } = shown;
-  const why = host.items.lockedWhy(item) ?? host.items.unwritable(item) ?? '';
+  const why = host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item) ?? '';
   const objects = namedIn(doc, idsOf(shown.picked));
   const ids = objects.map(object => object.id);
   const what = called(objects);
@@ -612,14 +612,12 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
     changes(() => void written(host, item, label, drawing => by(drawing, ids)));
   const copy = (): void => {
     if (doc)
-      host
-        .capability('clipboard')
-        .set({ of: COPIED_OF, from: item.id, lines: copied(doc as ScribblesDocument, ids, AS) });
+      host.shell.clipboard.set({ of: COPIED_OF, from: item.id, lines: copied(doc as ScribblesDocument, ids, AS) });
   };
   /* writes what makes copies, and selects the copies once they are written */
   const copies = (label: string, make: (doc: ScribblesDocument) => Added, then?: () => void): void =>
     void adds(host, shown, label, make, then);
-  const was = host.capability('clipboard').get(COPIED_OF);
+  const was = host.shell.clipboard.get(COPIED_OF);
   const lines = was?.lines ?? [];
   const pasting = objectsOf(lines) ?? [];
   return {
@@ -648,7 +646,7 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
                   AS,
                   middle ? { about: [middle[0] + far, middle[1] + far] } : { step: before + 1 },
                 ),
-              () => host.capability('clipboard').set({ ...was, into: item.id, times: before + 1 }),
+              () => host.shell.clipboard.set({ ...was, into: item.id, times: before + 1 }),
             );
           }),
     duplicate: changes(() => copies(`Duplicate ${what}`, drawing => duplicate(drawing, ids, AS))),
@@ -675,14 +673,14 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
 /* the menu of a selection, at a place of the page: what the Edit menu has for it, where it lies, and Delete; and
    Collaborate, where the page offers it (spec 102, FR-001) */
 function selectionMenu(host: ToolHost, item: Item, x: number, y: number): void {
-  const together = host.capability('collaborate').offer(item);
-  host.ui.menu(
+  const together = host.collaboration.offer(item);
+  host.shell.menu(
     [
-      ...host.capability('edits').entries(['cut', 'copy', 'paste', 'duplicate']),
+      ...host.shell.edits.entries(['cut', 'copy', 'paste', 'duplicate']),
       '-',
-      ...host.capability('edits').entries(['toFront', 'forward', 'backward', 'toBack']),
+      ...host.shell.edits.entries(['toFront', 'forward', 'backward', 'toBack']),
       '-',
-      ...host.capability('edits').entries(['remove']),
+      ...host.shell.edits.entries(['remove']),
       ...(together ? ['-' as const, together] : []),
     ],
     x,
@@ -691,19 +689,19 @@ function selectionMenu(host: ToolHost, item: Item, x: number, y: number): void {
 }
 
 const tool: Tool = toolBy(host =>
-  host.documents.editor<ScribblesDocument>({
+  host.shell.editor<ScribblesDocument>({
     /* where the surface of a document was left is of the window, by the id of the document: it is kept with the
      window's own state, as the view of a level is, and not in the document's file */
     View: shown => {
       /* the document that is drawn takes the commands for what is selected in it, as it is drawn now, and what the
        Toolbox adds */
-      host.capability('edits').takes(() => editsOf(host, shown));
+      host.shell.edits.takes(() => editsOf(host, shown));
       adding = addsOf(host, shown);
       return Scribbles({
         ...shown,
-        left: host.window.viewOf(shown.item.id),
+        left: host.shell.viewOf(shown.item.id),
         leave: to => {
-          host.window.setView(shown.item.id, to);
+          host.shell.setView(shown.item.id, to);
         },
         way: chosen.way,
         look: isPen(chosen.way) ? lookOf(chosen, chosen.way) : null,
@@ -728,7 +726,7 @@ const tool: Tool = toolBy(host =>
         erased: by => written(host, shown.item, ERASED, by),
         choose: way => choose(host, way),
         size: by => {
-          if (sized(chosen, chosen.way, by)) host.window.redraw({ sheet: true });
+          if (sized(chosen, chosen.way, by)) host.shell.redraw({ sheet: true });
         },
         /* what is selected is what the document area has marked: the ids of its objects, in one text */
         selected: idsOf(shown.picked),
@@ -736,10 +734,10 @@ const tool: Tool = toolBy(host =>
         did: (what, ids, by) => written(host, shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
         asks: (x, y) => selectionMenu(host, shown.item, x, y),
         /* what the others are doing while the drawing is shared, and what this page is doing (spec 102) */
-        presence: () => host.capability('collaborate').presence(shown.item),
-        watch: changed => host.capability('collaborate').watch(shown.item, changed),
-        report: what => host.capability('collaborate').report(shown.item, what),
-        followOne: id => host.capability('collaborate').follow(shown.item, id),
+        presence: () => host.collaboration.presence(shown.item),
+        watch: changed => host.collaboration.watch(shown.item, changed),
+        report: what => host.collaboration.report(shown.item, what),
+        followOne: id => host.collaboration.follow(shown.item, id),
         writes: isText(chosen.way) ? textLookOf(chosen, chosen.way) : null,
         /* a label or a memo that was typed has the id it was shown under, and is selected once it is written, with
          Select chosen, as a shape that is added is */
@@ -816,21 +814,19 @@ const tool: Tool = toolBy(host =>
    draws with.
    A document that cannot be changed offers no way and adds nothing, and says why. */
 export const view: Tool = (area, item, host) => {
-  const locked = host.items.lockedWhy(item) ?? host.items.unwritable(item) ?? '';
+  const locked = host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item) ?? '';
   /* before the document is drawn: with the sheet of a pen in the Properties no stroke is marked */
   showPen(host, item, !!locked);
   /* what the Toolbox adds is added to the document that is drawn, once it is */
   adding = null;
   tool(area, item, host);
-  host
-    .capability('toolbox')
-    .offers(
-      item,
-      'the surface',
-      primitiveGroups(),
-      (entry, at) => adding?.(entry, at),
-      locked,
-      { groups: WAYS, chosen: chosen.way, choose: way => choose(host, way) },
-      'Search shapes',
-    );
+  host.toolbox.offers(
+    item,
+    'the surface',
+    primitiveGroups(),
+    (entry, at) => adding?.(entry, at),
+    locked,
+    { groups: WAYS, chosen: chosen.way, choose: way => choose(host, way) },
+    'Search shapes',
+  );
 };

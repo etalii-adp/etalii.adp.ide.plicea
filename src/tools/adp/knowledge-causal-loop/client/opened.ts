@@ -114,16 +114,16 @@ function canvasOf(doc: DeepReadonly<CausalLoopDocument>, sheets: Sheets<CausalLo
 }
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<CausalLoopDocument>({
+  host.shell.editor<CausalLoopDocument>({
     View: shown =>
       CausalLoops({
         ...shown,
         together: {
-          offer: () => host.capability('collaborate').offer(shown.item),
-          presence: () => host.capability('collaborate').presence(shown.item),
-          watch: changed => host.capability('collaborate').watch(shown.item, changed),
-          report: what => host.capability('collaborate').report(shown.item, what),
-          follow: id => host.capability('collaborate').follow(shown.item, id),
+          offer: () => host.collaboration.offer(shown.item),
+          presence: () => host.collaboration.presence(shown.item),
+          watch: changed => host.collaboration.watch(shown.item, changed),
+          report: what => host.collaboration.report(shown.item, what),
+          follow: id => host.collaboration.follow(shown.item, id),
         },
       }),
     empty: () => ({ variables: [], links: [], loops: [] }),
@@ -356,7 +356,7 @@ export const view: Tool = toolBy(host =>
               ]),
             ],
           ],
-          host.documents.leads(variable.link, sheets, (doc, link) => void (doc.variables[at].link = link)),
+          host.properties.leads(variable.link, sheets, (doc, link) => void (doc.variables[at].link = link)),
           removes('variable', () => void change(doc => removeVariable(doc, at), ''), locked),
         ],
       };

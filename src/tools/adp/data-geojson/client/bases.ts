@@ -5,7 +5,7 @@ import { baseOf, BASES, DEFAULT_BASE, OWN_BASE, ownTiles, type BaseLayer } from 
 import { kind as geodata } from '../disk/kind';
 
 /* what the Settings say of maps, as the tool of GeoJSON data has them */
-const said = (host: ToolHost, key: string): string => String(host.window.setting(geodata.name, key) ?? '');
+const said = (host: ToolHost, key: string): string => String(host.shell.setting(geodata.name, key) ?? '');
 /* the base layer a map shows: the one it chose itself, else the one the Settings say */
 export const baseFor = (host: ToolHost, own?: string): BaseLayer =>
   baseOf(own || said(host, 'base') || DEFAULT_BASE, { tiles: said(host, 'tiles'), credit: said(host, 'credit') });

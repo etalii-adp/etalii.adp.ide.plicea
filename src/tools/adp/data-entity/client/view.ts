@@ -14,7 +14,7 @@ const splitAttr = (attribute: string): [name: string, type: string] => {
 type Held = { attrs: string[]; req: boolean[] };
 /* changes what an entity type holds, in its model's document */
 const change = (host: ToolHost, item: Item, by: (held: Held) => void): Promise<unknown> =>
-  host.documents.edit<OntologyDocument>(
+  host.shell.edit<OntologyDocument>(
     item,
     { entities: {}, relations: [] },
     doc => {
@@ -36,21 +36,21 @@ export const view: Tool = (area, entity, host) => {
   const required = entity.required ?? attributes.map((_, i) => i < 2);
   /* the ontology it is defined in, by its name: an ontology is the tool this one is made of (needs, kind.ts) */
   const definedIn = entity.definedIn
-    ? host.items.ofTool('onto').find(item => item.name === entity.definedIn)
+    ? host.hierarchy.ofTool('onto').find(item => item.name === entity.definedIn)
     : undefined;
-  const types = host.stores.options('attribute-types');
+  const types = host.hierarchy.options('attribute-types');
   /* adds an attribute of a data type and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
     change(host, entity, held => {
       held.attrs.push('newAttribute: ' + type);
       held.req.push(false);
     }).then(() => {
-      host.window.redraw();
+      host.shell.redraw();
       const added = $$<HTMLInputElement>('input[data-f="n"]', area).pop();
       added?.focus();
       added?.select();
     });
-  host.capability('toolbox').offers(
+  host.toolbox.offers(
     entity,
     'the designer',
     [
@@ -60,7 +60,7 @@ export const view: Tool = (area, entity, host) => {
       },
     ],
     entry => add(entry),
-    host.capability('toolbox').lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
+    host.toolbox.lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
   );
   draw(
     area,
@@ -72,7 +72,7 @@ export const view: Tool = (area, entity, host) => {
         return { name, type, required: !!required[i] };
       }),
       types,
-      locked: !!host.items.readOnlyBy(entity) || !!entity.definedIn,
+      locked: !!host.hierarchy.readOnlyBy(entity) || !!entity.definedIn,
       original: definedIn && (definedIn.children || []).find(child => child.name === entity.name && !child.definedIn),
       relations: (model.relations || []).filter(
         rel => (rel[0] === entity || rel[1] === entity) && siblings.includes(rel[0]) && siblings.includes(rel[1]),
@@ -98,10 +98,10 @@ export const view: Tool = (area, entity, host) => {
           void change(host, entity, held => {
             held.attrs.splice(at, 1);
             held.req.splice(at, 1);
-          }).then(() => host.window.redraw());
+          }).then(() => host.shell.redraw());
         },
         add: () => void add('text'),
-        open: host.open.openNow,
+        open: host.shell.openNow,
       },
     }),
   );

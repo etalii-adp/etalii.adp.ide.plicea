@@ -226,7 +226,7 @@ export const CausalLoops = ({
         style="display:contents"
         onContextMenu={event => {
           event.preventDefault();
-          host.ui.menu(everything(doc ? below(doc) : { x: 0, y: 0 }), event.clientX, event.clientY);
+          host.shell.menu(everything(doc ? below(doc) : { x: 0, y: 0 }), event.clientX, event.clientY);
         }}
       >
         <Nothing says="This causal loop diagram has no variables yet. The Toolbox adds one.">
@@ -540,7 +540,7 @@ export const CausalLoops = ({
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
             if (element && !selecting.on(element)) pick(element);
-            host.ui.menu(element ? actions(element) : everything(placeOf(event)), event.clientX, event.clientY);
+            host.shell.menu(element ? actions(element) : everything(placeOf(event)), event.clientX, event.clientY);
           }}
         >
           <div

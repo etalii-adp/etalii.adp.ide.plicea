@@ -40,7 +40,7 @@ const views = perView(() => ({ marked: null as string | null }));
 /* The entity types of a model as its document holds them, where the storage brings none as items of their own: a real
    workspace shows such a model from its text, read-only, and its entity types are only in that text. */
 function fromText(host: ToolHost, item: Item): { entities: Item[]; relations: Relation[] } {
-  const doc = host.stores.doc<OntologyDocument>(item);
+  const doc = host.hierarchy.doc<OntologyDocument>(item);
   const entities = Object.entries(doc?.entities ?? {}).map(
     ([id, content]): Item =>
       ({
@@ -64,7 +64,7 @@ function fromText(host: ToolHost, item: Item): { entities: Item[]; relations: Re
 }
 
 function paint(host: ToolHost, area: HTMLElement, item: Item): void {
-  const own = item.children?.length || !host.items.unwritable(item) ? null : fromText(host, item);
+  const own = item.children?.length || !host.hierarchy.unwritable(item) ? null : fromText(host, item);
   const entities = own?.entities ?? item.children ?? [];
   const at = places(entities);
   const relations = (own?.relations ?? item.relations ?? []).filter(
@@ -80,18 +80,18 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
       at: entity => at.get(entity) ?? { x: 0, y: 0 },
       marked: views(area).marked,
       pick: entity => {
-        const current = host.items.byId(entity.id);
+        const current = host.hierarchy.byId(entity.id);
         if (!current) return;
         views(area).marked = current.id;
         paint(host, area, item);
-        host.open.pick(current);
+        host.hierarchy.pick(current);
       },
       /* an entity type that is only in the text of its model opens nowhere */
       open: entity => {
-        const current = host.items.byId(entity.id);
-        if (current) host.open.openNow(current);
+        const current = host.hierarchy.byId(entity.id);
+        if (current) host.shell.openNow(current);
       },
-      up: host.open.higher(item),
+      up: host.shell.higher(item),
     }),
   );
 }
@@ -101,11 +101,11 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
 async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
   const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
   const on = at && onto ? onPlane(onto, at) : undefined;
-  const made = await host.stores.act(host.stores.add(item, host.capability('toolbox').kindOf(entry)));
+  const made = await host.hierarchy.act(host.hierarchy.add(item, host.toolbox.kindOf(entry)));
   if (!made) return;
   const entity = made.item;
   if (on)
-    await host.documents.edit<OntologyDocument>(
+    await host.shell.edit<OntologyDocument>(
       entity,
       { entities: {}, relations: [] },
       doc => {
@@ -116,12 +116,12 @@ async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string,
       },
       item,
     );
-  host.window.expand(item.id);
+  host.hierarchy.expand(item.id);
   views(area).marked = entity.id;
-  host.open.pick(entity);
+  host.hierarchy.pick(entity);
   /* the diagram is drawn again with the new entity type in it, when it is still what shows */
-  if (host.window.document() === item) {
-    host.window.redraw();
+  if (host.shell.document() === item) {
+    host.shell.redraw();
     views(area).marked = entity.id;
     paint(host, area, item);
     reveal(area, `.en[data-id="${entity.id}"]`);
@@ -129,13 +129,13 @@ async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string,
 }
 
 export const view: Tool = (area, item, host) => {
-  views(area).marked = (item.children || []).find(child => host.window.selected() === child)?.id ?? null;
-  host.capability('toolbox').offers(
+  views(area).marked = (item.children || []).find(child => host.hierarchy.selected() === child)?.id ?? null;
+  host.toolbox.offers(
     item,
     'the diagram',
     /* a model takes what its .adp says it takes, and never what every level takes where it says nothing, as where its
        entity types are no items that can be made */
-    [{ title: 'Model', entries: host.capability('toolbox').kindEntries(item.accepts ?? []) }],
+    [{ title: 'Model', entries: host.toolbox.kindEntries(item.accepts ?? []) }],
     (entry, at) => add(host, area, item, entry, at),
   );
   paint(host, area, item);

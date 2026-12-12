@@ -12,7 +12,7 @@ import { highlight } from '../../../designers/code';
 const lines = (text: string): string => highlight(text, language);
 
 export const view: Tool = toolBy(host =>
-  host.documents.editor<GraphQueryDocument>({
+  host.shell.editor<GraphQueryDocument>({
     View: (shown: Shown<GraphQueryDocument>): VNode => {
       const read = graph.asked(host, shown.item, shown.doc?.text ?? '');
       return 'waits' in read

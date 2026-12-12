@@ -12,7 +12,7 @@ const WAIT = 15_000;
 
 /* the document of an item, waited for where it is on its way */
 function documentOf(host: ToolHost, item: Item): Promise<DeepReadonly<CausalLoopDocument> | null> {
-  const now = host.stores.doc<CausalLoopDocument>(item);
+  const now = host.hierarchy.doc<CausalLoopDocument>(item);
   if (now !== undefined) return Promise.resolve(now);
   return new Promise(resolve => {
     const done = (doc: DeepReadonly<CausalLoopDocument> | null): void => {
@@ -21,8 +21,8 @@ function documentOf(host: ToolHost, item: Item): Promise<DeepReadonly<CausalLoop
       resolve(doc);
     };
     const timer = setTimeout(() => done(null), WAIT);
-    const stop = host.stores.onArrive(() => {
-      const doc = host.stores.doc<CausalLoopDocument>(item);
+    const stop = host.hierarchy.onArrive(() => {
+      const doc = host.hierarchy.doc<CausalLoopDocument>(item);
       if (doc !== undefined) done(doc);
     });
   });
@@ -47,11 +47,11 @@ export function visualization(
 export async function visualize(host: ToolHost, item: Item, shown?: DeepReadonly<CausalLoopDocument>): Promise<void> {
   const doc = shown ?? (await documentOf(host, item));
   if (!doc) {
-    host.ui.toast(`The causal loop diagram ${item.name} cannot be read, so it has no visualization.`);
+    host.shell.toast(`The causal loop diagram ${item.name} cannot be read, so it has no visualization.`);
     return;
   }
   if (!doc.variables.length) {
-    host.ui.toast(`${item.name} has no variables yet: add some, and the arrows between them, to visualize it.`);
+    host.shell.toast(`${item.name} has no variables yet: add some, and the arrows between them, to visualize it.`);
     return;
   }
   const { file, page } = visualization(doc, item.name);
@@ -64,5 +64,7 @@ export async function visualize(host: ToolHost, item: Item, shown?: DeepReadonly
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(address), 60_000);
-  host.ui.toast(`The visualization of ${item.name} is saved as ${file}. Open it in a browser to watch the loops run.`);
+  host.shell.toast(
+    `The visualization of ${item.name} is saved as ${file}. Open it in a browser to watch the loops run.`,
+  );
 }

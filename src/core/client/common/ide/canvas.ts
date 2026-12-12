@@ -28,7 +28,7 @@ import { kindEntries, kindOf, lockedBy, offerFor, offers } from './toolbox';
 import type { ToolboxGroup } from './toolbox.tsx';
 import { curve, curveLeft } from './tools/shared';
 import { layoutOf } from './card-places';
-import { toolCapabilities } from './tool-host';
+import { toolHost } from './tool-host';
 import type { Item, KindName, Point, View } from './types';
 import { wheelFactor, zoomedAround } from '../tool/shared/zoom';
 import {
@@ -430,7 +430,7 @@ function paint(): void {
         colours: noteColours(),
         noteOn: noteActions,
         animated: state.animated,
-        together: toolCapabilities.collaborate.presence(canvas.level),
+        together: toolHost.collaboration.presence(canvas.level),
         on,
       }),
     );
@@ -873,7 +873,7 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
   });
   unheld ??= held.attach();
   /* who takes part in it is drawn again whenever that changes, where it is shared */
-  canvas.unwatch = toolCapabilities.collaborate.watch(level, () => {
+  canvas.unwatch = toolHost.collaboration.watch(level, () => {
     if (live === canvas) paint();
   });
   /* the Toolbox offers what a canvas takes: a note, and the kinds of item its level takes */

@@ -41,17 +41,17 @@ const views = perView(() => ({
 /* True where a page has no document to draw: its files cannot be read as one page, and it says why. No page is drawn
    of a part of it, nor the empty page of one nothing was written of yet (spec 099, FR-017). */
 const unreadPage = (host: ToolHost, item: Item, doc: DeepReadonly<PageDocument> | null): boolean =>
-  host.documents.unread(item, doc) || (doc === null && !!host.stores.state(item)?.notText);
+  host.shell.unread(item, doc) || (doc === null && !!host.hierarchy.state(item)?.notText);
 
 /* draws the designer of a page, or that its document is on its way */
 function paint(host: ToolHost, area: HTMLElement, item: Item): void {
-  const doc = host.stores.doc<PageDocument>(item);
+  const doc = host.hierarchy.doc<PageDocument>(item);
   if (doc === undefined) {
-    host.documents.waiting(area, item);
+    host.shell.waiting(area, item);
     return;
   }
   if (unreadPage(host, item, doc)) {
-    host.documents.unreadable(area, item);
+    host.shell.unreadable(area, item);
     return;
   }
   draw(
@@ -70,7 +70,7 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
       pick: at => pick(host, area, item, at),
       open: at => {
         const own = ownOf(host, doc?.sections[at]);
-        if (own) host.open.openDoc(own, own.children ? 'canvas' : 'editor');
+        if (own) host.shell.openDoc(own, own.children ? 'canvas' : 'editor');
       },
     }),
   );
@@ -82,7 +82,7 @@ const sectionsOf = (doc: DeepReadonly<PageDocument> | null): readonly DeepReadon
 
 /* the item of the project a section is, where its component is one of the project's own */
 const ownOf = (host: ToolHost, section: DeepReadonly<Section> | undefined): Item | undefined =>
-  section?.component ? host.items.byId(section.component) : undefined;
+  section?.component ? host.hierarchy.byId(section.component) : undefined;
 
 /* where a component of the project is from: the folder or the repository it is linked in from, at the branch or
    version it follows, or else the level it is in */
@@ -96,7 +96,7 @@ const fromOf = (own: Item): string =>
 /* what the Properties show of the section at a place, as the page is now; nothing where the page has no such section
    or cannot be read */
 function sheetOf(host: ToolHost, item: Item, at: number): PropSheet | null {
-  const doc = host.stores.doc<PageDocument>(item);
+  const doc = host.hierarchy.doc<PageDocument>(item);
   if (doc === undefined || unreadPage(host, item, doc)) return null;
   const sections = sectionsOf(doc);
   const section = sections[at];
@@ -152,7 +152,9 @@ function pick(host: ToolHost, area: HTMLElement, item: Item, at: number): void {
   state.picked = at;
   state.shown = sheet;
   paint(host, area, item);
-  host.open.inspect(sheet, () => (state.showing === item.id && state.picked === at ? sheetOf(host, item, at) : null));
+  host.properties.inspect(sheet, () =>
+    state.showing === item.id && state.picked === at ? sheetOf(host, item, at) : null,
+  );
 }
 
 /* Adds a section that shows a component, and selects it. Dropped at a point of the page, it goes before the section
@@ -162,7 +164,7 @@ function pick(host: ToolHost, area: HTMLElement, item: Item, at: number): void {
 function add(host: ToolHost, area: HTMLElement, item: Item, component: string, at?: Point): Promise<void> {
   let made = -1;
   const boxes = $$('.bk', area).map(block => block.getBoundingClientRect());
-  return host.documents
+  return host.shell
     .edit<PageDocument>(item, starter(), doc => {
       const under = at ? boxes.findIndex(box => at.y < box.top + box.height / 2) : -1;
       const last = doc.sections.length - 1;
@@ -184,7 +186,7 @@ function add(host: ToolHost, area: HTMLElement, item: Item, component: string, a
       });
     })
     .then(() =>
-      added(area, '.pg', made, host.stores.doc<PageDocument>(item)?.sections[made]?.name === component, section =>
+      added(area, '.pg', made, host.hierarchy.doc<PageDocument>(item)?.sections[made]?.name === component, section =>
         pick(host, area, item, section),
       ),
     );
@@ -198,16 +200,16 @@ export const view: Tool = (area, item, host) => {
   if (
     state.showing !== item.id ||
     !state.shown ||
-    host.window.inspected() !== state.shown ||
+    host.properties.inspected() !== state.shown ||
     !sheetOf(host, item, state.picked)
   ) {
-    if (state.showing === item.id) host.open.uninspect(state.shown);
+    if (state.showing === item.id) host.properties.uninspect(state.shown);
     state.picked = -1;
     state.shown = null;
   }
   state.showing = item.id;
-  const doc = host.stores.doc<PageDocument>(item);
-  host.capability('toolbox').offers(
+  const doc = host.hierarchy.doc<PageDocument>(item);
+  host.toolbox.offers(
     item,
     'the page',
     [

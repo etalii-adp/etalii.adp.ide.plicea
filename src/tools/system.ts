@@ -45,6 +45,39 @@ export const SYSTEM: Readonly<Record<string, string>> = {
 };
 export const SYSTEM_TYPES: ReadonlySet<string> = new Set(Object.values(SYSTEM));
 
+/* The system tools of the IDE: what a tool reaches of the IDE, each a face of the ToolHost the page hands it
+   (src/core/client/common/tool/contract.ts), or a tool window of the IDE. They have no kind, so none is placed in the
+   hierarchy, and none can be taken away. A tool names in its needs each that it reaches (test/unit/tool-interface.test.ts). */
+export const IDE_SHELL = 'ide-shell';
+export const IDE_HIERARCHY = 'ide-hierarchy';
+export const IDE_PROPERTIES = 'ide-properties';
+export const IDE_TOOLBOX = 'ide-toolbox';
+export const IDE_PROBLEMS = 'ide-problems';
+export const IDE_AGENT = 'ide-agent';
+export const IDE_GIT = 'ide-git';
+export const IDE_COMMIT = 'ide-commit';
+export const IDE_COLLABORATION = 'ide-collaboration';
+export const IDE_TOOLS: readonly string[] = [
+  IDE_SHELL,
+  IDE_HIERARCHY,
+  IDE_PROPERTIES,
+  IDE_TOOLBOX,
+  IDE_PROBLEMS,
+  IDE_AGENT,
+  IDE_GIT,
+  IDE_COMMIT,
+  IDE_COLLABORATION,
+];
+/* the system tool of the IDE each member of ToolHost is a face of, by the member */
+export const IDE_FACES: Readonly<Record<string, string>> = {
+  shell: IDE_SHELL,
+  hierarchy: IDE_HIERARCHY,
+  properties: IDE_PROPERTIES,
+  toolbox: IDE_TOOLBOX,
+  problems: IDE_PROBLEMS,
+  collaboration: IDE_COLLABORATION,
+};
+
 /* what the placement rules need to know of a kind that is no system kind */
 export interface Holding {
   holdsFiles?: true;
