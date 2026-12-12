@@ -1,10 +1,18 @@
 /* What a timeline draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css). */
+   (ide/css/knowledge.css): a period as a box from its begin to its end, a moment as a diamond with its label beside
+   it, the dots at an element's begin and end that a connection is drawn from, and the grips of a selected period. */
+.km-time text {
+  fill: var(--fg);
+}
+.km-time.relating .kx {
+  cursor: crosshair;
+}
 .km-span .kn {
   justify-content: center;
   border-color: var(--blue);
   background: color-mix(in srgb, var(--blue) 14%, var(--editor));
   border-radius: 8px;
+  touch-action: none;
 }
 .km-span .kn.on,
 .km-moment .kn.on {
@@ -25,6 +33,7 @@
   font-size: 12px;
   border-color: transparent;
   background: color-mix(in srgb, var(--editor) 80%, transparent);
+  touch-action: none;
 }
 .km-moment .kn:hover {
   border-color: var(--muted);
@@ -33,12 +42,99 @@
   flex: none;
   width: 13px;
   height: 13px;
-  margin: 0 3.5px;
+  margin: 0 3.5px 0 0;
   rotate: 45deg;
   border: 1.5px solid var(--orange);
   background: color-mix(in srgb, var(--orange) 30%, var(--editor));
   border-radius: 2px;
 }
-.km-time text {
-  fill: var(--fg);
+/* an element that something is wrong with */
+.km-time .km-warning .kn {
+  border-style: dashed;
+  border-color: var(--orange);
+}
+/* the dots a connection is drawn from: at the begin and at the end of an element, where the pointer rests on it or it
+   is selected */
+.km-anchor {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -5.5px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--editor);
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity 0.1s;
+  /* over the grips of a selected period, which stay to be taken above and below it */
+  z-index: 3;
+}
+.km-anchor.km-begin {
+  left: -6px;
+}
+.km-anchor.km-end {
+  right: -6px;
+}
+.km-moment .km-anchor.km-begin {
+  left: -7px;
+}
+.km-moment .km-anchor.km-end {
+  left: 12px;
+  right: auto;
+}
+.km-time .kx:hover .km-anchor,
+.km-time .kx.km-on .km-anchor,
+.km-time.relating .km-anchor {
+  opacity: 1;
+}
+/* the grips of a selected period, which move its begin or its end */
+.km-time .km-grip {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+  cursor: ew-resize;
+  z-index: 2;
+  touch-action: none;
+}
+.km-time .km-grip-begin {
+  left: -2px;
+}
+.km-time .km-grip-end {
+  right: -2px;
+}
+/* while an element is dragged: the time it would begin at and its row, above it */
+.km-hint {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--editor);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* the label of an element, typed in place */
+.km-time .km-edit {
+  flex: 1;
+  min-width: 80px;
+  height: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.km-time > svg.km-others {
+  z-index: 4;
+}
+.km-time .km-others path {
+  opacity: 1;
 }

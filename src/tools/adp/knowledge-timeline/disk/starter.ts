@@ -1,25 +1,34 @@
 /* What a new timeline starts with: a small document that shows what the tool is for, which a person makes their
-   own. */
-import { month } from '../../../starting';
+   own. Its times are dates from today on, and its connections name its elements by their ids. */
 import type { TimelineDocument } from '../document';
 
+const DAY = 86_400_000;
+/* a date some weeks from today, as a timeline writes it */
+const week = (ahead: number): string => {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) + ahead * 7 * DAY)
+    .toISOString()
+    .slice(0, 10);
+};
+
 export const starter = (): TimelineDocument => ({
+  timeline: 1,
   elements: [
-    { name: 'Start', begin: month(0), row: 1 },
-    { name: 'Discover', begin: month(0), end: month(2), row: 1 },
-    { name: 'First version', begin: month(3), end: month(5), row: 0 },
-    { name: 'Pilot', begin: month(6), end: month(8), row: 0 },
-    { name: 'Prepare the roll-out', begin: month(4), end: month(8), row: 2 },
-    { name: 'Go live', begin: month(9), row: 1 },
-    { name: 'Everyone', begin: month(9), end: month(13), row: 2 },
+    { id: 'start', label: 'Start', begin: week(0), row: 1 },
+    { id: 'discover', label: 'Discover', begin: week(0), end: week(8), row: 1 },
+    { id: 'first', label: 'First version', begin: week(10), end: week(22), row: 0 },
+    { id: 'pilot', label: 'Pilot', begin: week(24), end: week(34), row: 0 },
+    { id: 'prepare', label: 'Prepare the roll-out', begin: week(18), end: week(34), row: 2 },
+    { id: 'live', label: 'Go live', begin: week(38), row: 1 },
+    { id: 'everyone', label: 'Everyone', begin: week(38), end: week(56), row: 2 },
   ],
-  relations: [
-    { from: 0, to: 1 },
-    { from: 1, to: 2 },
-    { from: 1, to: 4 },
-    { from: 2, to: 3 },
-    { from: 3, to: 5, label: 'decides' },
-    { from: 4, to: 5 },
-    { from: 5, to: 6 },
+  connections: [
+    { id: 'c1', from: 'start', to: 'discover' },
+    { id: 'c2', from: 'discover', to: 'first' },
+    { id: 'c3', from: 'discover', to: 'prepare' },
+    { id: 'c4', from: 'first', to: 'pilot' },
+    { id: 'c5', from: 'pilot', to: 'live', label: 'decides' },
+    { id: 'c6', from: 'prepare', to: 'live' },
+    { id: 'c7', from: 'live', to: 'everyone' },
   ],
 });

@@ -194,6 +194,8 @@ const ZOOM = { least: PLANE.least, most: PLANE.most, step: ZOOM_STEP };
 const zoomed = new Map<string, number>();
 /* how far the surface is zoomed that something is drawn on, for what is not zoomed with the diagram, as a ruler */
 const Zoomed = createContext(1);
+/* how far the diagram a part is drawn in is zoomed, for a part that is drawn as wide as the diagram is zoomed, as a ruler */
+export const useZoom = (): number => useContext(Zoomed);
 
 /* how far the plane of a diagram was dragged from where it opens, for as long as the page is there: a plane is not
    scrolled but moved, as the canvas of a level is, so that it goes as far as the pointer takes it, also where the

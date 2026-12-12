@@ -140,6 +140,7 @@ const OWN = [
   'shared.ts',
   'graph.tsx',
   'layout.ts',
+  'times.ts',
   'lark.ts',
   'geo.ts',
   'map.tsx',

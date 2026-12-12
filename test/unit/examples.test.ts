@@ -111,8 +111,9 @@ test('the wizard asks about knowledge management for every kind of solution, and
     timeline!.elements.some((element: Json) => !element.end),
     'the timeline starts without a moment',
   );
-  for (const relation of timeline!.relations)
-    assert.ok(timeline!.elements[relation.from] && timeline!.elements[relation.to]);
+  const elementIds = new Set(timeline!.elements.map((element: Json) => element.id));
+  for (const connection of timeline!.connections)
+    assert.ok(elementIds.has(connection.from) && elementIds.has(connection.to));
   const hype = await started('hypegraph');
   for (const influence of hype!.influences)
     assert.ok(hype!.trends[influence.to] && (hype!.trends[influence.trend] || hype!.triggers[influence.trigger]));

@@ -1,117 +1,139 @@
 {
+  "timeline": 1,
   "elements": [
     {
-      "name": "Outage map page",
-      "begin": "2026-09",
-      "end": "2026-12",
+      "id": "outage-map-page",
+      "label": "Outage map page",
+      "begin": "2026-09-01",
+      "end": "2026-12-31",
       "row": 1,
       "link": "38949x0itgc1vihp3jkdw4jlt"
     },
     {
-      "name": "Tariff classes",
-      "begin": "2026-10",
-      "end": "2026-12",
+      "id": "tariff-classes",
+      "label": "Tariff classes",
+      "begin": "2026-10-01",
+      "end": "2026-12-31",
       "row": 2,
       "link": "3hrboxpt181yl7wr39nh9hhbv"
     },
     {
-      "name": "Forecast backtest",
-      "begin": "2026-09",
-      "end": "2026-12",
+      "id": "forecast-backtest",
+      "label": "Forecast backtest",
+      "begin": "2026-09-01",
+      "end": "2026-12-31",
       "row": 3,
       "link": "6akhq95mtlk7sb266c0ziufi6"
     },
     {
-      "name": "0.9 released",
-      "begin": "2026-12",
+      "id": "0-9-released",
+      "label": "0.9 released",
+      "begin": "2026-12-01",
       "row": 0,
       "link": "9k9gy7rmnio59la2z1klawthc"
     },
     {
-      "name": "Outage reports",
-      "begin": "2027-01",
-      "end": "2027-03",
+      "id": "outage-reports",
+      "label": "Outage reports",
+      "begin": "2027-01-01",
+      "end": "2027-03-31",
       "row": 1,
       "link": "eh1p7tna4nevp2wabvv51d853"
     },
     {
-      "name": "Agent sorts reports",
-      "begin": "2027-01",
-      "end": "2027-04",
+      "id": "agent-sorts-reports",
+      "label": "Agent sorts reports",
+      "begin": "2027-01-01",
+      "end": "2027-04-30",
       "row": 2,
       "link": "co8kxeyy17un4i68wstw5258f"
     },
     {
-      "name": "1.0 released",
-      "begin": "2027-04",
+      "id": "1-0-released",
+      "label": "1.0 released",
+      "begin": "2027-04-01",
       "row": 0,
       "link": "9k9gy7rmnio59la2z1klawthc"
     },
     {
-      "name": "Weather in the forecast",
-      "begin": "2027-05",
-      "end": "2027-09",
+      "id": "weather-in-the-forecast",
+      "label": "Weather in the forecast",
+      "begin": "2027-05-01",
+      "end": "2027-09-30",
       "row": 3,
       "link": "0bi8o9am0axw43r5kmxiutm9x"
     },
     {
-      "name": "Grid topology from SCADA",
-      "begin": "2027-05",
-      "end": "2027-10",
+      "id": "grid-topology-from-scada",
+      "label": "Grid topology from SCADA",
+      "begin": "2027-05-01",
+      "end": "2027-10-31",
       "row": 4,
       "link": "08moklr1aja7mhonh23n7s0z4"
     },
     {
-      "name": "1.1 released",
-      "begin": "2027-10",
+      "id": "1-1-released",
+      "label": "1.1 released",
+      "begin": "2027-10-01",
       "row": 0
     }
   ],
-  "relations": [
+  "connections": [
     {
-      "from": 0,
-      "to": 3
+      "id": "c1",
+      "from": "outage-map-page",
+      "to": "0-9-released"
     },
     {
-      "from": 1,
-      "to": 3
+      "id": "c2",
+      "from": "tariff-classes",
+      "to": "0-9-released"
     },
     {
-      "from": 2,
-      "to": 3
+      "id": "c3",
+      "from": "forecast-backtest",
+      "to": "0-9-released"
     },
     {
-      "from": 3,
-      "to": 4
+      "id": "c4",
+      "from": "0-9-released",
+      "to": "outage-reports"
     },
     {
-      "from": 3,
-      "to": 5
+      "id": "c5",
+      "from": "0-9-released",
+      "to": "agent-sorts-reports"
     },
     {
-      "from": 4,
-      "to": 6
+      "id": "c6",
+      "from": "outage-reports",
+      "to": "1-0-released"
     },
     {
-      "from": 5,
-      "to": 6,
+      "id": "c7",
+      "from": "agent-sorts-reports",
+      "to": "1-0-released",
       "label": "sorts"
     },
     {
-      "from": 6,
-      "to": 7
+      "id": "c8",
+      "from": "1-0-released",
+      "to": "weather-in-the-forecast"
     },
     {
-      "from": 6,
-      "to": 8
+      "id": "c9",
+      "from": "1-0-released",
+      "to": "grid-topology-from-scada"
     },
     {
-      "from": 7,
-      "to": 9
+      "id": "c10",
+      "from": "weather-in-the-forecast",
+      "to": "1-1-released"
     },
     {
-      "from": 8,
-      "to": 9
+      "id": "c11",
+      "from": "grid-topology-from-scada",
+      "to": "1-1-released"
     }
   ]
 }

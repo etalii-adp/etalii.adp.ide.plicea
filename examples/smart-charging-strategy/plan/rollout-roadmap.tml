@@ -1,100 +1,119 @@
 {
+  "timeline": 1,
   "elements": [
     {
-      "name": "Decision to go",
-      "begin": "2026-12",
+      "id": "decision-to-go",
+      "label": "Decision to go",
+      "begin": "2026-12-01",
       "row": 0,
       "link": "6zpwr0v5jl80kf2y0nms439sz"
     },
     {
-      "name": "App, first version",
-      "begin": "2027-01",
-      "end": "2027-03",
+      "id": "app-first-version",
+      "label": "App, first version",
+      "begin": "2027-01-01",
+      "end": "2027-03-31",
       "row": 1,
       "link": "6na27zobvo2xf4vw4o0xkdhqt"
     },
     {
-      "name": "Signal to the charge points",
-      "begin": "2027-01",
-      "end": "2027-04",
+      "id": "signal-to-the-charge-poi",
+      "label": "Signal to the charge points",
+      "begin": "2027-01-01",
+      "end": "2027-04-30",
       "row": 2
     },
     {
-      "name": "Reinforce the weakest streets",
-      "begin": "2027-02",
-      "end": "2027-12",
+      "id": "reinforce-the-weakest-st",
+      "label": "Reinforce the weakest streets",
+      "begin": "2027-02-01",
+      "end": "2027-12-31",
       "row": 4,
       "link": "1wmsgfsbbhtks529ck3iaylv3"
     },
     {
-      "name": "Pilot starts",
-      "begin": "2027-05",
+      "id": "pilot-starts",
+      "label": "Pilot starts",
+      "begin": "2027-05-01",
       "row": 0,
       "link": "6ya0hsyna514n8p8mr5y4ljwy"
     },
     {
-      "name": "Pilot in two neighbourhoods",
-      "begin": "2027-06",
-      "end": "2027-09",
+      "id": "pilot-in-two-neighbourho",
+      "label": "Pilot in two neighbourhoods",
+      "begin": "2027-06-01",
+      "end": "2027-09-30",
       "row": 3,
       "link": "dgzx32t3uemb8gyxi0q513wcg"
     },
     {
-      "name": "Dynamic tariff in the app",
-      "begin": "2027-05",
-      "end": "2027-08",
+      "id": "dynamic-tariff-in-the-ap",
+      "label": "Dynamic tariff in the app",
+      "begin": "2027-05-01",
+      "end": "2027-08-31",
       "row": 1
     },
     {
-      "name": "Smart by default",
-      "begin": "2027-10",
+      "id": "smart-by-default",
+      "label": "Smart by default",
+      "begin": "2027-10-01",
       "row": 0,
       "link": "6ya0hsyna514n8p8mr5y4ljwy"
     },
     {
-      "name": "Every new charge point",
-      "begin": "2027-11",
-      "end": "2028-02",
+      "id": "every-new-charge-point",
+      "label": "Every new charge point",
+      "begin": "2027-11-01",
+      "end": "2028-02-29",
       "row": 3
     }
   ],
-  "relations": [
+  "connections": [
     {
-      "from": 0,
-      "to": 1
+      "id": "c1",
+      "from": "decision-to-go",
+      "to": "app-first-version"
     },
     {
-      "from": 0,
-      "to": 2
+      "id": "c2",
+      "from": "decision-to-go",
+      "to": "signal-to-the-charge-poi"
     },
     {
-      "from": 1,
-      "to": 4
+      "id": "c3",
+      "from": "app-first-version",
+      "to": "pilot-starts"
     },
     {
-      "from": 2,
-      "to": 4
+      "id": "c4",
+      "from": "signal-to-the-charge-poi",
+      "to": "pilot-starts"
     },
     {
-      "from": 4,
-      "to": 5
+      "id": "c5",
+      "from": "pilot-starts",
+      "to": "pilot-in-two-neighbourho"
     },
     {
-      "from": 1,
-      "to": 6
+      "id": "c6",
+      "from": "app-first-version",
+      "to": "dynamic-tariff-in-the-ap"
     },
     {
-      "from": 5,
-      "to": 7,
+      "id": "c7",
+      "from": "pilot-in-two-neighbourho",
+      "to": "smart-by-default",
       "label": "decides"
     },
     {
-      "from": 6,
-      "to": 7
+      "id": "c8",
+      "from": "dynamic-tariff-in-the-ap",
+      "to": "smart-by-default"
     },
     {
-      "from": 7,
-      "to": 8
+      "id": "c9",
+      "from": "smart-by-default",
+      "to": "every-new-charge-point"
     }
   ]
 }
