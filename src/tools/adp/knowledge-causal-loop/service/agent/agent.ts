@@ -171,7 +171,10 @@ export function describe(raw: Doc): string {
     const ids = idsOfCycle(doc, cycle);
     return !ids || !marked.has(cycleKey(ids));
   });
-  lines.push('', `Cycles of the arrows that no loop marks (${unmarked.length}):`);
+  lines.push(
+    '',
+    `Cycles of the arrows that no loop marks (${unmarked.length}), which the visualization does not show:`,
+  );
   for (const cycle of unmarked) lines.push(`- ${typeOfCycle(doc, cycle)}: ${cycleName(doc, cycle)}`);
   /* the external pressures: the values the originating variables — those only with arrows out — start with, as they
      are now: where a scenario is selected, its overwrite of them */
@@ -617,7 +620,7 @@ const isDocument = (value: unknown): value is Doc =>
 export const agent: AgentForm<Doc> = {
   name: 'causal_loop',
   about:
-    "A causal loop diagram shows what drives what: variables (quantities that go up or down), arrows between them that raise (+) or lower (-) what they lead to, sometimes late (a delay), and the loops the arrows make: reinforcing (R, an even count of - arrows) or balancing (B, an odd count). Read a diagram before you change it. Place new variables so the diagram stays readable: they are about 30 high and 90 to 250 wide, and look best 150 to 250 apart. A variable may say what is better for it (an Inspection: neutral, full, empty or middle), which its visualization colours it by. The variables that originate (only arrows out) carry an external pressure: the value they start with, from 0 to 1. Scenarios overwrite those pressures and the factor a variable's outgoing influence is multiplied with (its impact); the scenario that is selected is what the visualization shows, and where None is selected the diagram's own values are what they are.",
+    "A causal loop diagram shows what drives what: variables (quantities that go up or down), arrows between them that raise (+) or lower (-) what they lead to, sometimes late (a delay), and the loops the arrows make: reinforcing (R, an even count of - arrows) or balancing (B, an odd count). Read a diagram before you change it. Place new variables so the diagram stays readable: they are about 30 high and 90 to 250 wide, and look best 150 to 250 apart. A variable may say what is better for it (an Inspection: neutral, full, empty or middle), which its visualization colours it by. The variables that originate (only arrows out) carry an external pressure: the value they start with, from 0 to 1. Scenarios overwrite those pressures and the factor a variable's outgoing influence is multiplied with (its impact); the scenario that is selected is what the visualization shows, and where None is selected the diagram's own values are what they are. The visualization shows only the loops marked on the diagram that say which cycle they are; a cycle of the arrows that no loop marks is not shown there, so mark a loop on a cycle to show it.",
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { variables: [], links: [], loops: [] };
     if (!isDocument(doc)) throw new Error('A causal loop diagram has variables, links and loops.');
