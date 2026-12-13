@@ -1,0 +1,9 @@
+# Writes the TypeScript of the storage contract into src/core/storage/gen (not in the repository: the build makes it). `npm run generate` passes this file to `buf generate --template` from the root of the repository, so the paths below are read from there.
+version: v2
+inputs:
+  - directory: src/core/storage/contract
+plugins:
+  - local: protoc-gen-es
+    out: src/core/storage/gen
+    opt:
+      - target=ts
