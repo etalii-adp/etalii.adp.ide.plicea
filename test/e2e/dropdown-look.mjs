@@ -3,7 +3,8 @@
    Chromium draws the list of a <select> in a popup of its own (on Windows always), coloured from the select's background
    and text and from what each option says of its own. A select that is transparent where it sits, as in the property
    grid, gave a list of the theme's light text on the popup's white backdrop. So every option of every dropdown has to
-   carry the theme's popup colours itself: this test lays out a dropdown in each place the pages put one, with every
+   carry the theme's popup colours itself, or, where the page draws the list (appearance: base-select), sit transparent
+   on a list panel in those colours: this test lays out a dropdown in each place the pages put one, with every
    style sheet of the pages and the tools, and reads what the browser computed for its options in the dark and in the
    light theme. It needs no build and exits with 0 when every option has the popup's background and text. */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -61,7 +62,15 @@ try {
           name: place.dataset.place,
           options: [...place.querySelectorAll('option')].map(option => {
             const style = getComputedStyle(option);
-            return { background: style.backgroundColor, text: style.color };
+            /* where the page draws the list (base-select), a row is transparent on the list's own panel */
+            const select = option.closest('select');
+            const drawn = getComputedStyle(select).appearance === 'base-select';
+            const transparent = style.backgroundColor === 'rgba(0, 0, 0, 0)';
+            const background =
+              drawn && transparent
+                ? getComputedStyle(select, '::picker(select)').backgroundColor
+                : style.backgroundColor;
+            return { background, text: style.color };
           }),
         })),
       };
