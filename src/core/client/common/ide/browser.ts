@@ -4,12 +4,14 @@
    handlers.
 
    A text field keeps what typing needs: the clipboard, select all, undo and redo, moving and deleting by word or line,
-   and the characters a keyboard types with AltGr or Option.
+   and the characters a keyboard types with AltGr or Option. Text that is selected outside a document, such as an answer
+   of the Agent, keeps Ctrl+C, and a right click on it or in a text field shows the IDE's menu for text (clipboard.ts).
 
    A browser keeps a few shortcuts to itself whatever a page does: a new tab or window, closing one, switching tabs,
    quitting. Chromium hands over those as well while the page is in full screen or runs as an installed app (its
    Keyboard Lock), so the IDE asks for them there; View, Enter Full Screen and F11 put the IDE in full screen. */
 import { KEYS, pressed } from '../keys';
+import { copiesSelection, textMenu } from './clipboard';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -41,7 +43,9 @@ function edits(event: KeyboardEvent): boolean {
 
 /* true for a key press the browser would answer itself: anything with Ctrl, Command or Alt, and the function keys */
 const shortcut = (event: KeyboardEvent): boolean =>
-  (event.ctrlKey || event.metaKey || event.altKey || /^F\d{1,2}$/.test(event.key)) && !edits(event);
+  (event.ctrlKey || event.metaKey || event.altKey || /^F\d{1,2}$/.test(event.key)) &&
+  !edits(event) &&
+  !copiesSelection(event);
 
 interface KeyboardLock {
   lock?: (keys?: string[]) => Promise<void>;
@@ -100,8 +104,16 @@ export function ownTheBrowser(): void {
     { capture: true, passive: false },
   );
 
-  /* the IDE shows its own menu where it has one, and none elsewhere */
-  addEventListener('contextmenu', event => event.preventDefault(), true);
+  /* the IDE shows its own menu where it has one: for text, the one of clipboard.ts, in whose place a tool window's own
+     menu shows where it has one; none elsewhere */
+  addEventListener(
+    'contextmenu',
+    event => {
+      event.preventDefault();
+      textMenu(event);
+    },
+    true,
+  );
 
   lockKeys();
   document.addEventListener('fullscreenchange', lockKeys);

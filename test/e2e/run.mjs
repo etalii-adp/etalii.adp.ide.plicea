@@ -4555,6 +4555,61 @@ await test('typing: the next question stays in its field while the agent answers
   );
 });
 
+await test('clipboard: what the agent said is copied, and the question field cuts, copies and pastes, by key and by its menu', async (context, errors) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site.url });
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await page.locator('[data-tw="agent"]').click();
+  await page.locator('#ag-all').click();
+  await page.locator('.ag-row .ag-open').nth(1).click();
+  const said = page.locator('.ag-msg:not(.mine) .ag-text').first();
+  await said.waitFor();
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  const field = page.locator('.ag-ask textarea');
+  /* an answer is selected with the pointer, and Ctrl+C copies it */
+  await page.evaluate(() => navigator.clipboard.writeText('nothing yet'));
+  const box = await said.boundingBox();
+  await page.mouse.move(box.x + 2, box.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height - 4, { steps: 5 });
+  await page.mouse.up();
+  const selected = await page.evaluate(() => getSelection().toString());
+  assert(selected.trim().length > 10, `the text of an answer cannot be selected: "${selected}"`);
+  await page.keyboard.press('ControlOrMeta+c');
+  assert((await clipboard()) === selected, `Ctrl+C on an answer copied: "${await clipboard()}"`);
+  /* Ctrl+V pastes it in the question field */
+  await field.click();
+  await page.keyboard.press('ControlOrMeta+v');
+  assert((await field.inputValue()) === selected, `Ctrl+V in the question field pasted: "${await field.inputValue()}"`);
+  /* a right click on selected text offers Copy */
+  await page.evaluate(() => navigator.clipboard.writeText('nothing yet'));
+  await said.click({ clickCount: 3 });
+  const line = await page.evaluate(() => getSelection().toString());
+  await said.click({ button: 'right' });
+  await menuItem(page, 'Copy').click();
+  await page.waitForFunction(was => navigator.clipboard.readText().then(now => now === was), line);
+  /* the menu of the question field: Select All, Cut, Paste, each as the field's own keys do */
+  await field.fill('Which pipelines failed today?');
+  await field.click({ button: 'right' });
+  const offered = await page.locator('body > .menu > .mi > span').allInnerTexts();
+  assert(
+    ['Cut', 'Copy', 'Paste', 'Select All'].every(label => offered.includes(label)),
+    `the menu of the question field offers: ${offered.join(', ')}`,
+  );
+  await menuItem(page, 'Select All').click();
+  await field.click({ button: 'right' });
+  await menuItem(page, 'Cut').click();
+  await page.waitForFunction(() => navigator.clipboard.readText().then(now => now === 'Which pipelines failed today?'));
+  assert((await field.inputValue()) === '', `Cut left in the question field: "${await field.inputValue()}"`);
+  await field.click({ button: 'right' });
+  await menuItem(page, 'Paste').click();
+  await page.waitForFunction(
+    () => document.querySelector('.ag-ask textarea').value === 'Which pipelines failed today?',
+  );
+  assert(await page.locator('#ag-send').isEnabled(), 'what was pasted in the question field cannot be sent');
+});
+
 /* the tools of knowledge management: what the tool of each is, and how many elements it starts with */
 const KNOWLEDGE = [
   ['mindmap', 'Mind map', 'Diagram', 8],
