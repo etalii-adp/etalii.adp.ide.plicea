@@ -12,6 +12,7 @@ import { examplesArchive } from './example.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
 import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
 import { steps } from './steps.mjs';
+import { writeToolIndex } from './tool-index.mjs';
 
 /* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
 const src = 'src/core/client';
@@ -68,7 +69,8 @@ if (refused.length) {
    and the pages in dist/ itself before they had dist/pages/ */
 await rm('dist-workspace', { recursive: true, force: true });
 for (const entry of existsSync(buildRoot) ? await readdir(buildRoot) : [])
-  if (!['pages', 'workspace'].includes(entry)) await rm(`${buildRoot}/${entry}`, { recursive: true, force: true });
+  if (!['pages', 'workspace', 'tools'].includes(entry))
+    await rm(`${buildRoot}/${entry}`, { recursive: true, force: true });
 await rm(out, { recursive: true, force: true });
 /* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/tools/, with the declarations whose
    schemas and relations no page reads) are not under src/core/client/ and have nothing a page loads as a file: they are
@@ -460,3 +462,8 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
 served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
 await build({ ...programBuild, plugins: [pagesOf(served)] });
+
+/* the tools of the user portal as packages, each at the version Plicea comes with, and the index of them
+   (etalii.adp spec 116, part I): what a Plicea that loads its tools as packages reads */
+const { tools: packaged } = await writeToolIndex(process.cwd(), `${buildRoot}/tools`, { plicea: version });
+console.log(`The tools as packages: ${packaged.length} in ${buildRoot}/tools`);

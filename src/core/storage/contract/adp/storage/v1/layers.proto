@@ -74,6 +74,9 @@ message ToolVersion {
   // What its code for the pages takes of the modules Plicea lends, as its package says (src/tools/loaded.ts,
   // LentImports), as JSON text: a page refuses a version whose code takes what it does not lend before that code runs.
   string client_imports = 9;
+  // Why the project does not run this version though a level chose it, in words: it could not be loaded, or what it
+  // needs or takes is not there. Empty where it runs or was not chosen.
+  string refused = 10;
 }
 
 // A tool a version of a tool depends on: the tool, the lowest version of it that fits and the first that no longer

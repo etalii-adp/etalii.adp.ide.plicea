@@ -959,3 +959,16 @@ test('files that import each other, through a type as well, are refused, and the
     [],
   );
 });
+
+test('the kit hands the tools the page primitives through page-base alone (etalii.adp spec 116, part G)', () => {
+  const kit = 'src/core/client/common/tool/kit.ts';
+  for (const module of ['dom', 'drag', 'keys', 'popups'])
+    assert.ok(
+      find(kit, `export { a } from '../${module}';`).some(one => one.includes('through page-base alone')),
+      module,
+    );
+  assert.deepEqual(
+    find(kit, `export { a } from '../page-base';`).filter(one => one.includes('page-base alone')),
+    [],
+  );
+});

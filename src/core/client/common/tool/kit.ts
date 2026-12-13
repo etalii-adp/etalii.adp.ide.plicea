@@ -60,7 +60,7 @@ export type {
   Ways,
   ToolSetting,
 } from './types';
-export type { MenuEntry, MenuItem } from '../popups';
+export type { MenuEntry, MenuItem } from '../page-base';
 export type {
   Collaborator,
   Doing,
@@ -159,8 +159,8 @@ export { richLinks } from './shared/rich-links';
 export { Widths } from './shared/widths.tsx';
 
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
-export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../dom';
-export { KEYS, pressed } from '../keys';
+export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../page-base';
+export { KEYS, pressed } from '../page-base';
 export { Sash } from './shared/sash.tsx';
 /* every row of tabs, the open documents' look (common/css/tabs.css): no tool draws a tab of its own */
 export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';
@@ -168,7 +168,7 @@ export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';
 export { SyncCount, type SyncWay } from './shared/sync-count.tsx';
 export { RemoteSetup } from './shared/repository';
 export { Repository } from './shared/repository.tsx';
-export { follow, still, take } from '../drag';
+export { follow, still, take } from '../page-base';
 export { free } from './shared/free';
 /* a name made into a key, as a file name is made of it: a helper of names, not of the storage it lives in */
 export { slug } from '../../../storage/rules';

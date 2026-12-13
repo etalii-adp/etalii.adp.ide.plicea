@@ -74,6 +74,8 @@ export type RunningVersion = ToolVersionThere & {
   needs: readonly ToolNeed[];
   /* what its code for the pages takes of what Plicea lends (src/tools/loaded.ts, LentImports), as JSON text */
   clientImports?: string;
+  /* why the project does not run it though a level chose it, where that is so */
+  refused?: string;
 };
 /** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
 export interface ToolsRun {

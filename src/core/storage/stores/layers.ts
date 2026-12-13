@@ -43,6 +43,8 @@ export class LayersStore {
     readonly needs: readonly ToolNeed[];
     /* what its code for the pages takes of what Plicea lends, where its package says so */
     readonly clientImports?: LentImports;
+    /* why the project does not run it though a level chose it, where that is so */
+    readonly refused?: string;
   })[] = [];
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
@@ -107,7 +109,7 @@ export class LayersStore {
     };
     this.project = { values: { ...snapshot.project }, where: snapshot.projectWhere, locked: snapshot.projectLocked };
     this.toolVersions = snapshot.toolVersions.map(
-      ({ tool, version, location, preview, loaded, client, style, needs, clientImports }) => ({
+      ({ tool, version, location, preview, loaded, client, style, needs, clientImports, refused }) => ({
         tool,
         version,
         location,
@@ -122,6 +124,7 @@ export class LayersStore {
           ...(need.optional ? { optional: true as const } : {}),
         })),
         ...(clientImports ? { clientImports: importsOf(clientImports) } : {}),
+        ...(refused ? { refused } : {}),
       }),
     );
     for (const listener of this.listeners) listener();

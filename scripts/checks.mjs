@@ -400,6 +400,10 @@ const SYMBOLS_READ = /^src\/core\/(storage\/text|client\/common\/symbols)(\.ts)?
 const GIT_PAGE = /^src\/tools\/ide\/ide-(git|commit)\/client\//;
 const GIT_PAGE_READ = /^src\/core\/storage\/(text|remotes|changes|backend)(\.ts)?$/;
 const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(reached);
+/* The tool kit takes the page's primitives (elements, dragging, keys, popups) from page-base alone, the one module of
+   the page a tool draws with (etalii.adp spec 116, FR-020, part G) */
+const KIT = 'src/core/client/common/tool/kit.ts';
+const PAGE_PRIMITIVE = /^src\/core\/client\/common\/(dom|drag|keys|popups)(\.tsx?)?$/;
 /* what a tool may import of src/core/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/core\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
 /* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
@@ -440,6 +444,10 @@ export function findingsIn(file, source, names) {
     )
       found.push(
         `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through the host it is handed, and src/core/client/common/tool/kit and contract`,
+      );
+    if (file === KIT && PAGE_PRIMITIVE.test(reached))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: the kit imports ${named}; it hands the tools the page's primitives through page-base alone`,
       );
     if (reached.replace(/\.ts$/, '') === TOOL_HOST && !file.startsWith('src/core/client/'))
       found.push(
@@ -826,7 +834,7 @@ const LAYERS = [
      kit, which draw with it; its icon picker is a tool's view like any other */
   ['symbols', /^src\/tools\/ide\/ide-symbols\/(client\/(icons|icon|menu-icons|public)\.|service\/|colours\.)/, 2],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
-  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|menus|mark|pages|keys|symbols)\./, 3],
+  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|menus|mark|pages|keys|symbols|page-base\/index)\./, 3],
   ['disk', /^src\/core\/disk\//, 3],
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [

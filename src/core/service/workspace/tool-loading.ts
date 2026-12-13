@@ -168,15 +168,18 @@ export class ProjectTools implements ToolsRun {
     }
     const bundledOf = (tool: string): Found => there.find(other => other.tool === tool && !other.location)!;
     const loadedOf = new Map<string, LoadedTool>();
+    /* why a chosen version is not run, by tool@version@location, said under its row of Settings › Tools */
+    const refusedWhy = new Map<string, string>();
+    const keyOf = (one: Pick<ToolVersionThere, 'tool' | 'version' | 'location'>): string =>
+      `${one.tool}@${one.version}@${one.location}`;
     for (const one of chosen.values()) {
       if (!one.location) continue;
       try {
         loadedOf.set(one.tool, await this.load(one));
       } catch (error) {
-        problems.push({
-          message: `${one.tool} ${one.version} of ${one.location} could not be loaded: ${(error as Error).message}`,
-          error: true,
-        });
+        const message = `${one.tool} ${one.version} of ${one.location} could not be loaded: ${(error as Error).message}`;
+        problems.push({ message, error: true });
+        refusedWhy.set(keyOf(one), (error as Error).message);
         chosen.set(one.tool, bundledOf(one.tool));
       }
     }
@@ -188,6 +191,9 @@ export class ProjectTools implements ToolsRun {
       ),
     );
     for (const tool of settled.refused) {
+      const was = chosen.get(tool)!;
+      const said = settled.errors.find(message => message.startsWith(`${tool} ${was.version}`));
+      refusedWhy.set(keyOf(was), said ?? `what ${tool} ${was.version} needs does not fit what runs.`);
       loadedOf.delete(tool);
       chosen.set(tool, bundledOf(tool));
     }
@@ -220,6 +226,9 @@ export class ProjectTools implements ToolsRun {
           ...(loaded && pack?.client ? { client: pack.client } : {}),
           ...(loaded && pack?.style ? { style: pack.style } : {}),
           ...(loaded && pack?.imports?.client ? { clientImports: JSON.stringify(pack.imports.client) } : {}),
+          ...(refusedWhy.has(keyOf({ tool, version, location }))
+            ? { refused: refusedWhy.get(keyOf({ tool, version, location })) }
+            : {}),
         };
       }),
       problems,
