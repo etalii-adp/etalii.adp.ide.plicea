@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Hostings, type Page } from '../client/session';
 import type { Item } from '../../../../core/client/common/ide/types';
-import type { CanvasDocument } from '../../../../core/storage/collaborate/canvas';
+import type { CanvasDocument } from '../../../ide/ide-collaboration/public';
 import { CANVAS_LINES, canvasDocOf, canvasOfLine, canvasSharedOf } from '../service/canvas';
 import { sharedFormOf } from '../service/forms';
-import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../core/storage/collaborate/link';
-import { changeOf } from '../../../../core/storage/collaborate/patch';
+import { GuestCollaboration } from '../../../ide/ide-collaboration/client/public';
+import { linkOf } from '../../../ide/ide-collaboration/client/public';
+import { changeOf } from '../../../ide/ide-collaboration/public';
 import { Room, settle } from '../../../../../test/support/for-tools';
 
 const canvas = (): CanvasDocument => ({

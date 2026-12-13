@@ -4,8 +4,8 @@
    its id in the file (`id`), which is how it is known again in the document a person changed, and its place among the
    layers by a number (order.ts), so that a layer moved up or down changes that layer alone. Nothing here draws. */
 
-import type { SharingKit } from '../../../../../core/storage/collaborate/forms';
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import type { SharingKit } from '../../../../ide/ide-collaboration/public';
+import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import type { Position } from '../../../_lib/geo/document';
 import { LAYER_ID, newLayerId, type MapDocument, type MapLayer } from '../../document';
 

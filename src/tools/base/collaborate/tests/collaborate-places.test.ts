@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GuestPresence } from '../client/guest';
 import type { Item } from '../../../../core/client/common/ide/types';
-import type { Participant } from '../../../../core/storage/collaborate/protocol';
+import type { Participant } from '../../../ide/ide-collaboration/client/public';
 
 const person = (id: string, name: string): Participant => ({
   id,

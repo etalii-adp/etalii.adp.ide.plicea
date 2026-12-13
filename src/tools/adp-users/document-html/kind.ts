@@ -22,6 +22,6 @@ export const at = 470;
 export const needs = [
   { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0', optional: true },
+  { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0' },
   { tool: 'collaborate', min: '0.0.1', max: '1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];

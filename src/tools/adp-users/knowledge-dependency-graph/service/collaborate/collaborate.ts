@@ -1,7 +1,7 @@
 /* How a dependency graph is shared by a collaboration (spec 102): its nodes and dependencies, each an object of its own
    (objects.ts), and its file, which is JSON, as what a guest's page reads. Nothing here reads a disk, draws, or knows a
    network. */
-import type { Sharing } from '../../../../../core/storage/collaborate/forms';
+import type { Sharing } from '../../../../ide/ide-collaboration/public';
 import type { DependencyDocument } from '../../document';
 import {
   DEPENDENCY_LINES,

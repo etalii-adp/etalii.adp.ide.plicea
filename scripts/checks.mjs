@@ -374,9 +374,10 @@ const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
 /* the libraries a tool names, as its kind.ts (or its tool.ts) says (scripts/tool-needs.mjs) */
 const librariesOf = (set, folder) => librariesIn(statementOf(`src/tools/${set}/${folder}`));
-/* The protocol of a collaboration (spec 102): what collaborate's page side (src/tools/base/collaborate/client/) drives,
-   and imports itself, but its connection (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
-const COLLABORATE_PAGE = 'src/tools/base/collaborate/client/';
+/* The protocol of a collaboration (spec 102): what the IDE's collaboration (src/tools/ide/ide-collaboration/) offers
+   the tools, and collaborate's page side drives through it (etalii.adp spec 116, part C), but its connection
+   (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
+const COLLABORATE_PAGE = 'src/tools/ide/ide-collaboration/';
 const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-]+$/;
 /* The symbols of the IDE (src/tools/ide/ide-symbols/): a system tool, which the page, the kit, the generic designers
    and the libraries draw with as the tools do, since a menu, the title bar and the Explorer draw icons before any tool

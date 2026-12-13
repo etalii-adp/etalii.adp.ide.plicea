@@ -4,9 +4,9 @@
    from, and the host merges both, as the blocks of a text document are merged. The host's page hands the files
    (src/tools/base/collaborate/client/session.ts, `files`); a guest's page reads them from its document (../../shared.ts).
    Nothing here reads a disk, draws, or knows a network. */
-import type { Sharing } from '../../../../../core/storage/collaborate/forms';
+import type { Sharing } from '../../../../ide/ide-collaboration/public';
 
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import { mergedText } from '../../../../../core/storage/merge-text';
 import { isShared, projectFiles, rootOf, sharedOfText, sharedText, type SharedSpecKit } from '../../document';
 

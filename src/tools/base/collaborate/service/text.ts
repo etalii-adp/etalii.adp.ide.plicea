@@ -11,8 +11,8 @@
    character either typed is lost. Nothing here knows a kind, draws, or knows a network. */
 import type { DocumentIdentity } from '../../../../core/disk/identity';
 import { blocksIn, mergedText } from '../../../../core/storage/merge-text';
-import type { SharedForm } from '../../../../core/storage/collaborate/forms';
-import type { Lines, Shared } from '../../../../core/storage/collaborate/patch';
+import type { SharedForm } from '../../../ide/ide-collaboration/public';
+import type { Lines, Shared } from '../../../ide/ide-collaboration/public';
 
 export interface TextBlock {
   id: string;

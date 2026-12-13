@@ -2,7 +2,7 @@
    this page or program is given say in their collaborate/ folders (their service/service.ts statements), by the kind of
    item. The storage knows a form only as what it is handed (FormOf, src/core/storage/collaborate/forms.ts). */
 import { allShared, once } from '../../../set';
-import type { FormOf, SharedForm, Sharing, SharingKit } from '../../../../core/storage/collaborate/forms';
+import type { FormOf, SharedForm, Sharing, SharingKit } from '../../../ide/ide-collaboration/public';
 import { jsonForm } from './json-form';
 import { ordersOf } from './order';
 import { textForm } from './text';

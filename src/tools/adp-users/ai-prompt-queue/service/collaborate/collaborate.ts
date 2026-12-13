@@ -2,6 +2,6 @@
    text, in blocks, as every text document is shared (src/core/storage/collaborate/text.ts). Two people who change two
    entries at once change two stretches of the text, and the host keeps both. Nothing here reads a disk, draws, or
    knows a network. */
-import type { Sharing } from '../../../../../core/storage/collaborate/forms';
+import type { Sharing } from '../../../../ide/ide-collaboration/public';
 
 export const form: Sharing = kit => kit.textForm('promptqueue', 'adp/ai-prompt-queue@0.0.1', 'Prompt queue');

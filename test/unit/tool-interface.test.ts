@@ -272,8 +272,10 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
         used.add('ide-agent');
       for (const m of text.matchAll(IMPORT)) {
         const to = await resolve(file, (m[1] ?? m[2])!);
-        /* the symbols of the IDE a tool draws with are ide-symbols' own (its client/public.ts) */
+        /* the symbols of the IDE a tool draws with are ide-symbols' own (its client/public.ts), and what it shares with
+           the IDE's collaboration's (its public.ts, etalii.adp spec 116, part C) */
         if (to?.startsWith(SYMBOLS)) used.add(IDE_FACES.symbols!);
+        if (to?.startsWith('src/tools/ide/ide-collaboration/')) used.add('ide-collaboration');
         if (to && SHARED.test(to) && !seen.has(to)) {
           seen.add(to);
           queue.push(to);
@@ -323,8 +325,9 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
 /* The tools a tool depends on are what it uses (Peter, 2026-12-13): each need names a tool there is, with a range of
    semantic versions that holds one at least, and none twice. A tool it imports the public face of (public.ts,
    client/public.ts, service/public.ts) it needs, and not optionally, as it cannot run without that code; a tool it needs
-   and imports nothing of is optional. The IDE's agent and its collaboration are optional where they are reached, as a
-   tool runs without them; the others it reaches are not. A tool that shares its documents (collaborate in its
+   and imports nothing of is optional. The IDE's agent and its collaboration are optional where they are only reached, as a
+   tool runs without them, and needed where their public face is imported (etalii.adp spec 116, part C); the others it
+   reaches are not. A tool that shares its documents (collaborate in its
    service.ts) works with collaborate, optionally, as it runs alone where nothing is shared. The libraries it names are
    those it imports, as checks.mjs holds the other way. */
 test('a tool needs the tools it imports and reaches, each in a range of versions, optional where it runs without them', async () => {
@@ -375,7 +378,10 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
       if (!isVersion(need.min) || !isVersion(need.max) || compareVersions(need.min, need.max) >= 0)
         wrong.push(`${at} from ${need.min} up to ${need.max}, which is no range of versions`);
       if (imported.has(need.tool) && need.optional) wrong.push(`${at} optionally, and imports it`);
-      if (IDE_TOOLS.includes(need.tool) && OPTIONAL_IDE.has(need.tool) !== !!need.optional)
+      if (
+        IDE_TOOLS.includes(need.tool) &&
+        (OPTIONAL_IDE.has(need.tool) && !imported.has(need.tool)) !== !!need.optional
+      )
         wrong.push(`${at} ${need.optional ? 'optionally' : 'and cannot run without it'}`);
       if (need.tool === 'collaborate' && !(shares && need.optional))
         wrong.push(`${at}, ${shares ? 'and runs without it: it is optional' : 'and shares no document'}`);

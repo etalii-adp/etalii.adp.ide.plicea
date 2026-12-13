@@ -10,10 +10,10 @@ import type { Item } from '../../../../../core/client/common/ide/types';
 import type { KnowledgeTableDocument } from '../../document';
 import { TABLE_LINES, tableDocOf, tableOfLine, tableSharedOf } from '../../service/collaborate/objects';
 import { sharedFormOf } from '../../../../base/collaborate/service/public';
-import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../../core/storage/collaborate/link';
+import { GuestCollaboration } from '../../../../ide/ide-collaboration/client/public';
+import { linkOf } from '../../../../ide/ide-collaboration/client/public';
 import { ordersOf } from '../../../../base/collaborate/service/public';
-import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../../core/storage/collaborate/patch';
+import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../ide/ide-collaboration/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
 
 const table = (): KnowledgeTableDocument => ({

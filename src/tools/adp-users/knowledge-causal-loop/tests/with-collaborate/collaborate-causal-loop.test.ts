@@ -12,9 +12,9 @@ import type { CausalLoopDocument } from '../../document';
 import { form } from '../../service/collaborate/collaborate';
 import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsOfLine, loopsSharedOf } from '../../service/collaborate/objects';
 import { sharedFormOf } from '../../../../base/collaborate/service/public';
-import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../../core/storage/collaborate/link';
-import { applied, changeOf, Steps } from '../../../../../core/storage/collaborate/patch';
+import { GuestCollaboration } from '../../../../ide/ide-collaboration/client/public';
+import { linkOf } from '../../../../ide/ide-collaboration/client/public';
+import { applied, changeOf, Steps } from '../../../../ide/ide-collaboration/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
 
 const diagram = (): CausalLoopDocument => ({
