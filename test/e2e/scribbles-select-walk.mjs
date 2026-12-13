@@ -136,7 +136,7 @@ export async function selects(page, { read, another, back, again } = {}) {
   /* what the history says it took back or did again */
   const said = what =>
     page
-      .locator('.toast', { hasText: what })
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: what })
       .first()
       .waitFor({ timeout: 3000 })
       .catch(() => fail(`the history does not say "${what}"`));

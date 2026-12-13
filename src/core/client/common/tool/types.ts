@@ -70,6 +70,14 @@ export interface ToolProblem {
     which selects what it is about when it is picked. */
 export interface ShownProblem extends Problem {
   readonly select?: () => void;
+  /* what is done from its row where it is not a file to open as text: a step that was refused and can be taken again,
+     or taking it out of the list (a failure of something that was done, which stays until it is dismissed) */
+  readonly step?: FailedStep;
+}
+/* a step offered beside a failure: what its button says, and what it does */
+export interface FailedStep {
+  readonly label: string;
+  readonly run: () => void;
 }
 
 /* something to choose: what is kept, and what it is called */

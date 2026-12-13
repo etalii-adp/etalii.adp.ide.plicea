@@ -60,7 +60,8 @@ export async function columnsOfRisks(page, { read }) {
     await dialog.locator('.btn.pri').click();
     await dialog.waitFor({ state: 'detached' });
   };
-  const refused = why => page.locator('.toast', { hasText: why }).waitFor({ timeout: 3000 });
+  const refused = why =>
+    page.locator('.toast, [data-panel="problems"] .prb > button', { hasText: why }).waitFor({ timeout: 3000 });
   /* a new property, by the dialog that asks its name and then its type */
   const add = async (name, type) => {
     const dialog = page.locator('.veil .dlg');

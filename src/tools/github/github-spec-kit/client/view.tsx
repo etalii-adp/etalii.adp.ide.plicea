@@ -81,6 +81,8 @@ export interface SpecKitPage {
   tick: (path: string, lines: readonly number[], done: boolean) => void;
   menu: (items: MenuEntry[], x: number, y: number) => void;
   toast: (message: string) => void;
+  /* what failed of what was done, listed in the Problems */
+  failed: (message: string) => void;
   clipboard: (text: string) => Promise<void>;
   highlight: (text: string) => string;
   /* the look this browser kept for the item, and keeping it */
@@ -401,7 +403,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     page.clipboard(promptOf(feature.folder, tasks)).then(
       () =>
         page.toast(tasks.length === 1 ? `Prompt for ${tasks[0].id} copied` : `Prompt for ${tasks.length} tasks copied`),
-      () => page.toast('The clipboard could not be written. Nothing was copied.'),
+      () => page.failed('The clipboard could not be written. Nothing was copied.'),
     );
   };
 

@@ -318,6 +318,11 @@ const storageNote = (): string =>
         ? 'Waiting for the storage…'
         : storage.notice;
 
+/* the errors the status bar counted when it was drawn last, and how many times they grew in number since the page
+   started: each time, the button that opens the Problems draws the eye again */
+let errorsBefore = -1;
+let risen = 0;
+
 /* draws the status bar, for the selected item */
 export function renderStatus(): void {
   mine.read();
@@ -326,6 +331,9 @@ export function renderStatus(): void {
     problemsPart()
       .now()
       .filter(problem => problem.severity === severity).length;
+  const errors = count('error');
+  if (errors > errorsBefore && errorsBefore >= 0) risen++;
+  errorsBefore = errors;
   const { branch, behind, ahead, fetched: when } = project.git;
   const note = storageNote();
   const tab = tabOf(item);
@@ -338,8 +346,9 @@ export function renderStatus(): void {
         .join(' › '),
       path: tab ? '' : path(item),
       id: item.id,
-      errors: count('error'),
+      errors,
       warnings: count('warning'),
+      risen,
       view: item.entries
         ? 'Folder'
         : tab

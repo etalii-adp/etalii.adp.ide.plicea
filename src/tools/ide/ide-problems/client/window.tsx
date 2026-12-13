@@ -48,7 +48,7 @@ export const Problems = ({
               <small>{where(problem.item).join(' › ')}</small>
               {problem.paths.length ? <small class="files mono">{problem.paths.join('  ')}</small> : ''}
             </span>
-            {problem.action ? (
+            {problem.action || problem.step ? (
               /* a button in a button is none: it is a part of the row that takes the click for itself */
               <span
                 class="btn act"
@@ -58,7 +58,7 @@ export const Problems = ({
                   act(i);
                 }}
               >
-                {problem.action.label}
+                {(problem.action ?? problem.step)?.label}
               </span>
             ) : (
               ''

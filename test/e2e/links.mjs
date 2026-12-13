@@ -164,7 +164,9 @@ await test('what a link brings is read-only and says where it comes from, and a 
     await page.click('.dlg .btn.pri');
     /* one that leads nowhere is not made, and why is said */
     await page
-      .locator('.toast', { hasText: `This repository has no folder ${EXAMPLES}/components/nowhere.` })
+      .locator('.toast, [data-panel="problems"] .prb > button', {
+        hasText: `This repository has no folder ${EXAMPLES}/components/nowhere.`,
+      })
       .waitFor();
     equal(git('status', '--porcelain'), '', 'what git says changed after a link that was refused');
 
@@ -297,7 +299,11 @@ const keptTo = async (page, name) => {
   await menuItem(page, name).click();
   await page.locator('#g-fr b', { hasText: name }).waitFor();
 };
-const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+const said = (page, words) =>
+  page
+    .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
+    .first()
+    .waitFor();
 
 await test('each linked repository is a root of its own in the git views: it is listed, its log shows, and it is updated', async ({
   another,

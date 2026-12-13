@@ -1,5 +1,5 @@
 /* Undo and Redo of the page: the menu of the title bar, its keys and the tools ask them here. */
-import { toast } from '../popups';
+import { failed } from './failed';
 import { settle, state, toolChanged } from './state';
 import { act, inTurn, project } from './storage';
 import { saveTyped } from './tools/code';
@@ -13,7 +13,7 @@ export const undo = (again = false): void => {
   const shared = state.document && sharing().undo(state.document, again);
   if (shared) {
     void shared.then(why => {
-      if (why) toast(why);
+      if (why) failed(why, undefined, state.document);
       toolChanged({ view: true, sheet: true });
     });
     return;

@@ -145,7 +145,7 @@ export async function erases(page, { read } = {}) {
     );
   const said = what =>
     page
-      .locator('.toast', { hasText: what })
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: what })
       .first()
       .waitFor({ timeout: 3000 })
       .catch(() => fail(`the history does not say "${what}"`));

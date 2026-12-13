@@ -68,7 +68,11 @@ async function signsIn(page, stand, site, email, password = 'a password of their
   await page.fill('#lg-pw', password);
   await page.locator('#loginForm [type=submit]').click();
 }
-const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+const said = (page, words) =>
+  page
+    .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
+    .first()
+    .waitFor();
 const commitPanel = page => page.locator('[data-panel="commit"]');
 /* the Explorer, where the Commit tool window took its place */
 const explorer = async page => {
@@ -306,7 +310,12 @@ export async function onlineAdmin(context, site, newPage, stand) {
   );
   await row(page, 'Sam Rivera').click({ button: 'right' });
   await page.locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Lock Out")') }).click();
-  await page.locator('body > .toast span', { hasText: 'Sam Rivera is locked out' }).first().waitFor();
+  await page
+    .locator('body > .toast span, [data-panel="problems"] .prb > button > span', {
+      hasText: 'Sam Rivera is locked out',
+    })
+    .first()
+    .waitFor();
   if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
   await becomes(() => commitPanel(page).locator('.cm-f').count(), 1, 'the files to commit after a lock-out');
 }

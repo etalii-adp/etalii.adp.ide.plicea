@@ -5,7 +5,7 @@ import { h } from 'preact';
 import { DEFAULT_LINK_MINUTES, LINK_TIMES } from '../../../../core/storage/collaborate/host';
 import { nameOk } from '../../../../core/storage/collaborate/protocol';
 import { $, type Item } from '../../../../core/client/common/tool/kit';
-import { copy, dialog, toast, userName } from './reach';
+import { copy, dialog, failed, toast, userName } from './reach';
 import { hostings } from './hosted';
 import { Running, StartForm } from './panel.tsx';
 
@@ -29,7 +29,7 @@ export function collaboratePanel(item: Item): void {
         .start(item, { name: typed, access, minutes })
         .then(
           () => runningPanel(item),
-          error => toast(WHY_NOT_STARTED + (error instanceof Error ? error.message : String(error))),
+          error => failed(WHY_NOT_STARTED + (error instanceof Error ? error.message : String(error))),
         );
     },
   );

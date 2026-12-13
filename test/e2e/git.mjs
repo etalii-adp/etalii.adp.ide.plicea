@@ -130,7 +130,11 @@ const file = (page, name) => commit(page).locator('.cm-f', { has: page.locator(`
 const list = (page, name) => commit(page).locator('.cm-l', { has: page.locator(`span:text-is("${name}")`) });
 const menuItem = (page, name) =>
   page.locator('.menu > .mi:visible', { has: page.locator(`:scope > span:text-is("${name}")`) }).last();
-const said = page => page.locator('body > .toast span').first();
+/* what the page said: a notice, or a failure in the Problems (src/core/client/common/ide/failed.ts) */
+const said = page => {
+  const all = page.locator('body > .toast span, [data-panel="problems"] .prb > button > span');
+  return { filter: which => all.filter(which).first() };
+};
 const confirm = page => page.locator('.dlg .btn.pri').click();
 /* the name of the row that is selected, or nothing */
 const selected = page =>
@@ -361,7 +365,10 @@ await test('changelists are the person\'s own, "Rollback" takes the named files 
     await page.fill('#cm-msg', 'A line more');
     await page.click('#cm-go');
     await said(page).filter({ hasText: 'The overview needs a reviewer.' }).waitFor();
-    assert((await said(page).textContent()).includes('Ask Lee.'), 'Not every line of the hook is shown.');
+    assert(
+      (await said(page).filter({ hasText: 'The overview needs a reviewer.' }).textContent()).includes('Ask Lee.'),
+      'Not every line of the hook is shown.',
+    );
     equal(commits(clone), before, 'how many commits there are after a hook refused');
     equal(status(clone), [` M ${DOCUMENT}`, ` M ${SQL}`], 'what git says after a hook refused');
     await writeFile(hook, '#!/bin/sh\nexit 0\n');
@@ -942,7 +949,7 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     clone.git('commit', '--quiet', '-m', 'One', '--', SQL);
     await page.click('#w-pull');
     await confirm(page);
-    await page.locator('body > .toast button', { hasText: 'Push' }).click();
+    await page.locator('body > .toast button, [data-panel="problems"] .prb .act', { hasText: 'Push' }).click();
     await page.locator('.dlg.wide').waitFor();
     equal(
       [(await going(page)).line, (await going(page)).commits],
@@ -1187,7 +1194,7 @@ await test('the Branches popup lists the branches and the tags under their folde
     await confirm(page);
     await page.waitForTimeout(400);
     equal(
-      await page.locator('body > .toast', { hasText: 'Renamed' }).count(),
+      await page.locator('body > .toast, [data-panel="problems"] .prb > button', { hasText: 'Renamed' }).count(),
       0,
       'what a rename to the same name says',
     );

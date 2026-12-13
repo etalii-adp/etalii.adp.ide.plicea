@@ -6,6 +6,7 @@ import { toast } from '../popups';
 import { Refused, visit, type Done, type ProjectStorage, type Storage } from '../../../storage';
 import { connect } from '../../../storage/connect';
 import { portal } from './portal';
+import { failed } from './failed';
 
 export let storage: Storage;
 export let project: ProjectStorage;
@@ -41,16 +42,19 @@ export async function openStorage(): Promise<boolean> {
 const asking = new Map<string, () => void>();
 export const onAction = (method: string, ask: () => void): void => void asking.set(method, ask);
 
-/* shows why something was not done; a refusal that offers another step gets a button for it */
+/* shows why something was not done, in the Problems (failed.ts); a refusal that offers another step gets a button for it */
 export function refused(error: unknown): void {
   const ask = error instanceof Refused ? asking.get(error.actionMethod) : undefined;
-  if (ask && error instanceof Refused) return toast(error.message, error.actionLabel, ask);
+  if (ask && error instanceof Refused) return failed(error.message, { label: error.actionLabel, run: ask });
   const again = error instanceof Refused && error.actionMethod ? project.action(error.actionMethod) : null;
   if (again && error instanceof Refused)
-    toast(error.message, error.actionLabel, () => {
-      void act(again());
+    failed(error.message, {
+      label: error.actionLabel,
+      run: () => {
+        void act(again());
+      },
     });
-  else toast(reason(error));
+  else failed(reason(error));
 }
 
 /* What changes the documents of the project has its turn, one after the other: the edits of the tools, and what

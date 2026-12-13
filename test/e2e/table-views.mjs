@@ -74,7 +74,7 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   await choose('Rename');
   await tool.locator('.km-name').fill('  ');
   await tool.locator('.km-name').press('Enter');
-  await page.locator('.toast', { hasText: 'A view has a name.' }).waitFor();
+  await page.locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'A view has a name.' }).waitFor();
   await shows('the views after a name that is none was refused', tabs, ['All risks', 'Open', 'High', 'Open risks']);
   /* and a name that is left with Escape is not taken */
   await tabMenu();

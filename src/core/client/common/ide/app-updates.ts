@@ -7,6 +7,7 @@ import { h } from 'preact';
 import { $maybe, draw } from '../dom';
 import { menuAt, toast } from '../popups';
 import { updateLater } from '../../../storage';
+import { failed } from './failed';
 import { app, askedForUpdates, type UpdateState } from './app';
 import { updateLabel, updateMenu, updateSaid } from './app-update-menu';
 
@@ -48,7 +49,7 @@ function show(state: UpdateState): void {
   }
   if (state.state === 'checking' || state.state === 'idle' || !askedForUpdates()) return;
   if (state.state === 'none') toast(`Plicea ${state.current} is the newest version.`);
-  else if (state.state === 'failed') toast(`Could not look for updates: ${state.reason ?? 'no answer'}`);
+  else if (state.state === 'failed') failed(`Could not look for updates: ${state.reason ?? 'no answer'}`);
   else if (state.version) {
     /* Help, Check for Updates found one: a version that was put off shows again, with its menu open */
     updateLater.clear();

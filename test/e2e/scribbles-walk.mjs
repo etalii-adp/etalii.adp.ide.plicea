@@ -847,7 +847,7 @@ export async function draws(page, { read } = {}) {
   /* a value that is no colour is not taken, and says how one is written */
   await field(page, 'Colour value').fill('teal-ish');
   await page.keyboard.press('Enter');
-  await page.locator('.toast', { hasText: '#rrggbb' }).waitFor();
+  await page.locator('.toast, [data-panel="problems"] .prb > button', { hasText: '#rrggbb' }).waitFor();
   await shows('the colour value after one that is none', () => field(page, 'Colour value').inputValue(), '#12ab9f');
   await field(page, 'Colour').locator('[data-sw="ink"]').click();
   await shows(
@@ -1063,7 +1063,7 @@ export async function draws(page, { read } = {}) {
   await tool.locator('#sc-surface').focus();
   const said = what =>
     page
-      .locator('.toast', { hasText: what })
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: what })
       .first()
       .waitFor({ timeout: 3000 })
       .catch(() => fail(`the history does not say "${what}"`));

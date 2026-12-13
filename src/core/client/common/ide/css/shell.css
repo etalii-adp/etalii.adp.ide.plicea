@@ -336,6 +336,24 @@ button.st:hover {
   background: var(--hover);
   color: var(--fg);
 }
+/* the errors grew in number, as when something that was done failed: the button that opens the Problems lights up */
+.statusbar .st.risen {
+  animation: st-risen 1.6s ease-out 2;
+}
+@keyframes st-risen {
+  0% {
+    background: color-mix(in srgb, var(--red) 45%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .statusbar .st.risen {
+    animation: none;
+    outline: 1px solid var(--red);
+  }
+}
 .statusbar .path {
   min-width: 0;
   overflow: hidden;
