@@ -16,6 +16,24 @@
 .g-br .row {
   --d: 0;
 }
+/* how far a branch is from the one it follows: the title bar's arrows and colours, with the count beside each */
+.g-sync {
+  gap: 6px;
+}
+.g-sync .g-behind,
+.g-sync .g-ahead {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.g-sync .i {
+  width: 13px;
+  height: 13px;
+}
+.g-sync b {
+  font-weight: 500;
+  color: var(--fg);
+}
 .g-br h5 {
   margin: 6px 10px 2px;
   font-size: 11px;
