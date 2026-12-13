@@ -17,6 +17,7 @@ import type { Language } from '../../../../tools/_client/language';
 import type { MenuEntry } from '../popups';
 import type { SettingsSection } from '../settings/dialog.tsx';
 import type { Item, PanelId } from './types';
+import type { LentImports } from '../../../../tools/loaded';
 
 /* a version of a tool the project runs that the page did not come with: its tool, its version, and the files of its
    package for the pages (layers.proto, ToolVersion) */
@@ -25,6 +26,8 @@ export interface LoadedFiles {
   readonly version: string;
   readonly client: string;
   readonly style: string;
+  /* what its code takes of what the page lends (src/tools/loaded.ts), where its package says so */
+  readonly clientImports?: LentImports;
 }
 
 export interface Portal {

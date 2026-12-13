@@ -2,7 +2,7 @@
    project set, as the storage keeps them, told again when another window or person changed one. A person's own level
    is not here: it is kept with the identity's settings (local.ts, `values`). */
 import { Layer, Layers, LayersSnapshotSchema, type LayersSnapshot } from '../gen/adp/storage/v1/layers_pb';
-import type { ToolVersionThere } from '../../../tools/loaded';
+import type { LentImports, ToolVersionThere } from '../../../tools/loaded';
 import type { ToolNeed } from '../../../tools/kind';
 import type { Link, ProjectCall } from '../link';
 import type { Done } from '../views';
@@ -41,6 +41,8 @@ export class LayersStore {
     readonly style: string;
     /* the tools the version depends on (src/tools/kind.ts, ToolNeed) */
     readonly needs: readonly ToolNeed[];
+    /* what its code for the pages takes of what Plicea lends, where its package says so */
+    readonly clientImports?: LentImports;
   })[] = [];
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
@@ -105,7 +107,7 @@ export class LayersStore {
     };
     this.project = { values: { ...snapshot.project }, where: snapshot.projectWhere, locked: snapshot.projectLocked };
     this.toolVersions = snapshot.toolVersions.map(
-      ({ tool, version, location, preview, loaded, client, style, needs }) => ({
+      ({ tool, version, location, preview, loaded, client, style, needs, clientImports }) => ({
         tool,
         version,
         location,
@@ -119,8 +121,19 @@ export class LayersStore {
           max: need.max,
           ...(need.optional ? { optional: true as const } : {}),
         })),
+        ...(clientImports ? { clientImports: importsOf(clientImports) } : {}),
       }),
     );
     for (const listener of this.listeners) listener();
+  }
+}
+
+/* what a version's code for the pages takes, from the JSON text the program sends; nothing where it is not that */
+function importsOf(text: string): LentImports | undefined {
+  try {
+    const read = JSON.parse(text) as unknown;
+    return read && typeof read === 'object' && !Array.isArray(read) ? (read as LentImports) : undefined;
+  } catch {
+    return undefined;
   }
 }

@@ -21,6 +21,8 @@ import { useToolScope, type GivenTools } from '../../../tools/set';
 import {
   chosenVersion,
   COMES_WITH,
+  fits,
+  needSaid,
   isPreview,
   isToolName,
   isVersion,
@@ -28,6 +30,8 @@ import {
   needsGiven,
   PACKAGE_FILE,
   packageRefused,
+  importsRefused,
+  lentNow,
   setWithLoaded,
   settleNeeds,
   type LoadedTool,
@@ -215,6 +219,7 @@ export class ProjectTools implements ToolsRun {
           needs: pack ? needsGiven(pack.needs) : (needs ?? []),
           ...(loaded && pack?.client ? { client: pack.client } : {}),
           ...(loaded && pack?.style ? { style: pack.style } : {}),
+          ...(loaded && pack?.imports?.client ? { clientImports: JSON.stringify(pack.imports.client) } : {}),
         };
       }),
       problems,
@@ -367,6 +372,15 @@ export class ProjectTools implements ToolsRun {
     if (!read.service) throw new Error('it has no code for the service.');
     const file = resolve(folder, read.service);
     if (!file.startsWith(resolve(folder) + sep)) throw new Error('its code is not in its folder.');
+    /* what it needs of a tool no project runs in another version than the one Plicea comes with, as the system tools:
+       refused before its code runs where that version does not fit */
+    const changing = new Set(this.kinds().map(kind => kind.called));
+    for (const need of needsGiven(read.needs))
+      if (!need.optional && !changing.has(need.tool) && !fits(need, COMES_WITH))
+        throw new Error(`it needs ${needSaid(need)}, and ${need.tool} ${COMES_WITH} runs.`);
+    /* what its code takes that this Plicea does not lend: refused before the code runs */
+    const missing = importsRefused(read.imports?.service, lentNow());
+    if (missing) throw new Error(missing);
     const made = (await import(pathToFileURL(file).href)) as Partial<Omit<LoadedTool, 'package'>> & {
       tool?: LoadedTool['shared'];
     };
