@@ -172,6 +172,13 @@ export interface WizardPart {
    the service alone reads in service/service.ts (src/tools/_service/statement.ts). The shape of its document is the
    types of its document.ts, and what keeps it from reading a document is its client/reads.ts, which both
    sides read and which neither statement imports, so that neither side takes in what the other alone reads. */
+/* What a tool's backend reaches beyond its project's files through ide-io (etalii.adp spec 116, FR-006): the commands
+   it runs, by the name the program finds them by, and the hosts of the network it asks. ide-io refuses any other. */
+export interface ToolIo {
+  readonly commands?: readonly string[];
+  readonly hosts?: readonly string[];
+}
+
 export interface ToolShared {
   /* the kind of item it is; a tool without one cannot be placed in the hierarchy (etalii.adp spec 113, FR-007): it
      offers code to other tools, the page or the service, and the catalogue, the wizard, the Toolbox, New, Accepted
@@ -201,4 +208,6 @@ export interface ToolShared {
   readonly folder?: FolderForm<any>;
   /* true where a file that names no kind is read by it */
   readonly unnamed?: true;
+  /* the commands it runs and the hosts it asks through ide-io; none where it says nothing */
+  readonly io?: ToolIo;
 }
