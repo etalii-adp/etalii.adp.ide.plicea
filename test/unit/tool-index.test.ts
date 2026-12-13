@@ -11,7 +11,8 @@ import { COMES_WITH, importsMissing, packageRefused, type ToolPackage } from '..
 import { MODULES as SERVICE_MODULES } from '../../src/tools/_service/tools-modules.generated';
 import { userTools } from '../../src/tools/set';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { packagedTools, PACKAGES } from '../../src/core/service/workspace/tools-packaged';
+import { packagedTools } from '../../src/core/service/workspace/tools-packaged';
+import { PACKAGES } from '../../src/tools/packaged';
 
 test('every tool of the user portal is a package at the version Plicea comes with, and the index says it', async () => {
   const out = await mkdtemp(join(tmpdir(), 'plicea-tool-index-'));
@@ -46,10 +47,9 @@ test('the program that takes the tools of the user portal from their packages ha
   try {
     await writeToolIndex(resolve('.'), join(out, PACKAGES), { plicea: 'test' });
     const bundled = GIVEN.user;
-    const { tools, statements } = await packagedTools(path => {
-      const file = join(out, path);
-      return existsSync(file) ? readFileSync(file) : undefined;
-    });
+    const { tools, statements } = await packagedTools(
+      async path => import(`data:text/javascript;base64,${readFileSync(join(out, PACKAGES, path)).toString('base64')}`),
+    );
     const packaged = tools.user;
     const names = (kinds: readonly { name: string }[]) => kinds.map(kind => kind.name);
     assert.deepEqual(names(packaged.kinds), names(bundled.kinds));

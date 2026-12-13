@@ -4,7 +4,7 @@
    page that connects. The page that starts it names, in the worker's address, the version it was published from
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
-import './tools-given';
+import { toolsGiven } from './tools-given';
 import '../../service/workspace/git-host';
 import { FIRST_WINDOW } from '../../service/example/gen/window';
 import { otherProjects } from '../../service/example/others';
@@ -167,37 +167,39 @@ versions.onmessage = (event: MessageEvent) => {
 const asking = setInterval(() => versions.postMessage({ waiting: mine }), 1000);
 versions.postMessage({ waiting: mine });
 /* a worker that keeps its files in memory is one page's own: nobody else writes there, and it serves at once */
+/* the pages are served once the sets of the tools are given: the user portal's come from their packages */
 if (!database) {
   clearInterval(asking);
   versions.close();
-  const shown = made();
-  serve = control => shown.serve(control);
-  for (const control of waiting.splice(0)) serve(control);
+  void toolsGiven.then(() => {
+    const shown = made();
+    serve = control => shown.serve(control);
+    for (const control of waiting.splice(0)) serve(control);
+  });
 } else
-  void navigator.locks.request(
-    database,
-    () =>
-      new Promise<void>(release => {
-        clearInterval(asking);
-        holds = true;
-        const shown = made();
-        serve = control => shown.serve(control);
-        for (const control of waiting.splice(0)) serve(control);
-        versions.onmessage = (event: MessageEvent) => {
-          const said = event.data as { waiting?: unknown; retired?: unknown; for?: unknown } | null;
-          /* a version that handed over to this one does not take it back: its pages load the newest version */
-          if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
-          const other = said?.waiting;
-          if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) return;
-          holds = false;
-          versions.postMessage({ retired: mine, for: other });
-          /* what is still being made or kept may never end (a clone half fetched, a program still starting): the lock
+  void navigator.locks.request(database, async () => {
+    await toolsGiven;
+    return new Promise<void>(release => {
+      clearInterval(asking);
+      holds = true;
+      const shown = made();
+      serve = control => shown.serve(control);
+      for (const control of waiting.splice(0)) serve(control);
+      versions.onmessage = (event: MessageEvent) => {
+        const said = event.data as { waiting?: unknown; retired?: unknown; for?: unknown } | null;
+        /* a version that handed over to this one does not take it back: its pages load the newest version */
+        if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
+        const other = said?.waiting;
+        if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) return;
+        holds = false;
+        versions.postMessage({ retired: mine, for: other });
+        /* what is still being made or kept may never end (a clone half fetched, a program still starting): the lock
            goes after a few seconds whatever it does, or the newer version waits for good */
-          void Promise.race([shown.retire(), new Promise(after => setTimeout(after, RETIRE_WITHIN))]).finally(() => {
-            versions.close();
-            release();
-            self.close();
-          });
-        };
-      }),
-  );
+        void Promise.race([shown.retire(), new Promise(after => setTimeout(after, RETIRE_WITHIN))]).finally(() => {
+          versions.close();
+          release();
+          self.close();
+        });
+      };
+    });
+  });

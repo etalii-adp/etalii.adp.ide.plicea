@@ -1,5 +1,7 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import { packagedTools } from '../core/service/workspace/tools-packaged';
+import { PACKAGES } from '../tools/packaged';
+import '../core/service/workspace/stores-given';
 import '../core/service/workspace/git-host';
 import pages from 'adp-pages';
 import { startLogging } from './logging';
@@ -16,12 +18,39 @@ if (process.argv.includes('--version')) {
 startLogging();
 
 const built = new Map(Object.entries(pages));
-const fileOf = (path: string): Buffer | undefined => {
-  const page = built.get(path);
-  return page && Buffer.from(page.body, 'base64');
-};
+
+/* A module of the packages, run: the program started as one executable (service-exe.mjs) imports no module of its own
+   but Node's, so a package is run as the body of a function. The build makes each one a module that imports nothing,
+   since Plicea lends it what it takes, and that ends in its exports (scripts/tool-package.mjs, tool-index.mjs). */
+const NAMED_EXPORTS = /\nexport\s*\{([^}]*)\};?\s*$/;
+const DEFAULT_EXPORT = /^export default /;
+function moduleOf(code: string, path: string): unknown {
+  const named = NAMED_EXPORTS.exec(code);
+  if (named) {
+    const exported = named[1]!
+      .split(',')
+      .map(one => one.trim())
+      .filter(Boolean)
+      .map(one => {
+        const [local, as = local] = one.split(/\s+as\s+/);
+        return `${JSON.stringify(as)}: ${local}`;
+      });
+    // oxlint-disable-next-line no-new-func -- the code is a package the build made, carried inside the program
+    return new Function(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
+  }
+  if (DEFAULT_EXPORT.test(code))
+    // oxlint-disable-next-line no-new-func -- the index of the packages the build made, carried inside the program
+    return {
+      default: new Function(`"use strict";\nreturn ${code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')};`)(),
+    };
+  throw new Error(`${PACKAGES}/${path} is no module the program can run`);
+}
 /* the tools of the user portal come from their packages, which the build put beside the pages (tools-packaged.ts) */
-const given = await packagedTools(fileOf);
+const given = await packagedTools(async path => {
+  const page = built.get(`${PACKAGES}/${path}`);
+  if (!page) throw new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`);
+  return moduleOf(Buffer.from(page.body, 'base64').toString('utf8'), path);
+});
 /* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
 const ARCHIVE = 'examples.bin';
 const archive = built.get(ARCHIVE);

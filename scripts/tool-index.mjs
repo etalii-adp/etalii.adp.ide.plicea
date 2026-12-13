@@ -72,6 +72,14 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
   }
   const index = { plicea, tools, ...(commonSchemas.length ? { commonSchemas } : {}) };
   await writeFile(join(out, 'index.json'), JSON.stringify(index, null, 2) + '\n');
+  /* the same as a module, with what each package's tool.json and the settings schemas say, which the program, the
+     online version's worker and the shared view load the packages by (src/tools/packaged.ts) */
+  const said = {};
+  for (const one of tools) said[one.package] = JSON.parse(await readFile(join(out, one.package, 'tool.json'), 'utf8'));
+  const schemas = {};
+  for (const path of [...commonSchemas, ...tools.flatMap(one => (one.settingsSchema ? [one.settingsSchema] : []))])
+    schemas[path] = JSON.parse(await readFile(join(out, path), 'utf8'));
+  await writeFile(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
   return index;
 }
 
