@@ -50,11 +50,15 @@ test('a version a project runs stays in place of the tool Plicea comes with, als
 });
 
 test('the pages have the views of the tools that can be taken away only once a kind of them is asked for', async () => {
-  /* the gatherer imports the client of no such tool but those every page needs at once: their languages and links */
+  /* the gatherer imports the client of no such tool: what every page needs at once, a language and what a link says,
+     comes from a file of its own (tools-languages.generated.ts, tools-properties.generated.ts) */
   const gatherer = readFileSync('src/tools/adp-users/_client/tools-client.generated.ts', 'utf8');
   const eager = [...gatherer.matchAll(/^import \{ tool as \w+ \} from '([^']+)';$/gm)].map(one => one[1]!);
   assert.ok(!eager.some(one => one.includes('knowledge-mind-map')), eager.join('\n'));
-  assert.ok(eager.some(one => one.includes('structure-link')));
+  assert.ok(!eager.some(one => one.includes('structure-link')), eager.join('\n'));
+  const languages = readFileSync('src/tools/adp-users/_client/tools-languages.generated.ts', 'utf8');
+  const from = [...languages.matchAll(/^import \{ language as \w+ \} from '([^']+)';$/gm)].map(one => one[1]!);
+  assert.ok(from.length && from.every(one => one.endsWith('/client/language')), from.join('\n'));
   assert.equal(SHOWN.has('mindmap'), false);
   assert.ok(TOOLS_SHOWN.has('mindmap'));
   assert.equal(await loadKinds(['mindmap']), true);

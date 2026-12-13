@@ -277,6 +277,8 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(filesIn(`${BACK}/_service`), [
     'tools-agent.generated.ts',
     'tools-checks.generated.ts',
+    /* how each tool shares its documents, all at once for the service, and when a collaboration starts for the pages */
+    'tools-collaborate-all.generated.ts',
     'tools-collaborate.generated.ts',
     'tools-inside.generated.ts',
     'tools-serve.generated.ts',
