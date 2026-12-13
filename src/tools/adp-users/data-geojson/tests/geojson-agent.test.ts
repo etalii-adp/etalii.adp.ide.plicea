@@ -39,74 +39,44 @@ test('the agent adds a point, a line and an area, sets their properties, reshape
   assert.throws(() => run(doc, 'set_property', { features: ['f9'], property: 'x', value: '1' }), /no feature f9/);
 });
 
-test('the agent imports GeoJSON as one change: parts of a multi-geometry as features of their own, properties along, a wrong feature refused alone', () => {
+test('the agent imports many features as one change: ids and properties along, a feature that cannot be added refused alone', () => {
   const start = agent.read('');
-  const geojson = JSON.stringify({
-    type: 'FeatureCollection',
+  const done = run(start, 'import_features', {
     features: [
       {
-        type: 'Feature',
+        kind: 'point',
+        places: [5.11, 52.09],
+        name: 'Utrecht',
         id: 'ut',
-        geometry: { type: 'Point', coordinates: [5.11, 52.09] },
-        properties: { NAME: 'Utrecht', homes: 120, tags: ['a'], nothing: null },
+        properties: [
+          { name: 'homes', value: '120' },
+          { name: 'code', value: '007', as: 'text' },
+        ],
       },
-      {
-        type: 'Feature',
-        id: 7,
-        geometry: {
-          type: 'MultiPoint',
-          coordinates: [
-            [5, 52],
-            [6, 53],
-          ],
-        },
-        properties: { NAME: 'Pair' },
-      },
-      {
-        type: 'Feature',
-        geometry: {
-          type: 'Polygon',
-          coordinates: [
-            [
-              [5, 52],
-              [5.2, 52],
-              [5.1, 52.2],
-            ],
-          ],
-        },
-        properties: {},
-      },
-      { type: 'Feature', geometry: { type: 'Point', coordinates: [500, 52] }, properties: {} },
-      { type: 'Feature', geometry: { type: 'GeometryCollection', geometries: [] }, properties: {} },
+      { kind: 'line', places: [5, 52, 6, 53], name: 'Pair' },
+      { kind: 'area', places: [5, 52, 5.2, 52, 5.1, 52.2], holes: [[5.1, 52.05, 5.12, 52.05, 5.11, 52.07]] },
+      { kind: 'point', places: [500, 52] },
+      { kind: 'line', places: [5, 52, 6, 52], holes: [[1, 1, 2, 2, 3, 3]] },
     ],
   });
-  const done = run(start, 'import_features', { geojson, name_property: 'NAME' });
   assert.deepEqual(start.features, [], 'the document it was given stays as it was');
   const doc = done.document!;
   assert.deepEqual(
     doc.features.map(one => [one.id, one.geometry.type, one.properties.name]),
     [
       ['ut', 'Point', 'Utrecht'],
-      ['7-1', 'Point', 'Pair'],
-      ['7-2', 'Point', 'Pair'],
-      ['f4', 'Polygon', 'New area'],
+      ['f2', 'LineString', 'Pair'],
+      ['f3', 'Polygon', 'New area'],
     ],
   );
-  assert.deepEqual(doc.features[0]!.properties, { name: 'Utrecht', homes: 120, tags: '["a"]' });
-  const ring = doc.features[3]!.geometry.coordinates as number[][][];
-  assert.deepEqual(ring[0]!.at(-1), [5, 52], 'an area is closed');
-  assert.match(done.said, /^Imported 3 features as 4 features of the data\./);
+  assert.deepEqual(doc.features[0]!.properties, { name: 'Utrecht', homes: 120, code: '007' });
+  const rings = doc.features[2]!.geometry.coordinates as number[][][];
+  assert.equal(rings.length, 2, 'an area keeps its hole');
+  assert.deepEqual(rings[1]!.at(-1), [5.1, 52.05], 'a hole is closed');
+  assert.match(done.said, /^Imported 3 features\./);
   assert.match(done.said, /4: 500 52 is not a place/);
-  assert.match(done.said, /5: its geometry is a GeometryCollection/);
-  assert.throws(() => run(start, 'import_features', { geojson: '{oops' }), /geojson is not JSON/);
+  assert.match(done.said, /5: a line has no holes/);
   /* a feature that has an id the data has already is given another */
-  const again = run(doc, 'import_features', {
-    geojson: JSON.stringify({
-      type: 'Feature',
-      id: 'ut',
-      geometry: { type: 'Point', coordinates: [1, 1] },
-      properties: {},
-    }),
-  });
+  const again = run(doc, 'import_features', { features: [{ kind: 'point', places: [1, 1], id: 'ut' }] });
   assert.notEqual(again.document!.features.at(-1)!.id, 'ut');
 });

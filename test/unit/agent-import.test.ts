@@ -31,19 +31,55 @@ test('an import takes the entries that are right and refuses the others by their
   );
 });
 
-test('a list of objects or of lists is held to being one, and what each entry holds is left to the function', () => {
+test('every entry of a list and every member of an object is held to its schema, at every depth', () => {
   const parameters: AgentParameters = {
     type: 'object',
     properties: {
       things: {
         type: 'array',
         description: 'Things.',
-        items: { type: 'object', properties: { name: { type: 'string', description: 'A name.' } }, required: ['name'] },
+        maxItems: 3,
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', description: 'A name.' },
+            size: { type: 'integer', description: 'A size.', minimum: 1, maximum: 9 },
+            tags: { type: 'array', description: 'Tags.', items: { type: 'string', enum: ['a', 'b'] } },
+          },
+          required: ['name'],
+        },
       },
       rows: { type: 'array', description: 'Rows.', items: { type: 'array', items: { type: 'string' } } },
+      share: { type: 'number', description: 'A share.', minimum: 0, maximum: 1 },
+      word: { type: 'string', description: 'A word.', maxLength: 3 },
     },
   };
-  assert.equal(wrongArgs(parameters, { things: [{ name: 'a' }, { other: 1 }], rows: [['a', 2]] }), undefined);
-  assert.match(wrongArgs(parameters, { things: ['a'] })!, /"things" must be a list of objects/);
-  assert.match(wrongArgs(parameters, { rows: [{}] })!, /"rows" must be a list of lists of texts/);
+  assert.equal(
+    wrongArgs(parameters, {
+      things: [{ name: 'a', size: 2, tags: ['a'] }, { name: 'b' }],
+      rows: [['a', 'b']],
+      share: 1,
+    }),
+    undefined,
+  );
+  assert.match(wrongArgs(parameters, { things: ['a'] })!, /"things\[0\]" must be an object, not "a"/);
+  assert.match(wrongArgs(parameters, { rows: [{}] })!, /"rows\[0\]" must be a list/);
+  assert.match(wrongArgs(parameters, { rows: [['a', 2]] })!, /"rows\[0\]\[1\]" must be a string, not 2/);
+  assert.match(wrongArgs(parameters, { things: [{ other: 1 }] })!, /"things\[0\].name" is missing: A name\./);
+  assert.match(wrongArgs(parameters, { things: [{ name: 'a', other: 1 }] })!, /"things\[0\]" takes no "other"/);
+  assert.match(
+    wrongArgs(parameters, { things: [{ name: 'a', size: 0 }] })!,
+    /"things\[0\].size" must be 1 or more, not 0/,
+  );
+  assert.match(wrongArgs(parameters, { things: [{ name: 'a', size: 2.5 }] })!, /must be a whole number, not 2\.5/);
+  assert.match(
+    wrongArgs(parameters, { things: [{ name: 'a', tags: ['c'] }] })!,
+    /"things\[0\].tags\[0\]" must be one of "a", "b"/,
+  );
+  assert.match(
+    wrongArgs(parameters, { things: [{ name: 'a' }, { name: 'b' }, { name: 'c' }, { name: 'd' }] })!,
+    /must hold 3 at most, not 4/,
+  );
+  assert.match(wrongArgs(parameters, { share: 1.5 })!, /"share" must be 1 or less, not 1\.5/);
+  assert.match(wrongArgs(parameters, { word: 'four' })!, /"word" must be 3 characters long at most, not 4/);
 });

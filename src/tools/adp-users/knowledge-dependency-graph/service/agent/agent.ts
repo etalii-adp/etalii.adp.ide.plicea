@@ -256,7 +256,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   agentFunction<Doc>(
     'import_nodes',
-    `Imports many nodes at once, as one change, with what each depends on: a node of the graph, or one of the list, wherever it is in it. A node without a place is laid out with the others of the list that have none, on new rows under every node, what depends on something to its left. A node that is wrong is refused alone, and so is a dependency that cannot be, each with its place in the list and why; the others are imported. ${MOST_IMPORTED} at most in one call.`,
+    `Imports many nodes at once, as one change, with what each depends on: a node of the graph, or one of the list, wherever it is in it. A node without a place is laid out with the others of the list that have none, on new rows under every node, what depends on something to its left. A node that does not fit what this function takes refuses the call, with where and why; one that fits and cannot be added is refused alone, and so is a dependency that cannot be, each with its place in the list and why; the others are imported. ${MOST_IMPORTED} at most in one call.`,
     {
       nodes: {
         type: 'array',
