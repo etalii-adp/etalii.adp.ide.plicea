@@ -2,7 +2,7 @@
 
 Part of the [README](../README.md) of Plicea.
 
-Every source is under `src/`, in five folders:
+Every source is under `src/`, in six folders:
 
 | Under `src/` | Holds |
 |---|---|
@@ -11,6 +11,7 @@ Every source is under `src/`, in five folders:
 | `desktop/` | The desktop app: the program in a window of its own, an Electron app with its installers ([src/desktop/README.md](../src/desktop/README.md)) |
 | `collaboration-relay/` | The relay between the online version and the git services, a Cloudflare Worker of its own ([src/collaboration-relay/README.md](../src/collaboration-relay/README.md)) |
 | `container/` | The download to host: what makes the program one file with its README and a `Dockerfile` ([src/container/README.md](../src/container/README.md)) |
+| `npm/` | The three npm packages: the service, the desktop app and `@etalii/plicea`, what puts them together and what publishes them ([src/npm/README.md](../src/npm/README.md)) |
 
 The sources of Plicea itself are under `src/core/`, and `dist/` is what `npm run build` makes of them (`dist/pages/` the pages, `dist/workspace/` the program); `dist/` is not in the repository.
 

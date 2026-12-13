@@ -48,6 +48,16 @@ plicea-service C:\git\my-repository
 
 `EtAlii.Adp.Plicea.Service.Preview` has the previews. It takes the arguments above, and `plicea-service --version` says which version it is.
 
+## With npm
+
+With Node.js 22 or newer, on any system, the same program is the npm package `@etalii/adp-plicea-service`, which takes the arguments above:
+
+```text
+npx @etalii/adp-plicea-service C:\git\my-repository
+```
+
+`npm install --global @etalii/adp-plicea-service` keeps it as the command `plicea-service`, and `@next` after the name gives the previews.
+
 ## On a server, behind a proxy
 
 On its own, the program answers the computer it runs on alone: it listens on `127.0.0.1` and answers only requests for its own address. To host it for others, put a proxy that signs people in (HTTPS, and who may reach it) in front of it, and tell the program where it is reached with these variables:
