@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "buf lint src/core/storage/contract && buf generate && node scripts/tools.mjs && node scripts/example.mjs",
+    "generate": "buf lint src/core/storage/contract && buf generate --template src/core/storage/contract/buf.gen.yaml && node scripts/tools.mjs && node scripts/example.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/core/service/workspace && tsc --noEmit -p src/service && tsc --noEmit -p src/collaboration-relay && tsc --noEmit -p src/core/client/worker",
     "build": "node scripts/build.mjs",
     "format": "prettier --write .",
