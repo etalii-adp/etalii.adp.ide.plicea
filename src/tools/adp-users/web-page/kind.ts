@@ -18,9 +18,9 @@ export const kind = {
 export const at = 220;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-toolbox', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-settings', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-toolbox', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];

@@ -334,7 +334,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
    those it imports, as checks.mjs holds the other way. */
 test('a tool needs the tools it imports and reaches, each in a range of versions, optional where it runs without them', async () => {
   const { IDE_TOOLS } = await import('../../src/tools/system');
-  const { compareVersions, isVersion } = await import('../../src/tools/loaded');
+  const { isRange } = await import('../../src/tools/loaded');
   const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/adp-admin', 'src/tools/base', 'src/tools/ide'];
   const folders = new Map<string, string>();
   for (const set of SETS)
@@ -377,8 +377,7 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
       if (seen.has(need.tool)) wrong.push(`${at} twice`);
       seen.add(need.tool);
       if (!folders.has(need.tool)) wrong.push(`${at}, which is no tool`);
-      if (!isVersion(need.min) || !isVersion(need.max) || compareVersions(need.min, need.max) >= 0)
-        wrong.push(`${at} from ${need.min} up to ${need.max}, which is no range of versions`);
+      if (!isRange(need.range)) wrong.push(`${at} at ${need.range}, which is no npm semantic version range`);
       if (imported.has(need.tool) && need.optional) wrong.push(`${at} optionally, and imports it`);
       if (
         IDE_TOOLS.includes(need.tool) &&

@@ -37,6 +37,7 @@
     "@preact/signals-core": "1.14.5",
     "@trystero-p2p/ws-relay": "0.27.0",
     "@types/node": "22.20.7",
+    "@types/semver": "^7.8.0",
     "@types/ws": "8.18.2",
     "ajv": "8.20.0",
     "esbuild": "0.28.2",
@@ -64,6 +65,7 @@
   "dependencies": {
     "buffer": "6.0.3",
     "ignore": "5.3.2",
-    "pako": "1.0.11"
+    "pako": "1.0.11",
+    "semver": "^7.8.6"
   }
 }

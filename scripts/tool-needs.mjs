@@ -3,13 +3,13 @@
    it (src/tools/kind.ts, ToolNeed):
 
      export const needs = [
-       { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
-       { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0', optional: true },
+       { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+       { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0', optional: true },
      ] as const satisfies readonly ToolNeed[];
      export const libraries = ['geo'];
 
-   Each need names a tool by its folder, the lowest version of it that fits (min) and the first that no longer does
-   (max), and whether the tool runs without it (optional). A library of its set (src/tools/<set>/_lib/<name>/) is no
+   Each need names a tool by its folder, the versions of it that fit as an npm semantic version range (range,
+   https://docs.npmjs.com/cli/v6/using-npm/semver), and whether the tool runs without it (optional). A library of its set (src/tools/<set>/_lib/<name>/) is no
    tool and has no version: it is named in libraries. */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,7 +26,7 @@ function listText(text, name) {
   throw new Error(`export const ${name} = [ is not closed`);
 }
 
-/* the needs a statement's text says, each { tool, min, max, optional? }; a need that is no such object is refused */
+/* the needs a statement's text says, each { tool, range, optional? }; a need that is no such object is refused */
 export function needsIn(text) {
   const list = listText(text, 'needs');
   if (list === undefined) return [];
@@ -34,18 +34,17 @@ export function needsIn(text) {
   const rest = list.replace(/\{([^{}]*)\}/g, (_, body) => {
     const need = {};
     for (const m of body.matchAll(/(\w+):\s*(?:'([^']*)'|(true))/g)) need[m[1]] = m[2] ?? true;
-    if (typeof need.tool !== 'string' || typeof need.min !== 'string' || typeof need.max !== 'string')
-      throw new Error(`a need says no tool, min and max: {${body}}`);
+    if (typeof need.tool !== 'string' || typeof need.range !== 'string')
+      throw new Error(`a need says no tool and range: {${body}}`);
     needs.push({
       tool: need.tool,
-      min: need.min,
-      max: need.max,
+      range: need.range,
       ...(need.optional === true ? { optional: true } : {}),
     });
     return '';
   });
   if (rest.replace(/[\s,]/g, ''))
-    throw new Error(`the needs hold what is no { tool, min, max } of a tool: ${rest.trim()}`);
+    throw new Error(`the needs hold what is no { tool, range } of a tool: ${rest.trim()}`);
   return needs;
 }
 

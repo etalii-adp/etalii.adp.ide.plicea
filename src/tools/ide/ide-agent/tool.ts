@@ -5,7 +5,7 @@
 import type { ToolShared, ToolNeed } from '../../kind';
 
 /* the tools it depends on (src/tools/kind.ts, ToolNeed) */
-export const needs = [{ tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' }] as const satisfies readonly ToolNeed[];
+export const needs = [{ tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
 
 export const tool = {
   system: true,

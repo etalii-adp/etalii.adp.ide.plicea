@@ -177,7 +177,7 @@ export function serveLayers(workspace: Workspace): void {
       /* the versions there are of its tools, and which it runs (tool-loading.ts); none where the program loads none */
       toolVersions: (workspace.tools?.versionsOf(project.disk.id) ?? []).map(one => ({
         ...one,
-        needs: one.needs.map(({ tool, min, max, optional }) => ({ tool, min, max, optional: !!optional })),
+        needs: one.needs.map(({ tool, range, optional }) => ({ tool, range, optional: !!optional })),
       })),
     };
   };

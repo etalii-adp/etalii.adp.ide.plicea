@@ -27,11 +27,11 @@ export const at = 370;
 export const offered = 3;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-problems', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-agent', min: '0.0.1', max: '1.0.0', optional: true },
-  { tool: 'collaborate', min: '0.0.1', max: '1.0.0', optional: true },
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];

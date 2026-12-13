@@ -6,8 +6,8 @@ import type { ToolNeed, ToolShared } from '../../kind';
 /* the tools it depends on (src/tools/kind.ts, ToolNeed): the sharing engine is the IDE's collaboration's
    (etalii.adp spec 116, part C) */
 export const needs = [
-  { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 export const tool = { needs } satisfies ToolShared;
