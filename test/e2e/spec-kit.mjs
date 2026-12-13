@@ -46,6 +46,10 @@ const opened = async page => {
   await ready(page);
   await row(page, ITEM).click();
   await page.locator('#doc .sk-tiles').waitFor();
+  /* the tasks of the features are read after the features themselves, and a feature's stage follows from them */
+  await page.waitForFunction(
+    () => document.querySelector('#doc .sk-tile[data-tile="tasks"] b')?.textContent.trim() !== '0/0',
+  );
 };
 const view = (page, name) => page.locator(`#doc-over [data-view="${name}"]`).click();
 const feature = async (page, folder) => {
