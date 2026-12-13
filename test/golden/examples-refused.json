@@ -58,9 +58,5 @@
   {
     "step": "link: unlink",
     "why": "a link of the examples follows a branch of the one repository and has no tags of its own to follow, update or unlink, and Link Repository suggests no repository (etalii.adp spec 109, record.md section 3)"
-  },
-  {
-    "step": "git: rollback",
-    "why": "the examples are a real repository (etalii.adp spec 109), where the walk expects what the simulated server made up: a change to roll back on an item the walk renamed, a folder that git ignores"
   }
 ]

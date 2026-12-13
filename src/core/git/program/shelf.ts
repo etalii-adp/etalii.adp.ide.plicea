@@ -12,6 +12,7 @@ import { gitHost } from '../port';
 import { changing, GitRefused } from './run';
 import type { Changed } from './status';
 import { git } from './answers';
+import { untracked } from './commit';
 
 export interface ShelvedFile {
   /* from the project's root folder */
@@ -146,7 +147,7 @@ export async function shelve(
   const named = inRepository(root);
   await mkdir(folder, { recursive: true, mode: 0o700 });
   return changing(repository, async () => {
-    const unversioned = files.filter(file => file.state === ChangeState.UNVERSIONED).map(file => named(file.path));
+    const unversioned = untracked(files).map(named);
     if (unversioned.length) await git().add(repository, unversioned);
     const shelved: ShelvedFile[] = [];
     for (const file of files) {
