@@ -5,8 +5,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Problem, Writable } from '../../src/core/storage';
-import type { TimelineDocument } from '../../src/tools/adp-users/knowledge-timeline/document';
 import { realOpened as opened, realUntil as until } from '../support/for-tools';
+
+/* what this test reads of a timeline's document: its elements and the connections between them (a test outside the
+   folder of a tool names none of its modules, so that the tool can be taken away) */
+interface TimelineDocument {
+  elements: { id?: string; label?: string }[];
+  connections?: { from: string; to: string }[];
+}
 
 /* what the checks of the tools found: the warnings that are put right in the text of a file */
 const found = (problems: readonly Problem[]): Problem[] =>

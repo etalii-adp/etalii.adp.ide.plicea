@@ -4,10 +4,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DocumentChecks } from '../../src/tools/_service/statement';
 import { CHECKS } from '../../src/tools/adp-users/_service/tools-checks.generated';
-import { checks as specKit } from '../../src/tools/github/github-spec-kit/service/checks/checks';
 
 const check = async (kind: string, document: unknown, text = ''): Promise<readonly string[]> => {
-  const one: DocumentChecks | undefined = kind === 'speckit' ? specKit : CHECKS[kind];
+  const one: DocumentChecks | undefined = CHECKS[kind];
   assert.ok(one, `${kind} has no check`);
   return one({ text, document });
 };
@@ -139,13 +138,6 @@ test('each check says what is wrong, with where, and nothing of a file that is r
     'line 1 does not say what the file is: <!-- ded: 0.2 designer: etalii/prompt-queue -->',
     'it has no list of prompts: a line ## Prompts, with the prompts under it',
   ]);
-  assert.deepEqual(await check('speckit', undefined, 'root: ../elsewhere\n'), [
-    'root leads out of the folder of the file (../elsewhere): the designer shows the folder of the file instead',
-  ]);
-  assert.deepEqual(await check('speckit', undefined, 'root: [\n'), [
-    (await check('speckit', undefined, 'root: [\n'))[0]!,
-  ]);
-  assert.match((await check('speckit', undefined, 'root: [\n'))[0]!, /^it is not YAML: /);
   assert.deepEqual(await check('wardley', undefined), ['it is not JSON']);
 });
 

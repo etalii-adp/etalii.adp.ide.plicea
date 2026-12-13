@@ -10,6 +10,19 @@ import { allTools, once } from '../../../tools/set';
 /* the type of a kind without its version, as adp/knowledge-timeline */
 const toolOf = (kind: string): string => kind.replace(/@.*$/, '');
 
+/* The shape a schema gives an id: the reader takes any id an element carries (two that carry the same one are an
+   error of their own), so a schema is compiled without it, and an id of another shape is no finding. */
+const ID_SHAPE = '^[0-9a-z]{25}$';
+function withoutIdShape(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(withoutIdShape);
+  if (!schema || typeof schema !== 'object') return schema;
+  return Object.fromEntries(
+    Object.entries(schema)
+      .filter(([key, value]) => !(key === 'pattern' && value === ID_SHAPE))
+      .map(([key, value]) => [key, withoutIdShape(value)]),
+  );
+}
+
 /* the check of each kind's settings, by its tool, made of every schema the sets of tools hold */
 const compiled = once(() => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -17,7 +30,7 @@ const compiled = once(() => {
   for (const schema of allTools().flatMap(set => set.settingsSchemas ?? [])) {
     const { $id, properties } = schema as { $id?: string; properties?: { kind?: { const?: unknown } } };
     if (!$id || ajv.getSchema($id)) continue;
-    ajv.addSchema(schema);
+    ajv.addSchema(withoutIdShape(schema) as object);
     const kind = properties?.kind?.const;
     if (typeof kind === 'string') byTool.set(toolOf(kind), $id);
   }
@@ -49,16 +62,30 @@ function said(error: ErrorObject): string {
         ? `lacks ${String(params.missingProperty)}`
         : error.keyword === 'enum'
           ? `is none of ${(params.allowedValues as unknown[]).map(one => JSON.stringify(one)).join(', ')}`
-          : error.keyword === 'const'
-            ? `is not ${JSON.stringify(params.allowedValue)}`
-            : (error.message ?? 'is not what the schema allows');
+          : error.keyword === 'anyOf' || error.keyword === 'oneOf'
+            ? 'fits none of the forms its kind allows there'
+            : error.keyword === 'const'
+              ? `is not ${JSON.stringify(params.allowedValue)}`
+              : (error.message ?? 'is not what the schema allows');
   return `${where || 'it'} ${what}`;
 }
 /* the errors of a schema that say the same as one deeper in it: a branch of anyOf or oneOf that did not match */
-const BRANCHES = new Set(['anyOf', 'oneOf', 'if', 'allOf']);
-/* an id the program reads is its own business: the reader takes any id an element carries (two that carry the same
-   one are an error of their own), so the shape a schema gives ids is not told */
-const isIdShape = (error: ErrorObject): boolean => error.keyword === 'pattern' && /(^|\/)id$/.test(error.instancePath);
+/* What a value that fits none of the forms a schema allows it says: that, once, where it is (its anyOf or oneOf), and
+   not what each form it does not fit would want of it, which says many things and most of them wrongly; so what is
+   found at or under the place of such a value is left out for it. An if or an allOf says only that what is under it
+   failed, which is told by itself. */
+function told(errors: readonly ErrorObject[]): ErrorObject[] {
+  const forms = errors
+    .filter(error => error.keyword === 'anyOf' || error.keyword === 'oneOf')
+    .map(error => error.instancePath);
+  const under = (error: ErrorObject): boolean =>
+    forms.some(place => error.instancePath === place || error.instancePath.startsWith(place + '/'));
+  return errors.filter(error =>
+    error.keyword === 'anyOf' || error.keyword === 'oneOf'
+      ? !forms.some(place => place !== error.instancePath && error.instancePath.startsWith(place + '/'))
+      : error.keyword !== 'if' && error.keyword !== 'allOf' && !under(error),
+  );
+}
 
 /* the most a check says of one .adp */
 const MOST = 20;
@@ -67,8 +94,6 @@ const MOST = 20;
 export function settingsFindings(kind: string, plain: Readonly<Record<string, unknown>>): string[] {
   const check = compiled()(kind);
   if (!check || check(plain)) return [];
-  const found = [
-    ...new Set((check.errors ?? []).filter(error => !BRANCHES.has(error.keyword) && !isIdShape(error)).map(said)),
-  ];
+  const found = [...new Set(told(check.errors ?? []).map(said))];
   return found.length > MOST ? [...found.slice(0, MOST), `and ${found.length - MOST} more`] : found;
 }
