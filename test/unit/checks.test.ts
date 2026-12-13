@@ -924,10 +924,11 @@ test('the page imports no tool of the base but by its gatherers, and those tools
   await imports(
     'src/core/client',
     to =>
-      to.startsWith('src/tools/base/') &&
+      (to.startsWith('src/tools/base/') || to.startsWith('src/tools/ide/')) &&
       !to.startsWith('src/tools/base/designers/') &&
       !/^src\/tools\/base\/((_client|_service)\/)?tools-[\w-]+\.generated$/.test(to),
   );
   await imports('src/tools/base', to => to.startsWith('src/core/client/common/ide/'));
+  await imports('src/tools/ide', to => to.startsWith('src/core/client/common/ide/'));
   assert.deepEqual(reached, []);
 });

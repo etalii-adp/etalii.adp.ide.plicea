@@ -77,7 +77,7 @@ import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
 
 /* ------------------------------------------------------------------------------------------------------------------
    Tool side to page: what a tool may ask of the page it is drawn in. Every member belongs to one of the IDE's system
-   tools (src/tools/base/ide-<name>/, src/tools/system.ts), and a tool reaches it as host.<that tool>: the frame of the IDE
+   tools (src/tools/ide/ide-<name>/, src/tools/system.ts), and a tool reaches it as host.<that tool>: the frame of the IDE
    (ide-shell), the hierarchy of the project (ide-hierarchy), the Properties (ide-properties), the Problems
    (ide-problems), the Toolbox (ide-toolbox) and the collaboration of a document (ide-collaboration). A tool names in its
    needs the IDE tools it reaches so (test/unit/tool-interface.test.ts holds the two together). Each face says what it
