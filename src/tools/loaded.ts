@@ -24,6 +24,15 @@ export interface ToolPackage {
   /* the tools it depends on (src/tools/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
      has none */
   readonly needs?: readonly ToolNeed[];
+  /* what its code takes of the modules Plicea lends (HOST_MODULES), for each side: the names it imports of each
+     module, '*' where it takes the module whole; a package made before packages said so has none */
+  readonly imports?: PackageImports;
+}
+/* what a side's code takes of the modules Plicea lends: by module, the names it imports of it */
+export type LentImports = Readonly<Record<string, readonly string[]>>;
+export interface PackageImports {
+  readonly client?: LentImports;
+  readonly service?: LentImports;
 }
 /* the name of a package's own file */
 export const PACKAGE_FILE = 'tool.json';
@@ -79,6 +88,19 @@ export function packageRefused(said: unknown): string {
     for (const need of needs as unknown[]) {
       const wrong = needRefused(need);
       if (wrong) return `Its "needs" holds ${JSON.stringify(need)}: ${wrong}`;
+    }
+  }
+  const { imports } = said as Record<string, unknown>;
+  if (imports !== undefined) {
+    if (!imports || typeof imports !== 'object' || Array.isArray(imports))
+      return 'Its "imports" says nothing of what each side takes of what Plicea lends.';
+    for (const [side, taken] of Object.entries(imports as Record<string, unknown>)) {
+      if (side !== 'client' && side !== 'service') return `Its "imports" names "${side}", which is no side.`;
+      if (!taken || typeof taken !== 'object' || Array.isArray(taken))
+        return `Its "imports" of the ${side} is no object of modules.`;
+      for (const [module, names] of Object.entries(taken as Record<string, unknown>))
+        if (!Array.isArray(names) || names.some(name => typeof name !== 'string'))
+          return `Its "imports" of the ${side} takes no list of names of ${module}.`;
     }
   }
   return '';
@@ -297,7 +319,36 @@ export const packageAddress = (tool: string, version: string, file: string): str
    asks for one with plicea.module(path), which tool-package.mjs writes in place of every import of what is not the
    tool's own. */
 export const HOST_MODULES = '__pliceaModules';
-export function lendModules(modules: Readonly<Record<string, unknown>>): void {
-  const global = globalThis as unknown as Record<string, Record<string, unknown> | undefined>;
+/* the modules a side lends, each the namespace of one module, by the name a package asks for it by */
+export type LentModules = Readonly<Record<string, object>>;
+export function lendModules(modules: LentModules): void {
+  const global = globalThis as unknown as Record<string, LentModules | undefined>;
   global[HOST_MODULES] = { ...global[HOST_MODULES], ...modules };
 }
+/* what this side lends now */
+export const lentNow = (): LentModules =>
+  (globalThis as unknown as Record<string, LentModules | undefined>)[HOST_MODULES] ?? {};
+
+/* What a side's code takes that the modules lent to it do not have, as module (all of it) or module#name, in the
+   order the package names them: a version whose code would take what is not there is refused before its code runs, so
+   that it fails with words rather than with an error of its code somewhere later. Nothing is missing of a package that
+   does not say what it takes. */
+export function importsMissing(taken: LentImports | undefined, lent: LentModules): string[] {
+  const missing: string[] = [];
+  for (const [module, names] of Object.entries(taken ?? {})) {
+    const there = lent[module];
+    if (!there) {
+      missing.push(module);
+      continue;
+    }
+    for (const name of names) if (name !== '*' && !(name in there)) missing.push(`${module}#${name}`);
+  }
+  return missing;
+}
+/* why a version cannot run on a side, in words, for what it takes that is not lent; empty where it can */
+export const importsRefused = (taken: LentImports | undefined, lent: LentModules): string => {
+  const missing = importsMissing(taken, lent);
+  if (!missing.length) return '';
+  const shown = missing.slice(0, 5).join(', ') + (missing.length > 5 ? ` and ${missing.length - 5} more` : '');
+  return `its code takes ${shown}, which this Plicea does not lend: it was made for another version of Plicea.`;
+};

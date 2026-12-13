@@ -1,0 +1,64 @@
+/* A version of a tool says what its code takes of what Plicea lends (tool.json "imports"), and a version whose code
+   takes what this Plicea does not lend is refused before its code runs (etalii.adp spec 116, part H, T036-T040). */
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { packageTool, takenIn } from '../../scripts/tool-package.mjs';
+import { importsMissing, importsRefused, packageRefused, type ToolPackage } from '../../src/tools/loaded';
+import { MODULES as SERVICE_MODULES } from '../../src/tools/_service/tools-modules.generated';
+
+test('what bundled code takes of lent modules is read by name, a module taken whole as *', () => {
+  const code = [
+    'import { a, b as c } from "src/core/x";',
+    'import {\n  d,\n  e\n} from "src/core/x";',
+    'import f, { g } from "preact";',
+    'import * as h from "src/core/y";',
+    'import "side-effect";',
+  ].join('\n');
+  assert.deepEqual(takenIn(code), {
+    preact: ['default', 'g'],
+    'side-effect': [],
+    'src/core/x': ['a', 'b', 'd', 'e'],
+    'src/core/y': ['*'],
+  });
+});
+
+test('nothing is missing where every module and name is lent; a module or a name that is not is said', () => {
+  const lent = { 'src/core/x': { a: 1, b: 2 }, preact: { h: () => null } };
+  assert.deepEqual(importsMissing({ 'src/core/x': ['a', 'b'], preact: ['*'] }, lent), []);
+  assert.deepEqual(importsMissing(undefined, lent), []);
+  assert.deepEqual(importsMissing({ 'src/core/x': ['a', 'gone'], 'src/core/z': ['q'] }, lent), [
+    'src/core/x#gone',
+    'src/core/z',
+  ]);
+  assert.match(importsRefused({ 'src/core/z': ['q'] }, lent), /src\/core\/z.*does not lend/);
+  assert.equal(importsRefused({ 'src/core/x': ['a'] }, lent), '');
+});
+
+test('a package says its imports as lists of names by side, or is refused', () => {
+  const base = { tool: 'knowledge-mind-map', version: '0.2.0', plicea: 'dev' };
+  assert.equal(packageRefused({ ...base, imports: { service: { 'src/core/x': ['a'] } } }), '');
+  assert.match(packageRefused({ ...base, imports: [] }), /"imports"/);
+  assert.match(packageRefused({ ...base, imports: { page: {} } }), /no side/);
+  assert.match(packageRefused({ ...base, imports: { client: { x: 'a' } } }), /no list of names/);
+});
+
+test('a package of a tool says what each side takes, and the service of this Plicea lends all of it', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'plicea-package-'));
+  try {
+    const into = await packageTool(join('src', 'tools', 'adp-users', 'knowledge-mind-map'), '0.2.0', out);
+    const said = JSON.parse(await readFile(join(into, 'tool.json'), 'utf8')) as ToolPackage;
+    assert.equal(packageRefused(said), '');
+    assert.ok(Object.keys(said.imports?.client ?? {}).includes('src/core/client/common/tool/kit'));
+    assert.ok(Object.keys(said.imports?.service ?? {}).length > 0);
+    assert.deepEqual(importsMissing(said.imports?.service, SERVICE_MODULES), []);
+    /* a Plicea that lends less refuses it before its code runs */
+    const fewer = { ...SERVICE_MODULES };
+    delete (fewer as Record<string, object>)[Object.keys(said.imports!.service!)[0]!];
+    assert.notEqual(importsRefused(said.imports?.service, fewer), '');
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});

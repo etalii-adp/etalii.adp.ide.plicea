@@ -108,9 +108,10 @@ export function lendingText(side, modules) {
   });
   return `/* What Plicea lends the code of a version of a tool it loads, on the ${side === 'client' ? 'pages' : 'service'}' side (src/tools/loaded.ts): every module the tools
    of ADP import of what is not their own, by the name a package asks for it by (tool-modules.mjs). */
+import type { LentModules } from '${posix.relative(from, 'src/tools/loaded')}';
 ${imported.join('\n')}
 
-export const MODULES: Readonly<Record<string, unknown>> = {
+export const MODULES: LentModules = {
 ${modules.map((name, at) => `  '${name}': ${id(at)},`).join('\n')}
 };
 `;

@@ -36,7 +36,7 @@ const lending = name => `const lent = globalThis.__pliceaModules && globalThis._
 if (!lent) throw new Error(${JSON.stringify(`This Plicea does not lend ${name}, which this version of the tool needs.`)});
 module.exports = Object.assign({}, lent, { __esModule: true });`;
 
-function lend(folder, lent) {
+function lend(folder, lent, { external = false } = {}) {
   const own = folder + sep;
   return {
     name: 'lend',
@@ -50,13 +50,46 @@ function lend(folder, lent) {
           const name = lentName(ROOT, reached);
           if (!lent.has(name))
             throw new Error(`${name} is not the tool's own and Plicea does not lend it (tool-modules.mjs).`);
-          return { path: name, namespace: 'lent' };
+          return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
         }
-        return lent.has(args.path) ? { path: args.path, namespace: 'lent' } : undefined;
+        if (!lent.has(args.path)) return undefined;
+        return external ? { path: args.path, external: true } : { path: args.path, namespace: 'lent' };
       });
       on.onLoad({ filter: /.*/, namespace: 'lent' }, args => ({ contents: lending(args.path), loader: 'js' }));
     },
   };
+}
+
+/* What code bundled with what is lent left out takes of each lent module: the names of its imports, 'default' for a
+   default import and '*' for a module taken whole, by module, in the order of their names. */
+export function takenIn(code) {
+  const taken = new Map();
+  const take = (module, names) => {
+    const has = taken.get(module) ?? new Set();
+    for (const name of names) has.add(name);
+    taken.set(module, has);
+  };
+  for (const match of code.matchAll(/^import\s+(?:([^"';]+?)\s+from\s+)?["']([^"']+)["'];?$/gm)) {
+    const [, clause = '', module] = match;
+    const names = [];
+    const named = /\{([^}]*)\}/.exec(clause);
+    if (named)
+      for (const one of named[1].split(',')) {
+        const name = one
+          .trim()
+          .split(/\s+as\s+/)[0]
+          ?.trim();
+        if (name) names.push(name.replace(/^["']|["']$/g, ''));
+      }
+    const rest = clause
+      .replace(/\{[^}]*\}/, '')
+      .split(',')
+      .map(one => one.trim())
+      .filter(Boolean);
+    for (const one of rest) names.push(one.startsWith('*') ? '*' : 'default');
+    take(module, names);
+  }
+  return Object.fromEntries([...taken.keys()].sort().map(module => [module, [...taken.get(module)].sort()]));
 }
 
 /* writes the package of the tool in folder at version into out, and says where */
@@ -67,12 +100,13 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
   const into = join(out, tool);
   mkdirSync(into, { recursive: true });
   const files = {};
+  const imports = {};
   for (const side of ['client', 'service']) {
     const lines = EXPORTS[side].flatMap(([name, candidates]) => {
       const file = candidates.find(one => existsSync(join(folder, one)));
       return file ? [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`] : [];
     });
-    await build({
+    const options = {
       stdin: { contents: lines.join('\n'), resolveDir: folder, loader: 'ts', sourcefile: `${side}.ts` },
       bundle: true,
       format: 'esm',
@@ -80,9 +114,19 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
       target: 'es2022',
       jsx: 'automatic',
       jsxImportSource: 'preact',
+      logLevel: 'silent',
+    };
+    /* what the code takes of what Plicea lends, read from the code bundled with the lent modules left as imports */
+    const taking = await build({
+      ...options,
+      write: false,
+      plugins: [lend(resolve(folder), new Set(lent[side]), { external: true })],
+    });
+    imports[side] = takenIn(taking.outputFiles[0].text);
+    await build({
+      ...options,
       outfile: join(into, `${side}.js`),
       plugins: [lend(resolve(folder), new Set(lent[side]))],
-      logLevel: 'silent',
     });
     files[side] = `${side}.js`;
   }
@@ -101,7 +145,7 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
   const needs = needsIn(statementOf(folder));
   writeFileSync(
     join(into, 'tool.json'),
-    JSON.stringify({ tool, version, plicea, ...files, ...(needs.length ? { needs } : {}) }, null, 2) + '\n',
+    JSON.stringify({ tool, version, plicea, ...files, ...(needs.length ? { needs } : {}), imports }, null, 2) + '\n',
   );
   return into;
 }

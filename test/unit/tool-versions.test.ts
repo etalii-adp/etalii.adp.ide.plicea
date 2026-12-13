@@ -295,9 +295,40 @@ test('a project runs the versions it chose of a folder and of a repository, and 
       afresh.versionsOf('other').filter(one => one.loaded && one.location),
       [],
     );
-    const refused = afresh.problemsOf('other').find(one => one.message.includes('knowledge-timeline 0.4.0 is not run'));
+    /* refused before its code runs, as ide-shell is a system tool and no project runs another version of it */
+    const refused = afresh.problemsOf('other').find(one => one.message.includes('knowledge-timeline 0.4.0'));
     assert.ok(refused?.error, JSON.stringify(afresh.problemsOf('other')));
     assert.match(refused.message, /needs ide-shell ≥0\.2\.0 <1\.0\.0, and ide-shell 0\.0\.1 runs/);
+
+    /* a version whose code takes what this Plicea does not lend is refused before its code runs: Problems says what */
+    const scribbles = await packageTool(join('src', 'tools', 'adp-users', 'knowledge-scribbles'), '0.5.0', places);
+    const scribblesSaid = JSON.parse(await readFile(join(scribbles, 'tool.json'), 'utf8')) as {
+      imports: { service: Record<string, string[]> };
+    };
+    const [module] = Object.keys(scribblesSaid.imports.service);
+    await writeFile(
+      join(scribbles, 'tool.json'),
+      JSON.stringify({
+        ...scribblesSaid,
+        imports: { service: { ...scribblesSaid.imports.service, [module!]: ['notLentAnywhere'] } },
+      }),
+    );
+    /* code that would say so were it run */
+    await writeFile(join(scribbles, 'service.js'), 'globalThis.__scribblesRan = true;\nexport const tool = {};\n');
+    await writeFile(
+      join(other, 'adp-settings.yaml'),
+      'toolVersions.mindmap: "0.0.1"\ntoolVersions.scribbles: "0.5.0"\n',
+    );
+    const taking = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS });
+    await taking.follow('other', other);
+    assert.deepEqual(
+      taking.versionsOf('other').filter(one => one.loaded && one.location && one.tool === 'knowledge-scribbles'),
+      [],
+    );
+    const notLent = taking.problemsOf('other').find(one => one.message.includes('knowledge-scribbles 0.5.0'));
+    assert.ok(notLent?.error, JSON.stringify(taking.problemsOf('other')));
+    assert.match(notLent.message, /notLentAnywhere.*does not lend/);
+    assert.equal((globalThis as Record<string, unknown>).__scribblesRan, undefined);
   } finally {
     await rm(home, { recursive: true, force: true });
   }

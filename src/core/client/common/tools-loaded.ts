@@ -9,7 +9,15 @@ import { STATEMENTS } from '../../../tools/adp-users/tools-statements.generated'
 import { SERVED } from '../../../tools/adp-users/_service/tools-service.generated';
 import { MODULES } from '../../../tools/_client/tools-modules.generated';
 import type { ToolClient } from '../../../tools/_client/statement';
-import { lendModules, packageAddress, sharedWithLoaded, type LoadedTool } from '../../../tools/loaded';
+import {
+  importsRefused,
+  lendModules,
+  lentNow,
+  packageAddress,
+  sharedWithLoaded,
+  type LoadedTool,
+} from '../../../tools/loaded';
+import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES } from './tools-given';
 
@@ -43,8 +51,14 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   if (now === taken) return false;
   taken = now;
   const loaded: (LoadedTool & { client?: ToolClient })[] = [];
-  for (const { tool, version, client, style } of versions) {
+  for (const { tool, version, client, style, clientImports } of versions) {
     if (!client) continue;
+    /* what its code for the pages takes that this page does not lend: refused before the code runs, in the Problems */
+    const refused = importsRefused(clientImports, lentNow());
+    if (refused) {
+      failed(`${tool} ${version} is not run on this page: ${refused}`);
+      continue;
+    }
     try {
       const made = (await import(packageAddress(tool, version, client))) as ClientSide;
       if (made.tool?.kind?.called !== tool) continue;

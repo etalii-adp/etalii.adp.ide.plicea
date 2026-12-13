@@ -71,6 +71,9 @@ message ToolVersion {
   string style = 7;
   // The tools this version depends on, as its package says (src/tools/kind.ts, ToolNeed).
   repeated ToolNeed needs = 8;
+  // What its code for the pages takes of the modules Plicea lends, as its package says (src/tools/loaded.ts,
+  // LentImports), as JSON text: a page refuses a version whose code takes what it does not lend before that code runs.
+  string client_imports = 9;
 }
 
 // A tool a version of a tool depends on: the tool, the lowest version of it that fits and the first that no longer
