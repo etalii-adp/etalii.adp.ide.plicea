@@ -402,7 +402,7 @@ const listed = await writeOpenSource(
   out,
   lists,
   version,
-  JSON.parse(await readFile('open-source.vendored.json', 'utf8')),
+  JSON.parse(await readFile('scripts/open-source.vendored.json', 'utf8')),
 );
 console.log(`Open-source software: ${listed} listed`);
 

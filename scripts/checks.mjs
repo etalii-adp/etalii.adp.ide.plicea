@@ -841,10 +841,10 @@ export async function checkBoundary() {
   ])
     texts[file] = await readFile(file, 'utf8');
   for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
-  const allowed = JSON.parse(await readFile('checks.names.json', 'utf8').catch(() => '{}'));
+  const allowed = JSON.parse(await readFile('scripts/checks.names.json', 'utf8').catch(() => '{}'));
   delete allowed.$comment;
   const named = kindNamesIn(texts, await toolNames(), allowed);
-  const upward = JSON.parse(await readFile('checks.layers.json', 'utf8'));
+  const upward = JSON.parse(await readFile('scripts/checks.layers.json', 'utf8'));
   delete upward.$comment;
   return [
     ...found,
