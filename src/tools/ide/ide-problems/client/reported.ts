@@ -35,5 +35,12 @@ export function problemsNow(): readonly ShownProblem[] {
   mine()?.read();
   const reported = [...byItem.values()].flatMap(one => one.problems);
   const stored = reach.project().status.problems;
-  return reported.length ? [...stored, ...reported] : stored;
+  if (!reported.length) return stored;
+  /* what the service's check of a file found and the tool that shows it reports too is listed once, as the tool
+     reports it: picking it there selects what it is about */
+  const told = new Set(reported.map(one => `${one.item.id}\n${one.message}`));
+  return [
+    ...stored.filter(one => one.severity !== 'warning' || !told.has(`${one.item.id}\n${one.message}`)),
+    ...reported,
+  ];
 }

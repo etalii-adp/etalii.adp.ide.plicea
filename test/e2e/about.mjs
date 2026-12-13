@@ -9,9 +9,9 @@ import { chromium } from 'playwright';
 import { errorsTo } from './page.mjs';
 import { serve } from './serve.mjs';
 
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
-const version = (await readFile('dist/VERSION', 'utf8')).trim();
+const version = (await readFile('dist/pages/VERSION', 'utf8')).trim();
 let failed = 0;
 const assert = (ok, message) => {
   if (!ok) throw new Error(message);

@@ -1,7 +1,7 @@
 /* A very large text document in a browser (etalii.adp spec 107, T017, SC-004): node test/e2e/text-large.mjs
 
    A Markdown document and an HTML document of 1 MB each, dropped into a level of a clone in the program, open in their
-   tool in under two seconds, and a key typed in each shows in under 100 ms. It needs dist/ and dist-workspace/ (npm
+   tool in under two seconds, and a key typed in each shows in under 100 ms. It needs dist/pages/ and dist/workspace/ (npm
    run build). */
 import '../git-settings.mjs';
 import { writeFile } from 'node:fs/promises';

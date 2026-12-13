@@ -11,6 +11,14 @@ import { git } from './answers';
 
 let written = 0;
 
+/* The files git is to be told of before what is named is committed, rolled back or shelved: each it does not track,
+   and the new name of each that was renamed or moved, which git may not track yet (moves.ts). Telling git of a file
+   it tracks already changes nothing that is then committed, taken back or set aside. */
+export const untracked = (files: readonly Changed[]): string[] =>
+  files
+    .filter(file => file.state === ChangeState.UNVERSIONED || file.state === ChangeState.RENAMED)
+    .map(file => file.path);
+
 /* a path of the project's root folder as the repository names it */
 const inRepository =
   (root: string) =>
@@ -33,7 +41,7 @@ export async function commit(
   by?: { name: string; email: string },
 ): Promise<void> {
   const named = inRepository(root);
-  const unversioned = files.filter(file => file.state === ChangeState.UNVERSIONED).map(file => named(file.path));
+  const unversioned = untracked(files).map(named);
   const paths = files.flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])]).map(named);
   await mkdir(scratch, { recursive: true, mode: 0o700 });
   const file = join(scratch, `commit-${process.pid}-${++written}.txt`);
@@ -77,7 +85,10 @@ export async function rollback(
     .filter(file => file.state !== ChangeState.ADDED && file.state !== ChangeState.UNVERSIONED)
     .flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])])
     .map(named);
+  const moved = files.filter(file => file.state === ChangeState.RENAMED).map(file => named(file.path));
   await changing(repository, async () => {
+    /* a file that was moved goes back to where it was: git is told of its new name first, so that it is taken away */
+    if (moved.length) await git().add(repository, moved);
     if (others.length) await git().restore(repository, others);
     if (added.length) await git().forget(repository, added);
     if (added.length && deleteAdded) await git().clean(repository, added);

@@ -47,7 +47,7 @@ const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
    the backends whose code is the same as on memory */
 const skipped = (process.env.E2E_SKIP ?? '').split('|').filter(Boolean);
 let numbered = 0;
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 let ran = 0;
@@ -349,8 +349,8 @@ await test("browser storage: a change and the window's own state are there after
   );
   assert((await page.locator('#tabs .tab').count()) === tabs, 'the open tabs were not kept over the reload');
   assert(
-    /* as git has it: the file under its new name is not tracked yet */
-    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vU')),
+    /* as a JetBrains IDE has it: the file under its new name is the file that was renamed */
+    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vR')),
     'the renamed item no longer shows as changed',
   );
   /* what Undo can take back ends with the page that made the changes */
