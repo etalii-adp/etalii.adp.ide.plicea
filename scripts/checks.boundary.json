@@ -11,12 +11,6 @@
       "src/tools/set.ts -> src/core/storage/collaborate/forms"
     ]
   },
-  "administration": {
-    "reason": "the administration portal's repository facts are the core's until part F of spec 116 offers them through ide-administration.",
-    "imports": [
-      "src/tools/adp-admin/admin-repository/disk/disk.ts -> src/core/disk/repository"
-    ]
-  },
   "composition-root": {
     "reason": "The composition root (etalii.adp spec 116, FR-039): the entry points of the pages and the program, and the modules that give them the tools (tools-given.ts, tools-loaded.ts) and the symbols of the IDE (symbols-given.ts, icons-given.ts), import the generated gatherers of the tool sets, the IDE symbols and the code designer's highlighting, and hand them to the core, which imports no tool itself. storage/documents.ts reads the gatherer of the document shapes, and is the one module of the core that is no entry point.",
     "imports": [

@@ -1,22 +1,19 @@
-import { type Item, type ToolCapabilities, type ToolHost } from '../../../../core/client/common/tool/kit';
+import { type HostAdministration, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 
-export type Details = Awaited<ReturnType<ToolCapabilities['administration']['repository']>>;
+export type Details = Awaited<ReturnType<HostAdministration['repository']>>;
 const details = new Map<string, Details>();
 const asked = new Set<string>();
 /* the details of a repository; none until they are there, and the parts are drawn again when they are */
 export function detailsOf(host: ToolHost, repository: Item): Details | undefined {
   if (!asked.has(repository.id)) {
     asked.add(repository.id);
-    host
-      .capability('administration')
-      .repository(repository.id)
-      .then(
-        read => {
-          details.set(repository.id, read);
-          host.shell.redraw({ sheet: true });
-        },
-        () => asked.delete(repository.id),
-      );
+    host.administration.repository(repository.id).then(
+      read => {
+        details.set(repository.id, read);
+        host.shell.redraw({ sheet: true });
+      },
+      () => asked.delete(repository.id),
+    );
   }
   return details.get(repository.id);
 }
@@ -29,24 +26,15 @@ export function readAgain(host: ToolHost, repository: Item): void {
 let sizes: Promise<void> | null = null;
 /* what a workspace or a repository takes on disk, as far as it was counted; nothing where it never was */
 export function sizeOf(host: ToolHost, item: Item) {
-  sizes ??= host
-    .capability('administration')
-    .loadSizes()
-    .then(() => host.shell.redraw({ sheet: true }));
-  return host.capability('administration').sizes.get(item.id);
+  sizes ??= host.administration.loadSizes().then(() => host.shell.redraw({ sheet: true }));
+  return host.administration.sizes.get(item.id);
 }
 /* counts it, or stops the count; how far it is arrives by itself */
 export const calculate = (host: ToolHost, item: Item): void => {
-  host
-    .capability('administration')
-    .calculateSize(item.id)
-    .then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
+  host.administration.calculateSize(item.id).then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
 };
 export const stop = (host: ToolHost, item: Item): void => {
-  host
-    .capability('administration')
-    .stopSize(item.id)
-    .then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
+  host.administration.stopSize(item.id).then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
 };
 
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB'];

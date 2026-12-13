@@ -50,35 +50,28 @@ const taken = (text: string): string[] =>
       .filter(Boolean),
   );
 /* the groups of an interface of contract.ts that is made of groups, by name and the interface of each */
-function groupsOf(contract: string, of: 'ToolHost' | 'ToolCapabilities'): [group: string, type: string][] {
+function groupsOf(contract: string, of: 'ToolHost'): [group: string, type: string][] {
   const text = contract.replace(/\/\*[\s\S]*?\*\//g, '');
   const body = (name: string): string =>
     /\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `)))![1];
   return [...body(of).matchAll(/readonly (\w+): (\w+);/g)].map(([, group, type]) => [group!, type!]);
 }
-/* what the page offers, as group.member: the core of ToolHost and the capabilities a tool asks for by name */
+/* what the page offers, as group.member: a face of each system tool of the IDE */
 function offered(contract: string): string[] {
   const text = contract.replace(/\/\*[\s\S]*?\*\//g, '');
   const body = (name: string): string =>
     /\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `)))![1];
-  return [...groupsOf(contract, 'ToolHost'), ...groupsOf(contract, 'ToolCapabilities')].flatMap(([group, type]) =>
+  return groupsOf(contract, 'ToolHost').flatMap(([group, type]) =>
     [...body(type).matchAll(/^ {2}(?:readonly )?(\w+)[(<:?]/gm)].map(m => `${group}.${m[1]}`),
   );
 }
-/* the capabilities a tool's folder asks for, by the folder */
-async function capabilitiesByFolder(): Promise<Record<string, string[]>> {
-  const found: Record<string, Set<string>> = {};
-  for (const file of await toolSources()) {
-    /* the folder of the tool: src/tools/<set>/<tool> */
-    const folder = file.split('/').slice(0, 4).join('/');
-    for (const m of (await readFile(file, 'utf8')).matchAll(/\bcapability\('(\w+)'\)/g))
-      (found[folder] ??= new Set()).add(m[1]!);
-  }
-  return Object.fromEntries(
-    Object.entries(found)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([folder, names]) => [folder, [...names].sort()]),
-  );
+/* the folders of the tools that reach the administration (ide-administration), which only the portal's own tools do */
+async function administeringFolders(): Promise<string[]> {
+  const found = new Set<string>();
+  for (const file of await toolSources())
+    if (/\bhost\s*\.\s*administration\b/.test(await readFile(file, 'utf8')))
+      found.add(file.split('/').slice(0, 4).join('/'));
+  return [...found].sort();
 }
 
 test('every name of the kit is one a tool uses', async () => {
@@ -102,10 +95,8 @@ test('everything the host offers is something a tool asks for, and a tool asks t
   ).join('\n');
   const offers = offered(await readFile('src/core/client/common/tool/contract.ts', 'utf8'));
   assert.ok(offers.length > 40, String(offers.length));
-  /* the core by its group, and a capability by the name the tool asks for it by */
-  const asked = new Set(
-    [...text.matchAll(/\bhost\s*\.(?:capability\('(\w+)'\)|(\w+))\s*\.(\w+)/g)].map(m => `${m[1] ?? m[2]}.${m[3]}`),
-  );
+  /* by the face and its member */
+  const asked = new Set([...text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g)].map(m => `${m[1]}.${m[2]}`));
   assert.deepEqual(
     offers.filter(offer => !asked.has(offer)),
     [],
@@ -118,27 +109,29 @@ test('everything the host offers is something a tool asks for, and a tool asks t
   );
 });
 
-/* The core of the contract is what tools in general use; what few tools use is a capability that a tool asks for by
-   name, so that what a tool needs of the page besides the core shows in its own code and here (the second
-   architecture review, recommendation 4). A tool that starts to need a capability changes this table with it. */
-test('what a tool needs of the page besides the core it asks for by name, and which tool asks for which is known', async () => {
+/* What a tool reaches of the page is a face of a system tool of the IDE. The administration portal's own store and
+   accounts are the administration's (ide-administration, etalii.adp spec 116, FR-001), which only the portal's own
+   tools reach; a tool that starts to reach it changes this list with it. */
+test('what a tool reaches of the page is a face of a system tool, and only the tools of the portal reach the administration', async () => {
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
-  const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
-  assert.deepEqual(core, ['shell', 'hierarchy', 'properties', 'problems', 'toolbox', 'collaboration', 'symbols']);
-  assert.deepEqual(capabilities, ['accounts', 'administration']);
-  const tools = await toolSources();
-  for (const file of tools) {
-    const text = await readFile(file, 'utf8');
-    for (const name of capabilities)
-      assert.doesNotMatch(text, new RegExp(`\\bhost\\.${name}\\b`), `${file} asks the core for ${name}`);
+  assert.deepEqual(core, [
+    'shell',
+    'hierarchy',
+    'properties',
+    'problems',
+    'toolbox',
+    'collaboration',
+    'symbols',
+    'administration',
+  ]);
+  for (const file of await toolSources())
     /* a tool names what changed of what it shows, never the parts of the page */
-    assert.doesNotMatch(text, /\brepaint\(/, `${file} names parts of the page`);
-  }
-  assert.deepEqual(await capabilitiesByFolder(), {
-    'src/tools/adp-admin/admin-repository': ['administration'],
-    'src/tools/adp-admin/admin-user': ['accounts', 'administration'],
-  });
+    assert.doesNotMatch(await readFile(file, 'utf8'), /\brepaint\(/, `${file} names parts of the page`);
+  assert.deepEqual(await administeringFolders(), [
+    'src/tools/adp-admin/admin-repository',
+    'src/tools/adp-admin/admin-user',
+  ]);
 });
 
 /* The contract's vocabulary is its own: contract.ts and types.ts import nothing of src/core/client/common/ide/, which implements
@@ -152,7 +145,7 @@ test('the contract imports nothing of the page', async () => {
    one that means something to any tool and that one tool happens to use, and is listed here with why; a member that
    is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/base/designers/) counts as
    every tool that is built from it. The faces of the Toolbox and of the collaboration, the Edit menu and the clipboard
-   are what a few tools need, and are not counted, nor are the capabilities of the administration portal. */
+   are what a few tools need, and are not counted, nor is the administration, which the portal's tools alone reach. */
 const USED_BY_ONE: Record<string, string> = {
   'shell.unreadable': 'any tool that reads its document itself draws that it cannot read it',
   'hierarchy.everyItem': 'every item of the project, which any tool that looks across the project reads',
@@ -177,7 +170,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   const core = new Set(
     groupsOf(contract, 'ToolHost')
       .map(([group]) => group)
-      .filter(group => group !== 'toolbox' && group !== 'collaboration'),
+      .filter(group => group !== 'toolbox' && group !== 'collaboration' && group !== 'administration'),
   );
   const FEW = new Set(['shell.edits', 'shell.clipboard']);
   const files = await toolSources();

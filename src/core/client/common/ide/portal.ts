@@ -5,7 +5,6 @@
 import type { Storage } from '../../../storage';
 import type { connect } from '../connect';
 import type {
-  HostAccounts,
   HostAdministration,
   HostCollaborate,
   PageFollowing,
@@ -56,9 +55,8 @@ export interface Portal {
   menus?: (menus: Record<string, MenuEntry[]>) => Record<string, MenuEntry[]>;
   /* the menu of an item in the Explorer as this page has it, from the one the shell knows */
   itemMenu?: (item: Item, menu: MenuEntry[]) => MenuEntry[];
-  /* what an administrator does to an account, where the page's tools act on accounts (contract.ts, HostAccounts) */
-  accounts?: HostAccounts;
-  /* the administration portal's own store, where the page is that portal (contract.ts, HostAdministration) */
+  /* the administration portal's own store and what an administrator does to an account, where the page is that portal
+     (contract.ts, HostAdministration) */
   administration?: HostAdministration;
   /* what the page does once its person signed out, where it has a sign-in of its own; without it the page goes to
      the login page */

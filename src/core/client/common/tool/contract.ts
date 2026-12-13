@@ -352,9 +352,10 @@ export interface HostToolbox {
   /* why nothing can be added to an item */
   lockedBy(item: Item): string;
 }
-/* what an administrator does to an account; a page without an administrator refuses it */
-/* what the administration portal has and no project has (spec 101): its users, repositories and their sizes, which
-   only the portal's own tools read; each is the portal's store's own */
+/* The administration (ide-administration, etalii.adp spec 116, FR-001, part F): what the administration portal has
+   and no project has (spec 101), its users, repositories and their sizes, each the portal's store's own, and what an
+   administrator does to an account. Only the portal's own tools reach it; a page that is not the portal offers none of
+   it, and refuses what an administrator does. */
 export interface HostAdministration {
   readonly users: ReadonlyMap<string, UserFacts>;
   loadUsers(): Promise<void>;
@@ -363,9 +364,6 @@ export interface HostAdministration {
   calculateSize(id: string): Promise<void>;
   stopSize(id: string): Promise<void>;
   repository(repositoryId: string): Promise<RepositoryInfo>;
-}
-
-export interface HostAccounts {
   lockOut(user: Item): void;
   unlock(user: Item): void;
   setEmail(user: Item, email: string): void;
@@ -425,9 +423,8 @@ export interface HostCollaborate {
 }
 
 /* What every tool may ask of the page: a face of each of the IDE's system tools (src/tools/system.ts, IDE_TOOLS), by
-   the tool's name without ide-. A face a page does not offer (as a shared view offers no Toolbox) says so where it is
-   asked. The administration portal's own store and accounts are no part of the IDE: a tool of that portal asks for
-   them by name (capability). */
+   the tool's name without ide-. A face a page does not offer (as a shared view offers no Toolbox, or a project's page
+   no administration) says so where it is asked. */
 export interface ToolHost {
   readonly shell: HostShell;
   readonly hierarchy: HostHierarchy;
@@ -436,18 +433,8 @@ export interface ToolHost {
   readonly toolbox: HostToolbox;
   readonly collaboration: HostCollaborate;
   readonly symbols: HostSymbols;
-  /* what the administration portal offers its own tools, asked for by name where it is used; a page that offers no
-     such thing says so */
-  capability<N extends CapabilityName>(name: N): ToolCapabilities[N];
-}
-
-/* What the administration portal offers its own tools besides the IDE (spec 101). Which tool asks for which is held by
-   test/unit/tool-interface.test.ts. */
-export interface ToolCapabilities {
-  readonly accounts: HostAccounts;
   readonly administration: HostAdministration;
 }
-export type CapabilityName = keyof ToolCapabilities;
 
 /* ------------------------------------------------------------------------------------------------------------------
    What a tool adds to the page itself, besides views of its items (etalii.adp spec 113, contracts/page-part.md): the

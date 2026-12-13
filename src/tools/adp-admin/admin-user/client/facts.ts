@@ -3,14 +3,11 @@ import { type Item, type ToolHost } from '../../../../core/client/common/tool/ki
 let read: Promise<void> | null = null;
 /* the facts of a user; none until they were read, and none of a user that was deleted, which has no account */
 export function factsOf(host: ToolHost, user: Item) {
-  read ??= host
-    .capability('administration')
-    .loadUsers()
-    .then(() => host.shell.redraw({ sheet: true }));
-  return host.capability('administration').users.get(user.id);
+  read ??= host.administration.loadUsers().then(() => host.shell.redraw({ sheet: true }));
+  return host.administration.users.get(user.id);
 }
 /* whether the facts were read: until then nothing is said of a user that is not known */
-export const factsRead = (host: ToolHost): boolean => host.capability('administration').users.size > 0;
+export const factsRead = (host: ToolHost): boolean => host.administration.users.size > 0;
 
 /* a time in UTC as a day and a time of day, as this browser writes them; nothing where there is none */
 export const when = (time: string): string =>

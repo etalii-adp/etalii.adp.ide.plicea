@@ -64,6 +64,7 @@ export type { MenuEntry, MenuItem } from '../popups';
 export type {
   Collaborator,
   Doing,
+  HostAdministration,
   HostCollaborate,
   PagePart,
   PageReach,
@@ -73,7 +74,6 @@ export type {
   PartState,
   Presence,
   SharedPage,
-  ToolCapabilities,
   ToolHost,
   ProjectStorage,
   Storage,
