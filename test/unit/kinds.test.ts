@@ -1,4 +1,4 @@
-/* kinds.md lists the kinds of the catalogue, and says of each what the catalogue says. It is written from the
+/* docs/kinds.md lists the kinds of the catalogue, and says of each what the catalogue says. It is written from the
    catalogue, never by hand: WRITE_KINDS=1 node test/unit/run.mjs kinds writes it again. */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ const WORDS = wordsOf();
 /* the kinds of the administration portal, which its own catalogue has */
 const ADMIN = adminCatalogue().kinds;
 
-const FILE = 'kinds.md';
+const FILE = 'docs/kinds.md';
 
 /* the families, in the order the catalogue first names them, each with the name it has as a heading */
 const HEADINGS: Record<string, string> = { ai: 'AI' };
@@ -95,11 +95,11 @@ function written(): string {
   return lines.join('\n') + '\n';
 }
 
-test('kinds.md lists every kind of the catalogue as the catalogue has it', () => {
+test('docs/kinds.md lists every kind of the catalogue as the catalogue has it', () => {
   if (process.env.WRITE_KINDS) writeFileSync(FILE, written());
   assert.equal(
     readFileSync(FILE, 'utf8'),
     written(),
-    'kinds.md is not what the catalogue says: write it again with WRITE_KINDS=1 node test/unit/run.mjs kinds',
+    'docs/kinds.md is not what the catalogue says: write it again with WRITE_KINDS=1 node test/unit/run.mjs kinds',
   );
 });
