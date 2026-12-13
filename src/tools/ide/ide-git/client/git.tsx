@@ -8,10 +8,12 @@ import type { Commit, Vcs } from '../../../../core/client/common/tool/kit';
 import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from './reach';
 import { Sash } from '../../../../core/client/common/tool/kit';
+import { SyncCount, type SyncWay } from '../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../core/client/common/tool/kit';
 
 /* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and
-   whether the log is kept to it; note is what stands behind it. depth is how many folders it is in, and a folder of
+   whether the log is kept to it; note is what stands behind it, and behind and ahead how many commits a local branch
+   has to take in and to push, drawn as the title bar draws them. depth is how many folders it is in, and a folder of
    branches is a row that is only there to be read. as is what the row is found by where that is not its name. */
 export interface RefRow {
   name: string;
@@ -20,6 +22,8 @@ export interface RefRow {
   current: boolean;
   selected: boolean;
   note?: string;
+  behind?: number;
+  ahead?: number;
   depth?: number;
   folder?: boolean;
   as?: string;
@@ -106,6 +110,19 @@ export interface GitActions {
   open: (itemId: string) => void;
 }
 
+/* the commits a branch has to take in or to push, where it has any: the title bar's arrow in its colour, and how many */
+const syncMark = (way: SyncWay, count = 0): VNode | '' =>
+  count ? (
+    <span
+      class={'g-' + way}
+      title={`${count} ${count === 1 ? 'commit' : 'commits'} to ${way === 'ahead' ? 'push' : 'update'}`}
+    >
+      <SyncCount way={way} count={count} />
+    </span>
+  ) : (
+    ''
+  );
+
 const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
   row.folder ? (
     <div class="row g-fold" data-fold={row.name} style={`--d:${row.depth ?? 0}`} onClick={() => on.fold(row.name)}>
@@ -127,7 +144,16 @@ const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
       <span class="tw"></span>
       {ico(row.icon, row.current ? 'c-green' : 'c-muted')}
       <span class="nm">{row.label}</span>
-      {row.note === undefined ? '' : <span class="ref">{row.note}</span>}
+      {row.behind || row.ahead ? (
+        <span class="ref g-sync">
+          {syncMark('behind', row.behind)}
+          {syncMark('ahead', row.ahead)}
+        </span>
+      ) : row.note === undefined ? (
+        ''
+      ) : (
+        <span class="ref">{row.note}</span>
+      )}
     </div>
   );
 
