@@ -958,7 +958,11 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     clone.git('commit', '--quiet', '-m', 'One', '--', SQL);
     await page.click('#w-pull');
     await confirm(page);
-    await page.locator('body > .toast button, [data-panel="problems"] .prb .act', { hasText: 'Push' }).click();
+    /* the refusal is a failure in the Problems, whose button takes the step again: the person opens the Problems */
+    const again = page.locator('[data-panel="problems"] .prb .act', { hasText: 'Push' });
+    await again.waitFor({ state: 'attached' });
+    if (!(await again.isVisible())) await page.locator('#status [data-tw="problems"]').click();
+    await again.click();
     await page.locator('.dlg.wide').waitFor();
     equal(
       [(await going(page)).line, (await going(page)).commits],
