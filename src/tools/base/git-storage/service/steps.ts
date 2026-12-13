@@ -1,9 +1,8 @@
 /* The steps more than one part of the git store takes: setting the changes aside and bringing them back, updating
    the project, pushing it, and what a commit and the middle of a merge are. Each part is handed them with the
    context (context.ts). */
-import { Refused } from '../../../../core/storage/backend';
-import { readCommit } from '../../../../core/git/program/log';
-import type { RootRead } from '../../../../core/git/program/status';
+import { Refused } from '../../../ide/ide-hierarchy/service/public';
+import { readCommit, type RootRead } from '../../../ide/ide-git/service/public';
 import { MIDDLE, type GitBase } from './context';
 import { asideSteps } from './steps-aside';
 import { pushSteps } from './steps-push';

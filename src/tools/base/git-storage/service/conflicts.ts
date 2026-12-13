@@ -1,11 +1,16 @@
 /* Conflicts: their sides, resolving them, and concluding or giving up what stopped at them, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../../../core/storage/backend';
+import { Refused, plural } from '../../../ide/ide-hierarchy/service/public';
 import { Git, type FileRef } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../../../core/storage/text';
-import { accept, conflictOf, going, resolve, sidesIn } from '../../../../core/git/program/conflicts';
-import type { Side } from '../../../../core/git/program/file';
-import type { RootRead } from '../../../../core/git/program/status';
-import { filesBetween } from '../../../../core/git/program/update';
+import {
+  accept,
+  conflictOf,
+  going,
+  resolve,
+  sidesIn,
+  type Side,
+  type RootRead,
+  filesBetween,
+} from '../../../ide/ide-git/service/public';
 import { NAMED, pathsOf, pathOf } from './context';
 import type { GitContext } from './steps';
 import { conflictedIn, inTurn, type Call, type Opened } from './host';

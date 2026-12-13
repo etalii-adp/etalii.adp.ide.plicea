@@ -261,7 +261,10 @@ const PROGRAM_GIT = [git + 'program', git + 'browser', git + 'port', git + 'port
 /* and so is the Git store, which the git-storage tool serves, with what the program hands what tools serve
    (etalii.adp spec 113) */
 const GIT_STORE = tools + 'base/git-storage/service';
-const STORE_TOOLS = [GIT_STORE, tools + '_service/store-host.ts'];
+/* and the faces of the IDE's git and of its files, processes and network that the Git store reaches git and the disk
+   through (etalii.adp spec 116, part E) */
+const PROGRAM_FACES = [tools + 'ide/ide-git/service', tools + 'ide/ide-io/service'];
+const STORE_TOOLS = [GIT_STORE, tools + '_service/store-host.ts', ...PROGRAM_FACES];
 const SERVE_GATHERER = /^src\/tools\/[\w-]+\/_service\/tools-serve\.generated\.ts$/;
 /* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
 const EXAMPLE_ARCHIVE = ['src/core/service/examples-archive.ts', 'src/core/service/examples-history.ts'];
@@ -822,7 +825,7 @@ const LAYERS = [
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [
     'store-tools',
-    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|[\w-]+\/_service\/tools-serve\.generated\.|base\/git-storage\/service\/)/,
+    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|[\w-]+\/_service\/tools-serve\.generated\.|base\/git-storage\/service\/|ide\/ide-(git|io)\/service\/)/,
     7,
   ],
   ['gatherer', /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated\./, 4],

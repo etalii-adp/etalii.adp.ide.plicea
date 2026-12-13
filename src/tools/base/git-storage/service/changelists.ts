@@ -1,7 +1,6 @@
 /* Changelists: a person's own, so only what that person is told changes, as the program answers it: a part of the git store (context.ts). */
 import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { add, move, prune, remove, rename, setActive } from '../../../../core/git/program/changelists';
-import type { RootRead } from '../../../../core/git/program/status';
+import { add, move, prune, remove, rename, setActive, type RootRead } from '../../../ide/ide-git/service/public';
 import type { GitContext } from './steps';
 import { accountOf, type Call, type DiskProject } from './host';
 

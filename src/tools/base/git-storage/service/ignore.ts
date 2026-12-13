@@ -1,11 +1,14 @@
 /* What git ignores: a line of the project's own .gitignore for one file or one folder beside the elements, as the program answers it: a part of the git store (context.ts). */
-import { readFile, stat } from 'node:fs/promises';
-import { Refused } from '../../../../core/storage/backend';
+import { files } from '../../../ide/ide-io/service/public';
+import {
+  Refused,
+  IGNORE_FILE,
+  PREVIEW_FILE,
+  SETTINGS_FILE,
+  USER_SETTINGS_FILE,
+} from '../../../ide/ide-hierarchy/service/public';
 import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { IGNORE_FILE } from '../../../../core/disk/root-files';
-import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../core/storage/rules';
-import { added, ignoredIn, lineOf, removed } from '../../../../core/git/program/ignore';
-import { path as inside } from '../../../../core/git/program/run';
+import { added, ignoredIn, lineOf, removed, path as inside } from '../../../ide/ide-git/service/public';
 import { nameOf } from './context';
 import type { GitContext } from './steps';
 import { carryOut, inTurn } from './host';
@@ -35,10 +38,10 @@ export function serveIgnore(context: GitContext): void {
       if (path.split('/').some(part => part.toLowerCase() === '.git'))
         throw new Refused('invalid', `${path} is git's own, and no file of the project.`);
       if (name === SETTINGS_FILE) throw new Refused('invalid', '.adp files are always committed.');
-      const about = await stat(await disk.absolute(path)).catch(() => null);
+      const about = await files.about(await disk.absolute(path)).catch(() => null);
       if (!about) throw new Refused('gone', `${path} is not there any more.`);
       const ignored = ignoredIn(state.ignored, path);
-      const kept = await readFile(await disk.absolute(IGNORE_FILE)).catch(() => null);
+      const kept = await files.read(await disk.absolute(IGNORE_FILE)).catch(() => null);
       const text = kept?.toString('utf8') ?? '';
       let next: string;
       if (request.ignored) {

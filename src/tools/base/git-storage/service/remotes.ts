@@ -1,9 +1,14 @@
 /* The remotes of the project's own repository, as the program answers it (spec 106, FR-013 to FR-019): adding,
    renaming, pointing elsewhere and removing one. A linked repository is read-only, and refused. */
-import { Refused } from '../../../../core/storage/backend';
+import { Refused } from '../../../ide/ide-hierarchy/service/public';
 import { Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { addRemote, removeRemote, renameRemote, setRemoteAddress } from '../../../../core/git/program/remotes';
-import { pushCredentials } from '../../../../core/git/program/run';
+import {
+  addRemote,
+  removeRemote,
+  renameRemote,
+  setRemoteAddress,
+  pushCredentials,
+} from '../../../ide/ide-git/service/public';
 import type { GitContext } from './steps';
 import { inTurn, type Call, type Opened } from './host';
 

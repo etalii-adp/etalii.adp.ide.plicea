@@ -1,7 +1,7 @@
 /* A file: its difference, its history and who changed each line, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../../../core/storage/backend';
+import { Refused } from '../../../ide/ide-hierarchy/service/public';
 import { Git, type FileRef } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { annotate, diffOf, historyOf, type DiffRead } from '../../../../core/git/program/file';
+import { annotate, diffOf, historyOf, type DiffRead } from '../../../ide/ide-git/service/public';
 import { SHORT, commitOf, pathOf } from './context';
 import type { GitContext } from './steps';
 import { type Opened } from './host';
