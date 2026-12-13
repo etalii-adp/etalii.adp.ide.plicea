@@ -651,7 +651,9 @@ await test('an add, a rename, a move and a delete are each that change in the fi
     /* to another level: the file is moved, which git sees as one rename, one line leaves an .adp and one is added to
        the other */
     await moveTo(page, 'Onboarding guide', 'Atlas Platform / Documentation / Runbooks');
-    await page.locator('.toast', { hasText: 'Moved Onboarding guide to Runbooks' }).waitFor();
+    await page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Moved Onboarding guide to Runbooks' })
+      .waitFor({ state: 'attached' });
     const started = Date.now();
     while ((await depth(two, 'Onboarding guide')) !== (await depth(two, 'Portal outage'))) {
       assert(Date.now() - started < SOON, 'The second window does not show the item in the level it was moved to.');
@@ -706,7 +708,9 @@ await test('an add, a rename, a move and a delete are each that change in the fi
       .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("File System")') })
       .first()
       .click();
-    await page.locator('.toast', { hasText: 'Documentation now shows as File System' }).waitFor();
+    await page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Documentation now shows as File System' })
+      .waitFor({ state: 'attached' });
     assert(
       (await text(clone, `${DOCS}/.user.adp`).catch(() => '')).includes('view: files'),
       'How a person has a level show is not kept in its .user.adp.',
@@ -864,7 +868,10 @@ await test('in a folder of a thousand files an add, a rename, a move and a delet
     await within(
       'A move',
       () => page.locator('.dlg .btn.pri').click(),
-      () => page.locator('.toast', { hasText: `Moved ${nameOf(999)} to Large` }).waitFor(),
+      () =>
+        page
+          .locator('.toast, [data-panel="problems"] .prb > button', { hasText: `Moved ${nameOf(999)} to Large` })
+          .waitFor({ state: 'attached' }),
     );
     await row(page, nameOf(998)).click();
     await within(

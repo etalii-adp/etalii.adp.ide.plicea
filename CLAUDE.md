@@ -2,7 +2,7 @@
 
 Plicea, where every context unfolds: the host of ADP that gathers a solution's knowledge into one hierarchy that people and agents work in, and opens each part in the specialized tool made for it, so a whole solution is designed and developed as one hierarchy, as the online version of Plicea in the browser and as a program on a person's own computer (`src/core/service/workspace/`). Every ADP tool is a diagram, a designer or an editor; these words, and the specification and definition languages (DISL/DID, DESL/DED, EDSL/EDD), mean what [ADP terminology](https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md) says they mean, which is their single source.
 
-It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026, and was moved here with its history by etalii.adp's spec `103-plicea-website`. `README.md` says how to start and how the code is written, and links the pages of `docs/` that describe each part (the IDE page, where things are, the storage, the program, the tools); `architecture.md` says how the parts fit.
+It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026, and was moved here with its history by etalii.adp's spec `103-plicea-website`. `README.md` says how to start and how the code is written, and links the pages of `docs/` that describe each part (the IDE page, where things are, the storage, the program, the tools); `docs/architecture.md` says how the parts fit.
 
 ## How work is done here: spec-driven development (GitHub Spec Kit)
 
@@ -37,3 +37,4 @@ Nothing here publishes anything itself. The website at plicea.net is built from 
 - End commit messages written by an agent with a `Co-Authored-By:` trailer naming the model.
 - When writing markdown files do not split lines to ensure a maximum line length is honored.
 - A menu item never ends in "..." or "…", in a context menu, a gear menu, a menu of the title bar or the application menu (Peter, 2026-12-12); `test/unit/menu-labels.test.ts` refuses a `label` that does.
+- Every row of tabs, in the IDE and in every tool, tool window and dialog, is the shared `TabStrip` and `Tab` of the tool kit (`src/core/client/common/tool/shared/tabs.tsx`), styled only by `src/core/client/common/css/tabs.css`: the open documents' look, with the accent's line under the chosen tab (Peter, 2026-12-13). Never write a tab or a style for one of your own; `test/unit/tabs.test.ts` refuses both. [docs/tools.md](docs/tools.md) says how a row of tabs is made.

@@ -260,29 +260,6 @@
 }
 
 /* commit */
-/* the tabs "Commit" and "Shelf", which are there once something is shelved */
-.cm-tabs {
-  flex: none;
-  display: flex;
-  gap: 2px;
-  padding: 0 6px 4px;
-}
-.cm-tabs button {
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  padding: 3px 8px;
-  cursor: pointer;
-}
-.cm-tabs button:hover {
-  color: var(--fg);
-}
-.cm-tabs button.on {
-  color: var(--fg);
-  border-bottom-color: var(--accent);
-}
 /* the toolbar over the changes, and what the repository is in the middle of */
 .cm-h {
   flex: none;

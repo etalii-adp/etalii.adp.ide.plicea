@@ -52,6 +52,7 @@ export type {
   Offer,
   Severity,
   ShownProblem,
+  FailedStep,
   ToolboxEntry,
   ToolboxGroup,
   ToolProblem,
@@ -161,6 +162,8 @@ export { Widths } from './shared/widths.tsx';
 export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../dom';
 export { KEYS, pressed } from '../keys';
 export { Sash } from './shared/sash.tsx';
+/* every row of tabs, the open documents' look (common/css/tabs.css): no tool draws a tab of its own */
+export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';
 /* how many commits there are to take in and to push, drawn as the title bar draws them */
 export { SyncCount, type SyncWay } from './shared/sync-count.tsx';
 export { RemoteSetup } from './shared/repository';

@@ -145,7 +145,9 @@ await test('Copy puts one prompt as it is, and several under the preamble, numbe
     'Work on these one after another, and open one pull request for each.\n\n## 1. Docs\n\nDescribe the new outage map in the README: what it shows, where its data comes from and how often it refreshes.\n\n## 2.\n\nExplain in two sentences why the nightly import took twice as long yesterday.\n',
     'two prompts',
   );
-  await page.locator('.toast', { hasText: 'Copied 2 prompts' }).waitFor();
+  await page
+    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Copied 2 prompts' })
+    .waitFor({ state: 'attached' });
   same(await rows(page), STARTING, 'the states after Copy');
 });
 
@@ -298,7 +300,7 @@ await test('the tabs and the search keep their rows, act on those alone, and sta
   await opened(page);
   const before = await textOf(page);
   same(
-    await page.locator('#doc .pq-tabs [role="tab"]').evaluateAll(tabs => tabs.map(tab => tab.textContent.trim())),
+    await page.locator('#doc .pq-states [role="tab"]').evaluateAll(tabs => tabs.map(tab => tab.textContent.trim())),
     ['All5', 'Prepared3', 'Processing1', 'Processed1'],
     'the tabs and their counts',
   );

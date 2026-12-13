@@ -141,9 +141,9 @@ export async function shapes(page, { read } = {}) {
     shows(`${key} of the shape after ${what}`, async () => (await one(id))?.[key], expected);
   const said = what =>
     page
-      .locator('.toast', { hasText: what })
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: what })
       .first()
-      .waitFor({ timeout: 3000 })
+      .waitFor({ state: 'attached', timeout: 3000 })
       .catch(() => fail(`the history does not say "${what}"`));
   const undo = async what => {
     await page.keyboard.press('Control+z');
@@ -404,7 +404,10 @@ export async function shapes(page, { read } = {}) {
   /* what is no colour is said, and changes nothing */
   await field(page, 'Fill value').fill('green-ish');
   await field(page, 'Fill value').press('Enter');
-  await page.locator('.toast', { hasText: 'A colour value is written as #rrggbb' }).first().waitFor();
+  await page
+    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'A colour value is written as #rrggbb' })
+    .first()
+    .waitFor({ state: 'attached' });
   await looks('a fill that is no colour', rectangle, 'fills', ['#12ab34']);
   await field(page, 'Fill').locator('[data-sw="none"]').click();
   await looks('no fill', rectangle, 'fills', ['none']);

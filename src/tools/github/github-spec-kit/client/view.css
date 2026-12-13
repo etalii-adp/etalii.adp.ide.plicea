@@ -7,30 +7,6 @@
   display: flex;
   flex-direction: column;
 }
-.sk-nav button,
-.sk-tabs button:not(.ib),
-.sk-files button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-.sk-nav button.on,
-.sk-tabs button.on:not(.ib),
-.sk-files button.on {
-  color: var(--fg);
-  border-bottom-color: var(--accent);
-}
-.sk-nav button:hover,
-.sk-tabs button:not(.ib):hover,
-.sk-files button:hover {
-  color: var(--fg);
-}
 .sk-locked {
   display: inline-flex;
   align-items: center;
@@ -49,7 +25,7 @@
 }
 /* a line that parts what is under it runs from the left edge of the document area to its right one, as the other
    lines of the IDE do; what it holds keeps the page's margins */
-.sk-tabs,
+.sk-docbar,
 .sk-tools,
 .sk-task {
   margin-left: -18px;
@@ -279,15 +255,15 @@
   width: 90px;
   font-weight: 500;
 }
-.sk-tabs,
-.sk-files {
+/* the tabs of a feature's documents (tabs.css), and at their right the button that shows a document's text */
+.sk-docbar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  height: 36px;
   border-bottom: 1px solid var(--line);
 }
+/* the files of a document that has several, a row of tabs of its own under it */
 .sk-files {
-  border-bottom: 0;
   margin-top: 4px;
 }
 .sk-body {

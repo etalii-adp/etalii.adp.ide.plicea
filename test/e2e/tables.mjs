@@ -580,7 +580,7 @@ await test('from outside: a line added in a terminal shows in the open table wit
       .waitFor({ timeout: SHOWS })
       .catch(async () => {
         throw new Error(
-          `A row that was added to a new table is not there with its name to type in: ${(await page.locator('.toast').allInnerTexts()).join(' ')}`,
+          `A row that was added to a new table is not there with its name to type in: ${(await page.locator('.toast, [data-panel="problems"] .prb > button').allInnerTexts()).join(' ')}`,
         );
       });
     await page.keyboard.type('Grid operator');
@@ -598,7 +598,7 @@ await test('from outside: a line added in a terminal shows in the open table wit
     await page.locator('#doc #km-row').click();
     await onDisk(clone, renamed, now => now.split('\n').length === had + 2, SHOWS).catch(async error => {
       throw new Error(
-        `A table that was renamed takes no row: ${(await page.locator('.toast').allInnerTexts()).join(' ')} ${error.message}`,
+        `A table that was renamed takes no row: ${(await page.locator('.toast, [data-panel="problems"] .prb > button').allInnerTexts()).join(' ')} ${error.message}`,
       );
     });
   } finally {
@@ -869,7 +869,9 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
       const until = Date.now() + SOON;
       while ((await chosen(id)) !== is) {
         if (Date.now() >= until) {
-          const says = JSON.stringify(await page.locator('.toast').allInnerTexts());
+          const says = JSON.stringify(
+            await page.locator('.toast, [data-panel="problems"] .prb > button').allInnerTexts(),
+          );
           const then = JSON.stringify(await boxes());
           await new Promise(next => setTimeout(next, 3000));
           assert(
@@ -904,7 +906,9 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
       await holds(second, round % 2 ? !ticked : ticked, `Round ${round}: the box that was ticked right after an Undo`);
       await holds(first, before, `Round ${round}: the Undo of the first box`);
       equal(
-        (await page.locator('.toast').allInnerTexts()).filter(says => /changed on disk|Nothing was written/.test(says)),
+        (await page.locator('.toast, [data-panel="problems"] .prb > button').allInnerTexts()).filter(says =>
+          /changed on disk|Nothing was written/.test(says),
+        ),
         [],
         `what the page says was refused in round ${round}`,
       );

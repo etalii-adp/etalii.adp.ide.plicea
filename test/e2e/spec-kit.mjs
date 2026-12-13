@@ -57,7 +57,7 @@ const feature = async (page, folder) => {
   await page.locator(`#doc .sk-card[data-feature="${folder}"]`).click();
   await page.locator(`#doc .sk-detail[data-open="${folder}"]`).waitFor();
 };
-const tab = (page, name) => page.locator('#doc .sk-tabs [role="tab"]', { hasText: name }).first().click();
+const tab = (page, name) => page.locator('#doc .sk-docbar [role="tab"]', { hasText: name }).first().click();
 const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
 const tileOf = async (page, name) => (await page.locator(`#doc .sk-tile[data-tile="${name}"] b`).innerText()).trim();

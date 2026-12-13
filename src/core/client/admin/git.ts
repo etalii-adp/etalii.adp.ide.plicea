@@ -7,6 +7,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { GitInfo } from '../../storage';
 import { reason } from '../common/reason';
 import { closeNotice, notice, toast } from '../common/popups';
+import { failed } from '../common/ide/failed';
 import { PAGES } from '../common/ide/layered';
 import type { OwnSettings } from '../common/ide/portal';
 import { openSettings } from '../common/ide/settings';
@@ -34,7 +35,7 @@ async function install(): Promise<GitInfo | undefined> {
     }
     return done.git;
   } catch (error) {
-    toast(`Could not install git: ${reason(error)}`);
+    failed(`Could not install git: ${reason(error)}`);
     return undefined;
   }
 }
@@ -95,7 +96,7 @@ export function gitSettings(): OwnSettings {
             readAgain();
           }
         },
-        (error: unknown) => toast(`The path of git was not kept: ${reason(error)}`),
+        (error: unknown) => failed(`The path of git was not kept: ${reason(error)}`),
       );
     },
   };
@@ -145,7 +146,7 @@ export async function checkGitBefore(
       if (done.git && !done.git.problem) closeNotice(GIT_NOTICE);
       else if (done.git) void checkGitBefore(admin, code);
     } catch (error) {
-      toast(`Could not install git: ${reason(error)}`);
+      failed(`Could not install git: ${reason(error)}`);
     }
   };
   notice(

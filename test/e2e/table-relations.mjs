@@ -70,7 +70,10 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   };
   const closed = () => list.waitFor({ state: 'detached' });
   const dialog = page.locator('.veil .dlg');
-  const refused = why => page.locator('.toast', { hasText: why }).waitFor({ timeout: 3000 });
+  const refused = why =>
+    page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: why })
+      .waitFor({ state: 'attached', timeout: 3000 });
   /* what a file holds */
   const cell = (of, id, property) => {
     const found = of.rows.find(row => row.id === id)?.cells?.find(one => one.property === property);

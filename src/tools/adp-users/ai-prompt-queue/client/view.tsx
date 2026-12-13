@@ -11,6 +11,9 @@ import { Markdown, treeOf } from '../../../_client/markdown.tsx';
 import {
   follow,
   PresenceRow,
+  Tab,
+  TabCount,
+  TabStrip,
   type Collaborator,
   type Doing,
   type Edits,
@@ -59,6 +62,8 @@ export interface QueuePage {
   write: (text: string, label: string, from: string) => void;
   menu: (items: MenuEntry[], x: number, y: number) => void;
   toast: (message: string) => void;
+  /* what failed of what was done, listed in the Problems */
+  failed: (message: string) => void;
   clipboard: (text: string) => Promise<void>;
   /* the tab and the search as this browser kept them for the queue, and keeping them */
   kept: QueueFilter;
@@ -386,7 +391,7 @@ export const QueueView = (page: QueuePage): VNode => {
     try {
       await page.clipboard(copied);
     } catch {
-      page.toast('The prompts could not be put on the clipboard; no state was changed.');
+      page.failed('The prompts could not be put on the clipboard; no state was changed.');
       return;
     }
     if (thenProcessing && !locked) {
@@ -749,22 +754,15 @@ export const QueueView = (page: QueuePage): VNode => {
           )}
         </div>
         <div class="tb fb-bar pq-bar">
-          <div class="pq-tabs" role="tablist" aria-label="Status">
+          <TabStrip label="Status" class="pq-states" inline>
             {TABS.map(tab => (
-              <button
-                key={tab}
-                role="tab"
-                data-tab={tab}
-                aria-selected={filter.tab === tab}
-                class={filter.tab === tab ? 'on' : ''}
-                onClick={() => setFilter({ ...filter, tab })}
-              >
+              <Tab key={tab} data-tab={tab} on={filter.tab === tab} choose={() => setFilter({ ...filter, tab })}>
                 {tab === 'all' ? '' : ico(LOOKS[tab].icon, LOOKS[tab].colour)}
                 {TAB_NAMES[tab]}
-                <span class="pq-tab-count">{counts[tab]}</span>
-              </button>
+                <TabCount count={counts[tab]} />
+              </Tab>
             ))}
-          </div>
+          </TabStrip>
           <span class="sp"></span>
           <span class="pq-count" data-count>
             {filtering(filter) ? `${shown.length} of ${queue.entries.length}` : entries(queue.entries.length)}

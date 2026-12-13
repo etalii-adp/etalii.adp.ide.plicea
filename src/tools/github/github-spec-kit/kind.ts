@@ -21,4 +21,4 @@ export const kind = {
 /* where it stands in the catalogue: after the kinds of ADP's own set */
 export const at = 900;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-hierarchy', 'ide-collaboration', 'ide-symbols'];
+export const needs = ['ide-shell', 'ide-hierarchy', 'ide-collaboration', 'ide-problems', 'ide-symbols'];

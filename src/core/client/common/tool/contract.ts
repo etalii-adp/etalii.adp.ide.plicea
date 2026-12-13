@@ -51,6 +51,7 @@ import type {
   ToolboxGroup,
   ToolProblem,
   ShownProblem,
+  FailedStep,
   Offer,
   Severity,
   ToolSetting,
@@ -270,6 +271,9 @@ export interface HostProblems {
   /* says what the tool found wrong with the document of an item while it shows it, which the Problems tool window
      lists instead of a notice of the tool's own; each time it says all of it, and an empty list takes it away */
   report(item: Item, found: readonly ToolProblem[]): void;
+  /* says that something the person did to an item failed, in the Problems tool window instead of a notice: it stays
+     an error of the item until the person dismisses it (etalii.adp's validation rules, Peter 2026-12-13) */
+  failed(item: Item, message: string): void;
 }
 
 /* ide-toolbox, the Toolbox: what it offers while the tool shows */
@@ -426,6 +430,8 @@ export interface PageReach {
   /* what a refusal that offers another step asks, by the method of that step */
   onAction(method: string, ask: () => void): void;
   refused(error: unknown): void;
+  /* says what failed of what was done in the Problems, or in a notice where the page shows none (failed.ts) */
+  failed(message: string, step?: FailedStep, item?: Item): void;
   /* the person's own choices of this browser */
   readonly personal: typeof personal;
   /* where the commits of a project stay where it has no remote, and whether the page visits a clone */
@@ -531,6 +537,10 @@ export interface PageToolbox extends HostToolbox {
 export interface PageProblems {
   report(item: Item, found: readonly ToolProblem[]): void;
   now(): readonly ShownProblem[];
+  /* lists a failure of something that was done as an error of an item (the root where it is of no item), with a step
+     that takes it again where there is one, and shows the Problems; false where this page shows no Problems, which
+     says it in a notice then */
+  failed(message: string, item?: Item, step?: FailedStep): boolean;
 }
 /* What the page asks of the part that holds git's window (ide-git): the commands of the title bar, its keys and the
    Explorer. */

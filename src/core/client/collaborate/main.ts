@@ -11,7 +11,7 @@ import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';
 import { startPage } from '../common/page';
-import { toast } from '../common/popups';
+import { failed } from '../common/ide/failed';
 import { says, type Portal } from '../common/ide/portal';
 import type { Item } from '../common/ide/types';
 import { toolChanged } from '../common/ide/state';
@@ -112,7 +112,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     },
     refused: (code, message) => {
       if (!shown || code === 'link' || code === 'version' || code === 'full') cannot(message);
-      else toast(message);
+      else failed(message);
     },
     ended: why => {
       shown = false;

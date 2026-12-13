@@ -42,6 +42,7 @@ export const view: Tool = (area, item, host) => {
       write: (text, label, from) => void host.shell.editSeveral(() => [{ item, doc: text, from }], label),
       menu: host.shell.menu,
       toast: message => host.shell.toast(message),
+      failed: message => host.problems.failed(item, message),
       clipboard: text => navigator.clipboard.writeText(text),
       kept: filterOf(host.shell.looked(LOOK(item.id))),
       keep: filter =>

@@ -2,6 +2,7 @@
    breadcrumbs. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
+import { Tab } from '../tool/shared/tabs.tsx';
 import { iconColour, KINDS } from './kinds';
 import type { Item } from './types';
 import { VIEWS, type View } from './views';
@@ -10,7 +11,7 @@ const tabIcon = (item: Item): string =>
   item.pseudo ? (item.entries ? 'folder' : item.icon || 'file') : item.icon || KINDS[item.kind].icon;
 const tabColour = (item: Item): string => 'c-' + iconColour(item);
 
-/* the tabs; show gets the item of the tab that was clicked, close the one whose cross was */
+/* the tabs, each the shared Tab (tool/shared/tabs.tsx) that every row of tabs is made of; show gets the item of the tab that was clicked, close the one whose cross was */
 export const Tabs = ({
   tabs,
   open,
@@ -27,25 +28,15 @@ export const Tabs = ({
 }): VNode => (
   <>
     {tabs.map(tab => (
-      <button key={tab.id} class={'tab' + (tab === open ? ' on' : '')} data-id={tab.id} onClick={() => show(tab)}>
+      <Tab key={tab.id} on={tab === open} data-id={tab.id} choose={() => show(tab)} close={() => close(tab)}>
         {ico(tabIcon(tab), tabColour(tab))}
-        <span class={tab.vcs ? 'nm v' + tab.vcs : ''}>{tab.name}</span>
+        <span class={'tab-name' + (tab.vcs ? ' nm v' + tab.vcs : '')}>{tab.name}</span>
         {shared(tab) ? (
           <span class="co-shared" data-shared={shared(tab)} title={`Shared, ${shared(tab)} taking part`}>
             {ico('people')}
           </span>
         ) : null}
-        <span
-          class="x"
-          title="Close"
-          onClick={event => {
-            event.stopPropagation();
-            close(tab);
-          }}
-        >
-          {ico('x')}
-        </span>
-      </button>
+      </Tab>
     ))}
   </>
 );

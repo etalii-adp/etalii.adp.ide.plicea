@@ -14,6 +14,7 @@ import { portal } from './portal';
 import { toolSetting } from './layered';
 import { undo } from './undo';
 import { problemsPart } from './given-parts';
+import { failed } from './failed';
 import { state, toolChanged, update } from './state';
 import { act, project, refused, storage } from './storage';
 import { toolboxPart } from './given-parts';
@@ -111,6 +112,7 @@ export const toolHost: ToolHost = {
         .now()
         .find(problem => problem.item === item)?.message || '',
     report: (item, found) => problemsPart().report(item, found),
+    failed: (item, message) => failed(message, undefined, item),
   },
   /* the Toolbox's own part (ide-toolbox) */
   get toolbox() {

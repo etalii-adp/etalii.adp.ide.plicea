@@ -5,7 +5,7 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
-import { Sash } from '../../../../core/client/common/tool/kit';
+import { Sash, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
 import type { ChangedFile, Item, Vcs } from '../../../../core/client/common/tool/kit';
 import { KEYS } from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from '../../ide-git/client/public';
@@ -89,24 +89,18 @@ export const onRow = (event: MouseEvent): boolean =>
 /* the tabs of the tool window, which are there once something is shelved */
 export type CommitTab = 'commit' | 'shelf';
 export const CommitTabs = ({ tab, pick }: { tab: CommitTab; pick: (tab: CommitTab) => void }): VNode => (
-  <div class="cm-tabs" role="tablist">
+  <TabStrip label="Commit or shelf">
     {(
       [
         ['commit', 'Commit'],
         ['shelf', 'Shelf'],
       ] as const
     ).map(([id, label]) => (
-      <button
-        role="tab"
-        id={'cm-tab-' + id}
-        class={tab === id ? 'on' : ''}
-        aria-selected={tab === id}
-        onClick={() => pick(id)}
-      >
+      <Tab key={id} id={'cm-tab-' + id} on={tab === id} choose={() => pick(id)}>
         {label}
-      </button>
+      </Tab>
     ))}
-  </div>
+  </TabStrip>
 );
 /* a tick over several files: on where each is in, and neither on nor off where some are */
 const Tick = ({

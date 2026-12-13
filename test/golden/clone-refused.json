@@ -76,10 +76,6 @@
     "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
   },
   {
-    "step": "problems: go to one",
-    "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
-  },
-  {
     "step": "title: push with commits to take in",
     "why": "the online version sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
   },

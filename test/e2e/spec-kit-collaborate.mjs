@@ -42,7 +42,7 @@ const feature = async (page, folder) => {
   await page.locator(`#doc .sk-card[data-feature="${folder}"]`).click();
   await page.locator(`#doc .sk-detail[data-open="${folder}"]`).waitFor();
 };
-const tab = (page, name) => page.locator('#doc .sk-tabs [role="tab"]', { hasText: name }).first().click();
+const tab = (page, name) => page.locator('#doc .sk-docbar [role="tab"]', { hasText: name }).first().click();
 /* the boxes of the tasks a page shows: ticked or not, by task */
 const boxesOf = page =>
   page
