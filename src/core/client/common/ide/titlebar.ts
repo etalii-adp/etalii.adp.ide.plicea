@@ -25,7 +25,9 @@ import { gitPart } from './given-parts';
 import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates } from './app-updates';
-import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
+import { Avatar, BranchLabel, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
+/* what the update and push buttons say, as the Git tool window says it too */
+import { SyncCount } from '../tool/shared/sync-count.tsx';
 import type { Item } from './types';
 import { next } from './views';
 import { undo, undoLabels } from './undo';
@@ -300,8 +302,8 @@ const shownMenus = (): Record<string, MenuEntry[]> => withApp(portal.menus ? por
 export function renderTitle(): void {
   const { branch, behind, ahead, operation } = project.git;
   draw($('#w-branch'), h(BranchLabel, { branch, operation }));
-  draw($('#w-pull'), h(CommitCount, { icon: 'update', colour: 'c-blue', count: behind }));
-  draw($('#w-push'), h(CommitCount, { icon: 'push', colour: 'c-green', count: ahead }));
+  draw($('#w-pull'), h(SyncCount, { way: 'behind', count: behind }));
+  draw($('#w-push'), h(SyncCount, { way: 'ahead', count: ahead }));
 }
 
 /* true while an answer of the storage takes long enough to say so */

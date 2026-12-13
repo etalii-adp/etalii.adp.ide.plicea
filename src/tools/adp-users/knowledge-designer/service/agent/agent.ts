@@ -306,7 +306,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'import_rows',
-    `Imports many rows at once, as a table of texts, as one change: the properties its columns are, and each row a list of cells in that order, as set_cell reads a value. A cell left empty is left empty; several options or rows in one cell are separated by ";". A row that is wrong is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} rows at most in one call.`,
+    `Imports many rows at once, as a table of texts, as one change: the properties its columns are, and each row a list of cells in that order, as set_cell reads a value. A cell left empty is left empty; several options or rows in one cell are separated by ";". A row that does not fit what this function takes refuses the call, with where and why; one that fits and cannot be added is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} rows at most in one call.`,
     {
       columns: {
         type: 'array',
@@ -320,7 +320,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
         items: { type: 'array', items: { type: 'string' } },
         minItems: 1,
         maxItems: MOST_IMPORTED,
-        description: 'The rows, each a list of its cells in the order of columns.',
+        description: 'The rows, each a list of its cells in the order of columns, every cell a text (a number as "3").',
       },
       add_properties: {
         type: 'boolean',

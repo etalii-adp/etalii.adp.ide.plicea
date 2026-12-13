@@ -2275,7 +2275,15 @@ await test('git: a commit of the log is selected by itself and shows its message
         row.querySelector('.who').textContent,
         row.querySelector('.who').title,
       ]);
-  const develop = () => page.locator('#g-br [data-b="develop"] .ref').textContent();
+  /* how far develop is from the branch it follows, in the title bar's arrows: ↓ for its update mark, ↑ for its push mark */
+  const develop = () =>
+    page
+      .locator('#g-br [data-b="develop"] .ref')
+      .evaluate(note =>
+        note.matches('.g-sync')
+          ? [...note.children].map(mark => (mark.matches('.g-behind') ? '↓' : '↑') + mark.textContent).join(' ')
+          : note.textContent,
+      );
   /* the commits by their message: their ids are the ones the example archive's history makes */
   const hashOf = message =>
     page

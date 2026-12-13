@@ -11,31 +11,36 @@ export interface AgentParameters {
   readonly properties: Readonly<Record<string, AgentParameter>>;
   readonly required?: readonly string[];
 }
-export interface AgentParameter {
-  readonly type: 'string' | 'number' | 'integer' | 'boolean' | 'array';
-  readonly description: string;
+/** What a value an agent gives is, as JSON Schema says it: its type, and what it may be. A list says what each of
+    its entries is, and an object its members, to any depth, so that a function is given things of their own kinds
+    rather than JSON in a text. All of it is held before a function runs (wrongArgs, in the service's agent/tools.ts):
+    the type, the choices of a text, the bounds of a number, of a text and of a list, and of an object the members it
+    needs and those it does not take, at every depth. What can only be known from the document, as whether a name is
+    there, stays the function's to check, entry by entry where it imports many. */
+export interface AgentSchema {
+  readonly type: 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'object';
+  readonly description?: string;
+  /* the choices of a text */
   readonly enum?: readonly string[];
-  readonly items?: AgentItems;
-  /* the bounds of a number and of the length of a list, as JSON Schema says them: told to the agent so that it gives a
-     value that fits, and never checked against what it gives, which a function takes as it always did */
+  /* what each entry of a list is */
+  readonly items?: AgentSchema;
+  /* the members of an object, and those it needs */
+  readonly properties?: Readonly<Record<string, AgentSchema>>;
+  readonly required?: readonly string[];
+  /* the bounds of a number, of the length of a text and of the length of a list */
   readonly minimum?: number;
   readonly maximum?: number;
+  readonly minLength?: number;
+  readonly maxLength?: number;
   readonly minItems?: number;
   readonly maxItems?: number;
 }
-
-/** What each entry of a list is: a text or a number; a list of texts (a row of a table); or an object with properties
-    of its own, as one of many things a function imports at once. Where an entry is a list or an object, what it
-    holds is the function's to check, entry by entry, so that one that is wrong is refused alone and the others are
-    taken; the program checks only that it is a list or an object. */
-export type AgentItems =
-  | { readonly type: 'string' | 'number' }
-  | { readonly type: 'array'; readonly items: { readonly type: 'string' } }
-  | {
-      readonly type: 'object';
-      readonly properties: Readonly<Record<string, AgentParameter>>;
-      readonly required?: readonly string[];
-    };
+/** A parameter of a function: a schema that says what it is for. */
+export interface AgentParameter extends AgentSchema {
+  readonly description: string;
+}
+/** What each entry of a list is (a schema of its own, to any depth). */
+export type AgentItems = AgentSchema;
 
 /** What calling a function does, for the agent to choose by: whether it only reads, adds and takes nothing away,
     changes what is there, or takes away or writes over what is there; and whether calling it again with the same

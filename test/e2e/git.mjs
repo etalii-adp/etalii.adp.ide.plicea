@@ -38,6 +38,40 @@ async function atlas(another, errors, before = async () => undefined) {
   await page.locator('[data-panel="commit"] .cm-l').first().waitFor();
   return { program, clone, page };
 }
+/* The marks of a local branch beside the log that say how many commits it has to take in and to push, in both themes,
+   each beside the title bar's mark of the same way (the arrow of "Update Project" or of "Push"): the shape of its
+   arrow, its colour and its count. The Git tool window shows while they are read, and the Commit part after. */
+async function syncMarks(page, branch) {
+  await part(page, 'git');
+  const mark = way => page.locator(`#g-br [data-b="${branch}"] .g-${way}`);
+  await Promise.race([mark('ahead').waitFor(), mark('behind').waitFor()]);
+  const marks = await page.evaluate(branch => {
+    const root = document.documentElement;
+    const was = root.dataset.theme;
+    const of = one =>
+      one && {
+        arrow: one.querySelector('svg.i').innerHTML,
+        colour: getComputedStyle(one.querySelector('svg.i')).color,
+        count: one.querySelector('b').textContent,
+      };
+    const themes = {};
+    for (const theme of ['dark', 'light']) {
+      root.dataset.theme = theme;
+      const row = document.querySelector(`#g-br [data-b="${branch}"]`);
+      themes[theme] = {
+        behind: of(row.querySelector('.g-behind')),
+        ahead: of(row.querySelector('.g-ahead')),
+        update: of(document.querySelector('#w-pull')),
+        push: of(document.querySelector('#w-push')),
+      };
+    }
+    if (was === undefined) delete root.dataset.theme;
+    else root.dataset.theme = was;
+    return themes;
+  }, branch);
+  await part(page, 'commit');
+  return marks;
+}
 const text = (clone, path) => readFile(join(clone.folder, path), 'utf8');
 const add = async (clone, path, more) => writeFile(join(clone.folder, path), (await text(clone, path)) + more);
 /* what git says changed, as the lines of git status */
@@ -633,6 +667,11 @@ await test('"Update Project" asks how, takes in what the remote has with the loc
     await page.click('#w-fetch');
     await said(page).filter({ hasText: 'Fetched. origin/main has 2 commits to take in.' }).waitFor();
     equal((await page.locator('#w-pull').textContent()).trim(), '2', 'what the arrow of the update says');
+    /* beside the log, the branch says it with the same arrow in the same colour, in both themes */
+    for (const [theme, marks] of Object.entries(await syncMarks(page, 'main'))) {
+      equal(marks.behind, { ...marks.update, count: '2' }, `the mark of main's commits to take in, ${theme}`);
+      equal(marks.ahead, null, `a mark of main's commits to push, ${theme}`);
+    }
 
     /* the arrow asks how: merge is chosen, nothing is remembered, and a reset is offered apart from the two */
     const was = head();
@@ -845,6 +884,11 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     await add(clone, SQL, '\n-- again\n');
     clone.git('commit', '--quiet', '-m', 'Again', '--', SQL);
     await ahead(1);
+    /* beside the log, the branch says it with the same arrow in the same colour, in both themes */
+    for (const [theme, marks] of Object.entries(await syncMarks(page, 'main'))) {
+      equal(marks.ahead, { ...marks.push, count: '1' }, `the mark of main's commits to push, ${theme}`);
+      equal(marks.behind, null, `a mark of main's commits to take in, ${theme}`);
+    }
     await page.click('#w-push');
     await pushNow(page).click();
     await page.locator('.dlg h2', { hasText: 'Push Rejected' }).waitFor();

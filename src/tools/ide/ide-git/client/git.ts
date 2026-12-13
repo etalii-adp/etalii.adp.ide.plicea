@@ -47,7 +47,7 @@ import { commitKey, graphOf, labelsOf } from './git-graph';
 import { byId, linkedRepos } from './reach';
 import { openDoc } from './reach';
 import { KEYS } from '../../../../core/client/common/tool/kit';
-import { inFolders, sync as syncOf } from './refs';
+import { inFolders } from './refs';
 import { EVERY_ROOT, own, state, type State, update as updateState } from './reach';
 import { act, onAction, project, refused, storage } from './reach';
 import { RemoteSetup } from '../../../../core/client/common/tool/kit';
@@ -536,12 +536,18 @@ function moreTabs(): ComponentChild {
     : null;
 }
 
+/* How far a local branch is from the one it follows, as the title bar draws it: the commits to take in and to push.
+   The branch that is checked out says that it is in sync where it is neither. */
+function syncRow(far: { behind: number; ahead: number }, current: boolean): Pick<RefRow, 'behind' | 'ahead' | 'note'> {
+  if (far.behind || far.ahead) return { behind: far.behind, ahead: far.ahead };
+  return current ? { note: 'in sync' } : {};
+}
+
 /* The branches or the tags under the folders their names have. The branch that is checked out says how far it is
    from the one it follows, and another one does where it is not where that one is. */
 function refRows(kind: string, icon = 'branch'): RefRow[] {
   const git = project.git;
   const log = filters;
-  const sync = `${git.behind ? '↓' + git.behind : ''}${git.ahead ? ' ↑' + git.ahead : ''}${!git.behind && !git.ahead ? 'in sync' : ''}`;
   return inFolders<RefRow>(
     kind,
     git.refs.filter(ref => ref.kind === kind),
@@ -553,7 +559,7 @@ function refRows(kind: string, icon = 'branch'): RefRow[] {
       depth,
       current: ref.name === git.branch,
       selected: log.branch === ref.name,
-      note: kind !== 'local' ? undefined : ref.name === git.branch ? sync : syncOf(ref) || undefined,
+      ...(kind === 'local' ? syncRow(ref.name === git.branch ? git : ref, ref.name === git.branch) : {}),
     }),
     (key, label, depth) => ({
       name: key,

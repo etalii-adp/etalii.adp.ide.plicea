@@ -37,14 +37,6 @@ export const BranchLabel = ({ branch, operation }: { branch: string; operation: 
     {ico('dropdown', 'c-muted drop')}
   </>
 );
-/* what the update and push buttons say: how many commits there are to take in or to push, in colour when there are
-   any */
-export const CommitCount = ({ icon, colour, count }: { icon: string; colour: string; count: number }): VNode => (
-  <>
-    {ico(icon, count ? colour : '')}
-    <b>{count || ''}</b>
-  </>
-);
 /* what the run widget says: what the run button starts */
 export const RunLabel = ({ name }: { name: string }): VNode => (
   <>
