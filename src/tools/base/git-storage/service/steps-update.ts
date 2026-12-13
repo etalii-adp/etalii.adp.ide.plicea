@@ -1,10 +1,16 @@
 /* Updating a project: its own repository, by a merge or a rebase with its changes set aside, and the repositories
    its links follow (steps.ts hands them to every part of the git store). */
-import { methodName, Refused } from '../../../../core/storage/backend';
+import { methodName, Refused, plural } from '../../../ide/ide-hierarchy/service/public';
 import { ChangeState, Git, RefKind } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../../../core/storage/text';
-import type { RootRead } from '../../../../core/git/program/status';
-import { commitsOf, fetch, filesBetween, lostByReset, take, type Taking } from '../../../../core/git/program/update';
+import {
+  type RootRead,
+  commitsOf,
+  fetch,
+  filesBetween,
+  lostByReset,
+  take,
+  type Taking,
+} from '../../../ide/ide-git/service/public';
 import {
   type UpdateInfo,
   type CommitInit,

@@ -1,8 +1,8 @@
 /* What git says: the state, the log and the commits, read when they are asked for, as the program answers it: a part of the git store (context.ts). */
 import type { MessageInitShape, MessageShape } from '@bufbuild/protobuf';
-import { Refused } from '../../../../core/storage/backend';
+import { Refused } from '../../../ide/ide-hierarchy/service/public';
 import { Git, type LogRequestSchema, type LogPartSchema } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { logOfRoots, logPart, readCommit } from '../../../../core/git/program/log';
+import { logOfRoots, logPart, readCommit } from '../../../ide/ide-git/service/public';
 import { commitOf, CLONED_FROM, fileOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, type Opened } from './host';

@@ -1,12 +1,17 @@
 /* Pushing the branch that is checked out: where it goes, and sending it (steps.ts hands them to every part of the
    git store). */
-import { methodName, Refused } from '../../../../core/storage/backend';
+import { methodName, Refused, REJECTED, plural } from '../../../ide/ide-hierarchy/service/public';
 import { Git, RefKind } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { REJECTED } from '../../../../core/storage/changes';
-import { plural } from '../../../../core/storage/text';
-import { isProtected, missing, push, targetOf, type Target } from '../../../../core/git/program/push';
-import type { RootRead } from '../../../../core/git/program/status';
-import { commitsOf, fetch } from '../../../../core/git/program/update';
+import {
+  isProtected,
+  missing,
+  push,
+  targetOf,
+  type Target,
+  type RootRead,
+  commitsOf,
+  fetch,
+} from '../../../ide/ide-git/service/public';
 import { BY_GIT, type GitBase } from './context';
 import { type Call, type Opened } from './host';
 

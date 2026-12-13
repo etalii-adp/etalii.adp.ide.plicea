@@ -23,4 +23,4 @@ export function inTurn<T>(opened: OpenedProject, run: () => Promise<T>): Promise
 }
 /* carries out a command on a project's files, as the service does */
 export const carryOut = (host: StoreHost, ...rest: Parameters<StoreHost['carryOut']>) => host.carryOut(...rest);
-export { conflictedIn } from '../../../../core/git/program/status';
+export { conflictedIn } from '../../../ide/ide-git/service/public';

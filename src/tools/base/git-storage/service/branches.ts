@@ -1,8 +1,6 @@
 /* Branches: making, checking out, renaming, deleting, merging, rebasing and comparing them, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../../../core/storage/backend';
+import { Refused, IN_THE_WAY, plural } from '../../../ide/ide-hierarchy/service/public';
 import { ChangeState, Git, RefKind } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { IN_THE_WAY } from '../../../../core/storage/changes';
-import { plural } from '../../../../core/storage/text';
 import {
   checkout,
   compare,
@@ -13,10 +11,12 @@ import {
   inTheWay,
   notMerged,
   renameBranch,
-} from '../../../../core/git/program/branches';
-import { checkedOut } from '../../../../core/git/program/changelists';
-import type { RootRead } from '../../../../core/git/program/status';
-import { commitsOf, filesBetween, take } from '../../../../core/git/program/update';
+  checkedOut,
+  type RootRead,
+  commitsOf,
+  filesBetween,
+  take,
+} from '../../../ide/ide-git/service/public';
 import { MIDDLE, stoppedAt, pathsOf, commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn, type Account, type Call, type Opened } from './host';

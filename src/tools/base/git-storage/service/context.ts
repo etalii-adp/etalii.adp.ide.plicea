@@ -2,10 +2,17 @@
    of a project as one account is told it, telling every window of it, and the project, the linked repository and the
    files a call names. Each part (read.ts, commit.ts, branches.ts and the others beside this file) is handed it. */
 import { ignored } from '../../../../core/log';
-import { realpath } from 'node:fs/promises';
+import { files } from '../../../ide/ide-io/service/public';
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { Refused } from '../../../../core/storage/backend';
+import {
+  Refused,
+  PREVIEW_FILE,
+  SETTINGS_FILE,
+  USER_SETTINGS_FILE,
+  RECENT_BRANCHES,
+  plural,
+} from '../../../ide/ide-hierarchy/service/public';
 import {
   ChangeState,
   GitSnapshotSchema,
@@ -19,15 +26,22 @@ import {
   type IgnoredFileSchema,
   type UpdateInfoSchema,
 } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../core/storage/rules';
-import { RECENT_BRANCHES } from '../../../../core/storage/changes';
-import { plural } from '../../../../core/storage/text';
-import { KeptLists, listOf, prune, type Lists } from '../../../../core/git/program/changelists';
-import { GitRefused } from '../../../../core/git/program/run';
-import { KeptShelf } from '../../../../core/git/program/shelf';
-import { remotesKept, type Changed, type Kept, type RootRead } from '../../../../core/git/program/status';
-import { remotesOf } from '../../../../core/git/program/remotes';
-import type { CommitRead, FileRead, Taking } from '../../../../core/git/program/update';
+import {
+  KeptLists,
+  listOf,
+  prune,
+  type Lists,
+  GitRefused,
+  KeptShelf,
+  remotesKept,
+  type Changed,
+  type Kept,
+  type RootRead,
+  remotesOf,
+  type CommitRead,
+  type FileRead,
+  type Taking,
+} from '../../../ide/ide-git/service/public';
 import {
   conflictedIn,
   inTurn,
@@ -236,7 +250,7 @@ export function gitContext(workspace: Workspace) {
       if (!kept) linkedKept.set(local, (kept = {}));
       const remotes = (await remotesKept(local, kept)).map(({ name, address }) => ({ name, address }));
       /* a link into the project's own repository goes where the project goes, which the project's own root says */
-      const ours = kept.folders?.top === (await realpath(opened.git.repository).catch(() => opened.git.repository));
+      const ours = kept.folders?.top === (await files.real(opened.git.repository).catch(() => opened.git.repository));
       found.set(link.id, { repository: ours ? '' : local, remotes });
     }
     return found;

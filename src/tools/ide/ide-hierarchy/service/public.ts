@@ -4,3 +4,9 @@
 export * from '../disk/public';
 export * from '../../../../core/storage/views';
 export * from '../../../../core/storage/merge-text';
+/* and, for the tool that serves git (git-storage), the backend's items, texts, changes, ids and root files */
+export * from '../../../../core/storage/backend';
+export * from '../../../../core/storage/text';
+export * from '../../../../core/storage/changes';
+export * from '../../../../core/storage/ids';
+export * from '../../../../core/disk/root-files';

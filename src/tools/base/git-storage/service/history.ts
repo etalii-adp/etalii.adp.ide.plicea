@@ -1,8 +1,7 @@
 /* From a commit: cherry-pick, revert and reset, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../../../core/storage/backend';
+import { Refused } from '../../../ide/ide-hierarchy/service/public';
 import { ChangeState, Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { cherryPick, modeOf, reset, revert } from '../../../../core/git/program/log';
-import { filesBetween, lostByReset } from '../../../../core/git/program/update';
+import { cherryPick, modeOf, reset, revert, filesBetween, lostByReset } from '../../../ide/ide-git/service/public';
 import { MIDDLE, stoppedIn, pathsOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn, type Call } from './host';

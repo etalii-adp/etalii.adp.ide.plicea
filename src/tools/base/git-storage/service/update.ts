@@ -1,8 +1,7 @@
 /* Fetch and Update Project, as the program answers it: a part of the git store (context.ts). */
-import { Refused } from '../../../../core/storage/backend';
+import { Refused, plural } from '../../../ide/ide-hierarchy/service/public';
 import { Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { plural } from '../../../../core/storage/text';
-import { fetch } from '../../../../core/git/program/update';
+import { fetch } from '../../../ide/ide-git/service/public';
 import { type UpdateInfo, NO_REMOTE, NO_UPSTREAM, TAKING, sentences } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn } from './host';

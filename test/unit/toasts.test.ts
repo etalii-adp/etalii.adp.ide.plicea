@@ -22,10 +22,6 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   },
   'src/core/client/common/ide/storage.ts': { calls: 1, why: 'the words a command that was done answers with' },
   'src/core/client/common/ide/titlebar.ts': { calls: 1, why: 'the published version is being taken again' },
-  'src/core/client/common/ide/tool-host.ts': {
-    calls: 3,
-    why: 'accounts are managed in the administration portal (hint)',
-  },
   'src/core/client/common/ide/tools/merge.ts': { calls: 1, why: 'all conflicts are resolved (confirmation)' },
   'src/core/client/common/page.ts': { calls: 1, why: 'what is not available yet (hint)' },
   'src/core/client/projects/projects.ts': { calls: 6, why: 'the Projects page shows no Problems (Peter, 2026-12-13)' },

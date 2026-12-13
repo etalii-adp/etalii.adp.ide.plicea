@@ -1,0 +1,11 @@
+/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. A system tool
+   of the IDE (src/tools/system.ts, IDE_TOOLS): it has no kind, so it cannot be placed in the hierarchy, and it
+   cannot be taken away. The administration (ToolHost.administration, HostAdministration, etalii.adp spec 116, FR-001):
+   what the administration portal has and no project has, its users, repositories and their sizes, and what an
+   administrator does to an account; and, for the form on disk, the facts of a repository of a data folder
+   (disk/public.ts). Only the portal's own tools reach it. */
+import type { ToolShared } from '../../kind';
+
+export const tool = {
+  system: true,
+} satisfies ToolShared;

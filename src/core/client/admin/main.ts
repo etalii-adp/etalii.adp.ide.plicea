@@ -200,10 +200,12 @@ async function start(): Promise<void> {
       reads: {},
       /* the data folder is a repository: git storage's windows show it */
       parts: BASE_PARTS,
-      /* what the tools of an account ask of the administrator's page (contract.ts, HostAccounts) */
-      accounts: { lockOut, unlock, setEmail },
-      /* the portal's store as its tools ask it (contract.ts, HostAdministration), each call made of the store itself */
+      /* the portal's store as its tools ask it, each call made of the store itself, and what an administrator does to
+         an account (contract.ts, HostAdministration) */
       administration: {
+        lockOut,
+        unlock,
+        setEmail,
         get users() {
           return storage.admin.users;
         },

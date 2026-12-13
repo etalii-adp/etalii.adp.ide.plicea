@@ -1,8 +1,6 @@
 /* Push, as the program answers it: a part of the git store (context.ts). */
 import { Git } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { isProtected, outgoing } from '../../../../core/git/program/push';
-import { addRemote } from '../../../../core/git/program/remotes';
-import { pushCredentials } from '../../../../core/git/program/run';
+import { isProtected, outgoing, addRemote, pushCredentials } from '../../../ide/ide-git/service/public';
 import { addressed, named } from './remotes';
 import { commitOf, fileOf } from './context';
 import type { GitContext } from './steps';

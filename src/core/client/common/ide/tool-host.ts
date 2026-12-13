@@ -3,7 +3,7 @@
    (etalii.adp spec 110, FR-032); a page whose tools act on accounts says how in its portal (portal.accounts). */
 import { sharing } from './sharing';
 import { ico } from '../symbols';
-import type { HostAccounts, ToolCapabilities, ToolHost } from '../tool/contract';
+import type { HostAdministration, ToolHost } from '../tool/contract';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
@@ -32,13 +32,6 @@ import {
   unreadable,
   waiting,
 } from './tools/shared';
-
-/* where the page has no administrator, what an administrator does is refused */
-const noAccounts: HostAccounts = {
-  lockOut: () => toast('Accounts are managed in the administration portal.'),
-  unlock: () => toast('Accounts are managed in the administration portal.'),
-  setEmail: () => toast('Accounts are managed in the administration portal.'),
-};
 
 /* a face the page does not offer says so where it is asked */
 const none = (what: string): never => {
@@ -126,17 +119,9 @@ export const toolHost: ToolHost = {
   symbols: {
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
   },
-  capability: name => toolCapabilities[name] ?? none(name),
-};
-
-/* what the administration portal offers its own tools besides; each is asked for by name (host.capability,
-   src/core/client/common/tool/contract.ts) */
-export const toolCapabilities: ToolCapabilities = {
-  get accounts() {
-    return portal.accounts ?? noAccounts;
-  },
-  /* the administration portal's store, where the page is that portal; elsewhere none is offered */
-  get administration() {
-    return portal.administration as ToolCapabilities['administration'];
+  /* the administration (ide-administration): the portal's store and what an administrator does, where the page is
+     the administration portal; elsewhere it is none of the page's */
+  get administration(): HostAdministration {
+    return portal.administration ?? none('administration');
   },
 };

@@ -1,12 +1,18 @@
 /* Setting the changes of a project aside on the shelf and bringing them back, as an update, a checkout and whatever
    else moves the files of a repository do before and after (steps.ts hands them to every part of the git store). */
-import { Refused } from '../../../../core/storage/backend';
+import { Refused, newShortGuid, inFull, plural } from '../../../ide/ide-hierarchy/service/public';
 import { ChangeState } from '../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { newShortGuid } from '../../../../core/storage/ids';
-import { inFull, plural } from '../../../../core/storage/text';
-import { listOf, move } from '../../../../core/git/program/changelists';
-import { shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../../../../core/git/program/shelf';
-import type { Changed, RootRead } from '../../../../core/git/program/status';
+import {
+  listOf,
+  move,
+  shelve,
+  shelvedOf,
+  unshelve,
+  type Shelved,
+  type Unshelved,
+  type Changed,
+  type RootRead,
+} from '../../../ide/ide-git/service/public';
 import { pathsOf, type GitBase } from './context';
 import { type Account, type Call, type Opened } from './host';
 
