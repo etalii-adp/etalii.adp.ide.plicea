@@ -278,6 +278,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-serve.generated.ts',
     'tools-service.generated.ts',
     'tools-set.generated.ts',
+    'tools-settings.generated.ts',
   ]);
 });
 

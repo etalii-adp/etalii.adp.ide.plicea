@@ -39,6 +39,9 @@ export interface ToolSet extends SharedTools {
   /* what is wrong in the file of a document of a kind beside what keeps its tool from reading it, by the name of its
      kind (src/tools/_service/statement.ts, DocumentChecks) */
   readonly checks?: Readonly<Record<string, DocumentChecks>>;
+  /* the JSON Schemas of the settings the .adp of an element of each of its kinds keeps, with those they are made of
+     (settings-schema.json of each tool) */
+  readonly settingsSchemas?: readonly object[];
 }
 
 /* what an entry point gives: the set of the user portal, the administration portal's where it serves that, and the
@@ -124,6 +127,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     insides: Object.assign({}, ...all.map(set => set.insides)),
     agents: Object.assign({}, ...all.map(set => set.agents ?? {})),
     checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
+    settingsSchemas: all.flatMap(set => set.settingsSchemas ?? []),
   };
 }
 

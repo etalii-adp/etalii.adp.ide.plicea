@@ -75,8 +75,12 @@ function tools(root, set) {
         reader: has(root, `${of}/${folder}/disk/html.ts`),
         serve: has(root, `${of}/${folder}/service/serve.ts`),
         part: has(root, `${of}/${folder}/client/part.ts`),
+        /* the schema of the settings its .adp keeps, as JSON */
+        settings: read(join(root, `${of}/${folder}/settings-schema.json`)),
       });
     }
+  /* the schemas the settings schemas of a set's tools are made of, beside its folders */
+  found.common = set.of.flatMap(of => read(join(root, of, 'tools-settings-common-schema.json')) ?? []);
   return found;
 }
 
@@ -277,6 +281,21 @@ export const CHECKS: Readonly<Record<string, DocumentChecks>> = Object.fromEntri
 );
 `,
   );
+  /* The schemas of the settings of the tools, as JSON in a module, so that the service checks an .adp with them whenever
+     it is read, as the tests check the example's: no file is read for them where the service runs. */
+  const schemas = [...(all.common ?? []), ...all.flatMap(one => (one.settings ? [one.settings] : []))].map(text =>
+    JSON.stringify(JSON.parse(text)),
+  );
+  service(
+    'tools-settings.generated.ts',
+    `/* The schemas of the settings the .adp of an element of each kind of ${set.called} keeps, each from the
+   settings-schema.json of its tool, with those they are made of. src/core/service/workspace/settings-checks.ts checks
+   an .adp with them. */
+export const SETTINGS_SCHEMAS: readonly object[] = [
+${list(schemas)}
+];
+`,
+  );
   const readers = all.filter(one => one.reader);
   both(
     'tools-html.generated.ts',
@@ -318,6 +337,7 @@ import { SHARED } from './tools-collaborate.generated';
 import { INSIDE } from './tools-inside.generated';
 import { AGENTS } from './tools-agent.generated';
 import { CHECKS } from './tools-checks.generated';
+import { SETTINGS_SCHEMAS } from './tools-settings.generated';
 
 export const SET: ToolSet = {
   kinds: KINDS,
@@ -332,6 +352,7 @@ export const SET: ToolSet = {
   insides: INSIDE,
   agents: AGENTS,
   checks: CHECKS,
+  settingsSchemas: SETTINGS_SCHEMAS,
 };
 `,
   );

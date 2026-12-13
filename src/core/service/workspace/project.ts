@@ -8,6 +8,7 @@
    A link is followed when its level is asked for (links.ts): what shows under it is the project in the folder it
    leads to, read as the project itself is and never written (FR-039, FR-040). A path under a link is a path from the
    project's root all the same, and is read from the folder the link leads to. */
+import { settingsFindings } from './settings-checks';
 import { ignored } from '../../log';
 import type { Stats } from 'node:fs';
 import { open, readFile, stat } from 'node:fs/promises';
@@ -372,7 +373,13 @@ export class DiskProject {
     }
     if (hasConflictMarkers(read)) this.conflicted.add(path);
     else this.conflicted.delete(path);
-    return readSettings(read);
+    const settings = readSettings(read);
+    /* what the schema of its kind's settings does not allow is a warning of the element; the .adp is used as it reads */
+    const findings = 'error' in settings ? [] : settingsFindings(settings.settings.kind, settings.plain);
+    if (findings.length && 'settings' in settings)
+      this.found.set(path, { itemId: settings.settings.id, messages: findings });
+    else this.found.delete(path);
+    return settings;
   }
   /* a file that is an .adp of its own as it reads: the document of its kind, with what identifies it */
   private async documentAt(path: string): Promise<DocumentRead> {

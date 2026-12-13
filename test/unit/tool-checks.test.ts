@@ -148,3 +148,19 @@ test('each check says what is wrong, with where, and nothing of a file that is r
   assert.match((await check('speckit', undefined, 'root: [\n'))[0]!, /^it is not YAML: /);
   assert.deepEqual(await check('wardley', undefined), ['it is not JSON']);
 });
+
+test('an .adp is checked against the settings schema of its kind: what it does not allow is told, an id of any shape is not', async () => {
+  const { settingsFindings } = await import('../../src/core/service/workspace/settings-checks');
+  const kind = 'adp/knowledge-timeline@0.0.1';
+  assert.deepEqual(settingsFindings(kind, { id: 'short', name: 'Plan', kind, file: 'plan.tml' }), []);
+  const found = settingsFindings(kind, { id: 'short', name: 'Plan', kind, file: 'plan.txt', colourful: true });
+  assert.ok(
+    found.some(one => one.includes('colourful')),
+    found.join('\n'),
+  );
+  assert.ok(
+    found.some(one => one.startsWith('file ')),
+    found.join('\n'),
+  );
+  assert.deepEqual(settingsFindings('adp/no-such-tool@0.0.1', { anything: 1 }), []);
+});
