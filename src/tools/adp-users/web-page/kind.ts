@@ -22,4 +22,5 @@ export const needs = [
   { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-toolbox', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-settings', min: '0.0.1', max: '1.0.0' },
 ] as const satisfies readonly ToolNeed[];

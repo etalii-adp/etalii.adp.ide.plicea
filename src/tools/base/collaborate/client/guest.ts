@@ -1,8 +1,8 @@
 /* What a tool asks of a collaboration in the shared view (spec 102, contracts/tool-contract.md): the others and what
    they do, as the host tells this guest, what this guest does, sent to the host, and whom it follows. It offers no
    "Collaborate": a guest shares nothing (FR-006). */
-import type { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
-import type { Doing as Reported, Participant } from '../../../../core/storage/collaborate/protocol';
+import type { GuestCollaboration } from '../../../ide/ide-collaboration/client/public';
+import type { Doing as Reported, Participant } from '../../../ide/ide-collaboration/client/public';
 import type {
   Collaborator,
   Doing,

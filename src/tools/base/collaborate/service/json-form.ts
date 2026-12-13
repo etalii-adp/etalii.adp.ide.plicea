@@ -2,10 +2,10 @@
    identifies the document and its objects, each as its line, so that both hold the same ids and the same order, and a
    guest's page reads and writes the document as the JSON its file holds. What the objects are, and how the document is
    made of them, the kind says. Nothing here names a kind, reads a disk, draws, or knows a network. */
-import type { DocumentIdentity } from '../../../../core/disk/identity';
-import type { JsonKind, SharedForm } from '../../../../core/storage/collaborate/forms';
+import type { DocumentIdentity } from '../../../ide/ide-hierarchy/service/public';
+import type { JsonKind, SharedForm } from '../../../ide/ide-collaboration/public';
 export type { JsonKind };
-import type { Lines, Shared, SharedObject } from '../../../../core/storage/collaborate/patch';
+import type { Lines, Shared, SharedObject } from '../../../ide/ide-collaboration/public';
 
 export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): SharedForm {
   const unread = `The ${kind.called} cannot be read.`;

@@ -1,7 +1,7 @@
 /* How a timeline is shared by a collaboration (spec 102): its elements and connections, each an object of its own
    (objects.ts), and its file, which is JSON, as what a guest's page reads. Nothing here reads a disk, draws, or knows a
    network. */
-import type { Sharing } from '../../../../../core/storage/collaborate/forms';
+import type { Sharing } from '../../../../ide/ide-collaboration/public';
 import { isTimeline, TIMELINE_LINES, timelineDocOf, timelineSharedOf, type TimelineObject } from './objects';
 import { needsIds } from '../../client/operations';
 import type { TimelineDocument } from '../../document';

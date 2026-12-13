@@ -3,10 +3,10 @@
    move two cards at once move two objects. A card is known by the id of its item, an arrow by the two it joins and a
    note by its own id; the types are the storage's (src/core/storage/collaborate/canvas.ts). Nothing here reads a disk,
    draws, or knows a network. */
-import type { DocumentIdentity } from '../../../../core/disk/identity';
-import type { SharedForm } from '../../../../core/storage/collaborate/forms';
-import type { Lines } from '../../../../core/storage/collaborate/patch';
-import type { CanvasDocument, CanvasObject, CanvasShared } from '../../../../core/storage/collaborate/canvas';
+import type { DocumentIdentity } from '../../../ide/ide-hierarchy/service/public';
+import type { SharedForm } from '../../../ide/ide-collaboration/public';
+import type { Lines } from '../../../ide/ide-collaboration/public';
+import type { CanvasDocument, CanvasObject, CanvasShared } from '../../../ide/ide-collaboration/public';
 
 /* an id of an item or a note: letters, digits, - and _ */
 const ID = /^[A-Za-z0-9_-]{1,30}$/;

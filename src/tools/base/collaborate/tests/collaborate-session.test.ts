@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DocumentIdentity } from '../../../../core/disk/identity';
 import type { TestNote, TestNoteDocument } from '../../../../../test/support/tools/test-note/document';
-import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
+import { GuestCollaboration } from '../../../ide/ide-collaboration/client/public';
 import { form as noteForm } from '../../../../../test/support/tools/test-note/service/collaborate/collaborate';
-import { HostCollaboration, MOST_GUESTS } from '../../../../core/storage/collaborate/host';
-import type { Participant, RefusedCode } from '../../../../core/storage/collaborate/protocol';
+import { HostCollaboration, MOST_GUESTS } from '../../../ide/ide-collaboration/client/public';
+import type { Participant, RefusedCode } from '../../../ide/ide-collaboration/client/public';
 import { Room, settle, type MemoryWire } from '../../../../../test/support/for-tools';
 import { sharedFormOf } from '../service/forms';
 

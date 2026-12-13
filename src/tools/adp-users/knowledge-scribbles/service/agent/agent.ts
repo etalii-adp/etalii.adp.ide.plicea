@@ -5,7 +5,7 @@
    drawn. A stroke is drawn by a pen, not by the agent. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../_service/agent';
 import { agentFunction as fn, numberArg, textArg, textsArg, withMeta } from '../../../../_service/agent-kit';
-import type { DocumentIdentity } from '../../../../../core/disk/identity';
+import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/service/public';
 import {
   DASHES,
   LINE_ENDS,

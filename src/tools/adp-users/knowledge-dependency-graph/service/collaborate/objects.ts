@@ -4,8 +4,8 @@
    (collaborate's order), so that a node added by one person and a node added by another both stay, each where it was
    put. A dependency names its nodes by their ids, so one whose node another person took away meanwhile stays, and is
    what the graph reports as naming no node, as ADP keeps such a dependency. Nothing here draws. */
-import type { SharingKit } from '../../../../../core/storage/collaborate/forms';
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import type { SharingKit } from '../../../../ide/ide-collaboration/public';
+import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import type { DependencyDocument, DependencyNode, DependencyRelation } from '../../document';
 import { current, freeId, isEarlier } from '../../client/operations';
 

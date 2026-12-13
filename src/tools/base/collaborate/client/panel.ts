@@ -2,8 +2,8 @@
    name and the first link's time and access, and starts; on one that is shared it shows the collaboration that runs,
    with its links and its participants, and stops it. */
 import { h } from 'preact';
-import { DEFAULT_LINK_MINUTES, LINK_TIMES } from '../../../../core/storage/collaborate/host';
-import { nameOk } from '../../../../core/storage/collaborate/protocol';
+import { DEFAULT_LINK_MINUTES, LINK_TIMES } from '../../../ide/ide-collaboration/client/public';
+import { nameOk } from '../../../ide/ide-collaboration/client/public';
 import { $, type Item } from '../../../../core/client/common/tool/kit';
 import { copy, dialog, failed, toast, userName } from './reach';
 import { hostings } from './hosted';

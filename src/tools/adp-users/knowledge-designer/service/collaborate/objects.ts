@@ -8,8 +8,8 @@
 import type { KnowledgeTableDocument, TableCell, TableProperty, TableRow, TableView } from '../../document';
 import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../document';
 
-import type { SharingKit } from '../../../../../core/storage/collaborate/forms';
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import type { SharingKit } from '../../../../ide/ide-collaboration/public';
+import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 
 /* the members of an object besides its id, its type and its order: what it holds */
 type Members = { [key: string]: unknown };

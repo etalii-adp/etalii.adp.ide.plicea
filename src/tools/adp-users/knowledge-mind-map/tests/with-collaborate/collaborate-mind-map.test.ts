@@ -8,8 +8,8 @@ import { collaborateOf } from '../../../../base/collaborate/client/public';
 import { Hostings, type Page } from '../../../../base/collaborate/client/public';
 import type { Item } from '../../../../../core/client/common/ide/types';
 import { form as mindMapForm } from '../../service/collaborate/collaborate';
-import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
-import { linkOf } from '../../../../../core/storage/collaborate/link';
+import { GuestCollaboration } from '../../../../ide/ide-collaboration/client/public';
+import { linkOf } from '../../../../ide/ide-collaboration/client/public';
 import {
   MIND_LINES,
   needsIds,
@@ -20,7 +20,7 @@ import {
   type MindTree,
   type MindTreeNode,
 } from '../../service/collaborate/nodes';
-import { applied, changeOf, Steps } from '../../../../../core/storage/collaborate/patch';
+import { applied, changeOf, Steps } from '../../../../ide/ide-collaboration/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../../../../base/collaborate/service/public';
 

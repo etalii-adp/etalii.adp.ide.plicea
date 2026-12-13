@@ -3,8 +3,8 @@
    elements it joins by their ids, which do not change when another is added or taken away. Each keeps its id in the
    file (`id`), which is how it is known again in the document a person changed, and its place among the others by a
    number, so that one that is added changes nothing of the others. Nothing here draws. */
-import type { SharingKit } from '../../../../../core/storage/collaborate/forms';
-import type { Lines, Shared } from '../../../../../core/storage/collaborate/patch';
+import type { SharingKit } from '../../../../ide/ide-collaboration/public';
+import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import type { TimelineDocument } from '../../document';
 import { isId, newId } from '../../client/operations';
 

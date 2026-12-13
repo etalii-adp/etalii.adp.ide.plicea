@@ -4,8 +4,8 @@
    keeps no command of the history (research R8), and the breadcrumb of the document. A change of the document that the
    collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
    and the presence a tool draws (presence.ts) read it. */
-import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../../core/storage/collaborate/wire';
-import { type SharedForm } from '../../../../core/storage/collaborate/forms';
+import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../ide/ide-collaboration/client/public';
+import { type SharedForm } from '../../../ide/ide-collaboration/public';
 import { sharedFormOf, sharedKinds } from '../service/forms';
 import {
   DEFAULT_LINK_MINUTES,
@@ -13,11 +13,11 @@ import {
   type DocSide,
   type HostSide,
   type Link,
-} from '../../../../core/storage/collaborate/host';
-import { linkTo, randomCode } from '../../../../core/storage/collaborate/link';
-import type { Shared } from '../../../../core/storage/collaborate/patch';
-import type { Crumb, EndedWhy, SharedItem } from '../../../../core/storage/collaborate/protocol';
-import type { CanvasDocument } from '../../../../core/storage/collaborate/canvas';
+} from '../../../ide/ide-collaboration/client/public';
+import { linkTo, randomCode } from '../../../ide/ide-collaboration/client/public';
+import type { Shared } from '../../../ide/ide-collaboration/public';
+import type { Crumb, EndedWhy, SharedItem } from '../../../ide/ide-collaboration/client/public';
+import type { CanvasDocument } from '../../../ide/ide-collaboration/public';
 import type { Item, SharedPage } from '../../../../core/client/common/tool/kit';
 
 /* what a collaboration needs of the page that hosts it */

@@ -3,8 +3,8 @@
    participants with their avatars. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { Link } from '../../../../core/storage/collaborate/host';
-import { MAX_NAME, type Participant } from '../../../../core/storage/collaborate/protocol';
+import type { Link } from '../../../ide/ide-collaboration/client/public';
+import { MAX_NAME, type Participant } from '../../../ide/ide-collaboration/client/public';
 import { Figure } from '../../../../core/client/common/tool/kit';
 
 /* what a time a link can be used for is called */

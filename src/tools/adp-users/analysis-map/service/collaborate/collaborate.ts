@@ -3,7 +3,7 @@
    shared with it, so that the guests see the features and can draw on them. Nothing here reads a disk, draws, or knows
    a network. */
 
-import type { Sharing } from '../../../../../core/storage/collaborate/forms';
+import type { Sharing } from '../../../../ide/ide-collaboration/public';
 import { isMapDocument, MAP_LINES, mapData, mapDocOf, mapNeedsIds, mapSharedOf, type MapObject } from './objects';
 import type { MapDocument } from '../../document';
 

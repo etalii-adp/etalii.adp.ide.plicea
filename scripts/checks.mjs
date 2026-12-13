@@ -228,6 +228,9 @@ const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 const HTML_READERS = [HTML_READER, 'src/tools/adp-users/tools-html.generated', 'src/tools/readers'];
 const HTML_PARSER = 'parse5';
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(core\/)?(storage\/)?documents'/g;
+/* the face of the IDE's hierarchy that the forms are written with (etalii.adp spec 116, part D), which re-exports the
+   shapes of the documents as types alone */
+const HIERARCHY_FORM = 'src/tools/ide/ide-hierarchy/disk/public.ts';
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
 function formMay(file, named) {
   if (!named.startsWith('.')) return FORM.test(named);
@@ -238,6 +241,8 @@ function formMay(file, named) {
     CATALOGUE.test(reached) ||
     reached === storage + 'rules' ||
     reached === storage + 'ids' ||
+    /* the shapes of the documents, types alone, which the IDE's hierarchy hands the forms (etalii.adp spec 116) */
+    (file === HIERARCHY_FORM && reached === storage + 'documents') ||
     reached === SYMBOLS + 'colours' ||
     reached === 'src/core/symbols'
   );
@@ -352,7 +357,8 @@ const typesOnly = (text, at) => {
 const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
 /* A tool's public face (etalii.adp spec 110, FR-027, contracts/checks.md "Public face"): another tool imports of it only
    its public.ts, what both sides may use, and its client/public.ts and service/public.ts, what only a page or only the
-   service may use, so that what a tool keeps to itself can change without another tool's changing. What several tools
+   service may use, and its disk/public.ts, what the form of a project on disk may use (a system tool's, etalii.adp
+   spec 116, part D), so that what a tool keeps to itself can change without another tool's changing. What several tools
    share is a library of their set (src/tools/<set>/_lib/<name>/): no tool's, imported only within its set, by a tool
    that names it in its libraries (kind.ts), and importing no tool itself. */
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
@@ -371,12 +377,13 @@ const toolOf = file => {
    import no tool. */
 const DESIGNERS = 'src/tools/base/designers/';
 const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
-const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
+const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service|disk)\/)?public(\.ts)?$/;
 /* the libraries a tool names, as its kind.ts (or its tool.ts) says (scripts/tool-needs.mjs) */
 const librariesOf = (set, folder) => librariesIn(statementOf(`src/tools/${set}/${folder}`));
-/* The protocol of a collaboration (spec 102): what collaborate's page side (src/tools/base/collaborate/client/) drives,
-   and imports itself, but its connection (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
-const COLLABORATE_PAGE = 'src/tools/base/collaborate/client/';
+/* The protocol of a collaboration (spec 102): what the IDE's collaboration (src/tools/ide/ide-collaboration/) offers
+   the tools, and collaborate's page side drives through it (etalii.adp spec 116, part C), but its connection
+   (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
+const COLLABORATE_PAGE = 'src/tools/ide/ide-collaboration/';
 const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-]+$/;
 /* The symbols of the IDE (src/tools/ide/ide-symbols/): a system tool, which the page, the kit, the generic designers
    and the libraries draw with as the tools do, since a menu, the title bar and the Explorer draw icons before any tool

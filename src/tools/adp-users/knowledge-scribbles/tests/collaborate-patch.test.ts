@@ -13,7 +13,7 @@ import {
   patchOf,
   Steps,
   type Change,
-} from '../../../../core/storage/collaborate/patch';
+} from '../../../ide/ide-collaboration/public';
 import { LINES } from '../service/collaborate/collaborate';
 
 const shape = (id: string, more: Partial<ScribblesObject> = {}): ScribblesObject =>

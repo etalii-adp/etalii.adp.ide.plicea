@@ -12,13 +12,13 @@ import {
   Steps,
   type Change,
   type Lines,
-} from '../../../../core/storage/collaborate/patch';
+} from '../../../ide/ide-collaboration/public';
 import { blocksIn, mergedText } from '../../../../core/storage/merge-text';
 import { sharedOfText, TEXT_LINES, textForm, textOfShared, type TextBlock, type TextShared } from '../service/text';
 import type { DocumentIdentity } from '../../../../core/disk/identity';
-import { GuestCollaboration } from '../../../../core/storage/collaborate/guest';
-import { HostCollaboration } from '../../../../core/storage/collaborate/host';
-import type { Shared } from '../../../../core/storage/collaborate/patch';
+import { GuestCollaboration } from '../../../ide/ide-collaboration/client/public';
+import { HostCollaboration } from '../../../ide/ide-collaboration/client/public';
+import type { Shared } from '../../../ide/ide-collaboration/public';
 import { Room, settle } from '../../../../../test/support/for-tools';
 
 /* ---- Collaborate on a text document (spec 107, FR-036, research R6) ------------------------------------------- */

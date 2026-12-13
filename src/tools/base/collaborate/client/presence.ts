@@ -1,8 +1,8 @@
 /* What a tool asks of a collaboration at the host (spec 102, contracts/tool-contract.md): the entry "Collaborate" of
    the context menu of a shared kind's canvas, what the others are doing in the document, what this page is doing, and
    whom it follows. What a tool is drawing meanwhile travels in the tool's own words, which the page does not read. */
-import type { Participant } from '../../../../core/storage/collaborate/protocol';
-import type { Doing as Reported } from '../../../../core/storage/collaborate/protocol';
+import type { Participant } from '../../../ide/ide-collaboration/client/public';
+import type { Doing as Reported } from '../../../ide/ide-collaboration/client/public';
 import type {
   Collaborator,
   Doing,

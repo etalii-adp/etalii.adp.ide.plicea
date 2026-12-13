@@ -9,10 +9,10 @@
    between what the two texts start and end with alike, as a person types in one place at a time; where the stretches
    do not overlap both are kept, and where they do, both are kept as well, the one the host held first first. No
    character either typed is lost. Nothing here knows a kind, draws, or knows a network. */
-import type { DocumentIdentity } from '../../../../core/disk/identity';
-import { blocksIn, mergedText } from '../../../../core/storage/merge-text';
-import type { SharedForm } from '../../../../core/storage/collaborate/forms';
-import type { Lines, Shared } from '../../../../core/storage/collaborate/patch';
+import type { DocumentIdentity } from '../../../ide/ide-hierarchy/service/public';
+import { blocksIn, mergedText } from '../../../ide/ide-hierarchy/service/public';
+import type { SharedForm } from '../../../ide/ide-collaboration/public';
+import type { Lines, Shared } from '../../../ide/ide-collaboration/public';
 
 export interface TextBlock {
   id: string;

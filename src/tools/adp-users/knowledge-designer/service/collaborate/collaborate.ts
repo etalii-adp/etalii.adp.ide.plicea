@@ -1,9 +1,9 @@
 /* How a knowledge table is shared by a collaboration (spec 102, applied to the knowledge designer): the table, its
    properties, its views and its rows, each an object of its own (objects.ts). Nothing here reads a disk, draws,
    or knows a network. */
-import type { DocumentIdentity } from '../../../../../core/disk/identity';
-import type { Sharing } from '../../../../../core/storage/collaborate/forms';
-import type { Lines } from '../../../../../core/storage/collaborate/patch';
+import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/service/public';
+import type { Sharing } from '../../../../ide/ide-collaboration/public';
+import type { Lines } from '../../../../ide/ide-collaboration/public';
 import type { KnowledgeTableDocument } from '../../document';
 import { readTable, writeTable } from '../../disk/disk';
 import { TABLE_LINES, tableDocOf, tableSharedOf, type TableObject, type TableShared } from './objects';
