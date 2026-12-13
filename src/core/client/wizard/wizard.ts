@@ -4,10 +4,11 @@
    IDE. In place of all that a project can be made as a copy of an example: then the wizard goes from its first step to
    its last. The wizard is a page of its own, between the projects and the IDE: Cancel and Escape go back to the
    projects, and a project that is made opens in the IDE. */
+import '../common/symbols-given';
 import { Fragment, h, type ComponentChild } from 'preact';
 import { startStored } from '../common/away';
 import { $, $$, $maybe, draw } from '../common/dom';
-import { addIcons } from '../../../tools/ide/ide-symbols/client/icons';
+import { addIcons } from '../common/symbols';
 import { go, pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';

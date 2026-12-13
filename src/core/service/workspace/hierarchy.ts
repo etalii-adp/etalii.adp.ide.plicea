@@ -35,7 +35,7 @@ import {
 import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
 import { inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
-import { ICON_COLOURS } from '../../../tools/ide/ide-symbols/colours';
+import { iconColours } from '../../symbols';
 import { placedIn } from '../../../tools/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
@@ -523,8 +523,8 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
    entry, and that of a file that is an .adp of its own in that file. Without one its icon has the colour of its kind
    again. */
 export async function setColour(disk: DiskProject, node: Node, colour: string): Promise<Worked<{ message: string }>> {
-  if (colour && !(ICON_COLOURS as readonly string[]).includes(colour))
-    throw invalid(`An icon cannot be ${colour}. It is one of ${ICON_COLOURS.join(', ')}.`);
+  if (colour && !iconColours().includes(colour))
+    throw invalid(`An icon cannot be ${colour}. It is one of ${iconColours().join(', ')}.`);
   const { found, parent } = own(node);
   untouched(disk, ...filesOf(node));
   const label = `Change the colour of ${found.name}`;

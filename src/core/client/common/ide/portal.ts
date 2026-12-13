@@ -45,6 +45,10 @@ export interface Portal {
   properties: ToolProperties;
   /* the languages a text is highlighted as (tools-languages.generated.ts) */
   languages: readonly Language[];
+  /* how a text is highlighted as one of its languages, as HTML: the code designer's (src/tools/base/designers/code/),
+     handed by the page's entry point, as the core imports no tool (etalii.adp spec 116, FR-041); a page that hands none
+     shows the text plain */
+  highlight?: (source: string, language?: Language) => string;
   /* what keeps a tool from reading a document, by its kind (tools-reads.generated.ts) */
   reads: ToolReads;
   /* the menus of the title bar as this page has them, from the ones the shell knows: a page leaves out or adds what

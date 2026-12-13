@@ -1,7 +1,7 @@
 /* What a note on a canvas looks like: its text, who added it and when, and, while it is selected, a bar over it and a
    corner to resize it by. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../symbols';
 import type { Line } from './markdown';
 import { Markdown } from './markdown.tsx';
 import type { Note, NoteBox } from './types';

@@ -3,7 +3,7 @@
    the parts of a table of rows, and the arrowhead of a diagram. */
 import { createContext, render, type ComponentChildren, type VNode } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ico } from '../../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../../symbols';
 import { isTaken, still } from '../../drag';
 import { PLANE, wheelFactor, ZOOM_STEP } from './zoom';
 import { drawBand, spaceHeld } from './select.tsx';

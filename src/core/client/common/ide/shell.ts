@@ -1,7 +1,7 @@
 /* Mounts the shell both portals are drawn by (spec 101, FR-039): opens the storage and the project the page said
    (portal.ts), and registers every part, which draws it once and again whenever what it read changed. */
 import { followLayers } from './layered';
-import { addIcons } from '../../../../tools/ide/ide-symbols/client/icons';
+import { addIcons } from '../symbols';
 import { layout, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderEditor, renderTabs } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';

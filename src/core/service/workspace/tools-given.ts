@@ -1,6 +1,7 @@
 /* The tool sets the program is made with (etalii.adp spec 110, FR-020, src/tools/set.ts): the user portal's, the
    administration portal's, and the readers of folders that read with a parser for Node, which the program alone holds.
    adp-workspace.ts imports this first, so that every module it loads after finds them. */
+import '../backends/common/catalogue/icons-given';
 import { provideTools } from '../../../tools/set';
 import { SET as ADP } from '../../../tools/adp-users/_service/tools-set.generated';
 import { SET as ADMIN } from '../../../tools/adp-admin/_service/tools-set.generated';

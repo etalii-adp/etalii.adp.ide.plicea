@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-expect-error the checks are a script of the build, without types of their own
-import { crossingsIn } from '../../scripts/checks.mjs';
+import { coreReachesIn, crossingsIn } from '../../scripts/checks.mjs';
 
 const crossings = (texts: Record<string, string>, allowed: object = {}): string[] =>
   crossingsIn(texts, allowed) as string[];
@@ -58,5 +58,34 @@ test('a crossing listed in checks.boundary.json is let through, and one that no 
   assert.deepEqual(crossings({ [TOOL]: text }, { one: { imports: [pair] } }), []);
   assert.deepEqual(crossings({ [TOOL]: '' }, { one: { imports: [pair] } }), [
     `checks.boundary.json: ${pair} no longer crosses; take it off the list`,
+  ]);
+});
+
+const reaches = (texts: Record<string, string>, allowed: object = {}): string[] =>
+  coreReachesIn(texts, allowed) as string[];
+const CORE = 'src/core/client/common/explorer.ts';
+
+test('the core that imports a tool is refused, but the contracts of the tools are not a tool', () => {
+  const refused = reaches({ [CORE]: "import { ico } from '../../../tools/ide/ide-symbols/client/icon';\n" });
+  assert.equal(refused.length, 1);
+  assert.match(refused[0]!, /the core imports src\/tools\/ide\/ide-symbols\/client\/icon, of a tool/);
+  assert.deepEqual(
+    reaches({
+      [CORE]: [
+        "import type { ToolHost } from '../../../tools/tool';",
+        "import type { PagePart } from '../../../tools/_client/part';",
+      ].join('\n'),
+    }),
+    [],
+  );
+});
+
+test('an entry point listed as a composition root may hand the core a tool, and one that no longer does must go', () => {
+  const root = 'src/core/client/common/symbols-given.ts';
+  const pair = `${root} -> src/tools/ide/ide-symbols/client/icon`;
+  const text = "import { ico } from '../../../tools/ide/ide-symbols/client/icon';\n";
+  assert.deepEqual(reaches({ [root]: text }, { 'composition-root': { imports: [pair] } }), []);
+  assert.deepEqual(reaches({ [root]: '' }, { 'composition-root': { imports: [pair] } }), [
+    `checks.boundary.json: ${pair} no longer goes into a tool; take it off the list`,
   ]);
 });

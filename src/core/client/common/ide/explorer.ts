@@ -5,8 +5,7 @@ import { $, $$, $maybe, clamp, draw, raise, redraw } from '../dom';
 import { reason } from '../reason';
 import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '../popups';
 import { SETTINGS_FILE } from '../../../storage/rules';
-import { ICON_COLOURS } from '../../../../tools/ide/ide-symbols/colours';
-import { IconPicker } from '../../../../tools/ide/ide-symbols/client/picker.tsx';
+import { iconColours, IconPicker } from '../symbols';
 import { body, panelElements, show } from './docks';
 import {
   Explorer,
@@ -429,7 +428,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
       domains: byDomain,
       found: found(),
       current,
-      colours: ICON_COLOURS,
+      colours: iconColours(),
       colour: iconColour(item),
       ofKind: KINDS[item.kind].colour,
       query,

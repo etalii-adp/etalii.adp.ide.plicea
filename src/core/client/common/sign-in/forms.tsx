@@ -2,7 +2,7 @@
    can confirm who you are, and what a program on a person's own computer adds: making an account, and setting a new
    password, each with the start code. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../symbols';
 
 /* choose gets the provider that was clicked */
 export const Providers = ({ names, choose }: { names: readonly string[]; choose: (name: string) => void }): VNode => (

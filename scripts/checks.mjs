@@ -228,7 +228,8 @@ function formMay(file, named) {
     CATALOGUE.test(reached) ||
     reached === storage + 'rules' ||
     reached === storage + 'ids' ||
-    reached === SYMBOLS + 'colours'
+    reached === SYMBOLS + 'colours' ||
+    reached === 'src/core/symbols'
   );
 }
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
@@ -378,7 +379,7 @@ const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-
    is gathered. It is the one tool the page imports without a gatherer; a designer or a library imports only its public
    face; and of the page it reads the arithmetic of a text (an icon's circles) besides the kit. */
 const SYMBOLS = 'src/tools/ide/ide-symbols/';
-const SYMBOLS_READ = /^src\/core\/storage\/text(\.ts)?$/;
+const SYMBOLS_READ = /^src\/core\/(storage\/text|client\/common\/symbols)(\.ts)?$/;
 const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(reached);
 /* what a tool may import of src/core/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/core\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
@@ -789,7 +790,12 @@ export function kindNamesIn(texts, named, allowed = {}) {
 const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
-  ['shared', /^src\/core\/storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\./, 1],
+  /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116) */
+  [
+    'shared',
+    /^src\/core\/(symbols\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.)/,
+    1,
+  ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
   /* what a tool describes its sharing with, which collaborate's helpers (src/tools/base/collaborate/) are built on */
   ['collaborate-kit', /^src\/core\/storage\/collaborate\/(?!channel\.)/, 3],
@@ -799,7 +805,7 @@ const LAYERS = [
      kit, which draw with it; its icon picker is a tool's view like any other */
   ['symbols', /^src\/tools\/ide\/ide-symbols\/(client\/(icons|icon|menu-icons|public)\.|service\/|colours\.)/, 2],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
-  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|mark|pages|keys)\./, 3],
+  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|mark|pages|keys|symbols)\./, 3],
   ['disk', /^src\/core\/disk\//, 3],
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [
@@ -878,7 +884,11 @@ const crosses = file =>
 
 export function crossingsIn(texts, allowed) {
   const found = [];
-  const listed = new Set(Object.values(allowed).flatMap(group => group.imports));
+  const listed = new Set(
+    Object.entries(allowed)
+      .filter(([name]) => name !== 'composition-root')
+      .flatMap(([, group]) => group.imports),
+  );
   const seen = new Set();
   const note = (pair, message) => {
     seen.add(pair);
@@ -915,6 +925,35 @@ export function crossingsIn(texts, allowed) {
   return found;
 }
 
+/* And the other way (etalii.adp spec 116, C7): the core imports no tool, system tools included. What it needs of one (the
+   symbols of the IDE, the code designer's highlighting) it is handed where an entry point starts, by the modules that
+   give it the tools: the composition root, each module of it listed in checks.boundary.json under composition-root with
+   what it imports, a list that only shrinks. What every tool and the core go by, the contracts of the tools
+   (src/tools/*.ts, src/tools/_client/, src/tools/_service/), is no tool, and the core reads it freely. So no import of
+   the core goes into a tool, and no circle runs between the core and the tools. */
+const TOOL_CONTRACT = /^src\/tools\/([\w-]+|(_client|_service)\/(?![\w-]+\.generated$)[\w.-]+)$/;
+export function coreReachesIn(texts, allowed) {
+  const found = [];
+  const listed = new Set(allowed['composition-root']?.imports ?? []);
+  const seen = new Set();
+  for (const [file, text] of Object.entries(texts)) {
+    if (!file.startsWith(src + '/') || !/\.tsx?$/.test(file)) continue;
+    for (const m of bare(text).matchAll(/^\s*(?:import|export)\s+(?:type\s+)?(?:[^'";]*?from\s+)?'(\.[^']+)'/gm)) {
+      const named = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+      if (!named.startsWith(tools) || TOOL_CONTRACT.test(named)) continue;
+      const pair = `${file} -> ${named}`;
+      seen.add(pair);
+      if (!listed.has(pair))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: the core imports ${named}, of a tool; the core is handed what it needs of a tool where its entry point starts (etalii.adp spec 116, FR-039, checks.boundary.json composition-root)`,
+        );
+    }
+  }
+  for (const pair of listed)
+    if (!seen.has(pair)) found.push(`checks.boundary.json: ${pair} no longer goes into a tool; take it off the list`);
+  return found;
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
@@ -942,6 +981,7 @@ export async function checkBoundary() {
     ...named,
     ...layersIn(texts, upward),
     ...crossingsIn(texts, crossing),
+    ...coreReachesIn(texts, crossing),
   ];
 }
 

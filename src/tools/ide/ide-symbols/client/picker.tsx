@@ -2,8 +2,9 @@
    iconPick, which keeps what was searched and sets what was chosen). It is the IDE's symbols' (ide-symbols), beside the
    icon set it offers. */
 import type { VNode } from 'preact';
-import { hit, type IconChoice, type IconGroup } from '../../../../core/client/common/tool/kit';
+import { hit, type IconGroup } from '../../../../core/client/common/tool/kit';
 import { capital } from '../../../../core/storage/text';
+import type { IconPickerProps } from '../../../../core/client/common/symbols';
 import { ico } from './icon.tsx';
 
 const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
@@ -13,18 +14,6 @@ const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
     ))}
   </>
 );
-
-/* what the icon picker asks for: a search, a category or domain to keep to, the icon the pointer is over by its label,
-   the first icon that was found, an icon by its name, where no name is the icon of the kind, and a colour for the
-   icon by its name */
-export interface IconActions {
-  search: (query: string) => void;
-  only: (category: string) => void;
-  over: (label: string | null) => void;
-  first: () => void;
-  choose: (icon: string) => void;
-  colour: (colour: string) => void;
-}
 
 /* The icon picker of an item: search, a choice of one category or domain, the icons that were found category by
    category, the colours an icon is drawn in, and the way back to the icon of its kind. note is the line under the
@@ -45,22 +34,7 @@ export const IconPicker = ({
   only,
   note,
   on,
-}: {
-  name: string;
-  kind: string;
-  count: number;
-  general: readonly IconGroup[];
-  domains: readonly IconGroup[];
-  found: readonly (readonly [category: string, icons: readonly IconChoice[]])[];
-  current: string;
-  colours: readonly string[];
-  colour: string;
-  ofKind: string;
-  query: string;
-  only: string;
-  note: string;
-  on: IconActions;
-}): VNode => (
+}: IconPickerProps): VNode => (
   <div
     class="menu ipick"
     onClick={event => {

@@ -9,7 +9,7 @@
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Node, type YAMLMap } from 'yaml';
 import { shortGuidOf } from '../storage/ids';
 import { isAdpDocument } from '../storage/rules';
-import { ICON_COLOURS } from '../../tools/ide/ide-symbols/colours';
+import { iconColours } from '../symbols';
 
 export interface Place {
   x: number;
@@ -198,9 +198,9 @@ export const list = (node: Node | null | undefined, what: string): Node[] =>
 /* the colour of an icon: one of the eight an icon is drawn in */
 export const iconColour = (node: Node | null | undefined, what: string): string => {
   const value = text(node, what);
-  return (ICON_COLOURS as readonly string[]).includes(value)
+  return iconColours().includes(value)
     ? value
-    : fail(`${what} is "${value}", and is one of ${ICON_COLOURS.join(', ')}.`);
+    : fail(`${what} is "${value}", and is one of ${iconColours().join(', ')}.`);
 };
 
 const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour'] as const;

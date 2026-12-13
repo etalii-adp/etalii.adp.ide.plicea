@@ -10,7 +10,7 @@ import {
   type IconsSnapshot,
   type ProjectWizard,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from '../../../../../tools/ide/ide-symbols/service/icon-library';
+import { iconLibrary } from '../../../../symbols';
 import { BRIEF, briefKind, defaultAccepts, kinds, options, words } from './kinds';
 import { areas, questions, recipes, sizes, WIZARD_VERSION } from './wizard';
 import { hosting } from '../../../example/gen/hosting';
@@ -28,17 +28,20 @@ export const catalogue = (): CatalogueSnapshot =>
     options: Object.entries(options()).map(([name, list]) => ({ name, options: list })),
   });
 
-export const icons = (): IconsSnapshot =>
-  create(IconsSnapshotSchema, {
+/* the icon set is the symbols' of the IDE, handed to the core where the service starts (icons-given.ts) */
+export const icons = (): IconsSnapshot => {
+  const library = iconLibrary();
+  return create(IconsSnapshotSchema, {
     version: VERSION,
-    drawings: libraryIcons,
-    count: ICON_COUNT,
-    groups: ICONSET.map(([name, list], i) => ({
+    drawings: library.drawings,
+    count: library.count,
+    groups: library.groups.map(([name, list], i) => ({
       name,
-      domain: i >= GENERAL.length,
+      domain: i >= library.general,
       icons: list.map(choice => ({ name: choice.name, label: choice.label, keywords: choice.keywords })),
     })),
   });
+};
 
 export const projectWizard = (): ProjectWizard =>
   create(ProjectWizardSchema, {

@@ -2,7 +2,9 @@
    data folder alone, the sign-in of the administrator, or, signed in, the data folder in the shell the IDE page is
    drawn by: the same layout, tool windows and parts, with the tools of this portal (portal.ts). The administrator's
    name and password are set here, with the start code of the program, before anything of a user is shown. */
+import '../common/symbols-given';
 import '../common/tools-given';
+import { highlight } from '../../../tools/base/designers/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';
@@ -194,6 +196,7 @@ async function start(): Promise<void> {
       views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf },
       properties: { linkedOf, propertiesOf },
       languages: [],
+      highlight,
       reads: {},
       /* the data folder is a repository: git storage's windows show it */
       parts: BASE_PARTS,

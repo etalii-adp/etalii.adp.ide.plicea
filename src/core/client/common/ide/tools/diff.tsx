@@ -1,7 +1,7 @@
 /* What the difference viewer looks like: a bar that says how many differences there are and goes from one to the next,
    and both texts side by side or as one. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../../symbols';
 import { Across } from './across.tsx';
 
 /* A line of the viewer. Side by side it is a line of each text, or of one alone; unified it is a line of one. kind
