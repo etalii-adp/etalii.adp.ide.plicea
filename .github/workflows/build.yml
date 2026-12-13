@@ -98,7 +98,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          walked="src/core/storage src/core/service src/core/common test/e2e/walk.mjs test/e2e/service.mjs package-lock.json .github/workflows/build.yml"
+          walked="src/core/storage src/core/service src/service src/core/common test/e2e/walk.mjs test/e2e/service.mjs package-lock.json .github/workflows/build.yml"
           if git fetch -q --no-tags --depth=1 origin "$BASE" && ! git diff --name-only "$BASE" HEAD -- $walked | grep -q .; then
             echo "E2E_SKIP_WALKS=|walk: the same" >> "$GITHUB_ENV"
             echo "Nothing the walks on the other backends go through changed; they run on develop."
@@ -211,7 +211,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
-          measured="src/core/storage src/core/service src/core/client/common/ide/explorer.ts src/core/client/common/ide/explorer.tsx src/core/client/common/ide/git.ts src/core/client/common/ide/git.tsx test/git test/e2e/many-files.mjs test/e2e/program.mjs package-lock.json .github/workflows/build.yml"
+          measured="src/core/storage src/core/service src/service src/core/client/common/ide/explorer.ts src/core/client/common/ide/explorer.tsx src/core/client/common/ide/git.ts src/core/client/common/ide/git.tsx test/git test/e2e/many-files.mjs test/e2e/program.mjs package-lock.json .github/workflows/build.yml"
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif git diff --name-only "$BASE" HEAD -- $measured | grep -q .; then

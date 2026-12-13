@@ -443,6 +443,7 @@ test('the program starts another program where it runs git, asks git its version
     }
   };
   await read('src/core/service/workspace');
+  await read('src/service');
   await read('src/core/git');
   const starting = sources.filter(([, text]) =>
     /node:child_process|\bexecFile|(?<![.\w])(?:spawn|exec|fork)\(/.test(text),
@@ -452,8 +453,9 @@ test('the program starts another program where it runs git, asks git its version
     'src/core/git/program/install.ts',
     'src/core/git/program/run.ts',
     'src/core/service/workspace/agent/acp.ts',
-    'src/core/service/workspace/main.ts',
-    'src/core/service/workspace/run.mjs',
+    'src/service/main.ts',
+    'src/service/run.mjs',
+    'src/service/service-exe.mjs',
   ]);
   const run = sources.find(([at]) => at === 'src/core/git/program/run.ts')![1];
   assert.equal(run.match(/execFile\(/g)?.length, 1, 'git is started in one place');

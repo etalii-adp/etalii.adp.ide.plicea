@@ -114,7 +114,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
    its tool, under tools/pages/<tool>/: what a tool shows in a frame, as the visualization of a causal loop diagram
    shows its flow page. A page of a tool is written as its pages.ts makes it when the pages are built, so it cannot be
    out of step with what it is made from, and the program serves it as the one kind of page another page may frame
-   (src/core/service/workspace/http.ts, FRAMED). */
+   (src/service/http.ts, FRAMED). */
 const PAGES_OF_TOOLS = 'tools/pages';
 for (const set of [...new Set(Object.values(toolSets).flat())]) {
   for (const folder of (await readdir(set, { withFileTypes: true })).filter(entry => entry.isDirectory())) {
@@ -370,7 +370,7 @@ const pagesOf = pagesServed => ({
   },
 });
 const programBuild = {
-  entryPoints: ['src/core/service/workspace/adp-workspace.ts'],
+  entryPoints: ['src/service/adp-workspace.ts'],
   outfile: `${program}/adp-workspace.mjs`,
   bundle: true,
   platform: 'node',
@@ -445,7 +445,7 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }
 /* the program has the example archive inside it, for the examples its New Project wizard offers a copy of; it serves
-   it to nobody (src/core/service/workspace/adp-workspace.ts) */
+   it to nobody (src/service/adp-workspace.ts) */
 served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
 await build({ ...programBuild, plugins: [pagesOf(served)] });

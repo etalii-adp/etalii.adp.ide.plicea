@@ -143,7 +143,7 @@ await test('started after what it is built from changed, as after a pull, "npm r
   const program = await startProgram({
     home,
     args: [clone.folder],
-    run: join(copy, 'src/core/service/workspace/run.mjs'),
+    run: join(copy, 'src/service/run.mjs'),
     within: 5 * 60 * 1000,
   });
   try {
@@ -170,7 +170,7 @@ await test('started after what it is built from changed, as after a pull, "npm r
     const again = await startProgram({
       home,
       args: [clone.folder],
-      run: join(copy, 'src/core/service/workspace/run.mjs'),
+      run: join(copy, 'src/service/run.mjs'),
     });
     try {
       assert(!again.output().includes('Building'), 'It built again with nothing changed: ' + again.output());

@@ -3,7 +3,7 @@
 #   .zip and a .tar.gz (src/container/), started from its own folder and in a container before it is kept;
 # - desktop: that program in a window of its own, an Electron app (src/desktop/) with an installer for Windows (NSIS), a disk
 #   image for macOS (Apple silicon and Intel) and an AppImage and a .tar.gz for Linux, each started once before it is kept;
-# - service: that program as one executable for Windows, with Node.js inside it (src/container/service-exe.mjs), which winget
+# - service: that program as one executable for Windows, with Node.js inside it (src/service/service-exe.mjs), which winget
 #   installs as the command plicea-service (winget.yml), started once before it is kept.
 # Build runs it on every pull request and every change to develop, where the downloads are artifacts of the run;
 # Release runs it on a vX.Y.Z tag and attaches them to the GitHub release of that tag.
@@ -105,7 +105,7 @@ jobs:
       - name: Build the pages and the program
         run: npm run build
       - name: Make the program one executable
-        run: node src/container/service-exe.mjs "$VERSION"
+        run: node src/service/service-exe.mjs "$VERSION"
       - name: Start the executable once
         run: node test/hosting/smoke.mjs --exe "out/plicea-service-$VERSION-win-x64.exe" "$VERSION"
       # the manifests winget.yml submits for a release, written for this executable and checked by winget where the

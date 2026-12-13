@@ -3,7 +3,7 @@
    names none). What nobody caught is written down too: a promise that was rejected and never taken leaves the program
    running, as one call that failed says nothing of the others; an error that was thrown past everything leaves it in a
    state nobody knows, so it is written down and the program ends. */
-import { log, logLevelOf, logsTo, type LogRecord } from '../../log';
+import { log, logLevelOf, logsTo, type LogRecord } from '../core/log';
 
 const line = (record: LogRecord): string => {
   const { at, ...rest } = record;

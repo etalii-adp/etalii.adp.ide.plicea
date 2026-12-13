@@ -1,5 +1,5 @@
 /* The flow page as the Visualize view shows it in a frame: the same page (template.ts), served by Plicea as two files
-   of its own, as the pages may run no script that is written inline (src/core/service/workspace/http.ts). The page is
+   of its own, as the pages may run no script that is written inline (src/service/http.ts). The page is
    the template's HTML with its script loaded from flow-page.js, and the script is the template's with the diagram
    read from the address of the frame, `flow-page.html#<the page's data>`, where the template has it written in. Both
    are made from the template whenever Plicea is built (client/pages.ts), so that they cannot be out of step with it. */

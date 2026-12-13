@@ -5,21 +5,21 @@ import { spawn } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import { resolve } from 'node:path';
-import { newShortGuid } from '../../storage/ids';
-import { StartCode } from './accounts';
-import { attachAdmin, makeAdmin } from './admin/service';
-import { SetUp } from './admin/setup';
+import { newShortGuid } from '../core/storage/ids';
+import { StartCode } from '../core/service/workspace/accounts';
+import { attachAdmin, makeAdmin } from '../core/service/workspace/admin/service';
+import { SetUp } from '../core/service/workspace/admin/setup';
 import { ADMIN_STORAGE_PATH, listen, STORAGE_PATH, type Listening, type Page, type Portal } from './http';
-import { refOf } from './where';
-import { attach, makeWorkspace } from './service';
-import { startedOn } from './stores/projects';
-import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from './deployment';
-import { foldersOf, type Folders } from './system';
-import { readGitPath, useGitPath } from '../../git/program/executable';
-import { VERSION } from '../version';
-import { ProjectTools } from './tool-loading';
-import type { GivenTools } from '../../../tools/set';
-import type { Statements } from '../../../tools/loaded';
+import { refOf } from '../core/service/workspace/where';
+import { attach, makeWorkspace } from '../core/service/workspace/service';
+import { startedOn } from '../core/service/workspace/stores/projects';
+import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from '../core/service/workspace/deployment';
+import { foldersOf, type Folders } from '../core/service/workspace/system';
+import { readGitPath, useGitPath } from '../core/git/program/executable';
+import { VERSION } from '../core/service/version';
+import { ProjectTools } from '../core/service/workspace/tool-loading';
+import type { GivenTools } from '../tools/set';
+import type { Statements } from '../tools/loaded';
 
 export interface Arguments {
   /* a folder in a clone: the project to open; the folder the program was started in where none is named */
