@@ -8,7 +8,7 @@ import { mountExplorer, renderExplorer } from './explorer';
 import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
 import { PLACES_OF } from './places';
-import { bindState, settle, state, update } from './state';
+import { bindState, pageChanged, settle, state, toolChanged, update } from './state';
 import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
 import { openStorage, project, storage } from './storage';
@@ -43,6 +43,14 @@ export async function startShell(): Promise<boolean> {
   /* the look of the page and the keys of the commands follow what the levels of the settings say */
   followLayers();
   await Promise.all([readLevels(), readLinkedRepos(), project.settled()]);
+  /* the code of the tools of what shows first is here before it is drawn; a tool a part asks for later comes then,
+     and what shows is drawn again with it (etalii.adp spec 116, part I) */
+  portal.onToolArrived?.(() => {
+    toolChanged();
+    pageChanged();
+  });
+  const first = [...state.tabs, state.document].flatMap(item => (item ? [item, ...(item.children ?? [])] : []));
+  await portal.loadKinds?.(first.map(item => item.kind));
   /* from here to the end nothing waits, so the parts take the skeleton's place before the page is painted again */
   dropSkeleton();
   /* what the tools add to the page, started before any part asks them: git storage's windows and commands (etalii.adp

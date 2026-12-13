@@ -30,7 +30,15 @@ import { lendingText, lentModules } from './tool-modules.mjs';
 
 /* the sets that are gathered, each in its own folder, and the folders of the tools each gathers */
 const SETS = [
-  { at: 'src/tools/adp-users', of: ['src/tools/adp-users', 'src/tools/github'], called: 'ADP', offers: true },
+  /* the tools that can be taken away: the code of their views is loaded when a page first needs it (etalii.adp spec 116,
+     part I) */
+  {
+    at: 'src/tools/adp-users',
+    of: ['src/tools/adp-users', 'src/tools/github'],
+    called: 'ADP',
+    offers: true,
+    lazy: true,
+  },
   { at: 'src/tools/adp-admin', of: ['src/tools/adp-admin'], called: 'the administration portal' },
   /* the tools other tools are made of, which every portal is given and none can place in the hierarchy (etalii.adp
      spec 113): git storage and collaboration */
@@ -44,6 +52,15 @@ const SIDES = new Set(['client', 'service', 'designers']);
 const HEADER =
   "/* Written by tools.mjs from the statements of the tools: never edit it, add or remove a tool's folder. */\n";
 
+/* what a tool's service/service.ts takes from the files of its collaborate and inside capabilities, as form */
+const capabilitiesOf = text => ({
+  collaborates: /\bcollaborate\b/.test(/export const tool = \{([^}]*)\}/.exec(text)?.[1] ?? ''),
+  collaborateFile: /import \{ form as collaborate \} from '\.\/collaborate\/collaborate';/.test(text),
+  holds: /\binside\b/.test(/export const tool = \{([^}]*)\}/.exec(text)?.[1] ?? ''),
+  insideFile: /import \{ form as inside \} from '\.\/inside\/inside';/.test(text),
+});
+/* the members of a tool's client (src/tools/_client/statement.ts) that every page reads of every tool at once */
+const ALWAYS = /\b(language|linked)\b/;
 const read = path => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
 const has = (root, path) => existsSync(join(root, path)) || existsSync(join(root, path.replace(/\.ts$/, '.tsx')));
 
@@ -67,7 +84,15 @@ function tools(root, set) {
         of,
         id: folder.replace(/[^a-z0-9]/gi, '_'),
         client: has(root, `${of}/${folder}/client/client.ts`),
+        /* a tool whose client says what every page needs before it asks for any kind: the language its files are
+           highlighted as, or what a link says of itself */
+        always: ALWAYS.test(
+          /export const tool = \{([^}]*)\}/.exec(read(join(root, `${of}/${folder}/client/client.ts`)) ?? '')?.[1] ?? '',
+        ),
         service: has(root, `${of}/${folder}/service/service.ts`),
+        /* how its documents are shared and hold items of their own, where its service/service.ts takes them from the
+           files of those capabilities, which a page then imports without the rest of the service */
+        ...capabilitiesOf(read(join(root, `${of}/${folder}/service/service.ts`)) ?? ''),
         /* a tool without a kind has no kind.ts (etalii.adp spec 113, FR-007) */
         kind: has(root, `${of}/${folder}/kind.ts`),
         document: has(root, `${of}/${folder}/document.ts`),
@@ -233,9 +258,31 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
 ];
 `,
   );
+  /* Of a set whose tools a page loads when first needed, the pages read how its documents are shared and hold items
+     of their own from those capabilities' files alone, so that no page carries the rest of a tool's service (etalii.adp
+     spec 116, part I); of another, from its service/service.ts. */
+  const sharing = served.filter(one => one.collaborates);
+  const holding = served.filter(one => one.holds);
+  if (set.lazy)
+    for (const one of [...sharing.filter(one => !one.collaborateFile), ...holding.filter(one => !one.insideFile)])
+      throw new Error(
+        `${one.of}/${one.folder}/service/service.ts takes collaborate or inside from elsewhere than ./collaborate/collaborate or ./inside/inside, as form`,
+      );
   service(
     'tools-collaborate.generated.ts',
-    `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
+    set.lazy
+      ? `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
+   its service/collaborate/collaborate.ts, by the type of its kind. Collaborate reads them
+   (src/tools/base/collaborate/service/forms.ts). */
+import type { Sharing } from '../../../core/storage/collaborate/forms';
+${sharing.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'kind', 'service')}';\nimport { form as ${one.id} } from '${fromGatherer(set, one, 'service/collaborate/collaborate', 'service')}';`).join('\n')}
+
+export const SHARING_OF: Readonly<Record<string, Sharing | readonly Sharing[]>> = {
+${list(sharing.map(one => `[\`adp/\${kind_${one.id}.called}\`]: ${one.id}`))}
+};
+export const SHARED: readonly Sharing[] = Object.values(SHARING_OF).flat();
+`
+      : `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
    its service/service.ts. Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
 import type { Sharing } from '../../../core/storage/collaborate/forms';
 import { SERVED } from './tools-service.generated';
@@ -245,7 +292,18 @@ export const SHARED: readonly Sharing[] = SERVED.flatMap(one => (one.tool.collab
   );
   service(
     'tools-inside.generated.ts',
-    `/* The tools of ${set.called} whose documents hold items of their own, each with how it holds them, by the type of
+    set.lazy
+      ? `/* The tools of ${set.called} whose documents hold items of their own, each with how it holds them, by the type of
+   their kind, from its service/inside/inside.ts (src/tools/_service/inside.ts). src/tools/_service/insides.ts reads
+   them. */
+import type { InsideForm } from '../../_service/inside';
+${holding.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'kind', 'service')}';\nimport { form as ${one.id} } from '${fromGatherer(set, one, 'service/inside/inside', 'service')}';`).join('\n')}
+
+export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = {
+${list(holding.map(one => `[\`adp/\${kind_${one.id}.called}\`]: ${one.id} as InsideForm<unknown>`))}
+};
+`
+      : `/* The tools of ${set.called} whose documents hold items of their own, each with how it holds them, by the type of
    their kind, from its service/service.ts (src/tools/_service/inside.ts). src/tools/_service/insides.ts reads them. */
 import type { InsideForm } from '../../_service/inside';
 import { SERVED } from './tools-service.generated';
@@ -365,18 +423,36 @@ export const SET: ToolSet = {
      add ways to the kinds of others (ToolClient.adds), as a list */
   const shown = all.filter(one => one.client && one.kind);
   const adding = all.filter(one => one.client && !one.kind);
+  /* of a set whose tools are loaded when first needed, those every page needs at once; of another, all */
+  const always = shown.filter(one => !set.lazy || one.always);
+  const later = shown.filter(one => set.lazy && !one.always);
   client(
     'tools-client.generated.ts',
     `/* What the pages read of the tools of ${set.called}, each from the client/client.ts of its tool
    (src/tools/_client/statement.ts, ToolClient), by the name of its kind. A page takes in no form on disk: the kind of
-   each is read from its kind.ts. */
+   each is read from its kind.ts.${
+     set.lazy
+       ? ` The code of a tool's views is loaded when a page first asks for its kind
+   (src/tools/_client/shown.ts), except of the tools every page needs at once.`
+       : ''
+   } */
 import type { ToolClient } from '../../_client/statement';
-${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'kind', 'client')}';\nimport { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
-${adding.map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
+import { ShownTools } from '../../_client/shown';
+${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'kind', 'client')}';`).join('\n')}
+${[...always, ...adding].map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
 
-export const SHOWN: ReadonlyMap<string, ToolClient> = new Map<string, ToolClient>([
-${list(shown.map(one => `[kind_${one.id}.name, ${one.id}]`))}
-]);
+export const TOOLS_SHOWN = new ShownTools(
+  [
+${list(always.map(one => `[kind_${one.id}.name, ${one.id}]`))}
+  ],
+  new Map<string, () => Promise<ToolClient>>([
+${list(later.map(one => `[kind_${one.id}.name, () => import('${fromGatherer(set, one, 'client/client', 'client')}').then(module => module.tool)]`))}
+  ]),
+);
+export const SHOWN: ReadonlyMap<string, ToolClient> = TOOLS_SHOWN.shown;
+/* brings the tools of kinds, and says when one came that was asked for */
+export const loadKinds = (kinds: Iterable<string>): Promise<boolean> => TOOLS_SHOWN.want(kinds);
+export const onToolArrived = (listener: () => void): void => TOOLS_SHOWN.onArrived(listener);
 
 /* the tools without a kind, which add ways to the kinds of others */
 export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join(', ')}];
@@ -400,12 +476,12 @@ export const PARTS: readonly PagePart[] = [${parts.map(one => one.id).join(', ')
     `import type { VNode } from 'preact';
 import type { ToolClient } from '../../_client/statement';
 import type { Tool } from '../../../core/client/common/tool/kit';
-import { ADDING, SHOWN } from './tools-client.generated';
+import { ADDING, SHOWN, TOOLS_SHOWN } from './tools-client.generated';
 
-const of = (kind: string): ToolClient | undefined => SHOWN.get(kind);
+const of = (kind: string): ToolClient | undefined => TOOLS_SHOWN.of(kind);
 /* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here */
-const ADDED = ADDING.flatMap(tool => tool.adds ?? []).filter(added => SHOWN.has(added.kind));
-const addedTo = (kind: string) => ADDED.filter(added => added.kind === kind);
+const ADDED = ADDING.flatMap(tool => tool.adds ?? []);
+const addedTo = (kind: string) => (SHOWN.has(kind) ? ADDED.filter(added => added.kind === kind) : []);
 /* the view of a kind; a kind that opens in no tool has none */
 export const viewOf = (kind: string): Tool | undefined => of(kind)?.view;
 /* the ways a kind shows in, in the order of their buttons: its tool's, and right of them those others add to it */
@@ -437,7 +513,7 @@ export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => {
   client(
     'tools-properties.generated.ts',
     `import type { Item, PropGroup, ToolHost } from '../../../core/client/common/tool/kit';
-import { SHOWN } from './tools-client.generated';
+import { SHOWN, TOOLS_SHOWN } from './tools-client.generated';
 
 const LINKED = [...SHOWN.values()].flatMap(tool => (tool.linked ? [tool.linked] : []));
 if (LINKED.length > 1) throw new Error('more than one tool says what a link is');
@@ -445,7 +521,7 @@ if (LINKED.length > 1) throw new Error('more than one tool says what a link is')
 export const linkedOf = (item: Item, host: ToolHost): PropGroup | false => (LINKED[0] ? LINKED[0](item, host) : false);
 /* the group of an item that is of its kind alone, where its tool has one */
 export const propertiesOf = (item: Item, host: ToolHost): PropGroup | false =>
-  SHOWN.get(item.kind)?.properties?.(item, host) ?? false;
+  TOOLS_SHOWN.of(item.kind)?.properties?.(item, host) ?? false;
 `,
   );
   client(
