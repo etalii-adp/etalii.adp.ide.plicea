@@ -18,13 +18,13 @@ import {
 } from '../../src/core/service/backends/common/catalogue/kinds';
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/backends/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
-import { KINDS as SAID } from '../../src/tools/adp-users/tools-kinds';
-import { LANGUAGES } from '../../src/tools/adp-users/client/tools-languages';
-import { STARTERS } from '../../src/tools/adp-users/tools-starters';
+import { KINDS as SAID } from '../../src/tools/adp-users/tools-kinds.generated';
+import { LANGUAGES } from '../../src/tools/adp-users/_client/tools-languages.generated';
+import { STARTERS } from '../../src/tools/adp-users/tools-starters.generated';
 import type { ToolKind, ToolShared } from '../../src/tools/kind';
 import type { ToolClient } from '../../src/tools/_client/statement';
-import { TOOLS as ADP_TOOLS } from '../../src/tools/adp-users/tools-statements';
-import { TOOLS as ADMIN_TOOLS } from '../../src/tools/adp-admin/tools-statements';
+import { TOOLS as ADP_TOOLS } from '../../src/tools/adp-users/tools-statements.generated';
+import { TOOLS as ADMIN_TOOLS } from '../../src/tools/adp-admin/tools-statements.generated';
 import { SYSTEM_TYPES } from '../../src/tools/system';
 import { placedIn } from '../../src/tools/relations';
 import type { Item } from '../../src/core/storage';
@@ -251,30 +251,30 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
       .map(entry => entry.name)
       .sort();
   assert.deepEqual(filesIn(BACK), [
-    'tools-disk.ts',
-    'tools-documents.ts',
-    'tools-html.ts',
-    'tools-kinds.ts',
-    'tools-reads.ts',
+    'tools-disk.generated.ts',
+    'tools-documents.generated.ts',
+    'tools-html.generated.ts',
+    'tools-kinds.generated.ts',
+    'tools-reads.generated.ts',
     COMMON,
-    'tools-starters.ts',
-    'tools-statements.ts',
-    'tools-wizard.ts',
+    'tools-starters.generated.ts',
+    'tools-statements.generated.ts',
+    'tools-wizard.generated.ts',
   ]);
-  assert.deepEqual(filesIn(`${BACK}/client`), [
-    'tools-client.ts',
-    'tools-languages.ts',
-    'tools-parts.ts',
-    'tools-properties.ts',
-    'tools-views.ts',
+  assert.deepEqual(filesIn(`${BACK}/_client`), [
+    'tools-client.generated.ts',
+    'tools-languages.generated.ts',
+    'tools-parts.generated.ts',
+    'tools-properties.generated.ts',
+    'tools-views.generated.ts',
   ]);
-  assert.deepEqual(filesIn(`${BACK}/service`), [
-    'tools-agent.ts',
-    'tools-collaborate.ts',
-    'tools-inside.ts',
-    'tools-serve.ts',
-    'tools-service.ts',
-    'tools-set.ts',
+  assert.deepEqual(filesIn(`${BACK}/_service`), [
+    'tools-agent.generated.ts',
+    'tools-collaborate.generated.ts',
+    'tools-inside.generated.ts',
+    'tools-serve.generated.ts',
+    'tools-service.generated.ts',
+    'tools-set.generated.ts',
   ]);
 });
 
@@ -405,7 +405,7 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   );
   assert.equal(LANGUAGES.length, having('language.ts').length);
   /* and the shape of what a tool keeps is passed on, for every folder that has one */
-  const passed = readFileSync(`${BACK}/tools-documents.ts`, 'utf8');
+  const passed = readFileSync(`${BACK}/tools-documents.generated.ts`, 'utf8');
   assert.deepEqual(
     [...passed.matchAll(/from '(?:\.\/|\.\.\/github\/)([\w-]+)\/document'/g)].map(match => match[1]).sort(),
     having('document.ts'),

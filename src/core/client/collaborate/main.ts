@@ -20,9 +20,9 @@ import { connectingOf, DEFAULT_CONNECTING } from '../../storage/collaborate/wire
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
-import { LANGUAGES } from '../../../tools/adp-users/client/tools-languages';
-import { linkedOf, propertiesOf } from '../../../tools/adp-users/client/tools-properties';
-import { READS } from '../../../tools/adp-users/tools-reads';
+import { LANGUAGES } from '../../../tools/adp-users/_client/tools-languages.generated';
+import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
+import { READS } from '../../../tools/adp-users/tools-reads.generated';
 import {
   addedOf,
   keptOf,
@@ -32,9 +32,9 @@ import {
   textFileOf,
   thumbOf,
   viewOf,
-} from '../../../tools/adp-users/client/tools-views';
+} from '../../../tools/adp-users/_client/tools-views.generated';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
-import { PARTS } from '../../../tools/base/client/tools-parts';
+import { PARTS } from '../../../tools/base/_client/tools-parts.generated';
 import type { GuestPresenceOf } from '../common/tool/contract';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence

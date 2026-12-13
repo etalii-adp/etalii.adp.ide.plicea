@@ -1,6 +1,6 @@
 /* What Plicea lends the code of a version of a tool that it loads (src/tools/loaded.ts): every module that the tools of
-   ADP import of what is not their own, for each side. tools.mjs writes them as src/tools/_client/tools-modules.ts and
-   src/tools/_service/tools-modules.ts, and tool-package.mjs writes each import of such a module in a package as a
+   ADP import of what is not their own, for each side. tools.mjs writes them as src/tools/_client/tools-modules.generated.ts and
+   src/tools/_service/tools-modules.generated.ts, and tool-package.mjs writes each import of such a module in a package as a
    module Plicea lends. A module is named by its path from the root of the repository without its ending
    (src/core/client/common/tool/kit), and a package of npm by its name (preact). */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';

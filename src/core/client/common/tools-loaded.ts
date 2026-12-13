@@ -1,13 +1,13 @@
 /* The versions of tools the project that is open runs, beside the ones Plicea comes with (src/tools/loaded.ts): the
    program that loaded a version serves its side for the pages, and this page takes it in in place of the tool it came
    with, as the Layers snapshot tells it, and back again once the project runs the one it came with. Plicea lends the
-   code of such a version what it has of its own (tools-modules.ts). */
+   code of such a version what it has of its own (tools-modules.generated.ts). */
 import { provideTools } from '../../../tools/set';
-import { SHOWN } from '../../../tools/adp-users/client/tools-client';
-import { READS } from '../../../tools/adp-users/tools-reads';
-import { STATEMENTS } from '../../../tools/adp-users/tools-statements';
-import { SERVED } from '../../../tools/adp-users/service/tools-service';
-import { MODULES } from '../../../tools/_client/tools-modules';
+import { SHOWN } from '../../../tools/adp-users/_client/tools-client.generated';
+import { READS } from '../../../tools/adp-users/tools-reads.generated';
+import { STATEMENTS } from '../../../tools/adp-users/tools-statements.generated';
+import { SERVED } from '../../../tools/adp-users/_service/tools-service.generated';
+import { MODULES } from '../../../tools/_client/tools-modules.generated';
 import type { ToolClient } from '../../../tools/_client/statement';
 import { lendModules, packageAddress, sharedWithLoaded, type LoadedTool } from '../../../tools/loaded';
 import type { LoadedFiles } from './ide/portal';

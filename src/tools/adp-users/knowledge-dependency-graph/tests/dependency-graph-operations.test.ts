@@ -22,7 +22,7 @@ import {
   whyNotDependency,
 } from '../client/operations';
 import { dependencyCurve, laidOut } from '../client/layout';
-import { READS } from '../../tools-reads';
+import { READS } from '../../tools-reads.generated';
 import { starter } from '../disk/starter';
 
 const graph = (): DependencyDocument => ({

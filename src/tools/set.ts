@@ -1,6 +1,6 @@
 /* The tool sets the shared code works with (etalii.adp spec 110, FR-020, FR-021, contracts/tool-set.md): what an entry
    point hands it, so that no module of the shared code imports a set's gatherers. Each set's gatherers make its set
-   (src/tools/<set>/service/tools-set.ts, written by tools.mjs); an entry point gives the sets it is made with
+   (src/tools/<set>/_service/tools-set.generated.ts, written by tools.mjs); an entry point gives the sets it is made with
    (provideTools), in a module of its own that it imports first (its tools-given.ts), so that a module that reads them
    as it is loaded finds them there. checks.mjs holds that no other module imports a gatherer. */
 import type { Sharing } from '../core/storage/collaborate/forms';

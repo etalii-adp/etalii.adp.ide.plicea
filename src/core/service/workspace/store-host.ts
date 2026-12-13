@@ -44,7 +44,7 @@ export function storeHost(workspace: Workspace): StoreHost {
   };
 }
 
-/* the tools of the sets that answer a service of the storage contract (each set's service/tools-serve.ts): an entry
+/* the tools of the sets that answer a service of the storage contract (each set's _service/tools-serve.generated.ts): an entry
    point that runs the service gives them, beside its sets (tools-given.ts) */
 let given: readonly ((host: StoreHost) => void)[] = [];
 export function provideStores(serves: readonly ((host: StoreHost) => void)[]): void {

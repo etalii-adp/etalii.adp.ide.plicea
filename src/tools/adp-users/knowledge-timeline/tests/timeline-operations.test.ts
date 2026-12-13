@@ -22,7 +22,7 @@ import {
 } from '../client/operations';
 import { DAY, lasting, readTime } from '../client/times';
 import { laidOut, ticks } from '../client/layout';
-import { READS } from '../../tools-reads';
+import { READS } from '../../tools-reads.generated';
 
 const START = (): TimelineDocument => ({
   timeline: 1,

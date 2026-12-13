@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { MindMapDocument, MindNode } from '../document';
 import { nodeAt } from '../client/operations';
-import { READS } from '../../tools-reads';
+import { READS } from '../../tools-reads.generated';
 
 const run = (doc: MindMapDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);

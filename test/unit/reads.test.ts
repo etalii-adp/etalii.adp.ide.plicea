@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { KINDS } from '../../src/tools/adp-users/tools-kinds';
-import { READS } from '../../src/tools/adp-users/tools-reads';
-import { STARTERS } from '../../src/tools/adp-users/tools-starters';
+import { KINDS } from '../../src/tools/adp-users/tools-kinds.generated';
+import { READS } from '../../src/tools/adp-users/tools-reads.generated';
+import { STARTERS } from '../../src/tools/adp-users/tools-starters.generated';
 import { SETTINGS_FILE } from '../../src/core/storage/rules';
 import type { ToolKind } from '../../src/tools/kind';
 

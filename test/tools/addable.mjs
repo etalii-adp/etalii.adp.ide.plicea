@@ -107,7 +107,7 @@ export const shows = ['text'] as const;
   }
 
   execFileSync('node', ['tools.mjs'], { cwd: copy, stdio: 'inherit' });
-  const kinds = readFileSync(join(copy, 'src/tools/adp-users/tools-statements.ts'), 'utf8');
+  const kinds = readFileSync(join(copy, 'src/tools/adp-users/tools-statements.generated.ts'), 'utf8');
   if (!kinds.includes('sample-addable')) throw new Error('tools.mjs did not gather the sample tool');
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')

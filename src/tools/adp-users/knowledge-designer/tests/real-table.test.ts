@@ -14,7 +14,7 @@ import type { Item, KnowledgeTableDocument } from '../../../../core/storage';
 import { Refused } from '../../../../core/storage/backend';
 import { readTable, writeTable } from '../disk/disk';
 import { ContentStore } from '../../../../core/storage/stores/content';
-import { STARTERS } from '../../tools-starters';
+import { STARTERS } from '../../tools-starters.generated';
 import {
   adp,
   cloneOfExample,

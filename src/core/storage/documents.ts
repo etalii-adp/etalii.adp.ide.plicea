@@ -5,4 +5,4 @@
 
 /* The tools that each keep a shape of their own. In a tool of knowledge management an element can name another item of
    the project, by its id (link): the element then leads to that item. */
-export type * from '../../tools/adp-users/tools-documents';
+export type * from '../../tools/adp-users/tools-documents.generated';

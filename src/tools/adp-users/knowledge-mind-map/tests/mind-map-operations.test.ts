@@ -21,7 +21,7 @@ import {
   whyNotOut,
   whyNotUnder,
 } from '../client/operations';
-import { READS } from '../../tools-reads';
+import { READS } from '../../tools-reads.generated';
 
 const map = (): MindMapDocument => ({
   root: {
