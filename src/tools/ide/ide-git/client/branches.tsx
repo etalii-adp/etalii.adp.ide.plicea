@@ -1,7 +1,7 @@
 /* What the Branches popup looks like, and what its commands ask. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 import type { MenuEntry, MenuItem } from '../../../../core/client/common/tool/kit';
 import { MenuLine } from './reach';
 

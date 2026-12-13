@@ -16,7 +16,6 @@ import {
   still,
   toggled,
   ZoomBar,
-  ico,
   PointerMark,
   PresenceRow,
   SelectionFrame,
@@ -24,6 +23,7 @@ import {
   type Doing,
   type Presence,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { BASES, type BaseLayer } from './bases';
 import {
   AREA,

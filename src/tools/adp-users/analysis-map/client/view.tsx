@@ -3,16 +3,8 @@
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { LAYER_COLOURS, type MapDocument } from '../document';
-import {
-  Leads,
-  LevelHead,
-  Nothing,
-  Search,
-  Side,
-  ico,
-  wayOfKey,
-  type Shown,
-} from '../../../../core/client/common/tool/kit';
+import { Leads, LevelHead, Nothing, Search, Side, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { GEOMETRY, nameOf, propertiesOf, says } from '../../_lib/geo/geo';
 import { MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../_lib/geo/map';
 import { DRAW_WAYS } from '../../_lib/geo/ways';

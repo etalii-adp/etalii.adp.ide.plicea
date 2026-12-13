@@ -2,8 +2,8 @@
 import type { ComponentChild, VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hit } from './dom';
-import { ico } from './icons.tsx';
-import { menuIcon } from './menu-icons';
+import { ico } from '../../../tools/ide/ide-symbols/client/icon.tsx';
+import { menuIcon } from '../../../tools/ide/ide-symbols/client/menu-icons';
 
 /* the icon before a line of a menu: its own, or the one its label calls for (menu-icons.ts); a choice has none */
 const leadOf = (item: MenuItem) => {

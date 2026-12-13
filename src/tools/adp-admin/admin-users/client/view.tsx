@@ -3,7 +3,8 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { stateOf as stateWord, when } from '../../admin-user/client/public';
-import { Search, Side, ico } from '../../../../core/client/common/tool/kit';
+import { Search, Side } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 /* a user as its row shows it; a time is as the storage has it, in UTC, and empty where there is none */
 export interface UserRow {

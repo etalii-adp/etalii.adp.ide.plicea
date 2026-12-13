@@ -25,6 +25,8 @@ export type {
   GitRef,
   GitRemote,
   HostingServiceInfo,
+  IconChoice,
+  IconGroup,
   Outgoing,
   ResetWay,
   Shelved,

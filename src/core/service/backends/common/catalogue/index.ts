@@ -10,7 +10,7 @@ import {
   type IconsSnapshot,
   type ProjectWizard,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from './icon-library';
+import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from '../../../../../tools/ide/ide-symbols/service/icon-library';
 import { BRIEF, briefKind, defaultAccepts, kinds, options, words } from './kinds';
 import { areas, questions, recipes, sizes, WIZARD_VERSION } from './wizard';
 import { hosting } from '../../../example/gen/hosting';
