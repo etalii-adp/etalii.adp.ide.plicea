@@ -1,5 +1,5 @@
 /* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/adp-admin/, which
-   holds what the tool declares, as src/tools/adp-users/ has for the user portal: what the kind is, what it takes (kind.ts), and the schema of what its .adp keeps (settings-schema.json); the folder of each that the portal shows has a client/ folder
+   holds what the tool declares, as src/tools/adp-users/ has for the user portal: what the kind is, what it takes (tool.ts), and the schema of what its .adp keeps (settings-schema.json); the folder of each that the portal shows has a client/ folder
    too. The two catalogues share no kind. */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -78,7 +78,7 @@ test('the administration portal has five kinds, each a folder with what its tool
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');
-    for (const needed of ['kind.ts', 'settings-schema.json'])
+    for (const needed of ['tool.ts', 'settings-schema.json'])
       assert.ok(readdirSync(declared(folder)).includes(needed), `${folder} has no ${needed}`);
     assert.ok(readdirSync(`${BACK}/${folder}`).includes('tool.ts'), `${folder} has no tool.ts`);
   }

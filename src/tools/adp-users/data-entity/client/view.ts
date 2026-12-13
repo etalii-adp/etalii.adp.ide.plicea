@@ -34,7 +34,7 @@ export const view: Tool = (area, entity, host) => {
   const siblings = model.children || [];
   const attributes = entity.attributes ?? [];
   const required = entity.required ?? attributes.map((_, i) => i < 2);
-  /* the ontology it is defined in, by its name: an ontology is the tool this one is made of (needs, kind.ts) */
+  /* the ontology it is defined in, by its name: an ontology is the tool this one is made of (needs, tool.ts) */
   const definedIn = entity.definedIn
     ? host.hierarchy.ofTool('onto').find(item => item.name === entity.definedIn)
     : undefined;

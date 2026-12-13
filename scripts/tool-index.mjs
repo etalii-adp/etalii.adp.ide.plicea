@@ -15,9 +15,9 @@ import { loadableTools } from './tool-modules.mjs';
 /* the version every tool Plicea comes with is at (src/tools/loaded.ts, COMES_WITH) */
 const COMES_WITH = '0.0.1';
 
-/* what a tool's kind.ts says, read by running it: its kind and its place */
+/* what a tool's tool.ts says, read by running it: its kind and its place */
 async function kindOf(folder) {
-  const file = ['kind.ts', 'disk/kind.ts'].map(one => join(folder, one)).find(one => existsSync(one));
+  const file = ['tool.ts', 'kind.ts', 'disk/kind.ts'].map(one => join(folder, one)).find(one => existsSync(one));
   if (!file) return undefined;
   const made = await build({
     entryPoints: [file],

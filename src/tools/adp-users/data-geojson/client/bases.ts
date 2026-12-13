@@ -4,7 +4,7 @@
 import type { MenuEntry, PropField, ToolHost } from '../../../../core/client/common/tool/kit';
 import { choice } from '../../../../core/client/common/tool/kit';
 import { baseOf, BASES, DEFAULT_BASE, OWN_BASE, ownTiles, type BaseLayer } from '../../_lib/geo/bases';
-import { kind as geodata } from '../kind';
+import { kind as geodata } from '../tool';
 
 /* what the Settings say of maps, as the tool of GeoJSON data has them */
 const said = (host: ToolHost, key: string): string => String(host.settings.setting(geodata.name, key) ?? '');

@@ -9,8 +9,8 @@
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time,
    TOOLS_SHARD=k/n which part of them
 
-   A tool may be made of another tool: it says so in its kind.ts (export const needs = [{ tool: '<folder>', ... }]),
-   and is taken away with a tool it needs that is not optional. A tool without a kind says it in its tool.ts. A folder
+   A tool may be made of another tool: it says so in its tool.ts (export const needs = [{ tool: '<folder>', ... }]),
+   and is taken away with a tool it needs that is not optional. A folder
    names a tool of any set (etalii.adp spec 113, research R3): tools.mjs holds that no two sets have a tool of the same
    name. A library of a set (src/tools/<set>/_lib/<name>/) is named in the libraries of the tools that use it, and goes
    with the last of them.
@@ -72,16 +72,13 @@ const setOf = new Map(
       : [],
   ),
 );
-/* the system tools (system: true in their kind.ts, named in src/tools/system.ts) cannot be taken away, and are
+/* the system tools (system: true in their tool.ts, named in src/tools/system.ts) cannot be taken away, and are
    not tried */
-/* what a tool says of itself: its kind.ts, or its tool.ts where it has no kind (etalii.adp spec 113, FR-007) */
-const said = folder => {
-  const kind = join(setOf.get(folder), folder, 'kind.ts');
-  return readFileSync(existsSync(kind) ? kind : join(setOf.get(folder), folder, 'tool.ts'), 'utf8');
-};
+/* what a tool says of itself: its tool.ts */
+const said = folder => readFileSync(join(setOf.get(folder), folder, 'tool.ts'), 'utf8');
 const isSystem = folder => /^\s*system: true,/m.test(said(folder));
 const folders = [...setOf.keys()].filter(folder => !isSystem(folder)).sort();
-/* the tools each tool cannot run without, as its kind.ts says (scripts/tool-needs.mjs): an optional one stays */
+/* the tools each tool cannot run without, as its tool.ts says (scripts/tool-needs.mjs): an optional one stays */
 const needs = new Map(
   folders.map(folder => [
     folder,

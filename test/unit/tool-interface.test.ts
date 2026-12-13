@@ -279,7 +279,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     }
     return used;
   };
-  /* what a tool says it needs: its kind.ts, or its tool.ts where it has no kind */
+  /* what a tool says it needs: its tool.ts */
   const needsOf = (folder: string): string[] => needsIn(statementOf(folder)).map(need => need.tool);
   const byFolder = new Map<string, string[]>();
   for (const file of await toolSources()) {

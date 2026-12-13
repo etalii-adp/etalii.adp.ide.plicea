@@ -7,3 +7,5 @@ export interface NeedSaid {
 export function needsIn(text: string): NeedSaid[];
 export function librariesIn(text: string): string[];
 export function statementOf(folder: string): string;
+export const DISK_PARTS: readonly (readonly [string, string])[];
+export function diskPartsOf(folder: string): (readonly [string, string])[];

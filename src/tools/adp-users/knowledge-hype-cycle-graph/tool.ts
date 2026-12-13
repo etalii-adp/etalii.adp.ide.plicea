@@ -1,6 +1,35 @@
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
-import type { ToolShared } from '../../kind';
-import { kind, at, offered, needs } from './kind';
-import { starter } from './disk/starter';
+/* A Gartner hype cycle graph, as the catalogue has it. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
 
-export const tool = { kind, at, offered, starter, needs } satisfies ToolShared;
+export const kind = {
+  name: 'hypegraph',
+  called: 'knowledge-hype-cycle-graph',
+  label: 'Gartner hype cycle graph',
+  icon: 'hypegraph',
+  colour: 'orange',
+  stored: '.ghg',
+  tool: 'hypegraph',
+  word: 'Diagram',
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'hypegraph',
+    option: 'Gartner hype cycle graph',
+    about: 'Each technology as a bar over time, in the phases of its hype',
+    item: 'Hype cycle graph',
+    itemAbout: 'The technologies that matter here, over time.',
+  },
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 420;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 6;
+/* the system tools of the IDE it reaches (src/tools/system.ts) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, offered, needs } satisfies ToolShared;

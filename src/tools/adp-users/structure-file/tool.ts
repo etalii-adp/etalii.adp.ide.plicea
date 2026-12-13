@@ -1,5 +1,17 @@
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
-import type { ToolShared } from '../../kind';
-import { kind, at } from './kind';
+/* A file, as the catalogue has it. */
+import type { ToolKind, ToolShared } from '../../kind';
 
+export const kind = {
+  name: 'file',
+  called: 'structure-file',
+  label: 'File',
+  icon: 'file',
+  colour: 'muted',
+  system: true,
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 490;
+
+/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
 export const tool = { kind, at } satisfies ToolShared;

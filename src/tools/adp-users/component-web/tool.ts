@@ -1,5 +1,26 @@
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
-import type { ToolShared } from '../../kind';
-import { kind, at, needs } from './kind';
+/* A component, as the catalogue has it. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
 
+export const kind = {
+  name: 'component',
+  called: 'component-web',
+  label: 'Component',
+  icon: 'puzzle',
+  colour: 'purple',
+  stored: ['component.ded', 'component.tsx', 'component.css'],
+  tool: 'form',
+  word: 'Designer',
+  holdsFiles: true,
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 240;
+/* the system tools of the IDE it reaches (src/tools/system.ts) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
 export const tool = { kind, at, needs } satisfies ToolShared;
