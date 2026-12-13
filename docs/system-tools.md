@@ -22,7 +22,7 @@ A tool names every system tool it reaches in its `needs` (`src/tools/kind.ts`, `
 | `ide-collaboration` | `host.collaboration`; `client/public.ts`: the sharing engine (protocol, link, wire, guest, host) for collaborate | `public.ts`: the shape of a shared document, its patches, the canvas of a sharing tool | `core/storage/collaborate/*` |
 | `ide-symbols` | `host.symbols`; `client/public.ts`: `ico` | | the icons, menu icons, icon picker and icon colours |
 | `ide-settings` | `host.settings`: what holds of a tool's setting on the levels of the project | `disk/public.ts` and `service/public.ts`: the sections and lines of a settings file | `core/disk/settings` |
-| `ide-io` | | `service/public.ts`: `files.real`, `files.about` and `files.read`, only for an absolute path with no `..` step; nothing writes | `node:fs` in a tool |
+| `ide-io` | | `service/public.ts`: `files.real`, `files.about` and `files.read`, only for an absolute path with no `..` step, and nothing writes. `processesOf(tool).run(command, args, { root, cwd })` runs only a command the tool declares in `io.commands` of its `tool.ts`, with its arguments as a list, no shell, in a folder inside the root. `networkOf(tool).ask(address)` asks only a host the tool declares in `io.hosts`, over https alone. A program on a person's own computer offers all three; a deployment that others reach runs no commands unless `ADP_TOOL_PROCESSES=on`; the online version loads none of it | `node:fs`, `node:child_process` and `fetch` in a tool |
 | `ide-administration` | `host.administration`, offered on the administration portal alone (accounts, locking, e-mail) | `disk/public.ts`: the facts of a repository of a data folder | `host.capability(...)`, `HostAccounts` |
 
 The tool kit (`src/core/client/common/tool/kit.ts`) is what every tool draws with. It no longer passes on the storage; only the page sides of `ide-git` and `ide-commit` read `storage/text`, `remotes`, `changes` and `backend` directly.
@@ -30,6 +30,5 @@ The tool kit (`src/core/client/common/tool/kit.ts`) is what every tool draws wit
 What a tool package takes from the modules Plicea lends is written in its `tool.json` (`imports`), and is checked when the package loads ([tools.md](tools.md)).
 
 These are not built yet:
-- the processes and network faces of `ide-io`;
 - the `page-base` library for `dom`, `drag`, `keys` and `popups`;
 - the built-in tools as packages.

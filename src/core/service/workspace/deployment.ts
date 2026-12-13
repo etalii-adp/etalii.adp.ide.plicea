@@ -23,6 +23,9 @@ export interface Deployment {
   /* how a collaboration on a drawing connects where a person set nothing (spec 102, R11): each list empty and no
      TURN server where the variables say nothing, and then the page's own defaults hold */
   collaborate: Collaborating;
+  /* whether its tools may run the commands they declare (ide-io, etalii.adp spec 116): on a person's own computer
+     unless ADP_TOOL_PROCESSES says off, and where others reach it only where it says on */
+  toolProcesses: boolean;
 }
 
 /* the signalling relays, STUN servers and TURN server of a collaboration: the TURN server with a name and credential
@@ -67,6 +70,7 @@ export const VARIABLES = {
   stun: 'ADP_COLLABORATE_STUN',
   turn: 'ADP_COLLABORATE_TURN',
   turnSecret: 'ADP_COLLABORATE_TURN_SECRET',
+  processes: 'ADP_TOOL_PROCESSES',
 } as const;
 
 const listOf = (text: string | undefined): string[] =>
@@ -109,12 +113,16 @@ export function deploymentOf(env: Record<string, string | undefined>): Deploymen
   }
   const collaborate = collaboratingOf(env);
   if ('error' in collaborate) return collaborate;
+  const processes = env[VARIABLES.processes]?.trim().toLowerCase();
+  if (processes && processes !== 'on' && processes !== 'off')
+    return { error: `${VARIABLES.processes} is "${processes}", which is neither on nor off.` };
   const deployment: Deployment = {
     address,
     hosts: [...new Set(hosts)],
     origins: [...new Set(origins)],
     folders,
     collaborate,
+    toolProcesses: processes ? processes === 'on' : address === LOOPBACK || address === '::1',
   };
   return publicUrl ? { ...deployment, publicUrl } : deployment;
 }
@@ -162,6 +170,7 @@ export const ON_THIS_COMPUTER: Deployment = {
   origins: [],
   folders: {},
   collaborate: { relays: [], stun: [] },
+  toolProcesses: true,
 };
 
 /* whether it can be reached from elsewhere than this computer: then a proxy in front of it says who is signed in */

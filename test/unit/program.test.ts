@@ -180,8 +180,17 @@ test('a deployment is read from the environment, with this computer alone as wha
     publicUrl: 'https://ide.example.org/',
     folders: { data: '/data/program' },
     collaborate: { relays: [], stun: [] },
+    toolProcesses: false,
   });
   assert.ok(!('error' in behind) && reachable(behind));
+  /* tools run the commands they declare on a person's own computer, and where others reach it only where it says so */
+  const local = deploymentOf({});
+  assert.ok(!('error' in local) && local.toolProcesses);
+  const allowed = deploymentOf({ ADP_BIND_ADDRESS: '0.0.0.0', ADP_TOOL_PROCESSES: 'on' });
+  assert.ok(!('error' in allowed) && allowed.toolProcesses);
+  const off = deploymentOf({ ADP_TOOL_PROCESSES: 'off' });
+  assert.ok(!('error' in off) && !off.toolProcesses);
+  assert.match((deploymentOf({ ADP_TOOL_PROCESSES: 'maybe' }) as { error: string }).error, /neither on nor off/);
   assert.ok(!reachable(ON_THIS_COMPUTER));
   for (const [name, value] of [
     ['ADP_BIND_ADDRESS', 'example.org'],
