@@ -16,6 +16,7 @@ import { gitHost, type GitTiming, type GitWatcher } from '../port';
 import { changesOf, GitRefused, gitTrace, gitWrites } from './run';
 import { onGitChanged, tooOld } from './executable';
 import { git } from './answers';
+import { withMoves } from './moves';
 import { type Changed, type GitRoot, type RefRead, type RemoteRead, type RootRead } from '../port';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
@@ -242,13 +243,15 @@ export async function readRoot(repository: string, root: string, now = new Date(
     const inside = root ? root + '/' : '';
     const within = (path: string | undefined): string | undefined =>
       path?.startsWith(inside) ? path.slice(inside.length) : undefined;
-    const changed = status.changed.flatMap((change): Changed[] => {
+    const said = status.changed.flatMap((change): Changed[] => {
       const path = within(change.path);
       if (path === undefined) return [];
       /* where it was, where that is in the project: git names no place outside the folder it was asked of */
       const previous = within(change.previous);
       return [{ path, state: change.state, ...(previous === undefined ? {} : { previous }) }];
     });
+    /* a file that is gone and one that is new that are the same file are one that was renamed or moved */
+    const changed = await withMoves(repository, root, status.head, said);
     /* where no branch is checked out: the tag the commit carries, or the commit as git abbreviates it */
     const tag = refs.find(ref => ref.kind === RefKind.TAG && ref.full === status.head);
     return {

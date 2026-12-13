@@ -138,6 +138,14 @@ const whereOf = (item: Item): string =>
     .slice(1, -1)
     .map(crumb => crumb.name)
     .join(' › ');
+/* Where a file that was renamed or moved was, after its name, as one change: a file that kept its name was moved from
+   a folder, one that has another name was renamed from what it was. `was` is from the project's root folder. */
+export function movedFrom(file: string, was: string): string {
+  const slash = was.lastIndexOf('/');
+  const name = was.slice(slash + 1);
+  if (name !== file.slice(file.lastIndexOf('/') + 1)) return `renamed from ${was}`;
+  return slash < 0 ? 'moved from the root folder' : `moved from ${was.slice(0, slash)}`;
+}
 /* what a row says after its tick: a changelist its name, an item its icon and name, each with how many files it
    holds, and a file its name in the colour of what git says of it */
 const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): VNode =>
@@ -150,6 +158,7 @@ const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; fi
       <span class={'mono nm v' + file.vcs} title={file.was ? `Was ${file.was}` : undefined}>
         {file.file}
       </span>
+      {file.was ? <small>{movedFrom(file.file, file.was)}</small> : null}
     </>
   ) : group ? (
     <>

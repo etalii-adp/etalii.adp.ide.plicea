@@ -4,7 +4,7 @@
    and pushing to one. Each test makes a repository, and git in a terminal says what happened to it. */
 // tag: real git
 import assert from 'node:assert/strict';
-import { chmod, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { methodName } from '../../src/core/storage/backend';
@@ -645,6 +645,59 @@ test('a file that is gone, one that has another name and one that was added are 
   ]);
   assert.deepEqual(await changes(), []);
   assert.equal(git('status', '--porcelain'), '');
+  close();
+});
+
+test('a file that was moved or renamed without git is one change, committed as the move and rolled back to where it was', async () => {
+  const { folder, git } = await shop('git-moves');
+  const steps = 'one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n';
+  await write(folder, { 'docs/plain/steps.txt': steps, 'docs/plain/other.txt': 'other\n' });
+  git('add', '--', 'docs/plain');
+  git('commit', '-q', '-m', 'Steps');
+  /* moved to another folder as it is; renamed and changed a little; and a file that is gone beside one that is new
+     and holds nothing of it */
+  await mkdir(join(folder, 'docs', 'kept'), { recursive: true });
+  await rename(join(folder, 'docs', 'plain', 'loose.txt'), join(folder, 'docs', 'kept', 'loose.txt'));
+  await rm(join(folder, 'docs', 'plain', 'steps.txt'));
+  await write(folder, { 'docs/plain/stages.txt': steps.replace('eight', 'eight, and nine') });
+  await rm(join(folder, 'docs', 'plain', 'other.txt'));
+  await write(folder, { 'docs/plain/unlike.txt': 'nothing alike\n' });
+  const { call, projectId, id, changes, close } = await opened(folder);
+  assert.deepEqual((await changes()).sort(), [
+    'Docs: kept/loose.txt RENAMED in Changes was docs/plain/loose.txt',
+    'Docs: plain/other.txt DELETED in Changes',
+    'Docs: plain/stages.txt RENAMED in Changes was docs/plain/steps.txt',
+    'Docs: plain/unlike.txt UNVERSIONED',
+  ]);
+
+  /* the move is committed as one, and what git does not track is not taken with it */
+  assert.equal(
+    (
+      await call(Git.method.commit, {
+        projectId,
+        message: 'Keep the loose file',
+        files: [{ itemId: id('Docs'), path: 'kept/loose.txt' }],
+      })
+    ).message,
+    'Committed 1 file to main',
+  );
+  assert.deepEqual(git('show', '--format=', '--name-status', '-M', 'HEAD').split('\n').filter(Boolean), [
+    'R100\tdocs/plain/loose.txt\tdocs/kept/loose.txt',
+  ]);
+  assert.deepEqual((await changes()).sort(), [
+    'Docs: plain/other.txt DELETED in Changes',
+    'Docs: plain/stages.txt RENAMED in Changes was docs/plain/steps.txt',
+    'Docs: plain/unlike.txt UNVERSIONED',
+  ]);
+
+  /* a rollback moves the renamed file back, as the last commit has it */
+  await call(Git.method.rollback, { projectId, files: [{ itemId: id('Docs'), path: 'plain/stages.txt' }] });
+  assert.equal(await readFile(join(folder, 'docs', 'plain', 'steps.txt'), 'utf8'), steps);
+  assert.equal(await readdir(join(folder, 'docs', 'plain')).then(names => names.includes('stages.txt')), false);
+  assert.deepEqual((await changes()).sort(), [
+    'Docs: plain/other.txt DELETED in Changes',
+    'Docs: plain/unlike.txt UNVERSIONED',
+  ]);
   close();
 });
 
