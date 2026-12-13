@@ -1,6 +1,6 @@
 # Plicea: architecture diagrams
 
-Diagrams of Plicea as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](README.md) and the pages of [docs/](docs/) say the same in prose and are where the rules are; [kinds.md](docs/kinds.md) lists every kind and [project-format.md](docs/project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
+Diagrams of Plicea as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](../README.md) and the pages of [docs/](./) say the same in prose and are where the rules are; [kinds.md](kinds.md) lists every kind and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
 
 The diagrams are Mermaid, which GitHub draws. A diagram names folders and modules as they are under `src/core/`: the pages under `src/core/client/`, the storage under `src/core/storage/`, and what answers it under `src/core/service/`.
 
