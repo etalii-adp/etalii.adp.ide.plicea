@@ -221,9 +221,9 @@ export const SkeletonRight = (): VNode => (
 );
 /* the tabs, the switch of the views beside them, and the breadcrumbs */
 export const SkeletonTabs = (): VNode => (
-  <span class="sk-part sk-inline sk-tabs">
+  <span class="sk-part sk-inline sk-opened">
     {[110, 150, 100].map((w, i) => (
-      <span key={i} class="sk-tab">
+      <span key={i} class="sk-open">
         <Bar w={14} h={14} />
         <Bar w={w} />
       </span>

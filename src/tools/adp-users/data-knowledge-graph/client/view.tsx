@@ -4,7 +4,16 @@
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../document';
-import { free, Leads, Search, Side, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
+import {
+  free,
+  Leads,
+  Search,
+  Side,
+  Tab,
+  TabStrip,
+  type DeepReadonly,
+  type Shown,
+} from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { colourOf } from '../../_lib/graph-query/plane.tsx';
 
@@ -61,17 +70,14 @@ const Kept = ({
   keep: (to: string) => void;
 }): VNode => (
   <div class="tb km-views kg-kinds">
-    {[{ name: '', colour: undefined }, ...list].map(one => (
-      <button
-        key={one.name}
-        class={'km-view' + (one.name === to ? ' on' : '')}
-        data-keep={one.name}
-        onClick={() => keep(one.name)}
-      >
-        {one.colour ? <span class={'sq c-' + one.colour}></span> : ''}
-        {one.name || all}
-      </button>
-    ))}
+    <TabStrip label={all} inline>
+      {[{ name: '', colour: undefined }, ...list].map(one => (
+        <Tab key={one.name} on={one.name === to} data-keep={one.name} choose={() => keep(one.name)}>
+          {one.colour ? <span class={'sq c-' + one.colour}></span> : ''}
+          {one.name || all}
+        </Tab>
+      ))}
+    </TabStrip>
   </div>
 );
 
@@ -118,13 +124,13 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
     <div class="tool">
       <Side>
         {tab === 'types' ? '' : <Search value={search} find={find} label="Search this knowledge graph" />}
-        <span class="seg" id="kg-tabs">
+        <TabStrip label="What the knowledge graph shows" id="kg-tabs" inline>
           {TABS.map(([name, label]) => (
-            <button key={name} class={tab === name ? 'on' : ''} data-tab={name} onClick={() => show(name)}>
+            <Tab key={name} on={tab === name} data-tab={name} choose={() => show(name)}>
               {label}
-            </button>
+            </Tab>
           ))}
-        </span>
+        </TabStrip>
       </Side>
       {tab === 'nodes' ? (
         <>

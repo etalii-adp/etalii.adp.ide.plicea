@@ -300,7 +300,7 @@ await test('the tabs and the search keep their rows, act on those alone, and sta
   await opened(page);
   const before = await textOf(page);
   same(
-    await page.locator('#doc .pq-tabs [role="tab"]').evaluateAll(tabs => tabs.map(tab => tab.textContent.trim())),
+    await page.locator('#doc .pq-states [role="tab"]').evaluateAll(tabs => tabs.map(tab => tab.textContent.trim())),
     ['All5', 'Prepared3', 'Processing1', 'Processed1'],
     'the tabs and their counts',
   );
