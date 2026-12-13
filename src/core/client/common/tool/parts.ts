@@ -2,35 +2,12 @@
    other, the curves of a diagram, dragging an element on a plane, months, and the rows of a sheet. The page has them
    from here as well (src/core/client/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
 import { $maybe, draw } from '../dom';
-import type { ToolHost } from './contract';
+import type { Adding, Change, KeptView, Sheets, Shown, Tool, ToolHost } from './contract';
+/* the shapes a tool and the page hand each other are the contract's (contract.ts); they are named here as well, where
+   the tool kit has always taken them from */
+export type { Adding, Change, KeptView, Sheets, Shown, Tool };
 import { still, take } from '../drag';
-import type {
-  Choice,
-  DeepReadonly,
-  DocMode,
-  Falsy,
-  Item,
-  Point,
-  PropField,
-  PropGroup,
-  PropSlider,
-  PropStepper,
-} from './types';
-
-/* Where a tool keeps which of its ways it shows in: in its document, for the ways it names here, so that the next
-   person who opens the document sees it as it was left. of reads it from a document, and set puts it into one. */
-export interface KeptView<T> {
-  among: readonly DocMode[];
-  of: (doc: DeepReadonly<T> | null | undefined) => DocMode;
-  set: (doc: T, view: DocMode) => void;
-  empty: () => T;
-}
-
-/* A tool draws an item into the document area, with the host of the page it is drawn in, which it is given each time
-   and keeps nowhere of its module (etalii.adp spec 110, FR-032). It draws it under the item's id as its key: another
-   item starts from nothing, and the same item drawn again keeps what is still there, with the focus and where it was
-   scrolled to. */
-export type Tool = (area: HTMLElement, item: Item, host: ToolHost) => void;
+import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider, PropStepper } from './types';
 
 /* What a tool remembers while it shows an item, kept per view (etalii.adp spec 110, FR-033): a tool's module declares
    it once, with what a view starts with, and reads it by the area it draws in, so that two views of one tool in a page
@@ -74,49 +51,6 @@ export function added(
   if (made < 0 || !$maybe(shows, area) || !there) return;
   pick(made);
   reveal(area, `[data-el="${made}"]`);
-}
-
-/* What a tool that shows a document is handed: the document, the way it shows in, of the row of views, the element of
-   it that is marked, by what the tool calls it, what a click on an element asks for, the item an element names, what
-   opens such an item, whether nothing can be changed, how the document is changed, and what leads a level higher,
-   where there is one. */
-export interface Shown<T> {
-  /* the host of the page the tool is drawn in */
-  host: ToolHost;
-  item: Item;
-  doc: DeepReadonly<T> | null;
-  shows: DocMode | undefined;
-  picked: string;
-  pick: (element: string) => void;
-  named: (link: string | undefined) => Item | undefined;
-  open: (item: Item, element?: string) => void;
-  locked: boolean;
-  change: Change<T>;
-  up: (() => void) | undefined;
-  /* the way to work that is chosen, where the tool offers ways (Select, Relation), and how another is chosen */
-  way?: string;
-  choose?: (way: string) => void;
-}
-/* Changes the document of the tool. Afterwards the tool shows it as it is now, and marks an element: the one that is
-   named, or that pick answers once the change is made, none for '', and the one that was marked when nothing is
-   said. */
-export type Change<T> = (by: (doc: T) => void, pick?: string | (() => string)) => Promise<void>;
-/* what the sheet of an element is made with: the item, the item a link names, how the document is changed, and
-   whether nothing can be */
-export interface Sheets<T> {
-  host: ToolHost;
-  item: Item;
-  named: Shown<T>['named'];
-  change: Change<T>;
-  locked: boolean;
-}
-/* what the Toolbox adds to a tool: the entry, where on the plane of the diagram it was dropped, when it was, and the
-   element that is marked */
-export interface Adding {
-  entry: string;
-  at?: Point;
-  picked: string;
-  item: Item;
 }
 
 /* How far the diagram an element is in is zoomed: the pointer goes that many times as far across the page as across

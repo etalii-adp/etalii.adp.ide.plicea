@@ -52,6 +52,8 @@ export interface Setting {
   readonly label: string;
   /* what the setting is for, where its name does not say it all: the dialog says it in a tooltip beside the name */
   readonly about?: string;
+  /* what the dialog says under the setting's row, as the tools a tool depends on */
+  readonly note?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
   readonly options?: readonly (readonly [string, string])[];
@@ -299,6 +301,7 @@ export const settings = (): readonly Setting[] => [
       label: kind.label,
       kind: 'toggle',
       fallback: true,
+      ...needsNote(kind.type ?? ''),
     },
     {
       key: TOOL_VERSION_KEY + kind.name,
@@ -331,6 +334,27 @@ const TOOL_PLACES: readonly Setting[] = [
     placeholder: 'https://github.com/…',
   },
 ];
+/* What the version of the tool of a kind that the project runs depends on, under its row of Tools (src/tools/kind.ts,
+   ToolNeed): the tools it cannot run without, and those it works with where they are there, each group by the versions
+   of them that fit. Nothing where the program says nothing of the versions it runs. */
+function needsNote(type: string): { note?: string } {
+  const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
+  const running = (project?.layers.toolVersions ?? []).find(one => one.tool === tool && one.loaded);
+  if (!running?.needs.length) return {};
+  const grouped = (optional: boolean): string => {
+    const ranges = new Map<string, string[]>();
+    for (const need of running.needs.filter(one => !!one.optional === optional)) {
+      const range = `≥${need.min} <${need.max}`;
+      ranges.set(range, [...(ranges.get(range) ?? []), need.tool]);
+    }
+    return [...ranges].map(([range, tools]) => `${tools.join(', ')} ${range}`).join('; ');
+  };
+  const required = grouped(false);
+  const optional = grouped(true);
+  return {
+    note: [...(required ? [`Needs ${required}`] : []), ...(optional ? [`Optional: ${optional}`] : [])].join(' · '),
+  };
+}
 /* What the version of the tool of a kind can be chosen at: Latest and Latest preview, each with the version it is now,
    and every version there is of the tool, newest first, with where it is. A version a level chose that is no longer
    found is listed as such. */

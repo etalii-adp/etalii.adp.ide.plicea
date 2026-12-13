@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kindByEnding, type KindOnDisk } from '../../../../core/disk/level';
-import { kinds as kindsOf } from '../../../../core/service/backends/common/catalogue/kinds';
+import { kinds as kindsOf } from '../../../../core/service/common/catalogue/kinds';
 
 const CATALOGUE = kindsOf() as unknown as KindOnDisk[];
 const TAKES = ['adp/ai-prompt-queue', 'adp/ai-prompt', 'adp/document-markdown'];

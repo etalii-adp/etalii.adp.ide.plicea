@@ -8,7 +8,7 @@ import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { dialog, menu, menuAt, toast } from '../common/popups';
 import { visit, type WorkspaceInfo } from '../../storage';
-import { connect, servedInPage } from '../../storage/connect';
+import { connect, servedInPage } from '../common/connect';
 import { cloneFolderName, folderIn } from '../../storage/rules';
 import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
 

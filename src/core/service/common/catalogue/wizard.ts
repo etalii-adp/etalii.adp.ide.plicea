@@ -11,9 +11,9 @@ import type {
   RecipeSchema,
   SolutionSizeSchema,
   WizardQuestionSchema,
-} from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { log } from '../../../../log';
-import { once, userTools } from '../../../../../tools/set';
+} from '../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { log } from '../../../log';
+import { once, userTools } from '../../../../tools/set';
 
 import type {
   ToolKind,
@@ -22,8 +22,8 @@ import type {
   WizardMaking,
   WizardOption,
   WizardRecipe,
-} from '../../../../../tools/kind';
-import { GROUP } from '../../../../../tools/system';
+} from '../../../../tools/kind';
+import { GROUP } from '../../../../tools/system';
 
 type Size = MessageInitShape<typeof SolutionSizeSchema>;
 type Question = MessageInitShape<typeof WizardQuestionSchema>;

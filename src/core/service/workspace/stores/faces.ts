@@ -1,0 +1,117 @@
+/* What the parts of a workspace are to each other: the projects that are open and each one's state, the history of
+   commands, the versions of tools the projects run and the agent that answers. The workspace (shared.ts) holds them by
+   these shapes, and the stores that implement them (opened.ts, history.ts, ../tool-loading.ts, ../agent/) and those
+   that use them name them from here, so that no two files of the workspace need each other, not even for a type. */
+import type { MessageInitShape } from '@bufbuild/protobuf';
+import type { WatchedRoot } from '../../../git/program/status';
+import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
+import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
+import type { ToolVersionThere } from '../../../../tools/loaded';
+import type { ToolNeed } from '../../../../tools/kind';
+import type { Call } from '../../common/core';
+import type { DiskProject } from '../project';
+import type { Changes, Done } from '../write';
+
+/* A project that is open in the program, as the stores keep it while it is (opened.ts) */
+export interface Opened {
+  disk: DiskProject;
+  /* how often each store told of a change; a number only ever goes up */
+  revisions: { solution: number; content: number; levels: number; status: number; history: number; git: number };
+  /* what git says of the repository its root folder is in */
+  git: WatchedRoot;
+  /* what changes its files, and the commands that did so in this session */
+  changes: Changes;
+  commands: CommandHistory;
+  /* done when the command that is being carried out is: the next one is worked out from the files as it left them */
+  turn: Promise<unknown>;
+  /* the settings of the levels as they were last told */
+  levels: string;
+  /* the files git said are in conflict when it was last told, each from the project's root folder */
+  conflicted: string[];
+  /* the repositories its links read, as git was last told of them */
+  linkedRoots: string;
+  /* the changed files git named that the levels were read again for, each once while it stays changed */
+  asked: Set<string>;
+  /* the last time the levels were made to know the files git names: the next one starts when it is done */
+  knowing: Promise<void>;
+  /* ends the watching of its folder */
+  stop: () => void;
+  /* the program stopped it: what was still being worked out for it is said to nobody, and kept nowhere */
+  stopped: boolean;
+  /* what ends the watching of a folder a link leads to, by the link's place and that folder */
+  linked: Map<string, () => void>;
+}
+
+/** The projects that are open in the program (opened.ts, OpenProjects). */
+export interface OpenedProjects {
+  known(projectId: string): Promise<Opened> | undefined;
+  ids(): string[];
+  of(call: Call, projectId: string): Promise<Opened>;
+  close(): void;
+  tellStatus(opened: Opened, call?: Call): Promise<void>;
+  changed(projectId: string, paths: Iterable<string>, call?: Call, forGit?: boolean): Promise<void>;
+  gitChanged: (opened: Opened) => void;
+}
+
+/** The commands a person carried out on a project's files in this session (history.ts, Commands). */
+export interface CommandHistory {
+  did(opened: Opened, accountId: string, id: string, done: Done, typed?: boolean): Promise<void>;
+  snapshot(revision: number, accountId: string, user: string): MessageInitShape<typeof HistorySnapshotSchema>;
+  undo(opened: Opened, accountId: string, entryId: string): Promise<Done>;
+  redo(opened: Opened, accountId: string): Promise<Done>;
+}
+
+/* what went wrong in finding and loading the versions a project chose: an error where what it chose does not run */
+export interface ToolProblem {
+  readonly message: string;
+  readonly error?: true;
+}
+/** A version of a tool a project runs, as Settings > Tools lists it. */
+export type RunningVersion = ToolVersionThere & {
+  loaded: boolean;
+  client?: string;
+  style?: string;
+  needs: readonly ToolNeed[];
+};
+/** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
+export interface ToolsRun {
+  within<T>(projectId: string, run: () => T): T;
+  versionsOf(projectId: string): readonly RunningVersion[];
+  problemsOf(projectId: string): readonly ToolProblem[];
+  fileOf(path: string): Buffer | undefined;
+  follow(projectId: string, projectFolder: string): Promise<void>;
+}
+
+/** What an agent says: its words, the items they name, and what it did to get there, a few words each. */
+export interface Answer {
+  text: string;
+  itemIds: string[];
+  steps: string[];
+}
+/** What an agent said so far while it answers, its words and steps as they are now, where it says them as they come. */
+export type SaidSoFar = (text: string, steps: readonly string[]) => void;
+/** The answer to one question: the conversation as it is with the question in it, the question, the item it was asked
+    of, where it was asked of one, and where to tell what was said so far. */
+export type Answering = (
+  conversation: Conversation,
+  asked: string,
+  aboutId: string,
+  partial: SaidSoFar,
+  /* what of the item was picked in its tool, as the Properties name it, or '' */
+  part?: string,
+) => Promise<Answer>;
+
+/** An agent, as the conversations are answered by it. */
+export interface Answerer {
+  /* Who answers a question a person asks in a project, worked out before the question is said: it refuses, in
+     words, where nothing can answer, so that a question nobody would answer is not kept. */
+  prepare(project: Opened, call: Call): Promise<Answering>;
+  /* the conversations a project starts with, where none are kept */
+  seed?(project: Opened): Promise<Conversation[]>;
+  /* told that a conversation is gone, so that what it held for it is let go */
+  forget?(conversationId: string): void;
+  /* whether a question it was still answering when its part stopped is answered when the part starts again: true for
+     an agent that only reads, as the example agent does, which a page's storage that starts again would otherwise leave
+     with a question nobody answers; an agent that may change things is not asked twice without the person */
+  resumes?: boolean;
+}

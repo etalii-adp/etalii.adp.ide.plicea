@@ -3,7 +3,7 @@
    wizard of a real workspace writes its hierarchy this way (src/core/service/workspace/create.ts), and so does the guest
    of a shared view the items its host sends (src/core/service/backends/guest/project.ts). Nothing here writes a file. */
 import { keptOf } from '../example/kept';
-import { catalogue } from '../backends/common/catalogue';
+import { catalogue } from './catalogue';
 import { folderOf } from './project';
 import { starterOf } from './starters';
 import { newDiskName } from '../../disk/names';

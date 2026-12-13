@@ -10,16 +10,23 @@ import { SERVES as ADMIN_SERVES } from '../../../tools/adp-admin/_service/tools-
 import { SERVES as BASE_SERVES } from '../../../tools/base/_service/tools-serve.generated';
 import { provideStores } from './store-host';
 import { READERS } from '../../../tools/adp-users/tools-html.generated';
-import { STATEMENTS as ADP_STATEMENTS } from '../../../tools/adp-users/tools-statements.generated';
+import { NAMED as ADP_NAMED, STATEMENTS as ADP_STATEMENTS } from '../../../tools/adp-users/tools-statements.generated';
+import { NAMED as ADMIN_NAMED } from '../../../tools/adp-admin/tools-statements.generated';
+import { NAMED as BASE_NAMED } from '../../../tools/base/tools-statements.generated';
 import { SERVED as ADP_SERVED } from '../../../tools/adp-users/_service/tools-service.generated';
 import { MODULES } from '../../../tools/_service/tools-modules.generated';
 import { lendModules, type Statements } from '../../../tools/loaded';
 import type { GivenTools } from '../../../tools/set';
 
 /* the sets as the program comes with them, and what each tool of the user portal's says of itself, of which a project
-   that runs a version of a tool of its own takes the other tools (tool-loading.ts) */
+   that runs a version of a tool of its own takes the other tools (tool-loading.ts), with what every tool it comes with
+   needs of the others */
 export const GIVEN: GivenTools = { user: ADP, admin: ADMIN, base: BASE, readers: READERS };
-export const USER_STATEMENTS: Statements = { shared: ADP_STATEMENTS, served: ADP_SERVED };
+export const USER_STATEMENTS: Statements = {
+  shared: ADP_STATEMENTS,
+  served: ADP_SERVED,
+  named: { ...ADP_NAMED, ...ADMIN_NAMED, ...BASE_NAMED },
+};
 
 provideTools(GIVEN);
 /* what the service side of a version of a tool that is loaded asks of Plicea's own (src/tools/loaded.ts) */

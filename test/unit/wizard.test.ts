@@ -9,7 +9,7 @@ import {
   questions as questionsOf,
   recipes as recipesOf,
   sizes as sizesOf,
-} from '../../src/core/service/backends/common/catalogue/wizard';
+} from '../../src/core/service/common/catalogue/wizard';
 import { exampleServer, opened, refused, soon } from './support';
 
 const AREAS = areasOf();

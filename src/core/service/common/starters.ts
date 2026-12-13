@@ -3,7 +3,7 @@
 import { once, userTools } from '../../../tools/set';
 import { writeDocument, type AdpDocument } from '../../disk/document';
 import { SETTINGS_FILE } from '../../storage/rules';
-import { kinds } from '../backends/common/catalogue/kinds';
+import { kinds } from './catalogue/kinds';
 
 /* a starter that is a text, as a Markdown document's, is that text; any other is JSON */
 const textOf = (starter: unknown): string => (typeof starter === 'string' ? starter : JSON.stringify(starter));

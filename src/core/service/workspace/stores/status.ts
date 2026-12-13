@@ -8,7 +8,7 @@ import type { Call } from '../../common/core';
 import type { DiskError, ErrorCode } from '../../../disk/errors';
 import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { DiskProject } from '../project';
-import type { Opened } from './opened';
+import type { Opened } from './faces';
 import type { EnvironmentPart, Workspace } from './shared';
 
 type ProblemInit = MessageInitShape<typeof ProblemSchema>;
@@ -84,9 +84,10 @@ export async function statusOf(
   project: Pick<Opened, 'disk' | 'conflicted'>,
 ): Promise<{ problems: ProblemInit[] } & Partial<Awaited<ReturnType<EnvironmentPart['status']>>>> {
   const of = await workspace.parts?.environment?.status(project.disk);
-  /* what went wrong in finding and loading the versions of tools the project chose (tool-loading.ts) */
-  const tools = (workspace.tools?.problemsOf(project.disk.id) ?? []).map((message): ProblemInit => ({
-    severity: Severity.WARNING,
+  /* what went wrong in finding and loading the versions of tools the project chose, and a version that is not run
+     because a tool it needs, or that needs it, does not fit (tool-loading.ts) */
+  const tools = (workspace.tools?.problemsOf(project.disk.id) ?? []).map(({ message, error }): ProblemInit => ({
+    severity: error ? Severity.ERROR : Severity.WARNING,
     message,
     itemId: project.disk.root.id,
   }));

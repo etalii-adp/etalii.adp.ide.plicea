@@ -8,7 +8,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
-import { projectWizard } from '../../src/core/service/backends/common/catalogue';
+import { projectWizard } from '../../src/core/service/common/catalogue';
 import { Catalogue, ProjectWizardSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
 import { readDocument } from '../../src/core/disk/document';
 import { fits, isAdpDocument } from '../../src/core/storage/rules';

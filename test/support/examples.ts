@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
-import { catalogue } from '../../src/core/service/backends/common/catalogue';
+import { catalogue } from '../../src/core/service/common/catalogue';
 import { pictureType } from '../../src/core/storage';
 import { readProject, type Part } from '../../src/core/disk/project';
 // @ts-expect-error a script of the build, without types of its own

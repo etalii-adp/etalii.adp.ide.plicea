@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { librariesIn, needsIn, statementOf } from '../../scripts/tool-needs.mjs';
 
 async function sources(dir: string): Promise<string[]> {
   const found: string[] = [];
@@ -282,11 +283,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     return used;
   };
   /* what a tool says it needs: its kind.ts, or its tool.ts where it has no kind */
-  const needsOf = async (folder: string): Promise<string[]> => {
-    const said = await readFile(join(folder, 'kind.ts'), 'utf8').catch(() => readFile(join(folder, 'tool.ts'), 'utf8'));
-    const list = /^export const needs = \[([^\]]*)\]/m.exec(said)?.[1] ?? '';
-    return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]!);
-  };
+  const needsOf = (folder: string): string[] => needsIn(statementOf(folder)).map(need => need.tool);
   const byFolder = new Map<string, string[]>();
   for (const file of await toolSources()) {
     const [, , set, tool] = file.split('/');
@@ -314,9 +311,81 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   const wrong: string[] = [];
   for (const [folder, files] of byFolder) {
     const uses = [...(await reached(files))].sort();
-    const named = (await needsOf(folder)).filter(one => IDE_TOOLS.includes(one)).sort();
+    const named = needsOf(folder)
+      .filter(one => IDE_TOOLS.includes(one))
+      .sort();
     if (uses.join() !== named.join())
       wrong.push(`${folder} reaches ${uses.join(', ') || 'none'}, needs ${named.join(', ') || 'none'}`);
   }
   assert.deepEqual(wrong, [], 'a tool does not name in its needs the IDE tools it reaches');
+});
+
+/* The tools a tool depends on are what it uses (Peter, 2026-12-13): each need names a tool there is, with a range of
+   semantic versions that holds one at least, and none twice. A tool it imports the public face of (public.ts,
+   client/public.ts, service/public.ts) it needs, and not optionally, as it cannot run without that code; a tool it needs
+   and imports nothing of is optional. The IDE's agent and its collaboration are optional where they are reached, as a
+   tool runs without them; the others it reaches are not. A tool that shares its documents (collaborate in its
+   service.ts) works with collaborate, optionally, as it runs alone where nothing is shared. The libraries it names are
+   those it imports, as checks.mjs holds the other way. */
+test('a tool needs the tools it imports and reaches, each in a range of versions, optional where it runs without them', async () => {
+  const { IDE_TOOLS } = await import('../../src/tools/system');
+  const { compareVersions, isVersion } = await import('../../src/tools/loaded');
+  const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/adp-admin', 'src/tools/base', 'src/tools/ide'];
+  const folders = new Map<string, string>();
+  for (const set of SETS)
+    for (const entry of await readdir(set, { withFileTypes: true }))
+      if (
+        entry.isDirectory() &&
+        !entry.name.startsWith('_') &&
+        entry.name !== 'designers' &&
+        (await readFile(join(set, entry.name, 'tool.ts'), 'utf8').then(
+          () => true,
+          () => false,
+        ))
+      )
+        folders.set(entry.name, join(set, entry.name));
+  assert.ok(folders.size > 60, String(folders.size));
+  const OPTIONAL_IDE = new Set(['ide-agent', 'ide-collaboration']);
+  const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
+  const TOOL = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
+  const LIBRARY = /^src\/tools\/[\w-]+\/_lib\/([\w-]+)\//;
+  const wrong: string[] = [];
+  for (const [name, folder] of folders) {
+    const needs = needsIn(statementOf(folder));
+    const libraries = librariesIn(statementOf(folder));
+    const imported = new Set<string>();
+    const librariesImported = new Set<string>();
+    for (const file of (await sources(folder)).filter(one => !one.includes('/tests/')))
+      for (const m of (await readFile(file, 'utf8')).matchAll(IMPORT)) {
+        const reached = join(file, '..', (m[1] ?? m[2])!) + '/';
+        const to = TOOL.exec(reached);
+        if (to && !to[1]!.startsWith('_') && !to[2]!.startsWith('_') && to[2] !== 'designers' && to[2] !== name)
+          imported.add(to[2]!);
+        const library = LIBRARY.exec(reached);
+        if (library) librariesImported.add(library[1]!);
+      }
+    const service = await readFile(join(folder, 'service', 'service.ts'), 'utf8').catch(() => '');
+    const shares = name !== 'collaborate' && /\bconst tool = \{[^}]*\bcollaborate\b[^}]*\}/.test(service);
+    const seen = new Set<string>();
+    for (const need of needs) {
+      const at = `${folder} needs ${need.tool}`;
+      if (seen.has(need.tool)) wrong.push(`${at} twice`);
+      seen.add(need.tool);
+      if (!folders.has(need.tool)) wrong.push(`${at}, which is no tool`);
+      if (!isVersion(need.min) || !isVersion(need.max) || compareVersions(need.min, need.max) >= 0)
+        wrong.push(`${at} from ${need.min} up to ${need.max}, which is no range of versions`);
+      if (imported.has(need.tool) && need.optional) wrong.push(`${at} optionally, and imports it`);
+      if (IDE_TOOLS.includes(need.tool) && OPTIONAL_IDE.has(need.tool) !== !!need.optional)
+        wrong.push(`${at} ${need.optional ? 'optionally' : 'and cannot run without it'}`);
+      if (need.tool === 'collaborate' && !(shares && need.optional))
+        wrong.push(`${at}, ${shares ? 'and runs without it: it is optional' : 'and shares no document'}`);
+      if (!IDE_TOOLS.includes(need.tool) && need.tool !== 'collaborate' && !need.optional && !imported.has(need.tool))
+        wrong.push(`${at} and imports nothing of it: it is optional`);
+    }
+    for (const one of imported) if (!seen.has(one)) wrong.push(`${folder} imports ${one} and does not need it`);
+    if (shares && !seen.has('collaborate')) wrong.push(`${folder} shares its documents and does not name collaborate`);
+    for (const one of libraries)
+      if (!librariesImported.has(one)) wrong.push(`${folder} names the library ${one} and imports nothing of it`);
+  }
+  assert.deepEqual(wrong, [], 'what a tool needs is not what it uses');
 });

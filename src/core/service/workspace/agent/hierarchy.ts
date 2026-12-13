@@ -7,12 +7,12 @@ import { Refused } from '../../../storage/backend';
 import { Levels } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import { Solution } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { isFlow } from '../../../disk/settings';
-import { options } from '../../backends/common/catalogue/kinds';
+import { options } from '../../common/catalogue/kinds';
 import type { Call } from '../../common/core';
 import type { Node } from '../nodes';
 import type { Opened } from '../stores/opened';
 import type { Workspace } from '../stores/shared';
-import type { AgentTool, AgentToolAnswer } from './tools';
+import type { AgentTool, AgentToolAnswer } from './function';
 
 /* how deep list_items goes when nobody says, and at most; how many lines it answers at most */
 const DEPTH = 2;

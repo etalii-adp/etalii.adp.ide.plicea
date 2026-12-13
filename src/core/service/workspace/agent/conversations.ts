@@ -19,7 +19,9 @@ import {
 } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { newShortGuid } from '../../../storage/ids';
 import type { Call } from '../../common/core';
-import type { Opened } from '../stores/opened';
+import type { Answer, Answerer, Answering, Opened, SaidSoFar } from '../stores/faces';
+
+export type { Answer, Answerer, Answering, SaidSoFar };
 import type { Workspace } from '../stores/shared';
 import { readKept, writeKept } from '../system';
 import { ignored } from '../../../log';
@@ -32,41 +34,8 @@ const PART = 200;
 /* the agent itself, as the one who caused a change */
 const AGENT: Call = { id: '', user: 'Agent' };
 
-/** What an agent says: its words, the items they name, and what it did to get there, a few words each. */
-export interface Answer {
-  text: string;
-  itemIds: string[];
-  steps: string[];
-}
-/** What an agent said so far while it answers, its words and steps as they are now, where it says them as they come. */
-export type SaidSoFar = (text: string, steps: readonly string[]) => void;
-/** The answer to one question: the conversation as it is with the question in it, the question, the item it was asked
-    of, where it was asked of one, and where to tell what was said so far. */
-export type Answering = (
-  conversation: Conversation,
-  asked: string,
-  aboutId: string,
-  partial: SaidSoFar,
-  /* what of the item was picked in its tool, as the Properties name it, or '' */
-  part?: string,
-) => Promise<Answer>;
 /* how often what an agent said so far is told to the windows, at most */
 const PARTIAL_MS = 120;
-
-/** An agent, as the conversations are answered by it. */
-export interface Answerer {
-  /* Who answers a question a person asks in a project, worked out before the question is said: it refuses, in
-     words, where nothing can answer, so that a question nobody would answer is not kept. */
-  prepare(project: Opened, call: Call): Promise<Answering>;
-  /* the conversations a project starts with, where none are kept */
-  seed?(project: Opened): Promise<Conversation[]>;
-  /* told that a conversation is gone, so that what it held for it is let go */
-  forget?(conversationId: string): void;
-  /* whether a question it was still answering when its part stopped is answered when the part starts again: true for
-     an agent that only reads, as the example agent does, which a page's storage that starts again would otherwise leave
-     with a question nobody answers; an agent that may change things is not asked twice without the person */
-  resumes?: boolean;
-}
 
 /* a text cut at a word, with a mark that there was more */
 export const cut = (text: string, length: number): string => {

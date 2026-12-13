@@ -8,7 +8,7 @@ import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import { addressRefusal } from '../../../storage/remotes';
-import { projectWizard } from '../../backends/common/catalogue';
+import { projectWizard } from '../../common/catalogue';
 import type { Call } from '../../common/core';
 import { projectName } from '../../common/wizard-plan';
 import { readSettings } from '../../../disk/settings';

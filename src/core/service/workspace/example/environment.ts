@@ -5,7 +5,7 @@
 import { RunScope, RunState, Severity } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../storage/ids';
 import { Refused } from '../../../storage/backend';
-import { queuedRuns } from '../../backends/common/catalogue/kinds';
+import { queuedRuns } from '../../common/catalogue/kinds';
 import type { DiskProject } from '../project';
 import type { EnvironmentPart } from '../stores/shared';
 

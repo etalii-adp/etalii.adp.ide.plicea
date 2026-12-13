@@ -8,8 +8,8 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { allTools } from '../../src/tools/set';
 import type { ToolShared } from '../../src/tools/kind';
-import { defaultAccepts, kinds } from '../../src/core/service/backends/common/catalogue/kinds';
-import { areas, recipes } from '../../src/core/service/backends/common/catalogue/wizard';
+import { defaultAccepts, kinds } from '../../src/core/service/common/catalogue/kinds';
+import { areas, recipes } from '../../src/core/service/common/catalogue/wizard';
 import { kindError } from '../../src/core/disk/errors';
 // @ts-expect-error the checks are a script of the build, without types of their own
 import { toolNames } from '../../scripts/checks.mjs';

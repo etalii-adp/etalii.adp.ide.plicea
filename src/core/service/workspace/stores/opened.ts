@@ -18,6 +18,9 @@ import { watch } from '../watch';
 import { Changes } from '../write';
 import { Commands } from './history';
 import { accountOf, type Workspace } from './shared';
+import type { Opened, OpenedProjects } from './faces';
+
+export type { Opened };
 import { problemsOf, statusOf } from './status';
 
 /* the repositories the links of a project read from clones the program keeps, as far as git says something of them */
@@ -27,35 +30,6 @@ const linkedOf = (disk: DiskProject): string =>
       .linkedRoots()
       .map(({ link, followed }) => [link.id, link.found.name, followed.ref, followed.commit, followed.heads]),
   );
-
-export interface Opened {
-  disk: DiskProject;
-  /* how often each store told of a change; a number only ever goes up */
-  revisions: { solution: number; content: number; levels: number; status: number; history: number; git: number };
-  /* what git says of the repository its root folder is in */
-  git: WatchedRoot;
-  /* what changes its files, and the commands that did so in this session */
-  changes: Changes;
-  commands: Commands;
-  /* done when the command that is being carried out is: the next one is worked out from the files as it left them */
-  turn: Promise<unknown>;
-  /* the settings of the levels as they were last told */
-  levels: string;
-  /* the files git said are in conflict when it was last told, each from the project's root folder */
-  conflicted: string[];
-  /* the repositories its links read, as git was last told of them */
-  linkedRoots: string;
-  /* the changed files git named that the levels were read again for, each once while it stays changed */
-  asked: Set<string>;
-  /* the last time the levels were made to know the files git names: the next one starts when it is done */
-  knowing: Promise<void>;
-  /* ends the watching of its folder */
-  stop: () => void;
-  /* the program stopped it: what was still being worked out for it is said to nobody, and kept nowhere */
-  stopped: boolean;
-  /* what ends the watching of a folder a link leads to, by the link's place and that folder */
-  linked: Map<string, () => void>;
-}
 
 /* what is told that no call caused: a change somebody made in the folder */
 const NOBODY: Call = { id: '', user: '' };
@@ -74,7 +48,7 @@ function afterTurn(opened: Opened, run: () => Promise<void>): Promise<void> {
 export const sent = (projectId: string, item: ItemInit, connection: Connection | undefined): ItemInit =>
   connection?.holds(projectId, item.id ?? '') ? item : { ...item, children: [] };
 
-export class OpenProjects {
+export class OpenProjects implements OpenedProjects {
   private readonly open = new Map<string, Promise<Opened>>();
   /* told when what git says of a project is another, and no call of the program made it so */
   gitChanged: (opened: Opened) => void = () => undefined;
