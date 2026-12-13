@@ -2,7 +2,7 @@
    with a text or a control. */
 import { Fragment, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 import { page } from './reach';
 import type {
   Item,

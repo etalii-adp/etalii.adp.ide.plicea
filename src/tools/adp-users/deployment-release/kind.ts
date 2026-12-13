@@ -18,4 +18,4 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 310;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-hierarchy', 'ide-properties', 'ide-toolbox', 'ide-problems'];
+export const needs = ['ide-shell', 'ide-hierarchy', 'ide-properties', 'ide-toolbox', 'ide-problems', 'ide-symbols'];

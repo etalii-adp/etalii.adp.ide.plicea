@@ -27,7 +27,7 @@ export const Leads = ({
         open(to);
       }}
     >
-      {host.hierarchy.itemIcon(to)}
+      {host.symbols.itemIcon(to)}
       {short ? '' : <span>{to.name}</span>}
     </button>
   ) : (
@@ -41,4 +41,4 @@ export const ItemIcon = ({
 }: {
   host: ToolHost;
   item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>;
-}): VNode => host.hierarchy.itemIcon(item);
+}): VNode => host.symbols.itemIcon(item);

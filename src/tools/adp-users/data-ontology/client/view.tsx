@@ -4,11 +4,11 @@ import {
   Arrow,
   LevelHead,
   Surface,
-  ico,
   type Item,
   type Point,
   type Relation,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 /* how wide the box of an entity type is, and the margin around the diagram */
 export const BOX = { width: 170, margin: 24 } as const;

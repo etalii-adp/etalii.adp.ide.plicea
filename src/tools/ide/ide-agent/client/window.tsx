@@ -2,7 +2,8 @@
    there are, and what it adds to the header of its tool window. */
 import type { VNode } from 'preact';
 import { Markdown, treeOf } from '../../../_client/markdown';
-import { hit, ico, type AgentMessage, type ConversationInfo, type Item } from '../../../../core/client/common/tool/kit';
+import { hit, type AgentMessage, type ConversationInfo, type Item } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 import { page } from './reach';
 
 /* What the log shows: the questions a new conversation offers to start with, or what was said; pending is a question

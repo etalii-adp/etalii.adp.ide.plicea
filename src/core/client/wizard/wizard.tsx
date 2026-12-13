@@ -1,7 +1,7 @@
 /* What the New Project wizard looks like: its frame, the list of its steps, and what each step asks. What a click or a
    key does is handed to it by wizard.ts. */
 import type { ComponentChild, VNode } from 'preact';
-import { ico } from '../common/icons.tsx';
+import { ico } from '../../../tools/ide/ide-symbols/client/icon.tsx';
 import type {
   ProjectExampleInfo,
   RecipeAreaInfo,

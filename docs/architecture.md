@@ -85,7 +85,7 @@ flowchart LR
   ide -- "project menu" --> projects
   ide -- "sign out" --> login
 
-  common["common/<br/>page.html · boot.ts · nav.ts · page.ts · dom.ts · popups.ts · icons.ts · prefs.ts · css/"]
+  common["common/<br/>page.html · boot.ts · nav.ts · page.ts · dom.ts · popups.ts · mark.tsx · prefs.ts · css/"]
   common -.- login & projects & wizard & ide & start
 ```
 

@@ -4,13 +4,13 @@ import type { VNode } from 'preact';
 import {
   Arrow,
   curve,
-  ico,
   LevelHead,
   Side,
   Surface,
   type DeepReadonly,
   type Item,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import type { FlowDocument, StepType } from './document';
 
 /* the colour of each type of step */

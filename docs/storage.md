@@ -6,7 +6,7 @@ Everything a page shows that is data comes from `src/core/storage/`, and everyth
 
 | Under `src/core/storage/` | Holds |
 |---|---|
-| `contract/` | The contract, in Protocol Buffers: one file per store with its calls and messages, the envelope a call travels in, and what is kept of a project. `npm run generate` lints it and writes its TypeScript to `gen/`, which is not in the repository |
+| `contract/` | The contract, in Protocol Buffers: one file per store with its calls and messages, the envelope a call travels in, and what is kept of a project. Beside the `.proto` files are `buf.yaml`, which says how it is linted, and `buf.gen.yaml`, which says how its code is written. `npm run generate` lints it and writes its TypeScript to `gen/`, which is not in the repository |
 | `index.ts`, `views.ts`, `documents.ts` | What a page imports: the stores, the shapes a page reads (all of them read-only), and the documents of the tools |
 | `connect.ts`, `shared-view.ts` | Where the stores come from: `connect()` picks the backend a visit uses and loads it only then (the composition root of the pages), and the shared view of a collaboration takes its storage from `shared-view.ts` |
 | `stores/` | The thirteen stores: catalogue, identity, projects, solution, levels, content, git, status, history, workbench, agent, layers (the levels of the settings) and admin (what the administration portal has). A store holds one object per thing for as long as it exists and brings it up to date when the backend tells of a change, so a page keeps the objects it has |

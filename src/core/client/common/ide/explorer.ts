@@ -4,12 +4,13 @@ import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, raise, redraw } from '../dom';
 import { reason } from '../reason';
 import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '../popups';
-import { ICON_COLOURS, SETTINGS_FILE } from '../../../storage/rules';
+import { SETTINGS_FILE } from '../../../storage/rules';
+import { ICON_COLOURS } from '../../../../tools/ide/ide-symbols/colours';
+import { IconPicker } from '../../../../tools/ide/ide-symbols/client/picker.tsx';
 import { body, panelElements, show } from './docks';
 import {
   Explorer,
   ExplorerButtons,
-  IconPicker,
   LinkRepository,
   MoveItem,
   type ExplorerActions,

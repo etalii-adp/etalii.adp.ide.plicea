@@ -2,7 +2,7 @@
    field, the kinds of the catalogue in groups, each with its icon, its label and a check box, and under them what
    stays of a kind that is no longer accepted. */
 import type { VNode } from 'preact';
-import { ico } from '../icons.tsx';
+import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
 import type { KindInfo } from './types';
 
 export interface AcceptsActions {
