@@ -2,7 +2,7 @@
    each of them as well, so that the hierarchy can show them before anybody opens the model; the document its tool
    reads does not. */
 import type { EntityContent, OntologyDocument } from '../../document';
-import type { Relation } from '../../../../../core/storage/views';
+import type { Relation } from '../../../../ide/ide-hierarchy/service/public';
 import type { InsideForm } from '../../../../_service/inside';
 
 /* an entity type as the file of its model holds it */

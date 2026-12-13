@@ -3,7 +3,7 @@
 export type { FormOf, SharedForm, Welcomed } from '../../../ide/ide-collaboration/public';
 export type { Change, Lines, Shared, SharedObject } from '../../../ide/ide-collaboration/public';
 export type { CanvasDocument, CanvasNote, CanvasObject, CanvasShared } from '../../../ide/ide-collaboration/public';
-export { mergedText } from '../../../../core/storage/merge-text';
+export { mergedText } from '../../../ide/ide-hierarchy/service/public';
 export { canvasForm, flowId, noteId, placeId } from './canvas';
 export { sharedFormOf, sharedKinds } from './forms';
 export { jsonForm, type JsonKind } from './json-form';

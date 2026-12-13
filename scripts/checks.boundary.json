@@ -80,38 +80,6 @@
       "src/tools/base/git-storage/service/update.ts -> src/core/storage/text"
     ]
   },
-  "collaborate": {
-    "reason": "collaborate reads a document's identity and merges texts with the modules of src/core/disk/ and src/core/storage/ until part D of spec 116 offers them as ide-hierarchy's faces; its sharing engine it reaches through ide-collaboration (part C).",
-    "imports": [
-      "src/tools/base/collaborate/service/canvas.ts -> src/core/disk/identity",
-      "src/tools/base/collaborate/service/json-form.ts -> src/core/disk/identity",
-      "src/tools/base/collaborate/service/public.ts -> src/core/storage/merge-text",
-      "src/tools/base/collaborate/service/text.ts -> src/core/disk/identity",
-      "src/tools/base/collaborate/service/text.ts -> src/core/storage/merge-text"
-    ]
-  },
-  "hierarchy": {
-    "reason": "the tools describe their documents with identity, documents, texts, changes, views and rules of the core until part D of spec 116 offers them through ide-hierarchy and ide-settings.",
-    "imports": [
-      "src/tools/adp-users/data-ontology/service/inside/inside.ts -> src/core/storage/views",
-      "src/tools/adp-users/knowledge-causal-loop/service/collaborate/collaborate.ts -> src/core/disk/identity",
-      "src/tools/adp-users/knowledge-designer/disk/disk.ts -> src/core/disk/identity",
-      "src/tools/adp-users/knowledge-designer/disk/disk.ts -> src/core/disk/settings",
-      "src/tools/adp-users/knowledge-designer/disk/disk.ts -> src/core/storage/documents",
-      "src/tools/adp-users/knowledge-designer/service/collaborate/collaborate.ts -> src/core/disk/identity",
-      "src/tools/adp-users/knowledge-mind-map/service/collaborate/collaborate.ts -> src/core/disk/identity",
-      "src/tools/adp-users/knowledge-scribbles/disk/disk.ts -> src/core/disk/identity",
-      "src/tools/adp-users/knowledge-scribbles/disk/disk.ts -> src/core/disk/settings",
-      "src/tools/adp-users/knowledge-scribbles/disk/disk.ts -> src/core/storage/documents",
-      "src/tools/adp-users/knowledge-scribbles/service/agent/agent.ts -> src/core/disk/identity",
-      "src/tools/adp-users/knowledge-scribbles/service/collaborate/collaborate.ts -> src/core/storage/documents",
-      "src/tools/adp-users/web-page/disk/disk.ts -> src/core/disk/settings",
-      "src/tools/adp-users/web-page/disk/disk.ts -> src/core/storage/documents",
-      "src/tools/adp-users/web-page/disk/html.ts -> src/core/storage/documents",
-      "src/tools/adp-users/web-page/disk/html.ts -> src/core/storage/rules",
-      "src/tools/github/github-spec-kit/service/collaborate/collaborate.ts -> src/core/storage/merge-text"
-    ]
-  },
   "contracts": {
     "reason": "the contracts of the tools (src/tools/_service/) name types of the core until parts B to E of spec 116 give each to its face.",
     "imports": [

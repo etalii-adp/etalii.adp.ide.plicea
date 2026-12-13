@@ -34,4 +34,5 @@ export const needs = [
   { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-agent', min: '0.0.1', max: '1.0.0', optional: true },
   { tool: 'collaborate', min: '0.0.1', max: '1.0.0', optional: true },
+  { tool: 'ide-settings', min: '0.0.1', max: '1.0.0' },
 ] as const satisfies readonly ToolNeed[];

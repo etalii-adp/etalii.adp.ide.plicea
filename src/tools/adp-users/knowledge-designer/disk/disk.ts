@@ -15,8 +15,8 @@ import type {
   TableRow,
   TableSort,
   TableView,
-} from '../../../../core/storage/documents';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../core/disk/identity';
+} from '../../../ide/ide-hierarchy/disk/public';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../ide/ide-hierarchy/disk/public';
 import {
   fail,
   flag,
@@ -29,7 +29,7 @@ import {
   text,
   Unreadable,
   word,
-} from '../../../../core/disk/settings';
+} from '../../../ide/ide-settings/disk/public';
 import type { DiskForm } from '../../../disk';
 import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../document';
 

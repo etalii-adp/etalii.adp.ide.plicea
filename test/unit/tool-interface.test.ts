@@ -272,10 +272,11 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
         used.add('ide-agent');
       for (const m of text.matchAll(IMPORT)) {
         const to = await resolve(file, (m[1] ?? m[2])!);
-        /* the symbols of the IDE a tool draws with are ide-symbols' own (its client/public.ts), and what it shares with
-           the IDE's collaboration's (its public.ts, etalii.adp spec 116, part C) */
+        /* the symbols of the IDE a tool draws with are ide-symbols' own (its client/public.ts), and what it imports of
+           another system tool of the IDE is that tool's (etalii.adp spec 116, parts C and D) */
         if (to?.startsWith(SYMBOLS)) used.add(IDE_FACES.symbols!);
-        if (to?.startsWith('src/tools/ide/ide-collaboration/')) used.add('ide-collaboration');
+        const ide = /^src\/tools\/ide\/(ide-[\w-]+)\//.exec(to ?? '')?.[1];
+        if (ide && ide !== IDE_FACES.symbols) used.add(ide);
         if (to && SHARED.test(to) && !seen.has(to)) {
           seen.add(to);
           queue.push(to);
@@ -312,7 +313,14 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
         files.push(join(folder, name));
   const wrong: string[] = [];
   for (const [folder, files] of byFolder) {
-    const uses = [...(await reached(files))].sort();
+    const uses = [...(await reached(files))];
+    /* and a system tool of the IDE its backend imports the face of (etalii.adp spec 116, part D) */
+    for (const file of (await sources(folder)).filter(one => /\/(service|disk)\//.test(one)))
+      for (const m of (await readFile(file, 'utf8')).matchAll(IMPORT)) {
+        const ide = /^src\/tools\/ide\/(ide-[\w-]+)\//.exec(join(file, '..', (m[1] ?? m[2])!))?.[1];
+        if (ide && !uses.includes(ide)) uses.push(ide);
+      }
+    uses.sort();
     const named = needsOf(folder)
       .filter(one => IDE_TOOLS.includes(one))
       .sort();
