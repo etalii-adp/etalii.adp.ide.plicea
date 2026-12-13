@@ -98,6 +98,8 @@ A tool has two sides, and each has one way in:
 
 Plicea comes with one version of each tool. Other versions are found in places the Settings dialog names on its Tools page: folders of the computer the program runs on (`toolLocations.folders`) and git repositories (`toolLocations.repositories`), one place a line. A version found there is code the program runs, so the places are set for the workspace or the host instance and never in a project's files (`src/core/storage/rules.ts`).
 
+A tool Plicea does not come with is added the same way: put its package in one of those places. When the program starts, it adds every such tool to every project at the tool's newest release, before anyone reads the catalogue (`ProjectTools.start` in `src/core/service/workspace/tool-loading.ts`). The tool then shows in the catalogue and in New, and its documents open in it. A tool put in a place later is added the next time the program starts. A tool that cannot be loaded, or whose needs do not fit what runs, is not added, and Problems says why.
+
 ### What a tool depends on
 
 Every tool says, in its `needs` (its `kind.ts`, or its `tool.ts` where it has no kind), the other tools it depends on, each by its folder with the lowest version of it that fits (`min`) and the first version that no longer fits (`max`), and whether it runs without it (`optional`); a need is required unless it says it is optional. The type is `ToolNeed` in `src/tools/kind.ts`, and the list is written as a literal, which `scripts/tool-needs.mjs` reads for the checks, the packages and the tests that take tools away:
