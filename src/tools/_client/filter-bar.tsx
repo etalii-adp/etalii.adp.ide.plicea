@@ -5,7 +5,7 @@
    one. These are plain parts that name no tool: what a condition is, what it says and what it compares, each tool says
    itself. Their looks are in src/core/client/common/ide/css/tools.css. */
 import type { ComponentChildren, VNode } from 'preact';
-import { ico } from '../../core/client/common/tool/kit';
+import { ico } from '../ide/ide-symbols/client/public';
 
 /* a field that is typed in as soon as it shows, all of it selected */
 const typedIn = (field: HTMLInputElement | null): void => {

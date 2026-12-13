@@ -1,6 +1,7 @@
 /* What the designer of test suites, evaluation sets and validation procedures looks like. */
 import type { VNode } from 'preact';
-import { ico, Side, type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { Side, type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import type { CheckDocument } from './document';
 
 /* column is what a row is called for this kind of item; run starts every row */

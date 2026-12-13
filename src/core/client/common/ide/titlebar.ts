@@ -3,7 +3,7 @@ import { ignored } from '../../../log';
 import { h } from 'preact';
 import { $, draw } from '../dom';
 import { sharing } from './sharing';
-import { ico } from '../icons.tsx';
+import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
 import { go } from '../nav';
 import { dialog, menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';

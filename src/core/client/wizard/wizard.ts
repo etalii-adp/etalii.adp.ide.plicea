@@ -7,7 +7,7 @@
 import { Fragment, h, type ComponentChild } from 'preact';
 import { startStored } from '../common/away';
 import { $, $$, $maybe, draw } from '../common/dom';
-import { addIcons } from '../common/icons';
+import { addIcons } from '../../../tools/ide/ide-symbols/client/icons';
 import { go, pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';

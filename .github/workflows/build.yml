@@ -119,9 +119,9 @@ jobs:
       - name: Check the types and build the pages
         run: npm run check
       - name: Check every page and its script are there
-        run: for f in index.html login/index.html projects/index.html ide/index.html admin/index.html common/boot.js splash/splash.js login/login.js projects/projects.js ide/main.js; do test -s "dist/$f" || { echo "dist/$f is missing"; exit 1; }; done
+        run: for f in index.html login/index.html projects/index.html ide/index.html admin/index.html common/boot.js splash/splash.js login/login.js projects/projects.js ide/main.js; do test -s "dist/pages/$f" || { echo "dist/pages/$f is missing"; exit 1; }; done
       - name: Check the program is built, as one file
-        run: test -s dist-workspace/adp-workspace.mjs || { echo "dist-workspace/adp-workspace.mjs is missing"; exit 1; }
+        run: test -s dist/workspace/adp-workspace.mjs || { echo "dist/workspace/adp-workspace.mjs is missing"; exit 1; }
       # the browser is kept between runs for the version of Playwright the lock file names; the system's libraries for
       # it are installed every time
       - uses: actions/cache@v6

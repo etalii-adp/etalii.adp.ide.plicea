@@ -7,13 +7,13 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import {
-  ico,
   PresenceRow,
   Steady,
   type Doing,
   type MenuEntry,
   type Presence,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../_client/markdown.tsx';
 import {
   companionOf,

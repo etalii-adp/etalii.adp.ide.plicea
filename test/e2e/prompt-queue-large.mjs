@@ -1,7 +1,7 @@
 /* A prompt queue of 1,000 entries in a browser (etalii.adp spec 111, T025, SC-004): node test/e2e/prompt-queue-large.mjs
 
    A queue of 1,000 entries, dropped into the prompts of a clone in the program, opens in its Designer view in under two
-   seconds, and a key typed in the type of an entry shows in under 100 ms. It needs dist/ and dist-workspace/ (npm run
+   seconds, and a key typed in the type of an entry shows in under 100 ms. It needs dist/pages/ and dist/workspace/ (npm run
    build). */
 import '../git-settings.mjs';
 import { readFile, writeFile } from 'node:fs/promises';

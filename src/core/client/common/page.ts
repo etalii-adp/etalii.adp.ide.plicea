@@ -1,7 +1,7 @@
 /* What every page does when it starts: the ADP mark, the links and buttons that go to another page, and the popups. */
 import { h } from 'preact';
 import { $$, draw, elementOf, hit } from './dom';
-import { Mark, MarkAsPageIcon } from './icons.tsx';
+import { Mark, MarkAsPageIcon } from './mark.tsx';
 import { personal, session } from '../../storage/local';
 import { go, wireNav } from './nav';
 import { here, type PageName } from './pages';

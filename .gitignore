@@ -1,7 +1,6 @@
 node_modules/
 dist/
 # the program that serves a real workspace, written by the build
-dist-workspace/
 # written by the build from src/core/storage/contract
 src/core/storage/gen/
 # written by the build from the YAML files of the example data

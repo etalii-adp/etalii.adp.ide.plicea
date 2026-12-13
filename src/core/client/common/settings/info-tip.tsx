@@ -4,7 +4,7 @@
    itself (fixed), beside the icon, so that no part of the dialog that scrolls cuts it off. Its style is settings.css. */
 import type { VNode } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
-import { ico } from '../tool/icon.tsx';
+import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
 
 /* how far from the icon and from the edges of the window the tooltip is kept, and how wide it is at most */
 const GAP = 6;

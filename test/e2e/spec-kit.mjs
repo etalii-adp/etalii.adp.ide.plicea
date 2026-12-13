@@ -10,7 +10,7 @@ import { errorsTo, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const ITEM = 'Feature specs';
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {

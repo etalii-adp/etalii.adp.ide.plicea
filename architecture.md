@@ -36,7 +36,7 @@ The same pages run in two forms. In the online version the program's service run
 flowchart LR
   subgraph online["Online version of Plicea (plicea.net)"]
     direction TB
-    pagesA["Pages<br/>dist/"]
+    pagesA["Pages<br/>dist/pages/"]
     inpage["The program's service in a worker<br/>memory · browser · empty · slow · loopback · clone"]
     seed["The example archive<br/>examples/ as a git repository, with its remote"]
     idb[("IndexedDB<br/>(browser and clone backends)")]
@@ -47,8 +47,8 @@ flowchart LR
 
   subgraph real["Real workspace (a person's computer)"]
     direction TB
-    pagesB["The same pages<br/>dist/"]
-    program["The program<br/>src/service/ + src/core/service/workspace/ → dist-workspace/<br/>http://127.0.0.1:4850/"]
+    pagesB["The same pages<br/>dist/pages/"]
+    program["The program<br/>src/service/ + src/core/service/workspace/ → dist/workspace/<br/>http://127.0.0.1:4850/"]
     clone[("Files of a clone<br/>.adp · .user.adp · documents")]
     git[("git of the computer")]
     data[("Accounts, settings,<br/>project lists, links")]
@@ -85,7 +85,7 @@ flowchart LR
   ide -- "project menu" --> projects
   ide -- "sign out" --> login
 
-  common["common/<br/>page.html · boot.ts · nav.ts · page.ts · dom.ts · popups.ts · icons.ts · prefs.ts · css/"]
+  common["common/<br/>page.html · boot.ts · nav.ts · page.ts · dom.ts · popups.ts · mark.tsx · prefs.ts · css/"]
   common -.- login & projects & wizard & ide & start
 ```
 
@@ -275,7 +275,7 @@ flowchart TB
   end
 
   worker["src/core/client/worker/<br/>the program's service, the browser's git,<br/>a file system of its own"]
-  archive["the example archive<br/>dist/examples.bin"]
+  archive["the example archive<br/>dist/pages/examples.bin"]
   program["src/core/service/workspace/ program"]
 
   memory & browser & empty & administration & cloneB & slow & loopback & guest & hosted & workspaceB -. implements .-> backendI
@@ -353,7 +353,7 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   mainP["src/service/: main.ts · adp-workspace.ts · run.mjs<br/>arguments, banner, start code"]
-  http["src/service/http.ts<br/>serves dist/, upgrades to a WebSocket"]
+  http["src/service/http.ts<br/>serves the pages, upgrades to a WebSocket"]
   service["service.ts<br/>makeWorkspace · attach"]
   serverP["Server + serveOn<br/>(from src/core/service/backends/common/)"]
 

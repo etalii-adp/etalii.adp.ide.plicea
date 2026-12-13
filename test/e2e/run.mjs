@@ -47,7 +47,7 @@ const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
    the backends whose code is the same as on memory */
 const skipped = (process.env.E2E_SKIP ?? '').split('|').filter(Boolean);
 let numbered = 0;
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 let ran = 0;

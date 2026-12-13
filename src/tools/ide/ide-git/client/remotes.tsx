@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { GitRemote, HostingServiceInfo } from '../../../../core/client/common/tool/kit';
 import { RemoteSetup } from '../../../../core/client/common/tool/kit';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 import { Repository } from '../../../../core/client/common/tool/kit';
 
 type Part =

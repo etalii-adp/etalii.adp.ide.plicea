@@ -34,7 +34,7 @@
     ],
     "extraResources": [
       {
-        "from": "../../dist-workspace/adp-workspace.mjs",
+        "from": "../../dist/workspace/adp-workspace.mjs",
         "to": "program/adp-workspace.mjs"
       },
       {

@@ -3,7 +3,7 @@
    and "Git Reset" ask. */
 import type { ComponentChild, VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 import type { Commit, Vcs } from '../../../../core/client/common/tool/kit';
 import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from './reach';

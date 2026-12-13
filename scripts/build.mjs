@@ -1,4 +1,4 @@
-/* Builds the pages into dist/: the script of each page from its TypeScript modules, each page in the frame every page
+/* Builds the pages into dist/pages/ and the program into dist/workspace/: the script of each page from its TypeScript modules, each page in the frame every page
    has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/core/client/ as it
    is. It writes what is generated again before it builds, and builds nothing when a page reaches past the storage
    boundary (checks.mjs). */
@@ -15,7 +15,9 @@ import { steps } from './steps.mjs';
 
 /* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
 const src = 'src/core/client';
-const out = 'dist';
+const out = 'dist/pages';
+/* the one folder the build writes into: the pages (out) and the program (below) */
+const buildRoot = 'dist';
 /* the script each page loads */
 const pages = [
   'splash/splash',
@@ -62,6 +64,11 @@ if (refused.length) {
   process.exit(1);
 }
 
+/* what earlier builds wrote where nothing is written now goes, so a clone tidies itself: the program in dist-workspace/,
+   and the pages in dist/ itself before they had dist/pages/ */
+await rm('dist-workspace', { recursive: true, force: true });
+for (const entry of existsSync(buildRoot) ? await readdir(buildRoot) : [])
+  if (!['pages', 'workspace'].includes(entry)) await rm(`${buildRoot}/${entry}`, { recursive: true, force: true });
 await rm(out, { recursive: true, force: true });
 /* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/tools/, with the declarations whose
    schemas and relations no page reads) are not under src/core/client/ and have nothing a page loads as a file: they are
@@ -312,7 +319,8 @@ if (heavy.length) {
 
 /* The pages that open no project stay light as well (modularity analysis F1): what they load before they ask for more
    holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
-   page connects (storage/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). */
+   page connects (storage/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). The
+   icons every page draws are the one tool's they may load: the IDE's symbols (src/tools/ide/ide-symbols/client/). */
 const loadedFirst = entry => {
   const seen = new Set();
   const walk = file => {
@@ -328,7 +336,7 @@ const TOOL_FOLDER =
 for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
   const loaded = loadedFirst(`${out}/${page}.js`).filter(
     f =>
-      TOOL_FOLDER.test(f) ||
+      (TOOL_FOLDER.test(f) && !f.startsWith('src/tools/ide/ide-symbols/client/')) ||
       (f.startsWith('src/core/service/') && f !== 'src/core/service/backends/names.ts') ||
       f.includes('node_modules/yaml/'),
   );
@@ -341,11 +349,11 @@ for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
   }
 }
 
-/* The program that serves a real workspace, as one file: node dist-workspace/adp-workspace.mjs. The pages are built
+/* The program that serves a real workspace, as one file: node dist/workspace/adp-workspace.mjs. The pages are built
    into it as they were written above, without their source maps, each saying that its storage is the program it came
    from; so a page of the program and a page of the site are the same page, and which storage a visit starts with
    follows from where the page was opened. */
-const program = 'dist-workspace';
+const program = `${buildRoot}/workspace`;
 const types = {
   html: 'text/html; charset=utf-8',
   js: 'text/javascript; charset=utf-8',

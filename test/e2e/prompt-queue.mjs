@@ -13,7 +13,7 @@ import { chromium } from 'playwright';
 import { errorsTo, expand, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {

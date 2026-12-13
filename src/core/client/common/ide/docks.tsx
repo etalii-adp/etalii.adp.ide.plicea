@@ -1,6 +1,6 @@
 /* What a tool window and the stripes beside the docks look like. */
 import type { VNode } from 'preact';
-import { ico } from '../icons.tsx';
+import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
 
 /* a tool window: its header with what it adds itself (data-pa), and where it draws its content; more gets the button
    that asks where the tool window goes */

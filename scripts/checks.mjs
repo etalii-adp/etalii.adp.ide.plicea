@@ -227,7 +227,8 @@ function formMay(file, named) {
     reached === DISK_CONTRACT ||
     CATALOGUE.test(reached) ||
     reached === storage + 'rules' ||
-    reached === storage + 'ids'
+    reached === storage + 'ids' ||
+    reached === SYMBOLS + 'colours'
   );
 }
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
@@ -372,6 +373,13 @@ const needsOf = (set, folder) => {
    and imports itself, but its connection (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
 const COLLABORATE_PAGE = 'src/tools/base/collaborate/client/';
 const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-]+$/;
+/* The symbols of the IDE (src/tools/ide/ide-symbols/): a system tool, which the page, the kit, the generic designers
+   and the libraries draw with as the tools do, since a menu, the title bar and the Explorer draw icons before any tool
+   is gathered. It is the one tool the page imports without a gatherer; a designer or a library imports only its public
+   face; and of the page it reads the arithmetic of a text (an icon's circles) besides the kit. */
+const SYMBOLS = 'src/tools/ide/ide-symbols/';
+const SYMBOLS_READ = /^src\/core\/storage\/text(\.ts)?$/;
+const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(reached);
 /* what a tool may import of src/core/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/core\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
 /* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
@@ -406,6 +414,7 @@ export function findingsIn(file, source, names) {
       named.startsWith('.') &&
       !isToolFolder(reached) &&
       !TOOL_SIDE_OPEN.test(reached) &&
+      !(file.startsWith(SYMBOLS) && SYMBOLS_READ.test(reached)) &&
       !(file.startsWith(COLLABORATE_PAGE) && COLLABORATE_PROTOCOL.test(reached.replace(/\.tsx?$/, '')))
     )
       found.push(
@@ -446,11 +455,11 @@ export function findingsIn(file, source, names) {
           `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the needs of its kind.ts`,
         );
     }
-    if (file.startsWith(DESIGNERS) && to)
+    if (file.startsWith(DESIGNERS) && to && !symbolsFace(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: a designer imports ${named}, of a tool; a designer is what tools are built from, and imports none of them`,
       );
-    if (from?.lib && to && !to.lib)
+    if (from?.lib && to && !to.lib && !symbolsFace(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: a library imports ${named}, a tool's; a library is what tools share, and imports none of them`,
       );
@@ -477,7 +486,8 @@ export function findingsIn(file, source, names) {
       inCode(file) &&
       isToolFolder(reached) &&
       !GATHERER.test(reached) &&
-      !reached.startsWith(DESIGNERS)
+      !reached.startsWith(DESIGNERS) &&
+      !reached.startsWith(SYMBOLS)
     )
       found.push(
         `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the gatherers of its tool set (tools-*.ts)`,
@@ -784,8 +794,12 @@ const LAYERS = [
   /* what a tool describes its sharing with, which collaborate's helpers (src/tools/base/collaborate/) are built on */
   ['collaborate-kit', /^src\/core\/storage\/collaborate\/(?!channel\.)/, 3],
   ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
-  /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, icons and addresses */
-  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|icons|pages|menu-icons|keys)\./, 3],
+  /* the symbols of the IDE (src/tools/ide/ide-symbols/): the icon set, how an icon is drawn, the icon of a command of a
+     menu, the colours of an icon and the icons per domain. A system tool, and below the page's primitives and the tool
+     kit, which draw with it; its icon picker is a tool's view like any other */
+  ['symbols', /^src\/tools\/ide\/ide-symbols\/(client\/(icons|icon|menu-icons|public)\.|service\/|colours\.)/, 2],
+  /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
+  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|mark|pages|keys)\./, 3],
   ['disk', /^src\/core\/disk\//, 3],
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [
