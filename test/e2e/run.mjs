@@ -6804,6 +6804,55 @@ await test("maps: a map view chooses its base layer, which it keeps, and the Set
   await page.locator('#doc .gm-tiles[data-base="topo"]').waitFor();
 });
 
+await test('maps: the buttons that zoom, the one that chooses the base layer and the credit stand over the map on every base layer', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  for (const tiles of [
+    'https://tile.openstreetmap.org/**',
+    'https://tile.opentopomap.org/**',
+    'https://a.tile.openstreetmap.fr/**',
+  ])
+    await page.route(tiles, route => route.fulfill({ contentType: 'image/png', body: pixel }));
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Data analysis');
+  await expand(page, 'Maps');
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-tiles[data-base="osm"] img').first().waitFor();
+  /* what is not the topmost at the middle of each button of the zoom bar and of the credit; the tiles take no clicks,
+     which elementFromPoint passes over, so here they are made to, and what is drawn over the buttons is found */
+  await page.addStyleTag({ content: '.gm-tiles img { pointer-events: auto !important; }' });
+  const hidden = () =>
+    page.evaluate(() =>
+      ['#gm-out', '#gm-in', '#gm-fit', '#gm-base', '#doc .gm-credit'].flatMap(selector => {
+        const shown = document.querySelector(selector);
+        if (!shown) return selector === '#doc .gm-credit' ? [] : [`${selector} is not there`];
+        const box = shown.getBoundingClientRect();
+        const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return top && (top === shown || shown.contains(top))
+          ? []
+          : [`${selector} is under ${top?.outerHTML.slice(0, 60)}`];
+      }),
+    );
+  for (const [label, id] of [
+    ['OpenStreetMap, own colours', 'osm-colours'],
+    ['OpenTopoMap', 'topo'],
+    ['Humanitarian (OSM France)', 'humanitarian'],
+    ['No base layer', 'none'],
+    ['OpenStreetMap', 'osm'],
+  ]) {
+    await page.locator('#gm-base').click();
+    await menuItem(page, label).click();
+    await page.locator(`#doc .gm-tiles[data-base="${id}"]`).waitFor();
+    if (id !== 'none') await page.locator(`#doc .gm-tiles[data-base="${id}"] img.loaded`).first().waitFor();
+    const under = await hidden();
+    assert(under.length === 0, `over ${label}: ${under.join('; ')}`);
+  }
+});
+
 await test('diagrams: a diagram has the header of a canvas, which leads a level higher, it is in the middle of its surface, and a bar and a search of a tool are as high as the rows over them', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');

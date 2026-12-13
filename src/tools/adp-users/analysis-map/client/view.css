@@ -18,9 +18,13 @@
 .gm-move.dragged {
   cursor: grabbing;
 }
+/* The tiles are a stacking context of their own whatever their filter, so that the levels of their tiles, which go up
+   to ZOOM.tiles, only order the tiles among themselves: without it a base layer that is not tinted (.gm-own, filter
+   none) lifts its tiles over the buttons that zoom, the credit and the box of the layers, which then cannot be seen. */
 .gm-tiles {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   filter: var(--map-tiles);
 }
 .gm-tiles img {
