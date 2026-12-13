@@ -33,7 +33,7 @@ test("tiles of a person's own are an https address with {z}, {x} and {y}; anythi
 
 /* a host whose Settings, Maps say these */
 const hostSaying = (settings: Record<string, string>): ToolHost =>
-  ({ shell: { setting: (_kind: string, key: string) => settings[key] } }) as unknown as ToolHost;
+  ({ settings: { setting: (_kind: string, key: string) => settings[key] } }) as unknown as ToolHost;
 
 test("a map's own base layer shows in place of the Settings', and one it cannot show is a warning, never a silent default", () => {
   const host = hostSaying({ base: 'topo' });

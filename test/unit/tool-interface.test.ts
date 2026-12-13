@@ -123,6 +123,7 @@ test('what a tool reaches of the page is a face of a system tool, and only the t
     'toolbox',
     'collaboration',
     'symbols',
+    'settings',
     'administration',
   ]);
   for (const file of await toolSources())
@@ -162,7 +163,7 @@ const USED_BY_ONE: Record<string, string> = {
   'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
   'shell.setView': 'keeps how a plane was left, for any tool with a plane',
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
-  'shell.setting': 'the Settings of the tool of a kind, which any tool with settings reads',
+  'settings.setting': 'the Settings of the tool of a kind, which any tool with settings reads',
   'shell.shownAs': 'the way an item shows, which any tool that shows in several ways reads',
 };
 test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {

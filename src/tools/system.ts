@@ -85,6 +85,7 @@ export const IDE_FACES: Readonly<Record<string, string>> = {
   problems: IDE_PROBLEMS,
   collaboration: IDE_COLLABORATION,
   symbols: IDE_SYMBOLS,
+  settings: IDE_SETTINGS,
   administration: IDE_ADMINISTRATION,
 };
 
