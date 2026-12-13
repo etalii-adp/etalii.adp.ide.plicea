@@ -23,6 +23,12 @@ export interface SharedTools {
   /* Brings what the pages read of the tools of kinds, by their types, where a page loads it when a document of a kind
      is first read (etalii.adp spec 116, part I): done once the forms are there, and nothing where they are already. */
   readonly ready?: (types: readonly string[]) => Promise<void> | undefined;
+  /* Where how its documents are shared comes when a collaboration first needs it (etalii.adp spec 116, part I): the
+     kinds it shares, by name, and what brings how every one of them is shared. */
+  readonly sharingLater?: {
+    readonly kinds: readonly string[];
+    readonly ready: () => Promise<void> | undefined;
+  };
 }
 
 /* what a set of tools offers the shared code of both sides and of the service */
@@ -102,6 +108,13 @@ export function toolsReady(types: readonly string[]): Promise<void> | undefined 
   const waiting = allShared().flatMap(set => set.ready?.(types) ?? []);
   return waiting.length ? Promise.all(waiting).then(() => undefined) : undefined;
 }
+/* Done once every set has how each kind it shares is shared; nothing where each has it already. */
+export function sharingReady(): Promise<void> | undefined {
+  const waiting = allShared().flatMap(set => set.sharingLater?.ready() ?? []);
+  return waiting.length ? Promise.all(waiting).then(() => undefined) : undefined;
+}
+/* the kinds the sets share whose sharing has not come yet, by name */
+export const sharedLater = (): readonly string[] => allShared().flatMap(set => set.sharingLater?.kinds ?? []);
 /* the set of the user portal */
 export const userTools = (): ToolSet => sets().user;
 /* the set of the administration portal; none where the entry point serves no administration portal */

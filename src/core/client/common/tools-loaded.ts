@@ -25,16 +25,17 @@ lendModules(MODULES);
 /* the versions taken in last, which the sets are given with again whenever forms of the tools Plicea comes with came */
 let given: readonly LoadedTool[] = [];
 const provide = (): void =>
-  provideTools({ ...GIVEN_TO_PAGES, user: sharedWithLoaded(GIVEN_TO_PAGES.user, STATEMENTS_OF, given) });
+  provideTools({ ...GIVEN_TO_PAGES, user: sharedWithLoaded(GIVEN_TO_PAGES.user, statementsOf(), given) });
 onFormsArrived(provide);
 
 /* the tools as this page came with them, which a version that is no longer run gives back */
 /* what a version takes the place of: the tool's statement, and how its documents were shared; the page carries no
    more of a tool's service than that (etalii.adp spec 116, part I) */
-const STATEMENTS_OF = {
+const statementsOf = () => ({
   shared: KINDS_ONLY,
+  /* how the documents were shared, as far as that came already */
   served: Object.entries(SHARING_OF).map(([type, collaborate]) => ({ type, tool: { collaborate } })),
-};
+});
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
 let taken = '';
 

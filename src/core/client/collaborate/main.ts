@@ -38,6 +38,7 @@ import {
 } from '../../../tools/adp-users/_client/tools-views.generated';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
 import { PARTS } from '../../../tools/base/_client/tools-parts.generated';
+import { sharingReady } from '../../../tools/set';
 import type { GuestPresenceOf } from '../common/tool/contract';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
@@ -75,6 +76,8 @@ function cannot(words: string): void {
 
 async function join(parts: { room: string; link: string; host: string }, name: string): Promise<void> {
   step(h(Joining, { words: WORDS.connecting }));
+  /* how the documents of each kind are shared comes with the first collaboration (etalii.adp spec 116, part I) */
+  await sharingReady();
   const { wireOf } = await import('../../storage/collaborate/channel');
   const wire = wireOf(parts.room, connectingOf(location.search) ?? DEFAULT_CONNECTING);
   let trail: readonly Crumb[] = [];
