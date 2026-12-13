@@ -4,7 +4,7 @@
    its tool provides (src/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
    tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
    way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
-import { allShared, once } from '../../tools/set';
+import { allShared, once, toolsReady } from '../../tools/set';
 import type { DiskForm, FormRead } from '../../tools/disk';
 import type { DocumentIdentity } from './identity';
 import { toolOf } from '../../tools/kind';
@@ -43,6 +43,10 @@ const formOf = (kind: string): Form => {
   return Object.hasOwn(FORMS(), type) ? FORMS()[type] : TABLE();
 };
 
+/* Done once the forms of the kinds of these types are here, where a page loads them when a document of a kind is first
+   read (etalii.adp spec 116, part I), with the form a file that names no kind is read as; nothing where they are here
+   already, as everywhere but such a page. */
+export const formsReady = (kinds: readonly string[]): Promise<void> | undefined => toolsReady(kinds.map(toolOf));
 /* what a document's file holds, from its text */
 export const readDocument = (source: string): DocumentRead => formOf(KIND.exec(source)?.[1] ?? '').read(source);
 /* the text of a document's file: what identifies it, and what it holds in the form of its kind */

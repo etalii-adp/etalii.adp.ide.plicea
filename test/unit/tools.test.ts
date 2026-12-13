@@ -266,6 +266,8 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(filesIn(`${BACK}/_client`), [
     'tools-client.generated.ts',
     'tools-languages.generated.ts',
+    /* the forms and readers the page loads when a document of their kind is first read (the set is lazy) */
+    'tools-later.generated.ts',
     'tools-parts.generated.ts',
     'tools-properties.generated.ts',
     'tools-views.generated.ts',

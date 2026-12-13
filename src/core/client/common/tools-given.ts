@@ -6,7 +6,12 @@
    import this first; the shared view is given the whole sets (collaborate/tools-given.ts), and the login, projects and
    wizard pages read nothing of a tool and import it not. */
 import { provideTools, type GivenToPages } from '../../../tools/set';
-import { FORMS as ADP_FORMS, UNNAMED as ADP_UNNAMED } from '../../../tools/adp-users/tools-disk.generated';
+import {
+  FIRST_FORMS,
+  FIRST_READS,
+  LATER,
+  UNNAMED as ADP_UNNAMED,
+} from '../../../tools/adp-users/_client/tools-later.generated';
 import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/adp-admin/tools-disk.generated';
 import { SHARED as ADP_SHARED } from '../../../tools/adp-users/_service/tools-collaborate.generated';
 import { INSIDE as ADP_INSIDE } from '../../../tools/adp-users/_service/tools-inside.generated';
@@ -19,8 +24,62 @@ import { INSIDE as BASE_INSIDE } from '../../../tools/base/_service/tools-inside
 /* what the pages read of the sets as Plicea comes with them, of which a project that runs a version of a tool of its own
    takes the other tools (tools-loaded.ts) */
 export const GIVEN_TO_PAGES: GivenToPages = {
-  user: { forms: ADP_FORMS, unnamed: ADP_UNNAMED, collaborate: ADP_SHARED, insides: ADP_INSIDE },
+  user: {
+    forms: FIRST_FORMS,
+    unnamed: ADP_UNNAMED,
+    collaborate: ADP_SHARED,
+    insides: ADP_INSIDE,
+    ready: types => formsOf(types),
+  },
   admin: { forms: ADMIN_FORMS, unnamed: ADMIN_UNNAMED, collaborate: ADMIN_SHARED, insides: ADMIN_INSIDE },
   base: { forms: BASE_FORMS, collaborate: BASE_SHARED, insides: BASE_INSIDE },
 };
 provideTools(GIVEN_TO_PAGES);
+
+/* What keeps a tool of the user portal from reading a document, by the name of its kind, as the page has it now: the
+   tools a page loads when first needed bring theirs with their form. */
+type Reads = (document: unknown) => string | undefined;
+export const PAGE_READS: Record<string, Reads> = { ...FIRST_READS };
+/* those of the tools Plicea comes with that are here, and those of the versions a project runs in their place */
+const BUNDLED_READS: Record<string, Reads> = { ...FIRST_READS };
+let placedReads = new Map<string, Reads | undefined>();
+/* reads the versions a project runs in place of those of the tools Plicea comes with, by the name of the kind */
+export function placeReads(placed: ReadonlyMap<string, Reads | undefined>): void {
+  placedReads = new Map(placed);
+  for (const key of Object.keys(PAGE_READS)) delete PAGE_READS[key];
+  for (const [name, reads] of Object.entries(BUNDLED_READS)) if (!placedReads.has(name)) PAGE_READS[name] = reads;
+  for (const [name, reads] of placedReads) if (reads) PAGE_READS[name] = reads;
+}
+/* what is to be done once forms came: give the sets again, so that what is made of them is made anew (tools-loaded.ts
+   gives them with the versions a project runs) */
+let given = (): void => provideTools({ ...GIVEN_TO_PAGES });
+export const onFormsArrived = (provide: () => void): void => void (given = provide);
+const coming = new Map<string, Promise<void>>();
+
+/* Brings the forms and readers of the kinds of these types that are not here yet (etalii.adp spec 116, part I): done
+   once they are, nothing where each is here already. */
+function formsOf(types: readonly string[]): Promise<void> | undefined {
+  const waiting = [...new Set(types)].flatMap(type => {
+    const later = LATER.get(type);
+    if (!later || type in FIRST_FORMS) return [];
+    let going = coming.get(type);
+    if (!going) {
+      const [name, load] = later;
+      going = load().then(
+        ({ form, reads }) => {
+          if (form) FIRST_FORMS[type] = form;
+          if (reads) {
+            BUNDLED_READS[name] = reads;
+            if (!placedReads.has(name)) PAGE_READS[name] = reads;
+          }
+          /* what is made of the forms is made anew with this one */
+          if (form) given();
+        },
+        () => void coming.delete(type),
+      );
+      coming.set(type, going);
+    }
+    return [going];
+  });
+  return waiting.length ? Promise.all(waiting).then(() => undefined) : undefined;
+}

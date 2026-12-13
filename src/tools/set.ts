@@ -20,6 +20,9 @@ export interface SharedTools {
   readonly unnamed?: string;
   readonly collaborate: readonly Sharing[];
   readonly insides: Readonly<Record<string, InsideForm<unknown>>>;
+  /* Brings what the pages read of the tools of kinds, by their types, where a page loads it when a document of a kind
+     is first read (etalii.adp spec 116, part I): done once the forms are there, and nothing where they are already. */
+  readonly ready?: (types: readonly string[]) => Promise<void> | undefined;
 }
 
 /* what a set of tools offers the shared code of both sides and of the service */
@@ -94,6 +97,11 @@ export const allShared = (): readonly SharedTools[] => {
   const { user, admin, base } = shared();
   return [user, ...(admin ? [admin] : []), ...(base ? [base] : [])];
 };
+/* Done once every set has what it reads of the kinds of these types; nothing where each has it already. */
+export function toolsReady(types: readonly string[]): Promise<void> | undefined {
+  const waiting = allShared().flatMap(set => set.ready?.(types) ?? []);
+  return waiting.length ? Promise.all(waiting).then(() => undefined) : undefined;
+}
 /* the set of the user portal */
 export const userTools = (): ToolSet => sets().user;
 /* the set of the administration portal; none where the entry point serves no administration portal */

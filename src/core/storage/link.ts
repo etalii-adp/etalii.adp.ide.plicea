@@ -166,6 +166,11 @@ export class Link {
   onApplied(listener: (store: string) => void): () => void {
     return this.applied.add(listener);
   }
+  /* A store took what it read later than the answer it read it with, as a document whose tool's form came to the page
+     after it (etalii.adp spec 116, part I): the page is told as it is of an answer. */
+  took(store: string): void {
+    this.answered(store);
+  }
   /* tells the page of a change it did not ask for and has to draw */
   tell(): void {
     if (this.told) return;

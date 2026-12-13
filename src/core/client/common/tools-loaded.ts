@@ -4,8 +4,7 @@
    code of such a version what it has of its own (tools-modules.generated.ts). */
 import { provideTools } from '../../../tools/set';
 import { TOOLS_SHOWN } from '../../../tools/adp-users/_client/tools-client.generated';
-import { READS } from '../../../tools/adp-users/tools-reads.generated';
-import { STATEMENTS } from '../../../tools/adp-users/tools-statements.generated';
+import { KINDS_ONLY } from '../../../tools/adp-users/_client/tools-later.generated';
 import { SHARING_OF } from '../../../tools/adp-users/_service/tools-collaborate.generated';
 import { MODULES } from '../../../tools/_client/tools-modules.generated';
 import type { ToolClient } from '../../../tools/_client/statement';
@@ -19,17 +18,21 @@ import {
 } from '../../../tools/loaded';
 import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';
-import { GIVEN_TO_PAGES } from './tools-given';
+import { GIVEN_TO_PAGES, onFormsArrived, placeReads } from './tools-given';
 
 lendModules(MODULES);
 
+/* the versions taken in last, which the sets are given with again whenever forms of the tools Plicea comes with came */
+let given: readonly LoadedTool[] = [];
+const provide = (): void =>
+  provideTools({ ...GIVEN_TO_PAGES, user: sharedWithLoaded(GIVEN_TO_PAGES.user, STATEMENTS_OF, given) });
+onFormsArrived(provide);
+
 /* the tools as this page came with them, which a version that is no longer run gives back */
-const reads = READS;
-const BUNDLED_READS = { ...reads };
 /* what a version takes the place of: the tool's statement, and how its documents were shared; the page carries no
    more of a tool's service than that (etalii.adp spec 116, part I) */
 const STATEMENTS_OF = {
-  shared: STATEMENTS,
+  shared: KINDS_ONLY,
   served: Object.entries(SHARING_OF).map(([type, collaborate]) => ({ type, tool: { collaborate } })),
 };
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
@@ -77,14 +80,12 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     }
   }
   const placed = new Map<string, ToolClient | undefined>();
-  for (const key of Object.keys(reads)) delete reads[key];
-  Object.assign(reads, BUNDLED_READS);
+  const readsOf = new Map<string, LoadedTool['reads']>();
   for (const link of document.querySelectorAll('link[data-tool-version]')) link.remove();
   for (const one of loaded) {
     const kind = one.shared.kind!.name;
     placed.set(kind, one.client);
-    if (one.reads) reads[kind] = one.reads;
-    else delete reads[kind];
+    readsOf.set(kind, one.reads);
     if (one.package.style) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -94,6 +95,8 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     }
   }
   TOOLS_SHOWN.place(placed);
-  provideTools({ ...GIVEN_TO_PAGES, user: sharedWithLoaded(GIVEN_TO_PAGES.user, STATEMENTS_OF, loaded) });
+  placeReads(readsOf);
+  given = loaded;
+  provide();
   return true;
 }

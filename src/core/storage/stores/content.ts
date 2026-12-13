@@ -5,7 +5,7 @@
 import { ignored, log } from '../../log';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
-import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../disk/document';
+import { formsReady, readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../disk/document';
 import { insideFormOf } from '../../../tools/_service/insides';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
@@ -73,6 +73,8 @@ export class ContentStore {
   private readonly docs = new Map<string, Held>();
   private readonly files = new Map<string, FileText>();
   private readonly asked = new Set<string>();
+  /* the documents held whose tool's form is on its way to the page (etalii.adp spec 116, part I) */
+  private readonly formComing = new Set<string>();
   /* what is on its way, by what was asked: done when it is here or could not be read */
   private readonly onItsWay = new Map<string, Promise<void>>();
   /* the documents that changed again while they were being read again */
@@ -122,7 +124,7 @@ export class ContentStore {
      Asking starts the reading; onArrive tells when it is there. */
   doc<T>(item: Item): DeepReadonly<T> | null | undefined {
     const held = this.heldOf(item.id);
-    if (held) return held.parsed as DeepReadonly<T> | null;
+    if (held) return this.formComing.has(item.id) ? undefined : (held.parsed as DeepReadonly<T> | null);
     this.fetch(item.id, () =>
       this.read(item.id).then(
         doc => {
@@ -330,6 +332,13 @@ export class ContentStore {
   private read(itemId: string): Promise<Document> {
     return this.ask(Content.method.read, { itemId });
   }
+  /* Done once the page has the form of the item's kind, where its tool's form comes when a document of it is first
+     read (etalii.adp spec 116, part I), with what keeps its tool from reading one; nothing where they are here. */
+  private ready(itemId: string): Promise<void> | undefined {
+    const item = this.solution.byId(itemId);
+    const type = item ? this.catalogue.kind(item.kind).type : undefined;
+    return type ? formsReady([type]) : undefined;
+  }
   private form(itemId: string): Form {
     const item = this.solution.byId(itemId);
     const kind = item && this.catalogue.kind(item.kind);
@@ -351,6 +360,19 @@ export class ContentStore {
     const was = this.docs.get(doc.itemId);
     if (was && was.revision > doc.revision) return false;
     this.docs.set(doc.itemId, hold(doc, this.form(doc.itemId)));
+    /* a document of a kind whose form is not here yet is on its way until it is, and read again then */
+    const waiting = this.ready(doc.itemId);
+    if (waiting) {
+      this.formComing.add(doc.itemId);
+      void waiting.then(() => {
+        this.formComing.delete(doc.itemId);
+        const held = this.docs.get(doc.itemId);
+        if (held) this.docs.set(doc.itemId, hold(held, held.form));
+        this.show();
+        this.link.took('Content');
+        this.arrivals.tell();
+      });
+    }
     return !was || was.text !== doc.text;
   }
   private query(): Query {
