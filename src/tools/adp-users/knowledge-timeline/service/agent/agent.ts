@@ -185,7 +185,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'import_elements',
-    `Imports many elements at once, in the order given, as one change: each a period or a moment, as add_element adds one, and each may follow an element there already or one earlier in the list. An element that is wrong is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} at most in one call.`,
+    `Imports many elements at once, in the order given, as one change: each a period or a moment, as add_element adds one, and each may follow an element there already or one earlier in the list. An element that does not fit what this function takes refuses the call, with where and why; one that fits and cannot be added is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} at most in one call.`,
     {
       elements: {
         type: 'array',

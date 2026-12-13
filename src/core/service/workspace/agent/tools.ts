@@ -9,9 +9,8 @@ import type {
   AgentEffectKind,
   AgentForm,
   AgentFunctionMeta,
-  AgentItems,
-  AgentParameter,
   AgentParameters,
+  AgentSchema,
 } from '../../../../tools/_service/agent';
 import { agentFormOf, agentForms } from '../../../../tools/_service/agents';
 import { Refused } from '../../../storage/backend';
@@ -66,11 +65,28 @@ const MOST_LISTED = 200;
 /* how much of a document no tool reads for the agent it is given as text */
 const MOST_TEXT = 40000;
 
-/* whether a value is of the kind a parameter takes */
-function fits(parameter: AgentParameter, value: unknown): boolean {
-  switch (parameter.type) {
+/* what kind of value a schema takes, in words: as a parameter is said to be, and as each entry of a list is */
+const KIND: Record<AgentSchema['type'], [one: string, many: string]> = {
+  string: ['a string', 'texts'],
+  number: ['a number', 'numbers'],
+  integer: ['a whole number', 'whole numbers'],
+  boolean: ['true or false', 'true or false'],
+  array: ['a list', 'lists'],
+  object: ['an object', 'objects'],
+};
+const kindText = (schema: AgentSchema): string =>
+  schema.enum
+    ? `one of ${schema.enum.map(one => JSON.stringify(one)).join(', ')}`
+    : schema.type === 'array'
+      ? `a list of ${schema.items ? (schema.items.type === 'array' ? `lists of ${KIND[schema.items.items?.type ?? 'string'][1]}` : KIND[schema.items.type][1]) : 'values'}`
+      : KIND[schema.type][0];
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+/* whether a value is of the type a schema takes, before what it holds */
+function ofType(schema: AgentSchema, value: unknown): boolean {
+  switch (schema.type) {
     case 'string':
-      return typeof value === 'string' && (!parameter.enum || parameter.enum.includes(value));
+      return typeof value === 'string';
     case 'number':
       return typeof value === 'number' && Number.isFinite(value);
     case 'integer':
@@ -78,61 +94,98 @@ function fits(parameter: AgentParameter, value: unknown): boolean {
     case 'boolean':
       return typeof value === 'boolean';
     case 'array':
-      return Array.isArray(value) && value.every(one => fitsEntry(parameter.items, one));
-  }
-}
-/* an entry of a list: a text, a number, a list (of texts, which the function checks) or an object (whose members the
-   function checks, so that it refuses one entry and takes the others) */
-function fitsEntry(items: AgentItems | undefined, one: unknown): boolean {
-  switch (items?.type ?? 'string') {
-    case 'number':
-      return typeof one === 'number' && Number.isFinite(one);
-    case 'array':
-      return Array.isArray(one);
+      return Array.isArray(value);
     case 'object':
-      return typeof one === 'object' && one !== null && !Array.isArray(one);
-    default:
-      return typeof one === 'string';
+      return isRecord(value);
   }
 }
-const ENTRIES: Record<AgentItems['type'], string> = {
-  string: 'texts',
-  number: 'numbers',
-  array: 'lists of texts',
-  object: 'objects',
+const shown = (value: unknown): string => {
+  const said = JSON.stringify(value) ?? String(value);
+  return said.length > 80 ? `${said.slice(0, 77)}...` : said;
 };
-const kindText = (parameter: AgentParameter): string =>
-  parameter.enum
-    ? `one of ${parameter.enum.map(one => JSON.stringify(one)).join(', ')}`
-    : parameter.type === 'array'
-      ? `a list of ${ENTRIES[parameter.items?.type ?? 'string']}`
-      : `a ${parameter.type}`;
-
-/** What is wrong with what a function was given, held to its parameters: a parameter it needs that is missing or
-    empty, one it does not take, or a value of another kind; nothing where it is whole. Every function is held to
-    this before it runs, whoever calls it: a model through its API, or a coding agent through MCP or ACP. */
-export function wrongArgs(parameters: AgentParameters, args: Readonly<Record<string, unknown>>): string | undefined {
-  const missing = (parameters.required ?? []).filter(name => {
-    const value = args[name];
-    return value === undefined || value === null || (typeof value === 'string' && !value.trim());
+const quoted = (path: string): string => `"${path}"`;
+/* what is missing of an object, held to the members a schema needs: one that is not there, null, or an empty text */
+const missingOf = (required: readonly string[] | undefined, value: Readonly<Record<string, unknown>>): string[] =>
+  (required ?? []).filter(name => {
+    const one = value[name];
+    return one === undefined || one === null || (typeof one === 'string' && !one.trim());
   });
-  const unknown = Object.keys(args).filter(name => !(name in parameters.properties));
-  const wrong = Object.entries(parameters.properties).filter(
-    ([name, parameter]) =>
-      args[name] !== undefined && args[name] !== null && !missing.includes(name) && !fits(parameter, args[name]),
-  );
-  const said = [
-    ...missing.map(name => `"${name}" is missing: ${parameters.properties[name]?.description ?? ''}`.trim()),
-    ...wrong.map(([name, parameter]) => `"${name}" must be ${kindText(parameter)}, not ${JSON.stringify(args[name])}`),
+/** What is wrong with a value held to its schema, at every depth: its type, its choices, the bounds of a number, of a
+    text and of a list, and of an object the members it needs and those it does not take; each by its path, as
+    "nodes[3].text". Nothing where it fits. */
+export function faultsOf(schema: AgentSchema, value: unknown, path: string): string[] {
+  if (!ofType(schema, value)) return [`${quoted(path)} must be ${kindText(schema)}, not ${shown(value)}`];
+  if (typeof value === 'string') {
+    if (schema.enum && !schema.enum.includes(value))
+      return [`${quoted(path)} must be ${kindText(schema)}, not ${shown(value)}`];
+    if (schema.minLength !== undefined && value.length < schema.minLength)
+      return [`${quoted(path)} must be ${schema.minLength} characters long at least`];
+    if (schema.maxLength !== undefined && value.length > schema.maxLength)
+      return [`${quoted(path)} must be ${schema.maxLength} characters long at most, not ${value.length}`];
+    return [];
+  }
+  if (typeof value === 'number') {
+    if (schema.minimum !== undefined && value < schema.minimum)
+      return [`${quoted(path)} must be ${schema.minimum} or more, not ${value}`];
+    if (schema.maximum !== undefined && value > schema.maximum)
+      return [`${quoted(path)} must be ${schema.maximum} or less, not ${value}`];
+    return [];
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined && value.length < schema.minItems)
+      return [`${quoted(path)} must hold ${schema.minItems} at least, not ${value.length}`];
+    if (schema.maxItems !== undefined && value.length > schema.maxItems)
+      return [
+        `${quoted(path)} must hold ${schema.maxItems} at most, not ${value.length}: give the rest in further calls`,
+      ];
+    const items = schema.items;
+    return items ? value.flatMap((one: unknown, at) => faultsOf(items, one, `${path}[${at}]`)) : [];
+  }
+  if (isRecord(value) && schema.properties) return membersOf(schema.properties, schema.required, value, `${path}.`);
+  return [];
+}
+/* what is wrong with the members of an object: those it needs and lacks, those of the wrong kind, those it does not take */
+function membersOf(
+  properties: Readonly<Record<string, AgentSchema>>,
+  required: readonly string[] | undefined,
+  value: Readonly<Record<string, unknown>>,
+  prefix: string,
+): string[] {
+  const missing = missingOf(required, value);
+  const unknown = Object.keys(value).filter(name => !Object.hasOwn(properties, name));
+  return [
+    ...missing.map(name =>
+      `${quoted(prefix + name)} is missing${properties[name]?.description ? `: ${properties[name].description}` : ''}`.trim(),
+    ),
+    ...Object.entries(properties).flatMap(([name, schema]) =>
+      value[name] === undefined || value[name] === null || missing.includes(name)
+        ? []
+        : faultsOf(schema, value[name], prefix + name),
+    ),
     ...(unknown.length
       ? [
-          `it takes no ${unknown.map(name => `"${name}"`).join(', ')}; it takes ${Object.keys(parameters.properties)
-            .map(name => `"${name}"`)
+          `${prefix ? quoted(prefix.slice(0, -1)) : 'it'} takes no ${unknown.map(name => quoted(name)).join(', ')}; it takes ${Object.keys(
+            properties,
+          )
+            .map(name => quoted(name))
             .join(', ')}`,
         ]
       : []),
   ];
-  return said.length ? said.join('; ') : undefined;
+}
+
+/* the most faults an agent is told at once: enough to put a list right, few enough to read */
+const MOST_FAULTS = 20;
+/** What is wrong with what a function was given, held to its parameters at every depth: a parameter it needs that is
+    missing or empty, one it does not take, a value of another kind, a choice it does not offer, a number, a text or
+    a list beyond its bounds, and the same of every entry of a list and every member of an object. Nothing where it is
+    whole. Every function is held to this before it runs, whoever calls it: a model through its API, or a coding agent
+    through MCP or ACP, so that a function is given only what its parameters say. */
+export function wrongArgs(parameters: AgentParameters, args: Readonly<Record<string, unknown>>): string | undefined {
+  const said = membersOf(parameters.properties, parameters.required, args, '');
+  if (!said.length) return undefined;
+  const more = said.length > MOST_FAULTS ? `; and ${said.length - MOST_FAULTS} more` : '';
+  return said.slice(0, MOST_FAULTS).join('; ') + more;
 }
 
 /* what calling a function does, in a sentence of its description */

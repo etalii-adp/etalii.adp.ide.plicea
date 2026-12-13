@@ -205,7 +205,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'import_nodes',
-    `Imports many nodes at once, in the order given, as one change: a whole outline, each node under a node of the map or under one earlier in the list, after its last branch. A node that is wrong is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} at most in one call.`,
+    `Imports many nodes at once, in the order given, as one change: a whole outline, each node under a node of the map or under one earlier in the list, after its last branch. A node that does not fit what this function takes refuses the call, with where and why; one that fits and cannot be added is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} at most in one call.`,
     {
       parent: {
         ...NODE,
