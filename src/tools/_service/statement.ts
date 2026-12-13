@@ -7,7 +7,21 @@ import type { Sharing } from '../../core/storage/collaborate/forms';
 import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
 
+/* What is wrong in the file of a document of a tool beside what keeps its tool from reading it (its client/reads.ts):
+   each a sentence for the person who keeps the file, by where in it, which the Problems list as warnings of the
+   item, with Open as Text. The service runs it each time the file is another (src/core/service/workspace/project.ts),
+   whoever changed it: the IDE, an agent, git or an editor outside Plicea. It is given the file's text (empty for a
+   document that is an .adp of its own, which the service reads itself), and the document where the service read one
+   of it, as JSON or by the tool's form on disk. A document a check finds fault with is still opened, and nothing is
+   refused for what it finds. */
+export type DocumentChecks = (file: {
+  readonly text: string;
+  readonly document?: unknown;
+}) => readonly string[] | Promise<readonly string[]>;
+
 export interface ToolService {
+  /* what is wrong in the file of one of its documents (DocumentChecks); a tool with a file format of its own has one */
+  readonly checks?: DocumentChecks;
   readonly collaborate?: Sharing | readonly Sharing[];
   readonly inside?: InsideForm<any>;
   /* what the agent a person set may read and do with its documents (src/tools/_service/agent.ts) */
