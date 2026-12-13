@@ -20,7 +20,7 @@ import '../git-settings.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { copyOwn } from '../../own-files.mjs';
+import { copyOwn } from '../../scripts/own-files.mjs';
 import { errorsTo, expand, row } from './page.mjs';
 import { committed, inIde, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';

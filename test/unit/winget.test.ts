@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 // @ts-expect-error a script of the build, without types
-import { PRODUCT_CODE, folderOf, manifests } from '../../winget.mjs';
+import { PRODUCT_CODE, folderOf, manifests } from '../../scripts/winget.mjs';
 
 const SHA = 'ab'.repeat(32);
 const read = (product: string, version: string) =>

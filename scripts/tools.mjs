@@ -1,4 +1,4 @@
-/* Writes the gatherers of every set of tools from the statements of the tools' folders: node tools.mjs (etalii.adp
+/* Writes the gatherers of every set of tools from the statements of the tools' folders: node scripts/tools.mjs (etalii.adp
    spec 110, FR-020 to FR-022). A set is a folder of src/tools/ whose folders are tools: ADP's set, src/tools/adp-users/, whose
    gatherers gather the GitHub set, src/tools/github/, too (etalii.adp spec 112), and the administration portal's,
    src/tools/adp-admin/. A tool is added by adding its folder and removed by removing it; no other file names it, and
@@ -519,7 +519,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   const differ = await writeGatherers({ check });
   if (differ.length) {
     console.error(
-      `These files differ from what the folders of the tools say; run node tools.mjs:\n  ${differ.join('\n  ')}`,
+      `These files differ from what the folders of the tools say; run node scripts/tools.mjs:\n  ${differ.join('\n  ')}`,
     );
     process.exit(1);
   }

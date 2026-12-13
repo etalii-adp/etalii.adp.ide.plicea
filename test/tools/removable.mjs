@@ -24,8 +24,8 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, sym
 import { cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { copyOwn } from '../../own-files.mjs';
-import { writeGatherers } from '../../tools.mjs';
+import { copyOwn } from '../../scripts/own-files.mjs';
+import { writeGatherers } from '../../scripts/tools.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
@@ -39,11 +39,9 @@ const SIDES = new Set(['client', 'service', 'designers']);
 const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-settings.mjs', 'test/temp-folder.mjs'];
 const COPIED = [
   'src',
-  'own-files.mjs',
-  /* what a test of the versions of tools makes packages with (test/unit/tool-versions.test.ts) */
-  'tool-package.mjs',
-  'tool-modules.mjs',
-  'tool-package.d.mts',
+  /* the scripts: own-files.mjs, and what a test of the versions of tools makes packages with
+     (test/unit/tool-versions.test.ts) */
+  'scripts',
   'test/tools',
   'tsconfig.json',
   '.prettierrc.json',

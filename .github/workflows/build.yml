@@ -82,7 +82,7 @@ jobs:
           # (etalii.adp spec 105): the published build, which carries no example, and the tests of the online version on it,
           # which run there only, since only the published build is what plicea.net serves
           - part: pages 4
-            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=4/4 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node build.mjs && node test/e2e/run.mjs "online clone:"
+            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=4/4 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node scripts/build.mjs && node test/e2e/run.mjs "online clone:"
     defaults:
       run:
         working-directory: plicea
@@ -161,7 +161,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          read="src tools.mjs own-files.mjs example.mjs examples test/tools test/unit test/support test/errors test/git test/git-settings.mjs test/temp-folder.mjs test/tsconfig.json tsconfig.json package.json package-lock.json .github/workflows/build.yml"
+          read="src scripts examples test/tools test/unit test/support test/errors test/git test/git-settings.mjs test/temp-folder.mjs test/tsconfig.json tsconfig.json package.json package-lock.json .github/workflows/build.yml"
           if [ -n "$BASE" ] && git fetch -q --no-tags --depth=1 origin "$BASE" && ! git diff --name-only "$BASE" HEAD -- $read | grep -q .; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "Nothing the tool checks read changed; they run on develop."

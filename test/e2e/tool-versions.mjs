@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { packageTool } from '../../tool-package.mjs';
+import { packageTool } from '../../scripts/tool-package.mjs';
 import { cloneOfExample, equal, inIde, newHome, newPage, runner, startProgram, systemOf } from './program.mjs';
 import { expand, row } from './page.mjs';
 

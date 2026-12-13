@@ -12,7 +12,7 @@ import { defaultAccepts, kinds } from '../../src/core/service/backends/common/ca
 import { areas, recipes } from '../../src/core/service/backends/common/catalogue/wizard';
 import { kindError } from '../../src/core/disk/errors';
 // @ts-expect-error the checks are a script of the build, without types of their own
-import { toolNames } from '../../checks.mjs';
+import { toolNames } from '../../scripts/checks.mjs';
 
 const BASE = 'src/tools/base';
 const UNPLACED = readdirSync(BASE, { withFileTypes: true })

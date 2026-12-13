@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 // @ts-expect-error a script of the build, without types
-import { ownFiles } from '../../own-files.mjs';
+import { ownFiles } from '../../scripts/own-files.mjs';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
 import type { RunnerFs } from '../../src/core/git/browser/file-system';
 import { pack, unpack } from '../../src/core/service/examples-archive';

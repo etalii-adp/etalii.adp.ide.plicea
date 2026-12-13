@@ -9,7 +9,7 @@
    .github/workflows/winget.yml writes and submits them for each release; it knows nothing of Electron, so a unit test
    reads it.
 
-   node winget.mjs <desktop | service> <version> <file> <folder>   writes manifests/e/EtAlii/Adp/Plicea/... */
+   node scripts/winget.mjs <desktop | service> <version> <file> <folder>   writes manifests/e/EtAlii/Adp/Plicea/... */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -142,7 +142,7 @@ export function write(product, version, file, out, date = new Date().toISOString
 if (/(^|[\\/])winget\.mjs$/.test(process.argv[1] ?? '')) {
   const [product, version, file, out] = process.argv.slice(2);
   if (!PRODUCTS[product] || !version || !file || !out) {
-    console.error('node winget.mjs <desktop | service> <version> <file> <folder>');
+    console.error('node scripts/winget.mjs <desktop | service> <version> <file> <folder>');
     process.exit(2);
   }
   console.log(write(product, version.replace(/^v/, ''), file, out));

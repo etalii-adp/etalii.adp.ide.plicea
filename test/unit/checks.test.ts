@@ -13,7 +13,7 @@ import {
   layersIn,
   toolSideIn,
   // @ts-expect-error the checks are a script of the build, without types of their own
-} from '../../checks.mjs';
+} from '../../scripts/checks.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/core/service/backends';
 
 const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names) as string[];

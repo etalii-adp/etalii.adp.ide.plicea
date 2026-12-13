@@ -38,7 +38,7 @@ test('a program that is as new as everything it is built from is started as it i
       'src/core/client/ide/main.ts': 10,
       'src/core/client/login/login.tsx': 20,
       'src/core/service/workspace/main.ts': 30,
-      'build.mjs': 40,
+      'scripts/build.mjs': 40,
       'package-lock.json': 50,
       [PROGRAM]: 50,
     }),

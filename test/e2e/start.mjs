@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, symlink, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { copyOwn } from '../../own-files.mjs';
+import { copyOwn } from '../../scripts/own-files.mjs';
 import { row } from './page.mjs';
 import {
   assert,
