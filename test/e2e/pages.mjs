@@ -17,7 +17,7 @@ import { serve } from './serve.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 
 /* where the examples are in the repository they are kept in, which the links of the example name */
 const EXAMPLES = 'examples';

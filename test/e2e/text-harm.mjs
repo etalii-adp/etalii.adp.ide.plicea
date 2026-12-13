@@ -3,7 +3,7 @@
    A document that holds every way HTML has to run a script, fetch something, follow a link or restyle the page around
    it, as an HTML document and within a Markdown document, on a clone in the program: while it is open, typed in and
    switched between its views, no script of it runs, nothing it names is fetched, no link of it is followed, and Plicea
-   around it looks as it did; shared with a guest, the guest's page runs and fetches nothing of it either. It needs dist/ and dist-workspace/ (npm run build). */
+   around it looks as it did; shared with a guest, the guest's page runs and fetches nothing of it either. It needs dist/pages/ and dist/workspace/ (npm run build). */
 import '../git-settings.mjs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

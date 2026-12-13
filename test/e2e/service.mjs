@@ -30,7 +30,7 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
     format: 'esm',
     target: 'node22',
     /* the version of the pages it serves, which the build wrote beside them (build.mjs) */
-    define: { PLICEA_VERSION: JSON.stringify(readFileSync('dist/VERSION', 'utf8').trim()) },
+    define: { PLICEA_VERSION: JSON.stringify(readFileSync('dist/pages/VERSION', 'utf8').trim()) },
     logLevel: 'warning',
   });
   const { workerOn, connects, EnvelopeSchema, fromBinary, toBinary } = await import(pathToFileURL(resolve(out)).href);

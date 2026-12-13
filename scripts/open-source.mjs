@@ -1,4 +1,4 @@
-/* The open-source software Plicea is made of, as the page dist/docs/open-source/ lists it: every third-party package, with
+/* The open-source software Plicea is made of, as the page dist/pages/docs/open-source/ lists it: every third-party package, with
    its website, its license (linked to its own text), its version and what it is. Nothing of it is written by hand but
    what no package manager knows of (open-source.vendored.json): the list follows from what the build bundled, from
    what the desktop app installs, and from what Plicea is built and tested with, so it is current with every build.

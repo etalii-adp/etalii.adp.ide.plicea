@@ -18,7 +18,7 @@ import { startRelay } from '../support/relay.mjs';
 const OF_THE_DRAWING = 'from the meter to the portal';
 
 const relay = await startRelay();
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const hostileDir = await mkdtemp(join(tmpdir(), 'adp-hostile-'));
 await build({
   entryPoints: [resolve('test/safety/collaborate-hostile.ts')],

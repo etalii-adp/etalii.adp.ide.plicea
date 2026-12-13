@@ -1,5 +1,5 @@
 /* Writes the service of Plicea as one executable (Peter, 2026-12-08): the program of a real workspace
-   (dist-workspace/adp-workspace.mjs, built by npm run build) inside the Node.js that runs this script, as a single
+   (dist/workspace/adp-workspace.mjs, built by npm run build) inside the Node.js that runs this script, as a single
    executable application, so it starts without a Node.js of the computer's own. winget installs it as the command
    plicea-service (winget.mjs). Node.js 25.5 or newer builds it (--build-sea), and the executable is for the system it is
    built on: the Outputs workflow builds it on Windows.
@@ -14,7 +14,7 @@ if (!version) {
   console.error('Usage: node src/service/service-exe.mjs <version>');
   process.exit(2);
 }
-const program = 'dist-workspace/adp-workspace.mjs';
+const program = 'dist/workspace/adp-workspace.mjs';
 if (!existsSync(program)) {
   console.error(`${program} is missing: run npm run build first.`);
   process.exit(1);

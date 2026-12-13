@@ -67,7 +67,7 @@ test('what the build writes itself, and what is no source of the program, is no 
       'examples/atlas-platform/.adp': 90,
       'examples/atlas-platform/.user.adp': 91,
       'test/e2e/run.mjs': 92,
-      'dist/ide/main.js': 93,
+      'dist/pages/ide/main.js': 93,
       'README.md': 94,
       [PROGRAM]: 50,
     }),
