@@ -1,4 +1,4 @@
-/* Walks a built dist/ folder and writes the trace: node record.mjs <dist> <out.json> [backend]. A name that ends in
+/* Walks the built pages (dist/pages/) and writes the trace: node record.mjs <dist> <out.json> [backend]. A name that ends in
    .br is written as brotli. */
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';

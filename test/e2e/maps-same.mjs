@@ -11,7 +11,7 @@ import { serve } from './serve.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 
 /* how long a document may take to be drawn the same in both */
 const DRAWN = 5000;

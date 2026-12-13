@@ -12,7 +12,7 @@ import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
 const relay = await startRelay();
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 const errors = [];
 let failed = 0;

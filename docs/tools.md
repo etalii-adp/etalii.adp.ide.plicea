@@ -104,7 +104,7 @@ The Tools page lists every version there is of each tool, with where it is, besi
 `test/golden/stable.json.br` is what the walk saw of the concept as it was before real files and git were built into it: `node test/e2e/record.mjs dist test/golden/stable.json.br`, run on 2026-12-01 on a build of the tag `hosted-concept-stable-2026-12-01` (the branch `stable/hosted-concept`). It is kept as brotli, 73 KB for 13 MB of JSON. After `npm run check`:
 
 ```text
-node test/e2e/record.mjs dist test/out/after.json
+node test/e2e/record.mjs dist/pages test/out/after.json
 node test/e2e/diff.mjs test/golden/stable.json.br test/out/after.json
 ```
 
