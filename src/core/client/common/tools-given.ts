@@ -13,7 +13,11 @@ import {
   UNNAMED as ADP_UNNAMED,
 } from '../../../tools/adp-users/_client/tools-later.generated';
 import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/adp-admin/tools-disk.generated';
-import { SHARED as ADP_SHARED } from '../../../tools/adp-users/_service/tools-collaborate.generated';
+import {
+  SHARED as ADP_SHARED,
+  SHARING_KINDS as ADP_SHARING_KINDS,
+  sharingsReady,
+} from '../../../tools/adp-users/_service/tools-collaborate.generated';
 import { INSIDE as ADP_INSIDE } from '../../../tools/adp-users/_service/tools-inside.generated';
 import { SHARED as ADMIN_SHARED } from '../../../tools/adp-admin/_service/tools-collaborate.generated';
 import { INSIDE as ADMIN_INSIDE } from '../../../tools/adp-admin/_service/tools-inside.generated';
@@ -30,6 +34,7 @@ export const GIVEN_TO_PAGES: GivenToPages = {
     collaborate: ADP_SHARED,
     insides: ADP_INSIDE,
     ready: types => formsOf(types),
+    sharingLater: { kinds: ADP_SHARING_KINDS, ready: () => sharingsOf() },
   },
   admin: { forms: ADMIN_FORMS, unnamed: ADMIN_UNNAMED, collaborate: ADMIN_SHARED, insides: ADMIN_INSIDE },
   base: { forms: BASE_FORMS, collaborate: BASE_SHARED, insides: BASE_INSIDE },
@@ -82,4 +87,10 @@ function formsOf(types: readonly string[]): Promise<void> | undefined {
     return [going];
   });
   return waiting.length ? Promise.all(waiting).then(() => undefined) : undefined;
+}
+
+/* Brings how the documents of every kind the user portal's tools share are shared, where it is not here yet
+   (etalii.adp spec 116, part I), and gives the sets again once it came: nothing where it is here already. */
+function sharingsOf(): Promise<void> | undefined {
+  return sharingsReady()?.then(() => given());
 }

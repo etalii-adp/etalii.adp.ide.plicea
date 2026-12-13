@@ -6,7 +6,7 @@
    and the presence a tool draws (presence.ts) read it. */
 import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../ide/ide-collaboration/client/public';
 import { type SharedForm } from '../../../ide/ide-collaboration/public';
-import { sharedFormOf, sharedKinds } from '../service/forms';
+import { sharedFormOf, sharedKinds, sharingReady } from '../service/forms';
 import {
   DEFAULT_LINK_MINUTES,
   HostCollaboration,
@@ -473,6 +473,8 @@ export class Hostings {
   ): Promise<{ hosting: AnyHosting; link: string }> {
     const before = this.started(item);
     if (before) return { hosting: before, link: before.address(before.collaboration.links[0]) };
+    /* how the documents are shared, where the page loads it when a collaboration first needs it */
+    await sharingReady();
     const room = randomCode();
     const wire = await this.page.wire(room, connecting ?? DEFAULT_CONNECTING);
     /* a start asked twice while the first was connecting starts once */

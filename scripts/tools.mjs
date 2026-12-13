@@ -291,16 +291,47 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
   service(
     'tools-collaborate.generated.ts',
     set.lazy
-      ? `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
-   its service/collaborate/collaborate.ts, by the type of its kind. Collaborate reads them
-   (src/tools/base/collaborate/service/forms.ts). */
+      ? `/* The tools of ${set.called} whose documents a collaboration shares (spec 102): the kinds they share, by name,
+   and how each is shared, from its service/collaborate/collaborate.ts, loaded when a collaboration first needs it
+   (etalii.adp spec 116, part I; src/core/client/common/tools-given.ts). Each shares the kind of its own tool.
+   Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
 import type { Sharing } from '../../../core/storage/collaborate/forms';
-${sharing.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'tool', 'service')}';\nimport { form as ${one.id} } from '${fromGatherer(set, one, 'service/collaborate/collaborate', 'service')}';`).join('\n')}
+${sharing.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'tool', 'service')}';`).join('\n')}
 
-export const SHARING_OF: Readonly<Record<string, Sharing | readonly Sharing[]>> = {
-${list(sharing.map(one => `[\`adp/\${kind_${one.id}.called}\`]: ${one.id}`))}
-};
-export const SHARED: readonly Sharing[] = Object.values(SHARING_OF).flat();
+/* the kinds a collaboration shares, by their names, before how they are shared came */
+export const SHARING_KINDS: readonly string[] = [
+${list(sharing.map(one => `kind_${one.id}.name`))}
+];
+/* how each is shared, by the type of its kind, once it came */
+export const SHARING_OF: Record<string, Sharing | readonly Sharing[]> = {};
+/* the same, as one list, which the set of the pages holds */
+export const SHARED: Sharing[] = [];
+/* by the type of a kind, what brings how it is shared */
+export const SHARING_LATER: ReadonlyMap<string, () => Promise<Sharing | readonly Sharing[]>> = new Map([
+${list(sharing.map(one => `[\`adp/\${kind_${one.id}.called}\`, async () => (await import('${fromGatherer(set, one, 'service/collaborate/collaborate', 'service')}')).form]`))}
+]);
+/* Brings how every kind of the set is shared, where it is not here yet: done once it is, nothing where it is here
+   already. SHARING_OF and SHARED are filled in place, so that the set made of them has it at once. */
+let sharing: Promise<void> | undefined;
+export function sharingsReady(): Promise<void> | undefined {
+  const missing = [...SHARING_LATER].filter(([type]) => !(type in SHARING_OF));
+  if (!missing.length) return undefined;
+  sharing ??= Promise.all(
+    missing.map(async ([type, load]) => {
+      const form = await load();
+      if (type in SHARING_OF) return;
+      SHARING_OF[type] = form;
+      SHARED.push(...[form].flat());
+    }),
+  ).then(
+    () => void (sharing = undefined),
+    error => {
+      sharing = undefined;
+      throw error;
+    },
+  );
+  return sharing;
+}
 `
       : `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
    its service/service.ts. Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
@@ -415,7 +446,7 @@ import { WIZARD } from '../tools-wizard.generated';
 import { STARTERS } from '../tools-starters.generated';
 import { FOLDERS, FORMS, UNNAMED } from '../tools-disk.generated';
 import { READS } from '../tools-reads.generated';
-import { SHARED } from './tools-collaborate.generated';
+import { SHARED${set.lazy ? ', SHARING_KINDS, sharingsReady' : ''} } from './tools-collaborate.generated';
 import { INSIDE } from './tools-inside.generated';
 import { AGENTS } from './tools-agent.generated';
 import { CHECKS } from './tools-checks.generated';
@@ -430,7 +461,7 @@ export const SET: ToolSet = {
   folders: FOLDERS,
   unnamed: UNNAMED,
   reads: READS,
-  collaborate: SHARED,
+  collaborate: SHARED,${set.lazy ? '\n  sharingLater: { kinds: SHARING_KINDS, ready: sharingsReady },' : ''}
   insides: INSIDE,
   agents: AGENTS,
   checks: CHECKS,
