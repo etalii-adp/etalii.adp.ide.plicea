@@ -1,5 +1,5 @@
 /* Which files of a folder are the repository's, for the build that reads the examples and the tests that copy them:
-   node example.mjs, test/unit/on-disk.ts, test/e2e/program.mjs. */
+   node scripts/example.mjs, test/unit/on-disk.ts, test/e2e/program.mjs. */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir } from 'node:fs/promises';

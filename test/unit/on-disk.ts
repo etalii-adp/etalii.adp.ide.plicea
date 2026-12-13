@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, realpath, stat, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 // @ts-expect-error a script of the build, without types of its own
-import { copyOwn } from '../../own-files.mjs';
+import { copyOwn } from '../../scripts/own-files.mjs';
 
 export const tempFolder = async (name: string): Promise<string> =>
   realpath(await mkdtemp(join(tmpdir(), `adp-${name}-`)));

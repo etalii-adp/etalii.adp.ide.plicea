@@ -57,7 +57,7 @@ jobs:
           $version = $env:TAG -replace '^v', ''
           $asset = '${{ matrix.asset }}' -f $version
           gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern $asset --dir release
-          $folder = node winget.mjs $env:PRODUCT $version "release/$asset" winget
+          $folder = node scripts/winget.mjs $env:PRODUCT $version "release/$asset" winget
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem $folder | ForEach-Object { Write-Output "--- $($_.Name)"; Get-Content $_.FullName }
           "folder=$folder" >> $env:GITHUB_OUTPUT

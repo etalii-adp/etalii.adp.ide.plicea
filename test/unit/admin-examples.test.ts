@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 // @ts-expect-error a script of the build, without types
-import { ownFiles } from '../../own-files.mjs';
+import { ownFiles } from '../../scripts/own-files.mjs';
 import { adminCatalogue } from '../../src/core/service/backends/common/catalogue/admin';
 import { readProject, writeProject, type Folder, type Part } from '../../src/core/disk/project';
 import { readSettings } from '../../src/core/disk/settings';

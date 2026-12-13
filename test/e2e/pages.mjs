@@ -9,7 +9,7 @@ import '../git-settings.mjs';
 import { open as openFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { copyOwn } from '../../own-files.mjs';
+import { copyOwn } from '../../scripts/own-files.mjs';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
 import { expand, fromEdit, row, shownText } from './page.mjs';
 import { assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';

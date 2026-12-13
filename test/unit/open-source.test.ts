@@ -11,7 +11,7 @@ import {
   textFileOf,
   websiteOf,
   // @ts-expect-error the list is a script of the build, without types of its own
-} from '../../open-source.mjs';
+} from '../../scripts/open-source.mjs';
 import { dayOf, runtimeOf } from '../../src/core/client/common/ide/runtime';
 
 test('a bundled file belongs to the innermost package it is in, and a file of Plicea to none', () => {

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
-import { packageTool } from '../../tool-package.mjs';
+import { packageTool } from '../../scripts/tool-package.mjs';
 import {
   chosenVersion,
   compareVersions,

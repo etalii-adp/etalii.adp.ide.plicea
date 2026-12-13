@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { built } from '../../../../steps.mjs';
+import { built } from '../../../../scripts/steps.mjs';
 import { PROGRAM } from './fresh.mjs';
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');

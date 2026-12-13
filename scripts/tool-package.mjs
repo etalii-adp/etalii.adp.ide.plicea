@@ -1,4 +1,4 @@
-/* Makes a package of a version of a tool (src/tools/loaded.ts): node tool-package.mjs <folder of the tool> --version
+/* Makes a package of a version of a tool (src/tools/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
    <version> --out <folder>. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are; the package is
    written to <folder>/<tool>/: tool.json, client.js with what the pages read of it, service.js with what the service
    reads, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
@@ -110,7 +110,7 @@ if (process.argv[1]?.endsWith('tool-package.mjs')) {
   const version = option('--version');
   const out = option('--out');
   if (!folder || !version || !out) {
-    console.error('node tool-package.mjs <folder of the tool> --version <version> --out <folder>');
+    console.error('node scripts/tool-package.mjs <folder of the tool> --version <version> --out <folder>');
     process.exit(2);
   }
   let plicea = 'dev';

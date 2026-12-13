@@ -7,7 +7,7 @@ import { catalogue } from '../../src/core/service/backends/common/catalogue';
 import { pictureType } from '../../src/core/storage';
 import { readProject, type Part } from '../../src/core/disk/project';
 // @ts-expect-error a script of the build, without types of its own
-import { ownFiles } from '../../own-files.mjs';
+import { ownFiles } from '../../scripts/own-files.mjs';
 
 export const CATALOGUE = catalogue();
 export const typeOf = (kind: string): string => kind.replace(/@.*$/, '');

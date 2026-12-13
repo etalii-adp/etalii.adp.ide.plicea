@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WebSocket } from 'ws';
-import { copyOwn } from '../../own-files.mjs';
+import { copyOwn } from '../../scripts/own-files.mjs';
 import { errorsTo } from './page.mjs';
 
 export const PROGRAM = resolve('dist-workspace/adp-workspace.mjs');

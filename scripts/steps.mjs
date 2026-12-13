@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { stale } from './src/core/service/workspace/fresh.mjs';
+import { stale } from '../src/core/service/workspace/fresh.mjs';
 
 /* What runs the steps of making the program in a folder, each stopping this process with the words and the code of a
    step that fails. Node is started by its full path and never through a command shell: on Windows that path has a
@@ -41,5 +41,5 @@ export function built(here) {
   console.log(`Building the pages and the program. ${why}`);
   if (behind(here)) npm(['ci']);
   /* the build writes what it generates again itself, so the pages never carry what an earlier state left */
-  node(['build.mjs']);
+  node(['scripts/build.mjs']);
 }

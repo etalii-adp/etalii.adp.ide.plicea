@@ -1,7 +1,7 @@
 /* Writes what the pages and the worker carry of the YAML files beside the examples (examples/source/), into
    src/core/service/example/gen/:
    the hosting services the wizard offers, the projects the examples' workspace lists, what the example environment
-   and agent say, and the first window: node example.mjs. And makes the example archive for the build. It writes
+   and agent say, and the first window: node scripts/example.mjs. And makes the example archive for the build. It writes
    nothing into examples/. */
 import { build } from 'esbuild';
 import * as fs from 'node:fs';

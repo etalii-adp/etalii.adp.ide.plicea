@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 // @ts-expect-error the frame is a script of the build, without types of its own
-import { framed, themed, workspacePage } from '../../frame.mjs';
+import { framed, themed, workspacePage } from '../../scripts/frame.mjs';
 
 const put = (frame: string, page: string, root: string): string => framed(frame, page, root) as string;
 const light = (css: string): string => themed(css) as string;
