@@ -15,7 +15,7 @@ import type { Item, ScribblesDocument, ScribblesStroke } from '../../../../core/
 import { Refused } from '../../../../core/storage/backend';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import { addStroke, setLook } from '../client/operations';
-import { STARTERS } from '../../tools-starters';
+import { STARTERS } from '../../tools-starters.generated';
 import type { Opened } from '../../../../core/service/workspace/stores/opened';
 import type { Done } from '../../../../core/service/workspace/write';
 import { IDENTITY, largeDrawing, OBJECTS } from './large-drawing';

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { SHOWN_WORDS } from '../../../../core/service/workspace/stores/catalogue';
 import type { GeoDocument, Item, MapDocument, ProjectStorage, Writable } from '../../../../core/storage';
-import { STARTERS } from '../../tools-starters';
+import { STARTERS } from '../../tools-starters.generated';
 import { realOpened as opened, realUntil as until, refused, soon } from '../../../../../test/support/for-tools';
 
 const MAP = 'data-analysis/maps/loaded-transformers.gmap';

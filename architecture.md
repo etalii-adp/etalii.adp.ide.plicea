@@ -536,16 +536,16 @@ flowchart LR
   end
 
   subgraph gatherB["src/tools/adp-users/"]
-    gKinds["tools-kinds.ts"]
-    gStarters["tools-starters.ts"]
+    gKinds["tools-kinds.generated.ts"]
+    gStarters["tools-starters.generated.ts"]
     gSchemas["tools-settings-common-schema.json"]
   end
 
   subgraph gather["src/tools/adp-users/"]
-    gDocs["tools-documents.ts"]
-    gViews["client/tools-views.ts"]
-    gLang["client/tools-languages.ts"]
-    gProps["client/tools-properties.ts"]
+    gDocs["tools-documents.generated.ts"]
+    gViews["_client/tools-views.generated.ts"]
+    gLang["_client/tools-languages.generated.ts"]
+    gProps["_client/tools-properties.generated.ts"]
   end
 
   kind --> gKinds
@@ -579,10 +579,10 @@ flowchart LR
   end
 
   subgraph gatherB2["src/tools/adp-users/ (and admin/)"]
-    gDeclared["tools-kinds.ts · tools-starters.ts"]
-    gDisk["tools-disk.ts"]
-    gHtml["tools-html.ts"]
-    gCollab["service/tools-collaborate.ts"]
+    gDeclared["tools-kinds.generated.ts · tools-starters.generated.ts"]
+    gDisk["tools-disk.generated.ts"]
+    gHtml["tools-html.generated.ts"]
+    gCollab["_service/tools-collaborate.generated.ts"]
   end
 
   declF --> gDeclared

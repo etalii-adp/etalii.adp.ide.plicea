@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MindMapDocument, MindNode, Writable } from '../../../../core/storage';
-import { STARTERS } from '../../tools-starters';
+import { STARTERS } from '../../tools-starters.generated';
 import { realOpened as opened, realUntil as until, refused } from '../../../../../test/support/for-tools';
 
 /* of the Smart Charging Strategy example */

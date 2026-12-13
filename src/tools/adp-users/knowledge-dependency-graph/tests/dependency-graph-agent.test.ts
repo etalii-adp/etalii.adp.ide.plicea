@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { DependencyDocument } from '../document';
-import { READS } from '../../tools-reads';
+import { READS } from '../../tools-reads.generated';
 
 const run = (doc: DependencyDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);

@@ -36,8 +36,8 @@ import {
 } from './actions';
 import { checkGit, checkGitBefore, gitSettings, noticeAdmin } from './git';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
-import { linkedOf, propertiesOf } from '../../../tools/adp-admin/client/tools-properties';
-import { PARTS as BASE_PARTS } from '../../../tools/base/client/tools-parts';
+import { linkedOf, propertiesOf } from '../../../tools/adp-admin/_client/tools-properties.generated';
+import { PARTS as BASE_PARTS } from '../../../tools/base/_client/tools-parts.generated';
 import {
   keptOf,
   menuOf,
@@ -46,7 +46,7 @@ import {
   textFileOf,
   thumbOf,
   viewOf,
-} from '../../../tools/adp-admin/client/tools-views';
+} from '../../../tools/adp-admin/_client/tools-views.generated';
 
 /* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
    that hold nothing else */

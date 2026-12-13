@@ -323,7 +323,8 @@ const loadedFirst = entry => {
   walk(entry);
   return [...seen].flatMap(file => Object.keys(result.metafile.outputs[file].inputs));
 };
-const TOOL_FOLDER = /^src\/tools\/[\w-]+\/[\w-]+\/|^src\/tools\/[\w-]+\/(client|service)\/|^src\/tools\/[\w-]+\/tools-/;
+const TOOL_FOLDER =
+  /^src\/tools\/[\w-]+\/[\w-]+\/|^src\/tools\/[\w-]+\/(_client|_service)\/|^src\/tools\/[\w-]+\/tools-/;
 for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
   const loaded = loadedFirst(`${out}/${page}.js`).filter(
     f =>

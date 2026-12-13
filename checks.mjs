@@ -22,7 +22,7 @@ const storage = 'src/core/storage/';
 const tools = 'src/tools/';
 /* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
 const BACKEND_TOOL =
-  /^src\/tools\/((_|[\w-]+\/)service\/|[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
+  /^src\/tools\/((_|[\w-]+\/_)service\/|[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|[\w-]+\/tools-(disk|html|kinds|starters)\.generated(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|_client\/[\w-]+)(\.ts)?$/;
@@ -195,15 +195,16 @@ function partFindings(file, text) {
 const disk = 'src/core/disk/';
 /* A tool provides the form of its documents in the disk/ folder of its folder
    (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and its kind beside it
-   (src/tools/<set>/<tool>/kind.ts); the gatherer of its set (src/tools/<set>/tools-disk.ts) names it, through the tool's statement (its tool.ts) and the
-   set's statements (tools-statements.ts): those are of the form too, and import what the form's own modules import,
+   (src/tools/<set>/<tool>/kind.ts); the gatherer of its set (src/tools/<set>/tools-disk.generated.ts) names it, through the tool's statement (its tool.ts) and the
+   set's statements (tools-statements.generated.ts): those are of the form too, and import what the form's own modules import,
    and the modules of the form. */
-const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/(tool|kind)\.ts$|tools-(disk|html|statements)(\.ts)?$)/;
+const TOOL_DISK =
+  /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/(tool|kind)\.ts$|tools-(disk|html|statements)\.generated(\.ts)?$)/;
 const DISK_CONTRACT = 'src/tools/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
 /* a module of the form, as an import names it: one of src/core/disk/, of a tool's disk/ folder, its kind, or a gatherer */
 const FORM_MODULE =
-  /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool|kind)|src\/tools\/[\w-]+\/tools-(disk|html|statements))$/;
+  /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool|kind)|src\/tools\/[\w-]+\/tools-(disk|html|statements)\.generated)$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares of itself (its kind, and its starter in its disk/ folder) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/_client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
@@ -212,7 +213,7 @@ const CATALOGUE =
   /^src\/tools\/(kind|starting|system|set|_client\/[\w-]+|base\/designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document)$/;
 const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 /* and the gatherer that hands it on to the program */
-const HTML_READERS = [HTML_READER, 'src/tools/adp-users/tools-html', 'src/tools/readers'];
+const HTML_READERS = [HTML_READER, 'src/tools/adp-users/tools-html.generated', 'src/tools/readers'];
 const HTML_PARSER = 'parse5';
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(core\/)?(storage\/)?documents'/g;
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
@@ -241,7 +242,7 @@ const PROGRAM_GIT = [git + 'program', git + 'browser', git + 'port', git + 'port
    (etalii.adp spec 113) */
 const GIT_STORE = tools + 'base/git-storage/service';
 const STORE_TOOLS = [GIT_STORE, tools + '_service/store-host.ts'];
-const SERVE_GATHERER = /^src\/tools\/[\w-]+\/service\/tools-serve\.ts$/;
+const SERVE_GATHERER = /^src\/tools\/[\w-]+\/_service\/tools-serve\.generated\.ts$/;
 /* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
 const EXAMPLE_ARCHIVE = ['src/core/service/examples-archive.ts', 'src/core/service/examples-history.ts'];
 const programs = [program, ...PROGRAM_GIT, ...STORE_TOOLS, ...EXAMPLE_ARCHIVE];
@@ -283,7 +284,7 @@ export function copiesIn(texts) {
    built from, holding nothing of the window) and src/core/client/common/tool/contract (the types of both), the contracts of the
    catalogue (src/tools/*.ts, src/tools/_client/*.ts), the folders of tools, and packages: nothing else of the page. The
    page reaches a tool only through the gatherers of a tool set (src/tools/<set>/tools-*.ts,
-   src/tools/<set>/client/tools-*.ts). What kit and host import, to the end, holds nothing of the window (toolSideIn). */
+   src/tools/<set>/_client/tools-*.ts). What kit and host import, to the end, holds nothing of the window (toolSideIn). */
 const TOOL_SIDE = 'src/core/client/common/tool/';
 /* the tools' files of the page: all of src/tools/ that is not behind the storage */
 const isTool = file => file.startsWith(tools) && !isBackendTool(file);
@@ -311,19 +312,19 @@ const WORKER_READS = new Set([
 const inToolFolder = file => file.startsWith(tools) && !CATALOGUE_CONTRACT.test(file);
 /* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
 const GATHERER =
-  /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$|^src\/tools\/((_client|_service)\/)?[\w-]+(\.ts)?$/;
+  /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated(\.ts)?$|^src\/tools\/((_client|_service)\/)?[\w-]+(\.ts)?$/;
 /* a set's gatherers, which tools.mjs writes (src/tools/<set>/tools-*.ts and its client/ and service/ ones), and who may
    import them (etalii.adp spec 110, FR-020, contracts/checks.md "Gatherers"): the modules of the set itself, and the
    entry points, which hand the sets to the shared code (their tools-given.ts, src/tools/set.ts) and the page's tools to
    its shell. Every other module reads the sets as it is given them, so that a set it was not made with is no import of
    it. A type is no import of a module. */
-const SET_GATHERER = /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$/;
+const SET_GATHERER = /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated(\.ts)?$/;
 const GIVES_TOOLS =
   /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/client\/common\/tools-loaded\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* What Plicea lends the code of a version of a tool it loads (tool-modules.mjs, src/tools/loaded.ts): the modules the
    tools of ADP import of what is not their own, each side's in one gatherer. It imports what the tools import, so the
    rules of what a tool and a page may import are the tools' own, held in their folders, and not this list's. */
-const LENDS = /^src\/tools\/(_client|_service)\/tools-modules\.ts$/;
+const LENDS = /^src\/tools\/(_client|_service)\/tools-modules\.generated\.ts$/;
 const setOf = file => /^src\/tools\/([\w-]+)\//.exec(file)?.[1];
 /* whether the statement an import is in takes types alone */
 const typesOnly = (text, at) => {
@@ -345,8 +346,8 @@ const toolOf = file => {
   return m &&
     !m[1].startsWith('_') &&
     !(m[1] === 'base' && m[2] === 'designers') &&
-    m[2] !== 'client' &&
-    m[2] !== 'service'
+    m[2] !== '_client' &&
+    m[2] !== '_service'
     ? { set: m[1], folder: m[2], lib: m[2].startsWith('_lib') }
     : undefined;
 };
@@ -686,7 +687,7 @@ const ORDINARY = new Set([
 ]);
 /* the tools that are no one tool's own: the generic designers a kind opens in */
 const GENERIC = new Set(['form', 'flow', 'check', 'code']);
-const OWN_FOLDER = /^src\/tools\/[\w-]+\/(?!client\/|service\/)[\w-]+\//;
+const OWN_FOLDER = /^src\/tools\/[\w-]+\/(?!_client\/|_service\/)[\w-]+\//;
 const GATHERED = /^\/\* Written by tools\.mjs/;
 export async function toolNames(root = '.') {
   const named = [];
@@ -786,13 +787,13 @@ const LAYERS = [
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [
     'store-tools',
-    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|[\w-]+\/service\/tools-serve\.|base\/git-storage\/service\/)/,
+    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|[\w-]+\/_service\/tools-serve\.generated\.|base\/git-storage\/service\/)/,
     7,
   ],
-  ['gatherer', /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+\./, 4],
+  ['gatherer', /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated\./, 4],
   [
     'tools-framework',
-    /^src\/tools\/([\w-]+\.|(_client|_service|base\/designers)\/|[\w-]+\/(_lib|client|service)\/)/,
+    /^src\/tools\/([\w-]+\.|(_client|_service|base\/designers)\/|[\w-]+\/(_lib|_client|_service)\/)/,
     3,
   ],
   ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],

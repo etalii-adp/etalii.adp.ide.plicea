@@ -7,8 +7,8 @@ import {
   questions as questionsOf,
   recipes as recipesOf,
 } from '../../src/core/service/backends/common/catalogue/wizard';
-import { KINDS } from '../../src/tools/adp-users/tools-kinds';
-import { WIZARD } from '../../src/tools/adp-users/tools-wizard';
+import { KINDS } from '../../src/tools/adp-users/tools-kinds.generated';
+import { WIZARD } from '../../src/tools/adp-users/tools-wizard.generated';
 import { GROUP } from '../../src/tools/system';
 
 const AREAS = areasOf();

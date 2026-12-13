@@ -12,7 +12,7 @@ import { placedIn } from '../../src/tools/relations';
 
 /* the folder of the set, with the folders of its tools and the gatherers of the page in its client/ folder */
 const BACK = 'src/tools/adp-admin';
-const ROOT = `${BACK}/client`;
+const ROOT = `${BACK}/_client`;
 const declared = (folder: string): string => `${BACK}/${folder}`;
 const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
@@ -45,7 +45,7 @@ test('the administration portal has five kinds, each a folder with what its tool
       .map(entry => entry.name)
       .sort();
   assert.deepEqual(
-    folders(BACK).filter(folder => folder !== 'client' && folder !== 'service'),
+    folders(BACK).filter(folder => folder !== '_client' && folder !== '_service'),
     KINDS.map(kind => folderOf(kind.type)).sort(),
   );
   /* a folder of a tool holds its declarations, and what the portal shows of it */
@@ -59,21 +59,21 @@ test('the administration portal has five kinds, each a folder with what its tool
   }
   /* what gathers the folders, written by tools.mjs from the statements as for every set (etalii.adp spec 110, FR-021) */
   assert.deepEqual(files(BACK), [
-    'tools-disk.ts',
-    'tools-documents.ts',
-    'tools-html.ts',
-    'tools-kinds.ts',
-    'tools-reads.ts',
-    'tools-starters.ts',
-    'tools-statements.ts',
-    'tools-wizard.ts',
+    'tools-disk.generated.ts',
+    'tools-documents.generated.ts',
+    'tools-html.generated.ts',
+    'tools-kinds.generated.ts',
+    'tools-reads.generated.ts',
+    'tools-starters.generated.ts',
+    'tools-statements.generated.ts',
+    'tools-wizard.generated.ts',
   ]);
   assert.deepEqual(files(ROOT), [
-    'tools-client.ts',
-    'tools-languages.ts',
-    'tools-parts.ts',
-    'tools-properties.ts',
-    'tools-views.ts',
+    'tools-client.generated.ts',
+    'tools-languages.generated.ts',
+    'tools-parts.generated.ts',
+    'tools-properties.generated.ts',
+    'tools-views.generated.ts',
   ]);
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);

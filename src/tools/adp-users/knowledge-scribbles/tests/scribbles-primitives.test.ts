@@ -27,7 +27,7 @@ import {
   spelled,
   stretched,
 } from '../client/primitives';
-import { READS } from '../../tools-reads';
+import { READS } from '../../tools-reads.generated';
 
 /* what research R10 lists, group by group */
 const LISTED: Record<string, string[]> = {

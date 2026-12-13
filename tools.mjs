@@ -23,7 +23,7 @@
    The gatherers are written, never edited: .gitignore and .prettierignore name them, and npm run generate (and npm
    install) writes them before the type check and the build. --check writes nothing and fails where one differs from
    what it would write. */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { format } from 'prettier';
 import { lendingText, lentModules } from './tool-modules.mjs';
@@ -98,14 +98,14 @@ export const OFFERED = TOOLS.filter((tool): tool is Offered => 'offered' in tool
 function gatherers(set, all) {
   const files = {};
   const both = (file, text) => (files[`${set.at}/${file}`] = HEADER + text);
-  const service = (file, text) => (files[`${set.at}/service/${file}`] = HEADER + text);
-  const client = (file, text) => (files[`${set.at}/client/${file}`] = HEADER + text);
+  const service = (file, text) => (files[`${set.at}/_service/${file}`] = HEADER + text);
+  const client = (file, text) => (files[`${set.at}/_client/${file}`] = HEADER + text);
   const shared = (side = '') =>
     all.map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'tool', side)}';`).join('\n');
 
   /* what both sides read: every statement, and what is gathered of them */
   both(
-    'tools-statements.ts',
+    'tools-statements.generated.ts',
     `/* The tools of ${set.called}, each as its tool.ts says it is (src/tools/kind.ts, ToolShared), in the order of the
    catalogue (the at of each). */
 import type { ToolShared } from '../kind';
@@ -122,31 +122,31 @@ export const STATEMENTS: readonly ToolShared[] = TOOLS;
 `,
   );
   both(
-    'tools-kinds.ts',
+    'tools-kinds.generated.ts',
     `/* Every tool of ${set.called} as the catalogue has it, in the order of the catalogue (the at of each tool.ts). */
 import type { ToolKind } from '../kind';
-import { ${set.offers ? 'TOOLS, ' : ''}STATEMENTS } from './tools-statements';
+import { ${set.offers ? 'TOOLS, ' : ''}STATEMENTS } from './tools-statements.generated';
 
 /* a tool without a kind cannot be placed, and is no kind of the catalogue (etalii.adp spec 113, FR-007) */
 export const KINDS: readonly ToolKind[] = STATEMENTS.flatMap(tool => (tool.kind ? [tool.kind] : []));
 ${set.offers ? OFFERED : ''}`,
   );
   both(
-    'tools-wizard.ts',
+    'tools-wizard.generated.ts',
     `/* What the tools of ${set.called} bring to the New Project wizard (src/tools/kind.ts, WizardPart): the options they
    are chosen by, the languages they name projects and files in, and their recipes, each from the tool.ts of its tool.
    src/core/service/backends/common/catalogue/wizard.ts reads them. */
 import type { WizardPart } from '../kind';
-import { STATEMENTS } from './tools-statements';
+import { STATEMENTS } from './tools-statements.generated';
 
 export const WIZARD: readonly WizardPart[] = STATEMENTS.flatMap(tool => (tool.wizard ? [tool.wizard] : []));
 `,
   );
   both(
-    'tools-starters.ts',
+    'tools-starters.generated.ts',
     `/* What a new item starts with, by its kind: each from the tool.ts of its tool. A kind that is not named here starts
    with nothing, and its tool says so itself. */
-import { STATEMENTS } from './tools-statements';
+import { STATEMENTS } from './tools-statements.generated';
 
 export const STARTERS: Record<string, (name: string) => unknown> = Object.fromEntries(
   STATEMENTS.flatMap(tool => (tool.starter && tool.kind ? [[tool.kind.name, tool.starter] as const] : [])),
@@ -154,12 +154,12 @@ export const STARTERS: Record<string, (name: string) => unknown> = Object.fromEn
 `,
   );
   both(
-    'tools-disk.ts',
+    'tools-disk.generated.ts',
     `/* The forms on disk of the tools of ${set.called} (src/tools/disk.ts), each from the tool.ts of its tool: those that
    keep a document as an .adp of its own, and those that keep it as the files of a folder, by the type of their kind.
    src/core/disk/document.ts and src/core/disk/folder.ts read them, with those of the other sets. */
 import type { DiskForm, FolderForm } from '../disk';
-import { STATEMENTS } from './tools-statements';
+import { STATEMENTS } from './tools-statements.generated';
 
 const typeOf = (called: string): string => \`adp/\${called}\`;
 
@@ -183,7 +183,7 @@ export const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = Object.fro
   );
   const reads = all.filter(one => one.reads);
   both(
-    'tools-reads.ts',
+    'tools-reads.generated.ts',
     `/* What keeps a tool from reading a document, by its kind: each from the client/reads.ts of its tool, which both
    sides read. A kind whose tool reads real files that are JSON and is not the text editor is named here; the document
    of any other kind is not looked at. */
@@ -198,7 +198,7 @@ ${reads.map(one => `  [kind_${one.id}.name]: reads_${one.id},`).join('\n')}
   );
   const documents = all.filter(one => one.document);
   both(
-    'tools-documents.ts',
+    'tools-documents.generated.ts',
     `/* The shape of what each tool keeps of an item, where no other tool keeps the same: each from the folder of its tool. */
 ${documents.map(one => `export type * from '${fromGatherer(set, one, 'document')}';`).join('\n')}
 ${documents.length ? '' : 'export {};\n'}`,
@@ -214,7 +214,7 @@ ${documents.length ? '' : 'export {};\n'}`,
     )
     .join('\n');
   service(
-    'tools-service.ts',
+    'tools-service.generated.ts',
     `/* What the service reads of the tools of ${set.called}, each from the service/service.ts of its tool
    (src/tools/_service/statement.ts, ToolService), with the name of its kind and its type, where it has a kind. */
 import type { ToolService } from '../../_service/statement';
@@ -226,21 +226,21 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
 `,
   );
   service(
-    'tools-collaborate.ts',
+    'tools-collaborate.generated.ts',
     `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
    its service/service.ts. Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
 import type { Sharing } from '../../../core/storage/collaborate/forms';
-import { SERVED } from './tools-service';
+import { SERVED } from './tools-service.generated';
 
 export const SHARED: readonly Sharing[] = SERVED.flatMap(one => (one.tool.collaborate ? [one.tool.collaborate].flat() : []));
 `,
   );
   service(
-    'tools-inside.ts',
+    'tools-inside.generated.ts',
     `/* The tools of ${set.called} whose documents hold items of their own, each with how it holds them, by the type of
    their kind, from its service/service.ts (src/tools/_service/inside.ts). src/tools/_service/insides.ts reads them. */
 import type { InsideForm } from '../../_service/inside';
-import { SERVED } from './tools-service';
+import { SERVED } from './tools-service.generated';
 
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.fromEntries(
   SERVED.flatMap(one =>
@@ -250,12 +250,12 @@ export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.from
 `,
   );
   service(
-    'tools-agent.ts',
+    'tools-agent.generated.ts',
     `/* The tools of ${set.called} that the agent a person set may read and change the documents of, each with what it
    offers the agent, by the type of their kind, from its service/service.ts (src/tools/_service/agent.ts).
    src/tools/_service/agents.ts reads them. */
 import type { AgentForm } from '../../_service/agent';
-import { SERVED } from './tools-service';
+import { SERVED } from './tools-service.generated';
 
 export const AGENTS: Readonly<Record<string, AgentForm<unknown>>> = Object.fromEntries(
   SERVED.flatMap(one =>
@@ -266,7 +266,7 @@ export const AGENTS: Readonly<Record<string, AgentForm<unknown>>> = Object.fromE
   );
   const readers = all.filter(one => one.reader);
   both(
-    'tools-html.ts',
+    'tools-html.generated.ts',
     `/* The readers of the tools of ${set.called} whose documents are the files of a folder (src/tools/disk.ts,
    FolderReader), by the type of their kind, each from the disk/html.ts of its tool: a reader may read with a
    parser for Node (spec 099, research R4), so the program and the build import them, and no page does (checks.mjs). */
@@ -281,7 +281,7 @@ ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as
 
   const stores = all.filter(one => one.serve);
   service(
-    'tools-serve.ts',
+    'tools-serve.generated.ts',
     `/* The tools of ${set.called} that answer a service of the storage contract, each from the service/serve.ts of its
    tool (etalii.adp spec 113, contracts/store-host.md), gathered by its being there: what answers runs in the program
    and the worker, so no page takes it in. Their entry points hand them on (src/core/service/workspace/store-host.ts). */
@@ -292,18 +292,18 @@ export const SERVES: readonly ((host: StoreHost) => void)[] = [${stores.map(one 
 `,
   );
   service(
-    'tools-set.ts',
+    'tools-set.generated.ts',
     `/* The set of ${set.called} as the shared code is given it (src/tools/set.ts): an entry point hands it on in its
    tools-given.ts, and no other module imports it. */
 import type { ToolSet } from '../../set';
-import { KINDS${set.offers ? ', OFFERED' : ''} } from '../tools-kinds';
-import { WIZARD } from '../tools-wizard';
-import { STARTERS } from '../tools-starters';
-import { FOLDERS, FORMS, UNNAMED } from '../tools-disk';
-import { READS } from '../tools-reads';
-import { SHARED } from './tools-collaborate';
-import { INSIDE } from './tools-inside';
-import { AGENTS } from './tools-agent';
+import { KINDS${set.offers ? ', OFFERED' : ''} } from '../tools-kinds.generated';
+import { WIZARD } from '../tools-wizard.generated';
+import { STARTERS } from '../tools-starters.generated';
+import { FOLDERS, FORMS, UNNAMED } from '../tools-disk.generated';
+import { READS } from '../tools-reads.generated';
+import { SHARED } from './tools-collaborate.generated';
+import { INSIDE } from './tools-inside.generated';
+import { AGENTS } from './tools-agent.generated';
 
 export const SET: ToolSet = {
   kinds: KINDS,
@@ -326,7 +326,7 @@ export const SET: ToolSet = {
   const shown = all.filter(one => one.client && one.kind);
   const adding = all.filter(one => one.client && !one.kind);
   client(
-    'tools-client.ts',
+    'tools-client.generated.ts',
     `/* What the pages read of the tools of ${set.called}, each from the client/client.ts of its tool
    (src/tools/_client/statement.ts, ToolClient), by the name of its kind. A page takes in no form on disk: the kind of
    each is read from its kind.ts. */
@@ -346,7 +346,7 @@ export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join('
      contracts/page-part.md), gathered by its being there */
   const parts = all.filter(one => one.part);
   client(
-    'tools-parts.ts',
+    'tools-parts.generated.ts',
     `/* What the tools of ${set.called} add to the page besides views of their items, each from the client/part.ts of its
    tool (etalii.adp spec 113, contracts/page-part.md): the page starts each and draws it when it draws. */
 import type { PagePart } from '../../../core/client/common/tool/kit';
@@ -356,11 +356,11 @@ export const PARTS: readonly PagePart[] = [${parts.map(one => one.id).join(', ')
 `,
   );
   client(
-    'tools-views.ts',
+    'tools-views.generated.ts',
     `import type { VNode } from 'preact';
 import type { ToolClient } from '../../_client/statement';
 import type { Tool } from '../../../core/client/common/tool/kit';
-import { ADDING, SHOWN } from './tools-client';
+import { ADDING, SHOWN } from './tools-client.generated';
 
 const of = (kind: string): ToolClient | undefined => SHOWN.get(kind);
 /* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here */
@@ -395,9 +395,9 @@ export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => {
 `,
   );
   client(
-    'tools-properties.ts',
+    'tools-properties.generated.ts',
     `import type { Item, PropGroup, ToolHost } from '../../../core/client/common/tool/kit';
-import { SHOWN } from './tools-client';
+import { SHOWN } from './tools-client.generated';
 
 const LINKED = [...SHOWN.values()].flatMap(tool => (tool.linked ? [tool.linked] : []));
 if (LINKED.length > 1) throw new Error('more than one tool says what a link is');
@@ -409,11 +409,11 @@ export const propertiesOf = (item: Item, host: ToolHost): PropGroup | false =>
 `,
   );
   client(
-    'tools-languages.ts',
+    'tools-languages.generated.ts',
     `/* The languages the code editor highlights a text as: each from the client/client.ts of the tool of its files. A file
    is of the language its name ends as. */
 import type { Language } from '../../_client/language';
-import { SHOWN } from './tools-client';
+import { SHOWN } from './tools-client.generated';
 
 export const LANGUAGES: readonly Language[] = [...SHOWN.values()].flatMap(tool => (tool.language ? [tool.language] : []));
 `,
@@ -442,6 +442,43 @@ function placed(set, files) {
   );
 }
 
+/* where gatherers were written before, and are written no more: a set's client/ and service/ (now _client/ and
+   _service/), and the sets' former folders (src/tools/adp, admin, client and service). git leaves what it ignores
+   behind when the files beside it move, so what an earlier tools.mjs wrote is taken away here, file by file and only
+   where it says that tools.mjs wrote it, and a folder that is left empty goes with it. */
+const FORMER = ['src/tools/adp', 'src/tools/admin', 'src/tools/client', 'src/tools/service', 'src/tools/designers'];
+function removeFormer(root, written) {
+  const folders = [
+    ...SETS.flatMap(set => [
+      set.at,
+      `${set.at}/client`,
+      `${set.at}/service`,
+      `${set.at}/_client`,
+      `${set.at}/_service`,
+    ]),
+    'src/tools/_client',
+    'src/tools/_service',
+    ...FORMER.flatMap(at => [at, `${at}/client`, `${at}/service`]),
+  ];
+  for (const folder of folders) {
+    const at = join(root, folder);
+    if (!existsSync(at)) continue;
+    for (const one of readdirSync(at, { withFileTypes: true }))
+      if (
+        one.isFile() &&
+        one.name.endsWith('.ts') &&
+        !(`${folder}/${one.name}` in written) &&
+        read(join(at, one.name))?.startsWith(HEADER.slice(0, 30))
+      )
+        rmSync(join(at, one.name));
+  }
+  /* the deepest first, so that a former set's folder is empty once its client/ and service/ are gone */
+  for (const folder of [...folders].reverse()) {
+    const at = join(root, folder);
+    if (existsSync(at) && !readdirSync(at).length) rmdirSync(at);
+  }
+}
+
 /* writes the gatherers of every set whose folders are under root, or, with check, answers those that differ */
 export async function writeGatherers({ root = '.', check = false } = {}) {
   const options = JSON.parse(readFileSync(join(root, '.prettierrc.json'), 'utf8'));
@@ -460,19 +497,20 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
   /* what Plicea lends the code of a version of a tool it loads, on each side (tool-modules.mjs) */
   const lent = lentModules(root);
   for (const side of ['client', 'service'])
-    written[`src/tools/_${side}/tools-modules.ts`] = HEADER + lendingText(side, lent[side]);
+    written[`src/tools/_${side}/tools-modules.generated.ts`] = HEADER + lendingText(side, lent[side]);
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);
     if (read(path) === formatted) continue;
     if (check) differ.push(file);
     else {
-      /* the client/ and service/ folders of a set hold nothing but gatherers, which are not in the repository, so a
+      /* the _client/ and _service/ folders of a set hold nothing but gatherers, which are not in the repository, so a
          fresh checkout has neither */
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, formatted);
     }
   }
+  if (!check) removeFormer(root, written);
   return differ;
 }
 

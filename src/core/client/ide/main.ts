@@ -7,10 +7,10 @@ import { startPage } from '../common/page';
 import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
 import { startShell } from '../common/ide/shell';
-import { LANGUAGES } from '../../../tools/adp-users/client/tools-languages';
-import { linkedOf, propertiesOf } from '../../../tools/adp-users/client/tools-properties';
-import { READS } from '../../../tools/adp-users/tools-reads';
-import { PARTS as BASE_PARTS } from '../../../tools/base/client/tools-parts';
+import { LANGUAGES } from '../../../tools/adp-users/_client/tools-languages.generated';
+import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
+import { READS } from '../../../tools/adp-users/tools-reads.generated';
+import { PARTS as BASE_PARTS } from '../../../tools/base/_client/tools-parts.generated';
 import {
   addedOf,
   keptOf,
@@ -21,7 +21,7 @@ import {
   textFileOf,
   thumbOf,
   viewOf,
-} from '../../../tools/adp-users/client/tools-views';
+} from '../../../tools/adp-users/_client/tools-views.generated';
 
 /* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
 says({

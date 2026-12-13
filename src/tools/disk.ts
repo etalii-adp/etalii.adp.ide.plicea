@@ -2,7 +2,7 @@
    folder: how a document that is an .adp of its own is read from its text and written back, and what a
    document nothing was written of yet holds. A page and the program both use it, so it knows
    neither: nothing here reads a disk. src/core/disk/document.ts finds a tool's form through the gatherers of the
-   tool sets (src/tools/<set>/tools-disk.ts), by the type of the kind a file names. */
+   tool sets (src/tools/<set>/tools-disk.generated.ts), by the type of the kind a file names. */
 import type { DocumentIdentity } from '../core/disk/identity';
 import type { Settings } from '../core/disk/settings';
 
@@ -21,7 +21,7 @@ export interface DiskForm<D> {
 /* What a tool provides whose document is the files of a folder beside the folder's .adp (project-format.md, section
    12), in the disk/ folder of its folder: the files the document is written to, their texts written from a
    document, and what the folder's .adp keeps of it. Nothing here reads a file: what reads the files back is the tool's
-   FolderReader, gathered apart (src/tools/<set>/tools-html.ts) where it reads with a parser that is for Node.
+   FolderReader, gathered apart (src/tools/<set>/tools-html.generated.ts) where it reads with a parser that is for Node.
    The storage, the program and the build find a tool's folder form by the type of its kind
    (src/core/disk/folder.ts), and name none of its files themselves. */
 export interface FolderForm<D> {
