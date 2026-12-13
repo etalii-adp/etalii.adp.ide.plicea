@@ -27,9 +27,11 @@ const EXPORTS = {
     ['tool', ['tool.ts']],
     ['service', ['service/service.ts', 'service/tool.ts']],
     ['reads', ['client/reads.ts']],
+    /* how the service reads a document that is the files of a folder, where it reads with a parser for Node */
+    ['reader', ['disk/html.ts']],
   ],
 };
-const NAMED = { tool: 'tool', client: 'tool', service: 'tool', reads: 'reads' };
+const NAMED = { tool: 'tool', client: 'tool', service: 'tool', reads: 'reads', reader: 'reader' };
 
 /* the code that asks Plicea for a module it lends, in place of the module */
 const lending = name => `const lent = globalThis.__pliceaModules && globalThis.__pliceaModules[${JSON.stringify(name)}];

@@ -344,7 +344,7 @@ const GATHERER =
    it. A type is no import of a module. */
 const SET_GATHERER = /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated(\.ts)?$/;
 const GIVES_TOOLS =
-  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/client\/common\/tools-loaded\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools-packaged\.ts$|^src\/core\/client\/common\/tools-loaded\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* What Plicea lends the code of a version of a tool it loads (tool-modules.mjs, src/tools/loaded.ts): the modules the
    tools of ADP import of what is not their own, each side's in one gatherer. It imports what the tools import, so the
    rules of what a tool and a page may import are the tools' own, held in their folders, and not this list's. */
@@ -888,7 +888,7 @@ export function layersIn(texts, allowed) {
    from, however many files it goes through, is refused, so that every file can be read, tested and moved after what it
    builds on. The composition roots are left out, which import what they compose by design: the gatherers the build
    writes (*.generated.ts) and the tools a page or the program is given (tools-given.ts, tools-loaded.ts). */
-const COMPOSED = /(\.generated|\/tools-given|\/tools-loaded)\.tsx?$/;
+const COMPOSED = /(\.generated|\/tools-given|\/tools-loaded|\/tools-packaged)\.tsx?$/;
 export function cyclesIn(texts) {
   const code = Object.keys(texts).filter(file => /\.tsx?$/.test(file) && !COMPOSED.test(file));
   const known = new Set(code);

@@ -73,6 +73,13 @@
       "src/core/service/workspace/tools-given.ts -> src/tools/base/_service/tools-serve.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/base/_service/tools-set.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/base/tools-statements.generated",
+      "src/core/service/workspace/tools-packaged.ts -> src/tools/_service/tools-modules.generated",
+      "src/core/service/workspace/tools-packaged.ts -> src/tools/adp-admin/_service/tools-serve.generated",
+      "src/core/service/workspace/tools-packaged.ts -> src/tools/adp-admin/_service/tools-set.generated",
+      "src/core/service/workspace/tools-packaged.ts -> src/tools/adp-admin/tools-statements.generated",
+      "src/core/service/workspace/tools-packaged.ts -> src/tools/base/_service/tools-serve.generated",
+      "src/core/service/workspace/tools-packaged.ts -> src/tools/base/_service/tools-set.generated",
+      "src/core/service/workspace/tools-packaged.ts -> src/tools/base/tools-statements.generated",
       "src/core/storage/documents.ts -> src/tools/adp-users/tools-documents.generated"
     ]
   }

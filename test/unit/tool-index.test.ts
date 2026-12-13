@@ -1,7 +1,7 @@
 /* The build ships the user portal's tools as packages at the version Plicea comes with, with an index of what the
    catalogue shows of each before its code is loaded (etalii.adp spec 116, part I, T041). */
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -10,7 +10,8 @@ import { writeToolIndex } from '../../scripts/tool-index.mjs';
 import { COMES_WITH, importsMissing, packageRefused, type ToolPackage } from '../../src/tools/loaded';
 import { MODULES as SERVICE_MODULES } from '../../src/tools/_service/tools-modules.generated';
 import { userTools } from '../../src/tools/set';
-import { GIVEN } from '../../src/core/service/workspace/tools-given';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
+import { packagedTools, PACKAGES } from '../../src/core/service/workspace/tools-packaged';
 
 test('every tool of the user portal is a package at the version Plicea comes with, and the index says it', async () => {
   const out = await mkdtemp(join(tmpdir(), 'plicea-tool-index-'));
@@ -19,7 +20,8 @@ test('every tool of the user portal is a package at the version Plicea comes wit
     void GIVEN;
     const kinds = userTools().kinds.filter(kind => !kind.system && kind.tool);
     /* each kind of the user portal with a tool of its own is there once, by its type */
-    assert.deepEqual(new Set(tools.map(one => one.type)).size, tools.length);
+    const typed = tools.flatMap(one => (one.type ? [one.type] : []));
+    assert.equal(new Set(typed).size, typed.length);
     for (const kind of kinds)
       assert.ok(
         tools.some(one => one.type === `adp/${kind.name}` && one.label === kind.label && one.icon === kind.icon),
@@ -34,6 +36,34 @@ test('every tool of the user portal is a package at the version Plicea comes wit
       if (one.settingsSchema) assert.ok(existsSync(join(out, one.settingsSchema)), one.tool);
     }
     assert.ok(existsSync(join(out, 'index.json')));
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test('the program that takes the tools of the user portal from their packages has the set its gatherers make', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'plicea-tool-packaged-'));
+  try {
+    await writeToolIndex(resolve('.'), join(out, PACKAGES), { plicea: 'test' });
+    const bundled = GIVEN.user;
+    const { tools, statements } = await packagedTools(path => {
+      const file = join(out, path);
+      return existsSync(file) ? readFileSync(file) : undefined;
+    });
+    const packaged = tools.user;
+    const names = (kinds: readonly { name: string }[]) => kinds.map(kind => kind.name);
+    assert.deepEqual(names(packaged.kinds), names(bundled.kinds));
+    assert.deepEqual(names(packaged.offered), names(bundled.offered));
+    assert.equal(packaged.wizard.length, bundled.wizard.length);
+    assert.equal(packaged.unnamed, bundled.unnamed);
+    const keys = (record: object | undefined) => Object.keys(record ?? {}).sort();
+    for (const field of ['starters', 'forms', 'folders', 'reads', 'insides', 'agents', 'checks'] as const)
+      assert.deepEqual(keys(packaged[field]), keys(bundled[field]), field);
+    assert.equal(packaged.collaborate.length, bundled.collaborate.length);
+    assert.equal(packaged.settingsSchemas?.length, bundled.settingsSchemas?.length);
+    assert.deepEqual(keys(tools.readers), keys(GIVEN.readers));
+    assert.deepEqual(keys(statements.named), keys(USER_STATEMENTS.named));
+    assert.equal(statements.served.length, USER_STATEMENTS.served.length);
   } finally {
     await rm(out, { recursive: true, force: true });
   }

@@ -427,6 +427,13 @@ if (!publish) {
   console.log(`The example archive: ${(archive.length / 1024).toFixed(0)} KB`);
 }
 
+/* The tools of the user portal as packages, each at the version Plicea comes with, and the index of them (etalii.adp
+   spec 116, part I): the program loads its tools from them (src/core/service/workspace/tools-packaged.ts), and they
+   are served with the pages, as the online version's worker and any page loads them. */
+const PACKAGES = `${out}/tools/packages`;
+const { tools: packaged } = await writeToolIndex(process.cwd(), PACKAGES, { plicea: version });
+console.log(`The tools as packages: ${packaged.length} in ${PACKAGES}`);
+
 /* A page names its scripts and style sheets by addresses that stay the same from version to version, and GitHub Pages
    lets a browser keep any file for ten minutes: a page could start the scripts of the version before, or keep them
    longer where a browser guesses. Each address in a page carries what it was built from, so a new page asks for its own
@@ -462,8 +469,3 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
 served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
 await build({ ...programBuild, plugins: [pagesOf(served)] });
-
-/* the tools of the user portal as packages, each at the version Plicea comes with, and the index of them
-   (etalii.adp spec 116, part I): what a Plicea that loads its tools as packages reads */
-const { tools: packaged } = await writeToolIndex(process.cwd(), `${buildRoot}/tools`, { plicea: version });
-console.log(`The tools as packages: ${packaged.length} in ${buildRoot}/tools`);

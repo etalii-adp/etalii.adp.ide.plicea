@@ -1,7 +1,7 @@
 /* Packages the tools that can be loaded in another version (tool-modules.mjs, loadableTools: the user portal's sets) as
    the build ships them (etalii.adp spec 116, part I, T041): each at the version Plicea comes with, in
-   dist/tools/<tool>@<version>/ as tool-package.mjs makes a package, with its settings schema beside it, and
-   dist/tools/index.json, which says of each what the catalogue shows before its code is loaded: its type, set, place,
+   dist/pages/tools/packages/<tool>@<version>/ as tool-package.mjs makes a package, with its settings schema beside it, and
+   dist/pages/tools/packages/index.json, which says of each what the catalogue shows before its code is loaded: its type, set, place,
    label, icon, what it accepts, its settings schema and where its package is. System tools, the base set and the
    administration portal's tools stay bundled. node scripts/tool-index.mjs [--out <folder>] */
 import { build } from 'esbuild';
@@ -28,7 +28,7 @@ async function kindOf(folder) {
     logLevel: 'silent',
   });
   const read = await import(`data:text/javascript;base64,${Buffer.from(made.outputFiles[0].text).toString('base64')}`);
-  return read.kind ? { kind: read.kind, at: read.at } : undefined;
+  return { kind: read.kind, at: read.tool?.at ?? read.at };
 }
 
 /* writes the packages and the index into out, and answers the index */
@@ -39,6 +39,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
   for (const folder of loadableTools(root)) {
     const said = await kindOf(folder);
     if (!said) continue;
+    /* a tool without a kind is packaged too, and says only what it is (etalii.adp spec 113, FR-007) */
     const { kind, at } = said;
     const tool = basename(folder);
     const into = join(out, `${tool}@${COMES_WITH}`);
@@ -48,21 +49,28 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
     if (existsSync(schema)) await copyFile(schema, join(into, 'settings-schema.json'));
     tools.push({
       tool,
-      type: `adp/${kind.name}`,
+      ...(kind ? { type: `adp/${kind.name}` } : {}),
       version: COMES_WITH,
       set: relative(join(root, 'src', 'tools'), dirname(folder))
         .split(sep)
         .join('/'),
       ...(at !== undefined ? { at } : {}),
-      label: kind.label,
-      icon: kind.icon,
-      accepts: kind.takes ?? [],
+      ...(kind ? { label: kind.label, icon: kind.icon, accepts: kind.takes ?? [] } : {}),
       ...(existsSync(schema) ? { settingsSchema: `${tool}@${COMES_WITH}/settings-schema.json` } : {}),
       package: `${tool}@${COMES_WITH}/`,
     });
   }
   await rm(join(out, '.making'), { recursive: true, force: true });
-  const index = { plicea, tools };
+  /* the schemas the settings schemas of a set's tools are made of, which are no tool's own */
+  const commonSchemas = [];
+  for (const set of new Set(tools.map(one => one.set))) {
+    const common = join(root, 'src', 'tools', set, 'tools-settings-common-schema.json');
+    if (!existsSync(common)) continue;
+    const name = `${set.replaceAll('/', '-')}.settings-common-schema.json`;
+    await copyFile(common, join(out, name));
+    commonSchemas.push(name);
+  }
+  const index = { plicea, tools, ...(commonSchemas.length ? { commonSchemas } : {}) };
   await writeFile(join(out, 'index.json'), JSON.stringify(index, null, 2) + '\n');
   return index;
 }
@@ -70,7 +78,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
 if (process.argv[1]?.endsWith('tool-index.mjs')) {
   const given = process.argv.slice(2);
   const at = given.indexOf('--out');
-  const out = resolve(at >= 0 ? given[at + 1] : 'dist/tools');
+  const out = resolve(at >= 0 ? given[at + 1] : 'dist/pages/tools/packages');
   let plicea = 'dev';
   try {
     plicea = JSON.parse(await readFile('package.json', 'utf8')).version ?? 'dev';

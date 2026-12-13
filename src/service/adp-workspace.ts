@@ -1,5 +1,5 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
-import { GIVEN, USER_STATEMENTS } from '../core/service/workspace/tools-given';
+import { packagedTools } from '../core/service/workspace/tools-packaged';
 import '../core/service/workspace/git-host';
 import pages from 'adp-pages';
 import { startLogging } from './logging';
@@ -16,6 +16,12 @@ if (process.argv.includes('--version')) {
 startLogging();
 
 const built = new Map(Object.entries(pages));
+const fileOf = (path: string): Buffer | undefined => {
+  const page = built.get(path);
+  return page && Buffer.from(page.body, 'base64');
+};
+/* the tools of the user portal come from their packages, which the build put beside the pages (tools-packaged.ts) */
+const given = await packagedTools(fileOf);
 /* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
 const ARCHIVE = 'examples.bin';
 const archive = built.get(ARCHIVE);
@@ -28,6 +34,6 @@ const started = await start(
     return page && { type: page.type, body: Buffer.from(page.body, 'base64') };
   },
   text => process.stdout.write(text),
-  { tools: { tools: GIVEN, statements: USER_STATEMENTS } },
+  { tools: given },
 );
 if (!started) process.exit(1);
