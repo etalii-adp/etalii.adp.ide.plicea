@@ -91,7 +91,7 @@ flowchart LR
 
 ### The layers of a page
 
-A page reaches data only through the storage boundary: it imports `storage/index.ts`, `local.ts`, `ids.ts`, `rules.ts` and `text.ts`, and nothing behind them. The backend a visit uses is picked in `storage/connect.ts`, the composition root of the pages, which reads only the names of the backends (`service/backends/names.ts`) up front and loads the backend picked when the page connects; the shared view of a collaboration takes its own storage from `storage/shared-view.ts`. The pages that open no project (login, projects, wizard) are given no tool set, and those that open one are given only what the content of a project is read, written and shared with (`client/common/tools-given.ts`); `scripts/build.mjs` refuses a login, projects or wizard page that loads a tool's folder, a backend or the YAML parser before it asks for more.
+A page reaches data only through the storage boundary: it imports `storage/index.ts`, `local.ts`, `ids.ts`, `rules.ts` and `text.ts`, and nothing behind them. The backend a visit uses is picked in `client/common/connect.ts`, the composition root of the pages, which sits with the pages so that the storage imports nothing of the service, which reads only the names of the backends (`service/backends/names.ts`) up front and loads the backend picked when the page connects; the shared view of a collaboration takes its own storage from `client/collaborate/shared-view.ts`. The pages that open no project (login, projects, wizard) are given no tool set, and those that open one are given only what the content of a project is read, written and shared with (`client/common/tools-given.ts`); `scripts/build.mjs` refuses a login, projects or wizard page that loads a tool's folder, a backend or the YAML parser before it asks for more.
 
 The folders are in layers, and `scripts/checks.mjs` holds them (`LAYERS`): from the bottom the log and the contract's generated code, the rules and shapes a page and the storage share, git's port and its differences, the foundations of the tools (`src/tools`' own files, the tool kit and the page's primitives it is built from, the shapes a collaboration is described with, `src/core/disk`), the tools and their gatherers, the storage, git's adapters, what the tools serve the program (the Git store of git-storage), the service, and the pages. An import that goes up a layer is refused unless `scripts/checks.layers.json` lists it with its reason; that list only shrinks. `scripts/checks.mjs` refuses a build that crosses the boundary, that imports from the program, or that names the example data outside its own files.
 
@@ -110,7 +110,7 @@ flowchart TB
 
   subgraph boundary["Storage boundary (what a page may import)"]
     index["storage/index.ts<br/>Storage · ProjectStorage"]
-    connectR["storage/connect.ts<br/>connect(): picks and loads the backend"]
+    connectR["client/common/connect.ts<br/>connect(): picks and loads the backend"]
     local["local.ts<br/>kept in this browser"]
     rules["rules.ts · ids.ts · text.ts<br/>rules a page and the storage share"]
   end

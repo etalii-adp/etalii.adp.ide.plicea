@@ -8,7 +8,7 @@ import type { Call } from '../../common/core';
 import type { DiskError, ErrorCode } from '../../../disk/errors';
 import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { DiskProject } from '../project';
-import type { Opened } from './opened';
+import type { Opened } from './faces';
 import type { EnvironmentPart, Workspace } from './shared';
 
 type ProblemInit = MessageInitShape<typeof ProblemSchema>;

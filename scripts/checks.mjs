@@ -85,9 +85,6 @@ const KIT_READS = new Set(['storage/changes', 'storage/backend']);
 const OPEN = new Set([
   'storage',
   'storage/index',
-  /* the composition root, which picks the backend a visit uses (F1), and the storage of a collaboration's shared view */
-  'storage/connect',
-  'storage/shared-view',
   'storage/local',
   'storage/ids',
   'storage/rules',
@@ -106,6 +103,18 @@ const OPEN = new Set([
   'storage/collaborate/patch',
   /* the canvas of an area or a group as a shared document, which the page reads from its levels and writes to them */
   'storage/collaborate/canvas',
+]);
+
+/* The composition roots of the pages, the one place each that reaches behind the storage (modularity analysis F1):
+   client/common/connect.ts picks the backend a visit uses, from the names of the backends, and loads it when the
+   page connects; client/collaborate/shared-view.ts hands the shared view of a collaboration its own backend. They
+   sit with the pages, above the storage and the service, so that the storage imports nothing of the service. */
+const COMPOSES = new Map([
+  ['src/core/client/common/connect.ts', new Set(['storage/backend', 'service/backends/names'])],
+  [
+    'src/core/client/collaborate/shared-view.ts',
+    new Set(['service/backends/guest', 'service/backends/guest/scope', 'service/backends/worker']),
+  ],
 ]);
 
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML
@@ -528,6 +537,7 @@ export function findingsIn(file, source, names) {
       const named = reached.startsWith(src + '/') ? reached.slice(src.length + 1) : reached;
       if (
         !OPEN.has(named) &&
+        !COMPOSES.get(file)?.has(named) &&
         !(file.startsWith(TOOL_SIDE) && KIT_READS.has(named)) &&
         !(isTool(file) && isBackendTool(reached)) &&
         !(worker && WORKER_READS.has(named)) &&
@@ -794,7 +804,7 @@ const LAYERS = [
      kit, which draw with it; its icon picker is a tool's view like any other */
   ['symbols', /^src\/tools\/ide\/ide-symbols\/(client\/(icons|icon|menu-icons|public)\.|service\/|colours\.)/, 2],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
-  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|mark|pages|keys)\./, 3],
+  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|menus|mark|pages|keys)\./, 3],
   ['disk', /^src\/core\/disk\//, 3],
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [
@@ -844,6 +854,83 @@ export function layersIn(texts, allowed) {
   return found;
 }
 
+/* No two files need each other (Peter, 2026-12-13): an import, of a type as well, that leads back to the file it comes
+   from, however many files it goes through, is refused, so that every file can be read, tested and moved after what it
+   builds on. The composition roots are left out, which import what they compose by design: the gatherers the build
+   writes (*.generated.ts) and the tools a page or the program is given (tools-given.ts, tools-loaded.ts). */
+const COMPOSED = /(\.generated|\/tools-given|\/tools-loaded)\.tsx?$/;
+export function cyclesIn(texts) {
+  const code = Object.keys(texts).filter(file => /\.tsx?$/.test(file) && !COMPOSED.test(file));
+  const known = new Set(code);
+  const resolved = (file, spec) => {
+    const named = posix.join(posix.dirname(file), spec).replace(/\.(mjs|js)$/, '');
+    return [named, named + '.ts', named + '.tsx', named + '/index.ts'].find(one => known.has(one));
+  };
+  const edges = new Map(
+    code.map(file => [
+      file,
+      [
+        ...new Set(
+          [...bare(texts[file]).matchAll(/(?:\bfrom\s+|\bimport\s*\(?\s*)'(\.[^']*)'/g)]
+            .map(m => resolved(file, m[1]))
+            .filter(Boolean),
+        ),
+      ],
+    ]),
+  );
+  /* the strongly connected files, by Tarjan's walk, with a stack of its own so that a long chain cannot overflow */
+  const index = new Map();
+  const low = new Map();
+  const stack = [];
+  const onStack = new Set();
+  const circles = [];
+  let next = 0;
+  for (const start of code) {
+    if (index.has(start)) continue;
+    const walk = [[start, 0]];
+    index.set(start, next);
+    low.set(start, next++);
+    stack.push(start);
+    onStack.add(start);
+    while (walk.length) {
+      const top = walk[walk.length - 1];
+      const [file, at] = top;
+      const out = edges.get(file);
+      if (at < out.length) {
+        top[1]++;
+        const to = out[at];
+        if (!index.has(to)) {
+          index.set(to, next);
+          low.set(to, next++);
+          stack.push(to);
+          onStack.add(to);
+          walk.push([to, 0]);
+        } else if (onStack.has(to)) low.set(file, Math.min(low.get(file), index.get(to)));
+        continue;
+      }
+      walk.pop();
+      if (walk.length) {
+        const parent = walk[walk.length - 1][0];
+        low.set(parent, Math.min(low.get(parent), low.get(file)));
+      }
+      if (low.get(file) === index.get(file)) {
+        const circle = [];
+        let one;
+        do {
+          one = stack.pop();
+          onStack.delete(one);
+          circle.push(one);
+        } while (one !== file);
+        if (circle.length > 1) circles.push(circle.sort());
+      }
+    }
+  }
+  return circles.map(
+    circle =>
+      `${circle[0]}: ${circle.length} files import each other (${circle.join(', ')}); a shape they share goes in a file of its own that none of them imports back`,
+  );
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
@@ -868,6 +955,7 @@ export async function checkBoundary() {
     ...toolSideIn(texts),
     ...named,
     ...layersIn(texts, upward),
+    ...cyclesIn(texts),
   ];
 }
 

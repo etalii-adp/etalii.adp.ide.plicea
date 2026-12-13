@@ -3,7 +3,7 @@
    by the parts. Which storage a page starts with is said on the first element of its page (frame.mjs), where
    connect() reads it. */
 import type { Storage } from '../../../storage';
-import type { connect } from '../../../storage/connect';
+import type { connect } from '../connect';
 import type {
   HostAccounts,
   HostAdministration,

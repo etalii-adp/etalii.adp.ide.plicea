@@ -12,7 +12,7 @@ import { go, pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
-import { connect, visitsClone } from '../../storage/connect';
+import { connect, visitsClone } from '../common/connect';
 import { answersOf, folderIn } from '../../storage/rules';
 import { plural } from '../../storage/text';
 import { RemoteSetup } from '../common/tool/shared/repository';

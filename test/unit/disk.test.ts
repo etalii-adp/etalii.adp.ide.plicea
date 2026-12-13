@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { kinds as kindsOf } from '../../src/core/service/backends/common/catalogue/kinds';
+import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds';
 import { changesOf, unchanged } from '../../src/core/disk/differ';
 import { conflictError, disables, duplicateIds, hasConflictMarkers, settingsError } from '../../src/core/disk/errors';
 import { kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/core/disk/level';

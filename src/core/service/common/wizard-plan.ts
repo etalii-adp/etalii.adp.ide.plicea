@@ -7,7 +7,7 @@ import type { ProjectWizard, Recipe, RecipeElement, SolutionSize } from '../../s
 import { answersOf, fits } from '../../storage/rules';
 import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
-import { briefKind, defaultAccepts } from '../backends/common/catalogue/kinds';
+import { briefKind, defaultAccepts } from './catalogue/kinds';
 import { AREA, GROUP, SOLUTION } from '../../../tools/system';
 import { log } from '../../log';
 

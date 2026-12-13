@@ -1,11 +1,12 @@
 /* The composition root of the pages (modularity analysis F1): the one place that knows which backends there are and
    picks the one a visit uses. Only the names of the backends are read up front (service/backends/names.ts); the
    backend picked is loaded when the page connects, so that a page loads no backend it does not use, and the stores
-   (index.ts) know none of them. */
-import type { Backend } from './backend';
-import { BACKENDS, DEFAULT_BACKEND, type BackendName } from '../service/backends/names';
-import { visit } from './local';
-import { Storage } from './index';
+   (storage/index.ts) know none of them. It sits with the pages, so that the storage imports nothing of the
+   service. */
+import type { Backend } from '../../storage/backend';
+import { BACKENDS, DEFAULT_BACKEND, type BackendName } from '../../service/backends/names';
+import { visit } from '../../storage/local';
+import { Storage } from '../../storage/index';
 
 /* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a
    hosted service with ?service=wss://…; the choice is kept for the visit, so it holds from page to page. */
@@ -16,7 +17,7 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   root?.classList.add('loading');
   let backend: Backend;
   try {
-    const { backendFor } = await import('../service/backends');
+    const { backendFor } = await import('../../service/backends');
     backend = await backendFor(choice, visit.get('service'));
   } catch (error) {
     root?.classList.remove('loading');

@@ -4,7 +4,7 @@
    and what is in a project's folder, read a level at a time and changed as a command changes it: as a whole, or not
    at all. */
 import { Server } from '../common/core';
-import { icons } from '../backends/common/catalogue';
+import { icons } from '../common/catalogue';
 import { serveOn } from '../backends/common/wire/service';
 import type { Socket } from '../backends/common/wire/socket';
 import { methodName } from '../../storage/backend';

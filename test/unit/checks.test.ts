@@ -11,6 +11,7 @@ import {
   findingsIn,
   kindNamesIn,
   layersIn,
+  cyclesIn,
   toolSideIn,
   // @ts-expect-error the checks are a script of the build, without types of their own
 } from '../../scripts/checks.mjs';
@@ -463,8 +464,8 @@ test('what the tool side of the contract imports, to the end, holds nothing of t
 
 test('a declaration of a tool that the storage reads imports nothing of a page', () => {
   const texts = {
-    'src/core/service/backends/common/catalogue/kinds.ts':
-      "import { KINDS } from '../../../../../tools/adp-users/_client/tools-kinds.generated';\n",
+    'src/core/service/common/catalogue/kinds.ts':
+      "import { KINDS } from '../../../../tools/adp-users/_client/tools-kinds.generated';\n",
     'src/tools/adp-users/_client/tools-kinds.generated.ts':
       "import { kind } from '../data-entity/client/kind';\nexport const KINDS = [kind];\n",
     'src/tools/adp-users/data-entity/client/kind.ts':
@@ -476,7 +477,7 @@ test('a declaration of a tool that the storage reads imports nothing of a page',
   assert.deepEqual(declarationsIn(texts), [], 'a type is gone once it is built, and a view the storage never reaches');
   texts['src/tools/adp-users/data-entity/client/tools-names.ts'] = "import { h } from 'preact';\nexport const x = 1;\n";
   assert.deepEqual(declarationsIn(texts), [
-    'src/tools/adp-users/data-entity/client/tools-names.ts: the storage reads it (through src/core/service/backends/common/catalogue/kinds.ts), and it imports preact, which is of a page; a declaration of a tool imports nothing of a page',
+    'src/tools/adp-users/data-entity/client/tools-names.ts: the storage reads it (through src/core/service/common/catalogue/kinds.ts), and it imports preact, which is of a page; a declaration of a tool imports nothing of a page',
   ]);
   texts['src/tools/adp-users/data-entity/client/tools-names.ts'] =
     "import { KINDS } from '../../../../core/client/common/tool/kit';\n";
@@ -934,4 +935,27 @@ test('the page imports no tool of the base but by its gatherers, and those tools
   await imports('src/tools/base', to => to.startsWith('src/core/client/common/ide/'));
   await imports('src/tools/ide', to => to.startsWith('src/core/client/common/ide/'));
   assert.deepEqual(reached, []);
+});
+
+test('files that import each other, through a type as well, are refused, and the composition roots are left out', () => {
+  const texts = {
+    'src/core/a.ts': "import type { B } from './b';\nexport type A = B;\n",
+    'src/core/b.ts': "import { c } from './c';\nexport type B = string;\n",
+    'src/core/c.ts': "import type { A } from './a';\nexport const c = 1;\n",
+  };
+  const refused = cyclesIn(texts) as string[];
+  assert.equal(refused.length, 1);
+  assert.match(
+    refused[0],
+    /^src\/core\/a\.ts: 3 files import each other \(src\/core\/a\.ts, src\/core\/b\.ts, src\/core\/c\.ts\)/,
+  );
+  assert.deepEqual(cyclesIn({ ...texts, 'src/core/c.ts': 'export const c = 1;\n' }), []);
+  /* a gatherer the build writes composes what imports it back */
+  assert.deepEqual(
+    cyclesIn({
+      'src/tools/x/tools-kinds.generated.ts': "import { kind } from './one/kind';\n",
+      'src/tools/x/one/kind.ts': "import type { K } from '../tools-kinds.generated';\nexport const kind = 1;\n",
+    }),
+    [],
+  );
 });

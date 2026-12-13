@@ -19,7 +19,9 @@ import {
 } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { newShortGuid } from '../../../storage/ids';
 import type { Call } from '../../common/core';
-import type { Opened } from '../stores/opened';
+import type { Answer, Answerer, Answering, Opened, SaidSoFar } from '../stores/faces';
+
+export type { Answer, Answerer, Answering, SaidSoFar };
 import type { Workspace } from '../stores/shared';
 import { readKept, writeKept } from '../system';
 import { ignored } from '../../../log';

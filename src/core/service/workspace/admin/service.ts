@@ -4,8 +4,8 @@
    answers how far the program is set up, and sets it up. */
 import { ignored } from '../../../log';
 import { join } from 'node:path';
-import { adminCatalogue } from '../../backends/common/catalogue/admin';
-import { icons } from '../../backends/common/catalogue';
+import { adminCatalogue } from '../../common/catalogue/admin';
+import { icons } from '../../common/catalogue';
 import { Server } from '../../common/core';
 import { serveOn } from '../../backends/common/wire/service';
 import type { Socket } from '../../backends/common/wire/socket';

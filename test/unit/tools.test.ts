@@ -15,8 +15,8 @@ import {
   kinds as kindsOf,
   options as optionsOf,
   words as wordsOf,
-} from '../../src/core/service/backends/common/catalogue/kinds';
-import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/backends/common/catalogue/wizard';
+} from '../../src/core/service/common/catalogue/kinds';
+import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp-users/tools-kinds.generated';
 import { LANGUAGES } from '../../src/tools/adp-users/_client/tools-languages.generated';

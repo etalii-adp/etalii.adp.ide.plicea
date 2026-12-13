@@ -38,6 +38,9 @@ import {
 import type { ToolKind, ToolNeed } from '../../../tools/kind';
 import { HOST_SETTINGS, levelIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
+import type { RunningVersion, ToolProblem, ToolsRun } from './stores/faces';
+
+export type { ToolProblem };
 
 /* the key of the setting that says which version of a kind's tool is used (src/core/client/common/ide/layered.ts) */
 const VERSION_KEY = 'toolVersions.';
@@ -55,21 +58,11 @@ interface Found extends ToolVersionThere {
   /* the tools it depends on, where that is known: of a version Plicea comes with, and of a package that was read */
   readonly needs?: readonly ToolNeed[];
 }
-/* what went wrong in finding and loading the versions a project chose: an error where what it chose does not run */
-export interface ToolProblem {
-  readonly message: string;
-  readonly error?: true;
-}
 /* what a project runs: its sets, the versions it runs, and what went wrong */
 interface Running {
   readonly signature: string;
   readonly given?: GivenTools;
-  readonly versions: readonly (ToolVersionThere & {
-    loaded: boolean;
-    client?: string;
-    style?: string;
-    needs: readonly ToolNeed[];
-  })[];
+  readonly versions: readonly RunningVersion[];
   readonly problems: readonly ToolProblem[];
 }
 
@@ -87,7 +80,7 @@ const valueOf = (level: Record<string, string>, key: string): unknown => {
 const folderOf = (line: string): string =>
   resolve(line === '~' || /^~[\\/]/.test(line) ? homedir() + line.slice(1) : line);
 
-export class ProjectTools {
+export class ProjectTools implements ToolsRun {
   /* the project a call is answered for, and what is done after it, as a watch of its files that was started then */
   private readonly scope = new AsyncLocalStorage<string>();
   private readonly running = new Map<string, Running>();

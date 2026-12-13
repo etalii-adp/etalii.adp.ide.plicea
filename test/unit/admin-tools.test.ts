@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { adminCatalogue } from '../../src/core/service/backends/common/catalogue/admin';
-import { catalogue } from '../../src/core/service/backends/common/catalogue';
+import { adminCatalogue } from '../../src/core/service/common/catalogue/admin';
+import { catalogue } from '../../src/core/service/common/catalogue';
 import { readSettings } from '../../src/core/disk/settings';
 import { placedIn } from '../../src/tools/relations';
 

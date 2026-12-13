@@ -9,7 +9,7 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { visit } from '../../storage';
-import { connect } from '../../storage/connect';
+import { connect } from '../common/connect';
 import { AccountLinks, CreateAccount, IN_BROWSER, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
 import { say } from '../common/sign-in/say';
 

@@ -5,7 +5,7 @@ import { pageParts } from './given-parts';
 import { closeNotice, copy, dialog, menu, menuAt, notice, popupAt, toast } from '../popups';
 import { MenuLine } from '../popups.tsx';
 import { personal } from '../../../storage';
-import { commitsStay, visitsClone } from '../../../storage/connect';
+import { commitsStay, visitsClone } from '../connect';
 import { body, panelElements, show } from './docks';
 import { iconColour, KINDS, WORD } from './kinds';
 import {

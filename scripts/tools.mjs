@@ -143,7 +143,7 @@ ${set.offers ? OFFERED : ''}`,
     'tools-wizard.generated.ts',
     `/* What the tools of ${set.called} bring to the New Project wizard (src/tools/kind.ts, WizardPart): the options they
    are chosen by, the languages they name projects and files in, and their recipes, each from the tool.ts of its tool.
-   src/core/service/backends/common/catalogue/wizard.ts reads them. */
+   src/core/service/common/catalogue/wizard.ts reads them. */
 import type { WizardPart } from '../kind';
 import { STATEMENTS } from './tools-statements.generated';
 

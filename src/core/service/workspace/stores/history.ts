@@ -8,7 +8,7 @@ import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { History, HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { Done, Step } from '../write';
-import type { Opened } from './opened';
+import type { CommandHistory, Opened } from './faces';
 import { accountOf, type Workspace } from './shared';
 
 type SnapshotInit = MessageInitShape<typeof HistorySnapshotSchema>;
@@ -26,7 +26,7 @@ const KEPT = 50;
 const onlyWrite = (done: Done): Extract<Step, { do: 'write' }> | undefined =>
   done.steps.length === 1 && done.steps[0].do === 'write' ? done.steps[0] : undefined;
 
-export class Commands {
+export class Commands implements CommandHistory {
   private readonly byAccount = new Map<string, Entry[]>();
 
   private of(accountId: string): Entry[] {

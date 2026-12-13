@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { adminCatalogue } from '../../src/core/service/backends/common/catalogue/admin';
+import { adminCatalogue } from '../../src/core/service/common/catalogue/admin';
 import {
   defaultAccepts as defaultAcceptsOf,
   kinds as kindsOf,
   words as wordsOf,
-} from '../../src/core/service/backends/common/catalogue/kinds';
+} from '../../src/core/service/common/catalogue/kinds';
 
 const DEFAULT_ACCEPTS = defaultAcceptsOf();
 const KINDS = kindsOf();

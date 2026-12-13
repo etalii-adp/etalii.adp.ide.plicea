@@ -10,7 +10,7 @@ import { makeWorkspace } from '../../service/workspace/service';
 import { SetUp } from '../../service/workspace/admin/setup';
 import { commitOwn, init } from '../../git/program/repository';
 import { newShortGuid } from '../../storage/ids';
-import type { OnlineSettings } from './online';
+import type { Published } from './published';
 
 /** Who the administrator of the online version is, as the example data folder names its administrator. */
 export const ADMINISTRATOR = 'administrator';
@@ -30,7 +30,7 @@ export const adminFolders = (settings: string) => ({
 });
 
 export async function administration(
-  settings: Pick<OnlineSettings, 'dir' | 'settings' | 'commit' | 'says'>,
+  settings: Pick<Published, 'dir' | 'settings' | 'commit' | 'says'>,
   userPortal: string,
 ): Promise<{ portal: AdminPortal; session: string }> {
   const folders = adminFolders(settings.settings);

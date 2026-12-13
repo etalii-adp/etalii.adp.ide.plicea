@@ -6,7 +6,7 @@
    model that read something and did not check it is told to, once, by model.ts, and what stays unchecked is written
    down as a warning and named in the answer's steps. */
 import { log } from '../../../log';
-import type { AgentTool } from './tools';
+import type { AgentTool } from './function';
 
 export const DOWNLOAD_CHECK = 'web_fetch_validate';
 const WHERE = 'workspace/agent';

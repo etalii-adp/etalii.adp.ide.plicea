@@ -13,7 +13,7 @@ import { levelledValueRefused, notSettableWhy, settableAt, type AgentLevel } fro
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
 import { ownValues } from './identity';
-import type { Opened } from './opened';
+import type { Opened } from './faces';
 import {
   accountSecretsFile,
   agentSettingsFrom,

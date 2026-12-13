@@ -1,7 +1,5 @@
 /* What the stores of the program share: the object that answers the calls, the accounts, the folders of the system, and
    who a call is made by. */
-import type { ProjectTools } from '../tool-loading';
-import type { Answerer } from '../agent/conversations';
 import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
 import type { Call, Server } from '../../common/core';
@@ -12,7 +10,7 @@ import type { Folders } from '../system';
 import type { Users } from '../admin/users';
 import type { CatalogueSnapshot } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import type { Timing, Watcher } from '../watch';
-import type { OpenProjects } from './opened';
+import type { Answerer, OpenedProjects, ToolsRun } from './faces';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type {
   EnvironmentSchema,
@@ -63,7 +61,7 @@ export interface Workspace {
   /* what follows a link of a project, with the clones it keeps in the data folder */
   links: Links;
   /* the projects that are open, and a project of an account's list by its id */
-  opened: OpenProjects;
+  opened: OpenedProjects;
   listed: (account: Account, projectId: string) => Promise<Listed | undefined>;
   /* the online version in a browser (etalii.adp spec 105, amendment 1, research R12): accounts are made without the start
      code and kept in this browser only, and a password is not reset, since no mail reaches anybody from here. adopts
@@ -96,7 +94,7 @@ export interface Workspace {
   signedOut?: (account: Account) => void;
   /* the versions of tools each project runs, where the program loads versions from the places tools are found in
      (tool-loading.ts) */
-  tools?: ProjectTools;
+  tools?: ToolsRun;
   /* told when the versions of tools a project runs, or what went wrong in finding them, changed (serveLayers) */
   toolsChanged?: (projectId: string) => void;
   /* told after files of one of its projects changed, whoever changed them (the administration portal, spec 101) */
