@@ -8,7 +8,7 @@
   flex-direction: column;
 }
 .sk-nav button,
-.sk-tabs button,
+.sk-tabs button:not(.ib),
 .sk-files button {
   display: inline-flex;
   align-items: center;
@@ -21,13 +21,13 @@
   cursor: pointer;
 }
 .sk-nav button.on,
-.sk-tabs button.on,
+.sk-tabs button.on:not(.ib),
 .sk-files button.on {
   color: var(--fg);
   border-bottom-color: var(--accent);
 }
 .sk-nav button:hover,
-.sk-tabs button:hover,
+.sk-tabs button:not(.ib):hover,
 .sk-files button:hover {
   color: var(--fg);
 }

@@ -4,7 +4,7 @@
    wider panel beside it, as dragging its splitter does, and in the dark and in the light theme: nothing a card draws, its "done of all tasks" included, crosses the card's border, and the marks of the
    documents, the progress and the step of the cards of one row line up at the foot of the row, even when the name of
    one card takes more lines than the names beside it. The name of the first card is made long for that, in the page
-   only. It needs dist/ (npm run build). */
+   only. A feature's Show its text button looks as the IDE's icon buttons do elsewhere, pressed and not. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { errorsTo, row } from './page.mjs';
@@ -114,6 +114,36 @@ for (const view of ['overview', 'features']) {
         console.log(`not ok - ${name}\n  ${cards ? found.join('\n  ') : 'no card is drawn'}`);
       } else console.log(`ok - ${name}`);
     }
+  }
+}
+/* a feature's Show its text button is the IDE's own icon button, as it is elsewhere: the tabs beside it lend it nothing */
+await page.setViewportSize({ width: WINDOWS[0], height: 900 });
+await page.evaluate(() => (document.getElementById('dock-right').style.width = ''));
+await page.locator('#doc-over [data-view="features"]').click();
+await page.locator('#doc .sk-card[data-feature="specs/002-tariff-classes"]').click();
+await page.locator('#doc .sk-reading').waitFor();
+for (const theme of THEMES) {
+  await page.evaluate(to => (document.documentElement.dataset.theme = to), theme);
+  for (const pressed of [false, true]) {
+    const button = page.locator('#doc .sk-tabs .ib');
+    if ((await button.getAttribute('aria-pressed')) !== String(pressed)) await button.click();
+    await page.mouse.move(1, 1);
+    const differs = await button.evaluate(shown => {
+      const plain = document.createElement('button');
+      plain.className = shown.className;
+      plain.innerHTML = shown.innerHTML;
+      document.body.append(plain);
+      const keys = ['width', 'height', 'padding', 'borderBottomWidth', 'borderRadius', 'backgroundColor', 'color'];
+      const [a, b] = [getComputedStyle(shown), getComputedStyle(plain)];
+      const found = keys.filter(key => a[key] !== b[key]).map(key => `${key}: ${a[key]}, the IDE's ${b[key]}`);
+      plain.remove();
+      return found;
+    });
+    const name = `${theme}, ${pressed ? 'pressed' : 'not pressed'}: Show its text looks as the IDE's icon buttons do`;
+    if (differs.length) {
+      failed++;
+      console.log(`not ok - ${name}\n  ${differs.join('\n  ')}`);
+    } else console.log(`ok - ${name}`);
   }
 }
 if (errors.length) {
