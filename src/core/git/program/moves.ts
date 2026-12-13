@@ -1,13 +1,14 @@
 /* Files that were renamed or moved without git being told (FR-029): git says of such a file that it is gone, and of
    the file under its new name that git does not track it, or that it was added, where a JetBrains IDE shows one file
-   that was renamed or moved. A file that is gone and one that is new are that file when the new one holds at least
-   half of what the last commit had of the gone one, as git itself finds a rename in a commit. Each pair is one change
+   that was renamed or moved. A file that is gone and one that is new are that file when the new one holds the same
+   bytes, or most of what the last commit had of the gone one (MOVED_ENOUGH), measured as git finds a rename in a
+   commit. Each pair is one change
    from then on, the new name with the old one beside it, and committing it commits the move. Nothing is written: git
    is asked only what the last commit has of a file, and the files are read where they are. */
 import { lstat, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
-import { linesOf, similarity, SIMILAR_ENOUGH, type Lines } from '../diff/similar';
+import { linesOf, similarity, type Lines } from '../diff/similar';
 import type { Changed } from '../port';
 import { git } from './answers';
 
@@ -18,6 +19,11 @@ const MOST_BYTES = 1024 * 1024;
 export const MOST_GONE = 100;
 export const MOST_NEW = 300;
 const LOOKED_AT = 8000;
+/* How much of a gone file a new one that is not the same must hold to be that file. Git asks half where a commit has
+   both, but a change that is not committed yet is no move until shown so: the small settings files of two items of one
+   kind share half their lines by their kind alone, and a new item beside one that was deleted is no rename of it. An
+   item that was renamed keeps all but its name line. */
+export const MOVED_ENOUGH = 0.7;
 
 /* one file of a pair: the change git says, its bytes, and its lines where it is text */
 interface Side {
@@ -73,7 +79,7 @@ function pairsOf(gone: readonly Side[], come: readonly Side[]): Pair[] {
         : one.lines && other.lines
           ? similarity(one.lines, other.lines)
           : 0;
-      if (score >= SIMILAR_ENOUGH)
+      if (score >= MOVED_ENOUGH)
         pairs.push({ gone: one, come: other, score, sameName: nameOf(one.change.path) === nameOf(other.change.path) });
     }
   return pairs.sort(

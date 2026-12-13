@@ -650,7 +650,7 @@ test('a file that is gone, one that has another name and one that was added are 
 
 test('a file that was moved or renamed without git is one change, committed as the move and rolled back to where it was', async () => {
   const { folder, git } = await shop('git-moves');
-  const steps = 'one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n';
+  const steps = 'one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\neleven\ntwelve\n';
   await write(folder, { 'docs/plain/steps.txt': steps, 'docs/plain/other.txt': 'other\n' });
   git('add', '--', 'docs/plain');
   git('commit', '-q', '-m', 'Steps');
@@ -659,7 +659,7 @@ test('a file that was moved or renamed without git is one change, committed as t
   await mkdir(join(folder, 'docs', 'kept'), { recursive: true });
   await rename(join(folder, 'docs', 'plain', 'loose.txt'), join(folder, 'docs', 'kept', 'loose.txt'));
   await rm(join(folder, 'docs', 'plain', 'steps.txt'));
-  await write(folder, { 'docs/plain/stages.txt': steps.replace('eight', 'eight, and nine') });
+  await write(folder, { 'docs/plain/stages.txt': steps.replace('twelve', 'twelve, and more') });
   await rm(join(folder, 'docs', 'plain', 'other.txt'));
   await write(folder, { 'docs/plain/unlike.txt': 'nothing alike\n' });
   const { call, projectId, id, changes, close } = await opened(folder);
