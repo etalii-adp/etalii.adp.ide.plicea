@@ -11,6 +11,7 @@ import { highlight } from '../../../tools/base/designers/code/highlight';
 import { startShell } from '../common/ide/shell';
 import { LANGUAGES } from '../../../tools/adp-users/_client/tools-languages.generated';
 import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
+import { loadKinds, onToolArrived } from '../../../tools/adp-users/_client/tools-client.generated';
 import { READS } from '../../../tools/adp-users/tools-reads.generated';
 import { PARTS as BASE_PARTS } from '../../../tools/base/_client/tools-parts.generated';
 import {
@@ -36,6 +37,8 @@ says({
   reads: READS,
   parts: BASE_PARTS,
   loadTools,
+  loadKinds,
+  onToolArrived,
 });
 
 async function start(): Promise<void> {

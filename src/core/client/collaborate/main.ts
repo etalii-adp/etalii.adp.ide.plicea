@@ -25,6 +25,7 @@ import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
 import { LANGUAGES } from '../../../tools/adp-users/_client/tools-languages.generated';
 import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
 import { READS } from '../../../tools/adp-users/tools-reads.generated';
+import { loadKinds, onToolArrived } from '../../../tools/adp-users/_client/tools-client.generated';
 import {
   addedOf,
   keptOf,
@@ -163,6 +164,8 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     languages: LANGUAGES,
     highlight,
     reads: READS,
+    loadKinds,
+    onToolArrived,
     /* the Toolbox and the Properties are the tool windows of ide-toolbox and ide-properties: the guest's page is given
        those parts alone */
     parts: PARTS.filter(one => one.toolbox || one.drawn?.some(drawn => drawn.window === 'properties')),

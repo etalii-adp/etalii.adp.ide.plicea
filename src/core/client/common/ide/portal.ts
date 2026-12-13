@@ -90,6 +90,11 @@ export interface Portal {
   /* takes in the versions of tools the project runs that the page did not come with (tools-loaded.ts), and answers
      whether what it shows changed; a page without it shows the tools it came with */
   loadTools?: (versions: readonly LoadedFiles[]) => Promise<boolean>;
+  /* brings the code of the tools of kinds the page has not loaded yet (src/tools/_client/shown.ts), and answers once it
+     is here; a page without it has every tool's code at once */
+  loadKinds?: (kinds: Iterable<string>) => Promise<boolean>;
+  /* called each time the code of a tool a part asked for came, so that what shows is drawn again */
+  onToolArrived?: (listener: () => void) => void;
   /* What the page says where the computer of the program has no git it can run (git-missing.ts): without it, that the
      administrator sets it right. */
   gitMissing?: (why: string) => void;

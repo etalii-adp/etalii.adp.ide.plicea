@@ -1,0 +1,87 @@
+/* The tools a page shows, of a set whose tools are loaded when they are first needed (etalii.adp spec 116, part I,
+   FR-036): the page's bundle holds only what the tools say of themselves in their kind.ts, and the code of a tool's
+   views comes as a chunk of its own the first time the page asks for a kind of it, or opens a project that holds one.
+   What asks of a kind that is not here yet is answered as if it had no tool, and the page is drawn again once it is
+   here. A version of a tool a project runs (tools-loaded.ts) is shown in place of the one Plicea comes with. */
+import type { ToolClient } from './statement';
+
+export class ShownTools {
+  /* what the page reads: by the name of a kind, the tool it is shown with now */
+  readonly shown = new Map<string, ToolClient>();
+  /* the tools Plicea comes with that are here, and those that are on their way */
+  private readonly bundled = new Map<string, ToolClient>();
+  private readonly coming = new Map<string, Promise<void>>();
+  /* the versions a project runs in place of the tools Plicea comes with, by kind; undefined where it shows nothing */
+  private placed = new Map<string, ToolClient | undefined>();
+  private readonly listeners: (() => void)[] = [];
+
+  constructor(
+    /* the tools that are always here: those every page needs before any kind is asked for */
+    always: Iterable<readonly [string, ToolClient]>,
+    /* by kind, what brings the code of each other tool */
+    private readonly loads: ReadonlyMap<string, () => Promise<ToolClient>>,
+  ) {
+    for (const [kind, tool] of always) {
+      this.bundled.set(kind, tool);
+      this.shown.set(kind, tool);
+    }
+  }
+
+  /* the tool a kind is shown with, where it is here; asking for one that is not brings it */
+  of(kind: string): ToolClient | undefined {
+    const tool = this.shown.get(kind);
+    if (!tool && !this.placed.has(kind)) void this.want([kind]);
+    return tool;
+  }
+  /* whether a kind has a tool here, or will have one once it is asked for */
+  has(kind: string): boolean {
+    return this.shown.has(kind) || (!this.placed.has(kind) && this.loads.has(kind));
+  }
+  /* the tools that are here */
+  here(): IterableIterator<ToolClient> {
+    return this.shown.values();
+  }
+
+  /* Brings the tools of kinds, those that are not here yet, and answers once they are: whether any came. */
+  async want(kinds: Iterable<string>): Promise<boolean> {
+    const waiting = [...new Set(kinds)].flatMap(kind => {
+      if (this.bundled.has(kind)) return [];
+      const load = this.loads.get(kind);
+      if (!load) return [];
+      let going = this.coming.get(kind);
+      if (!going) {
+        going = load().then(
+          tool => {
+            this.bundled.set(kind, tool);
+            if (!this.placed.has(kind)) {
+              this.shown.set(kind, tool);
+              for (const listener of this.listeners) listener();
+            }
+          },
+          () => {
+            /* a chunk that could not be loaded is asked for again the next time */
+            this.coming.delete(kind);
+          },
+        );
+        this.coming.set(kind, going);
+      }
+      return [going];
+    });
+    if (!waiting.length) return false;
+    await Promise.all(waiting);
+    return true;
+  }
+  /* called each time a tool came after it was asked for, so that what shows is drawn again */
+  onArrived(listener: () => void): void {
+    this.listeners.push(listener);
+  }
+
+  /* Shows the versions a project runs in place of the tools Plicea comes with, by kind, and the tools it came with for
+     every other kind. */
+  place(versions: ReadonlyMap<string, ToolClient | undefined>): void {
+    this.placed = new Map(versions);
+    this.shown.clear();
+    for (const [kind, tool] of this.bundled) if (!this.placed.has(kind)) this.shown.set(kind, tool);
+    for (const [kind, tool] of this.placed) if (tool) this.shown.set(kind, tool);
+  }
+}
