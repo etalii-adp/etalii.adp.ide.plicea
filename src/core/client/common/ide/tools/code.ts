@@ -2,7 +2,7 @@
    view. The languages it knows are those the tools say (language.ts in the folder of a tool), and it highlights
    them as the code designer does (src/tools/base/designers/code/), which tools show their text in. */
 import { h } from 'preact';
-import { draw } from '../../dom';
+import { draw, escapeHtml } from '../../dom';
 import type { Language } from '../../../../../tools/_client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
@@ -15,9 +15,12 @@ import { state as shownNow, toolChanged } from '../state';
 import { project, refused } from '../storage';
 import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
-import { highlight } from '../../../../../tools/base/designers/code/highlight';
 import { compared, difference } from '../../../../git/diff/difference';
 import type { PageTool } from './shared';
+
+/* a text highlighted as its language, by what the page was handed, or plain where it was handed nothing */
+const highlight = (source: string, language?: Language): string =>
+  portal.highlight ? portal.highlight(source, language) : escapeHtml(source);
 
 /* a file of settings such as a project file, which is of no tool: it has no keywords, and its comments start with # */
 const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ };

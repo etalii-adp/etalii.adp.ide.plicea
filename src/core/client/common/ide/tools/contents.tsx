@@ -1,6 +1,6 @@
 /* What the contents list of a container looks like. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../../symbols';
 import { iconColour, KINDS } from '../kinds';
 import type { Item } from '../types';
 

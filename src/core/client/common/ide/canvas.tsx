@@ -1,7 +1,7 @@
 /* What a canvas looks like: a card per child item on a plane, the arrows between them, and the controls in its
    corners. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../symbols';
 import { iconColour, KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';

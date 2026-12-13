@@ -1,4 +1,5 @@
 /* Starts the IDE page: says what this page is, and mounts the shell with it. */
+import '../common/symbols-given';
 import '../common/tools-given';
 import { loadTools } from '../common/tools-loaded';
 import { go, pageReady } from '../common/nav';
@@ -6,6 +7,7 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
+import { highlight } from '../../../tools/base/designers/code/highlight';
 import { startShell } from '../common/ide/shell';
 import { LANGUAGES } from '../../../tools/adp-users/_client/tools-languages.generated';
 import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
@@ -30,6 +32,7 @@ says({
   views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, menuOf },
   properties: { linkedOf, propertiesOf },
   languages: LANGUAGES,
+  highlight,
   reads: READS,
   parts: BASE_PARTS,
   loadTools,

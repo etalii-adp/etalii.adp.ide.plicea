@@ -2,7 +2,7 @@
    what is done with them, and the three panes a file is merged in: yours on the left, the result in the middle, which
    is typed in, and theirs on the right. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../../symbols';
 import { Across } from './across.tsx';
 
 /* a file of "Conflicts": what it is known by, its name, where the item it is of is, and what each side did to it, in a

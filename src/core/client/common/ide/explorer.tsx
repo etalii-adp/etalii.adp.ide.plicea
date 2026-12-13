@@ -2,7 +2,7 @@
    window and the dialog that links a repository. The icon picker is ide-symbols' (src/tools/ide/ide-symbols/client/picker.tsx). */
 import type { VNode } from 'preact';
 import { hit } from '../dom';
-import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
+import { ico } from '../symbols';
 import { iconColour, KINDS } from './kinds';
 import { asFile, disabledBy, disk, repositoryOf, storedAsFiles } from './model';
 import { worstSeverity } from './severity';
