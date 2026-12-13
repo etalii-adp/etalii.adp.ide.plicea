@@ -5,7 +5,8 @@ import { $, $$, $maybe, clamp, draw } from '../../../../core/client/common/tool/
 import { follow } from '../../../../core/client/common/tool/kit';
 import { dialog, menu, toast } from '../../ide-git/client/public';
 import { type MenuEntry } from '../../../../core/client/common/tool/kit';
-import { CHANGES, type Changelist, type Done, type FileOf, type Item } from '../../../../core/client/common/tool/kit';
+import { type Changelist, type Done, type FileOf, type Item } from '../../../../core/client/common/tool/kit';
+import { CHANGES } from '../../../../core/storage/changes';
 import {
   ChangelistForm,
   Commit,

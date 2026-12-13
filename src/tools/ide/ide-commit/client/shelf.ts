@@ -2,14 +2,9 @@
 import { h, type ComponentChild } from 'preact';
 import { $, $$ } from '../../../../core/client/common/tool/kit';
 import { dialog, menu } from '../../ide-git/client/public';
-import {
-  CHANGES,
-  type Changelist,
-  type Done,
-  type FileOf,
-  type Shelved,
-} from '../../../../core/client/common/tool/kit';
-import { agoOf } from '../../../../core/client/common/tool/kit';
+import { type Changelist, type Done, type FileOf, type Shelved } from '../../../../core/client/common/tool/kit';
+import { CHANGES } from '../../../../core/storage/changes';
+import { agoOf } from '../../../../core/storage/text';
 import { fileKey, ShelveForm, type CommitList } from './commit.tsx';
 import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
 import { own } from '../../ide-git/client/public';

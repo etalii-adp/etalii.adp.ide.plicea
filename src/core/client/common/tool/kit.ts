@@ -168,10 +168,7 @@ export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';
 export { SyncCount, type SyncWay } from './shared/sync-count.tsx';
 export { RemoteSetup } from './shared/repository';
 export { Repository } from './shared/repository.tsx';
-export { agoOf, inFull, plural, whenOf } from '../../../storage/text';
-export { hostOf, PLICEA_REPOSITORY } from '../../../storage/remotes';
-export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, PUSH_ACTION, REJECTED } from '../../../storage/changes';
-export { Refused } from '../../../storage/backend';
 export { follow, still, take } from '../drag';
 export { free } from './shared/free';
+/* a name made into a key, as a file name is made of it: a helper of names, not of the storage it lives in */
 export { slug } from '../../../storage/rules';
