@@ -5,6 +5,10 @@
 #   image for macOS (Apple silicon and Intel) and an AppImage and a .tar.gz for Linux, each started once before it is kept;
 # - service: that program as one executable for Windows, with Node.js inside it (src/service/service-exe.mjs), which winget
 #   installs as the command plicea-service (winget.yml), started once before it is kept.
+# - npm: the three npm packages (src/npm/): @etalii/adp-plicea-service, the program with its command,
+#   @etalii/adp-plicea-desktop, the desktop app started in Electron, and @etalii/plicea, a short name for the latter;
+#   installed as npx installs them and started before they are kept, and checked by npm publish --dry-run. Release
+#   publishes them on npm (release.yml, src/npm/publish.mjs).
 # Build runs it on every pull request and every change to develop, where the downloads are artifacts of the run;
 # Release runs it on a vX.Y.Z tag and attaches them to the GitHub release of that tag.
 name: Outputs
@@ -198,4 +202,33 @@ jobs:
         with:
           name: plicea-desktop-${{ matrix.os }}
           path: ${{ steps.files.outputs.files }}
+          if-no-files-found: error
+
+  npm:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      # the version the build writes into the pages and the program (build.mjs, src/core/service/version.ts)
+      PLICEA_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Build the pages and the program
+        run: npm run build
+      - name: Put the three packages together and pack them
+        run: node src/npm/pack.mjs "$VERSION"
+      # installed without install scripts, as npm 12 installs them, so the desktop package fetches Electron itself
+      - name: Install them as npx does and start the service and the desktop app
+        run: xvfb-run -a node test/npm/smoke.mjs "$VERSION"
+      - name: Check that npm would publish them
+        run: node src/npm/publish.mjs "$VERSION" --dry-run
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-packages
+          path: out/npm/*.tgz
           if-no-files-found: error
