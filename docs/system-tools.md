@@ -21,7 +21,7 @@ A tool names every system tool it reaches in its `needs` (`src/tools/kind.ts`, `
 | `ide-commit` | the Commit tool window | | |
 | `ide-collaboration` | `host.collaboration`; `client/public.ts`: the sharing engine (protocol, link, wire, guest, host) for collaborate | `public.ts`: the shape of a shared document, its patches, the canvas of a sharing tool | `core/storage/collaborate/*` |
 | `ide-symbols` | `host.symbols`; `client/public.ts`: `ico` | | the icons, menu icons, icon picker and icon colours |
-| `ide-settings` | | `disk/public.ts` and `service/public.ts`: the sections and lines of a settings file | `core/disk/settings` |
+| `ide-settings` | `host.settings`: what holds of a tool's setting on the levels of the project | `disk/public.ts` and `service/public.ts`: the sections and lines of a settings file | `core/disk/settings` |
 | `ide-io` | | `service/public.ts`: `files.real`, `files.about` and `files.read`, only for an absolute path with no `..` step; nothing writes | `node:fs` in a tool |
 | `ide-administration` | `host.administration`, offered on the administration portal alone (accounts, locking, e-mail) | `disk/public.ts`: the facts of a repository of a data folder | `host.capability(...)`, `HostAccounts` |
 
@@ -31,6 +31,5 @@ What a tool package takes from the modules Plicea lends is written in its `tool.
 
 These are not built yet:
 - the processes and network faces of `ide-io`;
-- the page face of `ide-settings`;
 - the `page-base` library for `dom`, `drag`, `keys` and `popups`;
 - the built-in tools as packages.

@@ -7,7 +7,7 @@ import { baseOf, BASES, DEFAULT_BASE, OWN_BASE, ownTiles, type BaseLayer } from 
 import { kind as geodata } from '../kind';
 
 /* what the Settings say of maps, as the tool of GeoJSON data has them */
-const said = (host: ToolHost, key: string): string => String(host.shell.setting(geodata.name, key) ?? '');
+const said = (host: ToolHost, key: string): string => String(host.settings.setting(geodata.name, key) ?? '');
 const ownOf = (host: ToolHost): { tiles: string; credit: string } => ({
   tiles: said(host, 'tiles'),
   credit: said(host, 'credit'),

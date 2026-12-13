@@ -50,7 +50,6 @@ export const toolHost: ToolHost = {
     shownAs,
     looked: name => looks.get(name),
     look: (name, look) => looks.set(name, look),
-    setting: toolSetting,
     openDoc,
     openNow,
     higher,
@@ -119,6 +118,8 @@ export const toolHost: ToolHost = {
   symbols: {
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
   },
+  /* the settings (ide-settings): what holds of a tool's settings on the levels of the project */
+  settings: { setting: toolSetting },
   /* the administration (ide-administration): the portal's store and what an administrator does, where the page is
      the administration portal; elsewhere it is none of the page's */
   get administration(): HostAdministration {

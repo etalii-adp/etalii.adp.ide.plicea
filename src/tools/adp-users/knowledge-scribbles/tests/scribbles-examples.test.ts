@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import type { ScribblesDocument, ScribblesObject } from '../../../../core/storage/documents';
 import type { DocumentIdentity } from '../../../../core/disk/identity';
 import { readScribbles, writeScribbles } from '../disk/disk';
-import { readSettings } from '../../../../core/disk/settings';
+import { readSettings } from '../../../ide/ide-settings/disk/public';
 import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '../document';
 import { PRIMITIVE_GROUPS, primitiveOf } from '../client/primitives';
 import { reads } from '../client/reads';

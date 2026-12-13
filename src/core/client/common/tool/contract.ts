@@ -181,9 +181,6 @@ export interface HostShell {
      makes of the item's id, and keeping it (null forgets it); it is never written into a file */
   looked(name: string): unknown;
   look(name: string, look: unknown): void;
-  /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
-     default; undefined for a setting the tool does not have */
-  setting(kind: string, key: string): string | boolean | undefined;
   /* opens an item, in a way of it where one is named */
   openDoc(item: Item, mode?: DocMode): void;
   /* opens an item as it is now, with an element of it marked; one that is gone meanwhile is not opened */
@@ -310,6 +307,15 @@ export interface HostSymbols {
   itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
 }
 
+/* ide-settings, the settings of the IDE (etalii.adp spec 116, FR-012, part D): what holds of a tool's settings on the
+   levels of the project. A tool's backend and its form on disk read and write the settings files through
+   ide-settings' service/public.ts and disk/public.ts */
+export interface HostSettings {
+  /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
+     default; undefined for a setting the tool does not have */
+  setting(kind: string, key: string): string | boolean | undefined;
+}
+
 /* ide-properties, the Properties: the part of a tool they show in place of the selection, and the rows a tool shows
    there */
 export interface HostProperties {
@@ -433,6 +439,7 @@ export interface ToolHost {
   readonly toolbox: HostToolbox;
   readonly collaboration: HostCollaborate;
   readonly symbols: HostSymbols;
+  readonly settings: HostSettings;
   readonly administration: HostAdministration;
 }
 
