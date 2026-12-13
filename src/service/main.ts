@@ -13,6 +13,7 @@ import { ADMIN_STORAGE_PATH, listen, STORAGE_PATH, type Listening, type Page, ty
 import { refOf } from '../core/service/workspace/where';
 import { attach, makeWorkspace } from '../core/service/workspace/service';
 import { startedOn } from '../core/service/workspace/stores/projects';
+import { realCatalogue } from '../core/service/workspace/stores/catalogue';
 import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from '../core/service/workspace/deployment';
 import { offerIo } from '../tools/ide/ide-io/service/public';
 import { foldersOf, type Folders } from '../core/service/workspace/system';
@@ -237,6 +238,9 @@ export async function start(
     const tools = new ProjectTools({ folders, ...with_.tools }, projectId => workspace.toolsChanged?.(projectId));
     workspace.tools = tools;
     workspace.server.within = (projectId, run) => tools.within(projectId, run);
+    /* the tools Plicea does not come with that the places have are added before anything reads the catalogue */
+    await tools.start();
+    workspace.catalogue = realCatalogue();
   }
   /* what the computer had before the set-up is taken into the data folder when it is made, and what the users' files
      say is the accounts' from the start */

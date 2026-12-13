@@ -1,8 +1,13 @@
 /* A test note as its .adp holds it: what identifies it, and each note on a line of its own under notes, as
    `  - { id: <id>, text: "<text>" }`. */
 import { parseDocument, type Node } from 'yaml';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../../src/core/disk/identity';
-import { list, once, pairsOf, quoted, text, word } from '../../../../../src/core/disk/settings';
+import {
+  IDENTITY,
+  identityLines,
+  identityOf,
+  type DocumentIdentity,
+} from '../../../../../src/tools/ide/ide-hierarchy/disk/public';
+import { list, once, pairsOf, quoted, text, word } from '../../../../../src/tools/ide/ide-settings/disk/public';
 import type { DiskForm, FormRead } from '../../../../../src/tools/disk';
 import type { TestNote, TestNoteDocument } from '../document';
 

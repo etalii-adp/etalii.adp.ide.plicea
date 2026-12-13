@@ -17,7 +17,7 @@ import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { git } from '../../git/port';
 import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../storage/rules';
-import { useToolScope, type GivenTools } from '../../../tools/set';
+import { provideTools, useToolScope, type GivenTools } from '../../../tools/set';
 import {
   chosenVersion,
   COMES_WITH,
@@ -81,6 +81,14 @@ const valueOf = (level: Record<string, string>, key: string): unknown => {
   }
 };
 /* a folder as a line names it: from the person's home folder where it starts with ~ */
+/* the places a key names, as the first of the levels that says them says them */
+const placesIn = (levels: readonly Record<string, string>[], key: string): string[] => {
+  for (const level of levels) {
+    const value = valueOf(level, key);
+    if (value !== undefined && !levelledValueRefused(key, value)) return locationsIn(value);
+  }
+  return [];
+};
 const folderOf = (line: string): string =>
   resolve(line === '~' || /^~[\\/]/.test(line) ? homedir() + line.slice(1) : line);
 
@@ -92,9 +100,12 @@ export class ProjectTools implements ToolsRun {
   private readonly loading = new Map<string, Promise<LoadedTool>>();
   /* the folders of the packages that were loaded, by tool@version, which the pages load their side of */
   private readonly packages = new Map<string, { folder: string; package: ToolPackage }>();
+  /* the tools Plicea does not come with that the program added for every project when it started (start) */
+  private added: readonly { found: Found; loaded: LoadedTool }[] = [];
+  private addedProblems: readonly ToolProblem[] = [];
 
   constructor(
-    private readonly given: { folders: Folders; tools: GivenTools; statements: Statements },
+    private given: { folders: Folders; tools: GivenTools; statements: Statements },
     /* told of a project whose versions changed, so that its pages are told */
     private readonly told: (projectId: string) => void = () => undefined,
   ) {
@@ -111,13 +122,15 @@ export class ProjectTools implements ToolsRun {
   /* the versions there are of the tools of a project, each said to be the one it runs or not */
   versionsOf(projectId: string): Running['versions'] {
     return (
-      this.running.get(projectId)?.versions ??
-      this.bundled().map(one => ({ ...one, loaded: true, needs: one.needs ?? [] }))
+      this.running.get(projectId)?.versions ?? [
+        ...this.bundled().map(one => ({ ...one, loaded: true, needs: one.needs ?? [] })),
+        ...this.addedVersions(),
+      ]
     );
   }
   /* what went wrong in finding and loading the versions a project chose, in words */
   problemsOf(projectId: string): readonly ToolProblem[] {
-    return this.running.get(projectId)?.problems ?? [];
+    return this.running.get(projectId)?.problems ?? this.addedProblems;
   }
   /* a file of a package the program loaded, by the path a page asks for it at: plicea-tools/<tool>@<version>/<file> */
   fileOf(path: string): Buffer | undefined {
@@ -133,6 +146,81 @@ export class ProjectTools implements ToolsRun {
     }
   }
 
+  /* Adds to every project the tools Plicea does not come with that the places tools are found in have, as the
+     workspace and the host instance name them, each at its newest release (etalii.adp spec 116, part I, FR-034): a
+     tool is added by its package, as a version of a tool Plicea comes with is. Done once, as the program starts, before
+     its catalogue is read: a tool that is put in a place later is added when it starts again. A tool that cannot be
+     loaded, or that needs what does not run, is not added, and Problems says why. */
+  async start(): Promise<void> {
+    const { folders } = this.given;
+    const host = await levelIn(join(folders.settings, HOST_SETTINGS));
+    const workspace = await levelIn(join(folders.data, WORKSPACE_SETTINGS));
+    const { found, problems: notFound } = await this.find(
+      placesIn([workspace, host], TOOL_FOLDERS),
+      placesIn([workspace, host], TOOL_REPOSITORIES),
+    );
+    const problems: ToolProblem[] = notFound.map(message => ({ message }));
+    const comes = new Set([
+      ...this.kinds().map(kind => kind.called),
+      ...Object.keys(this.given.statements.named ?? {}),
+    ]);
+    const loadedOf = new Map<string, { found: Found; loaded: LoadedTool }>();
+    for (const tool of new Set(found.map(one => one.tool).filter(tool => !comes.has(tool)))) {
+      const { version } = chosenVersion(LATEST, found, tool);
+      if (!version.location) continue;
+      try {
+        loadedOf.set(tool, { found: version as Found, loaded: await this.load(version as Found) });
+      } catch (error) {
+        problems.push({
+          message: `${tool} ${version.version} of ${version.location} could not be added: ${(error as Error).message}`,
+          error: true,
+        });
+      }
+    }
+    const settled = settleNeeds(
+      this.bundledNeeds(),
+      new Map(
+        [...loadedOf].map(([tool, one]) => [
+          tool,
+          { version: one.loaded.package.version, needs: this.needsOfLoaded(one.loaded) },
+        ]),
+      ),
+    );
+    for (const tool of settled.refused) loadedOf.delete(tool);
+    problems.push(
+      ...settled.errors.map((message): ToolProblem => ({ message, error: true })),
+      ...settled.warnings.map((message): ToolProblem => ({ message })),
+    );
+    this.added = [...loadedOf.values()];
+    this.addedProblems = problems;
+    if (!this.added.length) return;
+    const { tools, statements } = this.given;
+    const withAdded = {
+      ...tools,
+      user: setWithLoaded(
+        tools.user,
+        statements,
+        this.added.map(one => one.loaded),
+      ),
+    };
+    this.given = { ...this.given, tools: withAdded };
+    provideTools(withAdded);
+  }
+  /* the versions of the tools the program added, as every project runs them */
+  private addedVersions(): RunningVersion[] {
+    return this.added.map(({ found, loaded }) => ({
+      tool: found.tool,
+      version: found.version,
+      location: found.location,
+      preview: found.preview,
+      loaded: true,
+      needs: needsGiven(loaded.package.needs),
+      ...(loaded.package.client ? { client: loaded.package.client } : {}),
+      ...(loaded.package.style ? { style: loaded.package.style } : {}),
+      ...(loaded.package.imports?.client ? { clientImports: JSON.stringify(loaded.package.imports.client) } : {}),
+    }));
+  }
+
   /* Makes the sets of a project again from what its levels say now: at once where nothing it runs changed, and after
      the versions it chose were found and loaded otherwise. Its pages are told where what it runs changed. */
   async follow(projectId: string, projectFolder: string): Promise<void> {
@@ -140,23 +228,17 @@ export class ProjectTools implements ToolsRun {
     const host = await levelIn(join(folders.settings, HOST_SETTINGS));
     const workspace = await levelIn(join(folders.data, WORKSPACE_SETTINGS));
     const project = await levelIn(join(projectFolder, PROJECT_SETTINGS));
-    const places = (key: string): string[] => {
-      for (const level of [workspace, host]) {
-        const value = valueOf(level, key);
-        if (value !== undefined && !levelledValueRefused(key, value)) return locationsIn(value);
-      }
-      return [];
-    };
     const choices = new Map<string, string>();
     for (const kind of this.kinds()) {
       const value = [project, workspace, host].map(level => valueOf(level, VERSION_KEY + kind.name)).find(one => one);
       choices.set(kind.called, typeof value === 'string' ? value : LATEST);
     }
-    const folderPlaces = places(TOOL_FOLDERS);
-    const repositoryPlaces = places(TOOL_REPOSITORIES);
+    const folderPlaces = placesIn([workspace, host], TOOL_FOLDERS);
+    const repositoryPlaces = placesIn([workspace, host], TOOL_REPOSITORIES);
     const { found, problems: notFound } = await this.find(folderPlaces, repositoryPlaces);
-    const problems: ToolProblem[] = notFound.map(message => ({ message }));
-    const there: Found[] = [...this.bundled(), ...found];
+    const problems: ToolProblem[] = [...this.addedProblems, ...notFound.map(message => ({ message }))];
+    const added = new Set(this.added.map(one => one.found.tool));
+    const there: Found[] = [...this.bundled(), ...found.filter(one => !added.has(one.tool))];
     const chosen = new Map<string, Found>();
     for (const [tool, choice] of choices) {
       const { version, missing } = chosenVersion(choice, there, tool);
@@ -213,24 +295,27 @@ export class ProjectTools implements ToolsRun {
     const next: Running = {
       signature,
       given: loaded.length ? this.withLoaded(loaded) : undefined,
-      versions: there.map(({ tool, version, location, preview, needs }) => {
-        const loaded = runs({ tool, version, location, preview });
-        const pack = location ? this.packages.get(`${tool}@${version}`)?.package : undefined;
-        return {
-          tool,
-          version,
-          location,
-          preview,
-          loaded,
-          needs: pack ? needsGiven(pack.needs) : (needs ?? []),
-          ...(loaded && pack?.client ? { client: pack.client } : {}),
-          ...(loaded && pack?.style ? { style: pack.style } : {}),
-          ...(loaded && pack?.imports?.client ? { clientImports: JSON.stringify(pack.imports.client) } : {}),
-          ...(refusedWhy.has(keyOf({ tool, version, location }))
-            ? { refused: refusedWhy.get(keyOf({ tool, version, location })) }
-            : {}),
-        };
-      }),
+      versions: [
+        ...this.addedVersions(),
+        ...there.map(({ tool, version, location, preview, needs }) => {
+          const loaded = runs({ tool, version, location, preview });
+          const pack = location ? this.packages.get(`${tool}@${version}`)?.package : undefined;
+          return {
+            tool,
+            version,
+            location,
+            preview,
+            loaded,
+            needs: pack ? needsGiven(pack.needs) : (needs ?? []),
+            ...(loaded && pack?.client ? { client: pack.client } : {}),
+            ...(loaded && pack?.style ? { style: pack.style } : {}),
+            ...(loaded && pack?.imports?.client ? { clientImports: JSON.stringify(pack.imports.client) } : {}),
+            ...(refusedWhy.has(keyOf({ tool, version, location }))
+              ? { refused: refusedWhy.get(keyOf({ tool, version, location })) }
+              : {}),
+          };
+        }),
+      ],
       problems,
     };
     this.running.set(projectId, next);
