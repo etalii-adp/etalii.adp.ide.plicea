@@ -667,7 +667,9 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
   await step('push: what goes out', () => page.locator('#w-push').click());
   await step('title: push', async () => {
     await page.locator('.dlg .btn.pri.split').click();
-    await page.locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Pushed' }).waitFor();
+    await page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Pushed' })
+      .waitFor({ state: 'attached' });
   });
   await step('push: nothing goes out', () => page.locator('#w-push').click());
   await step('title: nothing to push', () => page.locator('.dlg [data-x]').click());
@@ -684,7 +686,9 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
     await page.fill('#cm-msg', 'The rest');
     await page.locator('#cm-push').click();
     await page.locator('.dlg .btn.pri.split').click();
-    await page.locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Pushed' }).waitFor();
+    await page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Pushed' })
+      .waitFor({ state: 'attached' });
   });
   await step('commit: nothing left', () => stripe('explorer'));
 

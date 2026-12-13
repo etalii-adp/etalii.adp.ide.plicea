@@ -167,7 +167,7 @@ await test('what a link brings is read-only and says where it comes from, and a 
       .locator('.toast, [data-panel="problems"] .prb > button', {
         hasText: `This repository has no folder ${EXAMPLES}/components/nowhere.`,
       })
-      .waitFor();
+      .waitFor({ state: 'attached' });
     equal(git('status', '--porcelain'), '', 'what git says changed after a link that was refused');
 
     await row(page, 'Components').click({ button: 'right' });
@@ -303,7 +303,7 @@ const said = (page, words) =>
   page
     .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
     .first()
-    .waitFor();
+    .waitFor({ state: 'attached' });
 
 await test('each linked repository is a root of its own in the git views: it is listed, its log shows, and it is updated', async ({
   another,

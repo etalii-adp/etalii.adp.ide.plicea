@@ -109,7 +109,7 @@ const said = (page, words) =>
   page
     .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
     .first()
-    .waitFor();
+    .waitFor({ state: 'attached' });
 const rename = async (page, name) => {
   await page.fill('#p-name', name);
   await page.locator('#p-name').blur();

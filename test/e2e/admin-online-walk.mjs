@@ -30,7 +30,7 @@ const said = (page, words) =>
   page
     .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
     .first()
-    .waitFor();
+    .waitFor({ state: 'attached' });
 const cells = page =>
   page
     .locator('#doc tbody tr')

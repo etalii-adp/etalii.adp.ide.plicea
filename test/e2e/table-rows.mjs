@@ -74,7 +74,9 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   };
   const closed = () => list.waitFor({ state: 'detached' });
   const refused = why =>
-    page.locator('.toast, [data-panel="problems"] .prb > button', { hasText: why }).waitFor({ timeout: 3000 });
+    page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: why })
+      .waitFor({ state: 'attached', timeout: 3000 });
   const closeMenu = async () => {
     await press('Escape');
     await page.locator('body > .menu').waitFor({ state: 'detached' });

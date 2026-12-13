@@ -143,7 +143,7 @@ export async function shapes(page, { read } = {}) {
     page
       .locator('.toast, [data-panel="problems"] .prb > button', { hasText: what })
       .first()
-      .waitFor({ timeout: 3000 })
+      .waitFor({ state: 'attached', timeout: 3000 })
       .catch(() => fail(`the history does not say "${what}"`));
   const undo = async what => {
     await page.keyboard.press('Control+z');
@@ -407,7 +407,7 @@ export async function shapes(page, { read } = {}) {
   await page
     .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'A colour value is written as #rrggbb' })
     .first()
-    .waitFor();
+    .waitFor({ state: 'attached' });
   await looks('a fill that is no colour', rectangle, 'fills', ['#12ab34']);
   await field(page, 'Fill').locator('[data-sw="none"]').click();
   await looks('no fill', rectangle, 'fills', ['none']);

@@ -72,7 +72,7 @@ const said = (page, words) =>
   page
     .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
     .first()
-    .waitFor();
+    .waitFor({ state: 'attached' });
 const commitPanel = page => page.locator('[data-panel="commit"]');
 /* the Explorer, where the Commit tool window took its place */
 const explorer = async page => {
@@ -315,7 +315,7 @@ export async function onlineAdmin(context, site, newPage, stand) {
       hasText: 'Sam Rivera is locked out',
     })
     .first()
-    .waitFor();
+    .waitFor({ state: 'attached' });
   if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
   await becomes(() => commitPanel(page).locator('.cm-f').count(), 1, 'the files to commit after a lock-out');
 }

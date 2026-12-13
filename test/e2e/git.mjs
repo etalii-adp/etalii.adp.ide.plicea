@@ -133,7 +133,16 @@ const menuItem = (page, name) =>
 /* what the page said: a notice, or a failure in the Problems (src/core/client/common/ide/failed.ts) */
 const said = page => {
   const all = page.locator('body > .toast span, [data-panel="problems"] .prb > button > span');
-  return { filter: which => all.filter(which).first() };
+  return {
+    filter: which => {
+      const one = all.filter(which).first();
+      /* a row of the Problems is there while its tool window is shut */
+      return {
+        waitFor: (options = {}) => one.waitFor({ state: 'attached', ...options }),
+        textContent: () => one.textContent(),
+      };
+    },
+  };
 };
 const confirm = page => page.locator('.dlg .btn.pri').click();
 /* the name of the row that is selected, or nothing */

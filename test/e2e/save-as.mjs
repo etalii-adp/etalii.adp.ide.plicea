@@ -110,7 +110,7 @@ await test('Save As on a folder downloads a ZIP archive with every file under it
     .locator('.toast, [data-panel="problems"] .prb > button', {
       hasText: `Downloaded sources.zip with ${names.length} files.`,
     })
-    .waitFor();
+    .waitFor({ state: 'attached' });
 });
 
 await test(
@@ -120,7 +120,7 @@ await test(
     await saveAs(page, 'sources');
     await page
       .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'in the folder you chose' })
-      .waitFor();
+      .waitFor({ state: 'attached' });
     const written = await page.evaluate(() => window.written);
     const names = (await readdir(SOURCES)).sort();
     assert(
