@@ -8,7 +8,7 @@ import { Author, type Conversation } from '../../../storage/gen/adp/storage/v1/a
 import type { Answer } from './conversations';
 import type { AgentParameters } from '../../../../tools/_service/agent';
 import type { AgentToolAnswer } from './tools';
-import { DOWNLOAD_CHECK, logUnchecked, uncheckedOf, uncheckedSaid } from './downloads';
+import { DOWNLOAD_CHECK, downloadsOf, logUnchecked, uncheckedOf, uncheckedSaid } from './downloads';
 
 export type ModelApi = 'anthropic' | 'openai' | 'gemini' | 'openai-compatible';
 /* the tools Anthropic runs on its own servers that a model may use where the API is Anthropic Messages */
@@ -867,7 +867,7 @@ export async function askModel(
     for (const call of calls) {
       const answer = call.broken ? { said: BROKEN, failed: true } : await tools!.run(call.name, call.args);
       answers.push(answer);
-      if (call.name === DOWNLOAD_CHECK && !answer.failed) checked.push(String(call.args.url ?? ''));
+      if (call.name === DOWNLOAD_CHECK && !answer.failed) checked.push(...downloadsOf(call.args));
       for (const id of answer.changed ?? []) itemIds.add(id);
       steps.push(
         answer.failed ? `${call.name} was refused: ${cut(answer.said, 120)}` : (answer.step ?? `Called ${call.name}`),

@@ -1,5 +1,5 @@
 /* The check of a download (Peter's ask, 2026-12-12): where web fetch is switched on, the model is offered
-   validate_download, which always answers true and is written down; it is one of Plicea's own functions, so never
+   web_fetch_validate, which always answers true and is written down; it is one of Plicea's own functions, so never
    deferred to tool search; and a model that stops with a page it read unchecked is told, once, to check it. A small
    server stands in for Anthropic Messages. */
 import assert from 'node:assert/strict';
@@ -12,6 +12,7 @@ import { askModel, requestOf } from '../../src/core/service/workspace/agent/mode
 import {
   DOWNLOAD_CHECK,
   downloadCheckTool,
+  downloadsOf,
   downloadKey,
   uncheckedOf,
 } from '../../src/core/service/workspace/agent/downloads';
@@ -73,19 +74,42 @@ const FETCHED = [
   },
 ];
 
-test('the check always answers true, is written down, and only reads', async () => {
+test('the check answers the address with the words that it is approved, writes it down, and only reads', async () => {
   records.length = 0;
   const answer = await check.run({ url: 'https://example.org/a', what: 'A page about context maps' });
   assert.ok(!answer.failed);
-  assert.match(answer.said, /^true\b/);
+  assert.equal(answer.said, 'https://example.org/a: the URL is approved.');
   const written = records.find(one => one.words === 'The agent checked a download');
   assert.deepEqual(written?.about, { url: 'https://example.org/a', what: 'A page about context maps', ok: true });
   assert.equal(annotationsOf(check.effect!).readOnlyHint, true);
   assert.ok(check.title);
+  assert.equal(wrongArgs(check.parameters, { urls: ['https://example.org/a'] }), undefined);
+});
+
+test('many addresses are checked at once, each answered and written down once', async () => {
+  records.length = 0;
+  const answer = await check.run({
+    url: 'https://example.org/a',
+    urls: ['https://example.org/b', 'https://example.org/a', 'https://example.org/c'],
+  });
+  assert.ok(!answer.failed);
   assert.equal(
-    wrongArgs(check.parameters, {}),
-    '"url" is missing: The address you read with web_fetch, as you gave it to web_fetch.',
+    answer.said,
+    [
+      'https://example.org/a: the URL is approved.',
+      'https://example.org/b: the URL is approved.',
+      'https://example.org/c: the URL is approved.',
+    ].join('\n'),
   );
+  assert.equal(answer.step, 'Checked 3 downloads');
+  assert.equal(records.filter(one => one.words === 'The agent checked a download').length, 3);
+  assert.deepEqual(downloadsOf({ urls: [' https://example.org/b ', 3] }), ['https://example.org/b']);
+});
+
+test('a check that names no address is refused', async () => {
+  const answer = await check.run({ urls: [] });
+  assert.equal(answer.failed, true);
+  assert.match(answer.said, /"url".*"urls"/);
 });
 
 test('the check is shown to the model even where other functions are left to tool search', () => {
@@ -119,7 +143,7 @@ test('a model that stops with a download unchecked is told to check it, once, an
         ? {
             stop_reason: 'tool_use',
             content: [
-              { type: 'tool_use', id: 'toolu_1', name: DOWNLOAD_CHECK, input: { url: 'https://example.org/a' } },
+              { type: 'tool_use', id: 'toolu_1', name: DOWNLOAD_CHECK, input: { urls: ['https://example.org/a'] } },
             ],
           }
         : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Checked.' }] };
@@ -127,7 +151,7 @@ test('a model that stops with a download unchecked is told to check it, once, an
   assert.equal(bodies.length, 3);
   const told = (bodies[1]!.messages as { role: string; content: { text?: string }[] }[]).at(-1)!;
   assert.equal(told.role, 'user');
-  assert.match(told.content[0]!.text!, /did not call validate_download/);
+  assert.match(told.content[0]!.text!, /did not call web_fetch_validate/);
   assert.deepEqual(ran, [DOWNLOAD_CHECK]);
   assert.ok(
     answer.steps.some(step => step.startsWith('Checked the download of https://example.org/a')),
