@@ -24,8 +24,22 @@ function withoutIdShape(schema: unknown): unknown {
 }
 
 /* the check of each kind's settings, by its tool, made of every schema the sets of tools hold */
-const compiled = once(() => {
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
+/* A schema is compiled into a function from its text, which a page's content security policy forbids (no
+   'unsafe-eval'): where the service runs in a page or its worker, as the online version's and a guest's do, the
+   settings are not checked against their schemas, and the files of the tools still are (checks/checks.ts). The
+   program and the desktop app run it in Node, where they are. */
+const inNode = (): boolean => {
+  const scope = globalThis as {
+    process?: { versions?: { node?: string } };
+    document?: unknown;
+    importScripts?: unknown;
+  };
+  return !!scope.process?.versions?.node && scope.document === undefined && scope.importScripts === undefined;
+};
+
+const compiled = once((): ((kind: string) => ValidateFunction | undefined) => {
+  if (!inNode()) return () => undefined;
+  const ajv = new Ajv2020({ allErrors: true, strict: false, logger: false });
   const byTool = new Map<string, string>();
   for (const schema of allTools().flatMap(set => set.settingsSchemas ?? [])) {
     const { $id, properties } = schema as { $id?: string; properties?: { kind?: { const?: unknown } } };
@@ -39,7 +53,13 @@ const compiled = once(() => {
     const tool = toolOf(kind);
     if (!checks.has(tool)) {
       const id = byTool.get(tool);
-      checks.set(tool, id ? ajv.getSchema(id) : undefined);
+      let check: ValidateFunction | undefined;
+      try {
+        check = id ? ajv.getSchema(id) : undefined;
+      } catch {
+        /* a schema that cannot be compiled here checks nothing */
+      }
+      checks.set(tool, check);
     }
     return checks.get(tool);
   };
