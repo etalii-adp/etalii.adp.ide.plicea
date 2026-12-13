@@ -23,7 +23,8 @@ import {
 } from './operations';
 import { COLOURS, colourOf, typedIn, type TableShown } from './parts.tsx';
 import { listOf, optionName, textOf, titleOf, valueOf } from './query';
-import { ItemIcon, Leads, ico, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
+import { ItemIcon, Leads, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 type Property = DeepReadonly<TableProperty>;
 type Row = DeepReadonly<TableRow>;

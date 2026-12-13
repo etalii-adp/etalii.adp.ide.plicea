@@ -22,6 +22,8 @@ export type {
   GitRef,
   GitRemote,
   HostingServiceInfo,
+  IconChoice,
+  IconGroup,
   Outgoing,
   ResetWay,
   Shelved,
@@ -146,7 +148,6 @@ export {
 } from './shared/select.tsx';
 export { ArrowEnds, relate, thingAt } from './shared/relate.tsx';
 export { ItemIcon, Leads } from './leads.tsx';
-export { ico } from './icon.tsx';
 /* what a tool draws of a collaboration (spec 102) */
 export { Figure, PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 

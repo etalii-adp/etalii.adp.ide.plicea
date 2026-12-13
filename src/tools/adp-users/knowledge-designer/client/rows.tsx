@@ -22,7 +22,8 @@ import {
 import type { ColumnLook } from './columns.tsx';
 import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './parts.tsx';
 import { calculated, calculationsOf } from './query';
-import { $, ico, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
+import { $, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;

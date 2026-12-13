@@ -3,7 +3,8 @@
 import type { VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GeoDocument } from '../document';
-import { LevelHead, Search, Side, ico, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
+import { LevelHead, Search, Side, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { GEOMETRY, nameOf, propertiesOf, says } from '../../_lib/geo/geo';
 import { MapPlane, type MapAt, type MapTogether } from '../../_lib/geo/map';
 import { addDrawn, erase, isDrawing, reshape } from '../../_lib/geo/draw';

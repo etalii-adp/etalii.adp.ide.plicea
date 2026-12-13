@@ -48,7 +48,8 @@ import {
   type TableShown,
 } from './parts.tsx';
 import { comparisonsOf, groupable } from './query';
-import { $, follow, ico, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
+import { $, follow, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;

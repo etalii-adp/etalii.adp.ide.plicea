@@ -10,7 +10,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { Markdown, treeOf } from '../../../_client/markdown.tsx';
 import {
   follow,
-  ico,
   PresenceRow,
   type Collaborator,
   type Doing,
@@ -18,6 +17,7 @@ import {
   type MenuEntry,
   type Presence,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { FindBox } from '../../../_client/filter-bar.tsx';
 import {
   countsOf,

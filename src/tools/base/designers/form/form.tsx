@@ -1,7 +1,8 @@
 /* What the designer of form-based settings looks like: sections, and in each a line per setting with the control its
    type gets. */
 import type { VNode } from 'preact';
-import { ico, slug, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
+import { slug, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import type { FormDocument, FormField } from './document';
 
 /* The control of one setting. id is what the control is called on the page; item gives the item a reference names,

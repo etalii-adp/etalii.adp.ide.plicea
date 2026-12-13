@@ -319,7 +319,8 @@ if (heavy.length) {
 
 /* The pages that open no project stay light as well (modularity analysis F1): what they load before they ask for more
    holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
-   page connects (storage/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). */
+   page connects (storage/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). The
+   icons every page draws are the one tool's they may load: the IDE's symbols (src/tools/ide/ide-symbols/client/). */
 const loadedFirst = entry => {
   const seen = new Set();
   const walk = file => {
@@ -335,7 +336,7 @@ const TOOL_FOLDER =
 for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
   const loaded = loadedFirst(`${out}/${page}.js`).filter(
     f =>
-      TOOL_FOLDER.test(f) ||
+      (TOOL_FOLDER.test(f) && !f.startsWith('src/tools/ide/ide-symbols/client/')) ||
       (f.startsWith('src/core/service/') && f !== 'src/core/service/backends/names.ts') ||
       f.includes('node_modules/yaml/'),
   );

@@ -124,7 +124,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
-  assert.deepEqual(core, ['shell', 'hierarchy', 'properties', 'problems', 'toolbox', 'collaboration']);
+  assert.deepEqual(core, ['shell', 'hierarchy', 'properties', 'problems', 'toolbox', 'collaboration', 'symbols']);
   assert.deepEqual(capabilities, ['accounts', 'administration']);
   const tools = await toolSources();
   for (const file of tools) {
@@ -226,7 +226,8 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
 /* Every tool reaches the IDE through its system tools (src/tools/system.ts, IDE_TOOLS): a member of ToolHost is a face
    of one of them (IDE_FACES), and a tool names in its needs each that it reaches, and none that it does not. What it
    reaches counts what the generic designers, the libraries of its set and the tools' shared client code it imports
-   reach, and the kit's Leads and ItemIcon (the hierarchy's icons) and later (which draws the shell again); a tool that
+   reach, what it imports of ide-symbols, and the kit's Leads and ItemIcon (an item's icon, host.symbols) and later
+   (which draws the shell again); a tool that
    gives the agent functions (its service's agent) is reached by ide-agent. */
 test('a tool names in its needs the IDE tools it reaches, and no other', async () => {
   const { IDE_FACES, IDE_TOOLS } = await import('../../src/tools/system');
@@ -240,6 +241,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   );
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
   const SHARED = /^src\/tools\/(base\/designers\/|[\w-]+\/_lib\/|_client\/)/;
+  const SYMBOLS = 'src/tools/ide/ide-symbols/';
   const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
   const resolve = async (from: string, named: string): Promise<string | undefined> => {
     const path = join(from, '..', named);
@@ -262,13 +264,15 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       const file = queue.pop()!;
       const text = await readFile(file, 'utf8');
       for (const m of text.matchAll(/\bhost\s*\.\s*(\w+)/g)) if (IDE_FACES[m[1]!]) used.add(IDE_FACES[m[1]!]!);
-      if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.hierarchy!);
+      if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.symbols!);
       if (new RegExp(String.raw`\blater\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.shell!);
       /* a tool that gives the agent functions is reached by the IDE's agent */
       if (/\/service\/(tool|service)\.ts$/.test(file) && /\bconst tool = \{[^}]*\bagent\b[^}]*\}/.test(text))
         used.add('ide-agent');
       for (const m of text.matchAll(IMPORT)) {
         const to = await resolve(file, (m[1] ?? m[2])!);
+        /* the symbols of the IDE a tool draws with are ide-symbols' own (its client/public.ts) */
+        if (to?.startsWith(SYMBOLS)) used.add(IDE_FACES.symbols!);
         if (to && SHARED.test(to) && !seen.has(to)) {
           seen.add(to);
           queue.push(to);

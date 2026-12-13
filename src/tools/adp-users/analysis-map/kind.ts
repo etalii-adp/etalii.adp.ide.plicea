@@ -25,4 +25,5 @@ export const needs = [
   'ide-collaboration',
   'ide-problems',
   'ide-agent',
+  'ide-symbols',
 ];

@@ -1,9 +1,7 @@
-/* How an icon of the icon set is drawn, and the ADP mark. */
+/* The ADP mark: the page's own, not an icon of the icon set (src/tools/ide/ide-symbols/), because it reads where the
+   page is served from (pages.ts) and the frame draws it before any tool is loaded. */
 import type { VNode } from 'preact';
 import { base } from './pages';
-
-/* an icon by its name, with the classes that colour it (src/core/client/common/tool/icon.tsx, where a tool has it from) */
-export { ico } from './tool/icon.tsx';
 
 /* The ADP mark, flat, in two variants: dark lines on a light theme (common/img/adp-mark-light.svg) and light lines
    on a dark one (common/img/adp-mark-dark.svg). Both are drawn and base.css shows the one that fits the theme. */

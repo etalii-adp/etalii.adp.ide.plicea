@@ -25,4 +25,4 @@ export const at = 380;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
 export const offered = 5;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-hierarchy', 'ide-properties'];
+export const needs = ['ide-shell', 'ide-properties', 'ide-symbols'];
