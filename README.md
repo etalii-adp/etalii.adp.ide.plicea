@@ -172,7 +172,7 @@ The program of a real workspace: its accounts, its folders, git, the administrat
 
 ## The tools
 
-The tools of ADP in Plicea: how a tool reaches the page, its backend, the stable state and merging. It is described in [docs/tools.md](docs/tools.md).
+The tools of ADP in Plicea: how a tool reaches the page, its backend, the stable state and merging. It is described in [docs/tools.md](docs/tools.md). What a tool reaches of Plicea, the system tools and their faces on the page and on the backend, is in [docs/system-tools.md](docs/system-tools.md).
 
 ## Collaborate on a drawing
 
