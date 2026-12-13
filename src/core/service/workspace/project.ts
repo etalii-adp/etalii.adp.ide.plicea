@@ -8,6 +8,7 @@
    A link is followed when its level is asked for (links.ts): what shows under it is the project in the folder it
    leads to, read as the project itself is and never written (FR-039, FR-040). A path under a link is a path from the
    project's root all the same, and is read from the folder the link leads to. */
+import { settingsFindings } from './settings-checks';
 import { ignored } from '../../log';
 import type { Stats } from 'node:fs';
 import { open, readFile, stat } from 'node:fs/promises';
@@ -114,6 +115,9 @@ export class DiskProject {
   private scanned?: Promise<void>;
   private levelsOnce?: Promise<void>;
   private known = '';
+  /* what the checks of the tools found wrong in the files of documents beside what keeps a tool from reading one
+     (src/tools/_service/statement.ts, DocumentChecks): warnings, by the path of the file, with the element it is of */
+  private readonly found = new Map<string, { itemId: string; messages: readonly string[] }>();
   /* when each file of the project changed that was found holding something: a file that is being emptied is told by
      it from one that was left empty (filled.ts) */
   readonly heldAt: Whole = new Map();
@@ -369,7 +373,13 @@ export class DiskProject {
     }
     if (hasConflictMarkers(read)) this.conflicted.add(path);
     else this.conflicted.delete(path);
-    return readSettings(read);
+    const settings = readSettings(read);
+    /* what the schema of its kind's settings does not allow is a warning of the element; the .adp is used as it reads */
+    const findings = 'error' in settings ? [] : settingsFindings(settings.settings.kind, settings.plain);
+    if (findings.length && 'settings' in settings)
+      this.found.set(path, { itemId: settings.settings.id, messages: findings });
+    else this.found.delete(path);
+    return settings;
   }
   /* a file that is an .adp of its own as it reads: the document of its kind, with what identifies it */
   private async documentAt(path: string): Promise<DocumentRead> {
@@ -420,6 +430,12 @@ export class DiskProject {
               paths: [path],
               itemId: document.identity.id,
               asText: true,
+            });
+          /* and what its tool finds wrong in one it reads is a warning of its own */
+          if ('error' in document || fault) this.found.delete(path);
+          else
+            await this.findingsOf(path, document.identity.id, this.byType.get(typeOf(document.identity.kind))?.name, {
+              document: document.document,
             });
         } else listing.push({ name: entry.name, folder: false });
         continue;
@@ -694,6 +710,8 @@ export class DiskProject {
     if (looked.seen === node.seen) return;
     node.seen = looked.seen;
     node.wrong = undefined;
+    /* what was found in it is found again, where it is still read */
+    this.found.delete(node.path);
     const { read } = looked;
     if (!read) return;
     if ('notText' in read)
@@ -706,6 +724,7 @@ export class DiskProject {
     else if (hasConflictMarkers(read.text)) node.wrong = conflictError(node.path, node.id);
     else {
       const why = this.unreadByTool(node, read.text);
+      if (!why) await this.findingsOf(node.path, node.id, this.kind(node)?.name, { text: read.text });
       if (why)
         node.wrong = {
           code: 'unreadable-document',
@@ -796,12 +815,48 @@ export class DiskProject {
   }
   /* What the root folder lacks for git: nothing is written for it, and nothing is disabled by it. Each is said of the
      file it is about. */
-  warnings(): { message: string; path: string }[] {
-    return this.lacking.map(message => ({ message, path: message.split(' ')[0] }));
+  warnings(): { message: string; path: string; itemId?: string }[] {
+    return [
+      ...this.lacking.map(message => ({ message, path: message.split(' ')[0] })),
+      ...[...this.found.entries()]
+        .filter(([, one]) => this.byId.has(one.itemId))
+        .sort(([a], [b]) => byText(a, b))
+        .flatMap(([path, one]) => one.messages.map(message => ({ message, path, itemId: one.itemId }))),
+    ];
+  }
+  /* What the check of the tool of a kind finds wrong in the file of one of its documents, kept as warnings of the
+     element: run whenever the file is another, whoever changed it. A check that fails says so, and stops nothing. */
+  private async findingsOf(
+    path: string,
+    itemId: string,
+    kind: string | undefined,
+    file: { text?: string; document?: unknown },
+  ): Promise<void> {
+    const checks = kind ? userTools().checks?.[kind] : undefined;
+    /* an empty file is a document nothing was written of yet, which its tool reads as it starts */
+    if (!checks || (file.document === undefined && !file.text?.trim())) {
+      this.found.delete(path);
+      return;
+    }
+    let messages: readonly string[];
+    try {
+      let document = file.document;
+      if (document === undefined && file.text !== undefined)
+        try {
+          document = JSON.parse(file.text);
+        } catch {
+          /* a file that is not JSON is read by the check itself, as its tool reads it */
+        }
+      messages = await checks({ text: file.text ?? '', ...(document !== undefined ? { document } : {}) });
+    } catch (error) {
+      messages = [`it could not be checked: ${error instanceof Error ? error.message : String(error)}`];
+    }
+    if (messages.length) this.found.set(path, { itemId, messages });
+    else this.found.delete(path);
   }
   /* everything that is wrong, as one text: another whenever what is wrong is */
   private wrong(): string {
-    return JSON.stringify([this.errors(), this.lacking]);
+    return JSON.stringify([this.errors(), this.warnings()]);
   }
 
   /* ---- what is read ---------------------------------------------------------------------------------------------- */

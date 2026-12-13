@@ -11,7 +11,7 @@ import { errorsTo, expand, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const GOLDEN = JSON.parse(readFileSync('test/golden/markdown-text.json', 'utf8'));
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {

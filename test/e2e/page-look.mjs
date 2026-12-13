@@ -189,7 +189,7 @@ const readTool = (tool, { parts, keys }) => {
   return { look, sizes: { sheet: size(sheet), sections }, text: [plain, bold] };
 };
 
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 
 /* Reads the look of the six pages in a window that shows the IDE with the Atlas example open: look[theme][page][width]

@@ -12,7 +12,7 @@ if (!version) {
   console.error('Usage: node src/container/package.mjs <version>');
   process.exit(2);
 }
-const program = 'dist-workspace/adp-workspace.mjs';
+const program = 'dist/workspace/adp-workspace.mjs';
 if (!existsSync(program)) {
   console.error(`${program} is missing: run npm run build first.`);
   process.exit(1);

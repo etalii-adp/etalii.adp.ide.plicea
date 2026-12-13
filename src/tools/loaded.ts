@@ -281,6 +281,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       folders: withOwn(next.folders, typeOf(kind), one.shared.folder),
       reads: withOwn(next.reads, name, one.reads),
       agents: withOwn(next.agents ?? {}, typeOf(kind), one.service?.agent),
+      checks: withOwn(next.checks ?? {}, name, one.service?.checks),
     };
   }
   return next;
