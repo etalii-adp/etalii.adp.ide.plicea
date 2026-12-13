@@ -53,6 +53,7 @@ export type {
   Offer,
   Severity,
   ShownProblem,
+  FailedStep,
   ToolboxEntry,
   ToolboxGroup,
   ToolProblem,

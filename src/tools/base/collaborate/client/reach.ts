@@ -16,3 +16,4 @@ type Popups = PageReach['popups'];
 export const dialog: Popups['dialog'] = (...given) => page().popups.dialog(...given);
 export const toast: Popups['toast'] = (...given) => page().popups.toast(...given);
 export const copy: Popups['copy'] = text => page().popups.copy(text);
+export const failed: PageReach['failed'] = (...given) => page().failed(...given);

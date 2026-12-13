@@ -39,8 +39,9 @@ export function renderProblems(): void {
       },
       /* what repairs the problem at that place */
       act: at => {
-        const action = found[at]?.action;
-        if (action) void reach.openAsText(action.path);
+        const problem = found[at];
+        if (problem?.step) return problem.step.run();
+        if (problem?.action) void reach.openAsText(problem.action.path);
       },
     }),
   );

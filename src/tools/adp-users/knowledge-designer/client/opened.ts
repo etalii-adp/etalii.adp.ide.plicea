@@ -368,7 +368,7 @@ export const view: Tool = toolBy(host =>
           host.hierarchy.unwritable(other) ??
           (theirs ? null : `${other.name} cannot be read.`);
         if (why) {
-          host.shell.toast(why);
+          host.problems.failed(other, why);
           return undefined;
         }
         if (!theirs || attempted(host, theirs, named).refused) return undefined;

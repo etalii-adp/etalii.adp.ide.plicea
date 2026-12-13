@@ -3,6 +3,6 @@
    with it. */
 import type { ToolShared } from '../../kind';
 
-export const needs = ['knowledge-causal-loop', 'ide-shell', 'ide-hierarchy', 'ide-symbols'];
+export const needs = ['knowledge-causal-loop', 'ide-shell', 'ide-hierarchy', 'ide-problems', 'ide-symbols'];
 
 export const tool = { needs } satisfies ToolShared;

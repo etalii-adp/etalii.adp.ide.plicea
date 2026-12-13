@@ -41,6 +41,7 @@ import {
 } from './layered';
 import { NOT_SET_FROM, SettingsDialog, type SettingRow } from '../settings/dialog.tsx';
 import { COLLABORATION_WORDS, CollaborationSettings, type CollaborationShown } from './settings.tsx';
+import { failed } from './failed';
 import { storage } from './storage';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
@@ -278,7 +279,7 @@ async function keep(staged: ReadonlyMap<string, Staged>): Promise<void> {
       try {
         await setAt(level, setting, value);
       } catch (error) {
-        toast(
+        failed(
           `${setting.label} was not kept at ${LEVEL_NAMES[level]}: ${error instanceof Error ? error.message : String(error)}`,
         );
       }

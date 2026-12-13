@@ -26,7 +26,11 @@ const fromMenu = async (page, name, what) => {
   await row(page, name).click({ button: 'right' });
   await entry(page, what).click();
 };
-const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+const said = (page, words) =>
+  page
+    .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
+    .first()
+    .waitFor({ state: 'attached' });
 const cells = page =>
   page
     .locator('#doc tbody tr')

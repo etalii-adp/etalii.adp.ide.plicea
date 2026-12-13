@@ -5,6 +5,7 @@
    As (app.ts). */
 import { toast } from '../popups';
 import { inApp } from './app';
+import { failed } from './failed';
 import { embedded, fileOf, ownerOf, path } from './model';
 import { project, refused } from './storage';
 import type { Item } from './types';
@@ -129,7 +130,7 @@ async function saveFolder(
   }
   const total = files.reduce((sum, file) => sum + file.size, 0);
   if (files.length > ZIP_MOST_FILES || total > ZIP_MOST_BYTES / 2) {
-    toast(`${name} holds too much to download as one ZIP archive. Save the folders in it one at a time.`);
+    failed(`${name} holds too much to download as one ZIP archive. Save the folders in it one at a time.`);
     return;
   }
   toast(`Packing ${plural(files.length, 'file')} of ${name} into ${name}.zip…`);
