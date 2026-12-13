@@ -111,8 +111,10 @@ export function lendingText(side, modules) {
 import type { LentModules } from '${posix.relative(from, 'src/tools/loaded')}';
 ${imported.join('\n')}
 
-export const MODULES: LentModules = {
+export const MODULES = {
 ${modules.map((name, at) => `  '${name}': ${id(at)},`).join('\n')}
-};
+} satisfies LentModules;
+/* what each lent module holds, by its name: the declaration a package's code is written against */
+export type Lent = typeof MODULES;
 `;
 }

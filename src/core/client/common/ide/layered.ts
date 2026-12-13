@@ -339,8 +339,12 @@ const TOOL_PLACES: readonly Setting[] = [
    of them that fit. Nothing where the program says nothing of the versions it runs. */
 function needsNote(type: string): { note?: string } {
   const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
-  const running = (project?.layers.toolVersions ?? []).find(one => one.tool === tool && one.loaded);
-  if (!running?.needs.length) return {};
+  const versions = project?.layers.toolVersions ?? [];
+  /* a version a level chose that is not run says why first, as the project's Problems do */
+  const refused = versions.find(one => one.tool === tool && one.refused);
+  const notRun = refused ? `Not run: ${refused.version} ${refused.refused}` : '';
+  const running = versions.find(one => one.tool === tool && one.loaded);
+  if (!running?.needs.length) return notRun ? { note: notRun } : {};
   const grouped = (optional: boolean): string => {
     const ranges = new Map<string, string[]>();
     for (const need of running.needs.filter(one => !!one.optional === optional)) {
@@ -352,7 +356,11 @@ function needsNote(type: string): { note?: string } {
   const required = grouped(false);
   const optional = grouped(true);
   return {
-    note: [...(required ? [`Needs ${required}`] : []), ...(optional ? [`Optional: ${optional}`] : [])].join(' · '),
+    note: [
+      ...(notRun ? [notRun] : []),
+      ...(required ? [`Needs ${required}`] : []),
+      ...(optional ? [`Optional: ${optional}`] : []),
+    ].join(' · '),
   };
 }
 /* What the version of the tool of a kind can be chosen at: Latest and Latest preview, each with the version it is now,

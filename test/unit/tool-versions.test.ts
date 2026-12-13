@@ -329,6 +329,12 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     assert.ok(notLent?.error, JSON.stringify(taking.problemsOf('other')));
     assert.match(notLent.message, /notLentAnywhere.*does not lend/);
     assert.equal((globalThis as Record<string, unknown>).__scribblesRan, undefined);
+    /* and Settings › Tools says it under the tool's row: the version is there, chosen, and says why it is not run */
+    assert.match(
+      taking.versionsOf('other').find(one => one.tool === 'knowledge-scribbles' && one.version === '0.5.0')?.refused ??
+        '',
+      /notLentAnywhere/,
+    );
   } finally {
     await rm(home, { recursive: true, force: true });
   }
