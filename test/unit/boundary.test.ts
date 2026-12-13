@@ -1,0 +1,62 @@
+/* The boundary of the tools (etalii.adp spec 116): a tool that is not a system tool imports nothing of the core but the
+   contract modules, uses no file, process or network of its own, and the list of crossings that are still there only
+   shrinks. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+// @ts-expect-error the checks are a script of the build, without types of their own
+import { crossingsIn } from '../../scripts/checks.mjs';
+
+const crossings = (texts: Record<string, string>, allowed: object = {}): string[] =>
+  crossingsIn(texts, allowed) as string[];
+const TOOL = 'src/tools/adp-users/a-tool/service/service.ts';
+
+test('a tool that imports the core is refused, and told the face that offers it', () => {
+  const refused = crossings({ [TOOL]: "import type { DocumentIdentity } from '../../../../core/disk/identity';\n" });
+  assert.equal(refused.length, 1);
+  assert.match(refused[0]!, /imports src\/core\/disk\/identity of the core; it reaches it through ide-hierarchy/);
+  assert.match(
+    crossings({ [TOOL]: "import type { Sharing } from '../../../../core/storage/collaborate/forms';\n" })[0]!,
+    /through ide-collaboration/,
+  );
+});
+
+test('the contract modules, the system tools, the gatherers and the tools of another tool are not crossings', () => {
+  assert.deepEqual(
+    crossings({
+      [TOOL]: [
+        "import { ignored } from '../../../../core/log';",
+        "import type { GitCommit } from '../../../../core/storage/gen/adp/storage/v1/git_pb';",
+        "import { ico } from '../../../../core/client/common/tool/kit';",
+        "import { tool } from '../../other/tool';",
+      ].join('\n'),
+      'src/tools/ide/ide-git/client/part.ts': "import { git } from '../../../../core/git/port';\n",
+      'src/tools/adp-users/_service/tools-modules.generated.ts': "import * as a from '../../../core/disk/settings';\n",
+    }),
+    [],
+  );
+});
+
+test('a tool that reaches files, processes or the network itself is refused, but its own fetch is not the network', () => {
+  for (const text of [
+    "import { readFile } from 'node:fs/promises';\n",
+    "import { spawn } from 'node:child_process';\n",
+    'const answer = await fetch(address);\n',
+    'const socket = new WebSocket(address);\n',
+  ])
+    assert.equal(crossings({ [TOOL]: text }).length, 1, text);
+  assert.deepEqual(
+    crossings({ [TOOL]: "import { fetch } from '../../../../core/git/program/update';\nawait fetch(root);\n" }).filter(
+      found => /network/.test(found),
+    ),
+    [],
+  );
+});
+
+test('a crossing listed in checks.boundary.json is let through, and one that no longer crosses must go', () => {
+  const pair = `${TOOL} -> src/core/disk/identity`;
+  const text = "import type { DocumentIdentity } from '../../../../core/disk/identity';\n";
+  assert.deepEqual(crossings({ [TOOL]: text }, { one: { imports: [pair] } }), []);
+  assert.deepEqual(crossings({ [TOOL]: '' }, { one: { imports: [pair] } }), [
+    `checks.boundary.json: ${pair} no longer crosses; take it off the list`,
+  ]);
+});

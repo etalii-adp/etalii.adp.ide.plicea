@@ -6,7 +6,7 @@ Everything a page shows that is data comes from `src/core/storage/`, and everyth
 
 | Under `src/core/storage/` | Holds |
 |---|---|
-| `contract/` | The contract, in Protocol Buffers: one file per store with its calls and messages, the envelope a call travels in, and what is kept of a project. `npm run generate` lints it and writes its TypeScript to `gen/`, which is not in the repository |
+| `contract/` | The contract, in Protocol Buffers: one file per store with its calls and messages, the envelope a call travels in, and what is kept of a project. Beside the `.proto` files are `buf.yaml`, which says how it is linted, and `buf.gen.yaml`, which says how its code is written. `npm run generate` lints it and writes its TypeScript to `gen/`, which is not in the repository |
 | `index.ts`, `views.ts`, `documents.ts` | What a page imports: the stores, the shapes a page reads (all of them read-only), and the documents of the tools |
 | `stores/` | The thirteen stores: catalogue, identity, projects, solution, levels, content, git, status, history, workbench, agent, layers (the levels of the settings) and admin (what the administration portal has). A store holds one object per thing for as long as it exists and brings it up to date when the backend tells of a change, so a page keeps the objects it has |
 | `rules.ts` | The rules of the hierarchy that a page and the program's service both go by, each written once: the name an element has on disk and its path, the linked repository it is in, a setting a level has from the level above, how a kind reads inside a sentence, the names of the settings files of a folder, and what the New Project wizard offers and was told. Each side hands a rule how its own form of an item is read |

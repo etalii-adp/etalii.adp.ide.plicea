@@ -931,6 +931,72 @@ export function cyclesIn(texts) {
   );
 }
 
+/* The boundary of the tools (etalii.adp spec 116): a tool that is not a system tool reaches Plicea only through the
+   faces of the system tools (src/tools/ide/), on the page side and on the service side alike, so that a tool's folder
+   imports nothing of src/core/ but the contract modules every tool may import: the logger, the generated contract of
+   the storage, and the tool kit of the page. A crossing that is still there is listed in checks.boundary.json with its
+   reason, and an entry that no longer crosses goes from the list, so that the list only shrinks. Imports of types count:
+   a type a tool needs is part of the face that owns it. And no tool reads or writes a file, starts a process or
+   reaches the network by itself: that is ide-io's (spec 116, FR-005). */
+const SYSTEM_TOOLS = /^src\/tools\/ide\//;
+const CONTRACT_MODULES = [/^src\/core\/log$/, /^src\/core\/storage\/gen\//, /^src\/core\/client\/common\/tool\/kit$/];
+/* the face that offers what a module of the core holds, for the message of a refusal */
+const FACES = [
+  [/^src\/core\/storage\/collaborate\//, 'ide-collaboration'],
+  [/^src\/core\/git\//, 'ide-git'],
+  [/^src\/core\/disk\/settings/, 'ide-settings'],
+  [/^src\/core\/disk\/repository/, 'ide-administration'],
+  [/^src\/core\/(disk|storage)\//, 'ide-hierarchy'],
+];
+const faceOf = module => FACES.find(([pattern]) => pattern.test(module))?.[1] ?? 'the system tool that owns it';
+/* what only ide-io does: the modules of Node that reach files, processes and the network, and the browser's ways to the
+   network; fetch is the network's only where the file imports no fetch of its own (git's fetch is git-storage's) */
+const RAW_IO = /\bfrom\s+'node:(fs|fs\/promises|child_process|net|http|https|http2|dgram|tls)'/g;
+const RAW_WEB = /(?<![.\w])(WebSocket|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
+/* the gatherers tools.mjs writes (tools-*.generated.ts) are no tool's code: they hand the tools to the core, and lend
+   what the tools import (tools-modules), so they cross where the tools they gather do */
+const crosses = file =>
+  file.startsWith(tools) && !SYSTEM_TOOLS.test(file) && !/\.generated\.tsx?$/.test(file) && /\.tsx?$/.test(file);
+
+export function crossingsIn(texts, allowed) {
+  const found = [];
+  const listed = new Set(Object.values(allowed).flatMap(group => group.imports));
+  const seen = new Set();
+  const note = (pair, message) => {
+    seen.add(pair);
+    if (!listed.has(pair)) found.push(message);
+  };
+  for (const [file, text] of Object.entries(texts)) {
+    if (!crosses(file)) continue;
+    const plain = bare(text);
+    for (const m of plain.matchAll(/^\s*(?:import|export)\s+(?:type\s+)?[^'";]*?from\s+'(\.[^']+)'/gm)) {
+      const named = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+      if (!named.startsWith(src + '/') || CONTRACT_MODULES.some(pattern => pattern.test(named))) continue;
+      note(
+        `${file} -> ${named}`,
+        `${file}:${lineOf(text, m.index)}: a tool imports ${named} of the core; it reaches it through ${faceOf(named)} (etalii.adp spec 116, checks.boundary.json)`,
+      );
+    }
+    for (const m of plain.matchAll(RAW_IO))
+      note(
+        `${file} -> node:${m[1]}`,
+        `${file}:${lineOf(text, m.index)}: a tool uses node:${m[1]} itself; files, processes and the network are ide-io's (etalii.adp spec 116, FR-005)`,
+      );
+    const ownFetch = /import\s+(?:type\s+)?\{[^}]*\bfetch\b[^}]*\}\s+from/.test(plain);
+    for (const m of plain.matchAll(RAW_WEB)) {
+      const what = m[1] ?? 'fetch';
+      if (what === 'fetch' && ownFetch) continue;
+      note(
+        `${file} -> ${what}`,
+        `${file}:${lineOf(text, m.index)}: a tool uses ${what} itself; the network is ide-io's (etalii.adp spec 116, FR-005)`,
+      );
+    }
+  }
+  for (const pair of listed)
+    if (!seen.has(pair)) found.push(`checks.boundary.json: ${pair} no longer crosses; take it off the list`);
+  return found;
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
@@ -948,6 +1014,8 @@ export async function checkBoundary() {
   const named = kindNamesIn(texts, await toolNames(), allowed);
   const upward = JSON.parse(await readFile('scripts/checks.layers.json', 'utf8'));
   delete upward.$comment;
+  const crossing = JSON.parse(await readFile('scripts/checks.boundary.json', 'utf8'));
+  delete crossing.$comment;
   return [
     ...found,
     ...copiesIn(texts),
@@ -956,6 +1024,7 @@ export async function checkBoundary() {
     ...named,
     ...layersIn(texts, upward),
     ...cyclesIn(texts),
+    ...crossingsIn(texts, crossing),
   ];
 }
 

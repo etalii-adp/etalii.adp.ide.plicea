@@ -2,7 +2,9 @@
    folder, opens the program's set-up in its window, and stops the program again when it is closed. The data and settings
    of the program go to a folder of the test's own, so the computer's are not touched.
 
-   node test/desktop/smoke.mjs <the app's executable> */
+   node test/desktop/smoke.mjs <the app's executable>
+   node test/desktop/smoke.mjs <Electron's executable> --app <folder of the app>   the app as the npm package
+   @etalii/adp-plicea-desktop starts it, unpackaged (test/npm/smoke.mjs) */
 import { _electron as electron } from 'playwright';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,9 +12,12 @@ import { join } from 'node:path';
 
 const executable = process.argv[2];
 if (!executable) {
-  console.error('Usage: node test/desktop/smoke.mjs <the executable of the packaged app>');
+  console.error('Usage: node test/desktop/smoke.mjs <the executable of the packaged app> [--app <folder of the app>]');
   process.exit(2);
 }
+/* the folder of an app that Electron starts unpackaged, named before the folder it starts on */
+const at = process.argv.indexOf('--app');
+const appFolder = at > 0 ? [process.argv[at + 1]] : [];
 const scratch = await mkdtemp(join(tmpdir(), 'plicea-desktop-'));
 const folder = await mkdtemp(join(scratch, 'folder-'));
 const fail = message => {
@@ -25,7 +30,7 @@ try {
   app = await electron.launch({
     executablePath: executable,
     /* the sandbox of Chromium cannot start as root, as on a runner in a container */
-    args: [folder, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
+    args: [...appFolder, folder, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
     env: {
       ...process.env,
       ADP_DATA_FOLDER: join(scratch, 'data'),
