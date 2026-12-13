@@ -160,6 +160,7 @@ test('every tool Plicea comes with needs what it is given', async () => {
   /* and what each says is what its package says */
   assert.deepEqual(bundled['knowledge-causal-loop-visualization']!.map(one => one.tool).sort(), [
     'ide-hierarchy',
+    'ide-problems',
     'ide-shell',
     'ide-symbols',
     'knowledge-causal-loop',

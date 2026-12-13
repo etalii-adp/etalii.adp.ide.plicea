@@ -41,7 +41,7 @@ export function visualization(
 export async function visualize(host: ToolHost, item: Item, shown?: DeepReadonly<CausalLoopDocument>): Promise<void> {
   const doc = shown ?? (await documentOf(host, item));
   if (!doc) {
-    host.shell.toast(`The causal loop diagram ${item.name} cannot be read, so it has no visualization.`);
+    host.problems.failed(item, `The causal loop diagram ${item.name} cannot be read, so it has no visualization.`);
     return;
   }
   if (!doc.variables.length) {

@@ -3,12 +3,12 @@
    problems (PageProblems). The page starts it with what it reaches of the page (reach.ts). */
 import type { PagePart } from '../../../../core/client/common/tool/kit';
 import { reachOf } from './reach';
-import { problemsNow, report } from './reported';
+import { failed, problemsNow, report } from './reported';
 import { renderProblems } from './window';
 
 export const part: PagePart = {
   start: reachOf,
   /* the Problems name what is wrong in the hierarchy and its documents */
   drawn: [{ window: 'problems', stores: ['Solution', 'Content', 'Git'], draw: renderProblems }],
-  problems: { report, now: problemsNow },
+  problems: { report, now: problemsNow, failed },
 };

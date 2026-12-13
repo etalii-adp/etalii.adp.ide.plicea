@@ -658,8 +658,10 @@ await test('while git clones the dialog says so and can be closed: the clone goe
     await page.locator('#cl-busy:not([hidden])').waitFor();
     await page.click('#cl-cancel');
     await page
-      .locator('.toast', { hasText: /nowhere' (?:does not exist|does not appear to be a git repository)/ })
-      .waitFor();
+      .locator('.toast, [data-panel="problems"] .prb > button', {
+        hasText: /nowhere' (?:does not exist|does not appear to be a git repository)/,
+      })
+      .waitFor({ state: 'attached' });
     equal(await projectNames(page), [], 'the list after a clone git refused');
 
     await clone(page, { url: from.folder });
@@ -679,7 +681,9 @@ await test('while git clones the dialog says so and can be closed: the clone goe
     await page.click('#cl-cancel');
     await page.locator('#cl').waitFor({ state: 'detached' });
     /* the clone went on: it is listed, and the message opens it */
-    await page.locator('.toast', { hasText: 'Web Shop is cloned.' }).waitFor();
+    await page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Web Shop is cloned.' })
+      .waitFor({ state: 'attached' });
     equal(await projectNames(page), ['Web Shop'], 'the list when git is done');
     await page.click('.toast button:text-is("Open")');
     await onPage(page, 'ide');

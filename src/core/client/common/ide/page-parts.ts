@@ -35,6 +35,7 @@ import { annotate } from './tools/code';
 import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
 import { sharedPage } from './shared-page';
+import { failed } from './failed';
 
 const reach: PageReach = {
   state: state satisfies PartState,
@@ -45,6 +46,7 @@ const reach: PageReach = {
   act,
   onAction,
   refused,
+  failed,
   personal,
   commitsStay,
   visitsClone,

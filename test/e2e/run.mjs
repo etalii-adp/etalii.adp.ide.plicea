@@ -264,7 +264,11 @@ await test('projects: the projects are under their workspace, and a workspace is
   await choose('Client work', 'Rename');
   await page.fill('#ws-name', 'default');
   await page.click('.dlg .btn.pri');
-  await page.locator('.toast', { hasText: 'You have a workspace called "default" already.' }).waitFor();
+  await page
+    .locator('.toast, [data-panel="problems"] .prb > button', {
+      hasText: 'You have a workspace called "default" already.',
+    })
+    .waitFor({ state: 'attached' });
   await choose('Client work', 'Rename');
   assert((await page.inputValue('#ws-name')) === 'Client work', 'Rename does not start from the name it has');
   await page.fill('#ws-name', 'Clients');
@@ -438,7 +442,9 @@ await test('explorer: an item is moved to another level with Move, F6 and a drag
   await row(two, 'Telemetry stream').waitFor({ state: 'detached' });
   const depth = (page, name) => row(page, name).evaluate(e => e.style.getPropertyValue('--d'));
   const moved = async (page, to) => {
-    await page.locator('.toast', { hasText: 'Moved Customer sync to ' + to }).waitFor();
+    await page
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Moved Customer sync to ' + to })
+      .waitFor({ state: 'attached' });
     assert(
       (await page.locator('#tree .row.sel .nm').textContent()) === 'Customer sync',
       'the item that was moved is not selected where it is now',
@@ -488,7 +494,9 @@ await test('explorer: an item is moved to another level with Move, F6 and a drag
   await one.waitForTimeout(200);
   assert(
     (await depth(one, 'Customer sync')) === (await depth(one, 'Telemetry stream')) &&
-      (await one.locator('.toast', { hasText: 'Moved Customer sync' }).count()) === 0,
+      (await one
+        .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Moved Customer sync' })
+        .count()) === 0,
     'an item was dropped into a level that does not take its kind',
   );
   await row(one, 'Customer sync').dragTo(row(one, 'Ingestion'));
@@ -721,7 +729,9 @@ await test('storage that takes no changes: a command is refused in words and not
   await expand(page, 'Pipelines');
   await row(page, 'Customer sync').click();
   await page.locator('#tree').press('Delete');
-  await page.locator('.toast', { hasText: 'The storage does not answer.' }).waitFor();
+  await page
+    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'The storage does not answer.' })
+    .waitFor({ state: 'attached' });
   assert(
     (await row(page, 'Customer sync').count()) === 1,
     'the item is gone although the storage did not take the delete',
@@ -756,7 +766,9 @@ await test('hosted storage: two pages hear of each other, and a page lives throu
     await one.locator('#status', { hasText: 'Storage offline' }).waitFor();
     await row(one, 'Weather enrichment').click();
     await one.locator('#tree').press('Delete');
-    await one.locator('.toast', { hasText: 'The storage does not answer.' }).waitFor();
+    await one
+      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'The storage does not answer.' })
+      .waitFor({ state: 'attached' });
     assert(
       (await row(one, 'Weather enrichment').count()) === 1,
       'the item is gone although the service never heard of the delete',
@@ -966,7 +978,11 @@ await test('agent: conversations that are over open, a question is answered from
   await page.locator('.ag-row b', { hasText: 'Ingestion and what changed' }).waitFor();
   await page.locator('.ag-row').first().click({ button: 'right' });
   await menuItem(page, 'Delete').click();
-  await page.locator('.toast', { hasText: 'Deleted the conversation "Ingestion and what changed"' }).waitFor();
+  await page
+    .locator('.toast, [data-panel="problems"] .prb > button', {
+      hasText: 'Deleted the conversation "Ingestion and what changed"',
+    })
+    .waitFor({ state: 'attached' });
   assert((await page.locator('.ag-row').count()) === before, 'a deleted conversation is still listed');
   await page.locator('#ag-all').click();
   assert((await page.locator('.ag-hello').count()) === 1, 'the window still shows the conversation that was deleted');
@@ -1005,7 +1021,9 @@ await test('agent: an empty project is answered as well, and a slow storage show
   await closed.locator('[data-tw="agent"]').click();
   await closed.locator('.ag-ask textarea').fill('What changed?');
   await closed.keyboard.press('Enter');
-  await closed.locator('.toast', { hasText: 'The storage does not answer.' }).waitFor();
+  await closed
+    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'The storage does not answer.' })
+    .waitFor({ state: 'attached' });
   assert(
     (await closed.locator('.ag-ask textarea').inputValue()) === 'What changed?' &&
       (await closed.locator('.ag-hello').count()) === 1,
@@ -2260,7 +2278,11 @@ await test('git: a commit of the log is selected by itself and shows its message
       await page.waitForTimeout(25);
     }
   };
-  const said = words => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+  const said = words =>
+    page
+      .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
+      .first()
+      .waitFor({ state: 'attached' });
   const from = async (hash, name) => {
     await commit(hash).click({ button: 'right' });
     await menuItem(page, name).click();
@@ -3817,7 +3839,9 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
   await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
   await page.locator('#doc .note.on').waitFor();
   await page.keyboard.press('Delete');
-  await page.locator('.toast', { hasText: 'Note deleted' }).waitFor();
+  await page
+    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'Note deleted' })
+    .waitFor({ state: 'attached' });
   assert(
     (await notes(page).count()) === 0 && (await showing(page)) === 'Atlas Platform as canvas',
     'Delete did not take the selected note away, or did something to the canvas',

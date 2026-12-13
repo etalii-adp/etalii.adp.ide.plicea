@@ -59,6 +59,8 @@ export interface QueuePage {
   write: (text: string, label: string, from: string) => void;
   menu: (items: MenuEntry[], x: number, y: number) => void;
   toast: (message: string) => void;
+  /* what failed of what was done, listed in the Problems */
+  failed: (message: string) => void;
   clipboard: (text: string) => Promise<void>;
   /* the tab and the search as this browser kept them for the queue, and keeping them */
   kept: QueueFilter;
@@ -386,7 +388,7 @@ export const QueueView = (page: QueuePage): VNode => {
     try {
       await page.clipboard(copied);
     } catch {
-      page.toast('The prompts could not be put on the clipboard; no state was changed.');
+      page.failed('The prompts could not be put on the clipboard; no state was changed.');
       return;
     }
     if (thenProcessing && !locked) {

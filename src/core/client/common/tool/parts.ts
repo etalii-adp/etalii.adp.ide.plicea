@@ -199,7 +199,7 @@ export function later(load: () => Promise<{ view: Tool }>): Tool {
       () => {
         loading = null;
         toolsLoading(-1);
-        host.shell.toast('The tool could not be loaded. Check the connection and open the item again.');
+        host.problems.failed(item, 'The tool could not be loaded. Check the connection and open the item again.');
       },
     );
   };

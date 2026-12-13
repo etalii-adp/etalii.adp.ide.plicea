@@ -113,6 +113,7 @@ export const view: Tool = (area, item, host) => {
         together: togetherOf(host, item),
         menu: host.shell.menu,
         toast: message => host.shell.toast(message),
+        failed: message => host.problems.failed(item, message),
         clipboard: text => navigator.clipboard.writeText(text),
         highlight: text => highlight(text),
         kept: lookOf(host.shell.looked(LOOK(item.id))),

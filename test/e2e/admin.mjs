@@ -105,7 +105,11 @@ const fromMenu = async (page, name, entry) => {
   await page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${entry}")`) }).click();
 };
 /* waits for what the page says in passing */
-const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+const said = (page, words) =>
+  page
+    .locator('body > .toast span, [data-panel="problems"] .prb > button > span', { hasText: words })
+    .first()
+    .waitFor({ state: 'attached' });
 const rename = async (page, name) => {
   await page.fill('#p-name', name);
   await page.locator('#p-name').blur();

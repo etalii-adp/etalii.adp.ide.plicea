@@ -60,6 +60,7 @@ export const Status = ({
   id,
   errors,
   warnings,
+  risen,
   view,
   code,
   linked,
@@ -79,6 +80,8 @@ export const Status = ({
   id: string;
   errors: number;
   warnings: number;
+  /* how many times the errors grew in number, which draws the eye to the button that opens the Problems */
+  risen: number;
   view: string;
   code: boolean;
   linked: number;
@@ -99,7 +102,13 @@ export const Status = ({
     <span class="st path" title={path}>
       {trail}
     </span>
-    <button class="st" data-tw="problems" title="Open Problems" onClick={() => toggle('problems')}>
+    <button
+      key={`problems-${risen}`}
+      class={risen ? 'st risen' : 'st'}
+      data-tw="problems"
+      title="Open Problems"
+      onClick={() => toggle('problems')}
+    >
       {ico('error', 'c-red')}
       {errors}
       {ico('warning', 'c-yellow')}
