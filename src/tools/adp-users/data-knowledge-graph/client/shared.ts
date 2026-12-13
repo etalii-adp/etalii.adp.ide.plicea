@@ -16,7 +16,7 @@ import {
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
 import type { GraphValue, KnowledgeGraphDocument } from '../document';
-import { kind } from '../kind';
+import { kind } from '../tool';
 import { ask, loaded, ready, type Found } from '../../_lib/graph-query/query';
 
 type Graph = DeepReadonly<KnowledgeGraphDocument>;

@@ -175,8 +175,10 @@ const foldersOfAll = (): string[] =>
       )
       .map(entry => entry.name),
   );
-/* a tool without a kind of its own, which adds ways to show the kinds of others (ToolClient.adds): it has no kind.ts */
-const adding = (folder: string): boolean => !existsSync(`${at(folder)}/kind.ts`);
+/* a tool without a kind of its own, which adds ways to show the kinds of others (ToolClient.adds): its tool.ts says
+   no kind */
+const adding = (folder: string): boolean =>
+  !/^export const kind\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
 /* the folders of the tools that are kinds of the catalogue */
 const foldersOfTools = (): string[] => foldersOfAll().filter(folder => !adding(folder));
 const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(folder)).includes('client'));
@@ -219,7 +221,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
        document, what each side reads of it, and the tests of the tool alone, which go with it when it is taken away */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
-        one => !['disk', 'tool.ts', 'kind.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
+        one => !['disk', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
       ),
       [],
       `${folder} holds what is of neither side and of both`,
@@ -243,7 +245,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
       );
     }
     const files = readdirSync(at(folder));
-    for (const needed of ['kind.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder} has no ${needed}`);
+    for (const needed of ['tool.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder} has no ${needed}`);
     assert.ok(existsSync(`${at(folder)}/tool.ts`), `${folder} has no tool.ts`);
   }
   /* beside the folders: the schemas every folder shares, and what gathers the folders, of both sides and of each */

@@ -364,7 +364,7 @@ const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
    service may use, and its disk/public.ts, what the form of a project on disk may use (a system tool's, etalii.adp
    spec 116, part D), so that what a tool keeps to itself can change without another tool's changing. What several tools
    share is a library of their set (src/tools/<set>/_lib/<name>/): no tool's, imported only within its set, by a tool
-   that names it in its libraries (kind.ts), and importing no tool itself. */
+   that names it in its libraries (tool.ts), and importing no tool itself. */
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
@@ -382,7 +382,7 @@ const toolOf = file => {
 const DESIGNERS = 'src/tools/base/designers/';
 const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service|disk)\/)?public(\.ts)?$/;
-/* the libraries a tool names, as its kind.ts (or its tool.ts) says (scripts/tool-needs.mjs) */
+/* the libraries a tool names, as its tool.ts says (scripts/tool-needs.mjs) */
 const librariesOf = (set, folder) => librariesIn(statementOf(`src/tools/${set}/${folder}`));
 /* The protocol of a collaboration (spec 102): what the IDE's collaboration (src/tools/ide/ide-collaboration/) offers
    the tools, and collaborate's page side drives through it (etalii.adp spec 116, part C), but its connection
@@ -481,7 +481,7 @@ export function findingsIn(file, source, names) {
         );
       else if (from && !from.lib && !librariesOf(from.set, from.folder).includes(library[2]))
         found.push(
-          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the libraries of its kind.ts`,
+          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the libraries of its tool.ts`,
         );
     }
     if (file.startsWith(DESIGNERS) && to && !symbolsFace(reached))
@@ -742,7 +742,7 @@ export async function toolNames(root = '.') {
       /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
          whether it is a system tool */
       const own = file => readFile(posix.join(root, tools, set.name, tool.name, file), 'utf8').catch(() => undefined);
-      const text = (await own('kind.ts')) ?? (await own('tool.ts'));
+      const text = await own('tool.ts');
       if (text === undefined) continue;
       if (/^\s*system: true,/m.test(text)) continue;
       const name = text.match(/^\s*name: '([^']+)'/m)?.[1];

@@ -30,8 +30,8 @@ try {
 
   /* the sample tool: everything a tool says of itself, in its own folder */
   const files = {
-    'kind.ts': `/* A sample tool, added by test/tools/addable.mjs. */
-import type { ToolKind } from '../../kind';
+    'tool.ts': `/* A sample tool, added by test/tools/addable.mjs. */
+import type { ToolKind, ToolShared } from '../../kind';
 
 export const kind = {
   name: 'sampleaddable',
@@ -46,6 +46,8 @@ export const kind = {
 } as const satisfies ToolKind;
 
 export const at = 990;
+
+export const tool = { kind, at } satisfies ToolShared;
 `,
     'disk/starter.ts': `export const starter = (name: string): string => \`# \${name}\`;
 `,
@@ -81,13 +83,6 @@ export const wizard = {
         null,
         2,
       ) + '\n',
-    'tool.ts': `import type { ToolShared } from '../../kind';
-import { at, kind } from './kind';
-import { starter } from './disk/starter';
-import { wizard } from './disk/wizard';
-
-export const tool = { kind, at, starter, wizard } satisfies ToolShared;
-`,
     'client/client.ts': `import type { ToolClient } from '../../../_client/statement';
 import { shows, view } from './view';
 

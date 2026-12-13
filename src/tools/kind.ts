@@ -1,4 +1,4 @@
-/* What a tool says of itself to the catalogue, in the kind.ts of its folder: the kind of item it is of. A backend
+/* What a tool says of itself to the catalogue, in the tool.ts of its folder: the kind of item it is of. A backend
    serves these as the kinds of the catalogue; a page reads them from the storage, never from here. */
 
 import type { DiskForm, FolderForm } from './disk';

@@ -12,7 +12,7 @@ import { build } from 'esbuild';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
 import { lentModules, lentName, resolved } from './tool-modules.mjs';
-import { needsIn, statementOf } from './tool-needs.mjs';
+import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
 
 const ROOT = resolve('.');
 /* what each side's code holds of the tool, by the names src/tools/loaded.ts reads, from whichever file has it */
@@ -104,7 +104,17 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
   for (const side of ['client', 'service']) {
     const lines = EXPORTS[side].flatMap(([name, candidates]) => {
       const file = candidates.find(one => existsSync(join(folder, one)));
-      return file ? [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`] : [];
+      if (!file) return [];
+      /* the statement is what its tool.ts says with what its disk/ folder adds (tool-needs.mjs, DISK_PARTS) */
+      if (name === 'tool' && file === 'tool.ts') {
+        const parts = diskPartsOf(folder);
+        return [
+          `import { tool as said } from './tool';`,
+          ...parts.map(([part, from]) => `import { ${part} as ${part}_part } from './${from}';`),
+          `export const tool = { ...said${parts.map(([part]) => `, ${part}: ${part}_part`).join('')} };`,
+        ];
+      }
+      return [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`];
     });
     const options = {
       stdin: { contents: lines.join('\n'), resolveDir: folder, loader: 'ts', sourcefile: `${side}.ts` },
@@ -141,7 +151,7 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
     writeFileSync(join(into, 'style.css'), styles.join('\n'));
     files.style = 'style.css';
   }
-  /* the tools it depends on, as its kind.ts says, which Plicea holds to the versions it runs before it runs this one */
+  /* the tools it depends on, as its tool.ts says, which Plicea holds to the versions it runs before it runs this one */
   const needs = needsIn(statementOf(folder));
   writeFileSync(
     join(into, 'tool.json'),

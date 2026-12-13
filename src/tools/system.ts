@@ -1,5 +1,5 @@
 /* The system tools: the few tools the hierarchy itself is made of, which cannot be taken away (each says system: true
-   in its kind.ts). They are the only tools that the code which is no tool's may name, and it names them here
+   in its tool.ts). They are the only tools that the code which is no tool's may name, and it names them here
    alone. What can be placed in what among them is a rule of the system, not something a person changes per item. */
 import { toolOf } from './kind';
 

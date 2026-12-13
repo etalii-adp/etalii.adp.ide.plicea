@@ -1,4 +1,4 @@
-/* What a tool says it depends on, read from the text of its kind.ts (or its tool.ts, where it has no kind), so that the
+/* What a tool says it depends on, read from the text of its tool.ts, so that the
    checks, the scripts that take tools away and make packages of them, and the tests read it in one way without running
    it (src/tools/kind.ts, ToolNeed):
 
@@ -54,9 +54,29 @@ export function librariesIn(text) {
   return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]);
 }
 
-/* what a tool's folder says of itself: its kind.ts, or its tool.ts where it has no kind; empty where it has neither */
+/* what a tool's folder says of itself: its tool.ts; empty where it has none */
 export function statementOf(folder) {
-  for (const name of ['kind.ts', 'tool.ts'])
-    if (existsSync(join(folder, name))) return readFileSync(join(folder, name), 'utf8');
-  return '';
+  return existsSync(join(folder, 'tool.ts')) ? readFileSync(join(folder, 'tool.ts'), 'utf8') : '';
+}
+
+/* What a tool's disk/ folder adds to what its tool.ts says (src/tools/kind.ts, ToolShared): what a new item starts
+   with (starter), what it brings the New Project wizard (wizard), and its form on disk (form or folder, and unnamed
+   where it reads files that name no kind). Each is a member of the tool's statement of that name, exported under it by
+   the file named; the gatherers (tools.mjs) and the packages (tool-package.mjs) put the statement together, so that
+   the tool.ts that a page imports for the kind alone takes in none of them. */
+export const DISK_PARTS = [
+  ['starter', 'disk/starter'],
+  ['wizard', 'disk/wizard'],
+  ['form', 'disk/disk'],
+  ['folder', 'disk/disk'],
+  ['unnamed', 'disk/disk'],
+];
+/* the parts of DISK_PARTS a tool's folder has, each as [member, file without its ending] */
+export function diskPartsOf(folder) {
+  return DISK_PARTS.filter(([name, file]) => {
+    const path = join(folder, `${file}.ts`);
+    return (
+      existsSync(path) && new RegExp(`^export (const|function|let) ${name}\\b`, 'm').test(readFileSync(path, 'utf8'))
+    );
+  });
 }

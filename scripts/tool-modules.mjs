@@ -15,13 +15,26 @@ export const STARTS = {
     'tool.ts',
     'kind.ts',
     'disk/kind.ts',
+    'disk/starter.ts',
+    'disk/wizard.ts',
+    'disk/disk.ts',
     'client/tool.ts',
     'client/client.ts',
     'client/reads.ts',
     'service/tool.ts',
     'service/service.ts',
   ],
-  service: ['tool.ts', 'kind.ts', 'disk/kind.ts', 'service/tool.ts', 'service/service.ts', 'client/reads.ts'],
+  service: [
+    'tool.ts',
+    'kind.ts',
+    'disk/kind.ts',
+    'disk/starter.ts',
+    'disk/wizard.ts',
+    'disk/disk.ts',
+    'service/tool.ts',
+    'service/service.ts',
+    'client/reads.ts',
+  ],
 };
 
 const ENDINGS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];

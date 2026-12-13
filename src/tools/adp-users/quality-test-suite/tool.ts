@@ -1,6 +1,28 @@
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
-import type { ToolShared } from '../../kind';
-import { kind, at, needs } from './kind';
-import { wizard } from './disk/wizard';
+/* A test suite, as the catalogue has it. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
 
-export const tool = { kind, at, wizard, needs } satisfies ToolShared;
+export const kind = {
+  name: 'testsuite',
+  called: 'quality-test-suite',
+  label: 'Test suite',
+  icon: 'check',
+  colour: 'green',
+  stored: ['suite.yaml', 'cases.jsonl'],
+  tool: 'check',
+  word: 'Designer',
+  shownFromText: true,
+  run: 'queued',
+  holdsFiles: true,
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 330;
+/* the system tools of the IDE it reaches (src/tools/system.ts) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, needs } satisfies ToolShared;

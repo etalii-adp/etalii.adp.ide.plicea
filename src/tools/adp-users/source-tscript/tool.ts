@@ -1,6 +1,22 @@
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
-import type { ToolShared } from '../../kind';
-import { kind, at, needs } from './kind';
-import { wizard } from './disk/wizard';
+/* A TypeScript file, as the catalogue has it. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
 
-export const tool = { kind, at, wizard, needs } satisfies ToolShared;
+export const kind = {
+  name: 'typescript',
+  called: 'source-tscript',
+  label: 'TypeScript file',
+  icon: 'filecode',
+  colour: 'blue',
+  stored: '.ts',
+  tool: 'code',
+  word: 'Editor',
+  files: true,
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 260;
+/* the system tools of the IDE it reaches (src/tools/system.ts) */
+export const needs = [{ tool: 'ide-shell', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, needs } satisfies ToolShared;

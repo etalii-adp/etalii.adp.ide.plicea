@@ -42,7 +42,7 @@ const made = once(() => {
   const OFFERED = userTools().offered.flatMap(kind => (kind.offer ? [{ ...kind, offer: kind.offer }] : []));
   const WIZARD = userTools().wizard;
 
-  /* the kinds an area takes: those it names, and those whose tools say they go in it (kind.ts, areas), and groups */
+  /* the kinds an area takes: those it names, and those whose tools say they go in it (tool.ts, areas), and groups */
   const accepting = (area: string, ...named: string[]): string[] => [
     ...named,
     ...KINDS.filter(kind => (kind as ToolKind).areas?.includes(area)).map(kind => kind.name),
