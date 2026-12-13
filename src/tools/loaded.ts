@@ -164,7 +164,11 @@ export function settleNeeds(
     return version ? `${tool} ${version} runs` : `there is no ${tool}`;
   };
   const refuse = (tool: string, why: string): void => {
-    errors.push(`${tool} ${taken.get(tool)!.version} is not run, and ${tool} ${COMES_WITH} runs in its place: ${why}`);
+    errors.push(
+      tool in bundled
+        ? `${tool} ${taken.get(tool)!.version} is not run, and ${tool} ${COMES_WITH} runs in its place: ${why}`
+        : `${tool} ${taken.get(tool)!.version} is not run: ${why}`,
+    );
     taken.delete(tool);
     refused.add(tool);
   };
@@ -262,8 +266,9 @@ function replaced(statements: Statements, loaded: LoadedTool) {
   return { shared, service: statements.served.find(one => one.type === type)?.tool, type };
 }
 
-/* What the pages read of a set, with loaded versions in place of the tools it came with: their forms on disk, how a
-   collaboration shares their documents and how those hold items of their own. */
+/* What the pages read of a set, with loaded versions in place of the tools it came with, and the tools Plicea does not
+   come with that the program added: their forms on disk, how a collaboration shares their documents and how those
+   hold items of their own. */
 export function sharedWithLoaded<S extends SharedTools>(
   set: S,
   statements: Statements,
@@ -272,7 +277,7 @@ export function sharedWithLoaded<S extends SharedTools>(
   let { forms, collaborate, insides } = set as SharedTools;
   for (const one of loaded) {
     const was = replaced(statements, one);
-    if (!was.shared) continue;
+    if (!was.shared && !one.shared.kind) continue;
     forms = withOwn(forms, was.type, one.shared.form);
     const gone = new Set(sharings(was.service));
     collaborate = [...collaborate.filter(sharing => !gone.has(sharing)), ...sharings(one.service)];
@@ -282,23 +287,29 @@ export function sharedWithLoaded<S extends SharedTools>(
 }
 
 /* A set with loaded versions in place of the tools it came with: each field as the set's gatherers make it, of the
-   loaded version's statements. A loaded version of a tool the set does not have is left out: a package replaces a tool,
-   it does not add one. */
+   loaded version's statements. A loaded tool the set does not have is added to it, after its own tools (etalii.adp spec
+   116, part I): a tool Plicea does not come with, which the program found in the places tools are found in. */
 export function setWithLoaded(set: ToolSet, statements: Statements, loaded: readonly LoadedTool[]): ToolSet {
   let next: ToolSet = sharedWithLoaded(set, statements, loaded);
   for (const one of loaded) {
     const was = replaced(statements, one);
     const kind = one.shared.kind;
-    if (!was.shared?.kind || !kind || kind.name !== was.shared.kind.name) continue;
+    if (!kind) continue;
+    const added = !was.shared;
+    if (!added && (!was.shared!.kind || kind.name !== was.shared!.kind.name)) continue;
+    if (added && next.kinds.some(each => each.name === kind.name)) continue;
     const name = kind.name;
-    const swap = (of: readonly ToolKind[]) => of.map(each => (each.name === name ? kind : each));
+    const swap = (of: readonly ToolKind[]) =>
+      added ? [...of, kind] : of.map(each => (each.name === name ? kind : each));
     next = {
       ...next,
       kinds: swap(next.kinds),
-      offered: swap(next.offered),
-      wizard: next.wizard.flatMap(part =>
-        part === was.shared!.wizard ? (one.shared.wizard ? [one.shared.wizard] : []) : [part],
-      ),
+      offered: added ? (one.shared.offered !== undefined ? [...next.offered, kind] : next.offered) : swap(next.offered),
+      wizard: added
+        ? [...next.wizard, ...(one.shared.wizard ? [one.shared.wizard] : [])]
+        : next.wizard.flatMap(part =>
+            part === was.shared!.wizard ? (one.shared.wizard ? [one.shared.wizard] : []) : [part],
+          ),
       starters: withOwn(next.starters, name, one.shared.starter),
       folders: withOwn(next.folders, typeOf(kind), one.shared.folder),
       reads: withOwn(next.reads, name, one.reads),

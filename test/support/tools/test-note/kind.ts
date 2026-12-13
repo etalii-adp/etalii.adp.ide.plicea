@@ -17,5 +17,7 @@ export const kind = {
 export const at = 10;
 /* the tools it depends on (src/tools/kind.ts, ToolNeed) */
 export const needs = [
+  { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-settings', min: '0.0.1', max: '1.0.0' },
   { tool: 'collaborate', min: '0.0.1', max: '1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
