@@ -3,14 +3,8 @@
    is made as the diagram is laid out on its canvas, and made again as it changes; Save as a page, beside the
    breadcrumbs, saves it as a page of its own, as Generate visualization does. */
 import type { VNode } from 'preact';
-import {
-  ico,
-  Nothing,
-  Side,
-  type DeepReadonly,
-  type Item,
-  type ToolHost,
-} from '../../../../core/client/common/tool/kit';
+import { Nothing, Side, type DeepReadonly, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
 import { FRAME_PAGE, frameHash } from './flow-page/frame';
 import { flowData, flowLayout } from './flow-page/page';

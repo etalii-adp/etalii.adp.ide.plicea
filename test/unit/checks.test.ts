@@ -904,7 +904,9 @@ test('nothing of git or of the git-storage tool imports the program', async () =
 });
 
 /* etalii.adp spec 113, PP-1 and PP-2: the page reaches the tools of the base through the gatherers of their set
-   alone, and those tools reach the shell only through what it hands them */
+   alone, and those tools reach the shell only through what it hands them. The symbols of the IDE (ide-symbols) are the
+   one exception the page imports: its menus, title bar and Explorer draw icons before any tool is gathered
+   (scripts/checks.mjs, SYMBOLS) */
 test('the page imports no tool of the base but by its gatherers, and those tools import nothing of the shell', async () => {
   const { readFile } = await import('node:fs/promises');
   const { dirname, join, normalize } = await import('node:path');
@@ -926,6 +928,7 @@ test('the page imports no tool of the base but by its gatherers, and those tools
     to =>
       (to.startsWith('src/tools/base/') || to.startsWith('src/tools/ide/')) &&
       !to.startsWith('src/tools/base/designers/') &&
+      !to.startsWith('src/tools/ide/ide-symbols/') &&
       !/^src\/tools\/base\/((_client|_service)\/)?tools-[\w-]+\.generated$/.test(to),
   );
   await imports('src/tools/base', to => to.startsWith('src/core/client/common/ide/'));

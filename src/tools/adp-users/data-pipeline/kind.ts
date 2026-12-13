@@ -23,4 +23,5 @@ export const needs = [
   { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-toolbox', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-problems', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' },
 ] as const satisfies readonly ToolNeed[];

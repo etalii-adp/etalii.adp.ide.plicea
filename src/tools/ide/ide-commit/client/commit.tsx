@@ -4,7 +4,7 @@
    Over it, where something is shelved, the tabs "Commit" and "Shelf". Beside it, what its dialogs ask. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 import { Sash } from '../../../../core/client/common/tool/kit';
 import type { ChangedFile, Item, Vcs } from '../../../../core/client/common/tool/kit';
 import { KEYS } from '../../../../core/client/common/tool/kit';

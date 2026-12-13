@@ -1,7 +1,8 @@
 /* What the Problems tool window looks like: a button per severity that shows or hides its problems, and the
    problems. */
 import type { VNode } from 'preact';
-import { ico, type Item, type Severity, type ShownProblem } from '../../../../core/client/common/tool/kit';
+import { type Item, type Severity, type ShownProblem } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 
 const severities: readonly Severity[] = ['error', 'warning', 'info'];
 /* icon and colour of each severity */

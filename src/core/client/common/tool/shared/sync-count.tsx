@@ -2,7 +2,7 @@
    the diagonal arrow of each, blue to take in and green to push, coloured where there are any. One definition, so
    that the title bar and the Git tool window cannot come to draw it in two ways. */
 import type { VNode } from 'preact';
-import { ico } from '../icon.tsx';
+import { ico } from '../../../../../tools/ide/ide-symbols/client/icon.tsx';
 
 /* the icon and the colour of each way: behind is what there is to take in, ahead what there is to push */
 export const SYNC_MARKS = {

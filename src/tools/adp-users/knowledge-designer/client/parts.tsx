@@ -7,7 +7,6 @@ import type { Outcome } from './operations';
 import type { Named } from './query';
 import {
   follow,
-  ico,
   still,
   type DeepReadonly,
   type Doing,
@@ -17,6 +16,7 @@ import {
   type ToolHost,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;

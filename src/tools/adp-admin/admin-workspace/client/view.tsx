@@ -1,7 +1,7 @@
 /* What the table of the repositories of a workspace looks like: a row for each with what is checked out, its last
    commit and what it takes on disk, and what counts that or stops the count. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 export interface RepositoryRow {
   id: string;

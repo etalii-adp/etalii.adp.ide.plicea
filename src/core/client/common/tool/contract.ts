@@ -79,7 +79,8 @@ import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
    Tool side to page: what a tool may ask of the page it is drawn in. Every member belongs to one of the IDE's system
    tools (src/tools/ide/ide-<name>/, src/tools/system.ts), and a tool reaches it as host.<that tool>: the frame of the IDE
    (ide-shell), the hierarchy of the project (ide-hierarchy), the Properties (ide-properties), the Problems
-   (ide-problems), the Toolbox (ide-toolbox) and the collaboration of a document (ide-collaboration). A tool names in its
+   (ide-problems), the Toolbox (ide-toolbox), the collaboration of a document (ide-collaboration) and the icons
+   (ide-symbols). A tool names in its
    needs the IDE tools it reaches so (test/unit/tool-interface.test.ts holds the two together). Each face says what it
    is for.
    ------------------------------------------------------------------------------------------------------------------ */
@@ -236,12 +237,17 @@ export interface HostHierarchy {
   unwritable(item: Item): string | null;
   /* the kinds of the catalogue as the page has read them */
   kind(name: KindName): KindInfo;
-  /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
-  itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
   /* the selected item, selecting one, and showing one expanded */
   selected(): Item;
   pick(item: Item): void;
   expand(id: string): void;
+}
+
+/* ide-symbols, the symbols of the IDE: what of the icons needs the page. The icon set itself, the icon picker and the
+   icon of a command of a menu are ide-symbols' own (src/tools/ide/ide-symbols/client/public.ts), which a tool imports */
+export interface HostSymbols {
+  /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
+  itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
 }
 
 /* ide-properties, the Properties: the part of a tool they show in place of the selection, and the rows a tool shows
@@ -366,6 +372,7 @@ export interface ToolHost {
   readonly problems: HostProblems;
   readonly toolbox: HostToolbox;
   readonly collaboration: HostCollaborate;
+  readonly symbols: HostSymbols;
   /* what the administration portal offers its own tools, asked for by name where it is used; a page that offers no
      such thing says so */
   capability<N extends CapabilityName>(name: N): ToolCapabilities[N];

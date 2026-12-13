@@ -15,7 +15,8 @@ export const kind = {
 export const at = 20;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
 export const needs = [
-  { tool: 'admin-user', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' },
+  { tool: 'admin-user', min: '0.0.1', max: '1.0.0' },
 ] as const satisfies readonly ToolNeed[];

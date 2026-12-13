@@ -23,5 +23,6 @@ export const needs = [
   { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
   { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 export const libraries = ['graph-query'];

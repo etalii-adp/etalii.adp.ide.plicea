@@ -34,7 +34,8 @@ import {
 } from '../../disk/settings';
 import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
-import { ICON_COLOURS, inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
+import { inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
+import { ICON_COLOURS } from '../../../tools/ide/ide-symbols/colours';
 import { placedIn } from '../../../tools/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';

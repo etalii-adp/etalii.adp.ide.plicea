@@ -1,7 +1,8 @@
 /* What the designer of one entity type looks like: its attributes, each with a name, a data type and whether it is
    required, and the relations it takes part in. */
 import type { VNode } from 'preact';
-import { Add, Remove, Required, ico, type Item, type Relation } from '../../../../core/client/common/tool/kit';
+import { Add, Remove, Required, type Item, type Relation } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 /* an attribute as the designer shows it */
 export interface Attribute {

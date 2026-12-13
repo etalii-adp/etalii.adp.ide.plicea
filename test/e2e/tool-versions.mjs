@@ -51,7 +51,7 @@ await test('a version of a tool in a folder the host instance names is listed, r
     /* under the tool's row, what the version that runs needs and works with (src/tools/kind.ts, ToolNeed) */
     const needs = await page.locator('.st-row[data-key="tools.mindmap"] .st-note').innerText();
     if (
-      !/^Needs ide-shell, ide-hierarchy, ide-properties ≥0\.0\.1 <1\.0\.0 · Optional: .*\bcollaborate ≥0\.0\.1 <1\.0\.0$/.test(
+      !/^Needs ide-shell, ide-properties, ide-symbols ≥0\.0\.1 <1\.0\.0 · Optional: .*\bcollaborate ≥0\.0\.1 <1\.0\.0$/.test(
         needs,
       )
     )
