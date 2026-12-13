@@ -833,7 +833,8 @@ export class DiskProject {
     file: { text?: string; document?: unknown },
   ): Promise<void> {
     const checks = kind ? userTools().checks?.[kind] : undefined;
-    if (!checks) {
+    /* an empty file is a document nothing was written of yet, which its tool reads as it starts */
+    if (!checks || (file.document === undefined && !file.text?.trim())) {
       this.found.delete(path);
       return;
     }

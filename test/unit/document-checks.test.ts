@@ -54,3 +54,15 @@ test('what is wrong in a file that its tool still reads is a warning of its item
   await typed(TIMELINE, was);
   await until('The warning of the timeline to be gone', () => mine().length === 0);
 });
+
+const SCHEMA = 'schemas/api-schemas/usage-summary.schema.json';
+test('an empty file is a document nothing was written of yet, and its check finds nothing wrong in it', async () => {
+  const { project, item, typed } = await opened('atlas-platform');
+  await item(SCHEMA);
+  const said = () => project.status.problems.filter(one => one.paths.includes(SCHEMA)).map(one => one.message);
+  await typed(SCHEMA, '{ "fields": "none" }\n');
+  await until('The warning of the schema', () => said().length > 0);
+  await typed(SCHEMA, '');
+  await until('The schema to be read again', () => !said().some(one => /fields/.test(one)));
+  assert.deepEqual(said(), []);
+});
