@@ -5,7 +5,7 @@ import { h } from 'preact';
 import { dialog } from './reach';
 import { type Done, type HostingServiceInfo } from '../../../../core/client/common/tool/kit';
 import { commitsStay, visitsClone } from './reach';
-import { PLICEA_REPOSITORY } from '../../../../core/client/common/tool/kit';
+import { PLICEA_REPOSITORY } from '../../../../core/storage/remotes';
 import { ManageRemotes } from './remotes.tsx';
 import { act, project, storage } from './reach';
 

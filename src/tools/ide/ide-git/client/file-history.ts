@@ -2,12 +2,13 @@
    the Git tool window's to show (git.ts); what it is of, and what was read of it, is kept here. */
 import { h, type ComponentChild } from 'preact';
 import { menu } from './reach';
-import { Refused, type Commit, type FileNamed } from '../../../../core/client/common/tool/kit';
+import { type Commit, type FileNamed } from '../../../../core/client/common/tool/kit';
+import { Refused } from '../../../../core/storage/backend';
 import { History } from './git.tsx';
 import { KEYS } from '../../../../core/client/common/tool/kit';
 import { own } from './reach';
 import { project } from './reach';
-import { inFull, whenOf } from '../../../../core/client/common/tool/kit';
+import { inFull, whenOf } from '../../../../core/storage/text';
 import { diffOfCommit } from './reach';
 
 /* the file whose history shows: what was read of it, for which state of the repository, and the commit that is

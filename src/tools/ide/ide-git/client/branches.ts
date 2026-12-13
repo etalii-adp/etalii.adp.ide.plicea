@@ -4,7 +4,9 @@ import { h } from 'preact';
 import { $ } from '../../../../core/client/common/tool/kit';
 import { dialog, popupAt, toast } from './reach';
 import { type MenuEntry, type MenuItem } from '../../../../core/client/common/tool/kit';
-import { IN_THE_WAY, Refused, type CheckoutWay, type Done, type GitRef } from '../../../../core/client/common/tool/kit';
+import { type CheckoutWay, type Done, type GitRef } from '../../../../core/client/common/tool/kit';
+import { Refused } from '../../../../core/storage/backend';
+import { IN_THE_WAY } from '../../../../core/storage/changes';
 import {
   Branches,
   InTheWay,

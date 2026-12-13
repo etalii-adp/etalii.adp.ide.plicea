@@ -81,7 +81,8 @@ const KEPT =
    a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
 /* what the kit alone reads of the storage besides: what the changelists and a push of every backend share, and a
    refusal, which it hands the tools that draw git's windows (etalii.adp spec 113) */
-const KIT_READS = new Set(['storage/changes', 'storage/backend']);
+/* what the page sides of the IDE's git and commit read of the storage besides what is open (GIT_PAGE) */
+const GIT_READS = new Set(['storage/changes', 'storage/backend']);
 const OPEN = new Set([
   'storage',
   'storage/index',
@@ -394,6 +395,10 @@ const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-
    face; and of the page it reads the arithmetic of a text (an icon's circles) besides the kit. */
 const SYMBOLS = 'src/tools/ide/ide-symbols/';
 const SYMBOLS_READ = /^src\/core\/(storage\/text|client\/common\/symbols)(\.ts)?$/;
+/* The page sides of the IDE's git and commit (src/tools/ide/ide-git/, ide-commit/): system tools, which read what the
+   storage says of changes, refusals, remotes and times as the kit did, since the kit no longer lends a tool the storage (etalii.adp spec 116, part G) */
+const GIT_PAGE = /^src\/tools\/ide\/ide-(git|commit)\/client\//;
+const GIT_PAGE_READ = /^src\/core\/storage\/(text|remotes|changes|backend)(\.ts)?$/;
 const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(reached);
 /* what a tool may import of src/core/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/core\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
@@ -430,6 +435,7 @@ export function findingsIn(file, source, names) {
       !isToolFolder(reached) &&
       !TOOL_SIDE_OPEN.test(reached) &&
       !(file.startsWith(SYMBOLS) && SYMBOLS_READ.test(reached)) &&
+      !(GIT_PAGE.test(file) && GIT_PAGE_READ.test(reached)) &&
       !(file.startsWith(COLLABORATE_PAGE) && COLLABORATE_PROTOCOL.test(reached.replace(/\.tsx?$/, '')))
     )
       found.push(
@@ -549,7 +555,7 @@ export function findingsIn(file, source, names) {
       if (
         !OPEN.has(named) &&
         !COMPOSES.get(file)?.has(named) &&
-        !(file.startsWith(TOOL_SIDE) && KIT_READS.has(named)) &&
+        !(/^src\/tools\/ide\/ide-(git|commit)\/client\//.test(file) && GIT_READS.has(named)) &&
         !(isTool(file) && isBackendTool(reached)) &&
         !(worker && WORKER_READS.has(named)) &&
         !(worker && isProgram(reached)) &&

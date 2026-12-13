@@ -7,10 +7,6 @@ import { copy, dialog, menu, menuAt, toast } from './reach';
 import { type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { personal } from './reach';
 import {
-  FILES_AT_ONCE,
-  PUSH_ACTION,
-  Refused,
-  REJECTED,
   type Commit,
   type CommitDetails,
   type Compared as ComparedWith,
@@ -21,6 +17,8 @@ import {
   type Vcs,
   type HostingServiceInfo,
 } from '../../../../core/client/common/tool/kit';
+import { Refused } from '../../../../core/storage/backend';
+import { FILES_AT_ONCE, PUSH_ACTION, REJECTED } from '../../../../core/storage/changes';
 import { visitsClone } from './reach';
 import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
 import { body, show } from './reach';
@@ -53,9 +51,9 @@ import { act, onAction, project, refused, storage } from './reach';
 import { RemoteSetup } from '../../../../core/client/common/tool/kit';
 import { services } from './remotes';
 import { DefineRemote, TokenAsk } from './remotes.tsx';
-import { hostOf, PLICEA_REPOSITORY } from '../../../../core/client/common/tool/kit';
+import { hostOf, PLICEA_REPOSITORY } from '../../../../core/storage/remotes';
 import { diffOfCommit, diffWithLocal } from './reach';
-import { inFull, plural, whenOf } from '../../../../core/client/common/tool/kit';
+import { inFull, plural, whenOf } from '../../../../core/storage/text';
 
 /* The log's filters as the window's state has them now. A write takes the place of state.git with a copy that has it,
    so a handler that was drawn before another change still writes to what the state is. */
