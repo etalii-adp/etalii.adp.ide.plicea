@@ -740,7 +740,7 @@ test('a tool uses another through its public face, and what several share is a l
     ),
   );
   assert.ok(find(view, "import { ask } from '../../data-knowledge-graph/client/query';").some(f => kept.test(f)));
-  /* its public faces, its own files and a library it names in its needs are open to it */
+  /* its public faces, its own files and a library it names in its libraries are open to it */
   for (const named of [
     '../../data-knowledge-graph/client/public',
     '../../data-geojson/public',
@@ -754,8 +754,8 @@ test('a tool uses another through its public face, and what several share is a l
       [],
       named,
     );
-  /* a library it does not name in its needs is not */
-  assert.ok(find(view, "import { a } from '../../_lib/geo/geo';").some(f => /does not name in the needs/.test(f)));
+  /* a library it does not name in its libraries is not */
+  assert.ok(find(view, "import { a } from '../../_lib/geo/geo';").some(f => /does not name in the libraries/.test(f)));
   /* a library is its set's alone, and imports no tool */
   assert.ok(
     find('src/tools/github/github-spec-kit/client/view.ts', "import { a } from '../../../adp/_lib/geo/geo';").some(f =>

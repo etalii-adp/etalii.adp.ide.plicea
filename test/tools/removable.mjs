@@ -9,10 +9,11 @@
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time,
    TOOLS_SHARD=k/n which part of them
 
-   A tool may be made of another tool: it says so in its kind.ts (export const needs = ['<folder>', ...]), and
-   is taken away with the tool it needs. A tool without a kind says it in its tool.ts. A folder names a tool of any
-   set (etalii.adp spec 113, research R3): tools.mjs holds that no two sets have a tool of the same name. A library of a set (src/tools/<set>/_lib/<name>/) is named in the same needs
-   by the tools that use it, and goes with the last of them.
+   A tool may be made of another tool: it says so in its kind.ts (export const needs = [{ tool: '<folder>', ... }]),
+   and is taken away with a tool it needs that is not optional. A tool without a kind says it in its tool.ts. A folder
+   names a tool of any set (etalii.adp spec 113, research R3): tools.mjs holds that no two sets have a tool of the same
+   name. A library of a set (src/tools/<set>/_lib/<name>/) is named in the libraries of the tools that use it, and goes
+   with the last of them.
    A tool may also work with another tool without being made of it, as the tools that share their documents work with
    collaborate: it imports nothing of it, and the tests that need both are in its tests/with-<tool>/, which go with
    the other tool.
@@ -26,6 +27,7 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { writeGatherers } from '../../scripts/tools.mjs';
+import { librariesIn, needsIn } from '../../scripts/tool-needs.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
@@ -79,14 +81,17 @@ const said = folder => {
 };
 const isSystem = folder => /^\s*system: true,/m.test(said(folder));
 const folders = [...setOf.keys()].filter(folder => !isSystem(folder)).sort();
-/* the tools each tool is made of, as its kind.ts says */
+/* the tools each tool cannot run without, as its kind.ts says (scripts/tool-needs.mjs): an optional one stays */
 const needs = new Map(
-  folders.map(folder => {
-    const text = said(folder);
-    const list = text.match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '';
-    return [folder, [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1])];
-  }),
+  folders.map(folder => [
+    folder,
+    needsIn(said(folder))
+      .filter(need => !need.optional)
+      .map(need => need.tool),
+  ]),
 );
+/* the libraries of its set each tool uses */
+const librariesUsed = new Map(folders.map(folder => [folder, librariesIn(said(folder))]));
 /* a tool and every tool that is made of it, as far as it goes */
 function withDependents(folder) {
   const gone = new Set([folder]);
@@ -113,7 +118,7 @@ const libraries = SETS.flatMap(set =>
 function librariesGone(gone) {
   return libraries
     .filter(library => {
-      const users = [...needs].filter(([, list]) => list.includes(library.name)).map(([one]) => one);
+      const users = [...librariesUsed].filter(([, list]) => list.includes(library.name)).map(([one]) => one);
       return users.length > 0 && users.every(one => gone.includes(one));
     })
     .map(library => library.path);
@@ -172,7 +177,7 @@ async function without(folder) {
 
 /* The tools of the base (etalii.adp spec 113, FR-022): taking one away takes no other tool with it. The tools that share
    their documents work without collaborate, which hands them what their forms are made with (SharingKit); without it
-   they share nothing. A tool that names one in its needs changes this list. */
+   they share nothing. A tool that needs one, and not optionally, changes this list. */
 const MADE_OF = {
   collaborate: [],
   'git-storage': [],

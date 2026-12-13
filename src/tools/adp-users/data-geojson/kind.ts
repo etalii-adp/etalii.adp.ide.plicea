@@ -1,5 +1,5 @@
 /* GeoJSON data, as the catalogue has it. */
-import type { ToolKind } from '../../kind';
+import type { ToolKind, ToolNeed } from '../../kind';
 
 export const kind = {
   name: 'geodata',
@@ -15,5 +15,13 @@ export const kind = {
 
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 140;
-/* the tools it is made of, which it is taken away with, and the libraries of its set it uses (test/tools/removable.mjs) */
-export const needs = ['geo', 'ide-shell', 'ide-hierarchy', 'ide-collaboration', 'ide-agent'];
+/* the tools it depends on, each with the versions that fit and whether it runs without it, and the libraries of its set
+   it uses (src/tools/kind.ts, ToolNeed; test/tools/removable.mjs) */
+export const needs = [
+  { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0', optional: true },
+  { tool: 'ide-agent', min: '0.0.1', max: '1.0.0', optional: true },
+  { tool: 'collaborate', min: '0.0.1', max: '1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];
+export const libraries = ['geo'];

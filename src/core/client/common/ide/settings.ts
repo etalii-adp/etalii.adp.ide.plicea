@@ -148,6 +148,7 @@ function rowsOf(
             ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
             : [],
         ...(setting.beside ? { besideOf: setting.beside } : {}),
+        ...(setting.note ? { note: setting.note } : {}),
         ...agentRow(setting.key, level),
       };
     });

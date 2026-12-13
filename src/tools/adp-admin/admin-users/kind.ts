@@ -1,5 +1,5 @@
 /* The users of a data folder, as the catalogue has it: every user, or every former user whose data was kept. */
-import type { ToolKind } from '../../kind';
+import type { ToolKind, ToolNeed } from '../../kind';
 
 export const kind = {
   name: 'admin-users',
@@ -14,4 +14,8 @@ export const kind = {
 /* where it stands in the catalogue of the administration portal */
 export const at = 20;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-hierarchy'];
+export const needs = [
+  { tool: 'admin-user', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
+] as const satisfies readonly ToolNeed[];

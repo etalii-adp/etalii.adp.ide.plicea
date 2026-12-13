@@ -48,6 +48,14 @@ await test('a version of a tool in a folder the host instance names is listed, r
       ['Latest (0.2.0)', 'Latest preview (0.2.0)', `0.2.0 · ${places}`, '0.0.1 · comes with Plicea'],
       'the versions of the mind map',
     );
+    /* under the tool's row, what the version that runs needs and works with (src/tools/kind.ts, ToolNeed) */
+    const needs = await page.locator('.st-row[data-key="tools.mindmap"] .st-note').innerText();
+    if (
+      !/^Needs ide-shell, ide-hierarchy, ide-properties ≥0\.0\.1 <1\.0\.0 · Optional: .*\bcollaborate ≥0\.0\.1 <1\.0\.0$/.test(
+        needs,
+      )
+    )
+      throw new Error(`the mind map's row says ${needs}`);
     await version.selectOption('0.2.0');
     await ok(page);
     await page.waitForFunction(() => globalThis.mindMapOfThePackage === '0.2.0', null, { timeout: 15000 });

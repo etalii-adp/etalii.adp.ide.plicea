@@ -318,7 +318,10 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
     for (const added of tool.adds ?? []) {
       const of = byName.get(added.kind);
       assert.ok(of, `${folder} adds a way to ${added.kind}, which is no kind of the catalogue`);
-      assert.ok(shared.needs?.includes(folderOf(of)), `${folder} adds a way to ${added.kind} and is not made of it`);
+      assert.ok(
+        shared.needs?.some(need => need.tool === folderOf(of) && !need.optional),
+        `${folder} adds a way to ${added.kind} and is not made of it`,
+      );
     }
   }
 });

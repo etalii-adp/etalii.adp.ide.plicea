@@ -10,6 +10,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
 import { exampleData, exampleNamed } from './example.mjs';
+import { librariesIn, statementOf } from './tool-needs.mjs';
 
 const src = 'src/core';
 /* the code of Plicea: its core, its tools, and the program that is started (src/service/) */
@@ -342,7 +343,7 @@ const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
    its public.ts, what both sides may use, and its client/public.ts and service/public.ts, what only a page or only the
    service may use, so that what a tool keeps to itself can change without another tool's changing. What several tools
    share is a library of their set (src/tools/<set>/_lib/<name>/): no tool's, imported only within its set, by a tool
-   that names it in its needs (kind.ts), and importing no tool itself. */
+   that names it in its libraries (kind.ts), and importing no tool itself. */
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
@@ -360,14 +361,8 @@ const toolOf = file => {
 const DESIGNERS = 'src/tools/base/designers/';
 const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service)\/)?public(\.ts)?$/;
-/* the tools and libraries a tool names in its needs, as its kind.ts says */
-const needsOf = (set, folder) => {
-  const kind = `src/tools/${set}/${folder}/kind.ts`;
-  const list = existsSync(kind)
-    ? (readFileSync(kind, 'utf8').match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '')
-    : '';
-  return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]);
-};
+/* the libraries a tool names, as its kind.ts (or its tool.ts) says (scripts/tool-needs.mjs) */
+const librariesOf = (set, folder) => librariesIn(statementOf(`src/tools/${set}/${folder}`));
 /* The protocol of a collaboration (spec 102): what collaborate's page side (src/tools/base/collaborate/client/) drives,
    and imports itself, but its connection (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
 const COLLABORATE_PAGE = 'src/tools/base/collaborate/client/';
@@ -441,9 +436,9 @@ export function findingsIn(file, source, names) {
         found.push(
           `${file}:${lineOf(text, m.index)}: imports ${named}, a library of the tool set ${library[1]}; a library is used within its set alone`,
         );
-      else if (from && !from.lib && !needsOf(from.set, from.folder).includes(library[2]))
+      else if (from && !from.lib && !librariesOf(from.set, from.folder).includes(library[2]))
         found.push(
-          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the needs of its kind.ts`,
+          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the libraries of its kind.ts`,
         );
     }
     if (file.startsWith(DESIGNERS) && to)

@@ -69,6 +69,17 @@ message ToolVersion {
   // code for the pages and its styles, served at /plicea-tools/<tool>@<version>/<file>.
   string client = 6;
   string style = 7;
+  // The tools this version depends on, as its package says (src/tools/kind.ts, ToolNeed).
+  repeated ToolNeed needs = 8;
+}
+
+// A tool a version of a tool depends on: the tool, the lowest version of it that fits and the first that no longer
+// does, and whether the tool runs without it.
+message ToolNeed {
+  string tool = 1;
+  string min = 2;
+  string max = 3;
+  bool optional = 4;
 }
 
 message SetSecretRequest {

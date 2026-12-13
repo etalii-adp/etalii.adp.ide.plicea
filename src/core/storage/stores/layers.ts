@@ -3,6 +3,7 @@
    is not here: it is kept with the identity's settings (local.ts, `values`). */
 import { Layer, Layers, LayersSnapshotSchema, type LayersSnapshot } from '../gen/adp/storage/v1/layers_pb';
 import type { ToolVersionThere } from '../../../tools/loaded';
+import type { ToolNeed } from '../../../tools/kind';
 import type { Link, ProjectCall } from '../link';
 import type { Done } from '../views';
 
@@ -38,6 +39,8 @@ export class LayersStore {
     readonly loaded: boolean;
     readonly client: string;
     readonly style: string;
+    /* the tools the version depends on (src/tools/kind.ts, ToolNeed) */
+    readonly needs: readonly ToolNeed[];
   })[] = [];
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
@@ -101,15 +104,23 @@ export class LayersStore {
       locked: snapshot.workspaceLocked,
     };
     this.project = { values: { ...snapshot.project }, where: snapshot.projectWhere, locked: snapshot.projectLocked };
-    this.toolVersions = snapshot.toolVersions.map(({ tool, version, location, preview, loaded, client, style }) => ({
-      tool,
-      version,
-      location,
-      preview,
-      loaded,
-      client,
-      style,
-    }));
+    this.toolVersions = snapshot.toolVersions.map(
+      ({ tool, version, location, preview, loaded, client, style, needs }) => ({
+        tool,
+        version,
+        location,
+        preview,
+        loaded,
+        client,
+        style,
+        needs: needs.map(need => ({
+          tool: need.tool,
+          min: need.min,
+          max: need.max,
+          ...(need.optional ? { optional: true as const } : {}),
+        })),
+      }),
+    );
     for (const listener of this.listeners) listener();
   }
 }

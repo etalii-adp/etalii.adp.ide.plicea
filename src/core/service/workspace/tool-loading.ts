@@ -25,15 +25,17 @@ import {
   isToolName,
   isVersion,
   LATEST,
+  needsGiven,
   PACKAGE_FILE,
   packageRefused,
   setWithLoaded,
+  settleNeeds,
   type LoadedTool,
   type Statements,
   type ToolPackage,
   type ToolVersionThere,
 } from '../../../tools/loaded';
-import type { ToolKind } from '../../../tools/kind';
+import type { ToolKind, ToolNeed } from '../../../tools/kind';
 import { HOST_SETTINGS, levelIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
 
@@ -50,13 +52,25 @@ interface Found extends ToolVersionThere {
   readonly folder?: string;
   /* the tag of the repository it is at, where it is in one */
   readonly tag?: string;
+  /* the tools it depends on, where that is known: of a version Plicea comes with, and of a package that was read */
+  readonly needs?: readonly ToolNeed[];
+}
+/* what went wrong in finding and loading the versions a project chose: an error where what it chose does not run */
+export interface ToolProblem {
+  readonly message: string;
+  readonly error?: true;
 }
 /* what a project runs: its sets, the versions it runs, and what went wrong */
 interface Running {
   readonly signature: string;
   readonly given?: GivenTools;
-  readonly versions: readonly (ToolVersionThere & { loaded: boolean; client?: string; style?: string })[];
-  readonly problems: readonly string[];
+  readonly versions: readonly (ToolVersionThere & {
+    loaded: boolean;
+    client?: string;
+    style?: string;
+    needs: readonly ToolNeed[];
+  })[];
+  readonly problems: readonly ToolProblem[];
 }
 
 /* a value of a level, as the JSON text a level's file holds it */
@@ -99,10 +113,13 @@ export class ProjectTools {
   }
   /* the versions there are of the tools of a project, each said to be the one it runs or not */
   versionsOf(projectId: string): Running['versions'] {
-    return this.running.get(projectId)?.versions ?? this.bundled().map(one => ({ ...one, loaded: true }));
+    return (
+      this.running.get(projectId)?.versions ??
+      this.bundled().map(one => ({ ...one, loaded: true, needs: one.needs ?? [] }))
+    );
   }
   /* what went wrong in finding and loading the versions a project chose, in words */
-  problemsOf(projectId: string): readonly string[] {
+  problemsOf(projectId: string): readonly ToolProblem[] {
     return this.running.get(projectId)?.problems ?? [];
   }
   /* a file of a package the program loaded, by the path a page asks for it at: plicea-tools/<tool>@<version>/<file> */
@@ -140,34 +157,52 @@ export class ProjectTools {
     }
     const folderPlaces = places(TOOL_FOLDERS);
     const repositoryPlaces = places(TOOL_REPOSITORIES);
-    const { found, problems } = await this.find(folderPlaces, repositoryPlaces);
+    const { found, problems: notFound } = await this.find(folderPlaces, repositoryPlaces);
+    const problems: ToolProblem[] = notFound.map(message => ({ message }));
     const there: Found[] = [...this.bundled(), ...found];
     const chosen = new Map<string, Found>();
     for (const [tool, choice] of choices) {
       const { version, missing } = chosenVersion(choice, there, tool);
       if (missing)
-        problems.push(
-          `No version ${choice} of ${tool} is found in the places tools are found in: ${tool} ${version.version} runs.`,
-        );
+        problems.push({
+          message: `No version ${choice} of ${tool} is found in the places tools are found in: ${tool} ${version.version} runs.`,
+        });
       chosen.set(tool, version as Found);
     }
+    const bundledOf = (tool: string): Found => there.find(other => other.tool === tool && !other.location)!;
+    const loadedOf = new Map<string, LoadedTool>();
+    for (const one of chosen.values()) {
+      if (!one.location) continue;
+      try {
+        loadedOf.set(one.tool, await this.load(one));
+      } catch (error) {
+        problems.push({
+          message: `${one.tool} ${one.version} of ${one.location} could not be loaded: ${(error as Error).message}`,
+          error: true,
+        });
+        chosen.set(one.tool, bundledOf(one.tool));
+      }
+    }
+    /* what the tools need of each other, the loaded versions taken in: one that does not fit is not run */
+    const settled = settleNeeds(
+      this.bundledNeeds(),
+      new Map(
+        [...loadedOf].map(([tool, one]) => [tool, { version: one.package.version, needs: this.needsOfLoaded(one) }]),
+      ),
+    );
+    for (const tool of settled.refused) {
+      loadedOf.delete(tool);
+      chosen.set(tool, bundledOf(tool));
+    }
+    problems.push(
+      ...settled.errors.map((message): ToolProblem => ({ message, error: true })),
+      ...settled.warnings.map((message): ToolProblem => ({ message })),
+    );
+    const loaded = [...loadedOf.values()];
     const signature = JSON.stringify(
       [...chosen.values()].filter(one => one.location).map(one => [one.tool, one.version, one.location]),
     );
     const was = this.running.get(projectId);
-    const loaded: LoadedTool[] = [];
-    for (const one of chosen.values()) {
-      if (!one.location) continue;
-      try {
-        loaded.push(await this.load(one));
-      } catch (error) {
-        problems.push(`${one.tool} ${one.version} of ${one.location} could not be loaded: ${(error as Error).message}`);
-        chosen.set(
-          one.tool,
-          there.find(other => other.tool === one.tool && !other.location)!,
-        );
-      }
-    }
     const runs = (one: ToolVersionThere): boolean => {
       const running = chosen.get(one.tool);
       return !!running && running.version === one.version && running.location === one.location;
@@ -175,17 +210,18 @@ export class ProjectTools {
     const next: Running = {
       signature,
       given: loaded.length ? this.withLoaded(loaded) : undefined,
-      versions: there.map(({ tool, version, location, preview }) => {
+      versions: there.map(({ tool, version, location, preview, needs }) => {
         const loaded = runs({ tool, version, location, preview });
-        const pack = loaded && location ? this.packages.get(`${tool}@${version}`)?.package : undefined;
+        const pack = location ? this.packages.get(`${tool}@${version}`)?.package : undefined;
         return {
           tool,
           version,
           location,
           preview,
           loaded,
-          ...(pack?.client ? { client: pack.client } : {}),
-          ...(pack?.style ? { style: pack.style } : {}),
+          needs: pack ? needsGiven(pack.needs) : (needs ?? []),
+          ...(loaded && pack?.client ? { client: pack.client } : {}),
+          ...(loaded && pack?.style ? { style: pack.style } : {}),
         };
       }),
       problems,
@@ -195,7 +231,7 @@ export class ProjectTools {
       !was ||
       was.signature !== signature ||
       JSON.stringify(was.versions) !== JSON.stringify(next.versions) ||
-      was.problems.join('\n') !== problems.join('\n')
+      JSON.stringify(was.problems) !== JSON.stringify(problems)
     )
       this.told(projectId);
   }
@@ -204,9 +240,26 @@ export class ProjectTools {
   private kinds(): ToolKind[] {
     return this.given.statements.shared.flatMap(one => (one.kind?.tool ? [one.kind] : []));
   }
-  /* the versions Plicea comes with, one for each tool of a kind */
+  /* the versions Plicea comes with, one for each tool of a kind, with what each needs */
   private bundled(): Found[] {
-    return this.kinds().map(kind => ({ tool: kind.called, version: COMES_WITH, location: '', preview: false }));
+    const named = this.given.statements.named ?? {};
+    return this.kinds().map(kind => ({
+      tool: kind.called,
+      version: COMES_WITH,
+      location: '',
+      preview: false,
+      needs: needsGiven(named[kind.called]?.needs),
+    }));
+  }
+  /* what every tool Plicea comes with needs, by its folder; nothing where the program was not told */
+  private bundledNeeds(): Record<string, readonly ToolNeed[]> {
+    return Object.fromEntries(
+      Object.entries(this.given.statements.named ?? {}).map(([tool, said]) => [tool, needsGiven(said.needs)]),
+    );
+  }
+  /* what a loaded version needs: what its package says, or, of a package that says nothing, what its code says */
+  private needsOfLoaded(one: LoadedTool): readonly ToolNeed[] {
+    return one.package.needs !== undefined ? needsGiven(one.package.needs) : needsGiven(one.shared.needs);
   }
   private withLoaded(loaded: readonly LoadedTool[]): GivenTools {
     const { tools, statements } = this.given;
@@ -256,6 +309,7 @@ export class ProjectTools {
             location: line,
             preview: isPreview(read.version),
             folder,
+            needs: needsGiven(read.needs),
           });
         return;
       }

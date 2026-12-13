@@ -70,6 +70,20 @@ export interface ToolOffer {
   readonly itemAbout: string;
 }
 
+/* A tool another tool depends on (etalii.adp.ide.plicea, Peter 2026-12-13): the tool by its folder (ide-shell,
+   knowledge-causal-loop), the lowest version of it that fits (min) and the first version that no longer fits (max), and
+   whether the tool runs without it (optional): a tool that shares its documents runs alone where there is no
+   collaboration, and gives the agent nothing where there is no agent. A need that is not optional is required: where
+   that tool is not there, or runs at a version outside min up to max, the tool is not loaded. Each tool's needs are
+   written as a literal list in its kind.ts (or its tool.ts), as scripts/tool-needs.mjs reads them, and the checks
+   hold them to what the tool imports and reaches (test/unit/tool-interface.test.ts). */
+export interface ToolNeed {
+  readonly tool: string;
+  readonly min: string;
+  readonly max: string;
+  readonly optional?: true;
+}
+
 /* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
    Whatever asks what tool a type is of asks here, so a type is read in one way. */
 export const toolOf = (type: string): string => type.replace(/@.*$/, '');
@@ -170,9 +184,13 @@ export interface ToolShared {
   readonly system?: true;
   /* where it stands among the tools a team thinks with, where the New Project wizard offers it */
   readonly offered?: number;
-  /* the tools of its set it is made of, and the libraries of its set it uses (src/tools/<set>/_lib/<name>/): it is
-     taken away with the tools, and a library goes with the last tool that names it */
-  readonly needs?: readonly string[];
+  /* the tools it depends on, each by its folder, with the versions of it that fit and whether it runs without it
+     (ToolNeed): it is taken away with a tool it cannot run without, and it is loaded only where each of those runs at
+     a version that fits (src/core/service/workspace/tool-loading.ts) */
+  readonly needs?: readonly ToolNeed[];
+  /* the libraries of its set it uses (src/tools/<set>/_lib/<name>/), which have no version of their own: a library
+     goes with the last tool that names it */
+  readonly libraries?: readonly string[];
   /* what a new item of it starts with */
   readonly starter?: (name: string) => unknown;
   /* what it brings to the New Project wizard */

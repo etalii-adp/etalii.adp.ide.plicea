@@ -119,6 +119,10 @@ const at = (tool: ToolShared): number => tool.at ?? 0;
 export const TOOLS = [...SAID].sort((one, other) => at(one) - at(other));
 /* the same, as what any tool says, for what asks of a field that some tools have */
 export const STATEMENTS: readonly ToolShared[] = TOOLS;
+/* each by its folder, as a tool that depends on it names it (src/tools/kind.ts, ToolNeed) */
+export const NAMED: Readonly<Record<string, ToolShared>> = {
+${list(all.map(one => `'${one.folder}': ${one.id}`))}
+};
 `,
   );
   both(
