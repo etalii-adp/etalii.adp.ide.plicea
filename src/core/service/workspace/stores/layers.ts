@@ -13,7 +13,7 @@ import { levelledValueRefused, notSettableWhy, settableAt, type AgentLevel } fro
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
 import { ownValues } from './identity';
-import type { Opened } from './opened';
+import type { Opened } from './faces';
 import {
   accountSecretsFile,
   agentSettingsFrom,
@@ -175,7 +175,10 @@ export function serveLayers(workspace: Workspace): void {
       workspaceWhere: `${WORKSPACE_SETTINGS} in the data folder of the program`,
       projectWhere: `${PROJECT_SETTINGS} in the root folder of the project, committed with it`,
       /* the versions there are of its tools, and which it runs (tool-loading.ts); none where the program loads none */
-      toolVersions: (workspace.tools?.versionsOf(project.disk.id) ?? []).map(one => ({ ...one })),
+      toolVersions: (workspace.tools?.versionsOf(project.disk.id) ?? []).map(one => ({
+        ...one,
+        needs: one.needs.map(({ tool, min, max, optional }) => ({ tool, min, max, optional: !!optional })),
+      })),
     };
   };
   /* Tells every connection of a project what holds now, each as its account reads it: after the versions of tools it

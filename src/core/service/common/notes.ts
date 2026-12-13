@@ -3,7 +3,7 @@
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
 import { NoteBoxSchema, type NoteBox } from '../../storage/gen/adp/storage/v1/levels_pb';
-import { options } from '../backends/common/catalogue/kinds';
+import { options } from './catalogue/kinds';
 
 /* how small and how large a note can be, and how long its text */
 const SMALLEST = { width: 120, height: 72 };

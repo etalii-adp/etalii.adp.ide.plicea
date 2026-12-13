@@ -16,7 +16,7 @@
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
 import { readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
-import { inherits } from '../backends/common/catalogue/kinds';
+import { inherits } from '../common/catalogue/kinds';
 import { starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
 import { PLAIN_FILE } from '../../disk/level';

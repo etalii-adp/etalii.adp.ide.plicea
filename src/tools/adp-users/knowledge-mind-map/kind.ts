@@ -1,5 +1,5 @@
 /* A mind map, as the catalogue has it. */
-import type { ToolKind } from '../../kind';
+import type { ToolKind, ToolNeed } from '../../kind';
 
 export const kind = {
   name: 'mindmap',
@@ -26,4 +26,11 @@ export const at = 350;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
 export const offered = 1;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-properties', 'ide-collaboration', 'ide-agent', 'ide-symbols'];
+export const needs = [
+  { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-collaboration', min: '0.0.1', max: '1.0.0', optional: true },
+  { tool: 'ide-agent', min: '0.0.1', max: '1.0.0', optional: true },
+  { tool: 'collaborate', min: '0.0.1', max: '1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];

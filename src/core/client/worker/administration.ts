@@ -10,7 +10,15 @@ import { makeWorkspace } from '../../service/workspace/service';
 import { SetUp } from '../../service/workspace/admin/setup';
 import { commitOwn, init } from '../../git/program/repository';
 import { newShortGuid } from '../../storage/ids';
-import type { OnlineSettings } from './online';
+
+/** What the administration portal is started with, of what the online version is started with (online.ts,
+    OnlineSettings): the folder of the clone, the folder of the settings, the published commit and where it speaks. */
+export interface AdministrationSettings {
+  dir: string;
+  settings: string;
+  commit: string;
+  says?: (text: string) => void;
+}
 
 /** Who the administrator of the online version is, as the example data folder names its administrator. */
 export const ADMINISTRATOR = 'administrator';
@@ -30,7 +38,7 @@ export const adminFolders = (settings: string) => ({
 });
 
 export async function administration(
-  settings: Pick<OnlineSettings, 'dir' | 'settings' | 'commit' | 'says'>,
+  settings: AdministrationSettings,
   userPortal: string,
 ): Promise<{ portal: AdminPortal; session: string }> {
   const folders = adminFolders(settings.settings);

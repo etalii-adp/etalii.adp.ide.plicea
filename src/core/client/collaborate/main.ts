@@ -17,7 +17,7 @@ import type { Item } from '../common/ide/types';
 import { toolChanged } from '../common/ide/state';
 import { startShell } from '../common/ide/shell';
 import { personal, Storage } from '../../storage';
-import { guestServer, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage/shared-view';
+import { guestServer, GuestBackend, ScopeGuestBackend, type Welcomed } from './shared-view';
 import { connectingOf, DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';

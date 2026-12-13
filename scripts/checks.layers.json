@@ -1,14 +1,5 @@
 {
   "$comment": "The imports that go up a layer (checks.mjs, LAYERS), each group with its reason. The list only shrinks: a new import that goes up is refused, and one that no longer does must be taken off.",
-  "composition-root": {
-    "reason": "The composition root of the pages (storage/connect.ts) and the storage of the shared view pick and load a backend: that they reach the service is what they are for (F1).",
-    "imports": [
-      "src/core/storage/connect.ts -> src/core/service/backends/names",
-      "src/core/storage/shared-view.ts -> src/core/service/backends/guest/index",
-      "src/core/storage/shared-view.ts -> src/core/service/backends/guest/scope",
-      "src/core/storage/shared-view.ts -> src/core/service/backends/worker/index"
-    ]
-  },
   "tool-documents": {
     "reason": "The shapes of the tools' documents that a page and the storage read are gathered from the tools (types only).",
     "imports": [

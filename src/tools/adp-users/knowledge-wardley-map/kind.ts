@@ -1,5 +1,5 @@
 /* A Wardley map, as the catalogue has it. */
-import type { ToolKind } from '../../kind';
+import type { ToolKind, ToolNeed } from '../../kind';
 
 export const kind = {
   name: 'wardley',
@@ -25,4 +25,8 @@ export const at = 430;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
 export const offered = 8;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-properties', 'ide-symbols'];
+export const needs = [
+  { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' },
+] as const satisfies readonly ToolNeed[];

@@ -6,7 +6,7 @@ import {
   areas as areasOf,
   questions as questionsOf,
   recipes as recipesOf,
-} from '../../src/core/service/backends/common/catalogue/wizard';
+} from '../../src/core/service/common/catalogue/wizard';
 import { KINDS } from '../../src/tools/adp-users/tools-kinds.generated';
 import { WIZARD } from '../../src/tools/adp-users/tools-wizard.generated';
 import { GROUP } from '../../src/tools/system';

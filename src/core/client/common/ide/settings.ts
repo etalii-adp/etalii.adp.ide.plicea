@@ -9,7 +9,7 @@ import { inApp } from './app';
 import { h, type ComponentChild } from 'preact';
 import { useState } from 'preact/hooks';
 import { looks, personal } from '../../../storage';
-import { visitsClone } from '../../../storage/connect';
+import { visitsClone } from '../connect';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
@@ -149,6 +149,7 @@ function rowsOf(
             ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
             : [],
         ...(setting.beside ? { besideOf: setting.beside } : {}),
+        ...(setting.note ? { note: setting.note } : {}),
         ...agentRow(setting.key, level),
       };
     });

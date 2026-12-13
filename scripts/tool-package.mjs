@@ -1,6 +1,6 @@
 /* Makes a package of a version of a tool (src/tools/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
    <version> --out <folder>. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are; the package is
-   written to <folder>/<tool>/: tool.json, client.js with what the pages read of it, service.js with what the service
+   written to <folder>/<tool>/: tool.json, with the tools it depends on, client.js with what the pages read of it, service.js with what the service
    reads, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
    the root of a repository with the tag <tool>@<version>, and Plicea finds that version of the tool (the settings
    toolLocations.folders and toolLocations.repositories).
@@ -12,6 +12,7 @@ import { build } from 'esbuild';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
 import { lentModules, lentName, resolved } from './tool-modules.mjs';
+import { needsIn, statementOf } from './tool-needs.mjs';
 
 const ROOT = resolve('.');
 /* what each side's code holds of the tool, by the names src/tools/loaded.ts reads, from whichever file has it */
@@ -96,7 +97,12 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
     writeFileSync(join(into, 'style.css'), styles.join('\n'));
     files.style = 'style.css';
   }
-  writeFileSync(join(into, 'tool.json'), JSON.stringify({ tool, version, plicea, ...files }, null, 2) + '\n');
+  /* the tools it depends on, as its kind.ts says, which Plicea holds to the versions it runs before it runs this one */
+  const needs = needsIn(statementOf(folder));
+  writeFileSync(
+    join(into, 'tool.json'),
+    JSON.stringify({ tool, version, plicea, ...files, ...(needs.length ? { needs } : {}) }, null, 2) + '\n',
+  );
   return into;
 }
 

@@ -4,7 +4,7 @@ import { ignored } from '../../../log';
 import { reason } from '../reason';
 import { toast } from '../popups';
 import { Refused, visit, type Done, type ProjectStorage, type Storage } from '../../../storage';
-import { connect } from '../../../storage/connect';
+import { connect } from '../connect';
 import { portal } from './portal';
 import { failed } from './failed';
 

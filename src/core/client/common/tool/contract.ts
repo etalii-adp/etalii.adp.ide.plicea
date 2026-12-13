@@ -74,7 +74,66 @@ import type {
   toast,
 } from '../popups';
 import type { MenuLine } from '../popups.tsx';
-import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
+
+/* The shapes a tool and the page hand each other, which the parts of the tool kit (parts.ts) are built on. */
+
+/* Where a tool keeps which of its ways it shows in: in its document, for the ways it names here, so that the next
+   person who opens the document sees it as it was left. of reads it from a document, and set puts it into one. */
+export interface KeptView<T> {
+  among: readonly DocMode[];
+  of: (doc: DeepReadonly<T> | null | undefined) => DocMode;
+  set: (doc: T, view: DocMode) => void;
+  empty: () => T;
+}
+
+/* A tool draws an item into the document area, with the host of the page it is drawn in, which it is given each time
+   and keeps nowhere of its module (etalii.adp spec 110, FR-032). It draws it under the item's id as its key: another
+   item starts from nothing, and the same item drawn again keeps what is still there, with the focus and where it was
+   scrolled to. */
+export type Tool = (area: HTMLElement, item: Item, host: ToolHost) => void;
+
+/* What a tool that shows a document is handed: the document, the way it shows in, of the row of views, the element of
+   it that is marked, by what the tool calls it, what a click on an element asks for, the item an element names, what
+   opens such an item, whether nothing can be changed, how the document is changed, and what leads a level higher,
+   where there is one. */
+export interface Shown<T> {
+  /* the host of the page the tool is drawn in */
+  host: ToolHost;
+  item: Item;
+  doc: DeepReadonly<T> | null;
+  shows: DocMode | undefined;
+  picked: string;
+  pick: (element: string) => void;
+  named: (link: string | undefined) => Item | undefined;
+  open: (item: Item, element?: string) => void;
+  locked: boolean;
+  change: Change<T>;
+  up: (() => void) | undefined;
+  /* the way to work that is chosen, where the tool offers ways (Select, Relation), and how another is chosen */
+  way?: string;
+  choose?: (way: string) => void;
+}
+/* Changes the document of the tool. Afterwards the tool shows it as it is now, and marks an element: the one that is
+   named, or that pick answers once the change is made, none for '', and the one that was marked when nothing is
+   said. */
+export type Change<T> = (by: (doc: T) => void, pick?: string | (() => string)) => Promise<void>;
+/* what the sheet of an element is made with: the item, the item a link names, how the document is changed, and
+   whether nothing can be */
+export interface Sheets<T> {
+  host: ToolHost;
+  item: Item;
+  named: Shown<T>['named'];
+  change: Change<T>;
+  locked: boolean;
+}
+/* what the Toolbox adds to a tool: the entry, where on the plane of the diagram it was dropped, when it was, and the
+   element that is marked */
+export interface Adding {
+  entry: string;
+  at?: Point;
+  picked: string;
+  item: Item;
+}
 
 /* ------------------------------------------------------------------------------------------------------------------
    Tool side to page: what a tool may ask of the page it is drawn in. Every member belongs to one of the IDE's system
@@ -712,4 +771,4 @@ export interface ToolProperties {
 /* what keeps a tool from reading a document, by its kind (tools-reads.generated.ts) */
 export type ToolReads = Readonly<Record<string, (document: unknown) => string | undefined>>;
 
-export type { Adding, KeptView, Language, ProjectStorage, Sheets, Shown, Storage, Tool, UpdateMethod };
+export type { Language, ProjectStorage, Storage, UpdateMethod };

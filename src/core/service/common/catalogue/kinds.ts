@@ -2,9 +2,9 @@
    tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a
    choice from. Each kind is what a tool says of itself, in the kind.ts of its folder under src/tools/adp-users. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { once, userTools } from '../../../../../tools/set';
-import type { ToolKind } from '../../../../../tools/kind';
-import type { KindSchema } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { once, userTools } from '../../../../tools/set';
+import type { ToolKind } from '../../../../tools/kind';
+import type { KindSchema } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 
 type KindInit = MessageInitShape<typeof KindSchema>;
 

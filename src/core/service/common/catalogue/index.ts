@@ -1,6 +1,6 @@
 /* The catalogue every backend in this page serves: the kinds, the words and the icons of the product. It is the same
    whatever project is open, so it is here once and not in the data of a project. */
-import { VERSION as RELEASE } from '../../../version';
+import { VERSION as RELEASE } from '../../version';
 import { create } from '@bufbuild/protobuf';
 import {
   CatalogueSnapshotSchema,
@@ -9,11 +9,11 @@ import {
   type CatalogueSnapshot,
   type IconsSnapshot,
   type ProjectWizard,
-} from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { iconLibrary } from '../../../../symbols';
+} from '../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { iconLibrary } from '../../../symbols';
 import { BRIEF, briefKind, defaultAccepts, kinds, options, words } from './kinds';
 import { areas, questions, recipes, sizes, WIZARD_VERSION } from './wizard';
-import { hosting } from '../../../example/gen/hosting';
+import { hosting } from '../../example/gen/hosting';
 
 /* changes when anything in this folder does */
 const VERSION = '2026.3-6';

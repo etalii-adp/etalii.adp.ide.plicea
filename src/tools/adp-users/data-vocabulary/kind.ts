@@ -1,5 +1,5 @@
 /* A vocabulary, as the catalogue has it. */
-import type { ToolKind } from '../../kind';
+import type { ToolKind, ToolNeed } from '../../kind';
 
 export const kind = {
   name: 'vocabulary',
@@ -16,4 +16,4 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 100;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell'];
+export const needs = [{ tool: 'ide-shell', min: '0.0.1', max: '1.0.0' }] as const satisfies readonly ToolNeed[];

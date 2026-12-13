@@ -8,7 +8,7 @@ import { go } from '../nav';
 import { dialog, menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
 import { personal, visit } from '../../../storage';
-import { visitsClone } from '../../../storage/connect';
+import { visitsClone } from '../connect';
 import { PAGES } from './layered';
 import { openSettings } from './settings';
 import { fullScreen, isFullScreen } from './browser';

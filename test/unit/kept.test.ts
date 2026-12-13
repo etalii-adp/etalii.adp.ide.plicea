@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/core/service/example/kept';
-import { catalogue } from '../../src/core/service/backends/common/catalogue';
+import { catalogue } from '../../src/core/service/common/catalogue';
 import { starterOf } from '../../src/core/service/common/starters';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';

@@ -5,7 +5,7 @@
    (hostModules), never a copy of its own, so that a tool loaded later works with the page and the service as they
    are. What is no one side's is here: what a package says of itself, how versions are compared, and how a set of tools
    holds a loaded version in place of the one it came with. */
-import type { ToolKind, ToolShared } from './kind';
+import type { ToolKind, ToolNeed, ToolShared } from './kind';
 import type { SharedTools, ToolSet } from './set';
 import type { ToolService } from './_service/statement';
 
@@ -21,10 +21,13 @@ export interface ToolPackage {
   readonly client?: string;
   readonly style?: string;
   readonly service?: string;
+  /* the tools it depends on (src/tools/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
+     has none */
+  readonly needs?: readonly ToolNeed[];
 }
 /* the name of a package's own file */
 export const PACKAGE_FILE = 'tool.json';
-/* the version every tool Plicea comes with is at: the version of its kind (src/core/service/backends/common/catalogue/
+/* the version every tool Plicea comes with is at: the version of its kind (src/core/service/common/catalogue/
    kinds.ts) */
 export const COMES_WITH = '0.0.1';
 
@@ -70,7 +73,106 @@ export function packageRefused(said: unknown): string {
   for (const [name, file] of Object.entries({ client, style, service }))
     if (file !== undefined && (typeof file !== 'string' || !/^[\w.-]+$/.test(file) || file.startsWith('.')))
       return `Its "${name}" is no file beside it.`;
+  const { needs } = said as Record<string, unknown>;
+  if (needs !== undefined) {
+    if (!Array.isArray(needs)) return 'Its "needs" is no list of the tools it depends on.';
+    for (const need of needs as unknown[]) {
+      const wrong = needRefused(need);
+      if (wrong) return `Its "needs" holds ${JSON.stringify(need)}: ${wrong}`;
+    }
+  }
   return '';
+}
+
+/* why something is no need of a tool (ToolNeed), in words; empty where it is one */
+export function needRefused(need: unknown): string {
+  if (!need || typeof need !== 'object' || Array.isArray(need)) return 'it is no JSON object.';
+  const { tool, min, max, optional } = need as Record<string, unknown>;
+  if (typeof tool !== 'string' || !isToolName(tool)) return 'its "tool" is no name of a tool.';
+  if (typeof min !== 'string' || !isVersion(min)) return 'its "min" is no semantic version.';
+  if (typeof max !== 'string' || !isVersion(max)) return 'its "max" is no semantic version.';
+  if (compareVersions(min, max) >= 0) return 'its "min" is not below its "max".';
+  if (optional !== undefined && typeof optional !== 'boolean') return 'its "optional" is neither true nor false.';
+  return '';
+}
+/* the needs of what a package or its code says, those that are needs alone: a version made before tools said what
+   they depend on named them by their folders alone, and says nothing that can be held to */
+export const needsGiven = (said: unknown): readonly ToolNeed[] =>
+  Array.isArray(said)
+    ? (said as unknown[]).flatMap(need => {
+        if (needRefused(need)) return [];
+        const { tool, min, max, optional } = need as ToolNeed;
+        return [{ tool, min, max, ...(optional ? { optional } : {}) }];
+      })
+    : [];
+
+/* whether a version of a tool fits what a need says of it: min or newer, and older than max */
+export const fits = (need: ToolNeed, version: string): boolean =>
+  compareVersions(version, need.min) >= 0 && compareVersions(version, need.max) < 0;
+/* a need in words: the tool and the versions of it that fit */
+export const needSaid = (need: ToolNeed): string => `${need.tool} ≥${need.min} <${need.max}`;
+
+/* What is wrong with what the tools of a project need of each other, the versions it chose taken in: a version that
+   was loaded and is not run, and why, as an error; a tool that runs without a tool it works with, as a warning. */
+export interface NeedsSettled {
+  /* the loaded versions that are not run, by their tools: the one Plicea comes with runs in their place */
+  readonly refused: ReadonlySet<string>;
+  readonly errors: readonly string[];
+  readonly warnings: readonly string[];
+}
+/* Settles which of the loaded versions of a project run (Peter, 2026-12-13): every tool Plicea comes with runs at
+   COMES_WITH and needs what its statement says (bundled, by folder), and a loaded version takes its tool's place with
+   what its package says. A tool runs only where each tool it cannot run without is there at a version that fits; a
+   loaded version that does not is not run, and neither is a loaded version that would leave a tool that runs without a
+   version it cannot run without, so that the tool it would replace runs instead. What Plicea comes with fits itself
+   (the checks hold it), so taking loaded versions away until none is wrong ends. A tool that works with an optional
+   tool that is not there, or not at a version that fits, runs without it, which is said where a loaded version is
+   part of it. */
+export function settleNeeds(
+  bundled: Readonly<Record<string, readonly ToolNeed[]>>,
+  loaded: ReadonlyMap<string, { readonly version: string; readonly needs: readonly ToolNeed[] }>,
+): NeedsSettled {
+  const taken = new Map(loaded);
+  const refused = new Set<string>();
+  const errors: string[] = [];
+  const versionOf = (tool: string): string | undefined =>
+    taken.get(tool)?.version ?? (tool in bundled ? COMES_WITH : undefined);
+  const running = (tool: string): string => {
+    const version = versionOf(tool);
+    return version ? `${tool} ${version} runs` : `there is no ${tool}`;
+  };
+  const refuse = (tool: string, why: string): void => {
+    errors.push(`${tool} ${taken.get(tool)!.version} is not run, and ${tool} ${COMES_WITH} runs in its place: ${why}`);
+    taken.delete(tool);
+    refused.add(tool);
+  };
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const tool of new Set([...Object.keys(bundled), ...taken.keys()])) {
+      const needs = taken.get(tool)?.needs ?? bundled[tool] ?? [];
+      const unmet = needs.find(need => {
+        const version = versionOf(need.tool);
+        return !need.optional && !(version && fits(need, version));
+      });
+      if (!unmet) continue;
+      if (taken.has(tool)) refuse(tool, `it needs ${needSaid(unmet)}, and ${running(unmet.tool)}.`);
+      else if (taken.has(unmet.tool)) refuse(unmet.tool, `${tool} needs ${needSaid(unmet)}.`);
+      else continue;
+      changed = true;
+      break;
+    }
+  }
+  const warnings: string[] = [];
+  for (const tool of new Set([...Object.keys(bundled), ...taken.keys()]))
+    for (const need of taken.get(tool)?.needs ?? bundled[tool] ?? []) {
+      const version = versionOf(need.tool);
+      if (!need.optional || (version && fits(need, version))) continue;
+      if (!taken.has(tool) && !taken.has(need.tool)) continue;
+      warnings.push(
+        `${tool} ${versionOf(tool)} runs without ${need.tool}: it works with ${needSaid(need)}, and ${running(need.tool)}.`,
+      );
+    }
+  return { refused, errors, warnings };
 }
 
 /* A version of a tool as it can be: where it is, and whether it is a preview. location is empty for the one Plicea
@@ -116,6 +218,9 @@ export interface LoadedTool {
 export interface Statements {
   readonly shared: readonly ToolShared[];
   readonly served: readonly { name?: string; type?: string; tool: ToolService }[];
+  /* every tool Plicea comes with, of every set, by its folder, as a tool that depends on it names it; where it is not
+     given, nothing is held to what the tools need of each other */
+  readonly named?: Readonly<Record<string, ToolShared>>;
 }
 
 const typeOf = (kind: ToolKind): string => `adp/${kind.called}`;

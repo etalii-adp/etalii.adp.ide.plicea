@@ -2,7 +2,6 @@
 import type { VNode } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { pictureCloud } from '../../splash/pictures';
-import type { AboutFacts } from './about';
 
 /* each picture shows for a few seconds here: the dialog is read, not watched */
 const HOLD = 3500;
@@ -24,6 +23,14 @@ const Cloud = (): VNode => {
     />
   );
 };
+
+/* what the About dialog says, a line at a time, in the order it shows them */
+export interface AboutFacts {
+  version: string;
+  built: string;
+  runtime: string;
+  storage: string;
+}
 
 export const AboutBody = ({ facts, openSource }: { facts: AboutFacts; openSource: string }): VNode => (
   <div class="about">

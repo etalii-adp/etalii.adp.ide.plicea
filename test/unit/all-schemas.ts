@@ -2,7 +2,7 @@
    from the separate files: an .adp file is checked with the schema of the kind it names. No committed file names
    every tool (etalii.adp spec 110), so the tests that want them all make it here. */
 import { readFileSync, readdirSync } from 'node:fs';
-import { kinds as kindsOf } from '../../src/core/service/backends/common/catalogue/kinds';
+import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds';
 
 const KINDS = kindsOf();
 

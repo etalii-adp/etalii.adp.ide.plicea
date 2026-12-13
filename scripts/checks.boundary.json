@@ -236,11 +236,12 @@
       "src/core/client/worker/tools-given.ts -> src/tools/adp-users/tools-html.generated",
       "src/core/client/worker/tools-given.ts -> src/tools/base/_service/tools-serve.generated",
       "src/core/client/worker/tools-given.ts -> src/tools/base/_service/tools-set.generated",
-      "src/core/service/backends/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/colours",
-      "src/core/service/backends/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/service/icon-library",
+      "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/colours",
+      "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/service/icon-library",
       "src/core/service/workspace/tools-given.ts -> src/tools/_service/tools-modules.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/_service/tools-serve.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/_service/tools-set.generated",
+      "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/tools-statements.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/_service/tools-serve.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/_service/tools-service.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/_service/tools-set.generated",
@@ -248,6 +249,7 @@
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/tools-statements.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/base/_service/tools-serve.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/base/_service/tools-set.generated",
+      "src/core/service/workspace/tools-given.ts -> src/tools/base/tools-statements.generated",
       "src/core/storage/documents.ts -> src/tools/adp-users/tools-documents.generated"
     ]
   }

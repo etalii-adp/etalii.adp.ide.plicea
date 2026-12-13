@@ -9,7 +9,7 @@ const leadOf = (item: MenuItem) => {
   const icon = item.icon ?? menuIcon(item.label, item.checked !== undefined);
   return icon ? ico(icon) : '';
 };
-import type { MenuEntry, MenuItem } from './popups';
+import type { MenuEntry, MenuItem } from './menus';
 
 /* one line of a menu; a line with a submenu shows it while it is open */
 export const MenuLine = ({

@@ -3,7 +3,7 @@
 import { h } from 'preact';
 import { base } from '../pages';
 import { copy, dialog } from '../popups';
-import { AboutBody } from './about.tsx';
+import { AboutBody, type AboutFacts } from './about.tsx';
 import { inApp } from './app';
 import { dayOf, runtimeOf } from './runtime';
 import { storage } from './storage';
@@ -11,14 +11,6 @@ import { storage } from './storage';
 /* the day and the commit the pages were built from (build.mjs); a build that knows no commit names none */
 declare const PLICEA_BUILT: string | undefined;
 declare const PLICEA_COMMIT: string | undefined;
-
-/* what the About dialog says, a line at a time, in the order it shows them */
-export interface AboutFacts {
-  version: string;
-  built: string;
-  runtime: string;
-  storage: string;
-}
 
 export function aboutFacts(): AboutFacts {
   const built = typeof PLICEA_BUILT === 'string' && PLICEA_BUILT ? `Built on ${dayOf(PLICEA_BUILT)}` : 'Built locally';

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { catalogue } from '../../src/core/service/backends/common/catalogue';
+import { catalogue } from '../../src/core/service/common/catalogue';
 import { shortGuidOf } from '../../src/core/storage/ids';
 import { DiskProject } from '../../src/core/service/workspace/project';
 import { refOf, whereOf } from '../../src/core/service/workspace/where';

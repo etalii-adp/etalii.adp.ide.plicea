@@ -1,5 +1,5 @@
 /* The names of the backends, which a page reads to know which one a visit asks for before it loads any of them
-   (storage/connect.ts): this file imports nothing, so that knowing a name loads no backend. */
+   (client/common/connect.ts): this file imports nothing, so that knowing a name loads no backend. */
 /* whether the pages are the published online version (build.mjs, PLICEA_PUBLISH=1; etalii.adp spec 105, FR-002): its pages
    start on a clone, and the backends that start from the example archive are not in them */
 declare const PLICEA_PUBLISH: boolean | undefined;
