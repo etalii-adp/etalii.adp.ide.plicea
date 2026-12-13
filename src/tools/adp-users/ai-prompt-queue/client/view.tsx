@@ -11,6 +11,9 @@ import { Markdown, treeOf } from '../../../_client/markdown.tsx';
 import {
   follow,
   PresenceRow,
+  Tab,
+  TabCount,
+  TabStrip,
   type Collaborator,
   type Doing,
   type Edits,
@@ -751,22 +754,15 @@ export const QueueView = (page: QueuePage): VNode => {
           )}
         </div>
         <div class="tb fb-bar pq-bar">
-          <div class="pq-tabs" role="tablist" aria-label="Status">
+          <TabStrip label="Status" class="pq-states" inline>
             {TABS.map(tab => (
-              <button
-                key={tab}
-                role="tab"
-                data-tab={tab}
-                aria-selected={filter.tab === tab}
-                class={filter.tab === tab ? 'on' : ''}
-                onClick={() => setFilter({ ...filter, tab })}
-              >
+              <Tab key={tab} data-tab={tab} on={filter.tab === tab} choose={() => setFilter({ ...filter, tab })}>
                 {tab === 'all' ? '' : ico(LOOKS[tab].icon, LOOKS[tab].colour)}
                 {TAB_NAMES[tab]}
-                <span class="pq-tab-count">{counts[tab]}</span>
-              </button>
+                <TabCount count={counts[tab]} />
+              </Tab>
             ))}
-          </div>
+          </TabStrip>
           <span class="sp"></span>
           <span class="pq-count" data-count>
             {filtering(filter) ? `${shown.length} of ${queue.entries.length}` : entries(queue.entries.length)}

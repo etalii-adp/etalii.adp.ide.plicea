@@ -457,11 +457,12 @@ button.st:hover {
 .sk-sp {
   flex: 1;
 }
-.sk-tabs {
+/* the open documents' row while the page is loaded: placeholders, not tabs (tabs.css draws those) */
+.sk-opened {
   gap: 0;
   align-self: stretch;
 }
-.sk-tab {
+.sk-open {
   display: flex;
   align-items: center;
   gap: 6px;

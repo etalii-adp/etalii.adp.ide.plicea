@@ -9,53 +9,7 @@
   padding-right: 8px;
   gap: 8px;
 }
-.tabs {
-  display: flex;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex: 1;
-}
-.tab {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 6px 0 10px;
-  border-bottom: 3px solid transparent;
-  border-top: 3px solid transparent;
-  color: var(--muted);
-  min-width: 0;
-  white-space: nowrap;
-}
-.tab span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 190px;
-}
-.tab:hover {
-  background: var(--hover);
-}
-.tab.on {
-  border-bottom-color: var(--accent);
-  color: var(--fg);
-}
-.tab .x {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  display: grid;
-  place-items: center;
-  opacity: 0.6;
-}
-.tab .x:hover {
-  background: var(--ctl);
-  opacity: 1;
-}
-.tab .x .i {
-  width: 10px;
-  height: 10px;
-}
+/* the tabs themselves are common/css/tabs.css, which every row of tabs shares */
 /* the row of views of what shows: nothing where there is none */
 .tabbar .seg {
   align-self: center;
@@ -118,8 +72,12 @@
   overflow: hidden;
   font-size: var(--fs);
 }
-.crumbs .side:has(.btn, .seg, .find) {
+.crumbs .side:has(.btn, .seg, .find, .tabs) {
   flex-shrink: 0;
+}
+/* a row of tabs at the right of the breadcrumbs is as high as their row, so the line of the one chosen is on its line */
+.crumbs .side:has(> .tabs) {
+  align-self: stretch;
 }
 .crumbs .side .km-legend {
   flex: 0 1 auto;

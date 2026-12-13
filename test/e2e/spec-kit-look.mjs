@@ -125,7 +125,7 @@ await page.locator('#doc .sk-reading').waitFor();
 for (const theme of THEMES) {
   await page.evaluate(to => (document.documentElement.dataset.theme = to), theme);
   for (const pressed of [false, true]) {
-    const button = page.locator('#doc .sk-tabs .ib');
+    const button = page.locator('#doc .sk-docbar .ib');
     if ((await button.getAttribute('aria-pressed')) !== String(pressed)) await button.click();
     await page.mouse.move(1, 1);
     const differs = await button.evaluate(shown => {
