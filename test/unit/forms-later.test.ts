@@ -1,30 +1,44 @@
 /* The forms on disk and the readers of the tools that can be taken away, as a page has them (etalii.adp spec 116,
    part I, src/core/client/common/tools-given.ts): there once a document of their kind is first read, and not before;
-   the form of the tool that reads files that name no kind is there from the start. */
+   the form of the tool that reads files that name no kind is there from the start. No tool is named here, so that
+   any of them can be taken away (test/tools/removable.mjs). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PAGE_READS } from '../../src/core/client/common/tools-given';
 import { formsReady, readDocument, writeDocument } from '../../src/core/disk/document';
-import { tool as scribbles } from '../../src/tools/adp-users/knowledge-scribbles/tool';
-import { kind as causalLoop } from '../../src/tools/adp-users/knowledge-causal-loop/kind';
+import { FIRST_FORMS, LATER, UNNAMED } from '../../src/tools/adp-users/_client/tools-later.generated';
 
 test('a form and a reader come the first time a document of their kind is read', async () => {
-  const identity = { header: [], kind: 'adp/knowledge-scribbles@0.0.1', id: 'a1', name: 'Sketch' };
-  const text = scribbles.form.write(identity as never, scribbles.starter() as never);
-  /* before: the file is read as one that names no kind a form here reads, by the form of the table */
+  const later = [...LATER.entries()];
+  assert.ok(later.length, 'no tool of the user portal comes later');
+  /* what each brings, by its type */
+  const brought = await Promise.all(later.map(async ([type, [name, load]]) => ({ type, name, ...(await load()) })));
+  const withForm = brought.filter(one => one.form);
+  const withReads = brought.filter(one => one.reads);
+  assert.ok(withForm.length && withReads.length, 'no later tool brings a form and none a reader');
+  /* before: none of their forms or readers is here, but the form of files that name no kind is */
+  for (const one of later) assert.equal(one[0] in FIRST_FORMS, false, `${one[0]} came at once`);
+  for (const one of withReads) assert.equal(one.name in PAGE_READS, false, `${one.name} reads at once`);
+  if (UNNAMED) assert.ok(FIRST_FORMS[UNNAMED], 'the form of files that name no kind is not here at once');
+  const type = withForm[0].type;
+  const identity = { header: [], kind: `${type}@0.0.1`, id: 'a1', name: 'One' };
+  const text = withForm[0].form!.write(identity as never, withForm[0].form!.empty() as never);
   const before = readDocument(text);
-  const started = scribbles.starter();
-  assert.ok('error' in before || JSON.stringify(before.document) !== JSON.stringify(started), JSON.stringify(before));
-  assert.equal(causalLoop.name in PAGE_READS, false);
-  const waiting = formsReady(['adp/knowledge-scribbles@0.0.1', 'adp/knowledge-causal-loop@0.0.1']);
+
+  const waiting = formsReady(later.map(([one]) => `${one}@0.0.1`));
   assert.ok(waiting);
   await waiting;
+  for (const one of withForm) assert.ok(FIRST_FORMS[one.type], `${one.type} has no form after it came`);
+  for (const one of withReads) assert.ok(PAGE_READS[one.name], `${one.name} has no reader after it came`);
   const after = readDocument(text);
   assert.ok(!('error' in after), JSON.stringify(after));
   assert.equal(after.identity.kind, identity.kind);
-  assert.deepEqual(after.document, started);
   assert.equal(writeDocument(after.identity, after.document), text);
-  assert.ok(PAGE_READS[causalLoop.name]);
+  /* before, it was read by another form, or not at all */
+  assert.ok(
+    'error' in before || JSON.stringify(before.document) !== JSON.stringify(after.document),
+    JSON.stringify(before),
+  );
   /* once here, nothing is waited for */
-  assert.equal(formsReady(['adp/knowledge-scribbles@0.0.1']), undefined);
+  assert.equal(formsReady([`${type}@0.0.1`]), undefined);
 });
