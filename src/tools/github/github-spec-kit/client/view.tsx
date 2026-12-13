@@ -185,26 +185,30 @@ function Card(props: { known: Known; open: () => void }): VNode {
         <StageChip stage={known.stage} />
       </span>
       <span class="sk-card-name">{known.title}</span>
-      <span class="sk-card-foot">
-        <Marks feature={known.feature} />
-        {known.all ? (
-          <span class="sk-card-tasks">
-            <Bar done={known.done} all={known.all} small />
-            <span>
-              {known.done}/{known.all}
-            </span>
+      {/* what a feature is at sits at the foot of its card, so the marks, the progress and the step line up across
+          the cards of a row however long their names are */}
+      <span class="sk-card-meta">
+        {known.companion ? (
+          <span class="sk-card-step" title="As the Spec Kit Companion recorded it">
+            {[known.companion.step, known.companion.status].filter(Boolean).join(' · ')}
           </span>
         ) : (
           ''
         )}
-      </span>
-      {known.companion ? (
-        <span class="sk-card-step" title="As the Spec Kit Companion recorded it">
-          {[known.companion.step, known.companion.status].filter(Boolean).join(' · ')}
+        <span class="sk-card-foot">
+          <Marks feature={known.feature} />
+          {known.all ? (
+            <span class="sk-card-tasks">
+              <Bar done={known.done} all={known.all} small />
+              <span class="sk-card-count">
+                {known.done}/{known.all}
+              </span>
+            </span>
+          ) : (
+            ''
+          )}
         </span>
-      ) : (
-        ''
-      )}
+      </span>
     </button>
   );
 }

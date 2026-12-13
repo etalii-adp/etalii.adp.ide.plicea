@@ -8,10 +8,13 @@ const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs'
 const { join, resolve } = require('node:path');
 const updates = require('./updates.cjs');
 
-/* where the program is: beside the app once it is installed, in the build of the folder above while it is developed */
+/* where the program is: beside the app once it is installed, in the folder program/ beside this file in the npm package
+   @etalii/adp-plicea-desktop (src/npm/), in the build of the folder above while it is developed */
 const PROGRAM = app.isPackaged
   ? join(process.resourcesPath, 'program', 'adp-workspace.mjs')
-  : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
+  : existsSync(join(__dirname, 'program', 'adp-workspace.mjs'))
+    ? join(__dirname, 'program', 'adp-workspace.mjs')
+    : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
 /* what the app remembers between starts: the folder it was last started on */
 const REMEMBERED = () => join(app.getPath('userData'), 'desktop.json');
 
