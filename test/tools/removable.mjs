@@ -31,7 +31,7 @@ const run = promisify(execFile);
 const ROOT = resolve('.');
 /* the sets of the user portal, whose gatherers tools.mjs writes, and the tools other tools are made of, which every
    portal is given (etalii.adp spec 113) */
-const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base'];
+const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base', 'src/tools/ide'];
 /* what is no tool in the folder of the set: the gatherers of each side, and the base's generic designers */
 const SIDES = new Set(['client', 'service', 'designers']);
 /* what is copied of the repository: what the type check reads */

@@ -34,7 +34,7 @@ const SETS = [
   { at: 'src/tools/adp-admin', of: ['src/tools/adp-admin'], called: 'the administration portal' },
   /* the tools other tools are made of, which every portal is given and none can place in the hierarchy (etalii.adp
      spec 113): git storage and collaboration */
-  { at: 'src/tools/base', of: ['src/tools/base'], called: 'the base' },
+  { at: 'src/tools/base', of: ['src/tools/base', 'src/tools/ide'], called: 'the base' },
   /* the tools of the tests (test/support/tools/README.md), which no entry point of Plicea gives */
   { at: 'test/support/tools', of: ['test/support/tools'], called: 'the tests' },
 ];
