@@ -22,7 +22,7 @@
     "test:tools": "node test/tools/addable.mjs && node test/tools/removable.mjs",
     "test:large": "node test/e2e/many-files.mjs",
     "test": "npm run test:unit && npm run test:merge && npm run test:workspace && npm run test:e2e",
-    "start": "node test/e2e/serve.mjs dist 8080",
+    "start": "node test/e2e/serve.mjs dist/pages 8080",
     "service": "node src/service/run.mjs",
     "application": "node src/desktop/run.mjs",
     "prepare": "node scripts/tools.mjs"

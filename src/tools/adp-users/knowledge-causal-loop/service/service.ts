@@ -2,5 +2,6 @@
 import type { ToolService } from '../../../_service/statement';
 import { form as collaborate } from './collaborate/collaborate';
 import { agent } from './agent/agent';
+import { checks } from './checks/checks';
 
-export const tool = { collaborate, agent } satisfies ToolService;
+export const tool = { collaborate, agent, checks } satisfies ToolService;

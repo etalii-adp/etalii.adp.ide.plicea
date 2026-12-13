@@ -1,4 +1,4 @@
-/* Serves a built dist/ folder on localhost, for the walks. */
+/* Serves the built pages (dist/pages/) on localhost, for the walks. */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -45,9 +45,9 @@ export function serve(root, port = 0) {
   );
 }
 
-/* run by itself it serves a folder until it is stopped: node test/e2e/serve.mjs dist 8080 */
+/* run by itself it serves a folder until it is stopped: node test/e2e/serve.mjs dist/pages 8080 */
 if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
   const { resolve } = await import('node:path');
-  const site = await serve(resolve(process.argv[2] ?? 'dist'), Number(process.argv[3] ?? 8080));
+  const site = await serve(resolve(process.argv[2] ?? 'dist/pages'), Number(process.argv[3] ?? 8080));
   console.log('Serving at ' + site.url);
 }

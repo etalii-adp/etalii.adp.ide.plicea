@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 import { errorsTo, expand, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 const errors = [];
 const fail = message => {

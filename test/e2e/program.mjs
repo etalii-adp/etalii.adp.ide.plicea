@@ -15,7 +15,7 @@ import { WebSocket } from 'ws';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { errorsTo } from './page.mjs';
 
-export const PROGRAM = resolve('dist-workspace/adp-workspace.mjs');
+export const PROGRAM = resolve('dist/workspace/adp-workspace.mjs');
 
 /* a password nobody knew before this run, with letters a keyboard has */
 export const newPassword = () => 'pw-' + randomBytes(12).toString('base64url');

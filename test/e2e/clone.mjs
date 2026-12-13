@@ -35,7 +35,7 @@ import { kindsOf, openEveryRow, rowsOf, settled } from './tree.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 
 /* What a real workspace does not show of the online version: an element that is kept inside the file of its model is none
    of the files'. And this clone is of the project's folder alone, without the components its links lead to, so each

@@ -68,10 +68,6 @@
     "why": "a link of the example follows a branch of the one clone (record.md section 4) and has no tags of its own to follow, update or unlink"
   },
   {
-    "step": "git: rollback",
-    "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
-  },
-  {
     "step": "git: one branch",
     "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
   },
