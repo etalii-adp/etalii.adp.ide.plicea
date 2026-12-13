@@ -109,11 +109,13 @@
   inset: 0 auto 0 0;
   background: var(--green);
 }
-/* the cards of the features */
+/* the cards of the features: a row of cards is as high as its highest card, and a card is never narrower than what
+   its foot needs, unless the document area itself is narrower, when it takes the whole width */
 .sk-cards {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
   gap: 10px;
 }
 .sk-card {
@@ -130,7 +132,7 @@
   font: inherit;
   height: auto;
   min-width: 0;
-  overflow: visible;
+  overflow: hidden;
 }
 .sk-card:hover {
   border-color: var(--accent);
@@ -141,13 +143,37 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
+/* the foot of a card: the marks and the progress wrap onto lines of their own before they would cross its border */
 .sk-card-foot {
+  flex-wrap: wrap;
   justify-content: space-between;
+  row-gap: 6px;
+}
+.sk-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  min-width: 0;
+}
+.sk-card-tasks {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+.sk-card-count {
+  white-space: nowrap;
+}
+.sk-card-step {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sk-card-name {
   font-weight: 600;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .sk-card-step,
 .sk-card-tasks span,
@@ -160,9 +186,12 @@
 }
 .sk-marks {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
+  min-width: 0;
 }
 .sk-marks span {
+  flex: none;
   width: 16px;
   height: 16px;
   border-radius: 3px;
