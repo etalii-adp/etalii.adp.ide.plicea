@@ -4,7 +4,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 /* the program, and what it and the pages inside it are built from, from the folder of the concept */
-export const PROGRAM = 'dist-workspace/adp-workspace.mjs';
+export const PROGRAM = 'dist/workspace/adp-workspace.mjs';
 export const BUILT_FROM = ['src', 'buf.gen.yaml', 'scripts', 'package.json', 'package-lock.json'];
 /* what the build writes among those itself: it says nothing of whether the program is behind */
 export const WRITTEN = ['src/core/storage/gen/', 'src/core/service/example/gen/'];

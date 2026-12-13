@@ -30,7 +30,7 @@ function timed(command, args) {
 async function bytesOfIdePage() {
   const { chromium } = await import('playwright');
   const { serve } = await import('../e2e/serve.mjs');
-  const site = await serve(resolve('dist'));
+  const site = await serve(resolve('dist/pages'));
   const browser = await chromium.launch();
   try {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();

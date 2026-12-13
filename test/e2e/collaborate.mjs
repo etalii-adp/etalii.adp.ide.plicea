@@ -13,7 +13,7 @@ import { startRelay } from '../support/relay.mjs';
 const UNDO = 'ControlOrMeta+z';
 const REDO = 'ControlOrMeta+Shift+z';
 const relay = await startRelay();
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 const errors = [];
 let failed = 0;

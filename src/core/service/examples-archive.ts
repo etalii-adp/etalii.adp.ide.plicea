@@ -1,5 +1,5 @@
 /* The example archive (etalii.adp spec 109, contracts/backends.md): a file system as one file, which the build writes
-   as dist/examples.bin and the worker writes into its own file system when it starts on the examples. It is the
+   as dist/pages/examples.bin and the worker writes into its own file system when it starts on the examples. It is the
    length of an index as 4 bytes, the index as JSON, `{ "files": [[path, length], …] }`, and then the bytes of every
    file in that order. A path that ends in / is a folder without files. A file with the bytes of one before it has that
    one's place in the list as a third value and no bytes of its own: the remote of the examples holds the objects the

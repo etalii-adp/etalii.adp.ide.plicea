@@ -8,7 +8,7 @@ This folder starts Plicea's service as a program on a person's own computer. It 
 |---|---|
 | `run.mjs` | What `npm run service` runs: it builds the pages and the program where they are behind what they are built from, and starts the program with what it was given |
 | `fresh.mjs` | Whether the program that was built is behind what it is built from |
-| `adp-workspace.ts` | The entry point the build makes `dist-workspace/adp-workspace.mjs` of, with the pages and the example archive inside it |
+| `adp-workspace.ts` | The entry point the build makes `dist/workspace/adp-workspace.mjs` of, with the pages and the example archive inside it |
 | `main.ts` | The program's arguments, its banner and start code, and the start of the service on its folder |
 | `http.ts` | The pages and the WebSocket, and what is refused before anything is read |
 | `logging.ts` | The records of the log as lines of JSON on the error output |

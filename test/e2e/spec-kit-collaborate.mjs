@@ -4,7 +4,7 @@
    specification and tasks, from what the host sent; a box the host's page cannot save is one the guest cannot tick
    either. On the program, with a clone of the example, a task the guest ticks is saved in the host's tasks.md and
    shows at the host, and one the host ticks shows at the guest. node test/e2e/spec-kit-collaborate.mjs; it needs
-   dist/ and dist-workspace/ (npm run build). */
+   dist/pages/ and dist/workspace/ (npm run build). */
 import '../git-settings.mjs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -16,7 +16,7 @@ import { startRelay } from '../support/relay.mjs';
 
 const ITEM = 'Feature specs';
 const relay = await startRelay();
-const site = await serve(resolve('dist'));
+const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 const errors = [];
 let failed = 0;
