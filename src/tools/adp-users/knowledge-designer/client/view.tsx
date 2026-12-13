@@ -78,6 +78,8 @@ import {
 } from './query';
 import {
   ico,
+  Tab,
+  TabStrip,
   PresenceRow,
   type Collaborator,
   type DeepReadonly,
@@ -273,50 +275,55 @@ const Tabs = ({
   };
   return (
     <>
-      {doc.views.map((one, i) =>
-        naming === one.id && !locked ? (
-          <span key={one.id} class="km-view on" data-el={`v.${i}`} data-key={one.id}>
-            {ico('sheet')}
-            <input
-              class="in km-name"
-              aria-label="Name of the view"
-              ref={typedIn(one.name)}
-              onKeyDown={event => {
-                if (event.key !== 'Enter' && event.key !== 'Escape') return;
-                event.stopPropagation();
-                named(one.id, event.currentTarget, event.key === 'Enter');
-              }}
-              onBlur={event => named(one.id, event.currentTarget, true)}
-            />
-          </span>
-        ) : (
-          <button
-            key={one.id}
-            class={'km-view' + (i === shown.view ? ' on' : '') + (picked === `v.${i}` ? ' pk' : '')}
-            data-el={`v.${i}`}
-            data-key={one.id}
-            onPointerDown={event =>
-              locked ||
-              dragAmong(event, event.currentTarget, true, after =>
-                act(table => moveView(table, one.id, after), tabOf(one.id)),
-              )
-            }
-            onClick={event => {
-              if (wasDragged()) return;
-              if (i !== shown.view) {
-                show(one.id);
-                return;
+      <TabStrip label="Views" inline>
+        {doc.views.map((one, i) =>
+          naming === one.id && !locked ? (
+            /* the tab of a view that is being named holds the field its name is typed in, which a button cannot hold: it
+             is drawn as the shared tab is (tabs.css) */
+            <span key={one.id} class="tab on km-view" data-el={`v.${i}`} data-key={one.id}>
+              {ico('sheet')}
+              <input
+                class="in km-name"
+                aria-label="Name of the view"
+                ref={typedIn(one.name)}
+                onKeyDown={event => {
+                  if (event.key !== 'Enter' && event.key !== 'Escape') return;
+                  event.stopPropagation();
+                  named(one.id, event.currentTarget, event.key === 'Enter');
+                }}
+                onBlur={event => named(one.id, event.currentTarget, true)}
+              />
+            </span>
+          ) : (
+            <Tab
+              key={one.id}
+              on={i === shown.view}
+              class={'km-view' + (picked === `v.${i}` ? ' pk' : '')}
+              data-el={`v.${i}`}
+              data-key={one.id}
+              onPointerDown={event =>
+                locked ||
+                dragAmong(event, event.currentTarget, true, after =>
+                  act(table => moveView(table, one.id, after), tabOf(one.id)),
+                )
               }
-              const tab = event.currentTarget;
-              if (picked !== `v.${i}`) pick(`v.${i}`);
-              if (!locked) menuUnder(shown.host, tab, lines(one, i));
-            }}
-          >
-            {ico('sheet')}
-            {one.name}
-          </button>
-        ),
-      )}
+              choose={event => {
+                if (wasDragged()) return;
+                if (i !== shown.view) {
+                  show(one.id);
+                  return;
+                }
+                const tab = event.currentTarget;
+                if (picked !== `v.${i}`) pick(`v.${i}`);
+                if (!locked) menuUnder(shown.host, tab, lines(one, i));
+              }}
+            >
+              {ico('sheet')}
+              {one.name}
+            </Tab>
+          ),
+        )}
+      </TabStrip>
       {locked ? (
         ''
       ) : (

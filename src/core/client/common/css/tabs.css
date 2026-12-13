@@ -1,0 +1,90 @@
+/* The tabs of Plicea, drawn by common/tool/shared/tabs.tsx: the look of the open documents' tabs over the document area,
+   and of every other row of tabs, in both themes (Peter, 2026-12-13). A tab is muted until it is the one chosen, which
+   takes the colour of the text and the accent's line under it, as wide as the tab and three pixels high. This is the
+   one style sheet that styles a tab: test/unit/tabs.test.ts refuses any other that names one. */
+.tabs {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  height: 36px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+/* a row in a bar that has the line under it already: as high as the bar, no second line, and as narrow as the bar
+   leaves it, scrolling what does not fit */
+.tabs.inline {
+  flex: 0 1 auto;
+  height: auto;
+  align-self: stretch;
+  border-bottom: 0;
+}
+/* the open documents' row takes what the bar leaves beside the buttons of the views */
+.tabbar > .tabs {
+  flex: 1;
+}
+.tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs);
+  font-weight: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover {
+  background: var(--hover);
+}
+.tab.on {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* a long name ends in an ellipsis */
+.tab .tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+/* how many a tab holds, after its name */
+.tab .tab-count {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+/* a tab that can be closed has its cross at the right */
+.tab.closable {
+  padding-right: 6px;
+}
+.tab .x {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  opacity: 0.6;
+}
+.tab .x:hover {
+  background: var(--ctl);
+  opacity: 1;
+}
+.tab .x .i {
+  width: 10px;
+  height: 10px;
+}

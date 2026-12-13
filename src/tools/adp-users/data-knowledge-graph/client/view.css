@@ -86,12 +86,3 @@
 .kg-sheet .pill + .pill {
   margin-left: 5px;
 }
-/* what a table is kept to: a graph with many types has more of them than fit, and then they scroll */
-.kg-kinds {
-  gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.kg-kinds .km-view {
-  flex: none;
-}

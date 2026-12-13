@@ -7,7 +7,7 @@ import { ico } from '../../../../core/client/common/tool/kit';
 import type { Commit, Vcs } from '../../../../core/client/common/tool/kit';
 import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from './reach';
-import { Sash } from '../../../../core/client/common/tool/kit';
+import { Sash, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
 import { SyncCount, type SyncWay } from '../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../core/client/common/tool/kit';
 
@@ -393,39 +393,24 @@ export const GitTabs = ({
   more: readonly MoreTab[];
   pick: (tab: GitTab) => void;
 }): VNode => (
-  <div class="cm-tabs" role="tablist">
-    <button
-      role="tab"
-      id="g-tab-log"
-      class={tab === 'log' ? 'on' : ''}
-      aria-selected={tab === 'log'}
-      onClick={() => pick('log')}
-    >
+  <TabStrip label="Git">
+    <Tab id="g-tab-log" on={tab === 'log'} choose={() => pick('log')}>
       Log
-    </button>
+    </Tab>
     {more.map(one => (
-      <>
-        <button
-          role="tab"
-          id={'g-tab-' + one.id}
-          class={tab === one.id ? 'on' : ''}
-          aria-selected={tab === one.id}
-          onClick={() => pick(one.id)}
-        >
-          {one.label}
-        </button>
-        <button
-          class="ib g-tab-x"
-          id={one.id === 'update' ? 'g-tab-close' : 'g-tab-close-' + one.id}
-          title={one.closes}
-          aria-label={one.closes}
-          onClick={one.close}
-        >
-          {ico('x')}
-        </button>
-      </>
+      <Tab
+        key={one.id}
+        id={'g-tab-' + one.id}
+        on={tab === one.id}
+        choose={() => pick(one.id)}
+        close={one.close}
+        closes={one.closes}
+        closeId={one.id === 'update' ? 'g-tab-close' : 'g-tab-close-' + one.id}
+      >
+        {one.label}
+      </Tab>
     ))}
-  </div>
+  </TabStrip>
 );
 /* what the tab of an update says: when it was */
 export const UpdateTab = ({ when }: { when: string }): VNode => (

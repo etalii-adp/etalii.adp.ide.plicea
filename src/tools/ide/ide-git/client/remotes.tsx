@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { GitRemote, HostingServiceInfo } from '../../../../core/client/common/tool/kit';
 import { RemoteSetup } from '../../../../core/client/common/tool/kit';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
 import { Repository } from '../../../../core/client/common/tool/kit';
 
 type Part =
@@ -164,22 +164,20 @@ export const ManageRemotes = ({
   return (
     <div class="rm-manage">
       {repositories.length > 1 ? (
-        <div class="rm-roots" role="tablist" aria-label="Repository">
+        <TabStrip label="Repository" class="rm-roots">
           {repositories.map(one => (
-            <button
-              type="button"
-              role="tab"
-              class={'btn' + (one.id === root ? ' on' : '')}
-              aria-selected={one.id === root}
+            <Tab
+              key={one.id}
+              on={one.id === root}
               data-root={one.id}
               title={one.nowhere ? `${one.name} has no remote` : one.name}
-              onClick={() => setRoot(one.id)}
+              choose={() => setRoot(one.id)}
             >
               {one.nowhere ? ico('warning', 'c-yellow') : ''}
               {one.name}
-            </button>
+            </Tab>
           ))}
-        </div>
+        </TabStrip>
       ) : (
         ''
       )}

@@ -83,39 +83,6 @@
 .pq-count {
   color: var(--muted);
 }
-/* the tabs of the bar: All, and the entries of each state, with how many each holds */
-.pq-tabs {
-  display: flex;
-  align-items: stretch;
-  align-self: stretch;
-}
-.pq-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-.pq-tabs button:hover {
-  color: var(--fg);
-}
-.pq-tabs button.on {
-  color: var(--fg);
-  border-bottom-color: var(--accent);
-}
-.pq-tabs .i {
-  width: 13px;
-  height: 13px;
-}
-.pq-tab-count {
-  color: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
 /* the list: a row for each entry, with a line between every two rows */
 .pq-list {
   display: flex;

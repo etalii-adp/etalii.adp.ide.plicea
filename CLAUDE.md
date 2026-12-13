@@ -37,3 +37,4 @@ Nothing here publishes anything itself. The website at plicea.net is built from 
 - End commit messages written by an agent with a `Co-Authored-By:` trailer naming the model.
 - When writing markdown files do not split lines to ensure a maximum line length is honored.
 - A menu item never ends in "..." or "…", in a context menu, a gear menu, a menu of the title bar or the application menu (Peter, 2026-12-12); `test/unit/menu-labels.test.ts` refuses a `label` that does.
+- Every row of tabs, in the IDE and in every tool, tool window and dialog, is the shared `TabStrip` and `Tab` of the tool kit (`src/core/client/common/tool/shared/tabs.tsx`), styled only by `src/core/client/common/css/tabs.css`: the open documents' look, with the accent's line under the chosen tab (Peter, 2026-12-13). Never write a tab or a style for one of your own; `test/unit/tabs.test.ts` refuses both. [docs/tools.md](docs/tools.md) says how a row of tabs is made.

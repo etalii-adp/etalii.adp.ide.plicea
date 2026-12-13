@@ -340,9 +340,6 @@
 .g-uf .sf-f {
   padding-left: 10px;
 }
-.g-tab-x {
-  align-self: center;
-}
 /* the history of a file: its commits are chosen as those of the log are, and the one that is chosen is beside them */
 .g-hist .g-row {
   cursor: pointer;
@@ -481,22 +478,7 @@
 .rm-remember {
   grid-column: 2;
 }
+/* the repositories, a row of tabs (tabs.css) when there are several */
 .rm-roots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin-bottom: 10px;
-}
-.rm-roots .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.rm-roots .btn.on {
-  border-color: var(--accent);
-  color: var(--fg);
-}
-.rm-roots .i {
-  width: 14px;
-  height: 14px;
 }

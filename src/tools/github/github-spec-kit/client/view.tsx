@@ -10,6 +10,8 @@ import {
   ico,
   PresenceRow,
   Steady,
+  Tab as TabButton,
+  TabStrip,
   type Doing,
   type MenuEntry,
   type Presence,
@@ -793,26 +795,26 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             <b>Folder</b> <code>{feature.folder}/</code>
           </div>
         </div>
-        <div class="sk-tabs" role="tablist">
-          {tabs.map(name => (
-            <button
-              key={name}
-              role="tab"
-              aria-selected={name === tab}
-              class={name === tab ? 'on' : ''}
-              onClick={() => setLook({ tab: name, file: undefined, source: false, line: undefined })}
-            >
-              {name}
-              {name === 'Tasks' && one.all ? (
-                <span class="sk-count">
-                  {' '}
-                  {one.done}/{one.all}
-                </span>
-              ) : (
-                ''
-              )}
-            </button>
-          ))}
+        <div class="sk-docbar">
+          <TabStrip label="Documents of the feature" inline>
+            {tabs.map(name => (
+              <TabButton
+                key={name}
+                on={name === tab}
+                choose={() => setLook({ tab: name, file: undefined, source: false, line: undefined })}
+              >
+                {name}
+                {name === 'Tasks' && one.all ? (
+                  <span class="sk-count">
+                    {' '}
+                    {one.done}/{one.all}
+                  </span>
+                ) : (
+                  ''
+                )}
+              </TabButton>
+            ))}
+          </TabStrip>
           <span class="sp" />
           {file ? (
             <button
@@ -828,17 +830,13 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
           )}
         </div>
         {files.length > 1 ? (
-          <div class="sk-files">
+          <TabStrip label="Files" class="sk-files">
             {files.map(d => (
-              <button
-                key={d.path}
-                class={d === file ? 'on' : ''}
-                onClick={() => setLook({ file: d.path, line: undefined })}
-              >
+              <TabButton key={d.path} on={d === file} choose={() => setLook({ file: d.path, line: undefined })}>
                 {d.name}
-              </button>
+              </TabButton>
             ))}
-          </div>
+          </TabStrip>
         ) : (
           ''
         )}
@@ -887,13 +885,13 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     return (
       <div class="sk-page sk-constitution">
         {docs.length > 1 ? (
-          <div class="sk-files">
+          <TabStrip label="Documents" class="sk-files">
             {docs.map(one => (
-              <button key={one} class={one === path ? 'on' : ''} onClick={() => setLook({ file: one })}>
+              <TabButton key={one} on={one === path} choose={() => setLook({ file: one })}>
                 {one === project.constitution ? 'Constitution' : one.slice(under.length).replace(/\.md$/, '')}
-              </button>
+              </TabButton>
             ))}
-          </div>
+          </TabStrip>
         ) : (
           ''
         )}
@@ -947,22 +945,22 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
          canvas are */}
       <div class="sk-bar-room">
         <Steady>
-          <div class="tb sk-nav" role="tablist">
-            {VIEWS.map(([view, label, icon]) => (
-              <button
-                key={view}
-                role="tab"
-                data-view={view}
-                aria-selected={look.view === view}
-                class={look.view === view ? 'on' : ''}
-                onClick={() =>
-                  setLook({ view, feature: view === 'features' ? undefined : look.feature, file: undefined })
-                }
-              >
-                {ico(icon)}
-                {label}
-              </button>
-            ))}
+          <div class="tb sk-nav">
+            <TabStrip label="Views" inline>
+              {VIEWS.map(([view, label, icon]) => (
+                <TabButton
+                  key={view}
+                  data-view={view}
+                  on={look.view === view}
+                  choose={() =>
+                    setLook({ view, feature: view === 'features' ? undefined : look.feature, file: undefined })
+                  }
+                >
+                  {ico(icon)}
+                  {label}
+                </TabButton>
+              ))}
+            </TabStrip>
             <span class="sp" />
             {page.locked ? (
               <span class="sk-locked" title={page.locked}>
