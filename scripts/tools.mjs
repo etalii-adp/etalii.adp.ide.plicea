@@ -97,6 +97,8 @@ function tools(root, set) {
         kind: has(root, `${of}/${folder}/kind.ts`),
         document: has(root, `${of}/${folder}/document.ts`),
         reads: has(root, `${of}/${folder}/client/reads.ts`),
+        /* the tool that reads a file that names no kind, whose form a page needs before it knows what a file is */
+        unnamed: /\bunnamed\b/.test(read(join(root, `${of}/${folder}/tool.ts`)) ?? ''),
         reader: has(root, `${of}/${folder}/disk/html.ts`),
         serve: has(root, `${of}/${folder}/service/serve.ts`),
         part: has(root, `${of}/${folder}/client/part.ts`),
@@ -458,6 +460,52 @@ export const onToolArrived = (listener: () => void): void => TOOLS_SHOWN.onArriv
 export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join(', ')}];
 `,
   );
+  /* Of a set whose tools a page loads when first needed: what the pages read of each before a document of it is held,
+     its form on disk and what keeps it from reading a document, loaded the first time a document of its kind is read
+     (etalii.adp spec 116, part I); the form of the tool that reads files that name no kind is there from the start. */
+  if (set.lazy) {
+    const kinded = all.filter(one => one.kind);
+    const first = kinded.filter(one => one.unnamed);
+    const later = kinded.filter(one => !one.unnamed);
+    client(
+      'tools-later.generated.ts',
+      `/* What the pages read of the tools of ${set.called} before a document of a kind is held: the kind of each from its
+   kind.ts, and its form on disk and what keeps it from reading a document, loaded the first time a document of its kind
+   is read (src/core/client/common/tools-given.ts). */
+import type { ToolKind, ToolShared } from '../../kind';
+import type { DiskForm } from '../../disk';
+${kinded.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'kind', 'client')}';`).join('\n')}
+${first.map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'tool', 'client')}';`).join('\n')}
+${first
+  .filter(one => one.reads)
+  .map(one => `import { reads as reads_${one.id} } from '${fromGatherer(set, one, 'client/reads', 'client')}';`)
+  .join('\n')}
+
+const typeOf = (called: string): string => \`adp/\${called}\`;
+/* what a tool brings when a document of its kind is first read */
+export interface Later {
+  readonly form?: DiskForm<unknown>;
+  readonly reads?: (document: unknown) => string | undefined;
+}
+/* every kind of the set, as a statement that says its kind alone */
+export const KINDS_ONLY: readonly { kind: ToolKind }[] = [
+${list(kinded.map(one => `{ kind: kind_${one.id} }`))}
+];
+/* the forms there from the start, and the type of the kind a file that names none is read as */
+export const FIRST_FORMS: Record<string, DiskForm<unknown>> = {
+${list(first.map(one => `[typeOf(kind_${one.id}.called)]: ${one.id}.form as DiskForm<unknown>`))}
+};
+export const FIRST_READS: Record<string, (document: unknown) => string | undefined> = {
+${list(first.filter(one => one.reads).map(one => `[kind_${one.id}.name]: reads_${one.id}`))}
+};
+export const UNNAMED: string | undefined = ${first.length ? `typeOf(kind_${first[0].id}.called)` : 'undefined'};
+/* by the type of a kind, what brings the rest */
+export const LATER: ReadonlyMap<string, readonly [name: string, load: () => Promise<Later>]> = new Map([
+${list(later.map(one => `[typeOf(kind_${one.id}.called), [kind_${one.id}.name, async () => ({ form: ((await import('${fromGatherer(set, one, 'tool', 'client')}')).tool as ToolShared).form as DiskForm<unknown> | undefined${one.reads ? `, reads: (await import('${fromGatherer(set, one, 'client/reads', 'client')}')).reads` : ''} })]]`))}
+]);
+`,
+    );
+  }
   /* what the tools add to the page itself, each from the client/part.ts of its tool (etalii.adp spec 113,
      contracts/page-part.md), gathered by its being there */
   const parts = all.filter(one => one.part);
