@@ -162,7 +162,7 @@ export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from
 export { KEYS, pressed } from '../keys';
 export { Sash } from './shared/sash.tsx';
 /* how many commits there are to take in and to push, drawn as the title bar draws them */
-export { SYNC_MARKS, SyncCount, type SyncWay } from './shared/sync-count.tsx';
+export { SyncCount, type SyncWay } from './shared/sync-count.tsx';
 export { RemoteSetup } from './shared/repository';
 export { Repository } from './shared/repository.tsx';
 export { agoOf, inFull, plural, whenOf } from '../../../storage/text';
