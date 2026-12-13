@@ -6,9 +6,9 @@ import type { ToolNeed, ToolShared } from '../../kind';
 /* the tools it depends on (src/tools/kind.ts, ToolNeed): the IDE's git, its hierarchy and its files
    (etalii.adp spec 116, part E) */
 export const needs = [
-  { tool: 'ide-git', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-hierarchy', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-io', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-git', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 export const tool = { needs } satisfies ToolShared;

@@ -1,8 +1,7 @@
 /* The types of tool-needs.mjs, for the tests that read what tools depend on (test/unit/tool-interface.test.ts). */
 export interface NeedSaid {
   tool: string;
-  min: string;
-  max: string;
+  range: string;
   optional?: true;
 }
 export function needsIn(text: string): NeedSaid[];

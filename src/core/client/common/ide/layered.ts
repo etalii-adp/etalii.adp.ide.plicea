@@ -348,7 +348,7 @@ function needsNote(type: string): { note?: string } {
   const grouped = (optional: boolean): string => {
     const ranges = new Map<string, string[]>();
     for (const need of running.needs.filter(one => !!one.optional === optional)) {
-      const range = `≥${need.min} <${need.max}`;
+      const range = need.range;
       ranges.set(range, [...(ranges.get(range) ?? []), need.tool]);
     }
     return [...ranges].map(([range, tools]) => `${tools.join(', ')} ${range}`).join('; ');

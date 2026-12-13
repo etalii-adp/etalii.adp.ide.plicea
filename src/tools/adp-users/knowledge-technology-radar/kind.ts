@@ -26,7 +26,7 @@ export const at = 410;
 export const offered = 7;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-properties', min: '0.0.1', max: '1.0.0' },
-  { tool: 'ide-symbols', min: '0.0.1', max: '1.0.0' },
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];

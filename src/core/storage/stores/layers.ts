@@ -119,8 +119,7 @@ export class LayersStore {
         style,
         needs: needs.map(need => ({
           tool: need.tool,
-          min: need.min,
-          max: need.max,
+          range: need.range,
           ...(need.optional ? { optional: true as const } : {}),
         })),
         ...(clientImports ? { clientImports: importsOf(clientImports) } : {}),

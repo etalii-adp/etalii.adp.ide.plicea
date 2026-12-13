@@ -71,16 +71,16 @@ export interface ToolOffer {
 }
 
 /* A tool another tool depends on (etalii.adp.ide.plicea, Peter 2026-12-13): the tool by its folder (ide-shell,
-   knowledge-causal-loop), the lowest version of it that fits (min) and the first version that no longer fits (max), and
+   knowledge-causal-loop), the versions of it that fit as an npm semantic version range (range, as
+   https://docs.npmjs.com/cli/v6/using-npm/semver says: '>=0.0.1 <1.0.0', '^1.2.0', '1.x'), and
    whether the tool runs without it (optional): a tool that shares its documents runs alone where there is no
    collaboration, and gives the agent nothing where there is no agent. A need that is not optional is required: where
-   that tool is not there, or runs at a version outside min up to max, the tool is not loaded. Each tool's needs are
+   that tool is not there, or runs at a version outside its range, the tool is not loaded. Each tool's needs are
    written as a literal list in its kind.ts (or its tool.ts), as scripts/tool-needs.mjs reads them, and the checks
    hold them to what the tool imports and reaches (test/unit/tool-interface.test.ts). */
 export interface ToolNeed {
   readonly tool: string;
-  readonly min: string;
-  readonly max: string;
+  readonly range: string;
   readonly optional?: true;
 }
 

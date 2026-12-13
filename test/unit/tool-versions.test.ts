@@ -70,38 +70,48 @@ test('a package says which tool and version it is, and names files beside it alo
   );
 });
 
-const need = (tool: string, min = '0.0.1', max = '1.0.0', optional = false): ToolNeed => ({
+const need = (tool: string, range = '>=0.0.1 <1.0.0', optional = false): ToolNeed => ({
   tool,
-  min,
-  max,
+  range,
   ...(optional ? { optional: true as const } : {}),
 });
 
-test('a version fits a need from its min, and not from its max on', () => {
-  assert.ok(fits(need('x', '0.2.0', '1.0.0'), '0.2.0'));
-  assert.ok(fits(need('x', '0.2.0', '1.0.0'), '0.9.9'));
-  assert.ok(!fits(need('x', '0.2.0', '1.0.0'), '1.0.0'));
-  assert.ok(!fits(need('x', '0.2.0', '1.0.0'), '0.1.9'));
-  assert.ok(!fits(need('x', '0.2.0', '1.0.0'), '0.2.0-preview.1'));
+test('a version fits a need where it is in its npm semantic version range', () => {
+  assert.ok(fits(need('x', '>=0.2.0 <1.0.0'), '0.2.0'));
+  assert.ok(fits(need('x', '>=0.2.0 <1.0.0'), '0.9.9'));
+  assert.ok(!fits(need('x', '>=0.2.0 <1.0.0'), '1.0.0'));
+  assert.ok(!fits(need('x', '>=0.2.0 <1.0.0'), '0.1.9'));
+  assert.ok(!fits(need('x', '>=0.2.0 <1.0.0'), '0.2.0-preview.1'));
+  /* a preview of a later release fits as that release does */
+  assert.ok(fits(need('x', '>=0.2.0 <1.0.0'), '0.3.0-preview.1'));
+  /* the shorthands of npm */
+  assert.ok(fits(need('x', '^1.2.0'), '1.9.0'));
+  assert.ok(!fits(need('x', '^1.2.0'), '2.0.0'));
+  assert.ok(fits(need('x', '~1.2.0'), '1.2.5'));
+  assert.ok(!fits(need('x', '~1.2.0'), '1.3.0'));
+  assert.ok(fits(need('x', '1.x'), '1.4.2'));
+  assert.ok(fits(need('x', '1.0.0 - 2.0.0'), '2.0.0'));
+  assert.ok(fits(need('x', '<0.5.0 || >=2.0.0'), '2.1.0'));
+  assert.ok(!fits(need('x', '<0.5.0 || >=2.0.0'), '1.0.0'));
 });
 
 test('a package says what it needs as tools with a range of versions, or says nothing of it', () => {
   const base = { tool: 'knowledge-mind-map', version: '0.2.0', plicea: 'dev' };
-  assert.equal(
-    packageRefused({ ...base, needs: [need('ide-shell'), need('collaborate', '0.0.1', '1.0.0', true)] }),
-    '',
-  );
+  assert.equal(packageRefused({ ...base, needs: [need('ide-shell'), need('collaborate', '^0.0.1 || 0.x', true)] }), '');
   assert.notEqual(packageRefused({ ...base, needs: ['ide-shell'] }), '');
-  assert.notEqual(packageRefused({ ...base, needs: [need('ide-shell', '1.0.0', '0.1.0')] }), '');
-  assert.notEqual(packageRefused({ ...base, needs: [{ tool: 'ide-shell', min: '0.0.1' }] }), '');
+  assert.notEqual(packageRefused({ ...base, needs: [need('ide-shell', '>=1.0.0 <0.1.0')] }), '');
+  assert.notEqual(packageRefused({ ...base, needs: [need('ide-shell', 'any')] }), '');
+  assert.notEqual(packageRefused({ ...base, needs: [need('ide-shell', '')] }), '');
+  /* the former shape, with the lowest version and the first that no longer fits */
+  assert.notEqual(packageRefused({ ...base, needs: [{ tool: 'ide-shell', min: '0.0.1', max: '1.0.0' }] }), '');
   assert.notEqual(packageRefused({ ...base, needs: 'ide-shell' }), '');
 });
 
 test('a loaded version runs only where what it needs, and what needs it, fits; an optional tool is only said', () => {
   const bundled = {
     'ide-shell': [],
-    'knowledge-causal-loop': [need('ide-shell'), need('collaborate', '0.0.1', '1.0.0', true)],
-    'knowledge-causal-loop-visualization': [need('knowledge-causal-loop', '0.0.1', '1.0.0')],
+    'knowledge-causal-loop': [need('ide-shell'), need('collaborate', '>=0.0.1 <1.0.0', true)],
+    'knowledge-causal-loop-visualization': [need('knowledge-causal-loop', '>=0.0.1 <1.0.0')],
     collaborate: [],
   };
   /* what fits runs */
@@ -113,12 +123,12 @@ test('a loaded version runs only where what it needs, and what needs it, fits; a
   /* a version that needs a newer shell than there is does not run */
   const newer = settleNeeds(
     bundled,
-    new Map([['knowledge-causal-loop', { version: '0.3.0', needs: [need('ide-shell', '0.2.0', '1.0.0')] }]]),
+    new Map([['knowledge-causal-loop', { version: '0.3.0', needs: [need('ide-shell', '>=0.2.0 <1.0.0')] }]]),
   );
   assert.deepEqual([...newer.refused], ['knowledge-causal-loop']);
   assert.match(
     newer.errors.join('\n'),
-    /knowledge-causal-loop 0\.3\.0 is not run.*needs ide-shell ≥0\.2\.0 <1\.0\.0, and ide-shell 0\.0\.1 runs/,
+    /knowledge-causal-loop 0\.3\.0 is not run.*needs ide-shell >=0\.2\.0 <1\.0\.0, and ide-shell 0\.0\.1 runs/,
   );
   /* a version that needs a tool there is none of does not run */
   const missing = settleNeeds(
@@ -134,7 +144,7 @@ test('a loaded version runs only where what it needs, and what needs it, fits; a
   assert.deepEqual([...breaks.refused], ['knowledge-causal-loop']);
   assert.match(
     breaks.errors.join('\n'),
-    /knowledge-causal-loop-visualization needs knowledge-causal-loop ≥0\.0\.1 <1\.0\.0/,
+    /knowledge-causal-loop-visualization needs knowledge-causal-loop >=0\.0\.1 <1\.0\.0/,
   );
   /* an optional tool at a version that does not fit leaves the version running, without it, and says so */
   const without = settleNeeds(
@@ -142,7 +152,7 @@ test('a loaded version runs only where what it needs, and what needs it, fits; a
     new Map([
       [
         'knowledge-causal-loop',
-        { version: '0.3.0', needs: [need('ide-shell'), need('collaborate', '0.5.0', '1.0.0', true)] },
+        { version: '0.3.0', needs: [need('ide-shell'), need('collaborate', '>=0.5.0 <1.0.0', true)] },
       ],
     ]),
   );
@@ -282,7 +292,7 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     const laterSaid = JSON.parse(await readFile(join(later, 'tool.json'), 'utf8')) as Record<string, unknown>;
     await writeFile(
       join(later, 'tool.json'),
-      JSON.stringify({ ...laterSaid, needs: [{ tool: 'ide-shell', min: '0.2.0', max: '1.0.0' }] }),
+      JSON.stringify({ ...laterSaid, needs: [{ tool: 'ide-shell', range: '>=0.2.0 <1.0.0' }] }),
     );
     await writeFile(
       join(other, 'adp-settings.yaml'),
@@ -298,7 +308,7 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     /* refused before its code runs, as ide-shell is a system tool and no project runs another version of it */
     const refused = afresh.problemsOf('other').find(one => one.message.includes('knowledge-timeline 0.4.0'));
     assert.ok(refused?.error, JSON.stringify(afresh.problemsOf('other')));
-    assert.match(refused.message, /needs ide-shell ≥0\.2\.0 <1\.0\.0, and ide-shell 0\.0\.1 runs/);
+    assert.match(refused.message, /needs ide-shell >=0\.2\.0 <1\.0\.0, and ide-shell 0\.0\.1 runs/);
 
     /* a version whose code takes what this Plicea does not lend is refused before its code runs: Problems says what */
     const scribbles = await packageTool(join('src', 'tools', 'adp-users', 'knowledge-scribbles'), '0.5.0', places);

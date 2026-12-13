@@ -5,6 +5,7 @@
    (hostModules), never a copy of its own, so that a tool loaded later works with the page and the service as they
    are. What is no one side's is here: what a package says of itself, how versions are compared, and how a set of tools
    holds a loaded version in place of the one it came with. */
+import semver from 'semver';
 import type { ToolKind, ToolNeed, ToolShared } from './kind';
 import type { SharedTools, ToolSet } from './set';
 import type { ToolService } from './_service/statement';
@@ -109,11 +110,9 @@ export function packageRefused(said: unknown): string {
 /* why something is no need of a tool (ToolNeed), in words; empty where it is one */
 export function needRefused(need: unknown): string {
   if (!need || typeof need !== 'object' || Array.isArray(need)) return 'it is no JSON object.';
-  const { tool, min, max, optional } = need as Record<string, unknown>;
+  const { tool, range, optional } = need as Record<string, unknown>;
   if (typeof tool !== 'string' || !isToolName(tool)) return 'its "tool" is no name of a tool.';
-  if (typeof min !== 'string' || !isVersion(min)) return 'its "min" is no semantic version.';
-  if (typeof max !== 'string' || !isVersion(max)) return 'its "max" is no semantic version.';
-  if (compareVersions(min, max) >= 0) return 'its "min" is not below its "max".';
+  if (typeof range !== 'string' || !isRange(range)) return 'its "range" is no semantic version range.';
   if (optional !== undefined && typeof optional !== 'boolean') return 'its "optional" is neither true nor false.';
   return '';
 }
@@ -123,16 +122,24 @@ export const needsGiven = (said: unknown): readonly ToolNeed[] =>
   Array.isArray(said)
     ? (said as unknown[]).flatMap(need => {
         if (needRefused(need)) return [];
-        const { tool, min, max, optional } = need as ToolNeed;
-        return [{ tool, min, max, ...(optional ? { optional } : {}) }];
+        const { tool, range, optional } = need as ToolNeed;
+        return [{ tool, range, ...(optional ? { optional } : {}) }];
       })
     : [];
 
-/* whether a version of a tool fits what a need says of it: min or newer, and older than max */
+/* Whether a text is an npm semantic version range (https://docs.npmjs.com/cli/v6/using-npm/semver) that some version
+   fits: '>=0.0.1 <1.0.0', '^1.2.0', '~1.2', '1.x', '1.0.0 - 2.0.0', '>=1.0.0 || 2.x'. */
+export const isRange = (text: string): boolean => {
+  const valid = semver.validRange(text);
+  return valid !== null && text.trim() !== '' && semver.minVersion(valid) !== null;
+};
+/* whether a version of a tool fits what a need says of it: the version is in its range. A preview counts as the
+   version it comes before (0.3.0-preview.1 fits >=0.2.0 <1.0.0, 0.2.0-preview.1 does not), as Plicea's places offer
+   previews of a tool beside its releases, where npm takes a preview only in a range that names one. */
 export const fits = (need: ToolNeed, version: string): boolean =>
-  compareVersions(version, need.min) >= 0 && compareVersions(version, need.max) < 0;
+  semver.satisfies(version, need.range, { includePrerelease: true });
 /* a need in words: the tool and the versions of it that fit */
-export const needSaid = (need: ToolNeed): string => `${need.tool} ≥${need.min} <${need.max}`;
+export const needSaid = (need: ToolNeed): string => `${need.tool} ${need.range}`;
 
 /* What is wrong with what the tools of a project need of each other, the versions it chose taken in: a version that
    was loaded and is not run, and why, as an error; a tool that runs without a tool it works with, as a warning. */

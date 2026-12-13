@@ -79,13 +79,15 @@ message ToolVersion {
   string refused = 10;
 }
 
-// A tool a version of a tool depends on: the tool, the lowest version of it that fits and the first that no longer
-// does, and whether the tool runs without it.
+// A tool a version of a tool depends on: the tool, the versions of it that fit as an npm semantic version range
+// (https://docs.npmjs.com/cli/v6/using-npm/semver), and whether the tool runs without it. Fields 2 and 3 held the
+// lowest version that fits and the first that no longer does.
 message ToolNeed {
+  reserved 2, 3;
+  reserved "min", "max";
   string tool = 1;
-  string min = 2;
-  string max = 3;
   bool optional = 4;
+  string range = 5;
 }
 
 message SetSecretRequest {
