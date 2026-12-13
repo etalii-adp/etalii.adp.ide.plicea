@@ -2,7 +2,8 @@
    entry. */
 import type { VNode } from 'preact';
 import type { KnowledgeDocument } from '../document';
-import { Leads, Nothing, ico, type Shown } from '../../../../core/client/common/tool/kit';
+import { Leads, Nothing, type Shown } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 /* the colour a value of a property that is chosen from a few gets: the same value the same colour, wherever it is */
 const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];

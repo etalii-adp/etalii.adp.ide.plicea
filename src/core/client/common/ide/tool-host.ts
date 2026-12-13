@@ -2,7 +2,7 @@
    page through, made of the parts of the page that answer it. The document area hands it to each tool it draws
    (etalii.adp spec 110, FR-032); a page whose tools act on accounts says how in its portal (portal.accounts). */
 import { sharing } from './sharing';
-import { ico } from '../tool/icon.tsx';
+import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
 import type { HostAccounts, ToolCapabilities, ToolHost } from '../tool/contract';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
@@ -100,7 +100,6 @@ export const toolHost: ToolHost = {
     readOnlyBy,
     unwritable,
     kind: name => KINDS[name],
-    itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
     selected: () => state.selected,
     pick,
     expand: id => update('expanded', set => void set.add(id)),
@@ -120,6 +119,10 @@ export const toolHost: ToolHost = {
   /* the host's collaborations, or the shared view's own where the page is one */
   get collaboration() {
     return portal.collaborate ?? sharing().collaborate;
+  },
+  /* the icons (ide-symbols): an item's in its colour, as the page knows its kind */
+  symbols: {
+    itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
   },
   capability: name => toolCapabilities[name] ?? none(name),
 };

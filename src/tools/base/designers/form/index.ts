@@ -23,7 +23,7 @@ export const form = (): Tool => (area, item, host) => {
       sections,
       locked: !!host.hierarchy.lockedWhy(item) || !!host.hierarchy.unwritable(item),
       itemOf: host.hierarchy.byId,
-      icon: host.hierarchy.itemIcon,
+      icon: host.symbols.itemIcon,
       open: item => host.shell.openDoc(item),
     }),
   );

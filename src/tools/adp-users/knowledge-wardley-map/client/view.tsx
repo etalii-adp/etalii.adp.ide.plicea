@@ -8,12 +8,12 @@ import {
   LevelHead,
   Nothing,
   Surface,
-  ico,
   selectingOf,
   useLive,
   type Point,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 /* the plane the map is drawn on */
 const PLANE = { width: 740, height: 470, left: 60, right: 680, top: 30, bottom: 410 } as const;

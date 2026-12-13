@@ -1,6 +1,6 @@
 /* What the project overview draws: who is signed in, and the rows of the list. */
 import type { VNode } from 'preact';
-import { ico } from '../common/icons.tsx';
+import { ico } from '../../../tools/ide/ide-symbols/client/icon.tsx';
 import type { ProjectInfo, UserInfo, WorkspaceInfo } from '../../storage';
 
 export const SignedIn = ({ user }: { user: UserInfo }): VNode => (

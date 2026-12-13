@@ -26,4 +26,4 @@ export const at = 360;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
 export const offered = 2;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = ['ide-shell', 'ide-hierarchy', 'ide-properties', 'ide-problems', 'ide-collaboration', 'ide-agent'];
+export const needs = ['ide-shell', 'ide-properties', 'ide-problems', 'ide-collaboration', 'ide-agent', 'ide-symbols'];

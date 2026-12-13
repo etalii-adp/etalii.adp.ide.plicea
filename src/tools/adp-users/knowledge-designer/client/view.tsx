@@ -77,7 +77,6 @@ import {
   type TableValue,
 } from './query';
 import {
-  ico,
   Tab,
   TabStrip,
   PresenceRow,
@@ -85,6 +84,7 @@ import {
   type DeepReadonly,
   type MenuEntry,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;

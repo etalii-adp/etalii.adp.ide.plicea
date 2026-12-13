@@ -5,7 +5,8 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { KnowledgeGraphDocument } from '../../_lib/graph-query/graph';
 import type { GraphQueryDocument } from '../document';
-import { LevelHead, Side, Surface, ico, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
+import { LevelHead, Side, Surface, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { Plane } from '../../_lib/graph-query/plane.tsx';
 import { partOf, type Found } from '../../_lib/graph-query/query';
 

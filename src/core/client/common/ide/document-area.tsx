@@ -1,7 +1,7 @@
 /* What the document area draws around the open item: the tabs, the row of buttons for the ways it shows, and the
    breadcrumbs. */
 import type { VNode } from 'preact';
-import { ico } from '../icons.tsx';
+import { ico } from '../../../../tools/ide/ide-symbols/client/icon.tsx';
 import { Tab } from '../tool/shared/tabs.tsx';
 import { iconColour, KINDS } from './kinds';
 import type { Item } from './types';

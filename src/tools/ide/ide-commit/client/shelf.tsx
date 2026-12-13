@@ -3,7 +3,7 @@
    as its coloured name followed in grey by its folder. What was unshelved or deleted is under "Recently Deleted".
    Beside it, what "Unshelve" asks. */
 import type { VNode } from 'preact';
-import { ico } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
 import type { Shelved, ShelvedFile } from '../../../../core/client/common/tool/kit';
 import { files, onRow, tool } from './commit.tsx';
 import { KEYS } from '../../../../core/client/common/tool/kit';

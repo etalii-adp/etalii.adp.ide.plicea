@@ -6,7 +6,7 @@
    test/unit/tabs.test.ts refuses a role="tab" or a role="tablist" written anywhere but here, and a style sheet other
    than tabs.css that names a tab. A new row of tabs is a TabStrip of Tabs. */
 import type { ButtonHTMLAttributes, ComponentChildren, TargetedMouseEvent, VNode } from 'preact';
-import { ico } from '../icon.tsx';
+import { ico } from '../../../../../tools/ide/ide-symbols/client/icon.tsx';
 
 /* the tabs of the row a tab is in: those of its own row, not of a row inside one of them */
 const rowOf = (tab: HTMLElement): HTMLElement[] => {

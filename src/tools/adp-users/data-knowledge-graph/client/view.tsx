@@ -11,10 +11,10 @@ import {
   Side,
   Tab,
   TabStrip,
-  ico,
   type DeepReadonly,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { colourOf } from '../../_lib/graph-query/plane.tsx';
 
 type Doc = DeepReadonly<KnowledgeGraphDocument>;

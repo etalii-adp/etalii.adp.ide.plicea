@@ -8,7 +8,8 @@
    Nothing here reads a disk. */
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Node, type YAMLMap } from 'yaml';
 import { shortGuidOf } from '../storage/ids';
-import { ICON_COLOURS, isAdpDocument } from '../storage/rules';
+import { isAdpDocument } from '../storage/rules';
+import { ICON_COLOURS } from '../../tools/ide/ide-symbols/colours';
 
 export interface Place {
   x: number;
