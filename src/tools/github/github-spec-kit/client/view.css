@@ -145,6 +145,11 @@
   gap: 8px;
   min-width: 0;
 }
+/* the number and the stage of a card go onto lines of their own before the stage would cross its border */
+.sk-card-top {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
 /* the foot of a card: the marks and the progress wrap onto lines of their own before they would cross its border */
 .sk-card-foot {
   flex-wrap: wrap;
@@ -207,6 +212,7 @@
   border-color: var(--accent);
 }
 .sk-stage {
+  white-space: nowrap;
   padding: 1px 8px;
   border-radius: 9px;
   font-size: 11px;

@@ -13,7 +13,7 @@ import { serve } from './serve.mjs';
 const ITEM = 'Feature specs';
 /* the widths of the window, and then, in the widest one, the widths of the document area */
 const WINDOWS = [1440, 1100, 860];
-const AREAS = [700, 560, 440, 340, 260];
+const AREAS = [700, 560, 440, 340, 260, 150];
 const THEMES = ['dark', 'light'];
 const LONG = 'A feature whose name is long enough to take several lines in a card of its own';
 const site = await serve(resolve('dist/pages'));
