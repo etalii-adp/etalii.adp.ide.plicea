@@ -1,5 +1,5 @@
 /* The records Plicea writes of itself (src/core/log.ts): where they go, from which level on, and what is written of an
-   error; and the program's lines of JSON (src/core/service/workspace/logging.ts). */
+   error; and the program's lines of JSON (src/service/logging.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { aboutOf, ignored, log, logLevelOf, logsTo, type LogRecord } from '../../src/core/log';

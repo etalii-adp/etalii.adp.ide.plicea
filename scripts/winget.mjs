@@ -5,7 +5,7 @@
    updates do (src/desktop/releases.cjs):
    - desktop: the app in a window of its own, from its Windows installer (src/desktop/, Plicea-<version>-win-x64.exe);
    - service: the program of a workspace as one executable, started in a terminal or on a server
-     (src/container/service-exe.mjs, plicea-service-<version>-win-x64.exe), installed as the command plicea-service.
+     (src/service/service-exe.mjs, plicea-service-<version>-win-x64.exe), installed as the command plicea-service.
    .github/workflows/winget.yml writes and submits them for each release; it knows nothing of Electron, so a unit test
    reads it.
 

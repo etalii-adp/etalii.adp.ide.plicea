@@ -3,7 +3,7 @@
    is about: an error, or a value. Nothing a person keeps is in one: no password, no sign-in and no content of a file.
 
    Where the records go is said once by what starts (`logsTo`): the program writes them as lines of JSON to its error
-   output (src/core/service/workspace/logging.ts), and a page hands those from `warn` on to the browser's console, which is
+   output (src/service/logging.ts), and a page hands those from `warn` on to the browser's console, which is
    what stands until something else is said. A record under the level that is kept costs one comparison. */
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';

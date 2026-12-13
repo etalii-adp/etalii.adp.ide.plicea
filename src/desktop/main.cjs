@@ -49,7 +49,7 @@ function folderToOpen() {
   return existsSync(documents) ? documents : app.getPath('home');
 }
 
-/* Reads one line of the banner (src/core/service/workspace/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
+/* Reads one line of the banner (src/service/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
 function read(line) {
   const match = /^\s{2}(Open|Admin|Set up|Users|Project|Start code|Version)\s{2,}(.+)$/.exec(line);
   if (!match) return;
@@ -59,7 +59,7 @@ function read(line) {
 }
 
 /* the address the window opens first: the set-up while the program is not set up, else the sign-in, each with the
-   start code after the #, which the page takes out of the address at once (src/core/service/workspace/main.ts, firstAddress) */
+   start code after the #, which the page takes out of the address at once (src/service/main.ts, firstAddress) */
 function firstAddress() {
   if (said['Set up']) return `${said['Set up']}#code=${said.startCode}`;
   return `${said.Open}login/#code=${said.startCode}`;

@@ -24,7 +24,7 @@ import {
   ownHost,
   ownOrigin,
   type Page,
-} from '../../src/core/service/workspace/http';
+} from '../../src/service/http';
 import {
   banner,
   firstAddress,
@@ -34,7 +34,7 @@ import {
   setUpAddress,
   setUpBanner,
   start,
-} from '../../src/core/service/workspace/main';
+} from '../../src/service/main';
 import { setUpIn } from './set-up';
 import { startedOn } from '../../src/core/service/workspace/stores/projects';
 import { adp, commit, tempFolder, write } from './on-disk';

@@ -2,7 +2,7 @@
    that it says where its set-up is and answers there. Its data and settings go to a folder of the test's own.
 
    node test/hosting/smoke.mjs <folder of the download>
-   node test/hosting/smoke.mjs --exe <executable> <version>   the service as one executable (src/container/service-exe.mjs) */
+   node test/hosting/smoke.mjs --exe <executable> <version>   the service as one executable (src/service/service-exe.mjs) */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

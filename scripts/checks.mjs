@@ -12,8 +12,9 @@ import { parse } from 'yaml';
 import { exampleData, exampleNamed } from './example.mjs';
 
 const src = 'src/core';
-/* the code of Plicea: its core and its tools */
-const inCode = file => file.startsWith('src/core/') || file.startsWith('src/tools/');
+/* the code of Plicea: its core, its tools, and the program that is started (src/service/) */
+const SERVICE = 'src/service/';
+const inCode = file => file.startsWith('src/core/') || file.startsWith('src/tools/') || file.startsWith(SERVICE);
 const storage = 'src/core/storage/';
 /* The tools are in src/tools/: a set of them in src/tools/<set>/, a tool in src/tools/<set>/<tool>/. What the page
    alone reads is in a client/ folder, what the service alone reads in a service/ folder, and what both read beside
@@ -42,6 +43,7 @@ const behind = file =>
   file.startsWith(service) ||
   file.startsWith(git) ||
   file.startsWith('src/core/disk/') ||
+  file.startsWith(SERVICE) ||
   isBackendTool(file);
 /* pages of their own that a tool writes as files, copied unchanged from where they are made: their scripts run in the
    page a person opens from the file, never in Plicea's, so what they draw is no template's */
@@ -230,9 +232,10 @@ function formMay(file, named) {
 }
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
 
-/* The program on a person's computer is built from src/core/service/workspace/, behind the storage like the backends. It
-   imports what the pages are made of; a page imports nothing of it, so that no page holds what reads a disk or keeps
-   an account (research R15). The program itself is no page, so what holds a page is not asked of it. */
+/* The program on a person's computer is built from src/core/service/workspace/, behind the storage like the backends,
+   and started by src/service/ (its entry point, its arguments, its HTTP server and its log). It imports what the pages
+   are made of; a page imports nothing of it, so that no page holds what reads a disk or keeps an account (research
+   R15). The program itself is no page, so what holds a page is not asked of it. */
 const program = 'src/core/service/workspace';
 /* the program's git, its Git store, and the runner that answers git's rows in the worker of a clone are the program's
    too */
@@ -245,7 +248,7 @@ const STORE_TOOLS = [GIT_STORE, tools + '_service/store-host.ts'];
 const SERVE_GATHERER = /^src\/tools\/[\w-]+\/_service\/tools-serve\.generated\.ts$/;
 /* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
 const EXAMPLE_ARCHIVE = ['src/core/service/examples-archive.ts', 'src/core/service/examples-history.ts'];
-const programs = [program, ...PROGRAM_GIT, ...STORE_TOOLS, ...EXAMPLE_ARCHIVE];
+const programs = [program, SERVICE.slice(0, -1), ...PROGRAM_GIT, ...STORE_TOOLS, ...EXAMPLE_ARCHIVE];
 const isProgram = file =>
   SERVE_GATHERER.test(file) || programs.some(folder => file === folder || file.startsWith(folder + '/'));
 /* One server answers the storage contract (etalii.adp spec 109, FR-026, contracts/backends.md): a call of it is
@@ -770,9 +773,9 @@ export function kindNamesIn(texts, named, allowed = {}) {
    may use (the log, the contract's generated code), the rules and shapes a page and the storage share, git's port and
    its differences, the foundations of the tools (src/tools' own files, the tool kit and contract of the page and the page's primitives it is built from, the
    tool-facing helpers of a collaboration, the form of a project on disk), the tools and their gatherers, the storage,
-   git's two adapters, the Git store, the service, and the pages. An import that goes up is refused unless
-   checks.layers.json lists it with its reason, and an entry there that no longer imports goes from the list, so that
-   the list only shrinks. Imports of types count as well: a type that goes up still ties the folders together. */
+   git's two adapters, the Git store, the service, the pages, and the program that is started (src/service/). An
+   import that goes up is refused unless checks.layers.json lists it with its reason, and an entry there that no
+   longer imports goes from the list, so that the list only shrinks. Imports of types count as well: a type that goes up still ties the folders together. */
 const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
@@ -801,6 +804,8 @@ const LAYERS = [
   ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
   ['service', /^src\/core\/service\//, 8],
   ['client', /^src\/core\/client\//, 9],
+  /* the program that is started: it starts the service and serves the pages, and nothing imports it */
+  ['program', /^src\/service\//, 10],
 ];
 export const layerOf = file => LAYERS.find(([, pattern]) => pattern.test(file));
 
@@ -838,6 +843,7 @@ export async function checkBoundary() {
     ...(await files(src)),
     ...(await files(tools.slice(0, -1))),
     ...(await files(RELAY.slice(0, -1))),
+    ...(await files(SERVICE.slice(0, -1))),
   ])
     texts[file] = await readFile(file, 'utf8');
   for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));

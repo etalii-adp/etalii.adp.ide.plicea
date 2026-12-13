@@ -48,7 +48,7 @@ flowchart LR
   subgraph real["Real workspace (a person's computer)"]
     direction TB
     pagesB["The same pages<br/>dist/"]
-    program["The program<br/>src/core/service/workspace/ → dist-workspace/<br/>http://127.0.0.1:4850/"]
+    program["The program<br/>src/service/ + src/core/service/workspace/ → dist-workspace/<br/>http://127.0.0.1:4850/"]
     clone[("Files of a clone<br/>.adp · .user.adp · documents")]
     git[("git of the computer")]
     data[("Accounts, settings,<br/>project lists, links")]
@@ -348,12 +348,12 @@ sequenceDiagram
 
 ### The program
 
-`src/core/service/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It registers the handlers of each store on a `Server` (`src/core/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/core/disk/`).
+`src/service/` starts the program, serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address, with the service of `src/core/service/workspace/`, which registers the handlers of each store on a `Server` (`src/core/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/core/disk/`).
 
 ```mermaid
 flowchart TB
-  mainP["main.ts · adp-workspace.ts · run.mjs<br/>arguments, banner, start code"]
-  http["http.ts<br/>serves dist/, upgrades to a WebSocket"]
+  mainP["src/service/: main.ts · adp-workspace.ts · run.mjs<br/>arguments, banner, start code"]
+  http["src/service/http.ts<br/>serves dist/, upgrades to a WebSocket"]
   service["service.ts<br/>makeWorkspace · attach"]
   serverP["Server + serveOn<br/>(from src/core/service/backends/common/)"]
 

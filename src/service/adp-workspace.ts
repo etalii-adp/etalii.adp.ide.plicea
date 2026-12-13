@@ -1,11 +1,11 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
-import { GIVEN, USER_STATEMENTS } from './tools-given';
-import './git-host';
+import { GIVEN, USER_STATEMENTS } from '../core/service/workspace/tools-given';
+import '../core/service/workspace/git-host';
 import pages from 'adp-pages';
 import { startLogging } from './logging';
-import { examplesInArchive, useExamples } from './examples';
+import { examplesInArchive, useExamples } from '../core/service/workspace/examples';
 import { start } from './main';
-import { VERSION } from '../version';
+import { VERSION } from '../core/service/version';
 
 /* node adp-workspace.mjs --version says the version and starts nothing */
 if (process.argv.includes('--version')) {

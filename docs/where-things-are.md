@@ -2,11 +2,12 @@
 
 Part of the [README](../README.md) of Plicea.
 
-Every source is under `src/`, in four folders:
+Every source is under `src/`, in five folders:
 
 | Under `src/` | Holds |
 |---|---|
-| `core/` | Plicea itself: the pages, the storage, the service and the program, git and the tools, below |
+| `core/` | Plicea itself: the pages, the storage, the service, git and the tools, below |
+| `service/` | The program that is started: its entry point and arguments, the server of the pages and the WebSocket, its log, what `npm run service` runs, and the service as one executable for Windows ([src/service/README.md](../src/service/README.md)) |
 | `desktop/` | The desktop app: the program in a window of its own, an Electron app with its installers ([src/desktop/README.md](../src/desktop/README.md)) |
 | `collaboration-relay/` | The relay between the online version and the git services, a Cloudflare Worker of its own ([src/collaboration-relay/README.md](../src/collaboration-relay/README.md)) |
 | `container/` | The download to host: what makes the program one file with its README and a `Dockerfile` ([src/container/README.md](../src/container/README.md)) |

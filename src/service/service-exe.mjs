@@ -4,14 +4,14 @@
    plicea-service (winget.mjs). Node.js 25.5 or newer builds it (--build-sea), and the executable is for the system it is
    built on: the Outputs workflow builds it on Windows.
 
-   node src/container/service-exe.mjs <version>   (after npm run build) writes out/plicea-service-<version>-<os>-x64[.exe] */
+   node src/service/service-exe.mjs <version>   (after npm run build) writes out/plicea-service-<version>-<os>-x64[.exe] */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const version = process.argv[2];
 if (!version) {
-  console.error('Usage: node src/container/service-exe.mjs <version>');
+  console.error('Usage: node src/service/service-exe.mjs <version>');
   process.exit(2);
 }
 const program = 'dist-workspace/adp-workspace.mjs';

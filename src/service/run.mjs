@@ -6,10 +6,10 @@
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { built } from '../../../../scripts/steps.mjs';
+import { built } from '../../scripts/steps.mjs';
 import { PROGRAM } from './fresh.mjs';
 
-const here = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const here = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 built(here);
 /* the folder a person names is one of where they are, not of the concept's folder */
 const started = spawnSync(process.execPath, [resolve(here, PROGRAM), ...process.argv.slice(2)], {
