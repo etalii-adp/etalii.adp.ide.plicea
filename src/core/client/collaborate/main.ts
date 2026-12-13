@@ -5,7 +5,7 @@
    host's computer is read: the documents and every change arrive over the connection, and Undo and Redo are carried
    out by the host. */
 import '../common/symbols-given';
-import './tools-given';
+import { toolsGiven } from './tools-given';
 import { highlight } from '../../../tools/base/designers/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
@@ -38,7 +38,6 @@ import {
 } from '../../../tools/adp-users/_client/tools-views.generated';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
 import { PARTS } from '../../../tools/base/_client/tools-parts.generated';
-import { sharingReady } from '../../../tools/set';
 import type { GuestPresenceOf } from '../common/tool/contract';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
@@ -76,8 +75,13 @@ function cannot(words: string): void {
 
 async function join(parts: { room: string; link: string; host: string }, name: string): Promise<void> {
   step(h(Joining, { words: WORDS.connecting }));
-  /* how the documents of each kind are shared comes with the first collaboration (etalii.adp spec 116, part I) */
-  await sharingReady();
+  /* the tools of the user portal come from their packages (etalii.adp spec 116, part I) */
+  try {
+    await toolsGiven;
+  } catch (error) {
+    cannot(`The tools could not be loaded: ${(error as Error).message}`);
+    return;
+  }
   const { wireOf } = await import('../../storage/collaborate/channel');
   const wire = wireOf(parts.room, connectingOf(location.search) ?? DEFAULT_CONNECTING);
   let trail: readonly Crumb[] = [];

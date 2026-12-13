@@ -64,7 +64,7 @@
       "src/core/service/workspace/tools-given.ts -> src/tools/base/_service/tools-set.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/base/tools-statements.generated",
       "src/core/client/collaborate/tools-given.ts -> src/tools/adp-admin/_service/tools-set.generated",
-      "src/core/client/collaborate/tools-given.ts -> src/tools/adp-users/_service/tools-set.generated",
+      "src/core/client/collaborate/tools-given.ts -> src/tools/_service/tools-modules.generated",
       "src/core/client/collaborate/tools-given.ts -> src/tools/base/_service/tools-set.generated",
       "src/core/service/workspace/tools-packaged.ts -> src/tools/adp-admin/_service/tools-set.generated",
       "src/core/service/workspace/tools-packaged.ts -> src/tools/base/_service/tools-set.generated",

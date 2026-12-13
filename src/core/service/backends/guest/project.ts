@@ -53,9 +53,11 @@ export interface Held {
 
 /* the folder of the project in the worker's folder */
 const FOLDER = 'shared';
-const KINDS: ReadonlyMap<string, Kind> = new Map(catalogue().kinds.map(kind => [kind.name, kind]));
+/* the kinds of the catalogue by their names, read when asked for: the sets may be given after this module loaded (the
+   shared view gives the user portal's once its packages came, client/collaborate/tools-given.ts) */
+const kindsNow = (): ReadonlyMap<string, Kind> => new Map(catalogue().kinds.map(kind => [kind.name, kind]));
 /* true for an item that holds items: one of a kind that has no tool */
-export const isLevel = (kind: string): boolean => KINDS.get(kind)?.tool === '';
+export const isLevel = (kind: string): boolean => kindsNow().get(kind)?.tool === '';
 const baseOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 const isSettings = (path: string): boolean => [SETTINGS_FILE, USER_SETTINGS_FILE].includes(baseOf(path));
 
@@ -156,6 +158,7 @@ export class GuestProject {
      file once, when its item is new (what it holds after that is written through the program), and what an .adp of
      its own says of its item when that changed. What is of no item any more is taken away. */
   private async sync(): Promise<string> {
+    const KINDS = kindsNow();
     /* an item of a kind the files cannot keep by itself, and what such an item holds, is left out */
     const kept = this.held.filter(one => KINDS.has(one.kind) && !KINDS.get(one.kind)!.storedInside);
     const ids = new Set(kept.map(one => one.id));
