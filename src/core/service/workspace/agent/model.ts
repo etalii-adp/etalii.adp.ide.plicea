@@ -783,6 +783,11 @@ export async function askModel(
   timeoutMs = MODEL_MS,
   tools?: ModelTools,
 ): Promise<Answer> {
+  /* the conversation as it was when the question was asked, sent alike in every request of this answer: the answer
+     grows in the conversation itself while it comes (conversations.ts tells partial so), and a request that sent it
+     along would hold the model's own words twice and change what came before the thinking Claude gives back, which
+     its API then refuses as "bound to a different conversation" */
+  const asked: Conversation = { ...conversation, messages: [...conversation.messages] };
   const steps = [`Asked ${settings.model} through ${API_NAMES[settings.api]}`];
   const itemIds = new Set<string>();
   const exchanged: unknown[] = [];
@@ -800,21 +805,21 @@ export async function askModel(
   const checked: string[] = [];
   let reminded = false;
   for (let round = 1; ; round++) {
-    const asked = await askOnce(
+    const answered = await askOnce(
       settings,
       system,
-      conversation,
+      asked,
       tools?.tools ?? [],
       exchanged,
       text => partial(after(words, text), steps),
       timeoutMs,
       container,
     );
-    if ('failed' in asked) {
-      const so = after(words, asked.text.trim());
-      return { text: cited(so ? `${so}\n\n(${asked.failed})` : asked.failed), itemIds: [...itemIds], steps };
+    if ('failed' in answered) {
+      const so = after(words, answered.text.trim());
+      return { text: cited(so ? `${so}\n\n(${answered.failed})` : answered.failed), itemIds: [...itemIds], steps };
     }
-    const { gathered } = asked;
+    const { gathered } = answered;
     words = after(words, gathered.text.trim());
     container = gathered.container || container;
     for (const [url, source] of gathered.sources) if (!sources.has(url)) sources.set(url, source);

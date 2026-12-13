@@ -463,6 +463,71 @@ test('anthropic: its thinking is given back unchanged with what the functions an
   ]);
 });
 
+/* The answer grows in the conversation while it comes (conversations.ts keeps it there as partial tells it): what the
+   model said before it called a function must not go back as a turn of the conversation, or what came before its
+   thinking changes between the requests of one answer and Claude's API refuses the thinking as "bound to a different
+   conversation". Every request of one answer sends the conversation as it was asked. */
+test('anthropic: the answer growing in the conversation is not sent back, so its thinking keeps its conversation', async () => {
+  seen.length = 0;
+  offered.ran.length = 0;
+  reply = () =>
+    seen.length === 1
+      ? {
+          status: 200,
+          body: {},
+          events: [
+            { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '' } },
+            { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'sig-1' } },
+            { type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } },
+            { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'Adding it.' } },
+            {
+              type: 'content_block_start',
+              index: 2,
+              content_block: { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: {} },
+            },
+            {
+              type: 'content_block_delta',
+              index: 2,
+              delta: { type: 'input_json_delta', partial_json: '{"item":"cld1","name":"Profit"}' },
+            },
+            { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+          ],
+        }
+      : {
+          status: 200,
+          body: {},
+          events: [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Done.' } }],
+        };
+  const talk = create(ConversationSchema, { messages: [...conversation.messages] });
+  let growing: { text: string } | undefined;
+  const answer = await askModel(
+    { api: 'anthropic', endpoint: base, model: 'm-1', key: KEY },
+    's',
+    talk,
+    text => {
+      if (!growing) {
+        talk.messages.push(create(AgentMessageSchema, { author: Author.AGENT, text }));
+        growing = talk.messages.at(-1)!;
+      } else growing.text = text;
+    },
+    undefined,
+    offered,
+  );
+  assert.equal(answer.text, 'Adding it.\n\nDone.');
+  assert.equal(seen.length, 2);
+  const first = seen[0]!.body.messages as unknown[];
+  const second = seen[1]!.body.messages as { role: string; content: unknown }[];
+  /* the second request is the first with what was said and answered after it, and nothing between */
+  assert.deepEqual(second.slice(0, first.length), first);
+  assert.equal(second.length, first.length + 2);
+  assert.deepEqual((second[first.length]!.content as unknown[])[0], {
+    type: 'thinking',
+    thinking: '',
+    signature: 'sig-1',
+  });
+  assert.equal(talk.messages.length, conversation.messages.length + 1, 'the answer still grows in the conversation');
+});
+
 test('anthropic: a call cut off at the length allowed is not run, and the model is told so', async () => {
   seen.length = 0;
   offered.ran.length = 0;
