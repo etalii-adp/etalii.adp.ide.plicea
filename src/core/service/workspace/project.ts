@@ -72,10 +72,13 @@ import {
   type ProjectForm,
 } from './nodes';
 import { toolOf as typeOf } from '../../../tools/kind';
+import type { Finding } from '../../../tools/_service/statement';
 /* the keys of a kind on a file's entry are read by the sets of tools of the call (etalii.adp spec 117) */
 import '../common/catalogue/entry-keys';
 import { FILE_TYPE, GROUP_TYPE } from '../../../tools/system';
 
+/* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
+type CheckFound = string | Finding;
 /* how many characters of its hash a commit is named by */
 const SHORT = 7;
 /* how many files of a level are looked at at the same time when the whole project is read */
@@ -119,7 +122,7 @@ export class DiskProject {
   private known = '';
   /* what the checks of the tools found wrong in the files of documents beside what keeps a tool from reading one
      (src/tools/_service/statement.ts, DocumentChecks): warnings, by the path of the file, with the element it is of */
-  private readonly found = new Map<string, { itemId: string; messages: readonly string[] }>();
+  private readonly found = new Map<string, { itemId: string; messages: readonly CheckFound[] }>();
   /* when each file of the project changed that was found holding something: a file that is being emptied is told by
      it from one that was left empty (filled.ts) */
   readonly heldAt: Whole = new Map();
@@ -817,13 +820,26 @@ export class DiskProject {
   }
   /* What the root folder lacks for git: nothing is written for it, and nothing is disabled by it. Each is said of the
      file it is about. */
-  warnings(): { message: string; path: string; itemId?: string }[] {
+  warnings(): { message: string; path: string; itemId?: string; error?: true; line?: number; column?: number }[] {
     return [
       ...this.lacking.map(message => ({ message, path: message.split(' ')[0] })),
       ...[...this.found.entries()]
         .filter(([, one]) => this.byId.has(one.itemId))
         .sort(([a], [b]) => byText(a, b))
-        .flatMap(([path, one]) => one.messages.map(message => ({ message, path, itemId: one.itemId }))),
+        .flatMap(([path, one]) =>
+          one.messages.map(found =>
+            typeof found === 'string'
+              ? { message: found, path, itemId: one.itemId }
+              : {
+                  message: found.message,
+                  path,
+                  itemId: one.itemId,
+                  ...(found.severity === 'error' ? { error: true as const } : {}),
+                  ...(found.line ? { line: found.line } : {}),
+                  ...(found.column ? { column: found.column } : {}),
+                },
+          ),
+        ),
     ];
   }
   /* What the check of the tool of a kind finds wrong in the file of one of its documents, kept as warnings of the
@@ -840,7 +856,7 @@ export class DiskProject {
       this.found.delete(path);
       return;
     }
-    let messages: readonly string[];
+    let messages: readonly CheckFound[];
     try {
       let document = file.document;
       if (document === undefined && file.text !== undefined)

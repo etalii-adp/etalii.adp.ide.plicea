@@ -9,6 +9,7 @@ import { portal } from './portal';
 import { changes, state, toolChanged, update } from './state';
 import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
+import { showTextAt, type TextPlace } from './text-place';
 
 /* the level an item belongs to: itself when it has children, else its parent */
 export const levelOf = (item: Item): Item =>
@@ -45,13 +46,19 @@ export function openDoc(item: Item, mode?: DocMode): void {
 /* Opens the file at a path from the project's root folder as text: the item whose file it is where that opens as
    text, or else the file in the folder of the item it is under, as a settings file is and the file of an item whose
    tool is not the text editor. */
-export async function openAsText(path: string): Promise<void> {
+export async function openAsText(path: string, at?: TextPlace): Promise<void> {
   try {
     const item = await project.solution.revealPath(path);
-    if (item && !item.children && asText(item)) return openDoc(item, 'editor');
+    if (item && !item.children && asText(item)) {
+      if (at) showTextAt(item.id, at);
+      return openDoc(item, 'editor');
+    }
     const cut = path.lastIndexOf('/');
     const owner = cut < 0 ? ROOT : await project.solution.revealPath(path.slice(0, cut));
-    if (owner) openDoc(fileUnder(owner, path.slice(cut + 1)));
+    if (!owner) return;
+    const file = fileUnder(owner, path.slice(cut + 1));
+    if (at) showTextAt(file.id, at);
+    openDoc(file);
   } catch (error) {
     refused(error);
   }

@@ -85,6 +85,7 @@ export class StatusStore {
           paths: problem.paths,
           disables: problem.disables,
           ...(action ? { action } : {}),
+          ...(problem.line ? { line: problem.line, column: problem.column } : {}),
         },
       ];
     });
