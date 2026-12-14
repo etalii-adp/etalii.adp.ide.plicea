@@ -3320,6 +3320,8 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     `the Toolbox of a data pipeline offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   assert((await page.locator('#doc .tbox').count()) === 0, 'the diagram still has a toolbox of its own');
+  /* the steps come with the document, which may be drawn a moment after the diagram it is shown in */
+  await page.locator('#doc .dn').first().waitFor();
   const steps = await page.locator('#doc .dn').count();
   const lines = await page.locator('#doc .dg svg > path').count();
   await entry(page, 'Validate').dblclick();
