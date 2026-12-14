@@ -26,7 +26,7 @@ const BACKEND_TOOL =
   /^src\/tools\/((_|[\w-]+\/_)service\/|[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|[\w-]+\/tools-(disk|html|kinds|starters)\.generated(\.ts)?$|(disk|readers|set)(\.ts)?$)/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
-const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|_client\/[\w-]+)(\.ts)?$/;
+const CATALOGUE_CONTRACT = /^src\/tools\/(kind|formerly|starting|_client\/[\w-]+)(\.ts)?$/;
 /* what is behind the storage, the service: the backends, the form of a project on disk, the tools' files of the
    service and the program */
 const service = 'src/core/service/';
@@ -224,7 +224,7 @@ const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
    (src/tools/*.ts, src/tools/_client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
 const CATALOGUE =
-  /^src\/tools\/(kind|starting|system|set|_client\/[\w-]+|base\/designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document)$/;
+  /^src\/tools\/(kind|formerly|starting|system|set|_client\/[\w-]+|base\/designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document)$/;
 const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 /* and the gatherer that hands it on to the program */
 const HTML_READERS = [HTML_READER, 'src/tools/adp-users/tools-html.generated', 'src/tools/readers'];

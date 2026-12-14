@@ -18,7 +18,7 @@ export const at = 150;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/tools/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'data-geojson', range: '>=0.0.1 <1.0.0' },
+  { tool: 'data-gis-geojson', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },

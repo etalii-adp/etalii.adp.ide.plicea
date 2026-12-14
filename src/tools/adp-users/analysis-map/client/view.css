@@ -1,6 +1,6 @@
 /* What a map draws inside the document area: the tiles of the map in the colours of the application, the features of
    its layers over them, and over those the box of the layers, the buttons that zoom and whose map it is. GeoJSON data
-   shows its features on the same map (data-geojson). */
+   shows its features on the same map (data-gis-geojson). */
 .gm-map {
   flex: 1;
   min-width: 0;

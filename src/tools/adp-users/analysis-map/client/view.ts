@@ -27,7 +27,7 @@ import { featureSheet, DRAW_WAYS } from '../../library-geo/client/public';
 import type { MapAt, MapEdit, MapTogether } from '../../library-geo/client/public';
 import { addDrawn, emptyCollection, erase, reshape } from '../../library-geo/public';
 import type { GeoDocument } from '../../library-geo/public';
-import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-geojson/client/public';
+import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
 import type { ReadLayer } from './layers';
 import { geoItems, readLayers } from './layers';
 
