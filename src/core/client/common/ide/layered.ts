@@ -20,6 +20,10 @@ import {
   AGENT_TOOL_SEARCH,
   AGENT_WEB_FETCH,
   AGENT_WEB_SEARCH,
+  CANVAS_ADDS,
+  CANVAS_LEFT_DRAG,
+  CANVAS_MOVE_BUTTON,
+  CANVAS_WHEEL,
   levelledSettingOf,
   levelledValueRefused,
   settableAt,
@@ -30,6 +34,7 @@ import { chosenVersion, compareVersions, LATEST, LATEST_PREVIEW } from '../../..
 import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from '../keys';
+import { applyGestures, DEFAULT_GESTURES } from '../tool/shared/gestures';
 import { switchOff, toolKinds } from './kinds';
 import { portal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
@@ -68,6 +73,7 @@ export interface Setting {
 export const PAGES = {
   appearance: 'Appearance',
   keymap: 'Keymap',
+  canvas: 'Canvas',
   tools: 'Tools',
   collaboration: 'Collaboration',
   git: 'Git',
@@ -78,6 +84,8 @@ export const PAGES = {
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
     'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
+  [PAGES.canvas]:
+    'What the mouse does on every canvas: the canvas of an area or a group and every tool that draws on one (a causal loop, a dependency graph, a mind map, a timeline, a hype cycle, a radar, a Wardley map, Scribbles, a map). The same everywhere, and not set here: a drag on an element moves it with what is selected, a click selects it alone, a double click works with it, a right click opens its menu, and the left button with Space held moves the canvas. A canvas that selects nothing with a frame, as a mind map or a map, is moved by a left drag either way. A canvas with a wheel gesture of its own, as the timeline that stretches its time, has it on Ctrl and the wheel where the wheel zooms, and on Alt and the wheel where it moves the canvas. The defaults hold for everyone until the host instance, you, the workspace or the project sets another.',
   [PAGES.updates]:
     'How often Plicea looks for a newer version on GitHub. A preview is told of previews too, a release only of releases. Where Plicea can install it, it is downloaded at once and installed when Plicea restarts.',
   [PAGES.agent]:
@@ -203,6 +211,59 @@ const AGENT: readonly Setting[] = [
   },
 ];
 
+/* what the mouse does on every canvas (src/core/client/common/tool/shared/gestures.ts) */
+const CANVAS: readonly Setting[] = [
+  {
+    key: CANVAS_LEFT_DRAG,
+    page: PAGES.canvas,
+    label: 'Left drag on the empty canvas',
+    kind: 'choice',
+    options: [
+      ['frame', 'Selects with a frame'],
+      ['move', 'Moves the canvas (Shift draws a frame)'],
+    ],
+    fallback: DEFAULT_GESTURES.leftDrag,
+  },
+  {
+    key: CANVAS_MOVE_BUTTON,
+    page: PAGES.canvas,
+    label: 'Move the canvas by dragging with',
+    about:
+      'A click of the right button that does not move opens the context menu still. The left button with Space held moves the canvas too.',
+    kind: 'choice',
+    options: [
+      ['right', 'The right button'],
+      ['middle', 'The middle button'],
+    ],
+    fallback: DEFAULT_GESTURES.moveButton,
+  },
+  {
+    key: CANVAS_WHEEL,
+    page: PAGES.canvas,
+    label: 'Mouse wheel',
+    kind: 'choice',
+    options: [
+      ['zoom', 'Zooms around the pointer'],
+      ['move', 'Moves the canvas (Shift across, Ctrl zooms)'],
+    ],
+    fallback: DEFAULT_GESTURES.wheel,
+  },
+  {
+    key: CANVAS_ADDS,
+    page: PAGES.canvas,
+    label: 'Add to the selection with',
+    about:
+      'The key held while clicking or framing adds what is clicked or framed to what is selected, or takes what is clicked out of it.',
+    kind: 'choice',
+    options: [
+      ['shift-or-ctrl', 'Shift or Ctrl'],
+      ['shift', 'Shift'],
+      ['ctrl', 'Ctrl'],
+    ],
+    fallback: DEFAULT_GESTURES.adds,
+  },
+];
+
 const FIXED: readonly Setting[] = [
   {
     key: 'appearance.theme',
@@ -280,6 +341,7 @@ const FIXED: readonly Setting[] = [
     fallback: '',
     placeholder: 'visitor@showcase.plicea.net',
   },
+  ...CANVAS,
   ...(Object.keys(DEFAULT_KEYS) as Command[]).map((command): Setting => ({
     key: 'keymap.' + command,
     page: PAGES.keymap,
@@ -434,9 +496,7 @@ export function valueAt(level: LevelName, setting: Setting): string | boolean | 
   if (!settableAt(setting.key, level)) return undefined;
   if (setting.kind === 'secret') return secretsAt(level).includes(setting.key) || undefined;
   const value = ownValueAt(level, setting);
-  return value !== undefined && levelledSettingOf(setting.key) && levelledValueRefused(setting.key, value)
-    ? undefined
-    : value;
+  return value !== undefined && levelledValueRefused(setting.key, value) ? undefined : value;
 }
 /* the secrets a level holds, by their keys alone: the host instance's and the person's, as the program keeps them */
 const secretsAt = (level: LevelName): readonly string[] =>
@@ -535,6 +595,13 @@ export function applyLayered(): void {
       keys[setting.key.slice('keymap.'.length) as Command] = typeof value === 'string' ? value : '';
     }
   applyKeymap(keys);
+  /* what the mouse does on every canvas */
+  applyGestures({
+    leftDrag: resolved(settingOf(CANVAS_LEFT_DRAG)!).value,
+    moveButton: resolved(settingOf(CANVAS_MOVE_BUTTON)!).value,
+    wheel: resolved(settingOf(CANVAS_WHEEL)!).value,
+    adds: resolved(settingOf(CANVAS_ADDS)!).value,
+  });
   /* the tools that are switched off; what shows is drawn again where that changed */
   const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
   if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length))))) pageChanged();

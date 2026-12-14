@@ -11,7 +11,10 @@
    with eight handles and one over it: a drag of the selection moves it, a handle scales it and the one over it
    turns it, on a layer of its own that is placed anew while nothing else is drawn again, and each is one write of
    the document when the pointer is let go. A drag from the empty surface of a document that cannot be changed
-   moves the surface. The middle button moves the surface in every way, and so does a drag while Space is held.
+   moves the surface. The button that moves the canvas (the right one, or the middle one as the Canvas page of the
+   Settings dialog says) moves the surface in every way, and so does a drag while Space is held; a right click that
+   did not move opens the menu still. Which keys add to what is selected, whether a drag from the empty surface with
+   Select chosen draws a frame or moves the surface, and what the wheel does are set there too (gestures.ts).
 
    With a connection line as the way a drag draws a line from where it starts to where it is let go: an end on a shape
    is on the anchor point of it that is nearest, and an end beside every shape is loose. The anchor points of the
@@ -72,6 +75,11 @@ import { scale, setBend, setEnd, setText, turn } from './operations';
 import type { Added, Drawn, LineLook, TextLook } from './operations';
 import { MEMO, SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './ways';
 import {
+  addsToSelection,
+  GESTURES,
+  menuAfterPress,
+  moveButton,
+  wheelTurn,
   GRID,
   joined as besides,
   LevelHead,
@@ -79,7 +87,6 @@ import {
   useHeldSelect,
   ZOOM_STEP,
   ZoomBar,
-  wheelFactor,
   zoomedAround,
   type PlaneView,
   type Shown,
@@ -552,8 +559,14 @@ export const Scribbles = ({
     if (!surface) return;
     const wheel = (event: WheelEvent): void => {
       event.preventDefault();
+      const turn = wheelTurn(event);
+      if (turn.does === 'move') {
+        const was = at.current;
+        leave({ ...was, x: was.x + turn.dx, y: was.y + turn.dy });
+        return;
+      }
       const box = surface.getBoundingClientRect();
-      zoom(wheelFactor(event), event.clientX - box.left, event.clientY - box.top);
+      zoom(turn.factor, event.clientX - box.left, event.clientY - box.top);
     };
     surface.addEventListener('wheel', wheel, { passive: false });
     return () => surface.removeEventListener('wheel', wheel);
@@ -898,14 +911,16 @@ export const Scribbles = ({
       return true;
     }
     if (event.shiftKey) {
-      acting.current = { ...began, kind: 'band', adds: true };
+      acting.current = { ...began, kind: 'band', adds: addsToSelection(event) };
       return true;
     }
-    if (locked || event.ctrlKey || event.metaKey) return false;
+    if (locked || ((event.ctrlKey || event.metaKey) && addsToSelection(event))) return false;
     const slack = CLICK / at.current.k;
     const on = under(current, x, y, slack);
     const within = !!frame && inFrame(frame, x, y, slack);
     if (!on && !within) {
+      /* where a left drag moves the canvas, a drag from the empty surface moves it and a click there selects nothing */
+      if (GESTURES.leftDrag === 'move') return false;
       acting.current = { ...began, kind: 'band', adds: false };
       return true;
     }
@@ -1060,9 +1075,29 @@ export const Scribbles = ({
     pan(pointers.size > 0);
   };
   const press = (event: PointerEvent): void => {
-    /* the left and the middle button of a mouse, a finger and the tip of a pen */
-    if (event.button > 1) return;
+    /* the left button of a mouse and the one that moves the canvas, a finger and the tip of a pen */
+    const moves = event.button !== 0 && event.button === moveButton();
+    if (event.button !== 0 && !moves) return;
     event.preventDefault();
+    if (moves) {
+      const done = menuAfterPress(event);
+      const from = { x: event.clientX, y: event.clientY };
+      let far = false;
+      const went = (moved: PointerEvent): void => {
+        if (moved.pointerId === event.pointerId && Math.hypot(moved.clientX - from.x, moved.clientY - from.y) >= CLICK)
+          far = true;
+      };
+      const ended = (gone: PointerEvent): void => {
+        if (gone.pointerId !== event.pointerId) return;
+        removeEventListener('pointermove', went, true);
+        removeEventListener('pointerup', ended, true);
+        removeEventListener('pointercancel', ended, true);
+        done(far);
+      };
+      addEventListener('pointermove', went, true);
+      addEventListener('pointerup', ended, true);
+      addEventListener('pointercancel', ended, true);
+    }
     const surface = event.currentTarget as SVGSVGElement;
     surface.focus();
     try {
@@ -1130,9 +1165,7 @@ export const Scribbles = ({
     }
     const selects = alone && way === SELECT && !space;
     if (selects && take(event, where)) return;
-    clicked.current = selects
-      ? { pointer: event.pointerId, ...where, adds: !locked && (event.ctrlKey || event.metaKey) }
-      : null;
+    clicked.current = selects ? { pointer: event.pointerId, ...where, adds: !locked && addsToSelection(event) } : null;
     const pointers: Pointers = new Map(gesture.current?.now);
     pointers.set(event.pointerId, where);
     restart(pointers);

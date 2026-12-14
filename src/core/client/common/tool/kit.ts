@@ -81,7 +81,9 @@ export type {
 } from './contract';
 
 /* zooming a plane around a point */
-export { wheelFactor, ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
+export { ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
+/* what the mouse does on every canvas, as the Settings dialog's Canvas page sets it */
+export { addsToSelection, GESTURES, menuAfterPress, moveButton, wheelTurn } from './shared/gestures';
 
 /* what a tool is to the document area, the curves of a diagram, dragging on a plane, months, the rows of a sheet */
 export {

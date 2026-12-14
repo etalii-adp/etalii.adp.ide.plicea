@@ -7,6 +7,7 @@ import type { Adding, Change, KeptView, Sheets, Shown, Tool, ToolHost } from './
    the tool kit has always taken them from */
 export type { Adding, Change, KeptView, Sheets, Shown, Tool };
 import { still, take } from '../drag';
+import { menuAfterPress, moveButton } from './shared/gestures';
 import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider, PropStepper } from './types';
 
 /* What a tool remembers while it shows an item, kept per view (etalii.adp spec 110, FR-033): a tool's module declares
@@ -65,14 +66,17 @@ export const onPlane = (plane: Element, at: Point): Point => {
 
 /* Lets an element of a diagram be dragged to another place. From a press on, once the pointer moved, the element
    follows it, as far as within allows; where it is let go, done is told how far it went. A press that does not move
-   stays a click. */
+   stays a click. With moves the element is what moves the canvas (a map), which the button that moves the canvas
+   (gestures.ts) drags as well; a right click that did not move opens the menu still. */
 export function drag(
   event: PointerEvent,
   done: (dx: number, dy: number) => void,
   within: (dx: number, dy: number) => [dx: number, dy: number] = (dx, dy) => [dx, dy],
+  moves = false,
 ): void {
   const element = event.currentTarget as HTMLElement;
-  if (event.button) return;
+  if (event.button && !(moves && event.button === moveButton())) return;
+  const menu = menuAfterPress(event);
   /* the plane the element is on stays where it is while the element is dragged */
   take(event);
   const startX = event.clientX;
@@ -93,6 +97,7 @@ export function drag(
     removeEventListener('pointercancel', end, true);
     element.style.translate = '';
     element.classList.remove('dragged');
+    menu(!!moved);
   };
   const up = (): void => {
     const went = moved;

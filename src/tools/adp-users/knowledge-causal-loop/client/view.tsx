@@ -34,6 +34,7 @@ import {
 import { arrow, BOX, laidOut } from './layout';
 import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, type Finding } from './loops';
 import {
+  addsToSelection,
   Arrow,
   ArrowEnds,
   Leads,
@@ -503,7 +504,7 @@ export const CausalLoops = ({
     const press = selecting.press(`v.${at}`);
     return (event: PointerEvent): void => {
       if (renaming === `v.${at}`) return;
-      if (relating && !event.shiftKey && !event.ctrlKey && !event.metaKey) relateFrom(event, at, false);
+      if (relating && !addsToSelection(event)) relateFrom(event, at, false);
       else press(event);
     };
   };

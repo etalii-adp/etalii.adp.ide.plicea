@@ -5,8 +5,9 @@ import { createContext, render, type ComponentChildren, type VNode } from 'preac
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../symbols';
 import { isTaken, still } from '../../drag';
-import { PLANE, wheelFactor, ZOOM_STEP } from './zoom';
+import { PLANE, ZOOM_STEP } from './zoom';
 import { drawBand, spaceHeld } from './select.tsx';
+import { framesOnEmpty, menuAfterPress, movesFromAnywhere, wheelTurn } from './gestures';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
    long as the tool shows, and is gone with it. Nothing in it is higher than the breadcrumbs are. */
@@ -250,13 +251,15 @@ export function showMiddle(surface: HTMLElement, of: string, at: { x: number; y:
 }
 /* Drags the plane of a surface along with the pointer: a press that moves further than a click does moves the plane
    by as much, and the click that letting go would give is not one. A field takes the pointer itself, and so does an
-   element of the diagram that is dragged to another place. The middle button moves it from anywhere. */
+   element of the diagram that is dragged to another place. The button that moves the canvas (gestures.ts) moves it from
+   anywhere, and a click of the right button that did not move opens the menu still. */
 function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
-  if (event.button === 1) event.preventDefault();
+  if (movesFromAnywhere(event, spaceHeld())) event.preventDefault();
   else if (event.button !== 0 || isTaken(event) || (event.target as Element).closest('input,textarea,select')) return;
   const [x, y] = [event.clientX, event.clientY];
   const from = movedOf(of);
   let panning = false;
+  const menu = menuAfterPress(event);
   const move = (moved: PointerEvent): void => {
     const [dx, dy] = [moved.clientX - x, moved.clientY - y];
     if (!panning) {
@@ -272,6 +275,7 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
     surface.removeEventListener('pointermove', move);
     surface.removeEventListener('pointerup', up);
     surface.removeEventListener('pointercancel', up);
+    menu(panning);
     if (!panning) return;
     surface.classList.remove('panning');
     /* the click after a drag is not a click on what the pointer was let go over */
@@ -285,18 +289,21 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
 }
 
 /* The surface of a diagram: a plane without an edge, with the dots of the grid on it and the bar that zooms it at the
-   bottom right, moved and zoomed as the canvas of a level is. The wheel zooms around the pointer, the plane is dragged
-   along by the pointer from anywhere on it that does not take the pointer itself (a press that hardly moves stays a
-   click), the buttons zoom around the middle of the room, and Fit makes the whole diagram show, no larger than it is
-   drawn. of is the item the diagram is of, which keeps how far it was zoomed and moved; a diagram over time (ruled)
-   has its ruler at the bottom of the room, and the bar stays over it. opens is where the diagram shows at first and
-   after Fit: with its middle in the middle. Without a diagram there is nothing to zoom, and no bar. menu is the context
-   menu of the diagram as a whole, beside the diagram as well as on it; it is given the click wherever on the surface it
-   is, and passes over an element that has a menu of its own. With band a drag from the empty surface draws a frame
-   instead, which selects the elements it touches (select.tsx), and a click there selects nothing; Space held and the
-   middle button move the plane then. With stretch, Ctrl (or Cmd) and the wheel are the diagram's own: it is handed
-   the factor and where across the plane the pointer is, in the units of the plane, and answers where that place is
-   across once it is drawn again, so that it stays under the pointer, or nothing where it did not change. */
+   bottom right, moved and zoomed as the canvas of a level is, by the mouse as on every canvas (gestures.ts, set on the
+   Canvas page of the Settings dialog). The wheel zooms around the pointer or moves the plane, the plane is dragged
+   along by the button that moves the canvas from anywhere, and by the left button from anywhere on it that does not
+   take the pointer itself (a press that hardly moves stays a click), the buttons zoom around the middle of the room,
+   and Fit makes the whole diagram show, no larger than it is drawn. of is the item the diagram is of, which keeps how
+   far it was zoomed and moved; a diagram over time (ruled) has its ruler at the bottom of the room, and the bar stays
+   over it. opens is where the diagram shows at first and after Fit: with its middle in the middle. Without a diagram
+   there is nothing to zoom, and no bar. menu is the context menu of the diagram as a whole, beside the diagram as well
+   as on it; it is given the click wherever on the surface it is, and passes over an element that has a menu of its
+   own. With band a left drag from the empty surface draws a frame instead (or with Shift held, where a left drag moves
+   the canvas), which selects the elements it touches (select.tsx), and a click there selects nothing; Space held moves
+   the plane then. With stretch the diagram has a wheel gesture of its own (Ctrl and the wheel, or Alt where the wheel
+   moves the plane): it is handed the factor and where across the plane the pointer is, in the units of the plane, and
+   answers where that place is across once it is drawn again, so that it stays under the pointer, or nothing where it
+   did not change. */
 export const Surface = ({
   of,
   ruled,
@@ -388,17 +395,26 @@ export const Surface = ({
           /* the text of a field scrolls by itself */
           if ((event.target as Element).closest('textarea')) return;
           event.preventDefault();
-          const plane = stretch && (event.ctrlKey || event.metaKey) && room.current?.querySelector('.dg');
+          const turn = wheelTurn(event, !!stretch);
+          if (turn.does === 'move') {
+            const surface = room.current;
+            if (!surface) return;
+            const was = movedOf(of);
+            shifts.set(of, { x: was.x + turn.dx, y: was.y + turn.dy });
+            place(surface, of, zoom);
+            return;
+          }
+          const plane = stretch && turn.does === 'own' && room.current?.querySelector('.dg');
           if (plane) {
             const on = plane.getBoundingClientRect();
-            const across = stretch(wheelFactor(event), (event.clientX - on.left) / zoom);
+            const across = stretch(turn.factor, (event.clientX - on.left) / zoom);
             if (across === undefined) return;
             /* the place under the pointer stays there, across as the diagram answers and down as it was */
             next.current = { x: event.clientX, y: event.clientY, onX: across, onY: (event.clientY - on.top) / zoom };
             redraw(count => count + 1);
             return;
           }
-          to(zoom * wheelFactor(event), event.clientX, event.clientY);
+          to(zoom * turn.factor, event.clientX, event.clientY);
         }}
         tabIndex={-1}
         onPointerDown={event => {
@@ -408,8 +424,7 @@ export const Surface = ({
             surface.focus({ preventScroll: true });
           if (
             band &&
-            event.button === 0 &&
-            !spaceHeld() &&
+            framesOnEmpty(event, spaceHeld()) &&
             !isTaken(event) &&
             !(event.target as Element).closest('input,textarea,select')
           )

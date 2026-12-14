@@ -252,7 +252,14 @@ async function start(): Promise<void> {
          workspace, the project and a person's own are the people's of the user portal; and the git the program runs
          for all of them */
       settings: {
-        pages: [PAGES.appearance, PAGES.keymap, PAGES.agent, PAGES.git, ...(inApp() ? [PAGES.updates] : [])],
+        pages: [
+          PAGES.appearance,
+          PAGES.keymap,
+          PAGES.canvas,
+          PAGES.agent,
+          PAGES.git,
+          ...(inApp() ? [PAGES.updates] : []),
+        ],
         levels: ['host'],
         sections: () => [gitSettings()],
       },

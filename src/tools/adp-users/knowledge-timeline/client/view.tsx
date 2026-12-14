@@ -47,6 +47,7 @@ import {
 import { GRID, laidOut, placed, stretch, ticks, type Laid, type Placed } from './layout';
 import { DAY, hasClock, readTime, textLike, timeName } from './times';
 import {
+  addsToSelection,
   $,
   Arrow,
   Leads,
@@ -544,7 +545,7 @@ export const Timeline = ({
     const press = selecting.press(elementKey(at));
     return (event: PointerEvent): void => {
       if (renaming === elementKey(at)) return;
-      if (relating && !event.shiftKey && !event.ctrlKey && !event.metaKey) relateFrom(event, at, false);
+      if (relating && !addsToSelection(event)) relateFrom(event, at, false);
       else press(event);
     };
   };
