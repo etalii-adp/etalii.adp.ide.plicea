@@ -1,11 +1,12 @@
-/* How the state of every element of a cascading dependency graph is worked out: the share of its inputs that are red,
-   with all of its inputs together 100%. An element is
+/* How the state of every element of a cascading dependency graph is worked out: the share of its inputs that are still
+   healthy (not red), with all of its inputs together 100%. A threshold says how much of an element's inputs must stay
+   healthy for it to hold: the lower it is, the more of its inputs can fail before it turns. An element is
 
    - red where it is critical, whatever its inputs are;
-   - red where at least one input is red and the share of red inputs is at least its knockout threshold (75% for a new
-     element);
-   - yellow where it is not red, has a warning threshold, at least one input is red and the share of red inputs is at
-     least that threshold;
+   - red where at least one input is red and the share of healthy inputs is at most its knockout threshold (25% for a
+     new element, so it turns red once three quarters of its inputs are red);
+   - yellow where it is not red, has a warning threshold, at least one input is red and the share of healthy inputs is
+     at most that threshold;
    - green otherwise, and so always where it has no inputs and is not critical.
 
    The graph may run in a circle, so the states are worked out as the smallest that hold together: every element starts
@@ -40,9 +41,10 @@ function inputsOf(doc: DeepReadonly<CascadingDocument>): Map<string, string[]> {
   return inputs;
 }
 
-/* whether a share of red inputs reaches a threshold in percent: at least one input red, and the share at least it */
+/* whether the share of healthy inputs has fallen to a threshold in percent: at least one input red, and the share of
+   those that are not at most it */
 const reaches = (red: number, inputs: number, threshold: number): boolean =>
-  red > 0 && inputs > 0 && red * 100 >= threshold * inputs;
+  red > 0 && inputs > 0 && (inputs - red) * 100 <= threshold * inputs;
 
 /* The state of every element, by its id. An element whose id another before it has is worked out as that one. */
 export function cascade(doc: DeepReadonly<CascadingDocument>): Map<string, Cascaded> {
@@ -87,9 +89,10 @@ export const STATES: Record<CascadingState, { label: string; colour: string }> =
 export function whySaid(element: DeepReadonly<CascadingElement>, worked: Cascaded): string {
   if (element.critical) return 'Critical: always red.';
   if (!worked.inputs) return 'No inputs: green.';
-  const share = Math.round((worked.red * 100) / worked.inputs);
-  const of = `${worked.red} of ${worked.inputs} input${worked.inputs === 1 ? '' : 's'} red (${share}%)`;
-  if (worked.state === 'red') return `${of}, at least the knockout threshold of ${knockoutOf(element)}%.`;
-  if (worked.state === 'yellow') return `${of}, at least the warning threshold of ${element.warning}%.`;
+  const healthy = worked.inputs - worked.red;
+  const share = Math.round((healthy * 100) / worked.inputs);
+  const of = `${healthy} of ${worked.inputs} input${worked.inputs === 1 ? '' : 's'} healthy (${share}%)`;
+  if (worked.state === 'red') return `${of}, at most the knockout threshold of ${knockoutOf(element)}%.`;
+  if (worked.state === 'yellow') return `${of}, at most the warning threshold of ${element.warning}%.`;
   return `${of}.`;
 }

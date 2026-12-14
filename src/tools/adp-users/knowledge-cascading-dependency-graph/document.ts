@@ -22,10 +22,12 @@ export interface CascadingElement {
   /* the top left corner of its box, anywhere on the plane */
   x: number;
   y: number;
-  /* the share of its inputs, in percent, that are red from which it is red itself: 0 to 100; a file that says none
-     is read as 75 */
+  /* the share of its inputs, in percent, that must stay healthy (not red): at or below it, with one input red, it is
+     red itself; 0 to 100, lower holding out longer; a file that says none
+     is read as 25 */
   knockout: number;
-  /* the share of its inputs, in percent, that are red from which it is yellow: 0 to 100; no warning where it says none */
+  /* the share of its inputs, in percent, that are healthy at or below which it is yellow: 0 to 100, above the knockout
+     threshold; no warning where it says none */
   warning?: number;
   /* true where it is red whatever its inputs are */
   critical?: boolean;

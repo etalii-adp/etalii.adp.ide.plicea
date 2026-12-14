@@ -67,8 +67,9 @@ function routeRow(
     locked,
   );
 }
-/* the warning threshold an element gets when a warning is turned on: half its knockout threshold */
-const warningFor = (knockout: number): number => Math.round(knockout / 2);
+/* the warning threshold an element gets when a warning is turned on: halfway between its knockout threshold and all
+   of its inputs healthy */
+const warningFor = (knockout: number): number => Math.round((knockout + 100) / 2);
 
 export const view: Tool = toolBy(host =>
   host.shell.editor<CascadingDocument>({

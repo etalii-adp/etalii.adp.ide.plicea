@@ -13,7 +13,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
         elements: [
           { name: 'Power supply', key: 'power', critical: true },
           { name: 'Cooling', key: 'cooling' },
-          { name: 'Data centre', inputs: ['power', 'cooling'], knockout: 50, warning: 25 },
+          { name: 'Data centre', inputs: ['power', 'cooling'], knockout: 50, warning: 75 },
         ],
       },
     ],
