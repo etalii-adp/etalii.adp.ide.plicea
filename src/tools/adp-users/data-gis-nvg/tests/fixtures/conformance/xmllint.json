@@ -1,0 +1,181 @@
+{
+  "by": "xmllint: using libxml version 20914",
+  "findings": {
+    "valid-small": [],
+    "valid-atlas": [],
+    "valid-empty": [],
+    "valid-circle": [],
+    "valid-ellipse": [],
+    "valid-corridor": [],
+    "valid-group": [],
+    "valid-text": [],
+    "valid-arc": [],
+    "valid-multipoint": [],
+    "broken-longitude": [
+      [
+        4,
+        "Element 'point', attribute 'x': 'east' is not a valid value of the atomic type 'LongitudeType'."
+      ]
+    ],
+    "broken-no-uri": [
+      [
+        5,
+        "Element 'polyline': The attribute 'uri' is required but missing."
+      ]
+    ],
+    "broken-unknown-element": [
+      [
+        3,
+        "Element 'square': This element is not expected. Expected is ( extension )."
+      ]
+    ],
+    "valid-other-attribute": [],
+    "broken-no-x": [
+      [
+        3,
+        "Element 'point': The attribute 'x' is required but missing."
+      ]
+    ],
+    "broken-radius": [
+      [
+        3,
+        "Element 'circle', attribute 'r': 'wide' is not a valid value of the atomic type 'RadiusType'."
+      ]
+    ],
+    "broken-latitude-range": [
+      [
+        3,
+        "Element 'point', attribute 'y': [facet 'maxInclusive'] The value '152.1' is greater than the maximum value allowed ('90')."
+      ]
+    ],
+    "broken-text-content": [
+      [
+        3,
+        "Element 'text': Character content other than whitespace is not allowed because the content type is 'element-only'."
+      ],
+      [
+        3,
+        "Element 'text': Missing child element(s). Expected is one of ( metadata, ExtendedData, textInfo, TimeStamp, TimeSpan, extension, content )."
+      ]
+    ],
+    "broken-points": [
+      [
+        3,
+        "Element 'polyline', attribute 'points': [facet 'pattern'] The value 'here' is not accepted by the pattern '([+,\\-])?180(\\.(0))?,([+,\\-])?90(\\.(0))?'."
+      ],
+      [
+        3,
+        "Element 'polyline', attribute 'points': 'here and there' is not a valid value of the list type 'ListOfLongLatType'."
+      ]
+    ],
+    "valid-version-word": [],
+    "broken-several": [
+      [
+        3,
+        "Element 'point', attribute 'x': 'west' is not a valid value of the atomic type 'LongitudeType'."
+      ],
+      [
+        4,
+        "Element 'circle': The attribute 'uri' is required but missing."
+      ],
+      [
+        5,
+        "Element 'rect': The attribute 'cx' is required but missing."
+      ],
+      [
+        5,
+        "Element 'rect': The attribute 'cy' is required but missing."
+      ],
+      [
+        5,
+        "Element 'rect': The attribute 'rx' is required but missing."
+      ],
+      [
+        5,
+        "Element 'rect': The attribute 'ry' is required but missing."
+      ]
+    ],
+    "broken-every-element": [
+      [
+        8,
+        "Element 'multipoint': The attribute 'uri' is required but missing."
+      ],
+      [
+        9,
+        "Element 'polyline': The attribute 'uri' is required but missing."
+      ],
+      [
+        11,
+        "Element 'circle': The attribute 'uri' is required but missing."
+      ],
+      [
+        12,
+        "Element 'ellipse': The attribute 'uri' is required but missing."
+      ],
+      [
+        13,
+        "Element 'rect': The attribute 'uri' is required but missing."
+      ],
+      [
+        14,
+        "Element 'arc': The attribute 'uri' is required but missing."
+      ],
+      [
+        15,
+        "Element 'arcband': The attribute 'uri' is required but missing."
+      ],
+      [
+        16,
+        "Element 'corridor': The attribute 'uri' is required but missing."
+      ],
+      [
+        17,
+        "Element 'orbit': The attribute 'uri' is required but missing."
+      ],
+      [
+        18,
+        "Element 'arrow': The attribute 'uri' is required but missing."
+      ],
+      [
+        19,
+        "Element 'text': The attribute 'uri' is required but missing."
+      ],
+      [
+        19,
+        "Element 'text': Character content other than whitespace is not allowed because the content type is 'element-only'."
+      ],
+      [
+        19,
+        "Element 'text': Missing child element(s). Expected is one of ( metadata, ExtendedData, textInfo, TimeStamp, TimeSpan, extension, content )."
+      ],
+      [
+        21,
+        "Element 'point': The attribute 'uri' is required but missing."
+      ],
+      [
+        22,
+        "Element 'composite': The attribute 'uri' is required but missing."
+      ],
+      [
+        23,
+        "Element 'circle': The attribute 'uri' is required but missing."
+      ],
+      [
+        24,
+        "Element 'point': The attribute 'uri' is required but missing."
+      ]
+    ],
+    "broken-root-child-text": [
+      [
+        2,
+        "Element 'nvg': Character content other than whitespace is not allowed because the content type is 'element-only'."
+      ]
+    ],
+    "broken-rotation": [
+      [
+        3,
+        "Element 'ellipse', attribute 'rotation': 'tilted' is not a valid value of the atomic type 'RotationType'."
+      ]
+    ]
+  }
+}

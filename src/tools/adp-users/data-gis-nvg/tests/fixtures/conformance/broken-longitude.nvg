@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- an overlay with a unit and a boundary -->
+<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">
+  <point uri="urn:unit:1" x="east" y="52.09" label="HQ 1" symbol="app6d:10031000001211000000"/>
+  <polyline uri="urn:line:1" points="5.1,52.0 5.2,52.05" label="Phase line"/>
+</nvg>
