@@ -10,7 +10,9 @@
    copied in. */
 import { build } from 'esbuild';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, join, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { FACES, lentModules, lentName, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
 
@@ -37,6 +39,27 @@ const NAMED = { tool: 'tool', client: 'tool', service: 'tool', reads: 'reads', r
 const lending = name => `const lent = globalThis.__pliceaModules && globalThis.__pliceaModules[${JSON.stringify(name)}];
 if (!lent) throw new Error(${JSON.stringify(`This Plicea does not lend ${name}, which this version of the tool needs.`)});
 module.exports = Object.assign({}, lent, { __esModule: true });`;
+/* The same for a package of npm that the code imports only when it is first asked for (import()), which the build makes
+   a chunk of its own: a chunk gives what it exports by name, so the module is written as one that exports each name the
+   package has, read from the package here; one written as above would give only its default. */
+const lendingByName = (
+  name,
+  names,
+) => `const lent = globalThis.__pliceaModules && globalThis.__pliceaModules[${JSON.stringify(name)}];
+if (!lent) throw new Error(${JSON.stringify(`This Plicea does not lend ${name}, which this version of the tool needs.`)});
+export default lent.default;
+export const { ${names.join(', ')} } = lent;`;
+const namesOf = new Map();
+async function exportedBy(name) {
+  if (!namesOf.has(name)) {
+    const module = await import(pathToFileURL(createRequire(join(ROOT, 'package.json')).resolve(name)).href);
+    namesOf.set(
+      name,
+      Object.keys(module).filter(one => one !== 'default' && /^[A-Za-z_$][\w$]*$/.test(one)),
+    );
+  }
+  return namesOf.get(name);
+}
 
 function lend(folder, lent, { external = false } = {}) {
   const own = folder + sep;
@@ -44,7 +67,8 @@ function lend(folder, lent, { external = false } = {}) {
     name: 'lend',
     setup(on) {
       on.onResolve({ filter: /.*/ }, args => {
-        if (args.kind === 'entry-point' || args.namespace === 'lent') return undefined;
+        if (args.kind === 'entry-point' || args.namespace === 'lent' || args.namespace === 'lent-later')
+          return undefined;
         if (args.path.startsWith('.')) {
           const reached = resolved(join(args.resolveDir, 'x.ts'), args.path);
           if (!reached) return undefined;
@@ -58,9 +82,14 @@ function lend(folder, lent, { external = false } = {}) {
           return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
         }
         if (!lent.has(args.path)) return undefined;
-        return external ? { path: args.path, external: true } : { path: args.path, namespace: 'lent' };
+        if (external) return { path: args.path, external: true };
+        return { path: args.path, namespace: args.kind === 'dynamic-import' ? 'lent-later' : 'lent' };
       });
       on.onLoad({ filter: /.*/, namespace: 'lent' }, args => ({ contents: lending(args.path), loader: 'js' }));
+      on.onLoad({ filter: /.*/, namespace: 'lent-later' }, async args => {
+        const names = await exportedBy(args.path).catch(() => undefined);
+        return { contents: names ? lendingByName(args.path, names) : lending(args.path), loader: 'js' };
+      });
     },
   };
 }
