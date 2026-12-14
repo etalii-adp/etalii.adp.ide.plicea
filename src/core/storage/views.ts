@@ -509,6 +509,31 @@ export interface Done {
   readonly message: string;
 }
 
+/* An item of a document that can be linked with items of other documents: its key there (its id, or where it has none
+   yet a key that starts with @), its id where it has one, its name, the names of the items above it in its document,
+   what it is where a document holds more than one sort, and how many documents hold its id (2 or more: it is linked). */
+export interface LinkableItem {
+  readonly key: string;
+  readonly id?: string;
+  readonly name: string;
+  readonly path: readonly string[];
+  readonly what?: string;
+  readonly uses: number;
+}
+/* a document whose items can be linked: its item, name and kind, the names of the levels above it, and its items */
+export interface LinkableDocument {
+  readonly itemId: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly path: readonly string[];
+  readonly items: readonly LinkableItem[];
+}
+/* an item of a document, by the item whose document it is and its key there */
+export interface ItemInDocument {
+  readonly itemId: string;
+  readonly key: string;
+}
+
 /* The ways an item shows in the document area, as the row of buttons over it names them. editor is the way an item
    opens in where none was chosen and it is not to show as a canvas. */
 export type DocMode =

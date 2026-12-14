@@ -389,6 +389,8 @@ export const CausalLoops = ({
           })),
         },
         { label: 'Runs through', submenu: runsThrough(at) },
+        /* linked with an item of another document (ide-links): by its id, or by its place where it has none yet */
+        host.links.entry(item, loop.id ?? `@o.${at}`, no),
         '-',
         { label: 'Delete', shortcut: 'Del', icon: 'trash', disabled: no, action: () => run(d => removeLoop(d, at)) },
         ...offered(),
@@ -398,6 +400,7 @@ export const CausalLoops = ({
     return [
       { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
       doc.variables.length > 1 && { label: 'Causes', submenu: causes(at) },
+      host.links.entry(item, doc.variables[at].id ?? `@v.${at}`, no),
       '-',
       { label: 'Delete', shortcut: 'Del', icon: 'trash', disabled: no, action: () => run(d => removeVariable(d, at)) },
       ...offered(),

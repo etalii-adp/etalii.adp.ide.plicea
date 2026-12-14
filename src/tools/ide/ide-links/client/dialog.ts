@@ -1,0 +1,244 @@
+/* The two dialogs of linking (ide-links), alike in how they look and are worked:
+
+   - Link, from the context menu of an item of a diagram: every item of every other document of the project, grouped by
+     document with the names of the levels above it, each with the path of names above it in its document and a link
+     where it is linked already. A person picks one; where the two are called differently, picks the name the linked
+     item takes; and Link links them. The id they share is that of the one that is linked already, or else the one
+     picked (the target).
+   - Find Potential Duplicates, from Edit › Link: the items that are not linked, grouped by their names, where a name is
+     held in two documents or more. A person ticks a few of a group, picks the name where they are called differently,
+     and Link links them, the first ticked as the target.
+
+   Both read the items as the documents are now (ContentStore.linkables), are filtered by what is typed, and link
+   with one command (ContentStore.link), which Undo takes back. What is refused is said in the Problems, as everything
+   that went wrong is. */
+import { h } from 'preact';
+import {
+  draw,
+  type Item,
+  type LinkableDocument,
+  type LinkableItem,
+  type PageReach,
+} from '../../../../core/client/common/tool/kit';
+import { ico } from '../../ide-symbols/client/public';
+import { LinkPicker, Mount, type LinkGroup, type LinkRow } from './dialog.tsx';
+
+let reach: PageReach | undefined;
+export const reachOf = (given: PageReach): void => void (reach = given);
+
+/* an item of a document, as the dialog knows it */
+interface Found {
+  readonly document: LinkableDocument;
+  readonly item: LinkableItem;
+}
+interface Shown {
+  readonly mode: 'link' | 'duplicates';
+  /* the item Link was opened on */
+  readonly source?: { itemId: string; key: string };
+  documents?: readonly LinkableDocument[];
+  filtered: string;
+  /* the items chosen, by their ids in the list, in the order they were chosen */
+  chosen: string[];
+  name: string;
+  element?: HTMLElement;
+}
+
+const SEP = ' › ';
+const rowId = (document: LinkableDocument, item: LinkableItem): string => `${document.itemId}\n${item.key}`;
+/* a name as names are compared to find duplicates: what case and spaces make no difference of */
+const comparable = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
+/* the item a row stands for */
+const found = (shown: Shown, id: string): Found | undefined => {
+  const [itemId, key] = id.split('\n');
+  const document = shown.documents?.find(one => one.itemId === itemId);
+  const item = document?.items.find(one => one.key === key);
+  return document && item ? { document, item } : undefined;
+};
+const sourceOf = (shown: Shown): Found | undefined =>
+  shown.source ? found(shown, `${shown.source.itemId}\n${shown.source.key}`) : undefined;
+/* what is said under an item: where it is in its document, and what it is */
+const inDocument = (item: LinkableItem): string => [...(item.what ? [item.what] : []), ...item.path].join(SEP);
+/* where a document is, as the levels above it name it */
+const placeOf = (document: LinkableDocument): string => [...document.path, document.name].join(SEP);
+/* whether what is typed is in what an item is called and where it is */
+const matches = (shown: Shown, document: LinkableDocument, item: LinkableItem): boolean => {
+  const words = shown.filtered.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const said = [item.name, item.what ?? '', ...item.path, document.name, ...document.path].join(' ').toLowerCase();
+  return words.every(word => said.includes(word));
+};
+const iconOf = (document: LinkableDocument) => {
+  const kind = reach?.kinds.of[document.kind];
+  return kind ? ico(kind.icon, 'c-' + kind.colour) : undefined;
+};
+
+/* the groups of Link: every other document, with its items that match */
+function documentGroups(shown: Shown): LinkGroup[] {
+  const source = sourceOf(shown);
+  return (shown.documents ?? []).flatMap(document => {
+    if (document.itemId === shown.source?.itemId) return [];
+    const rows: LinkRow[] = document.items
+      .filter(item => matches(shown, document, item))
+      .map(item => {
+        const id = rowId(document, item);
+        const same = !!source?.item.id && item.id === source.item.id;
+        return {
+          id,
+          name: item.name,
+          under: inDocument(item),
+          linked: item.uses > 1,
+          chosen: shown.chosen.includes(id),
+          ...(same ? { why: 'Linked with it already' } : {}),
+        };
+      });
+    return rows.length
+      ? [{ id: document.itemId, title: document.name, beside: document.path.join(SEP), icon: iconOf(document), rows }]
+      : [];
+  });
+}
+/* the groups of Find Potential Duplicates: the items that are not linked, by their names, where two documents or more
+   hold a name */
+function nameGroups(shown: Shown): LinkGroup[] {
+  const byName = new Map<string, Found[]>();
+  for (const document of shown.documents ?? [])
+    for (const item of document.items)
+      if (item.uses <= 1 && item.name.trim()) {
+        const name = comparable(item.name);
+        byName.set(name, [...(byName.get(name) ?? []), { document, item }]);
+      }
+  return [...byName.entries()]
+    .filter(([, all]) => new Set(all.map(one => one.document.itemId)).size > 1)
+    .sort(([one], [other]) => one.localeCompare(other))
+    .flatMap(([name, all]) => {
+      const rows: LinkRow[] = all
+        .filter(one => matches(shown, one.document, one.item))
+        .map(({ document, item }) => ({
+          id: rowId(document, item),
+          name: item.name,
+          under: [placeOf(document), ...(inDocument(item) ? [inDocument(item)] : [])].join(SEP),
+          linked: false,
+          chosen: shown.chosen.includes(rowId(document, item)),
+        }));
+      return rows.length ? [{ id: name, title: all[0].item.name, beside: `${all.length} items`, rows }] : [];
+    });
+}
+
+/* the items that would be linked, the source first where there is one */
+const linkedOf = (shown: Shown): Found[] => [
+  ...(shown.mode === 'link' ? (sourceOf(shown) ? [sourceOf(shown)!] : []) : []),
+  ...shown.chosen.flatMap(id => found(shown, id) ?? []),
+];
+/* the names the linked item can take: those of the items, each once */
+const namesOf = (shown: Shown): string[] => [...new Set(linkedOf(shown).map(one => one.item.name))];
+/* why what is chosen cannot be linked now; nothing where it can */
+function whyNot(shown: Shown): string {
+  if (!shown.documents) return '';
+  if (shown.mode === 'link' && !sourceOf(shown))
+    return 'The item is not in what the project holds now. Save its document and open Link again.';
+  const all = linkedOf(shown);
+  const documents = all.map(one => one.document.itemId);
+  const twice = all.find((one, at) => documents.indexOf(one.document.itemId) !== at);
+  if (twice) return `Two items of ${twice.document.name} cannot be linked: they are in one document.`;
+  return '';
+}
+const ready = (shown: Shown): boolean => !!shown.documents && linkedOf(shown).length > 1 && !whyNot(shown);
+
+function drawn(shown: Shown): void {
+  const element = shown.element;
+  if (!element) return;
+  const names = namesOf(shown);
+  if (!names.includes(shown.name)) shown.name = names[0] ?? '';
+  const source = sourceOf(shown);
+  draw(
+    element,
+    h(LinkPicker, {
+      about:
+        shown.mode === 'link'
+          ? `Link ${source ? `"${source.item.name}"` : 'the item'} with an item of another document. Both keep the same id from then on, and a change of its name is made in both.`
+          : 'Items of several documents that have the same name and are not linked yet. Tick those that are the same, and link them.',
+      filtered: shown.filtered,
+      reading: !shown.documents,
+      empty:
+        shown.mode === 'link'
+          ? 'No item of another document is called so.'
+          : 'No two documents hold an item of the same name that is not linked.',
+      groups: shown.mode === 'link' ? documentGroups(shown) : nameGroups(shown),
+      many: shown.mode === 'duplicates',
+      names,
+      name: shown.name,
+      why: whyNot(shown),
+      on: {
+        filter: text => {
+          shown.filtered = text;
+          drawn(shown);
+        },
+        choose: id => {
+          if (shown.mode === 'link') shown.chosen = [id];
+          else
+            shown.chosen = shown.chosen.includes(id) ? shown.chosen.filter(one => one !== id) : [...shown.chosen, id];
+          drawn(shown);
+        },
+        name: name => {
+          shown.name = name;
+          drawn(shown);
+        },
+      },
+    }),
+  );
+  /* Link is there to press only where there is something to link */
+  const link = element.closest('form')?.querySelector<HTMLButtonElement>('.acts .btn.pri');
+  if (link) link.disabled = !ready(shown);
+}
+
+/* links what is chosen, as one command */
+function linked(shown: Shown): void {
+  if (!reach || !ready(shown)) return;
+  const all = linkedOf(shown);
+  /* the item picked in Link is the target; of the duplicates, the first that was ticked */
+  const target = shown.mode === 'link' ? 1 : 0;
+  void reach.act(
+    reach.project().content.linkItems(
+      all.map(one => ({ itemId: one.document.itemId, key: one.item.key })),
+      shown.name,
+      target,
+    ),
+  );
+}
+
+function opened(shown: Shown, title: string): void {
+  const page = reach;
+  if (!page) return;
+  page.popups.dialog(
+    title,
+    h(Mount, {
+      found: element => {
+        if (shown.element === element) return;
+        shown.element = element;
+        drawn(shown);
+      },
+    }),
+    'Link',
+    () => linked(shown),
+  );
+  page
+    .project()
+    .content.linkables()
+    .then(documents => {
+      shown.documents = documents;
+      drawn(shown);
+    })
+    .catch(error => {
+      shown.documents = [];
+      drawn(shown);
+      page.refused(error);
+    });
+}
+
+/** Link, opened on an element of the document of an item, by its key there. */
+export function link(item: Item, key: string): void {
+  opened({ mode: 'link', source: { itemId: item.id, key }, filtered: '', chosen: [], name: '' }, 'Link');
+}
+/** Find Potential Duplicates, opened from Edit › Link. */
+export function duplicates(): void {
+  opened({ mode: 'duplicates', filtered: '', chosen: [], name: '' }, 'Find Potential Duplicates');
+}

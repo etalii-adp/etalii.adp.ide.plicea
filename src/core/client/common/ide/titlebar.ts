@@ -21,7 +21,7 @@ import { KINDS, startedKinds } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
-import { gitPart } from './given-parts';
+import { gitPart, linksPart } from './given-parts';
 import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates } from './app-updates';
@@ -121,6 +121,10 @@ const selectionEdits = (): MenuEntry[] => {
   return entries.length ? ['-', ...entries] : [];
 };
 
+/* what linking items of several documents adds to the Edit menu, where the page was given the part that links them
+   (ide-links) */
+const linking = (): MenuEntry[] => linksPart()?.editEntries() ?? [];
+
 /* the menus of the title bar, made when one is opened, so each shows what is true then */
 const menus = (): Record<string, MenuEntry[]> => ({
   File: [
@@ -165,6 +169,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       },
     },
     { label: 'Find in Items', shortcut: KEYS.find, action: search },
+    ...linking(),
   ],
   View: [
     { heading: 'Tool windows' },

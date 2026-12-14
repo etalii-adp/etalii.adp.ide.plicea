@@ -15,6 +15,7 @@ import {
 
 const trend = objectOf(
   {
+    id: text,
     name: text,
     start: month,
     stop: month,
@@ -29,7 +30,7 @@ const trend = objectOf(
   },
   ['name', 'start', 'stop', 'row', 'phases'],
 );
-const trigger = objectOf({ name: text, at: month, row: whole, link: text }, ['name', 'at', 'row']);
+const trigger = objectOf({ id: text, name: text, at: month, row: whole, link: text }, ['name', 'at', 'row']);
 const influence = objectOf({ trend: whole, trigger: whole, to: whole }, ['to']);
 
 export const checks: DocumentChecks = ({ document }) =>

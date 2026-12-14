@@ -143,7 +143,8 @@ export interface Selects {
   selected: readonly string[];
   select: (ids: readonly string[]) => void;
   did: (what: Deed, ids: readonly string[], by: (doc: ScribblesDocument) => ScribblesDocument) => Promise<boolean>;
-  asks: (x: number, y: number) => void;
+  /* the menu at a place of the page, of the object the pointer is on where there is one */
+  asks: (x: number, y: number, on?: string) => void;
 }
 /* What the others are doing while the drawing is shared (spec 102): asked anew whenever it is drawn, and told when it
    changed; what this page does is reported, and following one of the others takes that one's view. */
@@ -1413,7 +1414,7 @@ export const Scribbles = ({
                 ? under(current, ...onPlane(event.clientX - box.left, event.clientY - box.top), CLICK / at.current.k)
                 : undefined;
             if (on && !selected.includes(on.id)) select([on.id]);
-            asks(event.clientX, event.clientY);
+            asks(event.clientX, event.clientY, on?.id);
           }}
         >
           {faint ? <style id="sc-faint">{faint}</style> : null}

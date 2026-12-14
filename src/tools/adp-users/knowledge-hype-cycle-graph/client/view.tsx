@@ -196,7 +196,22 @@ export const HypeGraph = ({
       )}
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id} ruled band={locked ? undefined : selecting.band}>
+        <Surface
+          of={item.id}
+          ruled
+          band={locked ? undefined : selecting.band}
+          /* a right click on an item offers Link, with an item of another document (ide-links) */
+          menu={event => {
+            const element = (event.target as Element).closest('[data-el]')?.getAttribute('data-el');
+            if (!element) return;
+            const entry = (element.startsWith('g.') ? doc.triggers : doc.trends)[Number(element.slice(2))];
+            const link =
+              entry && host.links.entry(item, entry.id ?? `@${element}`, locked ? 'It cannot be changed.' : null);
+            if (!link) return;
+            if (!selecting.on(element)) pick(element);
+            host.shell.menu([link], event.clientX, event.clientY);
+          }}
+        >
           <div class="dg km-graph" style={`width:${width}px;min-height:${height}px`}>
             <svg>
               <Arrow />

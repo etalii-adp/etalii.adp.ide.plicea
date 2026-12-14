@@ -306,6 +306,8 @@ export const Dependencies = ({
     const going = attached(doc, at).length;
     return [
       { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      /* linked with an item of another document (ide-links), by its id */
+      host.links.entry(item, doc.elements[at].id, no),
       '-',
       { label: 'Add Node to the Right', shortcut: 'Tab', disabled: no, action: () => run(d => addRight(d, at), true) },
       { label: 'Add Node Below', shortcut: 'Enter', disabled: no, action: () => run(d => addBelow(d, at), true) },

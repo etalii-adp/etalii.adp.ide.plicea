@@ -76,7 +76,21 @@ export const Wardley = ({
     <div class="tool" onKeyDown={event => selecting.key(event)}>
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id} band={locked ? undefined : selecting.band}>
+        <Surface
+          of={item.id}
+          band={locked ? undefined : selecting.band}
+          /* a right click on an item offers Link, with an item of another document (ide-links) */
+          menu={event => {
+            const element = (event.target as Element).closest('[data-el]')?.getAttribute('data-el');
+            if (!element) return;
+            const entry = doc.components[Number(element)];
+            const link =
+              entry && host.links.entry(item, entry.id ?? `@c.${element}`, locked ? 'It cannot be changed.' : null);
+            if (!link) return;
+            if (!selecting.on(element)) pick(element);
+            host.shell.menu([link], event.clientX, event.clientY);
+          }}
+        >
           <div class="dg km-wardley" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>
               <Arrow />

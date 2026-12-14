@@ -672,8 +672,19 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
 }
 /* the menu of a selection, at a place of the page: what the Edit menu has for it, where it lies, and Delete; and
    Collaborate, where the page offers it (spec 102, FR-001) */
-function selectionMenu(host: ToolHost, item: Item, x: number, y: number): void {
+function selectionMenu(
+  host: ToolHost,
+  item: Item,
+  doc: DeepReadonly<ScribblesDocument> | null | undefined,
+  x: number,
+  y: number,
+  on?: string,
+): void {
   const together = host.collaboration.offer(item);
+  /* a shape or a text that says something is linked with an item of another document (ide-links), by its id */
+  const object = on ? doc?.objects.find(one => one.id === on) : undefined;
+  const said = object && (object.type === 'shape' || object.type === 'text') && object.text?.trim();
+  const link = said ? host.links.entry(item, object.id, host.hierarchy.lockedWhy(item) ?? null) : null;
   host.shell.menu(
     [
       ...host.shell.edits.entries(['cut', 'copy', 'paste', 'duplicate']),
@@ -681,6 +692,7 @@ function selectionMenu(host: ToolHost, item: Item, x: number, y: number): void {
       ...host.shell.edits.entries(['toFront', 'forward', 'backward', 'toBack']),
       '-',
       ...host.shell.edits.entries(['remove']),
+      ...(link ? ['-' as const, link] : []),
       ...(together ? ['-' as const, together] : []),
     ],
     x,
@@ -732,7 +744,7 @@ const tool: Tool = toolBy(host =>
         selected: idsOf(shown.picked),
         select: ids => shown.pick(pickedOf(ids)),
         did: (what, ids, by) => written(host, shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
-        asks: (x, y) => selectionMenu(host, shown.item, x, y),
+        asks: (x, y, on) => selectionMenu(host, shown.item, shown.doc, x, y, on),
         /* what the others are doing while the drawing is shared, and what this page is doing (spec 102) */
         presence: () => host.collaboration.presence(shown.item),
         watch: changed => host.collaboration.watch(shown.item, changed),

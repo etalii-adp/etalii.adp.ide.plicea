@@ -443,6 +443,19 @@ export const CHECKS: Readonly<Record<string, DocumentChecks>> = Object.fromEntri
 );
 `,
   );
+  service(
+    'tools-items.generated.ts',
+    `/* The tools of ${set.called} whose documents hold items that can be linked with items of other documents, each by
+   the name of its kind, from its service/service.ts (src/tools/_service/items.ts, ItemsForm).
+   src/core/service/workspace/items.ts reads them. */
+import type { ItemsForm } from '../../_service/items';
+import { SERVED } from './tools-service.generated';
+
+export const ITEMS: Readonly<Record<string, ItemsForm<unknown>>> = Object.fromEntries(
+  SERVED.flatMap(one => (one.tool.items && one.name ? [[one.name, one.tool.items as ItemsForm<unknown>] as const] : [])),
+);
+`,
+  );
   /* The schemas of the settings of the tools, as JSON in a module, so that the service checks an .adp with them whenever
      it is read, as the tests check the example's: no file is read for them where the service runs. */
   const schemas = [...(all.common ?? []), ...all.flatMap(one => (one.settings ? [one.settings] : []))].map(text =>
@@ -504,6 +517,7 @@ import { SHARED } from './tools-collaborate${set.lazy ? '-all' : ''}.generated';
 import { INSIDE } from './tools-inside.generated';
 import { AGENTS } from './tools-agent.generated';
 import { CHECKS } from './tools-checks.generated';
+import { ITEMS } from './tools-items.generated';
 import { SETTINGS_SCHEMAS } from './tools-settings.generated';
 
 export const SET: ToolSet = {
@@ -519,6 +533,7 @@ export const SET: ToolSet = {
   insides: INSIDE,
   agents: AGENTS,
   checks: CHECKS,
+  items: ITEMS,
   settingsSchemas: SETTINGS_SCHEMAS,
 };
 `,

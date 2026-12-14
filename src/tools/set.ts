@@ -9,6 +9,7 @@ import type { ToolKind, WizardPart } from './kind';
 import type { InsideForm } from './_service/inside';
 import type { AgentForm } from './_service/agent';
 import type { DocumentChecks } from './_service/statement';
+import type { ItemsForm } from './_service/items';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
    on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of
@@ -48,6 +49,9 @@ export interface ToolSet extends SharedTools {
   /* what is wrong in the file of a document of a kind beside what keeps its tool from reading it, by the name of its
      kind (src/tools/_service/statement.ts, DocumentChecks) */
   readonly checks?: Readonly<Record<string, DocumentChecks>>;
+  /* the items of the documents of a kind that can be linked, and how its documents follow an update of one, by the
+     name of its kind (src/tools/_service/items.ts) */
+  readonly items?: Readonly<Record<string, ItemsForm<unknown>>>;
   /* the JSON Schemas of the settings the .adp of an element of each of its kinds keeps, with those they are made of
      (settings-schema.json of each tool) */
   readonly settingsSchemas?: readonly object[];

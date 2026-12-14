@@ -204,7 +204,7 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
 /* What saving a text to a file at a path from the project's root folder, over the version it was read as, comes to:
    the version the file has afterwards, and the step that writes it, which is none where the text is the file as it
    is. Refused with `conflict` where the file is another version by now. Nothing is written here. */
-async function saving(
+export async function saving(
   opened: Opened,
   path: string,
   base: string,
@@ -240,6 +240,26 @@ async function saving(
   return { version: text.versionOf(now), step: { do: 'write', path, bytes: now, base: version } };
 }
 
+/* The steps a write of a document brings with it: where a linked item took another name in it, every other document
+   that holds its id follows, as the tool that links items says (ide-links, Workspace.follows), in the same command. A
+   document that is written in the same command already is left to that write. */
+async function followed(
+  workspace: Workspace,
+  opened: Opened,
+  path: string,
+  written: string,
+  writing: readonly string[] = [],
+): Promise<Step[]> {
+  if (!workspace.follows) return [];
+  const steps: Step[] = [];
+  for (const change of await workspace.follows(opened, path, written)) {
+    if (writing.includes(change.path)) continue;
+    const { step } = await saving(opened, change.path, change.version, change.text, true);
+    if (step) steps.push(step);
+  }
+  return steps;
+}
+
 /* Saves the text of a file at a path from the project's root folder, over the version it was read as. Refused with
    `conflict` where the file is another version by now, and nothing is written then. A text that is the file as it
    is writes nothing. */
@@ -260,7 +280,7 @@ async function save(
       opened,
       call,
       `Edit ${path.split('/').pop()}`,
-      [step],
+      [step, ...(await followed(workspace, opened, path, written))],
       /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
       !byTool,
       !collaborated,
@@ -467,6 +487,10 @@ export function serveContent(workspace: Workspace): void {
         saved.push(await saving(project, path, baseVersion, now, byTool));
       }
       const steps = saved.flatMap(one => (one.step ? [one.step] : []));
+      const paths = files.map(one => one.path);
+      for (const [at, { path }] of files.entries())
+        if (saved[at].step)
+          steps.push(...(await followed(workspace, project, path, request.documents[at].text, paths)));
       const label = request.label || `Edit ${nodes.map(node => node.found.name).join(', ')}`;
       if (steps.length) await carryOut(workspace, project, call, label, steps);
       return { versions: saved.map(one => one.version) };
@@ -516,7 +540,11 @@ export function changeForAgent<T>(
     const changed = change(was);
     if (changed.text === undefined || changed.text === was) return changed.answer;
     const { step } = await saving(opened, path, version, changed.text, true);
-    if (step) await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, [step]);
+    if (step)
+      await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, [
+        step,
+        ...(await followed(workspace, opened, path, changed.text)),
+      ]);
     return changed.answer;
   });
 }

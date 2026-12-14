@@ -6,6 +6,7 @@
 import type { Sharing } from '../../core/storage/collaborate/forms';
 import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
+import type { ItemsForm } from './items';
 
 /* What is wrong in the file of a document of a tool beside what keeps its tool from reading it (its client/reads.ts):
    each a sentence for the person who keeps the file, by where in it, which the Problems list as warnings of the
@@ -26,4 +27,7 @@ export interface ToolService {
   readonly inside?: InsideForm<any>;
   /* what the agent a person set may read and do with its documents (src/tools/_service/agent.ts) */
   readonly agent?: AgentForm<any>;
+  /* the items of its documents that can be linked with items of other documents, and how it follows an update of one
+     (src/tools/_service/items.ts); every diagram has it */
+  readonly items?: ItemsForm<any>;
 }

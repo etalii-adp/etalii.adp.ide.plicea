@@ -417,6 +417,8 @@ export const Timeline = ({
       element.end === undefined
         ? { label: 'Give it an end', disabled: no, action: () => giveEnd(at) }
         : { label: 'Remove its end', disabled: no, action: () => run(d => (delete d.elements[at].end, key)) },
+      /* linked with an item of another document (ide-links): by its id, or by its place where it has none yet */
+      host.links.entry(item, element.id ?? `@e.${at}`, no),
       '-',
       {
         label: 'Add element after',

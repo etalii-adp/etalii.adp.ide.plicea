@@ -12,7 +12,16 @@ import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
 import { SETTINGS_FILE } from '../rules';
-import type { DeepReadonly, Done, FileState, FileText, Item, Writable } from '../views';
+import type {
+  DeepReadonly,
+  Done,
+  FileState,
+  FileText,
+  Item,
+  ItemInDocument,
+  LinkableDocument,
+  Writable,
+} from '../views';
 import type { CatalogueStore } from './catalogue';
 import type { Query, SolutionStore } from './solution';
 
@@ -309,6 +318,36 @@ export class ContentStore {
     if (file) return this.ask(Content.method.readFile, { ownerId: file.owner.id, path: file.path });
     const doc = await this.read(item.id);
     return { text: doc.text, version: doc.version };
+  }
+
+  /* The items of every document of the project whose tool lets them be linked with items of other documents, each
+     with how many documents hold its id: 2 or more is an item that is linked (Link, Edit › Link › Find Potential
+     Duplicates). Read as the documents are now, every time it is asked. */
+  async linkables(): Promise<LinkableDocument[]> {
+    const read = await this.ask(Content.method.readLinkables, {});
+    return read.documents.map(one => ({
+      itemId: one.itemId,
+      name: one.name,
+      kind: one.kind,
+      path: [...one.path],
+      items: one.items.map(item => ({
+        key: item.key,
+        ...(item.id ? { id: item.id } : {}),
+        name: item.name,
+        path: [...item.path],
+        ...(item.what ? { what: item.what } : {}),
+        uses: item.uses,
+      })),
+    }));
+  }
+  /* Links items of several documents, each by its document's item and its key there, under one name: each takes the
+     id of one that is linked already, or else that of the target, counted from 0. One command, which Undo takes back. */
+  linkItems(items: readonly ItemInDocument[], name: string, target: number): Promise<Done & { id: string }> {
+    return this.call(Content.method.link, {
+      items: items.map(one => ({ itemId: one.itemId, key: one.key })),
+      name,
+      target,
+    });
   }
 
   /* a picture a document of an item shows, by its address in it, that is a file of the project (spec 107) */

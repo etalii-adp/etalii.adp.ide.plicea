@@ -20,6 +20,68 @@ service Content {
   // The bytes of a file of the project as they are on disk, for Save As in a browser: refused for a folder and for a
   // file over 100 MB. An empty path is the owner itself, where that is a file.
   rpc ReadBytes(ReadFileRequest) returns (FileBytes);
+  // The items of every document of the project whose tool lets them be linked with items of other documents (Link,
+  // and Edit, Link, Find Potential Duplicates), each with the number of documents its id is used in. Read from the
+  // documents as they are; the program keeps what it read in a cache of the project's own, outside its repository.
+  rpc ReadLinkables(ReadLinkablesRequest) returns (Linkables);
+  // Links items of several documents into one: each takes one id and one name, and every other document that holds
+  // that id follows, as its tool updates it. The id is that of an item that is linked already, or else that of the
+  // target. One command, which one Undo takes back. Refused where two of the items are in one document.
+  rpc Link(LinkRequest) returns (Linked);
+}
+
+message ReadLinkablesRequest {
+  string project_id = 1;
+}
+
+message Linkables {
+  repeated LinkableDocument documents = 1;
+}
+
+// A document whose items can be linked: the item whose document it is, its name and kind, the names of the levels
+// above it from the project down, and its items in the order a person reads them.
+message LinkableDocument {
+  string item_id = 1;
+  string name = 2;
+  string kind = 3;
+  repeated string path = 4;
+  repeated LinkableItem items = 5;
+}
+
+message LinkableItem {
+  // What the item is known by in its document: its id, or, where it has none yet, a key that starts with @.
+  string key = 1;
+  // Its id, where it has one.
+  string id = 2;
+  string name = 3;
+  // The names of the items above it in its document, from the top down.
+  repeated string path = 4;
+  // What it is, in a word, where a document holds more than one sort of item.
+  string what = 5;
+  // How many documents of the project hold its id, this one included: 2 or more is an item that is linked.
+  uint32 uses = 6;
+}
+
+// An item of a document, by the item whose document it is and its key there.
+message ItemInDocument {
+  string item_id = 1;
+  string key = 2;
+}
+
+message LinkRequest {
+  string project_id = 1;
+  // The items, two or more, each of another document.
+  repeated ItemInDocument items = 2;
+  // The name all of them take.
+  string name = 3;
+  // Which of them is the target, whose id they take where none of them is linked already, counted from 0.
+  uint32 target = 4;
+}
+
+// The answer to a link: the id the items share now, and words for the user.
+message Linked {
+  string message = 1;
+  string id = 2;
 }
 
 message ReadContentRequest {

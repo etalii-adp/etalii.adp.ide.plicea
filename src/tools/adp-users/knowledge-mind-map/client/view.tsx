@@ -390,6 +390,8 @@ export const MindMap = ({
         action: () => run(d => addSibling(d, path), true),
       },
       { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(path) },
+      /* linked with an item of another document (ide-links): by its id, or by its path where it has none yet */
+      host.links.entry(item, one.id ?? `@${path}`, no),
       !!one.children?.length && {
         label: one.folded ? 'Expand' : 'Collapse',
         shortcut: 'Space',
