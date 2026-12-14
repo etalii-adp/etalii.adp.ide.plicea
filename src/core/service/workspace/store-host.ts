@@ -13,7 +13,7 @@ import { versionOf } from './text';
 import { localPathOf } from './where';
 import type { Opened } from './stores/opened';
 import { carryOut, inTurn } from './stores/history';
-import { saving } from './stores/content';
+import { documentOf, saving } from './stores/content';
 import type { Step } from './write';
 import { readKept, writeKept } from './system';
 import * as text from './text';
@@ -27,7 +27,7 @@ const own = (opened: OpenedProject): Opened => opened as unknown as Opened;
 /* the form of the items of an element's document, where its tool lists items and the document is a file of the
    project that can be written */
 function itemsFormOf(opened: Opened, node: Node): ItemsForm<unknown> | undefined {
-  if (node.found.folder || node.out || node.via || opened.disk.linkAt(node.path)) return undefined;
+  if (node.out || node.via || opened.disk.linkAt(node.path) || !documentOf(opened.disk, node)) return undefined;
   const kind = opened.disk.kind(node);
   return kind ? userTools().items?.[kind.name] : undefined;
 }
@@ -42,6 +42,7 @@ function linksHost(workspace: Workspace): StoreLinks {
         .disk.all()
         .filter(one => itemsFormOf(own(opened), one)),
     formOf: (opened, link) => itemsFormOf(own(opened), node(link)),
+    documentOf: (opened, link) => documentOf(own(opened).disk, node(link)),
     kindOf: (opened, link) => own(opened).disk.kind(node(link))?.name ?? '',
     above: (_opened, link) => {
       const names: string[] = [];
@@ -50,15 +51,18 @@ function linksHost(workspace: Workspace): StoreLinks {
     },
     seen: async (opened, link) => {
       try {
-        const about = await stat(await own(opened).disk.absolute(link.path));
+        const path = documentOf(own(opened).disk, node(link));
+        if (path === undefined) return undefined;
+        const about = await stat(await own(opened).disk.absolute(path));
         return `${about.mtimeMs}:${about.size}`;
       } catch {
         return undefined;
       }
     },
     read: async (opened, link) => {
-      const bytes = await readFile(await own(opened).disk.absolute(link.path));
-      const read = text.read(bytes, link.path);
+      const path = documentOf(own(opened).disk, node(link)) ?? link.path;
+      const bytes = await readFile(await own(opened).disk.absolute(path));
+      const read = text.read(bytes, path);
       return 'notText' in read ? { notText: read.notText } : { text: read.text, version: text.versionOf(bytes) };
     },
     kept: name => readKept(join(workspace.folders.data, name)),

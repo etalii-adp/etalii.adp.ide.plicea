@@ -37,6 +37,14 @@ function paint(area: HTMLElement, item: Item, host: ToolHost): void {
       picked: views(area).picked,
       run: () => void host.hierarchy.run(item),
       pick: step => pick(area, item, host, step),
+      /* a right click on a step offers Link, with an item of another document (ide-links) */
+      menu: (step, x, y) => {
+        const node = doc?.nodes[step];
+        const link = node && host.links.entry(item, node.id ?? `@s.${step}`, host.hierarchy.lockedWhy(item) ?? null);
+        if (!link) return;
+        pick(area, item, host, step);
+        host.shell.menu([link], x, y);
+      },
       up: host.shell.higher(item),
     }),
   );

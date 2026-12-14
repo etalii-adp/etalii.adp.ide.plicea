@@ -4,6 +4,7 @@ export type StepType = 'Source' | 'Validate' | 'Transform' | 'Map' | 'Sink' | 'S
 /* a step that is new and not committed, or one with an error */
 export type StepFlag = 'new' | 'err';
 export interface FlowDocument {
-  nodes: { n: string; t: StepType; x: number; y: number; f?: StepFlag }[];
+  /* a step, with the id Link gives it where it is linked with an item of another document */
+  nodes: { id?: string; n: string; t: StepType; x: number; y: number; f?: StepFlag }[];
   edges: [from: number, to: number][];
 }

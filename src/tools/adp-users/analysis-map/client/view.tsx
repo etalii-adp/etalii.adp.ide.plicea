@@ -159,6 +159,19 @@ export const MapView = ({
                   class={'gm-layer' + (picked === `l.${one.at}` ? ' on' : '') + (one.layer.hidden ? ' off' : '')}
                   data-el={`l.${one.at}`}
                   onClick={() => pick(`l.${one.at}`)}
+                  onContextMenu={event => {
+                    /* Link, with an item of another document (ide-links) */
+                    const link = host.links.entry(
+                      item,
+                      one.layer.id ?? `@l.${one.at}`,
+                      locked ? 'The map cannot be changed.' : null,
+                    );
+                    if (!link) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    pick(`l.${one.at}`);
+                    host.shell.menu([link], event.clientX, event.clientY);
+                  }}
                 >
                   <button
                     class="ib"
