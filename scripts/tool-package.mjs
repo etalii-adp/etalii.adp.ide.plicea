@@ -137,9 +137,15 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
       jsxImportSource: 'preact',
       /* The program runs a package's service side as the body of a function, where import.meta is no word
          (src/service/adp-workspace.ts): a package that asks for the address of its own module, as libxml2-wasm does to
-         make a require of Node's modules, is given one, which names no file of its own, since it reads none. */
+         make a require of Node's modules, is given one, which names no file of its own, since it reads none. It is an
+         absolute address on the system it runs on, so on Windows one with a drive. */
       ...(side === 'service'
-        ? { define: { 'import.meta.url': JSON.stringify('file:///plicea/tools/package.js') } }
+        ? {
+            define: { 'import.meta.url': 'PLICEA_PACKAGE_URL' },
+            banner: {
+              js: "var PLICEA_PACKAGE_URL = typeof process === 'object' && process.platform === 'win32' ? 'file:///C:/plicea/tools/package.js' : 'file:///plicea/tools/package.js';",
+            },
+          }
         : {}),
       logLevel: 'silent',
     };
