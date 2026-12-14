@@ -349,11 +349,11 @@ const GATHERER =
    it. A type is no import of a module. */
 const SET_GATHERER = /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated(\.ts)?$/;
 const GIVES_TOOLS =
-  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/(tools-packaged|stores-given)\.ts$|^src\/core\/client\/common\/tools-loaded\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/(tools-packaged|stores-given)\.ts$|^src\/core\/client\/common\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* What Plicea lends the code of a version of a tool it loads (tool-modules.mjs, src/tools/loaded.ts): the modules the
    tools of ADP import of what is not their own, each side's in one gatherer. It imports what the tools import, so the
    rules of what a tool and a page may import are the tools' own, held in their folders, and not this list's. */
-const LENDS = /^src\/tools\/(_client|_service)\/tools-modules\.generated\.ts$/;
+const LENDS = /^src\/tools\/(_client|_service)\/tools-modules(-later)?\.generated\.ts$/;
 const setOf = file => /^src\/tools\/([\w-]+)\//.exec(file)?.[1];
 /* whether the statement an import is in takes types alone */
 const typesOnly = (text, at) => {

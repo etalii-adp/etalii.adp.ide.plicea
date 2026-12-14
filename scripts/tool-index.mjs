@@ -5,12 +5,13 @@
    label, icon, what it accepts, its settings schema and where its package is. System tools, the base set and the
    administration portal's tools stay bundled. node scripts/tool-index.mjs [--out <folder>] */
 import { build } from 'esbuild';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 import { packageTool } from './tool-package.mjs';
 import { loadableTools } from './tool-modules.mjs';
+import { diskPartsOf } from './tool-needs.mjs';
 
 /* the version every tool Plicea comes with is at (src/tools/loaded.ts, COMES_WITH) */
 const COMES_WITH = '0.0.1';
@@ -31,6 +32,55 @@ async function kindOf(folder) {
   return { kind: read.kind, at: read.tool?.at ?? read.at };
 }
 
+/* the members a statement of a tool's side says (export const tool = { ... }), as text */
+const membersOf = file =>
+  existsSync(file) ? (/export const tool = \{([^}]*)\}/.exec(readFileSync(file, 'utf8'))?.[1] ?? '') : '';
+
+/* the language a tool's files are highlighted as, read by running its client/language.ts, which holds data alone: its
+   comment as the source and flags of its pattern, as JSON holds it (src/tools/_client/page-packages.ts, languageOf) */
+async function languageIn(folder) {
+  const file = join(folder, 'client', 'language.ts');
+  if (!existsSync(file))
+    throw new Error(`${folder}/client/client.ts says a language, which is not in its client/language.ts`);
+  const made = await build({
+    entryPoints: [file],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+  const { language } = await import(
+    `data:text/javascript;base64,${Buffer.from(made.outputFiles[0].text).toString('base64')}`
+  );
+  return { ...language, comment: { source: language.comment.source, flags: language.comment.flags } };
+}
+
+/* What a page knows of a tool before its code came, and which parts its code for the pages has (src/tools/_client/
+   page-packages.ts, PageSaid): read from the files of its folder, as tools.mjs gathers them. */
+async function pageSaidOf(folder, said, kind) {
+  const client = membersOf(join(folder, 'client', 'client.ts'));
+  const service = membersOf(join(folder, 'service', 'service.ts'));
+  const has = existsSync(join(folder, 'client', 'client.ts'));
+  const disk = diskPartsOf(folder).map(([part]) => part);
+  const page = {
+    client: said.client,
+    ...(said.style ? { style: said.style } : {}),
+    ...(said.imports?.client && Object.keys(said.imports.client).length ? { imports: said.imports.client } : {}),
+    views: has && !!kind,
+    adds: has && !kind,
+    form: disk.includes('form'),
+    reads: existsSync(join(folder, 'client', 'reads.ts')),
+    shares: /\bcollaborate\b/.test(service),
+    holds: /\binside\b/.test(service),
+    links: /\blinked\b/.test(client),
+    unnamed: disk.includes('unnamed'),
+  };
+  for (const [name, value] of Object.entries(page)) if (value === false) delete page[name];
+  if (/\blanguage\b/.test(client)) page.language = await languageIn(folder);
+  return page;
+}
+
 /* writes the packages and the index into out, and answers the index */
 export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
   await rm(out, { recursive: true, force: true });
@@ -47,9 +97,10 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
     await rename(made, into);
     const schema = join(folder, 'settings-schema.json');
     if (existsSync(schema)) await copyFile(schema, join(into, 'settings-schema.json'));
+    const told = JSON.parse(await readFile(join(into, 'tool.json'), 'utf8'));
     tools.push({
       tool,
-      ...(kind ? { type: `adp/${kind.name}` } : {}),
+      ...(kind ? { type: `adp/${kind.name}`, name: kind.name, called: kind.called } : {}),
       version: COMES_WITH,
       set: relative(join(root, 'src', 'tools'), dirname(folder))
         .split(sep)
@@ -58,6 +109,8 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
       ...(kind ? { label: kind.label, icon: kind.icon, accepts: kind.takes ?? [] } : {}),
       ...(existsSync(schema) ? { settingsSchema: `${tool}@${COMES_WITH}/settings-schema.json` } : {}),
       package: `${tool}@${COMES_WITH}/`,
+      /* what a page knows of it before its code came */
+      ...(told.client ? { page: await pageSaidOf(folder, told, kind) } : {}),
     });
   }
   await rm(join(out, '.making'), { recursive: true, force: true });
@@ -80,6 +133,15 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
   for (const path of [...commonSchemas, ...tools.flatMap(one => (one.settingsSchema ? [one.settingsSchema] : []))])
     schemas[path] = JSON.parse(await readFile(join(out, path), 'utf8'));
   await writeFile(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
+  /* what a page reads of them before it loads any (src/tools/_client/page-packages.ts), as a module of its own, so that
+     a page takes in neither the tool.json of each nor the settings schemas */
+  const page = tools.map(({ tool, name, called, package: at, page: said }) => ({
+    tool,
+    ...(name ? { name, called } : {}),
+    package: at,
+    ...(said ? { page: said } : {}),
+  }));
+  await writeFile(join(out, 'page.js'), `export default ${JSON.stringify({ tools: page })};\n`);
   return index;
 }
 

@@ -9,16 +9,17 @@ import { provideTools, type GivenToPages } from '../../../tools/set';
 import {
   FIRST_FORMS,
   FIRST_READS,
+  INSIDES as ADP_INSIDE,
   LATER,
-  UNNAMED as ADP_UNNAMED,
+  unnamedOf,
 } from '../../../tools/adp-users/_client/tools-later.generated';
+import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
 import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/adp-admin/tools-disk.generated';
 import {
   SHARED as ADP_SHARED,
   SHARING_KINDS as ADP_SHARING_KINDS,
   sharingsReady,
 } from '../../../tools/adp-users/_service/tools-collaborate.generated';
-import { INSIDE as ADP_INSIDE } from '../../../tools/adp-users/_service/tools-inside.generated';
 import { SHARED as ADMIN_SHARED } from '../../../tools/adp-admin/_service/tools-collaborate.generated';
 import { INSIDE as ADMIN_INSIDE } from '../../../tools/adp-admin/_service/tools-inside.generated';
 import { FORMS as BASE_FORMS } from '../../../tools/base/tools-disk.generated';
@@ -30,7 +31,10 @@ import { INSIDE as BASE_INSIDE } from '../../../tools/base/_service/tools-inside
 export const GIVEN_TO_PAGES: GivenToPages = {
   user: {
     forms: FIRST_FORMS,
-    unnamed: ADP_UNNAMED,
+    /* the tools of the user portal are there once their source said them (givePageTools) */
+    get unnamed() {
+      return unnamedOf();
+    },
     collaborate: ADP_SHARED,
     insides: ADP_INSIDE,
     ready: types => formsOf(types),
@@ -60,13 +64,17 @@ export function placeReads(placed: ReadonlyMap<string, Reads | undefined>): void
 let given = (): void => provideTools({ ...GIVEN_TO_PAGES });
 export const onFormsArrived = (provide: () => void): void => void (given = provide);
 const coming = new Map<string, Promise<void>>();
+/* once the tools of the user portal were said, the sets are given again with the type of the kind a file that names
+   none is read as */
+PAGE_TOOLS.onSaid(() => given());
 
 /* Brings the forms and readers of the kinds of these types that are not here yet (etalii.adp spec 116, part I): done
    once they are, nothing where each is here already. */
 function formsOf(types: readonly string[]): Promise<void> | undefined {
   /* the form a file that names no kind is read as comes with the first form a page asks for, since what a file names is
      known only once its text is read */
-  const asked = ADP_UNNAMED && types.length ? [...types, ADP_UNNAMED] : types;
+  const unnamed = unnamedOf();
+  const asked = unnamed && types.length ? [...types, unnamed] : types;
   const waiting = [...new Set(asked)].flatMap(type => {
     const later = LATER.get(type);
     if (!later || type in FIRST_FORMS) return [];
@@ -74,14 +82,15 @@ function formsOf(types: readonly string[]): Promise<void> | undefined {
     if (!going) {
       const [name, load] = later;
       going = load().then(
-        ({ form, reads }) => {
+        ({ form, reads, inside }) => {
           if (form) FIRST_FORMS[type] = form;
+          if (inside) ADP_INSIDE[type] = inside;
           if (reads) {
             BUNDLED_READS[name] = reads;
             if (!placedReads.has(name)) PAGE_READS[name] = reads;
           }
           /* what is made of the forms is made anew with this one */
-          if (form) given();
+          if (form || inside) given();
         },
         () => void coming.delete(type),
       );

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import '../support/page-tools';
 import { ShownTools } from '../../src/tools/_client/shown';
 import type { ToolClient } from '../../src/tools/_client/statement';
 import { ADDING, loadKinds, SHOWN, TOOLS_SHOWN } from '../../src/tools/adp-users/_client/tools-client.generated';
@@ -50,19 +51,20 @@ test('a version a project runs stays in place of the tool Plicea comes with, als
 });
 
 test('the pages have the views of the tools that can be taken away only once a kind of them is asked for', async () => {
-  /* the gatherer imports the client of no such tool: what every page needs at once, a language and what a link says,
-     comes from a file of its own (tools-languages.generated.ts, tools-properties.generated.ts) */
-  const gatherer = readFileSync('src/tools/adp-users/_client/tools-client.generated.ts', 'utf8');
-  const eager = [...gatherer.matchAll(/^import \{ tool as \w+ \} from '([^']+)';$/gm)].map(one => one[1]!);
-  assert.ok(!eager.some(one => one.includes('knowledge-mind-map')), eager.join('\n'));
-  assert.ok(!eager.some(one => one.includes('structure-link')), eager.join('\n'));
-  /* nor a tool.ts or a language: the kinds are named by their names written out, held to the tool.ts by its type
-     alone, and the languages come the first time a file is highlighted */
-  assert.ok(!/^import \{ kind as /m.test(gatherer), 'the gatherer imports a tool.ts');
-  const languages = readFileSync('src/tools/adp-users/_client/tools-languages.generated.ts', 'utf8');
-  assert.ok(!/^import \{ language as /m.test(languages), 'the languages are imported at once');
-  const from = [...languages.matchAll(/import\('([^']+)'\)/g)].map(one => one[1]!);
-  assert.ok(from.length && from.every(one => one.endsWith('/client/language')), from.join('\n'));
+  /* the gatherers a page takes in import nothing of a tool's folder: what a page has of the tools is what their source
+     says (src/tools/_client/page-tools.ts), from their packages on a page and from their folders here */
+  for (const file of ['tools-client', 'tools-languages', 'tools-later', 'tools-properties', 'tools-views']) {
+    const gatherer = readFileSync(`src/tools/adp-users/_client/${file}.generated.ts`, 'utf8');
+    const from = [...gatherer.matchAll(/(?:from |import\()'([^']+)'/g)].map(one => one[1]!);
+    assert.deepEqual(
+      from.filter(
+        one =>
+          one.startsWith('.') && !one.startsWith('../../_client/') && !one.startsWith('./') && !one.includes('/core/'),
+      ),
+      [],
+      file,
+    );
+  }
   assert.equal(SHOWN.has('mindmap'), false);
   assert.ok(TOOLS_SHOWN.has('mindmap'));
   /* the tools without a kind, which add ways to the kinds of others, come with the first tool that comes */

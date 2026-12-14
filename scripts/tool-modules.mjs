@@ -117,6 +117,25 @@ export function lentModules(root) {
 const PAGE_HAS = name => name === 'preact' || name.startsWith('preact/') || name.startsWith('src/core/');
 
 /* the text of the gatherer that lends a side's modules, as written in src/tools/_<side>/ */
+/* What the service side lends to a page that loads the service side of packages, as the shared view of a collaboration
+   does: every module when a package first takes it (lendFor), so that the page carries none of them before. */
+export function laterText(modules) {
+  const from = 'src/tools/_service';
+  const pathOf = name => {
+    const path = name.startsWith('src/') ? posix.relative(from, name) : name;
+    return path.startsWith('.') || !name.startsWith('src/') ? path : './' + path;
+  };
+  return `/* What Plicea lends the service side of a package a page loads (src/tools/loaded.ts, lendFor): the modules of
+   tools-modules.generated.ts, each brought when a package first takes it, so that a page that loads them, as the shared
+   view of a collaboration does, carries none of them before. */
+import type { LentLater } from '${posix.relative(from, 'src/tools/loaded')}';
+
+export const MODULES_LATER = {
+${modules.map(name => `  '${name}': () => import('${pathOf(name)}'),`).join('\n')}
+} satisfies LentLater;
+`;
+}
+
 export function lendingText(side, modules) {
   const from = `src/tools/_${side}`;
   const id = at => `m${at}`;

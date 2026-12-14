@@ -4,6 +4,7 @@
    name and password are set here, with the start code of the program, before anything of a user is shown. */
 import '../common/symbols-given';
 import '../common/tools-given';
+import { givePageTools } from '../common/page-tools-given';
 import { highlight } from '../../../tools/base/designers/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, elementOf } from '../common/dom';
@@ -267,6 +268,8 @@ async function start(): Promise<void> {
       gitMissing: why => noticeAdmin(why),
     });
     ownTheBrowser();
+    /* the tools of the user portal, as their packages say there are */
+    await givePageTools();
     /* the parts measure where they are drawn, so the shell is in sight while it is mounted */
     $('#v-admin').hidden = true;
     $('#v-ide').hidden = false;

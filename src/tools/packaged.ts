@@ -4,7 +4,7 @@
    view of a collaboration load each package's service side as a version a project runs in place of a tool is
    (src/core/service/workspace/tool-loading.ts), and make the user portal's set of them as its gatherers would
    (setOfPackages); each of them gives the sets with the other sets it is made with (its tools-given.ts). */
-import { setOfPackages, type LoadedTool, type Statements, type ToolPackage } from './loaded';
+import { lendFor, setOfPackages, type LoadedTool, type Statements, type ToolPackage } from './loaded';
 import type { ToolSet } from './set';
 import type { FolderReader } from './disk';
 
@@ -12,6 +12,8 @@ import type { FolderReader } from './disk';
 export const PACKAGES = 'tools/packages';
 /* the module that says which packages there are */
 export const PACKAGE_INDEX = 'index.js';
+/* the module that says what a page knows of each before it loads it (src/tools/_client/page-packages.ts) */
+export const PAGE_INDEX = 'page.js';
 
 /* what index.js holds (scripts/tool-index.mjs) */
 export interface PackageIndex {
@@ -47,6 +49,8 @@ export async function packagedSet(
     index.tools.map(async (one): Promise<LoadedTool> => {
       const said = index.said[one.package];
       if (!said?.service) throw new Error(`${one.tool} has no code for the service`);
+      /* what it takes of what Plicea lends only when a package needs it (the shared view's) */
+      await lendFor(said.imports?.service);
       const made = (await module(`${one.package}${said.service}`)) as ServiceSide;
       if (!made.tool) throw new Error(`The service of ${one.tool} says no tool`);
       return {
