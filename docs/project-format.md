@@ -191,7 +191,7 @@ Each of these is an error of the files it names. A program shows it in the error
 | An `id` that two elements carry | The `.adp` files that carry it, and the two elements |
 | A folder entry whose `id` is not the one in the folder's `.adp` | Both `.adp` files |
 | The entry of a document that is an `.adp` of its own whose `id` is not the one in that file | The level's `.adp` and the document |
-| A document that is an `.adp` of its own that cannot be read (sections 11 and 13), or that names a kind that is not kept that way | That file: its tool does not open it and nothing writes it |
+| A document that is an `.adp` of its own that cannot be read (sections 11, 13 and 17), or that names a kind that is not kept that way | That file: its tool does not open it and nothing writes it |
 | An entry whose file or folder is gone | The `.adp` that holds it |
 | An `.adp` or `.user.adp` that cannot be read, or that its kind's schema refuses | That file, and with it adding to, ordering and laying out that level |
 | A kind no tool knows, or a version of it that is newer than the tool | The element |
@@ -856,3 +856,32 @@ The tool reads the file as a browser does, and shows its body as it looks, with 
 A new HTML document starts as a page with its name as its title and its heading, and a paragraph to type over.
 
 A Markdown document and an HTML document are shared by Collaborate as the other documents are (spec 102), alone or with the area or group they are in. While it is shared, the document is its blocks, each with an id that is made when it is shared and never written in the file, and whatever a participant changes reaches the others as the blocks it changed, each with the text it was changed from. Where the host holds a block otherwise by then, because another changed it at the same time, both changes are kept, and where they meet at one place what reached the host first comes first. A participant's Undo takes back their own change and keeps what others changed beside it. The host's file is written as for any change of the host's own.
+
+## 17. A cascading dependency graph: a graph that is an `.adp` of its own
+
+A cascading dependency graph (`adp/knowledge-cascading-dependency-graph`) is a document that is an `.adp` of its own (section 11): the keys that identify it, and then its elements and its dependencies, each entry one line:
+
+```yaml
+id: c4sc4d1ng0000000000000001
+name: "Service chain"
+kind: adp/knowledge-cascading-dependency-graph@0.0.1
+elements:
+  - { id: power, name: "Power supply", x: 0, y: 0, knockout: 75, critical: true }
+  - { id: datacentre, name: "Data centre", x: 260, y: 100, knockout: 75, warning: 25 }
+dependencies:
+  - { id: d1, from: power, to: datacentre }
+```
+
+| Key | Holds |
+| --- | --- |
+| `id` of an element or a dependency | Letters, digits, `-` and `_`, at most 60 |
+| `name` | What the element is called |
+| `x`, `y` | Where its box is on the canvas |
+| `knockout` | The knockout threshold, a whole percentage from 0 to 100; 75 when it is left out |
+| `warning` | The warning threshold, a whole percentage from 0 to 100; no warning threshold when it is left out |
+| `critical` | `true` when the element is critical; not critical when it is left out |
+| `from`, `to` | A dependency: `to` depends on `from`, which is one of its inputs |
+
+The file is read with a grammar of its own, an LALR(1) grammar of Lark: a line is a key with its value, a key that a list follows, or `- { ... }`, an entry of that list. A line the grammar does not take, a key that is not one of the above, a value out of its range or a key written twice is an error that names its line, and the file opens as text until it is right. A dependency that names an element that is not there, an element with itself as input, a dependency written twice, two elements with one id and a warning threshold above the knockout threshold are warnings in the Problems.
+
+The state of each element is worked out from the file and never written: a critical element is red; an element is red when at least one of its inputs is red and the share of its inputs that are red is at least its knockout threshold; it is yellow when it is not red, has a warning threshold, at least one of its inputs is red and that share is at least the warning threshold; it is green otherwise. Where dependencies go round in a circle, an element of the circle turns red only through a red input from outside it: the states are worked out by turning red, round after round, every element whose inputs make it red, until none turns.

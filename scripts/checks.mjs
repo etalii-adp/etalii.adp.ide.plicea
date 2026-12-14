@@ -218,7 +218,9 @@ const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
 /* a module of the form, as an import names it: one of src/core/disk/, of a tool's disk/ folder, its kind, or a gatherer */
 const FORM_MODULE =
   /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool|kind)|src\/tools\/[\w-]+\/tools-(disk|html|statements)\.generated)$/;
-const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
+/* the packages a form may use: the reader of YAML, and @etalii/lark, which parses a grammar of a tool's file and knows
+   neither Node nor a page either */
+const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
 /* what a tool declares of itself (its kind, and its starter in its disk/ folder) goes by the contracts of the catalogue
    (src/tools/*.ts, src/tools/_client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */

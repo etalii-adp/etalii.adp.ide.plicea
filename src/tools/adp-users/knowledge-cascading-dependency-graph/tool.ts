@@ -1,0 +1,32 @@
+/* A cascading dependency graph, as the catalogue has it: elements whose state, green, yellow or red, is worked out from
+   how many of what they depend on is red, so that what goes wrong cascades through the graph. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
+
+export const kind = {
+  name: 'cascade',
+  called: 'knowledge-cascading-dependency-graph',
+  label: 'Cascading dependency graph',
+  icon: 'cascade',
+  colour: 'red',
+  stored: '.adp',
+  tool: 'cascade',
+  word: 'Diagram',
+  files: true,
+  areas: ['Knowledge management'],
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set: after the dependency graph */
+export const at = 375;
+/* the system tools of the IDE it reaches (src/tools/system.ts) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, needs } satisfies ToolShared;

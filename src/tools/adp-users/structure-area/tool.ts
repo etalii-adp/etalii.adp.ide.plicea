@@ -38,6 +38,7 @@ export const kind = {
     'mindmap',
     'timeline',
     'depgraph',
+    'cascade',
     'knowledgebase',
     'knowledgetable',
     'scribbles',

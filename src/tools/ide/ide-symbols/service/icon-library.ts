@@ -107,6 +107,11 @@ export const libraryIcons: Record<string, string> = {
     circle(8, 8, 1.6),
   depgraph:
     '<path d="M1.500 2.500h4v3h-4zM1.500 10.500h4v3h-4zM10.500 6.500h4v3h-4zM5.500 4h2.500v8H5.500M8 8h2.500M9 6.500L10.500 8 9 9.500"/>',
+  cascade:
+    '<path d="M1.500 1.500h5v4.500h-5zM9.500 5.750h5v4.500h-5zM1.500 10h5v4.500h-5zM6.500 3.750c2 0 1.500 4.250 3 4.250M6.500 12.250c2 0 1.500-4.250 3-4.250"/>' +
+    circle(4, 3.75, 1) +
+    circle(12, 8, 1) +
+    circle(4, 12.25, 1),
   hypecycle: '<path d="M1.500 13.500c2 0 2.500-11 4-11s1.500 8.500 3.500 8.500 2.500-3 5.500-3.500M1.500 14.500h13"/>',
   hypegraph:
     '<path d="M1.500 2.500h6l1.500 1.500-1.500 1.500h-6zM5 7h7.500L14 8.500 12.500 10H5zM2.500 11.500h5L9 13l-1.500 1.500h-5zM4.500 2.500v3M9 7v3"/>',
@@ -214,7 +219,7 @@ const portfolio: [category: string, icons: string][] = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',
