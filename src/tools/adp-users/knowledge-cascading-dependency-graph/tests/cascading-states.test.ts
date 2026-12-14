@@ -1,5 +1,5 @@
 /* How the state of every element of a cascading dependency graph is worked out (client/cascade.ts): the share of its
-   inputs that are red, all of them 100%, against its knockout and warning thresholds; a critical element always red;
+   inputs that are still healthy, all of them 100%, against its knockout and warning thresholds (lower holds out longer); a critical element always red;
    an element without inputs green; and a graph that runs in a circle worked out to the same states in any order. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -11,7 +11,7 @@ const element = (id: string, more: Partial<CascadingElement> = {}): CascadingEle
   name: id,
   x: 0,
   y: 0,
-  knockout: 75,
+  knockout: 25,
   ...more,
 });
 const statesOf = (doc: CascadingDocument): Record<string, string> =>
@@ -25,7 +25,7 @@ test('an element without inputs is green, and red only where it is critical', ()
   });
 });
 
-test('red cascades where the share of red inputs reaches the knockout threshold', () => {
+test('red cascades where the share of healthy inputs falls to the knockout threshold', () => {
   const doc: CascadingDocument = {
     elements: [
       element('p', { critical: true }),
@@ -34,7 +34,7 @@ test('red cascades where the share of red inputs reaches the knockout threshold'
       element('s'),
       element('half', { knockout: 50 }),
       element('most'),
-      element('all', { knockout: 100 }),
+      element('all', { knockout: 0 }),
     ],
     dependencies: depends([
       ['p', 'half'],
@@ -44,7 +44,7 @@ test('red cascades where the share of red inputs reaches the knockout threshold'
       ['p', 'all'],
     ]),
   };
-  /* one of two is 50%: red at 50, green at 75; one of one is 100%: red even at 100 */
+  /* one of two healthy is 50%: red at 50, green at 25; none of one healthy is 0%: red even at 0 */
   assert.deepEqual(statesOf(doc), {
     p: 'red',
     q: 'green',
@@ -56,15 +56,15 @@ test('red cascades where the share of red inputs reaches the knockout threshold'
   });
 });
 
-test('an element is yellow where the red share reaches its warning and not its knockout, and needs one red input', () => {
+test('an element is yellow where the healthy share falls to its warning and not its knockout, and needs one red input', () => {
   const doc: CascadingDocument = {
     elements: [
       element('p', { critical: true }),
       element('q'),
       element('r'),
-      element('warned', { warning: 30 }),
+      element('warned', { warning: 70 }),
       element('unwarned'),
-      element('zero', { warning: 0 }),
+      element('zero', { warning: 100 }),
     ],
     dependencies: depends([
       ['p', 'warned'],
@@ -82,13 +82,13 @@ test('an element is yellow where the red share reaches its warning and not its k
   assert.equal(states.zero, 'green');
   assert.equal(
     whySaid(doc.elements[3], cascade(doc).get('warned')!),
-    '1 of 3 inputs red (33%), at least the warning threshold of 30%.',
+    '2 of 3 inputs healthy (67%), at most the warning threshold of 70%.',
   );
 });
 
-test('a knockout of 0 turns an element red with one red input', () => {
+test('a knockout of 100 turns an element red with one red input', () => {
   const doc: CascadingDocument = {
-    elements: [element('p', { critical: true }), element('q'), element('x', { knockout: 0 })],
+    elements: [element('p', { critical: true }), element('q'), element('x', { knockout: 100 })],
     dependencies: depends([
       ['p', 'x'],
       ['q', 'x'],
@@ -107,7 +107,7 @@ test('red cascades along a chain, and through a circle, and a circle does not ma
       ['d', 'b'],
     ]),
   };
-  /* b has two inputs, a and d: a alone is 50%, under 75, so nothing cascades from a without d */
+  /* b has two inputs, a and d: a alone leaves 50% healthy, above 25, so nothing cascades from a without d */
   assert.deepEqual(statesOf(chain), { a: 'red', b: 'green', c: 'green', d: 'green' });
   chain.elements[1].knockout = 50;
   assert.deepEqual(statesOf(chain), { a: 'red', b: 'red', c: 'red', d: 'red' });
@@ -134,8 +134,8 @@ test('the states are the same whatever order the elements and dependencies are i
     elements: [
       element('a', { critical: true }),
       element('b', { knockout: 50 }),
-      element('c', { knockout: 50, warning: 10 }),
-      element('d', { warning: 40 }),
+      element('c', { knockout: 50, warning: 90 }),
+      element('d', { warning: 60 }),
       element('e'),
     ],
     dependencies: depends([
@@ -154,7 +154,7 @@ test('the states are the same whatever order the elements and dependencies are i
     dependencies: [...doc.dependencies].reverse(),
   };
   assert.deepEqual(statesOf(turned), states);
-  /* d has three inputs of which two are red: 67%, under 75 and over 40 */
+  /* d has three inputs of which one is healthy: 33%, above 25 and at most 60 */
   assert.deepEqual(states, { a: 'red', b: 'red', c: 'red', d: 'yellow', e: 'green' });
 });
 

@@ -5,6 +5,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { once, userTools } from '../../../../tools/set';
 import type { ToolKind } from '../../../../tools/kind';
 import type { KindSchema } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { choicesOf, entryKeysOf } from './entry-keys';
 
 type KindInit = MessageInitShape<typeof KindSchema>;
 
@@ -50,6 +51,12 @@ export const kindOf = ({
   runs: !!run,
   inherits: !!inherits,
   adopts: !!adopts,
+  /* the keys the entry of one of its files may carry beside the common ones (etalii.adp spec 117, FR-016) */
+  entryKeys: entryKeysOf(typeOf(called)).map(({ key, schema }) => ({
+    key,
+    choices: [...choicesOf(schema)],
+    title: schema.title ?? '',
+  })),
 });
 
 export const kinds = once((): KindInit[] => TOOLS().map(kindOf));

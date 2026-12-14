@@ -45,6 +45,15 @@ message Kind {
   // True where a plain file of a level whose name ends in the kind's suffix can be made an item of the kind from its
   // context menu: it keeps its file, and its name is the file's without the suffix.
   bool adopts = 15;
+  // The keys the entry of a file of this kind may carry beside the common ones, in their order.
+  repeated EntryKey entry_keys = 16;
+}
+
+// A key the entry of a file of a kind may carry, with the values it may take where it is one of some.
+message EntryKey {
+  string key = 1;
+  repeated string choices = 2;
+  string title = 3;
 }
 
 message OptionList {

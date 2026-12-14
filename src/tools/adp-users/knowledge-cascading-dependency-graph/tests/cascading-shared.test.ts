@@ -30,12 +30,12 @@ test('a graph is shared as its objects, each a line that reads back as itself, a
 });
 
 test('a line that is no object of the graph is refused', () => {
-  const line = lineOfCascading({ id: 'e.a', t: 'e', order: 1, name: 'A', x: 0, y: 0, knockout: 75 });
+  const line = lineOfCascading({ id: 'e.a', t: 'e', order: 1, name: 'A', x: 0, y: 0, knockout: 25 });
   assert.ok(cascadingOfLine(line));
   for (const wrong of [
-    line.replace('"knockout":75', '"knockout":175'),
-    line.replace('"knockout":75', '"knockout":75,"warning":2.5'),
-    line.replace('"knockout":75', '"knockout":75,"critical":false'),
+    line.replace('"knockout":25', '"knockout":175'),
+    line.replace('"knockout":25', '"knockout":25,"warning":2.5'),
+    line.replace('"knockout":25', '"knockout":25,"critical":false'),
     line.replace('"e.a"', '"x.a"'),
     line.replace('"name":"A"', '"name":3'),
     line.replace('"order":1', '"order":1,"state":"red"'),
@@ -47,8 +47,8 @@ test('a line that is no object of the graph is refused', () => {
 test('a graph whose ids are held twice is given ids before it is shared', () => {
   const doc: CascadingDocument = {
     elements: [
-      { id: 'a', name: 'A', x: 0, y: 0, knockout: 75 },
-      { id: 'a', name: 'B', x: 0, y: 0, knockout: 75 },
+      { id: 'a', name: 'A', x: 0, y: 0, knockout: 25 },
+      { id: 'a', name: 'B', x: 0, y: 0, knockout: 25 },
     ],
     dependencies: [{ id: 'a', from: 'a', to: 'a' }],
   };

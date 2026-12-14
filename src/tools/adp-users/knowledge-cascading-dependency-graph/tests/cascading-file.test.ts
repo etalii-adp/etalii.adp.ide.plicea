@@ -16,9 +16,9 @@ const EXAMPLE =
   HEAD +
   [
     'elements:',
-    '  - { id: power, name: "Power supply", x: 0, y: 0, knockout: 75, critical: true }',
-    '  - { id: cooling, name: "Cooling", x: 0, y: 200, knockout: 75 }',
-    '  - { id: dc, name: "Data centre", x: 260, y: 100.5, knockout: 50, warning: 25 }',
+    '  - { id: power, name: "Power supply", x: 0, y: 0, knockout: 25, critical: true }',
+    '  - { id: cooling, name: "Cooling", x: 0, y: 200, knockout: 25 }',
+    '  - { id: dc, name: "Data centre", x: 260, y: 100.5, knockout: 50, warning: 75 }',
     'dependencies:',
     '  - { id: d1, from: power, to: dc }',
     '  - { id: d2, from: cooling, to: dc }',
@@ -46,7 +46,7 @@ test('a graph is read from its file and written back as the same text', () => {
     x: 260,
     y: 100.5,
     knockout: 50,
-    warning: 25,
+    warning: 75,
   });
   assert.equal(read.graph.elements[0].critical, true);
   assert.deepEqual(read.graph.dependencies[1], { id: 'd2', from: 'cooling', to: 'dc' });
@@ -68,8 +68,8 @@ test('a file written by hand is read: comments, blank lines, plain and single-qu
     `# The grid of the north\n${HEAD}\nelements:   # the parts\n  - { id: a, name: Power supply, x: -10, y: 0 }\n  - {id: b,name: 'It''s cool',x: 5,y: 6, critical: false}\n`,
   );
   assert.deepEqual(read.identity.header, ['# The grid of the north']);
-  assert.deepEqual(read.graph.elements[0], { id: 'a', name: 'Power supply', x: -10, y: 0, knockout: 75 });
-  assert.deepEqual(read.graph.elements[1], { id: 'b', name: "It's cool", x: 5, y: 6, knockout: 75 });
+  assert.deepEqual(read.graph.elements[0], { id: 'a', name: 'Power supply', x: -10, y: 0, knockout: 25 });
+  assert.deepEqual(read.graph.elements[1], { id: 'b', name: "It's cool", x: 5, y: 6, knockout: 25 });
   assert.match(form.write(read.identity, read.graph), /^# The grid of the north\nid: /);
 });
 
@@ -107,7 +107,7 @@ test('a file that is not of the grammar, or holds what the tool does not read, i
 test('a list twice, as a union merge of git leaves it, is read as one', () => {
   const read = readOk(
     HEAD +
-      'elements:\n  - { id: a, name: "A", x: 0, y: 0, knockout: 75 }\nelements:\n  - { id: b, name: "B", x: 0, y: 0, knockout: 75 }\n',
+      'elements:\n  - { id: a, name: "A", x: 0, y: 0, knockout: 25 }\nelements:\n  - { id: b, name: "B", x: 0, y: 0, knockout: 25 }\n',
   );
   assert.deepEqual(
     read.graph.elements.map(one => one.id),
@@ -125,7 +125,7 @@ test('a new graph starts with the starter, which is written and read again as it
 test('the service lists what is wrong in a graph it reads, and a file it cannot read', async () => {
   const text =
     HEAD +
-    'elements:\n  - { id: a, name: "A", x: 0, y: 0, knockout: 50, warning: 60 }\n  - { id: a, name: "B", x: 0, y: 0, knockout: 75 }\ndependencies:\n  - { id: d1, from: a, to: gone }\n  - { id: d2, from: a, to: a }\n';
+    'elements:\n  - { id: a, name: "A", x: 0, y: 0, knockout: 50, warning: 40 }\n  - { id: a, name: "B", x: 0, y: 0, knockout: 25 }\ndependencies:\n  - { id: d1, from: a, to: gone }\n  - { id: d2, from: a, to: a }\n';
   const found = await checks({ text });
   assert.equal(found.length, 4, found.join('\n'));
   assert.ok(found.some(one => /declared more than once/.test(one)));

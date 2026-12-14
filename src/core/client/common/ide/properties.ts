@@ -93,6 +93,7 @@ export function sheetOf(item: Item): PropSheet {
       ['Kind', KINDS[item.kind].label],
       ['ID', item.id],
       ['Icon', { icon: 1, lock: !!lockedBy }],
+      ...entryRows(item, !!lockedBy),
     ],
   ];
   const storage: PropGroup = [
@@ -150,6 +151,26 @@ export function sheetOf(item: Item): PropSheet {
     subtitle: KINDS[item.kind].label,
     groups: [general, portal.properties.propertiesOf(item, toolHost), storage, linked, git, problems],
   };
+}
+
+/* The keys the kind of a file item lets its entry carry (etalii.adp spec 117, FR-016, FR-028), as the version of NVG a
+   NATO Vector Graphics file is read as: a row each, kept in the entry of the item in the .adp of its level. One of
+   some is chosen from a list, which can also choose none; another is typed. */
+function entryRows(item: Item, lock: boolean): PropRow[] {
+  const keys = KINDS[item.kind]?.entryKeys ?? [];
+  if (!keys.length || item.children) return [];
+  return keys.map(({ key, choices, title }): PropRow => {
+    const field = item.entryKeys?.[key] ?? '';
+    const set = (value: string): void => {
+      if (value !== field) void act(project.solution.setEntryKey(item, key, value));
+    };
+    return [
+      title || capital(key),
+      choices.length
+        ? { field, set, lock, options: [['', 'None'], ...choices.map(choice => [choice, choice] as const)] }
+        : { field, set, lock },
+    ];
+  });
 }
 
 /* What the Properties tool window (ide-properties) asks of an item's sheet: what its controls do */

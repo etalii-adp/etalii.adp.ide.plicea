@@ -28,6 +28,13 @@ export interface KindInfo {
   readonly inherits?: boolean;
   /* a plain file of a level whose name ends in its stored ending can be made an item of it, keeping the file */
   readonly adopts?: boolean;
+  /* the keys the entry of one of its files may carry, in their order, with the values each may take where it is one
+     of some (etalii.adp spec 117, FR-016) */
+  readonly entryKeys?: readonly {
+    readonly key: string;
+    readonly choices: readonly string[];
+    readonly title?: string;
+  }[];
 }
 
 /* modified, or added and not committed */
@@ -93,6 +100,8 @@ export interface Item {
   /* an icon chosen for this item, in place of the icon of its kind, and a colour chosen for its icon */
   readonly icon?: string;
   readonly colour?: string;
+  /* the keys its kind lets the entry of its file carry, with their values (etalii.adp spec 117, FR-016) */
+  readonly entryKeys?: Readonly<Record<string, string>>;
   /* made and not yet given content */
   readonly fresh?: boolean;
   /* a level: the kinds it takes, and the repository it comes from */
