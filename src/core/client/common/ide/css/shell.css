@@ -594,15 +594,16 @@ button.st:hover {
   padding-left: 58px;
 }
 
-/* a newer version of the desktop app is known (app-updates.ts): a button outlined in the accent colour beside the
-   settings button, whose menu says what is done with it */
+/* a newer version of the desktop app is known (app-updates.ts): a solid green button beside the settings button, in
+   every state it has ("Update Plicea", how far a download is, "Restart to Update"), whose menu says what is done with it */
 #w-update {
   height: 24px;
   margin: 0 4px;
   padding: 0 10px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--success);
   border-radius: 12px;
-  color: var(--accent);
+  background: var(--success);
+  color: var(--on-success);
   white-space: nowrap;
   font-size: 12px;
 }
@@ -611,9 +612,11 @@ button.st:hover {
   display: block;
   text-box: trim-both cap alphabetic;
 }
+/* lighter in the dark theme and darker in the light one, as the letters' colour draws it */
 #w-update:hover,
 #w-update.open {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--success) 90%, var(--fg));
+  border-color: color-mix(in srgb, var(--success) 90%, var(--fg));
 }
 /* what the title bar does not offer: the app's update where there is none, git's buttons where no tool holds git */
 .titlebar [hidden] {

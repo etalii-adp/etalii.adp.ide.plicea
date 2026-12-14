@@ -20,6 +20,9 @@
   --ctl: #4e5157;
   --grid: #33353a;
   --green: #6aab73;
+  /* a filled button that offers something good to take, as the title bar's update of Plicea: white letters stay readable */
+  --success: #2e7d3e;
+  --on-success: #fff;
   --red: #f75464;
   --yellow: #e0b454;
   --blue: #6b9bfa;
@@ -71,6 +74,7 @@
   --ctl: #c9ccd6;
   --grid: #e3e5ea;
   --green: #208a3c;
+  --success: #1c7a35;
   --red: #db3b4b;
   --yellow: #b47b05;
   --blue: #3574f0;
