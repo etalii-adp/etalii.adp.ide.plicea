@@ -5,6 +5,14 @@
    here. A version of a tool a project runs (tools-loaded.ts) is shown in place of the one Plicea comes with. */
 import type { ToolClient } from './statement';
 
+/* how many tools' code is on its way; while any is, the page's root says so (data-tools-coming), which is how a test
+   knows that what it sees is drawn again once they are here */
+let comingNow = 0;
+function toolsComing(by: number): void {
+  comingNow += by;
+  if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-tools-coming', comingNow > 0);
+}
+
 export class ShownTools {
   /* what the page reads: by the name of a kind, the tool it is shown with now */
   readonly shown = new Map<string, ToolClient>();
@@ -50,19 +58,22 @@ export class ShownTools {
       if (!load) return [];
       let going = this.coming.get(kind);
       if (!going) {
-        going = load().then(
-          tool => {
-            this.bundled.set(kind, tool);
-            if (!this.placed.has(kind)) {
-              this.shown.set(kind, tool);
-              for (const listener of this.listeners) listener();
-            }
-          },
-          () => {
-            /* a chunk that could not be loaded is asked for again the next time */
-            this.coming.delete(kind);
-          },
-        );
+        toolsComing(1);
+        going = load()
+          .then(
+            tool => {
+              this.bundled.set(kind, tool);
+              if (!this.placed.has(kind)) {
+                this.shown.set(kind, tool);
+                for (const listener of this.listeners) listener();
+              }
+            },
+            () => {
+              /* a chunk that could not be loaded is asked for again the next time */
+              this.coming.delete(kind);
+            },
+          )
+          .finally(() => toolsComing(-1));
         this.coming.set(kind, going);
       }
       return [going];
