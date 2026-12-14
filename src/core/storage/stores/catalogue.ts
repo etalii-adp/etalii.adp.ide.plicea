@@ -72,6 +72,15 @@ export class CatalogueStore {
         ...(kind.runs ? { runs: true } : {}),
         ...(kind.inherits ? { inherits: true } : {}),
         ...(kind.adopts ? { adopts: true } : {}),
+        ...(kind.entryKeys.length
+          ? {
+              entryKeys: kind.entryKeys.map(one => ({
+                key: one.key,
+                choices: one.choices,
+                ...(one.title ? { title: one.title } : {}),
+              })),
+            }
+          : {}),
       };
       if (kind.takes.length) this.takes[kind.name] = kind.takes;
     }
