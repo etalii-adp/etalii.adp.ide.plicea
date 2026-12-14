@@ -631,6 +631,7 @@ export const CausalLoops = ({
                 title={findingOf.get(`v.${i}`)?.message}
                 data-move={`v.${i}`}
                 data-var={i}
+                data-item={variable.id}
                 style={`left:${(moved.x + boxes[i].x - boxes[i].w).toFixed(1)}px;top:${(moved.y + boxes[i].y - boxes[i].h).toFixed(1)}px;width:${boxes[i].width}px;height:${BOX.height}px`}
                 onPointerDown={pressVariable(i)}
               >
@@ -659,6 +660,7 @@ export const CausalLoops = ({
                 }
                 data-el={`o.${i}`}
                 data-move={`o.${i}`}
+                data-item={loop.id}
                 style={`left:${(moved.x + loop.x).toFixed(1)}px;top:${(moved.y + loop.y).toFixed(1)}px`}
                 title={findingOf.get(`o.${i}`)?.message ?? (loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop')}
                 onPointerDown={event => {

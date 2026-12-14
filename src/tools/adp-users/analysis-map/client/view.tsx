@@ -157,6 +157,7 @@ export const MapView = ({
                   key={one.at}
                   class={'gm-layer' + (picked === `l.${one.at}` ? ' on' : '') + (one.layer.hidden ? ' off' : '')}
                   data-el={`l.${one.at}`}
+                  data-item={one.layer.id}
                   onClick={() => pick(`l.${one.at}`)}
                   onContextMenu={event => {
                     /* Link, with an item of another document (ide-links) */

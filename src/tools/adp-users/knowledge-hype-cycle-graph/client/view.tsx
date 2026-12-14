@@ -246,6 +246,7 @@ export const HypeGraph = ({
                   class="kx km-trendbar"
                   style={`left:${x(monthOf(trend.start))}px;top:${y(trend.row)}px;height:${GRID.banner}px`}
                   data-move={`t.${i}`}
+                  data-item={trend.id}
                   onPointerDown={selecting.press(`t.${i}`)}
                 >
                   <span class="km-before">{trend.name}</span>
@@ -275,6 +276,7 @@ export const HypeGraph = ({
                 class="kx km-trigger"
                 style={`left:${x(monthOf(trigger.at))}px;top:${y(trigger.row)}px;height:${GRID.banner}px`}
                 data-move={`g.${i}`}
+                data-item={trigger.id}
                 onPointerDown={selecting.press(`g.${i}`)}
               >
                 <button class={'kn' + (selecting.on(`g.${i}`) ? ' on' : '')} data-el={`g.${i}`}>

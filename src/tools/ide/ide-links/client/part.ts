@@ -2,13 +2,18 @@
    (ToolHost.links) and Edit › Link › Find Potential Duplicates, and the two dialogs they open. The page starts it with
    what it reaches of the page. */
 import type { PagePart } from '../../../../core/client/common/tool/kit';
-import { duplicates, link, reachOf } from './dialog';
+import { duplicates, link, linkedMenu, reachOf } from './dialog';
 
 export const part: PagePart = {
   start: reachOf,
   links: {
-    /* Link, on an element of a diagram */
-    entry: (item, key, disabled) => ({ label: 'Link', disabled: disabled ?? null, action: () => link(item, key) }),
+    /* Link, on an element of a diagram: where the element is linked, the documents it is linked in come under it */
+    entry: (item, key, disabled) => ({
+      label: 'Link',
+      disabled: disabled ?? null,
+      action: () => link(item, key),
+      later: () => linkedMenu(item, key),
+    }),
     /* Edit › Link › Find Potential Duplicates */
     editEntries: () => [
       '-',
