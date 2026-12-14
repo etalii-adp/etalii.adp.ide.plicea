@@ -1,7 +1,8 @@
-/* A newer version of the desktop app shows as a button outlined in the accent colour beside the settings button, as a
+/* A newer version of the desktop app shows as a solid green button (Peter, 2026-12-14) beside the settings button, as a
    JetBrains IDE shows its own (Peter, 2026-12-08), whose menu fetches the new version, opens what is new in it, holds
    the options and puts it off (src/core/client/common/ide/app-updates.ts). */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { afterEach, test } from 'node:test';
 import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
 import type { UpdateState } from '../../src/core/client/common/ide/app';
@@ -80,4 +81,19 @@ test('while it is downloaded the first line says how far, and once it is in it r
   )[0];
   assert.equal(ready.label, 'Restart to Update');
   assert.equal(ready.primary, true);
+});
+
+/* every state of the button is filled with the success green of both themes, never the accent's blue (Peter, 2026-12-14) */
+test('the update button is solid green in both themes', () => {
+  const css = readFileSync('src/core/client/common/ide/css/shell.css', 'utf8');
+  const tokens = readFileSync('src/core/client/common/css/tokens.css', 'utf8');
+  const rule = /#w-update \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(rule, /background: var\(--success\)/);
+  assert.match(rule, /color: var\(--on-success\)/);
+  assert.doesNotMatch(css.slice(css.indexOf('#w-update {')), /#w-update[^{]*\{[^}]*--accent/);
+  const dark = tokens.slice(0, tokens.indexOf("[data-theme='light']"));
+  const light = tokens.slice(tokens.indexOf("[data-theme='light']"));
+  assert.match(dark, /--success: #/);
+  assert.match(dark, /--on-success: #/);
+  assert.match(light, /--success: #/);
 });
