@@ -11,6 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
+import '../support/page-tools';
 import {
   kinds as kindsOf,
   options as optionsOf,
@@ -266,6 +267,8 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-wizard.generated.ts',
   ]);
   assert.deepEqual(filesIn(`${BACK}/_client`), [
+    /* the tools as the unit tests say them to the page's source, from their folders (no page imports it) */
+    'tools-bundled.generated.ts',
     'tools-client.generated.ts',
     'tools-languages.generated.ts',
     /* the forms and readers the page loads when a document of their kind is first read (the set is lazy) */

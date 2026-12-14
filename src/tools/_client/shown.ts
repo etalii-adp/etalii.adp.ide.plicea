@@ -1,6 +1,6 @@
 /* The tools a page shows, of a set whose tools are loaded when they are first needed (etalii.adp spec 116, part I,
-   FR-036): the page's bundle holds only the names and types of their kinds, and the code of a tool's
-   views comes as a chunk of its own the first time the page asks for a kind of it, or opens a project that holds one.
+   FR-036): the page knows only the names and types of their kinds (page-tools.ts), and the code of a tool's
+   views comes from its package the first time the page asks for a kind of it, or opens a project that holds one.
    What asks of a kind that is not here yet is answered as if it had no tool, and the page is drawn again once it is
    here. A version of a tool a project runs (tools-loaded.ts) is shown in place of the one Plicea comes with. */
 import type { ToolClient } from './statement';

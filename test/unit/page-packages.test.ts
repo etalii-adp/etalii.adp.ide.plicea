@@ -1,0 +1,92 @@
+/* A page has the tools of the user portal as their packages say (etalii.adp spec 116, part I, FR-034,
+   src/tools/_client/page-packages.ts): what it knows of each before its code came is what the build's index for the
+   pages says (scripts/tool-index.mjs, page.js), and that is what the tools' folders say (tools-bundled.generated.ts),
+   so that a page that takes them from their packages has what one that took them from the bundle had. No tool is named
+   here, so that any of them can be taken away (test/tools/removable.mjs). */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
+import { writeToolIndex } from '../../scripts/tool-index.mjs';
+import { languageOf, packagedPageTools, type PagePackageIndex } from '../../src/tools/_client/page-packages';
+import { PageTools, type PageTool } from '../../src/tools/_client/page-tools';
+import { BUNDLED } from '../../src/tools/adp-users/_client/tools-bundled.generated';
+import { PAGE_INDEX } from '../../src/tools/packaged';
+
+const PARTS = ['client', 'form', 'reads', 'collaborate', 'inside', 'linked'] as const;
+/* what a page knows of a tool before its code came, and which parts it has */
+const saidOf = (one: PageTool) => ({
+  tool: one.tool,
+  kind: one.kind ? { name: one.kind.name, called: one.kind.called } : undefined,
+  unnamed: !!one.unnamed,
+  language: one.language ? { ...one.language, comment: String(one.language.comment) } : undefined,
+  parts: PARTS.filter(part => one[part]),
+});
+
+test('the index for the pages says of each tool what its folder says: its kind, its language and the parts it has', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'plicea-page-index-'));
+  try {
+    await writeToolIndex(resolve('.'), out, { plicea: 'test' });
+    const index = (
+      (await import(`data:text/javascript;base64,${readFileSync(join(out, PAGE_INDEX)).toString('base64')}`)) as {
+        default: PagePackageIndex;
+      }
+    ).default;
+    const packaged = packagedPageTools('https://plicea.test/tools/packages/', index);
+    const byTool = (tools: readonly PageTool[]) =>
+      tools.map(saidOf).sort((one, other) => one.tool.localeCompare(other.tool));
+    assert.deepEqual(byTool(packaged), byTool(BUNDLED));
+    assert.ok(packaged.some(one => one.language) && packaged.some(one => one.client && !one.kind));
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test('a page says the tools of the packages, and loads the code of one the first time a part of it is needed', async () => {
+  const index: PagePackageIndex = {
+    tools: [
+      {
+        tool: 'one-tool',
+        name: 'one',
+        called: 'one-tool',
+        package: 'one-tool@0.0.1/',
+        page: {
+          client: 'client.js',
+          views: true,
+          form: true,
+          shares: true,
+          unnamed: true,
+          language: { endings: ['.one'], words: 'a|b', comment: { source: '^(.*?)(#.*)$', flags: 'i' } },
+        },
+      },
+      { tool: 'adds-ways', package: 'adds-ways@0.0.1/', page: { client: 'client.js', adds: true } },
+      /* a package with no code for the pages is not on the page */
+      { tool: 'no-page', name: 'none', called: 'no-page', package: 'no-page@0.0.1/' },
+    ],
+  };
+  const tools = packagedPageTools('https://plicea.test/tools/packages/', index);
+  assert.deepEqual(
+    tools.map(one => one.tool),
+    ['one-tool', 'adds-ways'],
+  );
+  const [one, adds] = tools;
+  assert.ok(one!.client && one!.form && one!.collaborate && !one!.reads && !one!.inside && !one!.linked);
+  assert.ok(one!.language!.comment.test('x # Note'));
+  assert.equal(one!.language!.comment.flags, 'i');
+  assert.ok(adds!.client && !adds!.kind);
+
+  const page = new PageTools();
+  page.say(tools);
+  assert.deepEqual(page.kindsOnly, [{ kind: { name: 'one', called: 'one-tool' } }]);
+  assert.equal(page.unnamed, 'adp/one-tool');
+  assert.deepEqual(page.sharingKinds, ['one']);
+  assert.ok(page.later.has('adp/one-tool'));
+  assert.equal(page.languages.length, 1);
+  assert.ok(page.shown.has('one') && !page.shown.has('none'));
+  /* said once */
+  assert.throws(() => page.say([]));
+  /* the language as the index writes it is the language a tool says */
+  assert.deepEqual(languageOf({ endings: ['.x'], words: 'w', comment: { source: 'a', flags: '' } }).comment, /a/);
+});

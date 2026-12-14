@@ -5,7 +5,7 @@
    host's computer is read: the documents and every change arrive over the connection, and Undo and Redo are carried
    out by the host. */
 import '../common/symbols-given';
-import { toolsGiven } from './tools-given';
+import { READS, toolsGiven } from './tools-given';
 import { highlight } from '../../../tools/base/designers/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
@@ -24,7 +24,6 @@ import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
 import { LANGUAGES, languagesReady } from '../../../tools/adp-users/_client/tools-languages.generated';
 import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
-import { READS } from '../../../tools/adp-users/tools-reads.generated';
 import { loadKinds, onToolArrived } from '../../../tools/adp-users/_client/tools-client.generated';
 import {
   addedOf,

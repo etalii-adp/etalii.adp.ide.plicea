@@ -6,13 +6,10 @@ import { provideTools } from '../../../tools/set';
 import { TOOLS_SHOWN } from '../../../tools/adp-users/_client/tools-client.generated';
 import { KINDS_ONLY } from '../../../tools/adp-users/_client/tools-later.generated';
 import { SHARING_OF } from '../../../tools/adp-users/_service/tools-collaborate.generated';
-import { MODULES, MODULES_LATER } from '../../../tools/_client/tools-modules.generated';
 import type { ToolClient } from '../../../tools/_client/statement';
 import {
   importsRefused,
   lendFor,
-  lendLater,
-  lendModules,
   lentNow,
   packageAddress,
   sharedWithLoaded,
@@ -21,9 +18,8 @@ import {
 import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES, onFormsArrived, placeReads } from './tools-given';
-
-lendModules(MODULES);
-lendLater(MODULES_LATER);
+/* what a version's code for the pages takes of the page is lent as it is to the packages Plicea comes with */
+import './page-tools-given';
 
 /* the versions taken in last, which the sets are given with again whenever forms of the tools Plicea comes with came */
 let given: readonly LoadedTool[] = [];

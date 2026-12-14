@@ -13,6 +13,7 @@ import { framed, themed, workspacePage } from './frame.mjs';
 import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
 import { steps } from './steps.mjs';
 import { writeToolIndex } from './tool-index.mjs';
+import { LOADABLE } from './tool-modules.mjs';
 
 /* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
 const src = 'src/core/client';
@@ -99,17 +100,22 @@ for (const [page, root] of Object.entries(roots))
 for (const file of included) await rm(`${out}/${file}`);
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
 /* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
-   set, folder by folder */
+   set, folder by folder. The user portal's tools bring theirs with their packages (scripts/tool-index.mjs,
+   src/tools/_client/page-packages.ts), which a page puts where this sheet is, so that a tool taken out of the packages
+   leaves nothing behind: its sheet is written without them. */
 const sheet = 'view.css';
+const packagedSets = new Set(LOADABLE);
 for (const [served, sets] of Object.entries(toolSets)) {
   const styled = (
     await Promise.all(
-      sets.map(async set =>
-        (await readdir(set, { recursive: true }))
-          .map(file => `${set}/${file.replaceAll('\\', '/')}`)
-          .filter(file => file.endsWith('/client/' + sheet))
-          .sort(),
-      ),
+      sets
+        .filter(set => !packagedSets.has(set))
+        .map(async set =>
+          (await readdir(set, { recursive: true }))
+            .map(file => `${set}/${file.replaceAll('\\', '/')}`)
+            .filter(file => file.endsWith('/client/' + sheet))
+            .sort(),
+        ),
     )
   ).flat();
   await mkdir(`${out}/${served}`, { recursive: true });

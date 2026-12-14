@@ -1,6 +1,7 @@
 /* Starts the IDE page: says what this page is, and mounts the shell with it. */
 import '../common/symbols-given';
 import '../common/tools-given';
+import { givePageTools } from '../common/page-tools-given';
 import { loadTools } from '../common/tools-loaded';
 import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
@@ -45,6 +46,8 @@ says({
 async function start(): Promise<void> {
   startPage();
   ownTheBrowser();
+  /* the tools of the user portal, as their packages say there are */
+  await givePageTools();
   /* without a project to open, the project overview is the place to be */
   if (!(await startShell())) {
     go('projects');

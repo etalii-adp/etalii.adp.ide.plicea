@@ -5,11 +5,13 @@
    any of them can be taken away (test/tools/removable.mjs). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import '../support/page-tools';
 import { PAGE_READS } from '../../src/core/client/common/tools-given';
 import { formsReady, readDocument, writeDocument } from '../../src/core/disk/document';
-import { FIRST_FORMS, LATER, UNNAMED } from '../../src/tools/adp-users/_client/tools-later.generated';
+import { FIRST_FORMS, LATER, unnamedOf } from '../../src/tools/adp-users/_client/tools-later.generated';
 
 test('a form and a reader come the first time a document of their kind is read', async () => {
+  const UNNAMED = unnamedOf();
   const later = [...LATER.entries()];
   assert.ok(later.length, 'no tool of the user portal comes later');
   /* what each brings, by its type */

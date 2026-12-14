@@ -28,7 +28,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { format } from 'prettier';
-import { lendingText, lentModules } from './tool-modules.mjs';
+import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
 /* the sets that are gathered, each in its own folder, and the folders of the tools each gathers */
@@ -327,47 +327,22 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
   service(
     'tools-collaborate.generated.ts',
     set.lazy
-      ? `/* The tools of ${set.called} whose documents a collaboration shares (spec 102): the kinds they share, by name,
-   and how each is shared, from its service/collaborate/collaborate.ts, loaded when a collaboration first needs it
-   (etalii.adp spec 116, part I; src/core/client/common/tools-given.ts). Each shares the kind of its own tool.
-   Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
+      ? `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), on a page: the kinds they share, by
+   name, and how each is shared, by type, once it came, as the source of the page's tools says them (src/tools/_client/
+   page-tools.ts; etalii.adp spec 116, part I; src/core/client/common/tools-given.ts). The service's set has them all at
+   once (tools-collaborate-all.generated.ts). Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
 import type { Sharing } from '../../../core/storage/collaborate/forms';
-${kindsNamed(set, sharing, 'service')}
+import { PAGE_TOOLS } from '../../_client/page-tools';
 
 /* the kinds a collaboration shares, by their names, before how they are shared came */
-export const SHARING_KINDS: readonly string[] = [
-${list(sharing.map(one => `kind_${one.id}.name`))}
-];
+export const SHARING_KINDS: readonly string[] = PAGE_TOOLS.sharingKinds;
 /* how each is shared, by the type of its kind, once it came */
-export const SHARING_OF: Record<string, Sharing | readonly Sharing[]> = {};
+export const SHARING_OF: Record<string, Sharing | readonly Sharing[]> = PAGE_TOOLS.sharingOf;
 /* the same, as one list, which the set of the pages holds */
-export const SHARED: Sharing[] = [];
-/* by the type of a kind, what brings how it is shared */
-export const SHARING_LATER: ReadonlyMap<string, () => Promise<Sharing | readonly Sharing[]>> = new Map([
-${list(sharing.map(one => `[\`adp/\${kind_${one.id}.called}\`, async () => (await import('${fromGatherer(set, one, 'service/collaborate/collaborate', 'service')}')).form]`))}
-]);
+export const SHARED: Sharing[] = PAGE_TOOLS.shared;
 /* Brings how every kind of the set is shared, where it is not here yet: done once it is, nothing where it is here
    already. SHARING_OF and SHARED are filled in place, so that the set made of them has it at once. */
-let sharing: Promise<void> | undefined;
-export function sharingsReady(): Promise<void> | undefined {
-  const missing = [...SHARING_LATER].filter(([type]) => !(type in SHARING_OF));
-  if (!missing.length) return undefined;
-  sharing ??= Promise.all(
-    missing.map(async ([type, load]) => {
-      const form = await load();
-      if (type in SHARING_OF) return;
-      SHARING_OF[type] = form;
-      SHARED.push(...[form].flat());
-    }),
-  ).then(
-    () => void (sharing = undefined),
-    error => {
-      sharing = undefined;
-      throw error;
-    },
-  );
-  return sharing;
-}
+export const sharingsReady = (): Promise<void> | undefined => PAGE_TOOLS.sharingsReady();
 `
       : `/* The tools of ${set.called} whose documents a collaboration shares (spec 102), each with how it is shared, from
    its service/service.ts. Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
@@ -528,86 +503,126 @@ export const SET: ToolSet = {
      add ways to the kinds of others (ToolClient.adds), as a list */
   const shown = all.filter(one => one.client && one.kind);
   const adding = all.filter(one => one.client && !one.kind);
-  /* of a set whose tools are loaded when first needed, those every page needs at once; of another, all */
-  const always = shown.filter(() => !set.lazy);
-  const later = shown.filter(() => set.lazy);
-  /* of a set whose tools are loaded when first needed, what every page needs at once comes from its own file */
-  const saying = name => (set.lazy ? all.filter(one => one.client && one.says.includes(name)) : []);
-  client(
-    'tools-client.generated.ts',
-    `/* What the pages read of the tools of ${set.called}, each from the client/client.ts of its tool
+  if (set.lazy)
+    client(
+      'tools-client.generated.ts',
+      `/* What the pages read of the tools of ${set.called}, each from the client/client.ts of its tool
+   (src/tools/_client/statement.ts, ToolClient), by the name of its kind, as the source of the page's tools says there
+   are (src/tools/_client/page-tools.ts): the code of a tool's views is loaded when a page first asks for its kind
+   (src/tools/_client/shown.ts). */
+import type { ToolClient } from '../../_client/statement';
+import { PAGE_TOOLS } from '../../_client/page-tools';
+
+export const TOOLS_SHOWN = PAGE_TOOLS.shown;
+export const SHOWN: ReadonlyMap<string, ToolClient> = TOOLS_SHOWN.shown;
+/* brings the tools of kinds, and says when one came that was asked for */
+export const loadKinds = (kinds: Iterable<string>): Promise<boolean> => TOOLS_SHOWN.want(kinds);
+export const onToolArrived = (listener: () => void): void => TOOLS_SHOWN.onArrived(listener);
+
+/* the tools without a kind, which add ways to the kinds of others, once they came */
+export const ADDING: readonly ToolClient[] = TOOLS_SHOWN.adding;
+`,
+    );
+  else
+    client(
+      'tools-client.generated.ts',
+      `/* What the pages read of the tools of ${set.called}, each from the client/client.ts of its tool
    (src/tools/_client/statement.ts, ToolClient), by the name of its kind. A page takes in no form on disk: the kind of
-   each is read from its tool.ts.${
-     set.lazy
-       ? ` The code of a tool's views is loaded when a page first asks for its kind
-   (src/tools/_client/shown.ts); what every page needs at once (a language, what a link says) is read from its own
-   file (tools-languages.generated.ts, tools-properties.generated.ts).`
-       : ''
-   } */
+   each is read from its tool.ts. */
 import type { ToolClient } from '../../_client/statement';
 import { ShownTools } from '../../_client/shown';
 ${kindsNamed(set, shown, 'client')}
-${[...always, ...adding.filter(() => !set.lazy)].map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
+${[...shown, ...adding].map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
 
 export const TOOLS_SHOWN = new ShownTools(
   [
-${list(always.map(one => `[kind_${one.id}.name, ${one.id}]`))}
+${list(shown.map(one => `[kind_${one.id}.name, ${one.id}]`))}
   ],
-  new Map<string, () => Promise<ToolClient>>([
-${list(later.map(one => `[kind_${one.id}.name, () => import('${fromGatherer(set, one, 'client/client', 'client')}').then(module => module.tool)]`))}
-  ]),${
-    set.lazy
-      ? `
-  /* the tools without a kind, which add ways to the kinds of others, brought with the first tool that comes */
-  () => Promise.all([${adding.map(one => `import('${fromGatherer(set, one, 'client/client', 'client')}').then(module => module.tool)`).join(', ')}]),`
-      : ''
-  }
+  new Map<string, () => Promise<ToolClient>>(),
 );
 export const SHOWN: ReadonlyMap<string, ToolClient> = TOOLS_SHOWN.shown;
 /* brings the tools of kinds, and says when one came that was asked for */
 export const loadKinds = (kinds: Iterable<string>): Promise<boolean> => TOOLS_SHOWN.want(kinds);
 export const onToolArrived = (listener: () => void): void => TOOLS_SHOWN.onArrived(listener);
 
-/* the tools without a kind, which add ways to the kinds of others${set.lazy ? ', once they came' : ''} */
-export const ADDING: readonly ToolClient[] = ${set.lazy ? 'TOOLS_SHOWN.adding' : `[${adding.map(one => one.id).join(', ')}]`};
+/* the tools without a kind, which add ways to the kinds of others */
+export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join(', ')}];
 `,
-  );
+    );
   /* Of a set whose tools a page loads when first needed: what the pages read of each before a document of it is held,
      its form on disk and what keeps it from reading a document, loaded the first time a document of its kind is read
      (etalii.adp spec 116, part I); the form of the tool that reads files that name no kind is there from the start. */
   if (set.lazy) {
-    const kinded = all.filter(one => one.kind);
-    /* the tool that reads a file that names no kind comes, as every other, the first time a document is read
-       (src/core/client/common/tools-given.ts brings it with the first form a page asks for) */
-    const unnamed = kinded.filter(one => one.unnamed);
-    const later = kinded;
     client(
       'tools-later.generated.ts',
-      `/* What the pages read of the tools of ${set.called} before a document of a kind is held: the kind of each from its
-   tool.ts, and its form on disk and what keeps it from reading a document, loaded the first time a document of its kind
-   is read (src/core/client/common/tools-given.ts). */
-import type { ToolKind } from '../../kind';
-import type { DiskForm } from '../../disk';
-${kindsNamed(set, kinded, 'client')}
+      `/* What the pages read of the tools of ${set.called} before a document of a kind is held, as the source of the
+   page's tools says there are (src/tools/_client/page-tools.ts): the kind of each, and its form on disk, what keeps it
+   from reading a document and how its documents hold items, loaded the first time a document of its kind is read
+   (src/core/client/common/tools-given.ts). */
+import { PAGE_TOOLS } from '../../_client/page-tools';
 
-const typeOf = (called: string): string => \`adp/\${called}\`;
-/* what a tool brings when a document of its kind is first read */
-export interface Later {
-  readonly form?: DiskForm<unknown>;
-  readonly reads?: (document: unknown) => string | undefined;
-}
+export type { Later } from '../../_client/page-tools';
 /* every kind of the set, as a statement that says its kind's name and type alone */
-export const KINDS_ONLY: readonly { kind: Pick<ToolKind, 'name' | 'called'> }[] = [
-${list(kinded.map(one => `{ kind: kind_${one.id} }`))}
+export const KINDS_ONLY = PAGE_TOOLS.kindsOnly;
+/* the forms, what keeps each from reading a document and how documents hold items, filled as they come */
+export const FIRST_FORMS = PAGE_TOOLS.forms;
+export const FIRST_READS = PAGE_TOOLS.reads;
+export const INSIDES = PAGE_TOOLS.insides;
+/* by the type of a kind, what brings them */
+export const LATER = PAGE_TOOLS.later;
+/* the type of the kind a file that names none is read as, once the tools were said */
+export const unnamedOf = (): string | undefined => PAGE_TOOLS.unnamed;
+`,
+    );
+    /* the tools as the unit tests take them, from their folders (src/tools/_client/page-tools.ts); no page imports it */
+    const sources = all.filter(one => one.kind || one.client);
+    const at = (one, file) => fromGatherer(set, one, file, 'client');
+    client(
+      'tools-bundled.generated.ts',
+      `/* The tools of ${set.called} as the unit tests take them (src/tools/_client/page-tools.ts, PageTool): each part from
+   the file of its tool's folder, loaded when it is first needed. A page takes them from their packages
+   (src/tools/_client/page-packages.ts) and imports this not. */
+import type { DiskForm } from '../../disk';
+import type { InsideForm } from '../../_service/inside';
+import type { PageTool } from '../../_client/page-tools';
+${sources
+  .filter(one => one.says.includes('language'))
+  .map(one => `import { language as language_${one.id} } from '${at(one, 'client/language')}';`)
+  .join('\n')}
+${kindsNamed(
+  set,
+  sources.filter(one => one.kind),
+  'client',
+)}
+
+export const BUNDLED: readonly PageTool[] = [
+${list(
+  sources
+    .map(one =>
+      [
+        `tool: '${one.folder}'`,
+        ...(one.kind ? [`kind: kind_${one.id}`] : []),
+        ...(one.unnamed ? ['unnamed: true'] : []),
+        ...(one.says.includes('language') ? [`language: language_${one.id}`] : []),
+        ...(one.client ? [`client: async () => (await import('${at(one, 'client/client')}')).tool`] : []),
+        ...(one.disk.some(([part]) => part === 'form')
+          ? [`form: async () => (await import('${at(one, 'disk/disk')}')).form as DiskForm<unknown>`]
+          : []),
+        ...(one.reads ? [`reads: async () => (await import('${at(one, 'client/reads')}')).reads`] : []),
+        ...(one.collaborates
+          ? [`collaborate: async () => (await import('${at(one, 'service/collaborate/collaborate')}')).form`]
+          : []),
+        ...(one.holds
+          ? [`inside: async () => (await import('${at(one, 'service/inside/inside')}')).form as InsideForm<unknown>`]
+          : []),
+        ...(one.says.includes('linked')
+          ? [`linked: async () => (await import('${at(one, 'client/properties')}')).linked`]
+          : []),
+      ].join(', '),
+    )
+    .map(fields => `{ ${fields} }`),
+)}
 ];
-/* the forms that came, filled as they come, and the type of the kind a file that names none is read as */
-export const FIRST_FORMS: Record<string, DiskForm<unknown>> = {};
-export const FIRST_READS: Record<string, (document: unknown) => string | undefined> = {};
-export const UNNAMED: string | undefined = ${unnamed.length ? `typeOf(kind_${unnamed[0].id}.called)` : 'undefined'};
-/* by the type of a kind, what brings the rest */
-export const LATER: ReadonlyMap<string, readonly [name: string, load: () => Promise<Later>]> = new Map([
-${list(later.map(one => `[typeOf(kind_${one.id}.called), [kind_${one.id}.name, async () => ({ form: ${one.disk.some(([part]) => part === 'form') ? `(await import('${fromGatherer(set, one, 'disk/disk', 'client')}')).form as DiskForm<unknown>` : 'undefined'}${one.reads ? `, reads: (await import('${fromGatherer(set, one, 'client/reads', 'client')}')).reads` : ''} })]]`))}
-]);
 `,
     );
   }
@@ -666,19 +681,18 @@ export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => {
   client(
     'tools-properties.generated.ts',
     `import type { Item, PropGroup, ToolHost } from '../../../core/client/common/tool/kit';
-import { ${set.lazy ? '' : 'SHOWN, '}TOOLS_SHOWN } from './tools-client.generated';
-${saying('linked')
-  .map(one => `import { linked as linked_${one.id} } from '${fromGatherer(set, one, 'client/properties', 'client')}';`)
-  .join('\n')}
+${
+  set.lazy
+    ? `import { PAGE_TOOLS } from '../../_client/page-tools';
+import { TOOLS_SHOWN } from './tools-client.generated';
 
-const LINKED = ${
-      set.lazy
-        ? `[${saying('linked')
-            .map(one => `linked_${one.id}`)
-            .join(', ')}]`
-        : '[...SHOWN.values()].flatMap(tool => (tool.linked ? [tool.linked] : []))'
-    };
-if (LINKED.length > 1) throw new Error('more than one tool says what a link is');
+/* what the tool says that says what a link is, once it came (src/tools/_client/page-tools.ts) */
+const LINKED = PAGE_TOOLS.linked;`
+    : `import { SHOWN, TOOLS_SHOWN } from './tools-client.generated';
+
+const LINKED = [...SHOWN.values()].flatMap(tool => (tool.linked ? [tool.linked] : []));
+if (LINKED.length > 1) throw new Error('more than one tool says what a link is');`
+}
 /* what a link says of itself; it shows as the element it leads to, so it is asked of an item of any kind */
 export const linkedOf = (item: Item, host: ToolHost): PropGroup | false => (LINKED[0] ? LINKED[0](item, host) : false);
 /* the group of an item that is of its kind alone, where its tool has one */
@@ -694,25 +708,11 @@ export const propertiesOf = (item: Item, host: ToolHost): PropGroup | false =>
 import type { Language } from '../../_client/language';
 ${
   set.lazy
-    ? `import { TOOLS_SHOWN } from './tools-client.generated';
+    ? `import { PAGE_TOOLS } from '../../_client/page-tools';
 
-/* the languages, filled in place once they came: the first file a page highlights brings them (languagesReady) */
-export const LANGUAGES: Language[] = [];
-let coming: Promise<void> | undefined;
-/* Brings the languages, where they are not here yet: done once they are, nothing where they are here already. */
-export function languagesReady(): Promise<void> | undefined {
-  if (LANGUAGES.length) return undefined;
-  coming ??= TOOLS_SHOWN.brought(async () => {
-    const came = await Promise.all([
-${list(saying('language').map(one => `import('${fromGatherer(set, one, 'client/language', 'client')}').then(module => module.language)`))}
-    ]);
-    LANGUAGES.push(...came);
-  }).catch(error => {
-    coming = undefined;
-    throw error;
-  });
-  return coming;
-}`
+/* the languages, as the source of the page's tools says them (src/tools/_client/page-tools.ts): there once it said them */
+export const LANGUAGES: readonly Language[] = PAGE_TOOLS.languages;
+export const languagesReady = (): Promise<void> | undefined => undefined;`
     : `import { SHOWN } from './tools-client.generated';
 
 export const LANGUAGES: readonly Language[] = [...SHOWN.values()].flatMap(tool => (tool.language ? [tool.language] : []));
@@ -800,6 +800,7 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
   const lent = lentModules(root);
   for (const side of ['client', 'service'])
     written[`src/tools/_${side}/tools-modules.generated.ts`] = HEADER + lendingText(side, lent[side]);
+  written['src/tools/_service/tools-modules-later.generated.ts'] = HEADER + laterText(lent.service);
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);
