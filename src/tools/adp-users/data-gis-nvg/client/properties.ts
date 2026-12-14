@@ -14,7 +14,8 @@ import { schemeOf } from '../../library-mil-sym/public';
 import { symbolList, type SymbolInfo } from '../../library-mil-sym/client/public';
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
 import { allOf, type NvgElement } from '../format/read';
-import { COMMON_SYMBOLS, ELEMENT, keyOf, type NvgBox } from './shared';
+import { COMMON_SYMBOLS, commonCode, commonOf, ELEMENT, keyOf, type NvgBox } from './shared';
+import { symbolSetOf } from './symbol-set';
 import { remade } from './operations';
 import { documentOf } from './rows';
 import { symbolNameOf } from './layers';
@@ -63,7 +64,9 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
     .map(([name, value]) => `${name}:${value}`)
     .join(';');
   const style = found.attributes.find(one => one.name === 'style')?.value ?? '';
-  const common = COMMON_SYMBOLS.some(one => one.code === symbol);
+  /* a common symbol is offered in the set the file's symbol is in, else in the one the settings say */
+  const common = commonOf(symbol);
+  const inSet = symbol.startsWith('app6d:') ? 'app6d' : symbol.startsWith('app6b:') ? 'app6b' : symbolSetOf(host);
   const scheme = schemeToFind(found);
   const search = searched.trim();
   const listed = search ? foundFor(scheme, search, () => host.shell.redraw({ sheet: true })) : undefined;
@@ -83,10 +86,10 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
         [
           'Common',
           choice(
-            common ? symbol : '',
+            common ? commonCode(common, inSet) : '',
             [
               ['', common || !symbol ? 'None' : 'Another'],
-              ...COMMON_SYMBOLS.map(one => [one.code, one.label] as const),
+              ...COMMON_SYMBOLS.map(one => [commonCode(one, inSet), one.label] as const),
             ],
             value => set('symbol', value),
             locked,

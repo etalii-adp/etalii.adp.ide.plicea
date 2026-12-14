@@ -18,7 +18,8 @@ import { boxOf } from '../../library-geo/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
 import { starter } from '../disk/starter';
-import { COMMON_SYMBOLS, ELEMENT, keyOf, type NvgBox } from './shared';
+import { COMMON_SYMBOLS, commonCode, ELEMENT, keyOf, type NvgBox } from './shared';
+import { symbolSetOf } from './symbol-set';
 import { added } from './operations';
 import { NvgData } from './view.tsx';
 import { featuresOf } from './geo';
@@ -48,8 +49,6 @@ function middleOf(item: Item, text: string): Place {
   const box = boxOf(featuresOf(documentOf(item, text).document.elements));
   return box ? [(box.west + box.east) / 2, (box.south + box.north) / 2] : [0, 0];
 }
-/* the code of a symbol of the Toolbox, by its entry; none for a plain point */
-const symbolOf = (entry: string): string | undefined => COMMON_SYMBOLS.find(one => one.id === entry)?.code;
 
 export const view: Tool = toolBy(host =>
   host.shell.editor<NvgBox>({
@@ -85,8 +84,10 @@ export const view: Tool = toolBy(host =>
       },
     ],
     add: (box, { entry, item }) => {
-      const symbol = symbolOf(entry);
-      const label = symbol ? COMMON_SYMBOLS.find(one => one.code === symbol)?.label : undefined;
+      /* a symbol of the Toolbox is written in the symbol set the settings say; a plain point has none */
+      const common = COMMON_SYMBOLS.find(one => one.id === entry);
+      const symbol = common ? commonCode(common, symbolSetOf(host)) : undefined;
+      const label = common?.label;
       return added(host, item, box, pointXml(middleOf(item, box.text), { symbol, label }));
     },
     /* several can be selected: every element by Select All, and Delete takes what is selected away */

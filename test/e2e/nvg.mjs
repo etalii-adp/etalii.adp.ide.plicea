@@ -123,7 +123,7 @@ test('an element is added from the table and the Toolbox, changed in the Propert
       await page.locator('[data-tw="toolbox"]').click();
     await page.locator('#toolbox [data-entry="medical"]').click();
     await until(page, 'the medical unit added', async () => (await rows()) === 11);
-    await until(page, 'its symbol in the file', async () => (await file()).includes('app6d:10031000001613000000'));
+    await until(page, 'its symbol in the file', async () => (await file()).includes('app6b:SFGPUSM--------'));
     /* the Properties remove what is marked */
     await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Checkpoint Alpha' }).click();
     await page.locator('[data-panel="properties"] [data-act="Remove this element"]').click();
