@@ -61,12 +61,32 @@ export const lentName = (root, path) =>
     .join(posix.sep)
     .replace(/(\/index)?\.tsx?$/, '');
 
-/* what the files of a tool that a side starts from import of what is not the tool's own: the paths of the files, and the
-   names of the packages */
+/* What a file outside a tool's folder is to a package of the tool (etalii.adp spec 116, part I): the public face of
+   another tool of a set whose tools can be loaded in another version, which a package takes from the version of that
+   tool that runs (src/tools/loaded.ts, lendFaces), named by the tool; or what Plicea lends. Code several tools share is
+   a tool of its own too (library-geo, library-graph-query), so no package carries code that is not its tool's. */
+export function reachedAs(root, path) {
+  for (const set of LOADABLE) {
+    const at = join(root, set) + sep;
+    if (!path.startsWith(at)) continue;
+    const first = path.slice(at.length).split(sep)[0];
+    return first.startsWith('_') ? {} : { tool: first };
+  }
+  return {};
+}
+/* the tool whose public face a lent module is, where it is one: src/tools/<set>/<tool>/... of a set whose tools can be
+   loaded in another version */
+export const faceOwner = name => LOADABLE.map(set => new RegExp(`^${set}/([^_/][^/]*)/`).exec(name)?.[1]).find(Boolean);
+/* the public faces a tool's side offers others, as files of its folder: what both sides read, and what that side reads */
+export const FACES = { client: ['public', 'client/public'], service: ['public', 'service/public', 'disk/public'] };
+
+/* what the files of a tool that a side starts from import of what is not the tool's own: the paths of its files, the
+   names of what Plicea lends, the public faces of other tools, and the names of the packages */
 export function outsideOf(root, folder, side) {
   const own = folder + sep;
   const files = [];
   const outside = new Set();
+  const faces = new Set();
   const packages = new Set();
   const visit = path => {
     if (files.includes(path)) return;
@@ -78,12 +98,19 @@ export function outsideOf(root, folder, side) {
       }
       const reached = resolved(path, named);
       if (!reached) continue;
+      const as = reachedAs(root, reached);
       if (reached.startsWith(own)) visit(reached);
+      else if (as.tool) faces.add(reached);
       else outside.add(reached);
     }
   };
   for (const start of STARTS[side]) if (existsSync(join(folder, start))) visit(join(folder, start));
-  return { files, outside: [...outside].map(path => lentName(root, path)), packages: [...packages] };
+  return {
+    files,
+    outside: [...outside].map(path => lentName(root, path)),
+    faces: [...faces].map(path => lentName(root, path)),
+    packages: [...packages],
+  };
 }
 
 /* the folders of the tools that can be loaded in another version */
@@ -112,7 +139,7 @@ export function lentModules(root) {
 }
 
 /* What a page has before any tool is shown, which it lends at once: Preact and the page's own modules. Every other
-   module the tools take (their libraries, their public faces, the packages of npm only tools use) a page lends when a
+   module the tools take (the public faces of the tools Plicea comes with, the packages of npm only tools use) a page lends when a
    version's code first takes it (src/tools/loaded.ts, lendFor), so that it carries no code of a tool until it shows one. */
 const PAGE_HAS = name => name === 'preact' || name.startsWith('preact/') || name.startsWith('src/core/');
 

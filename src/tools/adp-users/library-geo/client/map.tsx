@@ -7,8 +7,8 @@
    Toolbox draw new ones on it, and move and reshape the one that is selected (tools-draw.ts). */
 import type { ComponentChildren, VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { GeoFeature, Geometry, Position } from './document';
-import { boxOf, fit, namedAt, nameOf, standInsFor, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './geo';
+import type { GeoFeature, Geometry, Position } from '../geojson';
+import { boxOf, fit, namedAt, nameOf, standInsFor, tilesFor, toPlace, toPlane, ZOOM, type Tile } from '../geo';
 import {
   addsToSelection,
   drag,
@@ -28,7 +28,7 @@ import {
   type Presence,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { BASES, type BaseLayer } from './bases';
+import { BASES, type BaseLayer } from '../bases';
 import {
   AREA,
   betweenOf,
@@ -45,7 +45,7 @@ import {
   withNewCorner,
   withoutCorner,
   type Corner,
-} from './draw';
+} from '../draw';
 
 type Feature = DeepReadonly<GeoFeature>;
 

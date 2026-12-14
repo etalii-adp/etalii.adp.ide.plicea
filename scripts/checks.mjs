@@ -10,7 +10,6 @@ import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
 import { exampleData, exampleNamed } from './example.mjs';
-import { librariesIn, statementOf } from './tool-needs.mjs';
 
 const src = 'src/core';
 /* the code of Plicea: its core, its tools, and the program that is started (src/service/) */
@@ -368,8 +367,8 @@ const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
    its public.ts, what both sides may use, and its client/public.ts and service/public.ts, what only a page or only the
    service may use, and its disk/public.ts, what the form of a project on disk may use (a system tool's, etalii.adp
    spec 116, part D), so that what a tool keeps to itself can change without another tool's changing. What several tools
-   share is a library of their set (src/tools/<set>/_lib/<name>/): no tool's, imported only within its set, by a tool
-   that names it in its libraries (tool.ts), and importing no tool itself. */
+   share is a tool of its own, without a kind (library-geo, library-graph-query), which they need and use through its
+   public face as any other; no folder of a set but its gatherers' (_client, _service) starts with _. */
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
@@ -378,26 +377,22 @@ const toolOf = file => {
     !(m[1] === 'base' && m[2] === 'designers') &&
     m[2] !== '_client' &&
     m[2] !== '_service'
-    ? { set: m[1], folder: m[2], lib: m[2].startsWith('_lib') }
+    ? { set: m[1], folder: m[2] }
     : undefined;
 };
 /* The generic designers (etalii.adp spec 110, FR-024, src/tools/base/designers/<name>/): building blocks no set owns, which
    every tool and the page's own text editor may import, and which reach the page through the tool contract alone and
    import no tool. */
 const DESIGNERS = 'src/tools/base/designers/';
-const LIBRARY = /^src\/tools\/([\w-]+)\/_lib\/([\w-]+)\//;
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service|disk)\/)?public(\.ts)?$/;
-/* the libraries a tool names, as its tool.ts says (scripts/tool-needs.mjs) */
-const librariesOf = (set, folder) => librariesIn(statementOf(`src/tools/${set}/${folder}`));
 /* The protocol of a collaboration (spec 102): what the IDE's collaboration (src/tools/ide/ide-collaboration/) offers
    the tools, and collaborate's page side drives through it (etalii.adp spec 116, part C), but its connection
    (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
 const COLLABORATE_PAGE = 'src/tools/ide/ide-collaboration/';
 const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-]+$/;
 /* The symbols of the IDE (src/tools/ide/ide-symbols/): a system tool, which the page, the kit, the generic designers
-   and the libraries draw with as the tools do, since a menu, the title bar and the Explorer draw icons before any tool
-   is gathered. It is the one tool the page imports without a gatherer; a designer or a library imports only its public
-   face; and of the page it reads the arithmetic of a text (an icon's circles) besides the kit. */
+   draw with as the tools do, since a menu, the title bar and the Explorer draw icons before any tool
+   is gathered. It is the one tool the page imports without a gatherer; a designer imports only its public face; and of the page it reads the arithmetic of a text (an icon's circles) besides the kit. */
 const SYMBOLS = 'src/tools/ide/ide-symbols/';
 const SYMBOLS_READ = /^src\/core\/(storage\/text|client\/common\/symbols)(\.ts)?$/;
 /* The page sides of the IDE's git and commit (src/tools/ide/ide-git/, ide-commit/): system tools, which read what the
@@ -474,28 +469,13 @@ export function findingsIn(file, source, names) {
       );
     const from = toolOf(file);
     const to = toolOf(reached + '/');
-    if (from && to && !to.lib && (from.set !== to.set || from.folder !== to.folder) && !PUBLIC_FACE.test(reached))
+    if (from && to && (from.set !== to.set || from.folder !== to.folder) && !PUBLIC_FACE.test(reached))
       found.push(
-        `${file}:${lineOf(text, m.index)}: imports ${named}, a file another tool keeps to itself; a tool uses another through its public.ts (or client/public.ts, service/public.ts), and what several share is a library of their set (_lib/)`,
+        `${file}:${lineOf(text, m.index)}: imports ${named}, a file another tool keeps to itself; a tool uses another through its public.ts (or client/public.ts, service/public.ts), and what several share is a tool of its own`,
       );
-    const library = LIBRARY.exec(reached);
-    if (library && named.startsWith('.') && !LENDS.test(file) && !(LIBRARY.exec(file)?.[0] === library[0])) {
-      if (!file.startsWith(`src/tools/${library[1]}/`))
-        found.push(
-          `${file}:${lineOf(text, m.index)}: imports ${named}, a library of the tool set ${library[1]}; a library is used within its set alone`,
-        );
-      else if (from && !from.lib && !librariesOf(from.set, from.folder).includes(library[2]))
-        found.push(
-          `${file}:${lineOf(text, m.index)}: imports ${named}, of the library ${library[2]}, which the tool does not name in the libraries of its tool.ts`,
-        );
-    }
     if (file.startsWith(DESIGNERS) && to && !symbolsFace(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: a designer imports ${named}, of a tool; a designer is what tools are built from, and imports none of them`,
-      );
-    if (from?.lib && to && !to.lib && !symbolsFace(reached))
-      found.push(
-        `${file}:${lineOf(text, m.index)}: a library imports ${named}, a tool's; a library is what tools share, and imports none of them`,
       );
     /* the form of a project on disk (src/core/disk/, etalii.adp spec 110, FR-034, contracts/checks.md "Form on disk") is
        read by the page's storage, the program, the worker of a clone and the tools' forms on disk, and itself knows
@@ -722,7 +702,7 @@ export function toolSideIn(texts) {
 }
 
 /* The code that is no one tool's names no tool that can be taken away (etalii.adp spec 110, FR-010): outside the folder of
-   a tool (src/tools/<set>/<tool>/) and a set's library (src/tools/<set>/_lib/), no kind name, tool folder or type of
+   a tool (src/tools/<set>/<tool>/) no kind name, tool folder or type of
    a tool that is no system tool stands in quotes or in an import, so that taking a tool's folder away leaves nothing
    that still asks for it. A kind name that is an ordinary word too (page, service, source) is refused only where it
    is compared with a kind, given as one or listed as accepted. The system tools are named in src/tools/system.ts, and
@@ -848,11 +828,7 @@ const LAYERS = [
     7,
   ],
   ['gatherer', /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated\./, 4],
-  [
-    'tools-framework',
-    /^src\/tools\/([\w-]+\.|(_client|_service|base\/designers)\/|[\w-]+\/(_lib|_client|_service)\/)/,
-    3,
-  ],
+  ['tools-framework', /^src\/tools\/([\w-]+\.|(_client|_service|base\/designers)\/|[\w-]+\/(_client|_service)\/)/, 3],
   ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],
   ['storage', /^src\/core\/storage\//, 5],
   ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
@@ -1065,6 +1041,21 @@ export function coreReachesIn(texts, allowed) {
   return found;
 }
 
+/* Code that several tools share is a tool of its own, without a kind, which they need and borrow from as from any other
+   (library-geo, library-graph-query): a library outside every tool, which no version and no package has, could not
+   be consumed as a tool's code is. So no folder of a set starts with _ but those of its gatherers (_client, _service). */
+export function sharedFoldersIn(texts) {
+  const found = new Set();
+  for (const file of Object.keys(texts)) {
+    const m = /^src\/tools\/([^_/][^/]*)\/(_[^/]+)\//.exec(file);
+    if (m && m[2] !== '_client' && m[2] !== '_service')
+      found.add(
+        `src/tools/${m[1]}/${m[2]}/: code several tools share is a tool of its own, without a kind, which they name in their needs and import through its public face`,
+      );
+  }
+  return [...found];
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
@@ -1089,6 +1080,7 @@ export async function checkBoundary() {
     ...copiesIn(texts),
     ...declarationsIn(texts),
     ...toolSideIn(texts),
+    ...sharedFoldersIn(texts),
     ...named,
     ...layersIn(texts, upward),
     ...cyclesIn(texts),

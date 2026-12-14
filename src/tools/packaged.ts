@@ -4,7 +4,15 @@
    view of a collaboration load each package's service side as a version a project runs in place of a tool is
    (src/core/service/workspace/tool-loading.ts), and make the user portal's set of them as its gatherers would
    (setOfPackages); each of them gives the sets with the other sets it is made with (its tools-given.ts). */
-import { lendFor, setOfPackages, type LoadedTool, type Statements, type ToolPackage } from './loaded';
+import {
+  faceOwner,
+  lendFaces,
+  lendFor,
+  setOfPackages,
+  type LoadedTool,
+  type Statements,
+  type ToolPackage,
+} from './loaded';
 import type { ToolSet } from './set';
 import type { FolderReader } from './disk';
 
@@ -26,7 +34,11 @@ export interface PackageIndex {
 }
 
 /* what the service side of a package holds (scripts/tool-package.mjs) */
-export type ServiceSide = Partial<Omit<LoadedTool, 'package' | 'shared'>> & { tool?: LoadedTool['shared'] };
+export type ServiceSide = Partial<Omit<LoadedTool, 'package' | 'shared'>> & {
+  tool?: LoadedTool['shared'];
+  /* the public faces it offers other tools, by the name they import them by */
+  faces?: Readonly<Record<string, object>>;
+};
 
 /* Runs a module of the packages by its path below PACKAGES: the program from the files it serves, a page and the
    online version's worker from the site. */
@@ -45,16 +57,31 @@ export async function packagedSet(
     if (!schema) throw new Error(`The packages have no ${path}`);
     return schema;
   };
+  /* the service side of each package, loaded once: what it takes of what Plicea lends first (the shared view lends it
+     only when a package needs it), and the public faces of other tools from their packages (lendFaces) */
+  const sides = new Map<string, () => Promise<ServiceSide>>();
+  for (const one of index.tools) {
+    const said = index.said[one.package];
+    let coming: Promise<ServiceSide> | undefined;
+    sides.set(one.tool, () => {
+      coming ??= (async () => {
+        if (!said?.service) throw new Error(`${one.tool} has no code for the service`);
+        await lendFor(said.imports?.service);
+        return (await module(`${one.package}${said.service}`)) as ServiceSide;
+      })();
+      return coming;
+    });
+  }
+  lendFaces(name => {
+    const side = sides.get(faceOwner(name) ?? '');
+    return side ? side().then(made => made.faces?.[name]) : undefined;
+  });
   const loaded = await Promise.all(
     index.tools.map(async (one): Promise<LoadedTool> => {
-      const said = index.said[one.package];
-      if (!said?.service) throw new Error(`${one.tool} has no code for the service`);
-      /* what it takes of what Plicea lends only when a package needs it (the shared view's) */
-      await lendFor(said.imports?.service);
-      const made = (await module(`${one.package}${said.service}`)) as ServiceSide;
+      const made = await sides.get(one.tool)!();
       if (!made.tool) throw new Error(`The service of ${one.tool} says no tool`);
       return {
-        package: said,
+        package: index.said[one.package]!,
         shared: made.tool,
         ...(made.service ? { service: made.service } : {}),
         ...(made.reads ? { reads: made.reads } : {}),

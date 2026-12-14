@@ -518,7 +518,7 @@ In the online version every project is in the browser's own worker, so the only 
 
 ### A tool's folder
 
-Every tool has one folder in `src/tools/adp-users/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them: what every kind declares (its `tool.ts` and `settings-schema.json`), its `disk/` folder with its starter and form on disk, and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `scripts/tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tool.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`), as does a tool that uses a library of its set (`src/tools/<set>/_lib/<name>/`, code several tools share and no tool owns). A tool imports of another only its public face (`public.ts`, `client/public.ts`, `service/public.ts`), which `scripts/checks.mjs` holds. `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds, the starters and the shapes, the IDE page the others.
+Every tool has one folder in `src/tools/adp-users/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them: what every kind declares (its `tool.ts` and `settings-schema.json`), its `disk/` folder with its starter and form on disk, and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `scripts/tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tool.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`); code several tools share is a tool of its own without a kind (`library-geo`, `library-graph-query`), which they need and import through its public face as any other. A tool imports of another only its public face (`public.ts`, `client/public.ts`, `service/public.ts`), which `scripts/checks.mjs` holds. `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds, the starters and the shapes, the IDE page the others.
 
 ```mermaid
 flowchart LR
@@ -731,8 +731,8 @@ flowchart LR
 
   diagram --> dFlow["flow (tools/base/designers/flow)<br/>Data pipeline · Release pipeline"]
   diagram --> dOnto["onto<br/>Ontology model"]
-  diagram --> dGraph["graphview (tools/adp-users/data-graph-view, with _lib/graph-query)<br/>Graph view"]
-  diagram --> dMap["geomap (tools/adp-users/analysis-map, with _lib/geo)<br/>Map view"]
+  diagram --> dGraph["graphview (tools/adp-users/data-graph-view, with library-graph-query)<br/>Graph view"]
+  diagram --> dMap["geomap (tools/adp-users/analysis-map, with library-geo)<br/>Map view"]
   diagram --> dKn["mind · timeline · deps · cascade · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Cascading dependency graph · Technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
 
   designer --> gForm["form (tools/base/designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
@@ -740,7 +740,7 @@ flowchart LR
   designer --> gOwn["entity · schema · dash · page · kgraph · geodata · knowledge · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge base · Knowledge table · Hierarchical requirements"]
 
   editor --> eCode["code (tools/base/designers/code, drawn by common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
-  editor --> eGq["graphquery (common/ide/tools/code + _lib/graph-query)<br/>Graph query"]
+  editor --> eGq["graphquery (common/ide/tools/code + library-graph-query)<br/>Graph query"]
   editor --> eDoc["doc<br/>Document"]
 ```
 

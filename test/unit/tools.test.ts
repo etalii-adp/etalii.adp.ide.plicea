@@ -11,6 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
+import { needsIn } from '../../scripts/tool-needs.mjs';
 import '../support/page-tools';
 import {
   kinds as kindsOf,
@@ -178,12 +179,15 @@ const foldersOfAll = (): string[] =>
       )
       .map(entry => entry.name),
   );
-/* a tool without a kind of its own, which adds ways to show the kinds of others (ToolClient.adds): its tool.ts says
-   no kind */
-const adding = (folder: string): boolean =>
+/* a tool without a kind of its own: its tool.ts says no kind */
+const kindless = (folder: string): boolean =>
   !/^export const kind\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
+/* one that adds ways to show the kinds of others (ToolClient.adds), with code for the pages */
+const adding = (folder: string): boolean => kindless(folder) && existsSync(`${at(folder)}/client/client.ts`);
+/* one of code several tools share (library-geo, library-graph-query), which offers its public faces alone */
+const offering = (folder: string): boolean => kindless(folder) && !existsSync(`${at(folder)}/client/client.ts`);
 /* the folders of the tools that are kinds of the catalogue */
-const foldersOfTools = (): string[] => foldersOfAll().filter(folder => !adding(folder));
+const foldersOfTools = (): string[] => foldersOfAll().filter(folder => !kindless(folder));
 const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(folder)).includes('client'));
 /* the tools that have a file of a name: of the pages, beside them for the shape of a document, or, for a declaration,
    of the form on disk */
@@ -342,6 +346,27 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
         `${folder} adds a way to ${added.kind} and is not made of it`,
       );
     }
+  }
+});
+
+test('a tool of code several tools share offers its public faces, and holds nothing of a tool of the catalogue', () => {
+  const folders = foldersOfAll().filter(offering);
+  assert.ok(folders.length, 'no tool of shared code');
+  const needed = new Set(
+    foldersOfAll().flatMap(one => needsIn(readFileSync(`${at(one)}/tool.ts`, 'utf8')).map(need => need.tool)),
+  );
+  for (const folder of folders) {
+    const files = readdirSync(at(folder));
+    assert.ok(files.includes('public.ts'), `${folder} offers no public face`);
+    assert.ok(needed.has(folder), `${folder} is code no tool needs`);
+    for (const one of ['disk', 'service', 'settings-schema.json', 'document.ts'])
+      assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
+    if (files.includes('client'))
+      assert.deepEqual(
+        readdirSync(client(folder)).filter(file => file === 'client.ts' || file === 'tool.ts'),
+        [],
+        `${folder} has code for the pages of its own`,
+      );
   }
 });
 
@@ -861,8 +886,9 @@ test('a tool says it is a system tool where src/tools/system.ts names it, and no
     tools.flatMap(tool => (tool.kind ? [tool.kind] : []));
   for (const tools of [ADP_TOOLS, ADMIN_TOOLS]) {
     const said: readonly ToolShared[] = tools;
-    /* a tool without a kind is made of the tools whose kinds it adds a way to show to */
-    for (const tool of said) assert.ok(tool.kind || tool.needs?.length, 'a tool of a set has no kind and adds to none');
+    /* a tool without a kind is made of the tools whose kinds it adds a way to show to, or is code several tools share,
+       which says what it depends on too (test 'a tool of code several tools share') */
+    for (const tool of said) assert.ok(tool.kind || tool.needs, 'a tool of a set has no kind and says no needs');
     for (const key of ['name', 'at'] as const) {
       const values: readonly unknown[] =
         key === 'at' ? said.flatMap(tool => (tool.kind ? [tool.at] : [])) : kindsOf(said).map(kind => kind.name);

@@ -41,7 +41,11 @@ export interface PageTool {
   readonly collaborate?: () => Promise<Sharing | readonly Sharing[] | undefined>;
   readonly inside?: () => Promise<InsideForm<unknown> | undefined>;
   readonly linked?: () => Promise<Linked | undefined>;
+  /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
+  readonly faces?: () => Promise<Readonly<Record<string, object>> | undefined>;
 }
+/* what brings the public faces of a tool */
+export type FacesOf = () => Promise<Readonly<Record<string, object>> | undefined>;
 
 /* what a tool brings when a document of its kind is first read */
 export interface Later {
@@ -80,6 +84,9 @@ export class PageTools {
   private readonly holding = new Map<string, () => Promise<InsideForm<unknown> | undefined>>();
   private readonly listeners: (() => void)[] = [];
   private said = false;
+  /* the public faces of each tool Plicea comes with, and of the versions a project runs in their place, by tool */
+  private readonly faces = new Map<string, FacesOf>();
+  private placedFaces = new Map<string, FacesOf | undefined>();
 
   /* Takes in the tools a source says there are, once; what reads them is told (onSaid). */
   say(tools: readonly PageTool[]): void {
@@ -87,6 +94,7 @@ export class PageTools {
     this.said = true;
     if (tools.filter(one => one.linked).length > 1) throw new Error('more than one tool says what a link is');
     for (const one of tools) {
+      if (one.faces) this.faces.set(one.tool, one.faces);
       if (one.language) this.languages.push(one.language);
       if (one.linked) {
         const linked = one.linked;
@@ -136,6 +144,18 @@ export class PageTools {
   /* called once a source said which tools there are */
   onSaid(listener: () => void): void {
     this.listeners.push(listener);
+  }
+
+  /* The public face of a tool by the name another tool imports it by (src/tools/loaded.ts, lendFaces), from the version
+     of that tool that runs on the page: the one a project runs in place of the one Plicea comes with, or that one.
+     Nothing where the tool is not here. */
+  faceOf(owner: string, name: string): Promise<object | undefined> | undefined {
+    const faces = this.placedFaces.has(owner) ? this.placedFaces.get(owner) : this.faces.get(owner);
+    return faces?.().then(all => all?.[name]);
+  }
+  /* takes in what brings the faces of the versions a project runs, by tool; undefined where a tool runs no code here */
+  placeFaces(placed: ReadonlyMap<string, FacesOf | undefined>): void {
+    this.placedFaces = new Map(placed);
   }
 
   /* Brings how the documents of every kind that holds items of its own hold them: the hierarchy a page reads is made

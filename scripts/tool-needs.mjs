@@ -6,11 +6,10 @@
        { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
        { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0', optional: true },
      ] as const satisfies readonly ToolNeed[];
-     export const libraries = ['geo'];
 
    Each need names a tool by its folder, the versions of it that fit as an npm semantic version range (range,
-   https://docs.npmjs.com/cli/v6/using-npm/semver), and whether the tool runs without it (optional). A library of its set (src/tools/<set>/_lib/<name>/) is no
-   tool and has no version: it is named in libraries. */
+   https://docs.npmjs.com/cli/v6/using-npm/semver), and whether the tool runs without it (optional). Code that several tools share is a
+   tool of its own too, without a kind (library-geo, library-graph-query), which they need as any other. */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -46,12 +45,6 @@ export function needsIn(text) {
   if (rest.replace(/[\s,]/g, ''))
     throw new Error(`the needs hold what is no { tool, range } of a tool: ${rest.trim()}`);
   return needs;
-}
-
-/* the libraries of its set a statement's text names */
-export function librariesIn(text) {
-  const list = listText(text, 'libraries') ?? '';
-  return [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1]);
 }
 
 /* what a tool's folder says of itself: its tool.ts; empty where it has none */

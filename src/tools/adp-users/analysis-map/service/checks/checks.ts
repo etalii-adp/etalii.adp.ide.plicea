@@ -15,7 +15,7 @@ import {
   twice,
 } from '../../../../_service/checking';
 import { LAYER_COLOURS, LAYER_ID } from '../../document';
-import { ZOOM } from '../../../_lib/geo/geo';
+import { ZOOM } from '../../../library-geo/public';
 import { loaded, parse } from '../../client/filter';
 
 const layer = objectOf(
