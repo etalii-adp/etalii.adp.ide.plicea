@@ -30,6 +30,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { BASES, type BaseLayer } from '../bases';
+import { namePlace } from './label';
 import {
   AREA,
   betweenOf,
@@ -114,6 +115,11 @@ const MOST_ID = 64;
 /* how near, in pixels, a click is to a place of a drawing to be that place again */
 const NEAR = 8;
 /* the click that follows letting go is not one on what is under the pointer */
+/* where a point's name stands in its button: centred under what it is drawn as (label.ts) */
+const nameStyle = (mark: GeoFeature['mark']): string => {
+  const { x, y } = namePlace(mark);
+  return `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
+};
 const swallowClick = (): void => {
   const swallow = (event: Event): void => {
     event.stopPropagation();
@@ -696,7 +702,13 @@ export const MapPlane = ({
                   ) : (
                     <span class="gm-dot"></span>
                   )}
-                  {named ? <span class="gm-name">{nameOf(feature)}</span> : ''}
+                  {named ? (
+                    <span class="gm-name" style={nameStyle(feature.mark)}>
+                      {nameOf(feature)}
+                    </span>
+                  ) : (
+                    ''
+                  )}
                 </button>
               );
             }),

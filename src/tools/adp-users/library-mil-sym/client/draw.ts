@@ -26,6 +26,8 @@ export interface SymbolPicture {
   readonly height: number;
   /* where in the picture its place is */
   readonly anchor: { readonly x: number; readonly y: number };
+  /* the box of the symbol itself in the picture, without its modifiers */
+  readonly body: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 }
 
 type Library = typeof import('@armyc2.c5isr.renderer/mil-sym-ts-web');
@@ -112,11 +114,13 @@ export async function symbolPicture(
   const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, keysOf(lib, modifiers), attributes);
   if (!made) return undefined;
   const bounds = made.getImageBounds?.() ?? made.getSymbolBounds();
+  const symbol = made.getSymbolBounds();
   return {
     svg: made.getSVG(),
     width: bounds.width,
     height: bounds.height,
     anchor: { x: made.getSymbolCenterX(), y: made.getSymbolCenterY() },
+    body: { x: symbol.x - bounds.x, y: symbol.y - bounds.y, width: symbol.width, height: symbol.height },
   };
 }
 
