@@ -53,3 +53,12 @@ test('a symbol that is not drawn is a warning at its element', async () => {
     [['warning', 4, 3]],
   );
 });
+
+test('the version the entry reads a file as is the one it is checked against, and a version the file says that differs is a warning at the root (FR-017, FR-019)', async () => {
+  assert.deepEqual(await checks({ text: SMALL, keys: { nvg: '2.0.2' } }), []);
+  const other = await checks({ text: SMALL.replace('version="2.0.2"', 'version="2.0.0"'), keys: { nvg: '2.0.2' } });
+  assert.equal(other[0]!.severity, 'warning');
+  assert.equal(other[0]!.line, 3);
+  assert.match(other[0]!.message, /NVG 2\.0\.0, and its entry reads it as NVG 2\.0\.2/);
+  assert.match(other[0]!.message, /Set the file's version/);
+});
