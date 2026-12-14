@@ -19,6 +19,7 @@ export const NvgMap = ({
   document,
   colour,
   base,
+  chooseBase,
   picked,
   pick,
   menu,
@@ -30,6 +31,8 @@ export const NvgMap = ({
   document: NvgDocument;
   colour: string;
   base: BaseLayer;
+  /* opens the menu of the base layers beside the zoom, at a point of the page */
+  chooseBase?: (x: number, y: number) => void;
   picked: string;
   pick: (element: string) => void;
   /* opens the context menu of the element marked, at a point of the page */
@@ -90,6 +93,7 @@ export const NvgMap = ({
           picked={picked}
           pick={pick}
           base={base}
+          chooseBase={chooseBase}
           menu={menu}
           together={together}
           several

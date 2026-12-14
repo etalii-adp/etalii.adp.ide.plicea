@@ -143,6 +143,37 @@ test('an element is added from the table and the Toolbox, changed in the Propert
   }
 });
 
+test('the base layer is chosen as for GeoJSON data, beside the zoom and in the Properties, and kept in the .adp', async (another, errors) => {
+  const { program, clone, page } = await atlas(another, errors);
+  const adp = () => readFile(join(clone.folder, 'data-analysis/map-data/.adp'), 'utf8');
+  const entry = async () => (await adp()).split('\n').find(line => line.includes('outage-response.nvg')) ?? '';
+  try {
+    await openOverlay(page);
+    await page.locator('#doc .gm-map').waitFor();
+    /* the menu beside the zoom, as GeoJSON data has it */
+    await page.locator('#gm-base').click();
+    await page
+      .locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("OpenTopoMap")') })
+      .first()
+      .click();
+    await page.locator('#doc .gm-tiles[data-base="topo"]').waitFor();
+    await until(page, 'the base layer in the entry of the .adp', async () => /\bbase: topo\b/.test(await entry()));
+    /* the Properties of the item choose it on the same row as GeoJSON data's, once */
+    if (await page.locator('[data-panel="properties"]').isHidden())
+      await page.locator('[data-tw="properties"]').click();
+    await row(page, 'Outage response').click();
+    const base = page.locator('[data-panel="properties"] select[data-f="Base layer"]');
+    await base.first().waitFor();
+    equal(await base.count(), 1, 'one row of the base layer');
+    equal(await base.inputValue(), 'topo', 'the row says what the map shows');
+    await base.selectOption('');
+    await until(page, 'the base layer taken out of the entry', async () => !/\bbase:/.test(await entry()));
+    await page.locator('#doc .gm-tiles[data-base="osm"]').waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
 test('what is wrong in the file is in Problems at its line', async (another, errors) => {
   const { program, clone, page } = await atlas(another, errors);
   try {

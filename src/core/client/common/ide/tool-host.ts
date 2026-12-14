@@ -79,6 +79,7 @@ export const toolHost: ToolHost = {
     file: (owner, path) => project.content.file(owner, path),
     saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
     add: (parent, kind) => project.solution.add(parent, kind),
+    setEntryKey: (item, key, value) => project.solution.setEntryKey(item, key, value),
     options: name => storage.catalogue.options(name),
     act,
     refused,

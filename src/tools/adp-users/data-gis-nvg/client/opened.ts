@@ -12,7 +12,8 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
-import { baseFor } from '../../data-gis-geojson/client/public';
+import { baseFor, basesMenu } from '../../data-gis-geojson/client/public';
+import { chooseBase } from './base';
 import { DRAW_WAYS, type MapTogether } from '../../library-geo/client/public';
 import { boxOf } from '../../library-geo/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
@@ -58,6 +59,15 @@ export const view: Tool = toolBy(host =>
         ...shown,
         colour: host.hierarchy.kind(shown.item.kind).colour,
         base: baseFor(host, shown.item.entryKeys?.base),
+        /* the menu beside the zoom chooses the base layer as GeoJSON data's does, kept in the entry */
+        chooseBase: (x: number, y: number) => {
+          const chose = shown.item.entryKeys?.base || undefined;
+          host.shell.menu(
+            basesMenu(host, baseFor(host, chose), chose, id => chooseBase(host, shown.item, id)),
+            x,
+            y,
+          );
+        },
         together: togetherOf(host, shown.item),
         menu: menuOf(host, shown.item),
         showMap: () => host.shell.openDoc(shown.item, 'map'),
