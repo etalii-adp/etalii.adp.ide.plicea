@@ -42,12 +42,15 @@ export const Elements = ({
   up,
   picked,
   pick,
+  menu,
 }: {
   item: Item;
   text: string;
   up: (() => void) | undefined;
   picked: string;
   pick: (key: string) => void;
+  /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
+  menu: (key: string, x: number, y: number) => boolean;
 }): VNode => {
   const [search, find] = useState('');
   const { document, stale } = documentOf(item, text);
@@ -86,7 +89,13 @@ export const Elements = ({
                 key={element.key}
                 class={'clk' + (picked === element.key ? ' on' : '')}
                 data-el={element.key}
+                data-item={element.uri}
                 onClick={() => pick(element.key)}
+                onContextMenu={event => {
+                  if (!menu(element.key, event.clientX, event.clientY)) return;
+                  event.preventDefault();
+                  pick(element.key);
+                }}
               >
                 <td>{element.type}</td>
                 <td class="ttl">{element.key}</td>

@@ -24,8 +24,15 @@ export const view: Tool = (area: HTMLElement, item: Item, host: ToolHost): void 
     marked.set(item.id, key);
     view(area, item, host);
   };
+  /* Link, with an item of another document (ide-links), for an element by its key */
+  const menu = (key: string, x: number, y: number): boolean => {
+    const link = key ? host.links.entry(item, key, host.hierarchy.lockedWhy(item) ?? null) : null;
+    if (!link) return false;
+    host.shell.menu([link], x, y);
+    return true;
+  };
   if (host.shell.shownAs(item) === 'table') {
-    draw(area, h(Elements, { key: item.id, item, text: said, up, picked, pick }));
+    draw(area, h(Elements, { key: item.id, item, text: said, up, picked, pick, menu }));
     return;
   }
   const { document } = documentOf(item, said);
@@ -39,6 +46,7 @@ export const view: Tool = (area: HTMLElement, item: Item, host: ToolHost): void 
       /* the map names an element by its layer and key */
       picked: picked ? `n.${picked}` : '',
       pick: element => pick(element.replace(/^n\./, '').replace(/#\d+$/, '')),
+      menu: (x: number, y: number) => void menu(picked, x, y),
       up,
     }),
   );

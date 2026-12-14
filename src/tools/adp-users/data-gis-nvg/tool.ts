@@ -28,6 +28,7 @@ export const needs = [
   { tool: 'library-mil-sym', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-xsd', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];

@@ -53,6 +53,13 @@ test('the overlay opens on its map with its symbols as pictures, and as a table 
     equal(await page.locator('#doc #nvg-elements tbody tr').count(), 9, 'the elements of the table');
     await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Repair crew East' }).waitFor();
     await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Engineer' }).count();
+    /* an element is linked with an item of another document from its context menu (ide-links) */
+    await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Repair crew East' }).click({ button: 'right' });
+    await page
+      .locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Link")') })
+      .first()
+      .waitFor();
+    await page.keyboard.press('Escape');
   } finally {
     await program.stop();
   }

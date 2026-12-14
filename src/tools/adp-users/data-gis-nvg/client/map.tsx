@@ -61,6 +61,7 @@ export const NvgMap = ({
   base,
   picked,
   pick,
+  menu,
   up,
 }: {
   document: NvgDocument;
@@ -68,6 +69,8 @@ export const NvgMap = ({
   base: BaseLayer;
   picked: string;
   pick: (element: string) => void;
+  /* opens the context menu of the element marked, at a point of the page */
+  menu: (x: number, y: number) => void;
   up: (() => void) | undefined;
 }): VNode => {
   const [where, move] = useState<MapAt | null>(null);
@@ -105,6 +108,7 @@ export const NvgMap = ({
           picked={picked}
           pick={pick}
           base={base}
+          menu={menu}
         >
           <LevelHead up={up} />
         </MapPlane>
