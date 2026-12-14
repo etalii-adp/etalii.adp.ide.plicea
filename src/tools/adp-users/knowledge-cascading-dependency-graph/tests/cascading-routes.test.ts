@@ -14,8 +14,8 @@ import type { CascadingDocument } from '../document';
 const IDENTITY = { header: [], id: 'g1', name: 'Grid', kind: 'adp/knowledge-cascading-dependency-graph@0.0.1' };
 const graph = (): CascadingDocument => ({
   elements: [
-    { id: 'a', name: 'A', x: 0, y: 0, knockout: 75 },
-    { id: 'b', name: 'B', x: 300, y: 200, knockout: 75 },
+    { id: 'a', name: 'A', x: 0, y: 0, knockout: 25 },
+    { id: 'b', name: 'B', x: 300, y: 200, knockout: 25 },
   ],
   dependencies: [
     { id: 'd1', from: 'a', to: 'b', route: 'curve' },

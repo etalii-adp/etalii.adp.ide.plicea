@@ -142,14 +142,14 @@ const KNOCKOUT = {
   minimum: LEAST,
   maximum: MOST,
   description:
-    'The knockout threshold in percent: the element is red once at least this share of its inputs is red (and one at least). 75 for a new element.',
+    'The knockout threshold in percent: the share of its inputs that must stay healthy (not red). The element is red once the share of healthy inputs is at most this (and one input is red at least). Lower holds out longer. 25 for a new element, so red once three quarters of its inputs are red.',
 } as const;
 const WARNING = {
   type: 'integer',
   minimum: LEAST,
   maximum: MOST,
   description:
-    'The warning threshold in percent: the element is yellow once at least this share of its inputs is red, where it is not red. Keep it below the knockout threshold.',
+    'The warning threshold in percent: the element is yellow once the share of its healthy inputs is at most this (and one input is red at least), where it is not red. Keep it above the knockout threshold.',
 } as const;
 const CRITICAL = {
   type: 'boolean',
@@ -541,7 +541,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
 export const agent: AgentForm<Doc> = {
   name: 'cascading_dependency_graph',
   about:
-    'A cascading dependency graph shows how what goes wrong cascades: elements, each a box placed freely (x, y of its top left corner), and dependencies between them; a dependency from one element (the input) to another means the second depends on the first. The graph may run in a circle. Each element is green, yellow or red, worked out by the tool, never set: a critical element is always red; otherwise it is red once at least its knockout threshold (75% by default) of its inputs is red, yellow once at least its warning threshold is (where it has one), and green otherwise, so an element without inputs is green unless critical. Red starts at critical elements and cascades along the dependencies. Read a graph before you change it. Name an element by its id where you can.',
+    'A cascading dependency graph shows how what goes wrong cascades: elements, each a box placed freely (x, y of its top left corner), and dependencies between them; a dependency from one element (the input) to another means the second depends on the first. The graph may run in a circle. Each element is green, yellow or red, worked out by the tool, never set: a critical element is always red; otherwise, with one input red at least, it is red once the share of its inputs that are still healthy (not red) is at most its knockout threshold (25% by default, so red once three quarters of its inputs are red; a lower threshold holds out longer), yellow once that share is at most its warning threshold (where it has one, above the knockout threshold), and green otherwise, so an element without inputs is green unless critical. Red starts at critical elements and cascades along the dependencies. Read a graph before you change it. Name an element by its id where you can.',
   read: source => {
     const read = readCascading(source);
     if ('error' in read) throw new Error(read.error);

@@ -198,7 +198,7 @@ export function elementOfId(doc: DeepReadonly<CascadingDocument>, id: string): s
 
 /* What is wrong with a graph that its file still reads as: each a warning at what it is about, as the rest of the graph
    still draws and its states are worked out without it. An id two of them have; a dependency that names no element,
-   an element itself, or the same two as one before it; and a warning threshold at or above the knockout threshold of
+   an element itself, or the same two as one before it; and a warning threshold at or below the knockout threshold of
    an element that is not critical, so that it is never yellow. */
 export interface Finding {
   code: string;
@@ -244,11 +244,11 @@ export function findingsOf(doc: DeepReadonly<CascadingDocument>): Finding[] {
     pairs.add(pair);
   });
   doc.elements.forEach((element, at) => {
-    if (!element.critical && element.warning !== undefined && element.warning >= element.knockout)
+    if (!element.critical && element.warning !== undefined && element.warning <= element.knockout)
       findings.push({
-        code: 'cascade.warning-above-knockout',
+        code: 'cascade.warning-below-knockout',
         element: `e.${at}`,
-        message: `'${element.name}' warns at ${element.warning}%, which is not below its knockout threshold of ${element.knockout}%, so it is never yellow.`,
+        message: `'${element.name}' warns at ${element.warning}%, which is not above its knockout threshold of ${element.knockout}%, so it is never yellow.`,
       });
   });
   return findings;

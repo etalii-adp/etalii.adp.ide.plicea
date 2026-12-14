@@ -866,8 +866,8 @@ id: c4sc4d1ng0000000000000001
 name: "Service chain"
 kind: adp/knowledge-cascading-dependency-graph@0.0.1
 elements:
-  - { id: power, name: "Power supply", x: 0, y: 0, knockout: 75, critical: true }
-  - { id: datacentre, name: "Data centre", x: 260, y: 100, knockout: 75, warning: 25 }
+  - { id: power, name: "Power supply", x: 0, y: 0, knockout: 25, critical: true }
+  - { id: datacentre, name: "Data centre", x: 260, y: 100, knockout: 25, warning: 75 }
 dependencies:
   - { id: d1, from: power, to: datacentre, route: curve }
 ```
@@ -877,12 +877,12 @@ dependencies:
 | `id` of an element or a dependency | Letters, digits, `-` and `_`, at most 60 |
 | `name` | What the element is called |
 | `x`, `y` | Where its box is on the canvas |
-| `knockout` | The knockout threshold, a whole percentage from 0 to 100; 75 when it is left out |
-| `warning` | The warning threshold, a whole percentage from 0 to 100; no warning threshold when it is left out |
+| `knockout` | The knockout threshold, a whole percentage from 0 to 100: the share of its inputs that must stay healthy (not red), lower holding out longer; 25 when it is left out |
+| `warning` | The warning threshold, a whole percentage from 0 to 100, above the knockout threshold; no warning threshold when it is left out |
 | `critical` | `true` when the element is critical; not critical when it is left out |
 | `from`, `to` | A dependency: `to` depends on `from`, which is one of its inputs |
 | `route` | How a dependency's line is drawn, one of the routes of a Scribbles connection line: `curve`, `angled` or `rounded`; straight when it is left out |
 
-The file is read with a grammar of its own, an LALR(1) grammar of Lark: a line is a key with its value, a key that a list follows, or `- { ... }`, an entry of that list. A line the grammar does not take, a key that is not one of the above, a value out of its range or a key written twice is an error that names its line, and the file opens as text until it is right. A dependency that names an element that is not there, an element with itself as input, a dependency written twice, two elements with one id and a warning threshold above the knockout threshold are warnings in the Problems.
+The file is read with a grammar of its own, an LALR(1) grammar of Lark: a line is a key with its value, a key that a list follows, or `- { ... }`, an entry of that list. A line the grammar does not take, a key that is not one of the above, a value out of its range or a key written twice is an error that names its line, and the file opens as text until it is right. A dependency that names an element that is not there, an element with itself as input, a dependency written twice, two elements with one id and a warning threshold at or below the knockout threshold are warnings in the Problems.
 
-The state of each element is worked out from the file and never written: a critical element is red; an element is red when at least one of its inputs is red and the share of its inputs that are red is at least its knockout threshold; it is yellow when it is not red, has a warning threshold, at least one of its inputs is red and that share is at least the warning threshold; it is green otherwise. Where dependencies go round in a circle, an element of the circle turns red only through a red input from outside it: the states are worked out by turning red, round after round, every element whose inputs make it red, until none turns.
+The state of each element is worked out from the file and never written: a critical element is red; an element is red when at least one of its inputs is red and the share of its inputs that are still healthy (not red) is at most its knockout threshold; it is yellow when it is not red, has a warning threshold, at least one of its inputs is red and that share is at most the warning threshold; it is green otherwise. Where dependencies go round in a circle, an element of the circle turns red only through a red input from outside it: the states are worked out by turning red, round after round, every element whose inputs make it red, until none turns.
