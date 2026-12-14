@@ -280,6 +280,8 @@ export const Cascading = ({
     const going = attached(doc, at).length;
     return [
       { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      /* linked with an item of another document (ide-links), by its id */
+      host.links.entry(item, element_.id, no),
       {
         label: element_.critical ? 'Not Critical' : 'Critical',
         icon: 'flag',
