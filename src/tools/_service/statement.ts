@@ -14,16 +14,19 @@ import type { ItemsForm } from './items';
    whoever changed it: the IDE, an agent, git or an editor outside Plicea. It is given the file's text (empty for a
    document that is an .adp of its own, which the service reads itself), and the document where the service read one
    of it, as JSON or by the tool's form on disk. A document a check finds fault with is still opened, and nothing is
-   refused for what it finds. */
+   refused for what it finds. Where its entry in the .adp of its level carries keys its kind names (entry-keys.ts), as
+   the version of NVG a NATO Vector Graphics file is read as, it is given them too, and checked again when they change. */
 export type DocumentChecks = (file: {
   readonly text: string;
   readonly document?: unknown;
+  readonly keys?: Readonly<Record<string, string>>;
 }) => readonly string[] | Promise<readonly string[]>;
 /* The checks of a tool whose findings say how bad each is and where it is (Finding), as those of a file format with a
    schema of its own: the same as DocumentChecks otherwise. */
 export type FindingChecks = (file: {
   readonly text: string;
   readonly document?: unknown;
+  readonly keys?: Readonly<Record<string, string>>;
 }) => readonly (string | Finding)[] | Promise<readonly (string | Finding)[]>;
 
 /* What a check found, where a sentence alone says too little (etalii.adp spec 117, FR-011): how bad it is, an error

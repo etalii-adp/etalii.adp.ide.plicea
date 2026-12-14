@@ -2,7 +2,8 @@
    contracts/findings.md), checked on the service whenever the file is another: where it stops being well-formed XML, a
    root that is not NVG's nvg, every finding of the schema of its version (library-xsd) as an error at its line and
    column, a version no schema is held of as one warning, and each symbol that cannot be drawn as a warning at its
-   element. */
+   element. Where the entry of the file says which version it is read as, the file is checked against that one, and a
+   version the file declares that differs is a warning that says how to set it. */
 import type { Finding } from '../../../../_service/statement';
 import { checkXml } from '../../../library-xsd/public';
 import { isSymbolCode, schemeOf } from '../../../library-mil-sym/public';
@@ -22,7 +23,10 @@ function symbolWrong(element: NvgElement): string | undefined {
   return undefined;
 }
 
-export async function checks(file: { readonly text: string }): Promise<readonly Finding[]> {
+export async function checks(file: {
+  readonly text: string;
+  readonly keys?: Readonly<Record<string, string>>;
+}): Promise<readonly Finding[]> {
   const text = file.text;
   if (!text.trim()) return [{ message: 'The file is empty: it holds no NVG.', severity: 'error', line: 1, column: 1 }];
   const document = readNvg(text);
@@ -45,13 +49,21 @@ export async function checks(file: { readonly text: string }): Promise<readonly 
       },
     ];
   const found: Finding[] = [];
-  if (document.version !== undefined && !versionOf(document.version))
+  /* the version the entry of the file in the .adp of its level reads it as (FR-017, FR-019) */
+  const entry = versionOf(file.keys?.nvg);
+  if (entry && document.version !== undefined && document.version !== entry.version)
+    found.push({
+      message: `The file says it is NVG ${document.version}, and its entry reads it as NVG ${entry.version}: it is checked against ${entry.version}. Set the file's version to ${entry.version}, or the NVG version of its entry in Properties.`,
+      severity: 'warning',
+      ...root,
+    });
+  else if (document.version !== undefined && !versionOf(document.version))
     found.push({
       message: `The file says it is NVG ${document.version}, and Plicea holds the schema of ${VERSIONS.map(one => one.version).join(', ')} only: it is checked against ${versionFor(undefined, undefined).version}.`,
       severity: 'warning',
       ...root,
     });
-  const version = versionFor(undefined, document.version);
+  const version = versionFor(entry?.version, document.version);
   for (const finding of await checkXml(text, version.schemas))
     found.push({
       message: finding.message,
