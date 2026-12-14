@@ -1832,7 +1832,7 @@ await test('canvas: Shift adds a card to what is selected, a frame drawn on the 
   await page.waitForFunction(() => !document.querySelector('#doc .card.on'));
 });
 
-await test('canvas: the plane moves with the middle button and zooms around the pointer, and Fit shows every card again', async (context, errors) => {
+await test('canvas: the plane moves with the right button and zooms around the pointer, and Fit shows every card again', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
   const was = await cardsAt(page);
@@ -1841,11 +1841,11 @@ await test('canvas: the plane moves with the middle button and zooms around the 
   const px = cv.x + 8;
   const py = cv.y + cv.height / 2;
   await page.mouse.move(px, py);
-  await page.mouse.down({ button: 'middle' });
+  await page.mouse.down({ button: 'right' });
   await page.mouse.move(px + 40, py + 25, { steps: 3 });
   assert((await page.locator('#doc .cv.pan').count()) === 1, 'the plane does not show that it is being moved');
   assert(allAt(was, await cardsAt(page), 40, 25), 'the cards do not move with the plane');
-  await page.mouse.up({ button: 'middle' });
+  await page.mouse.up({ button: 'right' });
   const moved = await cardsAt(page);
   assert(
     (await page.locator('#doc .cv.pan').count()) === 0 &&
@@ -7507,7 +7507,7 @@ await test('scribbles: added: a Scribbles document that is added from the Toolbo
   await emptySurface(page);
 });
 
-await test('scribbles: surface: the wheel, the controls, a drag with the middle button and two fingers zoom and move the surface of a document, and where it was left is kept for the document, as on a clone', async (context, errors) => {
+await test('scribbles: surface: the wheel, the controls, a drag with the right button and two fingers zoom and move the surface of a document, and where it was left is kept for the document, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
   /* the gestures of a clone (test/e2e/scribbles.mjs, "surface"), on a document that holds nothing yet: the online version
      has no document with strokes until a pen draws one */

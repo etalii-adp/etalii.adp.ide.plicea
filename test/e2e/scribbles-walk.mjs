@@ -223,7 +223,7 @@ export async function handWritten(page) {
 }
 
 /* The surface of the document written by hand: it opens with everything in sight, the wheel zooms around the
-   pointer, the controls zoom, say the zoom and bring everything back in sight, a drag with the middle button and two
+   pointer, the controls zoom, say the zoom and bring everything back in sight, a drag with the right button and two
    fingers move it, and where it was left is kept for the document
    in this window and is not in its file. leave shows another document and this one again; again loads the page
    again and shows it. */
@@ -315,13 +315,13 @@ export async function surface(page, { read, leave, again }) {
   await page.locator('#sc-fit').click();
   viewIs('Fit after the limits', await viewOf(page), first);
 
-  /* ---- a drag with the middle button moves the surface, where Select is chosen too; with the left button Select
+  /* ---- a drag with the right button (the one that moves every canvas, gestures.ts) moves the surface, where Select is chosen too; with the left button Select
      draws a frame from the empty surface instead (scribbles-select-walk.mjs) ---- */
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press('v');
   for (const [button, byX, byY] of [
-    ['middle', 90, 40],
-    ['middle', -60, 70],
+    ['right', 90, 40],
+    ['right', -60, 70],
   ]) {
     const from = await viewOf(page);
     await page.mouse.move(room.x + midX, room.y + midY);
@@ -868,7 +868,7 @@ export async function draws(page, { read } = {}) {
   if (read && !/, width: 0, height: 0, points: \[0, 0\] \}$/.test(lines.find(one => idOf(one) === dot.id)))
     fail(`the line of a dot: ${lines.find(one => idOf(one) === dot.id)}`);
 
-  /* ---- Space and a drag move the surface and draw nothing; so does the middle button ---- */
+  /* ---- Space and a drag move the surface and draw nothing; so does the right button ---- */
   const held = await viewOf(page);
   await tool.locator('#sc-surface').focus();
   await page.keyboard.down(' ');
@@ -881,10 +881,10 @@ export async function draws(page, { read } = {}) {
   viewIs('a drag while Space is held', await viewOf(page), { x: held.x + 60, y: held.y + 30, k: held.k });
   await shows('the pointer after Space', () => pointerOf(page), 'crosshair');
   await page.mouse.move(room.x + 300, room.y + 300);
-  await page.mouse.down({ button: 'middle' });
+  await page.mouse.down({ button: 'right' });
   await page.mouse.move(room.x + 240, room.y + 270, { steps: 3 });
-  await page.mouse.up({ button: 'middle' });
-  viewIs('a drag with the middle button with a pen chosen', await viewOf(page), held);
+  await page.mouse.up({ button: 'right' });
+  viewIs('a drag with the right button with a pen chosen', await viewOf(page), held);
   if ((await objectsOf(page)) !== drawn.length) fail('moving the surface drew something');
 
   /* ---- Escape gives up the stroke that is being drawn ---- */

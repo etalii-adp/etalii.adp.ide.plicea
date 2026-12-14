@@ -224,7 +224,7 @@ await test('a file written by hand: a stroke of every pen and stroke type, a dot
   }
 });
 
-await test('surface: the document opens with everything in sight, the wheel, the controls, a drag with the left and the middle button and two fingers zoom and move it, and where it was left is kept for the document and is not in its file', async ({
+await test('surface: the document opens with everything in sight, the wheel, the controls, a drag with the left and the right button and two fingers zoom and move it, and where it was left is kept for the document and is not in its file', async ({
   another,
   errors,
 }) => {
