@@ -6,7 +6,7 @@
    version the file declares that differs is a warning that says how to set it. */
 import type { Finding } from '../../../../_service/statement';
 import { checkXml } from '../../../library-xsd/public';
-import { isSymbolCode, schemeOf } from '../../../library-mil-sym/public';
+import { drawnCode, isSymbolCode, schemeOf } from '../../../library-mil-sym/public';
 import { allOf, NVG_NAMESPACE, placeOf, readNvg, type NvgElement } from '../../format/read';
 import { versionFor, versionOf, VERSIONS } from '../../format/versions';
 
@@ -20,6 +20,8 @@ function symbolWrong(element: NvgElement): string | undefined {
   if (!isSymbolCode(symbol.scheme, symbol.code))
     return `The symbol ${said} is not a code of ${scheme.label}, so it is drawn as a plain marker.`;
   if (!scheme.drawn) return `The symbol ${said} is of ${scheme.label}, which is drawn as a plain marker.`;
+  if (!drawnCode(symbol.scheme, symbol.code))
+    return `The symbol ${said} is no ${scheme.label} symbol that has one in APP-6D, so it is drawn as a plain marker.`;
   return undefined;
 }
 

@@ -5,6 +5,7 @@ import type { ToolClient } from '../../../_client/statement';
 import { offerSource, sourcesChanged, type GeoSource } from '../../library-geo/public';
 import { starter } from '../disk/starter';
 import { kind } from '../tool';
+import { settings } from './symbol-set';
 import { view, shows } from './view';
 
 let loaded: GeoSource | undefined;
@@ -29,4 +30,4 @@ offerSource({
   },
 });
 
-export const tool = { view, shows } satisfies ToolClient;
+export const tool = { view, shows, settings } satisfies ToolClient;
