@@ -164,6 +164,7 @@ const USED_BY_ONE: Record<string, string> = {
   'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
   'shell.setView': 'keeps how a plane was left, for any tool with a plane',
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
+  'shell.shownAs': 'the way an item shows now, which any tool that draws a document itself reads',
 };
 test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');

@@ -193,6 +193,8 @@ export interface HostShell {
     View: (shown: Shown<T>) => VNode;
     sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
     empty: () => T;
+    /* the document is the text of the file, which the tool reads and changes as { text } */
+    text?: boolean;
     onto?: string;
     offers?: readonly ToolboxGroup[];
     add?: (doc: T, adding: Adding) => string;

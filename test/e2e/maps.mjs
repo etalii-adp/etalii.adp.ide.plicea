@@ -522,7 +522,7 @@ await test('each map view of a clone draws what the online version draws with th
     await expand(page, 'Maps');
     /* what the online version draws of each, layer by layer; the last layer of the last map is hidden there too */
     for (const [name, layers, draws] of [
-      ['Open outages', 'Open outages,Feeders,Substations,Regions', '3,8,4,2'],
+      ['Open outages', 'Open outages,Feeders,Substations,Regions,Outage response', '3,8,4,2,9'],
       ['Loaded transformers', 'Transformers at 80 % and more,Other transformers,Feeders,Substations', '4,8,8,4'],
       [
         'Around Lage Weide',
@@ -557,7 +557,7 @@ await test('each map view of a clone draws what the online version draws with th
       .catch(() => undefined);
     equal(
       (await field(page, 'Data').locator('option').allInnerTexts()).sort().join(),
-      'Feeders,Nothing,Outages,Regions,Substations,Transformers',
+      'Feeders,Nothing,Outage response,Outages,Regions,Substations,Transformers',
       'the data a layer is offered',
     );
     await field(page, 'Data').selectOption({ label: 'Regions' });
@@ -908,7 +908,7 @@ await test('from outside: a map view and GeoJSON data whose file a terminal chan
     /* a map view: the name of its first layer */
     await openTool(page, 'Open outages');
     await page.locator('#doc .gm-map').waitFor();
-    await layersDraw(page, '3,8,4,2');
+    await layersDraw(page, '3,8,4,2,9');
     await page.evaluate(() => {
       window.gone = 0;
       new MutationObserver(() => {
@@ -942,7 +942,7 @@ await test('from outside: a map view and GeoJSON data whose file a terminal chan
       .waitFor({ state: 'detached', timeout: LATEST });
     await page.locator('#tabs .tab', { hasText: 'Open outages' }).first().click();
     await page.locator('#doc .gm-map').waitFor();
-    await layersDraw(page, '3,8,4,2');
+    await layersDraw(page, '3,8,4,2,9');
 
     /* GeoJSON data: a value of its first feature, in its table */
     await openTool(page, 'Substations');
