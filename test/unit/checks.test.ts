@@ -745,8 +745,8 @@ test('a tool uses another through its public face, and what several share is a t
   /* its public faces and its own files are open to it, and so are those of the tools of shared code */
   for (const named of [
     '../../data-knowledge-graph/client/public',
-    '../../data-geojson/public',
-    '../../data-geojson/service/public.ts',
+    '../../data-gis-geojson/public',
+    '../../data-gis-geojson/service/public.ts',
     './view.tsx',
     '../document',
     '../../library-graph-query/public',

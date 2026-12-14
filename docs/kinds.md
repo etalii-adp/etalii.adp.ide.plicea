@@ -31,7 +31,7 @@ This file lists the 61 kinds of the catalogue (the `tool.ts` of each folder unde
 | Knowledge graph | `adp/data-knowledge-graph@0.0.1` | A folder with `graph.yaml` | Designer | Graph view, Graph query |
 | Graph view | `adp/data-graph-view@0.0.1` | One file, `*.gview` | Diagram |  |
 | Graph query | `adp/data-graph-query@0.0.1` | One file, `*.gql` | Editor |  |
-| GeoJSON data | `adp/data-geojson@0.0.1` | One file, `*.geojson` | Designer |  |
+| GeoJSON data | `adp/data-gis-geojson@0.0.1` | One file, `*.geojson` | Designer |  |
 | NATO Vector Graphics data | `adp/data-gis-nvg@0.0.1` | One file, `*.nvg` | Designer |  |
 
 ## Analysis

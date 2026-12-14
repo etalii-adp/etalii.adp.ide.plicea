@@ -13,7 +13,7 @@ import { applied, changeOf, Steps } from '../../../../ide/ide-collaboration/publ
 import { Room, settle } from '../../../../../../test/support/for-tools';
 import type { GeoDocument } from '../../../library-geo/public';
 import { addDrawn } from '../../../library-geo/public';
-import { GEO_LINES, geoDocOf, geoNeedIds, geoOfLine, geoSharedOf } from '../../../data-geojson/service/public';
+import { GEO_LINES, geoDocOf, geoNeedIds, geoOfLine, geoSharedOf } from '../../../data-gis-geojson/service/public';
 import type { MapDocument } from '../../document';
 import { ordersOf } from '../../../../base/collaborate/service/public';
 import { MAP_LINES, mapData, mapDocOf, mapNeedsIds, mapOfLine, mapSharedOf } from '../../service/collaborate/objects';
@@ -52,7 +52,7 @@ const view = (): MapDocument => ({
 });
 
 test('GeoJSON data is its features and back, each property a member of its own, and a feature whose id is taken gets another', () => {
-  assert.equal(sharedFormOf('geodata')?.fileKind, 'adp/data-geojson@0.0.1');
+  assert.equal(sharedFormOf('geodata')?.fileKind, 'adp/data-gis-geojson@0.0.1');
   const shared = geoSharedOf(data());
   assert.deepEqual(geoDocOf(shared), data());
   assert.deepEqual(

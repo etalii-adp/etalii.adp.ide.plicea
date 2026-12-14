@@ -10,6 +10,7 @@ import { isMap, isScalar, isSeq, LineCounter, Pair, parseDocument, Scalar, YAMLM
 import { shortGuidOf } from '../storage/ids';
 import { isAdpDocument } from '../storage/rules';
 import { iconColours } from '../symbols';
+import { typeNow } from '../../tools/formerly';
 import { entryKeysOf, entryValueFault } from './entry-keys';
 
 export interface Place {
@@ -216,6 +217,8 @@ function entryOf(keys: [string, Node | null][], what: string): Entry {
   const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
   for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const)
     if (found.has(key)) entry[key] = text(found.get(key), `${what}, ${key}`);
+  /* a kind named as it was called before is read as it is called now, and written so (ToolKind.formerly) */
+  if (entry.kind) entry.kind = typeNow(entry.kind);
   if (found.has('colour')) entry.colour = iconColour(found.get('colour'), `${what}, colour`);
   for (const { key, schema } of own) {
     if (!found.has(key)) continue;
@@ -585,7 +588,7 @@ export const readSettings = (source: string): Read<Settings> =>
       header: headerOf(source),
       id: text(keys.get('id'), 'id'),
       name: text(keys.get('name'), 'name'),
-      kind: text(keys.get('kind'), 'kind'),
+      kind: typeNow(text(keys.get('kind'), 'kind')),
       children,
       canvas,
     };
@@ -594,7 +597,9 @@ export const readSettings = (source: string): Read<Settings> =>
     if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
     if (keys.has('showAllFiles')) settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
     if (keys.has('accepts'))
-      settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) => text(item, `accepts, ${at + 1}`));
+      settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) =>
+        typeNow(text(item, `accepts, ${at + 1}`)),
+      );
     if (keys.has('link')) settings.link = linkOf(keys.get('link'));
     if (keys.has('from')) settings.from = text(keys.get('from'), 'from');
     if (keys.has('components'))
