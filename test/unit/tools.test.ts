@@ -163,6 +163,8 @@ const OWN = [
   'visualize.ts',
   /* how the states of a diagram's elements are worked out from each other, where they are never kept */
   'cascade.ts',
+  /* the symbol set new military symbols are written in, as the tool's settings panel says (NVG) */
+  'symbol-set.ts',
   /* a page of its own a tool writes as a file, with its template copied from elsewhere */
   'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */

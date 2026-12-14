@@ -76,7 +76,8 @@ const NAMED = {
   label: { type: 'string', description: 'Its label, shown beside it.' },
   symbol: {
     type: 'string',
-    description: 'Its symbol, as a scheme and a code: app6d:10031000001211000000, 2525d:..., 2525e:..., app6e:...',
+    description:
+      'Its symbol, as a scheme and a code. Write it in the symbol set the person chose in the Settings of NATO Vector Graphics data, APP-6B where nothing else is said: app6b and a letter-based code of 15 characters (app6b:SFGPUCI----D---), or app6d and a numeric code of 20 digits (app6d:10031000001211000000). 2525b, 2525c, 2525d, 2525e and app6e are read and drawn too.',
   },
   into: { type: 'string', description: 'The key of the group (g or composite) it is added to; the root where none.' },
 } as const;

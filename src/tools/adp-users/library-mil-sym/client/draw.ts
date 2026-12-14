@@ -3,7 +3,8 @@
    symbol is comes from its lookup, an icon as SVG from its icon renderer, and a tactical graphic as GeoJSON from its web
    renderer, on the places the tool gives it. */
 import type { GeoFeature, Position } from '../../library-geo/public';
-import { isSymbolCode, schemeOf } from '../symbols';
+import { letterCodes } from '../legacy/convert';
+import { drawnCode, schemeOf } from '../symbols';
 
 export interface SymbolInfo {
   readonly scheme: string;
@@ -28,11 +29,27 @@ export interface SymbolPicture {
 }
 
 type Library = typeof import('@armyc2.c5isr.renderer/mil-sym-ts-web');
+/* A numeric code as the library knows it: itself, or where it does not know the entity, the entity it is a kind of, as
+   the table of letter codes gives some of 2525D's first edition that the library's later ones folded (a forward line of
+   troops that is friendly and present, 140101, is the forward line of troops, 140100). */
+function knownCode(lib: Library, code: string): string | undefined {
+  const lookup = lib.MSLookup.getInstance();
+  for (const kept of [6, 4, 2]) {
+    const tried = code.slice(0, 10) + code.slice(10, 10 + kept).padEnd(6, '0') + code.slice(16);
+    if (lookup.getMSLInfo(tried)) return tried;
+  }
+  return undefined;
+}
+/* the code the library draws a symbol of a scheme with: a numeric code as it is, a letter code as the numeric code of
+   the same symbol, or of the nearest one the library knows */
+function idOf(lib: Library, scheme: string, code: string): string | undefined {
+  const drawn = drawnCode(scheme, code);
+  if (!drawn) return undefined;
+  return schemeOf(scheme)?.letters ? knownCode(lib, drawn) : drawn;
+}
 let library: Promise<Library> | undefined;
 const loaded = (): Promise<Library> => (library ??= import('@armyc2.c5isr.renderer/mil-sym-ts-web'));
 
-/* a code as the library takes it: its digits, without a country's code after them */
-const idOf = (code: string): string => code.slice(0, 20);
 const letterOf = (lib: Library, key: string): string => {
   try {
     return lib.Modifiers.getModifierLetterCode(key) || key;
@@ -60,9 +77,10 @@ export async function symbolInfo(scheme: string, code: string): Promise<SymbolIn
   const known = schemeOf(scheme);
   const none = { name: '', points: { min: 1, max: 1 }, modifiers: [], graphic: false };
   if (!known?.drawn) return { scheme, code, standard: known?.label ?? scheme, drawn: false, why: 'scheme', ...none };
-  if (!isSymbolCode(scheme, code)) return { scheme, code, standard: known.label, drawn: false, why: 'code', ...none };
+  if (!drawnCode(scheme, code)) return { scheme, code, standard: known.label, drawn: false, why: 'code', ...none };
   const lib = await loaded();
-  const info = lib.MSLookup.getInstance().getMSLInfo(idOf(code));
+  const drawn = idOf(lib, scheme, code);
+  const info = drawn && lib.MSLookup.getInstance().getMSLInfo(drawn);
   if (!info) return { scheme, code, standard: known.label, drawn: false, why: 'code', ...none };
   const graphic = info.getGeometry() !== 'point' || info.getMaxPointCount() > 1;
   if (graphic && known.icons)
@@ -86,10 +104,12 @@ export async function symbolPicture(
   modifiers: Readonly<Record<string, string>>,
   size: number,
 ): Promise<SymbolPicture | undefined> {
-  if (!schemeOf(scheme)?.drawn || !isSymbolCode(scheme, code)) return undefined;
+  if (!drawnCode(scheme, code)) return undefined;
   const lib = await loaded();
+  const drawn = idOf(lib, scheme, code);
+  if (!drawn) return undefined;
   const attributes = new Map([[lib.MilStdAttributes.PixelSize, String(size)]]);
-  const made = lib.MilStdIconRenderer.getInstance().RenderSVG(idOf(code), keysOf(lib, modifiers), attributes);
+  const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, keysOf(lib, modifiers), attributes);
   if (!made) return undefined;
   const bounds = made.getImageBounds?.() ?? made.getSymbolBounds();
   return {
@@ -128,8 +148,10 @@ export async function graphicGeometry(
   modifiers: Readonly<Record<string, string>>,
   scale: number,
 ): Promise<GeoFeature[]> {
-  if (!schemeOf(scheme)?.drawn || schemeOf(scheme)?.icons || !isSymbolCode(scheme, code) || !places.length) return [];
+  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons || !places.length) return [];
   const lib = await loaded();
+  const drawn = idOf(lib, scheme, code);
+  if (!drawn) return [];
   const xs = places.map(place => place[0]);
   const ys = places.map(place => place[1]);
   const box = `${Math.min(...xs) - 1},${Math.min(...ys) - 1},${Math.max(...xs) + 1},${Math.max(...ys) + 1}`;
@@ -140,7 +162,7 @@ export async function graphicGeometry(
         code,
         code,
         '',
-        idOf(code),
+        drawn,
         places.map(([x, y]) => `${x},${y}`).join(' '),
         'clampToGround',
         scale,
@@ -179,7 +201,9 @@ export async function graphicGeometry(
     unit or graphic, present, as its code says. */
 export async function symbolList(scheme: string, search: string): Promise<readonly SymbolInfo[]> {
   const known = schemeOf(scheme);
-  if (!known?.drawn || !known.version) return [];
+  if (!known?.drawn) return [];
+  if (known.letters) return letterList(known.id, known.label, search);
+  if (!known.version) return [];
   const lib = await loaded();
   const lookup = lib.MSLookup.getInstance();
   const wanted = search.trim().toLowerCase();
@@ -200,6 +224,35 @@ export async function symbolList(scheme: string, search: string): Promise<readon
       points: { min: info.getMinPointCount(), max: Math.min(info.getMaxPointCount(), 1000) },
       modifiers: info.getModifiers().map(key => letterOf(lib, key)),
       graphic,
+    });
+    if (found.length >= 200) break;
+  }
+  return found;
+}
+
+/* The symbols of a scheme of letter codes whose name holds what was searched for, at most 200: each a code the table of
+   legacy/ knows, a friend that is present, named as the library names the symbol it is drawn as. */
+async function letterList(scheme: string, standard: string, search: string): Promise<readonly SymbolInfo[]> {
+  const lib = await loaded();
+  const lookup = lib.MSLookup.getInstance();
+  const wanted = search.trim().toLowerCase();
+  const found: SymbolInfo[] = [];
+  const seen = new Set<string>();
+  for (const { letters, numeric } of letterCodes()) {
+    if (seen.has(letters)) continue;
+    seen.add(letters);
+    const id = knownCode(lib, numeric);
+    const info = id && lookup.getMSLInfo(id);
+    if (!info || (wanted && !info.getName().toLowerCase().includes(wanted))) continue;
+    found.push({
+      scheme,
+      code: letters,
+      name: info.getName(),
+      standard,
+      drawn: true,
+      points: { min: info.getMinPointCount(), max: Math.min(info.getMaxPointCount(), 1000) },
+      modifiers: info.getModifiers().map(key => letterOf(lib, key)),
+      graphic: info.getGeometry() !== 'point' || info.getMaxPointCount() > 1,
     });
     if (found.length >= 200) break;
   }

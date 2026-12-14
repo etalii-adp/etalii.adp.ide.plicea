@@ -38,5 +38,13 @@
     "website": "https://www.openstreetmap.org/copyright",
     "license": "ODbL-1.0",
     "textUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  {
+    "name": "Joint Military Symbology XML",
+    "version": "094e764",
+    "description": "Esri's table of what each letter code of MIL-STD-2525B and C, and so of APP-6B, is in MIL-STD-2525D and APP-6D, with which the tool library-mil-sym draws letter codes (src/tools/adp-users/library-mil-sym/legacy/).",
+    "website": "https://github.com/Esri/joint-military-symbology-xml",
+    "license": "Apache-2.0",
+    "textUrl": "https://www.apache.org/licenses/LICENSE-2.0"
   }
 ]

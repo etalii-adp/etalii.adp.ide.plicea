@@ -9,12 +9,12 @@ import { graphicGeometry, symbolInfo, symbolList, symbolPicture } from '../clien
 const INFANTRY = '10031000001211000000';
 const FORWARD_LINE = '10032500001401000000';
 
-test('the numeric codes of 2525 D and E and APP-6 D and E are drawn, and the letter codes of the older standards are read and not drawn', () => {
+test('the numeric codes of 2525D and E and APP-6D and E are drawn, the letter codes of 2525B and C and APP-6B through them, and those of APP-6A and C are read and not drawn', () => {
   assert.deepEqual(
     schemes()
       .filter(one => one.drawn)
       .map(one => one.id),
-    ['2525d', '2525e', 'app6d', 'app6e'],
+    ['2525d', '2525e', 'app6d', 'app6e', '2525b', '2525c', 'app6b'],
   );
   assert.ok(isSymbolCode('app6d', INFANTRY));
   assert.ok(isSymbolCode('2525d', INFANTRY + '0000000000'));
@@ -34,7 +34,7 @@ test('a symbol says what it is, whether it is drawn and why not', async () => {
   assert.deepEqual([line.graphic, line.points.min], [true, 2]);
   assert.deepEqual(
     [
-      (await symbolInfo('app6b', 'SFGPUCI----D---')).why,
+      (await symbolInfo('app6a', 'SFGPUCI----D---')).why,
       (await symbolInfo('app6d', '123')).why,
       (await symbolInfo('app6d', '99999999999999999999')).why,
     ],
@@ -48,7 +48,7 @@ test('an icon is an SVG picture of the size asked for, with its place in it', as
   assert.match(picture.svg, /^<svg /);
   assert.equal(Math.round(picture.width), 40);
   assert.ok(picture.anchor.x > 0 && picture.anchor.x < picture.width);
-  assert.equal(await symbolPicture('app6b', 'SFGPUCI----D---', {}, 40), undefined);
+  assert.equal(await symbolPicture('app6a', 'SFGPUCI----D---', {}, 40), undefined);
 });
 
 test('a tactical graphic is lines on its places, and a picker lists the symbols whose name holds what is searched for', async () => {
