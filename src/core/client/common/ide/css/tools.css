@@ -33,9 +33,6 @@
 .fl .in {
   width: 100%;
 }
-.fl select.in {
-  padding: 0 4px;
-}
 @media (max-width: 620px) {
   .fl {
     grid-template-columns: 1fr;

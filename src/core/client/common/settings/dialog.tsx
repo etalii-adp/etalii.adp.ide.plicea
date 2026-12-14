@@ -39,6 +39,8 @@ export interface SettingRow {
   /* what the row says below its field, as that it is not used while another connection is chosen: a state, not a
      description, so it stays in sight */
   note?: string;
+  /* what a tooltip on the row's name says, as the tools a tool depends on, one to a line */
+  tip?: string;
 }
 /* what the row says where nothing sets it, and where only the default does */
 export const NOT_SET_FROM = 'Not set';
@@ -294,7 +296,7 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
 
 /* how a row shows the panel under it: open, folded, or none, with room kept for the button that opens one where other
    rows of the page have a panel, so that their names line up */
-export type Fold = 'open' | 'folded' | 'room' | 'none';
+export type Fold = 'open' | 'folded' | 'none';
 
 export const SettingRowShown = ({
   row,
@@ -344,12 +346,12 @@ export const SettingRowShown = ({
           >
             {ico('chev')}
           </button>
-        ) : fold === 'room' ? (
-          <span class="tw st-fold" />
         ) : (
           ''
         )}
-        <label for={'st-' + row.key}>{row.label}</label>
+        <label for={'st-' + row.key} title={row.tip}>
+          {row.label}
+        </label>
         {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}
       </span>
       {beside ? (
@@ -419,12 +421,10 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
         row => rowFound(shown.sought, row) || (row.panel ?? []).some(one => rowFound(shown.sought, one)),
       )
     : shown.rows.filter(row => row.page === shown.page);
-  const anyPanel = rows.some(row => row.panel?.length);
+  /* a row with no panel has no button before its name, so its name starts where the button of a row with one does */
   const foldOf = (row: SettingRow): Fold =>
     !row.panel?.length
-      ? anyPanel
-        ? 'room'
-        : 'none'
+      ? 'none'
       : opened.has(row.key) || (seeking && row.panel.some(one => rowFound(shown.sought, one)))
         ? 'open'
         : 'folded';
