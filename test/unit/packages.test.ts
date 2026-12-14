@@ -62,3 +62,17 @@ test('a package of a tool says what each side takes, and the service of this Pli
     await rm(out, { recursive: true, force: true });
   }
 });
+
+test('a lent package the code imports only when asked for gives its names from the chunk the build makes of it', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'plicea-package-'));
+  try {
+    const into = await packageTool(join('src', 'tools', 'adp-users', 'library-graph-query'), '0.2.0', out);
+    const said = JSON.parse(await readFile(join(into, 'tool.json'), 'utf8')) as ToolPackage;
+    const texts = await Promise.all((said.chunks ?? []).map(chunk => readFile(join(into, chunk), 'utf8')));
+    const lark = texts.find(text => text.includes('"@etalii/lark"'));
+    assert.ok(lark, 'a chunk lends @etalii/lark');
+    assert.match(lark, /export\s*\{[^}]*\bLark\b/, 'the chunk exports Lark by its name, not only a default');
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
