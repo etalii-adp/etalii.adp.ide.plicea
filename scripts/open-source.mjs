@@ -228,6 +228,7 @@ export async function writeOpenSource(out, lists, version, vendored) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Open-source software · Plicea</title>
+<meta name="description" content="The open-source software Plicea ${escaped(version)} is built on: every package, with its version, its license and a link to its website.">
 <script src="../../common/boot.js"></script>
 <link rel="stylesheet" href="../../common/css/tokens.css">
 <link rel="stylesheet" href="open-source.css">
