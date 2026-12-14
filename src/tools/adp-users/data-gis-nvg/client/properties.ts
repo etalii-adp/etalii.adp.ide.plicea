@@ -1,5 +1,5 @@
 /* What the Properties show of an element of NATO Vector Graphics data, and change of it (etalii.adp spec 117, FR-028):
-   its label, its symbol (one of the common ones, or any code of a scheme), the modifiers and style of it, the place of
+   its label, its symbol (one of the common ones, one found by what it stands for, or any code of a scheme), the modifiers and style of it, the place of
    a point, and its removal. A value the file cannot take is refused in the Problems, and nothing is written. */
 import {
   choice,
@@ -11,6 +11,7 @@ import {
   type Sheets,
 } from '../../../../core/client/common/tool/kit';
 import { schemeOf } from '../../library-mil-sym/public';
+import { symbolList, type SymbolInfo } from '../../library-mil-sym/client/public';
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
 import { allOf, type NvgElement } from '../format/read';
 import { COMMON_SYMBOLS, ELEMENT, keyOf, type NvgBox } from './shared';
@@ -20,6 +21,27 @@ import { symbolNameOf } from './layers';
 
 const SYMBOL = /^[a-zA-Z0-9]+:\S+$/;
 const BY_X_Y = new Set(['point', 'text']);
+
+/* The symbol picker (T032): what was searched for, and the symbols mil-sym found for it in a scheme, at most 200,
+   which come once the library is loaded and the Properties are drawn again with. A symbol is searched for in the
+   scheme of the element's symbol where mil-sym draws that one, else in APP-6 D. */
+let searched = '';
+const lists = new Map<string, readonly SymbolInfo[] | null>();
+const schemeToFind = (element: NvgElement): string =>
+  element.symbol && schemeOf(element.symbol.scheme)?.drawn ? element.symbol.scheme : 'app6d';
+function foundFor(scheme: string, search: string, redraw: () => void): readonly SymbolInfo[] | undefined {
+  const key = `${scheme}\n${search}`;
+  if (lists.has(key)) return lists.get(key) ?? undefined;
+  lists.set(key, null);
+  void symbolList(scheme, search).then(
+    list => {
+      lists.set(key, list);
+      redraw();
+    },
+    () => lists.set(key, []),
+  );
+  return undefined;
+}
 
 /* what an element is called where it shows */
 export const calledOf = (element: NvgElement): string =>
@@ -42,6 +64,9 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
     .join(';');
   const style = found.attributes.find(one => one.name === 'style')?.value ?? '';
   const common = COMMON_SYMBOLS.some(one => one.code === symbol);
+  const scheme = schemeToFind(found);
+  const search = searched.trim();
+  const listed = search ? foundFor(scheme, search, () => host.shell.redraw({ sheet: true })) : undefined;
   const place = found.places[0];
   const groups: (PropGroup | ReturnType<typeof removes>)[] = [
     [
@@ -67,6 +92,37 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
             locked,
           ),
         ],
+        [
+          'Find',
+          typed(
+            searched,
+            value => {
+              searched = value;
+              host.shell.redraw({ sheet: true });
+            },
+            locked,
+          ),
+        ],
+        ...(search
+          ? [
+              [
+                'Found',
+                listed === undefined
+                  ? 'Searching'
+                  : listed.length
+                    ? choice(
+                        listed.some(one => `${one.scheme}:${one.code}` === symbol) ? symbol : '',
+                        [
+                          ['', `${listed.length}${listed.length >= 200 ? ' or more' : ''} found`],
+                          ...listed.map(one => [`${one.scheme}:${one.code}`, one.name] as const),
+                        ],
+                        value => value && set('symbol', value),
+                        locked,
+                      )
+                    : `Nothing in ${schemeOf(scheme)?.label ?? scheme} stands for "${search}"`,
+              ] as PropRow,
+            ]
+          : []),
         [
           'Code',
           typed(

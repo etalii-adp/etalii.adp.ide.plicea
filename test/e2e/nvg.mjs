@@ -106,6 +106,18 @@ test('an element is added from the table and the Toolbox, changed in the Propert
     await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Checkpoint Alpha' }).waitFor();
     await until(page, 'the label in the file', async () => /<point [^>]*label="Checkpoint Alpha"/.test(await file()));
     assert(/<point [^>]*uri="urn:plicea:[0-9a-z]{10}"[^>]*label="Checkpoint Alpha"/.test(await file()), 'a uri');
+    /* the symbol picker finds a symbol by what it stands for, and the one chosen is the point's symbol */
+    const find = page.locator('[data-panel="properties"] [data-f="Find"]').first();
+    await find.fill('infantry');
+    await find.press('Enter');
+    const picked = page.locator('[data-panel="properties"] select[data-f="Found"]').first();
+    await picked.waitFor({ timeout: 15000 });
+    const first = await picked.locator('option').nth(1).getAttribute('value');
+    assert(/^app6d:\d{20}$/.test(first ?? ''), `a symbol found: ${first}`);
+    await picked.selectOption(first);
+    await until(page, 'the symbol found in the file', async () =>
+      new RegExp(`<point [^>]*label="Checkpoint Alpha"[^>]*symbol="${first}"`).test(await file()),
+    );
     /* a symbol of the Toolbox adds a point with that symbol */
     if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? ''))
       await page.locator('[data-tw="toolbox"]').click();
