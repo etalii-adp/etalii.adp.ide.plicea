@@ -8,7 +8,7 @@ import type { DiskForm, FolderForm, FolderReader } from './disk';
 import type { ToolKind, WizardPart } from './kind';
 import type { InsideForm } from './_service/inside';
 import type { AgentForm } from './_service/agent';
-import type { DocumentChecks } from './_service/statement';
+import type { DocumentChecks, FindingChecks } from './_service/statement';
 import type { ItemsForm } from './_service/items';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
@@ -48,7 +48,7 @@ export interface ToolSet extends SharedTools {
   readonly agents?: Readonly<Record<string, AgentForm<unknown>>>;
   /* what is wrong in the file of a document of a kind beside what keeps its tool from reading it, by the name of its
      kind (src/tools/_service/statement.ts, DocumentChecks) */
-  readonly checks?: Readonly<Record<string, DocumentChecks>>;
+  readonly checks?: Readonly<Record<string, DocumentChecks | FindingChecks>>;
   /* the items of the documents of a kind that can be linked, and how its documents follow an update of one, by the
      name of its kind (src/tools/_service/items.ts) */
   readonly items?: Readonly<Record<string, ItemsForm<unknown>>>;

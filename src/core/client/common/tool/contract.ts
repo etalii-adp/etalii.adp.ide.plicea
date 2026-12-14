@@ -540,8 +540,9 @@ export interface PageReach {
     picked(): PropSheet | null;
   };
   open(item: Item, mode?: DocMode): void;
-  /* opens a file of the project, by its path from the project's root folder, as text */
-  openAsText(path: string): Promise<void>;
+  /* opens a file of the project, by its path from the project's root folder, as text, at a line and column of it where
+     one is given (etalii.adp spec 117, FR-013) */
+  openAsText(path: string, at?: { readonly line: number; readonly column?: number }): Promise<void>;
   /* a tool window's body, the whole of it, showing it, and whether this page offers it at all */
   readonly windows: {
     body(id: PartWindow): HTMLElement;
