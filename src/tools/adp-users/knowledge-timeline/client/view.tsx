@@ -12,8 +12,10 @@
    leads to it; let go on the empty canvas, it adds an element there, related. Tab adds an element after the selected
    one on its row, Enter one below it, F2 or a double click renames it, Delete takes what is selected away, and the
    context menu offers the rest. The wheel zooms the whole diagram, as on every canvas; Ctrl (or Cmd) and the wheel,
-   and so a pinch on a touchpad, zoom the time alone, around the time under the pointer, and the rows stay as high. What is wrong is listed in the Problems, never shown as a notice of its own. While it
-   is shared with others (spec 102), their pointers and what they selected show on it. */
+   and so a pinch on a touchpad, zoom the time alone, around the time under the pointer, and the rows stay as high.
+   The ruler of time is a layer of its own, steady over the document area as the bar that zooms is, so that going
+   to another item or level does not zoom, pan or fade it. What is wrong is listed in the Problems, never shown as a
+   notice of its own. While it is shared with others (spec 102), their pointers and what they selected show on it. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { TimelineDocument, TimelineElement } from '../document';
@@ -54,10 +56,12 @@ import {
   PresenceRow,
   RELATION,
   SelectionFrame,
+  Steady,
   Surface,
   follow,
   middleOf,
   onPlane,
+  placeOver,
   relationWays,
   selectingOf,
   showMiddle,
@@ -106,18 +110,74 @@ const outOf = (box: Placed): Point => ({ x: box.right + (box.moment ? 2 : 0), y:
 const into = (box: Placed): Point => ({ x: box.left - (box.moment ? 2 : 0), y: box.middle });
 
 /* The ruler at the bottom of the room: as wide as the diagram is zoomed, saying round times as often as there is room
-   for each, a year more strongly. */
+   for each, a year more strongly. It is drawn on a layer of its own over the document area (Steady), out of what a
+   tween zooms, pans and fades, and is laid each time over the place it keeps at the bottom of the surface, which goes
+   across with the plane: so it stays where it is while one item or level gives way to another. Where it is laid is
+   measured without what a tween does to the surface, by how much the tween scales it. */
 const TimeRuler = ({ laid }: { laid: Laid }): VNode => {
   const zoom = useZoom();
+  const place = useRef<HTMLDivElement>(null);
+  const clip = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const shown = ticks(laid.timeAt(0), laid.timeAt(laid.width), laid.per * zoom);
+  const width = laid.width * zoom;
+  useLayoutEffect(() => {
+    const kept = place.current;
+    const surface = kept?.closest<HTMLElement>('.surf');
+    if (!kept || !surface) return undefined;
+    const lay = (): void => {
+      const [room, ruler] = [clip.current, strip.current];
+      const held = room?.parentElement;
+      const at = placeOver(surface);
+      if (!room || !ruler) return;
+      /* without a layer over the document area the ruler is drawn in its place, which it takes */
+      if (!held?.classList.contains('steady') || !at) {
+        kept.style.display = 'none';
+        return;
+      }
+      const [box, on] = [surface.getBoundingClientRect(), kept.getBoundingClientRect()];
+      const scale = box.width / (surface.offsetWidth || 1) || 1;
+      Object.assign(room.style, {
+        left: `${at.left - parseFloat(held.style.left || '0')}px`,
+        top: `${at.top - parseFloat(held.style.top || '0')}px`,
+        width: `${surface.clientWidth}px`,
+        height: `${surface.clientHeight}px`,
+      });
+      Object.assign(ruler.style, {
+        left: `${(on.left - box.left) / scale}px`,
+        top: `${(on.top - box.top) / scale}px`,
+      });
+    };
+    lay();
+    /* the plane is moved by its style or by scrolling the surface, and the room and the place change size */
+    surface.addEventListener('scroll', lay);
+    const moved = new MutationObserver(lay);
+    const plane = surface.querySelector(':scope > .pl');
+    if (plane) moved.observe(plane, { attributes: true, attributeFilter: ['style'] });
+    const sized = new ResizeObserver(lay);
+    sized.observe(surface);
+    sized.observe(kept);
+    return () => {
+      surface.removeEventListener('scroll', lay);
+      moved.disconnect();
+      sized.disconnect();
+    };
+  });
   return (
-    <div class="km-ruler" style={`width:${laid.width * zoom}px`}>
-      {shown.map(tick => (
-        <span key={tick.time} class={tick.year ? 'y' : undefined} style={`left:${laid.x(tick.time) * zoom}px`}>
-          {tick.year ? <b>{tick.label}</b> : tick.label}
-        </span>
-      ))}
-    </div>
+    <>
+      <div class="km-ruler km-ruler-place" ref={place} style={`width:${width}px`} aria-hidden="true" />
+      <Steady>
+        <div class="km-ruler-layer" ref={clip}>
+          <div class="km-ruler" ref={strip} style={`width:${width}px`}>
+            {shown.map(tick => (
+              <span key={tick.time} class={tick.year ? 'y' : undefined} style={`left:${laid.x(tick.time) * zoom}px`}>
+                {tick.year ? <b>{tick.label}</b> : tick.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </Steady>
+    </>
   );
 };
 

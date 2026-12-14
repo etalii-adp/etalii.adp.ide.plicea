@@ -74,6 +74,13 @@ function laidOut(room: HTMLElement, over: HTMLElement): { left: number; top: num
   };
 }
 
+/* Where a room is over the document area, as Steady lays what it holds: from the top left of what the steady parts are
+   drawn in, without what a tween does; nothing where the page has no such place. */
+export function placeOver(room: HTMLElement): { left: number; top: number; width: number; height: number } | null {
+  const over = document.getElementById(OVER);
+  return over ? laidOut(room, over) : null;
+}
+
 /* What stays where it is while the document area tweens, the same for a canvas, a diagram, a map and a drawing: it is
    drawn where it belongs, at the place and the size of the room it would be drawn in, but over the document area and
    out of what a tween zooms, pans and fades, as the controls of the canvas of a level are. Where the page has no such
