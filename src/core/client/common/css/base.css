@@ -161,6 +161,31 @@ select optgroup {
   background-color: var(--pop);
   color: var(--fg);
 }
+/* Every dropdown, after IntelliJ's combo box (New UI): as high as a text field beside it, its text centred on the line
+   with the field's padding on the left, and a thin chevron of 16 by 16, centred on the same line, 6px from the right
+   edge. Its border, its focus ring and its height are those of .in, which every dropdown carries; this is the one place
+   a dropdown's button is drawn, so a page or a tool never draws a select or its arrow of its own: a place that sets a
+   dropdown's padding sets only its start, or keeps var(--chevron-room) at its end. Where the browser
+   cannot let the page draw the dropdown (below), the chevron is the select's background image. */
+select,
+select.in {
+  --chevron-room: 28px;
+  appearance: none;
+  min-width: 0;
+  padding-inline-end: var(--chevron-room);
+  line-height: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  background-size: 16px 16px;
+}
+select:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
 /* where the browser lets a dropdown be drawn by the page (appearance: base-select, Chromium 135 and later, so the
    program and Chrome and Edge on every system), its list is drawn as the IDE's popups are, after IntelliJ's: a rounded
    panel with the popup's border and shadow, rows as high as a row of the IDE, the row under the pointer or the keys in
@@ -168,25 +193,31 @@ select optgroup {
    above. */
 @supports (appearance: base-select) {
   select,
+  select.in,
   ::picker(select) {
     appearance: base-select;
   }
-  select {
-    border: 1px solid var(--ctl);
-    border-radius: 4px;
-    background-color: var(--editor);
-    color: var(--fg);
-    font: inherit;
-    padding-block: 0;
+  select,
+  select.in {
+    --chevron-room: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-image: none;
   }
   select::picker-icon {
     content: '';
-    width: 10px;
-    height: 10px;
+    flex: none;
+    margin-inline-start: auto;
+    width: 16px;
+    height: 16px;
     background: var(--muted);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    mask: var(--chevron-mask) center / 16px 16px no-repeat;
     transition: none;
+  }
+  select:hover::picker-icon,
+  select:open::picker-icon {
+    background: var(--fg);
   }
   select:open::picker-icon {
     rotate: none;
