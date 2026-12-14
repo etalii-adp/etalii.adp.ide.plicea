@@ -1,0 +1,211 @@
+/* What NATO Vector Graphics data offers the agent a person set (src/tools/_service/agent.ts; etalii.adp spec 117,
+   contracts/agent.md): its elements as a list, each by its key, and functions that change one element each as a splice
+   of the file's text (nvg/write.ts), so that the rest of the file, its comments and what NVG does not know of, stays
+   as it was. Nothing here reads a disk. */
+import type { AgentFunction, AgentForm } from '../../../../_service/agent';
+import { agentFunction as fn, randomId, textArg, withMeta } from '../../../../_service/agent-kit';
+import type { NvgText } from '../../document';
+import { allOf, readNvg, type NvgDocument, type NvgElement } from '../../format/read';
+import { applied, attributeSet, elementOf, escaped, inserted, removed } from '../../format/write';
+import { meta } from './meta';
+
+type Doc = NvgText;
+type Args = Readonly<Record<string, unknown>>;
+
+/* the document of a text, refused where the text is not well-formed */
+function readable(text: string): NvgDocument {
+  const document = readNvg(text);
+  if (document.fault)
+    throw new Error(
+      `The file is not well-formed XML at line ${document.fault.line}, column ${document.fault.column} (${document.fault.message}): it is changed as text until it is.`,
+    );
+  return document;
+}
+/* an element by its key, refused where none has it */
+function elementAt(document: NvgDocument, key: string): NvgElement {
+  const element = elementOf(document, key);
+  if (!element)
+    throw new Error(
+      `No element has the key "${key}". The keys are: ${
+        allOf(document.elements)
+          .slice(0, 40)
+          .map(one => one.key)
+          .join(', ') || 'none'
+      }.`,
+    );
+  return element;
+}
+
+/* a longitude and latitude, each within its bounds */
+function placeArg(value: unknown, name: string): [number, number] {
+  const place = value as { longitude?: unknown; latitude?: unknown } | null;
+  const longitude = place?.longitude;
+  const latitude = place?.latitude;
+  if (typeof longitude !== 'number' || longitude < -180 || longitude > 180)
+    throw new Error(`${name}.longitude is a number from -180 to 180.`);
+  if (typeof latitude !== 'number' || latitude < -90 || latitude > 90)
+    throw new Error(`${name}.latitude is a number from -90 to 90.`);
+  return [longitude, latitude];
+}
+/* the attributes every element may have that the agent gives: its uri, label and symbol; NVG needs a uri of every
+   element it draws, so one is made where none is given */
+function namedAttributes(args: Args): string {
+  const said: string[] = [];
+  for (const name of ['uri', 'label', 'symbol'] as const) {
+    const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${randomId(10)}` : '');
+    if (!value) continue;
+    if (name === 'symbol' && !/^[a-zA-Z0-9]+:.+$/.test(value))
+      throw new Error('symbol is a scheme and a code, as app6d:10031000001211000000.');
+    said.push(` ${name}="${escaped(value)}"`);
+  }
+  return said.join('');
+}
+const number = (value: number): string => String(Math.round(value * 1e7) / 1e7);
+
+const PLACE = {
+  type: 'object',
+  description: 'A place: its longitude and latitude in degrees.',
+  properties: {
+    longitude: { type: 'number', minimum: -180, maximum: 180, description: 'Degrees east, -180 to 180.' },
+    latitude: { type: 'number', minimum: -90, maximum: 90, description: 'Degrees north, -90 to 90.' },
+  },
+  required: ['longitude', 'latitude'],
+} as const;
+const NAMED = {
+  uri: { type: 'string', description: 'Its uri, which keys it; one is made where none is given.' },
+  label: { type: 'string', description: 'Its label, shown beside it.' },
+  symbol: {
+    type: 'string',
+    description: 'Its symbol, as a scheme and a code: app6d:10031000001211000000, 2525d:..., 2525e:..., app6e:...',
+  },
+  into: { type: 'string', description: 'The key of the group (g or composite) it is added to; the root where none.' },
+} as const;
+
+/* adds an element of this XML into a group or the root, and says what it did */
+function added(before: Doc, xml: string, args: Args, what: string): { document: Doc; said: string; label: string } {
+  const document = readable(before);
+  const into = textArg(args, 'into', true);
+  if (into) elementAt(document, into);
+  return {
+    document: applied(before, inserted(document, xml, into || undefined)),
+    said: `Added ${what}.`,
+    label: 'Add element',
+  };
+}
+
+export function describe(text: Doc): string {
+  const document = readNvg(text);
+  const lines = allOf(document.elements).map(element => {
+    const parts = [`- ${element.key}: ${element.type}`];
+    if (element.label) parts.push(`label "${element.label}"`);
+    if (element.symbol) parts.push(`symbol ${element.symbol.scheme}:${element.symbol.code}`);
+    if (Object.keys(element.modifiers).length)
+      parts.push(
+        `modifiers ${Object.entries(element.modifiers)
+          .map(([name, value]) => `${name}=${value}`)
+          .join(', ')}`,
+      );
+    if (element.places.length)
+      parts.push(
+        `at ${element.places
+          .slice(0, 4)
+          .map(([x, y]) => `${x},${y}`)
+          .join(' ')}${element.places.length > 4 ? ' …' : ''}`,
+      );
+    return parts.join(', ');
+  });
+  return [
+    `NVG ${document.version ?? '(no version said)'}, ${lines.length} elements${document.fault ? `; not well-formed XML at line ${document.fault.line}: ${document.fault.message}` : ''}:`,
+    ...lines,
+  ].join('\n');
+}
+
+export const functions: readonly AgentFunction<Doc>[] = [
+  fn(
+    'add_point',
+    'Adds a point, such as a unit or a piece of equipment with its symbol, at a place.',
+    { at: PLACE, ...NAMED },
+    ['at'],
+    (before, args) => {
+      const [x, y] = placeArg(args.at, 'at');
+      return added(before, `<point x="${number(x)}" y="${number(y)}"${namedAttributes(args)}/>`, args, 'a point');
+    },
+  ),
+  fn(
+    'add_shape',
+    'Adds a line (polyline) or an area (polygon) through places, such as a boundary or a route, with a tactical graphic as its symbol where it is one.',
+    {
+      type: { type: 'string', enum: ['polyline', 'polygon'], description: 'polyline for a line, polygon for an area.' },
+      places: {
+        type: 'array',
+        minItems: 2,
+        items: PLACE,
+        description: 'Its places, in order: at least 2, an area at least 3.',
+      },
+      ...NAMED,
+    },
+    ['type', 'places'],
+    (before, args) => {
+      const type = textArg(args, 'type');
+      if (type !== 'polyline' && type !== 'polygon') throw new Error('type is polyline or polygon.');
+      const given = Array.isArray(args.places) ? args.places : [];
+      const places = given.map((place, at) => placeArg(place, `places[${at}]`));
+      if (places.length < (type === 'polygon' ? 3 : 2))
+        throw new Error(`A ${type} has at least ${type === 'polygon' ? 3 : 2} places.`);
+      const points = places.map(([x, y]) => `${number(x)},${number(y)}`).join(' ');
+      return added(before, `<${type} points="${points}"${namedAttributes(args)}/>`, args, `a ${type}`);
+    },
+  ),
+  fn(
+    'remove_element',
+    'Removes an element, a group with what it holds, by its key.',
+    { key: { type: 'string', description: 'The key of the element, as the list of elements gives it.' } },
+    ['key'],
+    (before, args) => {
+      const document = readable(before);
+      const key = textArg(args, 'key');
+      elementAt(document, key);
+      return { document: applied(before, removed(document, key)), said: `Removed ${key}.`, label: 'Remove element' };
+    },
+  ),
+  fn(
+    'set_attribute',
+    'Sets one attribute of an element, such as its label, symbol, modifiers or style, or removes it where no value is given.',
+    {
+      key: { type: 'string', description: 'The key of the element, as the list of elements gives it.' },
+      name: {
+        type: 'string',
+        enum: ['label', 'symbol', 'modifiers', 'style', 'uri'],
+        description: 'The attribute: label, symbol, modifiers (name:value;name:value), style or uri.',
+      },
+      value: { type: 'string', description: 'Its new value; where none is given, the attribute is removed.' },
+    },
+    ['key', 'name'],
+    (before, args) => {
+      const document = readable(before);
+      const key = textArg(args, 'key');
+      const name = textArg(args, 'name');
+      if (!['label', 'symbol', 'modifiers', 'style', 'uri'].includes(name))
+        throw new Error('name is label, symbol, modifiers, style or uri.');
+      const value = textArg(args, 'value', true);
+      if (name === 'symbol' && value && !/^[a-zA-Z0-9]+:.+$/.test(value))
+        throw new Error('A symbol is a scheme and a code, as app6d:10031000001211000000.');
+      elementAt(document, key);
+      return {
+        document: applied(before, attributeSet(document, key, name, value || undefined)),
+        said: value ? `Set the ${name} of ${key}.` : `Removed the ${name} of ${key}.`,
+        label: 'Change element',
+      };
+    },
+  ),
+];
+
+export const agent: AgentForm<Doc> = {
+  name: 'nvg',
+  about:
+    'NATO Vector Graphics data is an overlay of military symbols and shapes on a map, kept as NVG XML. Each element is named by its key: its uri where it has one, else @ and its place. Read the list of elements before you change one; each function changes one element and leaves the rest of the file as it was.',
+  read: source => source,
+  write: doc => doc,
+  describe,
+  functions: withMeta(functions, meta),
+};

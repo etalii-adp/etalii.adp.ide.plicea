@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { allOf, NVG_NAMESPACE, readNvg } from '../nvg/read';
+import { allOf, NVG_NAMESPACE, readNvg } from '../format/read';
 
-const EVERY = readFileSync(new URL('./fixtures/every-element.nvg', import.meta.url), 'utf8');
+const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/tests/fixtures/every-element.nvg', 'utf8');
 
 test('every element of NVG 2.0 is read in the order of the file, a group with its parts, and nothing of what NVG does not draw', () => {
   const document = readNvg(EVERY);

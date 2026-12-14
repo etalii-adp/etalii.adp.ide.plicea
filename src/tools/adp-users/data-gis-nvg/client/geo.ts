@@ -3,8 +3,8 @@
    arc band) and by a line and a width (corridor, orbit, arrow) made into lines and areas on the sphere, in metres and in
    degrees clockwise from north. Text is a point that carries its text as its name; a group is its parts. Each feature
    carries the key of its element as its id, and what a layer of a map view may filter on as its properties. */
-import type { GeoFeature, GeoValue, Position } from '../../_lib/geo/document';
-import type { NvgElement } from './read';
+import type { GeoFeature, GeoValue, Position } from '../../library-geo/public';
+import type { NvgElement } from '../format/read';
 
 /* the mean radius of the earth, in metres */
 const EARTH = 6_371_008.8;
@@ -152,7 +152,7 @@ function geometryOf(element: NvgElement): GeoFeature['geometry'] | undefined {
     case 'corridor':
     case 'orbit':
     case 'arrow': {
-      const outline = measures.width ? widened(places, measures.width) : [];
+      const outline = measures.width ? widened(places as readonly Position[], measures.width) : [];
       return outline.length >= 4 ? { type: 'Polygon', coordinates: [outline] } : undefined;
     }
     default:

@@ -1,0 +1,55 @@
+/* What the service finds wrong in NVG (etalii.adp spec 117, FR-010, FR-011, FR-014, FR-024, contracts/findings.md):
+   nothing in a valid file; a finding of the schema as an error at its line; where the text stops being well-formed; a
+   root that is not NVG's; a version no schema is held of; and a symbol that is not drawn as a warning at its element. */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { checks } from '../service/checks/checks';
+
+const SMALL = readFileSync('src/tools/adp-users/data-gis-nvg/tests/fixtures/small.nvg', 'utf8');
+
+test('a valid file has nothing wrong', async () => {
+  assert.deepEqual(await checks({ text: SMALL }), []);
+});
+
+test('what the schema of NVG 2.0.2 refuses is an error at its line', async () => {
+  const found = await checks({ text: SMALL.replace('x="5.12"', 'x="east"') });
+  assert.equal(found.length, 1);
+  assert.equal(found[0]!.severity, 'error');
+  assert.equal(found[0]!.line, 4);
+  assert.match(found[0]!.message, /LongitudeType/);
+  const missing = await checks({ text: SMALL.replace(' uri="urn:line:1"', '') });
+  assert.deepEqual(
+    missing.map(one => [one.severity, one.line]),
+    [['error', 5]],
+  );
+});
+
+test('a text that is not well-formed is one error where it breaks', async () => {
+  const found = await checks({ text: SMALL.replace('<polyline', '<polyline <') });
+  assert.equal(found.length, 1);
+  assert.equal(found[0]!.severity, 'error');
+  assert.equal(found[0]!.line, 5);
+  assert.ok(found[0]!.column);
+  assert.match(found[0]!.message, /not well-formed/);
+});
+
+test('a root that is not NVG, and a version no schema is held of, say so at the root', async () => {
+  const foreign = await checks({ text: SMALL.replace('xmlns="https://tide.act.nato.int/schemas/2012/10/nvg"', '') });
+  assert.deepEqual(
+    foreign.map(one => [one.severity, one.line]),
+    [['error', 3]],
+  );
+  const older = await checks({ text: SMALL.replace('version="2.0.2"', 'version="1.5.0"') });
+  assert.equal(older[0]!.severity, 'warning');
+  assert.equal(older[0]!.line, 3);
+  assert.match(older[0]!.message, /NVG 1\.5\.0/);
+});
+
+test('a symbol that is not drawn is a warning at its element', async () => {
+  const found = await checks({ text: SMALL.replace('symbol="app6d:', 'symbol="app6b:') });
+  assert.deepEqual(
+    found.map(one => [one.severity, one.line, one.column]),
+    [['warning', 4, 3]],
+  );
+});

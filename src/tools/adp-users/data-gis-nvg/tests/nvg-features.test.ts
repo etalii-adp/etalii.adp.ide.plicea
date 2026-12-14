@@ -4,11 +4,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { kmBetween } from '../../_lib/geo/geo';
-import { bearingOf, destination, featuresOf } from '../nvg/features';
-import { readNvg } from '../nvg/read';
+import { kmBetween } from '../../library-geo/public';
+import { bearingOf, destination, featuresOf } from '../client/geo';
+import { readNvg } from '../format/read';
 
-const EVERY = readFileSync(new URL('./fixtures/every-element.nvg', import.meta.url), 'utf8');
+const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/tests/fixtures/every-element.nvg', 'utf8');
 const near = (a: number, b: number, within: number, what: string): void =>
   assert.ok(Math.abs(a - b) <= within, `${what}: ${a} is not within ${within} of ${b}`);
 

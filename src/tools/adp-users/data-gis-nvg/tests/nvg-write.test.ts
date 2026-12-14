@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readNvg } from '../nvg/read';
-import { applied, attributeSet, inserted, removed, replaced, type Splice } from '../nvg/write';
+import { readNvg } from '../format/read';
+import { applied, attributeSet, inserted, removed, replaced, type Splice } from '../format/write';
 
-const EVERY = readFileSync(new URL('./fixtures/every-element.nvg', import.meta.url), 'utf8');
+const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/tests/fixtures/every-element.nvg', 'utf8');
 /* the lines a splice changes, as before and after */
 function changed(splice: Splice, text = EVERY): { gone: string[]; come: string[]; after: string } {
   const after = applied(text, splice);

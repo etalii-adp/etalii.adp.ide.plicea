@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/data-gis-nvg/settings-schema.json",
+  "title": "NATO Vector Graphics data",
+  "description": "The settings of NATO Vector Graphics data, as the .adp file of its level keeps them: its file, *.nvg, holds only its NVG, so it has no folder of its own, and its id, name, NVG version and base layer are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/data-gis-nvg@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .nvg.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.nvg$"
+    },
+    "nvg": {
+      "$ref": "#/$defs/entry/properties/nvg"
+    },
+    "base": {
+      "$ref": "#/$defs/entry/properties/base"
+    }
+  },
+  "$defs": {
+    "entry": {
+      "description": "The keys the entry of its file in the .adp of its level carries beside the common ones (project-format.md, section 4).",
+      "type": "object",
+      "properties": {
+        "nvg": {
+          "title": "NVG version",
+          "description": "The version of NVG the file is checked against. Where it is not said, the version the file declares where it is held, else the newest held.",
+          "enum": ["2.0.2"]
+        },
+        "base": {
+          "title": "Base layer",
+          "description": "The base layer its map shows, by its id; where it is not said, the one Settings > Maps say.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}
