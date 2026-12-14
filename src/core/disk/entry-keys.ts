@@ -1,0 +1,76 @@
+/* The keys a kind lets the entry of one of its files carry beside the common ones (etalii.adp spec 117, FR-016,
+   contracts/adp-entry.md): the properties of `$defs/entry` of its tool's settings-schema.json, in the order the schema
+   lists them, as the version of NVG a NATO Vector Graphics file is read as. A tool names them when its set is given
+   (src/tools/set.ts); the form on disk reads and writes them by the type of the entry's kind (settings.ts). Nothing
+   here imports a tool. */
+
+/* what a key may hold, as far as an entry's keys are checked: a text, one of some, or one of a shape */
+export interface EntryKeySchema {
+  readonly enum?: readonly unknown[];
+  readonly const?: unknown;
+  readonly type?: string;
+  readonly pattern?: string;
+  readonly description?: string;
+  readonly title?: string;
+}
+export interface EntryKey {
+  readonly key: string;
+  readonly schema: EntryKeySchema;
+}
+
+const toolOf = (kind: string): string => kind.replace(/@.*$/, '');
+
+/* the settings schemas of the sets of tools that hold now, each set's as one list: the tools give them (src/tools/set.ts,
+   provideTools), as a project with versions of tools of its own has others */
+let source: () => readonly (readonly object[])[] = () => [];
+export function entryKeysFrom(schemas: () => readonly (readonly object[])[]): void {
+  source = schemas;
+}
+/* the keys of each kind of one set's schemas, by its type without a version, as adp/data-gis-nvg: made once a set */
+const made = new WeakMap<readonly object[], ReadonlyMap<string, readonly EntryKey[]>>();
+function keysIn(schemas: readonly object[]): ReadonlyMap<string, readonly EntryKey[]> {
+  let keys = made.get(schemas);
+  if (!keys) {
+    const found = new Map<string, readonly EntryKey[]>();
+    for (const schema of schemas) {
+      const { properties, $defs } = schema as {
+        properties?: { kind?: { const?: unknown } };
+        $defs?: { entry?: { properties?: Record<string, EntryKeySchema> } };
+      };
+      const kind = properties?.kind?.const;
+      const entry = $defs?.entry?.properties;
+      if (typeof kind === 'string' && entry && typeof entry === 'object')
+        found.set(
+          toolOf(kind),
+          Object.entries(entry).map(([key, one]) => ({ key, schema: one })),
+        );
+    }
+    keys = found;
+    made.set(schemas, keys);
+  }
+  return keys;
+}
+
+/* the keys the entries of a kind may carry, in their order; none for a kind that names none */
+export function entryKeysOf(kind: string | undefined): readonly EntryKey[] {
+  if (!kind) return [];
+  const tool = toolOf(kind);
+  for (const schemas of source()) {
+    const keys = keysIn(schemas).get(tool);
+    if (keys) return keys;
+  }
+  return [];
+}
+
+/* the values a key may take where it is one of some: its enum, or its const */
+export const choicesOf = (schema: EntryKeySchema): readonly string[] =>
+  (schema.enum ?? (schema.const !== undefined ? [schema.const] : [])).map(String);
+
+/* what is wrong with the value of a key, in words; nothing where its schema allows it */
+export function entryValueFault(schema: EntryKeySchema, value: string): string | undefined {
+  const choices = choicesOf(schema);
+  if (choices.length && !choices.includes(value)) return `is "${value}", and is one of ${choices.join(', ')}`;
+  if (schema.pattern && !new RegExp(schema.pattern, 'u').test(value))
+    return `is "${value}", which is not of the shape ${schema.pattern}`;
+  return undefined;
+}

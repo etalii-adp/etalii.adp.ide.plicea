@@ -38,6 +38,8 @@ export interface Found {
   icon?: string;
   /* the colour its icon is drawn in, where that is not the colour of its kind */
   colour?: string;
+  /* the keys its kind lets its entry carry (entry-keys.ts), for a file entered with its name and kind */
+  keys?: Record<string, string>;
   /* its name on disk, in the level's folder */
   disk: string;
   folder: boolean;
@@ -195,6 +197,7 @@ export function readLevel(
         kind: entry.kind ?? '',
         icon: entry.icon,
         colour: entry.colour,
+        ...(entry.keys ? { keys: entry.keys } : {}),
         disk,
         folder: false,
         entered: true,

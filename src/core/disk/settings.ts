@@ -10,6 +10,7 @@ import { isMap, isScalar, isSeq, LineCounter, Pair, parseDocument, Scalar, YAMLM
 import { shortGuidOf } from '../storage/ids';
 import { isAdpDocument } from '../storage/rules';
 import { iconColours } from '../symbols';
+import { entryKeysOf, entryValueFault } from './entry-keys';
 
 export interface Place {
   x: number;
@@ -29,6 +30,9 @@ export interface Entry {
   kind?: string;
   icon?: string;
   colour?: string;
+  /* the keys its kind lets the entry of a file carry beside these (entry-keys.ts), as the version of NVG a NATO
+     Vector Graphics file is read as; written after these, in the order its kind lists them */
+  keys?: Record<string, string>;
 }
 /* where an element of the level is on its canvas, by the element's id */
 export interface PlaceLine extends Place {
@@ -205,11 +209,21 @@ export const iconColour = (node: Node | null | undefined, what: string): string 
 
 const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour'] as const;
 function entryOf(keys: [string, Node | null][], what: string): Entry {
-  const found = once(keys, what, ENTRY);
+  /* the keys of its kind are known by the kind it names, and only a file's entry names one */
+  const kind = keys.find(([key]) => key === 'kind')?.[1];
+  const own = entryKeysOf(isScalar(kind) && typeof kind.value === 'string' ? kind.value : undefined);
+  const found = once(keys, what, [...ENTRY, ...own.map(one => one.key)]);
   const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
   for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const)
     if (found.has(key)) entry[key] = text(found.get(key), `${what}, ${key}`);
   if (found.has('colour')) entry.colour = iconColour(found.get('colour'), `${what}, colour`);
+  for (const { key, schema } of own) {
+    if (!found.has(key)) continue;
+    const value = text(found.get(key), `${what}, ${key}`);
+    const fault = entryValueFault(schema, value);
+    if (fault) fail(`${what}, ${key} ${fault}.`);
+    (entry.keys ??= {})[key] = value;
+  }
   if (!!entry.folder === !!entry.file) fail(`${what} names neither one folder nor one file.`);
   if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour))
     fail(`${what} is a folder: its name, kind, icon and colour are in the folder's own .adp.`);
@@ -618,7 +632,8 @@ export function plainOf(settings: Settings): Record<string, unknown> {
   if (settings.showAllFiles !== undefined) plain.showAllFiles = settings.showAllFiles;
   if (settings.accepts) plain.accepts = settings.accepts;
   if (settings.link) plain.link = settings.link;
-  if (settings.children.length) plain.children = settings.children;
+  /* the keys of a kind on an entry are checked as they are read (entry-keys.ts), and are not of the common form */
+  if (settings.children.length) plain.children = settings.children.map(({ keys: _keys, ...entry }) => entry);
   if (settings.canvas.length) plain.canvas = settings.canvas;
   if (settings.from) plain.from = settings.from;
   if (settings.components?.length) plain.components = settings.components;
@@ -656,7 +671,16 @@ const entryLine = (entry: Entry): string =>
     ? `  - { id: ${word(entry.id)}, folder: ${word(entry.folder)} }`
     : entry.name === undefined && entry.kind === undefined
       ? `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')} }`
-      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''} }`;
+      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''}${keysOf(entry)} }`;
+/* the keys of its kind an entry carries, in the order its kind lists them, then any its kind no longer names */
+function keysOf(entry: Entry): string {
+  if (!entry.keys) return '';
+  const order = entryKeysOf(entry.kind).map(one => one.key);
+  const keys = Object.keys(entry.keys).sort(
+    (a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1),
+  );
+  return keys.map(key => `, ${word(key)}: ${word(entry.keys![key]!)}`).join('');
+}
 /* one thing on the canvas, on one line */
 const canvasLine = (line: CanvasLine): string =>
   isPlace(line)

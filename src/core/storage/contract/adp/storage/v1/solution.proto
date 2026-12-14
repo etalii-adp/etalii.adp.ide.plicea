@@ -25,6 +25,8 @@ service Solution {
   rpc SetIcon(SetIconRequest) returns (Done);
   // The colour the icon of an item is drawn in: one of blue, green, red, yellow, purple, orange, teal and muted.
   rpc SetColour(SetColourRequest) returns (Done);
+  // A key the kind of a file item lets its entry carry, as the version of NVG of a NATO Vector Graphics file.
+  rpc SetEntryKey(SetEntryKeyRequest) returns (Done);
   // The kinds a level accepts: what a person may add to it. Items it holds of a kind it no longer accepts stay.
   rpc SetAccepts(SetAcceptsRequest) returns (Done);
   rpc Link(LinkRepositoryRequest) returns (ItemAdded);
@@ -85,6 +87,8 @@ message Item {
   string from_link = 18;
   // A colour chosen for the icon of this item, in place of the colour of its kind.
   string colour = 19;
+  // The keys its kind lets the entry of a file carry, with their values, where it carries them.
+  map<string, string> entry_keys = 20;
 }
 
 // The children of one item, each as a whole.
@@ -197,6 +201,15 @@ message SetColourRequest {
   string item_id = 2;
   // Empty takes the colour of the item's kind again. A colour that is none of the eight is refused as invalid.
   string colour = 3;
+}
+
+message SetEntryKeyRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string key = 3;
+  // Empty takes the key out of the entry. A key the item's kind does not name, or a value it does not allow, is
+  // refused as invalid.
+  string value = 4;
 }
 
 message SetAcceptsRequest {

@@ -17,6 +17,7 @@ import { starter as newFolderNote } from '../support/tools/test-folder-note/disk
 import { adp, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';
+import { entryKeysFrom } from '../../src/core/disk/entry-keys';
 
 const MD = 'kind: adp/document-markdown@0.0.1';
 const HEADER = '# Shared settings of this folder. Committed with the project.\n';
@@ -967,4 +968,41 @@ test('what a level accepts is refused for what holds no items, for a system kind
   );
   assert.equal((await refused(setAccepts('docs0000', ['shelf']))).code, 'unknown-kind');
   assert.equal(git('status', '--porcelain'), '');
+});
+
+test('SetEntryKey keeps a key the kind of a file names in its entry, as one step of Undo, keeps it on a rename, and refuses a key or a value its kind does not allow (etalii.adp spec 117, FR-016)', async () => {
+  const { page, projectId, lines, history, rename, undo } = await shop();
+  /* Markdown documents named a key for this test, as a NATO Vector Graphics file names its NVG version */
+  entryKeysFrom(() => [
+    [
+      {
+        properties: { kind: { const: 'adp/document-markdown@0.0.1' } },
+        $defs: { entry: { properties: { nvg: { enum: ['2.0.2'] } } } },
+      },
+    ],
+  ]);
+  try {
+    const setEntryKey = (itemId: string, key: string, value: string) =>
+      page.wire.call(Solution.method.setEntryKey, { projectId, itemId, key, value });
+    assert.equal((await setEntryKey('note0000', 'nvg', '2.0.2')).message, 'nvg saved in .adp');
+    assert.deepEqual(lines('.adp'), [
+      '-' + entry('note0000', 'notes.md', 'Notes'),
+      '+' + entry('note0000', 'notes.md', 'Notes', ', nvg: 2.0.2'),
+    ]);
+    assert.deepEqual((await history())[2], ['Change the nvg of Notes']);
+    const told = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'note0000');
+    assert.deepEqual(told?.entryKeys, { nvg: '2.0.2' });
+    await rename('note0000', 'Memos');
+    assert.ok(
+      lines('.adp').some(line => /name: "Memos", .*, nvg: 2\.0\.2 \}$/.test(line)),
+      lines('.adp').join('\n'),
+    );
+    await undo();
+    await undo();
+    assert.deepEqual(lines('.adp'), []);
+    assert.match((await refused(setEntryKey('note0000', 'zoom', '3'))).message, /entry keeps no zoom/);
+    assert.match((await refused(setEntryKey('note0000', 'nvg', '1.5.0'))).message, /is one of 2\.0\.2/);
+  } finally {
+    entryKeysFrom(() => []);
+  }
 });
