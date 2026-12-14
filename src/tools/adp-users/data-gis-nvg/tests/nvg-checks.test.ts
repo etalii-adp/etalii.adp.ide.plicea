@@ -62,3 +62,18 @@ test('the version the entry reads a file as is the one it is checked against, an
   assert.match(other[0]!.message, /NVG 2\.0\.0, and its entry reads it as NVG 2\.0\.2/);
   assert.match(other[0]!.message, /Set the file's version/);
 });
+
+test("the tool's NVG version setting is the version a file is checked against where its entry says none, and its entry overrides it", async () => {
+  const older = SMALL.replace('version="2.0.2"', 'version="2.0.0"');
+  assert.deepEqual(await checks({ text: SMALL, settings: { version: '2.0.2' } }), []);
+  const set = await checks({ text: older, settings: { version: '2.0.2' } });
+  assert.equal(set[0]!.severity, 'warning');
+  assert.match(set[0]!.message, /NVG 2\.0\.0, and the NVG version of the settings is 2\.0\.2/);
+  assert.match(set[0]!.message, /or the NVG version in Settings > Tools/);
+  /* the entry overrides the setting, and says so */
+  const entry = await checks({ text: older, keys: { nvg: '2.0.2' }, settings: { version: '2.0.2' } });
+  assert.match(entry[0]!.message, /its entry reads it as NVG 2\.0\.2/);
+  /* a setting no schema is held of is as none */
+  const none = await checks({ text: older, settings: { version: '9.9' } });
+  assert.match(none[0]!.message, /holds the schema of 2\.0\.2 only/);
+});

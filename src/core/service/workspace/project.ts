@@ -125,6 +125,9 @@ export class DiskProject {
   private readonly found = new Map<string, { itemId: string; messages: readonly CheckFound[] }>();
   /* the files whose entry was read again with other keys, which are checked again once their level is read */
   private readonly rekeyed = new Set<Node>();
+  /* the settings of each kind's tool (toolSettings.<kind>.<key>) as the project's, the workspace's and the host
+     instance's levels say them, the most specific holding, which its checks are given: by kind, by key */
+  private toolSettings = new Map<string, Readonly<Record<string, unknown>>>();
   /* when each file of the project changed that was found holding something: a file that is being emptied is told by
      it from one that was left empty (filled.ts) */
   readonly heldAt: Whole = new Map();
@@ -880,6 +883,7 @@ export class DiskProject {
         text: file.text ?? '',
         ...(document !== undefined ? { document } : {}),
         ...(file.keys ? { keys: file.keys } : {}),
+        ...(this.toolSettings.has(kind!) ? { settings: this.toolSettings.get(kind!)! } : {}),
       });
     } catch (error) {
       messages = [`it could not be checked: ${error instanceof Error ? error.message : String(error)}`];
@@ -1098,6 +1102,37 @@ export class DiskProject {
     if (this.mounts.get(node.path) === node) this.mounts.delete(node.path);
     for (const child of node.held?.children ?? []) this.forget(child);
   }
+  /* Takes the settings of the tools as the project's levels say them now, each a JSON text by its key, and says
+     whether the files of a kind whose settings are other ones now are to be checked again, as they are by the next
+     refresh. */
+  useToolSettings(values: Readonly<Record<string, string>>): boolean {
+    const now = new Map<string, Record<string, unknown>>();
+    for (const [key, text] of Object.entries(values)) {
+      const [, kind, name] = /^toolSettings\.([^.]+)\.(.+)$/.exec(key) ?? [];
+      if (!kind || !name) continue;
+      try {
+        now.set(kind, { ...now.get(kind), [name]: JSON.parse(text) as unknown });
+      } catch {
+        /* a value that is not JSON is set by no level */
+      }
+    }
+    const said = (settings: ReadonlyMap<string, Readonly<Record<string, unknown>>>, kind: string): string =>
+      JSON.stringify(settings.get(kind) ?? {});
+    const changed = new Set(
+      [...new Set([...now.keys(), ...this.toolSettings.keys()])].filter(
+        kind => said(now, kind) !== said(this.toolSettings, kind),
+      ),
+    );
+    this.toolSettings = now;
+    if (!changed.size) return false;
+    for (const node of this.byId.values()) {
+      const kind = this.kind(node)?.name;
+      if (!kind || !changed.has(kind) || node.found.folder) continue;
+      node.seen = undefined;
+      this.rekeyed.add(node);
+    }
+    return true;
+  }
   /* Reads again the folders that hold the paths that are named, each from the project's root folder, and says what
      differs from what was read before. A path nothing was read of yet changes nothing that anybody was told. */
   refresh(paths: Iterable<string>): Promise<Differences> {
@@ -1127,7 +1162,8 @@ export class DiskProject {
         /* a folder says its own name and kind in its own .adp, and the level above reads that */
         if (level.parent) again.add(level.parent);
       }
-      if (!again.size) return differences;
+      /* nothing named and no file to check again with other keys or settings of its tool is nothing to read */
+      if (!again.size && !this.rekeyed.size) return differences;
 
       /* the root's own .adp, which no level above it reads */
       if (again.has(this.root)) {
@@ -1287,8 +1323,8 @@ export class DiskProject {
         if (level.held.beside !== undefined && level.held.beside !== beside) differences.files = true;
         level.held.beside = beside;
       }
-      /* a file whose entry has other keys now, as another version of NVG, is checked again, though its text is not
-         another */
+      /* a file whose entry has other keys now, as another version of NVG, or whose tool's settings are other ones, is
+         checked again, though its text is not another */
       for (const node of [...this.rekeyed]) {
         this.rekeyed.delete(node);
         if (this.scanned && this.byId.get(node.id) === node && !fresh.includes(node)) await this.check(node);

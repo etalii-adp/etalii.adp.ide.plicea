@@ -15,11 +15,15 @@ import type { ItemsForm } from './items';
    document that is an .adp of its own, which the service reads itself), and the document where the service read one
    of it, as JSON or by the tool's form on disk. A document a check finds fault with is still opened, and nothing is
    refused for what it finds. Where its entry in the .adp of its level carries keys its kind names (entry-keys.ts), as
-   the version of NVG a NATO Vector Graphics file is read as, it is given them too, and checked again when they change. */
+   the version of NVG a NATO Vector Graphics file is read as, it is given them too, and checked again when they change.
+   So are the tool's own settings (its settings panel, toolSettings.<kind>.<key>) as the project's levels say them, the
+   project's, the workspace's and the host instance's, never a person's own, so that everyone in a project sees the
+   same Problems: a key no level sets is not given, and the files of the kind are checked again when one changes. */
 export type DocumentChecks = (file: {
   readonly text: string;
   readonly document?: unknown;
   readonly keys?: Readonly<Record<string, string>>;
+  readonly settings?: Readonly<Record<string, unknown>>;
 }) => readonly string[] | Promise<readonly string[]>;
 /* The checks of a tool whose findings say how bad each is and where it is (Finding), as those of a file format with a
    schema of its own: the same as DocumentChecks otherwise. */
@@ -27,6 +31,7 @@ export type FindingChecks = (file: {
   readonly text: string;
   readonly document?: unknown;
   readonly keys?: Readonly<Record<string, string>>;
+  readonly settings?: Readonly<Record<string, unknown>>;
 }) => readonly (string | Finding)[] | Promise<readonly (string | Finding)[]>;
 
 /* What a check found, where a sentence alone says too little (etalii.adp spec 117, FR-011): how bad it is, an error
