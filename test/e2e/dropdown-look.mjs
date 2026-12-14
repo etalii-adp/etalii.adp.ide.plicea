@@ -6,7 +6,9 @@
    carry the theme's popup colours itself, or, where the page draws the list (appearance: base-select), sit transparent
    on a list panel in those colours: this test lays out a dropdown in each place the pages put one, with every
    style sheet of the pages and the tools, and reads what the browser computed for its options in the dark and in the
-   light theme. It needs no build and exits with 0 when every option has the popup's background and text. */
+   light theme. It reads the button of each dropdown too (base.css, after IntelliJ's combo box): its text centred on its
+   line and a chevron of 16 by 16 at its right that the text does not run under. It needs no build and exits with 0
+   when every option has the popup's background and text and every button is drawn so. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -60,6 +62,21 @@ try {
         pop: { background: pop.backgroundColor, text: pop.color },
         places: [...document.querySelectorAll('[data-place]')].map(place => ({
           name: place.dataset.place,
+          button: (() => {
+            /* the button of the dropdown: its text centred on its line, and a chevron 16 by 16 at its right */
+            const select = place.querySelector('select');
+            const style = getComputedStyle(select);
+            const drawn = style.appearance === 'base-select';
+            const icon = getComputedStyle(select, '::picker-icon');
+            return {
+              drawn,
+              centred: drawn ? style.alignItems === 'center' : true,
+              chevron: drawn
+                ? icon.width === '16px' && icon.height === '16px'
+                : style.backgroundImage.includes('svg') && style.backgroundPositionY === '50%',
+              room: parseFloat(style.paddingRight) >= (drawn ? 6 : 26),
+            };
+          })(),
           options: [...place.querySelectorAll('option')].map(option => {
             const style = getComputedStyle(option);
             /* where the page draws the list (base-select), a row is transparent on the list's own panel */
@@ -75,6 +92,13 @@ try {
         })),
       };
     });
+    for (const { name, button } of seen.places) {
+      if (name === 'a selection of the knowledge table') continue;
+      if (!button.centred) failures.push(`${theme}, ${name}: the text of the dropdown is not centred on its line`);
+      if (!button.chevron)
+        failures.push(`${theme}, ${name}: the dropdown has no chevron of 16 by 16 centred at its right`);
+      if (!button.room) failures.push(`${theme}, ${name}: the text of the dropdown can run under its chevron`);
+    }
     for (const { name, options } of seen.places)
       for (const option of options) {
         if (option.background !== seen.pop.background)
@@ -91,5 +115,9 @@ try {
   await browser.close();
 }
 for (const failure of failures) console.error(failure);
-console.log(failures.length ? `${failures.length} options do not follow the theme` : 'every option follows the theme');
+console.log(
+  failures.length
+    ? `${failures.length} dropdowns or options are not drawn as they should be`
+    : 'every dropdown and option is drawn as it should be',
+);
 process.exit(failures.length ? 1 : 0);
