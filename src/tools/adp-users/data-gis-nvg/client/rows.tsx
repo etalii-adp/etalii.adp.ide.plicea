@@ -1,13 +1,14 @@
 /* NATO Vector Graphics data (etalii.adp spec 117, FR-002, FR-003, FR-012): its elements as a table, searched, each with
-   its type, key, label and symbol and the standard of its symbol. The text is read whenever it changed; while it is not
+   its type, key, label and symbol, what the symbol stands for once library-mil-sym named it, and its standard. The text is read whenever it changed; while it is not
    well-formed XML, the last document that could be read stays shown, marked as out of date, with where the text breaks. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { LevelHead, Search, Side, type Item } from '../../../../core/client/common/tool/kit';
 import { schemeOf } from '../../library-mil-sym/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { ELEMENT } from './shared';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
+import { drawSymbols, symbolNameOf } from './layers';
 
 /* the last document of each item that could be read, by the item's id, and the text it was read from */
 const readable = new Map<string, { text: string; document: NvgDocument }>();
@@ -30,6 +31,7 @@ const said = (element: NvgElement): string =>
     element.key,
     element.label ?? '',
     element.symbol ? `${element.symbol.scheme}:${element.symbol.code}` : '',
+    symbolNameOf(element) ?? '',
     element.content ?? '',
     ...Object.entries(element.modifiers).map(([name, value]) => `${name} ${value}`),
   ]
@@ -60,6 +62,17 @@ export const Elements = ({
 }): VNode => {
   const [search, find] = useState('');
   const { document, stale } = documentOf(item, text);
+  /* what the symbols stand for comes once library-mil-sym is loaded, and the table is drawn again with it */
+  const [, named] = useState(0);
+  useEffect(() => {
+    let gone = false;
+    void drawSymbols(allOf(document.elements)).then(came => {
+      if (came && !gone) named(count => count + 1);
+    });
+    return () => {
+      gone = true;
+    };
+  }, [document]);
   const looked = search.trim().toLowerCase();
   const all = allOf(document.elements);
   const found = looked ? all.filter(element => said(element).includes(looked)) : all;
@@ -85,6 +98,7 @@ export const Elements = ({
               <th>Key</th>
               <th>Label</th>
               <th>Symbol</th>
+              <th>Stands for</th>
               <th>Standard</th>
               <th>Line</th>
             </tr>
@@ -107,6 +121,7 @@ export const Elements = ({
                 <td class="ttl">{element.key}</td>
                 <td>{element.label ?? element.content ?? ''}</td>
                 <td>{element.symbol ? `${element.symbol.scheme}:${element.symbol.code}` : ''}</td>
+                <td>{symbolNameOf(element) ?? ''}</td>
                 <td>{standardOf(element)}</td>
                 <td class="num">{element.line}</td>
               </tr>
@@ -115,7 +130,7 @@ export const Elements = ({
           {add ? (
             <tfoot>
               <tr class="km-new">
-                <td colSpan={6}>
+                <td colSpan={7}>
                   <button id="nvg-new" onClick={add}>
                     {ico('plus')}
                     New

@@ -15,6 +15,8 @@ export interface FeatureMark {
   readonly width: number;
   readonly height: number;
   readonly anchor: { readonly x: number; readonly y: number };
+  /* what the mark stands for, as the name of a military symbol, said when it is pointed at */
+  readonly said?: string;
 }
 export interface GeoFeature {
   type: 'Feature';

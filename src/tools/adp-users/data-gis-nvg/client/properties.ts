@@ -16,6 +16,7 @@ import { allOf, type NvgElement } from '../format/read';
 import { COMMON_SYMBOLS, ELEMENT, keyOf, type NvgBox } from './shared';
 import { remade } from './operations';
 import { documentOf } from './rows';
+import { symbolNameOf } from './layers';
 
 const SYMBOL = /^[a-zA-Z0-9]+:\S+$/;
 const BY_X_Y = new Set(['point', 'text']);
@@ -80,6 +81,7 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
             locked,
           ),
         ],
+        ...(found.symbol && symbolNameOf(found) ? [['Stands for', symbolNameOf(found)!] as PropRow] : []),
         ...(found.symbol ? [['Standard', schemeOf(found.symbol.scheme)?.label ?? found.symbol.scheme] as PropRow] : []),
         [
           'Modifiers',
