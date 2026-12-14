@@ -123,6 +123,8 @@ export class DiskProject {
   /* what the checks of the tools found wrong in the files of documents beside what keeps a tool from reading one
      (src/tools/_service/statement.ts, DocumentChecks): warnings, by the path of the file, with the element it is of */
   private readonly found = new Map<string, { itemId: string; messages: readonly CheckFound[] }>();
+  /* the files whose entry was read again with other keys, which are checked again once their level is read */
+  private readonly rekeyed = new Set<Node>();
   /* when each file of the project changed that was found holding something: a file that is being emptied is told by
      it from one that was left empty (filled.ts) */
   readonly heldAt: Whole = new Map();
@@ -488,6 +490,11 @@ export class DiskProject {
       const same = before.get(path);
       const child: Node = same?.id === id ? same : { id, path, found };
       child.parent = node;
+      /* a file whose entry's keys are others, as the version of NVG it is read as, is checked again at once */
+      if (same === child && JSON.stringify(same.found.keys ?? {}) !== JSON.stringify(found.keys ?? {})) {
+        child.seen = undefined;
+        this.rekeyed.add(child);
+      }
       child.found = found;
       child.via = node.linked ? node : node.via;
       child.out = out.has(found.disk);
@@ -729,7 +736,11 @@ export class DiskProject {
     else if (hasConflictMarkers(read.text)) node.wrong = conflictError(node.path, node.id);
     else {
       const why = this.unreadByTool(node, read.text);
-      if (!why) await this.findingsOf(node.path, node.id, this.kind(node)?.name, { text: read.text });
+      if (!why)
+        await this.findingsOf(node.path, node.id, this.kind(node)?.name, {
+          text: read.text,
+          ...(node.found.keys ? { keys: node.found.keys } : {}),
+        });
       if (why)
         node.wrong = {
           code: 'unreadable-document',
@@ -848,7 +859,7 @@ export class DiskProject {
     path: string,
     itemId: string,
     kind: string | undefined,
-    file: { text?: string; document?: unknown },
+    file: { text?: string; document?: unknown; keys?: Readonly<Record<string, string>> },
   ): Promise<void> {
     const checks = kind ? userTools().checks?.[kind] : undefined;
     /* an empty file is a document nothing was written of yet, which its tool reads as it starts */
@@ -865,7 +876,11 @@ export class DiskProject {
         } catch {
           /* a file that is not JSON is read by the check itself, as its tool reads it */
         }
-      messages = await checks({ text: file.text ?? '', ...(document !== undefined ? { document } : {}) });
+      messages = await checks({
+        text: file.text ?? '',
+        ...(document !== undefined ? { document } : {}),
+        ...(file.keys ? { keys: file.keys } : {}),
+      });
     } catch (error) {
       messages = [`it could not be checked: ${error instanceof Error ? error.message : String(error)}`];
     }
@@ -1271,6 +1286,12 @@ export class DiskProject {
         const beside = await this.beside(level);
         if (level.held.beside !== undefined && level.held.beside !== beside) differences.files = true;
         level.held.beside = beside;
+      }
+      /* a file whose entry has other keys now, as another version of NVG, is checked again, though its text is not
+         another */
+      for (const node of [...this.rekeyed]) {
+        this.rekeyed.delete(node);
+        if (this.scanned && this.byId.get(node.id) === node && !fresh.includes(node)) await this.check(node);
       }
       /* An element there was that is at another path now was renamed or moved, and its own file may say another
          thing than the one whoever has it open holds. It is told whichever of its paths was named here: what watches
