@@ -6,6 +6,7 @@
 import type { Sharing } from '../core/storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from './disk';
 import type { ToolKind, WizardPart } from './kind';
+import { knowFormerly } from './formerly';
 import type { InsideForm } from './_service/inside';
 import type { AgentForm } from './_service/agent';
 import type { DocumentChecks, FindingChecks } from './_service/statement';
@@ -87,6 +88,7 @@ export function useToolScope(scope: () => GivenTools | undefined): void {
    them before it asks anything of the storage or the service, in whatever order its modules are loaded. */
 export function provideTools(tools: GivenTools | GivenToPages): void {
   given = tools;
+  for (const set of [tools.user, tools.admin, tools.base]) if (set && whole(set)) knowFormerly(set.kinds);
 }
 const shared = (): GivenTools | GivenToPages => {
   const own = scoped();

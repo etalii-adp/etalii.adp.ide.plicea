@@ -3,7 +3,8 @@ import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
 
 export const kind = {
   name: 'geodata',
-  called: 'data-geojson',
+  called: 'data-gis-geojson',
+  formerly: ['data-geojson'],
   label: 'GeoJSON data',
   icon: 'pin',
   colour: 'teal',
