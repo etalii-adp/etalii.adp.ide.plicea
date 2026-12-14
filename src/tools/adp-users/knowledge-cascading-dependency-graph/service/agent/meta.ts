@@ -26,5 +26,11 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   remove_element: { title: 'Remove a cascading dependency graph element', effect: { does: 'removes' } },
   add_dependency: { title: 'Add a cascading dependency', effect: { does: 'adds' } },
   turn_dependency: { title: 'Turn a cascading dependency round', effect: { does: 'changes', repeatable: false } },
+  route_dependencies: {
+    title: 'Change how cascading dependencies are drawn',
+    effect: { does: 'changes' },
+    when: 'Use it to draw the lines of some or all dependencies straight, as curves, angled or rounded.',
+    examples: [{ route: 'curve', all: true }],
+  },
   remove_dependency: { title: 'Remove a cascading dependency', effect: { does: 'removes' } },
 };

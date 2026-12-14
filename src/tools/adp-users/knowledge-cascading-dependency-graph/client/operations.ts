@@ -4,8 +4,8 @@
    elements and the changes of several people are told apart while the graph is shared (spec 102). The agent changes a
    graph with these as a person does, so nothing here reads a page. */
 import type { DeepReadonly, Point } from '../../../../core/client/common/tool/kit';
-import type { CascadingDocument, CascadingElement } from '../document';
-import { KNOCKOUT, LEAST, MOST } from '../disk/values';
+import type { CascadingDocument, CascadingElement, CascadingRoute } from '../document';
+import { KNOCKOUT, LEAST, MOST, STRAIGHT } from '../disk/values';
 
 /* How a graph is drawn: an element is a box 150 by 110 with its top left corner at (x, y); one added beside another is
    220 further to the right, and one added under another 160 further down. */
@@ -159,6 +159,15 @@ export function setCritical(doc: CascadingDocument, at: number, critical: boolea
   if (!element) return;
   if (critical) element.critical = true;
   else delete element.critical;
+}
+/* the route of the lines of some dependencies, by their places; straight is kept as none */
+export function setRoute(doc: CascadingDocument, places: readonly number[], route: CascadingRoute): void {
+  for (const at of places) {
+    const dependency = doc.dependencies[at];
+    if (!dependency) continue;
+    if (route === STRAIGHT) delete dependency.route;
+    else dependency.route = route;
+  }
 }
 /* pressing the circle of an element's state: critical where it was not, and no longer where it was */
 export function toggleCritical(doc: CascadingDocument, at: number): string {
