@@ -19,10 +19,26 @@ export type DocumentChecks = (file: {
   readonly text: string;
   readonly document?: unknown;
 }) => readonly string[] | Promise<readonly string[]>;
+/* The checks of a tool whose findings say how bad each is and where it is (Finding), as those of a file format with a
+   schema of its own: the same as DocumentChecks otherwise. */
+export type FindingChecks = (file: {
+  readonly text: string;
+  readonly document?: unknown;
+}) => readonly (string | Finding)[] | Promise<readonly (string | Finding)[]>;
+
+/* What a check found, where a sentence alone says too little (etalii.adp spec 117, FR-011): how bad it is, an error
+   where the file breaks its format and a warning otherwise, and where in the file it is, by its line and column from
+   1, which Problems open the file as text at. A sentence alone is a warning of no place. */
+export interface Finding {
+  readonly message: string;
+  readonly severity?: 'error' | 'warning';
+  readonly line?: number;
+  readonly column?: number;
+}
 
 export interface ToolService {
   /* what is wrong in the file of one of its documents (DocumentChecks); a tool with a file format of its own has one */
-  readonly checks?: DocumentChecks;
+  readonly checks?: DocumentChecks | FindingChecks;
   readonly collaborate?: Sharing | readonly Sharing[];
   readonly inside?: InsideForm<any>;
   /* what the agent a person set may read and do with its documents (src/tools/_service/agent.ts) */

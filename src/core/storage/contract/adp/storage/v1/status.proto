@@ -45,6 +45,9 @@ message Problem {
   // Which error of a project's files it is, such as "duplicate-id" or "conflict"; empty for any other problem.
   string code = 6;
   ProblemAction action = 7;
+  // Where in its first file it is, from 1, as a tool's check found it; 0 where it is of no place.
+  uint32 line = 8;
+  uint32 column = 9;
 }
 
 message Environment {

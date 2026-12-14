@@ -67,8 +67,10 @@ export const problemsOf = (disk: DiskProject, conflicted: readonly string[] = []
     .filter(path => !disk.errors().some(error => error.code === 'conflict' && error.paths.includes(path)))
     .map(path => inConflict(disk, path)),
   ...disk.warnings().map((warning): ProblemInit => ({
-    severity: Severity.WARNING,
+    severity: warning.error ? Severity.ERROR : Severity.WARNING,
     message: warning.message,
+    /* where in its file a tool's check found it, which Problems open the file as text at */
+    ...(warning.line ? { line: warning.line, column: warning.column ?? 0 } : {}),
     /* what a tool's check found is of the element whose file it is in, and is put right in its text */
     itemId: warning.itemId && disk.node(warning.itemId) ? warning.itemId : disk.root.id,
     paths: [warning.path],

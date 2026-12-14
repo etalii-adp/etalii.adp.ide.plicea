@@ -411,10 +411,10 @@ export const AGENTS: Readonly<Record<string, AgentForm<unknown>>> = Object.fromE
     `/* The tools of ${set.called} that say what is wrong in the file of a document beside what keeps them from reading
    it, each by the name of its kind, from its service/service.ts (src/tools/_service/statement.ts, DocumentChecks).
    src/core/service/workspace/project.ts runs them whenever such a file is another. */
-import type { DocumentChecks } from '../../_service/statement';
+import type { DocumentChecks, FindingChecks } from '../../_service/statement';
 import { SERVED } from './tools-service.generated';
 
-export const CHECKS: Readonly<Record<string, DocumentChecks>> = Object.fromEntries(
+export const CHECKS: Readonly<Record<string, DocumentChecks | FindingChecks>> = Object.fromEntries(
   SERVED.flatMap(one => (one.tool.checks && one.name ? [[one.name, one.tool.checks] as const] : [])),
 );
 `,

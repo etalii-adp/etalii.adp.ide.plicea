@@ -2,13 +2,13 @@
    src/tools/_service/statement.ts, DocumentChecks), in words with where; and nothing in one that is right. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentChecks } from '../../src/tools/_service/statement';
+import type { DocumentChecks, FindingChecks } from '../../src/tools/_service/statement';
 import { CHECKS } from '../../src/tools/adp-users/_service/tools-checks.generated';
 
 const check = async (kind: string, document: unknown, text = ''): Promise<readonly string[]> => {
-  const one: DocumentChecks | undefined = CHECKS[kind];
+  const one: DocumentChecks | FindingChecks | undefined = CHECKS[kind];
   assert.ok(one, `${kind} has no check`);
-  return one({ text, document });
+  return (await one({ text, document })).map(found => (typeof found === 'string' ? found : found.message));
 };
 
 test('every tool with a file format of its own has a check', () => {

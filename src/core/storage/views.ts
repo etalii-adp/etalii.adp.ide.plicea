@@ -145,6 +145,9 @@ export interface Problem {
   readonly disables: boolean;
   /* what repairs it: the file at a path opens as text */
   readonly action?: { readonly label: string; readonly path: string };
+  /* where in that file it is, from 1, where a tool's check said so: the file opens as text there */
+  readonly line?: number;
+  readonly column?: number;
 }
 
 export interface IconChoice {

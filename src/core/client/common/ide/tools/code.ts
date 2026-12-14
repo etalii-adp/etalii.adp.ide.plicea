@@ -17,6 +17,7 @@ import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
 import { compared, difference } from '../../../../git/diff/difference';
 import type { PageTool } from './shared';
+import { offsetOf, textPlaceOf } from '../text-place';
 
 /* a text highlighted as its language, by what the page was handed, or plain where it was handed nothing */
 const highlight = (source: string, language?: Language): string =>
@@ -339,6 +340,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
       field.value = typed.text;
       field.setSelectionRange(at, at);
     }
+    placed(area, item, typed.text);
     return;
   }
   draw(
@@ -355,4 +357,22 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
       menu: (event: MouseEvent) => beside(item, event),
     }),
   );
+  if (text !== undefined && !isBinary && !why) placed(area, item, text);
+}
+
+/* Shows a text at the place it was opened at, where it was opened at one (text-place.ts): the cursor there where the
+   text is typed in, and its line in sight either way. */
+function placed(area: HTMLElement, item: Item, text: string): void {
+  const at = textPlaceOf(item.id);
+  if (!at) return;
+  const field = area.querySelector<HTMLTextAreaElement>('textarea.typed');
+  const scroller = area.querySelector<HTMLElement>('.code');
+  if (field) {
+    const offset = offsetOf(text, at);
+    field.focus();
+    field.setSelectionRange(offset, offset);
+  }
+  if (!scroller) return;
+  const height = parseFloat(getComputedStyle(field ?? scroller).lineHeight) || 18;
+  scroller.scrollTop = Math.max(0, (at.line - 1) * height - scroller.clientHeight / 3);
 }
