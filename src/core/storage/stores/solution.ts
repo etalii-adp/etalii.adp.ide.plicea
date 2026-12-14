@@ -323,6 +323,10 @@ export class SolutionStore {
   setColour(item: Item, colour: string): Promise<Done> {
     return this.call(Solution.method.setColour, { itemId: item.id, colour });
   }
+  /* a key the kind of a file item lets its entry carry, as the version of NVG; an empty value takes it out */
+  setEntryKey(item: Item, key: string, value: string): Promise<Done> {
+    return this.call(Solution.method.setEntryKey, { itemId: item.id, key, value });
+  }
   /* the kinds a level accepts, by their names: what a person may add to it */
   setAccepts(level: Item, accepts: readonly string[]): Promise<Done> {
     return this.call(Solution.method.setAccepts, { itemId: level.id, accepts: [...accepts] });
@@ -523,6 +527,7 @@ export class SolutionStore {
       live.kind = item.kind;
       live.icon = item.icon || undefined;
       live.colour = item.colour || undefined;
+      live.entryKeys = Object.keys(item.entryKeys).length ? { ...item.entryKeys } : undefined;
       live.fresh = item.fresh || undefined;
       live.accepts = item.accepts.length ? item.accepts : undefined;
       live.link = item.link

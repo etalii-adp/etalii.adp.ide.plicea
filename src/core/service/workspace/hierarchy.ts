@@ -36,6 +36,7 @@ import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
 import { inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
 import { iconColours } from '../../symbols';
+import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
 import { placedIn } from '../../../tools/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
@@ -101,6 +102,7 @@ function entryFor(node: Node, disk = node.found.disk): Entry {
   const entry: Entry = { id, file: disk, name: found.name, kind: found.kind };
   if (found.icon) entry.icon = found.icon;
   if (found.colour) entry.colour = found.colour;
+  if (found.keys && Object.keys(found.keys).length) entry.keys = { ...found.keys };
   return entry;
 }
 const entryOf = (sheet: Sheet, node: Node): Entry | undefined =>
@@ -545,6 +547,38 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
   if (colour) entry.colour = colour;
   else delete entry.colour;
   return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
+}
+
+/* A key the kind of a file element lets its entry carry (etalii.adp spec 117, FR-016, contracts/adp-entry.md), as the
+   version of NVG a NATO Vector Graphics file is read as: kept in the entry of the element in the .adp of its level,
+   and taken out where it is set to nothing. A key its kind does not name, or a value its kind does not allow, is
+   refused. One step of the level's Undo, as every change of an .adp is. */
+export async function setEntryKey(
+  disk: DiskProject,
+  node: Node,
+  key: string,
+  value: string,
+): Promise<Worked<{ message: string }>> {
+  const { found, parent } = own(node);
+  const named = entryKeysOf(found.kind).find(one => one.key === key);
+  if (!named) throw invalid(`${found.name} is of a kind whose entry keeps no ${key}.`);
+  const fault = value ? entryValueFault(named.schema, value) : undefined;
+  if (fault) throw invalid(`The ${key} of ${found.name} ${fault}.`);
+  if (found.folder || found.adp || !parent)
+    throw invalid(`${found.name} is not a file entered in its level, which alone keeps a ${key}.`);
+  untouched(disk, ...filesOf(node));
+  const sheet = await sheetOf(disk, parent);
+  const entry = entryOf(sheet, node)!;
+  const keys = { ...entry.keys };
+  if (value) keys[key] = value;
+  else delete keys[key];
+  if (Object.keys(keys).length) entry.keys = keys;
+  else delete entry.keys;
+  return {
+    label: `Change the ${key} of ${found.name}`,
+    steps: written(sheet),
+    answer: { message: `${key} saved in ${sheet.path}` },
+  };
 }
 
 /* What a level accepts (etalii.adp spec 110, FR-015 to FR-019): the kinds a person may add to it, by their names, kept

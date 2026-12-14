@@ -73,6 +73,8 @@ import {
 } from './nodes';
 import { toolOf as typeOf } from '../../../tools/kind';
 import type { Finding } from '../../../tools/_service/statement';
+/* the keys of a kind on a file's entry are read by the sets of tools of the call (etalii.adp spec 117) */
+import '../common/catalogue/entry-keys';
 import { FILE_TYPE, GROUP_TYPE } from '../../../tools/system';
 
 /* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
@@ -961,6 +963,8 @@ export class DiskProject {
       childCount: held?.children.length ?? 0,
       icon: found.icon ?? led?.icon ?? '',
       colour: found.colour ?? led?.colour ?? '',
+      /* the keys its kind lets its entry carry, as the version of NVG a NATO Vector Graphics file is read as */
+      ...(found.keys ? { entryKeys: { ...found.keys } } : {}),
       accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(
