@@ -5,51 +5,11 @@ import type { VNode } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { DRAW_WAYS, MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
-import type { BaseLayer, FeatureMark, GeoFeature } from '../../library-geo/public';
-import { symbolPicture } from '../../library-mil-sym/client/public';
-import type { NvgDocument, NvgElement } from '../format/read';
+import type { BaseLayer, GeoFeature } from '../../library-geo/public';
+import type { NvgDocument } from '../format/read';
 import { allOf } from '../format/read';
-import { featuresOf } from './geo';
+import { drawSymbols, markedFeatures } from './layers';
 
-/* the size of a symbol's icon on the map, in pixels */
-const SYMBOL_SIZE = 36;
-/* the pictures of symbols drawn so far, by their code and modifiers; nothing for one that cannot be drawn */
-const pictures = new Map<string, FeatureMark | null>();
-const markKey = (element: NvgElement): string | undefined =>
-  element.symbol
-    ? `${element.symbol.scheme}:${element.symbol.code}|${Object.entries(element.modifiers)
-        .map(([name, value]) => `${name}=${value}`)
-        .join(';')}`
-    : undefined;
-
-/* draws the pictures of the symbols of these elements that are not drawn yet, and says when some came */
-async function drawSymbols(elements: readonly NvgElement[]): Promise<boolean> {
-  let came = false;
-  for (const element of elements) {
-    const key = markKey(element);
-    if (!key || pictures.has(key) || !element.symbol) continue;
-    try {
-      const picture = await symbolPicture(element.symbol.scheme, element.symbol.code, element.modifiers, SYMBOL_SIZE);
-      pictures.set(key, picture ?? null);
-    } catch {
-      pictures.set(key, null);
-    }
-    came = true;
-  }
-  return came;
-}
-
-/* the features of the elements, a point with a symbol carrying its picture where it was drawn */
-function markedFeatures(document: NvgDocument): GeoFeature[] {
-  const byKey = new Map(allOf(document.elements).map(element => [element.key, element]));
-  return featuresOf(document.elements).map(feature => {
-    if (feature.geometry.type !== 'Point') return feature;
-    const element = byKey.get(feature.id.replace(/#\d+$/, ''));
-    const key = element && markKey(element);
-    const mark = key ? pictures.get(key) : undefined;
-    return mark ? { ...feature, mark } : feature;
-  });
-}
 const says = (feature: GeoFeature, looked: string): boolean =>
   !looked ||
   Object.values(feature.properties).some(value => String(value).toLowerCase().includes(looked)) ||

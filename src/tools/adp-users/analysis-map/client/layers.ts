@@ -1,17 +1,44 @@
-/* What a map reads of its layers: the GeoJSON data of the project, and each layer as it is drawn, with the features
-   its data has and the ones its filter keeps. How a map is drawn is in the tool library-geo's map.tsx, the earth in its
+/* What a map reads of its layers: the data of the project that has places, GeoJSON data and that of every tool that
+   offers library-geo a source of features (as NATO Vector Graphics data does, etalii.adp spec 117), and each layer as
+   it is drawn, with the features its data has and the ones its filter keeps. How a map is drawn is in the tool library-geo's map.tsx, the earth in its
    geo.ts (library-geo/), and the language of a filter in filter.ts. */
 import type { DeepReadonly, Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import type { GeoDocument, GeoFeature } from '../../library-geo/public';
-import { nameOf } from '../../library-geo/public';
+import {
+  addDrawn,
+  emptyCollection,
+  erase,
+  nameOf,
+  offerSource,
+  reshape,
+  sourceKinds,
+  sourceOf,
+} from '../../library-geo/public';
+import type { GeoSource } from '../../library-geo/public';
 import { kind as geodata } from '../../data-gis-geojson/public';
 import type { MapDocument, MapLayer } from '../document';
 import { keep, loaded, ready } from './filter';
 
 type Feature = DeepReadonly<GeoFeature>;
 
-/* the items of the project that hold GeoJSON data */
-export const geoItems = (host: ToolHost): readonly Item[] => host.hierarchy.ofKind(geodata.name);
+/* GeoJSON data as a source of features: its features as they are, changed as its own designer changes them */
+offerSource({
+  kind: geodata.name,
+  empty: emptyCollection,
+  features: doc =>
+    doc && typeof doc === 'object' && Array.isArray((doc as GeoDocument).features) ? (doc as GeoDocument).features : [],
+  apply: (doc, edit, shared) => {
+    const data = doc as GeoDocument;
+    if ('add' in edit) return addDrawn(data, edit.add, shared);
+    if ('reshape' in edit) reshape(data, edit.reshape, edit.geometry);
+    else erase(data, edit.delete);
+    return '';
+  },
+});
+
+/* the items of the project whose data a layer can show: GeoJSON data first, then that of the other sources */
+export const geoItems = (host: ToolHost): readonly Item[] =>
+  [geodata.name, ...sourceKinds().filter(kind => kind !== geodata.name)].flatMap(kind => host.hierarchy.ofKind(kind));
 
 /* A layer of a map as it is read: the layer, its place, the item that holds its data and that data, the features it
    has and the ones its filter keeps, and what is wrong with the filter. */
@@ -19,6 +46,8 @@ export interface ReadLayer {
   layer: DeepReadonly<MapLayer>;
   at: number;
   item?: Item;
+  /* the source of its features, and its data as a collection of them */
+  source?: GeoSource;
   data?: DeepReadonly<GeoDocument>;
   all: readonly DeepReadonly<GeoFeature>[];
   kept: readonly DeepReadonly<GeoFeature>[];
@@ -27,10 +56,15 @@ export interface ReadLayer {
 /* The data of the layers as it was last read, by the id of its item. A change to anything of the project has the
    storage read documents again; a map goes on showing what it had until they are there. */
 const had = new Map<string, DeepReadonly<GeoDocument> | null>();
-const dataOf = (host: ToolHost, item: Item): DeepReadonly<GeoDocument> | null | undefined => {
-  const read = host.hierarchy.doc<GeoDocument>(item);
+const dataOf = (host: ToolHost, item: Item, source: GeoSource): DeepReadonly<GeoDocument> | null | undefined => {
+  const read = host.hierarchy.doc<unknown>(item);
   /* data its own tool cannot read is no data: the layer draws nothing, and the file is the error in the Problems */
-  const now = read != null && host.shell.unread(item, read) ? null : read;
+  const now =
+    read === undefined
+      ? undefined
+      : read === null || host.shell.unread(item, read)
+        ? null
+        : ({ type: 'FeatureCollection', features: source.features(read) } as DeepReadonly<GeoDocument>);
   if (now !== undefined) had.set(item.id, now);
   return now !== undefined ? now : had.get(item.id);
 };
@@ -46,8 +80,9 @@ export function readLayers(
 ): ReadLayer[] | undefined {
   const read = doc.layers.map((layer, at) => {
     const item = named(layer.data);
-    const data = item && item.kind === geodata.name ? dataOf(host, item) : null;
-    return { layer, at, item, data };
+    const source = item ? sourceOf(item.kind) : undefined;
+    const data = item && source ? dataOf(host, item, source) : null;
+    return { layer, at, item, source, data };
   });
   if (read.some(one => one.data === undefined)) return undefined;
   if (doc.layers.some(layer => layer.filter?.trim()) && !ready()) {
@@ -57,11 +92,11 @@ export function readLayers(
   const everything = read.flatMap(one => one.data?.features ?? []);
   const called = (name: string): Feature | undefined =>
     everything.find(feature => nameOf(feature).toLowerCase() === name.toLowerCase());
-  return read.map(({ layer, at, item, data }): ReadLayer => {
+  return read.map(({ layer, at, item, source, data }): ReadLayer => {
     const all = data?.features ?? [];
     const kept = keep(layer.filter, all, called);
     return 'error' in kept
-      ? { layer, at, item, data: data ?? undefined, all, kept: [], wrong: kept.error }
-      : { layer, at, item, data: data ?? undefined, all, kept: kept.features };
+      ? { layer, at, item, source, data: data ?? undefined, all, kept: [], wrong: kept.error }
+      : { layer, at, item, source, data: data ?? undefined, all, kept: kept.features };
   });
 }

@@ -39,7 +39,7 @@ export function describe(doc: Doc): string {
   const lines = [`Layers (${doc.layers.length}), the first drawn over the others:`];
   for (const layer of doc.layers) {
     const said = [
-      layer.data ? `shows the GeoJSON data of item ${layer.data}` : 'shows no data yet',
+      layer.data ? `shows the data of item ${layer.data}` : 'shows no data yet',
       `colour ${layer.colour}`,
       layer.labels ? 'with names' : '',
       layer.hidden ? 'hidden' : '',
@@ -61,7 +61,10 @@ export function describe(doc: Doc): string {
 const AS_SETTINGS = 'settings';
 const LAYER = { type: 'string', description: 'A layer: its name, or its id.' } as const;
 const SETS = {
-  data: { type: 'string', description: 'The id of the GeoJSON data item it shows, as list_items gives it.' },
+  data: {
+    type: 'string',
+    description: 'The id of the GeoJSON data or NATO Vector Graphics data item it shows, as list_items gives it.',
+  },
   colour: { type: 'string', description: 'Its colour.', enum: LAYER_COLOURS },
   labels: { type: 'boolean', description: 'Whether its features show their names.' },
   hidden: { type: 'boolean', description: 'Whether it is hidden.' },

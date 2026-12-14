@@ -25,8 +25,7 @@ import {
 /* what a map reads of its layers, and the sheet of a feature, which is the data's */
 import { featureSheet, DRAW_WAYS } from '../../library-geo/client/public';
 import type { MapAt, MapEdit, MapTogether } from '../../library-geo/client/public';
-import { addDrawn, emptyCollection, erase, reshape } from '../../library-geo/public';
-import type { GeoDocument } from '../../library-geo/public';
+import { hearSources, type GeoEdit } from '../../library-geo/public';
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
 import type { ReadLayer } from './layers';
 import { geoItems, readLayers } from './layers';
@@ -47,6 +46,7 @@ const changeable = (
 ): read is ReadLayer & { item: NonNullable<ReadLayer['item']> } =>
   !!read?.item &&
   !!read.data &&
+  !!read.source &&
   !read.layer.hidden &&
   !host.hierarchy.lockedWhy(read.item) &&
   !host.hierarchy.unwritable(read.item);
@@ -57,10 +57,37 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
     const read = layers[Number(place)];
     return changeable(host, read) ? { read, id: id.join('.') } : undefined;
   };
-  /* a change of the data of a layer, after which the map is drawn again, as the page draws only the Explorer and the
-     Properties again after the change of another item's document */
-  const data = (read: ReadLayer, by: (doc: GeoDocument) => void): Promise<unknown> =>
-    host.shell.edit<GeoDocument>(read.item!, emptyCollection(), by).then(() => host.shell.redraw());
+  /* a change of the data of a layer, by the source of its kind (library-geo), after which the map is drawn again, as
+     the page draws only the Explorer and the Properties again after the change of another item's document: data kept
+     as the text of its file is changed as that text, merged with what reached it since. What the data cannot take is
+     said in the Problems, and nothing is written. */
+  const data = (read: ReadLayer, edit: GeoEdit): Promise<string> => {
+    const { source } = read;
+    const item = read.item!;
+    const shared = !!host.collaboration.presence(shown.item);
+    let made = '';
+    const apply = (doc: unknown): boolean => {
+      try {
+        made = source!.apply(doc, edit, shared);
+        return true;
+      } catch (error) {
+        host.problems.failed(item, (error as Error).message);
+        return false;
+      }
+    };
+    const done = source?.text
+      ? host.shell.editSeveral(() => {
+          const was = host.hierarchy.doc<unknown>(item);
+          const before = typeof was === 'string' ? was : (source.empty() as string);
+          const box = { text: before };
+          return apply(box) && box.text !== before ? [{ item, doc: box.text, from: before }] : undefined;
+        }, 'Change')
+      : host.shell.edit<unknown>(item, source!.empty(), doc => void apply(doc));
+    return done.then(() => {
+      host.shell.redraw();
+      return made;
+    });
+  };
   return {
     way: shown.way ?? '',
     can: key => !!of(`${key}.x`),
@@ -72,12 +99,10 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
         ...layers,
       ].find(read => changeable(host, read));
       if (!onto) {
-        host.shell.toast('Add a layer that shows GeoJSON data to draw on this map.');
+        host.shell.toast('Add a layer that shows GeoJSON data or NATO Vector Graphics data to draw on this map.');
         return;
       }
-      let made = '';
-      const shared = !!host.collaboration.presence(shown.item);
-      void data(onto, doc => void (made = addDrawn(doc, geometry, shared))).then(() => {
+      void data(onto, { add: geometry }).then(made => {
         if (made) shown.pick(`f.${onto.at}.${made}`);
         /* what a filter keeps from the map is in the data all the same: a new user is told where it went */
         if (made && onto.layer.filter?.trim())
@@ -88,13 +113,13 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
     },
     reshape: (element, geometry) => {
       const found = of(element);
-      if (found) void data(found.read, doc => reshape(doc, found.id, geometry));
+      if (found) void data(found.read, { reshape: found.id, geometry });
     },
     erase: element => {
       const found = of(element);
       if (!found) return;
       if (shown.picked === element) shown.pick('');
-      void data(found.read, doc => erase(doc, [found.id]));
+      void data(found.read, { delete: [found.id] });
     },
   };
 };
@@ -133,8 +158,10 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
 /* where a person left each map that showed, by the id of its item, for as long as the page is there */
 const left = new Map<string, MapAt | null>();
 
-export const view: Tool = toolBy(host =>
-  host.shell.editor<MapDocument>({
+export const view: Tool = toolBy(host => {
+  /* a source that comes later, as the code of NATO Vector Graphics data, or that has more to show, draws the map again */
+  hearSources(() => host.shell.redraw());
+  return host.shell.editor<MapDocument>({
     View: (shown: Shown<MapDocument>): VNode => {
       const { item, doc } = shown;
       const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw()) : [];
@@ -261,8 +288,8 @@ export const view: Tool = toolBy(host =>
         ],
       };
     },
-  }),
-);
+  });
+});
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'table', 'map'] as const;

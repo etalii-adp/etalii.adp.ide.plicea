@@ -4,3 +4,4 @@ export * from './geojson';
 export * from './geo';
 export * from './draw';
 export * from './bases';
+export * from './source';
