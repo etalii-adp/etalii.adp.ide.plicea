@@ -57,8 +57,10 @@ export interface Setting {
   readonly label: string;
   /* what the setting is for, where its name does not say it all: the dialog says it in a tooltip beside the name */
   readonly about?: string;
-  /* what the dialog says under the setting's row, as the tools a tool depends on */
+  /* what the dialog says under the setting's row, as why the version of a tool a level chose is not run */
   readonly note?: string;
+  /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
+  readonly tip?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
   readonly options?: readonly (readonly [string, string])[];
@@ -399,34 +401,30 @@ const TOOL_PLACES: readonly Setting[] = [
     placeholder: 'https://github.com/…',
   },
 ];
-/* What the version of the tool of a kind that the project runs depends on, under its row of Tools (src/tools/kind.ts,
-   ToolNeed): the tools it cannot run without, and those it works with where they are there, each group by the versions
-   of them that fit. Nothing where the program says nothing of the versions it runs. */
-function needsNote(type: string): { note?: string } {
+/* What the version of the tool of a kind that the project runs depends on, in a tooltip on its name on Tools
+   (src/tools/kind.ts, ToolNeed): the tools it cannot run without, and those it works with where they are there, each
+   with the versions of it that fit. Nothing where the program says nothing of the versions it runs. */
+function needsNote(type: string): { note?: string; tip?: string } {
   const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
   const versions = project?.layers.toolVersions ?? [];
-  /* a version a level chose that is not run says why first, as the project's Problems do */
+  /* a version a level chose that is not run says why below the row, as the project's Problems do */
   const refused = versions.find(one => one.tool === tool && one.refused);
-  const notRun = refused ? `Not run: ${refused.version} ${refused.refused}` : '';
+  const note = refused ? { note: `Not run: ${refused.version} ${refused.refused}` } : {};
   const running = versions.find(one => one.tool === tool && one.loaded);
-  if (!running?.needs.length) return notRun ? { note: notRun } : {};
-  const grouped = (optional: boolean): string => {
-    const ranges = new Map<string, string[]>();
-    for (const need of running.needs.filter(one => !!one.optional === optional)) {
-      const range = need.range;
-      ranges.set(range, [...(ranges.get(range) ?? []), need.tool]);
-    }
-    return [...ranges].map(([range, tools]) => `${tools.join(', ')} ${range}`).join('; ');
-  };
-  const required = grouped(false);
-  const optional = grouped(true);
-  return {
-    note: [
-      ...(notRun ? [notRun] : []),
-      ...(required ? [`Needs ${required}`] : []),
-      ...(optional ? [`Optional: ${optional}`] : []),
-    ].join(' · '),
-  };
+  if (!running?.needs.length) return note;
+  return { ...note, tip: needsTip(running.needs) };
+}
+/* the tools a tool needs, one to a line with the versions of it that fit, those it can do without after them: what the
+   tooltip on its name on Tools says */
+export function needsTip(needs: readonly { tool: string; range: string; optional?: boolean }[]): string {
+  const listed = (optional: boolean): string[] =>
+    needs.filter(one => !!one.optional === optional).map(need => `${need.tool} ${need.range}`);
+  const required = listed(false);
+  const optional = listed(true);
+  return [
+    ...(required.length ? ['Needs:', ...required] : []),
+    ...(optional.length ? [...(required.length ? [''] : []), 'Optional:', ...optional] : []),
+  ].join('\n');
 }
 /* What the version of the tool of a kind can be chosen at: Latest and Latest preview, each with the version it is now,
    and every version there is of the tool, newest first, with where it is. A version a level chose that is no longer

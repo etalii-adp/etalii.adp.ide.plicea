@@ -183,8 +183,12 @@
   flex-direction: column;
 }
 .st-row {
+  /* the width of a field, of the switch beside a tool's version, and of the button before a tool's name */
+  --st-field: 200px;
+  --st-switch: 14px;
+  --st-fold: 20px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px 96px 22px;
+  grid-template-columns: minmax(0, 1fr) var(--st-field) 96px 22px;
   align-items: center;
   gap: 8px;
   min-height: 30px;
@@ -200,6 +204,9 @@
 }
 .st-row input[type='checkbox'] {
   justify-self: start;
+  flex: none;
+  width: var(--st-switch);
+  height: var(--st-switch);
   margin: 0;
 }
 /* a row with two fields, as a tool's switch and its version: the switch, then the choice beside it */
@@ -260,7 +267,11 @@
     border-right: 0;
   }
   .st-row {
-    grid-template-columns: minmax(0, 1fr) 150px 70px 22px;
+    --st-field: 150px;
+    grid-template-columns: minmax(0, 1fr) var(--st-field) 70px 22px;
+  }
+  .st-panel .st-row {
+    grid-template-columns: minmax(0, 1fr) var(--st-field) 70px 22px;
   }
 }
 /* a tool's settings panel: under the tool's row of Tools, folded until the row is opened with the button before its
@@ -275,15 +286,24 @@
   background: none;
   cursor: pointer;
 }
-span.st-fold {
-  cursor: default;
-}
 .st-panel {
   display: flex;
   flex-direction: column;
-  margin-left: 20px;
-  padding-left: 8px;
-  border-left: 2px solid color-mix(in srgb, var(--line) 80%, transparent);
+}
+/* a panel's setting: its name where the tool's name starts, after the button, a little smaller, and its field where the
+   tool's version starts, after the switch */
+.st-panel .st-row {
+  grid-template-columns: minmax(0, 1fr) var(--st-field) 96px 22px;
+}
+.st-panel .st-label {
+  padding-left: var(--st-fold);
+}
+.dlg .st-panel .st-row label {
+  font-size: 12px;
+}
+.st-panel .st-row > .in {
+  justify-self: end;
+  width: calc(var(--st-field) - var(--st-switch) - 8px);
 }
 .st-panel[hidden] {
   display: none;
