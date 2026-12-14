@@ -410,8 +410,8 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     );
   }
   /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
-     the mind map, the causal loop diagram, the dependency graph, the cascading dependency graph, the knowledge table, Scribbles, the web page, the Spec Kit
-     designer and the timeline */
+     the mind map, the causal loop diagram, the dependency graph, the cascading dependency graph, the knowledge table, NATO Vector Graphics data, Scribbles, the web
+     page, the Spec Kit designer and the timeline */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
@@ -427,6 +427,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'htmldoc in html',
       'knowledgetable in table',
       'mindmap in mind',
+      'nvg in nvg',
       'page in page',
       'promptqueue in queue',
       'scribbles in scribbles',
