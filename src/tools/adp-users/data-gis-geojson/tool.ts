@@ -24,6 +24,7 @@ export const needs = [
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'library-geo', range: '>=0.0.1 <1.0.0' },

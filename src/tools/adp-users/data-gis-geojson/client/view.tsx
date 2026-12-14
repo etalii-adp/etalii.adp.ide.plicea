@@ -36,7 +36,9 @@ export const GeoData = ({
   base: BaseLayer;
   chooseBase: (x: number, y: number) => void;
   together?: MapTogether;
-  menu?: (x: number, y: number) => void;
+  /* opens the context menu of a feature ('f.' and its id) or of the map ('') at a point of the page; false where it has
+     nothing to offer */
+  menu: (x: number, y: number, element: string) => boolean;
   /* whether the data is shared with others now (spec 102) */
   shared?: boolean;
 }): VNode => {
@@ -76,7 +78,13 @@ export const GeoData = ({
                   key={feature.id}
                   class={'clk' + (picked === `f.${feature.id}` ? ' on' : '')}
                   data-el={`f.${feature.id}`}
+                  data-item={feature.id}
                   onClick={() => pick(`f.${feature.id}`)}
+                  onContextMenu={event => {
+                    if (!menu(event.clientX, event.clientY, `f.${feature.id}`)) return;
+                    event.preventDefault();
+                    pick(`f.${feature.id}`);
+                  }}
                 >
                   <td class="ttl">
                     <span class={'sq c-' + colour}></span>
@@ -126,6 +134,7 @@ export const GeoData = ({
                 colour,
                 labels: true,
                 features: doc.features,
+                item: feature => String(feature.id),
                 faded: looked ? new Set(doc.features.filter(one => !says(one, looked)).map(one => one.id)) : undefined,
               },
             ]}
@@ -136,7 +145,7 @@ export const GeoData = ({
             base={base}
             chooseBase={chooseBase}
             together={together}
-            menu={menu}
+            menu={(x, y, element) => void menu(x, y, element)}
             several
             edit={
               locked
