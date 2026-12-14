@@ -5269,6 +5269,8 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Technologies');
+  /* the rows come with the document, which may be drawn a moment after the table it is shown in */
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length > 0);
   const shownRows = () =>
     page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
   /* the headers of its properties, without the one that adds a property */
