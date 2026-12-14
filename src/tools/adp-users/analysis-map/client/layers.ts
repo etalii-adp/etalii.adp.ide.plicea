@@ -4,7 +4,7 @@
 import type { DeepReadonly, Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import type { GeoDocument, GeoFeature } from '../../_lib/geo/document';
 import { nameOf } from '../../_lib/geo/geo';
-import { kind as geodata } from '../../data-geojson/public';
+import { kind as geodata } from '../../data-gis-geojson/public';
 import type { MapDocument, MapLayer } from '../document';
 import { keep, loaded, ready } from './filter';
 

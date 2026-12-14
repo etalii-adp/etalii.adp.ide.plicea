@@ -744,8 +744,8 @@ test('a tool uses another through its public face, and what several share is a l
   /* its public faces, its own files and a library it names in its libraries are open to it */
   for (const named of [
     '../../data-knowledge-graph/client/public',
-    '../../data-geojson/public',
-    '../../data-geojson/service/public.ts',
+    '../../data-gis-geojson/public',
+    '../../data-gis-geojson/service/public.ts',
     './view.tsx',
     '../document',
     '../../_lib/graph-query/query',
@@ -764,7 +764,7 @@ test('a tool uses another through its public face, and what several share is a l
     ),
   );
   assert.ok(
-    find('src/tools/adp-users/_lib/geo/map.tsx', "import { a } from '../../data-geojson/client/bases';").some(f =>
+    find('src/tools/adp-users/_lib/geo/map.tsx', "import { a } from '../../data-gis-geojson/client/bases';").some(f =>
       /a library imports .*, a tool's/.test(f),
     ),
   );

@@ -113,6 +113,7 @@ Rules:
 - A new element is given the name `rules.ts` makes of its name (`slug`), with the ending of its kind for a file element.
 - The name of a document that is an `.adp` of its own **MUST NOT** be empty before its ending: a file named `.adp` is the settings of a folder.
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
+- A `kind` or an `accepts` that names a kind as it was called before (its tool's `formerly`, as `adp/data-geojson` for `adp/data-gis-geojson`) is read as that kind, with no error, and is written as the kind is called now the next time the file is written.
 - A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
 - A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
 

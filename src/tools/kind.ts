@@ -2,6 +2,7 @@
    serves these as the kinds of the catalogue; a page reads them from the storage, never from here. */
 
 import type { DiskForm, FolderForm } from './disk';
+import { typeNow } from './formerly';
 
 /* what a tool is: a diagram, a designer or an editor */
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
@@ -11,6 +12,9 @@ export interface ToolKind {
   name: string;
   /* what the kind belongs to and what it is, as its type has it after adp/, and as its folder is named */
   called: string;
+  /* what the kind was called before (etalii.adp spec 117, FR-040): a file that names it so is read as the kind, with
+     no problem, and is written with what it is called now (data-gis-geojson was data-gis-geojson) */
+  formerly?: readonly string[];
   label: string;
   icon: string;
   colour: string;
@@ -85,8 +89,9 @@ export interface ToolNeed {
 }
 
 /* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
-   Whatever asks what tool a type is of asks here, so a type is read in one way. */
-export const toolOf = (type: string): string => type.replace(/@.*$/, '');
+   Whatever asks what tool a type is of asks here, so a type is read in one way; a type a kind was called before is
+   the kind's (typeNow). */
+export const toolOf = (type: string): string => typeNow(type.replace(/@.*$/, ''));
 
 /* What a tool brings to the New Project wizard (etalii.adp spec 110, FR-005), in the disk/wizard.ts of its
    folder: the technology options it is chosen by, the languages it names projects and files in, and the recipes it
