@@ -151,6 +151,7 @@ function rowsOf(
         ...(setting.beside ? { besideOf: setting.beside } : {}),
         ...(setting.under ? { under: setting.under } : {}),
         ...(setting.note ? { note: setting.note } : {}),
+        ...(setting.tip ? { tip: setting.tip } : {}),
         ...agentRow(setting.key, level),
       };
     });
