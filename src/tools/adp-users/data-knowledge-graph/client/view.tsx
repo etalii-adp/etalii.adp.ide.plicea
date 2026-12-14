@@ -15,7 +15,7 @@ import {
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { colourOf } from '../../_lib/graph-query/plane.tsx';
+import { colourOf } from '../../library-graph-query/client/public';
 
 type Doc = DeepReadonly<KnowledgeGraphDocument>;
 type Tab = 'nodes' | 'relations' | 'types';

@@ -5,12 +5,14 @@
 import { provideTools } from '../../../tools/set';
 import { TOOLS_SHOWN } from '../../../tools/adp-users/_client/tools-client.generated';
 import { KINDS_ONLY } from '../../../tools/adp-users/_client/tools-later.generated';
+import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
 import { SHARING_OF } from '../../../tools/adp-users/_service/tools-collaborate.generated';
 import type { ToolClient } from '../../../tools/_client/statement';
 import {
   importsRefused,
   lendFor,
   lentNow,
+  unlendFacesOf,
   packageAddress,
   sharedWithLoaded,
   type LoadedTool,
@@ -37,6 +39,8 @@ const statementsOf = () => ({
 });
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
 let taken = '';
+/* the tools whose versions offered their faces last */
+let facedBefore: readonly string[] = [];
 
 /* what a version's code for the pages holds */
 interface ClientSide {
@@ -44,6 +48,7 @@ interface ClientSide {
   readonly client?: ToolClient;
   readonly service?: LoadedTool['service'];
   readonly reads?: LoadedTool['reads'];
+  readonly faces?: Readonly<Record<string, object>>;
 }
 
 /* Takes in the versions a project runs that it did not come with, each by its tool and version, and gives back the
@@ -57,6 +62,18 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   if (now === taken) return false;
   taken = now;
   const loaded: (LoadedTool & { client?: ToolClient })[] = [];
+  /* the code of each version, loaded once: the public faces a version offers other tools are lent from it, also to the
+     versions loaded with it, and no longer those of the version that ran before (src/tools/loaded.ts, lendFaces) */
+  const importing = new Map<string, () => Promise<ClientSide>>();
+  for (const { tool, version, client } of versions) {
+    if (!client) continue;
+    let coming: Promise<ClientSide> | undefined;
+    importing.set(tool, () => (coming ??= import(packageAddress(tool, version, client)) as Promise<ClientSide>));
+  }
+  const facesOf = (tools: Iterable<string>) =>
+    new Map([...tools].map(tool => [tool, () => importing.get(tool)!().then(made => made.faces)] as const));
+  unlendFacesOf(new Set([...facedBefore, ...importing.keys()]));
+  PAGE_TOOLS.placeFaces(facesOf(importing.keys()));
   for (const { tool, version, client, style, clientImports } of versions) {
     if (!client) continue;
     /* what its code for the pages takes that this page does not lend: refused before the code runs, in the Problems;
@@ -73,7 +90,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
       continue;
     }
     try {
-      const made = (await import(packageAddress(tool, version, client))) as ClientSide;
+      const made = await importing.get(tool)!();
       if (made.tool?.kind?.called !== tool) continue;
       loaded.push({
         package: { tool, version, plicea: '', client, ...(style ? { style } : {}) },
@@ -101,6 +118,11 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
       document.head.append(link);
     }
   }
+  /* the faces of the versions that run, and of the tools Plicea comes with for the rest */
+  const running = loaded.map(one => one.package.tool);
+  if (running.length !== importing.size) unlendFacesOf(new Set(importing.keys()));
+  PAGE_TOOLS.placeFaces(facesOf(running));
+  facedBefore = running;
   TOOLS_SHOWN.place(placed);
   placeReads(readsOf);
   given = loaded;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { librariesIn, needsIn, statementOf } from '../../scripts/tool-needs.mjs';
+import { needsIn, statementOf } from '../../scripts/tool-needs.mjs';
 
 async function sources(dir: string): Promise<string[]> {
   const found: string[] = [];
@@ -221,7 +221,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
 
 /* Every tool reaches the IDE through its system tools (src/tools/system.ts, IDE_TOOLS): a member of ToolHost is a face
    of one of them (IDE_FACES), and a tool names in its needs each that it reaches, and none that it does not. What it
-   reaches counts what the generic designers, the libraries of its set and the tools' shared client code it imports
+   reaches counts what the generic designers and the tools' shared client code it imports
    reach, what it imports of ide-symbols, and the kit's Leads and ItemIcon (an item's icon, host.symbols) and later
    (which draws the shell again); a tool that
    gives the agent functions (its service's agent) is reached by ide-agent. */
@@ -236,7 +236,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     'a member of ToolHost is a face of no IDE tool',
   );
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
-  const SHARED = /^src\/tools\/(base\/designers\/|[\w-]+\/_lib\/|_client\/)/;
+  const SHARED = /^src\/tools\/(base\/designers\/|_client\/)/;
   const SYMBOLS = 'src/tools/ide/ide-symbols/';
   const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
   const resolve = async (from: string, named: string): Promise<string | undefined> => {
@@ -331,8 +331,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
    and imports nothing of is optional. The IDE's agent and its collaboration are optional where they are only reached, as a
    tool runs without them, and needed where their public face is imported (etalii.adp spec 116, part C); the others it
    reaches are not. A tool that shares its documents (collaborate in its
-   service.ts) works with collaborate, optionally, as it runs alone where nothing is shared. The libraries it names are
-   those it imports, as checks.mjs holds the other way. */
+   service.ts) works with collaborate, optionally, as it runs alone where nothing is shared. */
 test('a tool needs the tools it imports and reaches, each in a range of versions, optional where it runs without them', async () => {
   const { IDE_TOOLS } = await import('../../src/tools/system');
   const { isRange } = await import('../../src/tools/loaded');
@@ -354,21 +353,16 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
   const OPTIONAL_IDE = new Set(['ide-agent', 'ide-collaboration']);
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
   const TOOL = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
-  const LIBRARY = /^src\/tools\/[\w-]+\/_lib\/([\w-]+)\//;
   const wrong: string[] = [];
   for (const [name, folder] of folders) {
     const needs = needsIn(statementOf(folder));
-    const libraries = librariesIn(statementOf(folder));
     const imported = new Set<string>();
-    const librariesImported = new Set<string>();
     for (const file of (await sources(folder)).filter(one => !one.includes('/tests/')))
       for (const m of (await readFile(file, 'utf8')).matchAll(IMPORT)) {
         const reached = join(file, '..', (m[1] ?? m[2])!) + '/';
         const to = TOOL.exec(reached);
         if (to && !to[1]!.startsWith('_') && !to[2]!.startsWith('_') && to[2] !== 'designers' && to[2] !== name)
           imported.add(to[2]!);
-        const library = LIBRARY.exec(reached);
-        if (library) librariesImported.add(library[1]!);
       }
     const service = await readFile(join(folder, 'service', 'service.ts'), 'utf8').catch(() => '');
     const shares = name !== 'collaborate' && /\bconst tool = \{[^}]*\bcollaborate\b[^}]*\}/.test(service);
@@ -392,8 +386,6 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
     }
     for (const one of imported) if (!seen.has(one)) wrong.push(`${folder} imports ${one} and does not need it`);
     if (shares && !seen.has('collaborate')) wrong.push(`${folder} shares its documents and does not name collaborate`);
-    for (const one of libraries)
-      if (!librariesImported.has(one)) wrong.push(`${folder} names the library ${one} and imports nothing of it`);
   }
   assert.deepEqual(wrong, [], 'what a tool needs is not what it uses');
 });

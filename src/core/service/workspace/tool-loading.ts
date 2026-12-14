@@ -31,6 +31,7 @@ import {
   PACKAGE_FILE,
   packageRefused,
   importsRefused,
+  lendFor,
   lentNow,
   setWithLoaded,
   settleNeeds,
@@ -472,7 +473,9 @@ export class ProjectTools implements ToolsRun {
     for (const need of needsGiven(read.needs))
       if (!need.optional && !changing.has(need.tool) && !fits(need, COMES_WITH))
         throw new Error(`it needs ${needSaid(need)}, and ${need.tool} ${COMES_WITH} runs.`);
-    /* what its code takes that this Plicea does not lend: refused before the code runs */
+    /* what its code takes that this Plicea does not lend, the public faces of other tools taken from the packages of
+       the versions of them that run (src/tools/loaded.ts, lendFaces): refused before the code runs */
+    await lendFor(read.imports?.service);
     const missing = importsRefused(read.imports?.service, lentNow());
     if (missing) throw new Error(missing);
     const made = (await import(pathToFileURL(file).href)) as Partial<Omit<LoadedTool, 'package'>> & {

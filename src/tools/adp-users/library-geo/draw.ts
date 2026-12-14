@@ -2,7 +2,7 @@
    Area and Delete), what a drawing that is finished adds, and how a feature that is selected is moved, or reshaped by
    its places. A place is moved on the plane of the map, in pixels at the zoom it shows, so that it goes as far as the
    pointer went whatever the latitude. Nothing here draws. */
-import type { GeoDocument, GeoFeature, Geometry, Position } from './document';
+import type { GeoDocument, GeoFeature, Geometry, Position } from './geojson';
 import { toPlace, toPlane } from './geo';
 
 /* the ways to draw: a point is one click, a line and an area a click for every place, and Delete takes away what is

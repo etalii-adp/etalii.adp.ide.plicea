@@ -1,10 +1,18 @@
 /* What a page lends the code of a version of a tool (src/tools/loaded.ts): Preact and its own modules at once, and
-   every module that only tools take (their libraries, their public faces, the packages of npm only they use) when a
+   every module that only tools take (the public faces of the tools Plicea comes with, the packages of npm only they use) when a
    version's code first takes it, so that a page carries no code of a tool until it shows one. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { lendFor, lendLater, lentNow } from '../../src/tools/loaded';
+import {
+  faceOwner,
+  importsRefused,
+  lendFaces,
+  lendFor,
+  lendLater,
+  lentNow,
+  unlendFacesOf,
+} from '../../src/tools/loaded';
 
 test('a module lent later is lent once code that takes it is loaded, and code that says nothing is lent all', async () => {
   let brought = 0;
@@ -34,5 +42,33 @@ test('the page lends at once nothing of a tool: no module of a tool is imported 
     [],
     'a module of the tools is lent at once',
   );
-  assert.ok(/MODULES_LATER = \{[^}]*import\('\.\.\/adp-users\//.test(gatherer), 'no module of a tool is lent later');
+  /* nor later: the public faces of the user portal's tools, the tools of shared code among them, come from the packages
+     of the tools that offer them (lendFaces) */
+  assert.ok(!/['/](adp-users|github)\//.test(gatherer), 'Plicea lends a module of a tool of the user portal');
+  assert.ok(!/['/](adp-users|github)\//.test(readFileSync('src/tools/_service/tools-modules.generated.ts', 'utf8')));
+});
+
+test("a tool's public face is lent by the version of that tool that runs, and taken back once another runs", async () => {
+  const name = 'src/tools/adp-users/test-owner/client/public';
+  let version = 'one';
+  let asked = 0;
+  lendFaces(face => (face === name ? (asked++, Promise.resolve({ version })) : undefined));
+  assert.equal(faceOwner(name), 'test-owner');
+  assert.equal(faceOwner('src/tools/adp-users/_client/page-tools'), undefined);
+  assert.equal(faceOwner('src/core/client/common/tool/kit'), undefined);
+  await lendFor({ [name]: ['version'] });
+  assert.deepEqual(lentNow()[name], { version: 'one' });
+  /* once lent, it is not asked again */
+  await lendFor({ [name]: ['version'] });
+  assert.equal(asked, 1);
+  /* another version of the tool runs: what is loaded from now on is lent its face */
+  version = 'two';
+  unlendFacesOf(new Set(['test-owner']));
+  assert.equal(name in lentNow(), false);
+  await lendFor({ [name]: ['version'] });
+  assert.deepEqual(lentNow()[name], { version: 'two' });
+  /* a face of a tool that is not here is not lent, and the code that takes it is refused with words */
+  const missing = 'src/tools/adp-users/not-here/public';
+  await lendFor({ [missing]: ['x'] });
+  assert.match(importsRefused({ [missing]: ['x'] }, lentNow()), /not-here/);
 });

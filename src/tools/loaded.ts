@@ -371,10 +371,49 @@ export function lendLater(modules: LentLater): void {
    not say what it takes is lent every one of them, since what it takes is not known. */
 export async function lendFor(taken: LentImports | undefined): Promise<void> {
   const lent = lentNow();
-  const names = Object.keys(taken ?? later).filter(name => !(name in lent) && name in later);
+  const names = Object.keys(taken ?? later).filter(name => !(name in lent));
   if (!names.length) return;
-  const brought = await Promise.all(names.map(async name => [name, await later[name]!()] as const));
-  lendModules(Object.fromEntries(brought));
+  const brought = await Promise.all(
+    names.map(async name => {
+      if (name in later) return [[name, await later[name]!()] as const];
+      const face = faceOwner(name) ? await faceFrom(name) : undefined;
+      return face ? [[name, face] as const] : [];
+    }),
+  );
+  lendModules(Object.fromEntries(brought.flat()));
+}
+
+/* The public faces of the tools that can be loaded in another version (src/tools/<set>/<tool>/public.ts and its side's
+   public.ts, scripts/tool-modules.mjs) are not lent from what Plicea was built with: a package that takes one is lent it
+   by the version of that tool that runs, whose package offers it (its faces), so that a tool that is taken away or
+   replaced takes its face with it. A source answers the face by its name, or nothing where that tool does not run. */
+export type FaceSource = (name: string) => Promise<object | undefined> | undefined;
+const faceSources: FaceSource[] = [];
+export function lendFaces(source: FaceSource): void {
+  faceSources.push(source);
+}
+/* the tool a lent module is the public face of, where it is one */
+export const faceOwner = (name: string): string | undefined =>
+  /^src\/tools\/(?:adp-users|github)\/([^_/][^/]*)\//.exec(name)?.[1];
+async function faceFrom(name: string): Promise<object | undefined> {
+  for (const source of faceSources) {
+    const face = await source(name);
+    if (face) return face;
+  }
+  return undefined;
+}
+/* Takes back the faces lent of these tools, as another version of them runs now: code loaded from now on is lent the
+   faces of the version that runs. */
+export function unlendFacesOf(tools: ReadonlySet<string>): void {
+  const global = globalThis as unknown as Record<string, LentModules | undefined>;
+  const lent = global[HOST_MODULES];
+  if (!lent) return;
+  global[HOST_MODULES] = Object.fromEntries(
+    Object.entries(lent).filter(([name]) => {
+      const owner = faceOwner(name);
+      return !owner || !tools.has(owner);
+    }),
+  );
 }
 
 /* What a side's code takes that the modules lent to it do not have, as module (all of it) or module#name, in the

@@ -1,2 +1,2 @@
-/* Designer of GeoJSON data: its document is GeoJSON itself, as the library geo has it (_lib/geo/document.ts) */
-export type { Position, Geometry, GeoValue, GeoFeature, GeoDocument } from '../_lib/geo/document';
+/* Designer of GeoJSON data: its document is GeoJSON itself, as the tool library-geo has it (library-geo/geojson.ts) */
+export type { Position, Geometry, GeoValue, GeoFeature, GeoDocument } from '../library-geo/public';

@@ -2,7 +2,7 @@
    each with its id, what it is (a point, a line or an area), where it is and its properties; and the functions that
    add features, give them another place or shape, set and take away their properties, and take them away. A place is
    longitude and latitude in degrees, as GeoJSON has it. Features are added and reshaped as the designer's own drawing
-   does (_lib/geo/draw.ts). Nothing here reads a disk. */
+   does (library-geo/draw.ts). Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../_service/agent';
 import {
   agentFunction as fn,
@@ -14,7 +14,7 @@ import {
   withMeta,
 } from '../../../../_service/agent-kit';
 import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../../document';
-import { addDrawn, AREA, drawn, erase, LINE, POINT, reshape, rounded, type DrawWay } from '../../../_lib/geo/draw';
+import { addDrawn, AREA, drawn, erase, LINE, POINT, reshape, rounded, type DrawWay } from '../../../library-geo/public';
 import { meta } from './meta';
 
 type Doc = GeoDocument;

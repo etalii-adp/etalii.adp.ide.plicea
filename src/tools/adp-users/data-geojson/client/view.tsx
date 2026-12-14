@@ -5,11 +5,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GeoDocument } from '../document';
 import { LevelHead, Search, Side, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, nameOf, propertiesOf, says } from '../../_lib/geo/geo';
-import { MapPlane, type MapAt, type MapTogether } from '../../_lib/geo/map';
-import { addDrawn, erase, isDrawing, reshape } from '../../_lib/geo/draw';
-import { DRAW_WAYS } from '../../_lib/geo/ways';
-import type { BaseLayer } from '../../_lib/geo/bases';
+import { GEOMETRY, nameOf, propertiesOf, says, addDrawn, erase, isDrawing, reshape } from '../../library-geo/public';
+import { MapPlane, type MapAt, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
+import type { BaseLayer } from '../../library-geo/public';
 
 /* add is what the button under the table does: it adds a point; showMap shows the data on the map, where a way to draw
    is chosen while its table shows */

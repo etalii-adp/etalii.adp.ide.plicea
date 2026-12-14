@@ -11,8 +11,8 @@ import { GuestCollaboration } from '../../../../ide/ide-collaboration/client/pub
 import { linkOf } from '../../../../ide/ide-collaboration/client/public';
 import { applied, changeOf, Steps } from '../../../../ide/ide-collaboration/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
-import type { GeoDocument } from '../../../_lib/geo/document';
-import { addDrawn } from '../../../_lib/geo/draw';
+import type { GeoDocument } from '../../../library-geo/public';
+import { addDrawn } from '../../../library-geo/public';
 import { GEO_LINES, geoDocOf, geoNeedIds, geoOfLine, geoSharedOf } from '../../../data-geojson/service/public';
 import type { MapDocument } from '../../document';
 import { ordersOf } from '../../../../base/collaborate/service/public';
