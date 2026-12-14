@@ -145,7 +145,10 @@ export class OpenProjects implements OpenedProjects {
         await disk.whole();
         /* which documents hold each id is read a little later, once the project has opened, so that Link finds it
            ready without the opening waiting on it (a Link or a write that needs it sooner reads it then) */
-        const later = setTimeout(() => opened.items.fresh().catch(ignored('workspace/stores/opened')), ITEMS_LATER);
+        const later = setTimeout(
+          () => void opened.items.fresh().catch(ignored('workspace/stores/opened')),
+          ITEMS_LATER,
+        );
         (later as { unref?: () => void }).unref?.();
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
         await this.tellStatus(opened);
