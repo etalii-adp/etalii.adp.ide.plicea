@@ -5,4 +5,4 @@ import { later } from '../../../../core/client/common/tool/kit';
 export const view = later(() => import('./opened'));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
-export const shows = ['text', 'table'] as const;
+export const shows = ['text', 'table', 'map'] as const;

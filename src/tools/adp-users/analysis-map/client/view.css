@@ -101,6 +101,21 @@
   background: currentColor;
   box-shadow: 0 0 0 2px var(--editor);
 }
+/* a point drawn as its picture, a military symbol (etalii.adp spec 117): the button is its place, and the picture
+   stands where its anchor is that place */
+.gm-point.gm-marked {
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+.gm-point .gm-mark {
+  position: absolute;
+  max-width: none;
+  pointer-events: auto;
+}
+.gm-point.gm-marked.on .gm-mark {
+  filter: drop-shadow(0 0 2px var(--accent));
+}
 .gm-point:hover .gm-dot {
   filter: brightness(1.12);
 }

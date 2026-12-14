@@ -28,6 +28,8 @@ export interface Part {
   icon?: string;
   /* the colour its icon is drawn in, where that is not the colour of its kind */
   colour?: string;
+  /* the keys its kind lets its entry carry, as the NVG version of a NATO Vector Graphics file (entry-keys.ts) */
+  keys?: Record<string, string>;
   /* its name on disk, in the folder of its level */
   disk: string;
   /* false for a file no .adp enters */
@@ -139,6 +141,7 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
         const part: Part = { id: item.id, name: item.name, kind: item.kind, disk: item.disk, entered: item.entered };
         if (item.icon) part.icon = item.icon;
         if (item.colour) part.colour = item.colour;
+        if (item.keys) part.keys = { ...item.keys };
         if (item.adp) part.adp = true;
         if (item.folder) {
           if (item.own) part.folder = folderOf(at, item.own);
@@ -194,6 +197,7 @@ function entryOf(part: Part): Entry {
   const entry: Entry = { id: part.id, file: part.disk, name: part.name, kind: part.kind };
   if (part.icon) entry.icon = part.icon;
   if (part.colour) entry.colour = part.colour;
+  if (part.keys && Object.keys(part.keys).length) entry.keys = { ...part.keys };
   return entry;
 }
 

@@ -195,6 +195,10 @@
         ]
       }
     },
+    "entryValue": {
+      "description": "A key that the kind of a file element names for its entry, under $defs/entry of that kind's settings schema, as the NVG version of a NATO Vector Graphics file. The kind's own schema says what it may hold; Plicea refuses a key that the kind does not name.",
+      "type": "string"
+    },
     "child": {
       "description": "An element of a level, as one entry of the list. A folder element is entered by its id and the name of its folder: its name, kind and icon are in the .adp of that folder. A file element is entered by its id, the name of its file, its name and its kind, and its icon when one was chosen. A file element that is an .adp of its own is entered by its id and the name of its file: its name, kind and icon are in that file.",
       "type": "object",
@@ -238,7 +242,7 @@
           "file"
         ]
       },
-      "additionalProperties": false,
+      "additionalProperties": { "$ref": "#/$defs/entryValue" },
       "oneOf": [
         {
           "type": "object",

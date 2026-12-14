@@ -10,7 +10,7 @@ import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/rea
 /* the last document of each item that could be read, by the item's id, and the text it was read from */
 const readable = new Map<string, { text: string; document: NvgDocument }>();
 /* the document of a text, read once for each text: where it breaks, the last one that could be read, with the fault */
-function documentOf(item: Item, text: string): { document: NvgDocument; stale?: NvgDocument['fault'] } {
+export function documentOf(item: Item, text: string): { document: NvgDocument; stale?: NvgDocument['fault'] } {
   const kept = readable.get(item.id);
   if (kept?.text === text) return { document: kept.document };
   const document = readNvg(text);
@@ -36,9 +36,20 @@ const said = (element: NvgElement): string =>
 const standardOf = (element: NvgElement): string =>
   element.symbol ? (schemeOf(element.symbol.scheme)?.label ?? element.symbol.scheme) : '';
 
-export const Elements = ({ item, text, up }: { item: Item; text: string; up: (() => void) | undefined }): VNode => {
+export const Elements = ({
+  item,
+  text,
+  up,
+  picked,
+  pick,
+}: {
+  item: Item;
+  text: string;
+  up: (() => void) | undefined;
+  picked: string;
+  pick: (key: string) => void;
+}): VNode => {
   const [search, find] = useState('');
-  const [picked, pick] = useState('');
   const { document, stale } = documentOf(item, text);
   const looked = search.trim().toLowerCase();
   const all = allOf(document.elements);

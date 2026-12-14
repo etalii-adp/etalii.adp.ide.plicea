@@ -646,12 +646,24 @@ export const MapPlane = ({
               return (
                 <button
                   key={is['data-el']}
-                  class={`gm-point c-${layer.colour}${state}`}
+                  class={`gm-point c-${layer.colour}${state}${feature.mark ? ' gm-marked' : ''}`}
                   style={`left:${at.x.toFixed(1)}px;top:${at.y.toFixed(1)}px`}
                   title={nameOf(feature)}
                   {...is}
                 >
-                  <span class="gm-dot"></span>
+                  {feature.mark ? (
+                    <img
+                      class="gm-mark"
+                      alt=""
+                      draggable={false}
+                      width={feature.mark.width}
+                      height={feature.mark.height}
+                      style={`left:${(-feature.mark.anchor.x).toFixed(1)}px;top:${(-feature.mark.anchor.y).toFixed(1)}px`}
+                      src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(feature.mark.svg)}`}
+                    />
+                  ) : (
+                    <span class="gm-dot"></span>
+                  )}
                   {named ? <span class="gm-name">{nameOf(feature)}</span> : ''}
                 </button>
               );
