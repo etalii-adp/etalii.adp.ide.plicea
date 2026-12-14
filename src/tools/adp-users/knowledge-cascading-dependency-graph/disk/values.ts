@@ -1,5 +1,9 @@
 /* The values a cascading dependency graph's file holds, which the form on disk, the tool and the agent share. */
 
+/* the routes a dependency's line may take, the ones Scribbles draws a connection line along (its client's public face
+   draws them; a unit test holds the two lists together); straight is the one a line that says none takes */
+export const ROUTES = ['straight', 'curve', 'angled', 'rounded'] as const;
+export const STRAIGHT = 'straight';
 /* the knockout threshold of an element whose line says none, and of a new one */
 export const KNOCKOUT = 75;
 /* the bounds of a threshold, in percent */

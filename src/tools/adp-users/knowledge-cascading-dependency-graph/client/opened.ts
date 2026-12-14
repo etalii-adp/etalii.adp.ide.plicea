@@ -1,7 +1,8 @@
 /* The cascading dependency graph as the document area opens it: its diagram, what the Toolbox adds, what can be
    selected and taken away at once, and the Properties of an element and of a dependency. The Properties of an element
    hold its name, its state and why it is in it, its knockout threshold and its warning threshold as sliders (the
-   warning may be none), and whether it is critical. */
+   warning may be none), and whether it is critical. The Properties of a dependency, and of several things selected at
+   once of which some are dependencies, hold the route of their lines. */
 import { Cascading, placeAt, WAYS } from './view.tsx';
 import type { CascadingDocument } from '../document';
 import {
@@ -16,13 +17,17 @@ import {
   rename,
   setCritical,
   setKnockout,
+  setRoute,
   setWarning,
   turn,
   whyNotDependency,
 } from './operations';
 import { cascade, STATES, whySaid } from './cascade';
-import { LEAST, MOST } from '../disk/values';
+import { LEAST, MOST, ROUTES, STRAIGHT } from '../disk/values';
+import type { CascadingRoute } from '../document';
 import {
+  choice,
+  type DeepReadonly,
   removes,
   slid,
   typed,
@@ -40,6 +45,28 @@ const ticked = (value: boolean, set: (on: boolean) => void, locked: boolean): Pr
   lock: locked,
   set: on => set(!!on),
 });
+/* what each route of a dependency's line is called */
+const ROUTE_NAMES: Record<CascadingRoute, string> = {
+  straight: 'Straight',
+  curve: 'Curve',
+  angled: 'Angled',
+  rounded: 'Rounded',
+};
+/* the row of the route of the lines of some dependencies: their route where they have one, none where they differ */
+function routeRow(
+  doc: DeepReadonly<CascadingDocument>,
+  places: number[],
+  change: Sheets<CascadingDocument>['change'],
+  locked: boolean,
+): PropField {
+  const routes = new Set(places.map(at => doc.dependencies[at]?.route ?? STRAIGHT));
+  return choice(
+    routes.size === 1 ? [...routes][0] : '',
+    ROUTES.map(route => [route, ROUTE_NAMES[route]] as const),
+    value => void change(doc => void setRoute(doc, places, value as CascadingRoute)),
+    locked,
+  );
+}
 /* the warning threshold an element gets when a warning is turned on: half its knockout threshold */
 const warningFor = (knockout: number): number => Math.round(knockout / 2);
 
@@ -67,6 +94,18 @@ export const view: Tool = toolBy(host =>
     selection: {
       all: doc => elementsOf(doc),
       remove: (doc, elements) => void removeElements(doc, elements),
+      /* the route of the lines of the dependencies among what is selected */
+      several: (doc, elements, { change, locked }) => {
+        const places = elements.filter(one => one.startsWith('d.')).map(one => Number(one.slice(2)));
+        return places.length
+          ? [
+              [
+                `Line${places.length === 1 ? '' : `s of ${places.length} dependencies`}`,
+                [['Route', routeRow(doc, places, change, locked)]],
+              ],
+            ]
+          : [];
+      },
     },
     /* What is dropped goes where it was dropped, its middle at the point. Otherwise it goes to the right of the element
        that is marked, and under every element where none is. */
@@ -97,6 +136,7 @@ export const view: Tool = toolBy(host =>
                 ['In', sheets.item.name],
               ],
             ],
+            ['Line', [['Route', routeRow(doc, [at], change, locked)]]],
             !locked && [
               'Change',
               [

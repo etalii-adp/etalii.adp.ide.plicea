@@ -81,6 +81,15 @@
           "to": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{1,60}$"
+          },
+          "route": {
+            "description": "The way its line is drawn, as Scribbles draws a connection line: straight where it is not written, a curve, angled at right angles, or rounded at right angles with round corners.",
+            "enum": [
+              "straight",
+              "curve",
+              "angled",
+              "rounded"
+            ]
           }
         },
         "additionalProperties": false
