@@ -14,6 +14,7 @@ import {
   cyclesIn,
   toolSideIn,
   sharedFoldersIn,
+  outsideToolsIn,
   // @ts-expect-error the checks are a script of the build, without types of their own
 } from '../../scripts/checks.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/core/service/backends';
@@ -767,29 +768,62 @@ test('a tool uses another through its public face, and what several share is a t
   );
 });
 
+test("no code of one tool is in src/tools outside that tool's folder", () => {
+  const tool = 'src/tools/adp-users/library-geo/tool.ts';
+  /* code no tool owns that imports a tool, as the filter bar did from src/tools/_client/, is refused */
+  assert.equal(
+    outsideToolsIn({
+      [tool]: '',
+      'src/tools/_client/filter-bar.tsx': "import { ico } from '../ide/ide-symbols/client/public';",
+    }).length,
+    1,
+  );
+  assert.equal(
+    outsideToolsIn({ [tool]: '', 'src/tools/adp-users/_client/a.ts': "import { b } from '../library-geo/public';" })
+      .length,
+    1,
+  );
+  /* a folder of a set without a tool.ts, as the generic designers were, is refused */
+  assert.equal(outsideToolsIn({ 'src/tools/base/designers/form/index.ts': '' }).length, 1);
+  /* and a file of a set's own that tools.mjs did not write */
+  assert.equal(outsideToolsIn({ 'src/tools/base/helpers.ts': '' }).length, 1);
+  /* what tools.mjs writes, a tool's own files and the contract, which imports none, pass */
+  assert.deepEqual(
+    outsideToolsIn({
+      [tool]: '',
+      'src/tools/adp-users/library-geo/geo.ts': "import { a } from '../../kind';",
+      'src/tools/adp-users/_service/tools-set.generated.ts':
+        "/* Written by tools.mjs */\nimport { b } from '../library-geo/public';",
+      'src/tools/_service/items.ts': "import type { c } from '../kind';",
+    }),
+    [],
+  );
+});
+
 test('a generic designer is what every tool and the page may build from, and it imports no tool', () => {
   const designer = /a designer imports .*, of a tool/;
   assert.ok(
-    find('src/tools/base/designers/form/index.ts', "import { a } from '../../../adp-users/web-page/public';").some(f =>
-      designer.test(f),
-    ),
+    find(
+      'src/tools/base/library-designers/form/index.ts',
+      "import { a } from '../../../adp-users/web-page/public';",
+    ).some(f => designer.test(f)),
   );
   assert.deepEqual(
     find(
-      'src/tools/base/designers/form/index.ts',
+      'src/tools/base/library-designers/form/index.ts',
       "import { perView } from '../../../../core/client/common/tool/kit';",
     ),
     [],
   );
   /* a tool imports it as it is, and the page's text editor too */
   assert.deepEqual(
-    find('src/tools/adp-users/ai-agent/client/view.ts', "import { form } from '../../../base/designers/form';"),
+    find('src/tools/adp-users/ai-agent/client/view.ts', "import { form } from '../../../base/library-designers/form';"),
     [],
   );
   assert.deepEqual(
     find(
       'src/core/client/common/ide/tools/code.ts',
-      "import { highlight } from '../../../../../tools/base/designers/code/highlight';",
+      "import { highlight } from '../../../../../tools/base/library-designers/code/highlight';",
     ),
     [],
   );
@@ -919,7 +953,7 @@ test('the page imports no tool of the base but by its gatherers, and those tools
     'src/core/client',
     to =>
       (to.startsWith('src/tools/base/') || to.startsWith('src/tools/ide/')) &&
-      !to.startsWith('src/tools/base/designers/') &&
+      !to.startsWith('src/tools/base/library-designers/') &&
       !to.startsWith('src/tools/ide/ide-symbols/') &&
       !/^src\/tools\/base\/((_client|_service)\/)?tools-[\w-]+\.generated$/.test(to),
   );

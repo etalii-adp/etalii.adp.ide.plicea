@@ -41,7 +41,12 @@ import {
   type Compared,
   type Outcome,
 } from './operations';
-import { Conditions as SharedConditions, ConditionLine, FilterItem, FindBox } from '../../../_client/filter-bar.tsx';
+import {
+  Conditions as SharedConditions,
+  ConditionLine,
+  FilterItem,
+  FindBox,
+} from '../../library-filter-bar/client/public';
 import { Cell, sheetKeys, start } from './cells.tsx';
 import { Headers, looksOf, Options, placeFrozen } from './columns.tsx';
 import { RowLead, Selected, Sums } from './rows.tsx';

@@ -4,7 +4,7 @@
 // tag: real git
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FlowDocument } from '../../../base/designers/flow/document';
+import type { FlowDocument } from '../../../base/library-designers/flow/document';
 import { realOpened as opened } from '../../../../../test/support/for-tools';
 
 const METERS = 'ingestion/pipelines/meter-readings-to-bronze';

@@ -35,6 +35,7 @@ export const needs = [
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-filter-bar', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */

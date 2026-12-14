@@ -145,7 +145,7 @@ test('the contract imports nothing of the page', async () => {
 
 /* The core of the contract serves every tool alike (etalii.adp spec 110, FR-026): a member that a single tool uses is
    one that means something to any tool and that one tool happens to use, and is listed here with why; a member that
-   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/base/designers/) counts as
+   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/base/library-designers/) counts as
    every tool that is built from it. The faces of the Toolbox and of the collaboration, the Edit menu and the clipboard
    are what a few tools need, and are not counted, nor is the administration, which the portal's tools alone reach. */
 const USED_BY_ONE: Record<string, string> = {
@@ -179,7 +179,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   const folderOf = (file: string): string =>
     file
       .split('/')
-      .slice(0, file.startsWith('src/tools/base/designers/') ? 5 : 4)
+      .slice(0, file.startsWith('src/tools/base/library-designers/') ? 5 : 4)
       .join('/');
   /* the tools each generic designer is built into: the folders that import it */
   const builtInto = (designer: string): Set<string> =>
@@ -187,14 +187,14 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
       [...texts]
         .filter(
           ([file, text]) =>
-            !file.startsWith('src/tools/base/designers/') && text.includes(designer.slice('src/tools/'.length)),
+            !file.startsWith('src/tools/base/library-designers/') && text.includes(designer.slice('src/tools/'.length)),
         )
         .map(([file]) => folderOf(file)),
     );
   const users = new Map<string, Set<string>>();
   for (const [file, text] of texts) {
     const folder = folderOf(file);
-    const by = folder.startsWith('src/tools/base/designers/') ? builtInto(folder) : new Set([folder]);
+    const by = folder.startsWith('src/tools/base/library-designers/') ? builtInto(folder) : new Set([folder]);
     for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g))
       if (core.has(m[1]!) && !FEW.has(`${m[1]}.${m[2]}`))
         for (const one of by)
@@ -235,7 +235,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     'a member of ToolHost is a face of no IDE tool',
   );
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
-  const SHARED = /^src\/tools\/(base\/designers\/|_client\/)/;
+  const SHARED = /^src\/tools\/(base\/library-designers\/|_client\/)/;
   const SYMBOLS = 'src/tools/ide/ide-symbols/';
   const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
   const resolve = async (from: string, named: string): Promise<string | undefined> => {
@@ -287,7 +287,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     if (
       file.split('/').length < 5 ||
       set!.startsWith('_') ||
-      (set === 'base' && tool === 'designers') ||
+      (set === 'base' && tool === 'library-designers') ||
       /^(client|service|_|ide-)/.test(tool)
     )
       continue;
@@ -341,7 +341,6 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
       if (
         entry.isDirectory() &&
         !entry.name.startsWith('_') &&
-        entry.name !== 'designers' &&
         (await readFile(join(set, entry.name, 'tool.ts'), 'utf8').then(
           () => true,
           () => false,
@@ -360,8 +359,7 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
       for (const m of (await readFile(file, 'utf8')).matchAll(IMPORT)) {
         const reached = join(file, '..', (m[1] ?? m[2])!) + '/';
         const to = TOOL.exec(reached);
-        if (to && !to[1]!.startsWith('_') && !to[2]!.startsWith('_') && to[2] !== 'designers' && to[2] !== name)
-          imported.add(to[2]!);
+        if (to && !to[1]!.startsWith('_') && !to[2]!.startsWith('_') && to[2] !== name) imported.add(to[2]!);
       }
     const service = await readFile(join(folder, 'service', 'service.ts'), 'utf8').catch(() => '');
     const shares = name !== 'collaborate' && /\bconst tool = \{[^}]*\bcollaborate\b[^}]*\}/.test(service);
