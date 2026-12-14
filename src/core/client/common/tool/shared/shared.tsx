@@ -287,17 +287,21 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
    menu of the diagram as a whole, beside the diagram as well as on it; it is given the click wherever on the surface it
    is, and passes over an element that has a menu of its own. With band a drag from the empty surface draws a frame
    instead, which selects the elements it touches (select.tsx), and a click there selects nothing; Space held and the
-   middle button move the plane then. */
+   middle button move the plane then. With stretch, Ctrl (or Cmd) and the wheel are the diagram's own: it is handed
+   the factor and where across the plane the pointer is, in the units of the plane, and answers where that place is
+   across once it is drawn again, so that it stays under the pointer, or nothing where it did not change. */
 export const Surface = ({
   of,
   ruled,
   opens = middle,
   menu,
   band,
+  stretch,
   children,
 }: {
   of: string;
   ruled?: boolean;
+  stretch?: (factor: number, across: number) => number | undefined;
   opens?: (surface: HTMLElement | null) => void;
   menu?: (event: MouseEvent) => void;
   band?: ((elements: readonly string[], adds: boolean) => void) | undefined;
@@ -377,6 +381,16 @@ export const Surface = ({
           /* the text of a field scrolls by itself */
           if ((event.target as Element).closest('textarea')) return;
           event.preventDefault();
+          const plane = stretch && (event.ctrlKey || event.metaKey) && room.current?.querySelector('.dg');
+          if (plane) {
+            const on = plane.getBoundingClientRect();
+            const across = stretch(wheelFactor(event), (event.clientX - on.left) / zoom);
+            if (across === undefined) return;
+            /* the place under the pointer stays there, across as the diagram answers and down as it was */
+            next.current = { x: event.clientX, y: event.clientY, onX: across, onY: (event.clientY - on.top) / zoom };
+            redraw(count => count + 1);
+            return;
+          }
           to(zoom * wheelFactor(event), event.clientX, event.clientY);
         }}
         tabIndex={-1}

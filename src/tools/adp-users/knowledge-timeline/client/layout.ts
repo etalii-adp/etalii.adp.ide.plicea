@@ -32,6 +32,15 @@ export function scaleOf(item: string, doc: DeepReadonly<TimelineDocument>): { pe
   fitted.set(item, made);
   return made;
 }
+/* Draws the time of a timeline so many times wider, and nothing else: Ctrl and the wheel stretch the time across while
+   the rows stay as high. Answers by how much it was stretched, which is less where a day would be drawn narrower or
+   wider than it can be, and 1 where it is as narrow or as wide as it gets. */
+export function stretch(item: string, doc: DeepReadonly<TimelineDocument>, factor: number): number {
+  const was = scaleOf(item, doc);
+  const per = Math.min(MOST / DAY, Math.max(LEAST / DAY, was.per * factor));
+  fitted.set(item, { ...was, per });
+  return per / was.per;
+}
 /* forgets the fit of a timeline, so that it is fitted again */
 export const refit = (item: string): boolean => fitted.delete(item);
 
