@@ -9,6 +9,7 @@ const along: Check = (value, path, found) => {
 };
 const trend = objectOf(
   {
+    id: text,
     name: text,
     at: along,
     plateau: oneOf('under 2 years', '2 to 5 years', '5 to 10 years', 'over 10 years', 'obsolete before'),

@@ -53,3 +53,67 @@ const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
 export const LINK_ID_LENGTH = 10;
 export const newLinkId = (): string =>
   [...crypto.getRandomValues(new Uint8Array(LINK_ID_LENGTH))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+
+/** A list of a document whose entries are linked by their name alone, as the components of a Wardley map: where in the
+    document it is, the letter of its places (c.0 for the first entry where it has no id), and the member that is its
+    name. Nothing else in such a document names an entry by its id. */
+export interface NamedList {
+  readonly list: string;
+  readonly sort: string;
+  readonly name: string;
+  readonly what?: string;
+}
+type Entry = { id?: string } & Record<string, unknown>;
+
+/** The key of an entry of a list: its id, or its place where it has none. */
+export const keyOfListed = (sort: string, entry: { id?: string } | undefined, at: number): string =>
+  entry?.id ?? placedKey(`${sort}.${at}`);
+
+/** The items form of a document whose items are entries of lists linked by name alone (NamedList), with its own way
+    to read and write its file and the ids it accepts. */
+export function namedLists<D extends object>(
+  lists: readonly NamedList[],
+  file: Pick<ItemsForm<D>, 'read' | 'write' | 'accepts'>,
+): ItemsForm<D> {
+  const entries = (doc: D, list: NamedList): Entry[] => {
+    const value = (doc as Record<string, unknown>)[list.list];
+    return Array.isArray(value) ? (value as Entry[]) : [];
+  };
+  return {
+    ...file,
+    items: doc =>
+      lists.flatMap(list =>
+        entries(doc, list).map((entry, at): LinkableItem => ({
+          key: keyOfListed(list.sort, entry, at),
+          ...(entry.id ? { id: entry.id } : {}),
+          name: String(entry[list.name] ?? ''),
+          path: [],
+          ...(list.what ? { what: list.what } : {}),
+        })),
+      ),
+    update: (doc, update) => {
+      const copy = structuredClone(doc);
+      const place = placeOfKey(update.key);
+      for (const list of lists) {
+        const all = entries(copy, list);
+        const at = place
+          ? place.startsWith(`${list.sort}.`) && !all[Number(place.slice(list.sort.length + 1))]?.id
+            ? Number(place.slice(list.sort.length + 1))
+            : -1
+          : all.findIndex(entry => entry.id === update.key);
+        const found = all[at];
+        if (!found) continue;
+        if (update.newId) found.id = update.newId;
+        if (update.name !== undefined) found[list.name] = update.name;
+        return copy;
+      }
+      return undefined;
+    },
+  };
+}
+
+/** How a document that is plain JSON is read and written, as its editor writes it. */
+export const JSON_FILE = {
+  read: (text: string): any => JSON.parse(text),
+  write: (document: unknown): string => JSON.stringify(document, null, 2) + '\n',
+};

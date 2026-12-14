@@ -14,7 +14,7 @@ import {
 } from '../../../../_service/checking';
 
 const component = objectOf(
-  { name: text, visibility: share, evolution: share, user: flag, evolving: share, link: text },
+  { id: text, name: text, visibility: share, evolution: share, user: flag, evolving: share, link: text },
   ['name', 'visibility', 'evolution'],
 );
 const need = listOf(wholeFrom(0, Number.MAX_SAFE_INTEGER));

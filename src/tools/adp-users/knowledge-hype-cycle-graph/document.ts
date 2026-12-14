@@ -2,6 +2,8 @@
    trigger is a moment that set something off, and an influence leads from a trend or a trigger to a trend, by index.
    A time is a month, as "2027-03". */
 export interface HypeGraphTrend {
+  /* the id Link gives it, where it is linked with an item of another document */
+  id?: string;
   name: string;
   start: string;
   stop: string;
@@ -17,6 +19,8 @@ export interface HypeGraphTrend {
   link?: string;
 }
 export interface HypeGraphTrigger {
+  /* the id Link gives it, where it is linked with an item of another document */
+  id?: string;
   name: string;
   at: string;
   row: number;
