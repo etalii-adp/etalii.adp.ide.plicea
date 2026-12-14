@@ -111,23 +111,48 @@ export function lentModules(root) {
   return { client: [...sides.client].sort(), service: [...sides.service].sort() };
 }
 
+/* What a page has before any tool is shown, which it lends at once: Preact and the page's own modules. Every other
+   module the tools take (their libraries, their public faces, the packages of npm only tools use) a page lends when a
+   version's code first takes it (src/tools/loaded.ts, lendFor), so that it carries no code of a tool until it shows one. */
+const PAGE_HAS = name => name === 'preact' || name.startsWith('preact/') || name.startsWith('src/core/');
+
 /* the text of the gatherer that lends a side's modules, as written in src/tools/_<side>/ */
 export function lendingText(side, modules) {
   const from = `src/tools/_${side}`;
   const id = at => `m${at}`;
-  const imported = modules.map((name, at) => {
+  const pathOf = name => {
     const path = name.startsWith('src/') ? posix.relative(from, name) : name;
-    return `import * as ${id(at)} from '${path.startsWith('.') || !name.startsWith('src/') ? path : './' + path}';`;
-  });
+    return path.startsWith('.') || !name.startsWith('src/') ? path : './' + path;
+  };
+  const now = side === 'client' ? modules.filter(PAGE_HAS) : modules;
+  const later = side === 'client' ? modules.filter(name => !PAGE_HAS(name)) : [];
+  const imported = now.map((name, at) => `import * as ${id(at)} from '${pathOf(name)}';`);
   return `/* What Plicea lends the code of a version of a tool it loads, on the ${side === 'client' ? 'pages' : 'service'}' side (src/tools/loaded.ts): every module the tools
-   of ADP import of what is not their own, by the name a package asks for it by (tool-modules.mjs). */
-import type { LentModules } from '${posix.relative(from, 'src/tools/loaded')}';
+   of ADP import of what is not their own, by the name a package asks for it by (tool-modules.mjs).${
+     side === 'client'
+       ? `
+   MODULES are lent at once; MODULES_LATER, what no page has before a tool needs it, when a version's code first takes
+   it (lendFor).`
+       : ''
+   } */
+import type { LentModules${later.length ? ', LentLater' : ''} } from '${posix.relative(from, 'src/tools/loaded')}';
 ${imported.join('\n')}
 
 export const MODULES = {
-${modules.map((name, at) => `  '${name}': ${id(at)},`).join('\n')}
+${now.map((name, at) => `  '${name}': ${id(at)},`).join('\n')}
 } satisfies LentModules;
+${
+  side === 'client'
+    ? `export const MODULES_LATER = {
+${later.map(name => `  '${name}': () => import('${pathOf(name)}'),`).join('\n')}
+} satisfies LentLater;
 /* what each lent module holds, by its name: the declaration a package's code is written against */
+export type Lent = typeof MODULES & {
+${later.map(name => `  readonly '${name}': typeof import('${pathOf(name)}');`).join('\n')}
+};
+`
+    : `/* what each lent module holds, by its name: the declaration a package's code is written against */
 export type Lent = typeof MODULES;
-`;
+`
+}`;
 }

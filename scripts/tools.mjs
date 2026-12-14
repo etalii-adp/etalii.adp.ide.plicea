@@ -69,6 +69,17 @@ const capabilitiesOf = text => ({
 const SAID_FIRST = { language: 'client/language', linked: 'client/properties' };
 const saysOf = members => Object.keys(SAID_FIRST).filter(name => new RegExp(`\\b${name}\\b`).test(members));
 const read = path => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
+/* The name and the type of a tool's kind as its tool.ts writes them, so that a gatherer a page takes in names a kind
+   without importing its tool.ts; the type check holds each to what the tool.ts says (gatherers write them with
+   satisfies against its type alone). */
+function namedIn(text, where) {
+  const block = /^export const kind = \{([\s\S]*?)^\}/m.exec(text ?? '')?.[1];
+  if (block === undefined) return undefined;
+  const name = /^ {2}name: '([^']+)'/m.exec(block)?.[1];
+  const called = /^ {2}called: '([^']+)'/m.exec(block)?.[1];
+  if (!name || !called) throw new Error(`${where}: its kind writes its name and called on lines of their own, as text`);
+  return { name, called };
+}
 const has = (root, path) => existsSync(join(root, path)) || existsSync(join(root, path.replace(/\.ts$/, '.tsx')));
 
 /* every tool of a set's folders: its folder and the folder of its set; a folder without its tool.ts is refused */
@@ -107,6 +118,7 @@ function tools(root, set) {
         ...capabilitiesOf(read(join(root, `${of}/${folder}/service/service.ts`)) ?? ''),
         /* a tool without a kind says none in its tool.ts (etalii.adp spec 113, FR-007) */
         kind: /^export const kind\b/m.test(read(join(root, `${of}/${folder}/tool.ts`)) ?? ''),
+        named: namedIn(read(join(root, `${of}/${folder}/tool.ts`)), `${of}/${folder}/tool.ts`),
         /* what its disk/ folder adds to what its tool.ts says (tool-needs.mjs, DISK_PARTS) */
         disk: diskPartsOf(join(root, of, folder)),
         document: has(root, `${of}/${folder}/document.ts`),
@@ -131,6 +143,21 @@ const fromGatherer = (set, one, file, side = '') => {
   return path.startsWith('.') ? path : `./${path}`;
 };
 const list = items => items.map(item => `  ${item},`).join('\n');
+/* What a gatherer names of the kinds of tools as kind_<id>: of a set whose tools a page loads when first needed, their
+   name and type written out, each held by the type check to its tool.ts, which is imported for its type alone, so that
+   a page that takes the gatherer in takes in no tool.ts (etalii.adp spec 116, part I); of another, the kind itself. */
+const kindsNamed = (set, ones, side) =>
+  set.lazy
+    ? [
+        ...ones.map(
+          one => `import type { kind as said_kind_${one.id} } from '${fromGatherer(set, one, 'tool', side)}';`,
+        ),
+        ...ones.map(
+          one =>
+            `const kind_${one.id} = { name: '${one.named.name}', called: '${one.named.called}' } as const satisfies Pick<typeof said_kind_${one.id}, 'name' | 'called'>;`,
+        ),
+      ].join('\n')
+    : ones.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'tool', side)}';`).join('\n');
 /* the tools a team thinks with, of a set that offers them to the New Project wizard */
 const OFFERED = `
 /* the tools a team thinks with, in the order the New Project wizard offers them (the offered of each tool.ts) */
@@ -305,7 +332,7 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
    (etalii.adp spec 116, part I; src/core/client/common/tools-given.ts). Each shares the kind of its own tool.
    Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
 import type { Sharing } from '../../../core/storage/collaborate/forms';
-${sharing.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'tool', 'service')}';`).join('\n')}
+${kindsNamed(set, sharing, 'service')}
 
 /* the kinds a collaboration shares, by their names, before how they are shared came */
 export const SHARING_KINDS: readonly string[] = [
@@ -369,7 +396,8 @@ export const SHARED: readonly Sharing[] = [${sharing.map(one => one.id).join(', 
    their kind, from its service/inside/inside.ts (src/tools/_service/inside.ts). src/tools/_service/insides.ts reads
    them. */
 import type { InsideForm } from '../../_service/inside';
-${holding.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'tool', 'service')}';\nimport { form as ${one.id} } from '${fromGatherer(set, one, 'service/inside/inside', 'service')}';`).join('\n')}
+${kindsNamed(set, holding, 'service')}
+${holding.map(one => `import { form as ${one.id} } from '${fromGatherer(set, one, 'service/inside/inside', 'service')}';`).join('\n')}
 
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = {
 ${list(holding.map(one => `[\`adp/\${kind_${one.id}.called}\`]: ${one.id} as InsideForm<unknown>`))}
@@ -518,8 +546,8 @@ export const SET: ToolSet = {
    } */
 import type { ToolClient } from '../../_client/statement';
 import { ShownTools } from '../../_client/shown';
-${shown.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'tool', 'client')}';`).join('\n')}
-${[...always, ...adding].map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
+${kindsNamed(set, shown, 'client')}
+${[...always, ...adding.filter(() => !set.lazy)].map(one => `import { tool as ${one.id} } from '${fromGatherer(set, one, 'client/client', 'client')}';`).join('\n')}
 
 export const TOOLS_SHOWN = new ShownTools(
   [
@@ -527,15 +555,21 @@ ${list(always.map(one => `[kind_${one.id}.name, ${one.id}]`))}
   ],
   new Map<string, () => Promise<ToolClient>>([
 ${list(later.map(one => `[kind_${one.id}.name, () => import('${fromGatherer(set, one, 'client/client', 'client')}').then(module => module.tool)]`))}
-  ]),
+  ]),${
+    set.lazy
+      ? `
+  /* the tools without a kind, which add ways to the kinds of others, brought with the first tool that comes */
+  () => Promise.all([${adding.map(one => `import('${fromGatherer(set, one, 'client/client', 'client')}').then(module => module.tool)`).join(', ')}]),`
+      : ''
+  }
 );
 export const SHOWN: ReadonlyMap<string, ToolClient> = TOOLS_SHOWN.shown;
 /* brings the tools of kinds, and says when one came that was asked for */
 export const loadKinds = (kinds: Iterable<string>): Promise<boolean> => TOOLS_SHOWN.want(kinds);
 export const onToolArrived = (listener: () => void): void => TOOLS_SHOWN.onArrived(listener);
 
-/* the tools without a kind, which add ways to the kinds of others */
-export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join(', ')}];
+/* the tools without a kind, which add ways to the kinds of others${set.lazy ? ', once they came' : ''} */
+export const ADDING: readonly ToolClient[] = ${set.lazy ? 'TOOLS_SHOWN.adding' : `[${adding.map(one => one.id).join(', ')}]`};
 `,
   );
   /* Of a set whose tools a page loads when first needed: what the pages read of each before a document of it is held,
@@ -543,8 +577,10 @@ export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join('
      (etalii.adp spec 116, part I); the form of the tool that reads files that name no kind is there from the start. */
   if (set.lazy) {
     const kinded = all.filter(one => one.kind);
-    const first = kinded.filter(one => one.unnamed);
-    const later = kinded.filter(one => !one.unnamed);
+    /* the tool that reads a file that names no kind comes, as every other, the first time a document is read
+       (src/core/client/common/tools-given.ts brings it with the first form a page asks for) */
+    const unnamed = kinded.filter(one => one.unnamed);
+    const later = kinded;
     client(
       'tools-later.generated.ts',
       `/* What the pages read of the tools of ${set.called} before a document of a kind is held: the kind of each from its
@@ -552,12 +588,7 @@ export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join('
    is read (src/core/client/common/tools-given.ts). */
 import type { ToolKind } from '../../kind';
 import type { DiskForm } from '../../disk';
-${kinded.map(one => `import { kind as kind_${one.id} } from '${fromGatherer(set, one, 'tool', 'client')}';`).join('\n')}
-${first.map(one => `import { form as ${one.id} } from '${fromGatherer(set, one, 'disk/disk', 'client')}';`).join('\n')}
-${first
-  .filter(one => one.reads)
-  .map(one => `import { reads as reads_${one.id} } from '${fromGatherer(set, one, 'client/reads', 'client')}';`)
-  .join('\n')}
+${kindsNamed(set, kinded, 'client')}
 
 const typeOf = (called: string): string => \`adp/\${called}\`;
 /* what a tool brings when a document of its kind is first read */
@@ -565,18 +596,14 @@ export interface Later {
   readonly form?: DiskForm<unknown>;
   readonly reads?: (document: unknown) => string | undefined;
 }
-/* every kind of the set, as a statement that says its kind alone */
-export const KINDS_ONLY: readonly { kind: ToolKind }[] = [
+/* every kind of the set, as a statement that says its kind's name and type alone */
+export const KINDS_ONLY: readonly { kind: Pick<ToolKind, 'name' | 'called'> }[] = [
 ${list(kinded.map(one => `{ kind: kind_${one.id} }`))}
 ];
-/* the forms there from the start, and the type of the kind a file that names none is read as */
-export const FIRST_FORMS: Record<string, DiskForm<unknown>> = {
-${list(first.map(one => `[typeOf(kind_${one.id}.called)]: ${one.id} as DiskForm<unknown>`))}
-};
-export const FIRST_READS: Record<string, (document: unknown) => string | undefined> = {
-${list(first.filter(one => one.reads).map(one => `[kind_${one.id}.name]: reads_${one.id}`))}
-};
-export const UNNAMED: string | undefined = ${first.length ? `typeOf(kind_${first[0].id}.called)` : 'undefined'};
+/* the forms that came, filled as they come, and the type of the kind a file that names none is read as */
+export const FIRST_FORMS: Record<string, DiskForm<unknown>> = {};
+export const FIRST_READS: Record<string, (document: unknown) => string | undefined> = {};
+export const UNNAMED: string | undefined = ${unnamed.length ? `typeOf(kind_${unnamed[0].id}.called)` : 'undefined'};
 /* by the type of a kind, what brings the rest */
 export const LATER: ReadonlyMap<string, readonly [name: string, load: () => Promise<Later>]> = new Map([
 ${list(later.map(one => `[typeOf(kind_${one.id}.called), [kind_${one.id}.name, async () => ({ form: ${one.disk.some(([part]) => part === 'form') ? `(await import('${fromGatherer(set, one, 'disk/disk', 'client')}')).form as DiskForm<unknown>` : 'undefined'}${one.reads ? `, reads: (await import('${fromGatherer(set, one, 'client/reads', 'client')}')).reads` : ''} })]]`))}
@@ -605,9 +632,9 @@ import type { Tool } from '../../../core/client/common/tool/kit';
 import { ADDING, SHOWN, TOOLS_SHOWN } from './tools-client.generated';
 
 const of = (kind: string): ToolClient | undefined => TOOLS_SHOWN.of(kind);
-/* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here */
-const ADDED = ADDING.flatMap(tool => tool.adds ?? []);
-const addedTo = (kind: string) => (SHOWN.has(kind) ? ADDED.filter(added => added.kind === kind) : []);
+/* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here, as far as they came */
+const addedTo = (kind: string) =>
+  SHOWN.has(kind) ? ADDING.flatMap(tool => tool.adds ?? []).filter(added => added.kind === kind) : [];
 /* the view of a kind; a kind that opens in no tool has none */
 export const viewOf = (kind: string): Tool | undefined => of(kind)?.view;
 /* the ways a kind shows in, in the order of their buttons: its tool's, and right of them those others add to it */
@@ -667,19 +694,29 @@ export const propertiesOf = (item: Item, host: ToolHost): PropGroup | false =>
 import type { Language } from '../../_client/language';
 ${
   set.lazy
-    ? `${saying('language')
-        .map(
-          one =>
-            `import { language as language_${one.id} } from '${fromGatherer(set, one, 'client/language', 'client')}';`,
-        )
-        .join('\n')}
+    ? `import { TOOLS_SHOWN } from './tools-client.generated';
 
-export const LANGUAGES: readonly Language[] = [${saying('language')
-        .map(one => `language_${one.id}`)
-        .join(', ')}];`
+/* the languages, filled in place once they came: the first file a page highlights brings them (languagesReady) */
+export const LANGUAGES: Language[] = [];
+let coming: Promise<void> | undefined;
+/* Brings the languages, where they are not here yet: done once they are, nothing where they are here already. */
+export function languagesReady(): Promise<void> | undefined {
+  if (LANGUAGES.length) return undefined;
+  coming ??= TOOLS_SHOWN.brought(async () => {
+    const came = await Promise.all([
+${list(saying('language').map(one => `import('${fromGatherer(set, one, 'client/language', 'client')}').then(module => module.language)`))}
+    ]);
+    LANGUAGES.push(...came);
+  }).catch(error => {
+    coming = undefined;
+    throw error;
+  });
+  return coming;
+}`
     : `import { SHOWN } from './tools-client.generated';
 
-export const LANGUAGES: readonly Language[] = [...SHOWN.values()].flatMap(tool => (tool.language ? [tool.language] : []));`
+export const LANGUAGES: readonly Language[] = [...SHOWN.values()].flatMap(tool => (tool.language ? [tool.language] : []));
+export const languagesReady = (): Promise<void> | undefined => undefined;`
 }
 `,
   );

@@ -269,8 +269,17 @@ const without = <V>(record: Readonly<Record<string, V>>, key: string): Record<st
 const withOwn = <V>(record: Readonly<Record<string, V>>, key: string, value: V | undefined): Record<string, V> =>
   value === undefined ? without(record, key) : { ...record, [key]: value };
 
+/* what of the statements a page has of the tools it came with: each tool's kind by its name and folder alone, which is
+   what is needed to find the tool a loaded version takes the place of (tools-later.generated.ts, KINDS_ONLY) */
+export interface StatementsNamed {
+  readonly shared: readonly { readonly kind?: Pick<ToolKind, 'name' | 'called'> }[];
+  readonly served: Statements['served'];
+}
 /* the statements of the tool a loaded version takes the place of, in a set */
-function replaced(statements: Statements, loaded: LoadedTool) {
+function replaced<T extends StatementsNamed['shared'][number]>(
+  statements: { readonly shared: readonly T[]; readonly served: Statements['served'] },
+  loaded: LoadedTool,
+) {
   const shared = statements.shared.find(one => one.kind?.called === loaded.package.tool);
   const type = `adp/${loaded.package.tool}`;
   return { shared, service: statements.served.find(one => one.type === type)?.tool, type };
@@ -281,7 +290,7 @@ function replaced(statements: Statements, loaded: LoadedTool) {
    hold items of their own. */
 export function sharedWithLoaded<S extends SharedTools>(
   set: S,
-  statements: Statements,
+  statements: StatementsNamed,
   loaded: readonly LoadedTool[],
 ): S {
   let { forms, collaborate, insides } = set as SharedTools;
@@ -349,6 +358,23 @@ export function lendModules(modules: LentModules): void {
 /* what this side lends now */
 export const lentNow = (): LentModules =>
   (globalThis as unknown as Record<string, LentModules | undefined>)[HOST_MODULES] ?? {};
+/* The modules a side lends that it loads when a version's code first takes them, each by what brings it: on the pages'
+   side, those no page has before a tool needs them (tools-modules.generated.ts, MODULES_LATER), so that a page carries
+   no code of a tool until it shows one. */
+export type LentLater = Readonly<Record<string, () => Promise<object>>>;
+let later: LentLater = {};
+export function lendLater(modules: LentLater): void {
+  later = { ...later, ...modules };
+}
+/* Brings the modules lent later that code taking these takes, and lends them: done once they are lent. Code that does
+   not say what it takes is lent every one of them, since what it takes is not known. */
+export async function lendFor(taken: LentImports | undefined): Promise<void> {
+  const lent = lentNow();
+  const names = Object.keys(taken ?? later).filter(name => !(name in lent) && name in later);
+  if (!names.length) return;
+  const brought = await Promise.all(names.map(async name => [name, await later[name]!()] as const));
+  lendModules(Object.fromEntries(brought));
+}
 
 /* What a side's code takes that the modules lent to it do not have, as module (all of it) or module#name, in the
    order the package names them: a version whose code would take what is not there is refused before its code runs, so

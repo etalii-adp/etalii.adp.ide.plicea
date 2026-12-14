@@ -1,5 +1,5 @@
 /* The tools a page shows, of a set whose tools are loaded when they are first needed (etalii.adp spec 116, part I,
-   FR-036): the page's bundle holds only what the tools say of themselves in their tool.ts, and the code of a tool's
+   FR-036): the page's bundle holds only the names and types of their kinds, and the code of a tool's
    views comes as a chunk of its own the first time the page asks for a kind of it, or opens a project that holds one.
    What asks of a kind that is not here yet is answered as if it had no tool, and the page is drawn again once it is
    here. A version of a tool a project runs (tools-loaded.ts) is shown in place of the one Plicea comes with. */
@@ -22,12 +22,17 @@ export class ShownTools {
   /* the versions a project runs in place of the tools Plicea comes with, by kind; undefined where it shows nothing */
   private placed = new Map<string, ToolClient | undefined>();
   private readonly listeners: (() => void)[] = [];
+  /* the tools without a kind, which add ways to the kinds of others, as far as they came: filled in place */
+  readonly adding: ToolClient[] = [];
+  private addersComing: Promise<void> | undefined;
 
   constructor(
     /* the tools that are always here: those every page needs before any kind is asked for */
     always: Iterable<readonly [string, ToolClient]>,
     /* by kind, what brings the code of each other tool */
     private readonly loads: ReadonlyMap<string, () => Promise<ToolClient>>,
+    /* what brings the tools without a kind, which come with the first tool that is asked for */
+    private readonly adders?: () => Promise<readonly ToolClient[]>,
   ) {
     for (const [kind, tool] of always) {
       this.bundled.set(kind, tool);
@@ -52,7 +57,9 @@ export class ShownTools {
 
   /* Brings the tools of kinds, those that are not here yet, and answers once they are: whether any came. */
   async want(kinds: Iterable<string>): Promise<boolean> {
-    const waiting = [...new Set(kinds)].flatMap(kind => {
+    const asked = [...new Set(kinds)];
+    const adding = asked.some(kind => this.loads.has(kind)) ? this.addersHere() : undefined;
+    const waiting = asked.flatMap(kind => {
       if (this.bundled.has(kind)) return [];
       const load = this.loads.get(kind);
       if (!load) return [];
@@ -78,9 +85,31 @@ export class ShownTools {
       }
       return [going];
     });
+    if (adding) waiting.push(adding);
     if (!waiting.length) return false;
     await Promise.all(waiting);
     return true;
+  }
+  /* Brings the tools without a kind, once: done once they are here, nothing where they are or there are none. */
+  private addersHere(): Promise<void> | undefined {
+    if (!this.adders || this.adding.length) return undefined;
+    const adders = this.adders;
+    this.addersComing ??= this.brought(async () => void this.adding.push(...(await adders()))).catch(
+      () => void (this.addersComing = undefined),
+    );
+    return this.addersComing;
+  }
+  /* Brings what the page shows of the tools beside their views, such as the languages of their files: while it is on
+     its way the page says so, and once it came, what shows is drawn again. */
+  async brought<T>(load: () => Promise<T>): Promise<T> {
+    toolsComing(1);
+    try {
+      const came = await load();
+      for (const listener of this.listeners) listener();
+      return came;
+    } finally {
+      toolsComing(-1);
+    }
   }
   /* called each time a tool came after it was asked for, so that what shows is drawn again */
   onArrived(listener: () => void): void {

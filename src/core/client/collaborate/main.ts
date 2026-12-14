@@ -22,7 +22,7 @@ import { connectingOf, DEFAULT_CONNECTING } from '../../storage/collaborate/wire
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
-import { LANGUAGES } from '../../../tools/adp-users/_client/tools-languages.generated';
+import { LANGUAGES, languagesReady } from '../../../tools/adp-users/_client/tools-languages.generated';
 import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
 import { READS } from '../../../tools/adp-users/tools-reads.generated';
 import { loadKinds, onToolArrived } from '../../../tools/adp-users/_client/tools-client.generated';
@@ -169,6 +169,7 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
     properties: { linkedOf, propertiesOf },
     languages: LANGUAGES,
+    languagesReady,
     highlight,
     reads: READS,
     loadKinds,

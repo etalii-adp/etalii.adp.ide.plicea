@@ -26,9 +26,14 @@ const highlight = (source: string, language?: Language): string =>
 const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ };
 
 /* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
-const languageOf = (name: string, said = ''): Language | undefined =>
-  portal.languages.find(language => language.endings.some(ending => name.endsWith(ending))) ??
-  (said === 'settings' ? SETTINGS : undefined);
+const languageOf = (name: string, said = ''): Language | undefined => {
+  /* the languages come the first time a file is highlighted, and the page is drawn again once they are here */
+  void portal.languagesReady?.()?.catch(() => undefined);
+  return (
+    portal.languages.find(language => language.endings.some(ending => name.endsWith(ending))) ??
+    (said === 'settings' ? SETTINGS : undefined)
+  );
+};
 
 /* ---- typing in a file (spec 096, FR-018, FR-020) ----------------------------------------------------------------- */
 
