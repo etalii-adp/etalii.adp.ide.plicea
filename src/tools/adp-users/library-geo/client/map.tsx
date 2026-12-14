@@ -16,6 +16,7 @@ import {
   follow,
   idsOf,
   pickedOf,
+  REVEAL,
   SELECT,
   still,
   toggled,
@@ -82,6 +83,8 @@ export interface DrawnLayer {
   labels: boolean;
   features: readonly Feature[];
   faded?: ReadonlySet<string>;
+  /* the id another document names a feature by, as a linked item (data-item), where it has one */
+  item?: (feature: Feature) => string | undefined;
 }
 
 /* What a map that changes its features is told: the way of the Toolbox that is chosen, whether the features of a layer
@@ -389,6 +392,7 @@ export const MapPlane = ({
     state: string;
     is: {
       'data-el': string;
+      'data-item'?: string;
       onClick: (event: MouseEvent) => void;
       onPointerDown?: (event: PointerEvent) => void;
     };
@@ -399,6 +403,7 @@ export const MapPlane = ({
       state: (ids.includes(element) ? ' on' : '') + (layer.faded?.has(feature.id) ? ' faded' : ''),
       is: {
         'data-el': element,
+        'data-item': layer.item?.(feature),
         onClick: event => {
           if (way === ERASE && changes) edit.erase(element);
           else if (several && addsToSelection(event)) pick(pickedOf(toggled(ids, element)));
@@ -518,6 +523,33 @@ export const MapPlane = ({
       }
     return null;
   };
+  /* a feature that is to be brought into view (REVEAL, as Link opens the map for one): the map is moved so that it is in
+     the middle, where it is not in the middle half of the map already */
+  const panBy = useRef<(dx: number, dy: number) => void>(() => undefined);
+  panBy.current = (dx, dy) => {
+    if (shown) move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom });
+  };
+  useEffect(() => {
+    const at = room.current;
+    if (!at) return;
+    const reveal = (event: Event): void => {
+      event.preventDefault();
+      const box = at.getBoundingClientRect();
+      const on = (event.target as Element).getBoundingClientRect();
+      const inMiddle =
+        on.left >= box.left + box.width / 4 &&
+        on.right <= box.right - box.width / 4 &&
+        on.top >= box.top + box.height / 4 &&
+        on.bottom <= box.bottom - box.height / 4;
+      if (!inMiddle)
+        panBy.current(
+          box.left + box.width / 2 - (on.left + on.width / 2),
+          box.top + box.height / 2 - (on.top + on.height / 2),
+        );
+    };
+    at.addEventListener(REVEAL, reveal);
+    return () => at.removeEventListener(REVEAL, reveal);
+  }, []);
   /* the first layer is drawn last, over the others */
   const drawn = [...layers].reverse();
   return (

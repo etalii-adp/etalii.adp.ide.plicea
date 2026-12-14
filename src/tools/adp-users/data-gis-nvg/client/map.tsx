@@ -120,6 +120,9 @@ export const NvgMap = ({
               labels: true,
               features,
               faded: looked ? new Set(features.filter(one => !says(one, looked)).map(one => one.id)) : undefined,
+              /* an element is linked by its uri (service/items), shown on the first point of several */
+              item: feature =>
+                /#(?!1$)\d+$/.test(feature.id) ? undefined : (feature.properties.uri as string | undefined),
             },
           ]}
           where={where}

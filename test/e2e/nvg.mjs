@@ -48,6 +48,8 @@ test('the overlay opens on its map with its symbols as pictures, and as a table 
       .evaluate(img => img.naturalWidth);
     assert(size > 0, 'a symbol is a picture that was drawn');
     await page.locator('#doc .gm-area').first().waitFor();
+    /* the points are the items another document links (data-item, their uri) */
+    assert((await page.locator('#doc .gm-point[data-item^="urn:"]').count()) >= 6, 'the points carry their uri');
     await page.locator('#dm [data-dm="table"]').click();
     await page.locator('#doc #nvg-elements').waitFor();
     equal(await page.locator('#doc #nvg-elements tbody tr').count(), 9, 'the elements of the table');
