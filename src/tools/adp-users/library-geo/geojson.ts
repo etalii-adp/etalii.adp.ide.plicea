@@ -7,11 +7,21 @@ export type Geometry =
   | { type: 'LineString'; coordinates: Position[] }
   | { type: 'Polygon'; coordinates: Position[][] };
 export type GeoValue = string | number | boolean;
+/* A picture a point is drawn as in the place of a dot, as a military symbol is (etalii.adp spec 117, FR-023,
+   contracts/geo-source.md): an SVG text, its size in pixels, the same at every zoom, and where in it its place is. It is
+   drawn as an image, so nothing in it runs. It is never part of GeoJSON data on disk. */
+export interface FeatureMark {
+  readonly svg: string;
+  readonly width: number;
+  readonly height: number;
+  readonly anchor: { readonly x: number; readonly y: number };
+}
 export interface GeoFeature {
   type: 'Feature';
   id: string;
   geometry: Geometry;
   properties: Record<string, GeoValue>;
+  mark?: FeatureMark;
 }
 export interface GeoDocument {
   type: 'FeatureCollection';

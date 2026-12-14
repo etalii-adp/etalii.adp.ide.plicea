@@ -138,7 +138,11 @@ export class ProjectTools implements ToolsRun {
     const parts = /^plicea-tools\/([^/]+)\/([\w.-]+)$/.exec(path);
     const loaded = parts && this.packages.get(decodeURIComponent(parts[1]!));
     const file = parts?.[2];
-    if (!loaded || !file || ![PACKAGE_FILE, loaded.package.client, loaded.package.style].includes(file))
+    if (
+      !loaded ||
+      !file ||
+      ![PACKAGE_FILE, loaded.package.client, loaded.package.style, ...(loaded.package.chunks ?? [])].includes(file)
+    )
       return undefined;
     try {
       return readFileSync(join(loaded.folder, file));

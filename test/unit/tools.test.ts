@@ -228,10 +228,12 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   for (const kind of KINDS) {
     const folder = folderOf(kind);
     /* the folder of a tool holds its kind and the schema of its settings, its form on disk and the shape of its
-       document, what each side reads of it, and the tests of the tool alone, which go with it when it is taken away */
+       document, what each side reads of it, and the tests of the tool alone, which go with it when it is taken away;
+       where its file is in a format of its own that both sides read, the reader and writer of that format and the
+       schemas it is checked against (format/, as data-gis-nvg's) */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
-        one => !['disk', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
+        one => !['disk', 'format', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
       ),
       [],
       `${folder} holds what is of neither side and of both`,
@@ -475,7 +477,9 @@ test('a settings schema is of the kind the catalogue names, and the common parts
     /* only what is kept as a folder has a .user.adp beside it */
     const folder =
       !kind.storedInside && !kind.storedSuffix && kind.name !== 'file' && !(kind.tool && !kind.storedFiles?.length);
-    assert.equal('$defs' in schema, folder, `${kind.name}: the settings of a person`);
+    /* $defs/entry is the keys an entry of its file carries (etalii.adp spec 117), which is no setting of a person */
+    const personal = Object.keys((schema.$defs ?? {}) as object).some(name => name !== 'entry');
+    assert.equal(personal, folder, `${kind.name}: the settings of a person`);
   }
   /* which tools there are is what the build has: no committed schema lists them */
   for (const tool of TOOLS) assert.match(tool, new RegExp(common.$defs.tool.pattern));

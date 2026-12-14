@@ -33,6 +33,17 @@ test('a module lent later is lent once code that takes it is loaded, and code th
   assert.equal(brought, 2);
 });
 
+test('a module of CommonJS that a chunk of the pages gives under default alone is lent with its names', async () => {
+  class Parser {}
+  const exports = { Parser, EVENTS: ['text'] };
+  lendLater({ 'test/common-js': async () => ({ default: exports }) });
+  await lendFor({ 'test/common-js': ['Parser'] });
+  const lent = lentNow()['test/common-js'] as Record<string, unknown>;
+  assert.equal(lent.Parser, Parser);
+  assert.equal(lent.default, exports);
+  assert.equal(importsRefused({ 'test/common-js': ['Parser', 'EVENTS'] }, lentNow()), '');
+});
+
 test('the page lends at once nothing of a tool: no module of a tool is imported by its gatherer of lent modules', () => {
   const gatherer = readFileSync('src/tools/_client/tools-modules.generated.ts', 'utf8');
   const now = [...gatherer.matchAll(/^import \* as \w+ from '([^']+)';$/gm)].map(one => one[1]!);

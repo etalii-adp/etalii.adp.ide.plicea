@@ -1,0 +1,38 @@
+/* What each function of NATO Vector Graphics data's agent statement tells the agent beside its name, description and
+   parameters (src/tools/_service/agent.ts, AgentFunctionMeta): its title, what calling it does, when to use it, and
+   examples. */
+import type { AgentFunctionMeta } from '../../../../_service/agent';
+
+export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
+  add_point: {
+    title: 'Add a point to NATO Vector Graphics data',
+    effect: { does: 'adds' },
+    when: 'Use it for a unit, a piece of equipment or a place with a symbol.',
+    examples: [
+      { at: { longitude: 5.12, latitude: 52.09 }, label: 'HQ 1', symbol: 'app6d:10031000001211000000', uri: 'hq-1' },
+    ],
+  },
+  add_shape: {
+    title: 'Add a line or an area to NATO Vector Graphics data',
+    effect: { does: 'adds' },
+    when: 'Use it for a boundary, a route, a phase line or an area of operations.',
+    examples: [
+      {
+        type: 'polygon',
+        places: [
+          { longitude: 5.1, latitude: 52.0 },
+          { longitude: 5.2, latitude: 52.0 },
+          { longitude: 5.15, latitude: 52.1 },
+        ],
+        label: 'Area A',
+      },
+    ],
+  },
+  remove_element: { title: 'Remove an element of NATO Vector Graphics data', effect: { does: 'removes' } },
+  set_attribute: {
+    title: 'Set an attribute of an element of NATO Vector Graphics data',
+    effect: { does: 'changes', repeatable: true },
+    when: 'Use it to rename, relabel or change the symbol, modifiers or style of one element.',
+    examples: [{ key: 'hq-1', name: 'label', value: 'HQ North' }],
+  },
+};

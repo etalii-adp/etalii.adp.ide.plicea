@@ -82,7 +82,7 @@ async function pageSaidOf(folder, said, kind) {
 }
 
 /* writes the packages and the index into out, and answers the index */
-export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
+export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = {}) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   const tools = [];
@@ -93,7 +93,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev' } = {}) {
     const { kind, at } = said;
     const tool = basename(folder);
     const into = join(out, `${tool}@${COMES_WITH}`);
-    const made = await packageTool(folder, COMES_WITH, join(out, '.making'), { plicea });
+    const made = await packageTool(folder, COMES_WITH, join(out, '.making'), { plicea, metafiles });
     await rename(made, into);
     const schema = join(folder, 'settings-schema.json');
     if (existsSync(schema)) await copyFile(schema, join(into, 'settings-schema.json'));

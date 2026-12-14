@@ -412,11 +412,40 @@ const programAlone = await build({
   plugins: [pagesOf({})],
 });
 
+/* The libraries only some tools draw or check with (etalii.adp spec 117, FR-025, SC-005): mil-sym-ts and libxml2 are
+   in no code Plicea loads before a tool takes them, only in the packages of library-mil-sym and library-xsd, which a page
+   loads when a tool that needs them shows a document. */
+const LIBRARIES_LATER = /(^|\/)node_modules\/(libxml2-wasm|@armyc2\.c5isr\.renderer)\//;
+const early = [boot.metafile, result.metafile, worker.metafile]
+  .flatMap(metafile => Object.values(metafile.outputs))
+  .flatMap(output => Object.entries(output.inputs))
+  .filter(([file, input]) => input.bytesInOutput > 0 && LIBRARIES_LATER.test(file))
+  .map(([file]) => file);
+if (early.length) {
+  console.error('Plicea loads a library before a tool takes it:\n  ' + [...new Set(early)].join('\n  '));
+  process.exit(1);
+}
+
+const packagedMetafiles = [];
+/* The tools of the user portal as packages, each at the version Plicea comes with, and the index of them (etalii.adp
+   spec 116, part I): the program loads its tools from them (src/core/service/workspace/tools-packaged.ts), and they
+   are served with the pages, as the online version's worker and any page loads them. */
+const PACKAGES = `${out}/tools/packages`;
+const { tools: packaged } = await writeToolIndex(process.cwd(), PACKAGES, {
+  plicea: version,
+  metafiles: packagedMetafiles,
+});
+console.log(`The tools as packages: ${packaged.length} in ${PACKAGES}`);
+
 /* The open-source software Plicea is made of, as the page docs/open-source/ lists it (open-source.mjs): the packages that
-   what is delivered has code of, of the pages that are kept, the worker and the program */
-const lists = await openSource(
-  bundledFolders([boot.metafile, result.metafile, worker.metafile, programAlone.metafile], existsSync),
-);
+   what is delivered has code of, of the pages that are kept, the worker, the program and the packages of its tools */
+const lists = await openSource([
+  ...new Set([
+    ...bundledFolders([boot.metafile, result.metafile, worker.metafile, programAlone.metafile], existsSync),
+    /* a package is written beside the others before it is moved to its place, so its outputs are all kept */
+    ...bundledFolders(packagedMetafiles),
+  ]),
+]);
 const listed = await writeOpenSource(
   out,
   lists,
@@ -432,13 +461,6 @@ if (!publish) {
   await writeFile(`${out}/examples.bin`, archive);
   console.log(`The example archive: ${(archive.length / 1024).toFixed(0)} KB`);
 }
-
-/* The tools of the user portal as packages, each at the version Plicea comes with, and the index of them (etalii.adp
-   spec 116, part I): the program loads its tools from them (src/core/service/workspace/tools-packaged.ts), and they
-   are served with the pages, as the online version's worker and any page loads them. */
-const PACKAGES = `${out}/tools/packages`;
-const { tools: packaged } = await writeToolIndex(process.cwd(), PACKAGES, { plicea: version });
-console.log(`The tools as packages: ${packaged.length} in ${PACKAGES}`);
 
 /* A page names its scripts and style sheets by addresses that stay the same from version to version, and GitHub Pages
    lets a browser keep any file for ten minutes: a page could start the scripts of the version before, or keep them

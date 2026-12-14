@@ -96,7 +96,7 @@ await probe('a page is given to a request that names the program itself, and no 
     equal(page.status, 200, `GET / for ${host}`);
     equal(page.headers['x-frame-options'], 'DENY', 'X-Frame-Options');
     const policy = (page.headers['content-security-policy'] ?? '').split('; ');
-    for (const rule of ["script-src 'self'", "object-src 'none'", "frame-ancestors 'none'"])
+    for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "object-src 'none'", "frame-ancestors 'none'"])
       if (!policy.includes(rule)) throw new Error(`The Content-Security-Policy has no ${rule}: ${policy.join('; ')}`);
     equal(page.headers['cache-control'], 'no-store', 'Cache-Control');
     if (!page.body.includes('<html')) throw new Error('What came back is not a page.');

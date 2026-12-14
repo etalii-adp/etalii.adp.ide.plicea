@@ -283,14 +283,19 @@ test('it serves its pages to its own address, and refuses another host, another 
     /* and a page runs scripts of the program alone, inline ones none, frames only the program's, and is framed by
        nobody */
     assert.equal(start.headers['content-security-policy'], CONTENT_SECURITY_POLICY);
-    for (const rule of ["script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'none'"])
+    for (const rule of [
+      "script-src 'self' 'wasm-unsafe-eval'",
+      "object-src 'none'",
+      "frame-ancestors 'none'",
+      "base-uri 'none'",
+    ])
       assert.ok(CONTENT_SECURITY_POLICY.split('; ').includes(rule), rule);
     /* a page a tool serves (build.mjs, tools/pages/) may be framed, by a page of the program alone, and frames
        nothing but those itself */
     const framed = await ask(port, '/tools/pages/a-tool/a-page.html', own);
     assert.equal(framed.headers['x-frame-options'], 'SAMEORIGIN');
     assert.equal(framed.headers['content-security-policy'], FRAMED_POLICY);
-    for (const rule of ["script-src 'self'", "frame-ancestors 'self'", "frame-src 'self'"])
+    for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "frame-ancestors 'self'", "frame-src 'self'"])
       assert.ok(FRAMED_POLICY.split('; ').includes(rule), rule);
     assert.equal((await ask(port, '/login/', { Host: `localhost:${port}` })).body, '<p>login/index.html</p>');
     /* a name that was pointed at this computer */

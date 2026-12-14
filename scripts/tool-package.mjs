@@ -9,8 +9,10 @@
    that the package runs with the page and the service that load it. A package of npm that Plicea does not lend is
    copied in. */
 import { build } from 'esbuild';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, join, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { FACES, lentModules, lentName, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
 
@@ -37,6 +39,27 @@ const NAMED = { tool: 'tool', client: 'tool', service: 'tool', reads: 'reads', r
 const lending = name => `const lent = globalThis.__pliceaModules && globalThis.__pliceaModules[${JSON.stringify(name)}];
 if (!lent) throw new Error(${JSON.stringify(`This Plicea does not lend ${name}, which this version of the tool needs.`)});
 module.exports = Object.assign({}, lent, { __esModule: true });`;
+/* The same for a package of npm that the code imports only when it is first asked for (import()), which the build makes
+   a chunk of its own: a chunk gives what it exports by name, so the module is written as one that exports each name the
+   package has, read from the package here; one written as above would give only its default. */
+const lendingByName = (
+  name,
+  names,
+) => `const lent = globalThis.__pliceaModules && globalThis.__pliceaModules[${JSON.stringify(name)}];
+if (!lent) throw new Error(${JSON.stringify(`This Plicea does not lend ${name}, which this version of the tool needs.`)});
+export default lent.default;
+export const { ${names.join(', ')} } = lent;`;
+const namesOf = new Map();
+async function exportedBy(name) {
+  if (!namesOf.has(name)) {
+    const module = await import(pathToFileURL(createRequire(join(ROOT, 'package.json')).resolve(name)).href);
+    namesOf.set(
+      name,
+      Object.keys(module).filter(one => one !== 'default' && /^[A-Za-z_$][\w$]*$/.test(one)),
+    );
+  }
+  return namesOf.get(name);
+}
 
 function lend(folder, lent, { external = false } = {}) {
   const own = folder + sep;
@@ -44,7 +67,8 @@ function lend(folder, lent, { external = false } = {}) {
     name: 'lend',
     setup(on) {
       on.onResolve({ filter: /.*/ }, args => {
-        if (args.kind === 'entry-point' || args.namespace === 'lent') return undefined;
+        if (args.kind === 'entry-point' || args.namespace === 'lent' || args.namespace === 'lent-later')
+          return undefined;
         if (args.path.startsWith('.')) {
           const reached = resolved(join(args.resolveDir, 'x.ts'), args.path);
           if (!reached) return undefined;
@@ -58,9 +82,14 @@ function lend(folder, lent, { external = false } = {}) {
           return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
         }
         if (!lent.has(args.path)) return undefined;
-        return external ? { path: args.path, external: true } : { path: args.path, namespace: 'lent' };
+        if (external) return { path: args.path, external: true };
+        return { path: args.path, namespace: args.kind === 'dynamic-import' ? 'lent-later' : 'lent' };
       });
       on.onLoad({ filter: /.*/, namespace: 'lent' }, args => ({ contents: lending(args.path), loader: 'js' }));
+      on.onLoad({ filter: /.*/, namespace: 'lent-later' }, async args => {
+        const names = await exportedBy(args.path).catch(() => undefined);
+        return { contents: names ? lendingByName(args.path, names) : lending(args.path), loader: 'js' };
+      });
     },
   };
 }
@@ -98,7 +127,7 @@ export function takenIn(code) {
 }
 
 /* writes the package of the tool in folder at version into out, and says where */
-export async function packageTool(folder, version, out, { plicea = 'dev' } = {}) {
+export async function packageTool(folder, version, out, { plicea = 'dev', metafiles } = {}) {
   const tool = basename(folder);
   if (!existsSync(join(folder, 'tool.ts'))) throw new Error(`${folder} has no tool.ts: it is no folder of a tool.`);
   const lent = lentModules(ROOT);
@@ -135,6 +164,18 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
       target: 'es2022',
       jsx: 'automatic',
       jsxImportSource: 'preact',
+      /* The program runs a package's service side as the body of a function, where import.meta is no word
+         (src/service/adp-workspace.ts): a package that asks for the address of its own module, as libxml2-wasm does to
+         make a require of Node's modules, is given one, which names no file of its own, since it reads none. It is an
+         absolute address on the system it runs on, so on Windows one with a drive. */
+      ...(side === 'service'
+        ? {
+            define: { 'import.meta.url': 'PLICEA_PACKAGE_URL' },
+            banner: {
+              js: "var PLICEA_PACKAGE_URL = typeof process === 'object' && process.platform === 'win32' ? 'file:///C:/plicea/tools/package.js' : 'file:///plicea/tools/package.js';",
+            },
+          }
+        : {}),
       logLevel: 'silent',
     };
     /* what the code takes of what Plicea lends, read from the code bundled with the lent modules left as imports */
@@ -144,12 +185,38 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
       plugins: [lend(resolve(folder), new Set(lent[side]), { external: true })],
     });
     imports[side] = takenIn(taking.outputFiles[0].text);
-    await build({
+    /* A page loads what the code of a package imports only when it is first asked for as chunks of their own beside
+       client.js, so that a library that draws or checks with a large package, as mil-sym-ts does, costs a page nothing
+       until it draws: a collaboration that starts brings how every kind is shared, which loads each package's
+       client.js. The program runs the service side as one file (src/service/adp-workspace.ts). */
+    const split = side === 'client';
+    const made = await build({
       ...options,
-      outfile: join(into, `${side}.js`),
+      ...(split
+        ? { outdir: into, splitting: true, entryNames: '[name]', chunkNames: 'client-[hash]' }
+        : { outfile: join(into, `${side}.js`) }),
+      metafile: Boolean(metafiles) || split,
       plugins: [lend(resolve(folder), new Set(lent[side]))],
     });
+    /* what the package has code of, for the list of the open-source software Plicea is made of (open-source.mjs) */
+    if (metafiles && made.metafile) metafiles.push(made.metafile);
     files[side] = `${side}.js`;
+    if (split) {
+      /* esbuild names the entry it read from stdin stdin.js, which no chunk imports */
+      const outputs = Object.entries(made.metafile.outputs);
+      const entry = outputs.find(([, output]) => output.entryPoint)?.[0];
+      if (!entry) throw new Error(`${tool}: the build made no client.js`);
+      renameSync(entry, join(into, 'client.js'));
+      const chunks = outputs
+        .map(([path]) => path)
+        .filter(path => path !== entry && path.endsWith('.js'))
+        .map(path => basename(path))
+        .sort();
+      for (const chunk of chunks)
+        if (readFileSync(join(into, chunk), 'utf8').includes(basename(entry)))
+          throw new Error(`${tool}: the chunk ${chunk} imports the entry of the package`);
+      if (chunks.length) files.chunks = chunks;
+    }
   }
   /* the styles of its views, as the page gathers them of every tool */
   const styles = existsSync(join(folder, 'client'))

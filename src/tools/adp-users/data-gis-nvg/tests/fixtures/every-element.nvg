@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- every element of NVG 2.0, as the reader is held to -->
+<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" xmlns:x="urn:example:foreign" version="2.0.2" x:note="kept">
+  <metadata><x:said>not read</x:said></metadata>
+  <point uri="urn:unit:1" x="5.12" y="52.09" label="HQ" symbol="app6d:10031000001211000000" modifiers="T:Alpha;W:1200Z">
+    <TimeStamp>2026-12-14T12:00:00Z</TimeStamp>
+  </point>
+  <multipoint points="5.1,52.1 5.2,52.2" symbol="app6d:10032500001101000000"/>
+  <polyline points="5.0,52.0 5.5,52.5 6,52"/>
+  <polygon uri="urn:area:1" points="4.9,51.9 5.3,51.9 5.3,52.3 4.9,51.9" style="fill:#ff0000;stroke-width:2"/>
+  <circle cx="5" cy="52" r="1500"/>
+  <ellipse cx="5" cy="52" rx="2000" ry="1000" rotation="30"/>
+  <rect cx="5" cy="52" rx="2000" ry="1000"/>
+  <arc cx="5" cy="52" rx="2000" ry="2000" startangle="0" endangle="90"/>
+  <arcband cx="5" cy="52" minr="1000" maxr="3000" startangle="45" endangle="135"/>
+  <corridor points="5,52 5.4,52.2" width="800"/>
+  <orbit points="5,52 5.2,52" width="1000"/>
+  <arrow points="5,52 5.1,52.1" width="300"/>
+  <text x="5.3" y="52.4">Crossing &amp; ford</text>
+  <g uri="urn:group:1" label="Group">
+    <point x="1" y="2"/>
+    <composite>
+      <circle cx="1" cy="2" r="10"/>
+      <point x="3" y="4">
+        <TimeSpan><begin>2026-12-14T00:00:00Z</begin><end>2026-12-15T00:00:00Z</end></TimeSpan>
+      </point>
+    </composite>
+  </g>
+  <content-item uri="urn:item:1" symbol="unknown:unknown"/>
+  <extension><x:anything><point x="9" y="9"/></x:anything></extension>
+</nvg>

@@ -1,0 +1,114 @@
+/* NATO Vector Graphics data (etalii.adp spec 117, FR-002, FR-003, FR-012): its elements as a table, searched, each with
+   its type, key, label and symbol and the standard of its symbol. The text is read whenever it changed; while it is not
+   well-formed XML, the last document that could be read stays shown, marked as out of date, with where the text breaks. */
+import type { VNode } from 'preact';
+import { useState } from 'preact/hooks';
+import { LevelHead, Search, Side, type Item } from '../../../../core/client/common/tool/kit';
+import { schemeOf } from '../../library-mil-sym/public';
+import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
+
+/* the last document of each item that could be read, by the item's id, and the text it was read from */
+const readable = new Map<string, { text: string; document: NvgDocument }>();
+/* the document of a text, read once for each text: where it breaks, the last one that could be read, with the fault */
+export function documentOf(item: Item, text: string): { document: NvgDocument; stale?: NvgDocument['fault'] } {
+  const kept = readable.get(item.id);
+  if (kept?.text === text) return { document: kept.document };
+  const document = readNvg(text);
+  if (!document.fault) {
+    readable.set(item.id, { text, document });
+    return { document };
+  }
+  return kept ? { document: kept.document, stale: document.fault } : { document, stale: document.fault };
+}
+
+/* what a row of the table says of an element, in the words a search finds */
+const said = (element: NvgElement): string =>
+  [
+    element.type,
+    element.key,
+    element.label ?? '',
+    element.symbol ? `${element.symbol.scheme}:${element.symbol.code}` : '',
+    element.content ?? '',
+    ...Object.entries(element.modifiers).map(([name, value]) => `${name} ${value}`),
+  ]
+    .join(' ')
+    .toLowerCase();
+const standardOf = (element: NvgElement): string =>
+  element.symbol ? (schemeOf(element.symbol.scheme)?.label ?? element.symbol.scheme) : '';
+
+export const Elements = ({
+  item,
+  text,
+  up,
+  picked,
+  pick,
+  menu,
+}: {
+  item: Item;
+  text: string;
+  up: (() => void) | undefined;
+  picked: string;
+  pick: (key: string) => void;
+  /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
+  menu: (key: string, x: number, y: number) => boolean;
+}): VNode => {
+  const [search, find] = useState('');
+  const { document, stale } = documentOf(item, text);
+  const looked = search.trim().toLowerCase();
+  const all = allOf(document.elements);
+  const found = looked ? all.filter(element => said(element).includes(looked)) : all;
+  return (
+    <div class="tool nvg">
+      <Side>
+        <Search value={search} find={find} label="Search these elements" />
+      </Side>
+      <LevelHead up={up} />
+      {stale ? (
+        <p class="nvg-stale" role="status">
+          The text is not well-formed XML at line {stale.line}, column {stale.column}: {stale.message} This shows the
+          elements as they were last read.
+        </p>
+      ) : (
+        ''
+      )}
+      <div class={'scroll' + (stale ? ' stale' : '')}>
+        <table class="grid kg-sheet" id="nvg-elements">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Key</th>
+              <th>Label</th>
+              <th>Symbol</th>
+              <th>Standard</th>
+              <th>Line</th>
+            </tr>
+          </thead>
+          <tbody>
+            {found.map(element => (
+              <tr
+                key={element.key}
+                class={'clk' + (picked === element.key ? ' on' : '')}
+                data-el={element.key}
+                data-item={element.uri}
+                onClick={() => pick(element.key)}
+                onContextMenu={event => {
+                  if (!menu(element.key, event.clientX, event.clientY)) return;
+                  event.preventDefault();
+                  pick(element.key);
+                }}
+              >
+                <td>{element.type}</td>
+                <td class="ttl">{element.key}</td>
+                <td>{element.label ?? element.content ?? ''}</td>
+                <td>{element.symbol ? `${element.symbol.scheme}:${element.symbol.code}` : ''}</td>
+                <td>{standardOf(element)}</td>
+                <td class="num">{element.line}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {all.length ? '' : <p class="nvg-none">This overlay has no elements yet.</p>}
+      </div>
+    </div>
+  );
+};
