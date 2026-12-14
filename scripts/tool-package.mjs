@@ -98,7 +98,7 @@ export function takenIn(code) {
 }
 
 /* writes the package of the tool in folder at version into out, and says where */
-export async function packageTool(folder, version, out, { plicea = 'dev' } = {}) {
+export async function packageTool(folder, version, out, { plicea = 'dev', metafiles } = {}) {
   const tool = basename(folder);
   if (!existsSync(join(folder, 'tool.ts'))) throw new Error(`${folder} has no tool.ts: it is no folder of a tool.`);
   const lent = lentModules(ROOT);
@@ -144,11 +144,14 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
       plugins: [lend(resolve(folder), new Set(lent[side]), { external: true })],
     });
     imports[side] = takenIn(taking.outputFiles[0].text);
-    await build({
+    const made = await build({
       ...options,
       outfile: join(into, `${side}.js`),
+      metafile: Boolean(metafiles),
       plugins: [lend(resolve(folder), new Set(lent[side]))],
     });
+    /* what the package has code of, for the list of the open-source software Plicea is made of (open-source.mjs) */
+    if (metafiles && made.metafile) metafiles.push(made.metafile);
     files[side] = `${side}.js`;
   }
   /* the styles of its views, as the page gathers them of every tool */

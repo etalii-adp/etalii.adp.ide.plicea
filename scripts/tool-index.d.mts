@@ -14,5 +14,5 @@ export interface IndexedTool {
 export function writeToolIndex(
   root: string,
   out: string,
-  options?: { plicea?: string },
+  options?: { plicea?: string; metafiles?: object[] },
 ): Promise<{ plicea: string; tools: IndexedTool[] }>;

@@ -52,7 +52,9 @@ const TRIED = 50;
    is what keeps the sign-in a page holds from being read and sent elsewhere. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  /* WebAssembly of the program's own scripts may be compiled, as libxml2 is for the library-xsd tool (etalii.adp spec
+     117, research R3); nothing else is evaluated */
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
