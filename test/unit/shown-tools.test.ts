@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ShownTools } from '../../src/tools/_client/shown';
 import type { ToolClient } from '../../src/tools/_client/statement';
-import { loadKinds, SHOWN, TOOLS_SHOWN } from '../../src/tools/adp-users/_client/tools-client.generated';
+import { ADDING, loadKinds, SHOWN, TOOLS_SHOWN } from '../../src/tools/adp-users/_client/tools-client.generated';
 
 const tool = (shows: ToolClient['shows']): ToolClient => ({ shows });
 
@@ -56,11 +56,18 @@ test('the pages have the views of the tools that can be taken away only once a k
   const eager = [...gatherer.matchAll(/^import \{ tool as \w+ \} from '([^']+)';$/gm)].map(one => one[1]!);
   assert.ok(!eager.some(one => one.includes('knowledge-mind-map')), eager.join('\n'));
   assert.ok(!eager.some(one => one.includes('structure-link')), eager.join('\n'));
+  /* nor a tool.ts or a language: the kinds are named by their names written out, held to the tool.ts by its type
+     alone, and the languages come the first time a file is highlighted */
+  assert.ok(!/^import \{ kind as /m.test(gatherer), 'the gatherer imports a tool.ts');
   const languages = readFileSync('src/tools/adp-users/_client/tools-languages.generated.ts', 'utf8');
-  const from = [...languages.matchAll(/^import \{ language as \w+ \} from '([^']+)';$/gm)].map(one => one[1]!);
+  assert.ok(!/^import \{ language as /m.test(languages), 'the languages are imported at once');
+  const from = [...languages.matchAll(/import\('([^']+)'\)/g)].map(one => one[1]!);
   assert.ok(from.length && from.every(one => one.endsWith('/client/language')), from.join('\n'));
   assert.equal(SHOWN.has('mindmap'), false);
   assert.ok(TOOLS_SHOWN.has('mindmap'));
+  /* the tools without a kind, which add ways to the kinds of others, come with the first tool that comes */
+  assert.equal(ADDING.length, 0);
   assert.equal(await loadKinds(['mindmap']), true);
   assert.ok(SHOWN.get('mindmap')?.view);
+  assert.ok(ADDING.length && ADDING.every(tool => tool.adds?.length), 'the tools that add ways did not come');
 });

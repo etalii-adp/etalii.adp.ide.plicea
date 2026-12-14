@@ -19,7 +19,7 @@ import {
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp-users/tools-kinds.generated';
-import { LANGUAGES } from '../../src/tools/adp-users/_client/tools-languages.generated';
+import { LANGUAGES, languagesReady } from '../../src/tools/adp-users/_client/tools-languages.generated';
 import { STARTERS } from '../../src/tools/adp-users/tools-starters.generated';
 import type { ToolKind, ToolShared } from '../../src/tools/kind';
 import type { ToolClient } from '../../src/tools/_client/statement';
@@ -397,7 +397,7 @@ test('nothing outside the tools names the folder of one tool: what is of a tool 
   }
 });
 
-test('what a folder says of its tool is what is gathered: its kind, its starter and its language', () => {
+test('what a folder says of its tool is what is gathered: its kind, its starter and its language', async () => {
   /* a kind is what its folder says, under the name of the folder */
   assert.deepEqual(
     SAID.map(said => said.called),
@@ -416,6 +416,8 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
       .sort(),
     having('starter.ts'),
   );
+  /* the languages come the first time a file is highlighted */
+  await languagesReady();
   assert.equal(LANGUAGES.length, having('language.ts').length);
   /* and the shape of what a tool keeps is passed on, for every folder that has one */
   const passed = readFileSync(`${BACK}/tools-documents.generated.ts`, 'utf8');

@@ -64,7 +64,10 @@ const coming = new Map<string, Promise<void>>();
 /* Brings the forms and readers of the kinds of these types that are not here yet (etalii.adp spec 116, part I): done
    once they are, nothing where each is here already. */
 function formsOf(types: readonly string[]): Promise<void> | undefined {
-  const waiting = [...new Set(types)].flatMap(type => {
+  /* the form a file that names no kind is read as comes with the first form a page asks for, since what a file names is
+     known only once its text is read */
+  const asked = ADP_UNNAMED && types.length ? [...types, ADP_UNNAMED] : types;
+  const waiting = [...new Set(asked)].flatMap(type => {
     const later = LATER.get(type);
     if (!later || type in FIRST_FORMS) return [];
     let going = coming.get(type);

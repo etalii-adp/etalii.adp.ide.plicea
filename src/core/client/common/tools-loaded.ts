@@ -6,10 +6,12 @@ import { provideTools } from '../../../tools/set';
 import { TOOLS_SHOWN } from '../../../tools/adp-users/_client/tools-client.generated';
 import { KINDS_ONLY } from '../../../tools/adp-users/_client/tools-later.generated';
 import { SHARING_OF } from '../../../tools/adp-users/_service/tools-collaborate.generated';
-import { MODULES } from '../../../tools/_client/tools-modules.generated';
+import { MODULES, MODULES_LATER } from '../../../tools/_client/tools-modules.generated';
 import type { ToolClient } from '../../../tools/_client/statement';
 import {
   importsRefused,
+  lendFor,
+  lendLater,
   lendModules,
   lentNow,
   packageAddress,
@@ -21,6 +23,7 @@ import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES, onFormsArrived, placeReads } from './tools-given';
 
 lendModules(MODULES);
+lendLater(MODULES_LATER);
 
 /* the versions taken in last, which the sets are given with again whenever forms of the tools Plicea comes with came */
 let given: readonly LoadedTool[] = [];
@@ -60,7 +63,14 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   const loaded: (LoadedTool & { client?: ToolClient })[] = [];
   for (const { tool, version, client, style, clientImports } of versions) {
     if (!client) continue;
-    /* what its code for the pages takes that this page does not lend: refused before the code runs, in the Problems */
+    /* what its code for the pages takes that this page does not lend: refused before the code runs, in the Problems;
+       what the page lends only when a tool needs it is brought first */
+    try {
+      await lendFor(clientImports);
+    } catch {
+      failed(`${tool} ${version} is not run on this page: what it takes of this page could not be loaded.`);
+      continue;
+    }
     const refused = importsRefused(clientImports, lentNow());
     if (refused) {
       failed(`${tool} ${version} is not run on this page: ${refused}`);

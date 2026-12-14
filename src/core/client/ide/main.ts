@@ -9,7 +9,7 @@ import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
 import { highlight } from '../../../tools/base/designers/code/highlight';
 import { startShell } from '../common/ide/shell';
-import { LANGUAGES } from '../../../tools/adp-users/_client/tools-languages.generated';
+import { LANGUAGES, languagesReady } from '../../../tools/adp-users/_client/tools-languages.generated';
 import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
 import { loadKinds, onToolArrived } from '../../../tools/adp-users/_client/tools-client.generated';
 import { PAGE_READS as READS } from '../common/tools-given';
@@ -33,6 +33,7 @@ says({
   views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, menuOf },
   properties: { linkedOf, propertiesOf },
   languages: LANGUAGES,
+  languagesReady,
   highlight,
   reads: READS,
   parts: BASE_PARTS,

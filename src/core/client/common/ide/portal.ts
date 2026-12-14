@@ -47,6 +47,9 @@ export interface Portal {
   properties: ToolProperties;
   /* the languages a text is highlighted as (tools-languages.generated.ts) */
   languages: readonly Language[];
+  /* brings the languages where they come when a page first highlights a file, and draws the page again once they came:
+     nothing where they are here (tools-languages.generated.ts) */
+  languagesReady?: () => Promise<void> | undefined;
   /* how a text is highlighted as one of its languages, as HTML: the code designer's (src/tools/base/designers/code/),
      handed by the page's entry point, as the core imports no tool (etalii.adp spec 116, FR-041); a page that hands none
      shows the text plain */
