@@ -11,17 +11,23 @@
 
    Both read the items as the documents are now (ContentStore.linkables), are filtered by what is typed, and link
    with one command (ContentStore.link), which Undo takes back. What is refused is said in the Problems, as everything
-   that went wrong is. */
+   that went wrong is.
+
+   An item that is linked has the other documents that hold it under Link in its context menu, each with the levels
+   above it, and opens one when it is chosen; where more than seven hold it, a third dialog alike lists them with a
+   filter, and Open opens the one picked. */
 import { h } from 'preact';
 import {
   draw,
   type Item,
   type LinkableDocument,
   type LinkableItem,
+  type MenuEntry,
   type PageReach,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
 import { LinkPicker, Mount, type LinkGroup, type LinkRow } from './dialog.tsx';
+import { elsewhere, LISTED, pathOf, SEP } from './elsewhere';
 
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);
@@ -32,7 +38,8 @@ interface Found {
   readonly item: LinkableItem;
 }
 interface Shown {
-  readonly mode: 'link' | 'duplicates';
+  /* linking an item, finding duplicates, or opening one of the documents a linked item is in */
+  readonly mode: 'link' | 'duplicates' | 'open';
   /* the item Link was opened on */
   readonly source?: { itemId: string; key: string };
   documents?: readonly LinkableDocument[];
@@ -41,9 +48,10 @@ interface Shown {
   chosen: string[];
   name: string;
   element?: HTMLElement;
+  /* what Open says of the item whose documents it lists */
+  about?: string;
 }
 
-const SEP = ' › ';
 const rowId = (document: LinkableDocument, item: LinkableItem): string => `${document.itemId}\n${item.key}`;
 /* a name as names are compared to find duplicates: what case and spaces make no difference of */
 const comparable = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -123,6 +131,24 @@ function nameGroups(shown: Shown): LinkGroup[] {
     });
 }
 
+/* the documents of Open, as one group of rows */
+function placeGroups(shown: Shown): LinkGroup[] {
+  const words = shown.filtered.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows: LinkRow[] = (shown.documents ?? [])
+    .filter(document => {
+      const said = [document.name, ...document.path].join(' ').toLowerCase();
+      return words.every(word => said.includes(word));
+    })
+    .map(document => ({
+      id: document.itemId,
+      name: document.name,
+      under: placeIn(document),
+      linked: false,
+      chosen: shown.chosen.includes(document.itemId),
+    }));
+  return rows.length ? [{ id: 'documents', title: 'Documents', beside: `${rows.length}`, rows }] : [];
+}
+
 /* the items that would be linked, the source first where there is one */
 const linkedOf = (shown: Shown): Found[] => [
   ...(shown.mode === 'link' ? (sourceOf(shown) ? [sourceOf(shown)!] : []) : []),
@@ -132,7 +158,7 @@ const linkedOf = (shown: Shown): Found[] => [
 const namesOf = (shown: Shown): string[] => [...new Set(linkedOf(shown).map(one => one.item.name))];
 /* why what is chosen cannot be linked now; nothing where it can */
 function whyNot(shown: Shown): string {
-  if (!shown.documents) return '';
+  if (!shown.documents || shown.mode === 'open') return '';
   if (shown.mode === 'link' && !sourceOf(shown))
     return 'The item is not in what the project holds now. Save its document and open Link again.';
   const all = linkedOf(shown);
@@ -141,28 +167,35 @@ function whyNot(shown: Shown): string {
   if (twice) return `Two items of ${twice.document.name} cannot be linked: they are in one document.`;
   return '';
 }
-const ready = (shown: Shown): boolean => !!shown.documents && linkedOf(shown).length > 1 && !whyNot(shown);
+const ready = (shown: Shown): boolean =>
+  shown.mode === 'open' ? shown.chosen.length === 1 : !!shown.documents && linkedOf(shown).length > 1 && !whyNot(shown);
 
 function drawn(shown: Shown): void {
   const element = shown.element;
   if (!element) return;
-  const names = namesOf(shown);
+  const names = shown.mode === 'open' ? [] : namesOf(shown);
   if (!names.includes(shown.name)) shown.name = names[0] ?? '';
   const source = sourceOf(shown);
   draw(
     element,
     h(LinkPicker, {
       about:
-        shown.mode === 'link'
-          ? `Link ${source ? `"${source.item.name}"` : 'the item'} with an item of another document. Both keep the same id from then on, and a change of its name is made in both.`
-          : 'Items of several documents that have the same name and are not linked yet. Tick those that are the same, and link them.',
+        shown.mode === 'open'
+          ? (shown.about ?? '')
+          : shown.mode === 'link'
+            ? `Link ${source ? `"${source.item.name}"` : 'the item'} with an item of another document. Both keep the same id from then on, and a change of its name is made in both.`
+            : 'Items of several documents that have the same name and are not linked yet. Tick those that are the same, and link them.',
       filtered: shown.filtered,
+      placeholder: shown.mode === 'open' ? 'Filter documents' : 'Filter items',
       reading: !shown.documents,
       empty:
-        shown.mode === 'link'
-          ? 'No item of another document is called so.'
-          : 'No two documents hold an item of the same name that is not linked.',
-      groups: shown.mode === 'link' ? documentGroups(shown) : nameGroups(shown),
+        shown.mode === 'open'
+          ? 'No document is called so.'
+          : shown.mode === 'link'
+            ? 'No item of another document is called so.'
+            : 'No two documents hold an item of the same name that is not linked.',
+      groups:
+        shown.mode === 'open' ? placeGroups(shown) : shown.mode === 'link' ? documentGroups(shown) : nameGroups(shown),
       many: shown.mode === 'duplicates',
       names,
       name: shown.name,
@@ -173,7 +206,7 @@ function drawn(shown: Shown): void {
           drawn(shown);
         },
         choose: id => {
-          if (shown.mode === 'link') shown.chosen = [id];
+          if (shown.mode !== 'duplicates') shown.chosen = [id];
           else
             shown.chosen = shown.chosen.includes(id) ? shown.chosen.filter(one => one !== id) : [...shown.chosen, id];
           drawn(shown);
@@ -196,6 +229,7 @@ function linked(shown: Shown): void {
   const all = linkedOf(shown);
   /* the item picked in Link is the target; of the duplicates, the first that was ticked */
   const target = shown.mode === 'link' ? 1 : 0;
+  forget();
   void reach.act(
     reach.project().content.linkItems(
       all.map(one => ({ itemId: one.document.itemId, key: one.item.key })),
@@ -217,9 +251,10 @@ function opened(shown: Shown, title: string): void {
         drawn(shown);
       },
     }),
-    'Link',
-    () => linked(shown),
+    shown.mode === 'open' ? 'Open' : 'Link',
+    () => (shown.mode === 'open' ? openDocument(shown.chosen[0]) : linked(shown)),
   );
+  if (shown.documents) return;
   page
     .project()
     .content.linkables()
@@ -241,4 +276,75 @@ export function link(item: Item, key: string): void {
 /** Find Potential Duplicates, opened from Edit › Link. */
 export function duplicates(): void {
   opened({ mode: 'duplicates', filtered: '', chosen: [], name: '' }, 'Find Potential Duplicates');
+}
+
+/* The items of the project as Link reads them, kept a moment so that the menus of several elements opened one after
+   the other read them once; a link forgets them. */
+const KEPT_MS = 3000;
+let kept: { at: number; documents: Promise<readonly LinkableDocument[]> } | undefined;
+const forget = (): void => void (kept = undefined);
+function linkables(page: PageReach): Promise<readonly LinkableDocument[]> {
+  if (!kept || Date.now() - kept.at > KEPT_MS) {
+    const documents = page.project().content.linkables();
+    kept = { at: Date.now(), documents };
+    documents.catch(forget);
+  }
+  return kept.documents;
+}
+
+/* where a document is, as the levels above it name it from the top of the project, as its breadcrumbs do; the levels
+   the project listed where the page does not know the item */
+function placeIn(document: LinkableDocument): string {
+  const item = reach?.model.byId(document.itemId);
+  const crumbs = item ? reach!.model.crumbsOf(item).filter(one => one.id !== item.id) : [];
+  return crumbs.length ? crumbs.map(one => one.name).join(SEP) : pathOf(document);
+}
+
+/* opens a document of the project, by the item whose document it is */
+function openDocument(itemId: string | undefined): void {
+  const item = itemId ? reach?.model.byId(itemId) : undefined;
+  if (item) reach?.open(item);
+}
+
+/** What shows under Link of an element that is linked: the other documents that hold it, each with the levels above
+    it, or, where more than seven do, the entry that lists them with a filter; and the entry that links it further.
+    Nothing where it is not linked, so that Link opens the dialog. */
+export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> {
+  const page = reach;
+  if (!page) return [];
+  const found = elsewhere(await linkables(page), item.id, key);
+  if (!found.documents.length) return [];
+  const name = found.item?.name ?? '';
+  const listed: MenuEntry[] =
+    found.documents.length > LISTED
+      ? [
+          {
+            label: `Show ${found.documents.length} Documents`,
+            icon: 'search',
+            action: () =>
+              opened(
+                {
+                  mode: 'open',
+                  documents: found.documents,
+                  filtered: '',
+                  chosen: [],
+                  name: '',
+                  about: `"${name}" is linked in these documents. Pick one and open it.`,
+                },
+                'Linked In',
+              ),
+          },
+        ]
+      : found.documents.map(document => ({
+          label: document.name,
+          sub: placeIn(document) || undefined,
+          icon: page.kinds.of[document.kind]?.icon,
+          action: () => openDocument(document.itemId),
+        }));
+  return [
+    { heading: 'Linked in' },
+    ...listed,
+    '-',
+    { label: 'Link With Another Item', icon: 'link', action: () => link(item, key) },
+  ];
 }
