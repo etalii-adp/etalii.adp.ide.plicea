@@ -22,6 +22,11 @@
       "data": "dkc8bpudxx4vwh9h9qbbo91ws",
       "colour": "blue",
       "labels": true
+    },
+    {
+      "name": "Outage response",
+      "data": "n7rk2vqh4m0xw9c3tp5ydz8sa",
+      "colour": "green"
     }
   ]
 }

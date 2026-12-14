@@ -301,6 +301,8 @@ test('the maps of the example are whole: every layer has its data, and every fil
   const sets = held.byName;
   const maps = (await documentsOf<{ layers: Layer[] }>(project, 'geomap')).byName;
   const graph = Object.values((await documentsOf<Graph>(project, 'kgraph')).byName)[0];
+  /* NATO Vector Graphics data is a layer too where that tool is there (library-geo's sources); its own tests hold it */
+  const overlays = (await documentsOf<string>(project, 'nvg').catch(() => undefined))?.byId;
   await close();
   assert.ok(Object.keys(sets).length >= 5 && Object.keys(maps).length >= 4, 'the example has fewer maps than it had');
   const all = Object.values(sets).flatMap(set => set.features);
@@ -332,6 +334,7 @@ test('the maps of the example are whole: every layer has its data, and every fil
   for (const [name, map] of Object.entries(maps)) {
     assert.ok(map.layers.length > 0, name);
     for (const layer of map.layers) {
+      if (overlays?.has(layer.data ?? '')) continue;
       const set = held.byId.get(layer.data ?? '');
       assert.ok(set, `${name}: ${layer.name} shows data that is not there`);
       const found = keep(layer.filter ?? '', set.features, called);
