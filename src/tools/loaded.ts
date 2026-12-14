@@ -376,6 +376,14 @@ let later: LentLater = {};
 export function lendLater(modules: LentLater): void {
   later = { ...later, ...modules };
 }
+/* A module of CommonJS, as saxes, comes from a chunk of the pages as its exports under default alone: it is lent with
+   its names as well, as a package's code takes them (import { SaxesParser } from 'saxes'). */
+function namedOf(module: object): object {
+  const keys = Object.keys(module);
+  const whole = (module as { default?: unknown }).default;
+  if (keys.length !== 1 || keys[0] !== 'default' || !whole || typeof whole !== 'object') return module;
+  return { ...(whole as object), default: whole };
+}
 /* Brings the modules lent later that code taking these takes, and lends them: done once they are lent. Code that does
    not say what it takes is lent every one of them, since what it takes is not known. */
 export async function lendFor(taken: LentImports | undefined): Promise<void> {
@@ -384,7 +392,7 @@ export async function lendFor(taken: LentImports | undefined): Promise<void> {
   if (!names.length) return;
   const brought = await Promise.all(
     names.map(async name => {
-      if (name in later) return [[name, await later[name]!()] as const];
+      if (name in later) return [[name, namedOf(await later[name]!())] as const];
       const face = faceOwner(name) ? await faceFrom(name) : undefined;
       return face ? [[name, face] as const] : [];
     }),
