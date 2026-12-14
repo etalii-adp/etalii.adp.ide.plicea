@@ -11,7 +11,8 @@
    from the dot at an element's end to another element relates the two; from the dot at its begin, the other one
    leads to it; let go on the empty canvas, it adds an element there, related. Tab adds an element after the selected
    one on its row, Enter one below it, F2 or a double click renames it, Delete takes what is selected away, and the
-   context menu offers the rest. What is wrong is listed in the Problems, never shown as a notice of its own. While it
+   context menu offers the rest. The wheel zooms the whole diagram, as on every canvas; Ctrl (or Cmd) and the wheel,
+   and so a pinch on a touchpad, zoom the time alone, around the time under the pointer, and the rows stay as high. What is wrong is listed in the Problems, never shown as a notice of its own. While it
    is shared with others (spec 102), their pointers and what they selected show on it. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -41,7 +42,7 @@ import {
   whyNotEnd,
   type Finding,
 } from './operations';
-import { GRID, laidOut, placed, ticks, type Laid, type Placed } from './layout';
+import { GRID, laidOut, placed, stretch, ticks, type Laid, type Placed } from './layout';
 import { DAY, hasClock, readTime, textLike, timeName } from './times';
 import {
   $,
@@ -541,6 +542,13 @@ export const Timeline = ({
         <Surface
           of={item.id}
           ruled
+          stretch={(factor, across) => {
+            if (!doc) return undefined;
+            const by = stretch(item.id, doc, factor);
+            if (by === 1) return undefined;
+            again(times => times + 1);
+            return GRID.margin + (across - GRID.margin) * by;
+          }}
           band={locked ? undefined : selecting.band}
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
