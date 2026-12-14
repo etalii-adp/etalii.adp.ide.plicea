@@ -99,7 +99,7 @@ test('every document of the example is kept and read back as what its tool read'
 
 test('a document that is an .adp of its own is its file as it is, of every kind that is kept that way: no tool of one is read as JSON', () => {
   const own = catalogue().kinds.filter(kind => kind.storedSuffix === SETTINGS_FILE && kind.tool);
-  assert.deepEqual(own.map(kind => kind.name).sort(), ['knowledgetable', 'scribbles']);
+  assert.deepEqual(own.map(kind => kind.name).sort(), ['cascade', 'knowledgetable', 'scribbles']);
   for (const kind of own) {
     const starts = starterOf(kind.name, 'New one');
     assert.ok(starts !== undefined, kind.name);

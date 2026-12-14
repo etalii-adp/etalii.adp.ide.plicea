@@ -159,6 +159,8 @@ const OWN = [
   'properties.ts',
   'loops.ts',
   'visualize.ts',
+  /* how the states of a diagram's elements are worked out from each other, where they are never kept */
+  'cascade.ts',
   /* a page of its own a tool writes as a file, with its template copied from elsewhere */
   'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
@@ -198,7 +200,8 @@ const having = (file: string): string[] =>
    service/ how a collaboration shares it, what the example data asks of it, how it holds items of its own and what it
    offers the agent */
 const CAPABILITIES: Record<string, string[]> = {
-  disk: ['starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts'],
+  /* grammar.ts: the Lark grammar its file is read by, where it has one */
+  disk: ['starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts', 'grammar.ts'],
   collaborate: ['collaborate.ts', 'nodes.ts', 'objects.ts'],
   /* what the tool says of itself to the service (src/tools/_service/statement.ts) */
   'service.ts': [],

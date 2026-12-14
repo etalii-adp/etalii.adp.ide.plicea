@@ -1,0 +1,127 @@
+/* What a cascading dependency graph draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css): an element is a rounded box framed in the colour of its state, with the large circle of
+   that state above its name, the two together in the middle of the box; a dependency is a line in the colour of the
+   state of its input. */
+.cdg .kn.cdg-box {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-color: currentColor;
+  border-radius: 16px;
+  text-align: center;
+  white-space: normal;
+  touch-action: none;
+}
+.cdg .kn.cdg-box.on {
+  border-color: var(--accent);
+}
+/* the state: a large circle of its colour, which a press makes critical or no longer critical */
+.cdg .cdg-state {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  cursor: pointer;
+}
+.cdg .cdg-state:hover {
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 35%, transparent);
+}
+/* a critical element: a ring round its circle */
+.cdg .cdg-state.critical {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px currentColor;
+}
+.cdg .cdg-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.cdg path.cdg-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  opacity: 0.8;
+}
+.cdg path.cdg-line.on {
+  stroke: var(--accent);
+  opacity: 1;
+}
+/* the anchors on the two sides of an element, which a dependency is drawn from */
+.cdg-anchor {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: crosshair;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.cdg-anchor.l {
+  left: -6px;
+}
+.cdg-anchor.r {
+  right: -6px;
+}
+.cdg .kx:hover .cdg-anchor,
+.cdg .kx:has(.kn.on) .cdg-anchor,
+.cdg.relating .cdg-anchor {
+  opacity: 1;
+}
+.cdg-anchor:hover {
+  background: currentColor;
+}
+.cdg.relating [data-element] {
+  cursor: crosshair;
+}
+/* the name of an element, typed in place */
+.cdg .cdg-edit {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  text-align: center;
+  outline: 0;
+}
+.cdg-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
+}
+/* what is wrong: an id held twice, a warning that is never reached, a dependency that names no element */
+.cdg .kx.cdg-warning .kn {
+  border-style: dashed;
+}
+.cdg path.cdg-line.cdg-warning {
+  stroke-dasharray: 5 4;
+}
+.cdg > svg.cdg-others {
+  z-index: 4;
+}
+.cdg .cdg-others path {
+  opacity: 1;
+}

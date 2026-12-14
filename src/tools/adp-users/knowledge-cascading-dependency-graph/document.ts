@@ -1,0 +1,38 @@
+/* A cascading dependency graph: elements, each a rounded box with its name and the large circle of its state, placed
+   freely, and the dependencies between them, which may run in a circle. A dependency from one element to another says
+   that the second depends on the first: the first is one of the second's inputs, and what goes wrong with it cascades
+   to the second along the arrow, whose head is at the second.
+
+   What each element says of itself is what its state is worked out from (client/cascade.ts): its knockout threshold,
+   its warning threshold, where it has one, and whether it is critical. Its state itself is never kept: it is worked
+   out from the graph whenever the graph is another. Elements and dependencies are known by their ids, which every one
+   has from where it is made, so that a dependency names its two elements by them and the changes of several people
+   are told apart while the graph is shared (spec 102). */
+
+export interface CascadingElement {
+  id: string;
+  name: string;
+  /* the top left corner of its box, anywhere on the plane */
+  x: number;
+  y: number;
+  /* the share of its inputs, in percent, that are red from which it is red itself: 0 to 100; a file that says none
+     is read as 75 */
+  knockout: number;
+  /* the share of its inputs, in percent, that are red from which it is yellow: 0 to 100; no warning where it says none */
+  warning?: number;
+  /* true where it is red whatever its inputs are */
+  critical?: boolean;
+}
+export interface CascadingDependency {
+  id: string;
+  /* the element that is the input, and the element that depends on it, by their ids */
+  from: string;
+  to: string;
+}
+export interface CascadingDocument {
+  elements: CascadingElement[];
+  dependencies: CascadingDependency[];
+}
+
+/* the state an element is in, as the colour of its circle */
+export type CascadingState = 'green' | 'yellow' | 'red';

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-cascading-dependency-graph/settings-schema.json",
+  "title": "Cascading dependency graph",
+  "description": "What the .adp file of a cascading dependency graph says of the element: its id, name, kind, icon and the colour of its icon. A cascading dependency graph is kept as one file, <name>.adp, which holds its elements and its dependencies after them, each one line (project-format.md, section 17); it has no folder of its own. The file is read by its Lark grammar, which refuses what a schema cannot say.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-cascading-dependency-graph@0.0.1"
+    },
+    "elements": {
+      "description": "The elements, one to a line: each a box with its name and the circle of its state.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "x",
+          "y"
+        ],
+        "properties": {
+          "id": {
+            "description": "The element's id, its own within the graph.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,60}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "knockout": {
+            "description": "The share of its inputs, in percent, that are red from which it is red. 75 where it is not written.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "warning": {
+            "description": "The share of its inputs, in percent, that are red from which it is yellow. No warning where it is not written.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "critical": {
+            "description": "true where it is red whatever its inputs are.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dependencies": {
+      "description": "The dependencies, one to a line: to depends on from, and what goes wrong at from cascades to to.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,60}$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,60}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,60}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

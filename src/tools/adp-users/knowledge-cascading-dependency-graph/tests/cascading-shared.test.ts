@@ -1,0 +1,59 @@
+/* A cascading dependency graph as a collaboration shares it (service/collaborate/objects.ts): each element and
+   dependency an object of its own, written as a line and read back as itself, a graph made of its objects in the
+   order of their places, ids given where they are missing or held twice, and a line that is no object refused. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  cascadingDocOf,
+  cascadingNeedsIds,
+  cascadingOfLine,
+  cascadingSharedOf,
+  lineOfCascading,
+} from '../service/collaborate/objects';
+import { starter } from '../disk/starter';
+import type { CascadingDocument } from '../document';
+
+/* the order of a list, as collaborate numbers it: what kept its id keeps its number, and what is new goes after */
+const ordersOf = (ids: readonly string[], was: ReadonlyMap<string, number>): number[] => {
+  let next = Math.max(0, ...was.values());
+  return ids.map(id => was.get(id) ?? ++next);
+};
+
+test('a graph is shared as its objects, each a line that reads back as itself, and made again of them', () => {
+  const doc = starter();
+  const shared = cascadingSharedOf(ordersOf, doc);
+  assert.equal(shared.objects.length, doc.elements.length + doc.dependencies.length);
+  for (const object of shared.objects) assert.deepEqual(cascadingOfLine(lineOfCascading(object)), object);
+  assert.deepEqual(cascadingDocOf(shared), doc);
+  const again = cascadingSharedOf(ordersOf, doc, shared);
+  assert.deepEqual(again, shared, 'what did not change keeps its numbers');
+});
+
+test('a line that is no object of the graph is refused', () => {
+  const line = lineOfCascading({ id: 'e.a', t: 'e', order: 1, name: 'A', x: 0, y: 0, knockout: 75 });
+  assert.ok(cascadingOfLine(line));
+  for (const wrong of [
+    line.replace('"knockout":75', '"knockout":175'),
+    line.replace('"knockout":75', '"knockout":75,"warning":2.5'),
+    line.replace('"knockout":75', '"knockout":75,"critical":false'),
+    line.replace('"e.a"', '"x.a"'),
+    line.replace('"name":"A"', '"name":3'),
+    line.replace('"order":1', '"order":1,"state":"red"'),
+    'not json',
+  ])
+    assert.equal(cascadingOfLine(wrong), undefined, wrong);
+});
+
+test('a graph whose ids are held twice is given ids before it is shared', () => {
+  const doc: CascadingDocument = {
+    elements: [
+      { id: 'a', name: 'A', x: 0, y: 0, knockout: 75 },
+      { id: 'a', name: 'B', x: 0, y: 0, knockout: 75 },
+    ],
+    dependencies: [{ id: 'a', from: 'a', to: 'a' }],
+  };
+  assert.ok(cascadingNeedsIds(doc));
+  const shared = cascadingDocOf(cascadingSharedOf(ordersOf, doc));
+  assert.equal(new Set([...shared.elements, ...shared.dependencies].map(one => one.id)).size, 3);
+  assert.ok(!cascadingNeedsIds(starter()));
+});
