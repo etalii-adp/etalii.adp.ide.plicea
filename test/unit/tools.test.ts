@@ -165,6 +165,8 @@ const OWN = [
   'cascade.ts',
   /* the symbol set new military symbols are written in, as the tool's settings panel says (NVG) */
   'symbol-set.ts',
+  /* the base layer under a data tool's map, chosen as the GeoJSON data chooses it (NVG) */
+  'base.ts',
   /* a page of its own a tool writes as a file, with its template copied from elsewhere */
   'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
