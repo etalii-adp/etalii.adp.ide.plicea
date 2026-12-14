@@ -446,6 +446,11 @@ ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as
   );
 
   const stores = all.filter(one => one.serve);
+  /* the program takes a set loaded when first needed from its packages, which carry no service of the storage */
+  if (set.lazy && stores.length)
+    throw new Error(
+      `${stores.map(one => `${one.of}/${one.folder}`).join(', ')} answer a service of the storage, which a tool of ${set.called} cannot`,
+    );
   service(
     'tools-serve.generated.ts',
     `/* The tools of ${set.called} that answer a service of the storage contract, each from the service/serve.ts of its

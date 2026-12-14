@@ -3320,6 +3320,8 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     `the Toolbox of a data pipeline offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   assert((await page.locator('#doc .tbox').count()) === 0, 'the diagram still has a toolbox of its own');
+  /* the steps come with the document, which may be drawn a moment after the diagram it is shown in */
+  await page.locator('#doc .dn').first().waitFor();
   const steps = await page.locator('#doc .dn').count();
   const lines = await page.locator('#doc .dg svg > path').count();
   await entry(page, 'Validate').dblclick();
@@ -5269,6 +5271,8 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Technologies');
+  /* the rows come with the document, which may be drawn a moment after the table it is shown in */
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length > 0);
   const shownRows = () =>
     page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
   /* the headers of its properties, without the one that adds a property */

@@ -9,6 +9,7 @@ import semver from 'semver';
 import type { ToolKind, ToolNeed, ToolShared } from './kind';
 import type { SharedTools, ToolSet } from './set';
 import type { ToolService } from './_service/statement';
+import type { FolderReader } from './disk';
 
 /* what a package's tool.json says of it */
 export interface ToolPackage {
@@ -246,6 +247,8 @@ export interface LoadedTool {
   readonly shared: ToolShared;
   readonly service?: ToolService;
   readonly reads?: (document: unknown) => string | undefined;
+  /* how the service reads a document that is the files of a folder with a parser for Node, where it does (disk/html.ts) */
+  readonly reader?: FolderReader<unknown>;
 }
 /* what each tool of a set says of itself, as the set's gatherers have it: to find what of a set is the tool's own */
 export interface Statements {
@@ -370,3 +373,70 @@ export const importsRefused = (taken: LentImports | undefined, lent: LentModules
   const shown = missing.slice(0, 5).join(', ') + (missing.length > 5 ? ` and ${missing.length - 5} more` : '');
   return `its code takes ${shown}, which this Plicea does not lend: it was made for another version of Plicea.`;
 };
+
+/* A set made of the packages of its tools, as the build ships the tools of the user portal (etalii.adp spec 116,
+   part I, T043): what its gatherers make of the same tools, in the order of the catalogue (the at of each), with what
+   each says of itself for the statements a version that a project runs in its place is held against, and the readers
+   of its folders. The settings schemas are each package's, after those the set's are made of. */
+export function setOfPackages(
+  packaged: readonly LoadedTool[],
+  schemas: { readonly common: readonly object[]; readonly of: readonly object[] },
+): { set: ToolSet; statements: Statements; readers: Readonly<Record<string, FolderReader<unknown>>> } {
+  const at = (one: LoadedTool): number => one.shared.at ?? 0;
+  const tools = [...packaged].sort((one, other) => at(one) - at(other));
+  const shared = tools.map(one => one.shared);
+  const kinded = tools.flatMap(one => (one.shared.kind ? [{ one, kind: one.shared.kind }] : []));
+  const byType = <V>(value: (one: LoadedTool) => V | undefined): Record<string, V> =>
+    Object.fromEntries(
+      kinded.flatMap(({ one, kind }) => {
+        const got = value(one);
+        return got === undefined ? [] : [[typeOf(kind), got] as const];
+      }),
+    );
+  const byName = <V>(value: (one: LoadedTool) => V | undefined): Record<string, V> =>
+    Object.fromEntries(
+      kinded.flatMap(({ one, kind }) => {
+        const got = value(one);
+        return got === undefined ? [] : [[kind.name, got] as const];
+      }),
+    );
+  const unnamed = kinded.filter(({ one }) => one.shared.unnamed);
+  if (unnamed.length > 1)
+    throw new Error(`${unnamed.map(({ kind }) => kind.called).join(' and ')} both read unnamed files`);
+  const offered = kinded
+    .filter(({ one }) => one.shared.offered !== undefined)
+    .sort((one, other) => one.one.shared.offered! - other.one.shared.offered!)
+    .map(({ kind }) => kind);
+  const set: ToolSet = {
+    kinds: kinded.map(({ kind }) => kind),
+    offered,
+    wizard: shared.flatMap(tool => (tool.wizard ? [tool.wizard] : [])),
+    starters: byName(one => one.shared.starter),
+    forms: byType(one => one.shared.form),
+    folders: byType(one => one.shared.folder),
+    ...(unnamed[0] ? { unnamed: typeOf(unnamed[0].kind) } : {}),
+    reads: byName(one => one.reads),
+    collaborate: tools.flatMap(one => sharings(one.service)),
+    insides: byType(one => one.service?.inside),
+    agents: byType(one => one.service?.agent),
+    checks: byName(one => one.service?.checks),
+    settingsSchemas: [...schemas.common, ...schemas.of],
+  };
+  return {
+    set,
+    statements: {
+      shared,
+      served: tools.flatMap(one =>
+        one.service
+          ? [
+              one.shared.kind
+                ? { name: one.shared.kind.name, type: typeOf(one.shared.kind), tool: one.service }
+                : { tool: one.service },
+            ]
+          : [],
+      ),
+      named: Object.fromEntries(tools.map(one => [one.package.tool, one.shared])),
+    },
+    readers: byType(one => one.reader),
+  };
+}

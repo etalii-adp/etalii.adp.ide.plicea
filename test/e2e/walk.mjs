@@ -104,12 +104,12 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
           const from = Date.now();
           const quiet = () => {
             clearTimeout(timer);
-            /* a tool that is still being loaded draws the document area once it is there, and a call that waits for
+            /* a tool that is still being loaded (or whose code is still on its way) draws the document area once it is there, and a call that waits for
                its answer may draw with it, as may what the storage tells while it works on after an answer; one that
                takes seconds is not waited for */
             timer = setTimeout(() => {
               const root = document.documentElement;
-              if (root.hasAttribute('data-tools-loading')) return quiet();
+              if (root.hasAttribute('data-tools-loading') || root.hasAttribute('data-tools-coming')) return quiet();
               const works = root.hasAttribute('data-storage-waiting') || root.hasAttribute('data-storage-working');
               if (works && Date.now() - from < 2500) return quiet();
               watch.disconnect();
