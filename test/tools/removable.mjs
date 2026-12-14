@@ -35,7 +35,7 @@ const ROOT = resolve('.');
    portal is given (etalii.adp spec 113) */
 const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base', 'src/tools/ide'];
 /* what is no tool in the folder of the set: the gatherers of each side, and the base's generic designers */
-const SIDES = new Set(['client', 'service', 'designers']);
+const SIDES = new Set(['client', 'service', 'library-designers']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
 const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-settings.mjs', 'test/temp-folder.mjs'];

@@ -8,7 +8,7 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
-import { highlight } from '../../../tools/base/designers/code/highlight';
+import { highlight } from '../../../tools/base/library-designers/code/highlight';
 import { startShell } from '../common/ide/shell';
 import { LANGUAGES, languagesReady } from '../../../tools/adp-users/_client/tools-languages.generated';
 import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';

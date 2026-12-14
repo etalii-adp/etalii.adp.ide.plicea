@@ -224,7 +224,7 @@ const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
    (src/tools/*.ts, src/tools/_client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
 const CATALOGUE =
-  /^src\/tools\/(kind|formerly|starting|system|set|_client\/[\w-]+|base\/designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document)$/;
+  /^src\/tools\/(kind|formerly|starting|system|set|_client\/[\w-]+|base\/library-designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document)$/;
 const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 /* and the gatherer that hands it on to the program */
 const HTML_READERS = [HTML_READER, 'src/tools/adp-users/tools-html.generated', 'src/tools/readers'];
@@ -374,16 +374,16 @@ const toolOf = file => {
   const m = TOOL_OF.exec(file);
   return m &&
     !m[1].startsWith('_') &&
-    !(m[1] === 'base' && m[2] === 'designers') &&
+    !(m[1] === 'base' && m[2] === 'library-designers') &&
     m[2] !== '_client' &&
     m[2] !== '_service'
     ? { set: m[1], folder: m[2] }
     : undefined;
 };
-/* The generic designers (etalii.adp spec 110, FR-024, src/tools/base/designers/<name>/): building blocks no set owns, which
+/* The generic designers (etalii.adp spec 110, FR-024, src/tools/base/library-designers/<name>/): building blocks no set owns, which
    every tool and the page's own text editor may import, and which reach the page through the tool contract alone and
    import no tool. */
-const DESIGNERS = 'src/tools/base/designers/';
+const DESIGNERS = 'src/tools/base/library-designers/';
 const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service|disk)\/)?public(\.ts)?$/;
 /* The protocol of a collaboration (spec 102): what the IDE's collaboration (src/tools/ide/ide-collaboration/) offers
    the tools, and collaborate's page side drives through it (etalii.adp spec 116, part C), but its connection
@@ -828,7 +828,11 @@ const LAYERS = [
     7,
   ],
   ['gatherer', /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated\./, 4],
-  ['tools-framework', /^src\/tools\/([\w-]+\.|(_client|_service|base\/designers)\/|[\w-]+\/(_client|_service)\/)/, 3],
+  [
+    'tools-framework',
+    /^src\/tools\/([\w-]+\.|(_client|_service|base\/library-designers)\/|[\w-]+\/(_client|_service)\/)/,
+    3,
+  ],
   ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],
   ['storage', /^src\/core\/storage\//, 5],
   ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
@@ -1056,6 +1060,48 @@ export function sharedFoldersIn(texts) {
   return [...found];
 }
 
+/* No code of one tool is anywhere in src/tools but in that tool's folder (Peter, 2026-12-14): every folder of a set is
+   a tool (it has a tool.ts) or one of the set's gatherers (_client, _service); what a set holds besides is written by
+   tools.mjs, and the code no tool owns (src/tools/*.ts, src/tools/_client/, src/tools/_service/, and a set's _client/
+   and _service/) is the contract every tool goes by, which imports no tool. Code of one tool goes in its folder, and
+   code several tools share is a tool of its own (library-geo, library-markdown), which they need. */
+export function outsideToolsIn(texts) {
+  const found = new Set();
+  const toolFolders = new Set(
+    Object.keys(texts).flatMap(file => {
+      const m = /^(src\/tools\/[^_/][^/]*\/[^_/][^/]*)\/tool\.ts$/.exec(file);
+      return m ? [m[1]] : [];
+    }),
+  );
+  const ownerOf = file => /^(src\/tools\/[^_/][^/]*\/[^_/][^/]*)\//.exec(file)?.[1];
+  for (const [file, raw] of Object.entries(texts)) {
+    if (!file.startsWith(tools) || !/\.tsx?$/.test(file)) continue;
+    const owner = ownerOf(file);
+    if (owner) {
+      if (!toolFolders.has(owner))
+        found.add(
+          `${owner}/: a folder of a set is a tool, with a tool.ts, or one of its gatherers (_client, _service)`,
+        );
+      continue;
+    }
+    if (GATHERED.test(raw)) continue;
+    if (/^src\/tools\/[^_/][^/]*\/[^/]+$/.test(file)) {
+      found.add(`${file}: a set holds its tools and what tools.mjs writes; code of a tool goes in its folder`);
+      continue;
+    }
+    for (const m of bare(raw).matchAll(/\bfrom\s+'([^']+)'|\bimport\(\s*'([^']+)'/g)) {
+      const path = m[1] ?? m[2];
+      if (!path.startsWith('.')) continue;
+      const to = ownerOf(posix.join(posix.dirname(file), path) + '/');
+      if (to)
+        found.add(
+          `${file}: imports ${to.slice(tools.length)}, of one tool; code no tool owns imports none, and code of a tool goes in its folder`,
+        );
+    }
+  }
+  return [...found];
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
@@ -1081,6 +1127,7 @@ export async function checkBoundary() {
     ...declarationsIn(texts),
     ...toolSideIn(texts),
     ...sharedFoldersIn(texts),
+    ...outsideToolsIn(texts),
     ...named,
     ...layersIn(texts, upward),
     ...cyclesIn(texts),
