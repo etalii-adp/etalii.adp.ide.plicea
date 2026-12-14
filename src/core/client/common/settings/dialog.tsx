@@ -4,6 +4,8 @@
    field that searches, the tree of the pages, the level picker, the rows of the settings, and a section a page draws
    itself, such as Collaboration, which the field finds by the names of its fields. Its style is settings.css. */
 import type { ComponentChild, VNode } from 'preact';
+import { useState } from 'preact/hooks';
+import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
 import { found } from './search';
 
@@ -27,6 +29,11 @@ export interface SettingRow {
   besideOf?: string;
   /* the setting drawn on this row beside its own field, as a tool's version beside whether it is used */
   beside?: SettingRow;
+  /* the key of the row it is drawn under, in that row's panel, where it has no row of its own on the page */
+  under?: string;
+  /* the settings drawn under this row, folded until the row is opened: a tool's settings panel under its row of
+     Tools */
+  panel?: readonly SettingRow[];
   /* why the level that is chosen cannot set it, where it cannot: its field is then not to be changed */
   locked?: string;
   /* what the row says below its field, as that it is not used while another connection is chosen: a state, not a
@@ -73,6 +80,28 @@ export interface SettingsActions {
   /* a key that was pressed in the field of a command's key, as the Keymap writes it */
   record: (event: KeyboardEvent) => string;
 }
+
+/* Puts each row that goes under another in that row's panel, in the order the rows come in; a row whose row is not
+   shown stays a row of its own. */
+export function withPanels<Row extends SettingRow>(rows: readonly Row[]): Row[] {
+  const keys = new Set(rows.map(row => row.key));
+  const goesUnder = (row: Row): boolean => !!row.under && row.under !== row.key && keys.has(row.under);
+  return rows
+    .filter(row => !goesUnder(row))
+    .map(row => {
+      const panel = rows.filter(one => goesUnder(one) && one.under === row.key);
+      return panel.length ? { ...row, panel } : row;
+    });
+}
+/* whether a row is found by what is typed in the field that searches: by its own words, or by those of a setting in its
+   panel */
+const rowFound = (sought: string, row: SettingRow & { page?: string }): boolean =>
+  found(sought, [
+    row.label,
+    ...(row.page ? [row.page] : []),
+    ...(row.about ? [row.about] : []),
+    ...(row.beside ? [row.beside.label] : []),
+  ]);
 
 export const SearchField = ({ sought, seek }: { sought: string; seek: (text: string) => void }): VNode => (
   <input
@@ -263,17 +292,32 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
     />
   );
 
+/* how a row shows the panel under it: open, folded, or none, with room kept for the button that opens one where other
+   rows of the page have a panel, so that their names line up */
+export type Fold = 'open' | 'folded' | 'room' | 'none';
+
 export const SettingRowShown = ({
   row,
   on,
   levelName,
   order = [],
+  fold = 'none',
+  toggle,
+  off = false,
+  sought = '',
 }: {
   row: SettingRow;
   on: SettingsActions;
   levelName: string;
   /* the names of the levels, from the least specific to the most */
   order?: readonly string[];
+  fold?: Fold;
+  /* opens or folds the panel under the row */
+  toggle?: () => void;
+  /* whether its fields are not to be changed, as the settings of a tool that is switched off */
+  off?: boolean;
+  /* what the field that searches holds: the panel then shows the settings it finds, or all where the row itself is found */
+  sought?: string;
 }): VNode => {
   const beside = row.beside;
   /* the settings of the row, and the level that says each; the row says the more specific of the levels where they
@@ -281,20 +325,41 @@ export const SettingRowShown = ({
   const all = beside ? [row, beside] : [row];
   const from = all.map(one => one.from).reduce((most, one) => (order.indexOf(one) > order.indexOf(most) ? one : most));
   const here = all.filter(one => one.setHere);
-  return (
-    <div class={'st-row' + (beside ? ' st-pair' : '')} data-key={row.key}>
+  const panel = row.panel ?? [];
+  const shownInPanel = sought && !rowFound(sought, row) ? panel.filter(one => rowFound(sought, one)) : panel;
+  /* a tool that is switched off has neither a version nor settings to choose */
+  const switchedOff = row.kind === 'toggle' && row.value !== true;
+  const shownRow = (
+    <div class={'st-row' + (beside ? ' st-pair' : '') + (panel.length ? ' st-has-panel' : '')} data-key={row.key}>
       <span class="st-label">
+        {fold === 'open' || fold === 'folded' ? (
+          <button
+            type="button"
+            class={'tw st-fold' + (fold === 'open' ? ' open' : '')}
+            aria-expanded={fold === 'open'}
+            aria-controls={'st-panel-' + row.key}
+            aria-label={`${fold === 'open' ? 'Fold' : 'Open'} the settings of ${row.label}`}
+            title={`${fold === 'open' ? 'Fold' : 'Open'} the settings of ${row.label}`}
+            onClick={toggle}
+          >
+            {ico('chev')}
+          </button>
+        ) : fold === 'room' ? (
+          <span class="tw st-fold" />
+        ) : (
+          ''
+        )}
         <label for={'st-' + row.key}>{row.label}</label>
         {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}
       </span>
       {beside ? (
         <div class="st-both" data-key={beside.key}>
-          <Control row={row} on={on} />
+          <Control row={row} on={on} off={off} />
           {/* a tool that is not used has no version to choose */}
-          <Control row={beside} on={on} off={row.kind === 'toggle' && row.value !== true} />
+          <Control row={beside} on={on} off={off || switchedOff} />
         </div>
       ) : (
-        <Control row={row} on={on} />
+        <Control row={row} on={on} off={off} />
       )}
       <span
         class={'st-from' + (from === 'Default' || from === NOT_SET_FROM ? '' : ' set')}
@@ -322,21 +387,53 @@ export const SettingRowShown = ({
       {row.note ? <small class="st-note">{row.note}</small> : ''}
     </div>
   );
+  if (!panel.length) return shownRow;
+  return (
+    <div class="st-tool" data-key={row.key}>
+      {shownRow}
+      <div
+        class="st-panel"
+        id={'st-panel-' + row.key}
+        role="group"
+        aria-label={`Settings of ${row.label}`}
+        hidden={fold !== 'open'}
+      >
+        {fold === 'open'
+          ? shownInPanel.map(one => (
+              <SettingRowShown row={one} on={on} levelName={levelName} order={order} off={off || switchedOff} />
+            ))
+          : ''}
+      </div>
+    </div>
+  );
 };
 
 export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: SettingsActions }): VNode => {
   const level = shown.levels.find(one => one.id === shown.level);
   const seeking = !!shown.sought;
+  /* the rows whose panel is open: none until one is opened; while the field searches, every panel with a setting it
+     finds */
+  const [opened, open] = useState<ReadonlySet<string>>(new Set());
   const rows = seeking
-    ? shown.rows.filter(row =>
-        found(shown.sought, [
-          row.label,
-          row.page,
-          ...(row.about ? [row.about] : []),
-          ...(row.beside ? [row.beside.label] : []),
-        ]),
+    ? shown.rows.filter(
+        row => rowFound(shown.sought, row) || (row.panel ?? []).some(one => rowFound(shown.sought, one)),
       )
     : shown.rows.filter(row => row.page === shown.page);
+  const anyPanel = rows.some(row => row.panel?.length);
+  const foldOf = (row: SettingRow): Fold =>
+    !row.panel?.length
+      ? anyPanel
+        ? 'room'
+        : 'none'
+      : opened.has(row.key) || (seeking && row.panel.some(one => rowFound(shown.sought, one)))
+        ? 'open'
+        : 'folded';
+  const toggle = (key: string): void =>
+    open(now => {
+      const next = new Set(now);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */
   const sections = shown.sections.filter(section =>
     seeking ? found(shown.sought, [section.page, ...section.words]) : section.page === shown.page,
@@ -372,6 +469,9 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
                 on={on}
                 levelName={level?.name ?? ''}
                 order={shown.levels.map(one => one.name)}
+                fold={foldOf(row)}
+                toggle={() => toggle(row.key)}
+                sought={shown.sought}
               />
             ))
           ) : (

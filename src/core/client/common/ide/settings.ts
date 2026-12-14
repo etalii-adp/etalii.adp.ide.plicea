@@ -39,7 +39,7 @@ import {
   whereOf,
   type LevelName,
 } from './layered';
-import { NOT_SET_FROM, SettingsDialog, type SettingRow } from '../settings/dialog.tsx';
+import { NOT_SET_FROM, SettingsDialog, withPanels, type SettingRow } from '../settings/dialog.tsx';
 import { COLLABORATION_WORDS, CollaborationSettings, type CollaborationShown } from './settings.tsx';
 import { failed } from './failed';
 import { storage } from './storage';
@@ -149,17 +149,21 @@ function rowsOf(
             ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
             : [],
         ...(setting.beside ? { besideOf: setting.beside } : {}),
+        ...(setting.under ? { under: setting.under } : {}),
         ...(setting.note ? { note: setting.note } : {}),
         ...agentRow(setting.key, level),
       };
     });
-  /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row */
-  return shown
-    .filter(one => !one.besideOf)
-    .map(one => {
-      const beside = shown.find(other => other.besideOf === one.key);
-      return beside ? { ...one, beside } : one;
-    });
+  /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row; a tool's own
+     settings go in its panel, under its row */
+  return withPanels(
+    shown
+      .filter(one => !one.besideOf)
+      .map(one => {
+        const beside = shown.find(other => other.besideOf === one.key);
+        return beside ? { ...one, beside } : one;
+      }),
+  );
 }
 
 /* whether a setting is shown with the connection that holds: a setting of the agent's that belongs to one connection is

@@ -68,6 +68,9 @@ export interface Setting {
   readonly own?: 'theme' | '--fs' | '--row' | 'anim';
   /* the key of the setting whose row it is drawn on, beside that setting's own field, where it has no row of its own */
   readonly beside?: string;
+  /* the key of the row it is drawn under, folded with that row's other settings until the row is opened: a tool's own
+     setting under the tool's row of Tools (its settings panel) */
+  readonly under?: string;
 }
 
 export const PAGES = {
@@ -83,7 +86,7 @@ export const PAGES = {
 /* what a page is about, where it says something: the dialog says it in a tooltip beside the page's name */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
-    'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
+    'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. A tool with settings of its own has them in its settings panel, under its row: open the row to see them. They are kept at the level chosen at the top, as every other setting is. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
   [PAGES.canvas]:
     'What the mouse does on every canvas: the canvas of an area or a group and every tool that draws on one (a causal loop, a dependency graph, a mind map, a timeline, a hype cycle, a radar, a Wardley map, Scribbles, a map). The same everywhere, and not set here: a drag on an element moves it with what is selected, a click selects it alone, a double click works with it, a right click opens its menu, and the left button with Space held moves the canvas. A canvas that selects nothing with a frame, as a mind map or a map, is moved by a left drag either way. A canvas with a wheel gesture of its own, as the timeline that stretches its time, has it on Ctrl and the wheel where the wheel zooms, and on Alt and the wheel where it moves the canvas. The defaults hold for everyone until the host instance, you, the workspace or the project sets another.',
   [PAGES.updates]:
@@ -454,12 +457,14 @@ function versionOptions(kindName: string, type: string): readonly (readonly [str
     ...[...new Set(chosen)].map((version): [string, string] => [version, `${version} · not found`]),
   ];
 }
-/* the settings the tools have of their own, each on the page it names, or on Tools */
+/* the settings the tools have of their own, each on the page it names, or else in the tool's settings panel: under the
+   tool's row of Tools, folded until that row is opened */
 const toolSettings = (): Setting[] =>
   toolKinds().flatMap(kind =>
     (portal?.views.settingsOf?.(kind.name) ?? []).map((one): Setting => ({
       key: `${TOOL_SETTING_KEY}${kind.name}.${one.key}`,
       page: one.page ?? PAGES.tools,
+      ...((one.page ?? PAGES.tools) === PAGES.tools ? { under: TOOL_KEY + kind.name } : {}),
       label: one.label,
       ...(one.about ? { about: one.about } : {}),
       kind: one.kind,
