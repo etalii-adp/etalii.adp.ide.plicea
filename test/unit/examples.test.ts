@@ -57,10 +57,13 @@ const TOOLS: [option: string, name: string, kind: string, holds: string][] = [
   ['km-wardley', 'Wardley map', 'wardley', 'components'],
   ['km-causalloop', 'Causal loops', 'causalloop', 'variables'],
   ['km-requirements', 'Requirements', 'requirements', 'requirements'],
+  ['km-cascade', 'Failure cascade', 'cascade', 'elements'],
 ];
+/* the ten tools the knowledge management example was made with: the cascading dependency graph came after it */
+const EXAMPLE_TOOLS = TOOLS.filter(tool => tool[2] !== 'cascade');
 const copy = (name: string, exampleId: string) => ({ name, sizeId: '', optionIds: [], recipeIds: [], exampleId });
 
-test('the wizard asks about knowledge management for every kind of solution, and each of its ten options brings one tool with a document to start from', async () => {
+test('the wizard asks about knowledge management for every kind of solution, and each of its eleven options brings one tool with a document to start from', async () => {
   const storage = await page();
   for (const size of storage.catalogue.sizes) {
     const question = storage.catalogue.questionsFor(size.id).find(asked => asked.title === 'Knowledge management');
@@ -178,13 +181,13 @@ test('a copy of the knowledge management example has its ten tools in four areas
     [['Charging day', 'Explore']],
   );
   const tools = root.children!.flatMap(area => area.children ?? []).filter(item => item.kind !== 'scribbles');
-  assert.deepEqual([...new Set(tools.map(tool => tool.kind))].sort(), TOOLS.map(tool => tool[2]).sort());
+  assert.deepEqual([...new Set(tools.map(tool => tool.kind))].sort(), EXAMPLE_TOOLS.map(tool => tool[2]).sort());
   /* what is known is in the tables of the first area, and every other tool is there once */
   assert.deepEqual(
     root.children![0].children!.map(table => [table.name, table.kind]),
     ['Technologies', 'Stakeholders', 'Milestones', 'Risks'].map(name => [name, 'knowledgetable']),
   );
-  assert.equal(tools.length, TOOLS.length + 3);
+  assert.equal(tools.length, EXAMPLE_TOOLS.length + 3);
   /* the areas show their items along the arrows between them */
   for (const area of root.children!.slice(0, 4)) assert.ok(area.flows!.length >= 1, `${area.name} has no arrow`);
   assert.equal(root.flows!.length, 3);

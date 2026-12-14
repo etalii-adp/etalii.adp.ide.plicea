@@ -547,6 +547,8 @@ export const Cascading = ({
                       onDblClick={event => event.stopPropagation()}
                       onClick={event => {
                         event.stopPropagation();
+                        /* the element whose circle is pressed is the one the Properties are about */
+                        if (!selecting.on(`e.${i}`)) pick(`e.${i}`);
                         if (!locked) run(d => toggleCritical(d, i));
                       }}
                     />

@@ -13,10 +13,19 @@ export const kind = {
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],
+  offer: {
+    id: 'cascade',
+    option: 'Cascading dependency graph',
+    about: 'When what depends on what fails',
+    item: 'Failure cascade',
+    itemAbout: 'What fails when what it depends on fails.',
+  },
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the dependency graph */
 export const at = 375;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 11;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
@@ -29,4 +38,4 @@ export const needs = [
 ] as const satisfies readonly ToolNeed[];
 
 /* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs } satisfies ToolShared;
+export const tool = { kind, at, offered, needs } satisfies ToolShared;

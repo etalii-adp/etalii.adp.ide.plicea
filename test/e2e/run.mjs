@@ -4656,6 +4656,7 @@ const KNOWLEDGE = [
   ['wardley', 'Wardley map', 'Diagram', 5],
   ['causalloop', 'Causal loops', 'Diagram', 6],
   ['requirements', 'Requirements', 'Table', 4],
+  ['cascade', 'Failure cascade', 'Diagram', 4],
 ];
 /* opens an item of the Explorer and waits for its tool */
 const openTool = async (page, name) => {
@@ -4672,7 +4673,7 @@ const cutOff = page =>
     return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
   });
 
-await test('knowledge management: the wizard brings its ten tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
+await test('knowledge management: the wizard brings its eleven tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
   const page = await newPage(context, errors);
   /* in the browser, where a project the wizard made is still there on the next page */
   await page.goto(site.url + 'projects/index.html?backend=browser');
@@ -4684,7 +4685,7 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
   assert(
     (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
       KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),
-    'knowledge management does not offer its ten tools',
+    'knowledge management does not offer its eleven tools',
   );
   assert(
     (await question.locator('.wz-opt.on').count()) === 0,
@@ -4735,10 +4736,13 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
   /* the canvas of the area shows a card for each, with a picture of its tool */
   await row(page, 'Knowledge management').dblclick();
   await page.locator('#doc .card').first().waitFor();
-  assert((await page.locator('#doc .card').count()) === 10, 'the canvas of the area does not show its ten cards');
+  assert(
+    (await page.locator('#doc .card').count()) === KNOWLEDGE.length,
+    'the canvas of the area does not show a card for each tool',
+  );
   const pictures = await page.locator('#doc .card .th svg').evaluateAll(list => list.map(svg => svg.innerHTML));
   assert(
-    new Set(pictures).size === 10 && pictures.every(Boolean),
+    new Set(pictures).size === KNOWLEDGE.length && pictures.every(Boolean),
     'the cards do not each have a picture of their own tool',
   );
 });
