@@ -223,7 +223,11 @@ test('a question the agent was still answering when its part stopped is answered
 });
 
 /* what the agent kept of the conversations of every project in a data folder */
+/* what the agent keeps in a folder, file by file: a file being written is first a .tmp beside it, renamed when it is
+   whole, so that one is not what was kept, and may be gone by the time it would be read */
 async function keptFiles(folder: string): Promise<string[]> {
-  const names = await readdir(folder).catch(() => [] as string[]);
-  return Promise.all(names.map(name => readFile(join(folder, name), 'utf8')));
+  const names = (await readdir(folder).catch(() => [] as string[])).filter(name => !name.endsWith('.tmp'));
+  return (await Promise.all(names.map(name => readFile(join(folder, name), 'utf8').catch(() => undefined)))).filter(
+    (text): text is string => text !== undefined,
+  );
 }
