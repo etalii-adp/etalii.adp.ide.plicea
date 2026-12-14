@@ -334,6 +334,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       reads: withOwn(next.reads, name, one.reads),
       agents: withOwn(next.agents ?? {}, typeOf(kind), one.service?.agent),
       checks: withOwn(next.checks ?? {}, name, one.service?.checks),
+      items: withOwn(next.items ?? {}, name, one.service?.items),
     };
   }
   return next;
@@ -446,6 +447,7 @@ export function setOfPackages(
     insides: byType(one => one.service?.inside),
     agents: byType(one => one.service?.agent),
     checks: byName(one => one.service?.checks),
+    items: byName(one => one.service?.items),
     settingsSchemas: [...schemas.common, ...schemas.of],
   };
   return {

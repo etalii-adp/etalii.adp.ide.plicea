@@ -260,3 +260,112 @@
 .notice-actions button {
   color: var(--link);
 }
+
+/* The dialogs of linking (ide-links: Link, and Edit › Link › Find Potential Duplicates), alike: a filter, the items in
+   groups, each with what is said under it and a link where it is linked already, and the name the linked item takes. */
+.dlg:has(.lk) {
+  width: min(560px, calc(100vw - 48px));
+}
+.lk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.lk-list {
+  height: min(360px, 50vh);
+  overflow: auto;
+  border: 1px solid var(--popb);
+  border-radius: 6px;
+  padding: 4px 0;
+}
+.lk-group h6 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 10px 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lk-group h6 .lk-beside {
+  color: var(--dim);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dlg .lk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 10px 4px 24px;
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lk-row:hover {
+  background: var(--hover);
+}
+.lk-row.on {
+  background: var(--sel);
+}
+.lk-row.dis {
+  opacity: 0.55;
+  cursor: default;
+}
+.lk-row input {
+  margin-top: 3px;
+}
+.lk-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lk-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.lk-linked {
+  display: inline-flex;
+  color: var(--accent);
+}
+.lk-under {
+  color: var(--dim);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lk-none {
+  padding: 10px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.lk-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 6px 10px 8px;
+  border: 1px solid var(--popb);
+  border-radius: 6px;
+}
+.lk-names legend {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dlg .lk-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: inherit;
+  font-size: 13px;
+}
+.lk-why {
+  color: var(--red);
+  font-size: 12px;
+}

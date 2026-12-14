@@ -23,6 +23,8 @@ export type {
   GitRemote,
   HostingServiceInfo,
   IconGroup,
+  LinkableDocument,
+  LinkableItem,
   Outgoing,
   ResetWay,
   Shelved,

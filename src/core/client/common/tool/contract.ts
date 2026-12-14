@@ -358,6 +358,22 @@ export interface HostToolbox {
   /* why nothing can be added to an item */
   lockedBy(item: Item): string;
 }
+/* ide-links, linking items of several documents (Link, and Edit › Link › Find Potential Duplicates): the entry
+   "Link" a diagram puts in the context menu of an item of its document, which opens the dialog where the item is
+   linked with an item of another document. An element is named by its key in the document: its id, or, where it has
+   none yet, the key that starts with @ that the tool's items form gives it (src/tools/_service/items.ts). */
+export interface HostLinks {
+  /* the entry "Link" for an element of the document of an item; null where the page offers no linking */
+  entry(item: Item, key: string, disabled?: string | null): MenuEntry | null;
+}
+/* what the part of ide-links does for the page: the two dialogs */
+export interface PageLinks {
+  /* the dialog that links an element of the document of an item with an item of another document */
+  link(item: Item, key: string): void;
+  /* the dialog that lists the items that are not linked by their names, to link those that are the same */
+  duplicates(): void;
+}
+
 /* The administration (ide-administration, etalii.adp spec 116, FR-001, part F): what the administration portal has
    and no project has (spec 101), its users, repositories and their sizes, each the portal's store's own, and what an
    administrator does to an account. Only the portal's own tools reach it; a page that is not the portal offers none of
@@ -441,6 +457,7 @@ export interface ToolHost {
   readonly symbols: HostSymbols;
   readonly settings: HostSettings;
   readonly administration: HostAdministration;
+  readonly links: HostLinks;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -685,6 +702,7 @@ export interface PagePart {
   readonly sharing?: PageSharing;
   readonly problems?: PageProblems;
   readonly toolbox?: PageToolbox;
+  readonly links?: PageLinks;
   /* the presence the shared view of a guest draws, of the guest's collaboration */
   guest?(collaboration: GuestCollaboration): GuestPresenceOf;
   /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */

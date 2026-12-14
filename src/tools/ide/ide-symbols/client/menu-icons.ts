@@ -43,7 +43,7 @@ const RULES: readonly (readonly [RegExp, string])[] = [
   [/^Up One Level\b/, 'up'],
   [/^(Open User Portal)\b/, 'globe'],
   [/^(Open|All Projects|Switch Project|Projects|Start)\b/, 'folder'],
-  [/^(Link Repository|Unlink Repository|Manage Remotes)\b/, 'link'],
+  [/^(Link Repository|Unlink Repository|Manage Remotes|Link)\b/, 'link'],
   [/^Validate\b/, 'check'],
   [/^Set Active\b/, 'check'],
   [/^Run Test\b/, 'beaker'],

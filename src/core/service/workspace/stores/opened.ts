@@ -13,6 +13,7 @@ import { SolutionChangesSchema } from '../../../storage/gen/adp/storage/v1/solut
 import { StatusSnapshotSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { WatchedRoot } from '../../../git/program/status';
 import { DiskProject } from '../project';
+import { ItemIndex, itemsCacheOf } from '../items';
 import { type ItemInit, type Node } from '../nodes';
 import { watch } from '../watch';
 import { Changes } from '../write';
@@ -110,6 +111,7 @@ export class OpenProjects implements OpenedProjects {
     const opened: Opened = {
       disk,
       changes,
+      items: new ItemIndex(disk, itemsCacheOf(this.workspace.folders.data, projectId)),
       commands: new Commands(),
       turn: Promise.resolve(),
       revisions: { solution: 1, content: 1, levels: 1, status: 1, history: 1, git: 1 },
@@ -138,6 +140,8 @@ export class OpenProjects implements OpenedProjects {
         opened.levels = JSON.stringify(disk.levels());
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole();
+        /* which documents hold each id is read beside it, so that Link finds it ready */
+        opened.items.fresh().catch(ignored('workspace/stores/opened'));
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
         await this.tellStatus(opened);
       })

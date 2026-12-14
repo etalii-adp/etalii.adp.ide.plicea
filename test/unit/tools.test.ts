@@ -210,6 +210,8 @@ const CAPABILITIES: Record<string, string[]> = {
   agent: ['agent.ts', 'meta.ts'],
   /* what is wrong in the file of one of its documents (src/tools/_service/statement.ts, DocumentChecks) */
   checks: ['checks.ts'],
+  /* the items of its documents that Link lists, joins under one id and keeps alike (src/tools/_service/items.ts) */
+  items: ['items.ts'],
 };
 
 test('every kind of the catalogue has a folder with what its tool declares, and no folder is of another', () => {
@@ -281,6 +283,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     'tools-collaborate-all.generated.ts',
     'tools-collaborate.generated.ts',
     'tools-inside.generated.ts',
+    'tools-items.generated.ts',
     'tools-serve.generated.ts',
     'tools-service.generated.ts',
     'tools-set.generated.ts',

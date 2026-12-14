@@ -26,6 +26,7 @@ import type { Clock, StartCode } from '../accounts';
 import { Links } from '../links';
 import { refOf } from '../where';
 import { serveContent } from '../stores/content';
+import { serveLinking } from '../stores/linking';
 import { serveStores } from '../store-host';
 import { carryOut, inTurn, serveHistory } from '../stores/history';
 import { serveIdentity } from '../stores/identity';
@@ -133,6 +134,7 @@ export function makeAdmin(given: {
   server.on(Catalogue.method.readIcons, () => drawn);
   serveSolution(workspace);
   serveContent(workspace);
+  serveLinking(workspace);
   serveStatus(workspace);
   serveHistory(workspace);
   serveLevels(workspace);

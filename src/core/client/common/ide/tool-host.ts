@@ -13,7 +13,7 @@ import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { toolSetting } from './layered';
 import { undo } from './undo';
-import { problemsPart } from './given-parts';
+import { linksPart, problemsPart } from './given-parts';
 import { failed } from './failed';
 import { state, toolChanged, update } from './state';
 import { act, project, refused, storage } from './storage';
@@ -120,6 +120,14 @@ export const toolHost: ToolHost = {
   },
   /* the settings (ide-settings): what holds of a tool's settings on the levels of the project */
   settings: { setting: toolSetting },
+  /* linking items of several documents (ide-links): the entry Link of an element's context menu, where the page was
+     given the part that links */
+  links: {
+    entry: (item, key, disabled) => {
+      const part = linksPart();
+      return part ? { label: 'Link', disabled: disabled ?? null, action: () => part.link(item, key) } : null;
+    },
+  },
   /* the administration (ide-administration): the portal's store and what an administrator does, where the page is
      the administration portal; elsewhere it is none of the page's */
   get administration(): HostAdministration {

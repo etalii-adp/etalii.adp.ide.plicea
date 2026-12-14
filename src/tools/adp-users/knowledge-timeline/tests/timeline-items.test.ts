@@ -1,0 +1,34 @@
+/* The elements of a timeline as Link lists and updates them (service/items/items.ts): by id or by place, and a new id
+   carried to every connection that names the old one. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { items } from '../service/items/items';
+import type { TimelineDocument } from '../document';
+
+const DOC = {
+  elements: [
+    { id: 'start', label: 'Start', date: '2026-01-01' },
+    { label: 'Launch', date: '2026-06-01' },
+  ],
+  connections: [{ from: 'start', to: 'start' }],
+} as unknown as TimelineDocument;
+
+test('a timeline lists its elements by id or by place', () => {
+  assert.deepEqual(
+    items.items(DOC).map(one => [one.key, one.name]),
+    [
+      ['start', 'Start'],
+      ['@e.1', 'Launch'],
+    ],
+  );
+});
+
+test('an element that takes a new id takes it in its connections too', () => {
+  const updated = items.update(DOC, { key: 'start', newId: 'begin', name: 'Begin' }) as any;
+  assert.equal(updated.elements[0].id, 'begin');
+  assert.equal(updated.elements[0].label, 'Begin');
+  assert.deepEqual(updated.connections[0], { from: 'begin', to: 'begin' });
+  const placed = items.update(DOC, { key: '@e.1', newId: 'launch' }) as any;
+  assert.equal(placed.elements[1].id, 'launch');
+  assert.equal(items.update(DOC, { key: '@e.0', name: 'X' }), undefined);
+});
