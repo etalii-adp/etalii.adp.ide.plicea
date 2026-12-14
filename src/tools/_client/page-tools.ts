@@ -76,6 +76,8 @@ export class PageTools {
   readonly shared: Sharing[] = [];
   private readonly sharingLater = new Map<string, () => Promise<Sharing | readonly Sharing[] | undefined>>();
   private sharing: Promise<void> | undefined;
+  /* by the type of a kind whose documents hold items of their own, what brings how they hold them */
+  private readonly holding = new Map<string, () => Promise<InsideForm<unknown> | undefined>>();
   private readonly listeners: (() => void)[] = [];
   private said = false;
 
@@ -123,6 +125,7 @@ export class PageTools {
         this.sharingKinds.push(name);
         this.sharingLater.set(type, one.collaborate);
       }
+      if (one.inside) this.holding.set(type, one.inside);
     }
     for (const listener of this.listeners) listener();
   }
@@ -133,6 +136,17 @@ export class PageTools {
   /* called once a source said which tools there are */
   onSaid(listener: () => void): void {
     this.listeners.push(listener);
+  }
+
+  /* Brings how the documents of every kind that holds items of its own hold them: the hierarchy a page reads is made
+     of them, so a page that opens a project awaits them as it starts. What reads the tools is told again once they
+     are here. */
+  async insidesReady(): Promise<void> {
+    const missing = [...this.holding].filter(([type]) => !(type in this.insides));
+    if (!missing.length) return;
+    const came = await Promise.all(missing.map(async ([type, load]) => [type, await load()] as const));
+    for (const [type, inside] of came) if (inside) this.insides[type] = inside;
+    for (const listener of this.listeners) listener();
   }
 
   /* Brings how every kind is shared, where it is not here yet: done once it is, nothing where it is here already.

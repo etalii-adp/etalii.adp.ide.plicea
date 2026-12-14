@@ -582,8 +582,8 @@ export const unnamedOf = (): string | undefined => PAGE_TOOLS.unnamed;
       `/* The tools of ${set.called} as the unit tests take them (src/tools/_client/page-tools.ts, PageTool): each part from
    the file of its tool's folder, loaded when it is first needed. A page takes them from their packages
    (src/tools/_client/page-packages.ts) and imports this not. */
-import type { DiskForm } from '../../disk';
-import type { InsideForm } from '../../_service/inside';
+${sources.some(one => one.disk.some(([part]) => part === 'form')) ? "import type { DiskForm } from '../../disk';" : ''}
+${sources.some(one => one.holds) ? "import type { InsideForm } from '../../_service/inside';" : ''}
 import type { PageTool } from '../../_client/page-tools';
 ${sources
   .filter(one => one.says.includes('language'))

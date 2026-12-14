@@ -26,6 +26,8 @@ export async function givePageTools(): Promise<void> {
   if (PAGE_TOOLS.ready) return;
   try {
     PAGE_TOOLS.say(await pageToolsAt(new URL(`../${PACKAGES}/`, location.href).href));
+    /* the items the documents of a kind hold are part of the hierarchy the page reads */
+    await PAGE_TOOLS.insidesReady();
   } catch (error) {
     if (!PAGE_TOOLS.ready) PAGE_TOOLS.say([]);
     failed(
