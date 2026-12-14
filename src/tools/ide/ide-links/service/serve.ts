@@ -16,10 +16,14 @@ export function serve(host: StoreHost): void {
     return index;
   };
 
+  /* the element whose document is the file at a path: its own file, or the first file of a folder its kind is kept as */
   links.follow = async (project, path, text) => {
-    const node = project.disk.at(path);
-    if (!node || node.path !== path || !links.formOf(project, node)) return [];
-    return indexOf(project).following(node, text);
+    const at = project.disk.at(path);
+    const node =
+      at && at.path === path && links.formOf(project, at)
+        ? at
+        : links.holders(project).find(one => links.documentOf(project, one) === path);
+    return node ? indexOf(project).following(node, text) : [];
   };
 
   server.on(

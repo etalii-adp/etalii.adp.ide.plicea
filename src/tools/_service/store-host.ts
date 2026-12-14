@@ -107,12 +107,14 @@ export interface StoreLinks {
      what is read through one */
   holders(opened: OpenedProject): StoreNode[];
   formOf(opened: OpenedProject, node: StoreNode): ItemsForm<unknown> | undefined;
+  /* the path of the file of an element's document: its own file, or the first of the files its kind is kept as */
+  documentOf(opened: OpenedProject, node: StoreNode): string | undefined;
   /* the name of an element's kind, and the names of the levels above it, from the project down */
   kindOf(opened: OpenedProject, node: StoreNode): string;
   above(opened: OpenedProject, node: StoreNode): string[];
-  /* the size and moment of an element's file, as one mark that changes when the file does; none where it is gone */
+  /* the size and moment of the file of an element's document, as one mark that changes when the file does; none where it is gone */
   seen(opened: OpenedProject, node: StoreNode): Promise<string | undefined>;
-  /* the text of an element's file and its version, or why it is no text */
+  /* the text of the file of an element's document and its version, or why it is no text */
   read(opened: OpenedProject, node: StoreNode): Promise<{ text: string; version: string } | { notText: string }>;
   /* a file of the program's data folder, outside every project, by its path there */
   kept(name: string): Promise<string | null>;

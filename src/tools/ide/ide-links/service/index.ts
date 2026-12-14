@@ -182,7 +182,7 @@ export class ItemIndex {
         `${node.path} cannot be read by its tool. ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    return { node, path: node.path, form, version: read.version, document };
+    return { node, path: this.host.documentOf(this.project, node) ?? node.path, form, version: read.version, document };
   }
 
   /* The documents that follow messages: each that holds the id of one updates its own document (ItemsForm.update),
