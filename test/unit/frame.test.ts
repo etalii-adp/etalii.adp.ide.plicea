@@ -25,6 +25,24 @@ test('a page is put in the frame with what is its own, and what it shows is left
   assert.throws(() => put(FRAME, '<!--\npage: one\ntitle: One\n-->\n', ''), /its script/);
 });
 
+test('a page that says its description tells search engines and shared links of it, and a page that does not says nothing', async () => {
+  const frame = await readFile('src/core/client/common/page.html', 'utf8');
+  const start = put(frame, await readFile('src/core/client/index.html', 'utf8'), '');
+  assert.equal(start.match(/<meta name="description" content="[^"]+">/g)?.length, 1);
+  assert.match(start, /<meta property="og:title" content="Plicea: where every context unfolds">/);
+  assert.match(start, /<meta property="og:description" content="[^"]+">/);
+  const quoted = put(
+    '<title>{title}</title>{meta}\n',
+    '<!--\npage: one\ntitle: One & "two"\ndescription: A <b> & "c"\nscript: one.js\n-->\n',
+    '',
+  );
+  assert.match(quoted, /<meta name="description" content="A &lt;b> &amp; &quot;c&quot;">/);
+  assert.match(quoted, /<meta property="og:title" content="One &amp; &quot;two&quot;">/);
+  const login = put(frame, await readFile('src/core/client/login/index.html', 'utf8'), '../');
+  assert.doesNotMatch(login, /<meta name="description"|og:/);
+  assert.match(login, /<\/title>\n<!--/);
+});
+
 test('a clone whose lines end as Windows ends them builds the pages a clone on another system builds', () => {
   /* git checks a text file out with the line endings of the system: \r\n on Windows */
   const windows = (text: string): string => text.replaceAll('\n', '\r\n');
@@ -56,7 +74,7 @@ test('every page of the experiment says what the frame asks of it', async () => 
     ['ide/index.html', '../'],
   ]) {
     const page = put(frame, await readFile('src/core/client/' + file, 'utf8'), root);
-    assert.doesNotMatch(page, /\{(page|root|title|styles|script|shows)\}/, file);
+    assert.doesNotMatch(page, /\{(page|root|title|meta|styles|script|shows)\}/, file);
     assert.match(page, new RegExp(`<script src="${root.replace(/\./g, '\\.')}common/boot\\.js">`), file);
     assert.equal(page.match(/<title>/g)?.length, 1, file);
   }
