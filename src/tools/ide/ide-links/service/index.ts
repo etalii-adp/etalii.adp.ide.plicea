@@ -11,18 +11,14 @@
      command, so one Undo takes all of them back. The same messages carry a link: the items that are linked take one
      id and one name.
 
-   Nothing here writes a file of the project: it answers what the files are to become, and the content store writes
-   them as one command (stores/content.ts, stores/linking.ts). */
-import { readFile, stat } from 'node:fs/promises';
-import { join } from 'node:path';
-import { ignored } from '../../log';
-import { Refused } from '../../storage/backend';
-import { userTools } from '../../../tools/set';
-import { newLinkId, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../tools/_service/items';
-import type { Node } from './nodes';
-import type { DiskProject } from './project';
-import { writeKept } from './system';
-import * as text from './text';
+   Nothing here writes a file of the project or reads a disk: the program hands it its documents and its data folder
+   (StoreLinks, src/tools/_service/store-host.ts), it answers what the files are to become, and the program writes
+   them as one command. */
+import { Refused } from '../../../../core/storage/backend';
+import { newLinkId, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../_service/items';
+import type { OpenedProject, StoreDocumentChange, StoreLinks, StoreNode } from '../../../_service/store-host';
+
+type Node = StoreNode;
 
 /* what was read of the items of one document: its path, the size and moment of its file then, and its items */
 interface Indexed {
@@ -45,11 +41,8 @@ export interface ItemEvent {
 }
 
 /** A document as it is to be written: its item, its path, the version it was read as, and its text afterwards. */
-export interface DocumentChange {
+export interface DocumentChange extends StoreDocumentChange {
   readonly node: Node;
-  readonly path: string;
-  readonly version: string;
-  readonly text: string;
 }
 
 /** An item of a document, by the item whose document it is and its key there. */
@@ -67,8 +60,6 @@ interface Opened {
   document: unknown;
 }
 
-const seenOf = (about: { mtimeMs: number; size: number }): string => `${about.mtimeMs}:${about.size}`;
-
 export class ItemIndex {
   private readonly documents = new Map<string, Indexed>();
   private readonly loaded: Promise<void>;
@@ -77,8 +68,9 @@ export class ItemIndex {
   private refreshing: Promise<void> | undefined;
 
   constructor(
-    private readonly disk: DiskProject,
-    /* where the cache is kept, outside the project; none keeps it nowhere */
+    private readonly host: StoreLinks,
+    private readonly project: OpenedProject,
+    /* where the cache is kept in the program's data folder, outside the project; none keeps it nowhere */
     private readonly file?: string,
   ) {
     this.loaded = this.load();
@@ -88,7 +80,9 @@ export class ItemIndex {
   private async load(): Promise<void> {
     if (!this.file) return;
     try {
-      const kept = JSON.parse(await readFile(this.file, 'utf8')) as Kept;
+      const text = await this.host.kept(this.file);
+      if (text === null) return;
+      const kept = JSON.parse(text) as Kept;
       if (kept.version !== KEPT_VERSION || typeof kept.documents !== 'object') return;
       for (const [id, one] of Object.entries(kept.documents))
         if (typeof one?.path === 'string' && Array.isArray(one.items)) this.documents.set(id, one);
@@ -100,19 +94,17 @@ export class ItemIndex {
     const file = this.file;
     if (!file) return;
     const kept: Kept = { version: KEPT_VERSION, documents: Object.fromEntries(this.documents) };
-    this.keeping = this.keeping.then(() => writeKept(file, JSON.stringify(kept))).catch(ignored('workspace/items'));
+    this.keeping = this.keeping.then(() => this.host.keep(file, JSON.stringify(kept))).catch(() => undefined);
   }
 
   /* the form of the items of an element's document, where its tool has one and the document is a file of the project
      that can be written */
   private formOf(node: Node): ItemsForm<unknown> | undefined {
-    if (node.found.folder || node.out || node.via || this.disk.linkAt(node.path)) return undefined;
-    const kind = this.disk.kind(node);
-    return kind ? userTools().items?.[kind.name] : undefined;
+    return this.host.formOf(this.project, node);
   }
   /* every element whose document holds items that can be linked */
-  private holders(): Node[] {
-    return this.disk.all().filter(node => this.formOf(node));
+  holders(): Node[] {
+    return this.host.holders(this.project);
   }
 
   /* Reads again what each document holds where its file is another than when it was read, and forgets the documents
@@ -122,20 +114,15 @@ export class ItemIndex {
   }
   private async refresh(): Promise<void> {
     await this.loaded;
-    await this.disk.levelsRead();
+    await this.project.disk.levelsRead();
     let changed = false;
     const there = new Set<string>();
     for (const node of this.holders()) {
       there.add(node.id);
       const form = this.formOf(node)!;
       const was = this.documents.get(node.id);
-      let about: { mtimeMs: number; size: number };
-      try {
-        about = await stat(await this.disk.absolute(node.path));
-      } catch {
-        continue;
-      }
-      const seen = seenOf(about);
+      const seen = await this.host.seen(this.project, node);
+      if (seen === undefined) continue;
       if (was && was.path === node.path && was.seen === seen) continue;
       this.documents.set(node.id, { path: node.path, seen, items: await this.itemsIn(node, form) });
       changed = true;
@@ -150,7 +137,7 @@ export class ItemIndex {
   /* the items of a document as its file holds them now; none where it cannot be read */
   private async itemsIn(node: Node, form: ItemsForm<unknown>): Promise<readonly LinkableItem[]> {
     try {
-      const read = text.read(await readFile(await this.disk.absolute(node.path)), node.path);
+      const read = await this.host.read(this.project, node);
       if ('notText' in read || !read.text.trim()) return [];
       return form.items(form.read(read.text));
     } catch {
@@ -168,7 +155,7 @@ export class ItemIndex {
   private holdersOf(id: string): Node[] {
     return [...this.documents.entries()]
       .filter(([, one]) => one.items.some(item => item.id === id))
-      .flatMap(([nodeId]) => this.disk.node(nodeId) ?? []);
+      .flatMap(([nodeId]) => this.project.disk.node(nodeId) ?? []);
   }
 
   /** Every document whose items can be linked, with its items and how many documents hold the id of each. */
@@ -184,8 +171,7 @@ export class ItemIndex {
   private async opened(node: Node): Promise<Opened> {
     const form = this.formOf(node);
     if (!form) throw new Refused('invalid', `The items of ${node.found.name} cannot be linked.`);
-    const bytes = await readFile(await this.disk.absolute(node.path));
-    const read = text.read(bytes, node.path);
+    const read = await this.host.read(this.project, node);
     if ('notText' in read) throw new Refused('invalid', `${node.path} cannot be read. ${read.notText}`);
     let document: unknown;
     try {
@@ -196,7 +182,7 @@ export class ItemIndex {
         `${node.path} cannot be read by its tool. ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    return { node, path: node.path, form, version: text.versionOf(bytes), document };
+    return { node, path: node.path, form, version: read.version, document };
   }
 
   /* The documents that follow messages: each that holds the id of one updates its own document (ItemsForm.update),
@@ -289,7 +275,7 @@ export class ItemIndex {
     const documents = new Map<string, Opened>();
     const items: { ref: ItemRef; item: LinkableItem; node: Node }[] = [];
     for (const ref of refs) {
-      const node = this.disk.node(ref.itemId);
+      const node = this.project.disk.node(ref.itemId);
       if (!node) throw new Refused('gone', 'A document of the items is no longer there.');
       if (documents.has(node.id))
         throw new Refused('invalid', `Two items of ${node.found.name} cannot be linked: they are in one document.`);
@@ -328,5 +314,4 @@ export class ItemIndex {
 }
 
 /** Where the index of a project is kept: in the data folder of the program, outside every repository. */
-export const itemsCacheOf = (dataFolder: string, projectId: string): string =>
-  join(dataFolder, 'items', `${projectId}.json`);
+export const itemsCacheOf = (projectId: string): string => `items/${projectId}.json`;

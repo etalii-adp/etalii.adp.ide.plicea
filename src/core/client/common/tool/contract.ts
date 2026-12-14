@@ -368,10 +368,10 @@ export interface HostLinks {
 }
 /* what the part of ide-links does for the page: the two dialogs */
 export interface PageLinks {
-  /* the dialog that links an element of the document of an item with an item of another document */
-  link(item: Item, key: string): void;
-  /* the dialog that lists the items that are not linked by their names, to link those that are the same */
-  duplicates(): void;
+  /* the entry of an element's context menu that opens the dialog linking it with an item of another document */
+  entry(item: Item, key: string, disabled?: string | null): MenuEntry;
+  /* what linking adds to the Edit menu of the title bar */
+  editEntries(): MenuEntry[];
 }
 
 /* The administration (ide-administration, etalii.adp spec 116, FR-001, part F): what the administration portal has

@@ -5,6 +5,7 @@
    and no more. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import type { GitRoot } from '../../core/git/port';
+import type { ItemsForm } from './items';
 
 /* one change to a project's files, as a command carries them out (the program's write.ts has the same) */
 export type StoreStep =
@@ -92,8 +93,41 @@ export interface StoreServer {
   ): void;
   connections(each: (connection: StoreConnection) => void): void;
 }
+/* a document's text as it is to be written: its path, the version it was read as, and its text afterwards */
+export interface StoreDocumentChange {
+  readonly path: string;
+  readonly version: string;
+  readonly text: string;
+}
+/* what the program hands the tool that links items of documents (ide-links): the documents whose tools list items
+   (src/tools/_service/items.ts), their files as they are now, a file of its own in the program's data folder, and the
+   writes of documents, before each of which it is asked what other documents become with it */
+export interface StoreLinks {
+  /* the elements of a project whose tool lists items, and the form of the tool of one; none for a folder, a link or
+     what is read through one */
+  holders(opened: OpenedProject): StoreNode[];
+  formOf(opened: OpenedProject, node: StoreNode): ItemsForm<unknown> | undefined;
+  /* the name of an element's kind, and the names of the levels above it, from the project down */
+  kindOf(opened: OpenedProject, node: StoreNode): string;
+  above(opened: OpenedProject, node: StoreNode): string[];
+  /* the size and moment of an element's file, as one mark that changes when the file does; none where it is gone */
+  seen(opened: OpenedProject, node: StoreNode): Promise<string | undefined>;
+  /* the text of an element's file and its version, or why it is no text */
+  read(opened: OpenedProject, node: StoreNode): Promise<{ text: string; version: string } | { notText: string }>;
+  /* a file of the program's data folder, outside every project, by its path there */
+  kept(name: string): Promise<string | null>;
+  keep(name: string, text: string): Promise<void>;
+  /* runs after the command that is being carried out on a project, as the next one */
+  inTurn<T>(opened: OpenedProject, run: () => Promise<T>): Promise<T>;
+  /* writes documents over the versions they were read as, as one command */
+  write(opened: OpenedProject, call: StoreCall, label: string, changes: readonly StoreDocumentChange[]): Promise<void>;
+  /* asked before a document's text is written: what other documents become with it, as part of the same command */
+  follow: (opened: OpenedProject, path: string, text: string) => Promise<readonly StoreDocumentChange[]>;
+}
 export interface StoreHost {
   server: StoreServer;
+  /* for the tool that links items of documents (ide-links) */
+  links: StoreLinks;
   /* the projects that are open */
   opened: {
     of(call: StoreCall, projectId: string): Promise<OpenedProject>;

@@ -7,6 +7,7 @@ import type { Account, Accounts, Clock, StartCode } from '../accounts';
 import type { Links } from '../links';
 import type { ProjectForm } from '../nodes';
 import type { Folders } from '../system';
+import type { Opened } from './faces';
 import type { Users } from '../admin/users';
 import type { CatalogueSnapshot } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import type { Timing, Watcher } from '../watch';
@@ -62,6 +63,13 @@ export interface Workspace {
   links: Links;
   /* the projects that are open, and a project of an account's list by its id */
   opened: OpenedProjects;
+  /* what other documents become with a write of a document's text, as the tool that links items says
+     (ide-links, StoreLinks.follow in src/tools/_service/store-host.ts); none where no tool says */
+  follows?: (
+    opened: Opened,
+    path: string,
+    text: string,
+  ) => Promise<readonly { path: string; version: string; text: string }[]>;
   listed: (account: Account, projectId: string) => Promise<Listed | undefined>;
   /* the online version in a browser (etalii.adp spec 105, amendment 1, research R12): accounts are made without the start
      code and kept in this browser only, and a password is not reset, since no mail reaches anybody from here. adopts

@@ -13,7 +13,6 @@ import { SolutionChangesSchema } from '../../../storage/gen/adp/storage/v1/solut
 import { StatusSnapshotSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { WatchedRoot } from '../../../git/program/status';
 import { DiskProject } from '../project';
-import { ItemIndex, itemsCacheOf } from '../items';
 import { type ItemInit, type Node } from '../nodes';
 import { watch } from '../watch';
 import { Changes } from '../write';
@@ -23,9 +22,6 @@ import type { Opened, OpenedProjects } from './faces';
 
 export type { Opened };
 import { problemsOf, statusOf } from './status';
-
-/* how long after a project opened its index of ids is read (ItemIndex.fresh) */
-const ITEMS_LATER = 3000;
 
 /* the repositories the links of a project read from clones the program keeps, as far as git says something of them */
 const linkedOf = (disk: DiskProject): string =>
@@ -114,7 +110,6 @@ export class OpenProjects implements OpenedProjects {
     const opened: Opened = {
       disk,
       changes,
-      items: new ItemIndex(disk, itemsCacheOf(this.workspace.folders.data, projectId)),
       commands: new Commands(),
       turn: Promise.resolve(),
       revisions: { solution: 1, content: 1, levels: 1, status: 1, history: 1, git: 1 },
@@ -143,13 +138,6 @@ export class OpenProjects implements OpenedProjects {
         opened.levels = JSON.stringify(disk.levels());
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole();
-        /* which documents hold each id is read a little later, once the project has opened, so that Link finds it
-           ready without the opening waiting on it (a Link or a write that needs it sooner reads it then) */
-        const later = setTimeout(
-          () => void opened.items.fresh().catch(ignored('workspace/stores/opened')),
-          ITEMS_LATER,
-        );
-        (later as { unref?: () => void }).unref?.();
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
         await this.tellStatus(opened);
       })

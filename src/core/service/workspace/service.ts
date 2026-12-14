@@ -10,7 +10,6 @@ import type { Socket } from '../backends/common/wire/socket';
 import { methodName } from '../../storage/backend';
 import { Catalogue } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { realCatalogue } from './stores/catalogue';
-import { serveLinking } from './stores/linking';
 import { serveContent } from './stores/content';
 import { serveStores } from './store-host';
 import { serveHistory } from './stores/history';
@@ -104,7 +103,6 @@ export async function makeWorkspace(given: {
   serveProjects(workspace);
   serveSolution(workspace);
   serveContent(workspace);
-  serveLinking(workspace);
   serveStatus(workspace);
   serveHistory(workspace);
   serveLevels(workspace);

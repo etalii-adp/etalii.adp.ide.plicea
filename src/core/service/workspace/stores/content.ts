@@ -241,18 +241,18 @@ export async function saving(
 }
 
 /* The steps a write of a document brings with it: where a linked item took another name in it, every other document
-   that holds its id follows, as its tool updates it (../items.ts), in the same command. A document that is written in
-   the same command already is left to that write. */
+   that holds its id follows, as the tool that links items says (ide-links, Workspace.follows), in the same command. A
+   document that is written in the same command already is left to that write. */
 async function followed(
+  workspace: Workspace,
   opened: Opened,
   path: string,
   written: string,
   writing: readonly string[] = [],
 ): Promise<Step[]> {
-  const node = opened.disk.at(path);
-  if (!node || node.path !== path) return [];
+  if (!workspace.follows) return [];
   const steps: Step[] = [];
-  for (const change of await opened.items.following(node, written)) {
+  for (const change of await workspace.follows(opened, path, written)) {
     if (writing.includes(change.path)) continue;
     const { step } = await saving(opened, change.path, change.version, change.text, true);
     if (step) steps.push(step);
@@ -280,7 +280,7 @@ async function save(
       opened,
       call,
       `Edit ${path.split('/').pop()}`,
-      [step, ...(await followed(opened, path, written))],
+      [step, ...(await followed(workspace, opened, path, written))],
       /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
       !byTool,
       !collaborated,
@@ -489,7 +489,8 @@ export function serveContent(workspace: Workspace): void {
       const steps = saved.flatMap(one => (one.step ? [one.step] : []));
       const paths = files.map(one => one.path);
       for (const [at, { path }] of files.entries())
-        if (saved[at].step) steps.push(...(await followed(project, path, request.documents[at].text, paths)));
+        if (saved[at].step)
+          steps.push(...(await followed(workspace, project, path, request.documents[at].text, paths)));
       const label = request.label || `Edit ${nodes.map(node => node.found.name).join(', ')}`;
       if (steps.length) await carryOut(workspace, project, call, label, steps);
       return { versions: saved.map(one => one.version) };
@@ -542,7 +543,7 @@ export function changeForAgent<T>(
     if (step)
       await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, [
         step,
-        ...(await followed(opened, path, changed.text)),
+        ...(await followed(workspace, opened, path, changed.text)),
       ]);
     return changed.answer;
   });

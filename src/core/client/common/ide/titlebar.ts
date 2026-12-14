@@ -121,13 +121,9 @@ const selectionEdits = (): MenuEntry[] => {
   return entries.length ? ['-', ...entries] : [];
 };
 
-/* linking items of several documents, where the page was given the part that links them (ide-links) */
-const linking = (): MenuEntry[] => {
-  const part = linksPart();
-  return part
-    ? ['-', { label: 'Link', submenu: [{ label: 'Find Potential Duplicates', action: () => part.duplicates() }] }]
-    : [];
-};
+/* what linking items of several documents adds to the Edit menu, where the page was given the part that links them
+   (ide-links) */
+const linking = (): MenuEntry[] => linksPart()?.editEntries() ?? [];
 
 /* the menus of the title bar, made when one is opened, so each shows what is true then */
 const menus = (): Record<string, MenuEntry[]> => ({

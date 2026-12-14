@@ -11,7 +11,6 @@ import type { ToolNeed } from '../../../../tools/kind';
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';
 import type { Changes, Done } from '../write';
-import type { ItemIndex } from '../items';
 
 /* A project that is open in the program, as the stores keep it while it is (opened.ts) */
 export interface Opened {
@@ -22,8 +21,6 @@ export interface Opened {
   git: WatchedRoot;
   /* what changes its files, and the commands that did so in this session */
   changes: Changes;
-  /* which of its documents hold each id, and what follows when a linked item changes (../items.ts) */
-  items: ItemIndex;
   commands: CommandHistory;
   /* done when the command that is being carried out is: the next one is worked out from the files as it left them */
   turn: Promise<unknown>;
