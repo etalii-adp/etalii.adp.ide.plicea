@@ -9,7 +9,7 @@
    that the package runs with the page and the service that load it. A package of npm that Plicea does not lend is
    copied in. */
 import { build } from 'esbuild';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
 import { FACES, lentModules, lentName, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
@@ -156,15 +156,38 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
       plugins: [lend(resolve(folder), new Set(lent[side]), { external: true })],
     });
     imports[side] = takenIn(taking.outputFiles[0].text);
+    /* A page loads what the code of a package imports only when it is first asked for as chunks of their own beside
+       client.js, so that a library that draws or checks with a large package, as mil-sym-ts does, costs a page nothing
+       until it draws: a collaboration that starts brings how every kind is shared, which loads each package's
+       client.js. The program runs the service side as one file (src/service/adp-workspace.ts). */
+    const split = side === 'client';
     const made = await build({
       ...options,
-      outfile: join(into, `${side}.js`),
-      metafile: Boolean(metafiles),
+      ...(split
+        ? { outdir: into, splitting: true, entryNames: '[name]', chunkNames: 'client-[hash]' }
+        : { outfile: join(into, `${side}.js`) }),
+      metafile: Boolean(metafiles) || split,
       plugins: [lend(resolve(folder), new Set(lent[side]))],
     });
     /* what the package has code of, for the list of the open-source software Plicea is made of (open-source.mjs) */
     if (metafiles && made.metafile) metafiles.push(made.metafile);
     files[side] = `${side}.js`;
+    if (split) {
+      /* esbuild names the entry it read from stdin stdin.js, which no chunk imports */
+      const outputs = Object.entries(made.metafile.outputs);
+      const entry = outputs.find(([, output]) => output.entryPoint)?.[0];
+      if (!entry) throw new Error(`${tool}: the build made no client.js`);
+      renameSync(entry, join(into, 'client.js'));
+      const chunks = outputs
+        .map(([path]) => path)
+        .filter(path => path !== entry && path.endsWith('.js'))
+        .map(path => basename(path))
+        .sort();
+      for (const chunk of chunks)
+        if (readFileSync(join(into, chunk), 'utf8').includes(basename(entry)))
+          throw new Error(`${tool}: the chunk ${chunk} imports the entry of the package`);
+      if (chunks.length) files.chunks = chunks;
+    }
   }
   /* the styles of its views, as the page gathers them of every tool */
   const styles = existsSync(join(folder, 'client'))
