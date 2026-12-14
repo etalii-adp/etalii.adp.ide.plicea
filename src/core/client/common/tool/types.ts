@@ -95,6 +95,9 @@ export interface PropField {
   field: string;
   set: (value: string) => void;
   options?: readonly Choice[];
+  /* a list of options that is searched: the field shows what is chosen, and opens on a box that finds an option by
+     what it is called as it is typed, which is what seek says it searches ("Search functions") */
+  seek?: string;
   long?: boolean;
   tick?: boolean;
   lock?: boolean;

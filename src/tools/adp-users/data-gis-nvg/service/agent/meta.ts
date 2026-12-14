@@ -4,6 +4,12 @@
 import type { AgentFunctionMeta } from '../../../../_service/agent';
 
 export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
+  find_symbols: {
+    title: 'Find military symbols by what they stand for',
+    effect: { does: 'reads' },
+    when: 'Use it before add_point, add_shape or set_attribute to learn the code of a symbol or tactical graphic.',
+    examples: [{ search: 'engineer battalion' }, { search: 'phase line', most: 5 }],
+  },
   add_point: {
     title: 'Add a point to NATO Vector Graphics data',
     effect: { does: 'adds' },

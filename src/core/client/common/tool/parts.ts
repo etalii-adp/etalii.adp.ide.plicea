@@ -153,6 +153,14 @@ export const choice = (
   lock: locked,
   options: options.map(option => (typeof option === 'string' ? [option, option] : option)),
 });
+/* one of a long list, found by typing what it is called; seek is what the box says it searches ("Search entities") */
+export const sought = (
+  value: string,
+  options: readonly Choice[],
+  set: (value: string) => void,
+  locked: boolean,
+  seek: string,
+): PropField => ({ field: value, set, lock: locked, options, seek });
 /* a number between two bounds, dragged with a slider and told once it is let go */
 export const slid = (
   value: number,

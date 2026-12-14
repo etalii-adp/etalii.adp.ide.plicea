@@ -1,7 +1,7 @@
 /* What the Properties tool window looks like: a head that says what the sheet is of, and groups of rows, each a label
    with a text or a control. */
 import { Fragment, type VNode } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
 import { page } from './reach';
 import type {
@@ -21,6 +21,115 @@ import type {
 
 /* what a field says where the things it is of do not have the same */
 const DIFFERS = 'Differs';
+/* the most options a searched list shows at once: the rest are found by typing more */
+const SHOWN = 100;
+/* A list of options that is searched (seek): a button that says what is chosen, which opens on a box that finds options
+   by what they are called, any word in any order, and the list of those found under it. Up and Down go through what is
+   found, Enter chooses it, Escape and leaving it close it without a change. */
+const Seek = ({ control, label }: { control: PropField; label: string }): VNode => {
+  const [open, setOpen] = useState(false);
+  const [typed, type] = useState('');
+  const [at, go] = useState(0);
+  const box = useRef<HTMLSpanElement>(null);
+  const options = control.options ?? [];
+  const chosen = options.find(([value]) => value === control.field);
+  const words = typed.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const found = words.length
+    ? options.filter(([, name]) => words.every(word => name.toLowerCase().includes(word)))
+    : options;
+  const shown = found.slice(0, SHOWN);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent): void => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    addEventListener('pointerdown', away, true);
+    return () => removeEventListener('pointerdown', away, true);
+  }, [open]);
+  const choose = (value: string): void => {
+    setOpen(false);
+    if (value !== control.field) control.set(value);
+  };
+  return (
+    <span class="pseek" ref={box}>
+      <button
+        class="in"
+        data-f={label}
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title={chosen?.[1] ?? control.field}
+        disabled={control.lock}
+        data-differs={control.differs ? '' : undefined}
+        onClick={() => {
+          type('');
+          go(
+            Math.max(
+              0,
+              options.findIndex(([value]) => value === control.field),
+            ),
+          );
+          setOpen(!open);
+        }}
+      >
+        {control.differs ? DIFFERS : (chosen?.[1] ?? control.field)}
+      </button>
+      {open ? (
+        <span class="pseek-pop">
+          <input
+            class="in"
+            data-seek={label}
+            aria-label={control.seek}
+            placeholder={control.seek}
+            value={typed}
+            ref={input => input?.focus()}
+            onInput={event => {
+              type(event.currentTarget.value);
+              go(0);
+            }}
+            onKeyDown={event => {
+              if (event.key === 'Escape') {
+                event.stopPropagation();
+                setOpen(false);
+              } else if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                go(Math.min(at + 1, shown.length - 1));
+              } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                go(Math.max(at - 1, 0));
+              } else if (event.key === 'Enter') {
+                event.preventDefault();
+                const one = shown[at];
+                if (one) choose(one[0]);
+              }
+            }}
+          />
+          <span class="pseek-list" role="listbox" aria-label={label}>
+            {shown.map(([value, name], index) => (
+              <span
+                role="option"
+                aria-selected={value === control.field}
+                class={'mi' + (index === at ? ' on' : '')}
+                data-value={value}
+                onPointerDown={event => {
+                  event.preventDefault();
+                  choose(value);
+                }}
+              >
+                {name}
+              </span>
+            ))}
+            {found.length > SHOWN ? (
+              <span class="pseek-more">{`${found.length - SHOWN} more: type to find them`}</span>
+            ) : !found.length ? (
+              <span class="pseek-more">{`Nothing is called "${typed.trim()}"`}</span>
+            ) : null}
+          </span>
+        </span>
+      ) : null}
+    </span>
+  );
+};
 /* a field of a part of a tool: what was typed or chosen is told once the field is left or Enter is pressed. One of
    several things that differ holds nothing and says so: a list names it as what is chosen, without offering it */
 const Field = ({ control, label }: { control: PropField; label: string }): VNode => (
@@ -214,7 +323,12 @@ const Control = ({
   item: Item;
   on: PropActions;
 }): VNode => {
-  if ('field' in control) return <Field control={control} label={label} />;
+  if ('field' in control)
+    return control.seek && control.options && !control.tick ? (
+      <Seek control={control} label={label} />
+    ) : (
+      <Field control={control} label={label} />
+    );
   if ('many' in control) return <Many control={control} label={label} />;
   if ('swatch' in control) return <Swatches control={control} label={label} />;
   if ('slider' in control) return <Slider control={control} label={label} />;

@@ -620,3 +620,56 @@ button.tx-g:hover {
   pointer-events: none;
   z-index: 5;
 }
+/* a list of options that is searched: the button that says what is chosen, and under it the box that finds options and
+   what it found, raised over the rows below */
+.pr .pseek {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.pr .pseek > button.in {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pr .pseek-pop {
+  position: absolute;
+  z-index: 40;
+  top: 100%;
+  left: 0;
+  right: 0;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  margin-top: 2px;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.pr .pseek-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow: auto;
+}
+.pr .pseek-list .mi {
+  height: auto;
+  min-height: 24px;
+  white-space: normal;
+  cursor: default;
+}
+.pr .pseek-list .mi.on,
+.pr .pseek-list .mi:hover {
+  background: var(--hover);
+}
+.pr .pseek-more {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}

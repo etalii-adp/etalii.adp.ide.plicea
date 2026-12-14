@@ -624,12 +624,20 @@ export const MapPlane = ({
                   geometry.type === 'Polygon'
                     ? geometry.coordinates.map(ring => path(ring) + 'Z').join('')
                     : path(geometry.coordinates);
+                const figure = feature.figure
+                  ?.map(part =>
+                    part.type === 'Polygon'
+                      ? part.coordinates.map(ring => path(ring) + 'Z').join('')
+                      : path(part.coordinates),
+                  )
+                  .join('');
                 return (
                   <g
                     key={is['data-el']}
-                    class={`${geometry.type === 'Polygon' ? 'gm-area' : 'gm-line'} c-${layer.colour}${state}`}
+                    class={`${geometry.type === 'Polygon' ? 'gm-area' : 'gm-line'}${figure ? ' gm-figured' : ''} c-${layer.colour}${state}`}
                   >
                     <path d={d} />
+                    {figure ? <path class="gm-fig" d={figure} /> : null}
                     <path class="gm-hit" d={d} {...is} />
                   </g>
                 );

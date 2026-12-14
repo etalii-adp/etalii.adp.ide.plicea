@@ -193,7 +193,11 @@ export function editor<T>(tool: {
      as { text }, and a change is written as the text it made, merged with what reached the file meanwhile */
   text?: boolean;
   onto?: string;
-  offers?: readonly ToolboxGroup[];
+  /* what the Toolbox adds: the same groups for every item, or the groups of an item as they are now (as the symbols of
+     the symbol set its settings say, which come once they are loaded) */
+  offers?: readonly ToolboxGroup[] | ((item: Item) => readonly ToolboxGroup[]);
+  /* what the field of the Toolbox that searches what it adds says it searches; no field without it */
+  search?: string;
   add?: (doc: T, adding: Adding) => string;
   ways?: readonly ToolboxGroup[];
   selection?: {
@@ -375,7 +379,7 @@ export function editor<T>(tool: {
     toolboxPart().offers(
       item,
       tool.onto ?? 'the diagram',
-      tool.offers ?? [],
+      (typeof tool.offers === 'function' ? tool.offers(item) : tool.offers) ?? [],
       (entry, dropped) => {
         if (!add) return undefined;
         const plane = $maybe('.dg', area);
@@ -390,6 +394,7 @@ export function editor<T>(tool: {
       },
       undefined,
       tool.ways && !locked ? { groups: tool.ways, chosen: view.way, choose: choose(area) } : undefined,
+      tool.search,
     );
   };
   return (area, item, host) => {

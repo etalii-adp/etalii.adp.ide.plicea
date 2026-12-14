@@ -3,3 +3,13 @@
    outside this tool names a class of mil-sym-ts. */
 export * from '../public';
 export { graphicGeometry, symbolInfo, symbolList, symbolPicture, type SymbolInfo, type SymbolPicture } from './draw';
+export {
+  countryChoices,
+  entityChoices,
+  functionChoices,
+  modifierChoices,
+  symbolCatalogue,
+  symbolKnown,
+  type CatalogueSymbol,
+  type Geometry,
+} from './lookups';

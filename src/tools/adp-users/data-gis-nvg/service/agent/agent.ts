@@ -7,6 +7,7 @@ import { agentFunction as fn, randomId, textArg, withMeta } from '../../../../_s
 import type { NvgText } from '../../document';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../../format/read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from '../../format/write';
+import { namedSymbols } from '../../../library-mil-sym/public';
 import { meta } from './meta';
 
 type Doc = NvgText;
@@ -77,7 +78,7 @@ const NAMED = {
   symbol: {
     type: 'string',
     description:
-      'Its symbol, as a scheme and a code. Write it in the symbol set the person chose in the Settings of NATO Vector Graphics data, APP-6B where nothing else is said: app6b and a letter-based code of 15 characters (app6b:SFGPUCI----D---), or app6d and a numeric code of 20 digits (app6d:10031000001211000000). 2525b, 2525c, 2525d, 2525e and app6e are read and drawn too.',
+      'Its symbol, as a scheme and a code. Write it in the symbol set the person chose in the Settings of NATO Vector Graphics data, APP-6B where nothing else is said: app6b and a letter-based code of 15 characters (app6b:SFGPUCI----D---), or app6d and a numeric code of 20 digits (app6d:10031000001211000000). 2525b, 2525c, 2525d, 2525e and app6e are read and drawn too. find_symbols gives the code of a symbol by what it stands for.',
   },
   into: { type: 'string', description: 'The key of the group (g or composite) it is added to; the root where none.' },
 } as const;
@@ -122,6 +123,38 @@ export function describe(text: Doc): string {
 }
 
 export const functions: readonly AgentFunction<Doc>[] = [
+  fn(
+    'find_symbols',
+    'Finds the symbols and tactical graphics whose name holds every word searched for (as infantry battalion, boundary, minefield, hurricane), each with its code in APP-6B and in APP-6D, as a friend that is present; change the affiliation, status and echelon in the code where needed. Changes nothing.',
+    {
+      search: { type: 'string', description: 'Words of what the symbol stands for, in any order.' },
+      most: {
+        type: 'integer',
+        minimum: 1,
+        maximum: 100,
+        description: 'At most how many are listed; 30 where none is given.',
+      },
+    },
+    ['search'],
+    (_, args) => {
+      const search = textArg(args, 'search');
+      const most = args.most === undefined ? 30 : args.most;
+      if (typeof most !== 'number' || !Number.isInteger(most) || most < 1 || most > 100)
+        throw new Error('most is a whole number from 1 to 100.');
+      const found = namedSymbols(search, most);
+      return {
+        said: found.length
+          ? [
+              `${found.length} found for "${search}":`,
+              ...found.map(
+                one =>
+                  `- ${one.name}: app6b:${one.app6b}${one.app6d ? `, app6d:${one.app6d}` : ''}${one.graphic ? ' (a tactical graphic: add it with add_shape, or add_point where it takes one place)' : ''}`,
+              ),
+            ].join('\n')
+          : `No symbol is called "${search}"; try fewer or other words.`,
+      };
+    },
+  ),
   fn(
     'add_point',
     'Adds a point, such as a unit or a piece of equipment with its symbol, at a place.',

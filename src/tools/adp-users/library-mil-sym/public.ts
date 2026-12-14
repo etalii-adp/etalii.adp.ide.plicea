@@ -11,3 +11,15 @@ export {
   SYMBOL_SETS,
   type Scheme,
 } from './symbols';
+export {
+  knownFunction,
+  letterParts,
+  numericParts,
+  partOf,
+  partsOf,
+  withPart,
+  type CodePart,
+  type Option,
+} from './codes';
+/* the symbols Esri's table names, found by what they stand for (the agent's find_symbols of NATO Vector Graphics data) */
+export { namedSymbols, type NamedSymbol } from './named';

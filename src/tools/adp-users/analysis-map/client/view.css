@@ -80,6 +80,20 @@
   stroke-width: 3.5;
   stroke-dasharray: none;
 }
+/* a line or an area drawn as a figure of its own, a tactical graphic: its own places thin under the figure */
+.gm-shapes g.gm-figured > path:first-child {
+  fill: none;
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+.gm-shapes path.gm-fig {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: none;
+  stroke-linejoin: round;
+}
 .gm-shapes g.faded,
 .gm-point.faded,
 .gm-label.faded {

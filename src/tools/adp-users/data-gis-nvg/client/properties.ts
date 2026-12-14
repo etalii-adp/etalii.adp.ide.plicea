@@ -1,48 +1,17 @@
 /* What the Properties show of an element of NATO Vector Graphics data, and change of it (etalii.adp spec 117, FR-028):
-   its label, its symbol (one of the common ones, one found by what it stands for, or any code of a scheme), the modifiers and style of it, the place of
-   a point, and its removal. A value the file cannot take is refused in the Problems, and nothing is written. */
-import {
-  choice,
-  removes,
-  typed,
-  type PropGroup,
-  type PropRow,
-  type PropSheet,
-  type Sheets,
-} from '../../../../core/client/common/tool/kit';
-import { schemeOf } from '../../library-mil-sym/public';
-import { symbolList, type SymbolInfo } from '../../library-mil-sym/client/public';
+   its label, its symbol (symbol-rows.ts: found by what it stands for, each part of its code, or the code typed), the
+   modifiers and style of it, the place of a point, and its removal. A value the file cannot take is refused in the Problems, and nothing is written. */
+import { removes, typed, type PropGroup, type PropSheet, type Sheets } from '../../../../core/client/common/tool/kit';
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
 import { allOf, type NvgElement } from '../format/read';
-import { COMMON_SYMBOLS, commonCode, commonOf, ELEMENT, keyOf, type NvgBox } from './shared';
+import { ELEMENT, keyOf, type NvgBox } from './shared';
+import { symbolRows } from './symbol-rows';
 import { symbolSetOf } from './symbol-set';
 import { remade } from './operations';
 import { documentOf } from './rows';
 import { symbolNameOf } from './layers';
 
-const SYMBOL = /^[a-zA-Z0-9]+:\S+$/;
 const BY_X_Y = new Set(['point', 'text']);
-
-/* The symbol picker (T032): what was searched for, and the symbols mil-sym found for it in a scheme, at most 200,
-   which come once the library is loaded and the Properties are drawn again with. A symbol is searched for in the
-   scheme of the element's symbol where mil-sym draws that one, else in APP-6 D. */
-let searched = '';
-const lists = new Map<string, readonly SymbolInfo[] | null>();
-const schemeToFind = (element: NvgElement): string =>
-  element.symbol && schemeOf(element.symbol.scheme)?.drawn ? element.symbol.scheme : 'app6d';
-function foundFor(scheme: string, search: string, redraw: () => void): readonly SymbolInfo[] | undefined {
-  const key = `${scheme}\n${search}`;
-  if (lists.has(key)) return lists.get(key) ?? undefined;
-  lists.set(key, null);
-  void symbolList(scheme, search).then(
-    list => {
-      lists.set(key, list);
-      redraw();
-    },
-    () => lists.set(key, []),
-  );
-  return undefined;
-}
 
 /* what an element is called where it shows */
 export const calledOf = (element: NvgElement): string =>
@@ -59,17 +28,10 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
   const edit = (make: (text: string) => string, pick?: string): void =>
     void change(doc => void remade(host, item, doc, make), pick);
   const set = (name: Settable, value: string): void => edit(text => withAttribute(text, key, name, value.trim()));
-  const symbol = found.symbol ? `${found.symbol.scheme}:${found.symbol.code}` : '';
   const modifiers = Object.entries(found.modifiers)
     .map(([name, value]) => `${name}:${value}`)
     .join(';');
   const style = found.attributes.find(one => one.name === 'style')?.value ?? '';
-  /* a common symbol is offered in the set the file's symbol is in, else in the one the settings say */
-  const common = commonOf(symbol);
-  const inSet = symbol.startsWith('app6d:') ? 'app6d' : symbol.startsWith('app6b:') ? 'app6b' : symbolSetOf(host);
-  const scheme = schemeToFind(found);
-  const search = searched.trim();
-  const listed = search ? foundFor(scheme, search, () => host.shell.redraw({ sheet: true })) : undefined;
   const place = found.places[0];
   const groups: (PropGroup | ReturnType<typeof removes>)[] = [
     [
@@ -83,65 +45,16 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
     [
       'Symbol',
       [
-        [
-          'Common',
-          choice(
-            common ? commonCode(common, inSet) : '',
-            [
-              ['', common || !symbol ? 'None' : 'Another'],
-              ...COMMON_SYMBOLS.map(one => [commonCode(one, inSet), one.label] as const),
-            ],
-            value => set('symbol', value),
-            locked,
-          ),
-        ],
-        [
-          'Find',
-          typed(
-            searched,
-            value => {
-              searched = value;
-              host.shell.redraw({ sheet: true });
-            },
-            locked,
-          ),
-        ],
-        ...(search
-          ? [
-              [
-                'Found',
-                listed === undefined
-                  ? 'Searching'
-                  : listed.length
-                    ? choice(
-                        listed.some(one => `${one.scheme}:${one.code}` === symbol) ? symbol : '',
-                        [
-                          ['', `${listed.length}${listed.length >= 200 ? ' or more' : ''} found`],
-                          ...listed.map(one => [`${one.scheme}:${one.code}`, one.name] as const),
-                        ],
-                        value => value && set('symbol', value),
-                        locked,
-                      )
-                    : `Nothing in ${schemeOf(scheme)?.label ?? scheme} stands for "${search}"`,
-              ] as PropRow,
-            ]
-          : []),
-        [
-          'Code',
-          typed(
-            symbol,
-            value => {
-              if (value.trim() && !SYMBOL.test(value.trim()))
-                return refuse(
-                  `"${value}" is no symbol: a symbol is a scheme and a code, as app6d:10031000001211000000.`,
-                );
-              set('symbol', value);
-            },
-            locked,
-          ),
-        ],
-        ...(found.symbol && symbolNameOf(found) ? [['Stands for', symbolNameOf(found)!] as PropRow] : []),
-        ...(found.symbol ? [['Standard', schemeOf(found.symbol.scheme)?.label ?? found.symbol.scheme] as PropRow] : []),
+        ...symbolRows({
+          scheme: found.symbol?.scheme,
+          code: found.symbol?.code,
+          set: symbolSetOf(host),
+          locked,
+          write: value => set('symbol', value),
+          refuse,
+          redraw: () => host.shell.redraw({ sheet: true }),
+          standsFor: symbolNameOf(found),
+        }),
         [
           'Modifiers',
           typed(
