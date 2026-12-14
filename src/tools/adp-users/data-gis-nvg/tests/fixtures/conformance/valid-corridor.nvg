@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">
+  <corridor uri="urn:k:1" points="5.1,52.0 5.2,52.1" width="200"/>
+</nvg>

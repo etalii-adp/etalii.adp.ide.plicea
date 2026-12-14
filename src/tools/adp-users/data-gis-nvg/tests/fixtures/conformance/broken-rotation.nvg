@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">
+  <ellipse uri="urn:e:1" cx="5.1" cy="52.1" rx="800" ry="300" rotation="tilted"/>
+</nvg>
