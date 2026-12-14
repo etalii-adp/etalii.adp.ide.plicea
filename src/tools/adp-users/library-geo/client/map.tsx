@@ -680,7 +680,7 @@ export const MapPlane = ({
                   key={is['data-el']}
                   class={`gm-point c-${layer.colour}${state}${feature.mark ? ' gm-marked' : ''}`}
                   style={`left:${at.x.toFixed(1)}px;top:${at.y.toFixed(1)}px`}
-                  title={nameOf(feature)}
+                  title={feature.mark?.said ? `${nameOf(feature)}: ${feature.mark.said}` : nameOf(feature)}
                   {...is}
                 >
                   {feature.mark ? (
