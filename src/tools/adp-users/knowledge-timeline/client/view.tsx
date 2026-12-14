@@ -697,6 +697,7 @@ export const Timeline = ({
                   title={titleOf(element, finding)}
                   data-move={key}
                   data-elm={i}
+                  data-item={element.id}
                   style={`left:${box.left}px;top:${box.middle - GRID.box / 2}px;height:${GRID.box}px;${box.moment ? '' : `width:${box.right - box.left}px`}`}
                   onPointerDown={pressElement(i)}
                 >

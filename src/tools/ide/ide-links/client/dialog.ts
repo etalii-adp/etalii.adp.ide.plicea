@@ -19,6 +19,8 @@
 import { h } from 'preact';
 import {
   draw,
+  intoView,
+  REVEAL,
   type Item,
   type LinkableDocument,
   type LinkableItem,
@@ -48,8 +50,9 @@ interface Shown {
   chosen: string[];
   name: string;
   element?: HTMLElement;
-  /* what Open says of the item whose documents it lists */
+  /* what Open says of the item whose documents it lists, and its id, which the document it opens shows */
   about?: string;
+  shows?: string;
 }
 
 const rowId = (document: LinkableDocument, item: LinkableItem): string => `${document.itemId}\n${item.key}`;
@@ -252,7 +255,7 @@ function opened(shown: Shown, title: string): void {
       },
     }),
     shown.mode === 'open' ? 'Open' : 'Link',
-    () => (shown.mode === 'open' ? openDocument(shown.chosen[0]) : linked(shown)),
+    () => (shown.mode === 'open' ? openDocument(shown.chosen[0], shown.shows) : linked(shown)),
   );
   if (shown.documents) return;
   page
@@ -300,10 +303,34 @@ function placeIn(document: LinkableDocument): string {
   return crumbs.length ? crumbs.map(one => one.name).join(SEP) : pathOf(document);
 }
 
-/* opens a document of the project, by the item whose document it is */
-function openDocument(itemId: string | undefined): void {
+/* how long a document that is opened may take to show the item it was opened for */
+const SHOWS_WITHIN_MS = 4000;
+/* Opens a document of the project, by the item whose document it is, and brings the element of the item of it with the
+   id into view once the document shows it: an element that another document in the document area held before is not
+   it. The tool is told first (REVEAL), and one that moves its own plane shows it itself. */
+function openDocument(itemId: string | undefined, id?: string): void {
   const item = itemId ? reach?.model.byId(itemId) : undefined;
-  if (item) reach?.open(item);
+  if (!item || !reach) return;
+  const selector = id ? `#doc [data-item="${CSS.escape(id)}"]` : '';
+  const before = new Set(selector ? document.querySelectorAll(selector) : []);
+  reach.open(item);
+  if (!selector) return;
+  const started = Date.now();
+  const look = (): void => {
+    const shown = [...document.querySelectorAll<HTMLElement>(selector)].find(element => !before.has(element));
+    if (!shown) {
+      if (Date.now() - started < SHOWS_WITHIN_MS) setTimeout(look, 50);
+      return;
+    }
+    /* after the frame the document is first placed in */
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (shown.isConnected && shown.dispatchEvent(new CustomEvent(REVEAL, { bubbles: true, cancelable: true })))
+          intoView(shown);
+      }),
+    );
+  };
+  look();
 }
 
 /** What shows under Link of an element that is linked: the other documents that hold it, each with the levels above
@@ -330,6 +357,7 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
                   chosen: [],
                   name: '',
                   about: `"${name}" is linked in these documents. Pick one and open it.`,
+                  shows: found.item?.id,
                 },
                 'Linked In',
               ),
@@ -339,7 +367,7 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
           label: document.name,
           sub: placeIn(document) || undefined,
           icon: page.kinds.of[document.kind]?.icon,
-          action: () => openDocument(document.itemId),
+          action: () => openDocument(document.itemId, found.item?.id),
         }));
   return [
     { heading: 'Linked in' },

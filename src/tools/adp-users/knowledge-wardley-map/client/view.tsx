@@ -152,6 +152,7 @@ export const Wardley = ({
                 class={'kx km-comp' + (component.user ? ' user' : '') + (component.evolution > 0.78 ? ' left' : '')}
                 style={`left:${x(component.evolution).toFixed(1)}px;top:${y(component.visibility).toFixed(1)}px`}
                 data-move={i}
+                data-item={component.id}
                 onPointerDown={selecting.press(String(i))}
               >
                 {component.user ? ico('user', 'c-blue') : <i class="km-dot"></i>}

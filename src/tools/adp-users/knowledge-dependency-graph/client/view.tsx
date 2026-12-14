@@ -572,6 +572,7 @@ export const Dependencies = ({
                   title={finding?.message}
                   data-move={`n.${i}`}
                   data-node={i}
+                  data-item={node.id}
                   style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${colourOf(node.state)}`}
                   onPointerDown={pressNode(i)}
                 >

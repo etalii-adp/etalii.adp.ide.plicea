@@ -95,6 +95,7 @@ import { liveLine, liveOf } from './live';
 import {
   PointerMark,
   PresenceRow,
+  REVEAL,
   SelectionFrame,
   type Collaborator,
   type Presence,
@@ -571,6 +572,32 @@ export const Scribbles = ({
     };
     surface.addEventListener('wheel', wheel, { passive: false });
     return () => surface.removeEventListener('wheel', wheel);
+  }, []);
+
+  /* an object that is to be brought into view (REVEAL, as Link opens the drawing for one): the drawing is moved so that
+     its middle is in the middle of the room, where it is not in the middle half of it already */
+  useEffect(() => {
+    const surface = room.current;
+    if (!surface) return;
+    const reveal = (event: Event): void => {
+      event.preventDefault();
+      const box = surface.getBoundingClientRect();
+      const on = (event.target as Element).getBoundingClientRect();
+      const inMiddle =
+        on.left >= box.left + box.width / 4 &&
+        on.right <= box.right - box.width / 4 &&
+        on.top >= box.top + box.height / 4 &&
+        on.bottom <= box.bottom - box.height / 4;
+      if (inMiddle) return;
+      const was = at.current;
+      leave({
+        ...was,
+        x: was.x + box.left + box.width / 2 - (on.left + on.width / 2),
+        y: was.y + box.top + box.height / 2 - (on.top + on.height / 2),
+      });
+    };
+    surface.addEventListener(REVEAL, reveal);
+    return () => surface.removeEventListener(REVEAL, reveal);
   }, []);
 
   const now = view ?? { x: 0, y: 0, k: 1 };
