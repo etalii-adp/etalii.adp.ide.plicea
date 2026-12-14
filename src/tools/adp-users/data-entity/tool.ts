@@ -30,8 +30,8 @@ export const kind = {
 
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 80;
-/* the tools it depends on, each with the versions that fit and whether it runs without it, and the libraries of its set
-   it uses (src/tools/kind.ts, ToolNeed; test/tools/removable.mjs) */
+/* the tools it depends on, each with the versions that fit and whether it runs without it
+   (src/tools/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
   { tool: 'data-ontology', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },

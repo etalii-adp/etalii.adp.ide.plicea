@@ -12,8 +12,8 @@
    A tool may be made of another tool: it says so in its tool.ts (export const needs = [{ tool: '<folder>', ... }]),
    and is taken away with a tool it needs that is not optional. A folder
    names a tool of any set (etalii.adp spec 113, research R3): tools.mjs holds that no two sets have a tool of the same
-   name. A library of a set (src/tools/<set>/_lib/<name>/) is named in the libraries of the tools that use it, and goes
-   with the last of them.
+   name. Code that several tools share is a tool of its
+   own (library-geo, library-graph-query), which they need: taken away, it takes them with it.
    A tool may also work with another tool without being made of it, as the tools that share their documents work with
    collaborate: it imports nothing of it, and the tests that need both are in its tests/with-<tool>/, which go with
    the other tool.
@@ -27,7 +27,7 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { writeGatherers } from '../../scripts/tools.mjs';
-import { librariesIn, needsIn } from '../../scripts/tool-needs.mjs';
+import { needsIn } from '../../scripts/tool-needs.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
@@ -87,8 +87,6 @@ const needs = new Map(
       .map(need => need.tool),
   ]),
 );
-/* the libraries of its set each tool uses */
-const librariesUsed = new Map(folders.map(folder => [folder, librariesIn(said(folder))]));
 /* a tool and every tool that is made of it, as far as it goes */
 function withDependents(folder) {
   const gone = new Set([folder]);
@@ -103,24 +101,6 @@ function withDependents(folder) {
   return [...gone];
 }
 
-/* The libraries of a set (src/tools/<set>/_lib/<name>/) that go with the tools that are taken away: each that the
-   needs of some tool name, and of no tool that stays (etalii.adp spec 110, FR-027) */
-const libraries = SETS.flatMap(set =>
-  existsSync(join(set, '_lib'))
-    ? readdirSync(join(set, '_lib'), { withFileTypes: true })
-        .filter(one => one.isDirectory())
-        .map(one => ({ name: one.name, path: join(set, '_lib', one.name) }))
-    : [],
-);
-function librariesGone(gone) {
-  return libraries
-    .filter(library => {
-      const users = [...librariesUsed].filter(([, list]) => list.includes(library.name)).map(([one]) => one);
-      return users.length > 0 && users.every(one => gone.includes(one));
-    })
-    .map(library => library.path);
-}
-
 async function without(folder) {
   const gone = withDependents(folder);
   const copy = mkdtempSync(join(tmpdir(), `plicea-without-${folder}-`));
@@ -128,7 +108,6 @@ async function without(folder) {
     for (const one of COPIED) cpSync(join(ROOT, one), join(copy, one), { recursive: true });
     symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
     for (const one of gone) rmSync(join(copy, setOf.get(one), one), { recursive: true, force: true });
-    for (const library of librariesGone(gone)) rmSync(join(copy, library), { recursive: true, force: true });
     /* the tests of the tools that are left that need a tool that is gone (tests/with-<tool>/) go with it */
     for (const one of gone)
       for (const [other, set] of setOf)

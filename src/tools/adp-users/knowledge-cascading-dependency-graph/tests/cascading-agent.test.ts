@@ -19,9 +19,9 @@ const START = (): Doc => ({
   identity: IDENTITY,
   graph: {
     elements: [
-      { id: 'power', name: 'Power supply', x: 0, y: 0, knockout: 75, critical: true },
-      { id: 'dc', name: 'Data centre', x: 220, y: 0, knockout: 75, warning: 25 },
-      { id: 'cooling', name: 'Cooling', x: 0, y: 160, knockout: 75 },
+      { id: 'power', name: 'Power supply', x: 0, y: 0, knockout: 25, critical: true },
+      { id: 'dc', name: 'Data centre', x: 220, y: 0, knockout: 25, warning: 75 },
+      { id: 'cooling', name: 'Cooling', x: 0, y: 160, knockout: 25 },
     ],
     dependencies: [
       { id: 'd1', from: 'power', to: 'dc' },
@@ -42,11 +42,11 @@ test('the agent reads a graph from its file, and in words with each state and wh
   const described = agent.describe(doc);
   assert.match(
     described,
-    /- "Power supply" \(id power, x 0, y 0, knockout 75%, no warning, critical\): Red\. Critical: always red\./,
+    /- "Power supply" \(id power, x 0, y 0, knockout 25%, no warning, critical\): Red\. Critical: always red\./,
   );
   assert.match(
     described,
-    /- "Data centre" \(.*warning 25%\): Yellow\. 1 of 2 inputs red \(50%\), at least the warning threshold of 25%\.\n {2}- depends on "Power supply" \(dependency d1\)/,
+    /- "Data centre" \(.*warning 75%\): Yellow\. 1 of 2 inputs healthy \(50%\), at most the warning threshold of 75%\.\n {2}- depends on "Power supply" \(dependency d1\)/,
   );
   assert.equal(agent.write(doc), writeCascading(doc.identity, doc.graph));
 });
@@ -67,9 +67,9 @@ test('the agent changes thresholds and critical, takes a warning away, and refus
   const doc = START();
   const done = run(doc, 'change_element', { element: 'Cooling', critical: true });
   assert.match(done.said, /Red: "Power supply", "Data centre", "Cooling"\./);
-  const off = run(doc, 'change_element', { element: 'dc', no_warning: true, knockout: 100 });
+  const off = run(doc, 'change_element', { element: 'dc', no_warning: true, knockout: 0 });
   assert.equal(off.document!.graph.elements[1].warning, undefined);
-  assert.equal(off.document!.graph.elements[1].knockout, 100);
+  assert.equal(off.document!.graph.elements[1].knockout, 0);
   assert.throws(
     () => run(doc, 'change_element', { element: 'dc', knockout: '80' }),
     /knockout is a whole number from 0 to 100/,
@@ -77,7 +77,7 @@ test('the agent changes thresholds and critical, takes a warning away, and refus
   assert.throws(() => run(doc, 'change_element', { element: 'dc', knockout: 80.5 }), /whole number/);
   assert.throws(() => run(doc, 'change_element', { element: 'dc', warning: 101 }), /from 0 to 100/);
   assert.throws(() => run(doc, 'change_element', { element: 'dc', critical: 'yes' }), /critical is true or false/);
-  assert.throws(() => run(doc, 'change_element', { element: 'dc', warning: 10, no_warning: true }), /not both/);
+  assert.throws(() => run(doc, 'change_element', { element: 'dc', warning: 90, no_warning: true }), /not both/);
   assert.throws(
     () => run(doc, 'change_element', { element: 'nowhere', critical: true }),
     /No element is called "nowhere"/,

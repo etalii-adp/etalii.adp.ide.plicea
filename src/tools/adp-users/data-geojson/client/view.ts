@@ -13,12 +13,9 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
-import type { MapTogether } from '../../_lib/geo/map';
-import { featureSheet } from '../../_lib/geo/feature';
-import { boxOf } from '../../_lib/geo/geo';
-import { addDrawn, erase } from '../../_lib/geo/draw';
-import { DRAW_WAYS } from '../../_lib/geo/ways';
-import { BASE_SETTINGS } from '../../_lib/geo/bases';
+import type { MapTogether } from '../../library-geo/client/public';
+import { featureSheet, DRAW_WAYS } from '../../library-geo/client/public';
+import { boxOf, addDrawn, erase, BASE_SETTINGS } from '../../library-geo/public';
 import { baseChoice, baseFor, basesMenu } from './bases';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button

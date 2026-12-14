@@ -8,7 +8,7 @@ import type { SharingKit } from '../../../../ide/ide-collaboration/public';
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import type { CascadingDependency, CascadingDocument, CascadingElement } from '../../document';
 import { freeId } from '../../client/operations';
-import { ID, LEAST, MOST } from '../../disk/values';
+import { ID, LEAST, MOST, ROUTES, STRAIGHT } from '../../disk/values';
 
 /* an element (`e.` and its id) and a dependency (`d.` and its id), each with the number of its place in its list */
 export type CascadingObject =
@@ -21,7 +21,7 @@ type DependencyObject = Extract<CascadingObject, { t: 'd' }>;
 const MOST_TEXT = 100_000;
 const KEYS = {
   e: ['id', 't', 'order', 'name', 'x', 'y', 'knockout', 'warning', 'critical'],
-  d: ['id', 't', 'order', 'from', 'to'],
+  d: ['id', 't', 'order', 'from', 'to', 'route'],
 } as const;
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -61,6 +61,12 @@ export function cascadingOfLine(line: string): CascadingObject | undefined {
   }
   if (typeof object.from !== 'string' || typeof object.to !== 'string') return undefined;
   if (!ID.test(object.from) || !ID.test(object.to)) return undefined;
+  /* a straight line is shared as none */
+  if (
+    object.route !== undefined &&
+    (object.route === STRAIGHT || !(ROUTES as readonly unknown[]).includes(object.route))
+  )
+    return undefined;
   return object as CascadingObject;
 }
 
@@ -84,6 +90,7 @@ export function cascadingDocOf(shared: CascadingShared): CascadingDocument {
       id: one.id.slice(2),
       from: one.from,
       to: one.to,
+      ...(one.route ? { route: one.route } : {}),
     })),
   };
 }
@@ -143,6 +150,7 @@ export function cascadingSharedOf(
         order: dependencyOrders[at],
         from: one.from,
         to: one.to,
+        ...(one.route && one.route !== STRAIGHT ? { route: one.route } : {}),
       })),
     ],
   };

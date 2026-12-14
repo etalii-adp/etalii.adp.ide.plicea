@@ -2,7 +2,7 @@
    agent too. */
 import type { ToolboxGroup } from '../../../../core/client/common/tool/kit';
 import { SELECT } from '../../../../core/client/common/tool/kit';
-import { AREA, ERASE, LINE, POINT } from './draw';
+import { AREA, ERASE, LINE, POINT } from '../draw';
 
 export const DRAW_WAYS: readonly ToolboxGroup[] = [
   {

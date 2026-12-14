@@ -2,8 +2,9 @@
    spec 110, FR-020 to FR-022). A set is a folder of src/tools/ whose folders are tools: ADP's set, src/tools/adp-users/, whose
    gatherers gather the GitHub set, src/tools/github/, too (etalii.adp spec 112), and the administration portal's,
    src/tools/adp-admin/. A tool is added by adding its folder and removed by removing it; no other file names it, and
-   nothing is written into a tool's folder. A folder of a set whose name starts with _ is a library, never a tool, and
-   a set's client/ and service/ folders hold its gatherers of each side.
+   nothing is written into a tool's folder. A folder of a set whose name starts with _ is never a tool:
+   the set's _client/ and _service/ folders hold its gatherers of each side. Code several tools share is a tool of its
+   own, without a kind, which they need as any other (library-geo, library-graph-query).
 
    What a tool offers is what its statements say, typed so that the type check proves them:
 

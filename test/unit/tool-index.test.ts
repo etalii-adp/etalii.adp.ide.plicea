@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { writeToolIndex } from '../../scripts/tool-index.mjs';
-import { COMES_WITH, importsMissing, packageRefused, type ToolPackage } from '../../src/tools/loaded';
+import { COMES_WITH, faceOwner, importsMissing, packageRefused, type ToolPackage } from '../../src/tools/loaded';
 import { MODULES as SERVICE_MODULES } from '../../src/tools/_service/tools-modules.generated';
 import { userTools } from '../../src/tools/set';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
@@ -33,7 +33,9 @@ test('every tool of the user portal is a package at the version Plicea comes wit
       const said = JSON.parse(await readFile(join(out, one.package, 'tool.json'), 'utf8')) as ToolPackage;
       assert.equal(packageRefused(said), '', one.tool);
       assert.equal(said.tool, one.tool);
-      assert.deepEqual(importsMissing(said.imports?.service, SERVICE_MODULES), [], one.tool);
+      /* what Plicea lends; the public faces of other tools come from their packages (lendFaces) */
+      const lent = Object.entries(said.imports?.service ?? {}).filter(([name]) => !faceOwner(name));
+      assert.deepEqual(importsMissing(Object.fromEntries(lent), SERVICE_MODULES), [], one.tool);
       if (one.settingsSchema) assert.ok(existsSync(join(out, one.settingsSchema)), one.tool);
     }
     assert.ok(existsSync(join(out, 'index.json')));

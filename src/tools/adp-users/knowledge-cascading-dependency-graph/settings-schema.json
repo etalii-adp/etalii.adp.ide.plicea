@@ -40,13 +40,13 @@
             "type": "number"
           },
           "knockout": {
-            "description": "The share of its inputs, in percent, that are red from which it is red. 75 where it is not written.",
+            "description": "The share of its inputs, in percent, that must stay healthy (not red): at or below it, with one input red at least, the element is red. The lower it is, the more inputs can fail before it turns. 25 where it is not written.",
             "type": "integer",
             "minimum": 0,
             "maximum": 100
           },
           "warning": {
-            "description": "The share of its inputs, in percent, that are red from which it is yellow. No warning where it is not written.",
+            "description": "The share of its inputs, in percent, that are healthy (not red) at or below which it is yellow, with one input red at least. Above the knockout threshold. No warning where it is not written.",
             "type": "integer",
             "minimum": 0,
             "maximum": 100
@@ -81,6 +81,15 @@
           "to": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{1,60}$"
+          },
+          "route": {
+            "description": "The way its line is drawn, as Scribbles draws a connection line: straight where it is not written, a curve, angled at right angles, or rounded at right angles with round corners.",
+            "enum": [
+              "straight",
+              "curve",
+              "angled",
+              "rounded"
+            ]
           }
         },
         "additionalProperties": false

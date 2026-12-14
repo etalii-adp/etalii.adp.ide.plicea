@@ -4,8 +4,8 @@
    elements and the changes of several people are told apart while the graph is shared (spec 102). The agent changes a
    graph with these as a person does, so nothing here reads a page. */
 import type { DeepReadonly, Point } from '../../../../core/client/common/tool/kit';
-import type { CascadingDocument, CascadingElement } from '../document';
-import { KNOCKOUT, LEAST, MOST } from '../disk/values';
+import type { CascadingDocument, CascadingElement, CascadingRoute } from '../document';
+import { KNOCKOUT, LEAST, MOST, STRAIGHT } from '../disk/values';
 
 /* How a graph is drawn: an element is a box 150 by 110 with its top left corner at (x, y); one added beside another is
    220 further to the right, and one added under another 160 further down. */
@@ -160,6 +160,15 @@ export function setCritical(doc: CascadingDocument, at: number, critical: boolea
   if (critical) element.critical = true;
   else delete element.critical;
 }
+/* the route of the lines of some dependencies, by their places; straight is kept as none */
+export function setRoute(doc: CascadingDocument, places: readonly number[], route: CascadingRoute): void {
+  for (const at of places) {
+    const dependency = doc.dependencies[at];
+    if (!dependency) continue;
+    if (route === STRAIGHT) delete dependency.route;
+    else dependency.route = route;
+  }
+}
 /* pressing the circle of an element's state: critical where it was not, and no longer where it was */
 export function toggleCritical(doc: CascadingDocument, at: number): string {
   setCritical(doc, at, !doc.elements[at]?.critical);
@@ -189,7 +198,7 @@ export function elementOfId(doc: DeepReadonly<CascadingDocument>, id: string): s
 
 /* What is wrong with a graph that its file still reads as: each a warning at what it is about, as the rest of the graph
    still draws and its states are worked out without it. An id two of them have; a dependency that names no element,
-   an element itself, or the same two as one before it; and a warning threshold at or above the knockout threshold of
+   an element itself, or the same two as one before it; and a warning threshold at or below the knockout threshold of
    an element that is not critical, so that it is never yellow. */
 export interface Finding {
   code: string;
@@ -235,11 +244,11 @@ export function findingsOf(doc: DeepReadonly<CascadingDocument>): Finding[] {
     pairs.add(pair);
   });
   doc.elements.forEach((element, at) => {
-    if (!element.critical && element.warning !== undefined && element.warning >= element.knockout)
+    if (!element.critical && element.warning !== undefined && element.warning <= element.knockout)
       findings.push({
-        code: 'cascade.warning-above-knockout',
+        code: 'cascade.warning-below-knockout',
         element: `e.${at}`,
-        message: `'${element.name}' warns at ${element.warning}%, which is not below its knockout threshold of ${element.knockout}%, so it is never yellow.`,
+        message: `'${element.name}' warns at ${element.warning}%, which is not above its knockout threshold of ${element.knockout}%, so it is never yellow.`,
       });
   });
   return findings;

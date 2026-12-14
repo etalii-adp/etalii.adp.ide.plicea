@@ -1,4 +1,4 @@
-/* Designer of a knowledge graph: its document is the graph of the library graph-query (_lib/graph-query/graph.ts) */
+/* Designer of a knowledge graph: its document is the graph of the tool library-graph-query (library-graph-query/graph.ts) */
 export type {
   GraphValue,
   GraphLayout,
@@ -7,4 +7,4 @@ export type {
   GraphNode,
   GraphEdge,
   KnowledgeGraphDocument,
-} from '../_lib/graph-query/graph';
+} from '../library-graph-query/public';

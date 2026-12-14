@@ -7,7 +7,7 @@
 import type { AgentForm, AgentFunction } from '../../../../_service/agent';
 import { agentFunction as fn, copyOf, namedIn, numberArg, textArg, withMeta } from '../../../../_service/agent-kit';
 import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../../document';
-import { BASE_IDS } from '../../../_lib/geo/bases';
+import { BASE_IDS } from '../../../library-geo/public';
 import { loaded, parse, ready } from '../../client/filter';
 import { meta } from './meta';
 

@@ -15,7 +15,7 @@ import { act, inTurn, project } from '../storage';
 import { takesEdits } from '../edits';
 import { toolboxPart } from '../given-parts';
 import { idsOf, pickedOf, SELECT } from '../../tool/shared/select.tsx';
-import type { Choice, DeepReadonly, DocMode, Edits, Item, PropGroup, PropSheet, ToolboxGroup } from '../types';
+import type { Choice, DeepReadonly, DocMode, Edits, Falsy, Item, PropGroup, PropSheet, ToolboxGroup } from '../types';
 import { Unread, Waiting } from '../../tool/shared/shared.tsx';
 import {
   choice,
@@ -196,6 +196,8 @@ export function editor<T>(tool: {
   selection?: {
     all: (doc: DeepReadonly<T>) => string[];
     remove: (doc: T, elements: readonly string[]) => void;
+    /* the groups the Properties show for several selected at once beside their removal, as what they have in common */
+    several?: (doc: DeepReadonly<T>, elements: readonly string[], sheets: Sheets<T>) => readonly (PropGroup | Falsy)[];
   };
 }): Tool {
   /* What each view of the tool remembers (etalii.adp spec 110, FR-033): the item it shows, the element of it that was
@@ -214,12 +216,15 @@ export function editor<T>(tool: {
     idsOf(views(area).picked).filter(element => tool.sheet(now, element, sheets(area, item)));
   /* the sheet of several elements selected at once: how many, and that they can be removed */
   const several = (elements: readonly string[], area: HTMLElement, item: Item): PropSheet => {
-    const { locked, change: changes } = sheets(area, item);
+    const given = sheets(area, item);
+    const { locked, change: changes } = given;
+    const now = project.content.doc<T>(item);
     return {
       icon: 'cursor',
       title: `${elements.length} selected`,
       subtitle: 'Selection',
       groups: [
+        ...(now && tool.selection?.several ? tool.selection.several(now, elements, given) : []),
         removes(
           `the ${elements.length} selected`,
           () => void changes(doc => tool.selection?.remove(doc, elements), ''),
