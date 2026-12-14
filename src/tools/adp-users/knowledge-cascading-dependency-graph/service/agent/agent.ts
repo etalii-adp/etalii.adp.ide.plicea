@@ -21,7 +21,8 @@ import { meta } from './meta';
 import type { CascadingDocument } from '../../document';
 import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/disk/public';
 import { readCascading, writeCascading } from '../../disk/disk';
-import { LEAST, MOST } from '../../disk/values';
+import { LEAST, MOST, ROUTES, STRAIGHT } from '../../disk/values';
+import type { CascadingRoute } from '../../document';
 import {
   addDependency,
   addElement,
@@ -32,6 +33,7 @@ import {
   removeElement,
   setCritical,
   setKnockout,
+  setRoute,
   setWarning,
   STEP,
   turn,
@@ -107,7 +109,9 @@ export function describe(doc: Doc): string {
     ].filter(Boolean);
     lines.push(`- "${element.name}" (${bits.join(', ')}): ${STATES[worked.state].label}. ${whySaid(element, worked)}`);
     for (const one of graph.dependencies.filter(dependency => dependency.to === element.id))
-      lines.push(`  - depends on "${nameOf(graph, one.from)}" (dependency ${one.id})`);
+      lines.push(
+        `  - depends on "${nameOf(graph, one.from)}" (dependency ${one.id}${one.route ? `, drawn ${one.route}` : ''})`,
+      );
   }
   const findings = findingsOf(graph);
   if (findings.length) lines.push('', 'What is wrong with it:', ...findings.map(finding => `- ${finding.message}`));
@@ -119,6 +123,20 @@ const ELEMENT = {
   description: 'An element: its id, or its name where no other element has that name.',
 } as const;
 const DEPENDENCY = { type: 'string', description: 'A dependency, by its id.' } as const;
+const ROUTE = {
+  type: 'string',
+  description:
+    'How the line of a dependency is drawn: straight (where none is said), curve, angled (at right angles) or rounded (at right angles with round corners).',
+  enum: [...ROUTES],
+} as const;
+/* the route an argument names, where it names one */
+function routeArg(args: Args, name: string): CascadingRoute | undefined {
+  if (args[name] === undefined) return undefined;
+  const route = textArg(args, name);
+  if (!(ROUTES as readonly string[]).includes(route))
+    throw new Error(`${name} is "${route}", and is one of ${ROUTES.join(', ')}.`);
+  return route as CascadingRoute;
+}
 const KNOCKOUT = {
   type: 'integer',
   minimum: LEAST,
@@ -414,17 +432,21 @@ export const functions: readonly AgentFunction<Doc>[] = [
     {
       from: { ...ELEMENT, description: 'The input: the element that is depended on.' },
       to: { ...ELEMENT, description: 'The element that depends on it.' },
+      route: ROUTE,
     },
     ['from', 'to'],
     (before, args) => {
       const doc = copyOf(before);
       const { graph } = doc;
+      const route = routeArg(args, 'route');
       const [from, to] = [elementNamed(graph, textArg(args, 'from')), elementNamed(graph, textArg(args, 'to'))];
       const why = whyNotDependency(graph, graph.elements[from].id, graph.elements[to].id);
       if (why) throw new Error(why);
       if (graph.dependencies.some(one => one.from === graph.elements[from].id && one.to === graph.elements[to].id))
         throw new Error(`"${graph.elements[to].name}" depends on "${graph.elements[from].name}" already.`);
-      const made = graph.dependencies[Number(addDependency(graph, from, to).slice(2))];
+      const place = Number(addDependency(graph, from, to).slice(2));
+      if (route) setRoute(graph, [place], route);
+      const made = graph.dependencies[place];
       return {
         document: doc,
         said: `"${graph.elements[to].name}" depends on "${graph.elements[from].name}" now (dependency ${made.id}). ${statesSaid(graph)}`,
@@ -451,6 +473,45 @@ export const functions: readonly AgentFunction<Doc>[] = [
         document: doc,
         said: `"${nameOf(graph, one.to)}" depends on "${nameOf(graph, one.from)}" now. ${statesSaid(graph)}`,
         label: 'Turn dependency round',
+      };
+    },
+  ),
+  agentFunction<Doc>(
+    'route_dependencies',
+    'Changes how the lines of dependencies are drawn: straight, curve, angled or rounded. Names the dependencies by their ids, or all of them.',
+    {
+      route: ROUTE,
+      dependencies: {
+        type: 'array',
+        items: DEPENDENCY,
+        minItems: 1,
+        description: 'The dependencies whose lines change, by their ids. Leave it out with all true.',
+      },
+      all: { type: 'boolean', description: 'true to change the lines of every dependency of the graph.' },
+    },
+    ['route'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const { graph } = doc;
+      const route = routeArg(args, 'route')!;
+      const all = args.all === undefined ? false : args.all;
+      if (typeof all !== 'boolean') throw new Error('all is true or false.');
+      const named = args.dependencies === undefined ? [] : textsArg(args, 'dependencies');
+      if (all === !!named.length)
+        throw new Error('Name the dependencies by their ids (dependencies), or say all true, and not both.');
+      const places = all
+        ? graph.dependencies.map((_, at) => at)
+        : named.map(id => {
+            const at = graph.dependencies.findIndex(one => one.id === id);
+            if (at < 0) throw new Error(`No dependency has the id "${id}".`);
+            return at;
+          });
+      setRoute(graph, places, route);
+      const count = places.length;
+      return {
+        document: doc,
+        said: `The line${count === 1 ? ' of 1 dependency is' : `s of ${count} dependencies are`} drawn ${route === STRAIGHT ? 'straight' : route} now.`,
+        label: `Draw lines ${route}`,
       };
     },
   ),

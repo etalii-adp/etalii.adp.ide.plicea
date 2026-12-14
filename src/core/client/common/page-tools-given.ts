@@ -6,18 +6,20 @@
 import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
 import { packagedPageTools, type PagePackageIndex } from '../../../tools/_client/page-packages';
 import { MODULES, MODULES_LATER } from '../../../tools/_client/tools-modules.generated';
-import { lendLater, lendModules } from '../../../tools/loaded';
+import { faceOwner, lendFaces, lendLater, lendModules } from '../../../tools/loaded';
 import { PAGE_INDEX, PACKAGES } from '../../../tools/packaged';
 import { failed } from './ide/failed';
 
 lendModules(MODULES);
 lendLater(MODULES_LATER);
+/* the public faces of the user portal's tools, from the version of each that runs on the page */
+lendFaces(name => PAGE_TOOLS.faceOf(faceOwner(name) ?? '', name));
 
 /* the tools of a folder of packages (at, ending in /), as its index for the pages says them (page.js,
    scripts/tool-index.mjs) */
 async function pageToolsAt(at: string) {
   const index = (await import(/* @vite-ignore */ new URL(PAGE_INDEX, at).href)) as { default: PagePackageIndex };
-  return packagedPageTools(at, index.default);
+  return packagedPageTools(at, index.default, failed);
 }
 
 /* Says the tools of the user portal the page has, by the index of their packages: done once it did. Where the index

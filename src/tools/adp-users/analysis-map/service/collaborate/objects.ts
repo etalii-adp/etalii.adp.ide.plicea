@@ -6,7 +6,7 @@
 
 import type { SharingKit } from '../../../../ide/ide-collaboration/public';
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
-import type { Position } from '../../../_lib/geo/document';
+import type { Position } from '../../../library-geo/public';
 import { LAYER_ID, newLayerId, type MapDocument, type MapLayer } from '../../document';
 
 /* the object that is the map itself, and a layer, whose object's id is `l.` and its own */

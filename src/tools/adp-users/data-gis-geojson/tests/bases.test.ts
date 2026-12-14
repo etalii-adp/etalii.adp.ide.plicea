@@ -2,7 +2,7 @@
    address can be. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BASE_IDS, BASES, baseOf, DEFAULT_BASE, OWN_BASE, ownTiles } from '../../_lib/geo/bases';
+import { BASE_IDS, BASES, baseOf, DEFAULT_BASE, OWN_BASE, ownTiles } from '../../library-geo/public';
 import type { ToolHost } from '../../../../core/client/common/tool/kit';
 import { baseChoice, baseFor, baseWrong } from '../client/bases';
 

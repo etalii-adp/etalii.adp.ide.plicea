@@ -47,6 +47,8 @@ interface PageSide {
   readonly client?: ToolClient;
   readonly service?: ToolService;
   readonly reads?: Reads;
+  /* the public faces it offers other tools, by the name they import them by */
+  readonly faces?: Readonly<Record<string, object>>;
 }
 
 /* a language as the code editor reads it */
@@ -75,8 +77,14 @@ function styled(href: string, tool: string): Promise<void> {
 }
 
 /* Says the tools of a folder of packages by its index (at, the address of the folder, ending in /). A package whose
-   code takes what this page does not lend is not loaded: what needs it of the tool is not there. */
-export function packagedPageTools(at: string, index: PagePackageIndex): PageTool[] {
+   code takes what this page does not lend, such as the public face of a tool that is not here, is not loaded, and the
+   Problems say why: what needs it of the tool is not there. */
+export function packagedPageTools(
+  at: string,
+  index: PagePackageIndex,
+  /* says in the Problems why a package is not run */
+  failed: (message: string) => void = () => undefined,
+): PageTool[] {
   return index.tools.flatMap(entry => {
     const page = entry.page;
     if (!page) return [];
@@ -86,7 +94,11 @@ export function packagedPageTools(at: string, index: PagePackageIndex): PageTool
       (coming ??= (async () => {
         await lendFor(page.imports);
         const refused = importsRefused(page.imports, lentNow());
-        if (refused) throw new Error(`${entry.tool} is not run on this page: ${refused}`);
+        if (refused) {
+          const message = `${entry.tool} is not run on this page: ${refused}`;
+          failed(message);
+          throw new Error(message);
+        }
         const [made] = await Promise.all([
           import(/* @vite-ignore */ new URL(page.client, base).href) as Promise<PageSide>,
           page.style ? styled(new URL(page.style, base).href, entry.tool) : undefined,
@@ -118,6 +130,7 @@ export function packagedPageTools(at: string, index: PagePackageIndex): PageTool
       ...(page.shares ? { collaborate: part(made => made.service?.collaborate) } : {}),
       ...(page.holds ? { inside: part(made => made.service?.inside) } : {}),
       ...(page.links ? { linked: part(made => made.client?.linked) } : {}),
+      faces: part(made => made.faces),
     };
     return [one];
   });

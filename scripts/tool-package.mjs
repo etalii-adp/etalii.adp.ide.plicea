@@ -11,7 +11,7 @@
 import { build } from 'esbuild';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
-import { lentModules, lentName, resolved } from './tool-modules.mjs';
+import { FACES, lentModules, lentName, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
 
 const ROOT = resolve('.');
@@ -49,7 +49,10 @@ function lend(folder, lent, { external = false } = {}) {
           const reached = resolved(join(args.resolveDir, 'x.ts'), args.path);
           if (!reached) return undefined;
           if (reached.startsWith(own)) return { path: reached };
+          const as = reachedAs(ROOT, reached);
           const name = lentName(ROOT, reached);
+          /* the public face of another tool comes from the version of that tool that runs */
+          if (as.tool) return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
           if (!lent.has(name))
             throw new Error(`${name} is not the tool's own and Plicea does not lend it (tool-modules.mjs).`);
           return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
@@ -118,6 +121,12 @@ export async function packageTool(folder, version, out, { plicea = 'dev' } = {})
       }
       return [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`];
     });
+    /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
+    const faces = FACES[side].filter(one => existsSync(join(folder, `${one}.ts`)));
+    lines.push(
+      ...faces.map((one, at) => `import * as face_${at} from './${one}';`),
+      `export const faces = { ${faces.map((one, at) => `${JSON.stringify(lentName(ROOT, join(folder, `${one}.ts`)))}: face_${at}`).join(', ')} };`,
+    );
     const options = {
       stdin: { contents: lines.join('\n'), resolveDir: folder, loader: 'ts', sourcefile: `${side}.ts` },
       bundle: true,

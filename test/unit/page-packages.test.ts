@@ -14,6 +14,7 @@ import { languageOf, packagedPageTools, type PagePackageIndex } from '../../src/
 import { PageTools, type PageTool } from '../../src/tools/_client/page-tools';
 import { BUNDLED } from '../../src/tools/adp-users/_client/tools-bundled.generated';
 import { PAGE_INDEX } from '../../src/tools/packaged';
+import { faceOwner } from '../../src/tools/loaded';
 
 const PARTS = ['client', 'form', 'reads', 'collaborate', 'inside', 'linked'] as const;
 /* what a page knows of a tool before its code came, and which parts it has */
@@ -37,8 +38,31 @@ test('the index for the pages says of each tool what its folder says: its kind, 
     const packaged = packagedPageTools('https://plicea.test/tools/packages/', index);
     const byTool = (tools: readonly PageTool[]) =>
       tools.map(saidOf).sort((one, other) => one.tool.localeCompare(other.tool));
-    assert.deepEqual(byTool(packaged), byTool(BUNDLED));
+    /* a tool of code several tools share is said for its public faces alone, which only packages offer */
+    const placed = packaged.filter(one => one.kind || PARTS.some(part => one[part]));
+    assert.deepEqual(byTool(placed), byTool(BUNDLED));
     assert.ok(packaged.some(one => one.language) && packaged.some(one => one.client && !one.kind));
+    /* a package takes the public face of another tool, the tools of shared code among them, from that tool's package,
+       which offers it (its faces); no tool is named here */
+    const said = index.tools.map(one => ({
+      tool: one.tool,
+      json: JSON.parse(readFileSync(join(out, one.package, 'tool.json'), 'utf8')) as {
+        imports?: Record<string, Record<string, readonly string[]>>;
+      },
+    }));
+    let borrowed = 0;
+    for (const { tool, json } of said)
+      for (const side of ['client', 'service'] as const)
+        for (const name of Object.keys(json.imports?.[side] ?? {})) {
+          const owner = faceOwner(name);
+          if (!owner) continue;
+          borrowed++;
+          const offered = index.tools.find(one => one.tool === owner);
+          assert.ok(offered, `${tool} takes ${name} of ${owner}, which has no package`);
+          const code = readFileSync(join(out, offered.package, `${side}.js`), 'utf8');
+          assert.ok(code.includes(JSON.stringify(name)), `the package of ${owner} does not offer ${name}`);
+        }
+    assert.ok(borrowed, 'no package takes the public face of another tool');
   } finally {
     await rm(out, { recursive: true, force: true });
   }

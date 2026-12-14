@@ -3,12 +3,12 @@
    beside the breadcrumbs. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import type { KnowledgeGraphDocument } from '../../_lib/graph-query/graph';
+import type { KnowledgeGraphDocument } from '../../library-graph-query/public';
 import type { GraphQueryDocument } from '../document';
 import { LevelHead, Side, Surface, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { Plane } from '../../_lib/graph-query/plane.tsx';
-import { partOf, type Found } from '../../_lib/graph-query/query';
+import { Plane } from '../../library-graph-query/client/public';
+import { partOf, type Found } from '../../library-graph-query/public';
 
 /* graph is the knowledge graph the query is in, null when it is in none; found is what the text that was last run
    finds there, or what is wrong with it; lines highlights a text as the lines of the editor */

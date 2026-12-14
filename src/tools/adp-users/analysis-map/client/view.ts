@@ -23,11 +23,10 @@ import {
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
 /* what a map reads of its layers, and the sheet of a feature, which is the data's */
-import { featureSheet } from '../../_lib/geo/feature';
-import type { MapAt, MapEdit, MapTogether } from '../../_lib/geo/map';
-import { addDrawn, emptyCollection, erase, reshape } from '../../_lib/geo/draw';
-import { DRAW_WAYS } from '../../_lib/geo/ways';
-import type { GeoDocument } from '../../_lib/geo/document';
+import { featureSheet, DRAW_WAYS } from '../../library-geo/client/public';
+import type { MapAt, MapEdit, MapTogether } from '../../library-geo/client/public';
+import { addDrawn, emptyCollection, erase, reshape } from '../../library-geo/public';
+import type { GeoDocument } from '../../library-geo/public';
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
 import type { ReadLayer } from './layers';
 import { geoItems, readLayers } from './layers';

@@ -432,12 +432,7 @@ export const Cascading = ({
     }
     const line = element ? lines[Number(element.slice(2))] : null;
     return line
-      ? {
-          x: Math.min(line.start.x, line.end.x),
-          y: Math.min(line.start.y, line.end.y) - 6,
-          width: Math.abs(line.end.x - line.start.x),
-          height: Math.abs(line.end.y - line.start.y) + 12,
-        }
+      ? { x: line.bounds.x, y: line.bounds.y - 6, width: line.bounds.width, height: line.bounds.height + 12 }
       : undefined;
   };
   const others = shared?.others ?? [];

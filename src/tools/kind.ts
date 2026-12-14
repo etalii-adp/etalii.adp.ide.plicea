@@ -200,9 +200,6 @@ export interface ToolShared {
      (ToolNeed): it is taken away with a tool it cannot run without, and it is loaded only where each of those runs at
      a version that fits (src/core/service/workspace/tool-loading.ts) */
   readonly needs?: readonly ToolNeed[];
-  /* the libraries of its set it uses (src/tools/<set>/_lib/<name>/), which have no version of their own: a library
-     goes with the last tool that names it */
-  readonly libraries?: readonly string[];
   /* what a new item of it starts with */
   readonly starter?: (name: string) => unknown;
   /* what it brings to the New Project wizard */

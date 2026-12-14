@@ -16,8 +16,8 @@ export const kind = {
 
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 140;
-/* the tools it depends on, each with the versions that fit and whether it runs without it, and the libraries of its set
-   it uses (src/tools/kind.ts, ToolNeed; test/tools/removable.mjs) */
+/* the tools it depends on, each with the versions that fit and whether it runs without it
+   (src/tools/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
@@ -26,8 +26,8 @@ export const needs = [
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'library-geo', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
-export const libraries = ['geo'];
 
 /* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, libraries } satisfies ToolShared;
+export const tool = { kind, at, needs } satisfies ToolShared;

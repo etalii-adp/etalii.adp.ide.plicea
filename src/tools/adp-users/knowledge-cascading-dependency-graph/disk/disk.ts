@@ -6,8 +6,8 @@
    differs in the lines of what changed and in no other. Nothing here reads a disk. */
 import type { Node, Token, Tree } from '@etalii/lark';
 import { cascadingParser } from './grammar';
-import { ID, KNOCKOUT, LEAST, MOST } from './values';
-import type { CascadingDependency, CascadingDocument, CascadingElement } from '../document';
+import { ID, KNOCKOUT, LEAST, MOST, ROUTES, STRAIGHT } from './values';
+import type { CascadingDependency, CascadingDocument, CascadingElement, CascadingRoute } from '../document';
 import { headerOf, quoted, word } from '../../../ide/ide-settings/disk/public';
 import { IDENTITY, identityLines, type DocumentIdentity } from '../../../ide/ide-hierarchy/disk/public';
 import type { DiskForm, FormRead } from '../../../disk';
@@ -20,7 +20,7 @@ type List = (typeof LISTS)[number];
 const TOP = [...IDENTITY, ...LISTS] as readonly string[];
 /* the keys of an element and of a dependency, in the order they are written */
 const ELEMENT = ['id', 'name', 'x', 'y', 'knockout', 'warning', 'critical'] as const;
-const DEPENDENCY = ['id', 'from', 'to'] as const;
+const DEPENDENCY = ['id', 'from', 'to', 'route'] as const;
 
 /* what keeps a file from being read, with the line it is on */
 class Unreadable extends Error {}
@@ -103,14 +103,25 @@ function elementOf(mapping: Tree, line: number): CascadingElement {
   if (fields.has('critical') && flagOf(fields.get('critical')!, 'Its critical')) element.critical = true;
   return element;
 }
+function routeOf(value: Value): CascadingRoute {
+  return (ROUTES as readonly string[]).includes(value.text) && !value.quoted
+    ? (value.text as CascadingRoute)
+    : fail(value.line, `Its route is "${value.text}", and is ${ROUTES.join(', ')}.`);
+}
 function dependencyOf(mapping: Tree, line: number): CascadingDependency {
   const what = 'A dependency';
   const fields = fieldsOf(mapping, line, what, DEPENDENCY);
-  return {
+  const dependency: CascadingDependency = {
     id: idOf(needed(fields, 'id', line, what), 'Its id'),
     from: idOf(needed(fields, 'from', line, what), 'Its from'),
     to: idOf(needed(fields, 'to', line, what), 'Its to'),
   };
+  /* a straight line is written as none, and read as none */
+  if (fields.has('route')) {
+    const route = routeOf(fields.get('route')!);
+    if (route !== STRAIGHT) dependency.route = route;
+  }
+  return dependency;
 }
 
 /* the line of an entry, which is that of its dash */
@@ -205,7 +216,9 @@ export const elementLine = (element: CascadingElement): string =>
     .filter(Boolean)
     .join(', ')} }`;
 export const dependencyLine = (dependency: CascadingDependency): string =>
-  `  - { id: ${word(dependency.id)}, from: ${word(dependency.from)}, to: ${word(dependency.to)} }`;
+  `  - { id: ${word(dependency.id)}, from: ${word(dependency.from)}, to: ${word(dependency.to)}${
+    dependency.route && dependency.route !== STRAIGHT ? `, route: ${dependency.route}` : ''
+  } }`;
 
 /* the text of a graph's file: what identifies it, and every element and dependency on a line of its own */
 export function writeCascading(identity: DocumentIdentity, graph: CascadingDocument): string {

@@ -870,7 +870,7 @@ elements:
   - { id: power, name: "Power supply", x: 0, y: 0, knockout: 75, critical: true }
   - { id: datacentre, name: "Data centre", x: 260, y: 100, knockout: 75, warning: 25 }
 dependencies:
-  - { id: d1, from: power, to: datacentre }
+  - { id: d1, from: power, to: datacentre, route: curve }
 ```
 
 | Key | Holds |
@@ -882,6 +882,7 @@ dependencies:
 | `warning` | The warning threshold, a whole percentage from 0 to 100; no warning threshold when it is left out |
 | `critical` | `true` when the element is critical; not critical when it is left out |
 | `from`, `to` | A dependency: `to` depends on `from`, which is one of its inputs |
+| `route` | How a dependency's line is drawn, one of the routes of a Scribbles connection line: `curve`, `angled` or `rounded`; straight when it is left out |
 
 The file is read with a grammar of its own, an LALR(1) grammar of Lark: a line is a key with its value, a key that a list follows, or `- { ... }`, an entry of that list. A line the grammar does not take, a key that is not one of the above, a value out of its range or a key written twice is an error that names its line, and the file opens as text until it is right. A dependency that names an element that is not there, an element with itself as input, a dependency written twice, two elements with one id and a warning threshold above the knockout threshold are warnings in the Problems.
 

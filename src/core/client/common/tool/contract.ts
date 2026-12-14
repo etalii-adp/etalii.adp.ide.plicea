@@ -44,6 +44,7 @@ import type {
   KindInfo,
   KindName,
   Point,
+  Falsy,
   PropGroup,
   PropActions,
   PropSheet,
@@ -201,6 +202,12 @@ export interface HostShell {
     selection?: {
       all: (doc: DeepReadonly<T>) => string[];
       remove: (doc: T, elements: readonly string[]) => void;
+      /* the groups the Properties show for several selected at once beside their removal, as what they have in common */
+      several?: (
+        doc: DeepReadonly<T>,
+        elements: readonly string[],
+        sheets: Sheets<T>,
+      ) => readonly (PropGroup | Falsy)[];
     };
   }): Tool;
   /* changes the document of an item (held by holder where that is another), one command */
