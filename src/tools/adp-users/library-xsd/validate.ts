@@ -1,9 +1,14 @@
 /* XML checked by libxml2 (libxml2-wasm, MIT; libxml2 MIT): whether a text is well-formed, and what W3C XML Schema 1.0
    finds of it against a set of schema files a tool hands over (etalii.adp spec 117, FR-010, contracts/library-xsd.md).
-   The library is loaded the first time it is asked for, and a set's schema once, until a set of that id with other files
+   The library comes with the package of this tool, and a set's schema is read once, until a set of that id with other files
    comes. The files of a set are read from memory alone: an include or an import resolves within the set, and nothing is
    read from a disk or fetched. Its WebAssembly needs 'wasm-unsafe-eval' in the content security policy of a page
    (src/service/http.ts). */
+/* Imported as the module is, not when it is first asked for: libxml2-wasm's modules import each other in a circle and
+   wait for their WebAssembly at the top, which a bundle that loads them later never settles (esbuild's lazy modules).
+   The package of this tool is loaded only where a tool that checks XML is (src/tools/loaded.ts), and the program runs
+   a package as the body of an async function, where that wait is allowed (src/service/adp-workspace.ts). */
+import * as libxml from 'libxml2-wasm';
 
 /* a set of schema files: what it is known by, the file a document is checked against, and every file of it as text by
    the name its includes and imports use */
@@ -21,13 +26,13 @@ export interface XmlFinding {
   readonly kind: 'well-formed' | 'schema';
 }
 
-type Libxml = typeof import('libxml2-wasm');
+type Libxml = typeof libxml;
 type Detail = { message: string; level?: number; line?: number; col?: number; file?: string };
 let library: Promise<Libxml> | undefined;
 /* the files of every set that was loaded, by the name libxml2 asks for them: xsd/<id>/<file> */
 const buffers: Record<string, Uint8Array> = {};
 const loaded = (): Promise<Libxml> =>
-  (library ??= import('libxml2-wasm').then(found => {
+  (library ??= Promise.resolve(libxml).then(found => {
     found.xmlRegisterInputProvider({
       match: name => nameOf(name) in buffers,
       open: name => found.openBuffer(buffers[nameOf(name)]!),

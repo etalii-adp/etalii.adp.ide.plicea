@@ -21,7 +21,10 @@ const built = new Map(Object.entries(pages));
 
 /* A module of the packages, run: the program started as one executable (service-exe.mjs) imports no module of its own
    but Node's, so a package is run as the body of a function. The build makes each one a module that imports nothing,
-   since Plicea lends it what it takes, and that ends in its exports (scripts/tool-package.mjs, tool-index.mjs). */
+   since Plicea lends it what it takes, and that ends in its exports (scripts/tool-package.mjs, tool-index.mjs). The
+   body is that of an async function, so a package that waits at its top, as one that compiles WebAssembly does
+   (library-xsd), is run as a module would be. */
+const AsyncFunction = (async () => undefined).constructor as new (body: string) => () => Promise<unknown>;
 const NAMED_EXPORTS = /\nexport\s*\{([^}]*)\};?\s*$/;
 const DEFAULT_EXPORT = /^export default /;
 function moduleOf(code: string, path: string): unknown {
@@ -36,7 +39,7 @@ function moduleOf(code: string, path: string): unknown {
         return `${JSON.stringify(as)}: ${local}`;
       });
     // oxlint-disable-next-line no-new-func -- the code is a package the build made, carried inside the program
-    return new Function(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
+    return new AsyncFunction(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
   }
   if (DEFAULT_EXPORT.test(code))
     // oxlint-disable-next-line no-new-func -- the index of the packages the build made, carried inside the program

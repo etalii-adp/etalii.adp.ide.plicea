@@ -135,6 +135,12 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
       target: 'es2022',
       jsx: 'automatic',
       jsxImportSource: 'preact',
+      /* The program runs a package's service side as the body of a function, where import.meta is no word
+         (src/service/adp-workspace.ts): a package that asks for the address of its own module, as libxml2-wasm does to
+         make a require of Node's modules, is given one, which names no file of its own, since it reads none. */
+      ...(side === 'service'
+        ? { define: { 'import.meta.url': JSON.stringify('file:///plicea/tools/package.js') } }
+        : {}),
       logLevel: 'silent',
     };
     /* what the code takes of what Plicea lends, read from the code bundled with the lent modules left as imports */
