@@ -4962,6 +4962,68 @@ const dragBy = async (page, locator, dx, dy) => {
   await page.mouse.up();
 };
 
+await test('timeline: Ctrl and the wheel zoom the time alone, around the time under the pointer, and the wheel alone zooms the whole diagram', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page);
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time .kx[data-move="e.3"]').waitFor();
+  const shape = () =>
+    page.locator('#doc').evaluate(doc => {
+      const plane = doc.querySelector('.dg').getBoundingClientRect();
+      const box = doc.querySelector('.kx[data-move="e.3"]').getBoundingClientRect();
+      return {
+        width: plane.width,
+        height: plane.height,
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        zoom: document.querySelector('#dg-z')?.textContent,
+      };
+    });
+  const before = await shape();
+  /* a point a third into the long period, which is the time that stays under the pointer */
+  const at = [before.left + (before.right - before.left) / 3, before.top + 10];
+  await page.mouse.move(at[0], at[1]);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -300);
+  await page.keyboard.up('Control');
+  await page.waitForFunction(
+    width => document.querySelector('#doc .dg').getBoundingClientRect().width > width + 50,
+    before.width,
+  );
+  const wider = await shape();
+  const by = (wider.right - wider.left) / (before.right - before.left);
+  assert(
+    by > 1.3 &&
+      Math.abs(wider.height - before.height) < 1 &&
+      Math.abs(wider.top - before.top) < 1 &&
+      wider.zoom === before.zoom &&
+      Math.abs(wider.left + (wider.right - wider.left) / 3 - at[0]) < 3,
+    `Ctrl and the wheel did not zoom the time alone around the pointer: ${JSON.stringify({ before, wider, by })}`,
+  );
+  /* the ruler says its times at the new width, and back again */
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, 300);
+  await page.keyboard.up('Control');
+  await page.waitForFunction(
+    width => document.querySelector('#doc .dg').getBoundingClientRect().width < width - 50,
+    wider.width,
+  );
+  const back = await shape();
+  assert(
+    Math.abs(back.right - back.left - (before.right - before.left)) < 2 && Math.abs(back.height - before.height) < 1,
+    `Ctrl and the wheel the other way did not bring the time back: ${JSON.stringify({ before, back })}`,
+  );
+  /* the wheel alone zooms the whole diagram, its rows too */
+  await page.mouse.wheel(0, 300);
+  await page.waitForFunction(zoom => document.querySelector('#dg-z')?.textContent !== zoom, before.zoom);
+  const smaller = await shape();
+  assert(
+    smaller.height < before.height - 5 && smaller.width < before.width - 5,
+    `the wheel alone did not zoom the whole diagram: ${JSON.stringify({ before, smaller })}`,
+  );
+});
+
 await test('editing: a timeline and a hype cycle graph are changed in the Properties, from the Toolbox and with the pointer, and it is all kept', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
