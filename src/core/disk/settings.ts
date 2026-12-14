@@ -6,7 +6,7 @@
    merges an `.adp` by
    keeping the lines of both sides, and a line that is whole by itself stays readable wherever such a merge puts it.
    Nothing here reads a disk. */
-import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Node, type YAMLMap } from 'yaml';
+import { isMap, isScalar, isSeq, LineCounter, Pair, parseDocument, Scalar, YAMLMap, YAMLSeq, type Node } from 'yaml';
 import { shortGuidOf } from '../storage/ids';
 import { isAdpDocument } from '../storage/rules';
 import { iconColours } from '../symbols';
@@ -368,8 +368,139 @@ function keptSettingsOf(node: Node | null | undefined): KeptSettings {
   return kept;
 }
 
+/* An .adp as Plicea writes it, read without the YAML library: lines of `key: value`, a key whose list follows on lines
+   of `  - { key: value, ... }` or `  - value`, flow lists of values, and comments on lines of their own. A level of ten
+   thousand elements is one line each, which the library takes a third of a second to read and this a few
+   milliseconds. It reads only what is plainly one of those, to the same nodes the library makes; anything else, a
+   value it is not sure how YAML takes included, is read by the library (quickRootOf answers undefined). */
+const QUICK_KEY = /^[A-Za-z][A-Za-z0-9_]*$/;
+/* a word YAML takes as a text in any place, unless it is one of the words below or reads as a number of YAML's core
+   schema: nothing in it YAML reads as a sign */
+const QUICK_PLAIN = /^[A-Za-z0-9_][A-Za-z0-9_./@+-]*(?: [A-Za-z0-9_./@+-]+)*$/;
+const QUICK_WORDS = new Set(['null', 'Null', 'NULL', 'true', 'True', 'TRUE', 'false', 'False', 'FALSE']);
+const CORE_NUMBER =
+  /^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+|[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?)$/;
+const QUICK_INTEGER = /^-?(?:0|[1-9][0-9]*)$/;
+const QUICK_DECIMAL = /^-?(?:0|[1-9][0-9]*)\.[0-9]+$/;
+function quickValue(said: string, at: number): Scalar | undefined {
+  let value: string | number | boolean;
+  if (said.length >= 2 && said.startsWith('"') && said.endsWith('"')) {
+    value = said.slice(1, -1);
+    if (/["\\]/.test(value)) return undefined;
+  } else if (said.length >= 2 && said.startsWith("'") && said.endsWith("'")) {
+    value = said.slice(1, -1);
+    if (value.includes("'")) return undefined;
+  } else if (said === 'true' || said === 'false') value = said === 'true';
+  else if (QUICK_INTEGER.test(said) || QUICK_DECIMAL.test(said)) value = Number(said);
+  else if (QUICK_PLAIN.test(said) && !QUICK_WORDS.has(said) && !CORE_NUMBER.test(said)) value = said;
+  else return undefined;
+  const scalar = new Scalar(value);
+  scalar.range = [at, at + said.length, at + said.length];
+  return scalar;
+}
+/* the parts of a flow collection between commas, each with where it starts; a quoted part may hold a comma */
+function quickParts(inner: string, at: number): { said: string; at: number }[] | undefined {
+  const parts: { said: string; at: number }[] = [];
+  let start = 0;
+  let quote = '';
+  for (let index = 0; index <= inner.length; index++) {
+    const char = inner[index];
+    if (quote) {
+      if (char === quote) quote = '';
+      else if (char === undefined) return undefined;
+      continue;
+    }
+    if (char === '"' || char === "'") quote = char;
+    else if (char === undefined || char === ',') {
+      const raw = inner.slice(start, index);
+      const said = raw.trim();
+      if (!said) return undefined;
+      parts.push({ said, at: at + start + raw.indexOf(said) });
+      start = index + 1;
+    } else if ('{}[]#&*!|>%`'.includes(char)) return undefined;
+  }
+  return parts;
+}
+function quickNode(said: string, at: number): Node | undefined {
+  if (said.startsWith('{') && said.endsWith('}')) {
+    const map = new YAMLMap();
+    map.flow = true;
+    map.range = [at, at + said.length, at + said.length];
+    const inner = said.slice(1, -1);
+    if (!inner.trim()) return undefined;
+    for (const part of quickParts(inner, at + 1) ?? [undefined]) {
+      if (!part) return undefined;
+      const colon = part.said.indexOf(': ');
+      if (colon < 0) return undefined;
+      const key = part.said.slice(0, colon);
+      const rest = part.said.slice(colon + 2);
+      const value = quickValue(rest.trim(), part.at + colon + 2 + rest.indexOf(rest.trim()));
+      if (!QUICK_KEY.test(key) || !value) return undefined;
+      map.items.push(new Pair(new Scalar(key), value));
+    }
+    return map;
+  }
+  if (said.startsWith('[') && said.endsWith(']')) {
+    const list = new YAMLSeq();
+    list.flow = true;
+    list.range = [at, at + said.length, at + said.length];
+    const inner = said.slice(1, -1);
+    if (!inner.trim()) return list;
+    for (const part of quickParts(inner, at + 1) ?? [undefined]) {
+      const value = part && quickValue(part.said, part.at);
+      if (!value) return undefined;
+      list.items.push(value);
+    }
+    return list;
+  }
+  return quickValue(said, at);
+}
+export function quickRootOf(source: string, lines: LineCounter): Node | undefined {
+  const root = new YAMLMap();
+  const starts: number[] = [];
+  let list: YAMLSeq | undefined;
+  let at = 0;
+  while (at < source.length) {
+    const end = source.indexOf('\n', at);
+    const next = end < 0 ? source.length : end + 1;
+    starts.push(at);
+    const line = source.slice(at, end < 0 ? source.length : end).replace(/\r$/, '');
+    if (line.startsWith('  - ')) {
+      const item = list && quickNode(line.slice(4).trimEnd(), at + 4);
+      if (!item || !list || line.slice(4) !== line.slice(4).trimStart()) return undefined;
+      list.items.push(item);
+    } else if (line.startsWith('#') || !line.trim()) {
+      if (line.trim() && list) return undefined;
+    } else {
+      if (list && !list.items.length) return undefined;
+      list = undefined;
+      const colon = line.indexOf(':');
+      const key = line.slice(0, colon);
+      if (colon < 0 || !QUICK_KEY.test(key)) return undefined;
+      const rest = line.slice(colon + 1);
+      if (!rest.trim()) {
+        list = new YAMLSeq();
+        list.range = [at, at, at];
+        root.items.push(new Pair(new Scalar(key), list));
+      } else {
+        if (!rest.startsWith(' ')) return undefined;
+        const said = rest.trim();
+        const value = quickNode(said, at + colon + 1 + rest.indexOf(said));
+        if (!value || isMap(value)) return undefined;
+        root.items.push(new Pair(new Scalar(key), value));
+      }
+    }
+    at = next;
+  }
+  if ((list && !list.items.length) || !root.items.length) return undefined;
+  for (const start of starts) lines.addNewLine(start);
+  return root;
+}
+
 /* the root of a file's text, or why it is not YAML; lines is told where the lines of the text start */
 function rootOf(source: string, lines: LineCounter): Node | null {
+  const quick = quickRootOf(source, lines);
+  if (quick) return quick;
   const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
   if (document.errors.length) fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
   return document.contents as Node | null;
