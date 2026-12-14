@@ -5181,8 +5181,8 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
     });
   assert((await pinned()).join() === '0,true', `the times are not at the foot of the timeline: ${await pinned()}`);
   assert(
-    (await page.locator('#doc .km-ruler b').allInnerTexts()).join() === '2027,2028',
-    `the ruler does not say the years where they begin: ${await page.locator('#doc .km-ruler b').allInnerTexts()}`,
+    (await page.locator('#doc-over .km-ruler b').allInnerTexts()).join() === '2027,2028',
+    `the ruler does not say the years where they begin: ${await page.locator('#doc-over .km-ruler b').allInnerTexts()}`,
   );
 
   /* a hype cycle graph: trends as banners of their phases over the years, triggers, and the influences between them */
@@ -5863,6 +5863,84 @@ await test('editing: every other tool of knowledge management is changed in the 
     `the requirements are ${await countOf(page, '[data-el]')}, under more or fewer than 2 goals`,
   );
 });
+
+await test('timeline: its ruler is a layer of its own, which stays where it is while the timeline comes in, and lies over its place at the bottom of the surface wherever the plane goes', (_context, errors) =>
+  withMotion(errors, async page => {
+    await expand(page, 'Delivery');
+    /* the timeline once, so that what draws it is there, and then what is beside it */
+    await row(page, 'Platform roadmap').dblclick();
+    await page.locator('#doc .km-time').waitFor();
+    await page.locator('.zoom-from').waitFor({ state: 'detached' });
+    await row(page, 'Release work').click();
+    await page.locator('#doc .km-views').waitFor();
+    await page.locator('.zoom-from').waitFor({ state: 'detached' });
+    await page.waitForFunction(() => !document.querySelector('#doc > :first-child').getAnimations().length);
+    /* where the ruler is drawn in every frame while the timeline comes in beside what showed */
+    await page.evaluate(() => {
+      window.rulers = [];
+      const look = () => {
+        const ruler = document.querySelector('#doc-over .km-ruler');
+        window.looked = (window.looked ?? 0) + 1;
+        if (ruler) {
+          const r = ruler.getBoundingClientRect();
+          window.rulers.push({
+            box: [r.x, r.y, r.width, r.height],
+            inDoc: !!ruler.closest('#doc'),
+            moving:
+              !!document.querySelector('.zoom-from') ||
+              document.querySelector('#doc > :first-child').getAnimations().length > 0,
+            faded: Number(getComputedStyle(ruler.closest('.steady')).opacity),
+            transform: getComputedStyle(ruler.closest('.steady')).transform,
+          });
+        }
+        if (!window.stopRulers) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await row(page, 'Platform roadmap').click();
+    await page.locator('#doc .km-time').waitFor();
+    await page.locator('.zoom-from').waitFor({ state: 'detached' });
+    await page.waitForFunction(() => !document.querySelector('#doc > :first-child').getAnimations().length);
+    await page.waitForTimeout(100);
+    const seen = await page.evaluate(() => {
+      window.stopRulers = true;
+      return window.rulers;
+    });
+    const during = seen.filter(one => one.moving);
+    const last = seen.at(-1);
+    assert(
+      during.length >= 3 &&
+        seen.every(
+          one =>
+            !one.inDoc &&
+            one.faded === 1 &&
+            one.transform === 'none' &&
+            near([one.box[1], one.box[3]], [last.box[1], last.box[3]], 0.5),
+        ),
+      `the ruler of a timeline that comes in moves, grows or fades with it: ${JSON.stringify(seen.slice(0, 5))} of ${seen.length}, ${during.length} while it moved, ${await page.evaluate(() => window.looked)} frames`,
+    );
+    /* it lies over its place at the bottom of the surface, also once the plane was dragged across */
+    const over = () =>
+      page.evaluate(() => {
+        const [place, ruler] = ['#doc .km-ruler-place', '#doc-over .km-ruler'].map(s =>
+          document.querySelector(s).getBoundingClientRect(),
+        );
+        return [place.x - ruler.x, place.y - ruler.y, place.width - ruler.width, place.height - ruler.height];
+      });
+    assert(
+      (await over()).every(d => Math.abs(d) < 1),
+      `the ruler is not over its place: ${await over()}`,
+    );
+    const room = await page.locator('#doc .surf').boundingBox();
+    await page.mouse.move(room.x + room.width / 2, room.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(room.x + room.width / 2 - 150, room.y + 60, { steps: 5 });
+    await page.mouse.up();
+    assert(
+      (await over()).every(d => Math.abs(d) < 1),
+      `the ruler did not go along with the plane: ${await over()}`,
+    );
+  }));
 
 await test('canvas: going to what is beside what shows pans there, with what showed going out as what shows now comes in, a level and an item in its tool alike', (_context, errors) =>
   withMotion(errors, async (page, area) => {

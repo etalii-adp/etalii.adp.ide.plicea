@@ -138,3 +138,19 @@
 .km-time .km-others path {
   opacity: 1;
 }
+
+/* The ruler of time keeps its place at the bottom of the surface, where nothing of it shows; what shows is drawn over
+   the document area, on a layer of its own that is as large as the surface and cuts the ruler off at its edges. It
+   takes no pointer: what is under it does. On a page without that place the ruler is drawn where its place is. */
+.km-ruler.km-ruler-place {
+  visibility: hidden;
+}
+.doc-over > .steady > .km-ruler-layer {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.doc-over .km-ruler-layer > .km-ruler {
+  position: absolute;
+  margin: 0;
+}

@@ -118,6 +118,7 @@ export {
   GRID,
   LevelHead,
   Steady,
+  placeOver,
   middle,
   middleOf,
   Nothing,
