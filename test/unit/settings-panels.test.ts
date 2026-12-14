@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { withPanels, type SettingRow } from '../../src/core/client/common/settings/dialog.tsx';
+import { needsTip } from '../../src/core/client/common/ide/layered.ts';
 
 const row = (key: string, under?: string): SettingRow => ({
   key,
@@ -40,4 +41,16 @@ test('a setting whose row is not shown stays a row of its own', () => {
     rows.map(one => one.key),
     ['toolSettings.map.set', 'tools.text'],
   );
+});
+
+test("a tool's needs are listed one to a line, those it can do without after them", () => {
+  assert.equal(
+    needsTip([
+      { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+      { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+      { tool: 'library-geo', range: '>=0.0.1 <1.0.0' },
+    ]),
+    'Needs:\nide-shell >=0.0.1 <1.0.0\nlibrary-geo >=0.0.1 <1.0.0\n\nOptional:\nide-agent >=0.0.1 <1.0.0',
+  );
+  assert.equal(needsTip([{ tool: 'ide-agent', range: '*', optional: true }]), 'Optional:\nide-agent *');
 });
