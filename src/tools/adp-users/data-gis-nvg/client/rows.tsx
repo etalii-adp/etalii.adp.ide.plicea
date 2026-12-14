@@ -5,6 +5,8 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { LevelHead, Search, Side, type Item } from '../../../../core/client/common/tool/kit';
 import { schemeOf } from '../../library-mil-sym/public';
+import { ico } from '../../../ide/ide-symbols/client/public';
+import { ELEMENT } from './shared';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
 
 /* the last document of each item that could be read, by the item's id, and the text it was read from */
@@ -43,14 +45,18 @@ export const Elements = ({
   picked,
   pick,
   menu,
+  add,
 }: {
   item: Item;
   text: string;
   up: (() => void) | undefined;
+  /* the element marked, and marking one: n. and its key, as the map names it */
   picked: string;
-  pick: (key: string) => void;
+  pick: (element: string) => void;
   /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
   menu: (key: string, x: number, y: number) => boolean;
+  /* adds a point, as the button under the table does; none where the data cannot be changed */
+  add?: () => void;
 }): VNode => {
   const [search, find] = useState('');
   const { document, stale } = documentOf(item, text);
@@ -87,14 +93,14 @@ export const Elements = ({
             {found.map(element => (
               <tr
                 key={element.key}
-                class={'clk' + (picked === element.key ? ' on' : '')}
-                data-el={element.key}
+                class={'clk' + (picked === `${ELEMENT}${element.key}` ? ' on' : '')}
+                data-el={`${ELEMENT}${element.key}`}
                 data-item={element.uri}
-                onClick={() => pick(element.key)}
+                onClick={() => pick(`${ELEMENT}${element.key}`)}
                 onContextMenu={event => {
                   if (!menu(element.key, event.clientX, event.clientY)) return;
                   event.preventDefault();
-                  pick(element.key);
+                  pick(`${ELEMENT}${element.key}`);
                 }}
               >
                 <td>{element.type}</td>
@@ -106,6 +112,20 @@ export const Elements = ({
               </tr>
             ))}
           </tbody>
+          {add ? (
+            <tfoot>
+              <tr class="km-new">
+                <td colSpan={6}>
+                  <button id="nvg-new" onClick={add}>
+                    {ico('plus')}
+                    New
+                  </button>
+                </td>
+              </tr>
+            </tfoot>
+          ) : (
+            ''
+          )}
         </table>
         {all.length ? '' : <p class="nvg-none">This overlay has no elements yet.</p>}
       </div>

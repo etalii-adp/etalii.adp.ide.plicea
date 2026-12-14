@@ -189,6 +189,9 @@ export function editor<T>(tool: {
   View: (shown: Shown<T>) => VNode;
   sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
   empty: () => T;
+  /* the document is the text of the file, as NATO Vector Graphics data is (KINDS' text): the tool reads and changes it
+     as { text }, and a change is written as the text it made, merged with what reached the file meanwhile */
+  text?: boolean;
   onto?: string;
   offers?: readonly ToolboxGroup[];
   add?: (doc: T, adding: Adding) => string;
@@ -211,6 +214,28 @@ export function editor<T>(tool: {
     host: null as unknown as ToolHost,
   }));
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
+  /* the document of an item as the tool reads it: a text as { text }, the same object for as long as the text is */
+  const boxed = new Map<string, { text: string; box: T }>();
+  const docOf = (item: Item): DeepReadonly<T> | null | undefined => {
+    if (!tool.text) return project.content.doc<T>(item);
+    const text = project.content.doc<unknown>(item);
+    if (text === undefined || text === null) return text;
+    const said = typeof text === 'string' ? text : '';
+    let kept = boxed.get(item.id);
+    if (kept?.text !== said) boxed.set(item.id, (kept = { text: said, box: { text: said } as T }));
+    return kept.box as DeepReadonly<T>;
+  };
+  /* changes the document: a text as the text the tool made of it, merged with what reached it since */
+  const changed = (item: Item, by: (doc: T) => void): Promise<unknown> => {
+    if (!tool.text) return edit(item, tool.empty(), by);
+    return editSeveral(() => {
+      const from = project.content.doc<unknown>(item);
+      const before = typeof from === 'string' ? from : (tool.empty() as { text: string }).text;
+      const box = { text: before };
+      by(box as T);
+      return box.text === before ? undefined : [{ item, doc: box.text, from: before }];
+    }, 'Change');
+  };
   /* the elements that are selected, of those the document still has */
   const selectedIn = (now: DeepReadonly<T>, item: Item, area: HTMLElement): string[] =>
     idsOf(views(area).picked).filter(element => tool.sheet(now, element, sheets(area, item)));
@@ -218,7 +243,7 @@ export function editor<T>(tool: {
   const several = (elements: readonly string[], area: HTMLElement, item: Item): PropSheet => {
     const given = sheets(area, item);
     const { locked, change: changes } = given;
-    const now = project.content.doc<T>(item);
+    const now = docOf(item);
     return {
       icon: 'cursor',
       title: `${elements.length} selected`,
@@ -237,7 +262,7 @@ export function editor<T>(tool: {
   const inspectPicked = (area: HTMLElement, item: Item): void => {
     const view = views(area);
     const read = (): PropSheet | null => {
-      const now = project.content.doc<T>(item);
+      const now = docOf(item);
       if (!view.picked || !now) return null;
       if (tool.selection) {
         const elements = selectedIn(now, item, area);
@@ -258,7 +283,7 @@ export function editor<T>(tool: {
   const change =
     (area: HTMLElement, item: Item): Change<T> =>
     (by, pick) =>
-      edit(item, tool.empty(), by).then(() => {
+      changed(item, by).then(() => {
         const view = views(area);
         if (view.shows !== item.id) return;
         const to = typeof pick === 'function' ? pick() : pick;
@@ -276,13 +301,13 @@ export function editor<T>(tool: {
   });
   const paint = (area: HTMLElement, item: Item): void => {
     const view = views(area);
-    const doc = project.content.doc<T>(item);
+    const doc = docOf(item);
     if (doc === undefined) {
       waiting(area, item);
       return;
     }
     /* a file its tool cannot read is not shown as a document nothing was written of, nor drawn from what it holds */
-    if (unread(item, doc)) {
+    if (unread(item, tool.text ? project.content.doc<unknown>(item) : doc)) {
       unreadable(area, item);
       return;
     }
@@ -325,7 +350,7 @@ export function editor<T>(tool: {
      away, as one command. */
   const editsOf = (area: HTMLElement, item: Item): Edits => {
     const why = lockedWhy(item) || unwritable(item) || '';
-    const now = project.content.doc<T>(item);
+    const now = docOf(item);
     const elements = now ? selectedIn(now, item, area) : [];
     const select = (to: readonly string[]): void => {
       views(area).picked = pickedOf(to);
@@ -378,7 +403,7 @@ export function editor<T>(tool: {
     view.shows = item.id;
     /* what led here names an element: it is marked once the document is there to show it in */
     const to = led.get(item.id);
-    if (to !== undefined && project.content.doc<T>(item) != null) {
+    if (to !== undefined && docOf(item) != null) {
       led.delete(item.id);
       view.picked = to;
       inspectPicked(area, item);

@@ -2,7 +2,7 @@
    The overlay of the Atlas Platform opens on its map with its symbols drawn as pictures, shows its elements as a table,
    and what is wrong in its file is in Problems at its line. */
 import '../git-settings.mjs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row } from './page.mjs';
@@ -60,6 +60,55 @@ test('the overlay opens on its map with its symbols as pictures, and as a table 
       .first()
       .waitFor();
     await page.keyboard.press('Escape');
+  } finally {
+    await program.stop();
+  }
+});
+
+test('an element is added from the table and the Toolbox, changed in the Properties and removed', async (another, errors) => {
+  const { program, clone, page } = await atlas(another, errors);
+  const file = () => readFile(join(clone.folder, NVG), 'utf8');
+  const rows = () => page.locator('#doc #nvg-elements tbody tr').count();
+  const until = async (what, holds) => {
+    for (let wait = 0; wait < 100 && !(await holds()); wait++) await page.waitForTimeout(100);
+    assert(await holds(), what);
+  };
+  try {
+    await openOverlay(page);
+    await page.locator('#dm [data-dm="table"]').click();
+    await page.locator('#doc #nvg-elements').waitFor();
+    equal(await rows(), 9, 'the elements at first');
+    /* the button under the table adds a point, which is marked, and the Properties change its label */
+    await page.locator('#doc #nvg-new').click();
+    await until('the point added', async () => (await rows()) === 10);
+    if (await page.locator('[data-panel="properties"]').isHidden())
+      await page.locator('[data-tw="properties"]').click();
+    const label = page.locator('[data-panel="properties"] [data-f="Label"]').first();
+    await label.fill('Checkpoint Alpha');
+    await label.press('Enter');
+    await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Checkpoint Alpha' }).waitFor();
+    await until('the label in the file', async () => /<point [^>]*label="Checkpoint Alpha"/.test(await file()));
+    assert(/<point [^>]*uri="urn:plicea:[0-9a-z]{10}"[^>]*label="Checkpoint Alpha"/.test(await file()), 'a uri');
+    /* a symbol of the Toolbox adds a point with that symbol */
+    if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? ''))
+      await page.locator('[data-tw="toolbox"]').click();
+    await page.locator('#toolbox [data-entry="medical"]').click();
+    await until('the medical unit added', async () => (await rows()) === 11);
+    await until('its symbol in the file', async () => (await file()).includes('app6d:10031000001613000000'));
+    /* the Properties remove what is marked */
+    await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Checkpoint Alpha' }).click();
+    await page.locator('[data-panel="properties"] [data-act="Remove this element"]').click();
+    await until('the point removed', async () => (await rows()) === 10);
+    assert(!(await file()).includes('Checkpoint Alpha'), 'the point is gone from the file');
+    assert((await file()).includes('<?xml'), 'the rest of the file stays');
+    /* a way to draw chosen while the table shows shows the map, where a click draws a point */
+    const points = async () => ((await file()).match(/<point /g) ?? []).length;
+    const before = await points();
+    await page.locator('#toolbox [data-way="point"]').click();
+    await page.locator('#doc .gm-map').waitFor();
+    const room = await page.locator('#doc .gm-map').boundingBox();
+    await page.mouse.click(room.x + room.width / 2 + 40, room.y + room.height / 2 + 30);
+    await until('the point drawn on the map', async () => (await points()) === before + 1);
   } finally {
     await program.stop();
   }

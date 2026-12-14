@@ -3,8 +3,8 @@
    and where it cannot be drawn), on the base layer its entry says or else the Settings of maps. */
 import type { VNode } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { LevelHead, Side, Search } from '../../../../core/client/common/tool/kit';
-import { MapPlane, type MapAt } from '../../library-geo/client/public';
+import { LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
+import { DRAW_WAYS, MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
 import type { BaseLayer, FeatureMark, GeoFeature } from '../../library-geo/public';
 import { symbolPicture } from '../../library-mil-sym/client/public';
 import type { NvgDocument, NvgElement } from '../format/read';
@@ -63,6 +63,9 @@ export const NvgMap = ({
   pick,
   menu,
   up,
+  edit,
+  choose,
+  together,
 }: {
   document: NvgDocument;
   colour: string;
@@ -72,6 +75,12 @@ export const NvgMap = ({
   /* opens the context menu of the element marked, at a point of the page */
   menu: (x: number, y: number) => void;
   up: (() => void) | undefined;
+  /* what the Toolbox's ways draw, reshape and erase on the map; none where the data cannot be changed */
+  edit?: MapEdit;
+  /* chooses a way of the Toolbox by its key (V, P, L, A, E) */
+  choose?: (way: string) => void;
+  /* the others the data is shared with (spec 102) */
+  together?: MapTogether;
 }): VNode => {
   const [where, move] = useState<MapAt | null>(null);
   const [search, find] = useState('');
@@ -92,7 +101,17 @@ export const NvgMap = ({
       <Side>
         <Search value={search} find={find} label="Search these elements" />
       </Side>
-      <div class="tbody">
+      <div
+        class="tbody"
+        onKeyDown={event => {
+          if ((event.target as Element).closest('input,textarea,select')) return;
+          const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
+          if (to) {
+            event.preventDefault();
+            choose?.(to);
+          }
+        }}
+      >
         <MapPlane
           layers={[
             {
@@ -109,6 +128,9 @@ export const NvgMap = ({
           pick={pick}
           base={base}
           menu={menu}
+          together={together}
+          several
+          edit={edit}
         >
           <LevelHead up={up} />
         </MapPlane>
