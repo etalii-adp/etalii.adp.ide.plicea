@@ -1,14 +1,16 @@
 /* Selecting on a canvas, the same on every one as on a Scribbles drawing: the way Select, and Relation where arrows are
    drawn between what is on it; a click selects what is under it alone, with Shift or Ctrl held it adds that or takes
    it out, and a drag from the empty surface draws a frame that selects what it touches, beside what is selected with
-   Shift held. A drag of something that is selected moves all that is selected with it. Shift held while the pointer is
-   over the canvas chooses Select for as long as it is held, where another way is chosen. Space held, or the middle
-   button, moves the surface instead of drawing a frame. What is selected is kept as one text, the ids of what it is
+   Shift or Ctrl held (which of them, and whether a left drag frames or moves, the Canvas page of the Settings dialog
+   says: gestures.ts). A drag of something that is selected moves all that is selected with it. Shift held while the pointer is
+   over the canvas chooses Select for as long as it is held, where another way is chosen. Space held, or the button that
+   moves the canvas, moves the surface instead of drawing a frame. What is selected is kept as one text, the ids of what it is
    separated by a space, as the document area keeps what is marked. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { DeepReadonly, Point, ToolboxEntry, ToolboxGroup } from '../types';
 import type { Shown } from '../parts';
 import { take } from '../../drag';
+import { addsToSelection } from './gestures';
 
 /* the way in which what is clicked is selected and what is dragged is moved */
 export const SELECT = 'select';
@@ -241,7 +243,7 @@ export function selectingOf<T>(
       const node = event.currentTarget as HTMLElement;
       /* the surface under it is not moved by this press */
       take(event);
-      if (event.shiftKey || event.ctrlKey || event.metaKey) {
+      if (addsToSelection(event)) {
         select(toggled(ids, element));
         swallowClick();
         return;
@@ -354,7 +356,7 @@ export function drawBand(
   within: () => ParentNode | null,
   done: (elements: string[], adds: boolean, moved: boolean) => void,
 ): void {
-  const adds = event.shiftKey;
+  const adds = addsToSelection(event);
   const from = { x: event.clientX, y: event.clientY };
   let frame: HTMLDivElement | null = null;
   const place = (to: Point): Box => {

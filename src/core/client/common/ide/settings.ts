@@ -198,6 +198,7 @@ const shownHere = (): {
     pages: [
       PAGES.appearance,
       PAGES.keymap,
+      PAGES.canvas,
       PAGES.tools,
       ...toolPages(),
       PAGES.collaboration,

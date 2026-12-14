@@ -41,6 +41,7 @@ import {
 } from './operations';
 import { across, laidOut } from './layout';
 import {
+  addsToSelection,
   Arrow,
   Leads,
   LevelHead,
@@ -443,7 +444,7 @@ export const Dependencies = ({
     const press = selecting.press(`n.${at}`);
     return (event: PointerEvent): void => {
       if (renaming === `n.${at}`) return;
-      if (relating && !event.shiftKey && !event.ctrlKey && !event.metaKey) connect(event, at, true);
+      if (relating && !addsToSelection(event)) connect(event, at, true);
       else press(event);
     };
   };

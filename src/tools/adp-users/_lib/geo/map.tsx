@@ -1,6 +1,8 @@
 /* What a map looks like: the tiles of OpenStreetMap, in the colours of the application, and over them the features of
    its layers, an area as its outline, a line as a line and a point as a dot, each in the colour of its layer. The map
-   is dragged to another place and zoomed with the wheel around the pointer, by a double click and with its buttons.
+   is dragged to another place (with the left button, and with the one that moves every canvas) and zoomed with the
+   wheel around the pointer, by a double click and with its buttons, as the Canvas page of the Settings dialog says
+   (gestures.ts).
    The map view draws its layers with it, and GeoJSON data its features. Where features can be changed, the ways of the
    Toolbox draw new ones on it, and move and reshape the one that is selected (tools-draw.ts). */
 import type { ComponentChildren, VNode } from 'preact';
@@ -8,7 +10,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GeoFeature, Geometry, Position } from './document';
 import { boxOf, fit, namedAt, nameOf, standInsFor, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './geo';
 import {
+  addsToSelection,
   drag,
+  wheelTurn,
   follow,
   idsOf,
   pickedOf,
@@ -397,7 +401,7 @@ export const MapPlane = ({
         'data-el': element,
         onClick: event => {
           if (way === ERASE && changes) edit.erase(element);
-          else if (several && event.shiftKey) pick(pickedOf(toggled(ids, element)));
+          else if (several && addsToSelection(event)) pick(pickedOf(toggled(ids, element)));
           else pick(element);
         },
         ...(changes && way === SELECT
@@ -538,6 +542,12 @@ export const MapPlane = ({
       }}
       onWheel={event => {
         event.preventDefault();
+        /* the map moves with the wheel where the Canvas settings say so, and zooms a step at a time otherwise */
+        const turn = wheelTurn(event);
+        if (turn.does === 'move') {
+          if (shown) move({ at: toPlace(middle.x - turn.dx, middle.y - turn.dy, shown.zoom), zoom: shown.zoom });
+          return;
+        }
         if (event.timeStamp - wheeled.current < WHEEL_PACE || !event.deltaY) return;
         wheeled.current = event.timeStamp;
         zoom(event.deltaY < 0 ? WHEEL_STEP : -WHEEL_STEP, ...within(event));
@@ -557,7 +567,12 @@ export const MapPlane = ({
           onPointerDown={event => {
             /* a page that moves its map itself follows no one */
             if (shared?.following && !event.button) together?.follow(null);
-            drag(event, (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }));
+            drag(
+              event,
+              (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }),
+              undefined,
+              true,
+            );
           }}
           onClick={event => {
             if (drawing) drawAt(event);

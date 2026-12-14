@@ -30,7 +30,8 @@ import { curve, curveLeft } from './tools/shared';
 import { layoutOf } from './card-places';
 import { toolHost } from './tool-host';
 import type { Item, KindName, Point, View } from './types';
-import { wheelFactor, zoomedAround } from '../tool/shared/zoom';
+import { zoomedAround } from '../tool/shared/zoom';
+import { addsToSelection, framesOnEmpty, menuAfterPress, movesFromAnywhere, wheelTurn } from '../tool/shared/gestures';
 import {
   ARROWS,
   drawBand,
@@ -575,7 +576,7 @@ function relate(
   });
 }
 /* Draws a frame from a press on the empty plane, and selects the cards it touches, beside what is selected with Shift
-   held; a click there lets go of the note that is selected, or else selects no card. */
+   or Ctrl held (gestures.ts); a click there lets go of the note that is selected, or else selects no card. */
 function frame(event: PointerEvent, canvas: Live, surface: HTMLElement): void {
   drawBand(
     event,
@@ -596,11 +597,13 @@ function frame(event: PointerEvent, canvas: Live, surface: HTMLElement): void {
   );
 }
 
-/* moves the plane along with the pointer from a press, and keeps where it was left for the level */
+/* moves the plane along with the pointer from a press, and keeps where it was left for the level; a right click that
+   did not move opens the menu still */
 function panFrom(event: PointerEvent, canvas: Live): void {
   const surface = event.currentTarget as HTMLElement;
   const start: Point = { x: canvas.view.x, y: canvas.view.y };
   let moved = false;
+  const menu = menuAfterPress(event);
   follow(event, surface, {
     move: (dx, dy) => {
       if (live !== canvas) return false;
@@ -612,10 +615,12 @@ function panFrom(event: PointerEvent, canvas: Live): void {
       apply(canvas);
     },
     up: () => {
+      menu(moved);
       if (live !== canvas || !canvas.panning) return;
       canvas.panning = false;
       paint();
     },
+    cancel: () => menu(moved),
   });
 }
 
@@ -636,19 +641,28 @@ const on: CanvasActions = {
     /* the text of a note that is typed in scrolls by itself */
     if (hit(event, 'textarea')) return;
     event.preventDefault();
+    const turn = wheelTurn(event);
+    if (turn.does === 'move') {
+      canvas.view = { ...canvas.view, x: canvas.view.x + turn.dx, y: canvas.view.y + turn.dy };
+      update('ownViews', set => void set.add(canvas.level.id));
+      apply(canvas);
+      return;
+    }
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    zoom(canvas, wheelFactor(event), event.clientX - rect.left, event.clientY - rect.top);
+    zoom(canvas, turn.factor, event.clientX - rect.left, event.clientY - rect.top);
   },
   hover: inside => held.over(inside),
   press: event => {
     const canvas = live;
-    /* the middle button moves the plane from anywhere */
-    if (!canvas || (event.button && event.button !== 1)) return;
-    if (event.button === 1) {
+    /* the button that moves the canvas (gestures.ts) moves the plane from anywhere; a right click that did not move
+       opens the menu still */
+    if (!canvas) return;
+    if (event.button && movesFromAnywhere(event, false)) {
       event.preventDefault();
       panFrom(event, canvas);
       return;
     }
+    if (event.button) return;
     /* the bar of a note, the text that is typed in one and its checkboxes take the pointer themselves; the rest of a
        note is moved, resized and selected by it */
     if (hit(event, '.nbar,.nt,.md-check input')) return;
@@ -681,7 +695,7 @@ const on: CanvasActions = {
     }
     const card = hit(event, '.card');
     const i = card ? Number(card.dataset.i) : -1;
-    const adding = event.shiftKey || event.ctrlKey || event.metaKey;
+    const adding = addsToSelection(event);
     /* with the relation tool chosen, an arrow is drawn from the card that is pressed */
     if (card && relating && editable(canvas.level) && !adding) {
       relate(event, canvas, surface, i, 'to', null);
@@ -693,10 +707,11 @@ const on: CanvasActions = {
       choose(toggled(chosenNow(), card.dataset.id!));
       return;
     }
-    /* the empty plane draws a frame that selects; with Space held it moves the plane */
+    /* the empty plane draws a frame that selects, or moves the plane as the Canvas settings say; with Space held it
+       moves the plane */
     if (!card) {
-      if (spaceHeld()) panFrom(event, canvas);
-      else frame(event, canvas, surface);
+      if (framesOnEmpty(event, spaceHeld())) frame(event, canvas, surface);
+      else panFrom(event, canvas);
       return;
     }
     /* a card that is selected moves with every other selected one; another one is selected alone once it moves */
@@ -828,7 +843,7 @@ const on: CanvasActions = {
 /* the ways to work on a canvas whose arrows are its own: select and move, or draw arrows between its items
    (common/tool/shared/select.tsx, as every canvas has them) */
 const CANVAS_WAYS: readonly ToolboxGroup[] = relationWays(
-  'Click an item or an arrow to select it, Shift-click to add to the selection, drag over the empty canvas to select with a frame, drag what is selected to move it, and drag with Space held or the middle button to move around',
+  'Click an item or an arrow to select it, Shift-click to add to the selection, drag over the empty canvas to select with a frame, drag what is selected to move it, and drag with the right button or with Space held to move around',
   'Drag from one item to another to draw an arrow between them; drag an end of a selected arrow to another item to change it',
 );
 function chooseWay(way: string): void {

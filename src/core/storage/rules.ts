@@ -272,10 +272,34 @@ export function toolLocationsRefused(key: string, value: unknown): string {
   }
   return '';
 }
-/* why a value of a setting that is set only at some levels is refused; empty where it is not, or where it is no such
-   setting */
+/* What the mouse does on every canvas (src/core/client/common/tool/shared/gestures.ts): what a left drag on the empty
+   canvas does, which button moves the canvas, what the wheel does, and which keys held add to what is selected. Each is one of its choices, at every
+   level; the defaults hold where no level sets one. */
+export const CANVAS_LEFT_DRAG = 'canvas.leftDrag';
+export const CANVAS_WHEEL = 'canvas.wheel';
+export const CANVAS_ADDS = 'canvas.addToSelection';
+export const CANVAS_MOVE_BUTTON = 'canvas.moveButton';
+export const CANVAS_LEFT_DRAGS = ['frame', 'move'] as const;
+export const CANVAS_WHEELS = ['zoom', 'move'] as const;
+export const CANVAS_ADDS_KEYS = ['shift-or-ctrl', 'shift', 'ctrl'] as const;
+export const CANVAS_MOVE_BUTTONS = ['right', 'middle'] as const;
+const CANVAS_CHOICES: Readonly<Record<string, readonly string[]>> = {
+  [CANVAS_LEFT_DRAG]: CANVAS_LEFT_DRAGS,
+  [CANVAS_WHEEL]: CANVAS_WHEELS,
+  [CANVAS_ADDS]: CANVAS_ADDS_KEYS,
+  [CANVAS_MOVE_BUTTON]: CANVAS_MOVE_BUTTONS,
+};
+/* why a value of a setting of the canvas is refused, in words; empty where it is not, or where it is no such setting */
+export function canvasValueRefused(key: string, value: unknown): string {
+  const choices = CANVAS_CHOICES[key];
+  if (!choices) return '';
+  return typeof value === 'string' && choices.includes(value) ? '' : `It is one of ${choices.join(', ')}.`;
+}
+
+/* why a value of a setting that is checked is refused: the agent's, the places tools are found in and the canvas's;
+   empty where it is not, or where it is no such setting */
 export const levelledValueRefused = (key: string, value: unknown): string =>
-  agentValueRefused(key, value) || toolLocationsRefused(key, value);
+  agentValueRefused(key, value) || toolLocationsRefused(key, value) || canvasValueRefused(key, value);
 
 /* whether a setting may be set at a level: every setting that is neither the agent's nor a place of tools may be set
    at every level */
