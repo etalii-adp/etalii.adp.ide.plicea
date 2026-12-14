@@ -163,6 +163,7 @@ export const HypeCycle = ({
                   class={'kx km-trend ' + where}
                   style={`left:${x(trend.at).toFixed(1)}px;top:${y(trend.at).toFixed(1)}px`}
                   data-move={i}
+                  data-item={trend.id}
                   onPointerDown={selecting.press(String(i))}
                 >
                   <i class={'km-dot c-' + colour}></i>

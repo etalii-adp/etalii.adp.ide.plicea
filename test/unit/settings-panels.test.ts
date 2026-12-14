@@ -1,0 +1,43 @@
+/* A tool's settings panel (src/core/client/common/settings/dialog.tsx, withPanels): a tool's own settings go under
+   the tool's row of Tools, in the order they come in, and a setting whose row is not shown stays a row of its own. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { withPanels, type SettingRow } from '../../src/core/client/common/settings/dialog.tsx';
+
+const row = (key: string, under?: string): SettingRow => ({
+  key,
+  label: key,
+  kind: 'choice',
+  value: '',
+  from: 'Default',
+  setHere: false,
+  clashes: [],
+  ...(under ? { under } : {}),
+});
+
+test("a tool's own settings go in the panel under the tool's row, in their order", () => {
+  const rows = withPanels([
+    row('tools.map'),
+    row('toolSettings.map.set', 'tools.map'),
+    row('tools.text'),
+    row('toolSettings.map.size', 'tools.map'),
+  ]);
+  assert.deepEqual(
+    rows.map(one => one.key),
+    ['tools.map', 'tools.text'],
+  );
+  assert.deepEqual(
+    rows[0]!.panel?.map(one => one.key),
+    ['toolSettings.map.set', 'toolSettings.map.size'],
+  );
+  /* a tool without settings of its own has no panel, so its row has nothing to open */
+  assert.equal(rows[1]!.panel, undefined);
+});
+
+test('a setting whose row is not shown stays a row of its own', () => {
+  const rows = withPanels([row('toolSettings.map.set', 'tools.map'), row('tools.text')]);
+  assert.deepEqual(
+    rows.map(one => one.key),
+    ['toolSettings.map.set', 'tools.text'],
+  );
+});

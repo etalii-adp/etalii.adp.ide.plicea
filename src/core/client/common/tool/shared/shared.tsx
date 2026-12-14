@@ -249,6 +249,46 @@ export function showMiddle(surface: HTMLElement, of: string, at: { x: number; y:
   shifts.set(of, { x: was.x + (now.x - at.x) * now.zoom, y: was.y + (now.y - at.y) * now.zoom });
   place(surface, of, now.zoom);
 }
+/* The event an element of a document is sent before it is brought into view (intoView): a tool that moves its own
+   plane, as Scribbles does, takes it (preventDefault) and shows the element itself. An element of a document that
+   another document can name, as a linked item, says so with data-item, its id. */
+export const REVEAL = 'adp-reveal';
+/* Brings an element of a document into view, where it is not in the middle half of the room it is shown in already, as
+   far across and down: on a surface the plane is moved so that its middle is in the middle of the room, and anywhere
+   else it is scrolled there. */
+export function intoView(element: HTMLElement): void {
+  const surface = element.closest<HTMLElement>('.surf');
+  const room = surface ?? scrollerOf(element);
+  const box = room ? room.getBoundingClientRect() : new DOMRect(0, 0, innerWidth, innerHeight);
+  const at = element.getBoundingClientRect();
+  const [wide, high] = room ? [room.clientWidth, room.clientHeight] : [box.width, box.height];
+  const inMiddle =
+    at.left >= box.left + wide / 4 &&
+    at.right <= box.left + (wide * 3) / 4 &&
+    at.top >= box.top + high / 4 &&
+    at.bottom <= box.top + (high * 3) / 4;
+  if (inMiddle) return;
+  const of = surface?.dataset.of;
+  if (!surface || !of) return element.scrollIntoView({ block: 'center', inline: 'center' });
+  /* The plane of a surface is moved, as a person drags it: where the surface was scrolled, as a diagram larger than it
+     opens with its middle in the middle, that is made a move of the plane first, so that the plane goes as far as it
+     has to, also past the end of the diagram. */
+  const dx = box.left + surface.clientWidth / 2 - (at.left + at.width / 2);
+  const dy = box.top + surface.clientHeight / 2 - (at.top + at.height / 2);
+  const was = movedOf(of);
+  shifts.set(of, { x: was.x - surface.scrollLeft + dx, y: was.y - surface.scrollTop + dy });
+  surface.scrollLeft = 0;
+  surface.scrollTop = 0;
+  place(surface, of, Number(surface.dataset.zoom) || 1);
+}
+/* the nearest element above one that scrolls */
+function scrollerOf(element: HTMLElement): HTMLElement | null {
+  for (let up = element.parentElement; up; up = up.parentElement) {
+    const style = getComputedStyle(up);
+    if (/(auto|scroll)/.test(style.overflowY + style.overflowX)) return up;
+  }
+  return null;
+}
 /* Drags the plane of a surface along with the pointer: a press that moves further than a click does moves the plane
    by as much, and the click that letting go would give is not one. A field takes the pointer itself, and so does an
    element of the diagram that is dragged to another place. The button that moves the canvas (gestures.ts) moves it from
@@ -390,6 +430,7 @@ export const Surface = ({
         class={'surf pans' + (ruled ? ' km-ruled' : '') + (band ? ' bands' : '')}
         ref={room}
         data-zoom={zoom}
+        data-of={of}
         style={`--zoom:${zoom}`}
         onWheel={event => {
           /* the text of a field scrolls by itself */

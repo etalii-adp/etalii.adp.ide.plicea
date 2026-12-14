@@ -526,6 +526,7 @@ export const Cascading = ({
                   title={finding?.message}
                   data-move={`e.${i}`}
                   data-element={i}
+                  data-item={element.id}
                   style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${colourOf(worked.state)}`}
                   onPointerDown={pressElement(i)}
                 >

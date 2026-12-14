@@ -254,6 +254,7 @@ const Text = ({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Type
   return (
     <g
       data-el={text.id}
+      data-item={text.id}
       data-type="text"
       data-form={memo ? 'memo' : 'label'}
       data-typed={typed ? '' : undefined}
@@ -453,6 +454,7 @@ const Shape = ({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: 
   return (
     <g
       data-el={shape.id}
+      data-item={shape.id}
       data-type="shape"
       data-primitive={shape.primitive}
       data-dash={shape.dash ?? DEFAULTS.dash}

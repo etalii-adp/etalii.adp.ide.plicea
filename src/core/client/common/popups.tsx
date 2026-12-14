@@ -25,7 +25,22 @@ export const MenuLine = ({
 }): VNode => {
   const disabled = !!item.disabled;
   const why = typeof item.disabled === 'string' ? item.disabled : null;
-  const submenu = item.submenu && !disabled ? item.submenu : null;
+  /* the submenu that is read once the menu shows (MenuItem.later) */
+  const [came, setCame] = useState<MenuEntry[] | null>(null);
+  useEffect(() => {
+    if (!item.later || disabled) return;
+    let shown = true;
+    item.later().then(
+      entries => {
+        if (shown && entries.some(Boolean)) setCame(entries);
+      },
+      () => undefined,
+    );
+    return () => {
+      shown = false;
+    };
+  }, [item, disabled]);
+  const submenu = (item.submenu ?? came) && !disabled ? (item.submenu ?? came) : null;
   return (
     <button
       class={

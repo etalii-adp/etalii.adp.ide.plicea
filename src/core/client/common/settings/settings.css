@@ -263,3 +263,28 @@
     grid-template-columns: minmax(0, 1fr) 150px 70px 22px;
   }
 }
+/* a tool's settings panel: under the tool's row of Tools, folded until the row is opened with the button before its
+   name, and set at the level chosen at the top as every other setting is */
+.st-tool {
+  display: flex;
+  flex-direction: column;
+}
+.st-fold {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+span.st-fold {
+  cursor: default;
+}
+.st-panel {
+  display: flex;
+  flex-direction: column;
+  margin-left: 20px;
+  padding-left: 8px;
+  border-left: 2px solid color-mix(in srgb, var(--line) 80%, transparent);
+}
+.st-panel[hidden] {
+  display: none;
+}

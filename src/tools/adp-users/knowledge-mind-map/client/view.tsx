@@ -653,6 +653,7 @@ export const MindMap = ({
             {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side }) => (
               <div
                 key={path}
+                data-item={one.id}
                 class={
                   'kx' +
                   (side ? '' : ' root') +

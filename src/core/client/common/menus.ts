@@ -15,6 +15,9 @@ export interface MenuItem {
   checked?: boolean;
   disabled?: string | boolean | null;
   submenu?: MenuEntry[];
+  /* a submenu that is read once the menu shows: while it is on its way, and where it comes empty, the line does its
+     action as a line without a submenu does */
+  later?: () => Promise<MenuEntry[]>;
   action?: () => void;
 }
 /* a menu also takes a heading, a separator ('-'), and nothing at all where a line does not apply */

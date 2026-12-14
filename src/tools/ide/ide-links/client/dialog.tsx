@@ -42,6 +42,7 @@ export const Mount = ({ found }: { found: (element: HTMLElement) => void }): VNo
 export const LinkPicker = ({
   about,
   filtered,
+  placeholder = 'Filter items',
   reading,
   empty,
   groups,
@@ -54,6 +55,8 @@ export const LinkPicker = ({
   /* what the dialog does, in a sentence */
   about: string;
   filtered: string;
+  /* what the filter field says while it is empty */
+  placeholder?: string;
   /* the items are still on their way */
   reading: boolean;
   /* what shows where no item is listed */
@@ -73,8 +76,8 @@ export const LinkPicker = ({
     <input
       class="in"
       id="lk-q"
-      placeholder="Filter items"
-      aria-label="Filter items"
+      placeholder={placeholder}
+      aria-label={placeholder}
       autocomplete="off"
       value={filtered}
       onInput={event => on.filter(event.currentTarget.value)}
