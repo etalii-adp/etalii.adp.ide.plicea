@@ -23,6 +23,8 @@ export interface ToolPackage {
   readonly client?: string;
   readonly style?: string;
   readonly service?: string;
+  /* the files the page side loads only when its code first asks for them, beside client */
+  readonly chunks?: readonly string[];
   /* the tools it depends on (src/tools/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
      has none */
   readonly needs?: readonly ToolNeed[];
@@ -84,6 +86,13 @@ export function packageRefused(said: unknown): string {
   for (const [name, file] of Object.entries({ client, style, service }))
     if (file !== undefined && (typeof file !== 'string' || !/^[\w.-]+$/.test(file) || file.startsWith('.')))
       return `Its "${name}" is no file beside it.`;
+  const { chunks } = said as Record<string, unknown>;
+  if (
+    chunks !== undefined &&
+    (!Array.isArray(chunks) ||
+      chunks.some(file => typeof file !== 'string' || !/^[\w.-]+\.js$/.test(file) || file.startsWith('.')))
+  )
+    return 'Its "chunks" is no list of files of code beside it.';
   const { needs } = said as Record<string, unknown>;
   if (needs !== undefined) {
     if (!Array.isArray(needs)) return 'Its "needs" is no list of the tools it depends on.';
