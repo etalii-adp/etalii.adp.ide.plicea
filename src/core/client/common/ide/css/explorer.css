@@ -163,7 +163,6 @@
 .ip-top select.in {
   flex: none;
   width: 128px;
-  padding: 0 4px;
 }
 .ip-list {
   height: 252px;

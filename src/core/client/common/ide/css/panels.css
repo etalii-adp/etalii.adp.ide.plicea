@@ -68,7 +68,7 @@
   width: 100%;
   height: 22px;
   border-color: transparent;
-  background: transparent;
+  background-color: transparent;
   padding: 0 4px;
   margin-left: -4px;
 }
@@ -76,7 +76,7 @@
   border-color: var(--ctl);
 }
 .pr select.in {
-  padding: 0;
+  padding-inline-end: var(--chevron-room);
 }
 /* an item id is 25 characters, so it may take a second line */
 .pr .v.wrap {
