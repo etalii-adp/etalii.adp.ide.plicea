@@ -48,13 +48,17 @@ export function offers(what: Offer | null): void {
   if (what?.name !== offer?.name) sought = '';
   offer = what;
 }
-/* The groups of what can be added that a search leaves: the entries whose name holds what is searched for, in
-   whatever case, and the groups that have one. A search for nothing leaves all. */
+/* The groups of what can be added that a search leaves: the entries whose name, or the hint that says where it is
+   (as "Fires Areas / Fire Support Area" of a "Circular"), holds what is searched for, in whatever case, and the groups
+   that have one. A search for nothing leaves all. */
 export function found(groups: readonly ToolboxGroup[], text: string): readonly ToolboxGroup[] {
   const words = text.trim().toLowerCase();
   if (!words) return groups;
   return groups
-    .map(group => ({ ...group, entries: group.entries.filter(entry => entry.label.toLowerCase().includes(words)) }))
+    .map(group => ({
+      ...group,
+      entries: group.entries.filter(entry => `${entry.label}\n${entry.hint ?? ''}`.toLowerCase().includes(words)),
+    }))
     .filter(group => group.entries.length);
 }
 

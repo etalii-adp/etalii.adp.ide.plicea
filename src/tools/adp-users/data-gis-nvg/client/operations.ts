@@ -55,7 +55,7 @@ export function added(host: ToolHost, item: Item, doc: NvgBox, xml: string): str
   return uri && remade(host, item, doc, text => withAdded(text, xml)) ? `${ELEMENT}${uri}` : '';
 }
 
-const placesOf = (geometry: Geometry): readonly Position[] =>
+export const placesOf = (geometry: Geometry): readonly Position[] =>
   geometry.type === 'Point'
     ? [geometry.coordinates]
     : geometry.type === 'LineString'

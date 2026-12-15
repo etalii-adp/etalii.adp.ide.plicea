@@ -137,6 +137,8 @@ export function describe(text: Doc): string {
 }
 
 /* what a modifier holds, said beside its name in the description of set_modifier */
+/* the shapes NVG gives by a centre or a line and measures in metres */
+const MEASURED_TYPES: readonly string[] = ['circle', 'ellipse', 'rect', 'arcband', 'corridor'];
 const KINDS: Readonly<Record<string, string>> = {
   text: '',
   number: ' (a number)',
@@ -170,7 +172,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
               `${found.length} found for "${search}":`,
               ...found.map(
                 one =>
-                  `- ${one.name}: app6b:${one.app6b}${one.app6d ? `, app6d:${one.app6d}` : ''}${one.graphic ? ' (a tactical graphic: add it with add_shape, or add_point where it takes one place)' : ''}`,
+                  `- ${one.name}: app6b:${one.app6b}${one.app6d ? `, app6d:${one.app6d}` : ''}${one.graphic ? ' (a tactical graphic: add it with add_shape, with add_measured_shape where it is a circle, an ellipse, a rectangle, a sector or a corridor of measures in metres, or with add_point where it takes one place)' : ''}`,
               ),
             ].join('\n')
           : `No symbol is called "${search}"; try fewer or other words.`,
@@ -215,6 +217,98 @@ export const functions: readonly AgentFunction<Doc>[] = [
         throw new Error(`A ${type} has at least ${type === 'polygon' ? 3 : 2} places.`);
       const points = places.map(([x, y]) => `${number(x)},${number(y)}`).join(' ');
       return added(before, `<${type} points="${points}"${namedAttributes(args, context)}/>`, args, `a ${type}`);
+    },
+  ),
+  fn(
+    'add_measured_shape',
+    'Adds a shape given by a centre or a line and measures in metres: a circle, an ellipse, a rectangle, an arc band (a sector of ranges between two azimuths) or a corridor (a line of a width), such as a circular fire support area, a kill box, a weapon range fan or an air corridor, with a tactical graphic as its symbol.',
+    {
+      type: {
+        type: 'string',
+        enum: MEASURED_TYPES,
+        description: 'circle, ellipse, rect, arcband or corridor.',
+      },
+      centre: { ...PLACE, description: 'The centre of a circle, an ellipse, a rect or an arcband.' },
+      places: {
+        type: 'array',
+        minItems: 2,
+        items: PLACE,
+        description: 'The places of a corridor, in order: at least 2.',
+      },
+      r: { type: 'number', minimum: 0.1, description: 'The radius of a circle, in metres.' },
+      rx: {
+        type: 'number',
+        minimum: 0.1,
+        description: 'Half the width (east) of an ellipse or a rect, in metres.',
+      },
+      ry: {
+        type: 'number',
+        minimum: 0.1,
+        description: 'Half the height (north) of an ellipse or a rect, in metres.',
+      },
+      rotation: {
+        type: 'number',
+        minimum: 0,
+        maximum: 360,
+        description: 'How far an ellipse or a rect is turned, in degrees clockwise.',
+      },
+      minr: { type: 'number', minimum: 0, description: 'The inner range of an arcband, in metres.' },
+      maxr: { type: 'number', minimum: 0.1, description: 'The outer range of an arcband, in metres.' },
+      startangle: {
+        type: 'number',
+        minimum: 0,
+        maximum: 360,
+        description: 'Where an arcband starts, in degrees clockwise from north.',
+      },
+      endangle: {
+        type: 'number',
+        minimum: 0,
+        maximum: 360,
+        description: 'Where an arcband ends, in degrees clockwise from north.',
+      },
+      width: { type: 'number', minimum: 0.1, description: 'The width of a corridor, in metres.' },
+      ...NAMED,
+    },
+    ['type'],
+    (before, args, context) => {
+      const type = textArg(args, 'type');
+      if (!MEASURED_TYPES.includes(type)) throw new Error(`type is one of ${MEASURED_TYPES.join(', ')}.`);
+      const metres = (name: string, least: number, most = Infinity, given?: number): string => {
+        const value = args[name] === undefined ? given : args[name];
+        if (
+          typeof value !== 'number' ||
+          !Number.isFinite(value) ||
+          value < least ||
+          value > most ||
+          (least > 0 && value <= 0)
+        )
+          throw new Error(
+            `${name} of a ${type} is a number${most < Infinity ? ` from ${least} to ${most}` : least > 0 ? ' more than 0' : ` of ${least} or more`}.`,
+          );
+        return String(Math.round(value * 10) / 10);
+      };
+      const named = namedAttributes(args, context);
+      if (type === 'corridor') {
+        const given = Array.isArray(args.places) ? args.places : [];
+        const places = given.map((place, at) => placeArg(place, `places[${at}]`));
+        if (places.length < 2) throw new Error('A corridor has at least 2 places.');
+        const points = places.map(([x, y]) => `${number(x)},${number(y)}`).join(' ');
+        return added(
+          before,
+          `<corridor points="${points}" width="${metres('width', 0.1)}"${named}/>`,
+          args,
+          'a corridor',
+        );
+      }
+      const [x, y] = placeArg(args.centre, 'centre');
+      const at = `cx="${number(x)}" cy="${number(y)}"`;
+      const xml =
+        type === 'circle'
+          ? `<circle ${at} r="${metres('r', 0.1)}"${named}/>`
+          : type === 'arcband'
+            ? `<arcband ${at} minr="${metres('minr', 0, Infinity, 0)}" maxr="${metres('maxr', 0.1)}" startangle="${metres('startangle', 0, 360)}" endangle="${metres('endangle', 0, 360)}"${named}/>`
+            : `<${type} ${at} rx="${metres('rx', 0.1)}" ry="${metres('ry', 0.1)}" rotation="${metres('rotation', 0, 360, 0)}"${named}/>`;
+      return added(before, xml, args, `a ${type}`);
     },
   ),
   fn(

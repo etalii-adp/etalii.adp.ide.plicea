@@ -23,12 +23,15 @@ export interface Said {
   readonly uri?: string;
   readonly label?: string;
   readonly symbol?: string;
+  /* its modifiers as NVG writes them, name:value;name:value */
+  readonly modifiers?: string;
 }
 function attributes(said: Said): string {
   const all: [string, string | undefined][] = [
     ['uri', said.uri || newUri()],
     ['label', said.label],
     ['symbol', said.symbol],
+    ['modifiers', said.modifiers],
   ];
   return all.flatMap(([name, value]) => (value ? [` ${name}="${escaped(value)}"`] : [])).join('');
 }
@@ -36,6 +39,24 @@ export const pointXml = ([x, y]: Place, said: Said = {}): string =>
   `<point x="${degree(x)}" y="${degree(y)}"${attributes(said)}/>`;
 export const shapeXml = (type: 'polyline' | 'polygon', places: readonly Place[], said: Said = {}): string =>
   `<${type} points="${pointsOf(places)}"${attributes(said)}/>`;
+/* a length as NVG keeps it, in metres (an angle in degrees): one place after the point at the most */
+export const metres = (value: number): string => String(Math.round(value * 10) / 10);
+/* the shapes NVG gives by a centre and measures in metres, and by a line and a width */
+export const circleXml = ([x, y]: Place, r: number, said: Said = {}): string =>
+  `<circle cx="${degree(x)}" cy="${degree(y)}" r="${metres(r)}"${attributes(said)}/>`;
+export const ellipseXml = ([x, y]: Place, rx: number, ry: number, said: Said = {}): string =>
+  `<ellipse cx="${degree(x)}" cy="${degree(y)}" rx="${metres(rx)}" ry="${metres(ry)}" rotation="0"${attributes(said)}/>`;
+export const rectXml = ([x, y]: Place, rx: number, ry: number, said: Said = {}): string =>
+  `<rect cx="${degree(x)}" cy="${degree(y)}" rx="${metres(rx)}" ry="${metres(ry)}" rotation="0"${attributes(said)}/>`;
+export const arcbandXml = (
+  [x, y]: Place,
+  [minr, maxr]: readonly [number, number],
+  [from, to]: readonly [number, number],
+  said: Said = {},
+): string =>
+  `<arcband cx="${degree(x)}" cy="${degree(y)}" minr="${metres(minr)}" maxr="${metres(maxr)}" startangle="${metres(from)}" endangle="${metres(to)}"${attributes(said)}/>`;
+export const corridorXml = (places: readonly Place[], width: number, said: Said = {}): string =>
+  `<corridor points="${pointsOf(places)}" width="${metres(width)}"${attributes(said)}/>`;
 
 /* the document of a text, refused where the text is not well-formed */
 export function readable(text: string): NvgDocument {

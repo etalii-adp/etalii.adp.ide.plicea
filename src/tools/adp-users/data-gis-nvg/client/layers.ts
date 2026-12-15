@@ -12,7 +12,14 @@ import {
   type GeoSource,
   type Position,
 } from '../../library-geo/public';
-import { graphicFigure, scaleAt, symbolInfo, symbolPicture } from '../../library-mil-sym/client/public';
+import {
+  graphicFigure,
+  graphicShape,
+  scaleAt,
+  symbolInfo,
+  symbolPicture,
+  type GraphicShape,
+} from '../../library-mil-sym/client/public';
 import { readable, withAdded, withRemoved } from '../format/edit';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
 import { starter } from '../disk/starter';
@@ -46,12 +53,92 @@ export const symbolNameOf = (element: NvgElement): string | undefined => {
    texts and pictures of its own), by their code, modifiers and places, and then by the zoom of the map they were drawn
    for; nothing for one that is no such graphic */
 const figures = new Map<string, Map<number, readonly FigurePart[] | null>>();
+/* the shapes NVG gives by a centre and measures, which a graphic drawn by measures (a circle, a rectangle, a sector) is
+   kept as */
+const AROUND: readonly string[] = ['circle', 'ellipse', 'rect', 'arcband'];
+/** The modifiers an element of a type says by its measures (AM, distances, AN, azimuths), which its Properties do not
+    show among its modifiers. */
+export const MEASURED_MODIFIERS: Readonly<Record<string, readonly string[]>> = {
+  circle: ['AM'],
+  ellipse: ['AM', 'AN'],
+  rect: ['AM', 'AN'],
+  arcband: ['AM', 'AN'],
+  corridor: ['AM'],
+};
 const figureKey = (element: NvgElement): string | undefined => {
   const mark = markKey(element);
-  return mark && element.places.length > 1
-    ? `${mark}|${element.places.map(place => place.join(',')).join(' ')}`
+  return mark && (element.places.length > 1 || AROUND.includes(element.type))
+    ? `${mark}|${element.type}|${element.places.map(place => place.join(',')).join(' ')}|${Object.entries(
+        element.measures,
+      )
+        .map(([name, value]) => `${name}=${value}`)
+        .join(';')}`
     : undefined;
 };
+/* metres between two places, along the sphere */
+function metresBetween([x1, y1]: readonly [number, number], [x2, y2]: readonly [number, number]): number {
+  const rad = Math.PI / 180;
+  const a =
+    Math.sin(((y2 - y1) * rad) / 2) ** 2 +
+    Math.cos(y1 * rad) * Math.cos(y2 * rad) * Math.sin(((x2 - x1) * rad) / 2) ** 2;
+  return 2 * 6_371_008.8 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+const round = (value: number): string => String(Math.round(value * 10) / 10);
+/** What mil-sym-ts draws a graphic of an element with: its places, and its modifiers with the measures it is drawn by
+    (AM, distances in metres, AN, azimuths in degrees) taken from the shape NVG keeps it as, where its modifiers do not
+    say them: the radius of a circle, the length and width of a rectangle, the ranges and azimuths of an arc band, the
+    width of a corridor, and of a line of two places that is a rectangle along them (shape box) a third of its length as
+   its width. */
+export function figureInputs(
+  element: NvgElement,
+  shape?: GraphicShape,
+): {
+  places: Position[];
+  modifiers: Readonly<Record<string, string>>;
+} {
+  const places = element.places.map(([x, y]): Position => [x, y]);
+  const { measures, modifiers } = element;
+  /* the measures of the shape win over AM and AN among the modifiers, which the Properties do not show for it; a line of
+     two places takes AM only where its modifiers do not say it */
+  const said = (am?: string, an?: string): Readonly<Record<string, string>> => ({
+    ...modifiers,
+    ...(am !== undefined ? { AM: am } : {}),
+    ...(an !== undefined ? { AN: an } : {}),
+  });
+  switch (element.type) {
+    case 'circle':
+      return { places: places.slice(0, 1), modifiers: said(measures.r !== undefined ? round(measures.r) : undefined) };
+    case 'ellipse':
+    case 'rect':
+      return {
+        places: places.slice(0, 1),
+        modifiers: said(
+          measures.rx !== undefined && measures.ry !== undefined
+            ? `${round(2 * measures.rx)},${round(2 * measures.ry)}`
+            : undefined,
+          round(measures.rotation ?? 0),
+        ),
+      };
+    case 'arcband':
+      return {
+        places: places.slice(0, 1),
+        modifiers: said(
+          measures.maxr !== undefined ? `${round(measures.minr ?? 0)},${round(measures.maxr)}` : undefined,
+          `${round(measures.startangle ?? 0)},${round(measures.endangle ?? 360)}`,
+        ),
+      };
+    case 'corridor':
+      return { places, modifiers: said(measures.width !== undefined ? round(measures.width) : undefined) };
+    default:
+      return {
+        places,
+        modifiers:
+          shape === 'box' && places.length === 2 && places[0] && places[1]
+            ? { AM: round(metresBetween(places[0], places[1]) / 3), ...modifiers }
+            : modifiers,
+      };
+  }
+}
 /* the step of zoom a graphic is drawn for: the whole zoom of the map's tiles, or -1 where no map says its zoom */
 const stepOf = (zoom: number | undefined): number => (zoom === undefined ? -1 : Math.max(0, Math.round(zoom)));
 /* the scale a graphic is drawn at: the scale of the map at its zoom and the graphic's latitude, so that its arrowheads,
@@ -99,11 +186,12 @@ export async function drawSymbols(elements: readonly NvgElement[], zoom?: number
       figures.set(shaped, drawn);
       if (drawn.has(step)) continue;
       try {
+        const inputs = figureInputs(element, await graphicShape(element.symbol.scheme, element.symbol.code));
         const parts = await graphicFigure(
           element.symbol.scheme,
           element.symbol.code,
-          element.places.map(([x, y]): Position => [x, y]),
-          element.modifiers,
+          inputs.places,
+          inputs.modifiers,
           scaleOf(element, step),
         );
         drawn.set(step, parts.length ? parts : null);

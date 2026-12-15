@@ -9,8 +9,23 @@
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { ToolboxEntry, ToolboxGroup } from '../../../../core/client/common/tool/kit';
-import { symbolCatalogue, symbolPicture, type CatalogueSymbol } from '../../library-mil-sym/client/public';
-import { pointXml, shapeXml, type Place } from '../format/edit';
+import {
+  symbolCatalogue,
+  symbolPicture,
+  type CatalogueSymbol,
+  type GraphicShape,
+} from '../../library-mil-sym/client/public';
+import {
+  arcbandXml,
+  circleXml,
+  corridorXml,
+  ellipseXml,
+  pointXml,
+  rectXml,
+  shapeXml,
+  type Place,
+} from '../format/edit';
+import { mapShown } from '../../library-geo/client/public';
 import { COMMON_SYMBOLS, commonCode } from './shared';
 
 /* the pictures of the entries drawn so far, by scheme and code: an SVG, or null where none can be drawn */
@@ -78,6 +93,25 @@ function catalogueOf(set: string, came: () => void): readonly CatalogueSymbol[] 
 
 const glyph = (scheme: string, code: string): VNode => <Glyph scheme={scheme} code={code} />;
 const SHAPES: Readonly<Record<string, string>> = { line: 'a line', area: 'an area' };
+/* the graphics that are placed with one click, as a point is, and then given their measures in the Properties */
+const AROUND_ONE: readonly GraphicShape[] = ['circle', 'rings', 'ellipse', 'rectangle', 'sector'];
+const placedOnce = (one: CatalogueSymbol): boolean =>
+  (one.geometry === 'point' && one.max <= 1) || (!!one.shape && AROUND_ONE.includes(one.shape));
+const MEASURED: Readonly<Record<GraphicShape, string>> = {
+  circle: 'a circle around one place, of a radius',
+  rings: 'rings around one place, of a radius each',
+  ellipse: 'an ellipse around one place, of two axes',
+  rectangle: 'a rectangle around one place, of a length and a width',
+  box: 'a rectangle along two places, of a width',
+  corridor: 'a corridor along a line, of a width',
+  sector: 'a sector around one place, of ranges and azimuths',
+};
+const hintOf = (one: CatalogueSymbol): string =>
+  one.shape
+    ? `: ${MEASURED[one.shape]}`
+    : one.geometry !== 'point'
+      ? `: ${SHAPES[one.geometry]} of at least ${one.min} places`
+      : '';
 
 /** The groups of the Toolbox for a symbol set (app6b or app6d); came is told when its symbols arrived. */
 export function toolboxGroups(set: string, came: () => void): readonly ToolboxGroup[] {
@@ -113,8 +147,8 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
     entries.push({
       id: `s:${one.code}`,
       label: one.name,
-      hint: `${one.path}${one.geometry !== 'point' ? `: ${SHAPES[one.geometry]} of at least ${one.min} places` : ''}`,
-      draws: one.geometry === 'point' ? 'place' : 'places',
+      hint: `${one.path}${hintOf(one)}`,
+      draws: placedOnce(one) ? 'place' : 'places',
       drawing: glyph(set, one.code),
     });
     byGroup.set(one.group, entries);
@@ -127,6 +161,10 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
 export interface EntryShape {
   readonly geometry: 'point' | 'line' | 'area';
   readonly least: number;
+  /* the most places it takes, where it takes a fixed number */
+  readonly most?: number;
+  /* how it is measured, where mil-sym-ts draws it by measures in metres as well as its places */
+  readonly measured?: GraphicShape;
   readonly symbol?: string;
   readonly label?: string;
 }
@@ -140,14 +178,60 @@ export function entryShape(entry: string, set: string): EntryShape | undefined {
   const formation = FORMATIONS.find(([letter, digits]) => formationCode(set, letter, digits) === code);
   const label = known?.name ?? (formation ? `Infantry ${formation[2].toLowerCase()}` : undefined);
   const symbol = `${set}:${code}`;
-  if (!known || known.geometry === 'point') return { geometry: 'point', least: 1, symbol, label };
+  if (!known || (known.geometry === 'point' && known.max <= 1)) return { geometry: 'point', least: 1, symbol, label };
+  const measured = known.shape ? { measured: known.shape } : {};
+  if (placedOnce(known)) return { geometry: 'point', least: 1, symbol, label, ...measured };
+  if (known.shape === 'box') return { geometry: 'line', least: 2, most: 2, symbol, label, ...measured };
+  if (known.shape === 'corridor') return { geometry: 'line', least: 2, symbol, label, ...measured };
+  /* a graphic of several places mil-sym-ts names a point (a wind plot) is drawn as a line of them */
+  const geometry = known.geometry === 'point' ? 'line' : known.geometry;
   return {
-    geometry: known.geometry,
-    least: Math.max(known.min, known.geometry === 'area' ? 3 : 2),
+    geometry,
+    least: Math.max(known.min, geometry === 'area' ? 3 : 2),
+    ...(known.max < 1000 ? { most: known.max } : {}),
     symbol,
     label,
   };
 }
+/* metres east and north of a place, in degrees */
+const METRES_PER_DEGREE = 111_320;
+/** The element a graphic drawn by measures is, at its places and of a size (in metres) that fits what is shown: a
+    circle, a rectangle or an arc band around its place, a corridor along its line, or a line of two places that says its
+    width (AM, in metres) among its modifiers; none for another shape. */
+export function measuredXml(shape: EntryShape, places: readonly Place[], size: number): string | undefined {
+  const [centre] = places;
+  if (!shape.measured || !centre) return undefined;
+  const named = { symbol: shape.symbol, label: shape.label };
+  const half = Math.max(1, size / 2);
+  switch (shape.measured) {
+    case 'circle':
+    case 'rings':
+      return circleXml(centre, half, named);
+    case 'ellipse':
+      return ellipseXml(centre, half, half / 2, named);
+    case 'rectangle':
+      return rectXml(centre, half, half / 2, named);
+    case 'sector':
+      return arcbandXml(centre, [0, half], [0, 90], named);
+    case 'corridor':
+      return places.length >= 2 ? corridorXml(places, half / 4, named) : undefined;
+    case 'box':
+      return places.length >= 2
+        ? shapeXml('polyline', places.slice(0, 2), { ...named, modifiers: `AM:${Math.round(half / 2)}` })
+        : undefined;
+  }
+}
+/** How wide, in pixels of the map, a tactical graphic is that is added without being drawn place by place. */
+export const GRAPHIC_PIXELS = 160;
+/** How large a graphic drawn by measures is made, in metres: some 160 pixels of the map where it shows, else a
+    kilometre. */
+export function sizeShown(): number {
+  const on = mapShown();
+  return on ? metresOf(on.perPixel * GRAPHIC_PIXELS, on.place[1]) : 1000;
+}
+/** How many metres a span of degrees of longitude is at a latitude. */
+export const metresOf = (span: number, latitude: number): number =>
+  span * METRES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
 /* the code of scheme:code */
 const schemeCode = (symbol: string): string => symbol.slice(symbol.indexOf(':') + 1);
 
@@ -157,10 +241,23 @@ export function entryXml(entry: string, set: string, middle: Place, span: number
   const shape = entryShape(entry, set);
   if (!shape) return undefined;
   const named = { symbol: shape.symbol, label: shape.label };
-  if (shape.geometry === 'point') return pointXml(middle, shape.symbol ? named : undefined);
-  /* a tactical graphic: its places in a row from west to east, or around the middle for an area */
   const [x, y] = middle;
-  const count = shape.least;
+  const size = metresOf(span, y);
+  if (shape.measured && shape.geometry === 'point') return measuredXml(shape, [middle], size);
+  if (shape.geometry === 'point') return pointXml(middle, shape.symbol ? named : undefined);
+  if (shape.measured)
+    return measuredXml(
+      shape,
+      [
+        [x - span / 2, y],
+        [x + span / 2, y],
+      ],
+      size,
+    );
+  /* a tactical graphic: its places in a row from west to east, or around the middle for an area */
+  /* a line of three places in a row where it may have them: some graphics (a forward line of troops, an antitank ditch
+     with mines) draw what goes along a line only from its third place on */
+  const count = shape.geometry === 'line' ? Math.min(Math.max(shape.least, 3), shape.most ?? 3) : shape.least;
   const places: Place[] =
     shape.geometry === 'area'
       ? Array.from({ length: count }, (_, at) => {

@@ -1,17 +1,47 @@
 /* What the Properties show of an element of NATO Vector Graphics data, and change of it (etalii.adp spec 117, FR-028):
    its label, its symbol (symbol-rows.ts: its code, each part of it, what it stands for), its style, each modifier its
    symbol takes on a row of its own, the place of a point, and its removal. A value the file cannot take is refused in the Problems, and nothing is written. */
-import { removes, typed, type PropGroup, type PropSheet, type Sheets } from '../../../../core/client/common/tool/kit';
+import {
+  numbered,
+  removes,
+  typed,
+  type PropGroup,
+  type PropRow,
+  type PropSheet,
+  type Sheets,
+} from '../../../../core/client/common/tool/kit';
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
-import { allOf, type NvgElement } from '../format/read';
+import { allOf, type Measure, type NvgElement } from '../format/read';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { modifierRows, symbolRows } from './symbol-rows';
 import { symbolSetOf } from './tool-settings';
 import { remade } from './operations';
 import { documentOf } from './rows';
-import { symbolNameOf } from './layers';
+import { MEASURED_MODIFIERS, symbolNameOf } from './layers';
 
 const BY_X_Y = new Set(['point', 'text']);
+/* the measures of the shapes NVG gives by a centre or a line and measures, as the Properties name them: metres, and
+   degrees clockwise from north for an angle */
+const MEASURES: Readonly<Record<string, readonly (readonly [Measure, string, 'm' | 'deg'])[]>> = {
+  circle: [['r', 'Radius (m)', 'm']],
+  ellipse: [
+    ['rx', 'Half axis east (m)', 'm'],
+    ['ry', 'Half axis north (m)', 'm'],
+    ['rotation', 'Rotation (°)', 'deg'],
+  ],
+  rect: [
+    ['rx', 'Half width (m)', 'm'],
+    ['ry', 'Half height (m)', 'm'],
+    ['rotation', 'Rotation (°)', 'deg'],
+  ],
+  arcband: [
+    ['minr', 'Inner range (m)', 'm'],
+    ['maxr', 'Outer range (m)', 'm'],
+    ['startangle', 'From azimuth (°)', 'deg'],
+    ['endangle', 'To azimuth (°)', 'deg'],
+  ],
+  corridor: [['width', 'Width (m)', 'm']],
+};
 
 /* what an element is called where it shows */
 export const calledOf = (element: NvgElement): string =>
@@ -55,6 +85,7 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
         ['Style', typed(style, value => set('style', value), locked)],
       ],
     ],
+    !!MEASURES[found.type] && ['Measures', measureRows(found)],
     [
       'Modifiers',
       modifierRows({
@@ -65,6 +96,7 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
         set: value => set('modifiers', value),
         refuse,
         redraw: () => host.shell.redraw({ sheet: true }),
+        besides: MEASURED_MODIFIERS[found.type],
       }),
     ],
     !!place &&
@@ -102,4 +134,32 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
     removes('this element', () => edit(text => withRemoved(text, [key]), ''), locked),
   ];
   return { icon: 'flag', title: calledOf(found), subtitle: found.type, groups };
+
+  /* a measure of the shape, as a number: a length more than 0 (an inner range 0 or more), an angle from 0 to 360 */
+  function measureRows(element: NvgElement): PropRow[] {
+    return (MEASURES[element.type] ?? []).map(([measure, label, unit]): PropRow => {
+      const now = element.measures[measure];
+      const least = unit === 'deg' || measure === 'minr' ? 0 : undefined;
+      return [
+        label,
+        numbered(
+          now === undefined ? '' : String(now),
+          value => {
+            const number = Number(value);
+            const fits =
+              value.trim() !== '' &&
+              Number.isFinite(number) &&
+              (unit === 'deg' ? number >= 0 && number <= 360 : least === 0 ? number >= 0 : number > 0);
+            if (!fits)
+              return refuse(
+                `The ${label.replace(/ \(.*\)$/, '').toLowerCase()} of ${calledOf(element)} is ${unit === 'deg' ? 'a number of degrees from 0 to 360' : least === 0 ? 'a number of metres, 0 or more' : 'a number of metres more than 0'}, not "${value}".`,
+              );
+            edit(text => withAttribute(text, key, measure, String(number)));
+          },
+          locked,
+          { min: least ?? 0, ...(unit === 'deg' ? { max: 360 } : {}), step: unit === 'deg' ? 1 : 0.1 },
+        ),
+      ];
+    });
+  }
 }
