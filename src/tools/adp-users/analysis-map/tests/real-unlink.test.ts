@@ -1,10 +1,10 @@
-/* Unlinking on real files (ide-links): the Feeders layer is linked in three map views of the Atlas Platform. Unlink
+/* Unlinking layers of map views on real files (ide-links): the Feeders layer is linked in three map views of the Atlas Platform. Unlink
    takes one map's layer out of its link with another: the two that leave together take one new id, the one left keeps
    the id, names stay, and one Undo takes it all back. What cannot be unlinked is refused. */
 // tag: real git
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { MapDocument } from '../../../adp-users/analysis-map/document';
+import type { MapDocument } from '../document';
 import { realOpened as opened, refused } from '../../../../../test/support/for-tools';
 
 const GRID = 'data-analysis/maps/grid-map.gmap';
