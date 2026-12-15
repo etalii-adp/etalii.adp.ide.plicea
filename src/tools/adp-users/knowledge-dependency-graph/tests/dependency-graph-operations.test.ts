@@ -22,8 +22,11 @@ import {
   whyNotDependency,
 } from '../client/operations';
 import { dependencyCurve, laidOut } from '../client/layout';
-import { READS } from '../../tools-reads.generated';
+import { userTools } from '../../../set';
 import { starter } from '../disk/starter';
+
+/* what keeps each tool of the user portal from reading a document, by its kind */
+const READS = userTools().reads;
 
 const graph = (): DependencyDocument => ({
   elements: [

@@ -27,7 +27,10 @@ import {
   spelled,
   stretched,
 } from '../client/primitives';
-import { READS } from '../../tools-reads.generated';
+import { userTools } from '../../../set';
+
+/* what keeps each tool of the user portal from reading a document, by its kind */
+const READS = userTools().reads;
 
 /* what research R10 lists, group by group */
 const LISTED: Record<string, string[]> = {

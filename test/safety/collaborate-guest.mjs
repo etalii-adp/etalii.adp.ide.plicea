@@ -5,6 +5,7 @@
    knows. Each is refused, and the host's files and history are as they were. A guest that kept the rules and left
    keeps nothing of the drawing in its browser. */
 import { build } from 'esbuild';
+import { toolSources } from '../../scripts/tools.mjs';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -23,6 +24,7 @@ const hostileDir = await mkdtemp(join(tmpdir(), 'adp-hostile-'));
 await build({
   entryPoints: [resolve('test/safety/collaborate-hostile.ts')],
   bundle: true,
+  plugins: [toolSources()],
   format: 'esm',
   outfile: join(hostileDir, 'hostile.js'),
   logLevel: 'error',

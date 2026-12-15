@@ -1,6 +1,6 @@
 {
   "extends": "../../../../tsconfig.json",
   "compilerOptions": { "types": ["node"], "lib": ["ES2023", "DOM", "DOM.Iterable"] },
-  "include": [".", "../..", "../../git", "../../../tools/base/git-storage/service", "../../../tools/ide/ide-git/service", "../../../tools/ide/ide-io/service", "../../../tools/ide/ide-links/service", "../../../tools/_service/store-host.ts", "../../../tools/_service/tools-serve-modules.generated.ts"],
+  "include": [".", "../..", "../../git", "../../../tools/base/git-storage/service", "../../../tools/ide/ide-git/service", "../../../tools/ide/ide-io/service", "../../../tools/ide/ide-links/service", "../../../tools/_service/store-host.ts", "../../../tools/sources.d.ts"],
   "exclude": ["../../client/worker"]
 }

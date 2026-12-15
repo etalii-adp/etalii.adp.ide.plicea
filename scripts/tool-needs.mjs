@@ -55,7 +55,7 @@ export function statementOf(folder) {
 /* What a tool's disk/ folder adds to what its tool.ts says (src/tools/kind.ts, ToolShared): what a new item starts
    with (starter), what it brings the New Project wizard (wizard), and its form on disk (form or folder, and unnamed
    where it reads files that name no kind). Each is a member of the tool's statement of that name, exported under it by
-   the file named; the gatherers (tools.mjs) and the packages (tool-package.mjs) put the statement together, so that
+   the file named; the packages and what tools.mjs makes while bundling (tool-package.mjs, sideEntry) put the statement together, so that
    the tool.ts that a page imports for the kind alone takes in none of them. */
 export const DISK_PARTS = [
   ['starter', 'disk/starter'],

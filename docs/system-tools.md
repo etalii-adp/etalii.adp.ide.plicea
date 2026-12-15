@@ -12,7 +12,7 @@ A tool names every system tool it reaches in its `needs` (`src/tools/kind.ts`, `
 | System tool | On the page | On the backend and on disk | What it took over |
 | --- | --- | --- | --- |
 | `ide-shell` | `host.shell`: menus, dialogs, notices, opening, drawing again, the Edit menu, the clipboard | | the page's frame |
-| `ide-hierarchy` | `host.hierarchy` | `disk/public.ts`: a document's identity, the shapes of the documents, the rules of a project. `service/public.ts`: the same, plus the views of an item, the merge of a text, the storage's backend, texts, changes, ids and root files | `core/disk/identity`, `core/storage/documents`, `rules`, `views`, `merge-text` |
+| `ide-hierarchy` | `host.hierarchy` | `disk/public.ts`: a document's identity and the rules of a project. `service/public.ts`: the same, plus the views of an item, the merge of a text, the storage's backend, texts, changes, ids and root files | `core/disk/identity`, `rules`, `views`, `merge-text` |
 | `ide-properties` | `host.properties`, the Properties tool window | | |
 | `ide-toolbox` | `host.toolbox`, the Toolbox tool window | | |
 | `ide-problems` | `host.problems`, the Problems tool window | | errors and warnings in notices |

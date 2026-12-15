@@ -6,8 +6,8 @@
    tests run with. */
 import '../common/catalogue/icons-given';
 import { provideTools, type GivenTools } from '../../../tools/set';
-import { MODULES } from '../../../tools/_service/tools-modules.generated';
-import { MODULES as SERVING } from '../../../tools/_service/tools-serve-modules.generated';
+import { MODULES } from 'plicea:lent/service';
+import { MODULES as SERVING } from 'plicea:lent/serve';
 import { lendModules, type Statements } from '../../../tools/loaded';
 import { packagedSet, type PackageModule } from '../../../tools/packaged';
 import { provideStores } from './store-host';

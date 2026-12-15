@@ -2,7 +2,7 @@
    src/tools/_client/shown.ts): a kind's view comes the first time it is asked for, the page is told so that it draws
    again, and a version a project runs stays in place of the one Plicea comes with. */
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import '../support/page-tools';
 import { ShownTools } from '../../src/tools/_client/shown';
@@ -59,12 +59,7 @@ test('a version a project runs stays in place of the tool Plicea comes with, als
 test('the pages have the views of the tools that can be taken away only once a kind of them is asked for', async () => {
   /* a page has no gatherer of the tools: what it has of them is what their source says (src/tools/_client/page-tools.ts,
      page-views.ts), from their packages on a page and from their folders here */
-  assert.deepEqual(
-    existsSync('src/tools/adp-users/_client')
-      ? readdirSync('src/tools/adp-users/_client').filter(one => !one.startsWith('tools-bundled'))
-      : [],
-    [],
-  );
+  assert.ok(!existsSync('src/tools/adp-users/_client'));
   assert.equal(SHOWN.has('mindmap'), false);
   assert.ok(TOOLS_SHOWN.has('mindmap'));
   /* the tools without a kind, which add ways to the kinds of others, come with the first tool that comes */

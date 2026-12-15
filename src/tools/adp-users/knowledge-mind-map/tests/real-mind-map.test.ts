@@ -7,8 +7,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Writable } from '../../../../core/storage';
 import type { MindMapDocument, MindNode } from '../document';
-import { STARTERS } from '../../tools-starters.generated';
+import { userTools } from '../../../set';
 import { realOpened as opened, realUntil as until, refused } from '../../../../../test/support/for-tools';
+
+/* what a new item of each kind of the user portal starts with */
+const STARTERS = userTools().starters;
 
 /* of the Smart Charging Strategy example */
 const MIND = 'explore/charging-options.mm';

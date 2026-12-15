@@ -16,7 +16,7 @@ Everything a page shows that is data comes from `src/core/storage/`, and everyth
 | `link.ts`, `listeners.ts` | What the stores share: one way to a backend, the calls on one project, reading a store again and taking what the backend tells of it, which changes this page caused itself, when the page is waiting, and who is told of a change |
 | `backend.ts` | What a store asks of a backend: `call`, `watch`, its state, and the two ways a call fails (`Refused` with words for the user, `Unreachable`) |
 
-What is behind the storage, which a page does not import but through the gatherers of the tools, is in `src/core/service/`: the backends that answer the stores and the form of a project on disk; with it go the forms on disk and the `service/` folders of the tools in `src/tools/` ([The tools](tools.md#the-tools)). The program uses it wherever it runs: on a person's computer, and in a worker of a page.
+What is behind the storage, which a page does not import but through the sets of tools it is given, is in `src/core/service/`: the backends that answer the stores and the form of a project on disk; with it go the forms on disk and the `service/` folders of the tools in `src/tools/` ([The tools](tools.md#the-tools)). The program uses it wherever it runs: on a person's computer, and in a worker of a page.
 
 | Under `src/core/service/` | Holds |
 |---|---|

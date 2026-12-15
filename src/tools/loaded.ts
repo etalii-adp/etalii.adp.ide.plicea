@@ -264,7 +264,7 @@ export interface LoadedTool {
   /* how the service reads a document that is the files of a folder with a parser for Node, where it does (disk/html.ts) */
   readonly reader?: FolderReader<unknown>;
 }
-/* what each tool of a set says of itself, as the set's gatherers have it: to find what of a set is the tool's own */
+/* what each tool of a set says of itself, as the set is made of them: to find what of a set is the tool's own */
 export interface Statements {
   readonly shared: readonly ToolShared[];
   readonly served: readonly { name?: string; type?: string; tool: ToolService }[];
@@ -284,7 +284,7 @@ const withOwn = <V>(record: Readonly<Record<string, V>>, key: string, value: V |
   value === undefined ? without(record, key) : { ...record, [key]: value };
 
 /* what of the statements a page has of the tools it came with: each tool's kind by its name and folder alone, which is
-   what is needed to find the tool a loaded version takes the place of (tools-later.generated.ts, KINDS_ONLY) */
+   what is needed to find the tool a loaded version takes the place of (PageTools.kindsOnly, src/tools/_client/page-tools.ts) */
 export interface StatementsNamed {
   readonly shared: readonly { readonly kind?: Pick<ToolKind, 'name' | 'called'> }[];
   readonly served: Statements['served'];
@@ -319,7 +319,7 @@ export function sharedWithLoaded<S extends SharedTools>(
   return { ...set, forms, collaborate, insides };
 }
 
-/* A set with loaded versions in place of the tools it came with: each field as the set's gatherers make it, of the
+/* A set with loaded versions in place of the tools it came with: each field as the set is made, of the
    loaded version's statements. A loaded tool the set does not have is added to it, after its own tools (etalii.adp spec
    116, part I): a tool Plicea does not come with, which the program found in the places tools are found in. */
 export function setWithLoaded(set: ToolSet, statements: Statements, loaded: readonly LoadedTool[]): ToolSet {
@@ -375,7 +375,7 @@ export function lendModules(modules: LentModules): void {
 export const lentNow = (): LentModules =>
   (globalThis as unknown as Record<string, LentModules | undefined>)[HOST_MODULES] ?? {};
 /* The modules a side lends that it loads when a version's code first takes them, each by what brings it: on the pages'
-   side, those no page has before a tool needs them (tools-modules.generated.ts, MODULES_LATER), so that a page carries
+   side, those no page has before a tool needs them (plicea:lent/client, MODULES_LATER), so that a page carries
    no code of a tool until it shows one. */
 export type LentLater = Readonly<Record<string, () => Promise<object>>>;
 let later: LentLater = {};
@@ -467,7 +467,7 @@ export const importsRefused = (taken: LentImports | undefined, lent: LentModules
 };
 
 /* A set made of the packages of its tools, as the build ships the tools of the user portal (etalii.adp spec 116,
-   part I, T043): what its gatherers make of the same tools, in the order of the catalogue (the at of each), with what
+   part I, T043): its kinds and what each tool brings, in the order of the catalogue (the at of each), with what
    each says of itself for the statements a version that a project runs in its place is held against, and the readers
    of its folders. The settings schemas are each package's, after those the set's are made of. */
 export function setOfPackages(

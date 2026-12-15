@@ -139,6 +139,33 @@ export function takenIn(code) {
   return Object.fromEntries([...taken.keys()].sort().map(module => [module, [...taken.get(module)].sort()]));
 }
 
+/* What a side's code of the tool holds, as the text of a module in the tool's folder: what each of its files says by
+   the names src/tools/loaded.ts reads, and the public faces it offers other tools (src/tools/loaded.ts, lendFaces). A
+   package is bundled from it, and so are the tools the tests run with, from their folders (tool-sources.mjs). */
+export function sideEntry(folder, side, root = ROOT) {
+  const lines = EXPORTS[side].flatMap(([name, candidates]) => {
+    const file = candidates.find(one => existsSync(join(folder, one)));
+    if (!file) return [];
+    /* the statement is what its tool.ts says with what its disk/ folder adds (tool-needs.mjs, DISK_PARTS) */
+    if (name === 'tool' && file === 'tool.ts') {
+      const parts = diskPartsOf(folder);
+      return [
+        `import { tool as said } from './tool';`,
+        ...parts.map(([part, from]) => `import { ${part} as ${part}_part } from './${from}';`),
+        `export const tool = { ...said${parts.map(([part]) => `, ${part}: ${part}_part`).join('')} };`,
+      ];
+    }
+    return [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`];
+  });
+  /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
+  const faces = offeredFaces(root, folder, side);
+  lines.push(
+    ...faces.map((one, at) => `import * as face_${at} from './${one}';`),
+    `export const faces = { ${faces.map((one, at) => `${JSON.stringify(lentName(root, join(folder, `${one}.ts`)))}: face_${at}`).join(', ')} };`,
+  );
+  return lines;
+}
+
 /* writes the package of the tool in folder at version into out, and says where: of both sides, or of the service's alone
    for a tool whose code for the pages comes with them (the administration portal's and the base's, tool-index.mjs) */
 export async function packageTool(
@@ -157,26 +184,7 @@ export async function packageTool(
   for (const side of sides) {
     /* a side the tool has no code of has no file */
     if (!EXPORTS[side].some(([, candidates]) => candidates.some(one => existsSync(join(folder, one))))) continue;
-    const lines = EXPORTS[side].flatMap(([name, candidates]) => {
-      const file = candidates.find(one => existsSync(join(folder, one)));
-      if (!file) return [];
-      /* the statement is what its tool.ts says with what its disk/ folder adds (tool-needs.mjs, DISK_PARTS) */
-      if (name === 'tool' && file === 'tool.ts') {
-        const parts = diskPartsOf(folder);
-        return [
-          `import { tool as said } from './tool';`,
-          ...parts.map(([part, from]) => `import { ${part} as ${part}_part } from './${from}';`),
-          `export const tool = { ...said${parts.map(([part]) => `, ${part}: ${part}_part`).join('')} };`,
-        ];
-      }
-      return [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`];
-    });
-    /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
-    const faces = offeredFaces(ROOT, folder, side);
-    lines.push(
-      ...faces.map((one, at) => `import * as face_${at} from './${one}';`),
-      `export const faces = { ${faces.map((one, at) => `${JSON.stringify(lentName(ROOT, join(folder, `${one}.ts`)))}: face_${at}`).join(', ')} };`,
-    );
+    const lines = sideEntry(folder, side);
     const options = {
       stdin: { contents: lines.join('\n'), resolveDir: folder, loader: 'ts', sourcefile: `${side}.ts` },
       bundle: true,

@@ -15,7 +15,7 @@ import type { KnowledgeTableDocument } from '../document';
 import { Refused } from '../../../../core/storage/backend';
 import { readTable, writeTable } from '../disk/disk';
 import { ContentStore } from '../../../../core/storage/stores/content';
-import { STARTERS } from '../../tools-starters.generated';
+import { userTools } from '../../../set';
 import {
   adp,
   cloneOfExample,
@@ -27,6 +27,9 @@ import {
   until,
   write,
 } from '../../../../../test/support/for-tools';
+
+/* what a new item of each kind of the user portal starts with */
+const STARTERS = userTools().starters;
 
 const TABLE = 'adp/knowledge-designer@0.0.1';
 const LINE = '*.adp text eol=lf merge=union';

@@ -15,6 +15,7 @@ import {
   toolSideIn,
   sharedFoldersIn,
   outsideToolsIn,
+  generatedIn,
   // @ts-expect-error the checks are a script of the build, without types of their own
 } from '../../scripts/checks.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/core/service/backends';
@@ -176,21 +177,22 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
     assert.ok(find(file, `import type { HtmlRead } from '${named}';`).length >= 1, 'a type of ' + named);
     assert.ok(find(file, `const read = await import('${named}');`).length >= 1, 'when it runs, ' + named);
   }
-  /* the module beside it is every page's, through the set its entry point gives it (src/tools/set.ts) */
+  /* what hands the readers on to the program reads them through the set its entry point gives it (src/tools/set.ts) */
   assert.equal(
-    find('src/tools/adp-users/tools-disk.generated.ts', "import { pageOf } from './web-page/disk/disk';").length,
+    find('src/tools/readers.ts', "import { readPageHtml } from './adp-users/web-page/disk/html';").length,
     0,
   );
 });
 
-test('only an entry point imports the gatherers of a tool set; the shared code reads the sets it is given', () => {
-  const refused = /a gatherer of a tool set; the shared code reads the sets it is given/;
-  /* the program's project, the page's storage and a backend import no gatherer, as what it is */
+test('only a module that gives an entry point its tools imports what is made of their folders', () => {
+  const refused = /which is made of the tools' folders; the shared code reads the sets it is given/;
+  /* the program's project, the page's storage, a backend, the shell and a tool import none of it, as what it is */
   for (const [file, named] of [
-    ['src/core/service/workspace/project.ts', '../../../tools/adp-users/tools-reads.generated'],
-    ['src/core/storage/collaborate/forms.ts', '../../../tools/adp-users/_service/tools-collaborate.generated'],
-    ['src/core/service/backends/common/server/files.ts', '../../../../../tools/adp-users/tools-disk.generated'],
-    ['src/core/client/common/ide/shell.ts', '../../../../tools/adp-users/_client/tools-views.generated'],
+    ['src/core/service/workspace/project.ts', 'plicea:tools'],
+    ['src/core/storage/collaborate/forms.ts', 'plicea:tools'],
+    ['src/core/service/backends/common/server/files.ts', 'plicea:lent/service'],
+    ['src/core/client/common/ide/shell.ts', 'plicea:page-tools'],
+    ['src/tools/adp-users/knowledge-mind-map/client/client.ts', 'plicea:lent/client'],
   ])
     assert.ok(
       find(file, `const a = 1;\nimport { X } from '${named}';`).some(
@@ -199,27 +201,37 @@ test('only an entry point imports the gatherers of a tool set; the shared code r
       file,
     );
   /* a type is no import of it */
-  assert.ok(
-    !find(
-      'src/core/storage/documents.ts',
-      "export type * from '../../tools/adp-users/tools-documents.generated';",
-    ).some(f => refused.test(f)),
-  );
-  /* the entry points give them, and a set's gatherers make it of each other */
+  assert.ok(!find('src/core/storage/index.ts', "import type { X } from 'plicea:tools';").some(f => refused.test(f)));
+  /* the modules that give an entry point its tools do */
   for (const [file, named] of [
-    ['src/core/service/workspace/tools-given.ts', '../../../tools/adp-users/_service/tools-set.generated'],
-    ['src/core/client/worker/tools-given.ts', '../../../tools/adp-admin/_service/tools-set.generated'],
-    ['src/core/client/common/tools-given.ts', '../../../tools/adp-users/_service/tools-set.generated'],
-    ['src/core/client/ide/main.ts', '../../../tools/adp-users/_client/tools-views.generated'],
-    ['src/tools/adp-users/_service/tools-set.generated.ts', '../tools-kinds.generated'],
+    ['src/core/service/workspace/tools-given.ts', 'plicea:tools'],
+    ['src/core/service/workspace/tools-packaged.ts', 'plicea:lent/serve'],
+    ['src/core/client/common/page-tools-given.ts', 'plicea:lent/client'],
+    ['src/core/client/collaborate/tools-given.ts', 'plicea:lent/service-later'],
   ])
     assert.ok(!find(file, `import { X } from '${named}';`).some(f => refused.test(f)), file);
-  /* and a set's gatherers are not another set's */
-  assert.ok(
-    find(
-      'src/tools/adp-admin/tools-kinds.generated.ts',
-      "import { X } from '../adp-users/tools-kinds.generated';",
-    ).some(f => refused.test(f)),
+});
+
+test('no file of the tools is generated: what is made of their folders is made while a bundle is made', () => {
+  const refused = /no file of the tools is generated/;
+  for (const file of [
+    'src/tools/adp-users/tools-kinds.generated.ts',
+    'src/tools/adp-users/_service/tools-set.generated.ts',
+    'src/tools/_client/tools-modules.generated.ts',
+    'src/tools/adp-users/knowledge-mind-map/client/views.generated.tsx',
+    'test/support/tools/tools-statements.generated.ts',
+  ])
+    assert.ok(
+      (generatedIn([file]) as string[]).some(f => f.startsWith(`${file}:`) && refused.test(f)),
+      file,
+    );
+  /* the contract's generated code and the example data's are no tool's */
+  assert.deepEqual(
+    generatedIn([
+      'src/core/storage/gen/adp/storage/v1/envelope_pb.ts',
+      'src/tools/adp-users/knowledge-mind-map/tool.ts',
+    ]),
+    [],
   );
 });
 
@@ -324,13 +336,7 @@ test('the administration portal imports no page of the user portal: what both us
       /^src\/core\/client\/admin\/(tools\/)?part\.ts:1: the administration portal imports .* of the user portal/,
       from,
     );
-  for (const from of [
-    '../common/ide/shell',
-    '../common/dom',
-    './tools/tools-views.generated',
-    '../../storage',
-    '../tools/kind',
-  ])
+  for (const from of ['../common/ide/shell', '../common/dom', '../../storage', '../tools/kind'])
     assert.equal(find('src/core/client/admin/part.ts', `import { a } from '${from}';`).length, 0, from);
   assert.equal(
     find('src/core/client/ide/main.ts', "import { a } from '../projects/part';").length,
@@ -409,20 +415,16 @@ test('a tool reaches the page through the contract alone: the host it is handed,
   );
 });
 
-test('the page reaches a tool through the gatherers of its tool set alone', () => {
-  for (const gatherer of [
-    '../../../tools/adp-users/_client/tools-views.generated',
-    '../../../tools/_client/language',
-    '../../../tools/adp-admin/_client/tools-views.generated',
-  ])
-    assert.equal(find('src/core/client/ide/main.ts', `import { a } from '${gatherer}';`).length, 0, gatherer);
+test('the page reaches a tool through the sets it is given and the tools it loads alone', () => {
+  for (const contract of ['../../../tools/_client/page-tools', '../../../tools/_client/language', '../../../tools/set'])
+    assert.equal(find('src/core/client/ide/main.ts', `import { a } from '${contract}';`).length, 0, contract);
   for (const tool of [
     '../../../../tools/adp-admin/admin-user/client/view',
     '../../../../tools/adp-users/data-entity/document',
   ])
     assert.match(
       find('src/core/client/common/ide/part.ts', `import { a } from '${tool}';`)[0] ?? '',
-      /the page imports .*, a file of a tool; the page reaches a tool through the gatherers/,
+      /the page imports .*, a file of a tool; the page reaches a tool through the sets it is given/,
       tool,
     );
   assert.equal(
@@ -431,10 +433,7 @@ test('the page reaches a tool through the gatherers of its tool set alone', () =
     1,
   );
   assert.equal(
-    find(
-      'src/core/client/admin/main.ts',
-      "import { a } from '../../../tools/adp-admin/_client/tools-actions.generated';",
-    ).length,
+    find('src/core/client/admin/main.ts', "import { a } from '../../../tools/_client/page-views';").length,
     0,
   );
 });
@@ -467,9 +466,7 @@ test('what the tool side of the contract imports, to the end, holds nothing of t
 test('a declaration of a tool that the storage reads imports nothing of a page', () => {
   const texts = {
     'src/core/service/common/catalogue/kinds.ts':
-      "import { KINDS } from '../../../../tools/adp-users/_client/tools-kinds.generated';\n",
-    'src/tools/adp-users/_client/tools-kinds.generated.ts':
-      "import { kind } from '../data-entity/client/kind';\nexport const KINDS = [kind];\n",
+      "import { kind } from '../../../../tools/adp-users/data-entity/client/kind';\n",
     'src/tools/adp-users/data-entity/client/kind.ts':
       "import type { Item } from '../../../../core/client/common/ide/types';\nimport { x } from './tools-names';\n",
     'src/tools/adp-users/data-entity/client/tools-names.ts': 'export const x = 1;\n',
@@ -593,17 +590,15 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
   assert.ok(find('src/core/client/common/ide/x.ts', "void navigator.locks.request('x', () => 1);").length > 0);
 });
 
-test('a page reaches what is behind the storage only through the gatherers of the tools, and a tool its declarations', () => {
+test('a page reaches what is behind the storage only through the sets it is given, and a tool its declarations', () => {
   const page = 'src/core/client/common/ide/explorer.ts';
-  /* a backend, and a file of a tool's form on disk that no gatherer is */
+  /* a backend, and a file of a tool's form on disk */
   assert.ok(find(page, "import { x } from '../../../service/backends/slow';").length >= 1);
   assert.ok(find(page, "import { kind } from '../../../../tools/adp-users/web-page/kind';").length >= 1);
-  /* the gatherer of the forms on disk: a page asks a form by the kind, and hands no tool's form on to the tools */
+  /* a form on disk: a page asks a form by the kind, of the sets it is given, and hands no tool's form on to the tools */
   assert.ok(
-    find(
-      'src/core/client/common/tool/kit.ts',
-      "import { FORMS } from '../../../../tools/adp-users/tools-disk.generated';",
-    ).length >= 1,
+    find('src/core/client/common/tool/kit.ts', "import { form } from '../../../../tools/adp-users/web-page/disk/disk';")
+      .length >= 1,
   );
   /* a tool of the pages and the kind it declares beside them */
   assert.equal(find('src/tools/adp-users/web-page/client/view.ts', "import { kind } from '../kind';").length, 0);
@@ -762,10 +757,13 @@ test('a tool uses another through its public face, and what several share is a t
   assert.ok(find(view, "import { a } from '../../library-geo/geo';").some(f => kept.test(f)));
   /* and shared code outside every tool is refused */
   assert.equal(sharedFoldersIn({ 'src/tools/adp-users/_lib/geo/geo.ts': '' }).length, 1);
-  assert.deepEqual(
-    sharedFoldersIn({ 'src/tools/adp-users/_client/a.ts': '', 'src/tools/adp-users/_service/b.ts': '' }),
-    [],
+  /* nor any folder of a set: what gathered a set's tools for each side is made while a bundle is made now */
+  assert.equal(
+    sharedFoldersIn({ 'src/tools/adp-users/_client/a.ts': '', 'src/tools/adp-users/_service/b.ts': '' }).length,
+    2,
   );
+  /* the contracts every tool goes by are no set's */
+  assert.deepEqual(sharedFoldersIn({ 'src/tools/_client/page-tools.ts': '', 'src/tools/_service/items.ts': '' }), []);
 });
 
 test("no code of one tool is in src/tools outside that tool's folder", () => {
@@ -785,15 +783,13 @@ test("no code of one tool is in src/tools outside that tool's folder", () => {
   );
   /* a folder of a set without a tool.ts, as the generic designers were, is refused */
   assert.equal(outsideToolsIn({ 'src/tools/base/designers/form/index.ts': '' }).length, 1);
-  /* and a file of a set's own that tools.mjs did not write */
+  /* and a file of a set's own */
   assert.equal(outsideToolsIn({ 'src/tools/base/helpers.ts': '' }).length, 1);
-  /* what tools.mjs writes, a tool's own files and the contract, which imports none, pass */
+  /* a tool's own files and the contract, which imports none, pass */
   assert.deepEqual(
     outsideToolsIn({
       [tool]: '',
       'src/tools/adp-users/library-geo/geo.ts': "import { a } from '../../kind';",
-      'src/tools/adp-users/_service/tools-set.generated.ts':
-        "/* Written by tools.mjs */\nimport { b } from '../library-geo/public';",
       'src/tools/_service/items.ts': "import type { c } from '../kind';",
     }),
     [],
@@ -929,11 +925,11 @@ test('nothing of git or of the git-storage tool imports the program', async () =
   assert.deepEqual(reached, []);
 });
 
-/* etalii.adp spec 113, PP-1 and PP-2: the page reaches the tools of the base through the gatherers of their set
-   alone, and those tools reach the shell only through what it hands them. The symbols of the IDE (ide-symbols) are the
+/* etalii.adp spec 113, PP-1 and PP-2: the page reaches the tools of the base through the sets it is given and the
+   tools it loads alone, and those tools reach the shell only through what it hands them. The symbols of the IDE (ide-symbols) are the
    one exception the page imports: its menus, title bar and Explorer draw icons before any tool is gathered
    (scripts/checks.mjs, SYMBOLS) */
-test('the page imports no tool of the base but by its gatherers, and those tools import nothing of the shell', async () => {
+test('the page imports no tool of the base, and those tools import nothing of the shell', async () => {
   const { readFile } = await import('node:fs/promises');
   const { dirname, join, normalize } = await import('node:path');
   const reached: string[] = [];
@@ -954,8 +950,7 @@ test('the page imports no tool of the base but by its gatherers, and those tools
     to =>
       (to.startsWith('src/tools/base/') || to.startsWith('src/tools/ide/')) &&
       !to.startsWith('src/tools/base/library-designers/') &&
-      !to.startsWith('src/tools/ide/ide-symbols/') &&
-      !/^src\/tools\/base\/((_client|_service)\/)?tools-[\w-]+\.generated$/.test(to),
+      !to.startsWith('src/tools/ide/ide-symbols/'),
   );
   await imports('src/tools/base', to => to.startsWith('src/core/client/common/ide/'));
   await imports('src/tools/ide', to => to.startsWith('src/core/client/common/ide/'));
@@ -975,11 +970,11 @@ test('files that import each other, through a type as well, are refused, and the
     /^src\/core\/a\.ts: 3 files import each other \(src\/core\/a\.ts, src\/core\/b\.ts, src\/core\/c\.ts\)/,
   );
   assert.deepEqual(cyclesIn({ ...texts, 'src/core/c.ts': 'export const c = 1;\n' }), []);
-  /* a gatherer the build writes composes what imports it back */
+  /* a module that gives an entry point its tools composes what imports it back */
   assert.deepEqual(
     cyclesIn({
-      'src/tools/x/tools-kinds.generated.ts': "import { kind } from './one/kind';\n",
-      'src/tools/x/one/kind.ts': "import type { K } from '../tools-kinds.generated';\nexport const kind = 1;\n",
+      'src/core/service/workspace/tools-given.ts': "import { kind } from './one';\n",
+      'src/core/service/workspace/one.ts': "import type { K } from './tools-given';\nexport const kind = 1;\n",
     }),
     [],
   );

@@ -1,14 +1,13 @@
 /* What a page has of the tools that can be taken away (etalii.adp spec 116, part I, FR-034): the tools of the user portal,
    as a source says they are, and those that come with Plicea at its version (ADMIN_TOOLS, BASE_TOOLS). A page takes them from their packages, served beside it (page-packages.ts), so that a tool
    whose package is not there is not on the page, without its code being built anew; the unit tests take them from the
-   tools' folders (tools-bundled.generated.ts). Before a source said which there are, the page has none.
+   tools' folders (plicea:page-tools, scripts/tools.mjs). Before a source said which there are, the page has none.
 
    What the page knows of a tool before its code came is what the source says: the name and type of its kind, the
    language of its files, and which parts it has. Each part comes the first time the page needs it: the views when a
    kind is first asked for (shown.ts), the form on disk, what keeps it from reading a document and how its documents hold
    items when a document of its kind is first read, how its documents are shared when a collaboration starts, and what
-   a link says once the source said there is a tool that says it. The gatherers of the set read what is here
-   (src/tools/adp-users/_client/tools-*.generated.ts). */
+   a link says once the source said there is a tool that says it. */
 import type { ToolKind } from '../kind';
 import type { DiskForm } from '../disk';
 import type { InsideForm } from '../_service/inside';

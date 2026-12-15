@@ -1,9 +1,9 @@
 /* The contract between the page and its tools, in both directions, and nothing else: a tool reaches the page only
    through ToolHost, which the page provides (host.ts), and the page reaches a tool only through what a tool's folder
-   gives the gatherers of its tool set (src/tools/<set>/tools-*.ts, src/tools/<set>/_client/tools-*.ts), whose shapes are the
-   App side types below. checks.mjs holds both: a tool's folder imports nothing but src/core/client/common/tool/ (host, kit and
+   gives its tool set as the page makes it of the tools' packages (src/tools/_client/page-packages.ts, page-views.ts), whose
+   shapes are the App side types below. checks.mjs holds both: a tool's folder imports nothing but src/core/client/common/tool/ (host, kit and
    this file), the contracts of the catalogue (src/tools/*.ts, src/tools/_client/*.ts), the folders of other tools and packages; nothing of src/core/client/common/tool/ imports a module
-   that holds state of the window; and nothing outside the tool folders imports a file of one but a gatherer.
+   that holds state of the window; and nothing outside the tool folders imports a file of one.
 
    This file declares and does nothing: it holds types alone. The shapes of the data a tool reads and hands back
    (an item, a sheet of the Properties, a document) are the model's (src/core/client/common/ide/types.ts, src/core/storage/), named
@@ -778,13 +778,13 @@ export interface SharedFile {
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   Page to tool side: what the gatherers of a tool set give the page, each by a tool's folder.
+   Page to tool side: what a tool set gives the page, each by a tool's folder.
    ------------------------------------------------------------------------------------------------------------------ */
 
 /* a way a tool shows an item in, apart from the text editor */
 export type ShownWay = Exclude<DocMode, 'editor'>;
 
-/* the views of a tool set (tools-views.generated.ts) */
+/* the views of a tool set (src/tools/_client/page-views.ts) */
 export interface ToolViews {
   viewOf: (kind: string) => Tool | undefined;
   /* the ways a kind shows in, those its own tool shows and after them those other tools add to it */
@@ -803,12 +803,12 @@ export interface ToolViews {
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
 }
-/* what the Properties say of an item of a kind beside what they say of every item (tools-properties.generated.ts) */
+/* what the Properties say of an item of a kind beside what they say of every item (src/tools/_client/page-views.ts) */
 export interface ToolProperties {
   linkedOf: (item: Item, host: ToolHost) => PropGroup | false;
   propertiesOf: (item: Item, host: ToolHost) => PropGroup | false;
 }
-/* what keeps a tool from reading a document, by its kind (tools-reads.generated.ts) */
+/* what keeps a tool from reading a document, by its kind (the reads of each tool's package) */
 export type ToolReads = Readonly<Record<string, (document: unknown) => string | undefined>>;
 
 export type { Language, ProjectStorage, Storage, UpdateMethod };

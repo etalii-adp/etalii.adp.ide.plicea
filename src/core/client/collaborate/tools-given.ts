@@ -6,7 +6,7 @@
    Plicea's own is lent when a package first takes it, so the page carries none of their code before it joins. */
 import '../../service/common/catalogue/icons-given';
 import { provideTools } from '../../../tools/set';
-import { MODULES_LATER } from '../../../tools/_service/tools-modules-later.generated';
+import { MODULES_LATER } from 'plicea:lent/service-later';
 import { lendLater, setOfPackages } from '../../../tools/loaded';
 import { packagedSet, PACKAGES } from '../../../tools/packaged';
 import { givePageTools } from '../common/page-tools-given';

@@ -26,6 +26,7 @@
    It exits with 0 when every round was good. */
 import '../temp-folder.mjs';
 import { build } from 'esbuild';
+import { toolSources } from '../../scripts/tools.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +57,7 @@ await build({
   },
   outfile: bundle,
   bundle: true,
+  plugins: [toolSources()],
   packages: 'external',
   platform: 'node',
   format: 'esm',

@@ -4,6 +4,7 @@
    a page does. */
 import '../temp-folder.mjs';
 import { build } from 'esbuild';
+import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -303,6 +304,7 @@ export async function connection(program, token = '', origin = undefined, storag
       },
       outfile: out,
       bundle: true,
+      plugins: [toolSources()],
       packages: 'external',
       platform: 'node',
       format: 'esm',

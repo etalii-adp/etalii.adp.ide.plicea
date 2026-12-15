@@ -1,6 +1,6 @@
 /* An element whose document is the files of its folder (project-format.md, section 12): the folder form its tool
-   provides (src/tools/disk.ts), found by the type of the kind its .adp names, from the gatherers of the tool
-   sets. What writes such an element asks the form for the files and their texts; nothing here names a file of any
+   provides (src/tools/disk.ts), found by the type of the kind its .adp names, from the tool sets as
+   src/tools/packaged.ts makes them. What writes such an element asks the form for the files and their texts; nothing here names a file of any
    tool. Nothing here reads a disk. */
 import { allTools, merged, once } from '../../tools/set';
 import type { FolderForm } from '../../tools/disk';

@@ -5,12 +5,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { KINDS } from '../../src/tools/adp-users/tools-kinds.generated';
-import { READS } from '../../src/tools/adp-users/tools-reads.generated';
-import { STARTERS } from '../../src/tools/adp-users/tools-starters.generated';
+import { userTools } from '../../src/tools/set';
 import { SETTINGS_FILE } from '../../src/core/storage/rules';
 import type { ToolKind } from '../../src/tools/kind';
 
+/* the user portal's tools: their kinds, what keeps each from reading a document and what a new item starts with */
+const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
 /* The kinds whose tool reads real files that are JSON, and is not the text editor nor reads its file's text as it is. A document that is an .adp of its
    own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these; nor is a
    web page, which is the files of a folder that the program reads as one (real-page.test.ts). */

@@ -1,7 +1,7 @@
 /* The versions of tools the project that is open runs, beside the ones Plicea comes with (src/tools/loaded.ts): the
    program that loaded a version serves its side for the pages, and this page takes it in in place of the tool it came
    with, as the Layers snapshot tells it, and back again once the project runs the one it came with. Plicea lends the
-   code of such a version what it has of its own (tools-modules.generated.ts). */
+   code of such a version what it has of its own (plicea:lent/client, page-tools-given.ts). */
 import { provideTools } from '../../../tools/set';
 import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
 import type { ToolClient } from '../../../tools/_client/statement';

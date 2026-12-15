@@ -5,6 +5,7 @@
    node test/tools/run-without.mjs */
 import '../git-settings.mjs';
 import { build } from 'esbuild';
+import { toolSources } from '../../scripts/tools.mjs';
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,6 +17,7 @@ try {
     entryPoints: { without: 'test/tools/without.ts' },
     outdir: out,
     bundle: true,
+    plugins: [toolSources()],
     resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
     packages: 'external',
     platform: 'node',

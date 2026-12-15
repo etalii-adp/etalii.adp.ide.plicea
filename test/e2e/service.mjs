@@ -3,6 +3,7 @@
    and can be stopped and started again to show what a page does meanwhile. A page that reaches it is the examples'
    person, as a page of the examples is: the service puts that person's sign-in into the page's hello. */
 import { build } from 'esbuild';
+import { toolSources } from '../../scripts/tools.mjs';
 import { readFileSync } from 'node:fs';
 import { readdir, readFile, rm, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -24,6 +25,7 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
     },
     outfile: out,
     bundle: true,
+    plugins: [toolSources()],
     resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
     packages: 'external',
     platform: 'node',

@@ -14,6 +14,7 @@ import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
 import { steps } from './steps.mjs';
 import { writeToolIndex } from './tool-index.mjs';
 import { LOADABLE } from './tool-modules.mjs';
+import { toolSources } from './tools.mjs';
 
 /* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
 const src = 'src/core/client';
@@ -167,6 +168,8 @@ const shared = {
   sourcemap: true,
   metafile: true,
   logLevel: 'info',
+  /* what Plicea lends the code of the packages it loads, made of the tools' folders (tools.mjs) */
+  plugins: [toolSources()],
 };
 /* The commit the pages are built from (etalii.adp spec 105, research R9): a workflow names it, else git does; a working
    tree that differs from it names none, since what the pages show would not be that commit, and the online version on a
@@ -409,7 +412,7 @@ const programAlone = await build({
   write: false,
   metafile: true,
   logLevel: 'warning',
-  plugins: [pagesOf({})],
+  plugins: [pagesOf({}), toolSources()],
 });
 
 /* The libraries only some tools draw or check with (etalii.adp spec 117, FR-025, SC-005): mil-sym-ts and libxml2 are
@@ -496,4 +499,4 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
    it to nobody (src/service/adp-workspace.ts) */
 served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
-await build({ ...programBuild, plugins: [pagesOf(served)] });
+await build({ ...programBuild, plugins: [pagesOf(served), toolSources()] });
