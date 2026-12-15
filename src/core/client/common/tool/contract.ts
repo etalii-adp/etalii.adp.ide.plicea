@@ -267,6 +267,11 @@ export interface HostShell {
    change with act. Every member is spelled out here rather than borrowed from a store, so that a store that changes is
    refused where the page hands it to the tools (tool-host.ts), not changed for the tools without a word (modularity
    analysis F7). */
+/* one text of saveFiles: an item's document, or a file beside the elements of a level by its path from the level */
+export type SavedText =
+  | { readonly item: Item; readonly text: string; readonly version: string }
+  | { readonly owner: Item; readonly path: string; readonly text: string; readonly version: string };
+
 export interface HostHierarchy {
   /* the document of an item as its tool reads it: null where it cannot be read, undefined until it arrives */
   doc<T>(item: Item): DeepReadonly<T> | null | undefined;
@@ -281,6 +286,10 @@ export interface HostHierarchy {
   /* saves the text of such a file over the version it was read as, as a person's save of it, one step of Undo, and
      answers the version it is now; refused with conflict where the file changed meanwhile */
   saveFile(owner: Item, path: string, text: string, version: string): Promise<string>;
+  /* saves several texts as one command and one step of Undo (etalii.adp spec 120): each the text of an item's document
+     (item) or of such a file (owner and path), over the version it was read as; refused whole, with nothing written,
+     where any of them changed meanwhile. Answers the versions in the order given. */
+  saveFiles(writes: readonly SavedText[], label?: string): Promise<readonly string[]>;
   /* adds an item of a kind under another, as a command to carry out with act */
   add(parent: Item, kind: string, folder?: string, file?: string): Promise<Added>;
   /* sets a key the kind of a file item lets its entry in the .adp carry (an empty value takes it away), as a command to

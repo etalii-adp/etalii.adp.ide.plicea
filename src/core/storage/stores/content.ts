@@ -268,6 +268,45 @@ export class ContentStore {
     }
   }
 
+  /* Writes texts as one command (etalii.adp spec 120): each the text of an item's document (item) or of a file beside
+     the items (owner and path), over the version it was read as, all of them or none, under the words the history
+     shows, taken back by one Undo. Where somebody else wrote one of them in between, the whole is refused, nothing is
+     written, and what is held is read again. Answers the versions, in the order asked. */
+  async writeTexts(
+    writes: readonly (
+      { item: Item; text: string; version: string } | { owner: Item; path: string; text: string; version: string }
+    )[],
+    label = '',
+  ): Promise<readonly string[]> {
+    try {
+      const written = await this.call(Content.method.writeSeveral, {
+        label,
+        documents: writes.map(one =>
+          'item' in one
+            ? { itemId: one.item.id, baseVersion: one.version, text: one.text }
+            : { ownerId: one.owner.id, path: one.path, baseVersion: one.version, text: one.text },
+        ),
+      });
+      for (const [at, one] of writes.entries()) {
+        const version = written.versions[at];
+        if (!version) continue;
+        if ('item' in one) {
+          const held = this.docs.get(one.item.id);
+          if (held) this.docs.set(one.item.id, { ...(held as Held), text: one.text, version });
+        } else {
+          const key = one.owner.id + '/' + one.path;
+          const held = this.files.get(key);
+          if (held) this.files.set(key, { ...(held as FileText), text: one.text, version });
+        }
+      }
+      return written.versions;
+    } catch (error) {
+      if (error instanceof Refused && error.code === 'conflict')
+        this.readAnew(writes.flatMap(one => ('item' in one ? [one.item] : [])));
+      throw error;
+    }
+  }
+
   /* what is held of an item's document, the form it has, and the text a document is written as */
   private written(item: Item, doc: unknown): { held: Held | undefined; form: Form; text: string } {
     const held = this.heldOf(item.id);

@@ -218,7 +218,9 @@ message WriteSeveralRequest {
   repeated DocumentWrite documents = 3;
 }
 
-// One document of a write of several: the item, what the writer read it as, and its text.
+// One document of a write of several: the item, what the writer read it as, and its text. Or, where owner_id is
+// given, a file beside the items: the item whose folder holds it and the file's path in it, written as WriteFile
+// writes one, so that a document and the files it includes change in one command (etalii.adp spec 120).
 message DocumentWrite {
   string item_id = 1;
   // The revision the writer read, where the backend counts revisions.
@@ -226,6 +228,10 @@ message DocumentWrite {
   // The version the writer read, where the backend gave one.
   string base_version = 3;
   string text = 4;
+  // The item whose folder holds the file, and the file's path in it, where this is a file beside the items; item_id
+  // is empty then.
+  string owner_id = 5;
+  string path = 6;
 }
 
 // The answer to a write. The message, when there is one, is for the user.

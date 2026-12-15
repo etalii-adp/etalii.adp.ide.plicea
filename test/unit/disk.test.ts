@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds';
 import { changesOf, unchanged } from '../../src/core/disk/differ';
 import { conflictError, disables, duplicateIds, hasConflictMarkers, settingsError } from '../../src/core/disk/errors';
-import { kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/core/disk/level';
+import { endingOf, kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/core/disk/level';
 import { newDiskName, refusedIn, refusedName } from '../../src/core/disk/names';
 import {
   isNote,
@@ -632,6 +632,40 @@ test('a file nobody entered is of a kind only when one kind the level takes has 
   assert.ok(read.files.includes('plan.md'));
   assert.equal(kindByEnding('.md', CATALOGUE), undefined);
   assert.equal(kindByEnding('a.unknown', CATALOGUE), undefined);
+});
+
+test('a file with another ending of a kind (also) is an item of it, named without that ending (spec 120)', () => {
+  const music: KindOnDisk = {
+    name: 'music',
+    type: 'adp/test-music@0.0.1',
+    storedSuffix: '.ly',
+    alsoSuffixes: ['.ily'],
+    storedFiles: [],
+    storedInside: false,
+  };
+  const read = readLevel(
+    '',
+    level,
+    [
+      { name: 'score.ly', folder: false },
+      { name: 'parts.ily', folder: false },
+      { name: 'notes.txt', folder: false },
+    ],
+    [music],
+    ['adp/test-music'],
+  );
+  assert.deepEqual(
+    read.items.filter(item => !item.entered).map(item => [item.name, item.disk]),
+    [
+      ['parts', 'parts.ily'],
+      ['score', 'score.ly'],
+    ],
+  );
+  assert.ok(read.files.includes('notes.txt'));
+  assert.equal(kindByEnding('.ily', [music]), undefined);
+  assert.equal(endingOf('a.ily', music), '.ily');
+  assert.equal(endingOf('a.ly', music), '.ly');
+  assert.equal(endingOf('a.txt', music), '');
 });
 
 test('an item inside the file of another is named by that file and its own name', () => {

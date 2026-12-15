@@ -476,10 +476,22 @@ export function serveContent(workspace: Workspace): void {
      they were, and the steps that write them are one command, which one Undo takes back. */
   server.on(Content.method.writeSeveral, async (request, call) => {
     const project = await opened(request, call);
-    const nodes = await Promise.all(request.documents.map(document => nodeOf(project.disk, document.itemId)));
-    if (new Set(nodes.map(node => node.id)).size !== nodes.length)
+    /* a document is its item's, written as its tool writes it; a file beside the items (owner and path) is written
+       as WriteFile writes one (etalii.adp spec 120) */
+    const files = await Promise.all(
+      request.documents.map(async document => {
+        if (!document.ownerId) {
+          const node = await nodeOf(project.disk, document.itemId);
+          return { ...writtenTo(project.disk, node), name: node.found.name };
+        }
+        const owner = await nodeOf(project.disk, document.ownerId);
+        if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+        if (!document.path) throw new Refused('invalid', `A file in ${owner.found.name} is named by its path.`);
+        return { path: join(owner.path, document.path), byTool: false, name: document.path.split('/').pop() ?? '' };
+      }),
+    );
+    if (new Set(files.map(file => file.path)).size !== files.length)
       throw new Refused('invalid', 'A document is written once in a command.');
-    const files = nodes.map(node => writtenTo(project.disk, node));
     return inTurn(project, async () => {
       const saved: Awaited<ReturnType<typeof saving>>[] = [];
       for (const [at, { path, byTool }] of files.entries()) {
@@ -491,7 +503,7 @@ export function serveContent(workspace: Workspace): void {
       for (const [at, { path }] of files.entries())
         if (saved[at].step)
           steps.push(...(await followed(workspace, project, path, request.documents[at].text, paths)));
-      const label = request.label || `Edit ${nodes.map(node => node.found.name).join(', ')}`;
+      const label = request.label || `Edit ${files.map(file => file.name).join(', ')}`;
       if (steps.length) await carryOut(workspace, project, call, label, steps);
       return { versions: saved.map(one => one.version) };
     });
