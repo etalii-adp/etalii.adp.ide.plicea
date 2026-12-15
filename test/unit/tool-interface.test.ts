@@ -20,6 +20,30 @@ async function sources(dir: string): Promise<string[]> {
 const toolSources = async (): Promise<string[]> =>
   (await sources('src/tools')).filter(file => !/\/(service|disk|tests)\//.test(file));
 /* the names a module of the interface gives, from its export statements */
+/* The generic designers offer the tools made of them one face on the pages (library-designers/client/public.ts), which
+   says each designer from its folder: what a tool imports of it is the designers whose names it imports, by the folders
+   the face takes them from. */
+const DESIGNERS = 'src/tools/base/library-designers/';
+const DESIGNERS_FACE = `${DESIGNERS}client/public.ts`;
+const designersOf = async (): Promise<Map<string, string>> => {
+  const face = await readFile(DESIGNERS_FACE, 'utf8');
+  const by = new Map<string, string>();
+  for (const m of face.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\.\/([\w-]+)'/g))
+    for (const name of m[1]!
+      .split(',')
+      .map(one => one.trim())
+      .filter(Boolean))
+      by.set(name, `${DESIGNERS}${m[2]}`);
+  return by;
+};
+/* the folders of the designers a file imports through that face */
+const designersTakenIn = (text: string, designers: ReadonlyMap<string, string>): string[] =>
+  [...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[./]+base\/library-designers\/client\/public'/g)].flatMap(m =>
+    m[1]!
+      .split(',')
+      .map(one => one.trim())
+      .flatMap(name => (designers.has(name) ? [designers.get(name)!] : [])),
+  );
 const given = (text: string): string[] =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m =>
     m[1]
@@ -183,12 +207,15 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
       .slice(0, file.startsWith('src/tools/base/library-designers/') ? 5 : 4)
       .join('/');
   /* the tools each generic designer is built into: the folders that import it */
+  const designers = await designersOf();
   const builtInto = (designer: string): Set<string> =>
     new Set(
       [...texts]
         .filter(
           ([file, text]) =>
-            !file.startsWith('src/tools/base/library-designers/') && text.includes(designer.slice('src/tools/'.length)),
+            !file.startsWith(DESIGNERS) &&
+            (text.includes(designer.slice('src/tools/'.length)) ||
+              designersTakenIn(text, designers).includes(designer)),
         )
         .map(([file]) => folderOf(file)),
     );
@@ -251,6 +278,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
         return one;
     return undefined;
   };
+  const designers = await designersOf();
   /* the IDE tools a tool's files reach, following them into what tools share */
   const reached = async (files: readonly string[]): Promise<Set<string>> => {
     const seen = new Set(files);
@@ -265,8 +293,17 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       /* a tool that gives the agent functions is reached by the IDE's agent */
       if (/\/service\/(tool|service)\.ts$/.test(file) && /\bconst tool = \{[^}]*\bagent\b[^}]*\}/.test(text))
         used.add('ide-agent');
+      /* the designers it takes through their face, each as its folder */
+      for (const folder of designersTakenIn(text, designers)) {
+        const to = await resolve(join(folder, 'x'), './index');
+        if (to && !seen.has(to)) {
+          seen.add(to);
+          queue.push(to);
+        }
+      }
       for (const m of text.matchAll(IMPORT)) {
         const to = await resolve(file, (m[1] ?? m[2])!);
+        if (to === DESIGNERS_FACE) continue;
         /* the symbols of the IDE a tool draws with are ide-symbols' own (its client/public.ts), and what it imports of
            another system tool of the IDE is that tool's (etalii.adp spec 116, parts C and D) */
         if (to?.startsWith(SYMBOLS)) used.add(IDE_FACES.symbols!);

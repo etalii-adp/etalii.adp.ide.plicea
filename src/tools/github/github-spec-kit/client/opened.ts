@@ -8,7 +8,7 @@ import type { SpecKitDocument } from '../document';
 import { ticked } from './tasks';
 import { sharedOfText, sharedText, type SharedSpecKit } from '../document';
 import { NO_LOOK, SpecKitView, type Look, type Read, type Together } from './view.tsx';
-import { highlight } from '../../../base/library-designers/code';
+import { highlight } from '../../../base/library-designers/client/public';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */

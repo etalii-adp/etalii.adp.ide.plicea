@@ -1,5 +1,5 @@
 import type { Tool } from '../../../../core/client/common/tool/kit';
-import { flow } from '../../../base/library-designers/flow';
+import { flow } from '../../../base/library-designers/client/public';
 
 export const view: Tool = flow({ types: ['Stage', 'Gate', 'Deploy', 'Test'] });
 

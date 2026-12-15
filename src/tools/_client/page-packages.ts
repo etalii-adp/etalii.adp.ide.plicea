@@ -10,6 +10,7 @@ import { importsRefused, lendFor, lentNow, type LentImports } from '../loaded';
 import type { Language } from './language';
 import type { PageTool, Reads } from './page-tools';
 import type { ToolClient } from './statement';
+import type { PagePart } from '../../core/client/common/tool/kit';
 
 /* a language as the index writes it, its comment as the source and flags of its pattern */
 export type LanguageSaid = Omit<Language, 'comment'> & { readonly comment: { source: string; flags: string } };
@@ -28,6 +29,7 @@ export interface PageSaid {
   readonly shares?: true;
   readonly holds?: true;
   readonly links?: true;
+  readonly part?: true;
   readonly unnamed?: true;
   readonly language?: LanguageSaid;
 }
@@ -35,6 +37,8 @@ export interface PageSaid {
 export interface PagePackageIndex {
   readonly tools: readonly {
     readonly tool: string;
+    /* the set it is of, as its folder under src/tools/ */
+    readonly set?: string;
     readonly name?: string;
     readonly called?: string;
     readonly package: string;
@@ -45,6 +49,7 @@ export interface PagePackageIndex {
 interface PageSide {
   readonly tool?: ToolShared;
   readonly client?: ToolClient;
+  readonly part?: PagePart;
   readonly service?: ToolService;
   readonly reads?: Reads;
   /* the public faces it offers other tools, by the name they import them by */
@@ -130,6 +135,7 @@ export function packagedPageTools(
       ...(page.shares ? { collaborate: part(made => made.service?.collaborate) } : {}),
       ...(page.holds ? { inside: part(made => made.service?.inside) } : {}),
       ...(page.links ? { linked: part(made => made.client?.linked) } : {}),
+      ...(page.part ? { part: part(made => made.part) } : {}),
       faces: part(made => made.faces),
     };
     return [one];

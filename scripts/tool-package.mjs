@@ -24,6 +24,8 @@ const EXPORTS = {
     ['client', ['client/client.ts', 'client/tool.ts']],
     ['service', ['service/service.ts', 'service/tool.ts']],
     ['reads', ['client/reads.ts']],
+    /* what it adds to the page besides views of its items */
+    ['part', ['client/part.ts']],
   ],
   service: [
     ['tool', ['tool.ts']],
@@ -36,7 +38,15 @@ const EXPORTS = {
      (src/tools/_service/store-host.ts) and no page runs */
   serve: [['serve', ['service/serve.ts']]],
 };
-const NAMED = { tool: 'tool', client: 'tool', service: 'tool', reads: 'reads', reader: 'reader', serve: 'serve' };
+const NAMED = {
+  tool: 'tool',
+  client: 'tool',
+  service: 'tool',
+  reads: 'reads',
+  reader: 'reader',
+  serve: 'serve',
+  part: 'part',
+};
 
 /* the code that asks Plicea for a module it lends, in place of the module */
 const lending = name => `const lent = globalThis.__pliceaModules && globalThis.__pliceaModules[${JSON.stringify(name)}];

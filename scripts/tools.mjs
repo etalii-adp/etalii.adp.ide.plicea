@@ -42,11 +42,20 @@ const SETS = [
     called: 'ADP',
     offers: true,
     lazy: true,
+    page: 'PAGE_TOOLS',
   },
-  { at: 'src/tools/adp-admin', of: ['src/tools/adp-admin'], called: 'the administration portal' },
+  /* the administration portal's and the base's tools come with Plicea at its version, and are never taken away; a page
+     loads them from their packages as well (src/tools/_client/page-tools.ts), all of them when it starts */
+  {
+    at: 'src/tools/adp-admin',
+    of: ['src/tools/adp-admin'],
+    called: 'the administration portal',
+    lazy: true,
+    page: 'ADMIN_TOOLS',
+  },
   /* the tools other tools are made of, which every portal is given and none can place in the hierarchy (etalii.adp
      spec 113): git storage and collaboration */
-  { at: 'src/tools/base', of: ['src/tools/base', 'src/tools/ide'], called: 'the base' },
+  { at: 'src/tools/base', of: ['src/tools/base', 'src/tools/ide'], called: 'the base', lazy: true, page: 'BASE_TOOLS' },
   /* the tools of the tests (test/support/tools/README.md), which no entry point of Plicea gives */
   { at: 'test/support/tools', of: ['test/support/tools'], called: 'the tests' },
 ];
@@ -144,6 +153,18 @@ const fromGatherer = (set, one, file, side = '') => {
   return path.startsWith('.') ? path : `./${path}`;
 };
 const list = items => items.map(item => `  ${item},`).join('\n');
+/* what a gatherer imports of a tool's capability (collaborate, inside), as form: from the file of its own, where the
+   tool's service/service.ts takes it from there, else from that statement */
+const capabilityOf = (set, one, capability, side) =>
+  (capability === 'collaborate' ? one.collaborateFile : one.insideFile)
+    ? { from: fromGatherer(set, one, `service/${capability}/${capability}`, side), named: 'form' }
+    : { from: fromGatherer(set, one, 'service/service', side), named: 'tool' };
+/* what a gatherer of a set whose tools a page loads from their packages reads them from, as PAGE_TOOLS
+   (src/tools/_client/page-tools.ts) */
+const pageToolsOf = set =>
+  set.page === 'PAGE_TOOLS'
+    ? "import { PAGE_TOOLS } from '../../_client/page-tools';"
+    : `import { ${set.page} as PAGE_TOOLS } from '../../_client/page-tools';`;
 /* What a gatherer names of the kinds of tools as kind_<id>: of a set whose tools a page loads when first needed, their
    name and type written out, each held by the type check to its tool.ts, which is imported for its type alone, so that
    a page that takes the gatherer in takes in no tool.ts (etalii.adp spec 116, part I); of another, the kind itself. */
@@ -320,7 +341,7 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
      spec 116, part I); of another, from its service/service.ts. */
   const sharing = served.filter(one => one.collaborates);
   const holding = served.filter(one => one.holds);
-  if (set.lazy)
+  if (set.offers)
     for (const one of [...sharing.filter(one => !one.collaborateFile), ...holding.filter(one => !one.insideFile)])
       throw new Error(
         `${one.of}/${one.folder}/service/service.ts takes collaborate or inside from elsewhere than ./collaborate/collaborate or ./inside/inside, as form`,
@@ -333,7 +354,7 @@ ${list(served.map(one => (one.kind ? `{ name: kind_${one.id}.name, type: \`adp/\
    page-tools.ts; etalii.adp spec 116, part I; src/core/client/common/tools-given.ts). The service's set has them all at
    once (tools-collaborate-all.generated.ts). Collaborate reads them (src/tools/base/collaborate/service/forms.ts). */
 import type { Sharing } from '../../../core/storage/collaborate/forms';
-import { PAGE_TOOLS } from '../../_client/page-tools';
+${pageToolsOf(set)}
 
 /* the kinds a collaboration shares, by their names, before how they are shared came */
 export const SHARING_KINDS: readonly string[] = PAGE_TOOLS.sharingKinds;
@@ -360,9 +381,14 @@ export const SHARED: readonly Sharing[] = SERVED.flatMap(one => (one.tool.collab
    service/collaborate/collaborate.ts, for the set of the service, which has them all at once (tools-set.generated.ts);
    the pages that open a project bring them when a collaboration starts (tools-collaborate.generated.ts). */
 import type { Sharing } from '../../../core/storage/collaborate/forms';
-${sharing.map(one => `import { form as ${one.id} } from '${fromGatherer(set, one, 'service/collaborate/collaborate', 'service')}';`).join('\n')}
+${sharing
+  .map(one => {
+    const { from, named } = capabilityOf(set, one, 'collaborate', 'service');
+    return `import { ${named} as ${one.id} } from '${from}';`;
+  })
+  .join('\n')}
 
-export const SHARED: readonly Sharing[] = [${sharing.map(one => one.id).join(', ')}].flat();
+export const SHARED: readonly Sharing[] = [${sharing.map(one => (one.collaborateFile ? one.id : `${one.id}.collaborate`)).join(', ')}].flat();
 `,
     );
   service(
@@ -373,10 +399,15 @@ export const SHARED: readonly Sharing[] = [${sharing.map(one => one.id).join(', 
    them. */
 import type { InsideForm } from '../../_service/inside';
 ${kindsNamed(set, holding, 'service')}
-${holding.map(one => `import { form as ${one.id} } from '${fromGatherer(set, one, 'service/inside/inside', 'service')}';`).join('\n')}
+${holding
+  .map(one => {
+    const { from, named } = capabilityOf(set, one, 'inside', 'service');
+    return `import { ${named} as ${one.id} } from '${from}';`;
+  })
+  .join('\n')}
 
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = {
-${list(holding.map(one => `[\`adp/\${kind_${one.id}.called}\`]: ${one.id} as InsideForm<unknown>`))}
+${list(holding.map(one => `[\`adp/\${kind_${one.id}.called}\`]: ${one.insideFile ? one.id : `${one.id}.inside`} as InsideForm<unknown>`))}
 };
 `
       : `/* The tools of ${set.called} whose documents hold items of their own, each with how it holds them, by the type of
@@ -464,7 +495,7 @@ ${readers.map(one => `  [\`adp/\${kind_${one.id}.called}\`]: reader_${one.id} as
 
   const stores = all.filter(one => one.serve);
   /* the program takes a set loaded when first needed from its packages, which carry no service of the storage */
-  if (set.lazy && stores.length)
+  if (set.offers && stores.length)
     throw new Error(
       `${stores.map(one => `${one.of}/${one.folder}`).join(', ')} answer a service of the storage, which a tool of ${set.called} cannot`,
     );
@@ -527,7 +558,7 @@ export const SET: ToolSet = {
    are (src/tools/_client/page-tools.ts): the code of a tool's views is loaded when a page first asks for its kind
    (src/tools/_client/shown.ts). */
 import type { ToolClient } from '../../_client/statement';
-import { PAGE_TOOLS } from '../../_client/page-tools';
+${pageToolsOf(set)}
 
 export const TOOLS_SHOWN = PAGE_TOOLS.shown;
 export const SHOWN: ReadonlyMap<string, ToolClient> = TOOLS_SHOWN.shown;
@@ -575,7 +606,7 @@ export const ADDING: readonly ToolClient[] = [${adding.map(one => one.id).join('
    page's tools says there are (src/tools/_client/page-tools.ts): the kind of each, and its form on disk, what keeps it
    from reading a document and how its documents hold items, loaded the first time a document of its kind is read
    (src/core/client/common/tools-given.ts). */
-import { PAGE_TOOLS } from '../../_client/page-tools';
+${pageToolsOf(set)}
 
 export type { Later } from '../../_client/page-tools';
 /* every kind of the set, as a statement that says its kind's name and type alone */
@@ -591,7 +622,7 @@ export const unnamedOf = (): string | undefined => PAGE_TOOLS.unnamed;
 `,
     );
     /* the tools as the unit tests take them, from their folders (src/tools/_client/page-tools.ts); no page imports it */
-    const sources = all.filter(one => one.kind || one.client);
+    const sources = all.filter(one => one.kind || one.client || one.part);
     const at = (one, file) => fromGatherer(set, one, file, 'client');
     client(
       'tools-bundled.generated.ts',
@@ -626,14 +657,19 @@ ${list(
           : []),
         ...(one.reads ? [`reads: async () => (await import('${at(one, 'client/reads')}')).reads`] : []),
         ...(one.collaborates
-          ? [`collaborate: async () => (await import('${at(one, 'service/collaborate/collaborate')}')).form`]
+          ? [
+              `collaborate: async () => (await import('${capabilityOf(set, one, 'collaborate', 'client').from}')).${one.collaborateFile ? 'form' : 'tool.collaborate'}`,
+            ]
           : []),
         ...(one.holds
-          ? [`inside: async () => (await import('${at(one, 'service/inside/inside')}')).form as InsideForm<unknown>`]
+          ? [
+              `inside: async () => (await import('${capabilityOf(set, one, 'inside', 'client').from}')).${one.insideFile ? 'form' : 'tool.inside'} as InsideForm<unknown>`,
+            ]
           : []),
         ...(one.says.includes('linked')
           ? [`linked: async () => (await import('${at(one, 'client/properties')}')).linked`]
           : []),
+        ...(one.part ? [`part: async () => (await import('${at(one, 'client/part')}')).part`] : []),
       ].join(', '),
     )
     .map(fields => `{ ${fields} }`),
@@ -650,9 +686,16 @@ ${list(
     `/* What the tools of ${set.called} add to the page besides views of their items, each from the client/part.ts of its
    tool (etalii.adp spec 113, contracts/page-part.md): the page starts each and draws it when it draws. */
 import type { PagePart } from '../../../core/client/common/tool/kit';
-${parts.map(one => `import { part as ${one.id} } from '${fromGatherer(set, one, 'client/part', 'client')}';`).join('\n')}
+${
+  set.lazy
+    ? `${pageToolsOf(set)}
 
-export const PARTS: readonly PagePart[] = [${parts.map(one => one.id).join(', ')}];
+/* as the source of the page's tools says them (src/tools/_client/page-tools.ts), once they came (allReady) */
+export const PARTS: readonly PagePart[] = PAGE_TOOLS.parts;`
+    : `${parts.map(one => `import { part as ${one.id} } from '${fromGatherer(set, one, 'client/part', 'client')}';`).join('\n')}
+
+export const PARTS: readonly PagePart[] = [${parts.map(one => one.id).join(', ')}];`
+}
 `,
   );
   client(
@@ -699,7 +742,7 @@ export const menuOf = (kind: string): NonNullable<ToolClient['menu']> => {
     `import type { Item, PropGroup, ToolHost } from '../../../core/client/common/tool/kit';
 ${
   set.lazy
-    ? `import { PAGE_TOOLS } from '../../_client/page-tools';
+    ? `${pageToolsOf(set)}
 import { TOOLS_SHOWN } from './tools-client.generated';
 
 /* what the tool says that says what a link is, once it came (src/tools/_client/page-tools.ts) */
@@ -724,7 +767,7 @@ export const propertiesOf = (item: Item, host: ToolHost): PropGroup | false =>
 import type { Language } from '../../_client/language';
 ${
   set.lazy
-    ? `import { PAGE_TOOLS } from '../../_client/page-tools';
+    ? `${pageToolsOf(set)}
 
 /* the languages, as the source of the page's tools says them (src/tools/_client/page-tools.ts): there once it said them */
 export const LANGUAGES: readonly Language[] = PAGE_TOOLS.languages;
