@@ -86,9 +86,26 @@ export function reachedAs(root, path, side = 'client') {
   }
   return {};
 }
+/* whether a file's code, with all it imports of Plicea, takes a module of Node */
+const nodeNeeded = new Map();
+function needsNode(path, seen = new Set()) {
+  if (nodeNeeded.has(path)) return nodeNeeded.get(path);
+  if (seen.has(path)) return false;
+  seen.add(path);
+  const needs = importsOf(readFileSync(path, 'utf8')).some(named => {
+    if (named.startsWith('node:')) return true;
+    if (!named.startsWith('.')) return false;
+    const reached = resolved(path, named);
+    return reached ? needsNode(reached, seen) : false;
+  });
+  nodeNeeded.set(path, needs);
+  return needs;
+}
+
 /* The files of tools that Plicea holds itself, by the name they are lent by: those its own code imports (src/core,
    src/service), and the faces of other tools that what a tool serves of the storage contract takes (service/serve.ts:
-   the IDE's git and its files, processes and network), which run in the program and the online version's worker alone.
+   the IDE's git and its files, processes and network), which run in the program and the online version's worker alone,
+   as does a face whose code needs Node.
    There is one of each, which Plicea lends as it has it, and no package offers it. */
 const held = new Map();
 export function heldByPlicea(root) {
@@ -113,8 +130,14 @@ export function heldByPlicea(root) {
     }
   };
   for (const folder of ['src/core', 'src/service']) if (existsSync(join(root, folder))) visit(join(root, folder));
-  for (const folder of packagedTools(root))
+  for (const folder of packagedTools(root)) {
     for (const start of STARTS.serve) if (existsSync(join(folder, start))) take(join(folder, start), folder + sep);
+    /* a face whose code needs Node runs where the program runs alone, as what serves the storage does */
+    for (const face of FACES.service) {
+      const path = join(folder, `${face}.ts`);
+      if (existsSync(path) && needsNode(path)) names.add(lentName(root, path));
+    }
+  }
   held.set(root, names);
   return names;
 }
