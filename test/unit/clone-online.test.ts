@@ -101,7 +101,7 @@ before(async () => {
     dir: join(into, 'plicea'),
     settings: join(into, 'settings'),
     opens: 'examples/atlas-platform',
-    examples: ['examples/smart-charging-strategy'],
+    examples: ['examples/smart-charging-strategy', 'examples/field-service-app'],
     commit: published,
     userPortal: '../',
   });
