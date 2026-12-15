@@ -152,8 +152,9 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.unreadable': 'any tool that reads its document itself draws that it cannot read it',
   'hierarchy.everyItem': 'every item of the project, which any tool that looks across the project reads',
   'hierarchy.repositoryOf': 'the repository a link reads, for any tool that shows a link',
-  'hierarchy.act': 'the one way any tool carries out a command',
   'hierarchy.add': 'adds an item of a kind under another, as any tool that makes items does',
+  'hierarchy.setEntryKey':
+    'sets a key the entry of an item carries in the .adp, for any tool whose kind declares such keys',
   'hierarchy.file': 'the text of a file beside the elements of a level, which any tool of a folder reads',
   'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
   'hierarchy.held': 'what is held of a document here, for any tool that shows what is still on its way',

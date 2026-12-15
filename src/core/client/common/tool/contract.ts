@@ -278,6 +278,9 @@ export interface HostHierarchy {
   saveFile(owner: Item, path: string, text: string, version: string): Promise<string>;
   /* adds an item of a kind under another, as a command to carry out with act */
   add(parent: Item, kind: string, folder?: string, file?: string): Promise<Added>;
+  /* sets a key the kind of a file item lets its entry in the .adp carry (an empty value takes it away), as a command to
+     carry out with act: one step of Undo, as the Properties' rows of such keys set it (etalii.adp spec 117, FR-028) */
+  setEntryKey(item: Item, key: string, value: string): Promise<Done>;
   /* a list the catalogue offers a choice from, by its name */
   options(name: string): readonly string[];
   /* carries out a command and says what came of it; null where it was refused, which was said */

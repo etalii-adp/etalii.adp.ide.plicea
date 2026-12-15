@@ -26,6 +26,7 @@ export const NvgData = ({
   up,
   colour,
   base,
+  chooseBase,
   together,
   menu,
   add,
@@ -33,6 +34,7 @@ export const NvgData = ({
 }: Shown<NvgBox> & {
   colour: string;
   base: BaseLayer;
+  chooseBase: (x: number, y: number) => void;
   together?: MapTogether;
   /* opens the context menu of an element (n. and its key, or '' for the map) at a point of the page; false where it has
      nothing to offer */
@@ -88,6 +90,7 @@ export const NvgData = ({
       document={document}
       colour={colour}
       base={base}
+      chooseBase={chooseBase}
       picked={picked}
       pick={pick}
       menu={(x, y) => void menu(picked, x, y)}

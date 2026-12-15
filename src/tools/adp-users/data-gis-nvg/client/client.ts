@@ -6,7 +6,7 @@ import { offerSource, sourcesChanged, type GeoSource } from '../../library-geo/p
 import { starter } from '../disk/starter';
 import { kind } from '../tool';
 import { settings } from './tool-settings';
-import { view, shows } from './view';
+import { properties, view, shows } from './view';
 
 let loaded: GeoSource | undefined;
 let loading: Promise<void> | undefined;
@@ -36,4 +36,4 @@ offerSource({
   }),
 });
 
-export const tool = { view, shows, settings } satisfies ToolClient;
+export const tool = { view, shows, settings, properties } satisfies ToolClient;

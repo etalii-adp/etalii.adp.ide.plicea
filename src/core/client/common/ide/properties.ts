@@ -86,6 +86,10 @@ export function sheetOf(item: Item): PropSheet {
   const mine = problemsPart()
     .now()
     .filter(problem => problem.item === item);
+  /* what the tool of the item says of it; a key of its entry it shows in a row of its own, by the same title, is not
+     shown again among the general ones (the base layer of NATO Vector Graphics data, chosen as GeoJSON data's is) */
+  const own = portal.properties.propertiesOf(item, toolHost);
+  const owned = new Set(own ? own[1].map(row => row[0]) : []);
   const general: PropGroup = [
     'General',
     [
@@ -93,7 +97,7 @@ export function sheetOf(item: Item): PropSheet {
       ['Kind', KINDS[item.kind].label],
       ['ID', item.id],
       ['Icon', { icon: 1, lock: !!lockedBy }],
-      ...entryRows(item, !!lockedBy),
+      ...entryRows(item, !!lockedBy).filter(row => !owned.has(row[0])),
     ],
   ];
   const storage: PropGroup = [
@@ -149,7 +153,7 @@ export function sheetOf(item: Item): PropSheet {
     colour: iconColour(item),
     title: item.name,
     subtitle: KINDS[item.kind].label,
-    groups: [general, portal.properties.propertiesOf(item, toolHost), storage, linked, git, problems],
+    groups: [general, own, storage, linked, git, problems],
   };
 }
 

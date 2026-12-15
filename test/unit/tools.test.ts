@@ -165,6 +165,8 @@ const OWN = [
   'cascade.ts',
   /* the settings of a tool's settings panel and what reads them, as the NVG version and symbol set of NVG */
   'tool-settings.ts',
+  /* the base layer under a data tool's map, chosen as the GeoJSON data chooses it (NVG) */
+  'base.ts',
   /* a page of its own a tool writes as a file, with its template copied from elsewhere */
   'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */

@@ -12,13 +12,15 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
-import { baseFor } from '../../data-gis-geojson/client/public';
+import { baseFor, basesMenu } from '../../data-gis-geojson/client/public';
+import { chooseBase } from './base';
 import { DRAW_WAYS, type MapTogether } from '../../library-geo/client/public';
 import { boxOf } from '../../library-geo/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
 import { starter } from '../disk/starter';
-import { COMMON_SYMBOLS, ELEMENT, keyOf, type NvgBox } from './shared';
+import { COMMON_SYMBOLS, commonCode, ELEMENT, keyOf, type NvgBox } from './shared';
+import { symbolSetOf } from './tool-settings';
 import { added } from './operations';
 import { NvgData } from './view.tsx';
 import { featuresOf } from './geo';
@@ -48,8 +50,6 @@ function middleOf(item: Item, text: string): Place {
   const box = boxOf(featuresOf(documentOf(item, text).document.elements));
   return box ? [(box.west + box.east) / 2, (box.south + box.north) / 2] : [0, 0];
 }
-/* the code of a symbol of the Toolbox, by its entry; none for a plain point */
-const symbolOf = (entry: string): string | undefined => COMMON_SYMBOLS.find(one => one.id === entry)?.code;
 
 export const view: Tool = toolBy(host =>
   host.shell.editor<NvgBox>({
@@ -59,6 +59,15 @@ export const view: Tool = toolBy(host =>
         ...shown,
         colour: host.hierarchy.kind(shown.item.kind).colour,
         base: baseFor(host, shown.item.entryKeys?.base),
+        /* the menu beside the zoom chooses the base layer as GeoJSON data's does, kept in the entry */
+        chooseBase: (x: number, y: number) => {
+          const chose = shown.item.entryKeys?.base || undefined;
+          host.shell.menu(
+            basesMenu(host, baseFor(host, chose), chose, id => chooseBase(host, shown.item, id)),
+            x,
+            y,
+          );
+        },
         together: togetherOf(host, shown.item),
         menu: menuOf(host, shown.item),
         showMap: () => host.shell.openDoc(shown.item, 'map'),
@@ -85,8 +94,10 @@ export const view: Tool = toolBy(host =>
       },
     ],
     add: (box, { entry, item }) => {
-      const symbol = symbolOf(entry);
-      const label = symbol ? COMMON_SYMBOLS.find(one => one.code === symbol)?.label : undefined;
+      /* a symbol of the Toolbox is written in the symbol set the settings say; a plain point has none */
+      const common = COMMON_SYMBOLS.find(one => one.id === entry);
+      const symbol = common ? commonCode(common, symbolSetOf(host)) : undefined;
+      const label = common?.label;
       return added(host, item, box, pointXml(middleOf(item, box.text), { symbol, label }));
     },
     /* several can be selected: every element by Select All, and Delete takes what is selected away */

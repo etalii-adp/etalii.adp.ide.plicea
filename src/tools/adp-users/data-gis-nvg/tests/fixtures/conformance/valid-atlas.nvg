@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The response to the outages of the grid around Utrecht: who works where, drawn with the symbols of APP-6 D. -->
+<!-- The response to the outages of the grid around Utrecht: who works where, drawn with the symbols of APP-6 B. -->
 <nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">
-  <point uri="urn:atlas:response:command-post" x="5.1065" y="52.0905" label="Response command post" symbol="app6d:10031002001100000000" modifiers="T:RCP"/>
-  <point uri="urn:atlas:response:crew-north" x="5.1182" y="52.1141" label="Repair crew North" symbol="app6d:10031000001407000000" modifiers="T:RC-N"/>
-  <point uri="urn:atlas:response:crew-east" x="5.1421" y="52.0689" label="Repair crew East" symbol="app6d:10031000001407000000" modifiers="T:RC-E"/>
-  <point uri="urn:atlas:response:crew-south" x="5.0781" y="52.0302" label="Repair crew South" symbol="app6d:10031000001407000000" modifiers="T:RC-S"/>
-  <point uri="urn:atlas:response:workshop" x="5.0596" y="52.1092" label="Transformer workshop" symbol="app6d:10031000001611000000" modifiers="T:WS"/>
-  <point uri="urn:atlas:response:first-aid" x="5.1098" y="52.1162" label="First aid post" symbol="app6d:10031000001613000000" modifiers="T:FA"/>
-  <polygon uri="urn:atlas:response:area" points="5.04,52.02 5.16,52.02 5.16,52.13 5.04,52.13" label="Area of the response" symbol="app6d:10032500001201000000"/>
-  <polyline uri="urn:atlas:response:boundary" points="5.04,52.075 5.1,52.08 5.16,52.072" label="North and south sectors" symbol="app6d:10032500001101000000"/>
-  <polygon uri="urn:atlas:response:assembly" points="5.098,52.086 5.112,52.086 5.112,52.095 5.098,52.095" label="Crews assemble" symbol="app6d:10032500001502000000"/>
+  <point uri="urn:atlas:response:command-post" x="5.1065" y="52.0905" label="Response command post" symbol="app6b:SFGPUCE---AF---" modifiers="T:RCP"/>
+  <point uri="urn:atlas:response:crew-north" x="5.1182" y="52.1141" label="Repair crew North" symbol="app6b:SFGPUCE----A---" modifiers="T:RC-N"/>
+  <point uri="urn:atlas:response:crew-east" x="5.1421" y="52.0689" label="Repair crew East" symbol="app6b:SFGPUCE----A---" modifiers="T:RC-E"/>
+  <point uri="urn:atlas:response:crew-south" x="5.0781" y="52.0302" label="Repair crew South" symbol="app6b:SFGPUCE----A---" modifiers="T:RC-S"/>
+  <point uri="urn:atlas:response:workshop" x="5.0596" y="52.1092" label="Transformer workshop" symbol="app6b:SFGPUSX--------" modifiers="T:WS"/>
+  <point uri="urn:atlas:response:first-aid" x="5.1098" y="52.1162" label="First aid post" symbol="app6b:SFGPUSM--------" modifiers="T:FA"/>
+  <polygon uri="urn:atlas:response:area" points="5.04,52.02 5.16,52.02 5.16,52.13 5.04,52.13" label="Area of the response" symbol="app6b:GFGPSAO--------"/>
+  <polyline uri="urn:atlas:response:boundary" points="5.04,52.075 5.1,52.08 5.16,52.072" label="North and south sectors" symbol="app6b:GFGPGLB--------"/>
+  <polygon uri="urn:atlas:response:assembly" points="5.098,52.086 5.112,52.086 5.112,52.095 5.098,52.095" label="Crews assemble" symbol="app6b:GFGPGAA--------"/>
 </nvg>
