@@ -15,7 +15,7 @@ import { attach, makeWorkspace } from '../core/service/workspace/service';
 import { startedOn } from '../core/service/workspace/stores/projects';
 import { realCatalogue } from '../core/service/workspace/stores/catalogue';
 import { deploymentOf, LOOPBACK, PUBLISHED_SHARED_VIEW, reachable } from '../core/service/workspace/deployment';
-import { offerIo } from '../tools/ide/ide-io/service/public';
+import { files, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/service/public';
 import { offerToolCalls } from '../core/service/workspace/tool-calls';
 import { foldersOf, type Folders } from '../core/service/workspace/system';
 import { readGitPath, useGitPath } from '../core/git/program/executable';
@@ -212,13 +212,17 @@ export async function start(
   /* what ide-io offers the tools of this program: files and the network always, the commands they declare as the
      deployment says (etalii.adp spec 116, FR-006) */
   offerIo({ processes: deployment.toolProcesses, network: true });
-  offerToolCalls({
-    processes: deployment.toolProcesses,
-    network: true,
-    /* on a person's own computer where it listens on the loopback alone and is opened at no address of its own */
-    ownComputer: deployment.address === LOOPBACK && !deployment.publicUrl,
-    online: false,
-  });
+  offerToolCalls(
+    {
+      processes: deployment.toolProcesses,
+      network: true,
+      /* on a person's own computer where it listens on the loopback alone and is opened at no address of its own */
+      ownComputer: deployment.address === LOOPBACK && !deployment.publicUrl,
+      online: false,
+    },
+    /* ide-io's faces for the tool that declares what it reaches (etalii.adp spec 119) */
+    tool => ({ home: homedir(), files, run: processesOf(tool).run, ask: networkOf(tool).ask }),
+  );
   const startCode = new StartCode();
   const folders = with_.folders ?? {
     ...foldersOf({ platform: process.platform, home: homedir(), env: process.env }),

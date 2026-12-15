@@ -5,6 +5,7 @@
    program hands each call a ToolServiceHost: the tool's own secrets and settings for the person who asks, data of its
    own kept in the program's data folder, and the pages to tell of a change. No call answers a key: what a call
    answers goes to a page, and a page never learns a secret. */
+import type { ToolIo } from '../kind';
 import type { AgentParameters } from './agent';
 
 /** What the program offers a tool's service where it runs (ide-io's offer): whether it runs on a person's own
@@ -35,6 +36,39 @@ export interface ToolServiceHost {
   /** tells the pages that show an item of the tool's kind in the project, under a topic of the tool's own */
   push(topic: string, body: unknown): void;
   readonly offered: ToolOffer;
+  /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
+      (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
+  io(tool: ToolDeclaring): ToolCallIo;
+}
+
+/** A tool as it says what it reaches: its kind and its io (src/tools/kind.ts). */
+export interface ToolDeclaring {
+  readonly kind?: { readonly called: string };
+  readonly io?: ToolIo;
+}
+/** What a folder holds, one entry. */
+export interface ToolListed {
+  readonly name: string;
+  readonly folder: boolean;
+  readonly size: number;
+  readonly changed: number;
+}
+/** ide-io's faces, as a call reaches them without importing what only a program on a computer has. */
+export interface ToolCallIo {
+  /** the home folder of the person the program runs for */
+  readonly home: string;
+  readonly files: {
+    read(path: string): Promise<Uint8Array>;
+    readFrom(path: string, at: number): Promise<Uint8Array>;
+    list(path: string): Promise<readonly ToolListed[]>;
+    watch(path: string, changed: (names: string[]) => void): () => void;
+  };
+  run(
+    command: string,
+    args: readonly string[],
+    within: { readonly root: string; readonly cwd?: string; readonly timeoutMs?: number },
+  ): Promise<{ readonly code: number; readonly out: string; readonly err: string }>;
+  ask(address: string, init?: RequestInit): Promise<Response>;
 }
 
 /** One call a tool's page may make. */

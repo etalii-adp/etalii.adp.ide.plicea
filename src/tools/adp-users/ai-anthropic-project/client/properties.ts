@@ -1,7 +1,10 @@
-/* What the Properties show of a Claude project item beside what they show of every item: the project it shows, by its
-   id, which is written into its file. An empty one chooses none, and the viewer shows nothing until one is chosen. */
-import { typed, type Item, type PropGroup, type ToolHost } from '../../../../core/client/common/tool/kit';
+/* What the Properties show of a Claude project item beside what they show of every item: the project it shows, chosen
+   from the projects of the source the tool's settings choose (FR-011), and written into its file by its id with its
+   name (FR-009, FR-012). An empty choice chooses none, and the viewer shows nothing until one is chosen. A project the
+   source does not offer stays as the file says it, so that a file made elsewhere keeps its choice. */
+import { sought, type Choice, type Item, type PropGroup, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { chosenOf, withChosen } from '../document';
+import { projectsOffered } from './live';
 
 /* the text of an item's file as the page has it, or undefined while it is read */
 const textOf = (host: ToolHost, item: Item): string | undefined => {
@@ -26,11 +29,18 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   if (text === undefined) return false;
   const chosen = chosenOf(text);
   const locked = !!(host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item));
+  const projects = projectsOffered(host, item) ?? [];
+  const options: Choice[] = [['', 'None'], ...projects.map(one => [one.id, one.name] as Choice)];
+  if (chosen && !projects.some(one => one.id === chosen.id)) options.push([chosen.id, chosen.name]);
+  const nameOf = (id: string): string | undefined => projects.find(one => one.id === id)?.name;
   return [
     'Claude project',
     [
-      ['Project', typed(chosen?.id ?? '', value => choose(host, item, value), locked)],
-      ...(chosen && chosen.name !== chosen.id ? [['Name', chosen.name] as [string, string]] : []),
+      [
+        'Project',
+        sought(chosen?.id ?? '', options, id => choose(host, item, id, nameOf(id)), locked, 'Search projects'),
+      ],
+      ...(chosen ? [['Id', chosen.id] as [string, string]] : []),
     ],
   ];
 };

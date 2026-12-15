@@ -51,3 +51,59 @@ test('a tool secret is kept for a person or the host instance, and no other key 
   assert.equal(isSecretKey('toolSettings.claudeproject.apiKey'), false);
   assert.equal(isSecretKey('toolSecrets.claudeproject.api.key'), false);
 });
+
+test('the agent lists the threads and reads a thread as they were last kept, from the source that read them last', () => {
+  const list = functions.find(one => one.name === 'list_threads')!;
+  const read = functions.find(one => one.name === 'read_thread')!;
+  const doc = withChosen(NEW, { id: 'proj_1', name: 'Planning' });
+  assert.deepEqual(list.keeps?.(doc, {}), ['local/proj_1.json', 'compliance/proj_1.json', 'managed/proj_1.json']);
+  assert.deepEqual(list.keeps?.(NEW, {}), []);
+  const older = {
+    version: 1,
+    read: '2026-12-01',
+    threads: [{ id: 'old', title: 'Old', state: 'ended' }],
+    messages: {},
+  };
+  const newer = {
+    version: 1,
+    read: '2026-12-15',
+    threads: [
+      { id: 't1', title: 'Roadmap', state: 'running', updated: '2026-12-15T10:00:00Z' },
+      { id: 't2', title: 'Budget', state: 'idle' },
+    ],
+    messages: {
+      t1: {
+        read: 'm3',
+        items: [
+          { id: 'm1', role: 'user', parts: [{ kind: 'text', text: 'Plan it' }] },
+          { id: 'm2', role: 'assistant', parts: [{ kind: 'tool', name: 'search', input: '{\n  "q": "x"\n}' }] },
+          {
+            id: 'm3',
+            role: 'tool',
+            parts: [{ kind: 'tool', name: 'result', input: '', result: 'found', failed: true }],
+          },
+        ],
+      },
+    },
+  };
+  const kept = {
+    'local/proj_1.json': JSON.stringify(older),
+    'compliance/proj_1.json': JSON.stringify(newer),
+    'managed/proj_1.json': null,
+  };
+  assert.equal(
+    list.run(doc, {}, { kept }).said,
+    '- Roadmap (id t1, running, 2026-12-15T10:00:00Z)\n- Budget (id t2, idle)',
+  );
+  assert.equal(list.run(doc, { state: 'idle' }, { kept }).said, '- Budget (id t2, idle)');
+  assert.equal(list.run(doc, { limit: 1 }, { kept }).said.split('\n').length, 1);
+  assert.equal(
+    read.run(doc, { thread: 't1', last: 2 }, { kept }).said,
+    'Claude: [tool search: { "q": "x" }]\n\nTool: [tool failed: found]',
+  );
+  assert.match(read.run(doc, { thread: 't2' }, { kept }).said, /not read yet/);
+  assert.throws(() => read.run(doc, { thread: 'nope' }, { kept }), /no thread nope/);
+  assert.throws(() => list.run(doc, {}, { kept: {} }), /Nothing of "Planning" was read yet/);
+  assert.throws(() => list.run(NEW, {}, { kept }), /shows no Claude project/);
+  assert.equal(list.run(doc, {}, { kept }).document, undefined);
+});

@@ -3,7 +3,7 @@
 import { h } from 'preact';
 import { draw, type Tool } from '../../../../core/client/common/tool/kit';
 import { chosenOf, type ClaudeProjectDocument } from '../document';
-import { keySet } from './tool-settings';
+import { keySet, sourceOf } from './tool-settings';
 import { ProjectView } from './view.tsx';
 
 export const view: Tool = (area, item, host) => {
@@ -16,8 +16,11 @@ export const view: Tool = (area, item, host) => {
     area,
     h(ProjectView, {
       key: item.id,
+      host,
+      item,
       chosen: chosenOf(typeof doc === 'string' ? doc : ''),
       keySet: keySet(host),
+      source: sourceOf(host),
     }),
   );
 };

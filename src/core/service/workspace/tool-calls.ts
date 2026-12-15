@@ -10,7 +10,13 @@ import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { ToolChangesSchema, Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../../tools/set';
-import { keptNameRefused, type ToolOffer, type ToolServiceHost } from '../../../tools/_service/tool-service';
+import {
+  keptNameRefused,
+  type ToolCallIo,
+  type ToolDeclaring,
+  type ToolOffer,
+  type ToolServiceHost,
+} from '../../../tools/_service/tool-service';
 import type { Call } from '../common/core';
 import { wrongArgs } from './agent/tools';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
@@ -88,6 +94,7 @@ export function serveToolCalls(workspace: Workspace): void {
           });
         },
         offered: offer,
+        io: tool => (ioOf ?? noIo)(tool),
       };
       const answer = await one.run(args as Record<string, unknown>, host);
       return { answer: JSON.stringify(answer ?? null) };
@@ -100,6 +107,21 @@ export function serveToolCalls(workspace: Workspace): void {
    person's own computer all of it, one that others reach no commands unless it says so, the online version nothing. A
    program that says nothing, as in a test, is taken to run on a person's own computer. */
 let offer: ToolOffer = { ownComputer: true, online: false, processes: true, network: true };
-export function offerToolCalls(offered: ToolOffer): void {
+/* ide-io's faces for a tool, as the entry point that offers them hands them (src/service/main.ts) */
+let ioOf: ((tool: ToolDeclaring) => ToolCallIo) | undefined;
+export function offerToolCalls(offered: ToolOffer, io?: (tool: ToolDeclaring) => ToolCallIo): void {
   offer = offered;
+  ioOf = io;
+}
+/* what a program that offers its tools no files, commands or network hands them: every face refuses */
+function noIo(tool: ToolDeclaring): ToolCallIo {
+  const refuse = (): never => {
+    throw new Error(`This Plicea offers ${tool.kind?.called ?? 'its tools'} no files, commands or network.`);
+  };
+  return {
+    home: '',
+    files: { read: refuse, readFrom: refuse, list: refuse, watch: refuse },
+    run: refuse,
+    ask: refuse,
+  };
 }
