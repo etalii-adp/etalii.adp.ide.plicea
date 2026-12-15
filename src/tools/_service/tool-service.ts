@@ -59,7 +59,8 @@ export interface ToolCallIo {
   readonly home: string;
   readonly files: {
     read(path: string): Promise<Uint8Array>;
-    readFrom(path: string, at: number): Promise<Uint8Array>;
+    /** what a file holds from a byte on: all of the rest, or as many bytes as length says */
+    readFrom(path: string, at: number, length?: number): Promise<Uint8Array>;
     list(path: string): Promise<readonly ToolListed[]>;
     watch(path: string, changed: (names: string[]) => void): () => void;
   };

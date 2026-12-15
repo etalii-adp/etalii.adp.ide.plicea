@@ -19,7 +19,7 @@ import {
 } from './explorer.tsx';
 import { acceptsPick } from './accepts';
 import { offersSaveAs, saveAs, unsavable } from './save-as';
-import { gitPart } from './given-parts';
+import { gitPart, linksPart } from './given-parts';
 import { openIn } from './app';
 import { failed } from './failed';
 import type { FileOf } from './types';
@@ -771,6 +771,9 @@ function shellMenu(item: Item): MenuEntry[] {
     ...(portal.views.menuOf?.(item.kind)(item, toolHost) ?? []),
     '-',
     { label: 'Rename', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
+    /* the document itself is linked with items of other documents, where the page offers linking (ide-links): they
+       take its id, and its name and theirs stay the same */
+    item !== ROOT && !link && linksPart()?.entry(item, '@', why),
     /* the name the item keeps is its .adp's; its file or folder is given another name here (Peter, 2026-12-15) */
     {
       label: 'Rename File',

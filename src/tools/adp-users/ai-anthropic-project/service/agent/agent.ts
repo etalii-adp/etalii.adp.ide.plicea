@@ -54,7 +54,7 @@ const oneLine = (text: string): string => {
   return line.length > 160 ? `${line.slice(0, 160)}…` : line;
 };
 const messageText = (message: Message): string =>
-  `${message.role === 'user' ? 'User' : message.role === 'assistant' ? 'Claude' : 'Tool'}${message.at ? ` (${message.at})` : ''}: ${message.parts.map(partText).join('\n')}`;
+  `${message.from ?? (message.role === 'user' ? 'User' : message.role === 'assistant' ? 'Claude' : 'Tool')}${message.at ? ` (${message.at})` : ''}: ${message.parts.map(partText).join('\n')}`;
 
 export const functions: readonly AgentFunction<Doc>[] = [
   fn(

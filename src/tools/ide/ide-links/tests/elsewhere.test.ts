@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LinkableDocument } from '../../../../core/client/common/tool/kit';
-import { elsewhere, LISTED, pathOf } from '../client/elsewhere';
+import { elsewhere, LISTED, pathOf, whyNotWith } from '../client/elsewhere';
 
 const document = (itemId: string, path: string[], items: { key: string; id?: string; name: string }[]) =>
   ({
@@ -47,4 +47,47 @@ test('an item without an id, one no other document holds, and one that is not th
   assert.deepEqual(elsewhere(DOCUMENTS, 'gone', 'k1').documents, []);
   assert.equal(pathOf(DOCUMENTS[2]), '');
   assert.equal(LISTED, 7);
+});
+
+test('an item is linked with one item of each other document at most, and two documents never', () => {
+  const a = document(
+    'a',
+    [],
+    [
+      { key: '@', id: 'a', name: 'A' },
+      { key: 'x', id: 'x', name: 'X' },
+    ],
+  );
+  const b = document(
+    'b',
+    [],
+    [
+      { key: '@', id: 'b', name: 'B' },
+      { key: 'x', id: 'x', name: 'X' },
+      { key: 'y', id: 'y', name: 'Y' },
+    ],
+  );
+  const c = document(
+    'c',
+    [],
+    [
+      { key: '@', id: 'c', name: 'C' },
+      { key: 'y', id: 'y', name: 'Y' },
+      { key: 'z', name: 'Z' },
+    ],
+  );
+  const all = [a, b, c];
+  const of = (one: LinkableDocument, key: string) => ({
+    itemId: one.itemId,
+    item: one.items.find(item => item.key === key)!,
+  });
+  /* x is linked in a and b: another item of b cannot join it, nor y, whose links reach b */
+  assert.equal(whyNotWith(all, of(a, 'x'), of(b, 'x')), 'Linked with it already');
+  assert.equal(whyNotWith(all, of(a, 'x'), of(b, 'y')), 'Its document holds an item linked with it already.');
+  assert.equal(whyNotWith(all, of(a, 'x'), of(c, 'y')), 'Its links reach Document b, where it has a link already.');
+  assert.equal(whyNotWith(all, of(a, 'x'), of(c, 'z')), undefined);
+  assert.equal(whyNotWith(all, of(a, 'x'), of(a, '@')), 'It is in the same document.');
+  /* a document with an item, but never with another document */
+  assert.equal(whyNotWith(all, of(c, 'z'), of(a, '@')), undefined);
+  assert.equal(whyNotWith(all, of(a, '@'), of(c, '@')), 'Two documents cannot be linked with each other.');
 });

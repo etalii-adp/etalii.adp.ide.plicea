@@ -25,8 +25,9 @@ import { PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures'
 import { CONFLICT, type Step } from '../write';
 import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
-import type { Workspace } from './shared';
-import { nodeOf } from './solution';
+import type { LinkChange, Workspace } from './shared';
+import { rename } from '../hierarchy';
+import { nodeOf } from './node-of';
 import { shownFromText, SHOWN_WORDS } from './catalogue';
 import { AS_TEXT } from './status';
 
@@ -251,8 +252,25 @@ async function followed(
   writing: readonly string[] = [],
 ): Promise<Step[]> {
   if (!workspace.follows) return [];
+  return linkSteps(opened, await workspace.follows(opened, path, written), writing);
+}
+
+/** The steps of what linking changes (ide-links): a document's text written over the version it was read as, or an
+    element named again as Rename names it. A document that is written in the same command already is left to that
+    write. */
+export async function linkSteps(
+  opened: Opened,
+  changes: readonly LinkChange[],
+  writing: readonly string[] = [],
+): Promise<Step[]> {
   const steps: Step[] = [];
-  for (const change of await workspace.follows(opened, path, written)) {
+  for (const change of changes) {
+    if ('rename' in change) {
+      const node = opened.disk.node(change.rename);
+      const worked = node ? await rename(opened.disk, node, change.name) : undefined;
+      if (worked) steps.push(...worked.steps);
+      continue;
+    }
     if (writing.includes(change.path)) continue;
     const { step } = await saving(opened, change.path, change.version, change.text, true);
     if (step) steps.push(step);

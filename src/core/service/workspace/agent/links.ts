@@ -23,7 +23,7 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
     title: 'Find items that can be linked',
     effect: { does: 'reads' },
     description:
-      'Lists the items of the documents whose items can be linked (the nodes of mind maps, the variables and loops of causal loop diagrams, and the like), each with its document, its key and whether it is linked already, that is, whether its id is held in more than one document. Give "name" to list only the items whose name holds it.',
+      'Lists the items of the documents whose items can be linked (the nodes of mind maps, the variables and loops of causal loop diagrams, and the like), each with its document, its key and whether it is linked already, that is, whether its id is held in more than one document. Every document is listed as an item of its own too, with the key @, so an item can be linked with a whole document. Give "name" to list only the items whose name holds it.',
     parameters: {
       type: 'object',
       properties: { name: { type: 'string', description: 'A part of the names of the items to list.' } },
@@ -56,7 +56,7 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
     title: 'Link items of several documents',
     effect: { does: 'changes', repeatable: true },
     description:
-      'Links items of different documents, as find_items lists them, into one item: they take one id and one name, and a later change of the name in one document reaches the others. Where an item is linked already, its id is kept and its other links join too.',
+      'Links items of different documents, as find_items lists them, into one item: they take one id and one name, and a later change of the name in one document reaches the others. Where an item is linked already, its id is kept and its other links join too. An item is never linked with another item of its own document, and with at most one item of each other document. A document itself (key @) keeps its own id, which the items linked with it take, and takes their name as they take its; two documents are never linked.',
     parameters: {
       type: 'object',
       properties: {
@@ -137,4 +137,4 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
 
 /** What the agent is told of linked items, beside what Plicea tells it. */
 export const LINKS_ABOUT =
-  'Items of different documents can be linked into one item, which keeps one id and one name in all of them: find_items lists the items that can be linked, link_items links them and unlink_items breaks a link.';
+  'Items of different documents can be linked into one item, which keeps one id and one name in all of them: find_items lists the items that can be linked, documents included, link_items links them and unlink_items breaks a link. An item is linked with at most one item of each document, never with another of its own.';

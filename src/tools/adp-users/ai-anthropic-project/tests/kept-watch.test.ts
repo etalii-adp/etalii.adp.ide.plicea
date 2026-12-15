@@ -73,10 +73,15 @@ test('two viewers of one item share one watch, which is let go once', async () =
   };
   const { host } = hostOf(counted, { source: 'local', claudeFolder: claudeCopy() });
   await calls.watch.run({ project: PROJECT, chosen: SESSION }, host);
+  /* a project watches its folders and the folder of projects, as a worktree's folder may come */
+  await new Promise(done => setTimeout(done, 100));
+  const one = watches;
+  assert.ok(one >= 1);
   await calls.watch.run({ project: PROJECT, chosen: SESSION }, host);
-  assert.equal(watches, 1);
+  await new Promise(done => setTimeout(done, 100));
+  assert.equal(watches, one);
   assert.deepEqual(await calls.unwatch.run({ project: PROJECT }, host), { stopped: true });
-  assert.equal(stops, 1);
+  assert.equal(stops, one);
   assert.deepEqual(await calls.unwatch.run({ project: PROJECT }, host), { stopped: false });
 });
 

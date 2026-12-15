@@ -41,6 +41,9 @@ export interface Placed {
   root: string;
 }
 
+/* what linking changes: the text of a document, or the name of an element (StoreLinkChange) */
+export type LinkChange = { path: string; version: string; text: string } | { rename: string; name: string };
+
 export interface Workspace {
   server: Server;
   accounts: Accounts;
@@ -65,11 +68,10 @@ export interface Workspace {
   opened: OpenedProjects;
   /* what other documents become with a write of a document's text, as the tool that links items says
      (ide-links, StoreLinks.follow in src/tools/_service/store-host.ts); none where no tool says */
-  follows?: (
-    opened: Opened,
-    path: string,
-    text: string,
-  ) => Promise<readonly { path: string; version: string; text: string }[]>;
+  follows?: (opened: Opened, path: string, text: string) => Promise<readonly LinkChange[]>;
+  /* what the documents that hold an item linked with an element become when it takes another name (ide-links,
+     StoreLinks.named) */
+  names?: (opened: Opened, nodeId: string, name: string) => Promise<readonly LinkChange[]>;
   listed: (account: Account, projectId: string) => Promise<Listed | undefined>;
   /* the online version in a browser (etalii.adp spec 105, amendment 1, research R12): accounts are made without the start
      code and kept in this browser only, and a password is not reset, since no mail reaches anybody from here. adopts
