@@ -182,6 +182,8 @@ const USED_BY_ONE: Record<string, string> = {
     'sets a key the entry of an item carries in the .adp, for any tool whose kind declares such keys',
   'hierarchy.file': 'the text of a file beside the elements of a level, which any tool of a folder reads',
   'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
+  'hierarchy.saveFiles':
+    'saves several texts as one step of Undo, for any tool whose document is spread over files that one edit changes together',
   'hierarchy.held': 'what is held of a document here, for any tool that shows what is still on its way',
   'hierarchy.state': 'what is known of the file of a document, for any tool that shows it',
   'shell.closePopup': 'the popups of the page, which any tool opens',

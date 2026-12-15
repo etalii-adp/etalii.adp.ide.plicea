@@ -25,3 +25,6 @@ out/
 # what one person set for themselves in Plicea, and what a tool keeps to show a folder faster
 .user.adp
 preview.cache
+
+# LilyPond's own regression inputs, GPL, fetched for the tests of the Music Engraving Designer and never kept here
+src/tools/adp-users/arts-music-engraving/tests/reference/regression/
