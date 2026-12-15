@@ -227,6 +227,26 @@ export function lentModules(root) {
    version's code first takes it (src/tools/loaded.ts, lendFor), so that it carries no code of a tool until it shows one. */
 const PAGE_HAS = name => name === 'preact' || name.startsWith('preact/') || name.startsWith('src/core/');
 
+/* The public faces the service sides of the packages offer, said from the tools' folders: what a program made with the
+   sets as its gatherers make them (src/core/service/workspace/tools-given.ts, which the tests and the program they
+   build run) lends a version it loads, as the program made of the packages lends them from those (src/tools/packaged.ts). */
+export function facesText(root) {
+  const from = 'src/tools/_service';
+  const names = packagedTools(root)
+    .flatMap(folder => offeredFaces(root, folder, 'service').map(face => lentName(root, join(folder, `${face}.ts`))))
+    .sort();
+  return `/* The public faces of the tools Plicea comes with, on the service's side, by the name another tool's package takes
+   them by (src/tools/loaded.ts, lendFaces), each brought when first taken: lent by a program made with the sets as their
+   gatherers make them (src/core/service/workspace/tools-given.ts), as a program made of the packages lends them from
+   those (src/tools/packaged.ts). */
+import type { LentLater } from '${posix.relative(from, 'src/tools/loaded')}';
+
+export const FACES = {
+${names.map(name => `  '${name}': () => import('${posix.relative(from, name)}'),`).join('\n')}
+} satisfies LentLater;
+`;
+}
+
 /* the text of the gatherer that lends a side's modules, as written in src/tools/_<side>/ */
 /* What the service side lends to a page that loads the service side of packages, as the shared view of a collaboration
    does: every module when a package first takes it (lendFor), so that the page carries none of them before. */

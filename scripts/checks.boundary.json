@@ -49,6 +49,7 @@
       "src/core/client/ide/main.ts -> src/tools/base/library-designers/code/highlight",
       "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/colours",
       "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/service/icon-library",
+      "src/core/service/workspace/tools-given.ts -> src/tools/_service/tools-faces.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/_service/tools-modules.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/_service/tools-serve.generated",
       "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/_service/tools-set.generated",
