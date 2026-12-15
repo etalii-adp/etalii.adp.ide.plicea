@@ -570,8 +570,8 @@ await test('from outside: a line added in a terminal shows in the open table wit
     equal(await columns(page), 'Name,Type,Tags,Since,Settled,Follows from', 'the columns of a new table');
     equal(await views(page), 'All,Open', 'the views of a new table');
     /* The table that was just made takes a change, and so does a table that was given another name while it is open:
-       a rename writes the name in the table's own file, and what the page holds of the file is the file as it is
-       afterwards. The row that is added is named at once, as its name is the field that is typed in. */
+       a rename writes the name in the table's own file, which keeps its name on disk (Peter, 2026-12-15), and what the
+       page holds of the file is the file as it is afterwards. The row that is added is named at once, as its name is the field that is typed in. */
     const lines = async path => (await text(clone, path)).split('\n').length;
     const had = await lines(file);
     await page.locator('#doc #km-row').click();
@@ -592,7 +592,7 @@ await test('from outside: a line added in a terminal shows in the open table wit
     await typed(page, 'Vendors');
     await page.keyboard.press('Enter');
     await row(page, 'Vendors').waitFor();
-    const renamed = `${KNOWLEDGE}/vendors.adp`;
+    const renamed = file;
     await onDisk(clone, renamed, now => now.includes('name: "Vendors"'));
     await page.locator('#tabs .on', { hasText: 'Vendors' }).waitFor();
     await page.locator('#doc #km-row').click();

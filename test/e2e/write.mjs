@@ -575,7 +575,7 @@ await test('a README.md and an .html dropped into a level show as a Markdown doc
     /* once the level changes, as by a rename of another of its items, its entries are kept in its .adp */
     await rename(page, 'Onboarding guide', 'Getting started');
     await row(page, 'Getting started').waitFor();
-    const level = await onDisk(clone, `${DOCS}/.adp`, file => file.includes('getting-started.md'));
+    const level = await onDisk(clone, `${DOCS}/.adp`, file => file.includes('name: "Getting started"'));
     assert(
       /file: README\.md, name: "README", kind: adp\/document-markdown/.test(level),
       `The level's .adp has no entry for the README: ${level}`,
@@ -626,20 +626,16 @@ await test('an add, a rename, a move and a delete are each that change in the fi
     clone.git('add', '--all');
     clone.git('commit', '--quiet', '-m', 'Meeting notes');
 
-    /* another name: the file is renamed, which git sees as one rename, and one line of the .adp is another */
+    /* another name: only the name the .adp keeps changes, the file keeps its own (Rename File renames that) */
     await rename(page, 'Onboarding guide', 'Getting started');
     await row(page, 'Getting started').waitFor();
     await elsewhere('Getting started');
-    equal(
-      staged(clone),
-      [`M  ${DOCS}/.adp`, `R  ${DOCS}/onboarding-guide.md -> ${DOCS}/getting-started.md`],
-      'what git says changed after a rename',
-    );
+    equal(staged(clone), [`M  ${DOCS}/.adp`], 'what git says changed after a rename');
     equal(
       changedLines(clone, `${DOCS}/.adp`).map(line => line.replace(/id: \w+/, 'id').replace(/@[\d.]+/, '')),
       [
         '-  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown }',
-        '+  - { id, file: getting-started.md, name: "Getting started", kind: adp/document-markdown }',
+        '+  - { id, file: onboarding-guide.md, name: "Getting started", kind: adp/document-markdown }',
       ],
       'what a rename changes in the .adp',
     );
@@ -886,7 +882,7 @@ await test('in a folder of a thousand files an add, a rename, a move and a delet
           .join(', '),
     );
 
-    /* and each is that change alone among the thousand */
+    /* and each is that change alone among the thousand: the rename changes only the name its .adp keeps */
     equal(
       staged(clone),
       [
@@ -895,7 +891,6 @@ await test('in a folder of a thousand files an add, a rename, a move and a delet
         'M  .adp',
         'M  many/.adp',
         `R  many/${fileOf(999)} -> ${fileOf(999)}`,
-        `R  many/${fileOf(1000)} -> many/renamed.md`,
       ],
       'what git says changed in the folder of a thousand files',
     );

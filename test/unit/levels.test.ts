@@ -246,7 +246,13 @@ test('a level that is gone is no longer held open when it is back', async () => 
   assert.deepEqual(gone.removed, [id('Pipelines')]);
   await backend.call(History.method.undo, { projectId });
   assert.ok(told()[0].upserted.some(item => item.id === id('Pipelines')));
-  await backend.call(Solution.method.rename, { projectId, itemId: id('Customer sync'), name: 'Customer feed' });
+  /* a change of the level, which nobody holds open any more: the folder of an item of it renamed */
+  await backend.call(Solution.method.renameFile, {
+    projectId,
+    itemId: id('Customer sync'),
+    name: 'customer-feed',
+    path: '',
+  });
   assert.deepEqual(
     told().map(one => one.upserted.length),
     [0],
