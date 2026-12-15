@@ -5,7 +5,7 @@
 const { app, BrowserWindow, dialog, ipcMain, Menu, shell, clipboard } = require('electron');
 const { spawn } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
-const { join, resolve } = require('node:path');
+const { isAbsolute, join, resolve } = require('node:path');
 const updates = require('./updates.cjs');
 
 /* where the program is: beside the app once it is installed, in the folder program/ beside this file in the npm package
@@ -218,6 +218,29 @@ ipcMain.on('plicea:update-every', (event, minutes) => {
   if (event.sender !== window?.webContents || !Number.isFinite(each) || each < 0) return;
   if (remembered().updateMinutes !== each) remember({ updateMinutes: each });
   updates.every(each);
+});
+/* Open In of the File System view (src/core/client/common/ide/app.ts, openIn): a file or folder of a project on this
+   computer, by its whole path, shown selected in the file manager, as an IDE's Open In > Explorer does, or opened with
+   the program the computer opens it with. Each answers why it was not done, in words, or nothing. */
+function onDisk(event, path) {
+  if (!window || event.sender !== window.webContents) return { why: 'Only the window of Plicea asks for that.' };
+  const given = String(path ?? '');
+  if (!given || !isAbsolute(given)) return { why: `${given || 'That'} is not a whole path on this computer.` };
+  const whole = resolve(given);
+  if (!existsSync(whole)) return { why: `${whole} is not on this computer.` };
+  return { whole };
+}
+ipcMain.handle('plicea:reveal', (event, path) => {
+  const { why, whole } = onDisk(event, path);
+  if (why) return why;
+  shell.showItemInFolder(whole);
+  return '';
+});
+ipcMain.handle('plicea:open-path', async (event, path) => {
+  const { why, whole } = onDisk(event, path);
+  if (why) return why;
+  const failed = await shell.openPath(whole);
+  return failed ? `${whole} could not be opened: ${failed}` : '';
 });
 ipcMain.on('plicea:run', (event, command) => {
   if (!window || event.sender !== window.webContents || !Object.hasOwn(COMMANDS, command)) return;

@@ -250,6 +250,14 @@ export const MoveItem = ({
   </>
 );
 
+/* what Rename File and New File ask: a name on disk, with its ending */
+export const FileName = ({ name }: { name: string }): VNode => (
+  <>
+    <label for="fn-n">Name on disk</label>
+    <input class="in mono" id="fn-n" value={name} placeholder="As notes.md" spellcheck={false} />
+  </>
+);
+
 /* what the dialog that links a repository asks, filled in with what the storage suggests */
 export const LinkRepository = ({
   offer,

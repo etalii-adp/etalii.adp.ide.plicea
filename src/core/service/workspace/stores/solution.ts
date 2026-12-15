@@ -14,7 +14,9 @@ import {
   link,
   move,
   remove,
+  addFile,
   rename,
+  renameFile,
   setAccepts,
   setColour,
   setEntryKey,
@@ -188,7 +190,23 @@ export function serveSolution(workspace: Workspace): void {
   );
   server.on(
     Solution.method.rename,
-    change(async (disk, request) => rename(disk, await nodeOf(disk, request.itemId), request.name), {}),
+    change(async (disk, request) => rename(disk, await nodeOf(disk, request.itemId), request.name, request.first), {}),
+  );
+  server.on(
+    Solution.method.renameFile,
+    change(
+      async (disk, request) =>
+        own(disk, renameFile)(disk, await nodeOf(disk, request.itemId), request.name, request.path),
+      { message: '' },
+    ),
+  );
+  server.on(
+    Solution.method.addFile,
+    change(
+      async (disk, request) =>
+        own(disk, addFile)(disk, await nodeOf(disk, request.ownerId), request.name, request.folder),
+      { message: '' },
+    ),
   );
   server.on(
     Solution.method.delete,

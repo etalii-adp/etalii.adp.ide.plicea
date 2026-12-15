@@ -40,6 +40,9 @@ interface PliceaApp {
   update: () => Promise<UpdateState | undefined>;
   onUpdate: (told: (state: UpdateState) => void) => void;
   updateEvery: (minutes: number) => void;
+  /* why a file or folder was not shown in the file manager or opened, or nothing (src/desktop/main.cjs) */
+  reveal: (path: string) => Promise<string>;
+  openPath: (path: string) => Promise<string>;
 }
 
 export const app = (): PliceaApp | undefined => (window as unknown as { pliceaApp?: PliceaApp }).pliceaApp;
@@ -64,6 +67,34 @@ const command = (label: string, name: Command, icon: string): MenuEntry => ({
   icon,
   action: () => app()?.run(name),
 });
+
+/* What the computer's file manager is called, as an IDE names it in Open In: Explorer on Windows, Finder on a Mac, and
+   File Manager elsewhere. */
+const fileManager = (platform: string): string =>
+  platform === 'win32' ? 'Explorer' : platform === 'darwin' ? 'Finder' : 'File Manager';
+
+/* Open In of a file or folder of the File System view, where the page runs in the desktop app and nowhere else
+   (Peter, 2026-12-15): the file manager with it selected, and the program the computer opens it with, as IntelliJ has
+   them. What the app answers it did not do is said in the Problems. */
+export function openIn(path: string, failed: (why: string) => void): MenuEntry[] {
+  const own = app();
+  if (!own) return [];
+  const said = (answer: Promise<string>): void =>
+    void answer.then(
+      why => why && failed(why),
+      (error: unknown) => failed(error instanceof Error ? error.message : String(error)),
+    );
+  return [
+    {
+      label: 'Open In',
+      icon: 'folder',
+      submenu: [
+        { label: fileManager(own.platform), action: () => said(own.reveal(path)) },
+        { label: 'Open in Associated Application', action: () => said(own.openPath(path)) },
+      ],
+    },
+  ];
+}
 
 /* the menus with the app's commands in them, where the page runs in the app */
 export function withApp(menus: Record<string, MenuEntry[]>): Record<string, MenuEntry[]> {

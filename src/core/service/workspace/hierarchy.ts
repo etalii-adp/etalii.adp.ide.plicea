@@ -34,7 +34,7 @@ import {
 } from '../../disk/settings';
 import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
-import { inSentence, SETTINGS_FILE, slug } from '../../storage/rules';
+import { inSentence, PREVIEW_FILE, SETTINGS_FILE, slug, USER_SETTINGS_FILE } from '../../storage/rules';
 import { iconColours } from '../../symbols';
 import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
 import { placedIn } from '../../../tools/relations';
@@ -355,22 +355,28 @@ function named(given: string): string {
   return name;
 }
 
-/* Another name for an element. Its file or folder follows where its name on disk was made from its name; one that was
-   given a name on disk of its own keeps it. Nothing where the name is the one it has. */
+/* Another name for an element (Peter, 2026-12-15): the name its .adp keeps, in its entry, in the .adp of its own folder
+   or in the file that is an .adp of its own, and its file or folder keeps the name it has on disk; Rename File gives
+   that another (renameFile). An element that was just made and is named for the first time (first) takes a name on
+   disk made from its new name too, and a new document that is still what its kind starts one with starts with it.
+   A folder that says its name nowhere but in its name on disk is renamed on disk all the same. Nothing where the name
+   is the one it has. */
 export async function rename(
   disk: DiskProject,
   node: Node,
   given: string,
+  first = false,
 ): Promise<Worked<Record<string, never>> | undefined> {
   const name = named(given);
   const { found, parent } = own(node);
   untouched(disk, ...filesOf(node));
   if (parent) await nameFree(disk, parent, name, node);
   if (name === found.name) return undefined;
+  const kept = found.own || found.adp || !found.folder;
 
   let disked = found.disk;
   /* in a project whose folders other things name, a name is changed and its file or folder stays where it is */
-  if (parent && !disk.as.managed) {
+  if (parent && !disk.as.managed && (first || !kept)) {
     const suffix = suffixOf(disk, node);
     const others = (await disk.names(parent.path)).filter(other => other !== found.disk);
     if (found.disk === slug(found.name) + suffix) disked = newDiskName(name, suffix, others);
@@ -392,7 +398,7 @@ export async function rename(
   }
   /* and so does a file that is an .adp of its own */
   if (found.adp) steps.push(...(await stamped(disk, node, { name }, path)));
-  else if (!found.own && !found.folder) steps.push(...(await restarted(disk, node, found.name, name, path)));
+  else if (first && !found.own && !found.folder) steps.push(...(await restarted(disk, node, found.name, name, path)));
   if (parent) {
     const sheet = await sheetOf(disk, parent);
     const entry = entryOf(sheet, node)!;
@@ -402,6 +408,127 @@ export async function rename(
     steps.push(...written(sheet));
   }
   return { label: `Rename ${found.name} to ${name}`, steps, answer: {} };
+}
+
+/* the names a file or folder of a level cannot be given: what the level keeps for itself */
+const KEPT_FILES = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
+/* a name on disk as it was typed, refused where no file or folder can have it */
+function diskNamed(given: string): string {
+  const name = given.trim();
+  if (!name) throw invalid('A file name is required.');
+  if (/[\/]/.test(name)) throw invalid('A file name cannot contain \\ or /');
+  return name;
+}
+/* a path in the folder of an element, as a person names a file or a folder in it: refused where it leaves that
+   folder */
+function inFolder(path: string): string {
+  const parts = path.split('/').filter(part => part && part !== '.');
+  if (parts.includes('..')) throw invalid(`"${path}" is not in the folder.`);
+  return parts.join('/');
+}
+
+/* Another name on disk (Peter, 2026-12-15, Rename File): for the file or folder of an element, which keeps its name
+   and its id, and whose entry in the .adp of its level names the file or folder by its new name; or, where a path is
+   given, for a plain file or folder in the folder of an element, as the File System view shows it. A file of an
+   element kept as one file keeps the ending of its kind, by which it is read as one. Nothing where the name is the one
+   it has. */
+export async function renameFile(
+  disk: DiskProject,
+  node: Node,
+  given: string,
+  inside = '',
+): Promise<Worked<{ message: string }> | undefined> {
+  const name = diskNamed(given);
+  own(node);
+  const at = inFolder(inside);
+  if (at) return renamePlain(disk, node, at, name);
+  const { found, parent } = node;
+  if (!parent) throw invalid('The folder of the project is renamed outside Plicea.');
+  if (disk.isLink(node)) throw invalid(`${found.name} is a link: its folder is where its repository is.`);
+  disk.writable(node.path);
+  untouched(disk, ...filesOf(node));
+  if (name === found.disk) return undefined;
+  const suffix = suffixOf(disk, node);
+  if (suffix && (!name.endsWith(suffix) || name === suffix))
+    throw invalid(`The file of this ${inSentence(disk.kind(node)?.label ?? 'item')} ends in ${suffix}.`);
+  const others = (await disk.names(parent.path)).filter(other => other !== found.disk);
+  const refused = refusedIn(name, others);
+  if (refused) throw invalid(refused);
+  const path = join(parent.path, name);
+  const sheet = await sheetOf(disk, parent);
+  const entry = entryOf(sheet, node)!;
+  if (found.folder) entry.folder = name;
+  else entry.file = name;
+  return {
+    label: `Rename ${found.disk} to ${name}`,
+    steps: [{ do: 'rename', from: node.path, to: path }, ...written(sheet)],
+    answer: { message: '' },
+  };
+}
+
+/* another name for a plain file or folder in the folder of an element: never what the level keeps for itself, nor a
+   file the element is kept as, nor the file or folder of an element of the level */
+async function renamePlain(
+  disk: DiskProject,
+  owner: Node,
+  at: string,
+  name: string,
+): Promise<Worked<{ message: string }> | undefined> {
+  if (!owner.found.folder) throw invalid(`${owner.found.name} is a file, and holds none.`);
+  const cut = at.lastIndexOf('/');
+  const [folder, was] = cut < 0 ? ['', at] : [at.slice(0, cut), at.slice(cut + 1)];
+  if (KEPT_FILES.has(was)) throw invalid(`${was} is kept by Plicea, and keeps its name.`);
+  if (!folder && disk.kind(owner)?.storedFiles.includes(was))
+    throw invalid(`${was} is a file ${owner.found.name} is kept as, and keeps its name.`);
+  if (!folder && (await disk.children(owner)).some(child => child.found.disk === was))
+    throw invalid(`${was} is an item of ${owner.found.name}: Rename File of the item renames it.`);
+  const from = join(owner.path, at);
+  disk.writable(from);
+  untouched(disk, from);
+  if (name === was) return undefined;
+  if (!(await stat(await disk.absolute(from)).catch(() => null)))
+    throw new Refused('gone', `${at} is no longer there.`);
+  const there = folder ? join(owner.path, folder) : owner.path;
+  const refused = refusedIn(
+    name,
+    (await disk.names(there)).filter(other => other !== was),
+  );
+  if (refused) throw invalid(refused);
+  return {
+    label: `Rename ${was} to ${name}`,
+    steps: [{ do: 'rename', from, to: join(there, name) }],
+    answer: { message: '' },
+  };
+}
+
+/* A new empty file in the folder of an element, or in a plain folder in it (Peter, 2026-12-15, New > File in the File
+   System view): refused where the folder has a file or folder of that name, and where the name is one the level keeps
+   for itself. */
+export async function addFile(
+  disk: DiskProject,
+  owner: Node,
+  given: string,
+  inside = '',
+): Promise<Worked<{ message: string }>> {
+  const name = diskNamed(given);
+  own(owner);
+  if (!owner.found.folder) throw invalid(`${owner.found.name} is a file, and holds none.`);
+  if (disk.isLink(owner)) throw readOnly(owner);
+  if (KEPT_FILES.has(name)) throw invalid(`${name} is kept by Plicea, and is made by it.`);
+  const within = inFolder(inside);
+  const folder = within ? join(owner.path, within) : owner.path;
+  const path = join(folder, name);
+  disk.writable(path);
+  untouched(disk, folder, path);
+  if (within && !(await stat(await disk.absolute(folder)).catch(() => null))?.isDirectory())
+    throw new Refused('gone', `${within} is no longer there.`);
+  const refused = refusedIn(name, await disk.names(folder));
+  if (refused) throw invalid(refused);
+  return {
+    label: `Add ${name}`,
+    steps: [{ do: 'write', path, bytes: text.fresh(''), base: null }],
+    answer: { message: '' },
+  };
 }
 
 /* A new document that is still what its kind starts one with, as a Markdown document's heading of its name, starts

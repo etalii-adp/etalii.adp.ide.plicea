@@ -275,12 +275,22 @@ test('Add makes one new file that says what the document is, with no objects, an
   assert.equal(git('status', '--porcelain'), '');
 });
 
-test('Rename writes the name in the document own file, renames the file and its entry, under the id it had; an icon and its colour are a line each of the file', async () => {
+test('Rename writes the name in the document own file, and Rename File renames the file and its entry, under the id it had; an icon and its colour are a line each of the file', async () => {
   const { git, project, item, onDisk, there, lines, staged, level } = await shop();
   const sketch = await item('knowledge/sketch.adp');
   await project.solution.rename(sketch, 'First sketch');
+  /* the name is the file's own, which keeps its name on disk */
+  assert.equal(await onDisk('knowledge/sketch.adp'), SKETCH.replace('name: "Sketch"', 'name: "First sketch"'));
+  assert.deepEqual(lines('knowledge/.adp'), []);
+  assert.deepEqual(staged(), ['M  knowledge/sketch.adp']);
+  assert.equal((await level('knowledge'))[0], 'First sketch | sket0000 | ');
+  await project.history.undo();
+  assert.equal(git('status', '--porcelain'), '');
+
+  /* Rename File renames the file and its entry, under the id it had */
+  await project.solution.renameFile(sketch, 'first-sketch.adp');
   assert.equal(await there('knowledge/sketch.adp'), false);
-  assert.equal(await onDisk('knowledge/first-sketch.adp'), SKETCH.replace('name: "Sketch"', 'name: "First sketch"'));
+  assert.equal(await onDisk('knowledge/first-sketch.adp'), SKETCH);
   assert.deepEqual(lines('knowledge/.adp'), [
     '-  - { id: sket0000, file: sketch.adp }',
     '+  - { id: sket0000, file: first-sketch.adp }',
@@ -288,7 +298,7 @@ test('Rename writes the name in the document own file, renames the file and its 
     '+  - { id: loos0000, file: loose.adp }',
   ]);
   assert.deepEqual(staged(), ['M  knowledge/.adp', 'R  knowledge/sketch.adp -> knowledge/first-sketch.adp']);
-  assert.equal((await level('knowledge'))[0], 'First sketch | sket0000 | ');
+  assert.equal((await level('knowledge'))[0], 'Sketch | sket0000 | ');
   await project.history.undo();
   assert.equal(git('status', '--porcelain'), '');
   assert.equal((await level('knowledge'))[0], 'Sketch | sket0000 | ');
@@ -342,6 +352,7 @@ test('a drawing that was renamed, given an icon or moved while it is open takes 
     );
   };
   await project.solution.rename(sketch, 'First sketch');
+  await project.solution.renameFile(sketch, 'first-sketch.adp');
   await adds('knowledge/first-sketch.adp', 'a000000007', 7);
   await project.solution.setIcon(await item('knowledge/first-sketch.adp'), 'trend');
   await adds('knowledge/first-sketch.adp', 'a000000008', 8);

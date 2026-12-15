@@ -112,7 +112,12 @@ async function shop(files: Record<string, string> = FILES) {
   const redo = () => call(History.method.redo, { projectId });
   const add = (parentId: string, kind: string, folder = '') =>
     call(Solution.method.add, { projectId, parentId, kind, folder });
-  const rename = (itemId: string, name: string) => call(Solution.method.rename, { projectId, itemId, name });
+  const rename = (itemId: string, name: string, first = false) =>
+    call(Solution.method.rename, { projectId, itemId, name, first });
+  const renameFile = (itemId: string, name: string, path = '') =>
+    call(Solution.method.renameFile, { projectId, itemId, name, path });
+  const addFile = (ownerId: string, name: string, folder = '') =>
+    call(Solution.method.addFile, { projectId, ownerId, name, folder });
   const remove = (itemId: string, id?: string) =>
     call(Solution.method.delete, { projectId, itemId }, id ? { id } : undefined);
   const move = (itemId: string, parentId: string, beforeId = '') =>
@@ -138,6 +143,8 @@ async function shop(files: Record<string, string> = FILES) {
     redo,
     add,
     rename,
+    renameFile,
+    addFile,
     remove,
     move,
     setIcon,
@@ -203,19 +210,22 @@ test('Add makes the file of a new item and enters it as the last line of its lev
 test('a new document named for the first time starts with its name, and one that was changed keeps its words', async () => {
   const { onDisk, add, rename, undo } = await shop();
   const made = await add('side0000', 'doc');
-  await rename(made.itemId, 'Meeting notes');
+  await rename(made.itemId, 'Meeting notes', true);
   assert.equal(await onDisk('side/meeting-notes.md'), '# Meeting notes\n\nStart writing here.\n');
   /* Undo gives it back the name and the heading it was made with */
   await undo();
   assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n\nStart writing here.\n');
   /* an HTML document says its name in its title and its heading */
   const page = await add('side0000', 'htmldoc');
-  await rename(page.itemId, 'Status page');
+  await rename(page.itemId, 'Status page', true);
   const html = await onDisk('side/status-page.html');
   assert.ok(html.includes('<title>Status page</title>') && html.includes('<h1>Status page</h1>'), html);
   /* a document of the same kind that holds anything else is not touched */
-  await rename('memo0000', 'Memo of today');
+  await rename('memo0000', 'Memo of today', true);
   assert.equal(await onDisk('side/memo-of-today.md'), FILES['side/memo.md']);
+  /* and one that is renamed later keeps its file and its words: only its entry says the new name */
+  await rename(made.itemId, 'Minutes');
+  assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n\nStart writing here.\n');
 });
 
 test('Add makes a folder with an .adp of its own for a level and for a kind that is kept as files, and enters what nobody entered', async () => {
@@ -308,20 +318,20 @@ test('a rename, an icon, a move and a delete of a document that is the files of 
   assert.ok((await items()).includes('docs/landing | Landing | note0001'));
 
   await rename('note0001', 'Start');
-  assert.equal(await onDisk('docs/start/.adp'), landing('Start'));
+  assert.equal(await onDisk('docs/landing/.adp'), landing('Start'));
   await setIcon('note0001', 'globe');
-  assert.equal(await onDisk('docs/start/.adp'), landing('Start', 'icon: globe\n'));
+  assert.equal(await onDisk('docs/landing/.adp'), landing('Start', 'icon: globe\n'));
   await move('note0001', 'side0000');
-  assert.equal(await onDisk('side/start/.adp'), landing('Start', 'icon: globe\n'));
+  assert.equal(await onDisk('side/landing/.adp'), landing('Start', 'icon: globe\n'));
   /* its file is what it was: nothing of the document is written but its .adp */
-  assert.equal(await onDisk('side/start/notes.txt'), LANDING_NOTES);
-  assert.ok((await items()).includes('side/start | Start | note0001'));
+  assert.equal(await onDisk('side/landing/notes.txt'), LANDING_NOTES);
+  assert.ok((await items()).includes('side/landing | Start | note0001'));
 
   await remove('note0001');
-  assert.equal(await there('side/start'), false);
+  assert.equal(await there('side/landing'), false);
   await undo();
-  assert.equal(await onDisk('side/start/.adp'), landing('Start', 'icon: globe\n'));
-  assert.equal(await onDisk('side/start/notes.txt'), LANDING_NOTES);
+  assert.equal(await onDisk('side/landing/.adp'), landing('Start', 'icon: globe\n'));
+  assert.equal(await onDisk('side/landing/notes.txt'), LANDING_NOTES);
 });
 
 test('a file nobody entered at the path of one that was entered and moved is entered under an id of its own', async () => {
@@ -403,98 +413,201 @@ test('Add is refused for a kind nobody knows, in what holds no items, and for wh
   assert.deepEqual(await history(), ['', '', []]);
 });
 
-test('Rename gives an item another name and its file a name made from it, under the id it had, and git sees one rename', async () => {
+test('Rename gives an item another name in its .adp alone: its file keeps its name on disk, and nothing else is written', async () => {
   const { git, onDisk, there, items, lines, staged, history, rename, undo, redo } = await shop();
 
   await rename('memo0000', 'Meeting notes');
-  assert.equal(await onDisk('side/meeting-notes.md'), '# Memo\n');
-  assert.equal(await there('side/memo.md'), false);
+  assert.equal(await onDisk('side/memo.md'), '# Memo\n');
   assert.deepEqual(lines('side/.adp'), [
     '-' + entry('memo0000', 'memo.md', 'Memo'),
-    '+' + entry('memo0000', 'meeting-notes.md', 'Meeting notes'),
+    '+' + entry('memo0000', 'memo.md', 'Meeting notes'),
   ]);
-  assert.deepEqual(staged(), ['M  side/.adp', 'R  side/memo.md -> side/meeting-notes.md']);
-  assert.ok((await items()).includes('side/meeting-notes.md | Meeting notes | memo0000'));
+  assert.deepEqual(staged(), ['M  side/.adp']);
+  assert.ok((await items()).includes('side/memo.md | Meeting notes | memo0000'));
   assert.deepEqual(await history(), ['Rename Memo to Meeting notes', '', ['Rename Memo to Meeting notes']]);
   await undo();
   assert.equal(git('status', '--porcelain'), '');
   assert.ok((await items()).includes('side/memo.md | Memo | memo0000'));
   await redo();
-  assert.deepEqual(staged(), ['M  side/.adp', 'R  side/memo.md -> side/meeting-notes.md']);
+  assert.deepEqual(staged(), ['M  side/.adp']);
   await undo();
 
-  /* a file that was given a name on disk of its own keeps it: only its entry says the new name */
-  await rename('givn0000', 'Another name');
-  assert.ok(await there('given.md'));
-  assert.deepEqual(lines('.adp'), [
-    '-' + entry('givn0000', 'given.md', 'Given name'),
-    '+' + entry('givn0000', 'given.md', 'Another name'),
-  ]);
-  await undo();
-  /* a file whose name on disk is its name as it is written follows the new name as it is written */
+  /* a file whose name on disk is its name as it is written keeps it too */
   await rename('read0000', 'Read Us');
-  assert.equal(await onDisk('Read Us.md'), '# Read me\n');
+  assert.ok(await there('Read Me.md'));
   assert.deepEqual(lines('.adp'), [
     '-  - { id: read0000, file: "Read Me.md", name: "Read Me", kind: adp/document-markdown@0.0.1 }',
-    '+  - { id: read0000, file: "Read Us.md", name: "Read Us", kind: adp/document-markdown@0.0.1 }',
+    '+  - { id: read0000, file: "Read Me.md", name: "Read Us", kind: adp/document-markdown@0.0.1 }',
   ]);
-  const reserved = await refused(rename('read0000', 'con'));
-  assert.deepEqual([reserved.code, reserved.message], ['invalid', '"con.md" is a name Windows keeps for itself.']);
+  /* a name no file can have is still a name an item can have, where it holds none of \\ / : * ? " < > | */
+  await rename('read0000', 'con');
+  assert.ok(await there('Read Me.md'));
+  await undo();
   await undo();
   assert.equal(git('status', '--porcelain'), '');
 
   /* a file nobody entered is entered by it, under the id it went by, with the other one of its level */
   await rename(FRESH, 'Fresh start');
-  assert.equal(await onDisk('docs/fresh-start.md'), '# Fresh\n');
+  assert.equal(await onDisk('docs/fresh.md'), '# Fresh\n');
   assert.deepEqual(lines('docs/.adp'), [
     '+  - { id: unli0000, folder: unlisted }',
-    '+' + entry(FRESH, 'fresh-start.md', 'Fresh start'),
+    '+' + entry(FRESH, 'fresh.md', 'Fresh start'),
   ]);
-  assert.ok((await items()).includes(`docs/fresh-start.md | Fresh start | ${FRESH}`));
+  assert.ok((await items()).includes(`docs/fresh.md | Fresh start | ${FRESH}`));
 });
 
-test('Rename of a folder renames the folder, says the name in its own .adp, and everything in it keeps its id', async () => {
+test('Rename of an item that was just made gives its file a name made from the new one, under the id it had, and git sees one rename', async () => {
+  const { onDisk, there, staged, add, rename } = await shop();
+  const made = await add('side0000', 'doc');
+  await rename(made.itemId, 'Meeting notes', true);
+  assert.equal(await there('side/new-markdown-document.md'), false);
+  assert.ok((await onDisk('side/.adp')).includes(entry(made.itemId, 'meeting-notes.md', 'Meeting notes')));
+  assert.equal(await onDisk('side/meeting-notes.md'), '# Meeting notes\n\nStart writing here.\n');
+  assert.ok(staged().includes('M  side/.adp'));
+  /* a name a file cannot have gives it one it can have */
+  await rename(made.itemId, 'con', true);
+  assert.ok(await there('side/con-2.md'));
+});
+
+test('Rename of a folder says the name in its own .adp, and the folder keeps its name on disk', async () => {
   const { git, onDisk, there, items, lines, staged, rename, undo } = await shop();
   const before = await items();
 
   await rename('docs0000', 'Documents');
-  assert.equal(await there('docs'), false);
+  assert.ok(await there('docs/.adp'));
   /* its own .adp is written, so the file and the folder in it that nobody entered are entered */
   assert.equal(
-    await onDisk('documents/.adp'),
+    await onDisk('docs/.adp'),
     DOCS.replace('name: "Docs"', 'name: "Documents"') +
       '  - { id: unli0000, folder: unlisted }\n' +
       entry(FRESH, 'fresh.md', 'fresh') +
       '\n',
   );
-  assert.deepEqual(lines('.adp'), ['-  - { id: docs0000, folder: docs }', '+  - { id: docs0000, folder: documents }']);
-  assert.deepEqual(
-    staged().filter(line => !line.startsWith('R  docs/')),
-    ['M  .adp'],
-    'Something else than the folder and the two settings files changed.',
-  );
-  assert.ok(staged().includes('R  docs/deep/inner.md -> documents/deep/inner.md'));
+  assert.deepEqual(lines('.adp'), []);
+  assert.deepEqual(staged(), ['M  docs/.adp']);
   assert.deepEqual(
     await items(),
-    before.map(item => item.replace(/^docs(\/| )/, 'documents$1').replace('| Docs |', '| Documents |')),
+    before.map(item => item.replace('| Docs |', '| Documents |')),
   );
   await undo();
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await items(), before);
 
-  /* a folder nobody entered is renamed all the same, and is entered by it, with the other one of its level */
+  /* a folder nobody entered is entered by it, with the other one of its level */
   await rename('unli0000', 'Listed');
-  assert.match(await onDisk('docs/listed/.adp'), /^id: unli0000\nname: "Listed"\n/);
-  assert.deepEqual(lines('docs/.adp'), [
-    '+  - { id: unli0000, folder: listed }',
-    '+' + entry(FRESH, 'fresh.md', 'fresh'),
-  ]);
+  assert.match(await onDisk('docs/unlisted/.adp'), /^id: unli0000\nname: "Listed"\n/);
+  /* entering alone is no change: the .adp of its level is not written */
+  assert.deepEqual(lines('docs/.adp'), []);
   await undo();
 
   /* the project itself: its name is in the .adp of its root folder, which stays where it is */
   await rename('root0000', 'Web shop');
   assert.deepEqual(lines('.adp'), ['-name: "Shop"', '+name: "Web shop"']);
   assert.deepEqual(staged(), ['M  .adp']);
+});
+
+test('Rename File gives the file or folder of an item another name on disk, under the id and the name it had, and git sees one rename', async () => {
+  const { git, onDisk, there, items, lines, staged, history, renameFile, undo, redo } = await shop();
+
+  await renameFile('memo0000', 'minutes.md');
+  assert.equal(await onDisk('side/minutes.md'), '# Memo\n');
+  assert.equal(await there('side/memo.md'), false);
+  assert.deepEqual(lines('side/.adp'), [
+    '-' + entry('memo0000', 'memo.md', 'Memo'),
+    '+' + entry('memo0000', 'minutes.md', 'Memo'),
+  ]);
+  assert.deepEqual(staged(), ['M  side/.adp', 'R  side/memo.md -> side/minutes.md']);
+  assert.ok((await items()).includes('side/minutes.md | Memo | memo0000'));
+  assert.deepEqual(await history(), ['Rename memo.md to minutes.md', '', ['Rename memo.md to minutes.md']]);
+  await undo();
+  assert.equal(git('status', '--porcelain'), '');
+  await redo();
+  await undo();
+
+  /* a folder: its entry names it by its new name, and what is in it keeps its id */
+  const before = await items();
+  await renameFile('docs0000', 'documents');
+  assert.equal(await there('docs'), false);
+  assert.deepEqual(lines('.adp'), ['-  - { id: docs0000, folder: docs }', '+  - { id: docs0000, folder: documents }']);
+  assert.ok(staged().includes('R  docs/deep/inner.md -> documents/deep/inner.md'));
+  assert.deepEqual(
+    await items(),
+    /* a file nobody entered goes by the id its new path gives it */
+    before.map(item => item.replace(/^docs(\/| )/, 'documents$1').replace(FRESH, shortGuidOf('documents/fresh.md'))),
+  );
+  await undo();
+  assert.equal(git('status', '--porcelain'), '');
+
+  /* what is refused: no name, a folder in it, the ending of its kind, a name the level has, one Windows keeps, the
+     folder of the project itself */
+  for (const [itemId, name, said] of [
+    ['memo0000', ' ', 'A file name is required.'],
+    ['memo0000', 'a/b.md', 'A file name cannot contain \\ or /'],
+    ['memo0000', 'memo.txt', 'The file of this Markdown document ends in .md.'],
+    ['note0000', 'given.md', '"given.md" is there already.'],
+    ['note0000', 'con.md', '"con.md" is a name Windows keeps for itself.'],
+    ['root0000', 'other', 'The folder of the project is renamed outside Plicea.'],
+  ]) {
+    const answer = await refused(renameFile(itemId, name));
+    assert.deepEqual([answer.code, answer.message], ['invalid', said], name);
+  }
+  /* the name it has changes nothing */
+  await renameFile('memo0000', 'memo.md');
+  assert.equal(git('status', '--porcelain'), '');
+});
+
+test('Rename File gives a plain file or folder of the File System view another name, and leaves alone what Plicea keeps', async () => {
+  const { git, onDisk, there, renameFile, undo, history } = await shop({
+    ...FILES,
+    'docs/notes.txt': 'notes\n',
+    'docs/pictures/one.txt': 'one\n',
+  });
+  await renameFile('docs0000', 'remarks.txt', 'notes.txt');
+  assert.equal(await onDisk('docs/remarks.txt'), 'notes\n');
+  assert.equal(await there('docs/notes.txt'), false);
+  assert.deepEqual((await history())[0], 'Rename notes.txt to remarks.txt');
+  await undo();
+  await renameFile('docs0000', 'two.txt', 'pictures/one.txt');
+  assert.equal(await onDisk('docs/pictures/two.txt'), 'one\n');
+  await undo();
+  await renameFile('docs0000', 'images', 'pictures');
+  assert.equal(await onDisk('docs/images/one.txt'), 'one\n');
+  await undo();
+  assert.equal(git('status', '--porcelain'), '');
+  for (const [path, said] of [
+    ['.adp', '.adp is kept by Plicea, and keeps its name.'],
+    ['guide.md', 'guide.md is an item of Docs: Rename File of the item renames it.'],
+    ['../notes.md', '"../notes.md" is not in the folder.'],
+  ]) {
+    const answer = await refused(renameFile('docs0000', 'other.txt', path));
+    assert.deepEqual([answer.code, answer.message], ['invalid', said], path);
+  }
+  assert.equal((await refused(renameFile('docs0000', 'other.txt', 'gone.txt'))).code, 'gone');
+});
+
+test('AddFile makes an empty plain file in the folder of a level or a folder in it, and Undo takes it away', async () => {
+  const { git, onDisk, there, addFile, undo, history } = await shop({ ...FILES, 'docs/pictures/one.txt': 'one\n' });
+  await addFile('docs0000', 'todo.txt');
+  assert.equal(await onDisk('docs/todo.txt'), '');
+  assert.deepEqual((await history())[0], 'Add todo.txt');
+  await addFile('docs0000', 'two.txt', 'pictures');
+  assert.equal(await onDisk('docs/pictures/two.txt'), '');
+  await addFile('root0000', 'CHANGES.md');
+  assert.equal(await onDisk('CHANGES.md'), '');
+  await undo();
+  await undo();
+  await undo();
+  assert.equal(await there('docs/todo.txt'), false);
+  assert.equal(git('status', '--porcelain'), '');
+  for (const [owner, name, folder, code, said] of [
+    ['docs0000', 'guide.md', '', 'invalid', '"guide.md" is there already.'],
+    ['docs0000', '.adp', '', 'invalid', '.adp is kept by Plicea, and is made by it.'],
+    ['docs0000', 'a.txt', 'nowhere', 'gone', 'nowhere is no longer there.'],
+    ['memo0000', 'a.txt', '', 'invalid', 'Memo is a file, and holds none.'],
+  ]) {
+    const answer = await refused(addFile(owner, name, folder));
+    assert.deepEqual([answer.code, answer.message], [code, said], name);
+  }
 });
 
 test('Rename is refused without a name, with a name a file cannot have, and with the name of another item of the level; the name it has changes nothing', async () => {
@@ -850,11 +963,11 @@ test('two people who each add an item to the same level merge without a conflict
   await hierarchy(page.wire, projectId);
 
   const mine = await add('side0000', 'doc');
-  await rename(mine.itemId, 'Mine');
+  await rename(mine.itemId, 'Mine', true);
   git('add', '--all');
   git('commit', '--quiet', '-m', 'Mine');
   const other = await page.wire.call(Solution.method.add, { projectId, parentId: 'side0000', kind: 'mindmap' });
-  await page.wire.call(Solution.method.rename, { projectId, itemId: other.itemId, name: 'Theirs' });
+  await page.wire.call(Solution.method.rename, { projectId, itemId: other.itemId, name: 'Theirs', first: true });
   const there = gitIn(theirs);
   there('add', '--all');
   there('commit', '--quiet', '-m', 'Theirs');
@@ -870,22 +983,22 @@ test('two people who each add an item to the same level merge without a conflict
 });
 
 test('Undo of a command on the hierarchy is refused where one of its files changed since, says which, and changes nothing', async () => {
-  const { folder, onDisk, there, history, rename, remove, add, undo } = await shop();
+  const { folder, onDisk, there, history, renameFile, remove, add, undo } = await shop();
   const tried = async (): Promise<[string, string]> => {
     const error = await refused(undo());
     return [error.code, error.message];
   };
 
   /* the file that was renamed is another by now */
-  await rename('memo0000', 'Meeting notes');
+  await renameFile('memo0000', 'meeting-notes.md');
   await writeFile(join(folder, 'side', 'meeting-notes.md'), '# Memo, as somebody else has it\n');
   let before = await moments(folder);
   assert.deepEqual(await tried(), [
     'changed',
-    'Rename Memo to Meeting notes cannot be taken back: side/meeting-notes.md changed since. Nothing was changed.',
+    'Rename memo.md to meeting-notes.md cannot be taken back: side/meeting-notes.md changed since. Nothing was changed.',
   ]);
   assert.deepEqual(await moments(folder), before);
-  assert.deepEqual((await history()).slice(0, 2), ['Rename Memo to Meeting notes', '']);
+  assert.deepEqual((await history()).slice(0, 2), ['Rename memo.md to meeting-notes.md', '']);
   await writeFile(join(folder, 'side', 'meeting-notes.md'), '# Memo\n');
   await undo();
   assert.equal(await onDisk('side/memo.md'), '# Memo\n');

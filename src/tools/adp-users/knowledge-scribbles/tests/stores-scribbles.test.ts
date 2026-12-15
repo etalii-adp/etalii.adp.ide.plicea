@@ -23,7 +23,7 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
   /* a new document is its identity lines and no objects, and one line of its level that names its file by its id */
   const { item: sketch } = await project.solution.add(explore, 'scribbles');
   assert.equal(sketch.kind, 'scribbles');
-  await project.solution.rename(sketch, 'Load curve');
+  await project.solution.rename(sketch, 'Load curve', true);
   const head = `id: ${sketch.id}\nname: "Load curve"\nkind: adp/knowledge-scribbles@0.0.1\n`;
   assert.equal((await project.content.again(sketch)).text, head);
   assert.equal(
@@ -81,7 +81,7 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
 
   /* moved into a group of its level, its file and its entry are there; deleted, both are gone, and Undo has them back */
   const { item: group } = await project.solution.add(explore, 'group');
-  await project.solution.rename(group, 'Sketches');
+  await project.solution.rename(group, 'Sketches', true);
   /* the group is held open, as the Explorer holds a level it shows: what comes back in it is told to this page */
   await project.solution.expand(group, {});
   await project.solution.move(sketch, group);

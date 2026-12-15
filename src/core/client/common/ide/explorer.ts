@@ -4,12 +4,13 @@ import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, raise, redraw } from '../dom';
 import { reason } from '../reason';
 import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '../popups';
-import { SETTINGS_FILE } from '../../../storage/rules';
+import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import { iconColours, IconPicker } from '../symbols';
 import { body, panelElements, show } from './docks';
 import {
   Explorer,
   ExplorerButtons,
+  FileName,
   LinkRepository,
   MoveItem,
   type ExplorerActions,
@@ -19,18 +20,22 @@ import {
 import { acceptsPick } from './accepts';
 import { offersSaveAs, saveAs, unsavable } from './save-as';
 import { gitPart } from './given-parts';
+import { openIn } from './app';
+import { failed } from './failed';
 import type { FileOf } from './types';
 import { KEYS, pressed } from '../keys';
 import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
 import {
   AS_CHECKED_OUT,
+  asFile,
   asText,
   byId,
   crumbsOf,
   disk,
   everyItem,
   fileOf,
+  filesOf,
   holdsShown,
   inOrder,
   inside,
@@ -483,6 +488,57 @@ export function linkRepo(parent: Item): void {
   });
 }
 
+/* The file of an item or a file of the File System view, as Rename File and New > File name it: the item whose folder
+   it is in, and its path in that folder; nothing for the item's own file or folder. */
+const placeOf = (item: Item): { owner: Item; path: string } =>
+  item.pseudo ? { owner: ownerOf(item), path: fileOf(item) } : { owner: item, path: '' };
+/* the name on disk of an item, or of a file of the File System view */
+const diskName = (item: Item): string => (item.pseudo ? item.name : (path(item).split('/').pop() ?? item.name));
+/* asks for another name on disk, with the part before its ending chosen, as an IDE's Rename File does */
+function askName(title: string, given: string, ok: string, then: (name: string) => void): void {
+  dialog(title, h(FileName, { name: given }), ok, form => {
+    const name = $<HTMLInputElement>('#fn-n', form).value.trim();
+    if (name) then(name);
+  });
+  const field = $maybe<HTMLInputElement>('#fn-n');
+  const dot = given.lastIndexOf('.');
+  field?.setSelectionRange(0, dot > 0 ? dot : given.length);
+}
+/* Rename File (Peter, 2026-12-15): another name on disk for the file or folder of an item, which keeps its name, or for
+   a file or folder of the File System view */
+export function renameFile(item: Item): void {
+  const { owner, path: at } = placeOf(item);
+  askName('Rename File', diskName(item), 'Rename', name => {
+    void act(project.solution.renameFile(owner, name, at));
+  });
+}
+/* New > File of the File System view: an empty file in the folder of an item, or in a folder of files, opened once it
+   is there */
+export function newFile(owner: Item, folder = ''): void {
+  askName('New File', '', 'Add', name => {
+    void act(project.solution.addFile(owner, name, folder)).then(done => {
+      if (!done) return;
+      update('expanded', set => void set.add(owner.id));
+    });
+  });
+}
+/* where New > File of a file of the File System view puts the new one: in the folder it is, or that it is in */
+const folderFor = (item: Item): { owner: Item; folder: string } => {
+  const owner = ownerOf(item);
+  const folder = item.entries ? item : item.parent?.pseudo ? item.parent : null;
+  return { owner, folder: folder ? fileOf(folder) : '' };
+};
+/* why a file of the File System view keeps its name: Plicea keeps it, or it is what its item is kept as */
+const keptName = (item: Item): string | null =>
+  [SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE].includes(item.name) && !item.parent?.pseudo
+    ? `${item.name} is kept by Plicea`
+    : !item.parent?.pseudo && !item.entries && filesOf(ownerOf(item)).includes(item.name)
+      ? `${ownerOf(item).name} is kept as this file`
+      : null;
+/* Open In, where the page runs in the desktop app: what is wrong is said in the Problems */
+const openInOf = (item: Item): MenuEntry[] =>
+  tabOf(item) ? [] : openIn(path(item), why => failed(why, undefined, item));
+
 const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
 /* the changed files of an item and of everything under it that git tracks, as a rollback is told of them; or, of
    other changes that are handed in, the files git does not track */
@@ -637,12 +693,27 @@ const ofTools = (item: Item): MenuEntry[] =>
         entry => typeof entry !== 'object' || !entry || !('label' in entry) || entry.label !== 'Git',
       );
 function shellMenu(item: Item): MenuEntry[] {
-  if (item.pseudo)
+  if (item.pseudo) {
+    const at = folderFor(item);
+    const locked = lockedWhy(item);
     return [
+      /* a file of the File System view, or a folder of files, as an IDE's project view has them (Peter, 2026-12-15) */
+      !tabOf(item) && {
+        label: 'New',
+        icon: 'plus',
+        disabled: locked,
+        submenu: [{ label: 'File', icon: 'file', action: () => newFile(at.owner, at.folder) }],
+      },
       { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },
+      ...openInOf(item),
       ...convertEntries(item),
       ...adoptEntries(item),
       '-',
+      !tabOf(item) && {
+        label: 'Rename File',
+        disabled: locked ?? keptName(item),
+        action: () => renameFile(item),
+      },
       {
         label: 'Git',
         icon: 'branch',
@@ -660,19 +731,27 @@ function shellMenu(item: Item): MenuEntry[] {
       { label: 'Copy Path', action: () => copy(path(item)) },
       ...saveAsEntry(item),
     ];
+  }
   const box = !!item.children;
   const pure = isBox(item);
   const why = lockedWhy(item);
   const mode = box ? modeOf(item) : null;
   const link = item.link;
+  /* a row of the File System view: a level shown as its files, or what such a level holds (Peter, 2026-12-15) */
+  const asFiles = (box && mode === 'files') || asFile(item);
   return [
     box && {
       label: 'New',
       icon: 'plus',
       disabled: why,
-      submenu: newEntries(item),
+      /* in the File System view a level takes a plain file too, above the tools it takes */
+      submenu:
+        mode === 'files'
+          ? [{ label: 'File', icon: 'file', action: () => newFile(item) }, '-' as const, ...newEntries(item)]
+          : newEntries(item),
     },
     { label: 'Open', shortcut: KEYS.open, icon: pure ? 'canvas' : 'edit', action: () => openDoc(item) },
+    ...(asFiles ? openInOf(item) : []),
     /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
        level */
     {
@@ -692,6 +771,17 @@ function shellMenu(item: Item): MenuEntry[] {
     ...(portal.views.menuOf?.(item.kind)(item, toolHost) ?? []),
     '-',
     { label: 'Rename', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
+    /* the name the item keeps is its .adp's; its file or folder is given another name here (Peter, 2026-12-15) */
+    {
+      label: 'Rename File',
+      disabled:
+        item === ROOT
+          ? 'The folder of the project is renamed outside Plicea'
+          : link
+            ? 'The folder of a link is where its repository is'
+            : why,
+      action: () => renameFile(item),
+    },
     {
       label: 'Move',
       shortcut: KEYS.move,
