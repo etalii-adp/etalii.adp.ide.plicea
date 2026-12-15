@@ -2,6 +2,7 @@
    page asks for one: its 9 MB stay out of every page until a tool draws a symbol (etalii.adp spec 117, FR-025). What a
    symbol is comes from its lookup, an icon as SVG from its icon renderer, and a tactical graphic as GeoJSON from its web
    renderer, on the places the tool gives it. */
+import { ANCHOR_POINTS } from '../anchor-points';
 import type { FigurePart, Position } from '../../library-geo/public';
 import { letterCodes } from '../legacy/convert';
 import { drawnCode, schemeOf } from '../symbols';
@@ -145,6 +146,21 @@ export function graphicColour(lib: Library, drawn: string): string | undefined {
     default:
       return GRAPHIC_COLOURS.unknown;
   }
+}
+
+/** What the standard says of the places of a tactical graphic of more than one place, in the order they are clicked (as
+    the main attack: point 1 the tip of its arrowhead), as mil-sym-ts documents the draw rule it is drawn by; none for a
+    symbol of one place or one the library does not draw. */
+export async function anchorGuide(scheme: string, code: string): Promise<string | undefined> {
+  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons) return undefined;
+  const lib = await loaded();
+  const drawn = idOf(lib, scheme, code);
+  const info = drawn ? lib.MSLookup.getInstance().getMSLInfo(drawn) : undefined;
+  if (!info || (info.getGeometry() === 'point' && info.getMaxPointCount() <= 1)) return undefined;
+  const rule = info.getDrawRule();
+  const rules = lib.DrawRules as unknown as Readonly<Record<string, unknown>>;
+  const name = Object.keys(rules).find(one => rules[one] === rule);
+  return name ? ANCHOR_POINTS[name] : undefined;
 }
 
 /** What a symbol is: its name, its standard, whether it is drawn and why not, how many places it takes and its

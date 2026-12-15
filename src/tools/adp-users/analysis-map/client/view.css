@@ -191,6 +191,35 @@
 .gm-point.on .gm-name {
   font-weight: 600;
 }
+/* what the places of a graphic being drawn are, in the order they are clicked, over the top of the map */
+.gm-guide {
+  position: absolute;
+  left: 10px;
+  right: 60px;
+  top: 10px;
+  max-width: 560px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.gm-over > .gm-guide {
+  pointer-events: none;
+}
+.gm-guide b {
+  flex: none;
+  white-space: nowrap;
+}
+.gm-sketch .gm-fig {
+  opacity: 0.85;
+}
 /* what lies over the map takes the pointer only where it is */
 .gm-over {
   position: absolute;

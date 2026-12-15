@@ -2,10 +2,11 @@
    as a table or on a map, as the row of views says. On the map the Toolbox's ways draw a point, a line and an area, move
    and reshape what is there and erase it; a way to draw chosen while the table shows shows the map, where it draws. */
 import type { VNode } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { SELECT, type Shown } from '../../../../core/client/common/tool/kit';
 import type { MapEdit, MapTogether } from '../../library-geo/client/public';
 import { AREA, isDrawing, LINE, POINT, type BaseLayer } from '../../library-geo/public';
+import { anchorGuide, graphicFigure, scaleAt } from '../../library-mil-sym/client/public';
 import { withRemoved } from '../format/edit';
 import { keyOf, type NvgBox } from './shared';
 import { added, drawnXml, placesOf, reshaped, rewrite } from './operations';
@@ -53,6 +54,19 @@ export const NvgData = ({
   /* an entry of the Toolbox that was clicked is placed on the map with a click, or drawn place by place, a right click
      ending it (ToolboxEntry.draws); then Select is chosen again, as it is with Escape */
   const armed = way && !isDrawing(way) && way !== SELECT && host ? entryShape(way, symbolSetOf(host, item)) : undefined;
+  /* what the standard says of the places of the graphic armed, in the order they are clicked, as mil-sym-ts documents
+     it (Peter, 2026-12-15: placing the main attack was "tediously difficult") */
+  const [guide, guided] = useState<{ symbol: string; text: string } | null>(null);
+  const symbol = armed && armed.geometry !== 'point' && !armed.measured ? armed.symbol : undefined;
+  useEffect(() => {
+    if (!symbol || guide?.symbol === symbol) return;
+    let current = true;
+    const colon = symbol.indexOf(':');
+    void anchorGuide(symbol.slice(0, colon), symbol.slice(colon + 1)).then(
+      text => current && guided(text ? { symbol, text } : null),
+    );
+    return () => void (current = false);
+  }, [symbol]);
   const chosen = useRef(way);
   useEffect(() => {
     const switches = chosen.current !== way && (isDrawing(way) || armed) && mode === 'table' && !locked;
@@ -92,6 +106,21 @@ export const NvgData = ({
           way: armed ? WAY_OF[armed.geometry] : (way ?? ''),
           least: armed?.least,
           most: armed?.most,
+          guide: symbol && guide?.symbol === symbol ? guide.text : undefined,
+          /* the graphic is seen taking shape while its places are clicked, drawn as it will be */
+          preview: symbol
+            ? (places, zoom) => {
+                const colon = symbol.indexOf(':');
+                const ys = places.map(place => place[1]);
+                return graphicFigure(
+                  symbol.slice(0, colon),
+                  symbol.slice(colon + 1),
+                  places,
+                  {},
+                  scaleAt(Math.max(0, Math.round(zoom)), (Math.min(...ys) + Math.max(...ys)) / 2),
+                );
+              }
+            : undefined,
           can: () => true,
           draw: geometry => {
             let made = '';

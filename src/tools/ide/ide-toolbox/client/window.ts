@@ -146,10 +146,20 @@ function press(event: PointerEvent, id: string): void {
       event.clientY <= rect.bottom
     );
   };
+  /* the ghost is held by the middle of its sign, which is where what is dropped goes: not by its corner */
+  let held = { x: 0, y: 0 };
   const show = (event: PointerEvent): void => {
-    const what = h(Ghost, { entry, taken: over(event), x: event.clientX, y: event.clientY });
-    if (ghost) redraw(ghost, what);
-    else ghost = raise(what);
+    const what = () => h(Ghost, { entry, taken: over(event), x: event.clientX - held.x, y: event.clientY - held.y });
+    if (ghost) redraw(ghost, what());
+    else {
+      ghost = raise(what());
+      const box = ghost.getBoundingClientRect();
+      const sign = ghost.firstElementChild?.getBoundingClientRect();
+      if (sign) {
+        held = { x: sign.left + sign.width / 2 - box.left, y: sign.top + sign.height / 2 - box.top };
+        redraw(ghost, what());
+      }
+    }
     doc.classList.toggle('tx-over', over(event));
   };
   const end = (): void => {

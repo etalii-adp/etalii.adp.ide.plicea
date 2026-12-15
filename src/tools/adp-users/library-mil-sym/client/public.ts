@@ -3,6 +3,7 @@
    outside this tool names a class of mil-sym-ts. */
 export * from '../public';
 export {
+  anchorGuide,
   graphicFigure,
   graphicShape,
   scaleAt,

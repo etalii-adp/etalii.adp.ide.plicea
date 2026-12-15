@@ -98,6 +98,11 @@ export interface MapEdit {
   least?: number;
   /* the most places it takes, where it takes a fixed number: it is drawn once it has them */
   most?: number;
+  /* what the places drawn so far and the pointer's are drawn as, at a zoom of the map: a tactical graphic as it will be,
+     so that it is seen taking shape while it is drawn */
+  preview?: (places: readonly Position[], zoom: number) => Promise<readonly FigurePart[]>;
+  /* what the places of what is drawn are, in the order they are clicked, said over the map while it is drawn */
+  guide?: string;
   can: (layer: string) => boolean;
   draw: (geometry: Geometry) => void;
   reshape: (element: string, geometry: Geometry) => void;
@@ -438,6 +443,16 @@ export const MapPlane = ({
      on its first */
   const drawing = isDrawing(way) && !!edit;
   const least = Math.max(edit?.least ?? 0, way === LINE || way === AREA ? LEAST[way] : 1);
+  /* what is being drawn as it will be, the pointer's place its next: none until it has two places */
+  const [previewed, preview] = useState<readonly FigurePart[]>([]);
+  const ahead = pointer ? [...sketch, pointer] : sketch;
+  const previewKey = drawing && edit?.preview && ahead.length > 1 ? `${shown?.zoom}|${JSON.stringify(ahead)}` : '';
+  useEffect(() => {
+    if (!previewKey || !edit?.preview || !shown) return void preview([]);
+    let current = true;
+    void edit.preview(ahead, shown.zoom).then(parts => current && preview(parts));
+    return () => void (current = false);
+  }, [previewKey]);
   const finish = (places: readonly Position[] = sketch): void => {
     if (!edit || (way !== LINE && way !== AREA)) return;
     const geometry = places.length >= least ? drawnOf(way, places) : null;
@@ -790,6 +805,7 @@ export const MapPlane = ({
             )}
             {sketch.length ? (
               <g class="gm-sketch">
+                {previewed.length ? figureOf(previewed, point, path) : ''}
                 <path
                   d={
                     path(pointer ? [...sketch, pointer] : sketch) +
@@ -883,6 +899,14 @@ export const MapPlane = ({
         ''
       )}
       <div class="gm-over">
+        {drawing && edit?.guide ? (
+          <div class="gm-guide" role="status">
+            <b>{`Place ${sketch.length + 1}`}</b>
+            <span>{edit.guide}</span>
+          </div>
+        ) : (
+          ''
+        )}
         {children}
         <ZoomBar
           id="gm"

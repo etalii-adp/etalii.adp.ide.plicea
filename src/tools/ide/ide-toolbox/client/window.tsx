@@ -180,9 +180,9 @@ const GroupHead = ({
   shut: boolean;
   fold: (group: ToolboxGroup) => void;
 }): VNode => (
-  <button class={'tx-g' + (shut ? ' shut' : '')} aria-expanded={!shut} onClick={() => fold(group)}>
+  <button class={'tx-g' + (shut ? ' shut' : '')} aria-expanded={!shut} title={group.title} onClick={() => fold(group)}>
     {ico('chev')}
-    {group.title}
+    <span>{group.title}</span>
   </button>
 );
 
