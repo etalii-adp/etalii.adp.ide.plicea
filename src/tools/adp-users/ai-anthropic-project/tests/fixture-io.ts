@@ -12,7 +12,8 @@ export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
     home: '/home/me',
     files: {
       read: async path => new Uint8Array(readFileSync(path)),
-      readFrom: async (path, at) => new Uint8Array(readFileSync(path)).slice(at),
+      readFrom: async (path, at, length) =>
+        new Uint8Array(readFileSync(path)).slice(at, length === undefined ? undefined : at + length),
       list: async folder =>
         readdirSync(folder).map(name => {
           const told = statSync(`${folder}/${name}`);

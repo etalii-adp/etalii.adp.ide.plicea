@@ -30,13 +30,14 @@ export const files = {
   about: (path: string) => stat(given(path)),
   /* what it holds */
   read: (path: string): Promise<Buffer> => readFile(given(path)),
-  /* what it holds from a byte on, as a file that grows is read from where it was read last (etalii.adp spec 119) */
-  async readFrom(path: string, at: number): Promise<Buffer> {
+  /* what it holds from a byte on, as a file that grows is read from where it was read last, or so many bytes of it as
+     length says, as the start and the end of a large file (etalii.adp spec 119) */
+  async readFrom(path: string, at: number, length?: number): Promise<Buffer> {
     const file = await open(given(path), 'r');
     try {
       const { size } = await file.stat();
       if (at >= size) return Buffer.alloc(0);
-      const bytes = Buffer.alloc(size - at);
+      const bytes = Buffer.alloc(Math.min(size - at, length ?? Infinity));
       await file.read(bytes, 0, bytes.length, at);
       return bytes;
     } finally {
