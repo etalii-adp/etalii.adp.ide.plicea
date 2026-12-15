@@ -69,8 +69,10 @@ test('the administration portal has five kinds, each a folder with what its tool
     'tools-wizard.generated.ts',
   ]);
   assert.deepEqual(files(ROOT), [
+    'tools-bundled.generated.ts',
     'tools-client.generated.ts',
     'tools-languages.generated.ts',
+    'tools-later.generated.ts',
     'tools-parts.generated.ts',
     'tools-properties.generated.ts',
     'tools-views.generated.ts',

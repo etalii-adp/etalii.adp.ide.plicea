@@ -13,18 +13,12 @@ import {
   LATER,
   unnamedOf,
 } from '../../../tools/adp-users/_client/tools-later.generated';
-import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
-import { FORMS as ADMIN_FORMS, UNNAMED as ADMIN_UNNAMED } from '../../../tools/adp-admin/tools-disk.generated';
+import { ADMIN_TOOLS, BASE_TOOLS, PAGE_TOOLS } from '../../../tools/_client/page-tools';
 import {
   SHARED as ADP_SHARED,
   SHARING_KINDS as ADP_SHARING_KINDS,
   sharingsReady,
 } from '../../../tools/adp-users/_service/tools-collaborate.generated';
-import { SHARED as ADMIN_SHARED } from '../../../tools/adp-admin/_service/tools-collaborate.generated';
-import { INSIDE as ADMIN_INSIDE } from '../../../tools/adp-admin/_service/tools-inside.generated';
-import { FORMS as BASE_FORMS } from '../../../tools/base/tools-disk.generated';
-import { SHARED as BASE_SHARED } from '../../../tools/base/_service/tools-collaborate.generated';
-import { INSIDE as BASE_INSIDE } from '../../../tools/base/_service/tools-inside.generated';
 
 /* what the pages read of the sets as Plicea comes with them, of which a project that runs a version of a tool of its own
    takes the other tools (tools-loaded.ts) */
@@ -40,8 +34,17 @@ export const GIVEN_TO_PAGES: GivenToPages = {
     ready: types => formsOf(types),
     sharingLater: { kinds: ADP_SHARING_KINDS, ready: () => sharingsOf() },
   },
-  admin: { forms: ADMIN_FORMS, unnamed: ADMIN_UNNAMED, collaborate: ADMIN_SHARED, insides: ADMIN_INSIDE },
-  base: { forms: BASE_FORMS, collaborate: BASE_SHARED, insides: BASE_INSIDE },
+  /* the administration portal's and the base's come from their packages too, all at once as the page starts
+     (page-tools-given.ts, allReady), and are filled in place */
+  admin: {
+    forms: ADMIN_TOOLS.forms,
+    get unnamed() {
+      return ADMIN_TOOLS.unnamed;
+    },
+    collaborate: ADMIN_TOOLS.shared,
+    insides: ADMIN_TOOLS.insides,
+  },
+  base: { forms: BASE_TOOLS.forms, collaborate: BASE_TOOLS.shared, insides: BASE_TOOLS.insides },
 };
 provideTools(GIVEN_TO_PAGES);
 
@@ -67,6 +70,8 @@ const coming = new Map<string, Promise<void>>();
 /* once the tools of the user portal were said, the sets are given again with the type of the kind a file that names
    none is read as */
 PAGE_TOOLS.onSaid(() => given());
+ADMIN_TOOLS.onSaid(() => given());
+BASE_TOOLS.onSaid(() => given());
 
 /* Brings the forms and readers of the kinds of these types that are not here yet (etalii.adp spec 116, part I): done
    once they are, nothing where each is here already. */

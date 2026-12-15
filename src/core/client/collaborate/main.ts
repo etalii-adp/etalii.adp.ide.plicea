@@ -40,9 +40,11 @@ import { PARTS } from '../../../tools/base/_client/tools-parts.generated';
 import type { GuestPresenceOf } from '../common/tool/contract';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
-   it draws of the others, as collaborate's part draws it (etalii.adp spec 113) */
-const formOf = PARTS.find(one => one.formOf)?.formOf ?? (() => undefined);
-const presenceOf = PARTS.find(one => one.guest)?.guest;
+   it draws of the others, as collaborate's part draws it (etalii.adp spec 113): the parts come from their packages
+   (toolsGiven), so they are asked for once they are here */
+const formOf: NonNullable<(typeof PARTS)[number]['formOf']> = (...asked) =>
+  PARTS.find(one => one.formOf)?.formOf?.(...asked);
+const presenceOf = (): (typeof PARTS)[number]['guest'] => PARTS.find(one => one.guest)?.guest;
 
 const WORDS = {
   form: 'This link is not complete. Ask for the link again, and open it whole.',
@@ -146,7 +148,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       void show();
     },
   });
-  presence = presenceOf?.(guest);
+  presence = presenceOf()?.(guest);
   if (!presence) return cannot(WORDS.none);
   says(portalOf(presence));
   /* leaving the page leaves the collaboration */

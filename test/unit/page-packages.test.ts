@@ -1,4 +1,4 @@
-/* A page has the tools of the user portal as their packages say (etalii.adp spec 116, part I, FR-034,
+/* A page has the tools of every set as their packages say (etalii.adp spec 116, part I, FR-034,
    src/tools/_client/page-packages.ts): what it knows of each before its code came is what the build's index for the
    pages says (scripts/tool-index.mjs, page.js), and that is what the tools' folders say (tools-bundled.generated.ts),
    so that a page that takes them from their packages has what one that took them from the bundle had. No tool is named
@@ -12,17 +12,25 @@ import { test } from 'node:test';
 import { writeToolIndex } from '../../scripts/tool-index.mjs';
 import { languageOf, packagedPageTools, type PagePackageIndex } from '../../src/tools/_client/page-packages';
 import { PageTools, type PageTool } from '../../src/tools/_client/page-tools';
-import { BUNDLED } from '../../src/tools/adp-users/_client/tools-bundled.generated';
+import { BUNDLED as USER } from '../../src/tools/adp-users/_client/tools-bundled.generated';
+import { BUNDLED as ADMIN } from '../../src/tools/adp-admin/_client/tools-bundled.generated';
+import { BUNDLED as BASE } from '../../src/tools/base/_client/tools-bundled.generated';
 import { PAGE_INDEX } from '../../src/tools/packaged';
-import { faceOwner, pageFaceOwner } from '../../src/tools/loaded';
+import { faceOwner } from '../../src/tools/loaded';
 import { MODULES } from '../../src/tools/_service/tools-modules.generated';
+import { MODULES as PAGE_MODULES, MODULES_LATER } from '../../src/tools/_client/tools-modules.generated';
 import { MODULES as SERVING } from '../../src/tools/_service/tools-serve-modules.generated';
 
 /* the files of tools Plicea holds itself and lends as it has them, which no package offers (tool-modules.mjs,
    heldByPlicea) */
-const HELD = new Set([...Object.keys(MODULES), ...Object.keys(SERVING)]);
+const HELD = new Set([
+  ...Object.keys(MODULES),
+  ...Object.keys(SERVING),
+  ...Object.keys(PAGE_MODULES),
+  ...Object.keys(MODULES_LATER),
+]);
 
-const PARTS = ['client', 'form', 'reads', 'collaborate', 'inside', 'linked'] as const;
+const PARTS = ['client', 'form', 'reads', 'collaborate', 'inside', 'linked', 'part'] as const;
 /* what a page knows of a tool before its code came, and which parts it has */
 const saidOf = (one: PageTool) => ({
   tool: one.tool,
@@ -46,7 +54,7 @@ test('the index for the pages says of each tool what its folder says: its kind, 
       tools.map(saidOf).sort((one, other) => one.tool.localeCompare(other.tool));
     /* a tool of code several tools share is said for its public faces alone, which only packages offer */
     const placed = packaged.filter(one => one.kind || PARTS.some(part => one[part]));
-    assert.deepEqual(byTool(placed), byTool(BUNDLED));
+    assert.deepEqual(byTool(placed), byTool([...USER, ...ADMIN, ...BASE]));
     assert.ok(packaged.some(one => one.language) && packaged.some(one => one.client && !one.kind));
     /* a package takes the public face of another tool, the tools of shared code among them, from that tool's package,
        which offers it (its faces), of every set on the service's side; no tool is named here */
@@ -65,7 +73,7 @@ test('the index for the pages says of each tool what its folder says: its kind, 
     for (const { tool, json } of said)
       for (const side of ['client', 'service'] as const)
         for (const name of Object.keys(json.imports?.[side] ?? {})) {
-          const owner = (side === 'client' ? pageFaceOwner : faceOwner)(name);
+          const owner = faceOwner(name);
           if (!owner || HELD.has(name)) continue;
           borrowed++;
           const offered = all.find(one => one.tool === owner);

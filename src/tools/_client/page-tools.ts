@@ -1,5 +1,5 @@
 /* What a page has of the tools that can be taken away (etalii.adp spec 116, part I, FR-034): the tools of the user portal,
-   as a source says they are. A page takes them from their packages, served beside it (page-packages.ts), so that a tool
+   as a source says they are, and those that come with Plicea at its version (ADMIN_TOOLS, BASE_TOOLS). A page takes them from their packages, served beside it (page-packages.ts), so that a tool
    whose package is not there is not on the page, without its code being built anew; the unit tests take them from the
    tools' folders (tools-bundled.generated.ts). Before a source said which there are, the page has none.
 
@@ -16,6 +16,7 @@ import type { ToolService } from '../_service/statement';
 import type { Language } from './language';
 import { ShownTools } from './shown';
 import type { ToolClient } from './statement';
+import type { PagePart } from '../../core/client/common/tool/kit';
 
 /* how a tool's documents are shared (spec 102) */
 type Sharing = Exclude<NonNullable<ToolService['collaborate']>, readonly unknown[]>;
@@ -41,6 +42,8 @@ export interface PageTool {
   readonly collaborate?: () => Promise<Sharing | readonly Sharing[] | undefined>;
   readonly inside?: () => Promise<InsideForm<unknown> | undefined>;
   readonly linked?: () => Promise<Linked | undefined>;
+  /* what it adds to the page besides views of its items (client/part.ts) */
+  readonly part?: () => Promise<PagePart | undefined>;
   /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
   readonly faces?: () => Promise<Readonly<Record<string, object>> | undefined>;
 }
@@ -74,6 +77,10 @@ export class PageTools {
   readonly languages: Language[] = [];
   /* what a link says of itself, once it came */
   readonly linked: Linked[] = [];
+  /* what the tools add to the page besides views of their items, in the order the source said them, once they came
+     (allReady) */
+  readonly parts: PagePart[] = [];
+  private readonly partsLater: (() => Promise<PagePart | undefined>)[] = [];
   /* the kinds a collaboration shares, by name, and how each is shared, by type, once it came, also as one list */
   readonly sharingKinds: string[] = [];
   readonly sharingOf: Record<string, Sharing | readonly Sharing[]> = {};
@@ -105,8 +112,11 @@ export class PageTools {
           })
           .catch(() => undefined);
       }
+      if (one.part) this.partsLater.push(one.part);
       if (!one.kind) {
         if (one.client) this.adders.push(one.client);
+        /* a tool without a kind may share what is no document of a kind, as collaborate shares the hierarchy */
+        if (one.collaborate) this.sharingLater.set(`#${one.tool}`, one.collaborate);
         continue;
       }
       const { name, called } = one.kind;
@@ -169,6 +179,32 @@ export class PageTools {
     for (const listener of this.listeners) listener();
   }
 
+  /* Brings every part of every tool but its views, which come when a kind is first asked for (shown.ts): the forms,
+     what keeps each from reading a document, how documents hold items and are shared, and what the tools add to the
+     page. A page awaits it as it starts for the tools Plicea comes with at its version (the administration portal's
+     and the base's), which are never taken away; what reads the tools is told again once they are here. */
+  async allReady(): Promise<void> {
+    const later = [...this.later];
+    const [came, parts] = await Promise.all([
+      Promise.all(later.map(async ([type, [name, load]]) => [type, name, await load()] as const)),
+      Promise.all(this.partsLater.splice(0).map(load => load())),
+      this.sharingsReady(),
+      this.insidesReady(),
+    ]);
+    for (const [type, name, { form, reads, inside }] of came) {
+      if (form) this.forms[type] = form;
+      if (inside) this.insides[type] = inside;
+      if (reads) this.reads[name] = reads;
+    }
+    for (const part of parts) if (part) this.parts.push(part);
+    for (const listener of this.listeners) listener();
+  }
+
+  /* Brings the views of every kind, as a page that shows the tools of its own portal alone does when it starts */
+  async viewsReady(): Promise<void> {
+    await this.shown.want(this.kindsOnly.map(one => one.kind.name));
+  }
+
   /* Brings how every kind is shared, where it is not here yet: done once it is, nothing where it is here already.
      sharingOf and shared are filled in place, so that the set made of them has it at once. */
   sharingsReady(): Promise<void> | undefined {
@@ -194,3 +230,6 @@ export class PageTools {
 
 /* the tools of the user portal on this page */
 export const PAGE_TOOLS = new PageTools();
+/* those of the administration portal and of the base (with the IDE's), which come with Plicea at its version */
+export const ADMIN_TOOLS = new PageTools();
+export const BASE_TOOLS = new PageTools();

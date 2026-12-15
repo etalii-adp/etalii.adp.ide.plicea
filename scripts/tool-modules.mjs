@@ -25,6 +25,7 @@ export const STARTS = {
     'client/tool.ts',
     'client/client.ts',
     'client/reads.ts',
+    'client/part.ts',
     'service/tool.ts',
     'service/service.ts',
   ],
@@ -76,13 +77,12 @@ export const lentName = (root, path) =>
    several tools share is a tool of its own too (library-geo, library-graph-query), so no package carries code that is
    not its tool's. */
 export function reachedAs(root, path, side = 'client') {
-  const service = side !== 'client';
-  for (const set of service ? PACKAGED : LOADABLE) {
+  for (const set of PACKAGED) {
     const at = join(root, set) + sep;
     if (!path.startsWith(at)) continue;
     const first = path.slice(at.length).split(sep)[0];
     if (first.startsWith('_')) return {};
-    return service && heldByPlicea(root).has(lentName(root, path)) ? {} : { tool: first };
+    return heldByPlicea(root).has(lentName(root, path)) ? {} : { tool: first };
   }
   return {};
 }
@@ -146,7 +146,7 @@ export function heldByPlicea(root) {
 export const faceOwner = name => PACKAGED.map(set => new RegExp(`^${set}/([^_/][^/]*)/`).exec(name)?.[1]).find(Boolean);
 /* the public faces a tool's side offers others, as files of its folder: what both sides read, and what that side reads */
 export const FACES = {
-  client: ['public', 'client/public'],
+  client: ['public', 'client/public', 'disk/public'],
   service: ['public', 'service/public', 'disk/public'],
   serve: [],
 };
@@ -215,7 +215,7 @@ export function lentModules(root) {
   /* JSX is written as calls of preact's runtime, which no import names */
   const sides = { client: new Set(['preact/jsx-runtime']), service: new Set(), serve: new Set() };
   for (const side of ['client', 'service', 'serve'])
-    for (const folder of side === 'client' ? loadableTools(root) : packagedTools(root)) {
+    for (const folder of packagedTools(root)) {
       const { outside, packages } = outsideOf(root, folder, side);
       for (const one of [...outside, ...packages]) sides[side].add(one);
     }

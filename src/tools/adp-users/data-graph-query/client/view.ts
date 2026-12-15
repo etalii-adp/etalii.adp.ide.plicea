@@ -7,7 +7,7 @@ import { GraphQuery } from './view.tsx';
 import { type KeptView, type Shown, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 /* what the tools of a knowledge graph share, from the graph's folder, which this tool is made of */
 import { graph } from '../../data-knowledge-graph/client/public';
-import { highlight } from '../../../base/library-designers/code';
+import { highlight } from '../../../base/library-designers/client/public';
 
 const lines = (text: string): string => highlight(text, language);
 

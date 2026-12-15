@@ -1,6 +1,6 @@
 /* A theme shows in the designer of form-based settings. */
 import type { Tool } from '../../../../core/client/common/tool/kit';
-import { form } from '../../../base/library-designers/form';
+import { form } from '../../../base/library-designers/client/public';
 
 export const view: Tool = form();
 

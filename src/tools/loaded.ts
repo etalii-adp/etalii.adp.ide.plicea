@@ -416,14 +416,10 @@ const faceSources: FaceSource[] = [];
 export function lendFaces(source: FaceSource): void {
   faceSources.push(source);
 }
-/* the tool a lent module is the public face of, where it is one: on the service's side a tool of any set, since the
-   service loads every set from its packages */
+/* the tool a lent module is the public face of, where it is one: a tool of any set, since the service and the pages
+   load every set from its packages */
 export const faceOwner = (name: string): string | undefined =>
   /^src\/tools\/(?:adp-users|github|adp-admin|base|ide)\/([^_/][^/]*)\//.exec(name)?.[1];
-/* and on the pages' side a tool of a set whose tools can be loaded in another version: the pages have those of the
-   administration portal and the base with them */
-export const pageFaceOwner = (name: string): string | undefined =>
-  /^src\/tools\/(?:adp-users|github)\/([^_/][^/]*)\//.exec(name)?.[1];
 async function faceFrom(name: string): Promise<object | undefined> {
   for (const source of faceSources) {
     const face = await source(name);

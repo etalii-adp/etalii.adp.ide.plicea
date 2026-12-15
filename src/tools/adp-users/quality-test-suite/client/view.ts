@@ -1,5 +1,5 @@
 import type { Tool } from '../../../../core/client/common/tool/kit';
-import { check } from '../../../base/library-designers/check';
+import { check } from '../../../base/library-designers/client/public';
 
 export const view: Tool = check({ column: 'Case' });
 
