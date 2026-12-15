@@ -91,6 +91,7 @@ export { addsToSelection, GESTURES, menuAfterPress, moveButton, wheelTurn } from
 export {
   added,
   choice,
+  sought,
   curve,
   curveLeft,
   drag,

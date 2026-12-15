@@ -30,11 +30,11 @@ export interface SymbolPicture {
   readonly body: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 }
 
-type Library = typeof import('@armyc2.c5isr.renderer/mil-sym-ts-web');
+export type Library = typeof import('@armyc2.c5isr.renderer/mil-sym-ts-web');
 /* A numeric code as the library knows it: itself, or where it does not know the entity, the entity it is a kind of, as
    the table of letter codes gives some of 2525D's first edition that the library's later ones folded (a forward line of
    troops that is friendly and present, 140101, is the forward line of troops, 140100). */
-function knownCode(lib: Library, code: string): string | undefined {
+export function knownCode(lib: Library, code: string): string | undefined {
   const lookup = lib.MSLookup.getInstance();
   for (const kept of [6, 4, 2]) {
     const tried = code.slice(0, 10) + code.slice(10, 10 + kept).padEnd(6, '0') + code.slice(16);
@@ -50,9 +50,9 @@ function idOf(lib: Library, scheme: string, code: string): string | undefined {
   return schemeOf(scheme)?.letters ? knownCode(lib, drawn) : drawn;
 }
 let library: Promise<Library> | undefined;
-const loaded = (): Promise<Library> => (library ??= import('@armyc2.c5isr.renderer/mil-sym-ts-web'));
+export const loaded = (): Promise<Library> => (library ??= import('@armyc2.c5isr.renderer/mil-sym-ts-web'));
 
-const letterOf = (lib: Library, key: string): string => {
+export const letterOf = (lib: Library, key: string): string => {
   try {
     return lib.Modifiers.getModifierLetterCode(key) || key;
   } catch {

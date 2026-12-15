@@ -196,7 +196,9 @@ export interface HostShell {
     /* the document is the text of the file, which the tool reads and changes as { text } */
     text?: boolean;
     onto?: string;
-    offers?: readonly ToolboxGroup[];
+    /* the same groups for every item, or an item's as they are now; search is what the Toolbox's field searches */
+    offers?: readonly ToolboxGroup[] | ((item: Item) => readonly ToolboxGroup[]);
+    search?: string;
     add?: (doc: T, adding: Adding) => string;
     /* the ways to work it offers (Select, Relation), and that several of its elements can be selected at once: what
        Select All selects, and how Delete takes what is selected away */

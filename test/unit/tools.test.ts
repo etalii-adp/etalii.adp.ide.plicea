@@ -167,6 +167,9 @@ const OWN = [
   'tool-settings.ts',
   /* the base layer under a data tool's map, chosen as the GeoJSON data chooses it (NVG) */
   'base.ts',
+  /* the rows of a military symbol's code in Properties, and the toolbox's symbols (NVG) */
+  'symbol-rows.ts',
+  'toolbox.tsx',
   /* a page of its own a tool writes as a file, with its template copied from elsewhere */
   'flow-page',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */

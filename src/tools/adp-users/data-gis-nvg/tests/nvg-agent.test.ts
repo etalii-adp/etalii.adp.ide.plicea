@@ -56,3 +56,13 @@ test('what is asked wrongly is refused in words', () => {
     /not well-formed/,
   );
 });
+
+test('find_symbols gives the codes of a symbol by what it stands for, in APP-6B and APP-6D, and changes nothing', () => {
+  const found = run('find_symbols', SMALL, { search: 'infantry' });
+  assert.equal(found.document, undefined);
+  assert.match(found.said, /app6b:SFGPUCI-------- *, app6d:10031000001211000000/);
+  const graphic = run('find_symbols', SMALL, { search: 'lines boundary', most: 3 });
+  assert.match(graphic.said, /app6b:GFGPGLB--------.*a tactical graphic/);
+  assert.match(run('find_symbols', SMALL, { search: 'no such thing at all' }).said, /^No symbol is called/);
+  assert.throws(() => run('find_symbols', SMALL, { search: 'infantry', most: 0 }), /most is a whole number/);
+});

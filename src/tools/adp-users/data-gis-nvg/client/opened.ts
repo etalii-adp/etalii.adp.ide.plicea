@@ -19,7 +19,8 @@ import { boxOf } from '../../library-geo/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
 import { starter } from '../disk/starter';
-import { COMMON_SYMBOLS, commonCode, ELEMENT, keyOf, type NvgBox } from './shared';
+import { ELEMENT, keyOf, type NvgBox } from './shared';
+import { entryXml, toolboxGroups } from './toolbox.tsx';
 import { symbolSetOf } from './tool-settings';
 import { added } from './operations';
 import { NvgData } from './view.tsx';
@@ -49,6 +50,14 @@ function menuOf(host: ToolHost, item: Item): (element: string, x: number, y: num
 function middleOf(item: Item, text: string): Place {
   const box = boxOf(featuresOf(documentOf(item, text).document.elements));
   return box ? [(box.west + box.east) / 2, (box.south + box.north) / 2] : [0, 0];
+}
+
+/* the size a tactical graphic is added at: a fifth of what the data spans, and a hundredth of a degree for data that
+   has one place or none */
+function spanOf(item: Item, text: string): number {
+  const box = boxOf(featuresOf(documentOf(item, text).document.elements));
+  const span = box ? Math.max(box.east - box.west, box.north - box.south) / 5 : 0;
+  return span > 0 ? span : 0.01;
 }
 
 export const view: Tool = toolBy(host =>
@@ -83,22 +92,13 @@ export const view: Tool = toolBy(host =>
     onto: 'the overlay',
     /* the Toolbox draws elements on the map, and moves, reshapes and erases what is there (library-geo's ways) */
     ways: DRAW_WAYS,
-    /* and adds a point with one of the common symbols, in the middle of what is there */
-    offers: [
-      {
-        title: 'Symbols',
-        entries: [
-          { id: 'point', label: 'Point', icon: 'target', colour: 'olive' },
-          ...COMMON_SYMBOLS.map(one => ({ id: one.id, label: one.label, icon: 'flag', colour: one.colour })),
-        ],
-      },
-    ],
+    /* and adds a point, a unit or any symbol or tactical graphic of the symbol set the settings say, in the middle of
+       what is there (toolbox.ts); the field above them finds one by what it stands for */
+    offers: () => toolboxGroups(symbolSetOf(host), () => host.shell.redraw()),
+    search: 'Search symbols and tactical graphics',
     add: (box, { entry, item }) => {
-      /* a symbol of the Toolbox is written in the symbol set the settings say; a plain point has none */
-      const common = COMMON_SYMBOLS.find(one => one.id === entry);
-      const symbol = common ? commonCode(common, symbolSetOf(host)) : undefined;
-      const label = common?.label;
-      return added(host, item, box, pointXml(middleOf(item, box.text), { symbol, label }));
+      const xml = entryXml(entry, symbolSetOf(host), middleOf(item, box.text), spanOf(item, box.text));
+      return xml ? added(host, item, box, xml) : '';
     },
     /* several can be selected: every element by Select All, and Delete takes what is selected away */
     selection: {

@@ -4,8 +4,16 @@
    name, style);
    and a drawing, a move, a reshape and a removal made as splices of the text (format/edit.ts). It is offered when the
    tool's code is loaded (client.ts), so that a map view takes NVG layers without being made of this tool. */
-import { sourcesChanged, type FeatureMark, type GeoFeature, type GeoSource } from '../../library-geo/public';
-import { symbolInfo, symbolPicture } from '../../library-mil-sym/client/public';
+import {
+  sourcesChanged,
+  type FeatureMark,
+  type GeoFeature,
+  type GeoSource,
+  type Position,
+} from '../../library-geo/public';
+
+type Figure = NonNullable<GeoFeature['figure']>;
+import { graphicGeometry, symbolInfo, symbolPicture } from '../../library-mil-sym/client/public';
 import { readable, withAdded, withRemoved } from '../format/edit';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
 import { starter } from '../disk/starter';
@@ -35,6 +43,24 @@ export const symbolNameOf = (element: NvgElement): string | undefined => {
   return (key && names.get(key)) || undefined;
 };
 
+/* the figures of the tactical graphics drawn so far (a line or an area with a symbol mil-sym-ts draws as lines and areas
+   of its own), by their code, modifiers and places; nothing for one that is no such graphic */
+const figures = new Map<string, Figure | null>();
+const figureKey = (element: NvgElement): string | undefined => {
+  const mark = markKey(element);
+  return mark && element.places.length > 1
+    ? `${mark}|${element.places.map(place => place.join(',')).join(' ')}`
+    : undefined;
+};
+/* the scale a graphic is drawn at: as if what it spans were some 300 pixels wide on the map, so that its arrowheads and
+   teeth are in proportion to it */
+function scaleOf(element: NvgElement): number {
+  const xs = element.places.map(place => place[0]);
+  const ys = element.places.map(place => place[1]);
+  const metres = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 111_000;
+  return Math.max(1000, Math.round(metres * 12.6));
+}
+
 /* draws the pictures of the symbols of these elements that are not drawn yet, and learns what each stands for, and
    says when some came */
 export async function drawSymbols(elements: readonly NvgElement[]): Promise<boolean> {
@@ -49,8 +75,28 @@ export async function drawSymbols(elements: readonly NvgElement[]): Promise<bool
       }
       came = true;
     }
+    const shaped = figureKey(element);
+    if (shaped && element.symbol && !figures.has(shaped)) {
+      try {
+        const drawn = await graphicGeometry(
+          element.symbol.scheme,
+          element.symbol.code,
+          element.places.map(([x, y]): Position => [x, y]),
+          element.modifiers,
+          scaleOf(element),
+        );
+        const parts = drawn.flatMap(feature =>
+          feature.geometry.type === 'Point' ? [] : [feature.geometry as Figure[number]],
+        );
+        figures.set(shaped, parts.length ? parts : null);
+      } catch {
+        figures.set(shaped, null);
+      }
+      came = true;
+      continue;
+    }
     const key = markKey(element);
-    if (!key || pictures.has(key) || !element.symbol) continue;
+    if (!key || pictures.has(key) || !element.symbol || element.places.length > 1) continue;
     try {
       const picture = await symbolPicture(element.symbol.scheme, element.symbol.code, element.modifiers, SYMBOL_SIZE);
       pictures.set(key, picture ?? null);
@@ -70,7 +116,11 @@ export function markedFeatures(document: NvgDocument): GeoFeature[] {
     const element = byKey.get(feature.id.replace(/#\d+$/, ''));
     const symbolName = element && symbolNameOf(element);
     const named = symbolName ? { ...feature, properties: { ...feature.properties, symbolName } } : feature;
-    if (feature.geometry.type !== 'Point') return named;
+    if (feature.geometry.type !== 'Point') {
+      const shaped = element && figureKey(element);
+      const figure = shaped ? figures.get(shaped) : undefined;
+      return figure ? { ...named, figure } : named;
+    }
     const key = element && markKey(element);
     const mark = key ? pictures.get(key) : undefined;
     return mark ? { ...named, mark: symbolName ? { ...mark, said: symbolName } : mark } : named;

@@ -27,6 +27,11 @@ export interface GeoFeature {
   geometry: Geometry;
   properties: Record<string, GeoValue>;
   mark?: FeatureMark;
+  /* What a line or an area is drawn as in the place of its own outline, as a tactical graphic is (an arrow, a boundary
+     with its echelon, a fortified line): lines and areas on the map, which are not clicked themselves; the feature's
+     own places are drawn thin under them, and are what is clicked and reshaped. It is never part of GeoJSON data on
+     disk. */
+  figure?: readonly Exclude<Geometry, { type: 'Point' }>[];
 }
 export interface GeoDocument {
   type: 'FeatureCollection';

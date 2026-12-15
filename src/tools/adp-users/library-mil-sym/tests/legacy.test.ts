@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { letterCodes, numericOf } from '../legacy/convert';
+import { C_NAMES } from '../legacy/names';
 import { C_TO_D } from '../legacy/table';
 import { drawnCode } from '../public';
 import { symbolInfo, symbolPicture } from '../client/public';
@@ -32,15 +33,19 @@ test('table.ts says what the table says: each code it gives a symbol of 2525D, t
   const modifier = (value: string, sector: string): string =>
     /^\d{5}$/.test(value) && value[4] === sector ? value.slice(2, 4) : '00';
   const made: Record<string, string> = {};
+  const names: Record<string, string> = {};
   const standards: Record<string, string> = {};
-  for (const [, , key = '', main = '', one = '', two = '', , , , standard = ''] of rows) {
+  for (const [, name = '', key = '', main = '', one = '', two = '', , , , standard = ''] of rows) {
     if (key.length !== 10 || !/^\d{8}$/.test(main)) continue;
     if (key in made && !(standards[key] === 'B2' && standard !== 'B2')) continue;
     made[key] = main + modifier(one, '1') + modifier(two, '2');
+    names[key] = name;
     standards[key] = standard;
   }
   assert.ok(Object.keys(made).length > 1900);
   assert.deepEqual(C_TO_D, made);
+  /* names.ts names each code of table.ts as the same row does */
+  assert.deepEqual(C_NAMES, names);
 });
 
 test('each character of a letter code lands in its place of the numeric code', () => {
