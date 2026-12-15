@@ -214,6 +214,8 @@ export function editor<T>(tool: {
     shows: '',
     picked: '',
     shown: null as PropSheet | null,
+    /* what was picked when shown was given: while it stays picked, the Properties keep showing the same sheet */
+    shownOf: '',
     way: tool.ways?.[0]?.entries[0]?.id ?? SELECT,
     host: null as unknown as ToolHost,
   }));
@@ -276,9 +278,15 @@ export function editor<T>(tool: {
       return tool.sheet(now, view.picked, sheets(area, item));
     };
     const was = view.shown;
-    view.shown = read();
+    const now = read();
+    /* the same element still picked after a change keeps its sheet, so that the Properties keep their rows, where
+       they were scrolled to and what has the focus, rather than make them new (and jump to their top) for each value
+       entered (Peter, 2026-12-15); what they show is read again all the same (again) */
+    const kept = !!(now && was && view.shownOf === view.picked && state.inspected === was);
+    view.shown = kept ? was : now;
+    view.shownOf = view.picked;
     /* the Properties read the sheet again when they are drawn again, for as long as it is this element they show */
-    if (view.shown) inspect(view.shown, () => (view.shows === item.id ? read() : null));
+    if (view.shown) inspect(view.shown, () => (view.shows === item.id ? read() : null), true, kept);
     else {
       view.picked = '';
       uninspect(was);

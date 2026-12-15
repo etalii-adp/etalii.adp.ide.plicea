@@ -25,16 +25,23 @@ import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/rea
 import { starter } from '../disk/starter';
 import { kind } from '../tool';
 import { featuresOf } from './geo';
+import { DEFAULT_SYMBOL_SIZE } from './tool-settings';
 import { drawnXml, reshaped } from './operations';
 import { ELEMENT, keyOf } from './shared';
 
 /* the size of a symbol's icon on the map, in pixels */
-const SYMBOL_SIZE = 36;
+/* how large a symbol of one place is drawn, in pixels, as the settings of the tool say (tool-settings.ts); a map
+   tells it before it draws (sizeSymbols) */
+let symbolSize = DEFAULT_SYMBOL_SIZE;
+/** Draws the symbols of one place this large from now on, in pixels. */
+export const sizeSymbols = (size: number): void => {
+  symbolSize = size;
+};
 /* the pictures of symbols drawn so far, by their code and modifiers; nothing for one that cannot be drawn */
 const pictures = new Map<string, FeatureMark | null>();
 const markKey = (element: NvgElement): string | undefined =>
   element.symbol
-    ? `${element.symbol.scheme}:${element.symbol.code}|${Object.entries(element.modifiers)
+    ? `${symbolSize}|${element.symbol.scheme}:${element.symbol.code}|${Object.entries(element.modifiers)
         .map(([name, value]) => `${name}=${value}`)
         .join(';')}`
     : undefined;
@@ -205,7 +212,7 @@ export async function drawSymbols(elements: readonly NvgElement[], zoom?: number
     const key = markKey(element);
     if (!key || pictures.has(key) || !element.symbol || element.places.length > 1) continue;
     try {
-      const picture = await symbolPicture(element.symbol.scheme, element.symbol.code, element.modifiers, SYMBOL_SIZE);
+      const picture = await symbolPicture(element.symbol.scheme, element.symbol.code, element.modifiers, symbolSize);
       pictures.set(key, picture ?? null);
     } catch {
       pictures.set(key, null);

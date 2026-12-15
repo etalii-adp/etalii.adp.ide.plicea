@@ -91,11 +91,11 @@ test('a value of a canvas setting is one of its choices, as the program checks i
   assert.notEqual(levelledValueRefused(CANVAS_ADDS, 'alt'), '');
 });
 
-const files = (folder: string): string[] =>
+const files = (folder: string, kind = /\.(ts|tsx)$/): string[] =>
   readdirSync(folder).flatMap(name => {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return name === 'node_modules' ? [] : files(path);
-    return /\.(ts|tsx)$/.test(name) && !/\.generated\./.test(name) ? [path] : [];
+    if (statSync(path).isDirectory()) return name === 'node_modules' ? [] : files(path, kind);
+    return kind.test(name) && !/\.generated\./.test(name) ? [path] : [];
   });
 
 test('no canvas turns the wheel or tells the button that moves it by itself', () => {
@@ -175,4 +175,24 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/client/view.tsx', 'utf8');
   assert.match(scribbles, /if \(on \|\| selected\.length\) select\(on \? \[on\] : \[\]\);/);
   assert.deepEqual(found, []);
+});
+
+/* A map is moved by itself, never scrolled (Peter, 2026-12-15): with overflow hidden, showing a symbol placed at the
+   edge of the map scrolled the map's box by a few pixels, after which the map, its buttons and every symbol placed
+   stood off from the pointer. Its box clips what goes past its edge, and a tool that scrolls to what it shows (reveal)
+   scrolls nothing at or around a box that clips. */
+test('a map clips what goes past its edge, and nothing is scrolled to what is on it', () => {
+  const map = readFileSync('src/tools/adp-users/analysis-map/client/view.css', 'utf8');
+  assert.match(map, /\.gm-map \{[^}]*overflow: clip;/);
+  const parts = readFileSync('src/core/client/common/tool/parts.ts', 'utf8');
+  const reveal = parts.slice(
+    parts.indexOf('export const reveal'),
+    parts.indexOf('\n};\n', parts.indexOf('export const reveal')),
+  );
+  assert.match(reveal, /overflowX === 'clip' \|\| style\.overflowY === 'clip'\) return;/);
+  assert.doesNotMatch(reveal, /scrollIntoView/);
+  const found = files('src').filter(
+    file => /\.scrollIntoView\(/.test(readFileSync(file, 'utf8')) && /library-geo|analysis-map|data-gis/.test(file),
+  );
+  assert.deepEqual(found, [], 'a map or what draws on it scrolls itself into view');
 });
