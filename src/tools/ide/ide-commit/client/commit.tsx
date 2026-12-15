@@ -5,7 +5,7 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
-import { Sash, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
+import { RowNote, Sash, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
 import type { ChangedFile, Item, Vcs } from '../../../../core/client/common/tool/kit';
 import { KEYS } from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from '../../ide-git/client/public';
@@ -152,18 +152,18 @@ const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; fi
       <span class={'mono nm v' + file.vcs} title={file.was ? `Was ${file.was}` : undefined}>
         {file.file}
       </span>
-      {file.was ? <small>{movedFrom(file.file, file.was)}</small> : null}
+      {file.was ? <RowNote>{movedFrom(file.file, file.was)}</RowNote> : null}
     </>
   ) : group ? (
     <>
       {ico(group.item.icon || KINDS[group.item.kind].icon, 'c-' + iconColour(group.item))}
       <span title={whereOf(group.item) || undefined}>{group.item.name}</span>
-      <small>{files(group.files.length)}</small>
+      <RowNote>{files(group.files.length)}</RowNote>
     </>
   ) : (
     <>
       <span>{list.name}</span>
-      <small>{files(list.groups.reduce((sum, one) => sum + one.files.length, 0))}</small>
+      <RowNote>{files(list.groups.reduce((sum, one) => sum + one.files.length, 0))}</RowNote>
     </>
   );
 const rowClass = (line: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): string =>

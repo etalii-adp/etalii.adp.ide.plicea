@@ -334,17 +334,10 @@
 .sf-f.sf-u {
   padding-left: 46px;
 }
-/* the name stays whole; what is said of it in grey gives way where the part is narrow */
+/* the name stays whole; what is said of it in grey (a RowNote) gives way where the part is narrow */
 .sf-s > span,
 .sf-f > span {
   flex: none;
-}
-.sf-s small,
-.sf-f small {
-  color: var(--muted);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .sf-s:hover,
 .sf-d:hover,
@@ -358,12 +351,6 @@
 .cm-g {
   padding-left: 22px;
   font-weight: 500;
-}
-.cm-l small,
-.cm-g small,
-.cm-f small {
-  color: var(--muted);
-  font-weight: 400;
 }
 .cm-f {
   display: flex;

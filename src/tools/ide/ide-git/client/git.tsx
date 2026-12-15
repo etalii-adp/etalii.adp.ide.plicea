@@ -7,7 +7,7 @@ import { ico } from '../../ide-symbols/client/public';
 import type { Commit, Vcs } from '../../../../core/client/common/tool/kit';
 import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from './reach';
-import { Sash, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
+import { RowNote, Sash, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
 import { SyncCount, type SyncWay } from '../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../core/client/common/tool/kit';
 
@@ -354,7 +354,7 @@ export const Git = ({
                 >
                   {ico('file', 'c-muted')}
                   <span class={'mono nm v' + file.vcs}>{file.name}</span>
-                  <small>{file.folder}</small>
+                  <RowNote>{file.folder}</RowNote>
                 </div>
               ))}
             </>
@@ -458,7 +458,7 @@ export const UpdateInfo = ({
         <div class="sf-f">
           {ico('file', 'c-muted')}
           <span class={'mono nm v' + file.vcs}>{file.name}</span>
-          <small>{file.folder}</small>
+          <RowNote>{file.folder}</RowNote>
         </div>
       ))}
     </div>
@@ -515,7 +515,7 @@ export const Compared = ({
           <div class="sf-f g-file" data-f={at} onDblClick={() => diff(at)}>
             {ico('file', 'c-muted')}
             <span class={'mono nm v' + file.vcs}>{file.name}</span>
-            <small>{file.folder}</small>
+            <RowNote>{file.folder}</RowNote>
           </div>
         ))}
       </div>
@@ -724,7 +724,7 @@ export const PushForm = ({
               <div class="push-d">
                 {ico('folder', 'c-muted')}
                 <span class="nm">{group.folder}</span>
-                <small>{count(group.files.length)}</small>
+                <RowNote>{count(group.files.length)}</RowNote>
               </div>
               {group.files.map(file => (
                 <div class="sf-f">
