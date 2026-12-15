@@ -110,8 +110,9 @@ await test('a new viewer shows nothing until a project is chosen, then its threa
   try {
     await row(page, VIEWER).dblclick();
     await page.locator('#doc .cp-empty[data-empty]').waitFor();
+    /* the file as it was before the choice, which names no project */
+    const text = await readFile(join(clone.folder, 'ai', 'prompts', FILE), 'utf8');
     await choose(page, '-home-me-shop');
-    const text = await readFile(join(clone.folder, 'ai', 'prompts', FILE), 'utf8').catch(() => '');
     await page.locator('#doc .cp-thread').nth(1).waitFor();
     /* newest first: the session about the basket was changed an hour after the one about the total */
     equal(
