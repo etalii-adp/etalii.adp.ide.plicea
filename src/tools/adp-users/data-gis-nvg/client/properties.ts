@@ -15,7 +15,7 @@ import { symbolList, type SymbolInfo } from '../../library-mil-sym/client/public
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
 import { allOf, type NvgElement } from '../format/read';
 import { COMMON_SYMBOLS, commonCode, commonOf, ELEMENT, keyOf, type NvgBox } from './shared';
-import { symbolSetOf } from './symbol-set';
+import { symbolSetOf } from './tool-settings';
 import { remade } from './operations';
 import { documentOf } from './rows';
 import { symbolNameOf } from './layers';
