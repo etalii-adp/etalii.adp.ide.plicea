@@ -33,7 +33,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
 import { LinkPicker, Mount, type LinkGroup, type LinkRow } from './dialog.tsx';
-import { elsewhere, LISTED, pathOf, SEP } from './elsewhere';
+import { elsewhere, LISTED, pathOf, SEP, whyNotWith } from './elsewhere';
 
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);
@@ -96,14 +96,20 @@ function documentGroups(shown: Shown): LinkGroup[] {
       .filter(item => matches(shown, document, item))
       .map(item => {
         const id = rowId(document, item);
-        const same = !!source?.item.id && item.id === source.item.id;
+        const why = source
+          ? whyNotWith(
+              shown.documents ?? [],
+              { itemId: source.document.itemId, item: source.item },
+              { itemId: document.itemId, item },
+            )
+          : undefined;
         return {
           id,
           name: item.name,
           under: inDocument(item),
           linked: item.uses > 1,
           chosen: shown.chosen.includes(id),
-          ...(same ? { why: 'Linked with it already' } : {}),
+          ...(why ? { why } : {}),
         };
       });
     return rows.length
@@ -173,6 +179,7 @@ function whyNot(shown: Shown): string {
   const documents = all.map(one => one.document.itemId);
   const twice = all.find((one, at) => documents.indexOf(one.document.itemId) !== at);
   if (twice) return `Two items of ${twice.document.name} cannot be linked: they are in one document.`;
+  if (all.filter(one => one.item.key === '@').length > 1) return 'Two documents cannot be linked with each other.';
   return '';
 }
 const ready = (shown: Shown): boolean =>

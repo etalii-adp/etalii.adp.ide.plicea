@@ -99,6 +99,13 @@ export interface StoreDocumentChange {
   readonly version: string;
   readonly text: string;
 }
+/** An element that takes another name, as a document that is linked with an item takes the item's name. */
+export interface StoreRename {
+  readonly rename: string;
+  readonly name: string;
+}
+/** What linking changes: the text of a document, or the name of an element. */
+export type StoreLinkChange = StoreDocumentChange | StoreRename;
 /* what the program hands the tool that links items of documents (ide-links): the documents whose tools list items
    (src/tools/_service/items.ts), their files as they are now, a file of its own in the program's data folder, and the
    writes of documents, before each of which it is asked what other documents become with it */
@@ -106,6 +113,8 @@ export interface StoreLinks {
   /* the elements of a project whose tool lists items, and the form of the tool of one; none for a folder, a link or
      what is read through one */
   holders(opened: OpenedProject): StoreNode[];
+  /* every element of a project that can itself be linked with items: its own, not the root, not one of a link */
+  elements(opened: OpenedProject): StoreNode[];
   formOf(opened: OpenedProject, node: StoreNode): ItemsForm<unknown> | undefined;
   /* the path of the file of an element's document: its own file, or the first of the files its kind is kept as */
   documentOf(opened: OpenedProject, node: StoreNode): string | undefined;
@@ -122,9 +131,11 @@ export interface StoreLinks {
   /* runs after the command that is being carried out on a project, as the next one */
   inTurn<T>(opened: OpenedProject, run: () => Promise<T>): Promise<T>;
   /* writes documents over the versions they were read as, as one command */
-  write(opened: OpenedProject, call: StoreCall, label: string, changes: readonly StoreDocumentChange[]): Promise<void>;
+  write(opened: OpenedProject, call: StoreCall, label: string, changes: readonly StoreLinkChange[]): Promise<void>;
   /* asked before a document's text is written: what other documents become with it, as part of the same command */
-  follow: (opened: OpenedProject, path: string, text: string) => Promise<readonly StoreDocumentChange[]>;
+  follow: (opened: OpenedProject, path: string, text: string) => Promise<readonly StoreLinkChange[]>;
+  /* asked before an element takes another name: what the documents that hold an item linked with it become */
+  named: (opened: OpenedProject, nodeId: string, name: string) => Promise<readonly StoreLinkChange[]>;
 }
 export interface StoreHost {
   server: StoreServer;

@@ -26,6 +26,9 @@ export function serve(host: StoreHost): void {
     return node ? indexOf(project).following(node, text) : [];
   };
 
+  /* the items linked with an element take its new name, in the same command as the rename */
+  links.named = (project, nodeId, name) => indexOf(project).renamed(nodeId, name);
+
   server.on(
     Content.method.readLinkables,
     async (request, call) => {

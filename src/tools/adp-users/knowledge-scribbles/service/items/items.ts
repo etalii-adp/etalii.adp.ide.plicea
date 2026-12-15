@@ -8,7 +8,8 @@ import { agent } from '../agent/agent';
 
 type Doc = Parameters<typeof agent.write>[0];
 /* what an id of an object may be, as the drawing's file reads it */
-const ID = new RegExp(`^[0-9a-z]{${OBJECT_ID_LENGTH}}$`);
+/* an object's own id, or that of a document it is linked with (ide-links), which is a ShortGuid of 25 */
+const ID = new RegExp(`^(?:[0-9a-z]{${OBJECT_ID_LENGTH}}|[0-9a-z]{25})$`);
 
 const said = (object: ScribblesObject): string | undefined =>
   (object.type === 'shape' || object.type === 'text') && object.text?.trim() ? object.text.trim() : undefined;

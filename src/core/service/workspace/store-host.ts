@@ -13,8 +13,7 @@ import { versionOf } from './text';
 import { localPathOf } from './where';
 import type { Opened } from './stores/opened';
 import { carryOut, inTurn } from './stores/history';
-import { documentOf, saving } from './stores/content';
-import type { Step } from './write';
+import { documentOf, linkSteps } from './stores/content';
 import { readKept, writeKept } from './system';
 import * as text from './text';
 import { accountOf, type Workspace } from './stores/shared';
@@ -41,6 +40,10 @@ function linksHost(workspace: Workspace): StoreLinks {
       own(opened)
         .disk.all()
         .filter(one => itemsFormOf(own(opened), one)),
+    elements: opened =>
+      own(opened)
+        .disk.all()
+        .filter(one => one.parent && !one.out && !one.via && !own(opened).disk.linkAt(one.path)),
     formOf: (opened, link) => itemsFormOf(own(opened), node(link)),
     documentOf: (opened, link) => documentOf(own(opened).disk, node(link)),
     kindOf: (opened, link) => own(opened).disk.kind(node(link))?.name ?? '',
@@ -69,11 +72,7 @@ function linksHost(workspace: Workspace): StoreLinks {
     keep: (name, kept) => writeKept(join(workspace.folders.data, name), kept),
     inTurn: (opened, run) => inTurn(own(opened), run),
     write: async (opened, call, label, changes) => {
-      const steps: Step[] = [];
-      for (const change of changes) {
-        const { step } = await saving(own(opened), change.path, change.version, change.text, true);
-        if (step) steps.push(step);
-      }
+      const steps = await linkSteps(own(opened), changes);
       if (steps.length) await carryOut(workspace, own(opened), call, label, steps);
     },
     set follow(follows: StoreLinks['follow']) {
@@ -81,6 +80,12 @@ function linksHost(workspace: Workspace): StoreLinks {
     },
     get follow(): StoreLinks['follow'] {
       return async (opened, path, written) => (await workspace.follows?.(own(opened), path, written)) ?? [];
+    },
+    set named(names: StoreLinks['named']) {
+      workspace.names = (opened, nodeId, name) => names(opened as unknown as OpenedProject, nodeId, name);
+    },
+    get named(): StoreLinks['named'] {
+      return async (opened, nodeId, name) => (await workspace.names?.(own(opened), nodeId, name)) ?? [];
     },
   };
 }

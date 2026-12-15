@@ -32,7 +32,7 @@ import type { Step } from '../write';
 import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
 import { accountOf, type Workspace } from './shared';
-import { nodeOf } from './solution';
+import { nodeOf } from './node-of';
 
 /* the .user.adp of a level as it is on disk, or as one that is not there yet starts */
 interface Own {
