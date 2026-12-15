@@ -313,6 +313,7 @@ export const SettingRowShown = ({
   toggle,
   off = false,
   sought = '',
+  quiet = false,
 }: {
   row: SettingRow;
   on: SettingsActions;
@@ -326,6 +327,8 @@ export const SettingRowShown = ({
   off?: boolean;
   /* what the field that searches holds: the panel then shows the settings it finds, or all where the row itself is found */
   sought?: string;
+  /* whether why it cannot be set here is said by the warning beside its tool's name instead of under the row */
+  quiet?: boolean;
 }): VNode => {
   const beside = row.beside;
   /* the settings of the row, and the level that says each; the row says the more specific of the levels where they
@@ -337,6 +340,9 @@ export const SettingRowShown = ({
   const shownInPanel = sought && !rowFound(sought, row) ? panel.filter(one => rowFound(sought, one)) : panel;
   /* a tool that is switched off has neither a version nor settings to choose */
   const switchedOff = row.kind === 'toggle' && row.value !== true;
+  /* why settings of the panel cannot be set at the level chosen: said once, as a warning beside the tool's name, and
+     not under each of them */
+  const panelLocked = [...new Set(panel.map(one => one.locked).filter((one): one is string => !!one))];
   const shownRow = (
     <div class={'st-row' + (beside ? ' st-pair' : '') + (panel.length ? ' st-has-panel' : '')} data-key={row.key}>
       <span class="st-label">
@@ -359,6 +365,7 @@ export const SettingRowShown = ({
           {row.label}
         </label>
         {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}
+        {panelLocked.length ? <InfoTip label={row.label} text={panelLocked.join(' ')} warn /> : ''}
       </span>
       {beside ? (
         <div class="st-both" data-key={beside.key}>
@@ -391,7 +398,7 @@ export const SettingRowShown = ({
         <span class="st-reset" />
       )}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
-      {row.locked ? <small class="st-note st-locked">{row.locked}</small> : ''}
+      {row.locked && !quiet ? <small class="st-note st-locked">{row.locked}</small> : ''}
       {row.note ? <small class="st-note">{row.note}</small> : ''}
     </div>
   );
@@ -408,7 +415,7 @@ export const SettingRowShown = ({
       >
         {fold === 'open'
           ? shownInPanel.map(one => (
-              <SettingRowShown row={one} on={on} levelName={levelName} order={order} off={off || switchedOff} />
+              <SettingRowShown row={one} on={on} levelName={levelName} order={order} off={off || switchedOff} quiet />
             ))
           : ''}
       </div>

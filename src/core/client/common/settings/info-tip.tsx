@@ -25,7 +25,8 @@ function placeOf(icon: DOMRect): Place {
   return { left, top: above ? window.innerHeight - icon.top + GAP : icon.bottom + GAP, above };
 }
 
-export const InfoTip = ({ text, label }: { text: string; label: string }): VNode => {
+/* warn draws a warning sign in place of the info icon, for what cannot be done rather than what something is for */
+export const InfoTip = ({ text, label, warn = false }: { text: string; label: string; warn?: boolean }): VNode => {
   const id = useId();
   const icon = useRef<HTMLButtonElement>(null);
   const [place, setPlace] = useState<Place | undefined>(undefined);
@@ -38,9 +39,10 @@ export const InfoTip = ({ text, label }: { text: string; label: string }): VNode
     <span class="st-info-at">
       <button
         type="button"
-        class="st-info"
+        class={'st-info' + (warn ? ' st-warn' : '')}
         ref={icon}
-        aria-label={`About ${label}`}
+        aria-label={warn ? `Why settings of ${label} cannot be set here` : `About ${label}`}
+        data-warn={warn ? '' : undefined}
         aria-describedby={id}
         onMouseEnter={show}
         onMouseLeave={hide}
@@ -54,7 +56,7 @@ export const InfoTip = ({ text, label }: { text: string; label: string }): VNode
           hide();
         }}
       >
-        {ico('info')}
+        {ico(warn ? 'warning' : 'info')}
       </button>
       <span
         class={'st-tip' + (place?.above ? ' above' : '')}

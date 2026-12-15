@@ -146,6 +146,28 @@ await test('a new viewer shows nothing until a project is chosen, then its threa
   }
 });
 
+await test('the settings that name something on the computer say why once, beside the tool’s name', async ({
+  another,
+  errors,
+}) => {
+  const { program, page } = await opened(another, errors);
+  try {
+    await page.keyboard.press('Control+Alt+s');
+    await page.locator('.st-page[data-page="Tools"]').click();
+    await page.locator('.st-seg [data-level="project"]').click();
+    await page.locator('button[aria-label="Open the settings of Claude Project Viewer"]').click();
+    await page.locator('.st-panel:not([hidden]) .st-row').first().waitFor();
+    const tool = page.locator('.st-tool', { has: page.locator('.st-panel:not([hidden])') });
+    equal(await tool.locator('.st-panel .st-locked').count(), 0, 'the notes under the settings of the panel');
+    const warn = tool.locator(':scope > .st-row .st-label [data-warn]');
+    equal(await warn.count(), 1, 'the warnings beside the tool’s name');
+    await warn.hover();
+    await page.locator('.st-tip:not([hidden])', { hasText: 'names something on your own computer' }).waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('500 threads and a thread of 5,000 messages scroll without long frames', async ({ another, errors }) => {
   const { program, page } = await opened(another, errors, true);
   try {
