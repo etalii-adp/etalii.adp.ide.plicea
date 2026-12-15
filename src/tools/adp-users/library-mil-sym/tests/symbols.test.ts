@@ -88,7 +88,8 @@ test('a tactical graphic is lines on its places, and a picker lists the symbols 
   assert.ok(found.some(one => one.code === '10031000001211000000'));
 });
 
-/* the colours of a tactical graphic are those of its standard identity, as APP-6 colours them (Peter, 2026-12-15) */
+/* the colours of a tactical graphic are those of its affiliation, as symbol.army's table gives them (Peter,
+   2026-12-15) */
 test('a tactical graphic is drawn in the colour of its affiliation, an obstacle as well', async () => {
   const places: [number, number][] = [
     [5.1, 52.05],
@@ -101,31 +102,35 @@ test('a tactical graphic is drawn in the colour of its affiliation, an obstacle 
     const strokes = new Set(parts.flatMap(part => (part.kind === 'shape' && part.stroke ? [part.stroke] : [])));
     return [...strokes].join(' ');
   };
+  /* APP-6B's letters of each standard identity, the exercises (D, M, L, W, G) included */
   const expected: Readonly<Record<string, string>> = {
-    F: '#0000FF',
-    A: '#0000FF',
-    H: '#FF0000',
-    S: '#FF0000',
-    J: '#FF0000',
-    K: '#FF0000',
-    N: '#00FF00',
-    U: '#FFFF00',
-    P: '#FFFF00',
+    F: '#80E0FF',
+    A: '#80E0FF',
+    D: '#80E0FF',
+    M: '#80E0FF',
+    H: '#FF8080',
+    S: '#FF8080',
+    J: '#FF8080',
+    K: '#FF8080',
+    N: '#AAFFAA',
+    L: '#AAFFAA',
+    U: '#FFFF80',
+    P: '#FFFF80',
+    W: '#FFFF80',
+    G: '#FFFF80',
   };
   for (const [identity, colour] of Object.entries(expected)) {
-    /* a boundary, an assembly area */
+    /* a boundary, an assembly area, and a mined area, its mines too */
     assert.equal(await coloursOf('app6b', `G${identity}GPGLB--------`), colour, `boundary ${identity}`);
     assert.equal(await coloursOf('app6b', `G${identity}GPGAA--------`), colour, `assembly area ${identity}`);
-    /* a minefield is green for a friend, and in the colour of its identity for anyone else, its mines too */
-    const mined = identity === 'F' || identity === 'A' ? '#00FF00' : colour;
-    assert.equal(await coloursOf('app6b', `G${identity}MPOFA--------`), mined, `mined area ${identity}`);
+    assert.equal(await coloursOf('app6b', `G${identity}MPOFA--------`), colour, `mined area ${identity}`);
   }
   const mines = (await graphicFigure('app6b', 'GHMPOFA--------', places, {}, scaleAt(14, 52))).find(
     part => part.kind === 'image',
   );
   assert.ok(mines && mines.kind === 'image');
   const svg = atob(mines.href.slice(mines.href.indexOf(',') + 1));
-  assert.ok(svg.includes('#FF0000') && !/#00FF00/i.test(svg), 'the mines of a hostile minefield are red');
-  /* an APP-6D friendly boundary is blue as well */
-  assert.equal(await coloursOf('app6d', '10032500001101000000'), '#0000FF');
+  assert.ok(svg.includes('#FF8080') && !/#00FF00/i.test(svg), 'the mines of a hostile minefield are light red');
+  /* an APP-6D friendly boundary as well */
+  assert.equal(await coloursOf('app6d', '10032500001101000000'), '#80E0FF');
 });

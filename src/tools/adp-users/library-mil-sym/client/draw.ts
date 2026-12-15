@@ -114,29 +114,27 @@ const keysOf = (lib: Library, modifiers: Readonly<Record<string, string>>): Map<
   return map;
 };
 
-/* The colour of a control measure (a tactical graphic) by its standard identity, as APP-6 colours them (Peter,
-   2026-12-15: "the colors ... do not follow the correct affiliation color codes"): a friend (or an assumed friend) in
-   blue, as its units are, where mil-sym-ts draws it in the black of MIL-STD-2525; a hostile, suspect, joker or faker in
-   red; a neutral in green; an unknown or pending one in yellow. An obstacle mil-sym-ts draws green whatever it is, a
-   friend's in green as APP-6 keeps it, and anyone else's in the colour of its identity. None for a symbol that is no
-   control measure, which keeps the colours of its own. */
+/* The colour of a control measure (a tactical graphic) by its standard identity, the colours of the affiliations of
+   symbol.army's table (Peter, 2026-12-15, https://www.symbol.army/doc/en/options/symbol-format-1-point/): friend,
+   assumed friend and their exercises light blue; hostile, suspect, joker and faker light red; neutral and exercise
+   neutral light green; unknown, pending and their exercises light yellow. Obstacles too, which mil-sym-ts would keep in
+   its own green whatever they are. None for a symbol that is no control measure, which keeps the colours of its own. */
 export const GRAPHIC_COLOURS = {
-  friend: '#0000FF',
-  hostile: '#FF0000',
-  neutral: '#00FF00',
-  unknown: '#FFFF00',
-  obstacle: '#00FF00',
+  friend: '#80E0FF',
+  hostile: '#FF8080',
+  neutral: '#AAFFAA',
+  unknown: '#FFFF80',
 } as const;
+/* the green mil-sym-ts draws an obstacle in, whatever colour it is given (AffiliationColors.ObstacleGreen) */
+const OBSTACLE_GREEN = '#00FF00';
 /** The line colour of a control measure by its numeric code (30 or 20 digits), as GRAPHIC_COLOURS says. */
 export function graphicColour(lib: Library, drawn: string): string | undefined {
-  if (lib.SymbolID.getSymbolSet(drawn) !== lib.SymbolID.SymbolSet_ControlMeasure) return undefined;
-  const identity = lib.SymbolID.getAffiliation(drawn);
   const ids = lib.SymbolID;
-  const friend =
-    identity === ids.StandardIdentity_Affiliation_Friend || identity === ids.StandardIdentity_Affiliation_AssumedFriend;
-  if (lib.SymbolUtilities.isGreenProtectionGraphic(drawn) && friend) return GRAPHIC_COLOURS.obstacle;
-  if (friend) return GRAPHIC_COLOURS.friend;
-  switch (identity) {
+  if (ids.getSymbolSet(drawn) !== ids.SymbolSet_ControlMeasure) return undefined;
+  switch (ids.getAffiliation(drawn)) {
+    case ids.StandardIdentity_Affiliation_Friend:
+    case ids.StandardIdentity_Affiliation_AssumedFriend:
+      return GRAPHIC_COLOURS.friend;
     case ids.StandardIdentity_Affiliation_Hostile_Faker:
     case ids.StandardIdentity_Affiliation_Suspect_Joker:
       return GRAPHIC_COLOURS.hostile;
@@ -351,9 +349,9 @@ export async function graphicFigure(
   const parts = (read.features ?? []).flatMap(feature =>
     feature.geometry ? partsOf(feature.geometry, feature.properties ?? {}) : [],
   );
-  /* an obstacle mil-sym-ts keeps in its own green, whatever colour it is given: in the colour of its identity */
+  /* an obstacle mil-sym-ts keeps in its own green, whatever colour it is given: in the colour of its affiliation */
   return colourOf && lib.SymbolUtilities.hasStaticLineColor(drawn)
-    ? parts.map(part => recoloured(part, GRAPHIC_COLOURS.obstacle, colourOf))
+    ? parts.map(part => recoloured(part, OBSTACLE_GREEN, colourOf))
     : parts;
 }
 /* a part drawn in one colour (with or without its opacity) drawn in another instead */
