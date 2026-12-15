@@ -9,7 +9,7 @@ import { keptName, type KeptProject, type Message, type Project, type SourceId, 
 import { usageFor } from './usage';
 
 /* the most messages kept of one thread */
-const KEPT_MESSAGES = 2_000;
+const KEPT_MESSAGES = 10_000;
 /* the longest a message sent may be */
 const SEND_MAX = 100_000;
 

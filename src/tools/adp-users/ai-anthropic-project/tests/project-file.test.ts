@@ -107,3 +107,9 @@ test('the agent lists the threads and reads a thread as they were last kept, fro
   assert.throws(() => list.run(NEW, {}, { kept }), /shows no Claude project/);
   assert.equal(list.run(doc, {}, { kept }).document, undefined);
 });
+
+test('a source in the file is a warning: each person reads with the source their own settings choose', () => {
+  const [said] = found('project: proj_1\nsource: compliance\n');
+  assert.match(said!, /^source is not read: the source is chosen in the tool’s settings/);
+  assert.equal(typeof said, 'string');
+});
