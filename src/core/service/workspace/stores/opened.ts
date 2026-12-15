@@ -18,6 +18,7 @@ import { watch } from '../watch';
 import { Changes } from '../write';
 import { Commands } from './history';
 import { accountOf, type Workspace } from './shared';
+import { toolSettingsIn } from './layers';
 import type { Opened, OpenedProjects } from './faces';
 
 export type { Opened };
@@ -129,6 +130,8 @@ export class OpenProjects implements OpenedProjects {
       stopped: false,
       linked: new Map(),
     };
+    /* the settings of its tools, which its files are checked with, before any is */
+    disk.useToolSettings(await toolSettingsIn(this.workspace, disk.folder));
     /* The whole of it is read beside what is asked for; what goes wrong in it is found by whoever waits for it. A
        large project is shown before its files were looked at: what is wrong in them is told when they were. */
     disk

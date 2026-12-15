@@ -20,7 +20,7 @@ import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
 import { starter } from '../disk/starter';
 import { COMMON_SYMBOLS, commonCode, ELEMENT, keyOf, type NvgBox } from './shared';
-import { symbolSetOf } from './symbol-set';
+import { symbolSetOf } from './tool-settings';
 import { added } from './operations';
 import { NvgData } from './view.tsx';
 import { featuresOf } from './geo';

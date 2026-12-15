@@ -2,12 +2,14 @@
    contracts/findings.md), checked on the service whenever the file is another: where it stops being well-formed XML, a
    root that is not NVG's nvg, every finding of the schema of its version (library-xsd) as an error at its line and
    column, a version no schema is held of as one warning, and each symbol that cannot be drawn as a warning at its
-   element. Where the entry of the file says which version it is read as, the file is checked against that one, and a
-   version the file declares that differs is a warning that says how to set it. */
+   element. The file is checked against the version its entry says it is read as, else the one the tool's setting says
+   (Settings > Tools, NVG version) where a level of the project sets it, and a version the file declares that differs
+   is a warning that says how to set it. */
 import type { Finding } from '../../../../_service/statement';
 import { checkXml } from '../../../library-xsd/public';
 import { drawnCode, isSymbolCode, schemeOf } from '../../../library-mil-sym/public';
 import { allOf, NVG_NAMESPACE, placeOf, readNvg, type NvgElement } from '../../format/read';
+import { VERSION_SETTING } from '../../format/version-names';
 import { versionFor, versionOf, VERSIONS } from '../../format/versions';
 
 /* what a symbol of an element is wrong in, where it cannot be drawn */
@@ -28,6 +30,7 @@ function symbolWrong(element: NvgElement): string | undefined {
 export async function checks(file: {
   readonly text: string;
   readonly keys?: Readonly<Record<string, string>>;
+  readonly settings?: Readonly<Record<string, unknown>>;
 }): Promise<readonly Finding[]> {
   const text = file.text;
   if (!text.trim()) return [{ message: 'The file is empty: it holds no NVG.', severity: 'error', line: 1, column: 1 }];
@@ -51,11 +54,16 @@ export async function checks(file: {
       },
     ];
   const found: Finding[] = [];
-  /* the version the entry of the file in the .adp of its level reads it as (FR-017, FR-019) */
+  /* the version the entry of the file in the .adp of its level reads it as (FR-017, FR-019), which overrides the one
+     the tool's setting says where a level sets it */
   const entry = versionOf(file.keys?.nvg);
-  if (entry && document.version !== undefined && document.version !== entry.version)
+  const setting = versionOf(String(file.settings?.[VERSION_SETTING] ?? ''));
+  const chosen = entry ?? setting;
+  if (chosen && document.version !== undefined && document.version !== chosen.version)
     found.push({
-      message: `The file says it is NVG ${document.version}, and its entry reads it as NVG ${entry.version}: it is checked against ${entry.version}. Set the file's version to ${entry.version}, or the NVG version of its entry in Properties.`,
+      message: entry
+        ? `The file says it is NVG ${document.version}, and its entry reads it as NVG ${entry.version}: it is checked against ${entry.version}. Set the file's version to ${entry.version}, or the NVG version of its entry in Properties.`
+        : `The file says it is NVG ${document.version}, and the NVG version of the settings is ${chosen.version}: it is checked against ${chosen.version}. Set the file's version to ${chosen.version}, the NVG version of its entry in Properties, or the NVG version in Settings > Tools.`,
       severity: 'warning',
       ...root,
     });
@@ -65,7 +73,7 @@ export async function checks(file: {
       severity: 'warning',
       ...root,
     });
-  const version = versionFor(entry?.version, document.version);
+  const version = versionFor(entry?.version, document.version, setting?.version);
   for (const finding of await checkXml(text, version.schemas))
     found.push({
       message: finding.message,
