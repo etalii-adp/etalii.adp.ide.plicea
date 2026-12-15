@@ -33,7 +33,7 @@
       "properties": {
         "nvg": {
           "title": "NVG version",
-          "description": "The version of NVG the file is checked against. Where it is not said, the version the file declares where it is held, else the newest held.",
+          "description": "The version of NVG the file is checked against, which overrides the NVG version of the tool's settings (Settings > Tools). Where it is not said, the version those settings say where a level sets it, else the version the file declares where it is held, else the newest held.",
           "enum": ["2.0.2"]
         },
         "base": {

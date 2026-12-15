@@ -50,9 +50,9 @@ const SETS = [
   /* the tools of the tests (test/support/tools/README.md), which no entry point of Plicea gives */
   { at: 'test/support/tools', of: ['test/support/tools'], called: 'the tests' },
 ];
-/* what is in the folder of a set and is no tool: the gatherers of each side, and the generic designers of the base
-   (src/tools/base/designers/) */
-const SIDES = new Set(['client', 'service', 'designers']);
+/* what is in the folder of a set and is no tool: the gatherers of each side (the generic designers of the base are a
+   tool of their own, src/tools/base/library-designers/) */
+const SIDES = new Set(['client', 'service']);
 const HEADER =
   "/* Written by tools.mjs from the statements of the tools: never edit it, add or remove a tool's folder. */\n";
 
