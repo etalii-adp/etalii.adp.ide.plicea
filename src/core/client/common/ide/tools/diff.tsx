@@ -56,6 +56,7 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
         {ico('down')}
       </button>
       <select
+        class="in"
         id="df-view"
         aria-label="Viewer"
         value={shown.unified ? 'unified' : 'side'}

@@ -114,5 +114,10 @@ export const Tab = ({
   </button>
 );
 
-/* how many a tab holds, after its name, as the prompt queue's tabs say it */
-export const TabCount = ({ count }: { count: number | string }): VNode => <span class="tab-count">{count}</span>;
+/* how many a tab holds, after its name, as the prompt queue's tabs say it: in a line as high as the name's, so the
+   smaller figures stand on the name's baseline rather than in the middle of the tab (tabs.css) */
+export const TabCount = ({ count }: { count: number | string }): VNode => (
+  <span class="tab-count">
+    <span class="tab-figures">{count}</span>
+  </span>
+);
