@@ -39,6 +39,8 @@ export type Part =
 export interface Message {
   readonly id: string;
   readonly role: 'user' | 'assistant' | 'tool';
+  /* who wrote it, where that is more than its role: the person a project's message came from, the coordinator */
+  readonly from?: string;
   readonly at?: string;
   readonly parts: readonly Part[];
   readonly model?: string;

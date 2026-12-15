@@ -235,7 +235,17 @@ const CAPABILITIES: Record<string, string[]> = {
   agent: ['agent.ts', 'meta.ts'],
   /* what its pages ask its service (src/tools/_service/tool-service.ts, etalii.adp spec 119), with what it reads to
      answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage */
-  calls: ['calls.ts', 'source.ts', 'local.ts', 'compliance.ts', 'managed.ts', 'http.ts', 'sse.ts', 'usage.ts'],
+  calls: [
+    'calls.ts',
+    'source.ts',
+    'local.ts',
+    'envelopes.ts',
+    'compliance.ts',
+    'managed.ts',
+    'http.ts',
+    'sse.ts',
+    'usage.ts',
+  ],
   /* what is wrong in the file of one of its documents (src/tools/_service/statement.ts, DocumentChecks) */
   checks: ['checks.ts'],
   /* the items of its documents that Link lists, joins under one id and keeps alike (src/tools/_service/items.ts) */

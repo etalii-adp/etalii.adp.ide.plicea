@@ -19,6 +19,7 @@ test('a folder is listed, a file read from a byte on, and a relative path or one
   await appendFile(join(folder, 'a.jsonl'), 'two\n');
   assert.equal(String(await files.readFrom(join(folder, 'a.jsonl'), 4)), 'two\n');
   assert.equal((await files.readFrom(join(folder, 'a.jsonl'), 100)).length, 0);
+  assert.equal(String(await files.readFrom(join(folder, 'a.jsonl'), 4, 2)), 'tw');
   await assert.rejects(files.list('relative'));
   await assert.rejects(files.list(join(folder, '..', 'x')));
 });

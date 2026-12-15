@@ -71,7 +71,9 @@ const PartView = ({ part, follow: followLink }: { part: Part; follow: (address: 
 const MessageView = ({ message, follow }: { message: Message; follow: (address: string) => void }): VNode => (
   <div class={'cp-msg ' + message.role} data-message={message.id}>
     <div class="cp-msg-head">
-      <span class="cp-who">{message.role === 'user' ? 'You' : message.role === 'assistant' ? 'Claude' : 'Tool'}</span>
+      <span class="cp-who">
+        {message.from ?? (message.role === 'user' ? 'You' : message.role === 'assistant' ? 'Claude' : 'Tool')}
+      </span>
       {message.model ? <span class="cp-model">{message.model}</span> : null}
       <span class="cp-at">{whenOf(message.at)}</span>
     </div>
