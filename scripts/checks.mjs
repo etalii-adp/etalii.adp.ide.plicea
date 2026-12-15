@@ -269,7 +269,7 @@ const LINKS_STORE = tools + 'ide/ide-links/service';
    through (etalii.adp spec 116, part E) */
 const PROGRAM_FACES = [tools + 'ide/ide-git/service', tools + 'ide/ide-io/service'];
 const STORE_TOOLS = [GIT_STORE, LINKS_STORE, tools + '_service/store-host.ts', ...PROGRAM_FACES];
-const SERVE_GATHERER = /^src\/tools\/[\w-]+\/_service\/tools-serve\.generated\.ts$/;
+const SERVE_GATHERER = /^src\/tools\/([\w-]+\/_service\/tools-serve|_service\/tools-serve-modules)\.generated\.ts$/;
 /* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
 const EXAMPLE_ARCHIVE = ['src/core/service/examples-archive.ts', 'src/core/service/examples-history.ts'];
 const programs = [program, SERVICE.slice(0, -1), ...PROGRAM_GIT, ...STORE_TOOLS, ...EXAMPLE_ARCHIVE];
@@ -348,7 +348,7 @@ const GATHERER =
    it. A type is no import of a module. */
 const SET_GATHERER = /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated(\.ts)?$/;
 const GIVES_TOOLS =
-  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/(tools-packaged|stores-given)\.ts$|^src\/core\/client\/common\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools-packaged\.ts$|^src\/core\/client\/common\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* What Plicea lends the code of a version of a tool it loads (tool-modules.mjs, src/tools/loaded.ts): the modules the
    tools of ADP import of what is not their own, each side's in one gatherer. It imports what the tools import, so the
    rules of what a tool and a page may import are the tools' own, held in their folders, and not this list's. */
@@ -824,7 +824,7 @@ const LAYERS = [
   /* the Git store, which the git-storage tool serves, and the gatherer that hands what tools serve to the program */
   [
     'store-tools',
-    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|[\w-]+\/_service\/tools-serve\.generated\.|base\/git-storage\/service\/|ide\/ide-(git|io)\/service\/)/,
+    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|([\w-]+\/_service\/tools-serve|_service\/tools-serve-modules)\.generated\.|base\/git-storage\/service\/|ide\/ide-(git|io)\/service\/)/,
     7,
   ],
   ['gatherer', /^src\/tools\/[\w-]+\/((_client|_service)\/)?tools-[\w-]+\.generated\./, 4],
@@ -873,7 +873,7 @@ export function layersIn(texts, allowed) {
    from, however many files it goes through, is refused, so that every file can be read, tested and moved after what it
    builds on. The composition roots are left out, which import what they compose by design: the gatherers the build
    writes (*.generated.ts) and the tools a page or the program is given (tools-given.ts, tools-loaded.ts). */
-const COMPOSED = /(\.generated|\/tools-given|\/tools-loaded|\/tools-packaged|\/stores-given)\.tsx?$/;
+const COMPOSED = /(\.generated|\/tools-given|\/tools-loaded|\/tools-packaged)\.tsx?$/;
 export function cyclesIn(texts) {
   const code = Object.keys(texts).filter(file => /\.tsx?$/.test(file) && !COMPOSED.test(file));
   const known = new Set(code);

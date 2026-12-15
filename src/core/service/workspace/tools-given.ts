@@ -16,7 +16,8 @@ import { NAMED as ADMIN_NAMED } from '../../../tools/adp-admin/tools-statements.
 import { NAMED as BASE_NAMED } from '../../../tools/base/tools-statements.generated';
 import { SERVED as ADP_SERVED } from '../../../tools/adp-users/_service/tools-service.generated';
 import { MODULES } from '../../../tools/_service/tools-modules.generated';
-import { lendModules, type Statements } from '../../../tools/loaded';
+import { FACES } from '../../../tools/_service/tools-faces.generated';
+import { lendFaces, lendModules, type Statements } from '../../../tools/loaded';
 import type { GivenTools } from '../../../tools/set';
 
 /* the sets as the program comes with them, and what each tool of the user portal's says of itself, of which a project
@@ -32,4 +33,6 @@ export const USER_STATEMENTS: Statements = {
 provideTools(GIVEN);
 /* what the service side of a version of a tool that is loaded asks of Plicea's own (src/tools/loaded.ts) */
 lendModules(MODULES);
+/* and the public faces of its tools, which a program made of the packages lends from those (src/tools/packaged.ts) */
+lendFaces(name => (name in FACES ? FACES[name as keyof typeof FACES]() : undefined));
 provideStores([...ADP_SERVES, ...ADMIN_SERVES, ...BASE_SERVES]);

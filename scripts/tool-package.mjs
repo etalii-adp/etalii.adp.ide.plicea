@@ -1,7 +1,7 @@
 /* Makes a package of a version of a tool (src/tools/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
    <version> --out <folder>. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are; the package is
    written to <folder>/<tool>/: tool.json, with the tools it depends on, client.js with what the pages read of it, service.js with what the service
-   reads, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
+   reads, serve.js with the services of the storage contract it answers where it answers any, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
    the root of a repository with the tag <tool>@<version>, and Plicea finds that version of the tool (the settings
    toolLocations.folders and toolLocations.repositories).
 
@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFile
 import { createRequire } from 'node:module';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { FACES, lentModules, lentName, reachedAs, resolved } from './tool-modules.mjs';
+import { lentModules, lentName, offeredFaces, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
 
 const ROOT = resolve('.');
@@ -32,8 +32,11 @@ const EXPORTS = {
     /* how the service reads a document that is the files of a folder, where it reads with a parser for Node */
     ['reader', ['disk/html.ts']],
   ],
+  /* the services of the storage contract it answers, which the program and the online version's worker hand it
+     (src/tools/_service/store-host.ts) and no page runs */
+  serve: [['serve', ['service/serve.ts']]],
 };
-const NAMED = { tool: 'tool', client: 'tool', service: 'tool', reads: 'reads', reader: 'reader' };
+const NAMED = { tool: 'tool', client: 'tool', service: 'tool', reads: 'reads', reader: 'reader', serve: 'serve' };
 
 /* the code that asks Plicea for a module it lends, in place of the module */
 const lending = name => `const lent = globalThis.__pliceaModules && globalThis.__pliceaModules[${JSON.stringify(name)}];
@@ -61,7 +64,7 @@ async function exportedBy(name) {
   return namesOf.get(name);
 }
 
-function lend(folder, lent, { external = false } = {}) {
+function lend(folder, lent, side, { external = false } = {}) {
   const own = folder + sep;
   return {
     name: 'lend',
@@ -73,7 +76,7 @@ function lend(folder, lent, { external = false } = {}) {
           const reached = resolved(join(args.resolveDir, 'x.ts'), args.path);
           if (!reached) return undefined;
           if (reached.startsWith(own)) return { path: reached };
-          const as = reachedAs(ROOT, reached);
+          const as = reachedAs(ROOT, reached, side);
           const name = lentName(ROOT, reached);
           /* the public face of another tool comes from the version of that tool that runs */
           if (as.tool) return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
@@ -126,8 +129,14 @@ export function takenIn(code) {
   return Object.fromEntries([...taken.keys()].sort().map(module => [module, [...taken.get(module)].sort()]));
 }
 
-/* writes the package of the tool in folder at version into out, and says where */
-export async function packageTool(folder, version, out, { plicea = 'dev', metafiles } = {}) {
+/* writes the package of the tool in folder at version into out, and says where: of both sides, or of the service's alone
+   for a tool whose code for the pages comes with them (the administration portal's and the base's, tool-index.mjs) */
+export async function packageTool(
+  folder,
+  version,
+  out,
+  { plicea = 'dev', metafiles, sides = ['client', 'service', 'serve'] } = {},
+) {
   const tool = basename(folder);
   if (!existsSync(join(folder, 'tool.ts'))) throw new Error(`${folder} has no tool.ts: it is no folder of a tool.`);
   const lent = lentModules(ROOT);
@@ -135,7 +144,9 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
   mkdirSync(into, { recursive: true });
   const files = {};
   const imports = {};
-  for (const side of ['client', 'service']) {
+  for (const side of sides) {
+    /* a side the tool has no code of has no file */
+    if (!EXPORTS[side].some(([, candidates]) => candidates.some(one => existsSync(join(folder, one))))) continue;
     const lines = EXPORTS[side].flatMap(([name, candidates]) => {
       const file = candidates.find(one => existsSync(join(folder, one)));
       if (!file) return [];
@@ -151,7 +162,7 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
       return [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`];
     });
     /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
-    const faces = FACES[side].filter(one => existsSync(join(folder, `${one}.ts`)));
+    const faces = offeredFaces(ROOT, folder, side);
     lines.push(
       ...faces.map((one, at) => `import * as face_${at} from './${one}';`),
       `export const faces = { ${faces.map((one, at) => `${JSON.stringify(lentName(ROOT, join(folder, `${one}.ts`)))}: face_${at}`).join(', ')} };`,
@@ -168,7 +179,7 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
          (src/service/adp-workspace.ts): a package that asks for the address of its own module, as libxml2-wasm does to
          make a require of Node's modules, is given one, which names no file of its own, since it reads none. It is an
          absolute address on the system it runs on, so on Windows one with a drive. */
-      ...(side === 'service'
+      ...(side !== 'client'
         ? {
             define: { 'import.meta.url': 'PLICEA_PACKAGE_URL' },
             banner: {
@@ -182,7 +193,7 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
     const taking = await build({
       ...options,
       write: false,
-      plugins: [lend(resolve(folder), new Set(lent[side]), { external: true })],
+      plugins: [lend(resolve(folder), new Set(lent[side]), side, { external: true })],
     });
     imports[side] = takenIn(taking.outputFiles[0].text);
     /* A page loads what the code of a package imports only when it is first asked for as chunks of their own beside
@@ -196,7 +207,7 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
         ? { outdir: into, splitting: true, entryNames: '[name]', chunkNames: 'client-[hash]' }
         : { outfile: join(into, `${side}.js`) }),
       metafile: Boolean(metafiles) || split,
-      plugins: [lend(resolve(folder), new Set(lent[side]))],
+      plugins: [lend(resolve(folder), new Set(lent[side]), side)],
     });
     /* what the package has code of, for the list of the open-source software Plicea is made of (open-source.mjs) */
     if (metafiles && made.metafile) metafiles.push(made.metafile);
@@ -219,12 +230,13 @@ export async function packageTool(folder, version, out, { plicea = 'dev', metafi
     }
   }
   /* the styles of its views, as the page gathers them of every tool */
-  const styles = existsSync(join(folder, 'client'))
-    ? readdirSync(join(folder, 'client'))
-        .filter(one => one.endsWith('.css'))
-        .sort()
-        .map(one => readFileSync(join(folder, 'client', one), 'utf8'))
-    : [];
+  const styles =
+    sides.includes('client') && existsSync(join(folder, 'client'))
+      ? readdirSync(join(folder, 'client'))
+          .filter(one => one.endsWith('.css'))
+          .sort()
+          .map(one => readFileSync(join(folder, 'client', one), 'utf8'))
+      : [];
   if (styles.length) {
     writeFileSync(join(into, 'style.css'), styles.join('\n'));
     files.style = 'style.css';
