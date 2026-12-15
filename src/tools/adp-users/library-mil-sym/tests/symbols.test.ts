@@ -87,3 +87,45 @@ test('a tactical graphic is lines on its places, and a picker lists the symbols 
   assert.ok(found.every(one => /infantry/i.test(one.name) && one.code.length === 20));
   assert.ok(found.some(one => one.code === '10031000001211000000'));
 });
+
+/* the colours of a tactical graphic are those of its standard identity, as APP-6 colours them (Peter, 2026-12-15) */
+test('a tactical graphic is drawn in the colour of its affiliation, an obstacle as well', async () => {
+  const places: [number, number][] = [
+    [5.1, 52.05],
+    [5.11, 52.06],
+    [5.12, 52.05],
+    [5.11, 52.04],
+  ];
+  const coloursOf = async (scheme: string, code: string): Promise<string> => {
+    const parts = await graphicFigure(scheme, code, places, {}, scaleAt(14, 52));
+    const strokes = new Set(parts.flatMap(part => (part.kind === 'shape' && part.stroke ? [part.stroke] : [])));
+    return [...strokes].join(' ');
+  };
+  const expected: Readonly<Record<string, string>> = {
+    F: '#0000FF',
+    A: '#0000FF',
+    H: '#FF0000',
+    S: '#FF0000',
+    J: '#FF0000',
+    K: '#FF0000',
+    N: '#00FF00',
+    U: '#FFFF00',
+    P: '#FFFF00',
+  };
+  for (const [identity, colour] of Object.entries(expected)) {
+    /* a boundary, an assembly area */
+    assert.equal(await coloursOf('app6b', `G${identity}GPGLB--------`), colour, `boundary ${identity}`);
+    assert.equal(await coloursOf('app6b', `G${identity}GPGAA--------`), colour, `assembly area ${identity}`);
+    /* a minefield is green for a friend, and in the colour of its identity for anyone else, its mines too */
+    const mined = identity === 'F' || identity === 'A' ? '#00FF00' : colour;
+    assert.equal(await coloursOf('app6b', `G${identity}MPOFA--------`), mined, `mined area ${identity}`);
+  }
+  const mines = (await graphicFigure('app6b', 'GHMPOFA--------', places, {}, scaleAt(14, 52))).find(
+    part => part.kind === 'image',
+  );
+  assert.ok(mines && mines.kind === 'image');
+  const svg = atob(mines.href.slice(mines.href.indexOf(',') + 1));
+  assert.ok(svg.includes('#FF0000') && !/#00FF00/i.test(svg), 'the mines of a hostile minefield are red');
+  /* an APP-6D friendly boundary is blue as well */
+  assert.equal(await coloursOf('app6d', '10032500001101000000'), '#0000FF');
+});
