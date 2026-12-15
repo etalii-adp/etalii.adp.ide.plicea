@@ -43,10 +43,10 @@ function waitingLayout(): [Record<PanelId, PlaceId>, Record<PlaceId, PanelId | n
 export function showSkeleton(): void {
   const ide = $maybe('#v-ide');
   if (!ide) return;
-  ide.classList.add('sk-wait');
+  ide.classList.add('skel-wait');
   /* the skeleton shimmers, unless the person turned animation off or asks for less motion */
   const still = personal.get().anim === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  ide.classList.toggle('sk-still', still);
+  ide.classList.toggle('skel-still', still);
   ide.inert = true;
   const [docked, shown] = waitingLayout();
   for (const dock of Object.keys(PLACES_OF) as DockId[]) {
@@ -84,7 +84,7 @@ export function showSkeleton(): void {
   put('#menus', h(SkeletonMenus, {}));
   put('#v-ide .titlebar', h(SkeletonRight, {}));
   put('#tabs', h(SkeletonTabs, {}));
-  put('#dm', h('span', { class: 'sk-part sk-inline' }, h(SkeletonModes, {})));
+  put('#dm', h('span', { class: 'skel-part skel-inline' }, h(SkeletonModes, {})));
   put('#crumbs', h(SkeletonCrumbs, {}));
   put('#doc', h(SkeletonDocument, {}));
   put('#status', h(SkeletonStatus, {}));
@@ -93,8 +93,8 @@ export function showSkeleton(): void {
 /* takes the skeleton away; the parts are mounted and drawn right after, before the page is painted again */
 export function dropSkeleton(): void {
   const ide = $maybe('#v-ide');
-  if (!ide?.classList.contains('sk-wait')) return;
-  for (const part of $$('.sk-part', ide)) part.remove();
-  ide.classList.remove('sk-wait', 'sk-still');
+  if (!ide?.classList.contains('skel-wait')) return;
+  for (const part of $$('.skel-part', ide)) part.remove();
+  ide.classList.remove('skel-wait', 'skel-still');
   ide.inert = false;
 }

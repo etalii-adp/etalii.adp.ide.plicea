@@ -255,14 +255,15 @@
 .km-pick.none:hover {
   border-color: var(--ctl);
 }
-/* where the page draws a dropdown's list (base.css), the pill opens that list too, with no chevron of its own */
+/* the pill has no chevron of its own, under the pointer either; where the page draws a dropdown's list (base.css),
+   the pill opens that list too */
+select.km-pick:is(:hover, :open):not(:disabled) {
+  background-image: none;
+}
 @supports (appearance: base-select) {
   .km-pick {
     appearance: base-select;
     gap: normal;
-  }
-  .km-pick::picker-icon {
-    display: none;
   }
 }
 .km-sheet tfoot td {

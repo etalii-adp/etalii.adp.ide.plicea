@@ -62,9 +62,13 @@
   text-overflow: ellipsis;
   max-width: 190px;
 }
-/* how many a tab holds, after its name */
+/* how many a tab holds, after its name, its bottom on the name's: the count is a line in the name's size, centred in
+   the tab as the name is, and its smaller figures stand on that line's baseline, which is the name's (Peter, 2026-12-15) */
 .tab .tab-count {
   color: var(--muted);
+  font-size: var(--fs);
+}
+.tab .tab-figures {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }

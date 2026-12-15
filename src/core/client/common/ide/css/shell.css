@@ -418,66 +418,66 @@ button.st:hover {
 /* The skeleton every part shows while the page waits for its project (skeleton.ts): grey bars in the shape of what the
    part will show, which shimmer unless motion is turned off. What the title bar holds of its own is out of sight until
    then, so the bars stand where its buttons will. */
-.sk-wait .titlebar > :not(.logo-slot, .sp, .sk-part) {
+.skel-wait .titlebar > :not(.logo-slot, .sp, .skel-part) {
   display: none;
 }
-.sk-wait .titlebar > #menus {
+.skel-wait .titlebar > #menus {
   display: flex;
 }
-.sk-bar {
+.skel-bar {
   display: block;
   flex: none;
   border-radius: 3px;
   background: color-mix(in srgb, var(--muted) 18%, transparent);
-  animation: sk-shimmer 1.4s ease-in-out infinite;
+  animation: skel-shimmer 1.4s ease-in-out infinite;
 }
-.sk-bar.round {
+.skel-bar.round {
   border-radius: 6px;
 }
-.sk-still .sk-bar {
+.skel-still .skel-bar {
   animation: none;
 }
-@keyframes sk-shimmer {
+@keyframes skel-shimmer {
   50% {
     opacity: 0.45;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sk-bar {
+  .skel-bar {
     animation: none;
   }
 }
-.sk-inline {
+.skel-inline {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
   overflow: hidden;
 }
-.sk-sp {
+.skel-sp {
   flex: 1;
 }
 /* the open documents' row while the page is loaded: placeholders, not tabs (tabs.css draws those) */
-.sk-opened {
+.skel-opened {
   gap: 0;
   align-self: stretch;
 }
-.sk-open {
+.skel-open {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 0 14px;
   height: 100%;
 }
-.sk-status {
+.skel-status {
   flex: 1;
   gap: 14px;
   padding: 0 6px;
 }
-.sk-body {
+.skel-body {
   overflow: hidden;
 }
-.sk-row {
+.skel-row {
   height: var(--row);
   flex: none;
   display: flex;
@@ -485,70 +485,70 @@ button.st:hover {
   gap: 6px;
   padding: 0 10px;
 }
-.sk-field {
+.skel-field {
   padding: 0 8px 6px 12px;
   flex: none;
 }
-.sk-head {
+.skel-head {
   padding: 8px 10px 4px;
 }
-.sk-subject {
+.skel-subject {
   height: 30px;
 }
-.sk-pair .sk-bar:first-child {
+.skel-pair .skel-bar:first-child {
   margin-right: auto;
 }
-.sk-grid {
+.skel-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
-.sk-message {
+.skel-message {
   margin-top: auto;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.sk-buttons {
+.skel-buttons {
   display: flex;
   gap: 8px;
 }
-.sk-talk {
+.skel-talk {
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.sk-git {
+.skel-git {
   flex: 1;
   min-height: 0;
   display: flex;
   border-top: 1px solid var(--line);
 }
-.sk-git-br {
+.skel-git-br {
   width: var(--g-br, 230px);
   flex: none;
   border-right: 1px solid var(--line);
   padding: 4px 0;
 }
-.sk-git-log {
+.skel-git-log {
   flex: 1;
   min-width: 0;
   overflow: hidden;
 }
-.sk-git-bar {
+.skel-git-bar {
   height: 35px;
   gap: 14px;
   border-bottom: 1px solid var(--line);
 }
-.sk-commit {
+.skel-commit {
   gap: 12px;
   padding-left: 16px;
 }
-.sk-gap {
+.skel-gap {
   flex: 1;
 }
-.sk-git-detail {
+.skel-git-detail {
   width: 260px;
   flex: none;
   border-left: 1px solid var(--line);
@@ -557,20 +557,20 @@ button.st:hover {
   flex-direction: column;
   gap: 10px;
 }
-.sk-doc {
+.skel-doc {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
 }
-.sk-doc .sk-cards {
+.skel-doc .skel-cards {
   width: min(78%, 520px);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 28px 36px;
 }
-.sk-doc .sk-card {
+.skel-doc .skel-card {
   height: 74px;
   padding: 10px;
   border: 1px solid var(--line);
@@ -580,13 +580,13 @@ button.st:hover {
   gap: 7px;
 }
 /* the lines of a text on its way, where the text will start; how many lines it has is not known, so they have no number */
-.sk-lines {
+.skel-lines {
   flex: 1;
   min-height: 0;
   overflow: hidden;
   padding: 8px 0;
 }
-.sk-line {
+.skel-line {
   height: 20px;
   max-width: 760px;
   display: flex;

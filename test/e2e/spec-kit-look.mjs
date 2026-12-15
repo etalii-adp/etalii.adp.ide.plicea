@@ -4,7 +4,7 @@
    wider panel beside it, as dragging its splitter does, and in the dark and in the light theme: nothing a card draws, its "done of all tasks" included, crosses the card's border, and the marks of the
    documents, the progress and the step of the cards of one row line up at the foot of the row, even when the name of
    one card takes more lines than the names beside it. The name of the first card is made long for that, in the page
-   only. A feature's Show its text button looks as the IDE's icon buttons do elsewhere, pressed and not. It needs dist/ (npm run build). */
+   only. A card's progress bar fills the room the count leaves it and does not fade. A feature's Show its text button looks as the IDE's icon buttons do elsewhere, pressed and not. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { errorsTo, row } from './page.mjs';
@@ -54,6 +54,30 @@ const wrongs = page =>
             `${what}: ${part.className || part.tagName} "${part.textContent.trim().slice(0, 20)}" crosses the border`,
           );
       }
+      /* the bar takes the room the count leaves on its line, from the marks or the card's padding to the count, and
+         the count keeps the card's padding on its right as the marks do on their left */
+      const bar = card.querySelector('.sk-card-tasks .sk-bar');
+      if (bar) {
+        const [b, count, marks] = [bar, card.querySelector('.sk-card-count'), card.querySelector('.sk-marks')].map(e =>
+          e.getBoundingClientRect(),
+        );
+        const left = inner.left + parseFloat(style.paddingLeft);
+        const right = inner.right - parseFloat(style.paddingRight);
+        const near = (a, b) => Math.abs(a - b) <= 1;
+        if (!near(count.right, right)) found.push(`${what}: the count ends at ${count.right}, not at ${right}`);
+        if (!near(marks.left, left)) found.push(`${what}: the marks start at ${marks.left}, not at ${left}`);
+        if (!near(count.left - b.right, 8))
+          found.push(`${what}: ${count.left - b.right}px between the bar and the count`);
+        const beside = b.top < marks.bottom;
+        if (!near(b.left, beside ? marks.right + 8 : left))
+          found.push(`${what}: the bar starts at ${b.left}, not where the room on its line starts`);
+      }
+      /* a bar is drawn still: it is no placeholder that shimmers */
+      for (const one of card.querySelectorAll('.sk-bar, .sk-bar *')) {
+        const look = getComputedStyle(one);
+        if (look.animationName !== 'none' || look.opacity !== '1')
+          found.push(`${what}: a bar fades (${look.animationName}, opacity ${look.opacity})`);
+      }
       const top = Math.round(box.top);
       rows.set(top, [...(rows.get(top) ?? []), card]);
     }
@@ -76,7 +100,7 @@ const wrongs = page =>
     return { found, cards: cards.length };
   }, LONG);
 
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 const page = await context.newPage();
 page.setDefaultTimeout(5000);
