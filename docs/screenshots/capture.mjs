@@ -10,15 +10,10 @@ import { serve } from '../../test/e2e/serve.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PAGES = join(HERE, '..', '..', 'dist', 'pages');
 const VIEWPORT = { width: 1600, height: 1000 };
-/* a map draws its base from the internet; a clear tile leaves it out, so the images are the same wherever they are taken */
-const CLEAR = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=',
-  'base64',
-);
 
 /* per image: the example, the rows to open in the Explorer (the last one is the document, none for the project itself),
    the name of its tab where a folder shown as files names its row by its file, the view to switch to where it does not
-   open in the one shown, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
+   open in the one shown, whether it is a map whose base tiles are waited for, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
 const IMAGES = [
   { file: 'prompt-queue.png', example: 'Atlas Platform', path: ['AI', 'Prompts', 'Next for the agent'] },
   { file: 'cascading-dependency-graph.png', example: 'Atlas Platform', path: ['Quality', 'Outage impact'] },
@@ -27,6 +22,7 @@ const IMAGES = [
   { file: 'spec-kit.png', example: 'Atlas Platform', path: ['Feature specs'] },
   {
     file: 'nato-vector-graphics.png',
+    map: true,
     example: 'Atlas Platform',
     path: ['Data analysis', 'Map data', 'Outage response'],
     wait: page => page.locator('#doc .gm-point.gm-marked img.gm-mark').nth(5).waitFor({ timeout: 20000 }),
@@ -37,7 +33,7 @@ const IMAGES = [
   { file: 'ai-evaluation-set.png', example: 'Atlas Platform', path: ['AI', 'Evaluation sets', 'Triage golden set'] },
   { file: 'ai-model.png', example: 'Atlas Platform', path: ['AI', 'Models', 'Load forecast'] },
   { file: 'ai-prompt.png', example: 'Atlas Platform', path: ['AI', 'Prompts', 'Summarize outage'] },
-  { file: 'map-view.png', example: 'Atlas Platform', path: ['Data analysis', 'Maps', 'Open outages'] },
+  { file: 'map-view.png', example: 'Atlas Platform', path: ['Data analysis', 'Maps', 'Open outages'], map: true },
   { file: 'notebook.png', example: 'Atlas Platform', path: ['Data analysis', 'Notebooks', 'Forecast error analysis'] },
   { file: 'query.png', example: 'Atlas Platform', path: ['Data analysis', 'Queries', 'Peak load by feeder'] },
   {
@@ -67,7 +63,13 @@ const IMAGES = [
     view: 'canvas',
     ready: '#doc .card',
   },
-  { file: 'geojson-data.png', example: 'Atlas Platform', path: ['Data analysis', 'Map data', 'Substations'] },
+  {
+    file: 'geojson-data.png',
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Map data', 'Substations'],
+    view: 'map',
+    map: true,
+  },
   {
     file: 'graph-query.png',
     example: 'Atlas Platform',
@@ -156,8 +158,6 @@ for (const example of [...new Set(images.map(image => image.example))]) {
   page.setDefaultTimeout(10000);
   if (process.env.CAPTURE_DEBUG)
     page.on('console', message => console.log('  console:', message.type(), message.text().slice(0, 300)));
-  await page.route('https://*.openstreetmap.org/**', route => route.fulfill({ contentType: 'image/png', body: CLEAR }));
-  await page.route('https://*.opentopomap.org/**', route => route.fulfill({ contentType: 'image/png', body: CLEAR }));
   await page.goto(site.url + 'projects/index.html?backend=browser');
   await page.locator('.pj-row', { hasText: example }).first().dblclick();
   await page.locator('#tree .row .nm', { hasText: example }).first().waitFor();
@@ -187,7 +187,17 @@ for (const example of [...new Set(images.map(image => image.example))]) {
       for (let step = 0; step < (image.out ?? 0); step++) await page.locator('[id$="-out"]:visible').first().click();
       await image.wait?.(page);
       await page.mouse.move(VIEWPORT.width - 2, VIEWPORT.height - 2);
-      await page.waitForTimeout(1500);
+      /* a map draws its base from the internet: its tiles are waited for, so the base map is in the image */
+      if (image.map)
+        await page.waitForFunction(
+          () => {
+            const tiles = [...document.querySelectorAll('#doc img')].filter(img => img.src.includes('tile.'));
+            return tiles.length > 0 && tiles.every(img => img.complete && img.naturalWidth > 0);
+          },
+          undefined,
+          { timeout: 30000 },
+        );
+      await page.waitForTimeout(image.map ? 3000 : 1500);
       await page.screenshot({ path: join(HERE, image.file) });
       console.log(`${image.file}: taken`);
       await page.locator('#tabs .on .x').click();
