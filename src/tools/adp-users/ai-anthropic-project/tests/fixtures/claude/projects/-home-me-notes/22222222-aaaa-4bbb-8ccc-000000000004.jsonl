@@ -1,0 +1,3 @@
+{"type": "user", "uuid": "d1", "cwd": "/home/me/notes", "sessionId": "22222222-aaaa-4bbb-8ccc-000000000004", "timestamp": "2026-12-12T07:00:00Z", "message": {"role": "user", "content": "Tidy the index"}}
+this line is not json
+{"type": "assistant", "uuid": "d2", "timestamp": "2026-12-12T07:00:03Z", "message": {"role": "assistant", "model": "claude-opus-5-5", "content": [{"type": "text", "text": "Done: the index lists every note once."}]}}

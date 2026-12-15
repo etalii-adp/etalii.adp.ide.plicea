@@ -144,6 +144,7 @@ const KINDS: Readonly<Record<string, string>> = {
   number: ' (a number)',
   time: ' (a date-time group)',
   choice: ' (one of a list)',
+  country: ' (a country by its three letters, as NLD)',
 };
 
 export const functions: readonly AgentFunction<Doc>[] = [

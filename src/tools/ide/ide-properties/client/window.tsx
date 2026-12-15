@@ -29,7 +29,8 @@ const SHOWN = 100;
 /* An option of a long list may say where it belongs, as "Military Combatant / Surface Combatant / Battleship (CLBB--)":
    it is shown by its last part, with the parts before it smaller under it, and found by all of them. */
 const PATH = ' / ';
-const leafOf = (name: string): string => name.slice(name.lastIndexOf(PATH) + (name.includes(PATH) ? PATH.length : 0));
+const leafOf = (name: string): string =>
+  name.includes(PATH) ? name.slice(name.lastIndexOf(PATH) + PATH.length) : name;
 const pathOf = (name: string): string => (name.includes(PATH) ? name.slice(0, name.lastIndexOf(PATH)) : '');
 
 const Seek = ({ control, label }: { control: PropField; label: string }): VNode => {

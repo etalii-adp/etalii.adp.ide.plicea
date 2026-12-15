@@ -1,0 +1,7 @@
+event: message
+data: {"id":"evt_04","type":"agent.message","content":[{"type":"text","text":"A second finding."}]}
+
+: ping
+
+data: {"id":"evt_05","type":"session.status_idle"}
+

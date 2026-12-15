@@ -30,6 +30,7 @@ export {
   MODIFIER_FIELDS,
   modifierField,
   modifierFieldsOf,
+  MODIFIERS_ALWAYS,
   modifierRefused,
   type ModifierField,
   type ModifierInput,

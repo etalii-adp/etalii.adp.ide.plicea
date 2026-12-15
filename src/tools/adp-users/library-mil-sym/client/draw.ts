@@ -114,6 +114,39 @@ const keysOf = (lib: Library, modifiers: Readonly<Record<string, string>>): Map<
   return map;
 };
 
+/* The colour of a control measure (a tactical graphic) by its standard identity, as APP-6 colours them (Peter,
+   2026-12-15: "the colors ... do not follow the correct affiliation color codes"): a friend (or an assumed friend) in
+   blue, as its units are, where mil-sym-ts draws it in the black of MIL-STD-2525; a hostile, suspect, joker or faker in
+   red; a neutral in green; an unknown or pending one in yellow. An obstacle mil-sym-ts draws green whatever it is, a
+   friend's in green as APP-6 keeps it, and anyone else's in the colour of its identity. None for a symbol that is no
+   control measure, which keeps the colours of its own. */
+export const GRAPHIC_COLOURS = {
+  friend: '#0000FF',
+  hostile: '#FF0000',
+  neutral: '#00FF00',
+  unknown: '#FFFF00',
+  obstacle: '#00FF00',
+} as const;
+/** The line colour of a control measure by its numeric code (30 or 20 digits), as GRAPHIC_COLOURS says. */
+export function graphicColour(lib: Library, drawn: string): string | undefined {
+  if (lib.SymbolID.getSymbolSet(drawn) !== lib.SymbolID.SymbolSet_ControlMeasure) return undefined;
+  const identity = lib.SymbolID.getAffiliation(drawn);
+  const ids = lib.SymbolID;
+  const friend =
+    identity === ids.StandardIdentity_Affiliation_Friend || identity === ids.StandardIdentity_Affiliation_AssumedFriend;
+  if (lib.SymbolUtilities.isGreenProtectionGraphic(drawn) && friend) return GRAPHIC_COLOURS.obstacle;
+  if (friend) return GRAPHIC_COLOURS.friend;
+  switch (identity) {
+    case ids.StandardIdentity_Affiliation_Hostile_Faker:
+    case ids.StandardIdentity_Affiliation_Suspect_Joker:
+      return GRAPHIC_COLOURS.hostile;
+    case ids.StandardIdentity_Affiliation_Neutral:
+      return GRAPHIC_COLOURS.neutral;
+    default:
+      return GRAPHIC_COLOURS.unknown;
+  }
+}
+
 /** What a symbol is: its name, its standard, whether it is drawn and why not, how many places it takes and its
     modifiers. */
 export async function symbolInfo(scheme: string, code: string): Promise<SymbolInfo> {
@@ -152,6 +185,8 @@ export async function symbolPicture(
   const drawn = idOf(lib, scheme, code);
   if (!drawn) return undefined;
   const attributes = new Map([[lib.MilStdAttributes.PixelSize, String(size)]]);
+  const colour = graphicColour(lib, drawn);
+  if (colour) attributes.set(lib.MilStdAttributes.LineColor, colour);
   const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, keysOf(lib, modifiers), attributes);
   if (!made) return undefined;
   const bounds = made.getImageBounds?.() ?? made.getSymbolBounds();
@@ -285,6 +320,7 @@ export async function graphicFigure(
   if (!drawn) return [];
   const xs = places.map(place => place[0]);
   const ys = places.map(place => place[1]);
+  const colourOf = graphicColour(lib, drawn);
   const box = `${Math.min(...xs) - 1},${Math.min(...ys) - 1},${Math.max(...xs) + 1},${Math.max(...ys) + 1}`;
   let made: string;
   try {
@@ -299,7 +335,7 @@ export async function graphicFigure(
         scale,
         box,
         keysOf(lib, modifiers),
-        new Map(),
+        new Map(colourOf ? [[lib.MilStdAttributes.LineColor, colourOf]] : []),
         lib.WebRenderer.OUTPUT_FORMAT_GEOJSON,
       ),
     );
@@ -312,9 +348,35 @@ export async function graphicFigure(
   } catch {
     return [];
   }
-  return (read.features ?? []).flatMap(feature =>
+  const parts = (read.features ?? []).flatMap(feature =>
     feature.geometry ? partsOf(feature.geometry, feature.properties ?? {}) : [],
   );
+  /* an obstacle mil-sym-ts keeps in its own green, whatever colour it is given: in the colour of its identity */
+  return colourOf && lib.SymbolUtilities.hasStaticLineColor(drawn)
+    ? parts.map(part => recoloured(part, GRAPHIC_COLOURS.obstacle, colourOf))
+    : parts;
+}
+/* a part drawn in one colour (with or without its opacity) drawn in another instead */
+function recoloured(part: FigurePart, from: string, to: string): FigurePart {
+  const swap = (colour: string | undefined): string | undefined =>
+    colour && colour.slice(0, 7).toUpperCase() === from ? to + colour.slice(7) : colour;
+  if (part.kind === 'shape') return { ...part, stroke: swap(part.stroke), fill: swap(part.fill) };
+  if (part.kind === 'text') return { ...part, colour: swap(part.colour) };
+  return { ...part, href: recolouredPicture(part.href, from, to) };
+}
+/* an SVG picture given as a data address (as the mines of a minefield) with one colour of it drawn in another */
+function recolouredPicture(href: string, from: string, to: string): string {
+  const comma = href.indexOf(',');
+  if (!href.startsWith('data:image/svg+xml') || comma < 0) return href;
+  const head = href.slice(0, comma + 1);
+  const coded = head.endsWith(';base64,');
+  try {
+    const svg = coded ? atob(href.slice(comma + 1)) : decodeURIComponent(href.slice(comma + 1));
+    const swapped = svg.replace(new RegExp(from, 'gi'), to);
+    return head + (coded ? btoa(swapped) : encodeURIComponent(swapped));
+  } catch {
+    return href;
+  }
 }
 
 /** The symbols of a scheme whose name holds what was searched for, at most 200, as a picker lists them: each a friendly

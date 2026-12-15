@@ -189,6 +189,33 @@ export function countryChoices(): Promise<readonly Option[]> {
   }));
 }
 
+let letterCountries: Promise<readonly Option[]> | undefined;
+/** The countries by their three letters (as the country modifier, AS, holds them), each named as it is in English,
+    with its letters, and found by either. */
+export function countryLetterChoices(): Promise<readonly Option[]> {
+  return (letterCountries ??= countryChoices().then(numeric => {
+    let names: Intl.DisplayNames | undefined;
+    try {
+      names = new Intl.DisplayNames(['en'], { type: 'region' });
+    } catch {
+      names = undefined;
+    }
+    const found: Option[] = [['', 'Not said']];
+    for (const [digits, label] of numeric) {
+      const letters = label.slice(0, 3);
+      if (digits === '000' || !/^[A-Z]{3}$/.test(letters)) continue;
+      let name: string | undefined;
+      try {
+        name = names?.of(digits);
+      } catch {
+        name = undefined;
+      }
+      found.push([letters, name && name !== digits ? `${name} (${letters})` : letters]);
+    }
+    return found;
+  }));
+}
+
 /** Whether mil-sym-ts knows the symbol of a code exactly: a letter code the table knows, or a numeric code whose
     symbol set and entity it knows. */
 export async function symbolKnown(scheme: string, code: string): Promise<boolean> {

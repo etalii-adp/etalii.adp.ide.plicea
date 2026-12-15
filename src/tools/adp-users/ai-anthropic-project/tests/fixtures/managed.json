@@ -1,0 +1,79 @@
+{
+  "/v1/agents": {
+    "": {
+      "data": [
+        {
+          "id": "agent_01",
+          "name": "Reviewer",
+          "model": "claude-sonnet-5-5"
+        },
+        {
+          "id": "agent_02",
+          "name": "Retired",
+          "archived_at": "2026-11-01T00:00:00Z"
+        }
+      ],
+      "next_page": null
+    }
+  },
+  "/v1/sessions": {
+    "": {
+      "data": [
+        {
+          "id": "sesn_01",
+          "title": "Review the auth change",
+          "status": "running",
+          "agent": {
+            "id": "agent_01"
+          },
+          "updated_at": "2026-12-15T09:00:00Z"
+        },
+        {
+          "id": "sesn_02",
+          "title": "Review the docs",
+          "status": "idle",
+          "agent": {
+            "id": "agent_01"
+          },
+          "updated_at": "2026-12-14T09:00:00Z"
+        }
+      ],
+      "next_page": null
+    }
+  },
+  "/v1/sessions/sesn_01/events": {
+    "": {
+      "data": [
+        {
+          "id": "evt_01",
+          "type": "user.message",
+          "content": [
+            {
+              "type": "text",
+              "text": "Review the auth change"
+            }
+          ]
+        },
+        {
+          "id": "evt_02",
+          "type": "agent.tool_use",
+          "name": "bash",
+          "input": {
+            "command": "git diff"
+          }
+        },
+        {
+          "id": "evt_03",
+          "type": "agent.message",
+          "content": [
+            {
+              "type": "text",
+              "text": "One finding so far."
+            }
+          ]
+        }
+      ],
+      "next_page": null
+    }
+  }
+}

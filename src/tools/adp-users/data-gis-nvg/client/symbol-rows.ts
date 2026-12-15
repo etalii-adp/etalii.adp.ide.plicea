@@ -12,6 +12,7 @@ import {
   dtgOf,
   localOf,
   modifierFieldsOf,
+  MODIFIERS_ALWAYS,
   modifierRefused,
   partOf,
   partsOf,
@@ -23,6 +24,7 @@ import {
 } from '../../library-mil-sym/public';
 import {
   countryChoices,
+  countryLetterChoices,
   entityChoices,
   functionChoices,
   modifierChoices,
@@ -183,7 +185,10 @@ export function modifierRows(of: {
     of.scheme && of.code
       ? looked(`i:${of.scheme}:${of.code}`, () => symbolInfo(of.scheme!, of.code!), redraw)
       : undefined;
-  const takes = info?.drawn ? info.modifiers : of.scheme && of.code ? [] : ['T', 'H'];
+  /* a symbol of one place (or a point without a symbol) has a field for each modifier Peter named, whatever it takes;
+     a tactical graphic only those mil-sym-ts draws it with */
+  const graphic = !!info?.drawn && info.graphic;
+  const takes = [...(info?.drawn ? info.modifiers : []), ...(graphic ? [] : MODIFIERS_ALWAYS)];
   const fields = modifierFieldsOf(takes, Object.keys(modifiers)).filter(one => !of.besides?.includes(one.letter));
   const named = new Set(fields.map(one => one.letter));
   const others = Object.keys(modifiers).filter(one => !named.has(one.toUpperCase()));
@@ -212,7 +217,15 @@ export function modifierRows(of: {
           ? timed(localOf(now), value => change(field, value ? dtgOf(value) : ''), locked)
           : input.kind === 'choice'
             ? choice(now, input.options, value => change(field, value), locked)
-            : typed(now, value => change(field, value), locked, !!input.long);
+            : input.kind === 'country'
+              ? sought(
+                  now,
+                  looked('a3', countryLetterChoices, redraw) ?? [['', 'Not said']],
+                  value => change(field, value),
+                  locked,
+                  'Search countries',
+                )
+              : typed(now, value => change(field, value), locked, !!input.long);
     return [field.label, control];
   });
   for (const name of others)

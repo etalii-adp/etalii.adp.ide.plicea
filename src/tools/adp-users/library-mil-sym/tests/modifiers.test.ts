@@ -2,12 +2,31 @@
    date-time group read from and written as the date and time a browser picks. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dtgOf, localOf, modifierField, modifierFieldsOf, modifierRefused } from '../public';
+import { dtgOf, localOf, modifierField, modifierFieldsOf, modifierRefused, MODIFIERS_ALWAYS } from '../public';
 
 test('the fields of a symbol are the modifiers it takes and the ones it has, in one order', () => {
   const fields = modifierFieldsOf(['Z', 'T', 'A', 'W', 'S'], ['G']).map(one => one.letter);
   assert.deepEqual(fields, ['T', 'Z', 'W', 'G']);
-  assert.equal(modifierField('t')?.label, 'Designation');
+  assert.equal(modifierField('t')?.label, 'Designation of unit/subunit');
+});
+
+test('every modifier Peter named is a field of its own, typed as what it holds', () => {
+  const named = MODIFIERS_ALWAYS.map(letter => [modifierField(letter)?.label, modifierField(letter)?.input.kind]);
+  assert.deepEqual(named, [
+    ['Designation of unit/subunit', 'text'],
+    ['Type', 'text'],
+    ['Quantity of equipment', 'number'],
+    ['Speed', 'number'],
+    ['Course', 'number'],
+    ['Altitude/Depth (m)', 'number'],
+    ['Date & time', 'time'],
+    ['Staff comments', 'text'],
+    ['Additional information', 'text'],
+  ]);
+  assert.equal(modifierField('AS')?.input.kind, 'country');
+  assert.equal(modifierRefused(modifierField('AS')!, 'NLD'), undefined);
+  assert.match(modifierRefused(modifierField('AS')!, 'Netherlands') ?? '', /three capital letters/);
+  assert.match(modifierRefused(modifierField('X')!, 'FL300') ?? '', /a number/);
 });
 
 test('a value is refused where it is not what the field holds', () => {

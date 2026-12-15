@@ -1,0 +1,2 @@
+{"type": "user", "uuid": "c1", "cwd": "/home/me/notes", "sessionId": "22222222-aaaa-4bbb-8ccc-000000000003", "timestamp": "2026-12-13T18:00:00Z", "message": {"role": "user", "content": "Summarise this week's notes"}}
+{"type": "assistant", "uuid": "c2", "timestamp": "2026-12-13T18:00:09Z", "message": {"role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "text", "text": "Three themes stand out: planning, hiring and the release."}]}}
