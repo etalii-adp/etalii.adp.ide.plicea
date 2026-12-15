@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import type { ScribblesDocument, ScribblesObject } from '../../../../core/storage/documents';
+import type { ScribblesDocument, ScribblesObject } from '../document';
 import type { DocumentIdentity } from '../../../../core/disk/identity';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import { readSettings } from '../../../ide/ide-settings/disk/public';

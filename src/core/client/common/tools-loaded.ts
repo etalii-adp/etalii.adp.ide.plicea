@@ -3,10 +3,7 @@
    with, as the Layers snapshot tells it, and back again once the project runs the one it came with. Plicea lends the
    code of such a version what it has of its own (tools-modules.generated.ts). */
 import { provideTools } from '../../../tools/set';
-import { TOOLS_SHOWN } from '../../../tools/adp-users/_client/tools-client.generated';
-import { KINDS_ONLY } from '../../../tools/adp-users/_client/tools-later.generated';
 import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
-import { SHARING_OF } from '../../../tools/adp-users/_service/tools-collaborate.generated';
 import type { ToolClient } from '../../../tools/_client/statement';
 import {
   importsRefused,
@@ -33,9 +30,9 @@ onFormsArrived(provide);
 /* what a version takes the place of: the tool's statement, and how its documents were shared; the page carries no
    more of a tool's service than that (etalii.adp spec 116, part I) */
 const statementsOf = () => ({
-  shared: KINDS_ONLY,
+  shared: PAGE_TOOLS.kindsOnly,
   /* how the documents were shared, as far as that came already */
-  served: Object.entries(SHARING_OF).map(([type, collaborate]) => ({ type, tool: { collaborate } })),
+  served: Object.entries(PAGE_TOOLS.sharingOf).map(([type, collaborate]) => ({ type, tool: { collaborate } })),
 });
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
 let taken = '';
@@ -123,7 +120,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   if (running.length !== importing.size) unlendFacesOf(new Set(importing.keys()));
   PAGE_TOOLS.placeFaces(facesOf(running));
   facedBefore = running;
-  TOOLS_SHOWN.place(placed);
+  PAGE_TOOLS.shown.place(placed);
   placeReads(readsOf);
   given = loaded;
   provide();

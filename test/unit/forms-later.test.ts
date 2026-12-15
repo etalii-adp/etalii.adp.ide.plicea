@@ -8,7 +8,11 @@ import { test } from 'node:test';
 import '../support/page-tools';
 import { PAGE_READS } from '../../src/core/client/common/tools-given';
 import { formsReady, readDocument, writeDocument } from '../../src/core/disk/document';
-import { FIRST_FORMS, LATER, unnamedOf } from '../../src/tools/adp-users/_client/tools-later.generated';
+import { PAGE_TOOLS } from '../../src/tools/_client/page-tools';
+
+const FIRST_FORMS = PAGE_TOOLS.forms;
+const LATER = PAGE_TOOLS.later;
+const unnamedOf = (): string | undefined => PAGE_TOOLS.unnamed;
 
 test('a form and a reader come the first time a document of their kind is read', async () => {
   const UNNAMED = unnamedOf();

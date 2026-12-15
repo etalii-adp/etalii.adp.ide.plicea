@@ -21,7 +21,10 @@ import {
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp-users/tools-kinds.generated';
-import { LANGUAGES, languagesReady } from '../../src/tools/adp-users/_client/tools-languages.generated';
+import { PAGE_TOOLS } from '../../src/tools/_client/page-tools';
+import { languagesReady } from '../../src/tools/_client/page-views';
+
+const LANGUAGES = PAGE_TOOLS.languages;
 import { STARTERS } from '../../src/tools/adp-users/tools-starters.generated';
 import type { ToolKind, ToolShared } from '../../src/tools/kind';
 import type { ToolClient } from '../../src/tools/_client/statement';
@@ -279,7 +282,6 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
       .sort();
   assert.deepEqual(filesIn(BACK), [
     'tools-disk.generated.ts',
-    'tools-documents.generated.ts',
     'tools-html.generated.ts',
     'tools-kinds.generated.ts',
     'tools-reads.generated.ts',
@@ -291,20 +293,12 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(filesIn(`${BACK}/_client`), [
     /* the tools as the unit tests say them to the page's source, from their folders (no page imports it) */
     'tools-bundled.generated.ts',
-    'tools-client.generated.ts',
-    'tools-languages.generated.ts',
-    /* the forms and readers the page loads when a document of their kind is first read (the set is lazy) */
-    'tools-later.generated.ts',
-    'tools-parts.generated.ts',
-    'tools-properties.generated.ts',
-    'tools-views.generated.ts',
   ]);
   assert.deepEqual(filesIn(`${BACK}/_service`), [
     'tools-agent.generated.ts',
     'tools-checks.generated.ts',
-    /* how each tool shares its documents, all at once for the service, and when a collaboration starts for the pages */
+    /* how each tool shares its documents, all at once for the service */
     'tools-collaborate-all.generated.ts',
-    'tools-collaborate.generated.ts',
     'tools-inside.generated.ts',
     'tools-items.generated.ts',
     'tools-serve.generated.ts',
@@ -466,12 +460,6 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   /* the languages come the first time a file is highlighted */
   await languagesReady();
   assert.equal(LANGUAGES.length, having('language.ts').length);
-  /* and the shape of what a tool keeps is passed on, for every folder that has one */
-  const passed = readFileSync(`${BACK}/tools-documents.generated.ts`, 'utf8');
-  assert.deepEqual(
-    [...passed.matchAll(/from '(?:\.\/|\.\.\/github\/)([\w-]+)\/document'/g)].map(match => match[1]).sort(),
-    having('document.ts'),
-  );
   for (const [name, starter] of Object.entries(STARTERS))
     assert.equal(typeof JSON.stringify(starter('One')), 'string', `${name} starts with nothing that can be kept`);
 });

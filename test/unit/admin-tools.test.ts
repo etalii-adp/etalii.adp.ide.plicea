@@ -60,7 +60,6 @@ test('the administration portal has five kinds, each a folder with what its tool
   /* what gathers the folders, written by tools.mjs from the statements as for every set (etalii.adp spec 110, FR-021) */
   assert.deepEqual(files(BACK), [
     'tools-disk.generated.ts',
-    'tools-documents.generated.ts',
     'tools-html.generated.ts',
     'tools-kinds.generated.ts',
     'tools-reads.generated.ts',
@@ -68,15 +67,7 @@ test('the administration portal has five kinds, each a folder with what its tool
     'tools-statements.generated.ts',
     'tools-wizard.generated.ts',
   ]);
-  assert.deepEqual(files(ROOT), [
-    'tools-bundled.generated.ts',
-    'tools-client.generated.ts',
-    'tools-languages.generated.ts',
-    'tools-later.generated.ts',
-    'tools-parts.generated.ts',
-    'tools-properties.generated.ts',
-    'tools-views.generated.ts',
-  ]);
+  assert.deepEqual(files(ROOT), ['tools-bundled.generated.ts']);
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');

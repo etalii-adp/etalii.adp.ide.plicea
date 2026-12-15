@@ -1,7 +1,8 @@
 /* A knowledge table through the stores of a page: the text of its own .adp. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { KnowledgeTableDocument, Writable } from '../../../../core/storage';
+import type { Writable } from '../../../../core/storage';
+import type { KnowledgeTableDocument } from '../document';
 import { readTable } from '../disk/disk';
 import { named, opened, storesPage, storesUntil } from '../../../../../test/support/for-tools';
 

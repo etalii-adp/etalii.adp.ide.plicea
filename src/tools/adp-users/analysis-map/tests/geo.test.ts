@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { boxOf, fit, inside, kmBetween, standInsFor, tilesFor, TILE, toPlace, toPlane } from '../../library-geo/public';
 import { NAME_GAP, namePlace, POINT_SIZE } from '../../library-geo/client/label';
 import { keep, loaded, parse } from '../client/filter';
-import type { GeoFeature, Position } from '../../../../core/storage';
+import type { GeoFeature, Position } from '../../library-geo/public';
 import { documentsOf, exampleProject } from '../../../../../test/support/for-tools';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({

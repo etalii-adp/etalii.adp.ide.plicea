@@ -7,7 +7,7 @@
    examples import this module, and no page does (checks.mjs). Nothing here reads a disk. */
 import { parse, type DefaultTreeAdapterTypes, type ParserError } from 'parse5';
 import { pageOf, PAGE_CSS, PAGE_HTML, type HtmlSection } from './disk';
-import type { PageDocument } from '../../../ide/ide-hierarchy/disk/public';
+import type { PageDocument } from '../document';
 import { SETTINGS_FILE } from '../../../ide/ide-hierarchy/disk/public';
 import type { FolderReader } from '../../../disk';
 

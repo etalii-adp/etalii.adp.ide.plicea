@@ -1,7 +1,8 @@
 /* A Scribbles document through the stores of a page: the text of its own .adp. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Item, ScribblesDocument, ScribblesStroke } from '../../../../core/storage';
+import type { Item } from '../../../../core/storage';
+import type { ScribblesDocument, ScribblesStroke } from '../document';
 import { readScribbles } from '../disk/disk';
 import { named, opened, storesPage, storesUntil } from '../../../../../test/support/for-tools';
 

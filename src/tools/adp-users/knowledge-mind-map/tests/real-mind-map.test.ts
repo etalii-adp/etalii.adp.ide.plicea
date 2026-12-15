@@ -5,7 +5,8 @@
 // tag: real git
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { MindMapDocument, MindNode, Writable } from '../../../../core/storage';
+import type { Writable } from '../../../../core/storage';
+import type { MindMapDocument, MindNode } from '../document';
 import { STARTERS } from '../../tools-starters.generated';
 import { realOpened as opened, realUntil as until, refused } from '../../../../../test/support/for-tools';
 

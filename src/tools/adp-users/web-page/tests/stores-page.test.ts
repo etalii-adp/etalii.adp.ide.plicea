@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { test } from 'node:test';
-import type { Item, PageDocument, ProjectStorage } from '../../../../core/storage';
+import type { Item, ProjectStorage } from '../../../../core/storage';
+import type { PageDocument } from '../document';
 import { sectionIdOf } from '../document';
 import { named, soon, storesPage, storesUntil } from '../../../../../test/support/for-tools';
 

@@ -2,12 +2,18 @@
    src/tools/_client/shown.ts): a kind's view comes the first time it is asked for, the page is told so that it draws
    again, and a version a project runs stays in place of the one Plicea comes with. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import '../support/page-tools';
 import { ShownTools } from '../../src/tools/_client/shown';
 import type { ToolClient } from '../../src/tools/_client/statement';
-import { ADDING, loadKinds, SHOWN, TOOLS_SHOWN } from '../../src/tools/adp-users/_client/tools-client.generated';
+import { PAGE_TOOLS } from '../../src/tools/_client/page-tools';
+import { loadKindsOf } from '../../src/tools/_client/page-views';
+
+const TOOLS_SHOWN = PAGE_TOOLS.shown;
+const SHOWN = TOOLS_SHOWN.shown;
+const ADDING = TOOLS_SHOWN.adding;
+const loadKinds = loadKindsOf(PAGE_TOOLS);
 
 const tool = (shows: ToolClient['shows']): ToolClient => ({ shows });
 
@@ -51,20 +57,14 @@ test('a version a project runs stays in place of the tool Plicea comes with, als
 });
 
 test('the pages have the views of the tools that can be taken away only once a kind of them is asked for', async () => {
-  /* the gatherers a page takes in import nothing of a tool's folder: what a page has of the tools is what their source
-     says (src/tools/_client/page-tools.ts), from their packages on a page and from their folders here */
-  for (const file of ['tools-client', 'tools-languages', 'tools-later', 'tools-properties', 'tools-views']) {
-    const gatherer = readFileSync(`src/tools/adp-users/_client/${file}.generated.ts`, 'utf8');
-    const from = [...gatherer.matchAll(/(?:from |import\()'([^']+)'/g)].map(one => one[1]!);
-    assert.deepEqual(
-      from.filter(
-        one =>
-          one.startsWith('.') && !one.startsWith('../../_client/') && !one.startsWith('./') && !one.includes('/core/'),
-      ),
-      [],
-      file,
-    );
-  }
+  /* a page has no gatherer of the tools: what it has of them is what their source says (src/tools/_client/page-tools.ts,
+     page-views.ts), from their packages on a page and from their folders here */
+  assert.deepEqual(
+    existsSync('src/tools/adp-users/_client')
+      ? readdirSync('src/tools/adp-users/_client').filter(one => !one.startsWith('tools-bundled'))
+      : [],
+    [],
+  );
   assert.equal(SHOWN.has('mindmap'), false);
   assert.ok(TOOLS_SHOWN.has('mindmap'));
   /* the tools without a kind, which add ways to the kinds of others, come with the first tool that comes */

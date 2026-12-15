@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
-import type { PageDocument } from '../../../../core/storage/documents';
+import type { PageDocument } from '../document';
 import { PAGE_CSS, PAGE_HTML, pageOf, sectionLinesOf, writePageHtml, type HtmlSection } from '../disk/disk';
 import { readPageHtml } from '../disk/html';
 import { readSettings, writeSettings, type SectionLine } from '../../../ide/ide-settings/disk/public';

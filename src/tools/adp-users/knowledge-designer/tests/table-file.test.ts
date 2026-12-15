@@ -3,7 +3,7 @@
    the one form, so that a change is the lines of what changed and no other. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { KnowledgeTableDocument } from '../../../../core/storage/documents';
+import type { KnowledgeTableDocument } from '../document';
 import { stampDocument as stampTable } from '../../../../core/disk/document';
 import { readTable, writeTable, type TableIdentity } from '../disk/disk';
 
