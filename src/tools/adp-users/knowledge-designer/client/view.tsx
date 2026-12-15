@@ -835,8 +835,8 @@ const ROW_TALL = 33;
 const SUMS_TALL = 27;
 const sumOf = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
 
-/* Whether the right button was pressed in a field that was being typed in: the press itself puts the focus in a
-   field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
+/* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
+   in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
 let typing = false;
 const pressedIn = (event: MouseEvent): void => {
   const field = (event.target as Element | null)?.closest('input,textarea,[contenteditable="true"]');
@@ -1037,7 +1037,7 @@ export const Table = (shown: TableShown): VNode => {
         aria-level={under ? under.depth + 1 : undefined}
         aria-selected={chosen.has(row.id)}
         onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
-        onMouseDown={event => event.button === 2 && pressedIn(event)}
+        onMouseDown={pressedIn}
         onContextMenu={event => rowMenu(event, row, among)}
       >
         {properties.map((property, at) => {
