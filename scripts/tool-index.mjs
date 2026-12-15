@@ -1,16 +1,18 @@
-/* Packages the tools that can be loaded in another version (tool-modules.mjs, loadableTools: the user portal's sets) as
-   the build ships them (etalii.adp spec 116, part I, T041): each at the version Plicea comes with, in
+/* Packages the tools of every set (tool-modules.mjs, packagedTools) as the build ships them (etalii.adp spec 116, part I,
+   T041): each at the version Plicea comes with, in
    dist/pages/tools/packages/<tool>@<version>/ as tool-package.mjs makes a package, with its settings schema beside it, and
    dist/pages/tools/packages/index.json, which says of each what the catalogue shows before its code is loaded: its type, set, place,
-   label, icon, what it accepts, its settings schema and where its package is. System tools, the base set and the
-   administration portal's tools stay bundled. node scripts/tool-index.mjs [--out <folder>] */
+   label, icon, what it accepts, its settings schema and where its package is. The program, the online version's worker
+   and the shared view load the service side of every one of them; a page loads the code for the pages of the tools of
+   the user portal's sets (page.js), and the administration portal's and the base's come with the pages, so their
+   packages have a service side alone. node scripts/tool-index.mjs [--out <folder>] */
 import { build } from 'esbuild';
 import { existsSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 import { packageTool } from './tool-package.mjs';
-import { loadableTools } from './tool-modules.mjs';
+import { LOADABLE, packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
 /* the version every tool Plicea comes with is at (src/tools/loaded.ts, COMES_WITH) */
@@ -86,14 +88,19 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   const tools = [];
-  for (const folder of loadableTools(root)) {
+  for (const folder of packagedTools(root)) {
+    const loadable = LOADABLE.some(set => folder.startsWith(join(root, set) + sep));
     const said = await kindOf(folder);
     if (!said) continue;
     /* a tool without a kind is packaged too, and says only what it is (etalii.adp spec 113, FR-007) */
     const { kind, at } = said;
     const tool = basename(folder);
     const into = join(out, `${tool}@${COMES_WITH}`);
-    const made = await packageTool(folder, COMES_WITH, join(out, '.making'), { plicea, metafiles });
+    const made = await packageTool(folder, COMES_WITH, join(out, '.making'), {
+      plicea,
+      metafiles,
+      sides: loadable ? ['client', 'service', 'serve'] : ['service', 'serve'],
+    });
     await rename(made, into);
     const schema = join(folder, 'settings-schema.json');
     if (existsSync(schema)) await copyFile(schema, join(into, 'settings-schema.json'));
@@ -135,12 +142,14 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   await writeFile(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
   /* what a page reads of them before it loads any (src/tools/_client/page-packages.ts), as a module of its own, so that
      a page takes in neither the tool.json of each nor the settings schemas */
-  const page = tools.map(({ tool, name, called, package: at, page: said }) => ({
-    tool,
-    ...(name ? { name, called } : {}),
-    package: at,
-    ...(said ? { page: said } : {}),
-  }));
+  const page = tools
+    .filter(one => LOADABLE.includes(`src/tools/${one.set}`))
+    .map(({ tool, name, called, package: at, page: said }) => ({
+      tool,
+      ...(name ? { name, called } : {}),
+      package: at,
+      ...(said ? { page: said } : {}),
+    }));
   await writeFile(join(out, 'page.js'), `export default ${JSON.stringify({ tools: page })};\n`);
   return index;
 }

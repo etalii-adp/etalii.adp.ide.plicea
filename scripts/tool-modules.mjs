@@ -8,6 +8,10 @@ import { dirname, join, posix, relative, sep } from 'node:path';
 
 /* the sets whose tools can be loaded in another version: the user portal's */
 export const LOADABLE = ['src/tools/adp-users', 'src/tools/github'];
+/* The sets whose tools the build ships as packages, which the program, the online version's worker and the shared view
+   load their service sides from (src/tools/packaged.ts): every set. Those of the administration portal and the base are
+   loaded at the version Plicea comes with, and a project runs no other version of them (Peter, 2026-12-14). */
+export const PACKAGED = [...LOADABLE, 'src/tools/adp-admin', 'src/tools/base', 'src/tools/ide'];
 /* the files of a tool that each side starts from; a tool's folder has them in one of two shapes, before and after its
    files were named for their side */
 export const STARTS = {
@@ -34,7 +38,10 @@ export const STARTS = {
     'service/tool.ts',
     'service/service.ts',
     'client/reads.ts',
+    'disk/html.ts',
   ],
+  /* the services of the storage contract a tool answers, which the program and the online version's worker run */
+  serve: ['service/serve.ts'],
 };
 
 const ENDINGS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
@@ -62,23 +69,70 @@ export const lentName = (root, path) =>
     .replace(/(\/index)?\.tsx?$/, '');
 
 /* What a file outside a tool's folder is to a package of the tool (etalii.adp spec 116, part I): the public face of
-   another tool of a set whose tools can be loaded in another version, which a package takes from the version of that
-   tool that runs (src/tools/loaded.ts, lendFaces), named by the tool; or what Plicea lends. Code several tools share is
-   a tool of its own too (library-geo, library-graph-query), so no package carries code that is not its tool's. */
-export function reachedAs(root, path) {
-  for (const set of LOADABLE) {
+   another tool, which a package takes from the version of that tool that runs (src/tools/loaded.ts, lendFaces), named by
+   the tool; or what Plicea lends. On the pages' side the faces of the tools of a set whose tools can be loaded in another
+   version are; on the service's side those of every set, since the service loads every set from its packages, but a file
+   of a tool that Plicea's own code imports (src/core, src/service), which there is one of, and Plicea lends it. Code
+   several tools share is a tool of its own too (library-geo, library-graph-query), so no package carries code that is
+   not its tool's. */
+export function reachedAs(root, path, side = 'client') {
+  const service = side !== 'client';
+  for (const set of service ? PACKAGED : LOADABLE) {
     const at = join(root, set) + sep;
     if (!path.startsWith(at)) continue;
     const first = path.slice(at.length).split(sep)[0];
-    return first.startsWith('_') ? {} : { tool: first };
+    if (first.startsWith('_')) return {};
+    return service && heldByPlicea(root).has(lentName(root, path)) ? {} : { tool: first };
   }
   return {};
 }
-/* the tool whose public face a lent module is, where it is one: src/tools/<set>/<tool>/... of a set whose tools can be
-   loaded in another version */
-export const faceOwner = name => LOADABLE.map(set => new RegExp(`^${set}/([^_/][^/]*)/`).exec(name)?.[1]).find(Boolean);
+/* The files of tools that Plicea holds itself, by the name they are lent by: those its own code imports (src/core,
+   src/service), and the faces of other tools that what a tool serves of the storage contract takes (service/serve.ts:
+   the IDE's git and its files, processes and network), which run in the program and the online version's worker alone.
+   There is one of each, which Plicea lends as it has it, and no package offers it. */
+const held = new Map();
+export function heldByPlicea(root) {
+  if (held.has(root)) return held.get(root);
+  const names = new Set();
+  const toolsAt = join(root, 'src', 'tools') + sep;
+  const take = (path, within) => {
+    for (const named of importsOf(readFileSync(path, 'utf8'))) {
+      if (!named.startsWith('.')) continue;
+      const reached = resolved(path, named);
+      if (!reached || !reached.startsWith(toolsAt) || /\.generated\.ts$/.test(reached)) continue;
+      if (within && reached.startsWith(within)) take(reached, within);
+      else names.add(lentName(root, reached));
+    }
+  };
+  const visit = folder => {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== 'node_modules' && entry.name !== 'gen') visit(path);
+      } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) take(path);
+    }
+  };
+  for (const folder of ['src/core', 'src/service']) if (existsSync(join(root, folder))) visit(join(root, folder));
+  for (const folder of packagedTools(root))
+    for (const start of STARTS.serve) if (existsSync(join(folder, start))) take(join(folder, start), folder + sep);
+  held.set(root, names);
+  return names;
+}
+/* the tool whose public face a lent module is, where it is one: src/tools/<set>/<tool>/... of a set the build ships as
+   packages */
+export const faceOwner = name => PACKAGED.map(set => new RegExp(`^${set}/([^_/][^/]*)/`).exec(name)?.[1]).find(Boolean);
 /* the public faces a tool's side offers others, as files of its folder: what both sides read, and what that side reads */
-export const FACES = { client: ['public', 'client/public'], service: ['public', 'service/public', 'disk/public'] };
+export const FACES = {
+  client: ['public', 'client/public'],
+  service: ['public', 'service/public', 'disk/public'],
+  serve: [],
+};
+
+/* the public faces a tool's side offers others, as files of its folder, but those Plicea holds itself (heldByPlicea) */
+export const offeredFaces = (root, folder, side) =>
+  FACES[side].filter(
+    one => existsSync(join(folder, `${one}.ts`)) && !heldByPlicea(root).has(lentName(root, join(folder, `${one}.ts`))),
+  );
 
 /* what the files of a tool that a side starts from import of what is not the tool's own: the paths of its files, the
    names of what Plicea lends, the public faces of other tools, and the names of the packages */
@@ -88,23 +142,26 @@ export function outsideOf(root, folder, side) {
   const outside = new Set();
   const faces = new Set();
   const packages = new Set();
-  const visit = path => {
+  /* what a public face the tool offers others takes of Plicea is lent as well; a package of npm it takes is copied
+     into the package, as one that Plicea does not lend is (tool-package.mjs) */
+  const visit = (path, offered = false) => {
     if (files.includes(path)) return;
     files.push(path);
     for (const named of importsOf(readFileSync(path, 'utf8'))) {
       if (!named.startsWith('.')) {
-        packages.add(named);
+        if (!offered) packages.add(named);
         continue;
       }
       const reached = resolved(path, named);
       if (!reached) continue;
-      const as = reachedAs(root, reached);
-      if (reached.startsWith(own)) visit(reached);
+      const as = reachedAs(root, reached, side);
+      if (reached.startsWith(own)) visit(reached, offered);
       else if (as.tool) faces.add(reached);
       else outside.add(reached);
     }
   };
   for (const start of STARTS[side]) if (existsSync(join(folder, start))) visit(join(folder, start));
+  for (const face of offeredFaces(root, folder, side)) visit(join(folder, `${face}.ts`), true);
   return {
     files,
     outside: [...outside].map(path => lentName(root, path)),
@@ -113,9 +170,9 @@ export function outsideOf(root, folder, side) {
   };
 }
 
-/* the folders of the tools that can be loaded in another version */
-export const loadableTools = root =>
-  LOADABLE.flatMap(set =>
+/* the folders of the tools of these sets: by default those that can be loaded in another version */
+export const loadableTools = (root, sets = LOADABLE) =>
+  sets.flatMap(set =>
     existsSync(join(root, set))
       ? readdirSync(join(root, set), { withFileTypes: true })
           .filter(
@@ -126,16 +183,20 @@ export const loadableTools = root =>
       : [],
   );
 
-/* the modules each side lends, each once, in the order of their names */
+/* the folders of the tools the build ships as packages */
+export const packagedTools = root => loadableTools(root, PACKAGED);
+
+/* the modules each side lends, each once, in the order of their names: the pages' to the tools that can be loaded in
+   another version, the service's to every package */
 export function lentModules(root) {
   /* JSX is written as calls of preact's runtime, which no import names */
-  const sides = { client: new Set(['preact/jsx-runtime']), service: new Set() };
-  for (const folder of loadableTools(root))
-    for (const side of ['client', 'service']) {
+  const sides = { client: new Set(['preact/jsx-runtime']), service: new Set(), serve: new Set() };
+  for (const side of ['client', 'service', 'serve'])
+    for (const folder of side === 'client' ? loadableTools(root) : packagedTools(root)) {
       const { outside, packages } = outsideOf(root, folder, side);
       for (const one of [...outside, ...packages]) sides[side].add(one);
     }
-  return { client: [...sides.client].sort(), service: [...sides.service].sort() };
+  return { client: [...sides.client].sort(), service: [...sides.service].sort(), serve: [...sides.serve].sort() };
 }
 
 /* What a page has before any tool is shown, which it lends at once: Preact and the page's own modules. Every other

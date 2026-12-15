@@ -817,6 +817,9 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
   for (const side of ['client', 'service'])
     written[`src/tools/_${side}/tools-modules.generated.ts`] = HEADER + lendingText(side, lent[side]);
   written['src/tools/_service/tools-modules-later.generated.ts'] = HEADER + laterText(lent.service);
+  /* and what it lends the services of the storage contract the tools answer, which the program and the online
+     version's worker run (src/core/service/workspace/tools-packaged.ts) */
+  written['src/tools/_service/tools-serve-modules.generated.ts'] = HEADER + lendingText('service', lent.serve);
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);

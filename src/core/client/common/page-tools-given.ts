@@ -6,14 +6,14 @@
 import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
 import { packagedPageTools, type PagePackageIndex } from '../../../tools/_client/page-packages';
 import { MODULES, MODULES_LATER } from '../../../tools/_client/tools-modules.generated';
-import { faceOwner, lendFaces, lendLater, lendModules } from '../../../tools/loaded';
+import { lendFaces, lendLater, lendModules, pageFaceOwner } from '../../../tools/loaded';
 import { PAGE_INDEX, PACKAGES } from '../../../tools/packaged';
 import { failed } from './ide/failed';
 
 lendModules(MODULES);
 lendLater(MODULES_LATER);
 /* the public faces of the user portal's tools, from the version of each that runs on the page */
-lendFaces(name => PAGE_TOOLS.faceOf(faceOwner(name) ?? '', name));
+lendFaces(name => PAGE_TOOLS.faceOf(pageFaceOwner(name) ?? '', name));
 
 /* the tools of a folder of packages (at, ending in /), as its index for the pages says them (page.js,
    scripts/tool-index.mjs) */
