@@ -1,6 +1,6 @@
 /* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of the
    user portal's sets (ADP's, src/tools/adp-users/, and the GitHub set, src/tools/github/), a copy of the sources without the tool's folder (src/tools/adp-users/<tool>/, with its client/ and service/ folders),
-   with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
+   whose tools are found in the folders that are left (tools.mjs, which makes them into the program and the tests while they are bundled), passes the type check of the pages, the
    storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp-users/<tool>/tests/) and
    go with it; a test of test/unit/ that still knows a tool fails here. A tool that fails names a file outside its folder that knows it.
    What is left is then run as well (test/tools/run-without.mjs): a project of every recipe of every size of the New
@@ -26,16 +26,16 @@ import { cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { writeGatherers } from '../../scripts/tools.mjs';
 import { needsIn } from '../../scripts/tool-needs.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
-/* the sets of the user portal, whose gatherers tools.mjs writes, and the tools other tools are made of, which every
+/* the sets of the user portal, and the tools other tools are made of, which every
    portal is given (etalii.adp spec 113) */
 const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base', 'src/tools/ide'];
-/* what is no tool in the folder of the set: the gatherers of each side, and the base's generic designers */
-const SIDES = new Set(['client', 'service', 'library-designers']);
+/* what is no tool in the folder of a set: its shared code of each side (_client, _service, skipped as every folder starting
+   with _), and the base's library of designers, a system tool */
+const SIDES = new Set(['library-designers']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
 const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-settings.mjs', 'test/temp-folder.mjs'];
@@ -112,8 +112,13 @@ async function without(folder) {
     for (const one of gone)
       for (const [other, set] of setOf)
         rmSync(join(copy, set, other, 'tests', `with-${one}`), { recursive: true, force: true });
-    await writeGatherers({ root: copy });
+    /* the tools that are left are found and checked as the build finds them (tools.mjs) */
     const failed = [];
+    try {
+      await run(process.execPath, ['scripts/tools.mjs'], { cwd: copy, maxBuffer: 1 << 24 });
+    } catch (e) {
+      failed.push(`run without it: tools.mjs: ${`${e.stderr}`.trim().split('\n')[0]}`);
+    }
     for (const check of CHECKS) {
       if (!existsSync(join(copy, check[1] === '.' ? 'tsconfig.json' : join(check[1], 'tsconfig.json')))) continue;
       try {

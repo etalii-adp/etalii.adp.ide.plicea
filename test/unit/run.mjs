@@ -22,6 +22,7 @@
    online version's browser's git (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
 import '../git-settings.mjs';
 import { build } from 'esbuild';
+import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -76,6 +77,7 @@ await build({
   entryPoints: Object.fromEntries(tests.map(one => [one.name, one.file])),
   outdir: out,
   bundle: true,
+  plugins: [toolSources()],
   resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
   packages: 'external',
   platform: 'node',

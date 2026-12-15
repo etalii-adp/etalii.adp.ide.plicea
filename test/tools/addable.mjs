@@ -1,14 +1,15 @@
 /* A tool is added by adding its folder (etalii.adp spec 110, FR-014): in a copy of the committed sources, a sample
    tool's folder is added (its statements, its kind, its settings schema, what a new one starts with, its part of
-   the New Project wizard and its view), the gatherers are written again from the folders (tools.mjs), and what is left must pass the
+   the New Project wizard and its view), the discovery of tools.mjs must find it in its folder (what it makes while bundling), and what is left must pass the
    type check of the pages with no committed file outside the new folder changed. A tool that needed another tool's
    folder, or a combined file of its set, to be written again for it fails here.
 
    node test/tools/addable.mjs */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = resolve('.');
 const SAMPLE = 'src/tools/adp-users/sample-addable';
@@ -102,8 +103,9 @@ export const shows = ['text'] as const;
   }
 
   execFileSync('node', ['scripts/tools.mjs'], { cwd: copy, stdio: 'inherit' });
-  const kinds = readFileSync(join(copy, 'src/tools/adp-users/tools-statements.generated.ts'), 'utf8');
-  if (!kinds.includes('sample-addable')) throw new Error('tools.mjs did not gather the sample tool');
+  const { SETS, toolsOf } = await import(pathToFileURL(join(copy, 'scripts/tools.mjs')).href);
+  if (!toolsOf(copy, SETS).some(one => one.folder === 'sample-addable'))
+    throw new Error('tools.mjs did not find the sample tool');
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')
     .filter(line => line && !line.slice(3).startsWith(`${SAMPLE}/`));

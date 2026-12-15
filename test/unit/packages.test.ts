@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { packageTool, takenIn } from '../../scripts/tool-package.mjs';
 import { importsMissing, importsRefused, packageRefused, type ToolPackage } from '../../src/tools/loaded';
-import { MODULES as SERVICE_MODULES } from '../../src/tools/_service/tools-modules.generated';
+import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
 
 test('what bundled code takes of lent modules is read by name, a module taken whole as *', () => {
   const code = [

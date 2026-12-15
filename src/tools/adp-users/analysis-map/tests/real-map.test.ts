@@ -10,8 +10,11 @@ import { SHOWN_WORDS } from '../../../../core/service/workspace/stores/catalogue
 import type { Item, ProjectStorage, Writable } from '../../../../core/storage';
 import type { MapDocument } from '../document';
 import type { GeoDocument } from '../../library-geo/public';
-import { STARTERS } from '../../tools-starters.generated';
+import { userTools } from '../../../set';
 import { realOpened as opened, realUntil as until, refused, soon } from '../../../../../test/support/for-tools';
+
+/* what a new item of each kind of the user portal starts with */
+const STARTERS = userTools().starters;
 
 const MAP = 'data-analysis/maps/loaded-transformers.gmap';
 const DATA = 'data-analysis/map-data/transformers.geojson';

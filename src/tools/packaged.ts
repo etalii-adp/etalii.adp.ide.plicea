@@ -2,11 +2,13 @@
    2026-12-14): the build puts them beside the pages (tools/packages/, scripts/tool-index.mjs), with index.js, which says
    which there are, of which set, with what each package's tool.json and settings schema say. The program, the online
    version's worker and the shared view of a collaboration load each package's service side as a version a project runs
-   in place of a tool is (src/core/service/workspace/tool-loading.ts), and make each set of them as its gatherers would
+   in place of a tool is (src/core/service/workspace/tool-loading.ts), and make each set of them by the type of each kind
    (setOfPackages), so that none of them carries the code of a tool; each of them gives the sets (its tools-given.ts).
+   The unit tests and the programs they build make the sets the same way of the tools' folders (sourcedSet).
    The administration portal's tools and the base's are loaded at the version Plicea comes with, and a project runs no
    other version of them. */
 import {
+  COMES_WITH,
   faceOwner,
   lendFaces,
   lendFor,
@@ -73,12 +75,7 @@ export type PackageModule = (path: string) => Promise<unknown>;
 export async function packagedSet<Host = never>(
   module: PackageModule,
   { serving = false }: { readonly serving?: boolean } = {},
-): Promise<{
-  sets: Required<Omit<GivenTools, 'readers'>>;
-  statements: Statements;
-  readers: Readonly<Record<string, FolderReader<unknown>>>;
-  serves: readonly Serve<Host>[];
-}> {
+): Promise<Composed<Host>> {
   const index = ((await module(PACKAGE_INDEX)) as { default: PackageIndex }).default;
   const schemaOf = (path: string): object => {
     const schema = index.schemas[path];
@@ -105,7 +102,7 @@ export async function packagedSet<Host = never>(
     return side ? side().then(made => made.faces?.[name]) : undefined;
   });
   const loaded = await Promise.all(
-    index.tools.map(async (one): Promise<{ set: string; tool: LoadedTool; serve?: Serve<Host> }> => {
+    index.tools.map(async (one): Promise<Placed<Host>> => {
       const made = await sides.get(one.tool)!();
       const said = index.said[one.package]!;
       let serve: Serve<Host> | undefined;
@@ -114,36 +111,68 @@ export async function packagedSet<Host = never>(
         ({ serve } = (await module(`${one.package}${said.serve}`)) as { serve?: Serve<Host> });
         if (!serve) throw new Error(`The services of ${one.tool} serve nothing`);
       }
-      if (!made.tool) throw new Error(`The service of ${one.tool} says no tool`);
       return {
         set: one.set,
-        tool: {
-          package: index.said[one.package]!,
-          shared: made.tool,
-          ...(made.service ? { service: made.service } : {}),
-          ...(made.reads ? { reads: made.reads } : {}),
-          ...(made.reader ? { reader: made.reader } : {}),
-        },
+        tool: loadedOf(one.tool, said, made),
         ...(serve ? { serve } : {}),
+        ...(one.settingsSchema ? { settingsSchema: schemaOf(one.settingsSchema) } : {}),
       };
     }),
   );
+  return composed(loaded, (index.commonSchemas ?? []).map(schemaOf));
+}
+
+/* a tool as a package's service side or a tool's folder says it is */
+function loadedOf(tool: string, said: ToolPackage, made: ServiceSide): LoadedTool {
+  if (!made.tool) throw new Error(`The service of ${tool} says no tool`);
+  return {
+    package: said,
+    shared: made.tool,
+    ...(made.service ? { service: made.service } : {}),
+    ...(made.reads ? { reads: made.reads } : {}),
+    ...(made.reader ? { reader: made.reader } : {}),
+  };
+}
+
+/* a tool loaded, with its set (its folder below src/tools/), the services of the storage contract it answers and its
+   settings schema */
+interface Placed<Host> {
+  readonly set: string;
+  readonly tool: LoadedTool;
+  readonly serve?: Serve<Host>;
+  readonly settingsSchema?: object;
+}
+type Composed<Host> = {
+  sets: Required<Omit<GivenTools, 'readers'>>;
+  statements: Statements;
+  readers: Readonly<Record<string, FolderReader<unknown>>>;
+  serves: readonly Serve<Host>[];
+};
+
+/* Makes each set of the tools loaded, as setOfPackages makes one, with the schemas the settings schemas of the user
+   portal's tools are made of: the sets, what each tool says of itself, the readers of folders and the services of the
+   storage contract the tools answer. `as` puts every tool in one set, whatever its folder. */
+function composed<Host>(
+  loaded: readonly Placed<Host>[],
+  common: readonly object[],
+  as?: 'user' | 'admin' | 'base',
+): Composed<Host> {
   const setOf = (one: { set: string }) => {
-    const set = SET_OF[one.set];
+    const set = as ?? SET_OF[one.set];
     if (!set) throw new Error(`The packages have tools of ${one.set}, which is no set of Plicea`);
     return set;
   };
-  const made = (set: 'user' | 'admin' | 'base') =>
-    setOfPackages(
-      loaded.filter(one => setOf(one) === set).map(one => one.tool),
+  const made = (set: 'user' | 'admin' | 'base') => {
+    const of = loaded.filter(one => setOf(one) === set);
+    return setOfPackages(
+      of.map(one => one.tool),
       {
         /* the schemas the settings schemas of the tools are made of, which the user portal's set holds */
-        common: set === 'user' ? (index.commonSchemas ?? []).map(schemaOf) : [],
-        of: index.tools.flatMap(one =>
-          one.settingsSchema && setOf(one) === set ? [schemaOf(one.settingsSchema)] : [],
-        ),
+        common: set === 'user' ? common : [],
+        of: of.flatMap(one => (one.settingsSchema ? [one.settingsSchema] : [])),
       },
     );
+  };
   const [user, admin, base] = [made('user'), made('admin'), made('base')];
   return {
     sets: { user: user.set, admin: admin.set, base: base.set },
@@ -155,4 +184,46 @@ export async function packagedSet<Host = never>(
     readers: { ...user.readers, ...admin.readers, ...base.readers },
     serves: loaded.flatMap(one => (one.serve ? [one.serve] : [])),
   };
+}
+
+/* A tool as the unit tests and the programs they build take it from its folder (scripts/tools.mjs, plicea:tools): its
+   service side as a package's holds it, bundled from the tool's own files, the services of the storage contract it
+   answers and its settings schema. */
+export interface SourceTool<Host = never> {
+  readonly tool: string;
+  /* its set, as its folder below src/tools/ */
+  readonly set: string;
+  readonly side: ServiceSide;
+  readonly serve?: Serve<Host>;
+  readonly settingsSchema?: object;
+}
+
+/* Makes the sets of the tools taken from their folders as packagedSet makes them of their packages, at the version
+   Plicea comes with, and lends the public faces their service sides offer to a version of a tool that is loaded. */
+export function sourcedSet<Host = never>(
+  tools: readonly SourceTool<Host>[],
+  common: readonly object[],
+  { as }: { readonly as?: 'user' | 'admin' | 'base' } = {},
+): Composed<Host> {
+  const faces: Record<string, object> = Object.assign({}, ...tools.map(one => one.side.faces ?? {}));
+  lendFaces(name => Promise.resolve(faces[name]));
+  return composed(
+    tools.map(one => ({
+      set: one.set,
+      tool: loadedOf(
+        one.tool,
+        {
+          tool: one.tool,
+          version: COMES_WITH,
+          plicea: 'dev',
+          ...(one.side.tool?.needs ? { needs: one.side.tool.needs } : {}),
+        },
+        one.side,
+      ),
+      ...(one.serve ? { serve: one.serve } : {}),
+      ...(one.settingsSchema ? { settingsSchema: one.settingsSchema } : {}),
+    })),
+    common,
+    as,
+  );
 }

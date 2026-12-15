@@ -6,7 +6,10 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { MindMapDocument, MindNode } from '../document';
 import { nodeAt } from '../client/operations';
-import { READS } from '../../tools-reads.generated';
+import { userTools } from '../../../set';
+
+/* what keeps each tool of the user portal from reading a document, by its kind */
+const READS = userTools().reads;
 
 const run = (doc: MindMapDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);

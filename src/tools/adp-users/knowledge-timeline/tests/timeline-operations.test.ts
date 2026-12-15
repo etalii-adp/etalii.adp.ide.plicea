@@ -22,7 +22,10 @@ import {
 } from '../client/operations';
 import { DAY, lasting, readTime } from '../client/times';
 import { laidOut, ticks } from '../client/layout';
-import { READS } from '../../tools-reads.generated';
+import { userTools } from '../../../set';
+
+/* what keeps each tool of the user portal from reading a document, by its kind */
+const READS = userTools().reads;
 
 const START = (): TimelineDocument => ({
   timeline: 1,

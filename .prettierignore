@@ -11,9 +11,3 @@ package-lock.json
 *.json
 src/desktop/out/
 out/
-src/tools/*/tools-*.generated.ts
-src/tools/*/_client/tools-*.generated.ts
-src/tools/*/_service/tools-*.generated.ts
-test/support/tools/tools-*.generated.ts
-test/support/tools/_client/tools-*.generated.ts
-test/support/tools/_service/tools-*.generated.ts

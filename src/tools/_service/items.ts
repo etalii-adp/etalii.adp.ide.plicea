@@ -1,8 +1,8 @@
 /* What a diagram provides so that its items can be linked with items of other documents (Link, and Edit › Link › Find
    Potential Duplicates): the items its document holds, each with its id, its name and the path of names above it, and
    what it does when an item it holds was updated elsewhere. In the items/ folder of its service folder
-   (src/tools/<set>/<tool>/service/items/items.ts), named in its service/service.ts as items, and gathered by the name of
-   its kind into tools-items.generated.ts. The program keeps which documents of a project hold each id
+   (src/tools/<set>/<tool>/service/items/items.ts), named in its service/service.ts as items, and found by the name of
+   its kind in the sets (items). The program keeps which documents of a project hold each id
    (src/core/service/workspace/items.ts) and tells every document that holds an id when the item was updated in one of
    them; the tool then updates its own document. Nothing here reads a disk. */
 

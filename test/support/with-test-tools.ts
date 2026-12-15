@@ -1,12 +1,11 @@
 /* The tools of the tests given with Plicea's (test/support/tools/README.md): a shared test that needs a document of
    some tool imports this first, after the sets run.mjs gives every test (test/unit/tools-given.ts), and uses a test
-   note or a test folder note, so that it names no tool of Plicea. */
+   note or a test folder note, so that it names no tool of Plicea. They are taken from their folders while the test is
+   bundled (scripts/tools.mjs, plicea:test-tools), as Plicea's are, and join the user portal's set. */
+import { TOOLS, COMMON } from 'plicea:test-tools';
+import { GIVEN } from '../../src/core/service/workspace/tools-given';
 import { provideTools, merged } from '../../src/tools/set';
-import { SET as ADP } from '../../src/tools/adp-users/_service/tools-set.generated';
-import { SET as ADMIN } from '../../src/tools/adp-admin/_service/tools-set.generated';
-import { SET as BASE } from '../../src/tools/base/_service/tools-set.generated';
-import { READERS } from '../../src/tools/adp-users/tools-html.generated';
-import { SET as TESTS } from './tools/_service/tools-set.generated';
-import { READERS as TEST_READERS } from './tools/tools-html.generated';
+import { sourcedSet } from '../../src/tools/packaged';
 
-provideTools({ user: merged(ADP, TESTS), admin: ADMIN, base: BASE, readers: { ...READERS, ...TEST_READERS } });
+const tests = sourcedSet(TOOLS, COMMON, { as: 'user' });
+provideTools({ ...GIVEN, user: merged(GIVEN.user, tests.sets.user), readers: { ...GIVEN.readers, ...tests.readers } });

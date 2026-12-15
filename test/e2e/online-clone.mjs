@@ -4,6 +4,7 @@
    visit asks nothing of the repository, the example's other projects are listed, GitHub out of reach is said with
    "Try Again", and the program's pages ask nothing of a relay. */
 import { build } from 'esbuild';
+import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -90,6 +91,7 @@ export async function standIn() {
   await build({
     entryPoints: ['test/unit/relayed.ts'],
     bundle: true,
+    plugins: [toolSources()],
     platform: 'node',
     format: 'esm',
     outfile: 'test/out/e2e/relayed.mjs',

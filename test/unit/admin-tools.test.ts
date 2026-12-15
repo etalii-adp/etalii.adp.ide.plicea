@@ -10,9 +10,8 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 import { readSettings } from '../../src/core/disk/settings';
 import { placedIn } from '../../src/tools/relations';
 
-/* the folder of the set, with the folders of its tools and the gatherers of the page in its client/ folder */
+/* the folder of the set, with the folders of its tools */
 const BACK = 'src/tools/adp-admin';
-const ROOT = `${BACK}/_client`;
 const declared = (folder: string): string => `${BACK}/${folder}`;
 const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
@@ -57,17 +56,8 @@ test('the administration portal has five kinds, each a folder with what its tool
       `${folder} holds a folder of neither`,
     );
   }
-  /* what gathers the folders, written by tools.mjs from the statements as for every set (etalii.adp spec 110, FR-021) */
-  assert.deepEqual(files(BACK), [
-    'tools-disk.generated.ts',
-    'tools-html.generated.ts',
-    'tools-kinds.generated.ts',
-    'tools-reads.generated.ts',
-    'tools-starters.generated.ts',
-    'tools-statements.generated.ts',
-    'tools-wizard.generated.ts',
-  ]);
-  assert.deepEqual(files(ROOT), ['tools-bundled.generated.ts']);
+  /* and nothing beside them: what is made of the folders is made while a bundle is made (scripts/tools.mjs) */
+  assert.deepEqual(files(BACK), []);
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');

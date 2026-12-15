@@ -20,7 +20,7 @@ test('a tool that imports the core is refused, and told the face that offers it'
   );
 });
 
-test('the contract modules, the system tools, the gatherers and the tools of another tool are not crossings', () => {
+test('the contract modules, the system tools and the tools of another tool are not crossings', () => {
   assert.deepEqual(
     crossings({
       [TOOL]: [
@@ -30,7 +30,6 @@ test('the contract modules, the system tools, the gatherers and the tools of ano
         "import { tool } from '../../other/tool';",
       ].join('\n'),
       'src/tools/ide/ide-git/client/part.ts': "import { git } from '../../../../core/git/port';\n",
-      'src/tools/adp-users/_service/tools-modules.generated.ts': "import * as a from '../../../core/disk/settings';\n",
     }),
     [],
   );

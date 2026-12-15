@@ -2,7 +2,6 @@
    every module that only tools take (the public faces of the tools Plicea comes with, the packages of npm only they use) when a
    version's code first takes it, so that a page carries no code of a tool until it shows one. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   faceOwner,
@@ -13,6 +12,8 @@ import {
   lentNow,
   unlendFacesOf,
 } from '../../src/tools/loaded';
+import { MODULES as PAGE_MODULES, MODULES_LATER as PAGE_MODULES_LATER } from 'plicea:lent/client';
+import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
 
 test('a module lent later is lent once code that takes it is loaded, and code that says nothing is lent all', async () => {
   let brought = 0;
@@ -44,19 +45,19 @@ test('a module of CommonJS that a chunk of the pages gives under default alone i
   assert.equal(importsRefused({ 'test/common-js': ['Parser', 'EVENTS'] }, lentNow()), '');
 });
 
-test('the page lends at once nothing of a tool: no module of a tool is imported by its gatherer of lent modules', () => {
-  const gatherer = readFileSync('src/tools/_client/tools-modules.generated.ts', 'utf8');
-  const now = [...gatherer.matchAll(/^import \* as \w+ from '([^']+)';$/gm)].map(one => one[1]!);
+test('the page lends at once nothing of a tool: no module of a tool is among what it lends at once', () => {
+  const now = Object.keys(PAGE_MODULES);
   assert.ok(now.length, 'nothing is lent at once');
   assert.deepEqual(
-    now.filter(one => one.startsWith('.') && !one.includes('/core/')),
+    now.filter(one => one.startsWith('src/tools/')),
     [],
     'a module of the tools is lent at once',
   );
   /* nor later: the public faces of the user portal's tools, the tools of shared code among them, come from the packages
      of the tools that offer them (lendFaces) */
-  assert.ok(!/['/](adp-users|github)\//.test(gatherer), 'Plicea lends a module of a tool of the user portal');
-  assert.ok(!/['/](adp-users|github)\//.test(readFileSync('src/tools/_service/tools-modules.generated.ts', 'utf8')));
+  const user = (names: readonly string[]) => names.filter(one => /^src\/tools\/(adp-users|github)\//.test(one));
+  assert.deepEqual(user(Object.keys(PAGE_MODULES_LATER)), [], 'Plicea lends a module of a tool of the user portal');
+  assert.deepEqual(user(Object.keys(SERVICE_MODULES)), []);
 });
 
 test("a tool's public face is lent by the version of that tool that runs, and taken back once another runs", async () => {

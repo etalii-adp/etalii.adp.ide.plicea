@@ -93,7 +93,7 @@ flowchart LR
 
 A page reaches data only through the storage boundary: it imports `storage/index.ts`, `local.ts`, `ids.ts`, `rules.ts` and `text.ts`, and nothing behind them. The backend a visit uses is picked in `client/common/connect.ts`, the composition root of the pages, which sits with the pages so that the storage imports nothing of the service, which reads only the names of the backends (`service/backends/names.ts`) up front and loads the backend picked when the page connects; the shared view of a collaboration takes its own storage from `client/collaborate/shared-view.ts`. The pages that open no project (login, projects, wizard) are given no tool set, and those that open one are given only what the content of a project is read, written and shared with (`client/common/tools-given.ts`); `scripts/build.mjs` refuses a login, projects or wizard page that loads a tool's folder, a backend or the YAML parser before it asks for more.
 
-The folders are in layers, and `scripts/checks.mjs` holds them (`LAYERS`): from the bottom the log and the contract's generated code, the rules and shapes a page and the storage share, git's port and its differences, the foundations of the tools (`src/tools`' own files, the tool kit and the page's primitives it is built from, the shapes a collaboration is described with, `src/core/disk`), the tools and their gatherers, the storage, git's adapters, what the tools serve the program (the Git store of git-storage), the service, and the pages. An import that goes up a layer is refused unless `scripts/checks.layers.json` lists it with its reason; that list only shrinks. `scripts/checks.mjs` refuses a build that crosses the boundary, that imports from the program, or that names the example data outside its own files.
+The folders are in layers, and `scripts/checks.mjs` holds them (`LAYERS`): from the bottom the log and the contract's generated code, the rules and shapes a page and the storage share, git's port and its differences, the foundations of the tools (`src/tools`' own files, the tool kit and the page's primitives it is built from, the shapes a collaboration is described with, `src/core/disk`), the tools, the storage, git's adapters, what the tools serve the program (the Git store of git-storage), the service, and the pages. An import that goes up a layer is refused unless `scripts/checks.layers.json` lists it with its reason; that list only shrinks. `scripts/checks.mjs` refuses a build that crosses the boundary, that imports from the program, or that names the example data outside its own files.
 
 ```mermaid
 flowchart TB
@@ -518,7 +518,7 @@ In the online version every project is in the browser's own worker, so the only 
 
 ### A tool's folder
 
-Every tool has one folder in `src/tools/adp-users/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them: what every kind declares (its `tool.ts` and `settings-schema.json`), its `disk/` folder with its starter and form on disk, and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `scripts/tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tool.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`); code several tools share is a tool of its own without a kind (`library-geo`, `library-graph-query`, `library-xsd`, `library-mil-sym`), which they need and import through its public face as any other. A tool imports of another only its public face (`public.ts`, `client/public.ts`, `service/public.ts`), which `scripts/checks.mjs` holds. `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds, the starters and the shapes, the IDE page the others.
+Every tool has one folder in `src/tools/adp-users/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them: what every kind declares (its `tool.ts` and `settings-schema.json`), its `disk/` folder with its starter and form on disk, and the shape of its document ([A tool's service](#a-tools-service)). No module names a tool's folder: the build makes a package of each folder (`scripts/tool-package.mjs`, `scripts/tool-index.mjs`), the program and the pages load the packages and make the sets of them by the type of each kind (`src/tools/packaged.ts`, `src/tools/_client/page-packages.ts`), and the unit tests take the same of the folders while they are bundled (`scripts/tools.mjs`); no file of `src/tools/` is generated (Peter, 2026-12-15), so a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tool.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`); code several tools share is a tool of its own without a kind (`library-geo`, `library-graph-query`, `library-xsd`, `library-mil-sym`), which they need and import through its public face as any other. A tool imports of another only its public face (`public.ts`, `client/public.ts`, `service/public.ts`), which `scripts/checks.mjs` holds. `npm run test:tools` takes every tool away in a copy of the sources, type-checks what is left and runs every recipe and example without it; every tool but the system tools can be taken away. The shared tests that need a document of some tool use the tools of the tests (`test/support/tools/`), which no build holds. The storage reads the kinds and the starters of the sets it is given, the IDE page the views, languages and properties of the tools it loads, and each tool the shape of its own documents.
 
 ```mermaid
 flowchart LR
@@ -535,40 +535,28 @@ flowchart LR
     props["client/properties.ts"]
   end
 
-  subgraph gatherB["src/tools/adp-users/"]
-    gKinds["tools-kinds.generated.ts"]
-    gStarters["tools-starters.generated.ts"]
-    gSchemas["tools-settings-common-schema.json"]
+  subgraph made["made of the folders, in no file of src/tools/"]
+    package["tools/packages/&lt;tool&gt;@0.0.1/<br/>tool.json · client.js · service.js · serve.js · style.css<br/>scripts/tool-package.mjs, tool-index.mjs"]
+    sources["plicea:tools · plicea:page-tools<br/>the same, while a test is bundled (scripts/tools.mjs)"]
   end
+  gSchemas["src/tools/adp-users/tools-settings-common-schema.json"]
 
-  subgraph gather["src/tools/adp-users/"]
-    gDocs["tools-documents.generated.ts"]
-    gViews["_client/tools-views.generated.ts"]
-    gLang["_client/tools-languages.generated.ts"]
-    gProps["_client/tools-properties.generated.ts"]
-  end
-
-  kind --> gKinds
-  starter --> gStarters
-  document --> gDocs
-  view --> gViews
-  language --> gLang
-  props --> gProps
+  kind & starter & document & view & language & props --> package & sources
   schema --> gSchemas
-
-  gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
-  gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
+  package & sources --> setsR["the sets (src/tools/packaged.ts) · the page's source (src/tools/_client/page-tools.ts)"]
+  setsR --> storageR["storage (catalogue, starters, forms)"]
+  setsR --> ideR["IDE page (document area, code editor, Properties)"]
   view & props --> host["host, handed to the tool where the page calls it<br/>ToolHost: a face of each IDE system tool<br/>shell, hierarchy, properties, problems, toolbox, collaboration,<br/>symbols, settings, administration (administration portal alone)"]
   view & props --> kit["src/core/client/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
   host & kit --> contract["src/core/client/common/tool/contract.ts and types.ts<br/>the types of both directions, its own words"]
   toolHost["src/core/client/common/ide/tool-host.ts<br/>the page's side, handed to each tool it calls"] -. hands .-> host
 ```
 
-A tool's view reaches the page through the contract of `src/core/client/common/tool/` alone: the `host` it is handed as the third argument of every call (a `ToolHost`, which the page implements in `src/core/client/common/ide/tool-host.ts`; no module holds one to be imported) which is one face of each of the IDE's system tools (`host.shell`, `host.hierarchy`, `host.properties`, `host.problems`, `host.toolbox`, `host.collaboration`, `host.symbols`, `host.settings`, and `host.administration` for what the administration portal offers its own tools; `src/tools/ide/ide-*/`, named in `src/tools/system.ts`), each of which a tool names in its `needs`, and `kit.ts`, which holds nothing of the window, for what it is built from. A tool's backend and its form on disk reach Plicea through the public faces of the same system tools (`service/public.ts`, `disk/public.ts`) and never import the core; [system-tools.md](system-tools.md) lists every face and what it took over. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `scripts/checks.mjs` holds all of it.
+A tool's view reaches the page through the contract of `src/core/client/common/tool/` alone: the `host` it is handed as the third argument of every call (a `ToolHost`, which the page implements in `src/core/client/common/ide/tool-host.ts`; no module holds one to be imported) which is one face of each of the IDE's system tools (`host.shell`, `host.hierarchy`, `host.properties`, `host.problems`, `host.toolbox`, `host.collaboration`, `host.symbols`, `host.settings`, and `host.administration` for what the administration portal offers its own tools; `src/tools/ide/ide-*/`, named in `src/tools/system.ts`), each of which a tool names in its `needs`, and `kit.ts`, which holds nothing of the window, for what it is built from. A tool's backend and its form on disk reach Plicea through the public faces of the same system tools (`service/public.ts`, `disk/public.ts`) and never import the core; [system-tools.md](system-tools.md) lists every face and what it took over. The page reaches a tool only through the sets it is given and the tools it loads from their packages, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `scripts/checks.mjs` holds all of it.
 
 ### A tool's service
 
-What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/`, with its kind and settings schema at its root (`tool.ts`, `settings-schema.json`) and one folder per capability the tool provides: `disk/` with its starter and its form on disk, which the pages read too, and under `service/` the folders `collaborate/` and `inside/`, where its document holds the items under one of its items (an ontology model its entity types). The gatherers of a set are the only modules that name a tool's folder, but that a view of a tool may import its own declarations.
+What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/`, with its kind and settings schema at its root (`tool.ts`, `settings-schema.json`) and one folder per capability the tool provides: `disk/` with its starter and its form on disk, which the pages read too, and under `service/` the folders `collaborate/` and `inside/`, where its document holds the items under one of its items (an ontology model its entity types). No module names a tool's folder, but that a view of a tool may import its own declarations: the program loads each tool from its package and makes the sets of them by the type of each kind.
 
 ```mermaid
 flowchart LR
@@ -578,11 +566,11 @@ flowchart LR
     collabF["service/collaborate/collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
   end
 
-  subgraph gatherB2["src/tools/adp-users/ (and admin/)"]
-    gDeclared["tools-kinds.generated.ts · tools-starters.generated.ts"]
-    gDisk["tools-disk.generated.ts"]
-    gHtml["tools-html.generated.ts"]
-    gCollab["_service/tools-collaborate.generated.ts"]
+  subgraph sets["the sets, made of the packages (src/tools/packaged.ts)"]
+    gDeclared["kinds · starters"]
+    gDisk["forms · folders"]
+    gHtml["readers"]
+    gCollab["collaborate"]
   end
 
   declF --> gDeclared
@@ -916,7 +904,7 @@ classDiagram
   WindowState ..> Item : by id
 ```
 
-The documents a tool reads (`storage/documents.ts`): the shared tools have a shape each, and a tool of its own adds its shape in its folder's `document.ts`.
+The documents a tool reads: each tool's shape is its folder's `document.ts`, which its own code and tests import, and no other tool.
 
 ```mermaid
 classDiagram

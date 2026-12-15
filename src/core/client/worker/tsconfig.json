@@ -1,5 +1,5 @@
 {
   "extends": "../../service/workspace/tsconfig.json",
-  "include": ["."],
+  "include": [".", "../../../tools/sources.d.ts"],
   "exclude": []
 }

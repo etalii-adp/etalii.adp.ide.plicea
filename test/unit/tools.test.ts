@@ -20,16 +20,14 @@ import {
 } from '../../src/core/service/common/catalogue/kinds';
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
-import { KINDS as SAID } from '../../src/tools/adp-users/tools-kinds.generated';
+import { TOOLS as FROM_FOLDERS } from 'plicea:tools';
+import { userTools } from '../../src/tools/set';
 import { PAGE_TOOLS } from '../../src/tools/_client/page-tools';
 import { languagesReady } from '../../src/tools/_client/page-views';
 
 const LANGUAGES = PAGE_TOOLS.languages;
-import { STARTERS } from '../../src/tools/adp-users/tools-starters.generated';
 import type { ToolKind, ToolShared } from '../../src/tools/kind';
 import type { ToolClient } from '../../src/tools/_client/statement';
-import { TOOLS as ADP_TOOLS } from '../../src/tools/adp-users/tools-statements.generated';
-import { TOOLS as ADMIN_TOOLS } from '../../src/tools/adp-admin/tools-statements.generated';
 import { SYSTEM_TYPES } from '../../src/tools/system';
 import { placedIn } from '../../src/tools/relations';
 import type { Item } from '../../src/core/storage';
@@ -40,18 +38,26 @@ const RECIPES = recipesOf();
 const AREAS = areasOf();
 
 const KINDS = kindsOf();
+/* the kinds of the user portal's tools as their tool.ts say them, and what a new item of each starts with */
+const SAID = userTools().kinds;
+const STARTERS = userTools().starters;
+/* what each tool of these sets says of itself, from its folder */
+const statementsOf = (...sets: readonly string[]): readonly ToolShared[] =>
+  FROM_FOLDERS.filter(one => sets.includes(one.set)).map(one => one.side.tool!);
+const ADP_TOOLS = statementsOf('adp-users', 'github');
+const ADMIN_TOOLS = statementsOf('adp-admin');
 const OPTIONS = optionsOf();
 const WORDS = wordsOf();
 
 /* the folder of the set, which has the folders of its tools */
 const BACK = 'src/tools/adp-users';
-/* the sets of tools: the folders of tools beside adp's, whose gatherers are adp's (etalii.adp spec 112) */
+/* the sets of the user portal's tools: adp's and the folders of tools beside it (etalii.adp spec 112) */
 const SETS = [BACK, 'src/tools/github'];
 /* the folder of the set a tool's folder is in */
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? BACK;
 /* the folder of one tool */
 const at = (folder: string): string => `${homeOf(folder)}/${folder}`;
-/* what is no tool in the folder of the set: the gatherers of each side */
+/* the folders of each side, in a tool's folder (and in no set's folder, which has only tools and _ folders) */
 const SIDES = ['client', 'service'];
 /* the folder of one tool's declarations, and the folder of what the pages show of it */
 const declared = (folder: string): string => `${at(folder)}/disk`;
@@ -274,38 +280,15 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     for (const needed of ['tool.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder} has no ${needed}`);
     assert.ok(existsSync(`${at(folder)}/tool.ts`), `${folder} has no tool.ts`);
   }
-  /* beside the folders: the schemas every folder shares, and what gathers the folders, of both sides and of each */
+  /* beside the folders: the schemas every folder shares */
   const filesIn = (path: string): string[] =>
     readdirSync(path, { withFileTypes: true })
       .filter(entry => entry.isFile())
       .map(entry => entry.name)
       .sort();
-  assert.deepEqual(filesIn(BACK), [
-    'tools-disk.generated.ts',
-    'tools-html.generated.ts',
-    'tools-kinds.generated.ts',
-    'tools-reads.generated.ts',
-    COMMON,
-    'tools-starters.generated.ts',
-    'tools-statements.generated.ts',
-    'tools-wizard.generated.ts',
-  ]);
-  assert.deepEqual(filesIn(`${BACK}/_client`), [
-    /* the tools as the unit tests say them to the page's source, from their folders (no page imports it) */
-    'tools-bundled.generated.ts',
-  ]);
-  assert.deepEqual(filesIn(`${BACK}/_service`), [
-    'tools-agent.generated.ts',
-    'tools-checks.generated.ts',
-    /* how each tool shares its documents, all at once for the service */
-    'tools-collaborate-all.generated.ts',
-    'tools-inside.generated.ts',
-    'tools-items.generated.ts',
-    'tools-serve.generated.ts',
-    'tools-service.generated.ts',
-    'tools-set.generated.ts',
-    'tools-settings.generated.ts',
-  ]);
+  assert.deepEqual(filesIn(BACK), [COMMON]);
+  /* and nothing that gathers them: the bundles make that of the folders as they are made (scripts/tools.mjs) */
+  for (const side of ['_client', '_service']) assert.ok(!existsSync(`${BACK}/${side}`), `${BACK}/${side}`);
 });
 
 test('a tool the pages show has a folder of the pages with its view, and no folder is of another', () => {

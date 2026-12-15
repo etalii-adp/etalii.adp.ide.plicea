@@ -7,8 +7,7 @@ import {
   questions as questionsOf,
   recipes as recipesOf,
 } from '../../src/core/service/common/catalogue/wizard';
-import { KINDS } from '../../src/tools/adp-users/tools-kinds.generated';
-import { WIZARD } from '../../src/tools/adp-users/tools-wizard.generated';
+import { userTools } from '../../src/tools/set';
 import { GROUP } from '../../src/tools/system';
 
 const AREAS = areasOf();
@@ -16,6 +15,8 @@ const QUESTIONS = questionsOf();
 const RECIPES = recipesOf();
 
 type Element = { kind?: string; accepts?: string[]; children?: Element[] };
+/* the user portal's kinds and what its tools bring the New Project wizard */
+const { kinds: KINDS, wizard: WIZARD } = userTools();
 const kinds = new Set<string>([...KINDS.map(kind => kind.name), GROUP]);
 const options = new Set(QUESTIONS.flatMap(question => (question.options ?? []).map(option => option.id!)));
 

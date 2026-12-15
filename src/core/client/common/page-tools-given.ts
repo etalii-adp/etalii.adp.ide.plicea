@@ -2,11 +2,11 @@
    served beside the pages (src/tools/_client/page-packages.ts): those of the user portal, which can be taken away or
    run in another version, and those of the administration portal and the base, which come with Plicea at its version.
    The IDE page, the administration portal and the shared view of a collaboration await givePageTools before they
-   start. What a package's code for the pages takes of the page is lent to it here (tools-modules.generated.ts): what
+   start. What a package's code for the pages takes of the page is lent to it here (plicea:lent/client): what
    every page has at once, and the rest when a package first takes it. */
 import { ADMIN_TOOLS, BASE_TOOLS, PAGE_TOOLS, type PageTool, type PageTools } from '../../../tools/_client/page-tools';
 import { packagedPageTools, type PagePackageIndex } from '../../../tools/_client/page-packages';
-import { MODULES, MODULES_LATER } from '../../../tools/_client/tools-modules.generated';
+import { MODULES, MODULES_LATER } from 'plicea:lent/client';
 import { faceOwner, lendFaces, lendLater, lendModules } from '../../../tools/loaded';
 import { PAGE_INDEX, PACKAGES } from '../../../tools/packaged';
 import { failed } from './ide/failed';

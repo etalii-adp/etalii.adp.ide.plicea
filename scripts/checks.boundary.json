@@ -12,7 +12,7 @@
     ]
   },
   "composition-root": {
-    "reason": "The composition root (etalii.adp spec 116, FR-039): the entry points of the pages and the program, and the modules that give them the tools (tools-given.ts, tools-loaded.ts) and the symbols of the IDE (symbols-given.ts, icons-given.ts), import the generated gatherers of the tool sets, the IDE symbols and the code designer's highlighting, and hand them to the core, which imports no tool itself.",
+    "reason": "The composition root (etalii.adp spec 116, FR-039): the entry points of the pages and the program, and the modules that give them the tools (tools-given.ts, tools-loaded.ts) and the symbols of the IDE (symbols-given.ts, icons-given.ts), import the IDE symbols and the code designer's highlighting, and hand them to the core, which imports no tool itself.",
     "imports": [
       "src/core/client/admin/main.ts -> src/tools/base/library-designers/code/highlight",
       "src/core/client/collaborate/main.ts -> src/tools/base/library-designers/code/highlight",
@@ -21,26 +21,9 @@
       "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/client/menu-icons",
       "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/client/picker",
       "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/colours",
-      "src/core/client/common/page-tools-given.ts -> src/tools/_client/tools-modules.generated",
       "src/core/client/ide/main.ts -> src/tools/base/library-designers/code/highlight",
       "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/colours",
-      "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/service/icon-library",
-      "src/core/service/workspace/tools-given.ts -> src/tools/_service/tools-faces.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/_service/tools-modules.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/_service/tools-serve.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/_service/tools-set.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-admin/tools-statements.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/_service/tools-serve.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/_service/tools-service.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/_service/tools-set.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/tools-html.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/adp-users/tools-statements.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/base/_service/tools-serve.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/base/_service/tools-set.generated",
-      "src/core/service/workspace/tools-given.ts -> src/tools/base/tools-statements.generated",
-      "src/core/client/collaborate/tools-given.ts -> src/tools/_service/tools-modules-later.generated",
-      "src/core/service/workspace/tools-packaged.ts -> src/tools/_service/tools-modules.generated",
-      "src/core/service/workspace/tools-packaged.ts -> src/tools/_service/tools-serve-modules.generated"
+      "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/service/icon-library"
     ]
   }
 }

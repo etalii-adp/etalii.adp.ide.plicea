@@ -1,7 +1,7 @@
 /* What a tool provides whose document holds items of their own: the items under an item of its kind are kept inside
    that item's document and in no file of their own (an ontology model holds its entity types). In the inside/ folder
-   of its folder (src/tools/<set>/<tool>/service/inside/inside.ts), gathered by the type of its kind into
-   tools-inside.generated.ts. The storage, the backends and the example data ask the form of an item's kind, and name no tool. */
+   of its folder (src/tools/<set>/<tool>/service/inside/inside.ts), named in its service/service.ts as inside, and
+   found by the type of its kind in the sets (insides). The storage, the backends and the example data ask the form of an item's kind, and name no tool. */
 import type { Item, Writable } from '../../core/storage/views';
 
 /* an item its document holds, as the file of the document names it */

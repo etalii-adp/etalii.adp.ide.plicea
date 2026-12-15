@@ -1,6 +1,6 @@
 /* A page has the tools of every set as their packages say (etalii.adp spec 116, part I, FR-034,
    src/tools/_client/page-packages.ts): what it knows of each before its code came is what the build's index for the
-   pages says (scripts/tool-index.mjs, page.js), and that is what the tools' folders say (tools-bundled.generated.ts),
+   pages says (scripts/tool-index.mjs, page.js), and that is what the tools' folders say (scripts/tools.mjs, plicea:page-tools),
    so that a page that takes them from their packages has what one that took them from the bundle had. No tool is named
    here, so that any of them can be taken away (test/tools/removable.mjs). */
 import assert from 'node:assert/strict';
@@ -12,14 +12,12 @@ import { test } from 'node:test';
 import { writeToolIndex } from '../../scripts/tool-index.mjs';
 import { languageOf, packagedPageTools, type PagePackageIndex } from '../../src/tools/_client/page-packages';
 import { PageTools, type PageTool } from '../../src/tools/_client/page-tools';
-import { BUNDLED as USER } from '../../src/tools/adp-users/_client/tools-bundled.generated';
-import { BUNDLED as ADMIN } from '../../src/tools/adp-admin/_client/tools-bundled.generated';
-import { BUNDLED as BASE } from '../../src/tools/base/_client/tools-bundled.generated';
+import { ADMIN, BASE, USER } from 'plicea:page-tools';
 import { PAGE_INDEX } from '../../src/tools/packaged';
 import { faceOwner } from '../../src/tools/loaded';
-import { MODULES } from '../../src/tools/_service/tools-modules.generated';
-import { MODULES as PAGE_MODULES, MODULES_LATER } from '../../src/tools/_client/tools-modules.generated';
-import { MODULES as SERVING } from '../../src/tools/_service/tools-serve-modules.generated';
+import { MODULES } from 'plicea:lent/service';
+import { MODULES as PAGE_MODULES, MODULES_LATER } from 'plicea:lent/client';
+import { MODULES as SERVING } from 'plicea:lent/serve';
 
 /* the files of tools Plicea holds itself and lends as it has them, which no package offers (tool-modules.mjs,
    heldByPlicea) */

@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DocumentChecks, FindingChecks } from '../../src/tools/_service/statement';
-import { CHECKS } from '../../src/tools/adp-users/_service/tools-checks.generated';
+import { userTools } from '../../src/tools/set';
 
 const check = async (kind: string, document: unknown, text = ''): Promise<readonly string[]> => {
-  const one: DocumentChecks | FindingChecks | undefined = CHECKS[kind];
+  const one: DocumentChecks | FindingChecks | undefined = userTools().checks?.[kind];
   assert.ok(one, `${kind} has no check`);
   return (await one({ text, document })).map(found => (typeof found === 'string' ? found : found.message));
 };
@@ -30,7 +30,7 @@ test('every tool with a file format of its own has a check', () => {
     'requirements',
     'promptqueue',
   ])
-    assert.ok(CHECKS[kind], kind);
+    assert.ok(userTools().checks?.[kind], kind);
 });
 
 test('each check says what is wrong, with where, and nothing of a file that is right', async () => {

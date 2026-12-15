@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { writeToolIndex } from '../../scripts/tool-index.mjs';
 import { COMES_WITH, faceOwner, importsMissing, packageRefused, type ToolPackage } from '../../src/tools/loaded';
-import { MODULES as SERVICE_MODULES } from '../../src/tools/_service/tools-modules.generated';
+import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
 import { userTools } from '../../src/tools/set';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 import { packagedTools } from '../../src/core/service/workspace/tools-packaged';
@@ -44,7 +44,7 @@ test('every tool of the user portal is a package at the version Plicea comes wit
   }
 });
 
-test('the program that takes the tools of every set from their packages has the sets their gatherers make', async () => {
+test('the program that takes the tools of every set from their packages has the sets their folders make', async () => {
   const out = await mkdtemp(join(tmpdir(), 'plicea-tool-packaged-'));
   try {
     await writeToolIndex(resolve('.'), join(out, PACKAGES), { plicea: 'test' });

@@ -41,20 +41,20 @@ export interface Portal {
   panels: readonly PanelId[];
   /* whether a level shows as a canvas */
   canvas: boolean;
-  /* the gathered views of the page's tools (tools-views.generated.ts) */
+  /* the gathered views of the page's tools (src/tools/_client/page-views.ts) */
   views: ToolViews;
-  /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.generated.ts) */
+  /* what the Properties say of an item of a kind beside what they say of every item (src/tools/_client/page-views.ts) */
   properties: ToolProperties;
-  /* the languages a text is highlighted as (tools-languages.generated.ts) */
+  /* the languages a text is highlighted as (the languages of each tool's package) */
   languages: readonly Language[];
   /* brings the languages where they come when a page first highlights a file, and draws the page again once they came:
-     nothing where they are here (tools-languages.generated.ts) */
+     nothing where they are here */
   languagesReady?: () => Promise<void> | undefined;
   /* how a text is highlighted as one of its languages, as HTML: the code designer's (src/tools/base/library-designers/code/),
      handed by the page's entry point, as the core imports no tool (etalii.adp spec 116, FR-041); a page that hands none
      shows the text plain */
   highlight?: (source: string, language?: Language) => string;
-  /* what keeps a tool from reading a document, by its kind (tools-reads.generated.ts) */
+  /* what keeps a tool from reading a document, by its kind (the reads of each tool's package) */
   reads: ToolReads;
   /* the menus of the title bar as this page has them, from the ones the shell knows: a page leaves out or adds what
      is of it alone. Without it they are the shell's. */
@@ -88,7 +88,7 @@ export interface Portal {
   /* whether an item opens in the document area; without it every item does. The shared view of a hierarchy opens the
      items the host shares, and not the ones above or between them. */
   opens?: (item: Item) => boolean;
-  /* what the tools add to the page itself (tools-parts.generated.ts, etalii.adp spec 113): git storage's windows */
+  /* what the tools add to the page itself (the parts of each tool's package, etalii.adp spec 113): git storage's windows */
   parts?: readonly PagePart[];
   /* takes in the versions of tools the project runs that the page did not come with (tools-loaded.ts), and answers
      whether what it shows changed; a page without it shows the tools it came with */

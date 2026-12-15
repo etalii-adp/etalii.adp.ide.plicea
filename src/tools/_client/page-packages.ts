@@ -2,7 +2,7 @@
    user portal's tools as packages beside the pages (tools/packages/, scripts/tool-index.mjs), and its index for the pages (page.js) says of
    each what a page knows of it before its code came. A page reads the index when it starts and loads a package's code
    for the pages (client.js), with its styles, the first time it needs a part of it, lending it first what it takes of
-   the page (tools-modules.generated.ts). A tool whose package is taken out of the folder, and out of the index, is not
+   the page (plicea:lent/client, scripts/tools.mjs). A tool whose package is taken out of the folder, and out of the index, is not
    on the page; nothing is built anew for it. */
 import type { ToolShared } from '../kind';
 import type { ToolService } from '../_service/statement';

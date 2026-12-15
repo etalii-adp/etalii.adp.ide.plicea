@@ -16,7 +16,7 @@ import type { ScribblesDocument, ScribblesStroke } from '../document';
 import { Refused } from '../../../../core/storage/backend';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import { addStroke, setLook } from '../client/operations';
-import { STARTERS } from '../../tools-starters.generated';
+import { userTools } from '../../../set';
 import type { Opened } from '../../../../core/service/workspace/stores/opened';
 import type { Done } from '../../../../core/service/workspace/write';
 import { IDENTITY, largeDrawing, OBJECTS } from './large-drawing';
@@ -30,6 +30,9 @@ import {
   until,
   write,
 } from '../../../../../test/support/for-tools';
+
+/* what a new item of each kind of the user portal starts with */
+const STARTERS = userTools().starters;
 
 const SCRIBBLES = 'adp/knowledge-scribbles@0.0.1';
 const LINE = '*.adp text eol=lf merge=union';
