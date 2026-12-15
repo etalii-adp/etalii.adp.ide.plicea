@@ -14,6 +14,8 @@ The images of Plicea's tools that the tool catalogue at [akmeon.net](https://akm
 - **Maps**: a map shows its layers on the base map its Settings say, OpenStreetMap by default; the script waits until every tile of the base is drawn, so the machine that takes them must reach the tile servers. A map's base makes its PNG well over the budget, so `python docs/screenshots/shrink.py <image.png>` draws it in fewer colours (Pillow) until it fits.
 - **Format and budget**: PNG; each image ≤ 300 KB.
 
+The one exception is `claude-project-viewer.png`: the online version reads no Claude project, so it is taken on the program, over the fixtures of the tool (a Claude Code folder made up for its tests), with the same viewport and theme: `SCREENSHOT=docs/screenshots/claude-project-viewer.png node test/e2e/claude-project.mjs image` after the build.
+
 [`capture.mjs`](capture.mjs) does all of the above: `node docs/screenshots/capture.mjs` after the build takes every image, and `node docs/screenshots/capture.mjs scribbles.png` takes one. It exits with a code other than 0, naming the image, when a document did not open. Check what each image shows against the table below before committing a retake.
 
 ## The images
@@ -21,6 +23,7 @@ The images of Plicea's tools that the tool catalogue at [akmeon.net](https://akm
 | Image | Document opened | What must be visible |
 |---|---|---|
 | `prompt-queue.png` | Atlas Platform → AI → Prompts → Next for the agent | The prompt queue as a list: five prompts with their state icons (one processed, one being processed, three prepared), their type and their text, the Markdown of a prompt drawn as it reads, and the tabs that count the prompts by state. Nothing selected. |
+| `claude-project-viewer.png` | Atlas Platform → AI → Prompts → Claude sessions, on the program, over a made-up Claude Code folder | The threads of a Claude Code project, newest first, with the state filter and the search above them; the conversation of the chosen one, its first tool call unfolded and its link drawn; the prompt with the model and the line about the plan usage; the project in the Properties. |
 | `cascading-dependency-graph.png` | Atlas Platform → Quality → Outage impact | The services of the platform and the dependencies between them, the Telemetry stream failed in red and marked critical, and what it takes down after it: red where too few inputs keep working, yellow where the service is impaired, green where it holds. |
 | `scribbles.png` | Atlas Platform → Documentation → Platform sketch | A hand-drawn sketch of the platform from the smart meters to the portal: shapes, pen and marker strokes, a speech bubble, solid and dashed lines; the Toolbox with its drawing tools, lines and shapes. |
 | `html-editor.png` | Atlas Platform → Documentation → Release notes | The release notes as a page that is edited in place: the formatting bar above it, headings, a list and a table, the Desktop, Tablet and Phone widths, and the page's sections in the Properties. |

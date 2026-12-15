@@ -21,6 +21,8 @@ export interface Reading {
   threads: readonly Thread[];
   /* whether the threads were read from the source since the viewer opened, not only from what was kept */
   fresh: boolean;
+  /* what the source says where it knows no such project (FR-010d): the viewer shows that one line */
+  missing?: string;
   chosen?: string;
   messages: Map<string, { items: readonly Message[]; cursor: string }>;
   /* the threads that changed while another was chosen, until they are chosen */
@@ -181,11 +183,25 @@ async function start(host: ToolHost, item: Item, reading: Reading): Promise<void
   reading.rewatch = watch;
 }
 
+/* what a source says where it knows no project of the id the file names */
+const MISSING = /(knows|keeps) no project|is no local project/;
+
 export async function readThreads(host: ToolHost, item: Item, reading: Reading): Promise<void> {
-  const answer = await ask<Sourced & { threads: Thread[] }>(host, item, reading, 'threads', 'threads', {
-    project: reading.project,
-  });
-  if (!answer) return;
+  let answer: (Sourced & { threads: Thread[] }) | undefined;
+  try {
+    answer = await host.service.call<Sourced & { threads: Thread[] }>(item, 'threads', { project: reading.project });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!MISSING.test(message)) return failed(host, item, reading, 'threads', error);
+    /* a project the source does not know is one line in the viewer and one warning, not an error (FR-010d) */
+    reading.missing = message;
+    reading.problems.set('threads', { severity: 'warning', message });
+    report(host, item, reading);
+    host.shell.redraw();
+    return;
+  }
+  done(host, item, reading, 'threads');
+  reading.missing = undefined;
   sourced(host, item, reading, answer);
   reading.threads = answer.threads;
   reading.fresh = true;

@@ -36,11 +36,28 @@
 .cp-head .btn {
   margin-left: auto;
 }
+.cp {
+  container-type: inline-size;
+}
 .cp-body {
   display: flex;
   flex: 1;
   min-height: 0;
   border-top: 1px solid var(--line);
+}
+/* in a narrow document area the list folds above the conversation, and the sash is not needed */
+@container (max-width: 640px) {
+  .cp-body {
+    flex-direction: column;
+  }
+  .cp-list {
+    width: auto;
+    max-height: 40%;
+    border-bottom: 1px solid var(--line);
+  }
+  .cp-body .sash {
+    display: none;
+  }
 }
 .cp-body .sash {
   flex: none;
@@ -69,14 +86,28 @@
   overflow-y: auto;
   flex: 1;
 }
+.cp-rows {
+  position: relative;
+}
+/* rows of one height (rows.tsx, ROW), drawn in parts where the list scrolls */
 .cp-thread {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 34px;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 10px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 0 8px;
   border-radius: 4px;
   cursor: pointer;
+}
+.cp-state-filter {
+  flex: none;
+  width: auto;
+  font-size: 12px;
 }
 .cp-thread:hover {
   background: var(--hover);
