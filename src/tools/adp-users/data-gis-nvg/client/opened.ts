@@ -21,7 +21,7 @@ import { allOf, readNvg } from '../format/read';
 import { starter } from '../disk/starter';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { entryXml, toolboxGroups } from './toolbox.tsx';
-import { symbolSetOf } from './symbol-set';
+import { symbolSetOf } from './tool-settings';
 import { added } from './operations';
 import { NvgData } from './view.tsx';
 import { featuresOf } from './geo';

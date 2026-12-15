@@ -6,7 +6,7 @@ import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '.
 import { allOf, type NvgElement } from '../format/read';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { symbolRows } from './symbol-rows';
-import { symbolSetOf } from './symbol-set';
+import { symbolSetOf } from './tool-settings';
 import { remade } from './operations';
 import { documentOf } from './rows';
 import { symbolNameOf } from './layers';
