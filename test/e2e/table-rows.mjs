@@ -616,7 +616,16 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await shows('the rows before one is moved', rows, now);
   const handle = id => line(id).locator('.km-handle');
   await handle('smart-meters').click();
-  await shows('the menu of the handle of a row', menuLines, ['Move up', 'Move down', 'Delete']);
+  /* Collaborate comes last where the page offers it */
+  const rowLines = async () => (await menuLines()).filter(name => name !== 'Collaborate');
+  await shows('the menu of the handle of a row', rowLines, ['Move up', 'Move down', 'Link', 'Delete']);
+  const handleLines = await menuLines();
+  await closeMenu();
+  /* the context menu of a row is the menu of its handle */
+  await line('smart-meters').locator('td').nth(1).click({ button: 'right' });
+  await shows('the context menu of a row', menuLines, handleLines);
+  await closeMenu();
+  await handle('smart-meters').click();
   await choose('Move up');
   gestures++;
   now = [...IDS.slice(0, 2), 'smart-meters', underneath, ...IDS.slice(3)];

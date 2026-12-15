@@ -419,7 +419,8 @@ export const Cell = ({
           ref={opens(from => pickOption(shown, property, row, from))}
           onMouseDown={event => {
             event.preventDefault();
-            pickOption(shown, property, row, event.currentTarget);
+            /* a press of the right button opens the menu of the row */
+            if (event.button === 0) pickOption(shown, property, row, event.currentTarget);
           }}
           onKeyDown={event => {
             if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
