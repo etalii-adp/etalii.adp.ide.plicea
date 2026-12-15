@@ -9,6 +9,7 @@ import type { ToolKind, WizardPart } from './kind';
 import { knowFormerly } from './formerly';
 import type { InsideForm } from './_service/inside';
 import type { AgentForm } from './_service/agent';
+import type { ToolCalls } from './_service/tool-service';
 import type { DocumentChecks, FindingChecks } from './_service/statement';
 import type { ItemsForm } from './_service/items';
 
@@ -47,6 +48,8 @@ export interface ToolSet extends SharedTools {
   readonly reads: Readonly<Record<string, (document: unknown) => string | undefined>>;
   /* what the agent a person set may read and do with the documents of a kind, by the type of its kind */
   readonly agents?: Readonly<Record<string, AgentForm<unknown>>>;
+  /* what the pages of a kind ask its service, by the type of its kind (src/tools/_service/tool-service.ts) */
+  readonly calls?: Readonly<Record<string, ToolCalls>>;
   /* what is wrong in the file of a document of a kind beside what keeps its tool from reading it, by the name of its
      kind (src/tools/_service/statement.ts, DocumentChecks) */
   readonly checks?: Readonly<Record<string, DocumentChecks | FindingChecks>>;
@@ -153,6 +156,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     collaborate: all.flatMap(set => set.collaborate),
     insides: Object.assign({}, ...all.map(set => set.insides)),
     agents: Object.assign({}, ...all.map(set => set.agents ?? {})),
+    calls: Object.assign({}, ...all.map(set => set.calls ?? {})),
     checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
     settingsSchemas: all.flatMap(set => set.settingsSchemas ?? []),
   };

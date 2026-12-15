@@ -17,6 +17,7 @@ import { OpenProjects } from './stores/opened';
 import { serveLevels } from './stores/levels';
 import { serveLayers } from './stores/layers';
 import { serveOthers } from './stores/others';
+import { serveToolCalls } from './tool-calls';
 import { serveSolution } from './stores/solution';
 import { serveStatus } from './stores/status';
 import { Identity } from '../../storage/gen/adp/storage/v1/identity_pb';
@@ -110,6 +111,8 @@ export async function makeWorkspace(given: {
   serveStores(workspace);
   serveOthers(workspace);
   serveLayers(workspace);
+  /* what a tool's page asks its own service (etalii.adp spec 119, part A) */
+  serveToolCalls(workspace);
   return workspace;
 }
 

@@ -220,6 +220,13 @@ export const TOOL_SECRET_PREFIX = 'toolSecrets.';
 const TOOL_SECRET = /^toolSecrets\.[a-z0-9-]+\.[A-Za-z][A-Za-z0-9_]*$/;
 export const toolSecretSettingOf = (key: string): AgentSetting | undefined =>
   TOOL_SECRET.test(key) ? { key, levels: ['host', 'user'], secret: true } : undefined;
+/* A tool's own setting that only a person or the host instance sets, never a project or a workspace, as the folder or
+   the command a tool reaches on the person's computer (etalii.adp spec 119, FR-010c): a project's files would
+   otherwise have the computer that opens it read or run what they name. Kept as toolOwn.<kind>.<key>. */
+export const TOOL_OWN_PREFIX = 'toolOwn.';
+const TOOL_OWN = /^toolOwn\.[a-z0-9-]+\.[A-Za-z][A-Za-z0-9_]*$/;
+export const toolOwnSettingOf = (key: string): AgentSetting | undefined =>
+  TOOL_OWN.test(key) ? { key, levels: ['host', 'user'], secret: false } : undefined;
 /** Whether a key is that of a secret the program keeps: the agent's key, or a secret a tool has of its own. */
 export const isSecretKey = (key: string): boolean =>
   agentSettingOf(key)?.secret === true || toolSecretSettingOf(key) !== undefined;
@@ -244,6 +251,7 @@ export const TOOL_VERSION_PREFIX = 'toolVersions.';
 export const levelledSettingOf = (key: string): AgentSetting | undefined =>
   agentSettingOf(key) ??
   toolSecretSettingOf(key) ??
+  toolOwnSettingOf(key) ??
   TOOL_LOCATION_SETTINGS.find(one => one.key === key) ??
   (key.startsWith(TOOL_VERSION_PREFIX) ? { key, levels: ['host', 'workspace', 'project'], secret: false } : undefined);
 /* the places of a setting of places, one a line, without the empty lines */
@@ -325,6 +333,8 @@ export function notSettableWhy(key: string, level: AgentLevel): string {
     return 'Everyone who works in a project runs the same versions of its tools: a version is chosen for the project, the workspace or the host instance.';
   if (setting.key === TOOL_FOLDERS || setting.key === TOOL_REPOSITORIES)
     return 'A place tools are loaded from is never taken from a project’s files: a project would have your computer run its code.';
+  if (key.startsWith(TOOL_OWN_PREFIX))
+    return 'This setting names something on your own computer, so only you or the host instance set it, never a project or a workspace.';
   if (setting.secret)
     return 'A secret is kept by the program for you or for the host instance, never in a shared file.';
   if (setting.key === AGENT_ENDPOINT) return 'An address your key is sent to is never taken from a project’s files.';

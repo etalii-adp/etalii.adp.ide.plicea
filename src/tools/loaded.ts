@@ -347,6 +347,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       folders: withOwn(next.folders, typeOf(kind), one.shared.folder),
       reads: withOwn(next.reads, name, one.reads),
       agents: withOwn(next.agents ?? {}, typeOf(kind), one.service?.agent),
+      calls: withOwn(next.calls ?? {}, typeOf(kind), one.service?.calls),
       checks: withOwn(next.checks ?? {}, name, one.service?.checks),
       items: withOwn(next.items ?? {}, name, one.service?.items),
     };
@@ -510,6 +511,7 @@ export function setOfPackages(
     collaborate: tools.flatMap(one => sharings(one.service)),
     insides: byType(one => one.service?.inside),
     agents: byType(one => one.service?.agent),
+    calls: byType(one => one.service?.calls),
     checks: byName(one => one.service?.checks),
     items: byName(one => one.service?.items),
     settingsSchemas: [...schemas.common, ...schemas.of],

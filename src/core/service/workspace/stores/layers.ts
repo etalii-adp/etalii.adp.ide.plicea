@@ -164,6 +164,34 @@ export async function agentSettingsOf(
     },
   );
 }
+/* What holds of a tool's own settings for an account in a project (etalii.adp spec 119, contracts/tool-calls.md), each a
+   JSON text by its key, the kind's prefix taken off: of toolSettings.<kind>.<key> the most specific of the host
+   instance's, the person's own, the workspace's and the project's levels, and of toolOwn.<kind>.<key>, which only a
+   person or the host instance sets, the person's before the host instance's. What a tool's call is given, for the person
+   who asks; never a secret. */
+export async function toolSettingsFor(
+  workspace: Workspace,
+  account: Account,
+  project: Opened,
+  kind: string,
+): Promise<Record<string, string>> {
+  const at = filesOf(workspace, project);
+  const [host, user, kept, own] = await Promise.all([
+    levelIn(at.host),
+    ownValues(workspace, account),
+    levelIn(at.workspace),
+    levelIn(at.project),
+  ]);
+  const settings = `${TOOL_SETTINGS_KEY}${kind}.`;
+  const owned = `toolOwn.${kind}.`;
+  const held: Record<string, string> = {};
+  for (const level of [host, user, kept, own])
+    for (const [key, value] of Object.entries(level))
+      if (key.startsWith(settings)) held[key.slice(settings.length)] = value;
+  for (const level of [host, user])
+    for (const [key, value] of Object.entries(level)) if (key.startsWith(owned)) held[key.slice(owned.length)] = value;
+  return held;
+}
 /* the files the levels of a project are kept in */
 const filesOf = (workspace: Workspace, project: Opened) => ({
   host: join(workspace.folders.settings, HOST_SETTINGS),

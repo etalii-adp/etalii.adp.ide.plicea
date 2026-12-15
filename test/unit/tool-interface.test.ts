@@ -150,6 +150,7 @@ test('what a tool reaches of the page is a face of a system tool, and only the t
     'settings',
     'administration',
     'links',
+    'service',
   ]);
   for (const file of await toolSources())
     /* a tool names what changed of what it shows, never the parts of the page */

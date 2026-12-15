@@ -54,3 +54,19 @@ test("a tool's needs are listed one to a line, those it can do without after the
   );
   assert.equal(needsTip([{ tool: 'ide-agent', range: '*', optional: true }]), 'Optional:\nide-agent *');
 });
+
+test('a setting shown only while another holds some values is left out of the panel while it does not', () => {
+  const source = (value: string): SettingRow => ({ ...row('toolOwn.cp.source', 'tools.cp'), value });
+  const folder: SettingRow = {
+    ...row('toolOwn.cp.folder', 'tools.cp'),
+    shownWhen: { key: 'toolOwn.cp.source', is: ['local'] },
+  };
+  const key: SettingRow = {
+    ...row('toolSecrets.cp.key', 'tools.cp'),
+    shownWhen: { key: 'toolOwn.cp.source', is: ['compliance', 'managed'] },
+  };
+  const shown = (value: string) =>
+    withPanels([row('tools.cp'), source(value), folder, key])[0]!.panel?.map(one => one.key);
+  assert.deepEqual(shown('local'), ['toolOwn.cp.source', 'toolOwn.cp.folder']);
+  assert.deepEqual(shown('managed'), ['toolOwn.cp.source', 'toolSecrets.cp.key']);
+});

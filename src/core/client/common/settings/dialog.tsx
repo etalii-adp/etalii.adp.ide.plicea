@@ -34,6 +34,8 @@ export interface SettingRow {
   /* the settings drawn under this row, folded until the row is opened: a tool's settings panel under its row of
      Tools */
   panel?: readonly SettingRow[];
+  /* shown only while the row of this key holds one of these values */
+  shownWhen?: { readonly key: string; readonly is: readonly string[] };
   /* why the level that is chosen cannot set it, where it cannot: its field is then not to be changed */
   locked?: string;
   /* what the row says below its field, as that it is not used while another connection is chosen: a state, not a
@@ -88,10 +90,14 @@ export interface SettingsActions {
 export function withPanels<Row extends SettingRow>(rows: readonly Row[]): Row[] {
   const keys = new Set(rows.map(row => row.key));
   const goesUnder = (row: Row): boolean => !!row.under && row.under !== row.key && keys.has(row.under);
+  const values = new Map(rows.map(row => [row.key, String(row.value)] as const));
+  /* a row shown only while another holds one of some values is left out while it does not */
+  const hidden = (row: Row): boolean =>
+    !!row.shownWhen && !row.shownWhen.is.includes(values.get(row.shownWhen.key) ?? '');
   return rows
-    .filter(row => !goesUnder(row))
+    .filter(row => !goesUnder(row) && !hidden(row))
     .map(row => {
-      const panel = rows.filter(one => goesUnder(one) && one.under === row.key);
+      const panel = rows.filter(one => goesUnder(one) && one.under === row.key && !hidden(one));
       return panel.length ? { ...row, panel } : row;
     });
 }

@@ -126,6 +126,11 @@ export const toolHost: ToolHost = {
   links: {
     entry: (item, key, disabled) => linksPart()?.entry(item, key, disabled) ?? null,
   },
+  /* what a tool's page asks its own service, and what that service tells it (ide-io) */
+  service: {
+    call: (item, name, args) => project.tools.call(item.id, name, args ?? {}),
+    on: (kind, topic, run) => project.tools.on(kind, topic, run),
+  },
   /* the administration (ide-administration): the portal's store and what an administrator does, where the page is
      the administration portal; elsewhere it is none of the page's */
   get administration(): HostAdministration {

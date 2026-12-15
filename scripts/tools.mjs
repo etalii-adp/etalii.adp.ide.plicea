@@ -428,12 +428,17 @@ export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = Object.from
    offers the agent, by the type of their kind, from its service/service.ts (src/tools/_service/agent.ts).
    src/tools/_service/agents.ts reads them. */
 import type { AgentForm } from '../../_service/agent';
+import type { ToolCalls } from '../../_service/tool-service';
 import { SERVED } from './tools-service.generated';
 
 export const AGENTS: Readonly<Record<string, AgentForm<unknown>>> = Object.fromEntries(
   SERVED.flatMap(one =>
     one.tool.agent && one.type ? [[one.type, one.tool.agent as AgentForm<unknown>] as const] : [],
   ),
+);
+/* what the pages of each kind ask its service (src/tools/_service/tool-service.ts), by the type of the kind */
+export const CALLS: Readonly<Record<string, ToolCalls>> = Object.fromEntries(
+  SERVED.flatMap(one => (one.tool.calls && one.type ? [[one.type, one.tool.calls] as const] : [])),
 );
 `,
   );
@@ -522,7 +527,7 @@ import { FOLDERS, FORMS, UNNAMED } from '../tools-disk.generated';
 import { READS } from '../tools-reads.generated';
 import { SHARED } from './tools-collaborate${set.lazy ? '-all' : ''}.generated';
 import { INSIDE } from './tools-inside.generated';
-import { AGENTS } from './tools-agent.generated';
+import { AGENTS, CALLS } from './tools-agent.generated';
 import { CHECKS } from './tools-checks.generated';
 import { ITEMS } from './tools-items.generated';
 import { SETTINGS_SCHEMAS } from './tools-settings.generated';
@@ -539,6 +544,7 @@ export const SET: ToolSet = {
   collaborate: SHARED,
   insides: INSIDE,
   agents: AGENTS,
+  calls: CALLS,
   checks: CHECKS,
   items: ITEMS,
   settingsSchemas: SETTINGS_SCHEMAS,
