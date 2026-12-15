@@ -155,6 +155,29 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await until(page, 'a company', async () =>
       /<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:SH[A-Z-]{9}E---"/.test(await file()),
     );
+    /* a searched list says the whole name of what is chosen (it said only its last letter) */
+    equal(
+      (await page.locator('[data-panel="properties"] button[data-f="Country code"]').textContent())?.trim(),
+      'None',
+      'no country',
+    );
+    /* each modifier Peter named is a field of its own, typed as what it holds */
+    for (const [field, type] of [
+      ['Designation of unit/subunit', 'text'],
+      ['Type', 'text'],
+      ['Quantity of equipment', 'number'],
+      ['Speed', 'number'],
+      ['Course', 'number'],
+      ['Altitude/Depth (m)', 'number'],
+      ['Date & time', 'datetime-local'],
+    ])
+      equal(
+        await page.locator(`[data-panel="properties"] input[data-f="${field}"]`).getAttribute('type'),
+        type,
+        `the field ${field}`,
+      );
+    await page.locator('[data-panel="properties"] textarea[data-f="Staff comments"]').waitFor();
+    await page.locator('[data-panel="properties"] textarea[data-f="Additional information"]').waitFor();
     /* the country is found by its name */
     await page.locator('[data-panel="properties"] button[data-f="Country code"]').click();
     await page.locator('[data-panel="properties"] [data-seek="Country code"]').fill('Netherlands (NL)');

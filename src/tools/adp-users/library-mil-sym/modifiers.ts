@@ -14,6 +14,8 @@ export type ModifierInput =
       readonly whole?: boolean;
     }
   | { readonly kind: 'time' }
+  /* a country by its three letters, found by its name */
+  | { readonly kind: 'country' }
   | { readonly kind: 'choice'; readonly options: readonly (readonly [value: string, label: string])[] };
 
 export interface ModifierField {
@@ -33,7 +35,7 @@ const RATINGS = ['A', 'B', 'C', 'D', 'E', 'F'].flatMap(reliability =>
 export const MODIFIER_FIELDS: readonly ModifierField[] = [
   {
     letter: 'T',
-    label: 'Designation',
+    label: 'Designation of unit/subunit',
     about: 'The designation of the unit or subunit (unique designation)',
     input: text,
   },
@@ -42,7 +44,7 @@ export const MODIFIER_FIELDS: readonly ModifierField[] = [
   { letter: 'V', label: 'Type', about: 'The type of equipment', input: text },
   {
     letter: 'C',
-    label: 'Quantity',
+    label: 'Quantity of equipment',
     about: 'The quantity of equipment',
     input: { kind: 'number', min: 1, whole: true },
   },
@@ -58,7 +60,12 @@ export const MODIFIER_FIELDS: readonly ModifierField[] = [
     about: 'The direction of movement, in degrees from north',
     input: { kind: 'number', min: 0, max: 359, whole: true },
   },
-  { letter: 'X', label: 'Altitude/Depth', about: 'Its altitude, or depth, or flight level', input: text },
+  {
+    letter: 'X',
+    label: 'Altitude/Depth (m)',
+    about: 'Its altitude above sea level in metres, or its depth below it as a negative number',
+    input: { kind: 'number' },
+  },
   { letter: 'W', label: 'Date & time', about: 'The date-time group (DDHHMMZMONYYYY)', input: { kind: 'time' } },
   { letter: 'W1', label: 'Date & time 2', about: 'A second date-time group, where it lasts', input: { kind: 'time' } },
   {
@@ -143,11 +150,16 @@ export const MODIFIER_FIELDS: readonly ModifierField[] = [
   { letter: 'AP1', label: 'Target number 2', about: 'A second target number', input: text },
   { letter: 'AQ', label: 'Guarded unit', about: 'The unit that is guarded', input: text },
   { letter: 'AR', label: 'Special designator', about: 'A special designator', input: text },
-  { letter: 'AS', label: 'Country', about: 'The country, by its three letters (ISO 3166)', input: text },
+  { letter: 'AS', label: 'Country', about: 'The country, by its three letters (ISO 3166)', input: { kind: 'country' } },
 ];
 const BY_LETTER = new Map(MODIFIER_FIELDS.map(one => [one.letter, one]));
 /** The field of a modifier by its letters; none for one that is no field of its own. */
 export const modifierField = (letter: string): ModifierField | undefined => BY_LETTER.get(letter.toUpperCase());
+
+/** The modifiers every symbol of one place has a field for, whatever mil-sym-ts says it takes (Peter, 2026-12-15:
+    "Speed, Course, Date & Time, Quantity of Equipment, Type, Staff comments, Altitude/Depth, Additional Information,
+    Designation of unit / subunit"). */
+export const MODIFIERS_ALWAYS = ['T', 'V', 'C', 'Z', 'Q', 'X', 'W', 'G', 'H'] as const;
 
 /** The fields of the modifiers a symbol takes (its letters, as mil-sym-ts lists them), with every one an element has
     already, in the order of MODIFIER_FIELDS. */
@@ -168,6 +180,8 @@ export function modifierRefused(field: ModifierField, value: string): string | u
     if ((input.min !== undefined && number < input.min) || (input.max !== undefined && number > input.max))
       return `${field.label} is a number from ${input.min ?? '-∞'} to ${input.max ?? '∞'}, not ${value}.`;
   }
+  if (input.kind === 'country' && !/^[A-Z]{3}$/.test(value))
+    return `${field.label} is a country by its three capital letters, as NLD, not "${value}".`;
   if (input.kind === 'time' && !DTG.test(value))
     return `${field.label} is a date-time group, as 141200ZDEC2026, not "${value}".`;
   if (input.kind === 'choice' && !input.options.some(([one]) => one === value))

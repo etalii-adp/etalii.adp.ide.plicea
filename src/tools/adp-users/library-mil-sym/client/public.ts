@@ -14,6 +14,7 @@ export {
 } from './draw';
 export {
   countryChoices,
+  countryLetterChoices,
   entityChoices,
   functionChoices,
   modifierChoices,
