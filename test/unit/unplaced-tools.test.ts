@@ -19,7 +19,7 @@ const BASE = ['src/tools/base', 'src/tools/ide'];
 const HOME = new Map(
   BASE.flatMap(set =>
     readdirSync(set, { withFileTypes: true })
-      .filter(one => one.isDirectory() && one.name !== 'designers' && !one.name.startsWith('_'))
+      .filter(one => one.isDirectory() && one.name !== 'library-designers' && !one.name.startsWith('_'))
       .map(one => [one.name, set] as const),
   ),
 );

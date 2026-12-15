@@ -16,7 +16,7 @@ import {
   type Presence,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { headingsOf, Markdown, treeOf } from '../../../_client/markdown.tsx';
+import { headingsOf, Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import {
   companionOf,
   headOf,

@@ -19,6 +19,7 @@ export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */

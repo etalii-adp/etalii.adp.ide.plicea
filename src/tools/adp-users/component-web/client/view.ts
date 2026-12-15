@@ -1,6 +1,6 @@
 /* A component shows in the designer of form-based settings. */
 import type { Tool } from '../../../../core/client/common/tool/kit';
-import { form } from '../../../base/designers/form';
+import { form } from '../../../base/library-designers/form';
 
 export const view: Tool = form();
 

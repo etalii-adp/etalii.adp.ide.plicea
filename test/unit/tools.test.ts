@@ -179,7 +179,8 @@ const foldersOfAll = (): string[] =>
   SETS.flatMap(set =>
     readdirSync(set, { withFileTypes: true })
       .filter(
-        entry => entry.isDirectory() && ![...SIDES, 'designers'].includes(entry.name) && !entry.name.startsWith('_'),
+        entry =>
+          entry.isDirectory() && ![...SIDES, 'library-designers'].includes(entry.name) && !entry.name.startsWith('_'),
       )
       .map(entry => entry.name),
   );
