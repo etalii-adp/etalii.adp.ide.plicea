@@ -21,7 +21,7 @@ import {
 } from './operations';
 import type { ColumnLook } from './columns.tsx';
 import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './parts.tsx';
-import { calculated, calculationsOf } from './query';
+import { calculated, calculationsOf, keyOfRow } from './query';
 import { $, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
@@ -36,11 +36,48 @@ type Row = DeepReadonly<TableRow>;
 const beforeOf = (doc: Doc, id: string): string | undefined =>
   doc.rows[doc.rows.findIndex(one => one.id === id) - 1]?.id;
 
+/* The menu of a row, the same on its handle and on the row itself (its context menu): what moves it among the rows
+   that show, Link, which links it with an item of another document (ide-links), Delete, and Collaborate, where the page
+   offers it. In a view with a sort the sort gives the order, and the menu says why the row does not move. */
+export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row[]): MenuEntry[] {
+  const { act, locked } = shown;
+  const no = locked ? 'The table cannot be changed.' : null;
+  const sorted = !!view.sorts?.length;
+  const at = among.indexOf(row);
+  const [above, under] = [among[at - 1], among[at + 1]];
+  const mine = (): string => `r.${row.id}`;
+  const together = shown.together?.offer();
+  return [
+    {
+      label: 'Move up',
+      icon: 'up',
+      disabled: no ?? (sorted ? SORTED : !above),
+      action: () => above && act(table => moveRow(table, view.id, row.id, beforeOf(doc, above.id)), mine),
+    },
+    {
+      label: 'Move down',
+      icon: 'down',
+      disabled: no ?? (sorted ? SORTED : !under),
+      action: () => under && act(table => moveRow(table, view.id, row.id, under.id), mine),
+    },
+    '-',
+    shown.host.links.entry(shown.item, keyOfRow(row), no),
+    {
+      label: 'Delete',
+      icon: 'x',
+      disabled: no,
+      action: () => shown.remove([row.id]),
+    },
+    !!together && '-',
+    together,
+  ];
+}
+
 /* What the first cell of a row has before its value: the handle of the row and the box that selects it. The handle
-   is dragged to take the row to another place among the rows, and pressed for a menu that moves it too, and deletes
-   it. In a view with a sort the sort gives the order: the handle moves nothing, and the menu says why. */
+   is dragged to take the row to another place among the rows, and pressed for the menu of the row (rowLines). In a
+   view with a sort the sort gives the order: the handle moves nothing. */
 export const RowLead = ({
-  of: { shown, doc, view },
+  of,
   row,
   among,
   selected,
@@ -53,37 +90,16 @@ export const RowLead = ({
   selected: boolean;
   select: (on: boolean) => void;
 }): VNode => {
+  const { shown, doc, view } = of;
   const { act } = shown;
   const sorted = !!view.sorts?.length;
-  const at = among.indexOf(row);
-  const [above, under] = [among[at - 1], among[at + 1]];
   const mine = (): string => `r.${row.id}`;
-  const lines = (): MenuEntry[] => [
-    {
-      label: 'Move up',
-      icon: 'up',
-      disabled: sorted ? SORTED : !above,
-      action: () => above && act(table => moveRow(table, view.id, row.id, beforeOf(doc, above.id)), mine),
-    },
-    {
-      label: 'Move down',
-      icon: 'down',
-      disabled: sorted ? SORTED : !under,
-      action: () => under && act(table => moveRow(table, view.id, row.id, under.id), mine),
-    },
-    '-',
-    {
-      label: 'Delete',
-      icon: 'x',
-      action: () => shown.remove([row.id]),
-    },
-  ];
   return (
     <span class="km-lead">
       <button
         class="ib km-grip km-handle"
         title={sorted ? SORTED : 'Drag to another place, or press for the menu'}
-        aria-label="Move or delete this row"
+        aria-label="The menu of this row"
         onPointerDown={event =>
           sorted ||
           dragAmong(event, event.currentTarget.closest('tr'), false, after =>
@@ -96,7 +112,7 @@ export const RowLead = ({
         }
         onClick={event => {
           event.stopPropagation();
-          if (!wasDragged()) menuUnder(shown.host, event.currentTarget, lines());
+          if (!wasDragged()) menuUnder(shown.host, event.currentTarget, rowLines(of, row, among));
         }}
       >
         {ico('more')}
