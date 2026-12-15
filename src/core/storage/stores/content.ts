@@ -350,6 +350,12 @@ export class ContentStore {
     });
   }
 
+  /* Unlinks items, each by its document's item and its key there, from the item they are linked into: they take one
+     new id together, and the other documents keep theirs. One command, which Undo takes back. */
+  unlinkItems(items: readonly ItemInDocument[]): Promise<Done & { id: string }> {
+    return this.call(Content.method.unlink, { items: items.map(one => ({ itemId: one.itemId, key: one.key })) });
+  }
+
   /* a picture a document of an item shows, by its address in it, that is a file of the project (spec 107) */
   picture(item: Item, address: string): Promise<{ bytes: Uint8Array; type: string }> {
     return this.ask(Content.method.readPicture, { itemId: item.id, path: address });

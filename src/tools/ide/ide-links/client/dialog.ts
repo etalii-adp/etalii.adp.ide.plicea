@@ -15,7 +15,11 @@
 
    An item that is linked has the other documents that hold it under Link in its context menu, each with the levels
    above it, and opens one when it is chosen; where more than seven hold it, a third dialog alike lists them with a
-   filter, and Open opens the one picked. */
+   filter, and Open opens the one picked.
+
+   Unlink, under Link of an item that is linked, lists those documents too, each ticked: Unlink takes the item out of
+   its link with the documents that are ticked, which stay linked with each other, and it keeps its link with those
+   that are not (ContentStore.unlinkItems). Names stay as they are. */
 import { h } from 'preact';
 import {
   draw,
@@ -40,8 +44,8 @@ interface Found {
   readonly item: LinkableItem;
 }
 interface Shown {
-  /* linking an item, finding duplicates, or opening one of the documents a linked item is in */
-  readonly mode: 'link' | 'duplicates' | 'open';
+  /* linking an item, finding duplicates, opening one of the documents a linked item is in, or unlinking it from some */
+  readonly mode: 'link' | 'duplicates' | 'open' | 'unlink';
   /* the item Link was opened on */
   readonly source?: { itemId: string; key: string };
   documents?: readonly LinkableDocument[];
@@ -50,7 +54,7 @@ interface Shown {
   chosen: string[];
   name: string;
   element?: HTMLElement;
-  /* what Open says of the item whose documents it lists, and its id, which the document it opens shows */
+  /* what Open and Unlink say of the item whose documents they list, and its id, which the document Open opens shows */
   about?: string;
   shows?: string;
 }
@@ -162,6 +166,7 @@ const namesOf = (shown: Shown): string[] => [...new Set(linkedOf(shown).map(one 
 /* why what is chosen cannot be linked now; nothing where it can */
 function whyNot(shown: Shown): string {
   if (!shown.documents || shown.mode === 'open') return '';
+  if (shown.mode === 'unlink') return shown.chosen.length ? '' : 'Tick the documents to unlink it from.';
   if (shown.mode === 'link' && !sourceOf(shown))
     return 'The item is not in what the project holds now. Save its document and open Link again.';
   const all = linkedOf(shown);
@@ -171,35 +176,42 @@ function whyNot(shown: Shown): string {
   return '';
 }
 const ready = (shown: Shown): boolean =>
-  shown.mode === 'open' ? shown.chosen.length === 1 : !!shown.documents && linkedOf(shown).length > 1 && !whyNot(shown);
+  shown.mode === 'open'
+    ? shown.chosen.length === 1
+    : shown.mode === 'unlink'
+      ? shown.chosen.length > 0
+      : !!shown.documents && linkedOf(shown).length > 1 && !whyNot(shown);
+/* whether the dialog lists documents rather than items */
+const listsDocuments = (shown: Shown): boolean => shown.mode === 'open' || shown.mode === 'unlink';
 
 function drawn(shown: Shown): void {
   const element = shown.element;
   if (!element) return;
-  const names = shown.mode === 'open' ? [] : namesOf(shown);
+  const names = listsDocuments(shown) ? [] : namesOf(shown);
   if (!names.includes(shown.name)) shown.name = names[0] ?? '';
   const source = sourceOf(shown);
   draw(
     element,
     h(LinkPicker, {
-      about:
-        shown.mode === 'open'
-          ? (shown.about ?? '')
-          : shown.mode === 'link'
-            ? `Link ${source ? `"${source.item.name}"` : 'the item'} with an item of another document. Both keep the same id from then on, and a change of its name is made in both.`
-            : 'Items of several documents that have the same name and are not linked yet. Tick those that are the same, and link them.',
+      about: listsDocuments(shown)
+        ? (shown.about ?? '')
+        : shown.mode === 'link'
+          ? `Link ${source ? `"${source.item.name}"` : 'the item'} with an item of another document. Both keep the same id from then on, and a change of its name is made in both.`
+          : 'Items of several documents that have the same name and are not linked yet. Tick those that are the same, and link them.',
       filtered: shown.filtered,
-      placeholder: shown.mode === 'open' ? 'Filter documents' : 'Filter items',
+      placeholder: listsDocuments(shown) ? 'Filter documents' : 'Filter items',
       reading: !shown.documents,
-      empty:
-        shown.mode === 'open'
-          ? 'No document is called so.'
-          : shown.mode === 'link'
-            ? 'No item of another document is called so.'
-            : 'No two documents hold an item of the same name that is not linked.',
-      groups:
-        shown.mode === 'open' ? placeGroups(shown) : shown.mode === 'link' ? documentGroups(shown) : nameGroups(shown),
-      many: shown.mode === 'duplicates',
+      empty: listsDocuments(shown)
+        ? 'No document is called so.'
+        : shown.mode === 'link'
+          ? 'No item of another document is called so.'
+          : 'No two documents hold an item of the same name that is not linked.',
+      groups: listsDocuments(shown)
+        ? placeGroups(shown)
+        : shown.mode === 'link'
+          ? documentGroups(shown)
+          : nameGroups(shown),
+      many: shown.mode === 'duplicates' || shown.mode === 'unlink',
       names,
       name: shown.name,
       why: whyNot(shown),
@@ -209,7 +221,7 @@ function drawn(shown: Shown): void {
           drawn(shown);
         },
         choose: id => {
-          if (shown.mode !== 'duplicates') shown.chosen = [id];
+          if (shown.mode === 'link' || shown.mode === 'open') shown.chosen = [id];
           else
             shown.chosen = shown.chosen.includes(id) ? shown.chosen.filter(one => one !== id) : [...shown.chosen, id];
           drawn(shown);
@@ -221,7 +233,7 @@ function drawn(shown: Shown): void {
       },
     }),
   );
-  /* Link is there to press only where there is something to link */
+  /* Link (or Open, or Unlink) is there to press only where there is something to do */
   const link = element.closest('form')?.querySelector<HTMLButtonElement>('.acts .btn.pri');
   if (link) link.disabled = !ready(shown);
 }
@@ -242,6 +254,20 @@ function linked(shown: Shown): void {
   );
 }
 
+/* unlinks the item from the documents that are ticked: it takes a new id with those that are not, as one command */
+function unlinked(shown: Shown): void {
+  if (!reach || !ready(shown) || !shown.source) return;
+  const staying = (shown.documents ?? [])
+    .filter(document => !shown.chosen.includes(document.itemId))
+    .flatMap(document => {
+      const item = document.items.find(one => one.id === shown.shows);
+      return item ? [{ itemId: document.itemId, key: item.key }] : [];
+    });
+  forget();
+  void reach.act(reach.project().content.unlinkItems([shown.source, ...staying]));
+}
+
+const PRESSED = { link: 'Link', duplicates: 'Link', open: 'Open', unlink: 'Unlink' } as const;
 function opened(shown: Shown, title: string): void {
   const page = reach;
   if (!page) return;
@@ -254,8 +280,13 @@ function opened(shown: Shown, title: string): void {
         drawn(shown);
       },
     }),
-    shown.mode === 'open' ? 'Open' : 'Link',
-    () => (shown.mode === 'open' ? openDocument(shown.chosen[0], shown.shows) : linked(shown)),
+    PRESSED[shown.mode],
+    () =>
+      shown.mode === 'open'
+        ? openDocument(shown.chosen[0], shown.shows)
+        : shown.mode === 'unlink'
+          ? unlinked(shown)
+          : linked(shown),
   );
   if (shown.documents) return;
   page
@@ -374,5 +405,23 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
     ...listed,
     '-',
     { label: 'Link With Another Item', icon: 'link', action: () => link(item, key) },
+    {
+      label: 'Unlink',
+      icon: 'unlink',
+      action: () =>
+        opened(
+          {
+            mode: 'unlink',
+            source: { itemId: item.id, key },
+            documents: found.documents,
+            filtered: '',
+            chosen: found.documents.map(document => document.itemId),
+            name: '',
+            about: `Unlink "${name}" from the documents that are ticked. They stay linked with each other, and "${name}" stays linked with those that are not ticked. Names stay as they are.`,
+            shows: found.item?.id,
+          },
+          'Unlink',
+        ),
+    },
   ];
 }

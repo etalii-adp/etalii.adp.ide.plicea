@@ -93,9 +93,48 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
     },
   };
 
-  return [findItems, linkItems];
+  const unlinkItems: AgentTool = {
+    name: 'unlink_items',
+    title: 'Unlink items of several documents',
+    effect: { does: 'changes', repeatable: true },
+    description:
+      'Breaks items out of the item they are linked into, as find_items lists them: the items given, all linked with each other and each of another document, take one new id together and are no longer linked with the documents that are not given, which stay linked with each other. Names stay as they are. Give one item to take it alone out of its links. At least one document has to keep the id.',
+    parameters: {
+      type: 'object',
+      properties: {
+        items: {
+          type: 'array',
+          description: 'The items that leave, each of another document; they stay linked with each other.',
+          minItems: 1,
+          items: {
+            type: 'object',
+            properties: {
+              document: { type: 'string', description: 'The id of its document, as find_items gives it.' },
+              key: { type: 'string', description: 'Its key, as find_items gives it.' },
+            },
+            required: ['document', 'key'],
+          },
+        },
+      },
+      required: ['items'],
+    },
+    run: async args => {
+      const items = (args.items as readonly { document: string; key: string }[]).map(one => ({
+        itemId: one.document,
+        key: one.key,
+      }));
+      const done = await server.run(Content.method.unlink, { projectId, items }, nextCall());
+      return {
+        said: `${done.message} Their new id is ${done.id}.`,
+        changed: [...new Set(items.map(one => one.itemId))],
+        step: 'Unlinked items',
+      };
+    },
+  };
+
+  return [findItems, linkItems, unlinkItems];
 }
 
 /** What the agent is told of linked items, beside what Plicea tells it. */
 export const LINKS_ABOUT =
-  'Items of different documents can be linked into one item, which keeps one id and one name in all of them: find_items lists the items that can be linked and link_items links them.';
+  'Items of different documents can be linked into one item, which keeps one id and one name in all of them: find_items lists the items that can be linked, link_items links them and unlink_items breaks a link.';
