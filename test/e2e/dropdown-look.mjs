@@ -13,14 +13,21 @@
    pushing it out of sight (Peter, 2026-12-15). It needs no build and exits with 0 when every option has the popup's
    background and text and every button is drawn so. */
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 
 const sheets = folder =>
   readdirSync(folder, { withFileTypes: true }).flatMap(one =>
     one.isDirectory() ? sheets(join(folder, one.name)) : one.name.endsWith('.css') ? [join(folder, one.name)] : [],
   );
-const css = [...sheets('src/core/client/common'), ...sheets('src/tools')].map(file => readFileSync(file, 'utf8'));
+/* the style sheets as the pages have them, each font a sheet names read from beside it into the sheet itself, so the
+   text is measured in the pages' own Inter on every computer rather than in whatever font the system has */
+const css = [...sheets('src/core/client/common'), ...sheets('src/tools')].map(file =>
+  readFileSync(file, 'utf8').replace(
+    /url\(([^)'"]+\.woff2)\)/g,
+    (_, font) => `url(data:font/woff2;base64,${readFileSync(join(dirname(file), font)).toString('base64')})`,
+  ),
+);
 
 /* each place a dropdown is put, as the pages build it */
 const PLACES = {
@@ -122,7 +129,17 @@ try {
       await page.setContent(
         `<!doctype html><html class="ready" data-theme="${theme}"><head><style>${css.join('\n')}</style><style>body { overflow: visible; height: auto; }</style></head><body>${body}<i id="pop" style="background: var(--pop); color: var(--fg)"></i></body></html>`,
       );
-      await page.evaluate(() => document.fonts.ready);
+      /* the pages' Inter is the font the text is drawn in, not one of the system's */
+      await page.evaluate(async () => {
+        await document.fonts.load('13px Inter', 'HHHH');
+        await document.fonts.ready;
+      });
+      if (
+        !(await page.evaluate(() =>
+          [...document.fonts].some(font => font.family.includes('Inter') && font.status === 'loaded'),
+        ))
+      )
+        throw new Error("the pages' Inter did not load");
       /* the page fades in as it is ready (transitions.css) */
       await page.waitForFunction(() => getComputedStyle(document.body).opacity === '1');
       const seen = await page.evaluate(() => {
