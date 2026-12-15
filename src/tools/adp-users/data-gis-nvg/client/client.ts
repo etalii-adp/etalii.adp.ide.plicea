@@ -5,7 +5,7 @@ import type { ToolClient } from '../../../_client/statement';
 import { offerSource, sourcesChanged, type GeoSource } from '../../library-geo/public';
 import { starter } from '../disk/starter';
 import { kind } from '../tool';
-import { settings } from './symbol-set';
+import { settings } from './tool-settings';
 import { view, shows } from './view';
 
 let loaded: GeoSource | undefined;

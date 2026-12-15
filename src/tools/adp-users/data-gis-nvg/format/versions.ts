@@ -2,6 +2,7 @@
    set of schema files its documents are checked against by library-xsd. Only 2.0.2 for now (Peter, 2026-12-14). */
 import type { SchemaSet } from '../../library-xsd/public';
 import { FILES } from './schemas/2.0.2/files';
+import { VERSION_NAMES } from './version-names';
 
 export interface NvgVersion {
   readonly version: string;
@@ -19,7 +20,14 @@ export const VERSIONS: readonly NvgVersion[] = [
 export const NEWEST = VERSIONS[VERSIONS.length - 1]!;
 export const versionOf = (version: string | undefined): NvgVersion | undefined =>
   VERSIONS.find(one => one.version === version);
-/* The version a document is checked against (FR-018): the one its entry says, else the one it declares where that is
-   held, else the newest held. */
-export const versionFor = (entry: string | undefined, declared: string | undefined): NvgVersion =>
-  versionOf(entry) ?? versionOf(declared) ?? NEWEST;
+/* The version a document is checked against (FR-018): the one its entry says, which overrides the tool's setting
+   (Settings > Tools, NVG version), else the one that setting says where a level sets it, else the one the file declares
+   where that is held, else the newest held. */
+export const versionFor = (
+  entry: string | undefined,
+  declared: string | undefined,
+  setting?: string | undefined,
+): NvgVersion => versionOf(entry) ?? versionOf(setting) ?? versionOf(declared) ?? NEWEST;
+/* every version held has its name in what the pages offer, and nothing else does */
+if (VERSIONS.map(one => one.version).join() !== VERSION_NAMES.join())
+  throw new Error('The versions of NVG held and their names differ.');

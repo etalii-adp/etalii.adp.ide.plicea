@@ -155,7 +155,8 @@ export function sheetOf(item: Item): PropSheet {
 
 /* The keys the kind of a file item lets its entry carry (etalii.adp spec 117, FR-016, FR-028), as the version of NVG a
    NATO Vector Graphics file is read as: a row each, kept in the entry of the item in the .adp of its level. One of
-   some is chosen from a list, which can also choose none; another is typed. */
+   some is chosen from a list, which can also leave it not set, as where it only overrides a setting of the tool; another
+   is typed. */
 function entryRows(item: Item, lock: boolean): PropRow[] {
   const keys = KINDS[item.kind]?.entryKeys ?? [];
   if (!keys.length || item.children) return [];
@@ -167,7 +168,7 @@ function entryRows(item: Item, lock: boolean): PropRow[] {
     return [
       title || capital(key),
       choices.length
-        ? { field, set, lock, options: [['', 'None'], ...choices.map(choice => [choice, choice] as const)] }
+        ? { field, set, lock, options: [['', 'Not set'], ...choices.map(choice => [choice, choice] as const)] }
         : { field, set, lock },
     ];
   });

@@ -33,3 +33,28 @@ test("a version the file says that differs from its entry's is a warning, and a 
   await until('The warning of the version', () => said().some(one => /holds the schema of 2\.0\.2 only/.test(one)));
   assert.ok(!said().some(one => /its entry reads it/.test(one)));
 });
+
+test("the NVG version of the tool's settings is what a file whose entry says none is read as, and the file is checked again when a level changes it", async () => {
+  const folder = join(await tempFolder('nvg-setting'), 'field');
+  await write(folder, { ...FILES, 'data/.adp': level('') });
+  const { item, warnings, project, typed } = await onProject(folder, commit(folder));
+  await item('data/overlay.nvg');
+  const said = () => warnings().map(warning => warning.message);
+  await until('The warning of the version', () => said().some(one => /holds the schema of 2\.0\.2 only/.test(one)));
+  /* the project's level sets the version: the file is checked again though it is not another */
+  await project.layers.set('project', 'toolSettings.nvg.version', '2.0.2');
+  await until('The warning of the setting', () =>
+    said().some(one => /the NVG version of the settings is 2\.0\.2/.test(one)),
+  );
+  assert.ok(!said().some(one => /holds the schema of 2\.0\.2 only/.test(one)));
+  /* the entry of the file overrides it */
+  await typed('data/.adp', level(', nvg: 2.0.2'));
+  await until('The warning of the entry', () => said().some(one => /its entry reads it as NVG 2\.0\.2/.test(one)));
+  assert.ok(!said().some(one => /the NVG version of the settings/.test(one)));
+  /* taken away from the level and the entry, the file goes by the version it says again */
+  await typed('data/.adp', level(''));
+  await project.layers.set('project', 'toolSettings.nvg.version', undefined);
+  await until('The warning of the version again', () =>
+    said().some(one => /holds the schema of 2\.0\.2 only/.test(one)),
+  );
+});

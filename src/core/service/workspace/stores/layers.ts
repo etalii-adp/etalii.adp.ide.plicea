@@ -47,6 +47,27 @@ export async function levelIn(file: string): Promise<Record<string, string>> {
     ),
   );
 }
+/* The settings of the tools of a project (toolSettings.<kind>.<key>) as its project's, its workspace's and its host
+   instance's levels say them, the most specific holding, each a JSON text by its key: what the checks of the tools are
+   given (src/tools/_service/statement.ts). A person's own level is not among them, so that everyone in a project is
+   told the same of its files. */
+export async function toolSettingsIn(workspace: Workspace, projectFolder: string): Promise<Record<string, string>> {
+  const [host, kept, project] = await Promise.all([
+    levelIn(join(workspace.folders.settings, HOST_SETTINGS)),
+    levelIn(join(workspace.folders.data, WORKSPACE_SETTINGS)),
+    levelIn(join(projectFolder, PROJECT_SETTINGS)),
+  ]);
+  return Object.fromEntries(
+    Object.entries({ ...host, ...kept, ...project }).filter(([key]) => key.startsWith(TOOL_SETTINGS_KEY)),
+  );
+}
+const TOOL_SETTINGS_KEY = 'toolSettings.';
+/* a project takes the settings of its tools as its levels say them now, and its files of a kind whose settings are
+   other ones are checked again */
+async function followToolSettings(workspace: Workspace, project: Opened): Promise<void> {
+  if (project.disk.useToolSettings(await toolSettingsIn(workspace, project.disk.folder)))
+    await workspace.opened.changed(project.disk.id, []);
+}
 /* writes a level as its file, one key a line where it can, in the order of the keys */
 async function writeLevel(file: string, level: Record<string, string>): Promise<void> {
   const kept = Object.fromEntries(
@@ -243,6 +264,17 @@ export function serveLayers(workspace: Workspace): void {
           void workspace.opened
             .known(id)
             ?.then(other => tools.follow(other.disk.id, other.disk.folder))
+            .catch(() => undefined);
+    }
+    /* a level that changed a setting of a tool has the files of its kind checked again with it, in every project the
+       level holds for */
+    if (request.key.startsWith(TOOL_SETTINGS_KEY)) {
+      await followToolSettings(workspace, project);
+      if (request.layer === Layer.WORKSPACE)
+        for (const id of workspace.opened.ids().filter(one => one !== project.disk.id))
+          void workspace.opened
+            .known(id)
+            ?.then(other => followToolSettings(workspace, other))
             .catch(() => undefined);
     }
     await tellAll(project, call);
