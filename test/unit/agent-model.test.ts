@@ -72,8 +72,14 @@ const answers: Record<ModelApi, { path: string; body: unknown; key: (seen: Seen)
     key: one => one.headers['x-api-key'] as string,
   },
   openai: {
-    path: '/v1/chat/completions',
-    body: { choices: [{ message: { content: 'A map of bounded contexts.' } }] },
+    path: '/v1/responses',
+    body: {
+      status: 'completed',
+      output: [
+        { type: 'reasoning', id: 'rs_1', summary: [], encrypted_content: 'enc' },
+        { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'A map of bounded contexts.' }] },
+      ],
+    },
     key: one => one.headers.authorization as string,
   },
   'openai-compatible': {
@@ -110,7 +116,7 @@ for (const [api, expected] of Object.entries(answers) as [ModelApi, (typeof answ
 
 test('an address that already names the path of the API is taken as it is', async () => {
   seen.length = 0;
-  reply = () => ({ status: 200, body: answers.openai.body });
+  reply = () => ({ status: 200, body: answers['openai-compatible'].body });
   await askModel({ api: 'openai-compatible', endpoint: `${base}/v1`, model: 'm', key: '' }, 's', conversation);
   await askModel(
     { api: 'openai-compatible', endpoint: `${base}/v1/chat/completions`, model: 'm', key: '' },
@@ -165,12 +171,17 @@ const streams: Record<ModelApi, { path: string; events: unknown[] }> = {
     ],
   },
   openai: {
-    path: '/v1/chat/completions',
+    path: '/v1/responses',
     events: [
-      { choices: [{ delta: { role: 'assistant' } }] },
-      { choices: [{ delta: { content: 'A map ' } }] },
-      { choices: [{ delta: { content: 'of **contexts**.' } }] },
-      '[DONE]',
+      { type: 'response.created', response: { status: 'in_progress' } },
+      {
+        type: 'response.output_item.added',
+        output_index: 0,
+        item: { type: 'message', role: 'assistant', content: [] },
+      },
+      { type: 'response.output_text.delta', output_index: 0, delta: 'A map ' },
+      { type: 'response.output_text.delta', output_index: 0, delta: 'of **contexts**.' },
+      { type: 'response.completed', response: { status: 'completed' } },
     ],
   },
   'openai-compatible': {
@@ -239,8 +250,11 @@ const offered = {
     return { said: `Added "${String(args.name)}".`, changed: ['cld1'], step: `Add ${String(args.name)} in Loops` };
   },
 };
+/* each API, and an OpenAI-compatible server that streams its calls through chat completions */
+type Calling = ModelApi | 'openai-compatible-streamed';
+const apiOf = (one: Calling): ModelApi => (one === 'openai-compatible-streamed' ? 'openai-compatible' : one);
 const calling: Record<
-  ModelApi,
+  Calling,
   {
     first: { events?: unknown[]; body?: unknown };
     second: unknown[];
@@ -269,6 +283,34 @@ const calling: Record<
     result: body => (body.messages as { content: unknown }[]).at(-1)!.content,
   },
   openai: {
+    /* OpenAI's Responses API: reasoning, then a call whose arguments come in parts */
+    first: {
+      events: [
+        {
+          type: 'response.output_item.done',
+          output_index: 0,
+          item: { type: 'reasoning', id: 'rs_1', summary: [], encrypted_content: 'enc' },
+        },
+        {
+          type: 'response.output_item.added',
+          output_index: 1,
+          item: {
+            type: 'function_call',
+            id: 'fc_1',
+            call_id: 'call_1',
+            name: 'causal_loop_add_variable',
+            arguments: '',
+          },
+        },
+        { type: 'response.function_call_arguments.delta', output_index: 1, delta: '{"item":"cld1",' },
+        { type: 'response.function_call_arguments.delta', output_index: 1, delta: '"name":"Profit"}' },
+        { type: 'response.completed', response: { status: 'completed' } },
+      ],
+    },
+    second: [{ type: 'response.output_text.delta', output_index: 0, delta: 'Done.' }],
+    result: body => (body.input as unknown[]).slice(-3),
+  },
+  'openai-compatible-streamed': {
     first: {
       events: [
         {
@@ -339,9 +381,19 @@ const calling: Record<
     result: body => (body.contents as unknown[]).slice(-2),
   },
 };
-const results: Record<ModelApi, unknown> = {
+const results: Record<Calling, unknown> = {
   anthropic: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'Added "Profit".' }],
-  openai: [{ role: 'tool', tool_call_id: 'call_1', content: 'Added "Profit".' }],
+  openai: [
+    { type: 'reasoning', id: 'rs_1', summary: [], encrypted_content: 'enc' },
+    {
+      type: 'function_call',
+      call_id: 'call_1',
+      name: 'causal_loop_add_variable',
+      arguments: '{"item":"cld1","name":"Profit"}',
+    },
+    { type: 'function_call_output', call_id: 'call_1', output: 'Added "Profit".' },
+  ],
+  'openai-compatible-streamed': [{ role: 'tool', tool_call_id: 'call_1', content: 'Added "Profit".' }],
   'openai-compatible': [{ role: 'tool', tool_call_id: 'c9', content: 'Added "Profit".' }],
   gemini: [
     {
@@ -360,8 +412,8 @@ const results: Record<ModelApi, unknown> = {
   ],
 };
 
-for (const [api, expected] of Object.entries(calling) as [ModelApi, (typeof calling)[ModelApi]][])
-  test(`${api}: a function the model calls is run, and the model is asked again with what it answered`, async () => {
+for (const [one, expected] of Object.entries(calling) as [Calling, (typeof calling)[Calling]][])
+  test(`${one}: a function the model calls is run, and the model is asked again with what it answered`, async () => {
     seen.length = 0;
     offered.ran.length = 0;
     reply = () =>
@@ -369,6 +421,7 @@ for (const [api, expected] of Object.entries(calling) as [ModelApi, (typeof call
         ? { status: 200, body: expected.first.body ?? {}, events: expected.first.events }
         : { status: 200, body: {}, events: expected.second };
     const told: string[][] = [];
+    const api = apiOf(one);
     const answer = await askModel(
       { api, endpoint: base, model: 'm-1', key: KEY },
       's',
@@ -379,7 +432,7 @@ for (const [api, expected] of Object.entries(calling) as [ModelApi, (typeof call
     );
     assert.equal(seen.length, 2);
     assert.deepEqual(offered.ran, [{ name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } }]);
-    assert.deepEqual(expected.result(seen[1]!.body), results[api]);
+    assert.deepEqual(expected.result(seen[1]!.body), results[one]);
     /* the function is offered in the API's own form, both times */
     assert.match(JSON.stringify(seen[0]!.body), /causal_loop_add_variable/);
     assert.equal(answer.text, api === 'anthropic' ? 'Adding it.\n\nDone.' : 'Done.');
@@ -577,25 +630,23 @@ test('anthropic: a call cut off at the length allowed is not run, and the model 
   assert.match(answer.steps.join('\n'), /causal_loop_add_variable was refused: This call was not run/);
 });
 
-for (const api of ['anthropic', 'openai'] as const)
+for (const api of ['anthropic', 'openai', 'openai-compatible'] as const)
   test(`${api}: a model that stops without a word is asked to go on, and its answer is given`, async () => {
     seen.length = 0;
     offered.ran.length = 0;
     const said = (text: string): unknown[] =>
       api === 'anthropic'
         ? [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } }]
-        : [{ choices: [{ delta: { content: text } }] }, '[DONE]'];
+        : api === 'openai'
+          ? [{ type: 'response.output_text.delta', output_index: 0, delta: text }]
+          : [{ choices: [{ delta: { content: text } }] }, '[DONE]'];
+    const silent = {
+      anthropic: [{ type: 'message_delta', delta: { stop_reason: 'end_turn' } }],
+      openai: [{ type: 'response.completed', response: { status: 'completed', output: [] } }],
+      'openai-compatible': [{ choices: [{ delta: {}, finish_reason: 'stop' }] }, '[DONE]'],
+    }[api];
     reply = () =>
-      seen.length === 1
-        ? {
-            status: 200,
-            body: {},
-            events:
-              api === 'anthropic'
-                ? [{ type: 'message_delta', delta: { stop_reason: 'end_turn' } }]
-                : [{ choices: [{ delta: {}, finish_reason: 'stop' }] }, '[DONE]'],
-          }
-        : { status: 200, body: {}, events: said('Done.') };
+      seen.length === 1 ? { status: 200, body: {}, events: silent } : { status: 200, body: {}, events: said('Done.') };
     const answer = await askModel(
       { api, endpoint: base, model: 'm-1', key: KEY },
       's',
@@ -606,9 +657,88 @@ for (const api of ['anthropic', 'openai'] as const)
     );
     assert.equal(seen.length, 2);
     assert.equal(answer.text, 'Done.');
-    assert.match(JSON.stringify((seen[1]!.body.messages as unknown[]).at(-1)), /Go on/);
+    assert.match(JSON.stringify(((seen[1]!.body.messages ?? seen[1]!.body.input) as unknown[]).at(-1)), /Go on/);
     assert.match(answer.steps.join('\n'), /stopped without a word/);
   });
+
+/* OpenAI is asked through its Responses API, which takes functions together with a model's reasoning (gpt-6-luna's
+   chat completions refuse them); an address that names chat completions is asked there, and an OpenAI-compatible
+   server is asked there unless its address names the Responses API. */
+test('openai: functions go to the Responses API with the reasoning kept, and nothing is stored', () => {
+  const settings = { api: 'openai' as const, endpoint: 'https://api.openai.com/v1', model: 'gpt-6-luna', key: KEY };
+  const { url, body } = requestOf(settings, 'You are Plicea.', conversation, true, offered.tools);
+  assert.equal(url, 'https://api.openai.com/v1/responses');
+  const sent = body as Record<string, unknown>;
+  assert.equal(sent.store, false);
+  assert.deepEqual(sent.include, ['reasoning.encrypted_content']);
+  assert.equal(sent.instructions, 'You are Plicea.');
+  assert.equal(sent.max_output_tokens, MAX_TOKENS);
+  assert.equal(sent.reasoning_effort, undefined);
+  assert.deepEqual(sent.tools, [
+    {
+      type: 'function',
+      name: 'causal_loop_add_variable',
+      description: 'Adds a variable.',
+      parameters: offered.tools[0]!.parameters,
+      strict: false,
+    },
+  ]);
+  assert.deepEqual((sent.input as unknown[])[0], { role: 'user', content: 'Hello' });
+  assert.equal(requestOf({ ...settings, endpoint: 'https://api.openai.com/v1/responses' }, 's', conversation).url, url);
+  assert.equal(
+    requestOf({ ...settings, endpoint: 'https://api.openai.com/v1/chat/completions' }, 's', conversation).url,
+    'https://api.openai.com/v1/chat/completions',
+  );
+  assert.equal(
+    requestOf({ ...settings, api: 'openai-compatible', endpoint: 'http://localhost:11434/v1' }, 's', conversation).url,
+    'http://localhost:11434/v1/chat/completions',
+  );
+  assert.equal(
+    requestOf(
+      { ...settings, api: 'openai-compatible', endpoint: 'http://localhost:11434/v1/responses' },
+      's',
+      conversation,
+    ).url,
+    'http://localhost:11434/v1/responses',
+  );
+});
+
+test('openai: a model that refuses to give its reasoning is asked again without, for the rest of the answer', async () => {
+  seen.length = 0;
+  offered.ran.length = 0;
+  reply = one =>
+    one.body.include
+      ? { status: 400, body: { error: { message: 'Encrypted content is not supported with this model.' } } }
+      : seen.filter(each => !each.body.include).length === 1
+        ? { status: 200, body: calling.openai.first.body ?? {}, events: calling.openai.first.events }
+        : { status: 200, body: {}, events: calling.openai.second };
+  const answer = await askModel(
+    { api: 'openai', endpoint: base, model: 'gpt-4o', key: KEY },
+    's',
+    conversation,
+    () => {},
+    undefined,
+    offered,
+  );
+  assert.equal(answer.text, 'Done.');
+  assert.deepEqual(
+    seen.map(one => !!one.body.include),
+    [true, false, false],
+  );
+});
+
+test('openai: an error the Responses API streams is said, and what came before it kept', async () => {
+  reply = () => ({
+    status: 200,
+    body: {},
+    events: [
+      { type: 'response.output_text.delta', output_index: 0, delta: 'Half' },
+      { type: 'response.failed', response: { status: 'failed', error: { message: 'Server overloaded' } } },
+    ],
+  });
+  const answer = await askModel({ api: 'openai', endpoint: base, model: 'm', key: KEY }, 's', conversation);
+  assert.equal(answer.text, 'Half\n\n(Server overloaded)');
+});
 
 test('every argument a function is given is held to its parameters before it runs', () => {
   const parameters = offered.tools[0]!.parameters;

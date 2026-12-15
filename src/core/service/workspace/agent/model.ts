@@ -70,6 +70,22 @@ export const API_NAMES: Record<ModelApi, string> = {
   gemini: 'Google Gemini',
   'openai-compatible': 'an OpenAI-compatible API',
 };
+/** How a request to a model is put and its answer read. OpenAI is asked through its Responses API, which takes functions
+    together with a model's reasoning: its chat completions refuse functions where a model reasons, as gpt-6-luna does.
+    An address that names /chat/completions is asked there, and the OpenAI-compatible servers, most of which have no
+    Responses API, are asked through chat completions unless their address names /responses. */
+export type Dialect = 'anthropic' | 'gemini' | 'chat' | 'responses';
+export function dialectOf(settings: Pick<ModelSettings, 'api' | 'endpoint'>): Dialect {
+  if (settings.api === 'anthropic' || settings.api === 'gemini') return settings.api;
+  const path = settings.endpoint.replace(/[?#].*$/, '').replace(/\/+$/, '');
+  if (path.endsWith('/responses')) return 'responses';
+  if (path.endsWith('/chat/completions')) return 'chat';
+  return settings.api === 'openai' ? 'responses' : 'chat';
+}
+/* what OpenAI's Responses API is asked to give back of a model's reasoning, which it keeps nothing of (store is
+   false): the reasoning encrypted, to be given back with what the functions answered */
+const RESPONSES_INCLUDE = ['reasoning.encrypted_content'];
+
 /* how long a model may be silent before its answer is given up (FR-011), and how many words it may answer with: a
    model that thinks before it answers (as Claude's do unless told not to) spends its thinking from the same allowance,
    so it is ample, lest an answer end in the thinking, before a word or a whole call */
@@ -117,6 +133,9 @@ export function requestOf(
   exchanged: readonly unknown[] = [],
   /* the sandbox Anthropic ran code in earlier in this answer, which it goes on in */
   container = '',
+  /* whether OpenAI's Responses API is asked for the model's reasoning, encrypted: a model that does not reason may
+     refuse it, and is asked again without */
+  reasoning = true,
 ): { url: string; headers: Record<string, string>; body: unknown } {
   const turns = turnsOf(conversation);
   const json = { 'content-type': 'application/json' };
@@ -182,6 +201,33 @@ export function requestOf(
       };
     case 'openai':
     case 'openai-compatible':
+      if (dialectOf(settings) === 'responses')
+        return {
+          url: addressOf(settings.endpoint, '/v1', '/responses'),
+          headers: { ...json, ...(settings.key ? { authorization: `Bearer ${settings.key}` } : {}) },
+          body: {
+            model: settings.model,
+            ...(stream ? { stream: true } : {}),
+            store: false,
+            ...(reasoning ? { include: RESPONSES_INCLUDE } : {}),
+            max_output_tokens: MAX_TOKENS,
+            instructions: system,
+            ...(offered.length
+              ? {
+                  tools: offered.map(one => ({
+                    type: 'function',
+                    name: one.name,
+                    description: one.description,
+                    parameters: one.parameters,
+                    /* Plicea holds every argument to its parameters itself (tools.ts): the schemas are not written to
+                       the strict form the API would otherwise ask of them */
+                    strict: false,
+                  })),
+                }
+              : {}),
+            input: [...turns.map(turn => ({ role: turn.role, content: turn.text })), ...exchanged],
+          },
+        };
       return {
         url: addressOf(settings.endpoint, '/v1', '/chat/completions'),
         headers: { ...json, ...(settings.key ? { authorization: `Bearer ${settings.key}` } : {}) },
@@ -207,8 +253,9 @@ export function requestOf(
 }
 
 /* the text of what a model answered, in the form its API answers in */
-export function textOf(api: ModelApi, answered: unknown): string {
+export function textOf(api: Dialect, answered: unknown): string {
   const kept = answered as {
+    output?: { type?: string; content?: { type?: string; text?: string }[] }[];
     content?: { type?: string; text?: string }[];
     choices?: { message?: { content?: string | null } }[];
     candidates?: { content?: { parts?: { text?: string }[] } }[];
@@ -221,6 +268,13 @@ export function textOf(api: ModelApi, answered: unknown): string {
   if (api === 'gemini')
     return (kept.candidates?.[0]?.content?.parts ?? [])
       .map(part => (typeof part.text === 'string' ? part.text : ''))
+      .join('');
+  if (api === 'responses')
+    return (kept.output ?? [])
+      .filter(item => item.type === 'message')
+      .flatMap(item => item.content ?? [])
+      .filter(part => part.type === 'output_text' && typeof part.text === 'string')
+      .map(part => part.text!)
       .join('');
   const content = kept.choices?.[0]?.message?.content;
   return typeof content === 'string' ? content : '';
@@ -241,15 +295,25 @@ function said(text: string, key: string): string {
 }
 
 /* what one event of a streamed answer adds to its text, in the form its API streams in; an error it reports is thrown */
-export function deltaOf(api: ModelApi, event: unknown): string {
+export function deltaOf(api: Dialect, event: unknown): string {
   const kept = event as {
     type?: string;
-    delta?: { type?: string; text?: string };
+    delta?: { type?: string; text?: string } | string;
     error?: { message?: string };
+    message?: string;
+    response?: { error?: { message?: string } | null };
     choices?: { delta?: { content?: string | null } }[];
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
   if (kept.error) throw new Error(kept.error.message ?? 'The model reported an error.');
+  if (api === 'responses') {
+    /* the Responses API streams events of its own, an error among them */
+    if (kept.type === 'error') throw new Error(kept.message ?? 'The model reported an error.');
+    if (kept.type === 'response.failed')
+      throw new Error(kept.response?.error?.message ?? 'The model reported an error.');
+    return kept.type === 'response.output_text.delta' && typeof kept.delta === 'string' ? kept.delta : '';
+  }
+  if (typeof kept.delta === 'string') return '';
   if (api === 'anthropic')
     return kept.type === 'content_block_delta' && kept.delta?.type === 'text_delta' ? (kept.delta.text ?? '') : '';
   if (api === 'gemini') return textOf(api, event);
@@ -296,7 +360,7 @@ const argsOf = (text: string): Record<string, unknown> | undefined => {
   }
 };
 /* the reasons an API gives for an answer that ended at the length allowed */
-const CUT = new Set(['max_tokens', 'length', 'MAX_TOKENS']);
+const CUT = new Set(['max_tokens', 'length', 'MAX_TOKENS', 'max_output_tokens']);
 
 /* one part of what Claude answered, kept as it came, to be given back as it was: its thinking with it (the API asks
    that it be given back unchanged with the answers of the functions) */
@@ -348,7 +412,9 @@ class Gathered {
   private readonly blocks = new Map<number, Block>();
   private readonly calls = new Map<number, { id: string; name: string; json: string }>();
   private readonly parts: unknown[] = [];
-  constructor(private readonly api: ModelApi) {}
+  /* what OpenAI's Responses API answered, item by item, at the place of each in its output */
+  private readonly items = new Map<number, Record<string, unknown>>();
+  constructor(private readonly api: Dialect) {}
 
   /* whether the answer ended at the length allowed, before it was whole */
   get cut(): boolean {
@@ -358,6 +424,11 @@ class Gathered {
   /* one event of a streamed answer; answers the words it adds, and throws an error it reports */
   event(event: unknown): string {
     const added = deltaOf(this.api, event);
+    if (this.api === 'responses') {
+      this.responseEvent(event);
+      this.text += added;
+      return added;
+    }
     const kept = event as {
       type?: string;
       index?: number;
@@ -437,9 +508,82 @@ class Gathered {
     return added;
   }
 
+  /* one event of an answer OpenAI's Responses API streams: the items of its output as they come and are done, the
+     arguments of a call as they come, and why it ended */
+  private responseEvent(event: unknown): void {
+    const kept = event as {
+      type?: string;
+      output_index?: number;
+      item?: Record<string, unknown>;
+      delta?: unknown;
+      response?: unknown;
+    };
+    const at = kept.output_index ?? 0;
+    if ((kept.type === 'response.output_item.added' || kept.type === 'response.output_item.done') && kept.item)
+      this.item(at, kept.item);
+    if (kept.type === 'response.function_call_arguments.delta' && typeof kept.delta === 'string') {
+      const call = this.calls.get(at) ?? { id: '', name: '', json: '' };
+      call.json += kept.delta;
+      this.calls.set(at, call);
+    }
+    if (kept.type === 'response.completed' || kept.type === 'response.incomplete') this.response(kept.response);
+  }
+
+  /* one item of what the Responses API answered: a call is kept with its arguments, whole where they are */
+  private item(at: number, item: Record<string, unknown>): void {
+    this.items.set(at, item);
+    if (item.type !== 'function_call') return;
+    const call = this.calls.get(at) ?? { id: '', name: '', json: '' };
+    if (typeof item.call_id === 'string') call.id = item.call_id;
+    if (typeof item.name === 'string') call.name = item.name;
+    if (typeof item.arguments === 'string' && item.arguments) call.json = item.arguments;
+    this.calls.set(at, call);
+  }
+
+  /* the response of the Responses API as it ended: why, and the items of its output where none came before */
+  private response(response: unknown): void {
+    const kept = response as {
+      status?: string;
+      incomplete_details?: { reason?: string } | null;
+      output?: Record<string, unknown>[];
+    } | null;
+    if (!kept) return;
+    this.stopped = kept.incomplete_details?.reason ?? kept.status ?? this.stopped;
+    if (!this.items.size) (kept.output ?? []).forEach((item, at) => this.item(at, item));
+  }
+
+  /* what the Responses API answered, item by item in their order, as the next request takes them back: the reasoning
+     as it came, a message in its words, and the calls that are answered */
+  private responseItems(calls: readonly ModelCall[]): unknown[] {
+    const given = new Map(calls.map(call => [call.id, call.args]));
+    const sent = new Set<string>();
+    const back = [...this.items.entries()]
+      .sort(([a], [b]) => a - b)
+      .flatMap(([, item]): unknown[] => {
+        if (item.type === 'reasoning') return [item];
+        if (item.type === 'message') {
+          const text = textOf('responses', { output: [item] });
+          return text ? [{ role: 'assistant', content: text }] : [];
+        }
+        const id = String(item.call_id ?? '');
+        if (item.type !== 'function_call' || !given.has(id)) return [];
+        sent.add(id);
+        return [{ type: 'function_call', call_id: id, name: item.name, arguments: JSON.stringify(given.get(id)) }];
+      });
+    /* a call that came in no item that was kept still goes back before what it answered */
+    for (const call of calls)
+      if (!sent.has(call.id))
+        back.push({ type: 'function_call', call_id: call.id, name: call.name, arguments: JSON.stringify(call.args) });
+    return back;
+  }
+
   /* an answer that came whole */
   whole(answered: unknown): void {
     this.text = textOf(this.api, answered);
+    if (this.api === 'responses') {
+      this.response(answered);
+      return;
+    }
     const kept = answered as {
       stop_reason?: string | null;
       container?: { id?: string } | null;
@@ -616,6 +760,7 @@ class Gathered {
         ...(this.parts.length ? [{ role: 'model', parts: this.parts }] : []),
         { role: 'user', parts: [{ text: nudge }] },
       ];
+    if (this.api === 'responses') return [...this.responseItems([]), { role: 'user', content: nudge }];
     return [...(this.text ? [{ role: 'assistant', content: this.text }] : []), { role: 'user', content: nudge }];
   }
 
@@ -647,6 +792,11 @@ class Gathered {
             },
           })),
         },
+      ];
+    if (this.api === 'responses')
+      return [
+        ...this.responseItems(calls),
+        ...calls.map((call, at) => ({ type: 'function_call_output', call_id: call.id, output: answers[at].said })),
       ];
     return [
       {
@@ -689,9 +839,21 @@ async function askOnce(
   partial: (text: string) => void,
   timeoutMs: number,
   container = '',
+  /* whether OpenAI's Responses API is still asked for the model's reasoning: a model that refuses it is asked again
+     without, and so for the rest of the answer */
+  asks: { reasoning: boolean } = { reasoning: true },
 ): Promise<Asked> {
-  const { url, headers, body } = requestOf(settings, system, conversation, true, offered, exchanged, container);
-  const gathered = new Gathered(settings.api);
+  const { url, headers, body } = requestOf(
+    settings,
+    system,
+    conversation,
+    true,
+    offered,
+    exchanged,
+    container,
+    asks.reasoning,
+  );
+  const gathered = new Gathered(dialectOf(settings));
   const failed = (why: string): Asked => ({ failed: why, text: '' });
   /* the request ends where nothing came for a while: the time starts again with every part that comes */
   const quiet = new AbortController();
@@ -713,6 +875,16 @@ async function askOnce(
     heard();
     if (!response.ok) {
       const text = await response.text().catch(() => '');
+      if (
+        response.status === 400 &&
+        asks.reasoning &&
+        dialectOf(settings) === 'responses' &&
+        /encrypted[ _]content|reasoning\.encrypted|\binclude\b/i.test(text)
+      ) {
+        clearTimeout(timer);
+        asks.reasoning = false;
+        return askOnce(settings, system, conversation, offered, exchanged, partial, timeoutMs, container, asks);
+      }
       return failed(
         `${API_NAMES[settings.api]} answered ${response.status}${text ? `: ${said(text, settings.key)}` : ''}`,
       );
@@ -796,6 +968,7 @@ export async function askModel(
   /* the sandbox Anthropic's server tools ran code in, which the next request of this answer goes on in, and the pages
      the answer cites */
   let container = '';
+  const asks = { reasoning: true };
   const sources = new Map<string, Source>();
   const cited = (text: string): string => withSources(text, [...sources.values()]);
   /* where the check of a download is offered (downloads.ts), what web fetch read and what was checked; a model that
@@ -814,6 +987,7 @@ export async function askModel(
       text => partial(after(words, text), steps),
       timeoutMs,
       container,
+      asks,
     );
     if ('failed' in answered) {
       const so = after(words, answered.text.trim());
