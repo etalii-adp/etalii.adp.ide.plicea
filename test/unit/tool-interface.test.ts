@@ -20,8 +20,8 @@ async function sources(dir: string): Promise<string[]> {
 const toolSources = async (): Promise<string[]> =>
   (await sources('src/tools')).filter(file => !/\/(service|disk|tests)\//.test(file));
 /* the names a module of the interface gives, from its export statements */
-/* The generic designers offer the tools made of them one face on the pages (library-designers/client/public.ts), which
-   says each designer from its folder: what a tool imports of it is the designers whose names it imports, by the folders
+/* library-designers offers the tools made of it one face on the pages (library-designers/client/public.ts), which
+   says each of its parts from its folder: what a tool imports of it is the parts whose names it imports, by the folders
    the face takes them from. */
 const DESIGNERS = 'src/tools/base/library-designers/';
 const DESIGNERS_FACE = `${DESIGNERS}client/public.ts`;
@@ -36,7 +36,7 @@ const designersOf = async (): Promise<Map<string, string>> => {
       by.set(name, `${DESIGNERS}${m[2]}`);
   return by;
 };
-/* the folders of the designers a file imports through that face */
+/* the folders of the parts of library-designers a file imports through that face */
 const designersTakenIn = (text: string, designers: ReadonlyMap<string, string>): string[] =>
   [...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[./]+base\/library-designers\/client\/public'/g)].flatMap(m =>
     m[1]!
@@ -293,7 +293,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       /* a tool that gives the agent functions is reached by the IDE's agent */
       if (/\/service\/(tool|service)\.ts$/.test(file) && /\bconst tool = \{[^}]*\bagent\b[^}]*\}/.test(text))
         used.add('ide-agent');
-      /* the designers it takes through their face, each as its folder */
+      /* the parts of library-designers it takes through its face, each as its folder */
       for (const folder of designersTakenIn(text, designers)) {
         const to = await resolve(join(folder, 'x'), './index');
         if (to && !seen.has(to)) {
