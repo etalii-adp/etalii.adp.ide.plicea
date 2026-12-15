@@ -5,7 +5,10 @@
   flex: 1;
   min-width: 0;
   position: relative;
-  overflow: hidden;
+  /* clipped, never scrolled: the map is moved by itself, and a box that hides what goes past its edge is still
+     scrolled to what is shown in it, so that a symbol placed at its edge moved the map, its buttons and what is drawn
+     off the pointer (Peter, 2026-12-15; parts.ts, reveal, scrolls nothing at or around a box that clips) */
+  overflow: clip;
   background: var(--editor);
   user-select: none;
   touch-action: none;
@@ -191,12 +194,13 @@
 .gm-point.on .gm-name {
   font-weight: 600;
 }
-/* what the places of a graphic being drawn are, in the order they are clicked, over the top of the map */
+/* the hint at the bottom left of the map while a graphic is drawn (where the settings of its tool ask for it), over
+   the line that says whose the tiles are and beside the buttons that zoom */
 .gm-guide {
   position: absolute;
   left: 10px;
-  right: 60px;
-  top: 10px;
+  right: 170px;
+  bottom: 36px;
   max-width: 560px;
   display: flex;
   gap: 8px;

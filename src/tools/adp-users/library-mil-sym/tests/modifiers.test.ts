@@ -32,7 +32,7 @@ test('every modifier Peter named is a field of its own, typed as what it holds',
 test('a value is refused where it is not what the field holds', () => {
   const course = modifierField('Q')!;
   assert.equal(modifierRefused(course, '90'), undefined);
-  assert.match(modifierRefused(course, '360') ?? '', /from 0 to 359/);
+  assert.match(modifierRefused(course, '361') ?? '', /from 0 to 360/);
   assert.match(modifierRefused(course, '9.5') ?? '', /whole number/);
   assert.match(modifierRefused(modifierField('T')!, 'a;b') ?? '', /separates the modifiers/);
   assert.match(modifierRefused(modifierField('F')!, '*') ?? '', /one of \+, -, ±/);

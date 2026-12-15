@@ -97,10 +97,11 @@ export const pickedPart = (): PropSheet | null => (picked && state.inspected ===
 /* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays
    where it shows in their place, so what is added from it can be added to. A sheet nobody clicked for, as the one a
    tool shows when it opens, leaves the tool windows as they are: asked is false for it. */
-export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked = true): void {
+export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked = true, kept = false): void {
   state.inspected = sheet;
   picked = asked ? sheet : null;
-  reads = again ? { of: sheet, again, fresh: true } : null;
+  /* a sheet kept from before (kept) is read again at once: only one made just now is shown as it was made */
+  reads = again ? { of: sheet, again, fresh: !kept } : null;
   toolChanged({ view: false, sheet: true });
   if (
     asked &&

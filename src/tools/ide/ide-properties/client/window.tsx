@@ -33,10 +33,28 @@ const leafOf = (name: string): string =>
   name.includes(PATH) ? name.slice(name.lastIndexOf(PATH) + PATH.length) : name;
 const pathOf = (name: string): string => (name.includes(PATH) ? name.slice(0, name.lastIndexOf(PATH)) : '');
 
+/* the most room a searched list takes: its box and the list under it */
+const POP_ROOM = 320;
+/* where a searched list stands: under its button, or over it where there is no room under it, as wide as the button
+   but never less than the list's least width */
+const popAt = (button: Element | null): string => {
+  if (!button) return '';
+  const r = button.getBoundingClientRect();
+  const width = Math.max(r.width, 220);
+  const left = Math.max(4, Math.min(r.left, innerWidth - width - 4));
+  const below = innerHeight - r.bottom;
+  const up = below < POP_ROOM && r.top > below;
+  return `left:${left}px;width:${width}px;max-height:${Math.max(120, (up ? r.top : below) - 8)}px;${
+    up ? `bottom:${innerHeight - r.top + 2}px` : `top:${r.bottom + 2}px`
+  }`;
+};
 const Seek = ({ control, label }: { control: PropField; label: string }): VNode => {
   const [open, setOpen] = useState(false);
   const [typed, type] = useState('');
   const [at, go] = useState(0);
+  /* where the list stands on the page: it is fixed there, over every panel, rather than inside the Properties, which
+     would cut it off (and scroll to show it) where it reaches past their bottom */
+  const [where, place] = useState('');
   const box = useRef<HTMLSpanElement>(null);
   const options = control.options ?? [];
   const chosen = options.find(([value]) => value === control.field);
@@ -50,8 +68,20 @@ const Seek = ({ control, label }: { control: PropField; label: string }): VNode 
     const away = (event: PointerEvent): void => {
       if (!box.current?.contains(event.target as Node)) setOpen(false);
     };
+    /* the list stays where it was put, so it closes when what is under it moves */
+    const moved = (event: Event): void => {
+      if (!(event.target instanceof Node && box.current?.querySelector('.pseek-pop')?.contains(event.target)))
+        setOpen(false);
+    };
+    const shut = (): void => setOpen(false);
     addEventListener('pointerdown', away, true);
-    return () => removeEventListener('pointerdown', away, true);
+    addEventListener('scroll', moved, true);
+    addEventListener('resize', shut);
+    return () => {
+      removeEventListener('pointerdown', away, true);
+      removeEventListener('scroll', moved, true);
+      removeEventListener('resize', shut);
+    };
   }, [open]);
   const choose = (value: string): void => {
     setOpen(false);
@@ -76,20 +106,21 @@ const Seek = ({ control, label }: { control: PropField; label: string }): VNode 
               options.findIndex(([value]) => value === control.field),
             ),
           );
+          place(popAt(box.current));
           setOpen(!open);
         }}
       >
         {control.differs ? DIFFERS : chosen ? leafOf(chosen[1]) : control.field}
       </button>
       {open ? (
-        <span class="pseek-pop">
+        <span class="pseek-pop" style={where}>
           <input
             class="in"
             data-seek={label}
             aria-label={control.seek}
             placeholder={control.seek}
             value={typed}
-            ref={input => input?.focus()}
+            ref={input => input?.focus({ preventScroll: true })}
             onInput={event => {
               type(event.currentTarget.value);
               go(0);
@@ -181,23 +212,33 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
         disabled={control.lock}
         onChange={event => control.set(event.currentTarget.value.trim())}
       />
+    ) : control.unit ? (
+      /* a number counted in a unit says the unit at the end of its field */
+      <span class="punit">
+        <Input control={control} label={label} />
+        <small>{control.unit}</small>
+      </span>
     ) : (
-      <input
-        class="in"
-        type={(control.input ?? 'text') as 'text'}
-        min={control.min}
-        max={control.max}
-        step={control.step ?? (control.input === 'number' ? 'any' : undefined)}
-        data-f={label}
-        aria-label={label}
-        value={control.differs ? '' : control.field}
-        placeholder={control.differs ? DIFFERS : control.hint}
-        data-differs={control.differs ? '' : undefined}
-        disabled={control.lock}
-        onChange={event => control.set(event.currentTarget.value.trim())}
-      />
+      <Input control={control} label={label} />
     )}
   </span>
+);
+/* a field typed into: a text, a number or a date and a time */
+const Input = ({ control, label }: { control: PropField; label: string }): VNode => (
+  <input
+    class="in"
+    type={(control.input ?? 'text') as 'text'}
+    min={control.min}
+    max={control.max}
+    step={control.step ?? (control.input === 'number' ? 'any' : undefined)}
+    data-f={label}
+    aria-label={label}
+    value={control.differs ? '' : control.field}
+    placeholder={control.differs ? DIFFERS : control.hint}
+    data-differs={control.differs ? '' : undefined}
+    disabled={control.lock}
+    onChange={event => control.set(event.currentTarget.value.trim())}
+  />
 );
 /* several things, each with a button that takes it away, and a list to add another from */
 const Many = ({ control, label }: { control: PropMany; label: string }): VNode => (
@@ -262,7 +303,10 @@ const Swatches = ({ control, label }: { control: PropSwatches; label: string }):
 const Slider = ({ control, label }: { control: PropSlider; label: string }): VNode => {
   const [held, hold] = useState<number | null>(null);
   const shown = held ?? control.slider.value;
-  const said = control.slider.step < 1 ? shown.toFixed(2) : String(shown);
+  const said =
+    control.slider.unset && held === null
+      ? 'Not set'
+      : (control.slider.step < 1 ? shown.toFixed(2) : String(shown)) + (control.slider.unit ?? '');
   return (
     <span class="pslider" data-f={label}>
       <input

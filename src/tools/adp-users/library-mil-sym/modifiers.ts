@@ -12,6 +12,10 @@ export type ModifierInput =
       readonly max?: number;
       readonly step?: number;
       readonly whole?: boolean;
+      /* what it is counted in, said beside the field (km/h, °) */
+      readonly unit?: string;
+      /* dragged with a slider between min and max rather than typed */
+      readonly slider?: boolean;
     }
   | { readonly kind: 'time' }
   /* a country by its three letters, found by its name */
@@ -51,14 +55,14 @@ export const MODIFIER_FIELDS: readonly ModifierField[] = [
   {
     letter: 'Z',
     label: 'Speed',
-    about: 'Its speed (in km/h, or as the order says)',
-    input: { kind: 'number', min: 0 },
+    about: 'Its speed, in kilometres per hour',
+    input: { kind: 'number', min: 0, unit: 'km/h' },
   },
   {
     letter: 'Q',
     label: 'Course',
-    about: 'The direction of movement, in degrees from north',
-    input: { kind: 'number', min: 0, max: 359, whole: true },
+    about: 'The direction of movement, in degrees from north, drawn as an arrow from the symbol',
+    input: { kind: 'number', min: 0, max: 360, whole: true, unit: '°', slider: true },
   },
   {
     letter: 'X',

@@ -171,6 +171,27 @@
 .pr .pslider {
   gap: 8px;
 }
+/* a number counted in a unit: the unit at the end of its field */
+.pr .punit {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.pr .punit > .in {
+  flex: 1;
+  min-width: 0;
+  padding-right: 44px;
+}
+.pr .punit > small {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  pointer-events: none;
+}
 .pr .pslider input {
   flex: 1;
   min-width: 0;
@@ -645,17 +666,15 @@ button.tx-g:hover {
   min-width: 0;
 }
 .pr .pseek-pop {
-  position: absolute;
-  z-index: 40;
-  top: 100%;
-  left: 0;
-  right: 0;
-  min-width: 220px;
+  /* fixed over every panel where window.tsx (popAt) puts it, never cut off by the Properties around it */
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 6px;
-  margin-top: 2px;
   background: var(--pop);
   border: 1px solid var(--popb);
   border-radius: 8px;
@@ -664,6 +683,7 @@ button.tx-g:hover {
 .pr .pseek-list {
   display: flex;
   flex-direction: column;
+  min-height: 0;
   max-height: 260px;
   overflow: auto;
 }

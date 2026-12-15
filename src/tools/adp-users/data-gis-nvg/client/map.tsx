@@ -17,6 +17,7 @@ const says = (feature: GeoFeature, looked: string): boolean =>
 
 export const NvgMap = ({
   document,
+  size,
   colour,
   base,
   chooseBase,
@@ -29,6 +30,8 @@ export const NvgMap = ({
   together,
 }: {
   document: NvgDocument;
+  /* how large its symbols are drawn, in pixels (layers.ts, sizeSymbols): drawn again when it changes */
+  size: number;
   colour: string;
   base: BaseLayer;
   /* opens the menu of the base layers beside the zoom, at a point of the page */
@@ -59,8 +62,8 @@ export const NvgMap = ({
     return () => {
       gone = true;
     };
-  }, [document, step]);
-  const features = useMemo(() => markedFeatures(document, step), [document, drawn, step]);
+  }, [document, step, size]);
+  const features = useMemo(() => markedFeatures(document, step), [document, drawn, step, size]);
   const looked = search.trim().toLowerCase();
   return (
     <div class="tool nvg">

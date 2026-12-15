@@ -13,7 +13,8 @@ import { added, drawnXml, placesOf, reshaped, rewrite } from './operations';
 import { NvgMap } from './map';
 import { documentOf, Elements } from './rows';
 import { entryShape, measuredXml, sizeShown } from './toolbox';
-import { symbolSetOf } from './tool-settings';
+import { DEFAULT_SYMBOL_SIZE, drawingHintsOf, symbolSetOf, symbolSizeOf } from './tool-settings';
+import { sizeSymbols } from './layers';
 
 const WAY_OF = { point: POINT, line: LINE, area: AREA } as const;
 
@@ -58,15 +59,17 @@ export const NvgData = ({
      it (Peter, 2026-12-15: placing the main attack was "tediously difficult") */
   const [guide, guided] = useState<{ symbol: string; text: string } | null>(null);
   const symbol = armed && armed.geometry !== 'point' && !armed.measured ? armed.symbol : undefined;
+  /* the hint is said only where the settings of the tool ask for it (Drawing hints) */
+  const hints = !!host && drawingHintsOf(host);
   useEffect(() => {
-    if (!symbol || guide?.symbol === symbol) return;
+    if (!symbol || !hints || guide?.symbol === symbol) return;
     let current = true;
     const colon = symbol.indexOf(':');
     void anchorGuide(symbol.slice(0, colon), symbol.slice(colon + 1)).then(
       text => current && guided(text ? { symbol, text } : null),
     );
     return () => void (current = false);
-  }, [symbol]);
+  }, [symbol, hints]);
   const chosen = useRef(way);
   useEffect(() => {
     const switches = chosen.current !== way && (isDrawing(way) || armed) && mode === 'table' && !locked;
@@ -106,7 +109,7 @@ export const NvgData = ({
           way: armed ? WAY_OF[armed.geometry] : (way ?? ''),
           least: armed?.least,
           most: armed?.most,
-          guide: symbol && guide?.symbol === symbol ? guide.text : undefined,
+          guide: hints && symbol && guide?.symbol === symbol ? guide.text : undefined,
           /* the graphic is seen taking shape while its places are clicked, drawn as it will be */
           preview: symbol
             ? (places, zoom) => {
@@ -143,9 +146,13 @@ export const NvgData = ({
               picked === element ? '' : undefined,
             ),
         };
+  /* the symbols are drawn as large as the settings of the tool say (Symbol size) */
+  const size = host ? symbolSizeOf(host) : DEFAULT_SYMBOL_SIZE;
+  sizeSymbols(size);
   return (
     <NvgMap
       document={document}
+      size={size}
       colour={colour}
       base={base}
       chooseBase={chooseBase}

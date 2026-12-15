@@ -96,7 +96,7 @@ test('a modifier is set as a field of its own, typed as what it holds, and remov
   assert.match(fast, /T:1-11;Z:30|Z:30;T:1-11|T:1-11[^"]*Z:30/);
   assert.throws(
     () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'Q', value: '400' }),
-    /Course is a number from 0 to 359/,
+    /Course is a number from 0 to 360/,
   );
   assert.throws(
     () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'W', value: 'tomorrow' }),
