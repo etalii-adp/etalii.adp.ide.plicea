@@ -16,7 +16,13 @@
    them as one command. */
 import { Refused } from '../../../../core/storage/backend';
 import { newLinkId, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../_service/items';
-import type { OpenedProject, StoreDocumentChange, StoreLinks, StoreNode } from '../../../_service/store-host';
+import type {
+  OpenedProject,
+  StoreDocumentChange,
+  StoreLinks,
+  StoreNode,
+  StoreRename,
+} from '../../../_service/store-host';
 
 type Node = StoreNode;
 
@@ -45,6 +51,13 @@ export interface DocumentChange extends StoreDocumentChange {
   readonly node: Node;
 }
 
+/** What linking changes: a document's text, or the name of a document that is linked with an item. */
+export type LinkChange = DocumentChange | StoreRename;
+
+/** The key a document is known by as an item of its own (Peter, 2026-12-15): a document is linked with items of other
+    documents too, by its own id, and its name and theirs are kept the same. */
+export const ITSELF = '@';
+
 /** An item of a document, by the item whose document it is and its key there. */
 export interface ItemRef {
   readonly itemId: string;
@@ -62,6 +75,8 @@ interface Opened {
 
 export class ItemIndex {
   private readonly documents = new Map<string, Indexed>();
+  /* the elements that can be linked as documents, by their ids, as they were at the last refresh */
+  private elements = new Map<string, Node>();
   private readonly loaded: Promise<void>;
   private keeping: Promise<void> = Promise.resolve();
   /* the refresh that is under way, which a second one waits for */
@@ -115,6 +130,7 @@ export class ItemIndex {
   private async refresh(): Promise<void> {
     await this.loaded;
     await this.project.disk.levelsRead();
+    this.elements = new Map(this.host.elements(this.project).map(node => [node.id, node]));
     let changed = false;
     const there = new Set<string>();
     for (const node of this.holders()) {
@@ -147,7 +163,7 @@ export class ItemIndex {
 
   /** How many documents hold an id. */
   uses(id: string): number {
-    let count = 0;
+    let count = this.elementOf(id) ? 1 : 0;
     for (const one of this.documents.values()) if (one.items.some(item => item.id === id)) count++;
     return count;
   }
@@ -158,13 +174,57 @@ export class ItemIndex {
       .flatMap(([nodeId]) => this.project.disk.node(nodeId) ?? []);
   }
 
-  /** Every document whose items can be linked, with its items and how many documents hold the id of each. */
+  /* the element whose id an id is, where it is one that can be linked as a document */
+  private elementOf(id: string): Node | undefined {
+    return this.elements.get(id);
+  }
+  /* a document as an item of its own */
+  private itself(node: Node): LinkableItem {
+    return { key: ITSELF, id: node.id, name: node.found.name, path: [], what: 'Document' };
+  }
+
+  /** Every element that can be linked, each with itself as its first item and the items of its document that can be
+      linked, and how many documents hold the id of each. */
   async linkables(): Promise<{ node: Node; items: (LinkableItem & { uses: number })[] }[]> {
     await this.fresh();
-    return this.holders().flatMap(node => {
-      const one = this.documents.get(node.id);
-      return one ? [{ node, items: one.items.map(item => ({ ...item, uses: item.id ? this.uses(item.id) : 1 })) }] : [];
-    });
+    const elements = [...this.elements.values()];
+    const listed = new Set(elements.map(node => node.id));
+    return [...elements, ...this.holders().filter(node => !listed.has(node.id))].map(node => ({
+      node,
+      items: [this.itself(node), ...(this.documents.get(node.id)?.items ?? [])].map(item => ({
+        ...item,
+        uses: item.id ? this.uses(item.id) : 1,
+      })),
+    }));
+  }
+
+  /* The items refs name: a document itself (ITSELF), or an item of its document as its tool reads it now, which is
+     opened into documents. Refused where two are of one document, or one is gone. */
+  private async named(
+    refs: readonly ItemRef[],
+    documents: Map<string, Opened>,
+    doing: string,
+  ): Promise<{ item: LinkableItem; node: Node; itself: boolean }[]> {
+    const seen = new Set<string>();
+    const items: { item: LinkableItem; node: Node; itself: boolean }[] = [];
+    for (const ref of refs) {
+      const node = this.project.disk.node(ref.itemId);
+      if (!node) throw new Refused('gone', 'A document of the items is no longer there.');
+      if (seen.has(node.id))
+        throw new Refused('invalid', `Two items of ${node.found.name} cannot be ${doing}: they are in one document.`);
+      seen.add(node.id);
+      if (ref.key === ITSELF) {
+        if (!this.elementOf(node.id)) throw new Refused('invalid', `${node.found.name} cannot be linked.`);
+        items.push({ item: this.itself(node), node, itself: true });
+        continue;
+      }
+      const one = await this.opened(node);
+      documents.set(node.id, one);
+      const item = one.form.items(one.document).find(it => it.key === ref.key);
+      if (!item) throw new Refused('gone', `${node.found.name} no longer holds that item.`);
+      items.push({ item, node, itself: false });
+    }
+    return items;
   }
 
   /* a document as it is on disk now, read by its tool */
@@ -236,7 +296,7 @@ export class ItemIndex {
   /** What follows a write of a document's text, which has not been written yet: where a linked item took another name
       in it, every other document that holds its id is told, and what each of them is to become is answered. A
       document whose tool lets no item be linked, or that cannot be read, has nothing follow it. */
-  async following(node: Node, written: string): Promise<DocumentChange[]> {
+  async following(node: Node, written: string): Promise<LinkChange[]> {
     const form = this.formOf(node);
     if (!form) return [];
     await this.loaded;
@@ -253,42 +313,56 @@ export class ItemIndex {
     await this.fresh();
     const documents = new Map<string, Opened>();
     const messages = new Map<string, ItemUpdate[]>();
-    for (const item of renamed)
+    const renames: StoreRename[] = [];
+    for (const item of renamed) {
       if (this.uses(item.id!) > 1)
         await this.tell({ id: item.id!, name: item.name }, documents, messages, new Set([node.id]));
+      /* a document linked with it takes its name too */
+      const element = this.elementOf(item.id!);
+      if (element && element.id !== node.id && element.found.name !== item.name.trim())
+        renames.push({ rename: element.id, name: item.name.trim() });
+    }
+    return [...(messages.size ? this.follow(documents, messages) : []), ...renames];
+  }
+
+  /** What the documents that hold an item linked with an element become when the element takes another name: the
+      item takes it too. */
+  async renamed(nodeId: string, name: string): Promise<DocumentChange[]> {
+    await this.fresh();
+    if (this.uses(nodeId) < 2) return [];
+    const documents = new Map<string, Opened>();
+    const messages = new Map<string, ItemUpdate[]>();
+    await this.tell({ id: nodeId, name }, documents, messages);
     return messages.size ? this.follow(documents, messages) : [];
   }
 
   /** What linking items makes of the documents: every one takes one id, that of an item that is linked already, or
       else the target's (a new one where the target has none yet), and one name; every other document that holds an id
       that goes, or the id that stays, is told. Two items of one document are refused. */
-  async link(
-    refs: readonly ItemRef[],
-    name: string,
-    target: number,
-  ): Promise<{ id: string; changes: DocumentChange[] }> {
+  async link(refs: readonly ItemRef[], name: string, target: number): Promise<{ id: string; changes: LinkChange[] }> {
     if (refs.length < 2) throw new Refused('invalid', 'Linking takes two items or more.');
     if (!(target >= 0 && target < refs.length)) throw new Refused('invalid', 'The target is one of the items.');
     const named = name.trim();
     if (!named) throw new Refused('invalid', 'The linked item has a name.');
     await this.fresh();
     const documents = new Map<string, Opened>();
-    const items: { ref: ItemRef; item: LinkableItem; node: Node }[] = [];
-    for (const ref of refs) {
-      const node = this.project.disk.node(ref.itemId);
-      if (!node) throw new Refused('gone', 'A document of the items is no longer there.');
-      if (documents.has(node.id))
-        throw new Refused('invalid', `Two items of ${node.found.name} cannot be linked: they are in one document.`);
-      const one = await this.opened(node);
-      documents.set(node.id, one);
-      const item = one.form.items(one.document).find(it => it.key === ref.key);
-      if (!item) throw new Refused('gone', `${node.found.name} no longer holds that item.`);
-      items.push({ ref, item, node });
-    }
+    const items = await this.named(refs, documents, 'linked');
     const linked = [...new Set(items.flatMap(one => (one.item.id && this.uses(one.item.id) > 1 ? [one.item.id] : [])))];
+    /* a document keeps its own id: what is linked with it takes it, and two documents are never linked */
+    const ofDocuments = [
+      ...new Set([
+        ...items.flatMap(one => (one.itself ? [one.node.id] : [])),
+        ...linked.filter(one => this.elementOf(one)),
+      ]),
+    ];
+    if (ofDocuments.length > 1)
+      throw new Refused('invalid', 'Two documents cannot be linked with each other: each keeps its own id.');
     const targetId = items[target].item.id;
-    const id = targetId && linked.includes(targetId) ? targetId : (linked[0] ?? targetId ?? newLinkId());
-    for (const { node } of items) {
+    const id =
+      ofDocuments[0] ?? (targetId && linked.includes(targetId) ? targetId : (linked[0] ?? targetId ?? newLinkId()));
+    this.oneInEach(items, new Set([...linked, id]));
+    for (const { node, itself } of items) {
+      if (itself) continue;
       const form = documents.get(node.id)!.form;
       if (!form.accepts(id))
         throw new Refused(
@@ -298,8 +372,11 @@ export class ItemIndex {
     }
     const messages = new Map<string, ItemUpdate[]>();
     const own = new Set(items.map(one => one.node.id));
-    for (const { item, node } of items)
-      messages.set(node.id, [{ key: item.key, ...(item.id !== id ? { newId: id } : {}), name: named }]);
+    for (const { item, node, itself } of items)
+      if (!itself) messages.set(node.id, [{ key: item.key, ...(item.id !== id ? { newId: id } : {}), name: named }]);
+    /* the document whose id they share takes the name too */
+    const element = this.elementOf(id);
+    const renames: StoreRename[] = element && element.found.name !== named ? [{ rename: element.id, name: named }] : [];
     /* the groups that go into this one, and the one that stays, each item of them with the name */
     for (const gone of linked.filter(one => one !== id))
       await this.tell({ id: gone, newId: id, name: named }, documents, messages, own);
@@ -309,28 +386,49 @@ export class ItemIndex {
       if (!one.form.accepts(id))
         throw new Refused('invalid', `${one.node.found.name} cannot keep the id ${id}, which its file does not allow.`);
     }
-    return { id, changes: this.follow(documents, messages) };
+    return { id, changes: [...this.follow(documents, messages), ...renames] };
+  }
+
+  /* An item is linked with at most one item of each document: refused where what is linked now, with every item that
+     holds one of the ids that join, would put two items of one document under one id. */
+  private oneInEach(items: readonly { item: LinkableItem; node: Node }[], joining: ReadonlySet<string>): void {
+    const keys = new Map<string, Set<string>>();
+    const add = (nodeId: string, key: string): void => void keys.set(nodeId, (keys.get(nodeId) ?? new Set()).add(key));
+    for (const { item, node } of items) add(node.id, item.key);
+    for (const [nodeId, one] of this.documents)
+      for (const item of one.items) if (item.id && joining.has(item.id)) add(nodeId, item.key);
+    for (const [nodeId, held] of keys)
+      if (held.size > 1)
+        throw new Refused(
+          'invalid',
+          `${this.project.disk.node(nodeId)?.found.name ?? 'A document'} would have two items in one link: an item is linked with at most one item of each document. Nothing was changed.`,
+        );
   }
 
   /** What unlinking items makes of the documents: the items named, all holding one id that other documents hold too,
       take one new id together, which each of their files allows, and the documents that are not named keep the id.
       Names stay as they are. Refused where the items are of one document, hold different ids, or are all that hold
       the id. */
-  async unlink(refs: readonly ItemRef[]): Promise<{ id: string; changes: DocumentChange[] }> {
+  async unlink(refs: readonly ItemRef[]): Promise<{ id: string; changes: LinkChange[] }> {
     if (!refs.length) throw new Refused('invalid', 'Unlinking takes one item or more.');
     await this.fresh();
-    const documents = new Map<string, Opened>();
-    const items: { item: LinkableItem; node: Node }[] = [];
-    for (const ref of refs) {
-      const node = this.project.disk.node(ref.itemId);
-      if (!node) throw new Refused('gone', 'A document of the items is no longer there.');
-      if (documents.has(node.id))
-        throw new Refused('invalid', `Two items of ${node.found.name} cannot be unlinked: they are in one document.`);
-      const one = await this.opened(node);
-      documents.set(node.id, one);
-      const item = one.form.items(one.document).find(it => it.key === ref.key);
-      if (!item) throw new Refused('gone', `${node.found.name} no longer holds that item.`);
-      items.push({ item, node });
+    let documents = new Map<string, Opened>();
+    let items = await this.named(refs, documents, 'unlinked');
+    /* a document keeps its own id: where it is among those that leave, the others leave it instead */
+    const document = items.find(one => one.itself);
+    if (document) {
+      const named = new Set(items.map(one => one.node.id));
+      const others: ItemRef[] = [...this.documents.entries()].flatMap(([nodeId, one]) =>
+        named.has(nodeId)
+          ? []
+          : one.items.filter(item => item.id === document.node.id).map(item => ({ itemId: nodeId, key: item.key })),
+      );
+      if (items.some(one => one.item.id !== document.node.id))
+        throw new Refused('invalid', 'The items are not linked with each other: they hold different ids.');
+      if (!others.length)
+        throw new Refused('invalid', 'Every document that holds the item would leave it: leave at least one linked.');
+      documents = new Map();
+      items = await this.named(others, documents, 'unlinked');
     }
     const was = items[0].item.id;
     if (!was || this.uses(was) < 2) throw new Refused('invalid', `"${items[0].item.name}" is not linked.`);

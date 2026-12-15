@@ -86,7 +86,8 @@ const KEYS: Record<ScribblesObject['type'], readonly string[]> = {
   text: [...COMMON, ...BOX, 'form', 'fill', ...WORDS, 'colour'],
 };
 const EVERY = [...new Set(Object.values(KEYS).flat())];
-const ID = new RegExp(`^[0-9a-z]{${OBJECT_ID_LENGTH}}$`);
+/* an object's own id, or that of a document it is linked with (ide-links), which is a ShortGuid of 25 */
+const ID = new RegExp(`^(?:[0-9a-z]{${OBJECT_ID_LENGTH}}|[0-9a-z]{25})$`);
 /* a tenth is as fine as a place, a size and a point are kept */
 const tenth = (value: number): number => {
   const rounded = Math.round(value * 10) / 10;

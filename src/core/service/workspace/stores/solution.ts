@@ -27,21 +27,13 @@ import {
 import type { DiskProject } from '../project';
 import type { Node } from '../nodes';
 import { carryOut, inTurn } from './history';
+import { linkSteps } from './content';
+import { nodeOf } from './node-of';
 import { sent, type Opened } from './opened';
 import type { Workspace } from './shared';
 
 type ChildrenInit = MessageInitShape<typeof ChildrenSchema>;
 
-/* an element by its id; one that no level named yet is looked for in the whole project */
-export async function nodeOf(disk: DiskProject, id: string): Promise<Node> {
-  let node = disk.node(id);
-  if (!node) {
-    await disk.levelsRead();
-    node = disk.node(id);
-  }
-  if (!node) throw new Refused('gone', 'That item is no longer there.');
-  return node;
-}
 /* the children of an element, as the answer of a call that sends a level */
 async function childrenSent(disk: DiskProject, node: Node, call: Call): Promise<ChildrenInit> {
   const items = await disk.items(await disk.children(node));
@@ -188,10 +180,27 @@ export function serveSolution(workspace: Workspace): void {
       { itemId: '' },
     ),
   );
-  server.on(
-    Solution.method.rename,
-    change(async (disk, request) => rename(disk, await nodeOf(disk, request.itemId), request.name, request.first), {}),
-  );
+  server.on(Solution.method.rename, async (request, call) => {
+    const project = await opened(request, call);
+    return inTurn(project, async () => {
+      await project.disk.ready();
+      const node = await nodeOf(project.disk, request.itemId);
+      const worked = await rename(project.disk, node, request.name, request.first);
+      if (!worked) return {};
+      /* the items linked with it take its new name in the same command (ide-links) */
+      const named = workspace.names ? await workspace.names(project, node.id, request.name.trim()) : [];
+      const steps = [
+        ...worked.steps,
+        ...(await linkSteps(
+          project,
+          named,
+          worked.steps.flatMap(step => (step.do === 'write' ? [step.path] : [])),
+        )),
+      ];
+      if (steps.length) await carryOut(workspace, project, call, worked.label, steps);
+      return worked.answer;
+    });
+  });
   server.on(
     Solution.method.renameFile,
     change(
