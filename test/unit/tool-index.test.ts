@@ -44,25 +44,27 @@ test('every tool of the user portal is a package at the version Plicea comes wit
   }
 });
 
-test('the program that takes the tools of the user portal from their packages has the set its gatherers make', async () => {
+test('the program that takes the tools of every set from their packages has the sets their gatherers make', async () => {
   const out = await mkdtemp(join(tmpdir(), 'plicea-tool-packaged-'));
   try {
     await writeToolIndex(resolve('.'), join(out, PACKAGES), { plicea: 'test' });
-    const bundled = GIVEN.user;
     const { tools, statements } = await packagedTools(
       async path => import(`data:text/javascript;base64,${readFileSync(join(out, PACKAGES, path)).toString('base64')}`),
     );
-    const packaged = tools.user;
     const names = (kinds: readonly { name: string }[]) => kinds.map(kind => kind.name);
-    assert.deepEqual(names(packaged.kinds), names(bundled.kinds));
-    assert.deepEqual(names(packaged.offered), names(bundled.offered));
-    assert.equal(packaged.wizard.length, bundled.wizard.length);
-    assert.equal(packaged.unnamed, bundled.unnamed);
     const keys = (record: object | undefined) => Object.keys(record ?? {}).sort();
-    for (const field of ['starters', 'forms', 'folders', 'reads', 'insides', 'agents', 'checks'] as const)
-      assert.deepEqual(keys(packaged[field]), keys(bundled[field]), field);
-    assert.equal(packaged.collaborate.length, bundled.collaborate.length);
-    assert.equal(packaged.settingsSchemas?.length, bundled.settingsSchemas?.length);
+    for (const which of ['user', 'admin', 'base'] as const) {
+      const packaged = tools[which]!;
+      const bundled = GIVEN[which]!;
+      assert.deepEqual(names(packaged.kinds), names(bundled.kinds), which);
+      assert.deepEqual(names(packaged.offered), names(bundled.offered), which);
+      assert.equal(packaged.wizard.length, bundled.wizard.length, which);
+      assert.equal(packaged.unnamed, bundled.unnamed, which);
+      for (const field of ['starters', 'forms', 'folders', 'reads', 'insides', 'agents', 'checks', 'items'] as const)
+        assert.deepEqual(keys(packaged[field]), keys(bundled[field]), `${which} ${field}`);
+      assert.equal(packaged.collaborate.length, bundled.collaborate.length, which);
+      assert.equal(packaged.settingsSchemas?.length, bundled.settingsSchemas?.length, which);
+    }
     assert.deepEqual(keys(tools.readers), keys(GIVEN.readers));
     assert.deepEqual(keys(statements.named), keys(USER_STATEMENTS.named));
     assert.equal(statements.served.length, USER_STATEMENTS.served.length);

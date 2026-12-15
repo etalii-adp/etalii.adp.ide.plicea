@@ -23,6 +23,9 @@ export interface ToolPackage {
   readonly client?: string;
   readonly style?: string;
   readonly service?: string;
+  /* the services of the storage contract it answers, which the program and the online version's worker run and no page
+     does (src/tools/_service/store-host.ts) */
+  readonly serve?: string;
   /* the files the page side loads only when its code first asks for them, beside client */
   readonly chunks?: readonly string[];
   /* the tools it depends on (src/tools/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
@@ -37,6 +40,7 @@ export type LentImports = Readonly<Record<string, readonly string[]>>;
 export interface PackageImports {
   readonly client?: LentImports;
   readonly service?: LentImports;
+  readonly serve?: LentImports;
 }
 /* the name of a package's own file */
 export const PACKAGE_FILE = 'tool.json';
@@ -79,11 +83,11 @@ export function compareVersions(one: string, other: string): number {
 /* why what a tool.json holds is no package, in words; empty where it is one */
 export function packageRefused(said: unknown): string {
   if (!said || typeof said !== 'object' || Array.isArray(said)) return 'It is no JSON object.';
-  const { tool, version, plicea, client, style, service } = said as Record<string, unknown>;
+  const { tool, version, plicea, client, style, service, serve } = said as Record<string, unknown>;
   if (typeof tool !== 'string' || !isToolName(tool)) return 'Its "tool" is no name of a tool, as knowledge-mind-map.';
   if (typeof version !== 'string' || !isVersion(version)) return 'Its "version" is no semantic version, as 0.2.0.';
   if (typeof plicea !== 'string') return 'Its "plicea" does not say which Plicea it was made with.';
-  for (const [name, file] of Object.entries({ client, style, service }))
+  for (const [name, file] of Object.entries({ client, style, service, serve }))
     if (file !== undefined && (typeof file !== 'string' || !/^[\w.-]+$/.test(file) || file.startsWith('.')))
       return `Its "${name}" is no file beside it.`;
   const { chunks } = said as Record<string, unknown>;
@@ -106,7 +110,8 @@ export function packageRefused(said: unknown): string {
     if (!imports || typeof imports !== 'object' || Array.isArray(imports))
       return 'Its "imports" says nothing of what each side takes of what Plicea lends.';
     for (const [side, taken] of Object.entries(imports as Record<string, unknown>)) {
-      if (side !== 'client' && side !== 'service') return `Its "imports" names "${side}", which is no side.`;
+      if (side !== 'client' && side !== 'service' && side !== 'serve')
+        return `Its "imports" names "${side}", which is no side.`;
       if (!taken || typeof taken !== 'object' || Array.isArray(taken))
         return `Its "imports" of the ${side} is no object of modules.`;
       for (const [module, names] of Object.entries(taken as Record<string, unknown>))
@@ -400,17 +405,24 @@ export async function lendFor(taken: LentImports | undefined): Promise<void> {
   lendModules(Object.fromEntries(brought.flat()));
 }
 
-/* The public faces of the tools that can be loaded in another version (src/tools/<set>/<tool>/public.ts and its side's
-   public.ts, scripts/tool-modules.mjs) are not lent from what Plicea was built with: a package that takes one is lent it
-   by the version of that tool that runs, whose package offers it (its faces), so that a tool that is taken away or
-   replaced takes its face with it. A source answers the face by its name, or nothing where that tool does not run. */
+/* The public faces of the tools (src/tools/<set>/<tool>/public.ts and its side's public.ts, scripts/tool-modules.mjs)
+   are not lent from what Plicea was built with: a package that takes one is lent it by the version of that tool that
+   runs, whose package offers it (its faces), so that a tool that is taken away or replaced takes its face with it. On
+   the pages' side those of the tools that can be loaded in another version are, on the service's those of every set,
+   but the few files of a tool Plicea's own code imports, which Plicea lends as it has them (reachedAs). A source answers
+   the face by its name, or nothing where that tool does not run. */
 export type FaceSource = (name: string) => Promise<object | undefined> | undefined;
 const faceSources: FaceSource[] = [];
 export function lendFaces(source: FaceSource): void {
   faceSources.push(source);
 }
-/* the tool a lent module is the public face of, where it is one */
+/* the tool a lent module is the public face of, where it is one: on the service's side a tool of any set, since the
+   service loads every set from its packages */
 export const faceOwner = (name: string): string | undefined =>
+  /^src\/tools\/(?:adp-users|github|adp-admin|base|ide)\/([^_/][^/]*)\//.exec(name)?.[1];
+/* and on the pages' side a tool of a set whose tools can be loaded in another version: the pages have those of the
+   administration portal and the base with them */
+export const pageFaceOwner = (name: string): string | undefined =>
   /^src\/tools\/(?:adp-users|github)\/([^_/][^/]*)\//.exec(name)?.[1];
 async function faceFrom(name: string): Promise<object | undefined> {
   for (const source of faceSources) {

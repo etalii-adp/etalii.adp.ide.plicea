@@ -29,7 +29,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { format } from 'prettier';
-import { laterText, lendingText, lentModules } from './tool-modules.mjs';
+import { facesText, laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
 /* the sets that are gathered, each in its own folder, and the folders of the tools each gathers */
@@ -817,6 +817,12 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
   for (const side of ['client', 'service'])
     written[`src/tools/_${side}/tools-modules.generated.ts`] = HEADER + lendingText(side, lent[side]);
   written['src/tools/_service/tools-modules-later.generated.ts'] = HEADER + laterText(lent.service);
+  /* and the public faces of the tools on the service's side, for a program made with the sets as their gatherers make
+     them (src/core/service/workspace/tools-given.ts) */
+  written['src/tools/_service/tools-faces.generated.ts'] = HEADER + facesText(root);
+  /* and what it lends the services of the storage contract the tools answer, which the program and the online
+     version's worker run (src/core/service/workspace/tools-packaged.ts) */
+  written['src/tools/_service/tools-serve-modules.generated.ts'] = HEADER + lendingText('service', lent.serve);
   for (const [file, text] of Object.entries(written)) {
     const formatted = await format(text, { ...options, parser: 'typescript', filepath: file });
     const path = join(root, file);
