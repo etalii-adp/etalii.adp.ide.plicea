@@ -8,7 +8,7 @@ elements:
   - { id: telemetry, name: "Telemetry stream", x: 0, y: 480, knockout: 25, critical: true }
   - { id: weather, name: "Weather enrichment", x: 0, y: 640, knockout: 25 }
   - { id: topology, name: "Grid topology", x: 240, y: 0, knockout: 25 }
-  - { id: bronze, name: "Meter readings to Bronze", x: 240, y: 480, knockout: 50 }
+  - { id: iu0snwkup2, name: "Meter readings to Bronze", x: 240, y: 480, knockout: 50 }
   - { id: graph, name: "Grid knowledge graph", x: 480, y: 0, knockout: 25, warning: 50 }
   - { id: report, name: "Report an outage", x: 480, y: 160, knockout: 25 }
   - { id: usage, name: "My usage", x: 480, y: 320, knockout: 25, warning: 70 }
@@ -19,17 +19,17 @@ elements:
   - { id: overview, name: "Load forecast overview", x: 720, y: 640, knockout: 25 }
   - { id: admin, name: "Admin console", x: 240, y: 160, knockout: 25 }
 dependencies:
-  - { id: d1, from: cloud, to: bronze }
-  - { id: d2, from: telemetry, to: bronze }
+  - { id: d1, from: cloud, to: iu0snwkup2 }
+  - { id: d2, from: telemetry, to: iu0snwkup2 }
   - { id: d3, from: topology, to: graph }
-  - { id: d4, from: bronze, to: graph }
+  - { id: d4, from: iu0snwkup2, to: graph }
   - { id: d5, from: identity, to: report }
   - { id: d6, from: customers, to: report }
-  - { id: d7, from: bronze, to: usage }
+  - { id: d7, from: iu0snwkup2, to: usage }
   - { id: d8, from: identity, to: usage }
   - { id: d9, from: customers, to: usage }
-  - { id: d10, from: bronze, to: anomaly }
-  - { id: d11, from: bronze, to: forecast }
+  - { id: d10, from: iu0snwkup2, to: anomaly }
+  - { id: d11, from: iu0snwkup2, to: forecast }
   - { id: d12, from: weather, to: forecast }
   - { id: d13, from: graph, to: map }
   - { id: d14, from: triage, to: map }

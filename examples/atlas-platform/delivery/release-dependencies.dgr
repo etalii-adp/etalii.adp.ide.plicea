@@ -28,8 +28,8 @@
       "owner": "Priya Nair"
     },
     {
-      "id": "tariff-classes-in-the-on",
-      "label": "Tariff classes in the ontology",
+      "id": "tariff-classes",
+      "label": "Tariff classes",
       "x": 480,
       "row": 1,
       "link": "3hrboxpt181yl7wr39nh9hhbv",
@@ -45,7 +45,7 @@
       "owner": "Priya Nair"
     },
     {
-      "id": "load-forecast-backtest",
+      "id": "forecast-backtest",
       "label": "Load forecast backtest",
       "x": 480,
       "row": 2,
@@ -54,7 +54,7 @@
       "owner": "Priya Nair"
     },
     {
-      "id": "release-0-9",
+      "id": "0-9-released",
       "label": "Release 0.9",
       "x": 240,
       "row": 0,
@@ -63,15 +63,15 @@
       "owner": "Sam Rivera"
     },
     {
-      "id": "outage-reports-from-cust",
-      "label": "Outage reports from customers",
+      "id": "outage-reports",
+      "label": "Outage reports",
       "x": 240,
       "row": 1,
       "link": "eh1p7tna4nevp2wabvv51d853",
       "state": "todo"
     },
     {
-      "id": "release-1-0",
+      "id": "1-0-released",
       "label": "Release 1.0",
       "x": 0,
       "row": 1,
@@ -87,53 +87,53 @@
     },
     {
       "id": "tq70llz7",
-      "from": "tariff-classes-in-the-on",
+      "from": "tariff-classes",
       "to": "meter-readings-in-bronze"
     },
     {
       "id": "98q4acqd",
-      "from": "load-forecast-backtest",
+      "from": "forecast-backtest",
       "to": "2025-readings-for-the-ba"
     },
     {
       "id": "y1lxyj4n",
-      "from": "load-forecast-backtest",
+      "from": "forecast-backtest",
       "to": "meter-readings-in-bronze"
     },
     {
       "id": "ylkzl0zu",
-      "from": "release-0-9",
+      "from": "0-9-released",
       "to": "release-pipelines"
     },
     {
       "id": "jlsnhc1e",
-      "from": "release-0-9",
+      "from": "0-9-released",
       "to": "outage-map-page"
     },
     {
       "id": "nluu87iy",
-      "from": "release-0-9",
-      "to": "tariff-classes-in-the-on"
+      "from": "0-9-released",
+      "to": "tariff-classes"
     },
     {
       "id": "useqe2km",
-      "from": "release-0-9",
-      "to": "load-forecast-backtest"
+      "from": "0-9-released",
+      "to": "forecast-backtest"
     },
     {
       "id": "f46i5k76",
-      "from": "outage-reports-from-cust",
+      "from": "outage-reports",
       "to": "outage-map-page"
     },
     {
       "id": "3mfrs181",
-      "from": "release-1-0",
-      "to": "release-0-9"
+      "from": "1-0-released",
+      "to": "0-9-released"
     },
     {
       "id": "iab7d566",
-      "from": "release-1-0",
-      "to": "outage-reports-from-cust"
+      "from": "1-0-released",
+      "to": "outage-reports"
     }
   ]
 }

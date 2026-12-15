@@ -130,7 +130,8 @@ const swallowClick = (): void => {
    map, which a map that shows everything keeps free. edit is what changes the features, where they can be; several
    says that Shift-click selects more than one. base is the base layer it is drawn over, and chooseBase, where another
    can be chosen, shows the choice at a point of the page. together is what the map draws and tells of the others while
-   it is shared, and menu opens its context menu at a point of the page. */
+   it is shared, and menu opens its context menu at a point of the page, with the element of the feature right-clicked
+   ('' where none was). */
 export const MapPlane = ({
   layers,
   where,
@@ -157,7 +158,7 @@ export const MapPlane = ({
   base?: BaseLayer;
   chooseBase?: (x: number, y: number) => void;
   together?: MapTogether;
-  menu?: (x: number, y: number) => void;
+  menu?: (x: number, y: number, element: string) => void;
   children?: ComponentChildren;
 }): VNode => {
   /* the closest a map comes: as close as its base layer has tiles */
@@ -570,7 +571,12 @@ export const MapPlane = ({
       onContextMenu={event => {
         if (!menu || (event.target as Element).closest('.gm-over')) return;
         event.preventDefault();
-        menu(event.clientX, event.clientY);
+        const on = (event.target as Element).closest('[data-el]');
+        menu(
+          event.clientX,
+          event.clientY,
+          on && event.currentTarget.contains(on) ? (on.getAttribute('data-el') ?? '') : '',
+        );
       }}
       onWheel={event => {
         event.preventDefault();

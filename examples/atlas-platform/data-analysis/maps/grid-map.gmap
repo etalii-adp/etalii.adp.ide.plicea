@@ -9,7 +9,8 @@
       "name": "Substations",
       "data": "d79k5hzbg3mep0wfm0wfib2hm",
       "colour": "purple",
-      "labels": true
+      "labels": true,
+      "id": "lw4vg3zf8v"
     },
     {
       "name": "Transformers",
@@ -19,13 +20,15 @@
     {
       "name": "Feeders",
       "data": "1q9mexdqsd7bgxj568vi6ahzw",
-      "colour": "orange"
+      "colour": "orange",
+      "id": "smql6hwttb"
     },
     {
       "name": "Regions",
       "data": "dkc8bpudxx4vwh9h9qbbo91ws",
       "colour": "blue",
-      "labels": true
+      "labels": true,
+      "id": "k6u6eitw6g"
     }
   ]
 }

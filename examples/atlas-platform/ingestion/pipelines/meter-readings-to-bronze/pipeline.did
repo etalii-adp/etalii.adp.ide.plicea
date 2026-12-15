@@ -4,7 +4,8 @@
       "n": "SFTP drop",
       "t": "Source",
       "x": 0,
-      "y": 0
+      "y": 0,
+      "id": "4iuyf2818g"
     },
     {
       "n": "Kafka · meter.readings",

@@ -32,11 +32,20 @@ const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   report: what => host.collaboration.report(item, what),
   follow: id => host.collaboration.follow(item, id),
 });
-/* the context menu of the map: Collaborate, where the page offers it */
-const menuOf = (host: ToolHost, item: Item): ((x: number, y: number) => void) | undefined => {
-  const offer: MenuEntry | null = host.collaboration.offer(item);
-  return offer ? (x, y) => host.shell.menu([offer], x, y) : undefined;
-};
+/* the context menu of a feature (Link, with an item of another document) and of the map (Collaborate, where the page
+   offers it); element is the feature's ('f.' and its id), or '' for the map. False where there is nothing to offer. */
+const menuOf =
+  (host: ToolHost, item: Item) =>
+  (x: number, y: number, element: string): boolean => {
+    const link = element.startsWith('f.')
+      ? host.links.entry(item, element.slice(2), host.hierarchy.lockedWhy(item) ?? null)
+      : null;
+    const offer: MenuEntry | null = host.collaboration.offer(item);
+    const entries = [link, offer].filter((one): one is MenuEntry => !!one);
+    if (!entries.length) return false;
+    host.shell.menu(entries, x, y);
+    return true;
+  };
 
 export const view: Tool = toolBy(host =>
   host.shell.editor<GeoDocument>({
