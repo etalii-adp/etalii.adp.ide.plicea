@@ -22,21 +22,13 @@ import { connectingOf, DEFAULT_CONNECTING } from '../../storage/collaborate/wire
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
-import { LANGUAGES, languagesReady } from '../../../tools/adp-users/_client/tools-languages.generated';
-import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
-import { loadKinds, onToolArrived } from '../../../tools/adp-users/_client/tools-client.generated';
-import {
-  addedOf,
-  keptOf,
-  ownTextOf,
-  settingsOf,
-  showsOf,
-  textFileOf,
-  thumbOf,
-  viewOf,
-} from '../../../tools/adp-users/_client/tools-views.generated';
+import { BASE_TOOLS, PAGE_TOOLS } from '../../../tools/_client/page-tools';
+import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../../tools/_client/page-views';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
-import { PARTS } from '../../../tools/base/_client/tools-parts.generated';
+/* what the base adds to the page, from its packages (toolsGiven) */
+const PARTS = BASE_TOOLS.parts;
+/* the views of the user portal's tools: a guest's items have no menu */
+const { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf } = viewsOf(PAGE_TOOLS);
 import type { GuestPresenceOf } from '../common/tool/contract';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
@@ -168,13 +160,13 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     collaborate: presence.collaborate,
     ...(presence.whereabouts ? { whereabouts: presence.whereabouts } : {}),
     views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
-    properties: { linkedOf, propertiesOf },
-    languages: LANGUAGES,
+    properties: propertiesOf(PAGE_TOOLS),
+    languages: PAGE_TOOLS.languages,
     languagesReady,
     highlight,
     reads: READS,
-    loadKinds,
-    onToolArrived,
+    loadKinds: loadKindsOf(PAGE_TOOLS),
+    onToolArrived: onToolArrivedOf(PAGE_TOOLS),
     /* the Toolbox and the Properties are the tool windows of ide-toolbox and ide-properties: the guest's page is given
        those parts alone */
     parts: PARTS.filter(one => one.toolbox || one.drawn?.some(drawn => drawn.window === 'properties')),

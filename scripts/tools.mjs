@@ -153,6 +153,10 @@ const fromGatherer = (set, one, file, side = '') => {
   return path.startsWith('.') ? path : `./${path}`;
 };
 const list = items => items.map(item => `  ${item},`).join('\n');
+/* the gatherers a page read of a set before its source of tools was read alone */
+const PAGE_READ = new Set(
+  ['client', 'later', 'parts', 'views', 'properties', 'languages'].map(one => `_client/tools-${one}.generated.ts`),
+);
 /* what a gatherer imports of a tool's capability (collaborate, inside), as form: from the file of its own, where the
    tool's service/service.ts takes it from there, else from that statement */
 const capabilityOf = (set, one, capability, side) =>
@@ -191,9 +195,16 @@ export const OFFERED = TOOLS.filter((tool): tool is Offered => 'offered' in tool
 
 function gatherers(set, all) {
   const files = {};
-  const both = (file, text) => (files[`${set.at}/${file}`] = HEADER + text);
-  const service = (file, text) => (files[`${set.at}/_service/${file}`] = HEADER + text);
-  const client = (file, text) => (files[`${set.at}/_client/${file}`] = HEADER + text);
+  /* what a page reads of a set whose tools it loads from their packages is read of the page's source of them
+     (src/tools/_client/page-tools.ts, page-views.ts), and the shape of a tool's documents of its own document.ts: no
+     gatherer is written for either */
+  const unwritten = file =>
+    file === 'tools-documents.generated.ts' ||
+    (set.lazy && (PAGE_READ.has(file) || file === '_service/tools-collaborate.generated.ts'));
+  const both = (file, text) => unwritten(file) || (files[`${set.at}/${file}`] = HEADER + text);
+  const service = (file, text) =>
+    unwritten(`_service/${file}`) || (files[`${set.at}/_service/${file}`] = HEADER + text);
+  const client = (file, text) => unwritten(`_client/${file}`) || (files[`${set.at}/_client/${file}`] = HEADER + text);
   /* each tool's statement: what its tool.ts says, with what its disk/ folder adds */
   const shared = (side = '') =>
     all

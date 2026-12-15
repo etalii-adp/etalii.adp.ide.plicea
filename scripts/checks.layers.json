@@ -1,11 +1,5 @@
 {
   "$comment": "The imports that go up a layer (checks.mjs, LAYERS), each group with its reason. The list only shrinks: a new import that goes up is refused, and one that no longer does must be taken off.",
-  "tool-documents": {
-    "reason": "The shapes of the tools' documents that a page and the storage read are gathered from the tools (types only).",
-    "imports": [
-      "src/core/storage/documents.ts -> src/tools/adp-users/tools-documents.generated"
-    ]
-  },
   "tool-contract": {
     "reason": "The tool contract borrows the shapes of what the page shows (items, views, problems and the like) from the storage: to go when the contract spells them out and the storage implements them (F7).",
     "imports": [

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lineOfObject } from '../disk/disk';
-import type { ScribblesDocument, ScribblesObject } from '../../../../core/storage/documents';
+import type { ScribblesDocument, ScribblesObject } from '../document';
 import {
   applied,
   changeFrom,

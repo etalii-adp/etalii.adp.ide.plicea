@@ -10,37 +10,24 @@ import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
 import { highlight } from '../../../tools/base/library-designers/code/highlight';
 import { startShell } from '../common/ide/shell';
-import { LANGUAGES, languagesReady } from '../../../tools/adp-users/_client/tools-languages.generated';
-import { linkedOf, propertiesOf } from '../../../tools/adp-users/_client/tools-properties.generated';
-import { loadKinds, onToolArrived } from '../../../tools/adp-users/_client/tools-client.generated';
+import { BASE_TOOLS, PAGE_TOOLS } from '../../../tools/_client/page-tools';
+import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../../tools/_client/page-views';
 import { PAGE_READS as READS } from '../common/tools-given';
-import { PARTS as BASE_PARTS } from '../../../tools/base/_client/tools-parts.generated';
-import {
-  addedOf,
-  keptOf,
-  menuOf,
-  ownTextOf,
-  settingsOf,
-  showsOf,
-  textFileOf,
-  thumbOf,
-  viewOf,
-} from '../../../tools/adp-users/_client/tools-views.generated';
 
 /* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
 says({
   panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git'],
   canvas: true,
-  views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, menuOf },
-  properties: { linkedOf, propertiesOf },
-  languages: LANGUAGES,
+  views: viewsOf(PAGE_TOOLS),
+  properties: propertiesOf(PAGE_TOOLS),
+  languages: PAGE_TOOLS.languages,
   languagesReady,
   highlight,
   reads: READS,
-  parts: BASE_PARTS,
+  parts: BASE_TOOLS.parts,
   loadTools,
-  loadKinds,
-  onToolArrived,
+  loadKinds: loadKindsOf(PAGE_TOOLS),
+  onToolArrived: onToolArrivedOf(PAGE_TOOLS),
 });
 
 async function start(): Promise<void> {

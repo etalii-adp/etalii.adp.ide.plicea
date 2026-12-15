@@ -3,12 +3,7 @@
    what the definition says the gesture leaves. An operation that is refused changes nothing and says why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type {
-  KnowledgeTableDocument,
-  TableCell,
-  TablePropertyType,
-  TableView,
-} from '../../../../core/storage/documents';
+import type { KnowledgeTableDocument, TableCell, TablePropertyType, TableView } from '../document';
 import * as on from '../client/operations';
 import type { Named } from '../client/query';
 

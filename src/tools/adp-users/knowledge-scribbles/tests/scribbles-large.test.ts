@@ -4,7 +4,7 @@
    for a machine that is slower than the one they were measured on. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ScribblesObject, ScribblesStroke } from '../../../../core/storage/documents';
+import type { ScribblesObject, ScribblesStroke } from '../document';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import { IDENTITY, largeDrawing, OBJECTS, POINTS } from './large-drawing';
 

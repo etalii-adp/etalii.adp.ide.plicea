@@ -15,7 +15,7 @@ import type {
   TableRow,
   TableSort,
   TableView,
-} from '../../../ide/ide-hierarchy/disk/public';
+} from '../document';
 import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../ide/ide-hierarchy/disk/public';
 import {
   fail,

@@ -13,7 +13,7 @@ import type {
   TablePropertyType,
   TableSort,
   TableView,
-} from '../../../../core/storage/documents';
+} from '../document';
 import {
   calculated,
   calculationsOf,

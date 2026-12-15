@@ -1,6 +1,6 @@
 /* A large drawing for the measurements of spec 100 (SC-005; research R6): five thousand strokes with two hundred
    thousand points between them, the same in every run. */
-import type { ScribblesStroke } from '../../../../core/storage/documents';
+import type { ScribblesStroke } from '../document';
 
 export const OBJECTS = 5000;
 export const POINTS = 40;

@@ -6,12 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
-import type {
-  ScribblesDocument,
-  ScribblesLine,
-  ScribblesObject,
-  ScribblesStroke,
-} from '../../../../core/storage/documents';
+import type { ScribblesDocument, ScribblesLine, ScribblesObject, ScribblesStroke } from '../document';
 import type { DocumentIdentity } from '../../../../core/disk/identity';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import * as form from '../disk/values';

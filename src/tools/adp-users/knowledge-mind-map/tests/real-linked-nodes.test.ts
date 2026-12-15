@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { MindMapDocument } from '../../../../core/storage';
+import type { MindMapDocument } from '../document';
 import { realOpened as opened, refused } from '../../../../../test/support/for-tools';
 
 /* of the Smart Charging Strategy example */

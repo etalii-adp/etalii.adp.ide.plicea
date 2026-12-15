@@ -6,19 +6,17 @@
    import this first; the shared view is given the whole sets (collaborate/tools-given.ts), and the login, projects and
    wizard pages read nothing of a tool and import it not. */
 import { provideTools, type GivenToPages } from '../../../tools/set';
-import {
-  FIRST_FORMS,
-  FIRST_READS,
-  INSIDES as ADP_INSIDE,
-  LATER,
-  unnamedOf,
-} from '../../../tools/adp-users/_client/tools-later.generated';
 import { ADMIN_TOOLS, BASE_TOOLS, PAGE_TOOLS } from '../../../tools/_client/page-tools';
-import {
-  SHARED as ADP_SHARED,
-  SHARING_KINDS as ADP_SHARING_KINDS,
-  sharingsReady,
-} from '../../../tools/adp-users/_service/tools-collaborate.generated';
+
+/* what the user portal's tools are read with, filled as they come (page-tools.ts) */
+const FIRST_FORMS = PAGE_TOOLS.forms;
+const FIRST_READS = PAGE_TOOLS.reads;
+const ADP_INSIDE = PAGE_TOOLS.insides;
+const LATER = PAGE_TOOLS.later;
+const unnamedOf = (): string | undefined => PAGE_TOOLS.unnamed;
+const ADP_SHARED = PAGE_TOOLS.shared;
+const ADP_SHARING_KINDS = PAGE_TOOLS.sharingKinds;
+const sharingsReady = (): Promise<void> | undefined => PAGE_TOOLS.sharingsReady();
 
 /* what the pages read of the sets as Plicea comes with them, of which a project that runs a version of a tool of its own
    takes the other tools (tools-loaded.ts) */

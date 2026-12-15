@@ -5,7 +5,7 @@
 import '../common/symbols-given';
 import '../common/tools-given';
 import { givePageTools } from '../common/page-tools-given';
-import { ADMIN_TOOLS } from '../../../tools/_client/page-tools';
+import { ADMIN_TOOLS, BASE_TOOLS } from '../../../tools/_client/page-tools';
 import { highlight } from '../../../tools/base/library-designers/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, elementOf } from '../common/dom';
@@ -40,17 +40,10 @@ import {
 } from './actions';
 import { checkGit, checkGitBefore, gitSettings, noticeAdmin } from './git';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
-import { linkedOf, propertiesOf } from '../../../tools/adp-admin/_client/tools-properties.generated';
-import { PARTS as BASE_PARTS } from '../../../tools/base/_client/tools-parts.generated';
-import {
-  keptOf,
-  menuOf,
-  ownTextOf,
-  showsOf,
-  textFileOf,
-  thumbOf,
-  viewOf,
-} from '../../../tools/adp-admin/_client/tools-views.generated';
+import { propertiesOf, viewsOf } from '../../../tools/_client/page-views';
+
+/* the views of this portal's tools, from their packages */
+const { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf, menuOf } = viewsOf(ADMIN_TOOLS);
 
 /* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
    that hold nothing else */
@@ -196,12 +189,12 @@ async function start(): Promise<void> {
       panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'git'],
       canvas: false,
       views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf },
-      properties: { linkedOf, propertiesOf },
+      properties: propertiesOf(ADMIN_TOOLS),
       languages: [],
       highlight,
       reads: {},
       /* the data folder is a repository: git storage's windows show it */
-      parts: BASE_PARTS,
+      parts: BASE_TOOLS.parts,
       /* the portal's store as its tools ask it, each call made of the store itself, and what an administrator does to
          an account (contract.ts, HostAdministration) */
       administration: {

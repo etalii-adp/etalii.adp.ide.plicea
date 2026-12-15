@@ -7,7 +7,9 @@ import { chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SHOWN_WORDS } from '../../../../core/service/workspace/stores/catalogue';
-import type { GeoDocument, Item, MapDocument, ProjectStorage, Writable } from '../../../../core/storage';
+import type { Item, ProjectStorage, Writable } from '../../../../core/storage';
+import type { MapDocument } from '../document';
+import type { GeoDocument } from '../../library-geo/public';
 import { STARTERS } from '../../tools-starters.generated';
 import { realOpened as opened, realUntil as until, refused, soon } from '../../../../../test/support/for-tools';
 
