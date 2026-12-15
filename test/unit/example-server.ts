@@ -97,7 +97,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
     dir: join(folder, REPOSITORY),
     settings: join(folder, 'settings'),
     opens: 'examples/atlas-platform',
-    examples: ['examples/smart-charging-strategy'],
+    examples: ['examples/smart-charging-strategy', 'examples/field-service-app'],
     commit: '',
     userPortal: '../',
     start,
