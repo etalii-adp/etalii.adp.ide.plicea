@@ -111,3 +111,48 @@ test('a modifier is set as a field of its own, typed as what it holds, and remov
   const cleared = run('set_modifier', timed, { key: 'urn:unit:1', modifier: 'Z' }).document!;
   assert.doesNotMatch(cleared, /Z:30/);
 });
+
+test('a circle, a rect, an arcband and a corridor are added by their measures in metres as valid NVG', async () => {
+  let text = SMALL;
+  for (const args of [
+    { type: 'circle', centre: { longitude: 5.1, latitude: 52 }, r: 800, symbol: 'app6b:GFFPACSC-------' },
+    { type: 'rect', centre: { longitude: 5.2, latitude: 52 }, rx: 600, ry: 300, symbol: 'app6b:GFFPACSR-------' },
+    {
+      type: 'arcband',
+      centre: { longitude: 5.3, latitude: 52 },
+      maxr: 2000,
+      startangle: 30,
+      endangle: 120,
+      symbol: 'app6b:GFFPAXS--------',
+    },
+    {
+      type: 'corridor',
+      places: [
+        { longitude: 5, latitude: 52 },
+        { longitude: 5.2, latitude: 52.1 },
+      ],
+      width: 500,
+      symbol: 'app6b:GFGPALC--------',
+    },
+  ])
+    text = run('add_measured_shape', text, args).document!;
+  assert.match(
+    text,
+    /<circle cx="5\.1" cy="52" r="800" uri="urn:plicea:[a-z0-9]{10}" symbol="app6b:GFFPACSC-------"\/>/,
+  );
+  assert.match(text, /<rect cx="5\.2" cy="52" rx="600" ry="300" rotation="0" /);
+  assert.match(text, /<arcband cx="5\.3" cy="52" minr="0" maxr="2000" startangle="30" endangle="120" /);
+  assert.match(text, /<corridor points="5,52 5\.2,52\.1" width="500" /);
+  assert.deepEqual(
+    (await checked({ text, keys: { symbolSet: 'app6b' } })).filter(one => one.severity === 'error'),
+    [],
+  );
+  assert.throws(
+    () => run('add_measured_shape', SMALL, { type: 'circle', centre: { longitude: 5, latitude: 52 } }),
+    /r of a circle is a number more than 0/,
+  );
+  assert.throws(
+    () => run('add_measured_shape', SMALL, { type: 'square', centre: { longitude: 5, latitude: 52 }, r: 4 }),
+    /type is one of circle, ellipse, rect, arcband, corridor/,
+  );
+});

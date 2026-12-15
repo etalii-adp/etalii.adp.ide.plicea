@@ -175,6 +175,8 @@ export function modifierRows(of: {
   readonly set: (modifiers: string) => void;
   readonly refuse: (message: string) => void;
   readonly redraw: () => void;
+  /* the modifiers the element says otherwise, as a circle its radius (AM), which are not shown */
+  readonly besides?: readonly string[];
 }): PropRow[] {
   const { modifiers, locked, refuse, redraw } = of;
   const info =
@@ -182,7 +184,7 @@ export function modifierRows(of: {
       ? looked(`i:${of.scheme}:${of.code}`, () => symbolInfo(of.scheme!, of.code!), redraw)
       : undefined;
   const takes = info?.drawn ? info.modifiers : of.scheme && of.code ? [] : ['T', 'H'];
-  const fields = modifierFieldsOf(takes, Object.keys(modifiers));
+  const fields = modifierFieldsOf(takes, Object.keys(modifiers)).filter(one => !of.besides?.includes(one.letter));
   const named = new Set(fields.map(one => one.letter));
   const others = Object.keys(modifiers).filter(one => !named.has(one.toUpperCase()));
   const written = (letter: string, value: string): string =>

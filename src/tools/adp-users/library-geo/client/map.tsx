@@ -96,6 +96,8 @@ export interface MapEdit {
   way: string;
   /* the fewest places what is drawn takes, where it is more than a line or an area takes (a tactical graphic) */
   least?: number;
+  /* the most places it takes, where it takes a fixed number: it is drawn once it has them */
+  most?: number;
   can: (layer: string) => boolean;
   draw: (geometry: Geometry) => void;
   reshape: (element: string, geometry: Geometry) => void;
@@ -460,7 +462,9 @@ export const MapPlane = ({
     if (way !== LINE && way !== AREA) return;
     if (way === AREA && sketch.length >= least && near(place, sketch[0])) return finish();
     if (sketch.length >= least && near(place, sketch[sketch.length - 1])) return finish();
-    sketched([...sketch, place]);
+    const next = [...sketch, place];
+    if (edit.most && next.length >= edit.most) return finish(next);
+    sketched(next);
   };
   /* the keys while a line or an area is being drawn: Enter finishes it, Backspace takes its last place back and Escape
      stops it */

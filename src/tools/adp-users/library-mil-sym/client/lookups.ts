@@ -8,10 +8,11 @@ import { C_TO_D } from '../legacy/table';
 import { numericOf } from '../legacy/convert';
 import { DIMENSIONS, SYMBOL_SET_NAMES, type Option } from '../codes';
 import { schemeOf } from '../symbols';
-import { knownCode, loaded, type Library } from './draw';
+import { knownCode, loaded, shapeOfRule, type GraphicShape, type Library } from './draw';
 
 /* how a symbol is placed: at one place, along a line of places or around an area */
 export type Geometry = 'point' | 'line' | 'area';
+export type { GraphicShape };
 export interface CatalogueSymbol {
   /* the code a symbol of the scheme is written with: a friend that is present, without modifiers */
   readonly code: string;
@@ -24,6 +25,8 @@ export interface CatalogueSymbol {
   /* how many places it takes, at least and at most (1 and 1 for an icon) */
   readonly min: number;
   readonly max: number;
+  /* how it is measured, where it is a graphic drawn by measures */
+  readonly shape?: GraphicShape;
 }
 
 const geometryOf = (said: string): Geometry =>
@@ -58,15 +61,17 @@ const numericGroup = (set: string): string =>
 const pathOf = (
   lib: Library,
   id: string,
-): { name: string; path: string; geometry: Geometry; min: number; max: number } | undefined => {
+): { name: string; path: string; geometry: Geometry; min: number; max: number; shape?: GraphicShape } | undefined => {
   const info = lib.MSLookup.getInstance().getMSLInfo(id);
   if (!info) return undefined;
+  const shape = shapeOfRule(lib, info.getDrawRule());
   return {
     name: info.getName(),
     path: info.getPath().replace(/[\s/]+$/, ''),
     geometry: geometryOf(info.getGeometry()),
     min: Math.max(1, info.getMinPointCount()),
     max: Math.max(1, Math.min(info.getMaxPointCount(), 1000)),
+    ...(shape ? { shape } : {}),
   };
 };
 

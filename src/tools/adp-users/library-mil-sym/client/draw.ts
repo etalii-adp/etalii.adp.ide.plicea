@@ -59,6 +59,47 @@ export const letterOf = (lib: Library, key: string): string => {
     return key;
   }
 };
+/* A tactical graphic that mil-sym-ts draws from its places and measures in metres rather than from its places alone
+   (its draw rule): a circle around one place (a radius), rings around it (a radius each, as a range fan), a rectangle
+   around it (a length and width, turned), an ellipse around it (two axes, turned), a rectangle along two places (a width), a corridor along a line (a width),
+   and a sector of rings (ranges and azimuths). Without its measures mil-sym-ts draws nothing of it. */
+export type GraphicShape = 'circle' | 'rings' | 'ellipse' | 'rectangle' | 'box' | 'corridor' | 'sector';
+/** The shape of a draw rule of mil-sym-ts (DrawRules), where it is one drawn by measures. */
+export function shapeOfRule(lib: Library, rule: number): GraphicShape | undefined {
+  const rules = lib.DrawRules;
+  switch (rule) {
+    case rules.CIRCULAR1:
+      return 'circle';
+    case rules.CIRCULAR2:
+      return 'rings';
+    /* an ellipse, and the cued acquisition doctrine, of two distances and an azimuth */
+    case rules.ELLIPSE1:
+    case rules.POINT17:
+      return 'ellipse';
+    case rules.RECTANGULAR2:
+      return 'rectangle';
+    case rules.RECTANGULAR1:
+    case rules.RECTANGULAR3:
+      return 'box';
+    case rules.CORRIDOR1:
+      return 'corridor';
+    /* a sector, and the radar search doctrine, of two distances and two azimuths */
+    case rules.ARC1:
+    case rules.POINT18:
+      return 'sector';
+    default:
+      return undefined;
+  }
+}
+/** How a tactical graphic of a scheme is measured, where mil-sym-ts draws it by measures as well as places. */
+export async function graphicShape(scheme: string, code: string): Promise<GraphicShape | undefined> {
+  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons) return undefined;
+  const lib = await loaded();
+  const drawn = idOf(lib, scheme, code);
+  const info = drawn ? lib.MSLookup.getInstance().getMSLInfo(drawn) : undefined;
+  return info ? shapeOfRule(lib, info.getDrawRule()) : undefined;
+}
+
 const keysOf = (lib: Library, modifiers: Readonly<Record<string, string>>): Map<string, string> => {
   const map = new Map<string, string>();
   for (const [letter, value] of Object.entries(modifiers)) {

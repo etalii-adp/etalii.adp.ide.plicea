@@ -8,10 +8,10 @@ import type { MapEdit, MapTogether } from '../../library-geo/client/public';
 import { AREA, isDrawing, LINE, POINT, type BaseLayer } from '../../library-geo/public';
 import { withRemoved } from '../format/edit';
 import { keyOf, type NvgBox } from './shared';
-import { added, drawnXml, reshaped, rewrite } from './operations';
+import { added, drawnXml, placesOf, reshaped, rewrite } from './operations';
 import { NvgMap } from './map';
 import { documentOf, Elements } from './rows';
-import { entryShape } from './toolbox';
+import { entryShape, measuredXml, sizeShown } from './toolbox';
 import { symbolSetOf } from './tool-settings';
 
 const WAY_OF = { point: POINT, line: LINE, area: AREA } as const;
@@ -91,12 +91,15 @@ export const NvgData = ({
       : {
           way: armed ? WAY_OF[armed.geometry] : (way ?? ''),
           least: armed?.least,
+          most: armed?.most,
           can: () => true,
           draw: geometry => {
             let made = '';
             const said = armed ? { symbol: armed.symbol, label: armed.label } : {};
+            /* a graphic drawn by measures gets them in metres, of a size that fits the map as it shows */
+            const measured = armed && measuredXml(armed, placesOf(geometry), sizeShown());
             void change(
-              box => void (made = added(host, item, box, drawnXml(geometry, said))),
+              box => void (made = added(host, item, box, measured || drawnXml(geometry, said))),
               () => made,
             );
             if (armed) choose?.(SELECT);

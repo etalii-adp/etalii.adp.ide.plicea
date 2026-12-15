@@ -4,6 +4,7 @@
 export * from '../public';
 export {
   graphicFigure,
+  graphicShape,
   scaleAt,
   symbolInfo,
   symbolList,
@@ -19,5 +20,6 @@ export {
   symbolCatalogue,
   symbolKnown,
   type CatalogueSymbol,
+  type GraphicShape,
   type Geometry,
 } from './lookups';
