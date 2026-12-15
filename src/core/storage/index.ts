@@ -12,6 +12,7 @@ import { History } from './gen/adp/storage/v1/history_pb';
 import { Link } from './link';
 import { AdminStore } from './stores/admin';
 import { AgentStore } from './stores/agent';
+import { ToolsStore } from './stores/tools';
 import { CatalogueStore } from './stores/catalogue';
 import { ContentStore } from './stores/content';
 import { GitStore } from './stores/git';
@@ -50,6 +51,8 @@ export class ProjectStorage {
   readonly workbench: WorkbenchStore;
   readonly history: HistoryStore;
   readonly agent: AgentStore;
+  /* what a tool's page asks its own service, and what that service tells it */
+  readonly tools: ToolsStore;
   /* the levels of the settings of the Settings dialog that the storage keeps */
   readonly layers: LayersStore;
   private again: Promise<void> | null = null;
@@ -68,6 +71,7 @@ export class ProjectStorage {
     this.workbench = new WorkbenchStore(link, id);
     this.history = new HistoryStore(link, id);
     this.agent = new AgentStore(link, id, this.solution);
+    this.tools = new ToolsStore(link, id);
     this.layers = new LayersStore(link, id);
   }
 

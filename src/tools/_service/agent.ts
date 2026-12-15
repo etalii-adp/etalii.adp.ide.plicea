@@ -78,6 +78,9 @@ export interface AgentDone<D> {
 export interface AgentContext {
   readonly keys?: Readonly<Record<string, string>>;
   readonly settings?: Readonly<Record<string, unknown>>;
+  /* what the tool's service kept for the person the agent works for (src/tools/_service/tool-service.ts), by the names
+     the function's keeps asks for; null where nothing is kept under a name (etalii.adp spec 119) */
+  readonly kept?: Readonly<Record<string, string | null>>;
 }
 
 export interface AgentFunction<D> {
@@ -88,6 +91,8 @@ export interface AgentFunction<D> {
   /* runs on the document of one item; a mistake in what was asked is thrown as an Error, whose words the agent is
      answered with */
   readonly run: (document: D, args: Readonly<Record<string, unknown>>, context?: AgentContext) => AgentDone<D>;
+  /* the names of data its tool's service kept that it reads, read for it before it runs (AgentContext.kept) */
+  readonly keeps?: (document: D, args: Readonly<Record<string, unknown>>) => readonly string[];
   /* what it tells the agent beside them; every function of a tool has it (test/unit/agent-meta.test.ts) */
   readonly meta?: AgentFunctionMeta;
 }

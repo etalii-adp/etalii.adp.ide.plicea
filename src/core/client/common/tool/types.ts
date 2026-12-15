@@ -198,7 +198,14 @@ export interface ToolSetting {
   readonly label: string;
   /* what the setting is for, said in a tooltip beside its name in the Settings dialog */
   readonly about?: string;
-  readonly kind: 'choice' | 'toggle' | 'text';
+  /* a secret, as an API key, is kept by the program for the person or the host instance and never shown again: a
+     page learns only whether it is set (true), and the tool's service reads it (toolSecrets.<kind>.<key>) */
+  readonly kind: 'choice' | 'toggle' | 'text' | 'secret';
+  /* a setting only a person or the host instance sets, never a project or a workspace, as a folder or a command on the
+     person's own computer: kept as toolOwn.<kind>.<key> (etalii.adp spec 119, FR-010c) */
+  readonly own?: true;
+  /* shown in the panel only while another of the tool's settings, by its key, has one of these values (FR-010) */
+  readonly shownWhen?: { readonly key: string; readonly is: readonly string[] };
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
   readonly fallback: string | boolean;

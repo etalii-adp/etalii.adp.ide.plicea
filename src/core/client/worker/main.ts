@@ -25,6 +25,10 @@ import { VISITOR } from './published';
 import { examplesInFolder, useExamples } from '../../service/workspace/examples';
 import { online, type Start } from './online';
 import { useFs, written } from './shims/current';
+import { offerToolCalls } from '../../service/workspace/tool-calls';
+
+/* the online version's service runs in the browser: its tools' calls run no command, reach no network and read no secret */
+offerToolCalls({ processes: false, network: false, ownComputer: false, online: true });
 
 /** The repository the online version is a clone of. */
 export const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';

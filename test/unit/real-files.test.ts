@@ -420,6 +420,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     [
       'cascade in cascade',
       'causalloop in loops',
+      'claudeproject in claudeproject',
       'depgraph in deps',
       'doc in markdown',
       'geodata in geodata',

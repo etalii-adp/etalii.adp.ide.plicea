@@ -475,6 +475,16 @@ export interface ToolHost {
   readonly settings: HostSettings;
   readonly administration: HostAdministration;
   readonly links: HostLinks;
+  readonly service: HostService;
+}
+
+/* What a tool's page asks its own service (ide-io, etalii.adp spec 119, part A, contracts/tool-calls.md): a call its
+   service declares, for an item of its kind, and what its service tells the pages that show such an item. A refusal is
+   an Error with the sentence it was refused with, which the tool reports in the Problems (host.problems.failed). */
+export interface HostService {
+  call<R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>): Promise<R>;
+  /* told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go */
+  on(kind: string, topic: string, run: (body: unknown) => void): () => void;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

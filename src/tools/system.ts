@@ -90,6 +90,7 @@ export const IDE_FACES: Readonly<Record<string, string>> = {
   settings: IDE_SETTINGS,
   administration: IDE_ADMINISTRATION,
   links: IDE_LINKS,
+  service: IDE_IO,
 };
 
 /* what the placement rules need to know of a kind that is no system kind */

@@ -11,8 +11,9 @@
    them all, a deployment that others reach runs no processes unless ADP_TOOL_PROCESSES says so, and the online
    version, whose service runs in the page, loads none of this. */
 import { execFile } from 'node:child_process';
-import { readFile, realpath, stat } from 'node:fs/promises';
-import { isAbsolute, sep } from 'node:path';
+import { watch as watchFolder } from 'node:fs';
+import { open, readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { basename, isAbsolute, join, sep } from 'node:path';
 import type { ToolIo } from '../../../kind';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
@@ -29,7 +30,81 @@ export const files = {
   about: (path: string) => stat(given(path)),
   /* what it holds */
   read: (path: string): Promise<Buffer> => readFile(given(path)),
+  /* what it holds from a byte on, as a file that grows is read from where it was read last (etalii.adp spec 119) */
+  async readFrom(path: string, at: number): Promise<Buffer> {
+    const file = await open(given(path), 'r');
+    try {
+      const { size } = await file.stat();
+      if (at >= size) return Buffer.alloc(0);
+      const bytes = Buffer.alloc(size - at);
+      await file.read(bytes, 0, bytes.length, at);
+      return bytes;
+    } finally {
+      await file.close();
+    }
+  },
+  /* what a folder holds, each with whether it is a folder, its size and when it last changed */
+  async list(path: string): Promise<Listed[]> {
+    const folder = given(path);
+    const entries = await readdir(folder, { withFileTypes: true });
+    const listed: Listed[] = [];
+    for (const entry of entries) {
+      if (!entry.isFile() && !entry.isDirectory()) continue;
+      try {
+        const about = await stat(join(folder, entry.name));
+        listed.push({ name: entry.name, folder: entry.isDirectory(), size: about.size, changed: about.mtimeMs });
+      } catch {
+        /* gone between the listing and its look: it is not listed */
+      }
+    }
+    return listed;
+  },
+  /* Tells what changed in a folder, by the names of what changed, at most once in a quarter of a second, until it is
+     let go. A folder that cannot be watched is told nothing. */
+  watch(path: string, changed: (names: string[]) => void): () => void {
+    const folder = given(path);
+    const names = new Set<string>();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let watcher: ReturnType<typeof watchFolder> | undefined;
+    try {
+      watcher = watchFolder(folder, { persistent: false }, (_event, name) => {
+        if (name) names.add(String(name));
+        timer ??= setTimeout(() => {
+          timer = undefined;
+          const told = [...names];
+          names.clear();
+          changed(told);
+        }, WATCH_MS);
+      });
+      watcher.on('error', () => watcher?.close());
+    } catch {
+      watcher = undefined;
+    }
+    return () => {
+      if (timer) clearTimeout(timer);
+      watcher?.close();
+    };
+  },
 };
+
+/* what a folder holds, as files.list tells it */
+export interface Listed {
+  readonly name: string;
+  readonly folder: boolean;
+  readonly size: number;
+  readonly changed: number;
+}
+/* how long changes of a folder are gathered before they are told */
+const WATCH_MS = 250;
+
+/* Whether a command a tool runs is one it declares: by its name, or by a path to the program of that name, as a person
+   names where Claude Code is (etalii.adp spec 119, research R4); on Windows with the ending of a program. */
+function declares(declared: readonly string[], command: string): boolean {
+  if (declared.includes(command)) return true;
+  if (!isAbsolute(command)) return false;
+  const name = basename(command).replace(/\.(exe|cmd)$/i, '');
+  return declared.includes(name);
+}
 
 /* which faces the program offers its tools; all of them until it says otherwise */
 export interface IoOffer {
@@ -69,7 +144,7 @@ export function processesOf(tool: Declaring) {
     async run(command: string, args: readonly string[], within: RunIn): Promise<Ran> {
       if (!offer.processes)
         throw new Error(`This Plicea runs no commands for its tools, so ${nameOf(tool)} cannot run ${command}.`);
-      if (!(tool.io?.commands ?? []).includes(command))
+      if (!declares(tool.io?.commands ?? [], command))
         throw new Error(`${nameOf(tool)} runs ${command}, which it does not declare (io.commands in its tool.ts).`);
       if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string'))
         throw new Error(`The arguments of ${command} are no list of texts.`);

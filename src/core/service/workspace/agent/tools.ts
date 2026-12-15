@@ -18,7 +18,10 @@ import type { Call } from '../../common/core';
 import type { Node } from '../nodes';
 import { changeForAgent, documentForAgent } from '../stores/content';
 import type { Opened } from '../stores/opened';
-import type { Workspace } from '../stores/shared';
+import { accountOf, type Workspace } from '../stores/shared';
+import { join } from 'node:path';
+import { keptNameRefused } from '../../../../tools/_service/tool-service';
+import { readKept } from '../system';
 import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from './downloads';
 import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
 import { LINKS_ABOUT, linkTools } from './links';
@@ -239,6 +242,24 @@ export async function agentTools(
     return { node, form };
   };
 
+  /* what a tool's service kept for the person the agent works for, under the names a function reads */
+  const keptFor = async (
+    node: Node,
+    form: AgentForm<unknown>,
+    keeps: (document: unknown, args: Readonly<Record<string, unknown>>) => readonly string[],
+    args: Readonly<Record<string, unknown>>,
+  ): Promise<Record<string, string | null>> => {
+    const called = kindOf(opened, node).replace(/^adp\//, '');
+    const { text } = await documentForAgent(opened, node.id);
+    const account = accountOf(workspace, call);
+    const kept: Record<string, string | null> = {};
+    for (const name of keeps(form.read(text), args)) {
+      if (keptNameRefused(name) || !called) continue;
+      kept[name] = await readKept(join(workspace.folders.data, 'tools', called, account.id, ...name.split('/')));
+    }
+    return kept;
+  };
+
   const listDocuments: AgentTool = {
     name: 'list_documents',
     title: 'List the documents the agent can read and change',
@@ -308,11 +329,13 @@ export async function agentTools(
       run: async args => {
         const { node, form: its } = await documentOf(String(args.item ?? ''));
         if (its !== form) throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
+        const kept = one.keeps ? await keptFor(node, form, one.keeps, args) : undefined;
         return changeForAgent(workspace, opened, nextCall(), node.id, text => {
           const kind = opened.disk.kind(node)?.name;
           const done = one.run(form.read(text), args, {
             keys: node.found.keys,
             settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
+            ...(kept ? { kept } : {}),
           });
           return {
             text: done.document === undefined ? undefined : form.write(done.document),

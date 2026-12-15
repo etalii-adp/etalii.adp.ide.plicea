@@ -1,0 +1,54 @@
+/* What a tool's page asks its own service, and what that service tells the pages (etalii.adp spec 119, part A,
+   contracts/tool-calls.md): a call for an item, answered as JSON, and the events a tool's service pushes, which a page
+   is told of by the kind and topic it listens for. Nothing is kept here: each tool keeps what it was answered. */
+import { fromBinary } from '@bufbuild/protobuf';
+import { ToolChangesSchema, Tools } from '../gen/adp/storage/v1/tools_pb';
+import type { Event } from '../gen/adp/storage/v1/envelope_pb';
+import type { Link, ProjectCall } from '../link';
+import { Listeners } from '../listeners';
+
+export class ToolsStore {
+  private revision = 0;
+  private readonly calls: ProjectCall;
+  private readonly heard = new Map<string, Listeners<[unknown]>>();
+
+  constructor(link: Link, projectId: string) {
+    /* a tool's call changes nothing of the project: it waits for no other store */
+    this.calls = link.of(projectId, true);
+    link.listen(
+      'Tools',
+      projectId,
+      event => this.apply(event),
+      async () => undefined,
+      true,
+    );
+  }
+
+  /** Asks the service of the tool of an item's kind; what it answers, or an Error with the sentence it was refused with. */
+  async call<R>(itemId: string, name: string, args: unknown): Promise<R> {
+    const { answer } = await this.calls(Tools.method.call, { itemId, name, arguments: JSON.stringify(args ?? {}) });
+    return (answer ? JSON.parse(answer) : null) as R;
+  }
+
+  /** Is told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go. */
+  on(kind: string, topic: string, run: (body: unknown) => void): () => void {
+    const key = `${kind}\n${topic}`;
+    let listeners = this.heard.get(key);
+    if (!listeners) this.heard.set(key, (listeners = new Listeners()));
+    return listeners.add(run);
+  }
+
+  private apply(event: Event): void {
+    /* every event is told: a page that missed one asks again, as each tool's watch does */
+    this.revision = Math.max(this.revision, event.revision);
+    for (const one of fromBinary(ToolChangesSchema, event.changes).events) {
+      let body: unknown = null;
+      try {
+        body = JSON.parse(one.body);
+      } catch {
+        continue;
+      }
+      this.heard.get(`${one.kind}\n${one.topic}`)?.tell(body);
+    }
+  }
+}

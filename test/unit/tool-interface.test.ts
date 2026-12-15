@@ -150,6 +150,7 @@ test('what a tool reaches of the page is a face of a system tool, and only the t
     'settings',
     'administration',
     'links',
+    'service',
   ]);
   for (const file of await toolSources())
     /* a tool names what changed of what it shows, never the parts of the page */
@@ -190,6 +191,8 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.setView': 'keeps how a plane was left, for any tool with a plane',
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
   'shell.shownAs': 'the way an item shows now, which any tool that draws a document itself reads',
+  'service.call': "asks the tool's own service, for any tool whose page reads what only its service reaches",
+  'service.on': "what the tool's own service tells its pages, for any tool whose service sees a change",
 };
 test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
