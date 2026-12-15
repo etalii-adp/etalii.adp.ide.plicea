@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/ai-anthropic-project/settings-schema.json",
+  "title": "Claude Project Viewer",
+  "description": "The settings of a Claude project item, as the .adp file of its level keeps them: its file, *.claude-project.yaml, names the Claude project it shows and holds nothing else, so it has no folder of its own and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/ai-anthropic-project@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .claude-project.yaml.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.claude-project\\.yaml$"
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -213,6 +213,17 @@ export const AGENT_CONNECTIONS = ['api', 'acp'] as const;
 export const AGENT_APIS = ['anthropic', 'openai', 'gemini', 'openai-compatible'] as const;
 export const agentSettingOf = (key: string): AgentSetting | undefined => AGENT_SETTINGS.find(one => one.key === key);
 
+/* A secret a tool has of its own, as an API key it reaches a service with (toolSecrets.<kind>.<key>): kept by the
+   program for the person or for the host instance, as the agent's key is, never in a project, a workspace or a
+   browser, and read only by the program's service, never by a page, which learns whether it is set. */
+export const TOOL_SECRET_PREFIX = 'toolSecrets.';
+const TOOL_SECRET = /^toolSecrets\.[a-z0-9-]+\.[A-Za-z][A-Za-z0-9_]*$/;
+export const toolSecretSettingOf = (key: string): AgentSetting | undefined =>
+  TOOL_SECRET.test(key) ? { key, levels: ['host', 'user'], secret: true } : undefined;
+/** Whether a key is that of a secret the program keeps: the agent's key, or a secret a tool has of its own. */
+export const isSecretKey = (key: string): boolean =>
+  agentSettingOf(key)?.secret === true || toolSecretSettingOf(key) !== undefined;
+
 /* The places tools are found in, beside the ones Plicea comes with: folders of the computer the program runs on, and
    git repositories. A version of a tool found there is code that Plicea runs, so neither is ever taken from a
    project's files, which are committed and cloned: a project would have the computer that opens it run what it names.
@@ -232,6 +243,7 @@ export const TOOL_LOCATION_SETTINGS: readonly AgentSetting[] = [
 export const TOOL_VERSION_PREFIX = 'toolVersions.';
 export const levelledSettingOf = (key: string): AgentSetting | undefined =>
   agentSettingOf(key) ??
+  toolSecretSettingOf(key) ??
   TOOL_LOCATION_SETTINGS.find(one => one.key === key) ??
   (key.startsWith(TOOL_VERSION_PREFIX) ? { key, levels: ['host', 'workspace', 'project'], secret: false } : undefined);
 /* the places of a setting of places, one a line, without the empty lines */

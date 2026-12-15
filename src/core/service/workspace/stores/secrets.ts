@@ -7,7 +7,7 @@
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import { AGENT_SETTINGS, agentHolds, agentSettingOf, type AgentLevel } from '../../../storage/rules';
+import { AGENT_SETTINGS, agentHolds, isSecretKey, type AgentLevel } from '../../../storage/rules';
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
 
@@ -35,7 +35,7 @@ export async function secretsIn(file: string): Promise<Record<string, string>> {
   if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return {};
   return Object.fromEntries(
     Object.entries(kept as Record<string, unknown>).filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string' && agentSettingOf(entry[0])?.secret === true,
+      (entry): entry is [string, string] => typeof entry[1] === 'string' && isSecretKey(entry[0]),
     ),
   );
 }
@@ -43,9 +43,10 @@ export async function secretsIn(file: string): Promise<Record<string, string>> {
 /* the keys of the secrets a file keeps, never their values */
 export const secretNamesIn = async (file: string): Promise<string[]> => Object.keys(await secretsIn(file)).sort();
 
-/* sets a secret in its file, or removes it where value is empty; a key that is no secret of the agent is refused */
+/* sets a secret in its file, or removes it where value is empty; a key that is no secret of the agent or of a tool is
+   refused */
 export async function keepSecret(file: string, key: string, value: string): Promise<void> {
-  if (agentSettingOf(key)?.secret !== true) throw new Refused('invalid', 'That is no secret of the agent.');
+  if (!isSecretKey(key)) throw new Refused('invalid', 'That is no secret of the agent or of a tool.');
   if (/[\r\n]/.test(value)) throw new Refused('invalid', 'A secret is one line.');
   const secrets = await secretsIn(file);
   if (value) secrets[key] = value;
@@ -57,7 +58,7 @@ export async function keepSecret(file: string, key: string, value: string): Prom
   );
   await writeKept(
     file,
-    `# The secrets of Plicea's agent settings, kept by the program alone. Do not commit or share this file.\n${stringify(sorted)}`,
+    `# The secrets of Plicea's agent and tool settings, kept by the program alone. Do not commit or share this file.\n${stringify(sorted)}`,
   );
 }
 

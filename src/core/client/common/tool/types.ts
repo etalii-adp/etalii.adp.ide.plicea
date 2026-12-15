@@ -198,7 +198,9 @@ export interface ToolSetting {
   readonly label: string;
   /* what the setting is for, said in a tooltip beside its name in the Settings dialog */
   readonly about?: string;
-  readonly kind: 'choice' | 'toggle' | 'text';
+  /* a secret, as an API key, is kept by the program for the person or the host instance and never shown again: a
+     page learns only whether it is set (true), and the tool's service reads it (toolSecrets.<kind>.<key>) */
+  readonly kind: 'choice' | 'toggle' | 'text' | 'secret';
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
   readonly fallback: string | boolean;

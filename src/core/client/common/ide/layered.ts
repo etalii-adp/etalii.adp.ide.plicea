@@ -28,6 +28,7 @@ import {
   levelledValueRefused,
   settableAt,
   TOOL_FOLDERS,
+  TOOL_SECRET_PREFIX,
   TOOL_REPOSITORIES,
 } from '../../../storage/rules';
 import { chosenVersion, compareVersions, LATEST, LATEST_PREVIEW } from '../../../../tools/loaded';
@@ -460,7 +461,7 @@ function versionOptions(kindName: string, type: string): readonly (readonly [str
 const toolSettings = (): Setting[] =>
   toolKinds().flatMap(kind =>
     (portal?.views.settingsOf?.(kind.name) ?? []).map((one): Setting => ({
-      key: `${TOOL_SETTING_KEY}${kind.name}.${one.key}`,
+      key: `${one.kind === 'secret' ? TOOL_SECRET_PREFIX : TOOL_SETTING_KEY}${kind.name}.${one.key}`,
       page: one.page ?? PAGES.tools,
       ...((one.page ?? PAGES.tools) === PAGES.tools ? { under: TOOL_KEY + kind.name } : {}),
       label: one.label,
@@ -481,7 +482,7 @@ export const toolPages = (): string[] => [
 ];
 /* what holds of a setting a tool has of its own; undefined where the tool has no such setting */
 export function toolSetting(kind: string, key: string): string | boolean | undefined {
-  const setting = settingOf(`${TOOL_SETTING_KEY}${kind}.${key}`);
+  const setting = settingOf(`${TOOL_SETTING_KEY}${kind}.${key}`) ?? settingOf(`${TOOL_SECRET_PREFIX}${kind}.${key}`);
   return setting ? resolved(setting).value : undefined;
 }
 /* what the tools' own settings held when they were last put in place, so that a tool is drawn again once one changed */
