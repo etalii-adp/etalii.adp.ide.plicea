@@ -161,6 +161,20 @@ export const sought = (
   locked: boolean,
   seek: string,
 ): PropField => ({ field: value, set, lock: locked, options, seek });
+/* a number typed between two bounds (a speed, a course in degrees), told as its text; '' where it is emptied */
+export const numbered = (
+  value: string,
+  set: (value: string) => void,
+  locked: boolean,
+  bounds: { min?: number; max?: number; step?: number; hint?: string } = {},
+): PropField => ({ field: value, set, lock: locked, input: 'number', ...bounds });
+/* a date and a time of day, as the browser picks them (2026-12-15T12:00); '' where it is emptied */
+export const timed = (value: string, set: (value: string) => void, locked: boolean): PropField => ({
+  field: value,
+  set,
+  lock: locked,
+  input: 'datetime-local',
+});
 /* a number between two bounds, dragged with a slider and told once it is let go */
 export const slid = (
   value: number,

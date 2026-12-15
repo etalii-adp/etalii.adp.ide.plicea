@@ -52,6 +52,7 @@ export const Ontology = ({
   at,
   marked,
   pick,
+  unpick,
   open,
   up,
 }: {
@@ -61,6 +62,8 @@ export const Ontology = ({
   at: (entity: Item) => Point;
   marked: string | null;
   pick: (entity: Item) => void;
+  /* marks none: a click beside everything */
+  unpick: () => void;
   open: (entity: Item) => void;
   up: (() => void) | undefined;
 }): VNode => {
@@ -70,7 +73,7 @@ export const Ontology = ({
     <div class="tool">
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id}>
+        <Surface of={item.id} unpick={unpick}>
           {entities.length ? (
             <div class="dg" style={`width:${width}px;height:${h}px`}>
               <svg>

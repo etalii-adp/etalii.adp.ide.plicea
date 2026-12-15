@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isSymbolCode, schemes } from '../public';
-import { graphicGeometry, symbolInfo, symbolList, symbolPicture } from '../client/public';
+import { graphicFigure, scaleAt, symbolInfo, symbolList, symbolPicture } from '../client/public';
 
 const INFANTRY = '10031000001211000000';
 const FORWARD_LINE = '10032500001401000000';
@@ -52,7 +52,7 @@ test('an icon is an SVG picture of the size asked for, with its place in it', as
 });
 
 test('a tactical graphic is lines on its places, and a picker lists the symbols whose name holds what is searched for', async () => {
-  const features = await graphicGeometry(
+  const parts = await graphicFigure(
     '2525d',
     FORWARD_LINE,
     [
@@ -61,10 +61,27 @@ test('a tactical graphic is lines on its places, and a picker lists the symbols 
       [5.2, 52],
     ],
     {},
-    50000,
+    scaleAt(10, 52),
   );
-  assert.ok(features.length > 0);
-  assert.ok(features.every(feature => ['Point', 'LineString', 'Polygon'].includes(feature.geometry.type)));
+  assert.ok(parts.some(part => part.kind === 'shape'));
+  /* the lines in the colour of its affiliation, and its letters as texts, rather than dropped */
+  assert.ok(parts.every(part => part.kind !== 'shape' || /^#[0-9A-F]{6}$/i.test(part.stroke ?? '')));
+  assert.ok(parts.some(part => part.kind === 'text' && part.text.length > 0));
+  const strokeOf = async (code: string): Promise<string | undefined> => {
+    const drawn = await graphicFigure(
+      '2525d',
+      code,
+      [
+        [5, 52],
+        [5.1, 52.1],
+      ],
+      {},
+      scaleAt(10, 52),
+    );
+    return drawn.flatMap(part => (part.kind === 'shape' ? [part.stroke] : []))[0];
+  };
+  assert.notEqual(await strokeOf('10032500001401000000'), await strokeOf('10062500001401000000'), 'friend and hostile');
+  assert.ok(scaleAt(10, 0) > scaleAt(11, 0) && Math.abs(scaleAt(10, 0) / scaleAt(11, 0) - 2) < 0.01);
   const found = await symbolList('app6d', 'infantry');
   assert.ok(found.length > 0);
   assert.ok(found.every(one => /infantry/i.test(one.name) && one.code.length === 20));

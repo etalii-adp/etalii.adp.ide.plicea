@@ -4,7 +4,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { checks } from '../service/checks/checks';
+import { checks as checked } from '../service/checks/checks';
+
+/* the fixtures' symbols are APP-6D, so the documents checked here say that is their symbol set, as their entry would */
+const checks: typeof checked = file => checked({ ...file, keys: { symbolSet: 'app6d', ...file.keys } });
 
 const SMALL = readFileSync('src/tools/adp-users/data-gis-nvg/tests/fixtures/small.nvg', 'utf8');
 
@@ -47,7 +50,10 @@ test('a root that is not NVG, and a version no schema is held of, say so at the 
 });
 
 test('a symbol that is not drawn is a warning at its element', async () => {
-  const found = await checks({ text: SMALL.replace('symbol="app6d:', 'symbol="app6b:') });
+  const found = await checked({
+    text: SMALL.replace('symbol="app6d:', 'symbol="app6b:'),
+    keys: { symbolSet: 'app6b' },
+  });
   assert.deepEqual(
     found.map(one => [one.severity, one.line, one.column]),
     [['warning', 4, 3]],
@@ -76,4 +82,18 @@ test("the tool's NVG version setting is the version a file is checked against wh
   /* a setting no schema is held of is as none */
   const none = await checks({ text: older, settings: { version: '9.9' } });
   assert.match(none[0]!.message, /holds the schema of 2\.0\.2 only/);
+});
+
+test('a symbol of the other symbol set than the document’s is a warning at its element', async () => {
+  const found = await checked({ text: SMALL });
+  assert.deepEqual(
+    found.map(one => [one.severity, one.line, one.column]),
+    [['warning', 4, 3]],
+  );
+  assert.match(found[0]!.message, /is APP-6D, and the symbol set of this document is APP-6B/);
+  assert.deepEqual(await checked({ text: SMALL, settings: { symbolSet: 'app6d' } }), []);
+  assert.equal(
+    (await checked({ text: SMALL, keys: { symbolSet: 'app6b' }, settings: { symbolSet: 'app6d' } })).length,
+    1,
+  );
 });

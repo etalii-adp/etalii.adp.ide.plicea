@@ -6,7 +6,7 @@ import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../symbols';
 import { isTaken, still } from '../../drag';
 import { PLANE, ZOOM_STEP } from './zoom';
-import { drawBand, spaceHeld } from './select.tsx';
+import { besideEverything, drawBand, spaceHeld } from './select.tsx';
 import { framesOnEmpty, menuAfterPress, movesFromAnywhere, wheelTurn } from './gestures';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
@@ -350,6 +350,7 @@ export const Surface = ({
   opens = middle,
   menu,
   band,
+  unpick,
   stretch,
   children,
 }: {
@@ -359,6 +360,8 @@ export const Surface = ({
   opens?: (surface: HTMLElement | null) => void;
   menu?: (event: MouseEvent) => void;
   band?: ((elements: readonly string[], adds: boolean) => void) | undefined;
+  /* selects nothing: a click beside everything (besideEverything), locked or not */
+  unpick: () => void;
   children: ComponentChildren;
 }): VNode => {
   const room = useRef<HTMLDivElement>(null);
@@ -463,6 +466,7 @@ export const Surface = ({
           /* the keys of the diagram are heard once it was pressed on, beside what is pressed that has the focus */
           if (!(event.target as Element).closest('input,textarea,select,[contenteditable]'))
             surface.focus({ preventScroll: true });
+          if (!isTaken(event)) besideEverything(event, unpick);
           if (
             band &&
             framesOnEmpty(event, spaceHeld()) &&

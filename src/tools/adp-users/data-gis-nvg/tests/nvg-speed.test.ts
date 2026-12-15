@@ -13,7 +13,7 @@ const elements = (count: number, broken = -1): string =>
     ...Array.from({ length: count }, (_, at) =>
       at % 2
         ? `  <polyline uri="urn:line:${at}" points="5.${at % 90},52.0 5.${at % 90},52.1" label="Line ${at}"/>`
-        : `  <point uri="urn:unit:${at}" x="${at === broken ? 'east' : `5.${at % 90}`}" y="52.${at % 90}" label="Unit ${at}" symbol="app6d:10031000001211000000"/>`,
+        : `  <point uri="urn:unit:${at}" x="${at === broken ? 'east' : `5.${at % 90}`}" y="52.${at % 90}" label="Unit ${at}" symbol="app6b:SFGPUCI----F---"/>`,
     ),
     '</nvg>',
   ].join('\n');

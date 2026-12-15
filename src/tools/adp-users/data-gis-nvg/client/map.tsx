@@ -48,16 +48,19 @@ export const NvgMap = ({
   const [where, move] = useState<MapAt | null>(null);
   const [search, find] = useState('');
   const [drawn, redraw] = useState(0);
+  /* the whole zoom the map shows: its tactical graphics are drawn for it */
+  const [zoom, zoomTo] = useState<number | undefined>(undefined);
+  const step = zoom === undefined ? undefined : Math.round(zoom);
   useEffect(() => {
     let gone = false;
-    void drawSymbols(allOf(document.elements)).then(came => {
+    void drawSymbols(allOf(document.elements), step).then(came => {
       if (came && !gone) redraw(count => count + 1);
     });
     return () => {
       gone = true;
     };
-  }, [document]);
-  const features = useMemo(() => markedFeatures(document), [document, drawn]);
+  }, [document, step]);
+  const features = useMemo(() => markedFeatures(document, step), [document, drawn, step]);
   const looked = search.trim().toLowerCase();
   return (
     <div class="tool nvg">
@@ -96,6 +99,7 @@ export const NvgMap = ({
           chooseBase={chooseBase}
           menu={menu}
           together={together}
+          zoomed={zoomTo}
           several
           edit={edit}
         >

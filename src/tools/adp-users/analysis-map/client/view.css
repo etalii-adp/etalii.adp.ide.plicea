@@ -87,11 +87,25 @@
   stroke-dasharray: 2 4;
   opacity: 0.6;
 }
-.gm-shapes path.gm-fig {
+/* what a tactical graphic is drawn as: its lines and areas in the colours mil-sym-ts gives them, and its texts and
+   pictures, none of which is clicked */
+.gm-shapes g.gm-fig {
+  pointer-events: none;
+}
+.gm-shapes g.gm-fig path {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-dasharray: none;
+  stroke-linejoin: round;
+}
+.gm-shapes g.gm-fig text {
+  fill: currentColor;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
   stroke-linejoin: round;
 }
 .gm-shapes g.faded,

@@ -56,7 +56,12 @@ export interface ReadLayer {
 /* The data of the layers as it was last read, by the id of its item. A change to anything of the project has the
    storage read documents again; a map goes on showing what it had until they are there. */
 const had = new Map<string, DeepReadonly<GeoDocument> | null>();
-const dataOf = (host: ToolHost, item: Item, source: GeoSource): DeepReadonly<GeoDocument> | null | undefined => {
+const dataOf = (
+  host: ToolHost,
+  item: Item,
+  source: GeoSource,
+  zoom: number | undefined,
+): DeepReadonly<GeoDocument> | null | undefined => {
   const read = host.hierarchy.doc<unknown>(item);
   /* data its own tool cannot read is no data: the layer draws nothing, and the file is the error in the Problems */
   const now =
@@ -64,24 +69,29 @@ const dataOf = (host: ToolHost, item: Item, source: GeoSource): DeepReadonly<Geo
       ? undefined
       : read === null || host.shell.unread(item, read)
         ? null
-        : ({ type: 'FeatureCollection', features: source.features(read) } as DeepReadonly<GeoDocument>);
+        : ({
+            type: 'FeatureCollection',
+            features: source.features(read, zoom === undefined ? undefined : { zoom }),
+          } as DeepReadonly<GeoDocument>);
   if (now !== undefined) had.set(item.id, now);
   return now !== undefined ? now : had.get(item.id);
 };
 
 /* The layers of a map, read. It answers nothing while the data of a layer or the language of the filters is on its
    way; arrives is called once the language is there. within() and near() of a filter find what they name among all
-   the features of the map, whatever the filters keep. */
+   the features of the map, whatever the filters keep. zoom is the whole zoom the map shows, where it is known: what
+   is drawn as large as the map's scale says (a tactical graphic) is drawn for it. */
 export function readLayers(
   host: ToolHost,
   doc: DeepReadonly<MapDocument>,
   named: (link: string | undefined) => Item | undefined,
   arrives: () => void,
+  zoom?: number,
 ): ReadLayer[] | undefined {
   const read = doc.layers.map((layer, at) => {
     const item = named(layer.data);
     const source = item ? sourceOf(item.kind) : undefined;
-    const data = item && source ? dataOf(host, item, source) : null;
+    const data = item && source ? dataOf(host, item, source, zoom) : null;
     return { layer, at, item, source, data };
   });
   if (read.some(one => one.data === undefined)) return undefined;

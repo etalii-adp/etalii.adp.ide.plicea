@@ -26,6 +26,12 @@ const SHOWN = 100;
 /* A list of options that is searched (seek): a button that says what is chosen, which opens on a box that finds options
    by what they are called, any word in any order, and the list of those found under it. Up and Down go through what is
    found, Enter chooses it, Escape and leaving it close it without a change. */
+/* An option of a long list may say where it belongs, as "Military Combatant / Surface Combatant / Battleship (CLBB--)":
+   it is shown by its last part, with the parts before it smaller under it, and found by all of them. */
+const PATH = ' / ';
+const leafOf = (name: string): string => name.slice(name.lastIndexOf(PATH) + (name.includes(PATH) ? PATH.length : 0));
+const pathOf = (name: string): string => (name.includes(PATH) ? name.slice(0, name.lastIndexOf(PATH)) : '');
+
 const Seek = ({ control, label }: { control: PropField; label: string }): VNode => {
   const [open, setOpen] = useState(false);
   const [typed, type] = useState('');
@@ -72,7 +78,7 @@ const Seek = ({ control, label }: { control: PropField; label: string }): VNode 
           setOpen(!open);
         }}
       >
-        {control.differs ? DIFFERS : (chosen?.[1] ?? control.field)}
+        {control.differs ? DIFFERS : chosen ? leafOf(chosen[1]) : control.field}
       </button>
       {open ? (
         <span class="pseek-pop">
@@ -111,12 +117,14 @@ const Seek = ({ control, label }: { control: PropField; label: string }): VNode 
                 aria-selected={value === control.field}
                 class={'mi' + (index === at ? ' on' : '')}
                 data-value={value}
+                title={name}
                 onPointerDown={event => {
                   event.preventDefault();
                   choose(value);
                 }}
               >
-                {name}
+                <span class="pseek-name">{leafOf(name)}</span>
+                {pathOf(name) ? <small class="pseek-path">{pathOf(name)}</small> : null}
               </span>
             ))}
             {found.length > SHOWN ? (
@@ -175,10 +183,14 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
     ) : (
       <input
         class="in"
+        type={(control.input ?? 'text') as 'text'}
+        min={control.min}
+        max={control.max}
+        step={control.step ?? (control.input === 'number' ? 'any' : undefined)}
         data-f={label}
         aria-label={label}
         value={control.differs ? '' : control.field}
-        placeholder={control.differs ? DIFFERS : undefined}
+        placeholder={control.differs ? DIFFERS : control.hint}
         data-differs={control.differs ? '' : undefined}
         disabled={control.lock}
         onChange={event => control.set(event.currentTarget.value.trim())}

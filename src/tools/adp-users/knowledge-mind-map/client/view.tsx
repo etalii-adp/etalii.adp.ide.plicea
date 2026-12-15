@@ -605,6 +605,7 @@ export const MindMap = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          unpick={() => pick('')}
           opens={centred}
           menu={event => {
             if ((event.target as Element).closest('.kx,.km-fold')) return;

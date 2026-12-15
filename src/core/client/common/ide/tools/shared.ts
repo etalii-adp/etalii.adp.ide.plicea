@@ -326,7 +326,7 @@ export function editor<T>(tool: {
         doc,
         shows: shownAs(item),
         way: tool.ways && !locked ? view.way : SELECT,
-        choose: choose(area),
+        choose: choose(area, item),
         picked: view.picked,
         named,
         open: openNow,
@@ -343,10 +343,15 @@ export function editor<T>(tool: {
   };
   /* another way to work is chosen: the Toolbox and the tool show it */
   const choose =
-    (area: HTMLElement) =>
+    (area: HTMLElement, item?: Item) =>
     (to: string): void => {
       const view = views(area);
-      if (to === view.way || !tool.ways?.some(group => group.entries.some(entry => entry.id === to))) return;
+      const offered = typeof tool.offers === 'function' ? (item ? tool.offers(item) : []) : tool.offers;
+      /* a way of the tool, or an entry it offers that is drawn on what it shows (ToolboxEntry.draws) */
+      const known =
+        tool.ways?.some(group => group.entries.some(entry => entry.id === to)) ||
+        offered?.some(group => group.entries.some(entry => entry.id === to && entry.draws));
+      if (to === view.way || !known) return;
       view.way = to;
       toolChanged();
     };
@@ -387,13 +392,13 @@ export function editor<T>(tool: {
         let made = '';
         return change(area, item)(
           doc => {
-            made = add(doc, { entry, at, picked: view.picked, item });
+            made = add(doc, { entry, at, dropped, picked: view.picked, item });
           },
           () => made,
         );
       },
       undefined,
-      tool.ways && !locked ? { groups: tool.ways, chosen: view.way, choose: choose(area) } : undefined,
+      tool.ways && !locked ? { groups: tool.ways, chosen: view.way, choose: choose(area, item) } : undefined,
       tool.search,
     );
   };

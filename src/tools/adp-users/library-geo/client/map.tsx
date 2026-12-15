@@ -7,10 +7,11 @@
    Toolbox draw new ones on it, and move and reshape the one that is selected (tools-draw.ts). */
 import type { ComponentChildren, VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { GeoFeature, Geometry, Position } from '../geojson';
+import type { FigurePart, GeoFeature, Geometry, Position } from '../geojson';
 import { boxOf, fit, namedAt, nameOf, standInsFor, tilesFor, toPlace, toPlane, ZOOM, type Tile } from '../geo';
 import {
   addsToSelection,
+  besideEverything,
   drag,
   wheelTurn,
   follow,
@@ -93,6 +94,8 @@ export interface DrawnLayer {
    reshaped (by what it is called as an element) and with one that is clicked to be taken away. */
 export interface MapEdit {
   way: string;
+  /* the fewest places what is drawn takes, where it is more than a line or an area takes (a tactical graphic) */
+  least?: number;
   can: (layer: string) => boolean;
   draw: (geometry: Geometry) => void;
   reshape: (element: string, geometry: Geometry) => void;
@@ -106,6 +109,31 @@ export interface MapTogether {
   watch(changed: () => void): () => void;
   report(what: Doing): void;
   follow(id: string | null): void;
+}
+/** A point of the page on a map: the place there, and how many degrees of longitude a pixel of the map is there. */
+export interface MapPoint {
+  readonly place: Position;
+  readonly perPixel: number;
+}
+/* the maps on the page, each with how it finds the place at a point of the page */
+const maps = new Map<HTMLElement, (x: number, y: number) => MapPoint | undefined>();
+/** The map at a point of the page (clientX, clientY), as where something was dropped from the Toolbox: the place under
+    it and the size of a pixel there; none where no map is. */
+export function mapUnder(x: number, y: number): MapPoint | undefined {
+  for (const [element, at] of maps) {
+    const box = element.getBoundingClientRect();
+    if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return at(x, y);
+  }
+  return undefined;
+}
+/** The middle of the first map on the page that shows, as where what is added without a place goes; none where no map
+    shows. */
+export function mapShown(): MapPoint | undefined {
+  for (const [element, at] of maps) {
+    const box = element.getBoundingClientRect();
+    if (box.width && box.height) return at(box.left + box.width / 2, box.top + box.height / 2);
+  }
+  return undefined;
 }
 /* how high the line is that says whose the tiles are */
 const CREDIT = 20;
@@ -129,6 +157,76 @@ const swallowClick = (): void => {
   setTimeout(() => removeEventListener('click', swallow, true), 0);
 };
 
+/* What a figure of a feature is drawn as (GeoFeature.figure): its lines and areas in their own colours, and its texts and
+   pictures at their places, as large at every zoom. None of it is clicked: the feature's own places are. */
+function figureOf(
+  parts: readonly DeepReadonly<FigurePart>[],
+  point: (place: Readonly<Position>) => { x: number; y: number },
+  path: (places: readonly Readonly<Position>[]) => string,
+): VNode {
+  return (
+    <g class="gm-fig">
+      {parts.map((part, at) => {
+        if (part.kind === 'shape') {
+          const { geometry } = part;
+          const d =
+            geometry.type === 'Polygon'
+              ? geometry.coordinates.map(ring => path(ring) + 'Z').join('')
+              : path(geometry.coordinates);
+          return (
+            <path
+              key={at}
+              d={d}
+              style={[
+                part.stroke ? `stroke:${part.stroke}` : '',
+                part.fill ? `fill:${part.fill}` : '',
+                part.width ? `stroke-width:${part.width}` : '',
+                part.dash ? `stroke-dasharray:${part.dash}` : '',
+                part.opacity !== undefined && part.opacity < 1 ? `opacity:${part.opacity}` : '',
+              ]
+                .filter(Boolean)
+                .join(';')}
+            />
+          );
+        }
+        const { x, y } = point(part.at);
+        const [px, py] = [x + (part.dx ?? 0), y + (part.dy ?? 0)];
+        const turn = part.angle ? `rotate(${part.angle.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})` : undefined;
+        if (part.kind === 'text')
+          return (
+            <text
+              key={at}
+              x={px.toFixed(1)}
+              y={py.toFixed(1)}
+              transform={turn}
+              style={[
+                part.colour ? `fill:${part.colour}` : '',
+                part.outline ? `stroke:${part.outline}` : '',
+                `font-size:${part.size ?? 13}px`,
+                `text-anchor:${part.align ?? 'middle'}`,
+              ]
+                .filter(Boolean)
+                .join(';')}
+            >
+              {part.text}
+            </text>
+          );
+        return (
+          <image
+            key={at}
+            href={part.href}
+            x={(px - part.width / 2).toFixed(1)}
+            y={(py - part.height / 2).toFixed(1)}
+            width={part.width}
+            height={part.height}
+            transform={turn}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 /* The map. layers are drawn the first over the others. where is where the map is, null for a map that shows
    everything it has; move is told where a person took it, and null when it should show everything again. picked is
    the feature that is marked, as its layer's key and its id, and pick is told the one that is clicked. What is handed
@@ -151,6 +249,7 @@ export const MapPlane = ({
   chooseBase,
   together,
   menu,
+  zoomed,
   children,
 }: {
   layers: readonly DrawnLayer[];
@@ -165,6 +264,9 @@ export const MapPlane = ({
   chooseBase?: (x: number, y: number) => void;
   together?: MapTogether;
   menu?: (x: number, y: number, element: string) => void;
+  /* told the zoom the map shows, whenever it changes: what is drawn as large as the map's scale says (a tactical
+     graphic) is drawn anew for it */
+  zoomed?: (zoom: number) => void;
   children?: ComponentChildren;
 }): VNode => {
   /* the closest a map comes: as close as its base layer has tiles */
@@ -281,6 +383,23 @@ export const MapPlane = ({
   const middle = shown ? toPlane(shown.at, shown.zoom) : { x: 0, y: 0 };
   const left = middle.x - (size?.width ?? 0) / 2;
   const top = middle.y - (size?.height ?? 0) / 2;
+  /* what is dropped on the map from the Toolbox finds its place by the point of the page it was let go at (mapUnder) */
+  const under = useRef<(x: number, y: number) => MapPoint | undefined>(() => undefined);
+  under.current = (x, y) => {
+    const box = room.current?.getBoundingClientRect();
+    if (!box || !shown) return undefined;
+    return {
+      place: rounded(toPlace(left + x - box.left, top + y - box.top, shown.zoom)),
+      perPixel: 360 / (256 * 2 ** shown.zoom),
+    };
+  };
+  useLayoutEffect(() => {
+    const element = room.current;
+    if (!element) return;
+    const at = (x: number, y: number): MapPoint | undefined => under.current(x, y);
+    maps.set(element, at);
+    return () => void maps.delete(element);
+  }, []);
   /* where a place is in the room of the map */
   const point = (place: Readonly<Position>): { x: number; y: number } => {
     const on = toPlane(place, shown?.zoom ?? 0);
@@ -316,9 +435,10 @@ export const MapPlane = ({
   /* drawing: a click puts a point, or a place of a line or an area, which is finished on its last place, an area also
      on its first */
   const drawing = isDrawing(way) && !!edit;
+  const least = Math.max(edit?.least ?? 0, way === LINE || way === AREA ? LEAST[way] : 1);
   const finish = (places: readonly Position[] = sketch): void => {
     if (!edit || (way !== LINE && way !== AREA)) return;
-    const geometry = drawnOf(way, places);
+    const geometry = places.length >= least ? drawnOf(way, places) : null;
     sketched([]);
     hover(null);
     if (!geometry) return;
@@ -338,8 +458,8 @@ export const MapPlane = ({
       return;
     }
     if (way !== LINE && way !== AREA) return;
-    if (way === AREA && sketch.length >= LEAST[AREA] && near(place, sketch[0])) return finish();
-    if (sketch.length >= LEAST[way] && near(place, sketch[sketch.length - 1])) return finish();
+    if (way === AREA && sketch.length >= least && near(place, sketch[0])) return finish();
+    if (sketch.length >= least && near(place, sketch[sketch.length - 1])) return finish();
     sketched([...sketch, place]);
   };
   /* the keys while a line or an area is being drawn: Enter finishes it, Backspace takes its last place back and Escape
@@ -501,6 +621,10 @@ export const MapPlane = ({
   useEffect(() => {
     if (shared && shown) together?.report({ view: { x: shown.at[0], y: shown.at[1], zoom: shown.zoom } });
   }, [looks, !!shared]);
+  const zoomShown = shown?.zoom;
+  useEffect(() => {
+    if (zoomShown !== undefined) zoomed?.(zoomShown);
+  }, [zoomShown]);
   const selected = ids.filter(id => id.length <= MOST_ID).join('\n');
   useEffect(() => {
     if (shared) together?.report({ selection: selected ? selected.split('\n') : [] });
@@ -575,6 +699,12 @@ export const MapPlane = ({
         if (shared) together?.report({ pointer: null });
       }}
       onContextMenu={event => {
+        /* a right click ends what is being drawn place by place, rather than opening the menu */
+        if (sketch.length) {
+          event.preventDefault();
+          finish();
+          return;
+        }
         if (!menu || (event.target as Element).closest('.gm-over')) return;
         event.preventDefault();
         const on = (event.target as Element).closest('[data-el]');
@@ -611,6 +741,11 @@ export const MapPlane = ({
           onPointerDown={event => {
             /* a page that moves its map itself follows no one */
             if (shared?.following && !event.button) together?.follow(null);
+            /* a click beside every feature selects nothing, where it draws nothing (besideEverything) */
+            if (!drawing)
+              besideEverything(event, () => {
+                if (ids.length) pick('');
+              });
             drag(
               event,
               (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }),
@@ -636,20 +771,14 @@ export const MapPlane = ({
                   geometry.type === 'Polygon'
                     ? geometry.coordinates.map(ring => path(ring) + 'Z').join('')
                     : path(geometry.coordinates);
-                const figure = feature.figure
-                  ?.map(part =>
-                    part.type === 'Polygon'
-                      ? part.coordinates.map(ring => path(ring) + 'Z').join('')
-                      : path(part.coordinates),
-                  )
-                  .join('');
+                const figure = feature.figure?.length ? figureOf(feature.figure, point, path) : null;
                 return (
                   <g
                     key={is['data-el']}
                     class={`${geometry.type === 'Polygon' ? 'gm-area' : 'gm-line'}${figure ? ' gm-figured' : ''} c-${layer.colour}${state}`}
                   >
                     <path d={d} />
-                    {figure ? <path class="gm-fig" d={figure} /> : null}
+                    {figure}
                     <path class="gm-hit" d={d} {...is} />
                   </g>
                 );

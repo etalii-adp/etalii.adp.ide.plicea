@@ -483,6 +483,7 @@ export const Dependencies = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          unpick={() => pick('')}
           band={locked ? undefined : (elements, adds) => selecting.band(elements, adds)}
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');

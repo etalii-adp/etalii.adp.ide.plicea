@@ -82,7 +82,7 @@ export const GraphQuery = ({
       ) : shows === 'graph' && graph && part ? (
         <div class="tbody kg-found">
           <LevelHead up={up} />
-          <Surface of={item.id}>
+          <Surface of={item.id} unpick={() => pick('')}>
             {part.nodes.length ? (
               <Plane graph={part} types={graph.types} layout="web" picked={marked} pick={id => pick(`n.${id}`)} />
             ) : (

@@ -31,8 +31,47 @@ export interface GeoFeature {
      with its echelon, a fortified line): lines and areas on the map, which are not clicked themselves; the feature's
      own places are drawn thin under them, and are what is clicked and reshaped. It is never part of GeoJSON data on
      disk. */
-  figure?: readonly Exclude<Geometry, { type: 'Point' }>[];
+  figure?: readonly FigurePart[];
 }
+/* A part of what a line or an area is drawn as (GeoFeature.figure), as mil-sym-ts draws a tactical graphic: a line or an
+   area of places on the map, in its own colour, width, dashes and fill where it says them; a text, as a graphic's
+   modifiers and its letters are written (the M of a minefield, ENY); and a picture, as the mines inside a minefield are
+   drawn. A text and a picture are as large at every zoom, at a place with an offset in pixels and turned by an angle in
+   degrees; a picture is an image, so nothing in it runs. */
+export type FigurePart =
+  | {
+      readonly kind: 'shape';
+      readonly geometry: Exclude<Geometry, { type: 'Point' }>;
+      readonly stroke?: string;
+      readonly fill?: string;
+      readonly width?: number;
+      readonly dash?: string;
+      readonly opacity?: number;
+    }
+  | {
+      readonly kind: 'text';
+      readonly at: Position;
+      readonly text: string;
+      readonly colour?: string;
+      readonly size?: number;
+      /* where the text stands to its place: begins, is centred on or ends at it (middle where not said) */
+      readonly align?: 'start' | 'middle' | 'end';
+      /* the colour of the outline that keeps it readable on any ground */
+      readonly outline?: string;
+      readonly dx?: number;
+      readonly dy?: number;
+      readonly angle?: number;
+    }
+  | {
+      readonly kind: 'image';
+      readonly at: Position;
+      readonly href: string;
+      readonly width: number;
+      readonly height: number;
+      readonly dx?: number;
+      readonly dy?: number;
+      readonly angle?: number;
+    };
 export interface GeoDocument {
   type: 'FeatureCollection';
   features: GeoFeature[];

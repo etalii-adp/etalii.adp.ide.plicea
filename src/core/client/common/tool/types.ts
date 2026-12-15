@@ -102,6 +102,14 @@ export interface PropField {
   tick?: boolean;
   lock?: boolean;
   differs?: boolean;
+  /* what is typed into it where it is no text: a number (within min and max, by step), or a date and a time; set is
+     told what was typed, '' where it was emptied */
+  input?: 'number' | 'datetime-local';
+  min?: number;
+  max?: number;
+  step?: number;
+  /* what an empty field says it takes */
+  hint?: string;
 }
 /* several things a part of a tool has, each of which can be taken away, and the ones that can be added */
 export interface PropMany {
@@ -206,6 +214,10 @@ export interface ToolboxEntry {
   readonly key?: string;
   /* how a way is worked with, where its gestures are not to be seen: said with its name where the pointer rests */
   readonly hint?: string;
+  /* an entry that is also drawn on what the tool shows: a click chooses it as a way to work (it stays pressed), and
+     the tool then places it with a click (place: it takes one place, and can be dragged there too) or draws it place
+     by place, a right click ending it (places: it is never dragged) */
+  readonly draws?: 'place' | 'places';
 }
 export interface ToolboxGroup {
   readonly title: string;

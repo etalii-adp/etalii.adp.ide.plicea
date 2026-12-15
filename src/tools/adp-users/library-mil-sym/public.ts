@@ -23,3 +23,14 @@ export {
 } from './codes';
 /* the symbols Esri's table names, found by what they stand for (the agent's find_symbols of NATO Vector Graphics data) */
 export { namedSymbols, type NamedSymbol } from './named';
+/* the text modifiers of a symbol as fields of their own, and the date-time groups some of them hold */
+export {
+  dtgOf,
+  localOf,
+  MODIFIER_FIELDS,
+  modifierField,
+  modifierFieldsOf,
+  modifierRefused,
+  type ModifierField,
+  type ModifierInput,
+} from './modifiers';

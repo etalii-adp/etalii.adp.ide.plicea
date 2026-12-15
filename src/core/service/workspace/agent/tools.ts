@@ -309,7 +309,11 @@ export async function agentTools(
         const { node, form: its } = await documentOf(String(args.item ?? ''));
         if (its !== form) throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
         return changeForAgent(workspace, opened, nextCall(), node.id, text => {
-          const done = one.run(form.read(text), args);
+          const kind = opened.disk.kind(node)?.name;
+          const done = one.run(form.read(text), args, {
+            keys: node.found.keys,
+            settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
+          });
           return {
             text: done.document === undefined ? undefined : form.write(done.document),
             label: done.label && `Agent: ${done.label}`,

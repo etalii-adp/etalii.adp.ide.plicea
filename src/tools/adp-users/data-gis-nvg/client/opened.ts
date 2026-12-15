@@ -14,7 +14,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { baseFor, basesMenu } from '../../data-gis-geojson/client/public';
 import { chooseBase } from './base';
-import { DRAW_WAYS, type MapTogether } from '../../library-geo/client/public';
+import { DRAW_WAYS, mapShown, mapUnder, type MapTogether } from '../../library-geo/client/public';
 import { boxOf } from '../../library-geo/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
@@ -60,6 +60,9 @@ function spanOf(item: Item, text: string): number {
   return span > 0 ? span : 0.01;
 }
 
+/* how wide a tactical graphic is added on the map, in its pixels */
+const GRAPHIC_PIXELS = 160;
+
 export const view: Tool = toolBy(host =>
   host.shell.editor<NvgBox>({
     text: true,
@@ -92,12 +95,20 @@ export const view: Tool = toolBy(host =>
     onto: 'the overlay',
     /* the Toolbox draws elements on the map, and moves, reshapes and erases what is there (library-geo's ways) */
     ways: DRAW_WAYS,
-    /* and adds a point, a unit or any symbol or tactical graphic of the symbol set the settings say, in the middle of
+    /* and adds a point, a unit or any symbol or tactical graphic of the document's symbol set, in the middle of
        what is there (toolbox.ts); the field above them finds one by what it stands for */
-    offers: () => toolboxGroups(symbolSetOf(host), () => host.shell.redraw()),
+    offers: item => toolboxGroups(symbolSetOf(host, item), () => host.shell.redraw()),
     search: 'Search symbols and tactical graphics',
-    add: (box, { entry, item }) => {
-      const xml = entryXml(entry, symbolSetOf(host), middleOf(item, box.text), spanOf(item, box.text));
+    /* what is dropped on the map goes where it was let go; what is added otherwise, in the middle of the map where it
+       shows, else of the data; a tactical graphic some 160 pixels of the map wide, so that it fits what is shown */
+    add: (box, { entry, item, dropped }) => {
+      const on = (dropped && mapUnder(dropped.x, dropped.y)) || mapShown();
+      const xml = entryXml(
+        entry,
+        symbolSetOf(host, item),
+        on?.place ?? middleOf(item, box.text),
+        on ? on.perPixel * GRAPHIC_PIXELS : spanOf(item, box.text),
+      );
       return xml ? added(host, item, box, xml) : '';
     },
     /* several can be selected: every element by Select All, and Delete takes what is selected away */
