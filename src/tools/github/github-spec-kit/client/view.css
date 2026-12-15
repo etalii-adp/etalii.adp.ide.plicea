@@ -139,11 +139,18 @@
   margin-top: auto;
   min-width: 0;
 }
+/* the progress of a card takes the room its line has left: beside the marks where there are 120px to spare, on a line
+   of its own below them otherwise, the bar as wide as the count leaves it */
 .sk-card-tasks {
-  flex: 0 1 auto;
-  margin-left: auto;
+  flex: 1 1 120px;
+}
+.sk-card-tasks .sk-bar.small {
+  flex: 1;
+  width: auto;
+  min-width: 40px;
 }
 .sk-card-count {
+  flex: none;
   white-space: nowrap;
 }
 .sk-card-step {

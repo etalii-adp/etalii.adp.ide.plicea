@@ -1554,9 +1554,9 @@ await test('ide: while the project is on its way every part shows its skeleton, 
     '[data-skeleton="toolbox"]',
     '[data-skeleton="properties"]',
     '[data-skeleton="git"]',
-    '#tabs .sk-part',
-    '#doc .sk-doc',
-    '#status .sk-part',
+    '#tabs .skel-part',
+    '#doc .skel-doc',
+    '#status .skel-part',
   ])
     await page.locator(part).waitFor({ timeout: 3000 });
   assert(
@@ -1573,7 +1573,7 @@ await test('ide: while the project is on its way every part shows its skeleton, 
     );
   const waiting = await boxes();
   await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
-  assert((await page.locator('.sk-part').count()) === 0, 'the skeleton stays when the project is there');
+  assert((await page.locator('.skel-part').count()) === 0, 'the skeleton stays when the project is there');
   assert(
     !(await page.locator('#v-ide').evaluate(ide => ide.inert)),
     'the window cannot be used once the project is there',
