@@ -1,0 +1,35 @@
+{
+  "rows": [
+    [
+      "Open the planning day at the depot with a signal",
+      "Passed",
+      "Anouk de Vries"
+    ],
+    [
+      "Switch to flight mode and open every visit of the day",
+      "Passed",
+      "Anouk de Vries"
+    ],
+    [
+      "Close three visits without a signal and restart the app",
+      "Passed",
+      "Samira El Amrani"
+    ],
+    [
+      "Photograph the meter before and after a meter exchange",
+      "Failed",
+      "Samira El Amrani"
+    ],
+    [
+      "Back in reach: the planners see the visits in the order they were closed",
+      "Passed",
+      "Jonas Weber"
+    ],
+    [
+      "Tick every step with gloves on",
+      "Failed",
+      "Bram Hoekstra"
+    ]
+  ],
+  "lastRun": "last run today 07:40 at Depot Lage Weide"
+}

@@ -1,0 +1,114 @@
+{
+  "timeline": 1,
+  "elements": [
+    {
+      "id": "fstl0dec01",
+      "label": "Decision to build",
+      "begin": "2026-10-01",
+      "row": 0,
+      "link": "8rqsm9adv8eql2koidzgtuwe3"
+    },
+    {
+      "id": "1h86ku3zs7",
+      "label": "Offline planning",
+      "begin": "2026-10-16",
+      "end": "2026-11-15",
+      "row": 1,
+      "link": "7u49mh3g5vjt2q83qxkhbsimd"
+    },
+    {
+      "id": "ayzqwejenk",
+      "label": "Photos before and after",
+      "begin": "2026-11-10",
+      "end": "2027-01-15",
+      "row": 2,
+      "link": "myj7nn4gie2sox4ujckmmi7pl"
+    },
+    {
+      "id": "867ger43ug",
+      "label": "Pilot with the North crews",
+      "begin": "2027-01-18",
+      "end": "2027-03-31",
+      "row": 3,
+      "link": "9dctclyv5dh2ehsimj2nh393n"
+    },
+    {
+      "id": "ur6wgjllog",
+      "label": "Visits to silent meters",
+      "begin": "2027-02-01",
+      "end": "2027-04-30",
+      "row": 1,
+      "link": "7u49mh3g5vjt2q83qxkhbsimd"
+    },
+    {
+      "id": "ohjzrgrf9v",
+      "label": "Route planning",
+      "begin": "2027-03-01",
+      "end": "2027-05-31",
+      "row": 2,
+      "link": "gt7gmbrwxl0ks3vtt84ydpyxv"
+    },
+    {
+      "id": "bow1mq79z7",
+      "label": "Release 1.0 in the stores",
+      "begin": "2027-06-01",
+      "row": 0,
+      "link": "htu8p0symv4gewl4y6bi7g4km"
+    },
+    {
+      "id": "fstl1all02",
+      "label": "Every crew on the app",
+      "begin": "2027-06-15",
+      "end": "2027-09-30",
+      "row": 3
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "fstl0dec01",
+      "to": "1h86ku3zs7"
+    },
+    {
+      "id": "c2",
+      "from": "1h86ku3zs7",
+      "to": "ayzqwejenk"
+    },
+    {
+      "id": "c3",
+      "from": "1h86ku3zs7",
+      "to": "867ger43ug"
+    },
+    {
+      "id": "c4",
+      "from": "ayzqwejenk",
+      "to": "867ger43ug"
+    },
+    {
+      "id": "c5",
+      "from": "867ger43ug",
+      "to": "ur6wgjllog"
+    },
+    {
+      "id": "c6",
+      "from": "867ger43ug",
+      "to": "bow1mq79z7",
+      "label": "decides"
+    },
+    {
+      "id": "c7",
+      "from": "ur6wgjllog",
+      "to": "bow1mq79z7"
+    },
+    {
+      "id": "c8",
+      "from": "ohjzrgrf9v",
+      "to": "bow1mq79z7"
+    },
+    {
+      "id": "c9",
+      "from": "bow1mq79z7",
+      "to": "fstl1all02"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# cases.jsonl
+# Stored form of Offline end-to-end. Edit it through its tool in Logical Structure view.
+item: rm6n0n8xrsixasy2ogdajttay
+name: "Offline end-to-end"
+kind: adp/quality-test-suite@0.0.1

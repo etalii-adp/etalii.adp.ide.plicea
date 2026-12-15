@@ -1,0 +1,21 @@
+{
+  "layers": [
+    {
+      "name": "Storm standby",
+      "data": "xlv7a9s8c4d2xgi7oi61mjimd",
+      "colour": "green"
+    },
+    {
+      "name": "Depots",
+      "data": "o47im9giuevmqf6s88kjgy786",
+      "colour": "purple",
+      "labels": true
+    },
+    {
+      "name": "Districts",
+      "data": "p78dddldn1r5irfk2ntw7dkxb",
+      "colour": "blue",
+      "labels": true
+    }
+  ]
+}

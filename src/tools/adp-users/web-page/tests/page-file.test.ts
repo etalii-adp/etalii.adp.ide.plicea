@@ -303,8 +303,11 @@ test('each web page of the examples is its three files: written again from what 
     'home',
     'my-usage',
     'outage-map',
+    'planning',
     'report-an-outage',
     'sign-in-page',
+    'steps',
+    'visit',
   ]);
   let lines = 0;
   for (const path of pages) {
@@ -345,7 +348,7 @@ test('each web page of the examples is its three files: written again from what 
     /* an inline style is there only where it is what the section shows: how high a bar is */
     for (const [, style] of kept.matchAll(/ style="([^"]*)"/g)) assert.match(style, /^height:\d+%$/, folder);
   }
-  assert.equal(lines, 24);
+  assert.equal(lines, 38);
 });
 
 test('a new section gets an id made of its name that no other section of the page has', () => {

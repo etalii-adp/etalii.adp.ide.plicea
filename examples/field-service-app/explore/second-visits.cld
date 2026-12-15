@@ -1,0 +1,125 @@
+{
+  "variables": [
+    {
+      "name": "Second visits",
+      "x": 0,
+      "y": 160,
+      "id": "fsc0sv4k2q8m"
+    },
+    {
+      "name": "Visits on the planning",
+      "x": 220,
+      "y": 20,
+      "link": "2n0nwje9y5ob4on3zsrskbsxh",
+      "id": "fsc1vp7n3x0d"
+    },
+    {
+      "name": "Time on site per visit",
+      "x": 440,
+      "y": 160,
+      "id": "fsc2ts5b8w1r"
+    },
+    {
+      "name": "First-time fix",
+      "x": 220,
+      "y": 300,
+      "link": "myj7nn4gie2sox4ujckmmi7pl",
+      "id": "mssdck5viw"
+    },
+    {
+      "name": "Parts on the van",
+      "x": -20,
+      "y": 420,
+      "link": "y1k38w6ql22x1et8to2hahpmf",
+      "id": "9ul6jyloxs"
+    },
+    {
+      "name": "What is known before arriving",
+      "x": 460,
+      "y": 420,
+      "link": "zjddtkd9b9qp7l7hcwgqg1ayh",
+      "id": "fsc5kb9e6t2y"
+    },
+    {
+      "name": "Customer complaints",
+      "x": -240,
+      "y": 30,
+      "id": "fsc6cc1m4h7z"
+    }
+  ],
+  "links": [
+    {
+      "from": 0,
+      "to": 1,
+      "sign": "+"
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "sign": "-"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "sign": "+"
+    },
+    {
+      "from": 3,
+      "to": 0,
+      "sign": "-"
+    },
+    {
+      "from": 4,
+      "to": 3,
+      "sign": "+"
+    },
+    {
+      "from": 5,
+      "to": 3,
+      "sign": "+"
+    },
+    {
+      "from": 5,
+      "to": 2,
+      "sign": "+"
+    },
+    {
+      "from": 0,
+      "to": 6,
+      "sign": "+",
+      "delay": true
+    },
+    {
+      "from": 6,
+      "to": 4,
+      "sign": "+",
+      "delay": true
+    }
+  ],
+  "loops": [
+    {
+      "name": "Rework crowds the day",
+      "type": "R",
+      "x": 220,
+      "y": 160,
+      "members": [
+        "fsc0sv4k2q8m",
+        "fsc1vp7n3x0d",
+        "fsc2ts5b8w1r",
+        "mssdck5viw"
+      ]
+    },
+    {
+      "name": "Complaints fill the vans",
+      "type": "B",
+      "x": -60,
+      "y": 230,
+      "members": [
+        "fsc0sv4k2q8m",
+        "fsc6cc1m4h7z",
+        "9ul6jyloxs",
+        "mssdck5viw"
+      ]
+    }
+  ]
+}

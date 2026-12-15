@@ -1,0 +1,107 @@
+{
+  "components": [
+    {
+      "name": "Field technician",
+      "visibility": 0.97,
+      "evolution": 0.6,
+      "user": true
+    },
+    {
+      "name": "A visit closed the first time",
+      "visibility": 0.86,
+      "evolution": 0.55
+    },
+    {
+      "name": "Technician app",
+      "visibility": 0.74,
+      "evolution": 0.3,
+      "evolving": 0.5,
+      "link": "htu8p0symv4gewl4y6bi7g4km"
+    },
+    {
+      "name": "Planning day",
+      "visibility": 0.62,
+      "evolution": 0.45,
+      "link": "2n0nwje9y5ob4on3zsrskbsxh"
+    },
+    {
+      "name": "Sync queue",
+      "visibility": 0.5,
+      "evolution": 0.22,
+      "evolving": 0.45,
+      "link": "h6r8j5fg162olifsw4zede0yd",
+      "id": "nia8lswjcm"
+    },
+    {
+      "name": "Planning service",
+      "visibility": 0.4,
+      "evolution": 0.5,
+      "id": "6qsrmh43j3"
+    },
+    {
+      "name": "Route planning",
+      "visibility": 0.32,
+      "evolution": 0.7,
+      "link": "gt7gmbrwxl0ks3vtt84ydpyxv",
+      "id": "ohjzrgrf9v"
+    },
+    {
+      "name": "Silent meter alerts",
+      "visibility": 0.24,
+      "evolution": 0.12,
+      "link": "7u49mh3g5vjt2q83qxkhbsimd"
+    },
+    {
+      "name": "Maps",
+      "visibility": 0.1,
+      "evolution": 0.9
+    },
+    {
+      "name": "Mobile network",
+      "visibility": 0.05,
+      "evolution": 0.95
+    }
+  ],
+  "needs": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      2,
+      8
+    ]
+  ]
+}

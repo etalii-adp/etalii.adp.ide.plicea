@@ -1,0 +1,56 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "depot-lage-weide",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0598,
+          52.1088
+        ]
+      },
+      "properties": {
+        "name": "Depot Lage Weide",
+        "crew": "North",
+        "vans": 6,
+        "open": "06:30"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "depot-rijnsweerd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1556,
+          52.0864
+        ]
+      },
+      "properties": {
+        "name": "Depot Rijnsweerd",
+        "crew": "East",
+        "vans": 5,
+        "open": "07:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "depot-nieuwegein",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0921,
+          52.0337
+        ]
+      },
+      "properties": {
+        "name": "Depot Nieuwegein",
+        "crew": "South",
+        "vans": 4,
+        "open": "07:00"
+      }
+    }
+  ]
+}
