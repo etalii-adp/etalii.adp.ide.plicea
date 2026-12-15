@@ -2,3 +2,4 @@
 export * from './map';
 export * from './ways';
 export * from './feature';
+export * from './label';

@@ -157,9 +157,11 @@
 .gm-label.gm-of-line {
   color: var(--fg);
 }
+/* a point has its name under it, centred across what it is drawn as, a little apart from it; where is reckoned once for
+   every map (namePlace, library-geo/client/label.ts) and set on the name, which stands with its middle top there */
 .gm-name {
-  left: 19px;
-  top: 2px;
+  translate: -50% 0;
+  text-align: center;
 }
 /* a line has its name over its middle, and an area under the middle of its north side, in its colour */
 .gm-label.gm-of-line {

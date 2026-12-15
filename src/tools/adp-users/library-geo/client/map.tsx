@@ -30,6 +30,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { BASES, type BaseLayer } from '../bases';
+import { namePlace } from './label';
 import {
   AREA,
   betweenOf,
@@ -114,6 +115,11 @@ const MOST_ID = 64;
 /* how near, in pixels, a click is to a place of a drawing to be that place again */
 const NEAR = 8;
 /* the click that follows letting go is not one on what is under the pointer */
+/* where a point's name stands in its button: centred under what it is drawn as (label.ts) */
+const nameStyle = (mark: GeoFeature['mark']): string => {
+  const { x, y } = namePlace(mark);
+  return `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
+};
 const swallowClick = (): void => {
   const swallow = (event: Event): void => {
     event.stopPropagation();
@@ -130,7 +136,8 @@ const swallowClick = (): void => {
    map, which a map that shows everything keeps free. edit is what changes the features, where they can be; several
    says that Shift-click selects more than one. base is the base layer it is drawn over, and chooseBase, where another
    can be chosen, shows the choice at a point of the page. together is what the map draws and tells of the others while
-   it is shared, and menu opens its context menu at a point of the page. */
+   it is shared, and menu opens its context menu at a point of the page, with the element of the feature right-clicked
+   ('' where none was). */
 export const MapPlane = ({
   layers,
   where,
@@ -157,7 +164,7 @@ export const MapPlane = ({
   base?: BaseLayer;
   chooseBase?: (x: number, y: number) => void;
   together?: MapTogether;
-  menu?: (x: number, y: number) => void;
+  menu?: (x: number, y: number, element: string) => void;
   children?: ComponentChildren;
 }): VNode => {
   /* the closest a map comes: as close as its base layer has tiles */
@@ -570,7 +577,12 @@ export const MapPlane = ({
       onContextMenu={event => {
         if (!menu || (event.target as Element).closest('.gm-over')) return;
         event.preventDefault();
-        menu(event.clientX, event.clientY);
+        const on = (event.target as Element).closest('[data-el]');
+        menu(
+          event.clientX,
+          event.clientY,
+          on && event.currentTarget.contains(on) ? (on.getAttribute('data-el') ?? '') : '',
+        );
       }}
       onWheel={event => {
         event.preventDefault();
@@ -704,7 +716,13 @@ export const MapPlane = ({
                   ) : (
                     <span class="gm-dot"></span>
                   )}
-                  {named ? <span class="gm-name">{nameOf(feature)}</span> : ''}
+                  {named ? (
+                    <span class="gm-name" style={nameStyle(feature.mark)}>
+                      {nameOf(feature)}
+                    </span>
+                  ) : (
+                    ''
+                  )}
                 </button>
               );
             }),

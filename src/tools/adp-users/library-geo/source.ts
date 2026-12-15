@@ -10,6 +10,12 @@ export type GeoEdit =
   | { readonly reshape: string; readonly geometry: Geometry }
   | { readonly delete: readonly string[] };
 
+/* what of a feature says how it is linked: its id and its properties */
+export interface LinkedFeature {
+  readonly id: string;
+  readonly properties: { readonly [name: string]: unknown };
+}
+
 export interface GeoSource {
   /* the name of the kind whose documents it reads, as the catalogue has it */
   readonly kind: string;
@@ -23,6 +29,9 @@ export interface GeoSource {
   /* changes a document (or its { text }) as asked, and answers the id of a feature that is added; refused with an
      Error that says why, the document unchanged */
   apply(doc: unknown, edit: GeoEdit, shared: boolean): string;
+  /* how a feature is known as a linkable item of its document (ide-links): its key there, and the id other documents
+     name it by, where it has one (on one element of what is drawn as several); its own id for both where not said */
+  link?(feature: LinkedFeature): { key: string; id?: string };
 }
 
 const sources = new Map<string, GeoSource>();
@@ -35,6 +44,9 @@ export function offerSource(source: GeoSource): void {
 }
 /* the source of a kind, where one is offered */
 export const sourceOf = (kind: string): GeoSource | undefined => sources.get(kind);
+/* how a feature of a source is known as a linkable item of its document */
+export const linkOf = (source: GeoSource, feature: LinkedFeature): { key: string; id?: string } =>
+  source.link?.(feature) ?? { key: feature.id, id: feature.id };
 /* the kinds that offer one */
 export const sourceKinds = (): readonly string[] => [...sources.keys()];
 /* tells changed whenever a source is offered, or its features have more to show (as pictures that came); answers how

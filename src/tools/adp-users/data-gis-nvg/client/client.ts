@@ -28,6 +28,12 @@ offerSource({
     if (!loaded) throw new Error('NATO Vector Graphics data is still being loaded: try again in a moment.');
     return loaded.apply(doc, edit, shared);
   },
+  /* an element is an item by its key (service/items), several points of it each a feature 'key#n', and linked by its
+     uri, which the first point of several shows */
+  link: feature => ({
+    key: feature.id.replace(/#\d+$/, ''),
+    id: /#(?!1$)\d+$/.test(feature.id) ? undefined : (feature.properties.uri as string | undefined),
+  }),
 });
 
 export const tool = { view, shows, settings, properties } satisfies ToolClient;

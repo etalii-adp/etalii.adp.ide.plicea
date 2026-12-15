@@ -19,7 +19,7 @@
     },
     {
       "id": "forecast-backtest",
-      "label": "Forecast backtest",
+      "label": "Load forecast backtest",
       "begin": "2026-09-01",
       "end": "2026-12-31",
       "row": 3,
@@ -27,7 +27,7 @@
     },
     {
       "id": "0-9-released",
-      "label": "0.9 released",
+      "label": "Release 0.9",
       "begin": "2026-12-01",
       "row": 0,
       "link": "9k9gy7rmnio59la2z1klawthc"
@@ -50,7 +50,7 @@
     },
     {
       "id": "1-0-released",
-      "label": "1.0 released",
+      "label": "Release 1.0",
       "begin": "2027-04-01",
       "row": 0,
       "link": "9k9gy7rmnio59la2z1klawthc"
