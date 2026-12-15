@@ -118,6 +118,9 @@
   color: var(--fg);
   background: var(--hover);
 }
+.st-info.st-warn {
+  color: var(--amber);
+}
 .st-info:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
