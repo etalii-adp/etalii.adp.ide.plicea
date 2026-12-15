@@ -26,7 +26,6 @@ import {
   type Place,
 } from '../format/edit';
 import { mapShown } from '../../library-geo/client/public';
-import { COMMON_SYMBOLS, commonCode } from './shared';
 
 /* the pictures of the entries drawn so far, by scheme and code: an SVG, or null where none can be drawn */
 const glyphs = new Map<string, string | null>();
@@ -117,18 +116,6 @@ const hintOf = (one: CatalogueSymbol): string =>
 export function toolboxGroups(set: string, came: () => void): readonly ToolboxGroup[] {
   const groups: ToolboxGroup[] = [
     {
-      title: 'Symbols',
-      entries: [
-        { id: 'point', label: 'Point', icon: 'target', colour: 'olive', draws: 'place' },
-        ...COMMON_SYMBOLS.map((one): ToolboxEntry => ({
-          id: one.id,
-          label: one.label,
-          draws: 'place',
-          drawing: glyph(set, schemeCode(commonCode(one, set))),
-        })),
-      ],
-    },
-    {
       title: 'Formations',
       folded: true,
       entries: FORMATIONS.map(([letter, digits, label]) => ({
@@ -170,8 +157,6 @@ export interface EntryShape {
 }
 export function entryShape(entry: string, set: string): EntryShape | undefined {
   if (entry === 'point') return { geometry: 'point', least: 1 };
-  const common = COMMON_SYMBOLS.find(one => one.id === entry);
-  if (common) return { geometry: 'point', least: 1, symbol: commonCode(common, set), label: common.label };
   if (!entry.startsWith('s:')) return undefined;
   const code = entry.slice(2);
   const known = catalogues.get(set)?.find(one => one.code === code);
@@ -232,8 +217,6 @@ export function sizeShown(): number {
 /** How many metres a span of degrees of longitude is at a latitude. */
 export const metresOf = (span: number, latitude: number): number =>
   span * METRES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
-/* the code of scheme:code */
-const schemeCode = (symbol: string): string => symbol.slice(symbol.indexOf(':') + 1);
 
 /** The element an entry of the Toolbox adds in the middle of the data, of a size that fits it (span, in degrees), as
     XML; none for an entry that is not one. */

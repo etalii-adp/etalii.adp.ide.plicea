@@ -188,7 +188,25 @@ await test('an element is added from the table and the Toolbox, changed in the P
     /* a symbol of the Toolbox adds a point with that symbol */
     if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? ''))
       await page.locator('[data-tw="toolbox"]').click();
-    await page.locator('#toolbox [data-entry="medical"]').dblclick();
+    /* there is no section of "common" symbols (Peter, 2026-12-15): a unit is found in the groups of the symbol set */
+    await page.locator('#toolbox', { hasText: 'Land units' }).waitFor({ timeout: 15000 });
+    equal(await page.locator('#toolbox .tx-g', { hasText: /^Symbols$/ }).count(), 0, 'no Symbols section');
+    /* a section's title is on one line however narrow the Toolbox is, ending in an ellipsis where it is too long */
+    const heads = await page
+      .locator('#toolbox .tx-g > span')
+      .evaluateAll(all =>
+        all.map(one => [
+          one.getBoundingClientRect().height,
+          getComputedStyle(one).textOverflow,
+          one.parentElement.title,
+        ]),
+      );
+    assert(
+      heads.length > 3 && heads.every(([height, overflow, title]) => height <= 20 && overflow === 'ellipsis' && title),
+      `the section titles: ${JSON.stringify(heads)}`,
+    );
+    await page.locator('#tx-q').fill('medical');
+    await page.locator('#toolbox [data-entry="s:SFGPUSM--------"]').dblclick();
     await until(page, 'the medical unit added', async () => (await rows()) === 11);
     await until(page, 'its symbol in the file', async () => (await file()).includes('app6b:SFGPUSM--------'));
     /* the symbols of the symbol set are in groups by what they are, and the field finds a tactical graphic, which is
@@ -220,7 +238,8 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await page.mouse.click(room.x + 30, room.y + room.height - 40);
     await page.locator('[data-panel="properties"] [data-f="Base layer"]').waitFor({ timeout: 8000 });
     /* a symbol of one place is clicked in the Toolbox and then placed with a click on the map, where it was clicked */
-    const medical = page.locator('#toolbox [data-entry="medical"]');
+    await page.locator('#tx-q').fill('medical');
+    const medical = page.locator('#toolbox [data-entry="s:SFGPUSM--------"]');
     const units = async () => ((await file()).match(/app6b:SFGPUSM--------/g) ?? []).length;
     const unitsBefore = await units();
     await medical.click();
@@ -243,6 +262,12 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await page.mouse.down();
     await page.mouse.move(to.x - 40, to.y - 20, { steps: 6 });
     await page.mouse.move(to.x, to.y, { steps: 6 });
+    /* what is dragged is held by the middle of its symbol, where it lands: not hanging below and beside the pointer */
+    const sign = await page.locator('.tx-ghost > :first-child').boundingBox();
+    assert(
+      Math.abs(sign.x + sign.width / 2 - to.x) < 2 && Math.abs(sign.y + sign.height / 2 - to.y) < 2,
+      `the symbol dragged is under the pointer at ${JSON.stringify(to)}: ${JSON.stringify(sign)}`,
+    );
     await page.mouse.up();
     await until(page, 'the dropped unit', async () => (await units()) === unitsBefore + 2);
     const marks = await page
@@ -260,7 +285,17 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await boundary.click();
     const lines = async () => ((await file()).match(/symbol="app6b:GFGPGLB--------"/g) ?? []).length;
     const had = await lines();
+    /* the entry chosen shows as chosen, as a way to work does */
+    assert(
+      (await boundary.evaluate(one => getComputedStyle(one).backgroundColor)) !== 'rgba(0, 0, 0, 0)',
+      'the chosen entry is marked in the Toolbox',
+    );
     await page.mouse.click(room.x + 120, room.y + 120);
+    /* while it is drawn, the map says what its places are as mil-sym-ts documents them, and shows it taking shape */
+    await page.locator('#doc .gm-guide', { hasText: 'Place 2' }).waitFor();
+    assert(/anchor points/.test(await page.locator('#doc .gm-guide').textContent()), 'the guide of its places');
+    await page.mouse.move(room.x + 200, room.y + 140, { steps: 3 });
+    await page.locator('#doc .gm-sketch g.gm-fig path').first().waitFor({ timeout: 15000 });
     await page.mouse.click(room.x + 260, room.y + 150);
     await page.mouse.click(room.x + 380, room.y + 120);
     await page.mouse.click(room.x + 380, room.y + 120, { button: 'right' });

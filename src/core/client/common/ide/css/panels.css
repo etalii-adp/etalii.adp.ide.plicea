@@ -475,6 +475,16 @@ button.tx-g {
   cursor: pointer;
   text-align: left;
 }
+/* a title too long for the width shows as much as fits and ends in an ellipsis: it is never on two lines */
+.tx-g > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tx-g .i {
+  flex: none;
+}
 button.tx-g:hover {
   color: var(--fg);
 }
@@ -565,7 +575,9 @@ button.tx-g:hover {
   }
 }
 .tx-w.on,
-.tx-w.on:hover {
+.tx-w.on:hover,
+.tx-e.on,
+.tx-e.on:hover {
   background: var(--sel);
 }
 .tx-w:disabled {
@@ -591,7 +603,8 @@ button.tx-g:hover {
   font-size: 12px;
   padding: 8px 12px 0;
 }
-/* what is dragged from the Toolbox follows the pointer, and the document area shows that it takes it */
+/* what is dragged from the Toolbox follows the pointer, held by the middle of its sign, which is where it is dropped;
+   the document area shows that it takes it */
 .tx-ghost {
   position: fixed;
   z-index: 60;
@@ -606,7 +619,6 @@ button.tx-g:hover {
   border: 1px solid var(--popb);
   box-shadow: var(--shadow);
   white-space: nowrap;
-  transform: translate(10px, 8px);
   opacity: 0.95;
 }
 .tx-ghost.no {
