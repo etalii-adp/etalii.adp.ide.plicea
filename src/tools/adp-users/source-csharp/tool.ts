@@ -16,7 +16,10 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 280;
 /* the system tools of the IDE it reaches (src/tools/system.ts) */
-export const needs = [{ tool: 'ide-shell', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
 
 /* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
 export const tool = { kind, at, needs } satisfies ToolShared;

@@ -5,7 +5,7 @@
 import '../common/symbols-given';
 import '../common/tools-given';
 import { givePageTools } from '../common/page-tools-given';
-import { highlight } from '../../../tools/base/designers/code/highlight';
+import { highlight } from '../../../tools/base/library-designers/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';

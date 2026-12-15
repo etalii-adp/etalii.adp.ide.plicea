@@ -11,7 +11,7 @@
 
    No member of it is meaningful for one tool alone (etalii.adp spec 110, FR-026): what a single tool needs of the page
    is no member of the contract, and what several tools are built from that is no part of the page (the form, flow,
-   check and code designers, src/tools/base/designers/) they import themselves. test/unit/tool-interface.test.ts counts
+   check and code designers, src/tools/base/library-designers/) they import themselves. test/unit/tool-interface.test.ts counts
    which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
 import type { Copied, personal, UpdateMethod } from '../../../storage/local';

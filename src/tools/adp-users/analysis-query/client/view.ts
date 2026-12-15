@@ -1,6 +1,6 @@
 import { language } from './language';
 import type { Tool } from '../../../../core/client/common/tool/kit';
-import { code } from '../../../base/designers/code';
+import { code } from '../../../base/library-designers/code';
 
 export const view: Tool = code({ language: language });
 

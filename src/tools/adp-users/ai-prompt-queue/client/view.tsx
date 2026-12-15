@@ -7,7 +7,7 @@
 import type { VNode } from 'preact';
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Markdown, treeOf } from '../../../_client/markdown.tsx';
+import { Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import {
   follow,
   PresenceRow,
@@ -21,7 +21,7 @@ import {
   type Presence,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { FindBox } from '../../../_client/filter-bar.tsx';
+import { FindBox } from '../../library-filter-bar/client/public';
 import {
   countsOf,
   filtering,

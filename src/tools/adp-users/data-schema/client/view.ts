@@ -10,7 +10,7 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
-import { highlight } from '../../../base/designers/code';
+import { highlight } from '../../../base/library-designers/code';
 
 const jsonType: Record<string, string> = {
   int: 'integer',
