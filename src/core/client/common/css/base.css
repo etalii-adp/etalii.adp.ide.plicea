@@ -166,9 +166,11 @@ select optgroup {
    edge. Its border, its focus ring and its height are those of .in, which every dropdown carries; this is the one place
    a dropdown's button is drawn, so a page or a tool never draws a select or its arrow of its own: a place that sets a
    dropdown's padding sets only its start, or keeps var(--chevron-room) at its end. Where the browser
-   cannot let the page draw the dropdown (below), the chevron is the select's background image. */
+   cannot let the page draw the dropdown (below), the chevron is the select's background image. A button that opens a
+   list to choose from, as the searched lists of the property grid, is a dropdown too and is drawn by the same rules. */
 select,
-select.in {
+select.in,
+button.in[aria-haspopup='listbox'] {
   --chevron-room: 28px;
   appearance: none;
   min-width: 0;
@@ -182,9 +184,19 @@ select.in {
   background-position: right 6px center;
   background-size: 16px 16px;
 }
-select:disabled {
+select:disabled,
+button.in[aria-haspopup='listbox']:disabled {
   cursor: default;
   opacity: 0.5;
+}
+button.in[aria-haspopup='listbox'] {
+  overflow: hidden;
+  text-align: start;
+}
+/* the chevron takes the colour of the text under the pointer and while the list is open */
+select:is(:hover, :open):not(:disabled),
+button.in[aria-haspopup='listbox']:is(:hover, [aria-expanded='true']):not(:disabled) {
+  background-image: var(--chevron-on);
 }
 /* where the browser lets a dropdown be drawn by the page (appearance: base-select, Chromium 135 and later, so the
    program and Chrome and Edge on every system), its list is drawn as the IDE's popups are, after IntelliJ's: a rounded
@@ -197,30 +209,20 @@ select:disabled {
   ::picker(select) {
     appearance: base-select;
   }
+  /* the button is drawn as where the browser draws the dropdown (above): the text a line centred in the box whatever
+     its height, cut at the room kept for the chevron, and the chevron the select's background image, which no long
+     choice can push out of sight or run over; the browser's own icon is not drawn, and its least height of 24px gives
+     way to the height of .in */
   select,
   select.in {
-    --chevron-room: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background-image: none;
+    display: inline-block;
+    align-content: center;
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: content-box;
   }
   select::picker-icon {
-    content: '';
-    flex: none;
-    margin-inline-start: auto;
-    width: 16px;
-    height: 16px;
-    background: var(--muted);
-    mask: var(--chevron-mask) center / 16px 16px no-repeat;
-    transition: none;
-  }
-  select:hover::picker-icon,
-  select:open::picker-icon {
-    background: var(--fg);
-  }
-  select:open::picker-icon {
-    rotate: none;
+    display: none;
   }
   ::picker(select) {
     margin-block: 3px;

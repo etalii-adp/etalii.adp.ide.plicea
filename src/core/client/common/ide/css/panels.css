@@ -75,7 +75,8 @@
 .pr .in:hover {
   border-color: var(--ctl);
 }
-.pr select.in {
+.pr select.in,
+.pr button.in[aria-haspopup='listbox'] {
   padding-inline-end: var(--chevron-room);
 }
 /* an item id is 25 characters, so it may take a second line */
@@ -630,10 +631,6 @@ button.tx-g:hover {
 .pr .pseek > button.in {
   flex: 1;
   min-width: 0;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pr .pseek-pop {
   position: absolute;

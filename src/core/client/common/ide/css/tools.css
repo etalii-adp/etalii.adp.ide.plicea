@@ -690,7 +690,7 @@
   height: 24px;
 }
 .fb-line select.in {
-  padding: 0 4px;
+  padding-inline-start: 4px;
 }
 .fb-line .in.num {
   width: 90px;
