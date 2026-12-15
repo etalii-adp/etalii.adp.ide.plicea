@@ -14,7 +14,9 @@ import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb'
 import { PERSON } from './example-server';
 import { exampleServer, hierarchy, wait } from './support';
 
-const quick = { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0 };
+/* retries are quick, while a call may take as long as a loaded runner of the unit tests needs to open the example
+   (the whole first test took 11 to 16 s there, of which one call could pass 5 s) */
+const quick = { limitMs: 20_000, retryMs: [5, 5, 5], pingMs: 0 };
 
 test('calls, refusals and changes cross a port, and the page’s side opens with the token the worker gives', async () => {
   const server = await exampleServer();
