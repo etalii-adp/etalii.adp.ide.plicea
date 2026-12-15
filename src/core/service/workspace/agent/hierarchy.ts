@@ -197,7 +197,8 @@ export function hierarchyTools(
         nextCall(),
       );
       const name = maybeWords(args, 'name');
-      if (name) await server.run(Solution.method.rename, { projectId, itemId, name }, nextCall());
+      /* named for the first time: its file takes a name made from it too */
+      if (name) await server.run(Solution.method.rename, { projectId, itemId, name, first: true }, nextCall());
       const added = await nodeOf(itemId);
       return {
         said: `Added "${added.found.name}", a ${kind.label}, to "${parent.found.name}": its id is ${itemId}.`,
@@ -211,7 +212,8 @@ export function hierarchyTools(
     name: 'rename_item',
     title: 'Rename an item of the hierarchy',
     effect: { does: 'changes' },
-    description: 'Renames an item of the hierarchy.',
+    description:
+      'Renames an item of the hierarchy: the name the project keeps for it. Its file or folder keeps its name on disk; rename_file gives that another.',
     parameters: {
       type: 'object',
       properties: { item: ITEM('the item'), name: { type: 'string', description: 'Its new name.' } },
@@ -223,6 +225,58 @@ export function hierarchyTools(
       if (!node.parent) throw new Refused('invalid', 'The project itself is renamed by the person, not here.');
       await server.run(Solution.method.rename, { projectId, itemId: node.id, name }, nextCall());
       return { said: `Renamed "${was}" to "${name}".`, changed: [node.id], step: `Renamed ${was}` };
+    },
+  };
+
+  const renameFile: AgentTool = {
+    name: 'rename_file',
+    title: 'Rename the file of an item',
+    effect: { does: 'changes' },
+    description:
+      'Gives the file or folder of an item of the hierarchy another name on disk. The item keeps its name and its id. A file kept as one file keeps the ending of its kind, as .md for a Markdown document.',
+    parameters: {
+      type: 'object',
+      properties: {
+        item: ITEM('the item'),
+        file: { type: 'string', description: 'Its new name on disk, with its ending, as notes.md: no folder.' },
+      },
+      required: ['item', 'file'],
+    },
+    run: async args => {
+      const node = await nodeOf(words(args, 'item'));
+      const [was, name] = [node.found.disk, words(args, 'file')];
+      await server.run(Solution.method.renameFile, { projectId, itemId: node.id, name, path: '' }, nextCall());
+      return {
+        said: `Renamed the file of "${node.found.name}" from ${was} to ${name}.`,
+        changed: [node.id],
+        step: `Renamed the file of ${node.found.name}`,
+      };
+    },
+  };
+
+  const addFile: AgentTool = {
+    name: 'add_file',
+    title: 'Add an empty file to a folder',
+    effect: { does: 'adds' },
+    description:
+      'Makes a new empty file in the folder of the project, an area or a group, as New > File of the File System view does. It is a plain file, not an item: add_item adds items.',
+    parameters: {
+      type: 'object',
+      properties: {
+        parent: ITEM('the project, area or group whose folder it goes in'),
+        file: { type: 'string', description: 'Its name on disk, with its ending, as notes.txt: no folder.' },
+      },
+      required: ['parent', 'file'],
+    },
+    run: async args => {
+      const parent = await levelOf(words(args, 'parent'));
+      const name = words(args, 'file');
+      await server.run(Solution.method.addFile, { projectId, ownerId: parent.id, name, folder: '' }, nextCall());
+      return {
+        said: `Made the empty file ${name} in the folder of "${parent.found.name}".`,
+        changed: [parent.id],
+        step: `Added ${name} to ${parent.found.name}`,
+      };
     },
   };
 
@@ -429,7 +483,20 @@ export function hierarchyTools(
     },
   };
 
-  return [listItems, readCanvas, addItem, renameItem, addNote, changeNote, removeNote, connect, disconnect, moveItem];
+  return [
+    listItems,
+    readCanvas,
+    addItem,
+    renameItem,
+    renameFile,
+    addFile,
+    addNote,
+    changeNote,
+    removeNote,
+    connect,
+    disconnect,
+    moveItem,
+  ];
 }
 
 /** What the agent is told of the hierarchy, beside what Plicea tells it. */

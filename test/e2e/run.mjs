@@ -353,8 +353,8 @@ await test("browser storage: a change and the window's own state are there after
   );
   assert((await page.locator('#tabs .tab').count()) === tabs, 'the open tabs were not kept over the reload');
   assert(
-    /* as a JetBrains IDE has it: the file under its new name is the file that was renamed */
-    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vR')),
+    /* a rename is a change of the .adp that keeps its name, and its folder keeps its own (Peter, 2026-12-15) */
+    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vM')),
     'the renamed item no longer shows as changed',
   );
   /* what Undo can take back ends with the page that made the changes */

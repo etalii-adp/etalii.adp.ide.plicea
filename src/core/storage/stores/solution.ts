@@ -51,6 +51,8 @@ export class SolutionStore {
   root!: Item;
   /* the folder the project is in */
   path = '';
+  /* the items made here that were not named yet: the first name of one gives its file a name made from it */
+  private readonly unnamed = new Set<string>();
   /* the project's root folder in its repository, where that is known */
   folder = '';
   revision = 0;
@@ -294,10 +296,24 @@ export class SolutionStore {
      level, which keeps its name and its files */
   async add(parent: Item, kind: string, folder = '', file = ''): Promise<Added> {
     const added = await this.call(Solution.method.add, { parentId: parent.id, kind, folder, file });
+    /* a new one is named for the first time once; a folder or a file made an item keeps the name it has */
+    if (!folder && !file) this.unnamed.add(added.itemId);
     return { item: await this.need(added.itemId), message: added.message };
   }
-  rename(item: Item, name: string): Promise<Done> {
-    return this.call(Solution.method.rename, { itemId: item.id, name });
+  /* Another name for an item, as its .adp keeps it: its file or folder keeps its name on disk (Peter, 2026-12-15),
+     unless the item was made here and is named for the first time, wherever that is done, or first says it is. */
+  async rename(item: Item, name: string, first = this.unnamed.has(item.id)): Promise<Done> {
+    const done = await this.call(Solution.method.rename, { itemId: item.id, name, first });
+    this.unnamed.delete(item.id);
+    return done;
+  }
+  /* another name on disk for the file or folder of an item, or for a plain file or folder in its folder (path) */
+  renameFile(item: Item, name: string, path = ''): Promise<Done> {
+    return this.call(Solution.method.renameFile, { itemId: item.id, name, path });
+  }
+  /* a new empty file in the folder of an item, or in a plain folder in it */
+  addFile(owner: Item, name: string, folder = ''): Promise<Done> {
+    return this.call(Solution.method.addFile, { ownerId: owner.id, name, folder });
   }
   /* to another level, or to another place in its own: before one of the children there, or last. The item is here
      afterwards, also when the level it went to is not open. */

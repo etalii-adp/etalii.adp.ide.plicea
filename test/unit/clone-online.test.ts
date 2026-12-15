@@ -150,12 +150,14 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   await two.wire.call(Projects.method.open, { projectId: atlas.id });
   const item = solution.items.find(found => !found.container && found.parentId)!;
   await one.wire.call(Solution.method.rename, { projectId: atlas.id, itemId: item.id, name: `${item.name} renamed` });
+  /* the name is its level's .adp's: that is what is committed */
+  const level = { itemId: item.parentId, path: '.adp' };
   const changed = await one.wire.call(Git.method.read, { projectId: atlas.id });
   assert.ok(changed.items.length > 0, 'the rename is a change git sees');
   await one.wire.call(Git.method.commit, {
     projectId: atlas.id,
     message: 'Rename the pipelines',
-    files: [{ itemId: item.id }],
+    files: [level],
   });
   const after = await two.wire.call(Git.method.log, { projectId: atlas.id });
   assert.equal(after.commits[0].message, 'Rename the pipelines');
@@ -172,7 +174,7 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   await one.wire.call(Git.method.commit, {
     projectId: atlas.id,
     message: 'Rename it again',
-    files: [{ itemId: item.id }],
+    files: [level],
   });
   const authored = await one.wire.call(Git.method.log, { projectId: atlas.id });
   assert.equal(authored.commits[0].author, 'Ada Visitor');

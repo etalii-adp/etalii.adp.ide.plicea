@@ -435,12 +435,22 @@ test('Add makes one new file that says what the table is and one new line of its
   assert.equal(git('status', '--porcelain'), '');
 });
 
-test('Rename writes the name in the table own file, renames the file and its entry, under the id it had; an icon is one line of the file', async () => {
+test('Rename writes the name in the table own file, and Rename File renames the file and its entry, under the id it had; an icon is one line of the file', async () => {
   const { git, project, item, onDisk, there, lines, staged, level } = await shop();
   const risks = await item('knowledge/risks.adp');
   await project.solution.rename(risks, 'Open risks');
+  /* the name is the file's own, which keeps its name on disk */
+  assert.equal(await onDisk('knowledge/risks.adp'), RISKS.replace('name: "Risks"', 'name: "Open risks"'));
+  assert.deepEqual(lines('knowledge/.adp'), []);
+  assert.deepEqual(staged(), ['M  knowledge/risks.adp']);
+  assert.equal((await level('knowledge'))[0], 'Open risks | risk0000 | ');
+  await project.history.undo();
+  assert.equal(git('status', '--porcelain'), '');
+
+  /* Rename File renames the file and its entry, under the id it had */
+  await project.solution.renameFile(risks, 'open-risks.adp');
   assert.equal(await there('knowledge/risks.adp'), false);
-  assert.equal(await onDisk('knowledge/open-risks.adp'), RISKS.replace('name: "Risks"', 'name: "Open risks"'));
+  assert.equal(await onDisk('knowledge/open-risks.adp'), RISKS);
   assert.deepEqual(lines('knowledge/.adp'), [
     '-  - { id: risk0000, file: risks.adp }',
     '+  - { id: risk0000, file: open-risks.adp }',
@@ -448,7 +458,7 @@ test('Rename writes the name in the table own file, renames the file and its ent
     '+  - { id: loos0000, file: loose.adp }',
   ]);
   assert.deepEqual(staged(), ['M  knowledge/.adp', 'R  knowledge/risks.adp -> knowledge/open-risks.adp']);
-  assert.equal((await level('knowledge'))[0], 'Open risks | risk0000 | ');
+  assert.equal((await level('knowledge'))[0], 'Risks | risk0000 | ');
   await project.history.undo();
   assert.equal(git('status', '--porcelain'), '');
   assert.equal((await level('knowledge'))[0], 'Risks | risk0000 | ');
@@ -501,6 +511,7 @@ test('a table that was renamed, given an icon or moved while it is open takes th
     );
   };
   await project.solution.rename(risks, 'Open risks');
+  await project.solution.renameFile(risks, 'open-risks.adp');
   await adds('knowledge/open-risks.adp', 'r7');
   await project.solution.setIcon(await item('knowledge/open-risks.adp'), 'shield');
   await adds('knowledge/open-risks.adp', 'r8');

@@ -19,7 +19,13 @@ service Solution {
   // The items of given kinds, wherever they are, with the levels from the root down to each.
   rpc Find(FindRequest) returns (Found);
   rpc Add(AddItemRequest) returns (ItemAdded);
+  // Another name for an item: the name its .adp keeps. Its file or folder keeps the name it has on disk, unless the
+  // item was just made and is named for the first time.
   rpc Rename(RenameItemRequest) returns (Done);
+  // Another name on disk: for the file or folder of an item, or for a plain file or folder in the folder of an item.
+  rpc RenameFile(RenameFileRequest) returns (Done);
+  // A new empty file in the folder of an item, or in a plain folder in it.
+  rpc AddFile(AddFileRequest) returns (Done);
   rpc Delete(DeleteItemRequest) returns (Done);
   rpc Move(MoveItemRequest) returns (Done);
   rpc SetIcon(SetIconRequest) returns (Done);
@@ -173,6 +179,27 @@ message RenameItemRequest {
   string project_id = 1;
   string item_id = 2;
   string name = 3;
+  // The item was just made and is named for the first time: its file or folder takes a name made from the new one, and
+  // a new document that is still what its kind starts one with starts with it.
+  bool first = 4;
+}
+
+message RenameFileRequest {
+  string project_id = 1;
+  string item_id = 2;
+  // A plain file or folder in the folder of the item, from there; empty for the item's own file or folder.
+  string path = 3;
+  // Its new name on disk.
+  string name = 4;
+}
+
+message AddFileRequest {
+  string project_id = 1;
+  // The item in whose folder the file is made.
+  string owner_id = 2;
+  // A plain folder in the folder of the item, from there, that the file is made in; empty for the item's own folder.
+  string folder = 3;
+  string name = 4;
 }
 
 message DeleteItemRequest {

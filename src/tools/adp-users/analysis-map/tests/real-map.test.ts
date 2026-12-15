@@ -226,6 +226,9 @@ test('a new map view and GeoJSON data each get a file with what the online versi
     await project.solution.expand(await item(level), project);
   await project.solution.rename(data, 'Every transformer');
   await project.solution.rename(map, 'Loaded');
+  /* a rename keeps the files' names; Rename File gives them others */
+  await project.solution.renameFile(data, 'every-transformer.geojson');
+  await project.solution.renameFile(map, 'loaded.gmap');
   const names = clone.git('status', '--porcelain', '--untracked-files=all');
   assert.match(names, /data-analysis\/maps\/loaded\.gmap/);
   assert.match(names, /data-analysis\/map-data\/every-transformer\.geojson/);

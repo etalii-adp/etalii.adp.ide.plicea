@@ -235,6 +235,16 @@ test("every write under a link is refused as read-only, and the link itself is t
   ]) {
     await no(call(Solution.method.add, { projectId, parentId: link, kind: 'doc' }), from, 'adding to the link');
     await no(call(Solution.method.rename, { projectId, itemId: child, name: 'Other' }), from, 'renaming');
+    await no(
+      call(Solution.method.renameFile, { projectId, itemId: child, name: 'other.md', path: '' }),
+      from,
+      'renaming a file',
+    );
+    await no(
+      call(Solution.method.addFile, { projectId, ownerId: link, name: 'other.txt', folder: '' }),
+      from,
+      'adding a file',
+    );
     await no(call(Solution.method.delete, { projectId, itemId: child }), from, 'deleting');
     await no(
       call(Solution.method.move, { projectId, itemId: child, parentId: 'docs0000', beforeId: '' }),
@@ -332,10 +342,11 @@ test("every write under a link is refused as read-only, and the link itself is t
     [['wnot0000', 5, 6]],
   );
 
+  /* its name is in its own .adp, and its folder keeps its name */
   await call(Solution.method.rename, { projectId, itemId: 'lwid0000', name: 'Widget of ours' });
   await call(Solution.method.setIcon, { projectId, itemId: 'lwid0000', icon: 'star' });
   assert.equal(
-    await readFile(join(folder, 'widget-of-ours', '.adp'), 'utf8'),
+    await readFile(join(folder, 'widget', '.adp'), 'utf8'),
     linked('lwid0000', 'Widget of ours', { root: 'parts/widget' }, ['icon: star']),
   );
   /* it goes where the element it shows as may go */
@@ -347,10 +358,10 @@ test("every write under a link is refused as read-only, and the link itself is t
   assert.deepEqual(
     (await items()).filter(one => one.includes('widget')),
     [
-      'docs/widget-of-ours | Widget of ours | area | lwid0000 | ',
-      'docs/widget-of-ours/notes.md | Notes | doc | wnot0000 | lwid0000',
-      'docs/widget-of-ours/inner | Inner | group | winn0000 | lwid0000',
-      'docs/widget-of-ours/inner/deep.md | Deep | doc | wdee0000 | lwid0000',
+      'docs/widget | Widget of ours | area | lwid0000 | ',
+      'docs/widget/notes.md | Notes | doc | wnot0000 | lwid0000',
+      'docs/widget/inner | Inner | group | winn0000 | lwid0000',
+      'docs/widget/inner/deep.md | Deep | doc | wdee0000 | lwid0000',
     ],
   );
   const from = page.events.length;
