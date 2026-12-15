@@ -14,11 +14,12 @@ import { PRIMITIVE_GROUPS, primitiveOf } from '../client/primitives';
 import { reads } from '../client/reads';
 import { exampleServer, opened } from '../../../../../test/support/for-tools';
 
-/* the three documents: the example each is of, its level, its file and what it is called */
+/* the four documents: the example each is of, its level, its file and what it is called */
 const DRAWINGS = [
   ['atlas-platform', 'documentation', 'platform-sketch.adp', 'Platform sketch'],
   ['atlas-platform', 'ingestion', 'smart-meter-data-flow.adp', 'Smart meter data flow'],
   ['smart-charging-strategy', 'explore', 'charging-day.adp', 'Charging day'],
+  ['field-service-app', 'explore', 'technician-day.adp', "A technician's day"],
 ] as const;
 const KIND = 'adp/knowledge-scribbles@0.0.1';
 const textOf = (example: string, level: string, file: string): string =>
@@ -57,11 +58,12 @@ for (const [example, level, file, name] of DRAWINGS) {
   });
 }
 
-test('the Atlas Platform example holds two drawings, one of them about its smart meter data, and the Smart Charging Strategy example one (FR-037)', () => {
+test('the Atlas Platform example holds two drawings, one of them about its smart meter data, the Smart Charging Strategy example one and the Field Service App one (FR-037)', () => {
   const of = (example: string): string[] => DRAWINGS.filter(([its]) => its === example).map(([, , , name]) => name);
   assert.equal(of('atlas-platform').length, 2);
   assert.ok(of('atlas-platform').some(name => /smart meter/i.test(name)));
   assert.equal(of('smart-charging-strategy').length, 1);
+  assert.equal(of('field-service-app').length, 1);
   /* the one about the smart meter data says so in what it holds, and not in its name alone */
   const flow = drawingOf(textOf('atlas-platform', 'ingestion', 'smart-meter-data-flow.adp')).drawing.objects;
   assert.ok(flow.some(object => /meter/i.test(saidBy(object) ?? '')));
@@ -168,6 +170,7 @@ test('no example drawing says of itself that it is an example, and each says wha
     'platform-sketch.adp': /meter|reading|portal|ingest/i,
     'smart-meter-data-flow.adp': /meter|reading|kWh|15 min/i,
     'charging-day.adp': /charg|load|peak|kW/i,
+    'technician-day.adp': /visit|van|signal|planning|sync/i,
   };
   for (const [example, level, file, name] of DRAWINGS) {
     const said = drawingOf(textOf(example, level, file))

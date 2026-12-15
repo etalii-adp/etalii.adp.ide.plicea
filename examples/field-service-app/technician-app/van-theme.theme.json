@@ -1,0 +1,69 @@
+{
+  "sections": [
+    [
+      "Colours",
+      [
+        [
+          "Brand",
+          "mono",
+          "#0F6E5B"
+        ],
+        [
+          "Surface",
+          "mono",
+          "#FFFFFF"
+        ],
+        [
+          "Text",
+          "mono",
+          "#1B2430"
+        ],
+        [
+          "Warning",
+          "mono",
+          "#B54708"
+        ]
+      ]
+    ],
+    [
+      "Type",
+      [
+        [
+          "Heading font",
+          "sel",
+          "Source Sans 3"
+        ],
+        [
+          "Body font",
+          "sel",
+          "Source Sans 3"
+        ],
+        [
+          "Base size",
+          "num",
+          "18"
+        ]
+      ]
+    ],
+    [
+      "Shape",
+      [
+        [
+          "Corner radius",
+          "num",
+          "10"
+        ],
+        [
+          "Density",
+          "sel",
+          "Spacious"
+        ],
+        [
+          "Touch target in mm",
+          "num",
+          "12"
+        ]
+      ]
+    ]
+  ]
+}

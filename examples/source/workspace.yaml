@@ -2,7 +2,7 @@
 # version changes when the example data does, so what a browser kept of an older one is left behind.
 # opens names the one project that opens; closed is what the others say. A text between {{ and }} is filled in when it is read.
 
-version: atlas-10
+version: atlas-11
 workspace: atlas.example.com
 user: { name: Sam Rivera, email: sam.rivera@example.com, initials: SR }
 password: 42!
@@ -24,7 +24,7 @@ projects:
     colour: teal
     path: ~/git/field-service-app
     branch: main
-    about: Application · 14 items · 2 linked repositories
+    about: Application · 6 areas, 41 items · 2 linked repositories
     opened: Yesterday
     asset: false
   - name: Tariff Calculator

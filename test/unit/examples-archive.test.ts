@@ -215,6 +215,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
     [
       ['atlas', 'Atlas Platform', 'develop'],
       ['knowledge', 'Smart Charging Strategy', 'main'],
+      ['field-service', 'Field Service App', 'main'],
     ],
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));
@@ -225,6 +226,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
   assert.match(String(atlas.files.get('our-platform/.adp')), /name: "?Our Platform"?/);
   assert.ok([...atlas.files.keys()].some(path => path.startsWith('components/')));
   assert.ok(![...atlas.files.keys()].some(path => path.startsWith('smart-charging-strategy/')));
+  assert.ok(![...atlas.files.keys()].some(path => path.startsWith('field-service-app/')));
   const linked = [...atlas.files].filter(
     ([path, text]) => path.endsWith('/.adp') && typeof text === 'string' && /repository: "?\.\"?/.test(text),
   );
@@ -235,5 +237,11 @@ test('the New Project wizard’s examples are the working tree the archive holds
   assert.equal(knowledge.root, '');
   assert.ok(knowledge.files.has('.adp'));
   assert.ok([...knowledge.files.keys()].every(path => !path.startsWith('smart-charging-strategy/')));
+  /* the field service app links the components the Atlas Platform links too, and is copied with them */
+  const field = await exampleCopy('field-service', 'Our Field App', '');
+  assert.equal(field.root, 'our-field-app');
+  assert.equal(field.branch, 'main');
+  assert.ok([...field.files.keys()].some(path => path.startsWith('components/design-system/')));
+  assert.ok(![...field.files.keys()].some(path => path.startsWith('atlas-platform/')));
   await assert.rejects(exampleCopy('nothing', 'A name', ''), /not here/);
 });

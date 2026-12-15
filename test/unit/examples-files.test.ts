@@ -11,7 +11,18 @@ import { readSettings } from '../../src/core/disk/settings';
 import { AREA_TYPE, GROUP_TYPE, LINK_TYPE, SOLUTION_TYPE } from '../../src/tools/system';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
-import { everyPart, examples, KNOWLEDGE, OPENS, read, ROOTS, SAID, typeOf, under } from '../support/examples';
+import {
+  everyPart,
+  examples,
+  FIELD_SERVICE,
+  KNOWLEDGE,
+  OPENS,
+  read,
+  ROOTS,
+  SAID,
+  typeOf,
+  under,
+} from '../support/examples';
 
 /* two sets of files held beside each other, so that what differs is named by its path */
 function same(written: Files, kept: Files, of: string): void {
@@ -25,6 +36,7 @@ test('every example is a project that reads without an error, with the files a r
     'components/design-system',
     'components/identity-access',
     'components/outage-map',
+    FIELD_SERVICE,
     KNOWLEDGE,
   ]);
   for (const folder of ROOTS) {

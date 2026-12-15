@@ -54,8 +54,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
     }
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
-     two dependency graphs and the two timelines */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 17);
+     two dependency graphs and the two timelines, and the nine of the Field Service App */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 26);
 });
 
 test('what a new document of such a kind starts with is read by its tool', () => {

@@ -1,0 +1,185 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "visit-0800",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1132,
+          52.0957
+        ]
+      },
+      "properties": {
+        "name": "Oudenoord 12",
+        "kind": "Meter exchange",
+        "status": "closed",
+        "planned": "08:00",
+        "technician": "Anouk de Vries"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-0900",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0985,
+          52.0981
+        ]
+      },
+      "properties": {
+        "name": "Kanaalweg 40",
+        "kind": "Check of a silent meter",
+        "status": "closed",
+        "planned": "09:00",
+        "technician": "Anouk de Vries"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-1015",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0858,
+          52.0927
+        ]
+      },
+      "properties": {
+        "name": "Vleutenseweg 210",
+        "kind": "New connection",
+        "status": "open",
+        "planned": "10:15",
+        "technician": "Anouk de Vries"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-1300",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1102,
+          52.1052
+        ]
+      },
+      "properties": {
+        "name": "Amsterdamsestraatweg 98",
+        "kind": "Meter exchange",
+        "status": "open",
+        "planned": "13:00",
+        "technician": "Anouk de Vries"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-1400",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1166,
+          52.1149
+        ]
+      },
+      "properties": {
+        "name": "Zamenhofdreef 5",
+        "kind": "Meter exchange",
+        "status": "open",
+        "planned": "14:00",
+        "technician": "Anouk de Vries"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-1500",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0796,
+          52.1132
+        ]
+      },
+      "properties": {
+        "name": "Lage Weide, Atoomweg 50",
+        "kind": "Check of a silent meter",
+        "status": "open",
+        "planned": "15:00",
+        "technician": "Anouk de Vries"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-0830",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1452,
+          52.0868
+        ]
+      },
+      "properties": {
+        "name": "Heidelberglaan 8",
+        "kind": "Meter exchange",
+        "status": "closed",
+        "planned": "08:30",
+        "technician": "Samira El Amrani"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-1000",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1371,
+          52.0761
+        ]
+      },
+      "properties": {
+        "name": "Waterlinieweg 1",
+        "kind": "Check of a silent meter",
+        "status": "open",
+        "planned": "10:00",
+        "technician": "Samira El Amrani"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-1100",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1228,
+          52.0697
+        ]
+      },
+      "properties": {
+        "name": "Waterstraat 33",
+        "kind": "Cable fault repair",
+        "status": "open",
+        "planned": "11:00",
+        "technician": "Bram Hoekstra"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "visit-1330",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0873,
+          52.0412
+        ]
+      },
+      "properties": {
+        "name": "Nieuwegein, Raadstede 4",
+        "kind": "Transformer inspection",
+        "status": "open",
+        "planned": "13:30",
+        "technician": "Lucas Visser"
+      }
+    }
+  ]
+}

@@ -3,11 +3,19 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Part } from '../../../../core/disk/project';
 import { readTable } from '../disk/disk';
-import { everyPart, examples, KNOWLEDGE, OPENS, read, typeOf } from '../../../../../test/support/for-tools';
+import {
+  everyPart,
+  examples,
+  FIELD_SERVICE,
+  KNOWLEDGE,
+  OPENS,
+  read,
+  typeOf,
+} from '../../../../../test/support/for-tools';
 
-/* the knowledge tables of the examples: three in the project that opens and four in the knowledge management
-   example, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their seven knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, and a link names an element of its project', () => {
+/* the knowledge tables of the examples: three in the project that opens, four in the knowledge management example
+   and three in the field service app, each a file of its level that reads as a table, and what a table names is there */
+test('the examples hold their ten knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, and a link names an element of its project', () => {
   const tables: [string, string, string][] = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -16,6 +24,9 @@ test('the examples hold their seven knowledge tables, each an element of its lev
     [KNOWLEDGE, 'knowledge/stakeholders.adp', 'Stakeholders'],
     [KNOWLEDGE, 'knowledge/milestones.adp', 'Milestones'],
     [KNOWLEDGE, 'knowledge/risks.adp', 'Risks'],
+    [FIELD_SERVICE, 'knowledge/technicians.adp', 'Technicians'],
+    [FIELD_SERVICE, 'knowledge/visit-kinds.adp', 'Kinds of visit'],
+    [FIELD_SERVICE, 'knowledge/field-risks.adp', 'Risks in the field'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)

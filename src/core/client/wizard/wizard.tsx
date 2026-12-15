@@ -212,6 +212,7 @@ export const Examples = ({
             role="radio"
             aria-checked={example.id === exampleId}
             data-example={example.id}
+            title={example.about}
             onClick={event => choose(example.id, event.detail > 1)}
             onKeyDown={event => {
               if (press(example.id, event.key)) event.preventDefault();

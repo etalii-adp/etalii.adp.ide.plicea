@@ -68,6 +68,7 @@ The examples are projects on disk, in the form every project has ([project-forma
 | --- | --- |
 | `examples/atlas-platform/` | The project that opens: every level a folder with its `.adp`, every document the file its kind names, and the files beside them, such as the sources of the two applications |
 | `examples/smart-charging-strategy/` | A second project, about knowledge management, which the New Project wizard offers as an example beside the one that opens |
+| `examples/field-service-app/` | A third project, the mobile app field technicians work their day in: its knowledge tables, its exploration, its plan, its screens, its maps, its quality and its feature specs, with items linked across documents. It links two of the components the first one links, and the New Project wizard offers it as an example too |
 | `examples/administration/` | The example data folder of the administration portal: a data folder as its contract has it ([data-folder.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/101-hosted-admin-portal/contracts/data-folder.md)), with five users, their workspaces and a file for each repository, and no clone. It is no project of the user portal: the worker of the administration portal copies it into a data folder of its own, and `test/unit/admin-examples.test.ts` holds it to the contract |
 | `examples/components/<name>/` | A project per component the first one links: its four links name this repository, the branch `develop` and one of these folders |
 

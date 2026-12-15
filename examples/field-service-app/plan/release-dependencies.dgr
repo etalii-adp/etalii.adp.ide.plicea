@@ -1,0 +1,181 @@
+{
+  "elements": [
+    {
+      "id": "fstl0dec01",
+      "label": "Decision to build",
+      "x": 1200,
+      "row": 0,
+      "link": "8rqsm9adv8eql2koidzgtuwe3",
+      "state": "done",
+      "owner": "Sam Rivera"
+    },
+    {
+      "id": "1h86ku3zs7",
+      "label": "Offline planning",
+      "x": 960,
+      "row": 0,
+      "link": "7u49mh3g5vjt2q83qxkhbsimd",
+      "state": "done",
+      "owner": "Priya Nair"
+    },
+    {
+      "id": "fsdg2store",
+      "label": "Store on the device",
+      "x": 1200,
+      "row": 1,
+      "state": "done",
+      "owner": "Priya Nair"
+    },
+    {
+      "id": "ayzqwejenk",
+      "label": "Photos before and after",
+      "x": 960,
+      "row": 1,
+      "link": "myj7nn4gie2sox4ujckmmi7pl",
+      "state": "doing",
+      "owner": "Priya Nair"
+    },
+    {
+      "id": "fsdg3apiok",
+      "label": "Planning service opened to the app",
+      "x": 1200,
+      "row": 2,
+      "link": "h6r8j5fg162olifsw4zede0yd",
+      "state": "doing",
+      "owner": "Mei Tanaka"
+    },
+    {
+      "id": "867ger43ug",
+      "label": "Pilot with the North crews",
+      "x": 720,
+      "row": 0,
+      "link": "9dctclyv5dh2ehsimj2nh393n",
+      "state": "todo",
+      "owner": "Jonas Weber"
+    },
+    {
+      "id": "fsdg4alert",
+      "label": "Atlas alerts for silent meters",
+      "x": 960,
+      "row": 2,
+      "link": "7u49mh3g5vjt2q83qxkhbsimd",
+      "state": "blocked",
+      "owner": "Mei Tanaka"
+    },
+    {
+      "id": "ur6wgjllog",
+      "label": "Visits to silent meters",
+      "x": 720,
+      "row": 1,
+      "link": "7u49mh3g5vjt2q83qxkhbsimd",
+      "state": "todo",
+      "owner": "Priya Nair"
+    },
+    {
+      "id": "ohjzrgrf9v",
+      "label": "Route planning",
+      "x": 720,
+      "row": 2,
+      "link": "gt7gmbrwxl0ks3vtt84ydpyxv",
+      "state": "todo",
+      "owner": "Sam Rivera"
+    },
+    {
+      "id": "fsdg5revw",
+      "label": "Store review of the app",
+      "x": 480,
+      "row": 1,
+      "state": "todo",
+      "owner": "Sam Rivera"
+    },
+    {
+      "id": "bow1mq79z7",
+      "label": "Release 1.0 in the stores",
+      "x": 240,
+      "row": 0,
+      "link": "htu8p0symv4gewl4y6bi7g4km",
+      "state": "todo",
+      "owner": "Sam Rivera"
+    },
+    {
+      "id": "fstl1all02",
+      "label": "Every crew on the app",
+      "x": 0,
+      "row": 0,
+      "state": "todo",
+      "owner": "Jonas Weber"
+    }
+  ],
+  "relations": [
+    {
+      "id": "k3m8p1q5",
+      "from": "1h86ku3zs7",
+      "to": "fstl0dec01"
+    },
+    {
+      "id": "w7z2b9d4",
+      "from": "1h86ku3zs7",
+      "to": "fsdg2store"
+    },
+    {
+      "id": "r4t6y8u1",
+      "from": "ayzqwejenk",
+      "to": "fsdg2store"
+    },
+    {
+      "id": "e5n0v3x7",
+      "from": "867ger43ug",
+      "to": "1h86ku3zs7"
+    },
+    {
+      "id": "h2j9l6m0",
+      "from": "867ger43ug",
+      "to": "ayzqwejenk"
+    },
+    {
+      "id": "q8s1f4g7",
+      "from": "867ger43ug",
+      "to": "fsdg3apiok"
+    },
+    {
+      "id": "a6c3k9p2",
+      "from": "ur6wgjllog",
+      "to": "fsdg4alert"
+    },
+    {
+      "id": "y0u5i8o3",
+      "from": "ur6wgjllog",
+      "to": "fsdg3apiok"
+    },
+    {
+      "id": "d9f2h5j8",
+      "from": "ohjzrgrf9v",
+      "to": "fsdg3apiok"
+    },
+    {
+      "id": "t1w4e7r0",
+      "from": "fsdg5revw",
+      "to": "867ger43ug"
+    },
+    {
+      "id": "g3b6n9m2",
+      "from": "bow1mq79z7",
+      "to": "fsdg5revw"
+    },
+    {
+      "id": "p5x8z1c4",
+      "from": "bow1mq79z7",
+      "to": "ur6wgjllog"
+    },
+    {
+      "id": "s7v0q3w6",
+      "from": "bow1mq79z7",
+      "to": "ohjzrgrf9v"
+    },
+    {
+      "id": "m2l5k8j1",
+      "from": "fstl1all02",
+      "to": "bow1mq79z7"
+    }
+  ]
+}
