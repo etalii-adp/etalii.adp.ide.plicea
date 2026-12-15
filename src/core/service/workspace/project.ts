@@ -128,6 +128,10 @@ export class DiskProject {
   /* the settings of each kind's tool (toolSettings.<kind>.<key>) as the project's, the workspace's and the host
      instance's levels say them, the most specific holding, which its checks are given: by kind, by key */
   private toolSettings = new Map<string, Readonly<Record<string, unknown>>>();
+  /** The settings of a kind's tool as the project's, the workspace's and the host's levels say them (useToolSettings). */
+  toolSettingsOf(kind: string): Readonly<Record<string, unknown>> | undefined {
+    return this.toolSettings.get(kind);
+  }
   /* when each file of the project changed that was found holding something: a file that is being emptied is told by
      it from one that was left empty (filled.ts) */
   readonly heldAt: Whole = new Map();

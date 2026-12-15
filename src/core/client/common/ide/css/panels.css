@@ -656,10 +656,28 @@ button.tx-g:hover {
   overflow: auto;
 }
 .pr .pseek-list .mi {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
   height: auto;
   min-height: 24px;
-  white-space: normal;
+  padding-top: 3px;
+  padding-bottom: 3px;
   cursor: default;
+}
+/* an option on a line of its own, cut short where it is too long, with where it belongs smaller under it */
+.pr .pseek-list .pseek-name,
+.pr .pseek-list .pseek-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pr .pseek-list .pseek-path {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
 }
 .pr .pseek-list .mi.on,
 .pr .pseek-list .mi:hover {

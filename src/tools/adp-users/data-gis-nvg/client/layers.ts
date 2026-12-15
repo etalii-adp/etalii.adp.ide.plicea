@@ -7,13 +7,12 @@
 import {
   sourcesChanged,
   type FeatureMark,
+  type FigurePart,
   type GeoFeature,
   type GeoSource,
   type Position,
 } from '../../library-geo/public';
-
-type Figure = NonNullable<GeoFeature['figure']>;
-import { graphicGeometry, symbolInfo, symbolPicture } from '../../library-mil-sym/client/public';
+import { graphicFigure, scaleAt, symbolInfo, symbolPicture } from '../../library-mil-sym/client/public';
 import { readable, withAdded, withRemoved } from '../format/edit';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
 import { starter } from '../disk/starter';
@@ -43,28 +42,47 @@ export const symbolNameOf = (element: NvgElement): string | undefined => {
   return (key && names.get(key)) || undefined;
 };
 
-/* the figures of the tactical graphics drawn so far (a line or an area with a symbol mil-sym-ts draws as lines and areas
-   of its own), by their code, modifiers and places; nothing for one that is no such graphic */
-const figures = new Map<string, Figure | null>();
+/* the figures of the tactical graphics drawn so far (a line or an area with a symbol mil-sym-ts draws as lines, areas,
+   texts and pictures of its own), by their code, modifiers and places, and then by the zoom of the map they were drawn
+   for; nothing for one that is no such graphic */
+const figures = new Map<string, Map<number, readonly FigurePart[] | null>>();
 const figureKey = (element: NvgElement): string | undefined => {
   const mark = markKey(element);
   return mark && element.places.length > 1
     ? `${mark}|${element.places.map(place => place.join(',')).join(' ')}`
     : undefined;
 };
-/* the scale a graphic is drawn at: as if what it spans were some 300 pixels wide on the map, so that its arrowheads and
-   teeth are in proportion to it */
-function scaleOf(element: NvgElement): number {
-  const xs = element.places.map(place => place[0]);
+/* the step of zoom a graphic is drawn for: the whole zoom of the map's tiles, or -1 where no map says its zoom */
+const stepOf = (zoom: number | undefined): number => (zoom === undefined ? -1 : Math.max(0, Math.round(zoom)));
+/* the scale a graphic is drawn at: the scale of the map at its zoom and the graphic's latitude, so that its arrowheads,
+   teeth, texts and pictures are as large as mil-sym-ts means them on the map shown; where no map says its zoom, as if
+   what it spans were some 600 pixels wide */
+function scaleOf(element: NvgElement, step: number): number {
   const ys = element.places.map(place => place[1]);
+  if (step >= 0) return scaleAt(step, (Math.min(...ys) + Math.max(...ys)) / 2);
+  const xs = element.places.map(place => place[0]);
   const metres = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 111_000;
-  return Math.max(1000, Math.round(metres * 12.6));
+  return Math.max(1000, Math.round(metres * 6.3));
+}
+/* the figure of a graphic for a zoom: the one drawn for it, or while that is on its way the one drawn for the zoom
+   nearest to it */
+function figureFor(element: NvgElement, step: number): readonly FigurePart[] | undefined {
+  const key = figureKey(element);
+  const drawn = key ? figures.get(key) : undefined;
+  if (!drawn) return undefined;
+  if (drawn.has(step)) return drawn.get(step) ?? undefined;
+  let nearest: readonly FigurePart[] | undefined;
+  let by = Infinity;
+  for (const [zoom, figure] of drawn)
+    if (figure && Math.abs(zoom - step) < by) [nearest, by] = [figure, Math.abs(zoom - step)];
+  return nearest;
 }
 
 /* draws the pictures of the symbols of these elements that are not drawn yet, and learns what each stands for, and
-   says when some came */
-export async function drawSymbols(elements: readonly NvgElement[]): Promise<boolean> {
+   says when some came; the tactical graphics are drawn for the zoom of the map they are shown on */
+export async function drawSymbols(elements: readonly NvgElement[], zoom?: number): Promise<boolean> {
   let came = false;
+  const step = stepOf(zoom);
   for (const element of elements) {
     const named = symbolKey(element);
     if (named && element.symbol && !names.has(named)) {
@@ -76,22 +94,23 @@ export async function drawSymbols(elements: readonly NvgElement[]): Promise<bool
       came = true;
     }
     const shaped = figureKey(element);
-    if (shaped && element.symbol && !figures.has(shaped)) {
+    if (shaped && element.symbol) {
+      const drawn = figures.get(shaped) ?? new Map<number, readonly FigurePart[] | null>();
+      figures.set(shaped, drawn);
+      if (drawn.has(step)) continue;
       try {
-        const drawn = await graphicGeometry(
+        const parts = await graphicFigure(
           element.symbol.scheme,
           element.symbol.code,
           element.places.map(([x, y]): Position => [x, y]),
           element.modifiers,
-          scaleOf(element),
+          scaleOf(element, step),
         );
-        const parts = drawn.flatMap(feature =>
-          feature.geometry.type === 'Point' ? [] : [feature.geometry as Figure[number]],
-        );
-        figures.set(shaped, parts.length ? parts : null);
+        drawn.set(step, parts.length ? parts : null);
       } catch {
-        figures.set(shaped, null);
+        drawn.set(step, null);
       }
+      if (drawn.size > 12) drawn.delete(drawn.keys().next().value as number);
       came = true;
       continue;
     }
@@ -110,15 +129,15 @@ export async function drawSymbols(elements: readonly NvgElement[]): Promise<bool
 
 /* the features of the elements, each with what its symbol stands for as symbolName, which a filter reads, and a point
    with a symbol carrying its picture where it was drawn, which says that name when it is pointed at */
-export function markedFeatures(document: NvgDocument): GeoFeature[] {
+export function markedFeatures(document: NvgDocument, zoom?: number): GeoFeature[] {
+  const step = stepOf(zoom);
   const byKey = new Map(allOf(document.elements).map(element => [element.key, element]));
   return featuresOf(document.elements).map(feature => {
     const element = byKey.get(feature.id.replace(/#\d+$/, ''));
     const symbolName = element && symbolNameOf(element);
     const named = symbolName ? { ...feature, properties: { ...feature.properties, symbolName } } : feature;
     if (feature.geometry.type !== 'Point') {
-      const shaped = element && figureKey(element);
-      const figure = shaped ? figures.get(shaped) : undefined;
+      const figure = element && figureFor(element, step);
       return figure ? { ...named, figure } : named;
     }
     const key = element && markKey(element);
@@ -142,13 +161,13 @@ export const nvgSource: GeoSource = {
   kind: kind.name,
   text: true,
   empty: () => starter(),
-  features: doc => {
+  features: (doc, view) => {
     if (typeof doc !== 'string') return [];
     const document = documentOf(doc);
     if (document.fault) return [];
     /* the pictures of its symbols are drawn once, and the maps that show them are told when they came */
-    void drawSymbols(allOf(document.elements)).then(came => came && sourcesChanged());
-    return markedFeatures(document);
+    void drawSymbols(allOf(document.elements), view?.zoom).then(came => came && sourcesChanged());
+    return markedFeatures(document, view?.zoom);
   },
   apply: (doc, edit) => {
     const box = doc as { text: string };

@@ -3,14 +3,21 @@
    and reshape what is there and erase it; a way to draw chosen while the table shows shows the map, where it draws. */
 import type { VNode } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import type { Shown } from '../../../../core/client/common/tool/kit';
+import { SELECT, type Shown } from '../../../../core/client/common/tool/kit';
 import type { MapEdit, MapTogether } from '../../library-geo/client/public';
-import { isDrawing, type BaseLayer } from '../../library-geo/public';
+import { AREA, isDrawing, LINE, POINT, type BaseLayer } from '../../library-geo/public';
 import { withRemoved } from '../format/edit';
 import { keyOf, type NvgBox } from './shared';
 import { added, drawnXml, reshaped, rewrite } from './operations';
 import { NvgMap } from './map';
 import { documentOf, Elements } from './rows';
+import { entryShape } from './toolbox';
+import { symbolSetOf } from './tool-settings';
+
+const WAY_OF = { point: POINT, line: LINE, area: AREA } as const;
+
+/* how long a click waits to be the first of a double click */
+const DOUBLE_CLICK = 400;
 
 export const NvgData = ({
   host,
@@ -43,11 +50,27 @@ export const NvgData = ({
   showMap: () => void;
 }): VNode => {
   const mode = shows === 'map' ? 'map' : 'table';
+  /* an entry of the Toolbox that was clicked is placed on the map with a click, or drawn place by place, a right click
+     ending it (ToolboxEntry.draws); then Select is chosen again, as it is with Escape */
+  const armed = way && !isDrawing(way) && way !== SELECT && host ? entryShape(way, symbolSetOf(host, item)) : undefined;
   const chosen = useRef(way);
   useEffect(() => {
-    if (chosen.current !== way && isDrawing(way) && mode === 'table' && !locked) setTimeout(showMap, 0);
+    const switches = chosen.current !== way && (isDrawing(way) || armed) && mode === 'table' && !locked;
     chosen.current = way;
+    if (!switches) return;
+    /* an entry that was clicked shows the map only once it is not a double click, which adds it at once (and ends
+       its choice) */
+    const later = setTimeout(showMap, armed ? DOUBLE_CLICK : 0);
+    return () => clearTimeout(later);
   }, [way]);
+  useEffect(() => {
+    if (!armed) return;
+    const key = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') choose?.(SELECT);
+    };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [!!armed]);
   if (!doc) return <div class="tool nvg"></div>;
   if (mode === 'table')
     return (
@@ -66,14 +89,17 @@ export const NvgData = ({
     locked || stale
       ? undefined
       : {
-          way: way ?? '',
+          way: armed ? WAY_OF[armed.geometry] : (way ?? ''),
+          least: armed?.least,
           can: () => true,
           draw: geometry => {
             let made = '';
+            const said = armed ? { symbol: armed.symbol, label: armed.label } : {};
             void change(
-              box => void (made = added(host, item, box, drawnXml(geometry))),
+              box => void (made = added(host, item, box, drawnXml(geometry, said))),
               () => made,
             );
+            if (armed) choose?.(SELECT);
           },
           reshape: (element, geometry) => void rewrite(host, item, change, text => reshaped(text, element, geometry)),
           erase: element =>

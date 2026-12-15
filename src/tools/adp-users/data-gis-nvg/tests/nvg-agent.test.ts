@@ -4,13 +4,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { agent, describe } from '../service/agent/agent';
-import { checks } from '../service/checks/checks';
+import { checks as checked } from '../service/checks/checks';
+
+/* the fixtures' symbols are APP-6D, so the documents checked here say that is their symbol set, as their entry would */
+const checks: typeof checked = file => checked({ ...file, keys: { symbolSet: 'app6d', ...file.keys } });
 
 const SMALL = readFileSync('src/tools/adp-users/data-gis-nvg/tests/fixtures/small.nvg', 'utf8');
-const run = (name: string, text: string, args: Record<string, unknown>) => {
+const run = (name: string, text: string, args: Record<string, unknown>, keys?: Record<string, string>) => {
   const fn = agent.functions.find(one => one.name === name);
   assert.ok(fn, name);
-  return fn.run(text, args);
+  return fn.run(text, args, keys ? { keys } : undefined);
 };
 
 test('the list of elements names each by its key, with its symbol', () => {
@@ -65,4 +68,46 @@ test('find_symbols gives the codes of a symbol by what it stands for, in APP-6B 
   assert.match(graphic.said, /app6b:GFGPGLB--------.*a tactical graphic/);
   assert.match(run('find_symbols', SMALL, { search: 'no such thing at all' }).said, /^No symbol is called/);
   assert.throws(() => run('find_symbols', SMALL, { search: 'infantry', most: 0 }), /most is a whole number/);
+});
+
+test('a symbol of the other symbol set is refused: APP-6B where nothing is said, APP-6D where the entry says so', () => {
+  const at = { longitude: 5.3, latitude: 52.1 };
+  assert.match(
+    run('add_point', SMALL, { at, symbol: 'app6b:SFGPUCI----D---' }).document!,
+    /symbol="app6b:SFGPUCI----D---"/,
+  );
+  assert.throws(
+    () => run('add_point', SMALL, { at, symbol: 'app6d:10031000001211000000' }),
+    /The symbol set of this document is APP-6B/,
+  );
+  assert.throws(() => run('add_point', SMALL, { at, symbol: 'app6b:SFG' }), /is no APP-6B code/);
+  const numeric = { symbolSet: 'app6d' };
+  assert.ok(run('add_point', SMALL, { at, symbol: 'app6d:10031000001211000000' }, numeric).document);
+  assert.throws(
+    () => run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'symbol', value: 'app6b:SFGPUCI----D---' }, numeric),
+    /The symbol set of this document is APP-6D/,
+  );
+});
+
+test('a modifier is set as a field of its own, typed as what it holds, and removed', () => {
+  const named = run('set_modifier', SMALL, { key: 'urn:unit:1', modifier: 'T', value: '1-11' }).document!;
+  assert.match(named, /modifiers="[^"]*T:1-11/);
+  const fast = run('set_modifier', named, { key: 'urn:unit:1', modifier: 'Z', value: '30' }).document!;
+  assert.match(fast, /T:1-11;Z:30|Z:30;T:1-11|T:1-11[^"]*Z:30/);
+  assert.throws(
+    () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'Q', value: '400' }),
+    /Course is a number from 0 to 359/,
+  );
+  assert.throws(
+    () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'W', value: 'tomorrow' }),
+    /date-time group/,
+  );
+  assert.throws(
+    () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'ZZ', value: '1' }),
+    /modifier is one of/,
+  );
+  const timed = run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'W', value: '151200ZDEC2026' }).document!;
+  assert.match(timed, /W:151200ZDEC2026/);
+  const cleared = run('set_modifier', timed, { key: 'urn:unit:1', modifier: 'Z' }).document!;
+  assert.doesNotMatch(cleared, /Z:30/);
 });

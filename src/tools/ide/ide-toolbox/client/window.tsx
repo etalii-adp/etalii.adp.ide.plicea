@@ -31,6 +31,12 @@ const Sign = ({ entry }: { entry: ToolboxEntry }): VNode =>
     ico(entry.icon, 'c-' + (entry.colour ?? 'muted'))
   );
 
+/* how an entry that is drawn on what the tool shows is added, said where the pointer rests on it */
+const DRAWS = {
+  place: 'Click, then click where it goes; or drag it there. Escape stops.',
+  places: 'Click, then click its places one by one; a right click, Enter or a double-click ends it, Escape stops.',
+} as const;
+
 /* press gets the pointer that went down on an entry, to drag it by; add gets the entry that was double-clicked, or
    chosen with Enter; dragged is the entry that is being dragged. choose gets the way that was clicked, or chosen with
    Enter or Space: a way is a button that stays pressed, is not dragged and adds nothing. seek gets what is typed in
@@ -117,10 +123,17 @@ export const Toolbox = ({
               {(shut(group) ? [] : group.entries).map(entry => (
                 <button
                   key={entry.id}
-                  class={'tx-e' + (group.two ? ' tx-2' : '') + (dragged === entry.id ? ' drag' : '')}
+                  class={
+                    'tx-e' +
+                    (group.two ? ' tx-2' : '') +
+                    (dragged === entry.id ? ' drag' : '') +
+                    (entry.draws && view.chosen === entry.id ? ' on' : '')
+                  }
                   data-entry={entry.id}
+                  data-draws={entry.draws}
+                  aria-pressed={entry.draws ? view.chosen === entry.id : undefined}
                   disabled={!!view.locked}
-                  title={view.locked || view.how}
+                  title={view.locked || (entry.draws ? DRAWS[entry.draws] : view.how)}
                   onPointerDown={event => press(event, entry.id)}
                   onDblClick={() => add(entry.id)}
                   onKeyDown={event => {

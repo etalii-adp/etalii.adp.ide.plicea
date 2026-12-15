@@ -604,6 +604,7 @@ export const Timeline = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          unpick={() => pick('')}
           ruled
           stretch={(factor, across) => {
             if (!doc) return undefined;

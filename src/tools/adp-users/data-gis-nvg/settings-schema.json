@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/data-gis-nvg/settings-schema.json",
   "title": "NATO Vector Graphics data",
-  "description": "The settings of NATO Vector Graphics data, as the .adp file of its level keeps them: its file, *.nvg, holds only its NVG, so it has no folder of its own, and its id, name, NVG version and base layer are its entry in the level.",
+  "description": "The settings of NATO Vector Graphics data, as the .adp file of its level keeps them: its file, *.nvg, holds only its NVG, so it has no folder of its own, and its id, name, NVG version, symbol set and base layer are its entry in the level.",
   "type": "object",
   "allOf": [
     {
@@ -24,6 +24,9 @@
     },
     "base": {
       "$ref": "#/$defs/entry/properties/base"
+    },
+    "symbolSet": {
+      "$ref": "#/$defs/entry/properties/symbolSet"
     }
   },
   "$defs": {
@@ -34,13 +37,23 @@
         "nvg": {
           "title": "NVG version",
           "description": "The version of NVG the file is checked against, which overrides the NVG version of the tool's settings (Settings > Tools). Where it is not said, the version those settings say where a level sets it, else the version the file declares where it is held, else the newest held.",
-          "enum": ["2.0.2"]
+          "enum": [
+            "2.0.2"
+          ]
         },
         "base": {
           "title": "Base layer",
           "description": "The base layer its map shows, by its id; where it is not said, the one Settings > Maps say.",
           "type": "string",
           "pattern": "^[a-z0-9-]+$"
+        },
+        "symbolSet": {
+          "title": "Symbol set",
+          "description": "The standard the symbols of the file are written in, which overrides the Symbol set of the tool's settings (Settings > Tools): app6b (APP-6B, letter-based codes of 15 characters) or app6d (APP-6D, numeric codes of 20 digits). Only symbols of it are added to the file.",
+          "enum": [
+            "app6b",
+            "app6d"
+          ]
         }
       },
       "additionalProperties": false

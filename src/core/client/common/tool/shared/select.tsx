@@ -408,3 +408,32 @@ export function drawBand(
   room.addEventListener('pointerup', up);
   room.addEventListener('pointercancel', cancel);
 }
+
+/* What on a canvas is an element, or a part of one, or something of its own to press: a press there is not beside
+   everything. An element of a canvas carries data-el (as a frame finds it), or is a button. */
+export const NOT_GROUND =
+  '[data-el], [data-move], [data-corner], [data-between], button, a, input, textarea, select, [contenteditable], [role="menu"], .gm-over, .gm-handle';
+/** Whether a press is on the ground of a canvas: where no element is. */
+export const onGround = (event: Event): boolean =>
+  !(event.target instanceof Element && event.target.closest(NOT_GROUND));
+/** A click beside everything selects nothing, on every canvas (Peter, 2026-12-15): a press with the left button on the
+    ground of a canvas, with no key held that adds to what is selected, that is let go without moving, calls unpick, so
+    that the Properties show the document again. Whatever else the press goes on to do (draw a frame, move the canvas)
+    it still does; a press that moves is no click. Every canvas hands its presses on the ground here (Surface, the
+    canvas of a level, a map), and a canvas that finds its elements under the pointer itself (Scribbles) does the same
+    with what it finds. */
+export function besideEverything(event: PointerEvent, unpick: () => void): void {
+  if (event.button || addsToSelection(event) || !onGround(event)) return;
+  const from = { x: event.clientX, y: event.clientY };
+  const stop = (): void => {
+    removeEventListener('pointerup', up, true);
+    removeEventListener('pointercancel', stop, true);
+  };
+  const up = (at: PointerEvent): void => {
+    if (at.pointerId !== event.pointerId) return;
+    stop();
+    if (Math.hypot(at.clientX - from.x, at.clientY - from.y) < SLACK) unpick();
+  };
+  addEventListener('pointerup', up, true);
+  addEventListener('pointercancel', stop, true);
+}

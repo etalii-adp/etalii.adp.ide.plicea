@@ -1,11 +1,11 @@
 /* What the Properties show of an element of NATO Vector Graphics data, and change of it (etalii.adp spec 117, FR-028):
-   its label, its symbol (symbol-rows.ts: found by what it stands for, each part of its code, or the code typed), the
-   modifiers and style of it, the place of a point, and its removal. A value the file cannot take is refused in the Problems, and nothing is written. */
+   its label, its symbol (symbol-rows.ts: its code, each part of it, what it stands for), its style, each modifier its
+   symbol takes on a row of its own, the place of a point, and its removal. A value the file cannot take is refused in the Problems, and nothing is written. */
 import { removes, typed, type PropGroup, type PropSheet, type Sheets } from '../../../../core/client/common/tool/kit';
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
 import { allOf, type NvgElement } from '../format/read';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
-import { symbolRows } from './symbol-rows';
+import { modifierRows, symbolRows } from './symbol-rows';
 import { symbolSetOf } from './tool-settings';
 import { remade } from './operations';
 import { documentOf } from './rows';
@@ -28,9 +28,6 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
   const edit = (make: (text: string) => string, pick?: string): void =>
     void change(doc => void remade(host, item, doc, make), pick);
   const set = (name: Settable, value: string): void => edit(text => withAttribute(text, key, name, value.trim()));
-  const modifiers = Object.entries(found.modifiers)
-    .map(([name, value]) => `${name}:${value}`)
-    .join(';');
   const style = found.attributes.find(one => one.name === 'style')?.value ?? '';
   const place = found.places[0];
   const groups: (PropGroup | ReturnType<typeof removes>)[] = [
@@ -48,29 +45,27 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
         ...symbolRows({
           scheme: found.symbol?.scheme,
           code: found.symbol?.code,
-          set: symbolSetOf(host),
+          set: symbolSetOf(host, item),
           locked,
           write: value => set('symbol', value),
           refuse,
           redraw: () => host.shell.redraw({ sheet: true }),
           standsFor: symbolNameOf(found),
         }),
-        [
-          'Modifiers',
-          typed(
-            modifiers,
-            value => {
-              if (value.trim() && !value.split(';').every(one => /^[^:;]+:[^;]*$/.test(one.trim())))
-                return refuse(
-                  `"${value}" are no modifiers: they are name:value pairs separated by ;, as T:1-1;H:Ready.`,
-                );
-              set('modifiers', value);
-            },
-            locked,
-          ),
-        ],
         ['Style', typed(style, value => set('style', value), locked)],
       ],
+    ],
+    [
+      'Modifiers',
+      modifierRows({
+        scheme: found.symbol?.scheme,
+        code: found.symbol?.code,
+        modifiers: found.modifiers,
+        locked,
+        set: value => set('modifiers', value),
+        refuse,
+        redraw: () => host.shell.redraw({ sheet: true }),
+      }),
     ],
     !!place &&
       BY_X_Y.has(found.type) && [

@@ -58,7 +58,7 @@ await test('the overlay opens on its map with its symbols as pictures, and as a 
     assert(size > 0, 'a symbol is a picture that was drawn');
     await page.locator('#doc .gm-area').first().waitFor();
     /* the tactical graphics are drawn as mil-sym-ts draws them, over their own places */
-    await page.locator('#doc .gm-figured path.gm-fig').first().waitFor({ timeout: 15000 });
+    await page.locator('#doc .gm-figured g.gm-fig path').first().waitFor({ timeout: 15000 });
     /* the points are the items another document links (data-item, their uri) */
     assert((await page.locator('#doc .gm-point[data-item^="urn:"]').count()) >= 6, 'the points carry their uri');
     /* pointing at a symbol says what it stands for, as mil-sym-ts names it */
@@ -114,20 +114,38 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Checkpoint Alpha' }).waitFor();
     await until(page, 'the label in the file', async () => /<point [^>]*label="Checkpoint Alpha"/.test(await file()));
     assert(/<point [^>]*uri="urn:plicea:[0-9a-z]{10}"[^>]*label="Checkpoint Alpha"/.test(await file()), 'a uri');
-    /* the symbol is found by what it stands for, among every symbol of its standard, in a list that is searched */
-    const symbolField = page.locator('[data-panel="properties"] button[data-f="Symbol"]').first();
-    await symbolField.waitFor({ timeout: 15000 });
-    await symbolField.click();
-    await page.locator('[data-panel="properties"] [data-seek="Symbol"]').fill('infantry');
-    const first = await page
-      .locator('[data-panel="properties"] .pseek-list [role="option"]')
-      .first()
-      .getAttribute('data-value');
-    assert(/^S[A-Z-]{14}$/.test(first ?? ''), `an APP-6B symbol found: ${first}`);
-    await page.locator('[data-panel="properties"] [data-seek="Symbol"]').press('Enter');
-    await until(page, 'the symbol found in the file', async () =>
-      new RegExp(`<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:${first}"`).test(await file()),
+    /* no Standard and no Symbol row: the code comes first, without its scheme, and each part of it is a row of its
+       own; the function of a point without a symbol is found by what it stands for, in a list that is searched */
+    equal(await page.locator('[data-panel="properties"] [data-f="Symbol"]').count(), 0, 'no Symbol row');
+    equal(await page.locator('[data-panel="properties"] [data-f="Standard"]').count(), 0, 'no Standard row');
+    const functionField = page.locator('[data-panel="properties"] button[data-f="Function ID"]').first();
+    await functionField.waitFor({ timeout: 15000 });
+    await functionField.click();
+    await page.locator('[data-panel="properties"] [data-seek="Function ID"]').fill('infantry');
+    const option = page.locator('[data-panel="properties"] .pseek-list [role="option"]').first();
+    const first = await option.getAttribute('data-value');
+    assert(/^[A-Z-]{6}$/.test(first ?? ''), `an APP-6B function found: ${first}`);
+    /* the options of the list are each on a line of their own, none over another */
+    const boxes = await page.locator('[data-panel="properties"] .pseek-list [role="option"]').evaluateAll(all =>
+      all
+        .slice(0, 6)
+        .map(one => one.getBoundingClientRect())
+        .map(r => [r.top, r.bottom]),
     );
+    for (let at = 1; at < boxes.length; at++)
+      assert(boxes[at][0] >= boxes[at - 1][1] - 0.5, `option ${at + 1} of the list lies over the one before it`);
+    await page.locator('[data-panel="properties"] [data-seek="Function ID"]').press('Enter');
+    await until(page, 'the symbol found in the file', async () =>
+      new RegExp(`<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:SFGP${first}`).test(await file()),
+    );
+    const code = page.locator('[data-panel="properties"] input[data-f="Code"]').first();
+    await until(page, 'the code without its scheme', async () => /^SFGP[A-Z-]{11}$/.test(await code.inputValue()));
+    /* a code of the other symbol set is refused, in the Problems, and nothing is written */
+    const kept = await file();
+    await code.fill('10031000001211000000');
+    await code.press('Enter');
+    await page.waitForTimeout(500);
+    equal(await file(), kept, 'an APP-6D code written into an APP-6B document');
     /* each part of its code is a row of its own: the affiliation made hostile, the echelon a company */
     await page.locator('[data-panel="properties"] select[data-f="Affiliation"]').selectOption('H');
     await until(page, 'a hostile symbol', async () =>
@@ -174,6 +192,59 @@ await test('an element is added from the table and the Toolbox, changed in the P
     const room = await page.locator('#doc .gm-map').boundingBox();
     await page.mouse.click(room.x + room.width / 2 + 40, room.y + room.height / 2 + 30);
     await until(page, 'the point drawn on the map', async () => (await points()) === before + 1);
+    /* a click on the map beside everything selects nothing, and the Properties show the document again */
+    await page.locator('#toolbox [data-way="select"]').click();
+    await page.mouse.click(room.x + 30, room.y + room.height - 40);
+    await page.locator('[data-panel="properties"] [data-f="Base layer"]').waitFor({ timeout: 8000 });
+    /* a symbol of one place is clicked in the Toolbox and then placed with a click on the map, where it was clicked */
+    const medical = page.locator('#toolbox [data-entry="medical"]');
+    const units = async () => ((await file()).match(/app6b:SFGPUSM--------/g) ?? []).length;
+    const unitsBefore = await units();
+    await medical.click();
+    await until(page, 'the entry pressed', async () => (await medical.getAttribute('aria-pressed')) === 'true');
+    const at = { x: room.x + room.width / 2 - 80, y: room.y + room.height / 2 - 60 };
+    await page.mouse.click(at.x, at.y);
+    await until(page, 'the placed unit', async () => (await units()) === unitsBefore + 1);
+    const placed = page.locator('#doc .gm-map .gm-point.on img.gm-mark').first();
+    await placed.waitFor();
+    const box = await placed.boundingBox();
+    assert(
+      Math.abs(box.x + box.width / 2 - at.x) < 12 && Math.abs(box.y + box.height / 2 - at.y) < 24,
+      `the unit placed at ${JSON.stringify(at)}, drawn at ${JSON.stringify(box)}`,
+    );
+    equal(await medical.getAttribute('aria-pressed'), 'false', 'Select chosen again once it was placed');
+    /* dragged from the Toolbox onto the map, it lands where it was let go */
+    const to = { x: room.x + room.width / 2 + 90, y: room.y + room.height / 2 + 70 };
+    const from = await medical.boundingBox();
+    await page.mouse.move(from.x + 10, from.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(to.x - 40, to.y - 20, { steps: 6 });
+    await page.mouse.move(to.x, to.y, { steps: 6 });
+    await page.mouse.up();
+    await until(page, 'the dropped unit', async () => (await units()) === unitsBefore + 2);
+    const marks = await page
+      .locator('#doc .gm-map .gm-point img.gm-mark')
+      .evaluateAll(all =>
+        all.map(one => one.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]),
+      );
+    assert(
+      marks.some(([x, y]) => Math.abs(x - to.x) < 12 && Math.abs(y - to.y) < 24),
+      `a unit drawn where it was dropped, at ${JSON.stringify(to)}: ${JSON.stringify(marks)}`,
+    );
+    /* a tactical graphic is not dragged: it is clicked, then drawn place by place, a right click ending it */
+    await page.locator('#tx-q').fill('boundary');
+    const boundary = page.locator('#toolbox [data-entry="s:GFGPGLB--------"]');
+    await boundary.click();
+    const lines = async () => ((await file()).match(/symbol="app6b:GFGPGLB--------"/g) ?? []).length;
+    const had = await lines();
+    await page.mouse.click(room.x + 120, room.y + 120);
+    await page.mouse.click(room.x + 260, room.y + 150);
+    await page.mouse.click(room.x + 380, room.y + 120);
+    await page.mouse.click(room.x + 380, room.y + 120, { button: 'right' });
+    await until(page, 'the boundary drawn', async () => (await lines()) === had + 1);
+    if (await page.locator('body > .menu').isVisible())
+      throw new Error('the right click that ended it opened the menu');
+    await page.locator('#tx-q').fill('');
   } finally {
     await program.stop();
   }

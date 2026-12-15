@@ -101,6 +101,7 @@ export const HypeCycle = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          unpick={() => pick('')}
           band={locked ? undefined : selecting.band}
           /* a right click on an item offers Link, with an item of another document (ide-links) */
           menu={event => {

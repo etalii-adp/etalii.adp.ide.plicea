@@ -179,13 +179,16 @@ const menuOf =
     if (entries.length) host.shell.menu(entries, x, y);
   };
 
+/* the whole zoom each map shows, by its item, as it last said it */
+const zooms = new Map<string, number>();
+
 export const view: Tool = toolBy(host => {
   /* a source that comes later, as the code of NATO Vector Graphics data, or that has more to show, draws the map again */
   hearSources(() => host.shell.redraw());
   return host.shell.editor<MapDocument>({
     View: (shown: Shown<MapDocument>): VNode => {
       const { item, doc } = shown;
-      const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw()) : [];
+      const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw(), zooms.get(item.id)) : [];
       if (!layers) return h(Waiting, { key: item.id }) as VNode;
       const opens: MapAt | null =
         doc?.at && doc.zoom !== undefined ? { at: [doc.at[0], doc.at[1]], zoom: doc.zoom } : null;
@@ -195,6 +198,12 @@ export const view: Tool = toolBy(host => {
         edit: editOf(host, shown, layers),
         together: togetherOf(host, item),
         menu: menuOf(host, item, layers),
+        zoomed: (zoom: number) => {
+          const step = Math.round(zoom);
+          if (zooms.get(item.id) === step) return;
+          zooms.set(item.id, step);
+          host.shell.redraw();
+        },
         base: baseFor(host, doc?.base),
         /* the base layer is the map view's own, kept in it, where it chooses one; one it cannot show is a warning in the
            Problems, and the map shows what the Settings say */

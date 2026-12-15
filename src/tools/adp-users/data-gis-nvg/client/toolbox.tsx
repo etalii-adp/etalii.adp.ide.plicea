@@ -85,10 +85,11 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
     {
       title: 'Symbols',
       entries: [
-        { id: 'point', label: 'Point', icon: 'target', colour: 'olive' },
+        { id: 'point', label: 'Point', icon: 'target', colour: 'olive', draws: 'place' },
         ...COMMON_SYMBOLS.map((one): ToolboxEntry => ({
           id: one.id,
           label: one.label,
+          draws: 'place',
           drawing: glyph(set, schemeCode(commonCode(one, set))),
         })),
       ],
@@ -99,6 +100,7 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
       entries: FORMATIONS.map(([letter, digits, label]) => ({
         id: `s:${formationCode(set, letter, digits)}`,
         label: `Infantry ${label.toLowerCase()}`,
+        draws: 'place',
         drawing: glyph(set, formationCode(set, letter, digits)),
       })),
     },
@@ -112,6 +114,7 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
       id: `s:${one.code}`,
       label: one.name,
       hint: `${one.path}${one.geometry !== 'point' ? `: ${SHAPES[one.geometry]} of at least ${one.min} places` : ''}`,
+      draws: one.geometry === 'point' ? 'place' : 'places',
       drawing: glyph(set, one.code),
     });
     byGroup.set(one.group, entries);
@@ -119,27 +122,47 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
   for (const [title, entries] of byGroup) groups.push({ title, folded: true, entries });
   return groups;
 }
-/* the code of scheme:code */
-const schemeCode = (symbol: string): string => symbol.slice(symbol.indexOf(':') + 1);
-
-/** The element an entry of the Toolbox adds in the middle of the data, of a size that fits it (span, in degrees), as
-    XML; none for an entry that is not one. */
-export function entryXml(entry: string, set: string, middle: Place, span: number): string | undefined {
-  if (entry === 'point') return pointXml(middle);
+/** How an entry is drawn on the map: as a point, or as a line or an area of at least so many places, with the symbol
+    it is drawn with; none for an entry that is no symbol of the set. */
+export interface EntryShape {
+  readonly geometry: 'point' | 'line' | 'area';
+  readonly least: number;
+  readonly symbol?: string;
+  readonly label?: string;
+}
+export function entryShape(entry: string, set: string): EntryShape | undefined {
+  if (entry === 'point') return { geometry: 'point', least: 1 };
   const common = COMMON_SYMBOLS.find(one => one.id === entry);
-  if (common) return pointXml(middle, { symbol: commonCode(common, set), label: common.label });
+  if (common) return { geometry: 'point', least: 1, symbol: commonCode(common, set), label: common.label };
   if (!entry.startsWith('s:')) return undefined;
   const code = entry.slice(2);
   const known = catalogues.get(set)?.find(one => one.code === code);
   const formation = FORMATIONS.find(([letter, digits]) => formationCode(set, letter, digits) === code);
   const label = known?.name ?? (formation ? `Infantry ${formation[2].toLowerCase()}` : undefined);
   const symbol = `${set}:${code}`;
-  if (!known || known.geometry === 'point') return pointXml(middle, { symbol, label });
+  if (!known || known.geometry === 'point') return { geometry: 'point', least: 1, symbol, label };
+  return {
+    geometry: known.geometry,
+    least: Math.max(known.min, known.geometry === 'area' ? 3 : 2),
+    symbol,
+    label,
+  };
+}
+/* the code of scheme:code */
+const schemeCode = (symbol: string): string => symbol.slice(symbol.indexOf(':') + 1);
+
+/** The element an entry of the Toolbox adds in the middle of the data, of a size that fits it (span, in degrees), as
+    XML; none for an entry that is not one. */
+export function entryXml(entry: string, set: string, middle: Place, span: number): string | undefined {
+  const shape = entryShape(entry, set);
+  if (!shape) return undefined;
+  const named = { symbol: shape.symbol, label: shape.label };
+  if (shape.geometry === 'point') return pointXml(middle, shape.symbol ? named : undefined);
   /* a tactical graphic: its places in a row from west to east, or around the middle for an area */
   const [x, y] = middle;
-  const count = Math.max(known.min, known.geometry === 'area' ? 3 : 2);
+  const count = shape.least;
   const places: Place[] =
-    known.geometry === 'area'
+    shape.geometry === 'area'
       ? Array.from({ length: count }, (_, at) => {
           const turn = (2 * Math.PI * at) / count + Math.PI / 4;
           return [x + (span / 2) * Math.cos(turn), y + (span / 2) * Math.sin(turn)] as Place;
@@ -148,5 +171,5 @@ export function entryXml(entry: string, set: string, middle: Place, span: number
           { length: count },
           (_, at) => [x - span / 2 + (span * at) / (count - 1), y + (at % 2 ? span / 10 : 0)] as Place,
         );
-  return shapeXml(known.geometry === 'area' ? 'polygon' : 'polyline', places, { symbol, label });
+  return shapeXml(shape.geometry === 'area' ? 'polygon' : 'polyline', places, named);
 }

@@ -2,7 +2,7 @@
    page asks for one: its 9 MB stay out of every page until a tool draws a symbol (etalii.adp spec 117, FR-025). What a
    symbol is comes from its lookup, an icon as SVG from its icon renderer, and a tactical graphic as GeoJSON from its web
    renderer, on the places the tool gives it. */
-import type { GeoFeature, Position } from '../../library-geo/public';
+import type { FigurePart, Position } from '../../library-geo/public';
 import { letterCodes } from '../legacy/convert';
 import { drawnCode, schemeOf } from '../symbols';
 
@@ -124,16 +124,14 @@ export async function symbolPicture(
   };
 }
 
-/* the parts of a geometry of the library's GeoJSON as the points, lines and areas of a map */
+/* the lines and areas of a geometry of the library's GeoJSON */
 type Their = { type: string; coordinates: unknown };
-function partsOf(geometry: Their): GeoFeature['geometry'][] {
+type Shape = Extract<FigurePart, { kind: 'shape' }>['geometry'];
+function shapesOf(geometry: Their): Shape[] {
   switch (geometry.type) {
-    case 'Point':
     case 'LineString':
     case 'Polygon':
-      return [geometry as GeoFeature['geometry']];
-    case 'MultiPoint':
-      return (geometry.coordinates as Position[]).map(coordinates => ({ type: 'Point', coordinates }));
+      return [geometry as Shape];
     case 'MultiLineString':
       return (geometry.coordinates as Position[][]).map(coordinates => ({ type: 'LineString', coordinates }));
     case 'MultiPolygon':
@@ -142,16 +140,104 @@ function partsOf(geometry: Their): GeoFeature['geometry'][] {
       return [];
   }
 }
+const said = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined);
+const counted = (value: unknown): number | undefined => {
+  const number = typeof value === 'number' ? value : typeof value === 'string' ? Number.parseFloat(value) : NaN;
+  return Number.isFinite(number) ? number : undefined;
+};
+/* a size the library says in points (12pt) or pixels, in pixels */
+const pixelsOf = (size: unknown): number | undefined => {
+  const number = counted(size);
+  return number === undefined ? undefined : /pt$/.test(String(size)) ? Math.round((number * 4) / 3) : number;
+};
+/* the size of an SVG picture given as a data address, read from its width and height */
+function pictureSize(href: string): { width: number; height: number } | undefined {
+  const comma = href.indexOf(',');
+  if (!href.startsWith('data:image/svg+xml') || comma < 0) return undefined;
+  let svg: string;
+  try {
+    svg = href.slice(0, comma).endsWith(';base64')
+      ? atob(href.slice(comma + 1))
+      : decodeURIComponent(href.slice(comma + 1));
+  } catch {
+    return undefined;
+  }
+  const head = /<svg[^>]*>/.exec(svg)?.[0] ?? '';
+  const width = counted(/\swidth="([\d.]+)/.exec(head)?.[1]);
+  const height = counted(/\sheight="([\d.]+)/.exec(head)?.[1]);
+  if (width && height) return { width, height };
+  const box = /viewBox="[\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"/.exec(head);
+  return box ? { width: Number(box[1]), height: Number(box[2]) } : undefined;
+}
+const ALIGN: Readonly<Record<string, 'start' | 'middle' | 'end'>> = { left: 'start', center: 'middle', right: 'end' };
 
-/** The lines, areas and labels of a tactical graphic on its places, at a scale of the map (as 1 to 50,000), as the
-    features of a map; nothing where the symbol is no tactical graphic the library draws. */
-export async function graphicGeometry(
+/* what one feature of the library's GeoJSON is drawn as: a line or an area in its colours, a text, or a picture; none
+   for the area that only says what was drawn (it carries the symbol's id) */
+function partsOf(geometry: Their, properties: Readonly<Record<string, unknown>>): FigurePart[] {
+  if (geometry.type === 'Point') {
+    const at = geometry.coordinates as Position;
+    const offset = { dx: counted(properties.anchorOffsetX) ?? 0, dy: counted(properties.anchorOffsetY) ?? 0 };
+    const angle = counted(properties.rotation) || undefined;
+    const href = said(properties.image);
+    if (href) {
+      const size = pictureSize(href);
+      return size ? [{ kind: 'image', at, href, ...size, ...offset, angle }] : [];
+    }
+    const text = said(properties.label);
+    return text
+      ? [
+          {
+            kind: 'text',
+            at,
+            text,
+            colour: said(properties.fontColor),
+            outline: said(properties.labelOutlineColor),
+            size: pixelsOf(properties.fontSize),
+            align: ALIGN[String(properties.labelAlign)] ?? 'middle',
+            ...offset,
+            angle,
+          },
+        ]
+      : [];
+  }
+  if ('symbolID' in properties) return [];
+  const dashes = Array.isArray(properties.strokeDasharray) ? properties.strokeDasharray.join(' ') : undefined;
+  const fill = said(properties.fillColor);
+  const filled = counted(properties.fillOpacity);
+  return shapesOf(geometry).map(shape => ({
+    kind: 'shape' as const,
+    geometry: shape,
+    stroke: said(properties.strokeColor),
+    width: counted(properties.strokeWidth),
+    dash: dashes || undefined,
+    fill: fill && filled !== undefined && filled < 1 ? hexWithAlpha(fill, filled) : fill,
+    opacity: counted(properties.lineOpacity),
+  }));
+}
+const hexWithAlpha = (hex: string, alpha: number): string =>
+  /^#[0-9a-f]{6}$/i.test(hex)
+    ? hex +
+      Math.round(Math.max(0, Math.min(1, alpha)) * 255)
+        .toString(16)
+        .padStart(2, '0')
+    : hex;
+
+/** The scale (as 1 to 50,000) a map is drawn at, at a zoom of its tiles and a latitude, for a screen of 96 pixels to
+    the inch: what a tactical graphic is drawn at, so that its arrowheads, teeth and texts are as large as the library
+    means them on the map shown. */
+export const scaleAt = (zoom: number, latitude: number): number =>
+  Math.max(1, Math.round(((156_543.034 * Math.cos((latitude * Math.PI) / 180)) / 2 ** zoom) * 3779.5));
+
+/** What a tactical graphic is drawn as on its places, at a scale of the map (as 1 to 50,000): its lines and areas in
+    the colours of its affiliation, its texts (modifiers and letters) and its pictures (as the mines of a minefield);
+    nothing where the symbol is no tactical graphic the library draws. */
+export async function graphicFigure(
   scheme: string,
   code: string,
   places: readonly Position[],
   modifiers: Readonly<Record<string, string>>,
   scale: number,
-): Promise<GeoFeature[]> {
+): Promise<FigurePart[]> {
   if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons || !places.length) return [];
   const lib = await loaded();
   const drawn = idOf(lib, scheme, code);
@@ -159,9 +245,9 @@ export async function graphicGeometry(
   const xs = places.map(place => place[0]);
   const ys = places.map(place => place[1]);
   const box = `${Math.min(...xs) - 1},${Math.min(...ys) - 1},${Math.max(...xs) + 1},${Math.max(...ys) + 1}`;
-  let said: string;
+  let made: string;
   try {
-    said = String(
+    made = String(
       lib.WebRenderer.RenderSymbol(
         code,
         code,
@@ -181,23 +267,12 @@ export async function graphicGeometry(
   }
   let read: { features?: { geometry?: Their; properties?: Record<string, unknown> }[] };
   try {
-    read = JSON.parse(said);
+    read = JSON.parse(made);
   } catch {
     return [];
   }
-  return (read.features ?? []).flatMap((feature, at) =>
-    feature.geometry
-      ? partsOf(feature.geometry).map((geometry, part) => ({
-          type: 'Feature' as const,
-          id: `${at + 1}.${part + 1}`,
-          geometry,
-          properties: Object.fromEntries(
-            Object.entries(feature.properties ?? {}).filter((entry): entry is [string, string | number | boolean] =>
-              ['string', 'number', 'boolean'].includes(typeof entry[1]),
-            ),
-          ),
-        }))
-      : [],
+  return (read.features ?? []).flatMap(feature =>
+    feature.geometry ? partsOf(feature.geometry, feature.properties ?? {}) : [],
   );
 }
 

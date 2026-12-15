@@ -111,3 +111,68 @@ test('no canvas turns the wheel or tells the button that moves it by itself', ()
   }
   assert.deepEqual(found, []);
 });
+
+/* A click beside everything selects nothing, on every canvas (Peter, 2026-12-15): one piece, besideEverything
+   (select.tsx), that Surface, the canvas of a level and a map hand their presses on the ground to. */
+test('a click on the ground of a canvas selects nothing; a press that moves, adds or is on an element does not', async () => {
+  const { besideEverything } = await import('../../src/core/client/common/tool/shared/select.tsx');
+  const heard = new Map<string, (event: unknown) => void>();
+  const real = { add: globalThis.addEventListener, remove: globalThis.removeEventListener };
+  Object.assign(globalThis, {
+    addEventListener: (type: string, listener: (event: unknown) => void) => heard.set(type, listener),
+    removeEventListener: (type: string) => heard.delete(type),
+  });
+  try {
+    const ground = { closest: () => null };
+    const element = { closest: () => ({}) };
+    const Element = (globalThis as { Element?: unknown }).Element;
+    (globalThis as { Element?: unknown }).Element ??= class {};
+    const ElementOf = (globalThis as unknown as { Element: { prototype: object } }).Element;
+    const on = (target: object): object => Object.setPrototypeOf({ ...target }, ElementOf.prototype);
+    const pressed = (target: object, held: Partial<typeof keys> = {}, button = 0): PointerEvent =>
+      ({
+        ...keys,
+        ...held,
+        button,
+        pointerId: 1,
+        clientX: 10,
+        clientY: 10,
+        target: on(target),
+      }) as unknown as PointerEvent;
+    let unpicked = 0;
+    const unpick = (): void => void unpicked++;
+    besideEverything(pressed(ground), unpick);
+    heard.get('pointerup')?.({ pointerId: 1, clientX: 11, clientY: 10 });
+    assert.equal(unpicked, 1, 'a click on the ground');
+    assert.equal(heard.size, 0, 'it stops listening once let go');
+    besideEverything(pressed(ground), unpick);
+    heard.get('pointerup')?.({ pointerId: 1, clientX: 60, clientY: 10 });
+    assert.equal(unpicked, 1, 'a press that moved is no click');
+    besideEverything(pressed(element), unpick);
+    besideEverything(pressed(ground, { shiftKey: true }), unpick);
+    besideEverything(pressed(ground, {}, 2), unpick);
+    assert.equal(heard.size, 0, 'a press on an element, with Shift held or with the right button is no click beside');
+    if (!Element) delete (globalThis as { Element?: unknown }).Element;
+  } finally {
+    Object.assign(globalThis, { addEventListener: real.add, removeEventListener: real.remove });
+  }
+});
+
+test('every canvas hands its presses on the ground to besideEverything', () => {
+  const found: string[] = [];
+  for (const file of files('src')) {
+    const text = readFileSync(file, 'utf8');
+    /* a canvas: it frames or moves on its ground (gestures.ts), or is a map's ground */
+    if (/[\\/]shared[\\/](gestures|select)\.tsx?$/.test(file)) continue;
+    if (!/framesOnEmpty\(|class="gm-move"/.test(text)) continue;
+    if (!/besideEverything\(/.test(text)) found.push(`${file} has a canvas whose ground does not select nothing`);
+  }
+  assert.deepEqual(found, []);
+  /* every tool drawn on a Surface says what selects nothing there: unpick is no optional property */
+  const surface = readFileSync('src/core/client/common/tool/shared/shared.tsx', 'utf8');
+  assert.match(surface, /\n  unpick: \(\) => void;/);
+  /* Scribbles finds what is under the pointer itself, and a click where nothing is selects nothing */
+  const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/client/view.tsx', 'utf8');
+  assert.match(scribbles, /if \(on \|\| selected\.length\) select\(on \? \[on\] : \[\]\);/);
+  assert.deepEqual(found, []);
+});

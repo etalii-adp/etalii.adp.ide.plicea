@@ -34,6 +34,7 @@ import { zoomedAround } from '../tool/shared/zoom';
 import { addsToSelection, framesOnEmpty, menuAfterPress, movesFromAnywhere, wheelTurn } from '../tool/shared/gestures';
 import {
   ARROWS,
+  besideEverything,
   drawBand,
   HeldSelect,
   joined,
@@ -575,6 +576,13 @@ function relate(
     },
   });
 }
+/* A click beside everything (besideEverything): lets go of the note that is selected, where one is, and else of the
+   cards, so that the Properties show the level again. */
+function letGo(canvas: Live): void {
+  if (live !== canvas) return;
+  if (noteSelected()) selectNote(null);
+  else if (chosenNow().some(id => canvas.items.some(item => item.id === id))) choose([]);
+}
 /* Draws a frame from a press on the empty plane, and selects the cards it touches, beside what is selected with Shift
    or Ctrl held (gestures.ts); a click there lets go of the note that is selected, or else selects no card. */
 function frame(event: PointerEvent, canvas: Live, surface: HTMLElement): void {
@@ -586,8 +594,8 @@ function frame(event: PointerEvent, canvas: Live, surface: HTMLElement): void {
       held.ended();
       if (live !== canvas) return;
       /* a click beside everything lets go of the note that is selected, where one is, and else of the cards */
-      if (!moved && noteSelected()) {
-        selectNote(null);
+      if (!moved && !adds) {
+        letGo(canvas);
         return;
       }
       if (adds) {
@@ -711,7 +719,11 @@ const on: CanvasActions = {
        moves the plane */
     if (!card) {
       if (framesOnEmpty(event, spaceHeld())) frame(event, canvas, surface);
-      else panFrom(event, canvas);
+      else {
+        /* a click there lets go of what is selected as a frame's click does (besideEverything) */
+        besideEverything(event, () => letGo(canvas));
+        panFrom(event, canvas);
+      }
       return;
     }
     /* a card that is selected moves with every other selected one; another one is selected alone once it moves */

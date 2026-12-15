@@ -86,6 +86,12 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
         paint(host, area, item);
         host.hierarchy.pick(current);
       },
+      unpick: () => {
+        if (!views(area).marked) return;
+        views(area).marked = null;
+        paint(host, area, item);
+        host.hierarchy.pick(item);
+      },
       /* an entity type that is only in the text of its model opens nowhere */
       open: entity => {
         const current = host.hierarchy.byId(entity.id);

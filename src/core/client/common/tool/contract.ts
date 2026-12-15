@@ -131,7 +131,10 @@ export interface Sheets<T> {
    element that is marked */
 export interface Adding {
   entry: string;
+  /* where on the plane of a diagram it was dropped */
   at?: Point;
+  /* where on the page it was dropped (clientX, clientY), as a tool that draws no plane (a map) finds its place by */
+  dropped?: Point;
   picked: string;
   item: Item;
 }

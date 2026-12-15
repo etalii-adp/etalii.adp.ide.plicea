@@ -541,6 +541,7 @@ export const CausalLoops = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          unpick={() => pick('')}
           band={
             locked
               ? undefined

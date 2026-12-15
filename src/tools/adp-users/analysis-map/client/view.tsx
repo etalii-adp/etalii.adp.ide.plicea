@@ -29,6 +29,8 @@ export interface MapShown extends Shown<MapDocument> {
   /* what the map shows of the others while it is shared (spec 102), and its context menu */
   together?: MapTogether;
   menu?: (x: number, y: number, element: string) => void;
+  /* told the zoom the map shows (MapPlane) */
+  zoomed?: (zoom: number) => void;
 }
 
 export const MapView = ({
@@ -52,6 +54,7 @@ export const MapView = ({
   chooseBase,
   together,
   menu,
+  zoomed,
 }: MapShown): VNode => {
   const [at, take] = useState<MapAt | null>(where);
   const [search, find] = useState('');
@@ -151,6 +154,7 @@ export const MapView = ({
             chooseBase={locked ? undefined : chooseBase}
             together={together}
             menu={menu}
+            zoomed={zoomed}
           >
             <LevelHead up={up} />
             <div class="gm-layers" id="gm-layers">

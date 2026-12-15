@@ -15,7 +15,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'adds' },
     when: 'Use it for a unit, a piece of equipment or a place with a symbol.',
     examples: [
-      { at: { longitude: 5.12, latitude: 52.09 }, label: 'HQ 1', symbol: 'app6d:10031000001211000000', uri: 'hq-1' },
+      { at: { longitude: 5.12, latitude: 52.09 }, label: 'HQ 1', symbol: 'app6b:SFGPUCI----F---', uri: 'hq-1' },
     ],
   },
   add_shape: {
@@ -40,5 +40,15 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'changes', repeatable: true },
     when: 'Use it to rename, relabel or change the symbol, modifiers or style of one element.',
     examples: [{ key: 'hq-1', name: 'label', value: 'HQ North' }],
+  },
+  set_modifier: {
+    title: 'Set a modifier of an element of NATO Vector Graphics data',
+    effect: { does: 'changes', repeatable: true },
+    when: 'Use it to set or clear one text modifier of a symbol, as its designation, speed, course or date-time group.',
+    examples: [
+      { key: 'hq-1', modifier: 'T', value: '1-11' },
+      { key: 'hq-1', modifier: 'Z', value: '30' },
+      { key: 'hq-1', modifier: 'W', value: '151200ZDEC2026' },
+    ],
   },
 };

@@ -19,8 +19,8 @@ offerSource({
   kind: kind.name,
   text: true,
   empty: starter,
-  features: doc => {
-    if (loaded) return loaded.features(doc);
+  features: (doc, view) => {
+    if (loaded) return loaded.features(doc, view);
     void load();
     return [];
   },

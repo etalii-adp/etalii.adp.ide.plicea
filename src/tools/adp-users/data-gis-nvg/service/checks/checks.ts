@@ -4,10 +4,12 @@
    column, a version no schema is held of as one warning, and each symbol that cannot be drawn as a warning at its
    element. The file is checked against the version its entry says it is read as, else the one the tool's setting says
    (Settings > Tools, NVG version) where a level of the project sets it, and a version the file declares that differs
-   is a warning that says how to set it. */
+   is a warning that says how to set it. A symbol of the other symbol set than the document's (format/symbol-set.ts) is a
+   warning at its element. */
 import type { Finding } from '../../../../_service/statement';
 import { checkXml } from '../../../library-xsd/public';
-import { drawnCode, isSymbolCode, schemeOf } from '../../../library-mil-sym/public';
+import { drawnCode, isSymbolCode, schemeOf, SYMBOL_SETS } from '../../../library-mil-sym/public';
+import { setLabel, symbolSetFor } from '../../format/symbol-set';
 import { allOf, NVG_NAMESPACE, placeOf, readNvg, type NvgElement } from '../../format/read';
 import { VERSION_SETTING } from '../../format/version-names';
 import { versionFor, versionOf, VERSIONS } from '../../format/versions';
@@ -81,9 +83,19 @@ export async function checks(file: {
       ...(finding.line ? { line: finding.line } : {}),
       ...(finding.column ? { column: finding.column } : {}),
     });
+  const set = symbolSetFor(file.keys, file.settings);
+  const sets = new Set<string>(SYMBOL_SETS.map(([id]) => id));
   for (const element of allOf(document.elements)) {
     const wrong = symbolWrong(element);
     if (wrong) found.push({ message: wrong, severity: 'warning', line: element.line, column: element.column });
+    const scheme = element.symbol?.scheme.toLowerCase();
+    if (scheme && scheme !== set && sets.has(scheme))
+      found.push({
+        message: `The symbol ${scheme}:${element.symbol!.code} is ${setLabel(scheme)}, and the symbol set of this document is ${setLabel(set)} (the Symbol set of its entry in Properties, else of Settings > Tools): give it a code of ${setLabel(set)}, or set the document's symbol set to ${setLabel(scheme)}.`,
+        severity: 'warning',
+        line: element.line,
+        column: element.column,
+      });
   }
   return found;
 }

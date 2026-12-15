@@ -37,6 +37,7 @@ export const Flow = ({
   picked,
   run,
   pick,
+  unpick,
   menu,
   up,
 }: {
@@ -47,6 +48,8 @@ export const Flow = ({
   picked: number;
   run: () => void;
   pick: (step: number) => void;
+  /* selects no step: a click beside everything */
+  unpick: () => void;
   /* the context menu of a step, at a place of the page */
   menu?: (step: number, x: number, y: number) => void;
   up: (() => void) | undefined;
@@ -67,6 +70,7 @@ export const Flow = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          unpick={unpick}
           menu={event => {
             const step = (event.target as Element).closest('[data-el]')?.getAttribute('data-el');
             if (step) menu?.(Number(step), event.clientX, event.clientY);

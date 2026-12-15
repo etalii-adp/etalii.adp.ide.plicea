@@ -72,6 +72,14 @@ export interface AgentDone<D> {
   readonly label?: string;
 }
 
+/** What a function is told of the document beside it: the keys of its entry in the .adp of its level (as the symbol set
+    of NATO Vector Graphics data), and its tool's settings as the project's, the workspace's and the host's levels say
+    them (a person's own level is not among them, as for the checks). */
+export interface AgentContext {
+  readonly keys?: Readonly<Record<string, string>>;
+  readonly settings?: Readonly<Record<string, unknown>>;
+}
+
 export interface AgentFunction<D> {
   /* letters, digits and _, as every API takes a function's name; the program puts the tool's name before it */
   readonly name: string;
@@ -79,7 +87,7 @@ export interface AgentFunction<D> {
   readonly parameters: AgentParameters;
   /* runs on the document of one item; a mistake in what was asked is thrown as an Error, whose words the agent is
      answered with */
-  readonly run: (document: D, args: Readonly<Record<string, unknown>>) => AgentDone<D>;
+  readonly run: (document: D, args: Readonly<Record<string, unknown>>, context?: AgentContext) => AgentDone<D>;
   /* what it tells the agent beside them; every function of a tool has it (test/unit/agent-meta.test.ts) */
   readonly meta?: AgentFunctionMeta;
 }

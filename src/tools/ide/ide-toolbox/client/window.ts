@@ -7,6 +7,7 @@ import { h } from 'preact';
 import {
   $,
   $maybe,
+  SELECT,
   draw,
   drop,
   follow,
@@ -41,10 +42,11 @@ let sought = '';
 let drawnFor = '';
 
 /* says what the document area offers from here on; nothing when it shows nothing to add to. What was searched for is
-   kept for as long as what is offered is searched. */
+   kept for as long as the same thing is offered, also through an offer of it without a search on the way (as the
+   document area makes while it draws it again, when another way to work was chosen). */
 export function offers(what: Offer | null): void {
+  if (what?.name !== offer?.name) sought = '';
   offer = what;
-  if (!what?.search) sought = '';
 }
 /* The groups of what can be added that a search leaves: the entries whose name holds what is searched for, in
    whatever case, and the groups that have one. A search for nothing leaves all. */
@@ -109,13 +111,16 @@ export const kindOf = (entry: string): KindName => entry.slice(5);
 const entryOf = (id: string): ToolboxEntry | undefined =>
   offer?.groups.flatMap(group => group.entries).find(entry => entry.id === id);
 const add = (entry: string, at?: Point): void => {
-  if (offer && !offer.locked && entryOf(entry)) void offer.add(entry, at);
+  if (!offer || offer.locked || !entryOf(entry)) return;
+  void offer.add(entry, at);
+  /* what was chosen to be placed is placed now: Select is chosen again */
+  if (offer.ways && offer.ways.chosen === entry) offer.ways.choose(SELECT);
 };
 /* another way to work is chosen: the one that offers the ways is told, and says what it offers from then on */
 const choose = (way: string): void => {
   const ways = offer?.ways;
   if (!ways || offer?.locked || way === ways.chosen) return;
-  if (ways.groups.some(group => group.entries.some(entry => entry.id === way))) ways.choose(way);
+  if (ways.groups.some(group => group.entries.some(entry => entry.id === way)) || entryOf(way)?.draws) ways.choose(way);
 };
 
 /* Drags an entry: once the pointer moved, the entry follows it, and the document area shows that it takes it while the
@@ -155,7 +160,8 @@ function press(event: PointerEvent, id: string): void {
     }
   };
   const move = (dx: number, dy: number, event: PointerEvent): void => {
-    if (!ghost && still(dx, dy, 5)) return;
+    /* what is drawn place by place is never dragged */
+    if (!ghost && (still(dx, dy, 5) || entry.draws === 'places')) return;
     if (!dragged) {
       dragged = id;
       renderToolbox();
@@ -164,8 +170,11 @@ function press(event: PointerEvent, id: string): void {
   };
   const up = (event: PointerEvent): void => {
     const dropped = !!ghost && over(event) && offer === current;
+    const clicked = !ghost;
     end();
     if (dropped) add(id, { x: event.clientX, y: event.clientY });
+    /* a click on an entry that is drawn chooses it, to be placed or drawn on what the tool shows */
+    if (clicked && entry.draws) choose(id);
   };
   const key = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') {

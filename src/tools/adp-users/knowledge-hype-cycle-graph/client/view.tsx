@@ -198,6 +198,7 @@ export const HypeGraph = ({
         <LevelHead up={up} />
         <Surface
           of={item.id}
+          unpick={() => pick('')}
           ruled
           band={locked ? undefined : selecting.band}
           /* a right click on an item offers Link, with an item of another document (ide-links) */

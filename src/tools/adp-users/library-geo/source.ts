@@ -24,8 +24,8 @@ export interface GeoSource {
   /* what a document starts as that is not there yet */
   empty(): unknown;
   /* the features of a document, each with what a filter reads of it as its properties; none for one that cannot be
-     read */
-  features(doc: unknown): readonly GeoFeature[];
+     read. A map says the zoom it shows them at, where what they are drawn as depends on it (a tactical graphic). */
+  features(doc: unknown, view?: { readonly zoom: number }): readonly GeoFeature[];
   /* changes a document (or its { text }) as asked, and answers the id of a feature that is added; refused with an
      Error that says why, the document unchanged */
   apply(doc: unknown, edit: GeoEdit, shared: boolean): string;

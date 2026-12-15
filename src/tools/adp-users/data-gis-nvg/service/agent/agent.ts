@@ -2,12 +2,13 @@
    contracts/agent.md): its elements as a list, each by its key, and functions that change one element each as a splice
    of the file's text (nvg/write.ts), so that the rest of the file, its comments and what NVG does not know of, stays
    as it was. Nothing here reads a disk. */
-import type { AgentFunction, AgentForm } from '../../../../_service/agent';
+import type { AgentContext, AgentFunction, AgentForm } from '../../../../_service/agent';
 import { agentFunction as fn, randomId, textArg, withMeta } from '../../../../_service/agent-kit';
 import type { NvgText } from '../../document';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../../format/read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from '../../format/write';
-import { namedSymbols } from '../../../library-mil-sym/public';
+import { MODIFIER_FIELDS, modifierField, modifierRefused, namedSymbols } from '../../../library-mil-sym/public';
+import { symbolRefused, symbolSetFor } from '../../format/symbol-set';
 import { meta } from './meta';
 
 type Doc = NvgText;
@@ -48,16 +49,29 @@ function placeArg(value: unknown, name: string): [number, number] {
     throw new Error(`${name}.latitude is a number from -90 to 90.`);
   return [longitude, latitude];
 }
+/* a symbol as the agent gives it, refused where it is no scheme and code, or not of the document's symbol set (its
+   entry's, else the tool's setting, else APP-6B: format/symbol-set.ts) */
+function symbolArg(value: string, context: AgentContext | undefined): string {
+  const set = symbolSetFor(context?.keys, context?.settings);
+  const found = /^([a-zA-Z0-9]+):(.+)$/.exec(value);
+  if (!found)
+    throw new Error(`symbol is a scheme and a code of the document's symbol set, as ${EXAMPLE[set] ?? EXAMPLE.app6b}.`);
+  const wrong = symbolRefused(set, found[1]!, found[2]!);
+  if (wrong) throw new Error(`${wrong} find_symbols gives the code of a symbol in both sets.`);
+  return value;
+}
+const EXAMPLE: Readonly<Record<string, string>> = {
+  app6b: 'app6b:SFGPUCI----D---',
+  app6d: 'app6d:10031000001211000000',
+};
 /* the attributes every element may have that the agent gives: its uri, label and symbol; NVG needs a uri of every
    element it draws, so one is made where none is given */
-function namedAttributes(args: Args): string {
+function namedAttributes(args: Args, context: AgentContext | undefined): string {
   const said: string[] = [];
   for (const name of ['uri', 'label', 'symbol'] as const) {
     const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${randomId(10)}` : '');
     if (!value) continue;
-    if (name === 'symbol' && !/^[a-zA-Z0-9]+:.+$/.test(value))
-      throw new Error('symbol is a scheme and a code, as app6d:10031000001211000000.');
-    said.push(` ${name}="${escaped(value)}"`);
+    said.push(` ${name}="${escaped(name === 'symbol' ? symbolArg(value, context) : value)}"`);
   }
   return said.join('');
 }
@@ -78,7 +92,7 @@ const NAMED = {
   symbol: {
     type: 'string',
     description:
-      'Its symbol, as a scheme and a code. Write it in the symbol set the person chose in the Settings of NATO Vector Graphics data, APP-6B where nothing else is said: app6b and a letter-based code of 15 characters (app6b:SFGPUCI----D---), or app6d and a numeric code of 20 digits (app6d:10031000001211000000). 2525b, 2525c, 2525d, 2525e and app6e are read and drawn too. find_symbols gives the code of a symbol by what it stands for.',
+      "Its symbol, as a scheme and a code, in the document's symbol set only: APP-6B where nothing else is said, app6b and a letter-based code of 15 characters (app6b:SFGPUCI----D---); or APP-6D where the document's entry (Symbol set) or the person's Settings of NATO Vector Graphics data say so, app6d and a numeric code of 20 digits (app6d:10031000001211000000). A symbol of the other set is refused. find_symbols gives the code of a symbol in both.",
   },
   into: { type: 'string', description: 'The key of the group (g or composite) it is added to; the root where none.' },
 } as const;
@@ -122,6 +136,14 @@ export function describe(text: Doc): string {
   ].join('\n');
 }
 
+/* what a modifier holds, said beside its name in the description of set_modifier */
+const KINDS: Readonly<Record<string, string>> = {
+  text: '',
+  number: ' (a number)',
+  time: ' (a date-time group)',
+  choice: ' (one of a list)',
+};
+
 export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'find_symbols',
@@ -160,9 +182,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
     'Adds a point, such as a unit or a piece of equipment with its symbol, at a place.',
     { at: PLACE, ...NAMED },
     ['at'],
-    (before, args) => {
+    (before, args, context) => {
       const [x, y] = placeArg(args.at, 'at');
-      return added(before, `<point x="${number(x)}" y="${number(y)}"${namedAttributes(args)}/>`, args, 'a point');
+      return added(
+        before,
+        `<point x="${number(x)}" y="${number(y)}"${namedAttributes(args, context)}/>`,
+        args,
+        'a point',
+      );
     },
   ),
   fn(
@@ -179,7 +206,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       ...NAMED,
     },
     ['type', 'places'],
-    (before, args) => {
+    (before, args, context) => {
       const type = textArg(args, 'type');
       if (type !== 'polyline' && type !== 'polygon') throw new Error('type is polyline or polygon.');
       const given = Array.isArray(args.places) ? args.places : [];
@@ -187,7 +214,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       if (places.length < (type === 'polygon' ? 3 : 2))
         throw new Error(`A ${type} has at least ${type === 'polygon' ? 3 : 2} places.`);
       const points = places.map(([x, y]) => `${number(x)},${number(y)}`).join(' ');
-      return added(before, `<${type} points="${points}"${namedAttributes(args)}/>`, args, `a ${type}`);
+      return added(before, `<${type} points="${points}"${namedAttributes(args, context)}/>`, args, `a ${type}`);
     },
   ),
   fn(
@@ -215,19 +242,57 @@ export const functions: readonly AgentFunction<Doc>[] = [
       value: { type: 'string', description: 'Its new value; where none is given, the attribute is removed.' },
     },
     ['key', 'name'],
-    (before, args) => {
+    (before, args, context) => {
       const document = readable(before);
       const key = textArg(args, 'key');
       const name = textArg(args, 'name');
       if (!['label', 'symbol', 'modifiers', 'style', 'uri'].includes(name))
         throw new Error('name is label, symbol, modifiers, style or uri.');
       const value = textArg(args, 'value', true);
-      if (name === 'symbol' && value && !/^[a-zA-Z0-9]+:.+$/.test(value))
-        throw new Error('A symbol is a scheme and a code, as app6d:10031000001211000000.');
+      if (name === 'symbol' && value) symbolArg(value, context);
       elementAt(document, key);
       return {
         document: applied(before, attributeSet(document, key, name, value || undefined)),
         said: value ? `Set the ${name} of ${key}.` : `Removed the ${name} of ${key}.`,
+        label: 'Change element',
+      };
+    },
+  ),
+  fn(
+    'set_modifier',
+    `Sets one text modifier of an element's symbol, or removes it where no value is given. The modifiers, by their letters: ${MODIFIER_FIELDS.map(one => `${one.letter} ${one.label}${KINDS[one.input.kind]}`).join(', ')}.`,
+    {
+      key: { type: 'string', description: 'The key of the element, as the list of elements gives it.' },
+      modifier: {
+        type: 'string',
+        enum: MODIFIER_FIELDS.map(one => one.letter),
+        description: 'The letters of the modifier, as T for its designation or W for its date-time group.',
+      },
+      value: {
+        type: 'string',
+        description:
+          'Its new value, as text: a number for a number, a date-time group as 151200ZDEC2026 for a date and a time, one of the listed values for a choice; where none is given, the modifier is removed.',
+      },
+    },
+    ['key', 'modifier'],
+    (before, args) => {
+      const document = readable(before);
+      const key = textArg(args, 'key');
+      const letter = textArg(args, 'modifier');
+      const field = modifierField(letter);
+      if (!field) throw new Error(`modifier is one of ${MODIFIER_FIELDS.map(one => one.letter).join(', ')}.`);
+      const value = textArg(args, 'value', true).trim();
+      const wrong = modifierRefused(field, value);
+      if (wrong) throw new Error(wrong);
+      const element = elementAt(document, key);
+      const own = Object.keys(element.modifiers).find(one => one.toUpperCase() === field.letter) ?? field.letter;
+      const modifiers = Object.entries({ ...element.modifiers, [own]: value })
+        .filter(([, one]) => one !== '')
+        .map(([name, one]) => `${name}:${one}`)
+        .join(';');
+      return {
+        document: applied(before, attributeSet(document, key, 'modifiers', modifiers || undefined)),
+        said: value ? `Set the ${field.label} of ${key} to ${value}.` : `Removed the ${field.label} of ${key}.`,
         label: 'Change element',
       };
     },
