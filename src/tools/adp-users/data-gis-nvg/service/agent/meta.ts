@@ -18,6 +18,29 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       { at: { longitude: 5.12, latitude: 52.09 }, label: 'HQ 1', symbol: 'app6b:SFGPUCI----F---', uri: 'hq-1' },
     ],
   },
+  add_measured_shape: {
+    title: 'Add a circle, rectangle, sector or corridor to NATO Vector Graphics data',
+    effect: { does: 'adds' },
+    when: 'Use it for a tactical graphic drawn by measures in metres: a circular or rectangular fire support area, a kill box, a weapon range fan or an air corridor.',
+    examples: [
+      {
+        type: 'circle',
+        centre: { longitude: 5.12, latitude: 52.09 },
+        r: 800,
+        label: 'FSA 1',
+        symbol: 'app6b:GFFPACSC-------',
+      },
+      {
+        type: 'corridor',
+        places: [
+          { longitude: 5.1, latitude: 52.0 },
+          { longitude: 5.2, latitude: 52.05 },
+        ],
+        width: 500,
+        symbol: 'app6b:GFGPALC--------',
+      },
+    ],
+  },
   add_shape: {
     title: 'Add a line or an area to NATO Vector Graphics data',
     effect: { does: 'adds' },

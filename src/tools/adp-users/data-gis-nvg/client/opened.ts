@@ -20,7 +20,7 @@ import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
 import { starter } from '../disk/starter';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
-import { entryXml, toolboxGroups } from './toolbox.tsx';
+import { entryXml, GRAPHIC_PIXELS, toolboxGroups } from './toolbox.tsx';
 import { symbolSetOf } from './tool-settings';
 import { added } from './operations';
 import { NvgData } from './view.tsx';
@@ -61,7 +61,6 @@ function spanOf(item: Item, text: string): number {
 }
 
 /* how wide a tactical graphic is added on the map, in its pixels */
-const GRAPHIC_PIXELS = 160;
 
 export const view: Tool = toolBy(host =>
   host.shell.editor<NvgBox>({
