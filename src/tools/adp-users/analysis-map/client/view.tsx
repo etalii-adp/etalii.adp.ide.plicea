@@ -5,7 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { LAYER_COLOURS, type MapDocument } from '../document';
 import { Leads, LevelHead, Nothing, Search, Side, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, nameOf, propertiesOf, says } from '../../library-geo/public';
+import { GEOMETRY, linkOf, nameOf, propertiesOf, says } from '../../library-geo/public';
 import { MapPlane, type MapAt, type MapEdit, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
 import type { BaseLayer } from '../../library-geo/public';
 import type { ReadLayer } from './layers';
@@ -28,7 +28,7 @@ export interface MapShown extends Shown<MapDocument> {
   chooseBase: (x: number, y: number) => void;
   /* what the map shows of the others while it is shared (spec 102), and its context menu */
   together?: MapTogether;
-  menu?: (x: number, y: number) => void;
+  menu?: (x: number, y: number, element: string) => void;
 }
 
 export const MapView = ({
@@ -135,6 +135,8 @@ export const MapView = ({
                 colour: one.layer.colour,
                 labels: !!one.layer.labels,
                 features: one.kept,
+                /* a feature is an item of the data of its layer, which other documents name by its id (ide-links) */
+                item: one.source ? feature => linkOf(one.source!, feature).id : undefined,
                 faded: looked
                   ? new Set(one.kept.filter(feature => !says(feature, looked)).map(feature => feature.id))
                   : undefined,

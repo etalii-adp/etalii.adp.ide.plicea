@@ -25,7 +25,7 @@ import {
 /* what a map reads of its layers, and the sheet of a feature, which is the data's */
 import { featureSheet, DRAW_WAYS } from '../../library-geo/client/public';
 import type { MapAt, MapEdit, MapTogether } from '../../library-geo/client/public';
-import { hearSources, type GeoEdit } from '../../library-geo/public';
+import { hearSources, linkOf, type GeoEdit } from '../../library-geo/public';
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
 import type { ReadLayer } from './layers';
 import { geoItems, readLayers } from './layers';
@@ -158,6 +158,27 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
 /* where a person left each map that showed, by the id of its item, for as long as the page is there */
 const left = new Map<string, MapAt | null>();
 
+/* The context menu of a feature (Link, with an item of another document: the feature is linked as an item of the data
+   of its layer, ide-links) and of the map (Collaborate, where the page offers it); element is the feature's ('f.', the
+   place of its layer and its id), or '' for the map. */
+const menuOf =
+  (host: ToolHost, item: Item, layers: readonly ReadLayer[]) =>
+  (x: number, y: number, element: string): void => {
+    const [, place, ...id] = element.startsWith('f.') ? element.split('.') : [];
+    const read = place === undefined ? undefined : layers[Number(place)];
+    const feature = read?.data?.features.find(one => one.id === id.join('.'));
+    const link =
+      read?.item && read.source && feature
+        ? host.links.entry(
+            read.item,
+            linkOf(read.source, feature).key,
+            host.hierarchy.lockedWhy(read.item) ?? host.hierarchy.unwritable(read.item),
+          )
+        : null;
+    const entries = [link, host.collaboration.offer(item)].filter((one): one is MenuEntry => !!one);
+    if (entries.length) host.shell.menu(entries, x, y);
+  };
+
 export const view: Tool = toolBy(host => {
   /* a source that comes later, as the code of NATO Vector Graphics data, or that has more to show, draws the map again */
   hearSources(() => host.shell.redraw());
@@ -173,9 +194,7 @@ export const view: Tool = toolBy(host => {
         layers,
         edit: editOf(host, shown, layers),
         together: togetherOf(host, item),
-        /* the context menu of the map: Collaborate, where the page offers it */
-        menu: ((offer: MenuEntry | null) =>
-          offer ? (x: number, y: number) => host.shell.menu([offer], x, y) : undefined)(host.collaboration.offer(item)),
+        menu: menuOf(host, item, layers),
         base: baseFor(host, doc?.base),
         /* the base layer is the map view's own, kept in it, where it chooses one; one it cannot show is a warning in the
            Problems, and the map shows what the Settings say */

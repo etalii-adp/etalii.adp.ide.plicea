@@ -5,7 +5,7 @@
     "note": "How the grid data platform hangs together: where the data comes in, what it means, and who uses it.",
     "children": [
       {
-        "id": "0owq86ze3h8h",
+        "id": "8fgrz6u3q6",
         "text": "Ingestion",
         "link": "0bi8o9am0axw43r5kmxiutm9x",
         "children": [
@@ -20,7 +20,7 @@
             "note": "Switch states and feeder loads, as events."
           },
           {
-            "id": "6z474rantdy7",
+            "id": "lmgedwinx6",
             "text": "Weather feed"
           },
           {
@@ -29,12 +29,12 @@
             "note": "Nightly; who owns it is still open."
           },
           {
-            "id": "k9icju7y7d1w",
+            "id": "iu0snwkup2",
             "text": "Meter readings to Bronze",
             "link": "31a3mmswt1b8g3f3xq2736j8m"
           },
           {
-            "id": "e7e3uz2uok5o",
+            "id": "telemetry",
             "text": "Telemetry stream",
             "link": "6pzygmc8l4p1okqksobh5ev2p"
           }
@@ -57,12 +57,12 @@
             "link": "3r1uqv6daflva816uf0vl3cte"
           },
           {
-            "id": "9fwxgmbbh761",
+            "id": "topology",
             "text": "Grid topology",
             "link": "08moklr1aja7mhonh23n7s0z4"
           },
           {
-            "id": "r78n7w0kq7ik",
+            "id": "graph",
             "text": "Grid knowledge graph",
             "link": "95dnnc07g9nbg9gw5ekbrn7l9"
           }
@@ -74,18 +74,18 @@
         "link": "3ub885byhvaq2oygn1ymss8u9",
         "children": [
           {
-            "id": "xxn7x58eo71q",
+            "id": "triage",
             "text": "Outage triage agent",
             "link": "6hul541fqudj0ng550ye96zxz"
           },
           {
-            "id": "u3c6f980swkd",
+            "id": "forecast",
             "text": "Load forecast",
             "note": "Feeder load a day ahead, retrained weekly.",
             "link": "8knao1ntkrsyy347xixek3eui"
           },
           {
-            "id": "6y2633geazqo",
+            "id": "anomaly",
             "text": "Anomaly detection",
             "link": "2j5vuegflmvgluu91c8th5raz"
           }
@@ -109,12 +109,12 @@
         ]
       },
       {
-        "id": "umzpi1gghvw3",
+        "id": "7je9vjq678",
         "text": "Portal",
         "link": "eh1p7tna4nevp2wabvv51d853",
         "children": [
           {
-            "id": "eo8ni7vlbvx9",
+            "id": "map",
             "text": "Live outage map"
           },
           {

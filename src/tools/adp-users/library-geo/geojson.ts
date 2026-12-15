@@ -15,6 +15,9 @@ export interface FeatureMark {
   readonly width: number;
   readonly height: number;
   readonly anchor: { readonly x: number; readonly y: number };
+  /* the box of what the mark is of itself in the picture, without what is written beside it (a military symbol's
+     modifiers), which its name is centred across; the whole picture where it is not said */
+  readonly body?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
   /* what the mark stands for, as the name of a military symbol, said when it is pointed at */
   readonly said?: string;
 }
