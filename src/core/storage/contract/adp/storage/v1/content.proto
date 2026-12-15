@@ -28,6 +28,10 @@ service Content {
   // that id follows, as its tool updates it. The id is that of an item that is linked already, or else that of the
   // target. One command, which one Undo takes back. Refused where two of the items are in one document.
   rpc Link(LinkRequest) returns (Linked);
+  // Breaks items out of the item they are linked into: the items named, all of one linked item and each of another
+  // document, take one new id together, and the other documents that hold the id keep it. Names stay as they are.
+  // One command, which one Undo takes back. Refused where no document would keep the id.
+  rpc Unlink(UnlinkRequest) returns (Linked);
 }
 
 message ReadLinkablesRequest {
@@ -78,7 +82,13 @@ message LinkRequest {
   uint32 target = 4;
 }
 
-// The answer to a link: the id the items share now, and words for the user.
+message UnlinkRequest {
+  string project_id = 1;
+  // The items that leave, one or more, each of another document, all holding one id that other documents hold too.
+  repeated ItemInDocument items = 2;
+}
+
+// The answer to a link or an unlink: the id the items share now, and words for the user.
 message Linked {
   string message = 1;
   string id = 2;

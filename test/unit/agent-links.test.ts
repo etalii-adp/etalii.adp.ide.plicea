@@ -1,6 +1,7 @@
 /* The functions of linked items the agent is offered (src/core/service/workspace/agent/links.ts): find_items lists
    the items of every document that can be linked, by name where asked, and link_items makes the call the Link dialog
-   makes, with the items, the name and the first item as the one whose id is used. */
+   makes, with the items, the name and the first item as the one whose id is used; unlink_items makes the call of the
+   Unlink dialog. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
@@ -32,8 +33,10 @@ const toolsWith = () => {
   const asked: { method: string; request: unknown }[] = [];
   const server = {
     run: async (method: unknown, request: unknown) => {
-      asked.push({ method: method === Content.method.link ? 'link' : 'read', request });
-      return method === Content.method.link ? { id: 'n1', message: 'Linked as "Load".' } : { documents: DOCUMENTS };
+      const called = method === Content.method.link ? 'link' : method === Content.method.unlink ? 'unlink' : 'read';
+      asked.push({ method: called, request });
+      if (called === 'unlink') return { id: 'k3m9x0a2b1', message: 'The item was unlinked.' };
+      return called === 'link' ? { id: 'n1', message: 'Linked as "Load".' } : { documents: DOCUMENTS };
     },
   };
   const tools = linkTools({ server } as unknown as Workspace, 'proj0001', () => ({}) as Call);
@@ -75,4 +78,16 @@ test('link_items links the items it is given under one name, as the Link dialog 
   assert.match(done.said, /The id is n1\./);
   assert.equal(named('link_items').effect?.does, 'changes');
   assert.equal(named('find_items').effect?.does, 'reads');
+});
+
+test('unlink_items takes the items it is given out of their link, as the Unlink dialog does', async () => {
+  const { asked, named } = toolsWith();
+  const done = await named('unlink_items').run({ items: [{ document: 'map00001', key: 'n1' }] });
+  assert.deepEqual(asked.at(-1), {
+    method: 'unlink',
+    request: { projectId: 'proj0001', items: [{ itemId: 'map00001', key: 'n1' }] },
+  });
+  assert.deepEqual(done.changed, ['map00001']);
+  assert.match(done.said, /The item was unlinked\. Their new id is k3m9x0a2b1\./);
+  assert.equal(named('unlink_items').effect?.does, 'changes');
 });

@@ -64,4 +64,15 @@ export function serve(host: StoreHost): void {
       return { id, message: `Linked as "${name}".` };
     });
   });
+
+  server.on(Content.method.unlink, async (request, call) => {
+    const project = await host.opened.of(call, request.projectId);
+    return links.inTurn(project, async () => {
+      const refs = request.items.map(one => ({ itemId: one.itemId, key: one.key }));
+      const { id, changes } = await indexOf(project).unlink(refs);
+      const what = refs.length === 1 ? 'The item was' : `${refs.length} items were`;
+      await links.write(project, call, 'Unlink', changes);
+      return { id, message: `${what} unlinked.` };
+    });
+  });
 }

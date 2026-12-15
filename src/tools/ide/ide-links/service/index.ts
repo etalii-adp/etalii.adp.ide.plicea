@@ -311,6 +311,44 @@ export class ItemIndex {
     }
     return { id, changes: this.follow(documents, messages) };
   }
+
+  /** What unlinking items makes of the documents: the items named, all holding one id that other documents hold too,
+      take one new id together, which each of their files allows, and the documents that are not named keep the id.
+      Names stay as they are. Refused where the items are of one document, hold different ids, or are all that hold
+      the id. */
+  async unlink(refs: readonly ItemRef[]): Promise<{ id: string; changes: DocumentChange[] }> {
+    if (!refs.length) throw new Refused('invalid', 'Unlinking takes one item or more.');
+    await this.fresh();
+    const documents = new Map<string, Opened>();
+    const items: { item: LinkableItem; node: Node }[] = [];
+    for (const ref of refs) {
+      const node = this.project.disk.node(ref.itemId);
+      if (!node) throw new Refused('gone', 'A document of the items is no longer there.');
+      if (documents.has(node.id))
+        throw new Refused('invalid', `Two items of ${node.found.name} cannot be unlinked: they are in one document.`);
+      const one = await this.opened(node);
+      documents.set(node.id, one);
+      const item = one.form.items(one.document).find(it => it.key === ref.key);
+      if (!item) throw new Refused('gone', `${node.found.name} no longer holds that item.`);
+      items.push({ item, node });
+    }
+    const was = items[0].item.id;
+    if (!was || this.uses(was) < 2) throw new Refused('invalid', `"${items[0].item.name}" is not linked.`);
+    if (items.some(one => one.item.id !== was))
+      throw new Refused('invalid', 'The items are not linked with each other: they hold different ids.');
+    if (items.length >= this.uses(was))
+      throw new Refused('invalid', 'Every document that holds the item would leave it: leave at least one linked.');
+    const fits = (id: string): boolean => items.every(({ node }) => documents.get(node.id)!.form.accepts(id));
+    let id = newLinkId();
+    for (let tries = 0; !fits(id) || this.uses(id) > 0; tries++) {
+      if (tries > 20) throw new Refused('invalid', 'No new id fits the files of the items. Nothing was changed.');
+      id = newLinkId();
+    }
+    const messages = new Map<string, ItemUpdate[]>(
+      items.map(({ item, node }) => [node.id, [{ key: item.key, newId: id }]]),
+    );
+    return { id, changes: this.follow(documents, messages) };
+  }
 }
 
 /** Where the index of a project is kept: in the data folder of the program, outside every repository. */
