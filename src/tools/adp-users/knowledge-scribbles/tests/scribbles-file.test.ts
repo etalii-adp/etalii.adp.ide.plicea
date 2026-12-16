@@ -473,7 +473,7 @@ test('the schema of the tool allows the files the reader reads, and refuses the 
   const folder = 'src/tools/adp-users';
   const json = (path: string): object => JSON.parse(readFileSync(`${folder}/${path}`, 'utf8')) as object;
   const ajv = new Ajv2020({ allErrors: true, strictTypes: true });
-  ajv.addSchema(json('tools-settings-common-schema.json'));
+  ajv.addSchema(JSON.parse(readFileSync('src/tools/tools-settings-common-schema.json', 'utf8')) as object);
   const allows = ajv.compile(json('knowledge-scribbles/settings-schema.json'));
   const said = (): string => (allows.errors ?? []).map(error => `${error.instancePath} ${error.message}`).join('; ');
   for (const [name, source] of [

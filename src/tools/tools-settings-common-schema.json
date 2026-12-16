@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/tools-settings-common-schema.json",
   "title": "What the settings of every tool share",
-  "description": "The parts the settings schemas of the tools under src/tools/adp-users are made of: ids, names, the kinds, icons, what is on a canvas, and what an element, a folder and a level keep. A settings schema refers to these and adds what its own kind has.",
+  "description": "The parts the settings schemas of the tools of every set under src/tools are made of: ids, names, the kinds, icons, what is on a canvas, and what an element, a folder and a level keep. A settings schema refers to these and adds what its own kind has.",
   "$defs": {
     "id": {
       "description": "The id of an element or of a note: a ShortGuid, which is a UUID written in lowercase base 36 and padded with 0 to 25 characters.",
