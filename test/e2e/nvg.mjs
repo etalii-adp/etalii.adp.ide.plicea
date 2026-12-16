@@ -140,6 +140,31 @@ await test('an element is added from the table and the Toolbox, changed in the P
     );
     await page.evaluate(() => document.querySelector('#doc')?.dispatchEvent(new Event('scroll')));
     await page.locator('[data-panel="properties"] [data-seek="Function ID"]').waitFor({ timeout: 1000 });
+    /* the Properties scrolled while the field is in sight (as the browser does to show a field that is typed in): the
+       list follows the field, and stays open */
+    const moved = await page.evaluate(() => {
+      const field = document.querySelector('[data-panel="properties"] button[data-f="Function ID"]');
+      let scroller = field.parentElement;
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+      const room = document.createElement('div');
+      room.id = 'test-room';
+      room.style.height = '2000px';
+      scroller.append(room);
+      const was = field.getBoundingClientRect().top;
+      scroller.scrollTop += 16;
+      return was - field.getBoundingClientRect().top;
+    });
+    assert(moved > 10, `the Properties scrolled the field by ${moved}`);
+    await until(page, 'the list follows its field', () =>
+      page.evaluate(() => {
+        const field = document
+          .querySelector('[data-panel="properties"] button[data-f="Function ID"]')
+          .getBoundingClientRect();
+        const pop = document.querySelector('[data-panel="properties"] .pseek-pop')?.getBoundingClientRect();
+        return !!pop && (Math.abs(pop.top - field.bottom - 2) < 3 || Math.abs(pop.bottom - field.top + 2) < 3);
+      }),
+    );
+    await page.evaluate(() => document.querySelector('#test-room')?.remove());
     await page.locator('[data-panel="properties"] [data-seek="Function ID"]').press('Enter');
     await until(page, 'the symbol found in the file', async () =>
       new RegExp(`<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:SFGP${first}`).test(await file()),
