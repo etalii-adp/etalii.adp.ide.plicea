@@ -172,6 +172,8 @@ const OWN = [
   'visualize.ts',
   /* how the states of a diagram's elements are worked out from each other, where they are never kept */
   'cascade.ts',
+  /* what the documents a knowledge table's links name hold, as the table reads them while it shows */
+  'linked.ts',
   /* the settings of a tool's settings panel and what reads them, as the NVG version and symbol set of NVG */
   'tool-settings.ts',
   /* the base layer under a data tool's map, chosen as the GeoJSON data chooses it (NVG) */
