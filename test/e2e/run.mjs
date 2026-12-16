@@ -8475,7 +8475,8 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
   for (; at < 40; at++) {
     await notes.nth(at).click();
     await page.locator('#doc .me-picked').first().waitFor();
-    if (await pitch.isVisible()) break;
+    /* a rest has a Pitch too, empty: a pitch makes it a note */
+    if ((await pitch.isVisible()) && (await pitch.inputValue())) break;
   }
   assert(at < 40, 'no single note on the first page is marked');
   const note = notes.nth(at);

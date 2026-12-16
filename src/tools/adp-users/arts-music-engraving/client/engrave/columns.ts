@@ -136,10 +136,17 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
     above: [],
   }));
   if (!bars.length) return { staves: plans, groups, bars, opening: plans.map((): Opening => ({ clef: 'treble' })) };
+  /* the last bar that starts at or before a moment, found by halving: a score has thousands of events and hundreds of
+     bars */
   const barAt = (at: Rational): BarPlan => {
-    let found = bars[0]!;
-    for (const bar of bars) if (compare(bar.at, at) <= 0) found = bar;
-    return found;
+    let low = 0;
+    let high = bars.length - 1;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (compare(bars[middle]!.at, at) <= 0) low = middle;
+      else high = middle - 1;
+    }
+    return bars[low]!;
   };
   /* a bar that ends where a moment is: the bar before the one that starts there */
   const barEnding = (at: Rational): BarPlan | undefined => {

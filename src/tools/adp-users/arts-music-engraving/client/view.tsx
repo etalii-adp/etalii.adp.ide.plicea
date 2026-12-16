@@ -24,7 +24,7 @@ import { exportPdf, exportSvg } from './export';
 import { play, stop } from './play';
 import { beside } from '../format/edit';
 import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
-import { bookName, engravedOf, includersOf, isPart, scoreOf, selectedFroms, signOf } from './shared';
+import { bookName, engravedOf, includersOf, isPart, onAhead, scoreOf, selectedFroms, signOf } from './shared';
 
 /* how the pages show: one at a time, two side by side, or all one under the other */
 export type PageMode = 'one' | 'side' | 'continuous';
@@ -88,6 +88,8 @@ export const MusicPages = ({
   }, []);
   /* a file the score includes that arrives draws the score again */
   useEffect(() => host.hierarchy.onArrive(() => arrived(count => count + 1)), []);
+  /* an edit shows what it writes at once */
+  useEffect(() => onAhead(() => arrived(count => count + 1)), []);
   const room = useRef<HTMLDivElement>(null);
   const [roomSize, setRoomSize] = useState({ width: 800, height: 600 });
   useLayoutEffect(() => {
@@ -113,7 +115,10 @@ export const MusicPages = ({
   const act = (command: Command, on: readonly string[] = froms): void => {
     if (locked) return;
     /* what was edited stays selected, where it is written now */
-    void run(host, item, text, command, on).then(now => now?.length && pick(pickedOf(now.map(signOf))));
+    const select = (now: readonly string[] | undefined): void => {
+      if (now?.length) pick(pickedOf(now.map(signOf)));
+    };
+    void run(host, item, text, command, on, select).then(select);
   };
   /* the context menu of what is selected; a sign right-clicked outside the selection is selected alone first */
   const menu = (x: number, y: number, under: string | undefined): void => {
@@ -553,9 +558,32 @@ const Pages = ({
   );
 };
 
+/* the systems drawn into a page, by what they show: a system that shows the same after an edit is kept as it was
+   drawn and only moved, so that an edit draws again only the systems it changed */
+const drawnSystems = new WeakMap<HTMLDivElement, Map<string, HTMLDivElement>>();
+const signatures = new WeakMap<object, string>();
+/* what a system shows, with the ids of its signs numbered from its own first one: the ids count on through a whole
+   engraving, so a system after an edit has others even where it shows the same */
+const signatureOf = (sign: object): string => {
+  let known = signatures.get(sign);
+  if (known === undefined) {
+    const ids = new Map<string, string>();
+    known = JSON.stringify(sign, (_, value: unknown) => {
+      if (typeof value !== 'string' || !/^s\d+$/.test(value)) return value;
+      let id = ids.get(value);
+      if (id === undefined) ids.set(value, (id = `s${ids.size}`));
+      return id;
+    });
+    signatures.set(sign, known);
+  }
+  return known;
+};
+
 /* draws a page's titles and systems into its element, in VexFlow's units: the page is zoomed as a whole */
 function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: Engraved, engraver: Engraving): void {
-  target.replaceChildren();
+  const before = drawnSystems.get(target) ?? new Map<string, HTMLDivElement>();
+  const after = new Map<string, HTMLDivElement>();
+  const children: HTMLElement[] = [];
   for (const title of page.titles) {
     const line = document.createElement('div');
     line.className = 'me-heading';
@@ -564,23 +592,38 @@ function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: Engraved
     line.style.cssText =
       `left:${title.x * UNIT}px;top:${(title.y - title.size) * UNIT}px;font-size:${title.size * UNIT}px;` +
       `transform:translateX(${shift});${title.italic ? 'font-style:italic;' : ''}`;
-    target.append(line);
+    children.push(line);
   }
   for (const system of page.systems) {
+    const signature = signatureOf(system.sign);
+    const kept = before.get(signature);
+    if (kept && !after.has(signature)) {
+      before.delete(signature);
+      after.set(signature, kept);
+      const top = Number(kept.dataset.top ?? 0);
+      kept.style.left = `${system.x * UNIT}px`;
+      kept.style.top = `${(system.y - top) * UNIT}px`;
+      children.push(kept);
+      continue;
+    }
     const place = document.createElement('div');
     place.className = 'me-system';
+    /* VexFlow measures what it draws, so the system is drawn where it is in the document */
     target.append(place);
     try {
       const drawn = engraver.draw(place, system.sign);
       drawn.element.setAttribute('viewBox', `0 0 ${system.sign.width * UNIT} ${drawn.height * UNIT}`);
       drawn.element.setAttribute('width', String(system.sign.width * UNIT));
       drawn.element.setAttribute('height', String(drawn.height * UNIT));
+      place.dataset.top = String(drawn.top);
       place.style.cssText = `left:${system.x * UNIT}px;top:${(system.y - drawn.top) * UNIT}px`;
+      if (!after.has(signature)) after.set(signature, place);
     } catch (error) {
       place.className = 'me-system me-unsaid';
       place.textContent = `Bars ${system.firstBar} to ${system.lastBar} could not be drawn: ${String(error)}`;
       place.style.cssText = `left:${system.x * UNIT}px;top:${system.y * UNIT}px;font-size:${2 * UNIT}px`;
     }
+    children.push(place);
   }
   /* the number of every page after the first, at its top, outside the margin */
   if (page.number > 1) {
@@ -589,8 +632,10 @@ function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: Engraved
     number.textContent = String(page.number);
     const { sheet } = engraved;
     number.style.cssText = `right:${sheet.right * UNIT}px;top:${(sheet.top / 2) * UNIT}px;font-size:${2 * UNIT}px`;
-    target.append(number);
+    children.push(number);
   }
+  target.replaceChildren(...children);
+  drawnSystems.set(target, after);
 }
 
 /* the note, chord or rest under a point of the page, never the staff it is on: where the boxes of several are there, as
