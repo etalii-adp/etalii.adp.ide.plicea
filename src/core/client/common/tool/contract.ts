@@ -282,8 +282,12 @@ export interface HostHierarchy {
   /* calls back whenever a document arrives; answers how to stop */
   onArrive(listener: () => void): () => void;
   /* the text of a file beside the elements of a level, by the level and the file's path from its folder: undefined
-     while it is on its way, and asked for again when the project changed (etalii.adp spec 112) */
-  file(owner: Item, path: string): FileText | undefined;
+     while it is on its way, and asked for again when the project changed (etalii.adp spec 112); outdated, the text it
+     had is given while it is read again */
+  file(owner: Item, path: string, outdated?: boolean): FileText | undefined;
+  /* a change the tool has on its way that it did not hand to saveFiles yet, as one waiting for the change before it:
+     Undo and Redo wait for it, so that they take back the last change rather than the one before it */
+  onItsWay(change: Promise<unknown>): void;
   /* saves the text of such a file over the version it was read as, as a person's save of it, one step of Undo, and
      answers the version it is now; refused with conflict where the file changed meanwhile */
   saveFile(owner: Item, path: string, text: string, version: string): Promise<string>;

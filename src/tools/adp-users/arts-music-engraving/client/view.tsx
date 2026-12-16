@@ -21,10 +21,10 @@ import { ico } from '../../../ide/ide-symbols/client/public';
 import { engraving, UNIT, type Engraving } from '../../library-vexflow/client/public';
 import type { Engraved, EngravedPage } from './engrave/engrave';
 import { exportPdf, exportSvg } from './export';
-import { play, stop } from './play';
+import { play, sounding as soundingNow, stop } from './play';
 import { beside } from '../format/edit';
 import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
-import { bookName, engravedOf, includersOf, isPart, scoreOf, selectedFroms, signOf } from './shared';
+import { bookName, engravedOf, includersOf, isPart, onAhead, scoreOf, selectedFroms, signOf } from './shared';
 
 /* how the pages show: one at a time, two side by side, or all one under the other */
 export type PageMode = 'one' | 'side' | 'continuous';
@@ -88,7 +88,10 @@ export const MusicPages = ({
   }, []);
   /* a file the score includes that arrives draws the score again */
   useEffect(() => host.hierarchy.onArrive(() => arrived(count => count + 1)), []);
+  /* an edit shows what it writes at once */
+  useEffect(() => onAhead(() => arrived(count => count + 1)), []);
   const room = useRef<HTMLDivElement>(null);
+  const following = useRef<{ engraved: Engraved | undefined; look: Look }>({ engraved: undefined, look });
   const [roomSize, setRoomSize] = useState({ width: 800, height: 600 });
   useLayoutEffect(() => {
     const element = room.current;
@@ -110,10 +113,36 @@ export const MusicPages = ({
   const gaps = [...new Set(read.score.gaps.map(gap => gap.construct))];
   const text = doc.text;
   const froms = selectedFroms(picked);
+  /* What sounds is marked where it is written, and the pages follow it: the page it is on is turned to, or scrolled
+     into sight. Read through a ref, as playing outlives this drawing. */
+  following.current = { engraved, look };
+  const follow = (heard: ReadonlySet<string>): void => {
+    const within = room.current;
+    if (!within) return;
+    markSounding(within, heard);
+    const now = following.current;
+    const first = [...heard][0];
+    if (!first || !now.engraved) return;
+    const page = pageOfFrom(now.engraved, first);
+    if (page === undefined) return;
+    if (now.look.mode === 'one') {
+      if (page !== now.look.page) keep({ ...now.look, page });
+      return;
+    }
+    const scroller = within.querySelector('.me-pages-of')?.parentElement;
+    const shown = within.querySelector('.me-sounding') ?? within.querySelector(`[data-page="${page}"]`);
+    if (!scroller || !shown) return;
+    const box = shown.getBoundingClientRect();
+    const sight = scroller.getBoundingClientRect();
+    if (box.top < sight.top || box.bottom > sight.bottom) shown.scrollIntoView({ block: 'center' });
+  };
   const act = (command: Command, on: readonly string[] = froms): void => {
     if (locked) return;
     /* what was edited stays selected, where it is written now */
-    void run(host, item, text, command, on).then(now => now?.length && pick(pickedOf(now.map(signOf))));
+    const select = (now: readonly string[] | undefined): void => {
+      if (now?.length) pick(pickedOf(now.map(signOf)));
+    };
+    void run(host, item, text, command, on, select).then(select);
   };
   /* the context menu of what is selected; a sign right-clicked outside the selection is selected alone first */
   const menu = (x: number, y: number, under: string | undefined): void => {
@@ -241,7 +270,12 @@ export const MusicPages = ({
             onClick={() => {
               if (sounding) stop();
               else if (books[bookIndex]) {
-                play(books[bookIndex], froms, () => setSounding(false));
+                play(
+                  books[bookIndex],
+                  froms,
+                  () => setSounding(false),
+                  heard => follow(heard),
+                );
                 setSounding(true);
               }
             }}
@@ -387,8 +421,9 @@ const Pages = ({
   const one = Math.min(look.page, engraved.pages.length - 1);
   const shown = look.mode === 'one' ? [one] : engraved.pages.map((_, index) => index);
   const holder = useRef<HTMLDivElement>(null);
-  /* which pages are drawn, for the engraving they were drawn of */
-  const drawn = useMemo(() => new Set<number>(), [engraved]);
+  /* which sheets are drawn, for the engraving they were drawn of: a page turned to again in a sheet of its own is
+     drawn again */
+  const drawn = useMemo(() => new WeakSet<Element>(), [engraved]);
   useEffect(() => {
     const element = holder.current;
     if (!element) return;
@@ -398,10 +433,11 @@ const Pages = ({
           if (!entry.isIntersecting) continue;
           const target = entry.target as HTMLDivElement;
           const number = Number(target.dataset.page);
-          if (drawn.has(number)) continue;
-          drawn.add(number);
+          if (drawn.has(target)) continue;
+          drawn.add(target);
           drawPage(target.querySelector<HTMLDivElement>('.me-ink')!, engraved.pages[number]!, engraved, engraver);
           mark(target, picked);
+          markSounding(target, soundingNow());
         }
       },
       { root: element.parentElement, rootMargin: '100% 0px' },
@@ -444,6 +480,17 @@ const Pages = ({
   /* The mouse as on every canvas: the button that moves the canvas (Settings, Canvas) moves the pages, a right click
      that did not move opens the context menu, a click selects a sign (Shift or Ctrl adds it or takes it out), and a left
      drag from beside the signs draws a frame that selects what it touches. */
+  /* what a click would select shows under the pointer, looked up once a frame */
+  const hovering = useRef(0);
+  const hovered = (event: PointerEvent): void => {
+    if (event.buttons || hovering.current) return;
+    const { clientX, clientY } = event;
+    hovering.current = requestAnimationFrame(() => {
+      hovering.current = 0;
+      const under = signAt(clientX, clientY);
+      if (holder.current) markAs(holder.current, 'me-hover', under ? [under] : []);
+    });
+  };
   const pressed = (event: PointerEvent): void => {
     const scroller = holder.current?.parentElement;
     if (!scroller || !holder.current) return;
@@ -529,6 +576,8 @@ const Pages = ({
       ref={holder}
       style={`gap:${GAP}px;padding:${GAP}px;grid-template-columns:repeat(${across(look.mode)}, ${width}px)`}
       onPointerDown={pressed}
+      onPointerMove={hovered}
+      onPointerLeave={() => holder.current && markAs(holder.current, 'me-hover', [])}
     >
       {frame ? (
         <div
@@ -553,9 +602,32 @@ const Pages = ({
   );
 };
 
+/* the systems drawn into a page, by what they show: a system that shows the same after an edit is kept as it was
+   drawn and only moved, so that an edit draws again only the systems it changed */
+const drawnSystems = new WeakMap<HTMLDivElement, Map<string, HTMLDivElement>>();
+const signatures = new WeakMap<object, string>();
+/* what a system shows, with the ids of its signs numbered from its own first one: the ids count on through a whole
+   engraving, so a system after an edit has others even where it shows the same */
+const signatureOf = (sign: object): string => {
+  let known = signatures.get(sign);
+  if (known === undefined) {
+    const ids = new Map<string, string>();
+    known = JSON.stringify(sign, (_, value: unknown) => {
+      if (typeof value !== 'string' || !/^s\d+$/.test(value)) return value;
+      let id = ids.get(value);
+      if (id === undefined) ids.set(value, (id = `s${ids.size}`));
+      return id;
+    });
+    signatures.set(sign, known);
+  }
+  return known;
+};
+
 /* draws a page's titles and systems into its element, in VexFlow's units: the page is zoomed as a whole */
 function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: Engraved, engraver: Engraving): void {
-  target.replaceChildren();
+  const before = drawnSystems.get(target) ?? new Map<string, HTMLDivElement>();
+  const after = new Map<string, HTMLDivElement>();
+  const children: HTMLElement[] = [];
   for (const title of page.titles) {
     const line = document.createElement('div');
     line.className = 'me-heading';
@@ -564,23 +636,38 @@ function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: Engraved
     line.style.cssText =
       `left:${title.x * UNIT}px;top:${(title.y - title.size) * UNIT}px;font-size:${title.size * UNIT}px;` +
       `transform:translateX(${shift});${title.italic ? 'font-style:italic;' : ''}`;
-    target.append(line);
+    children.push(line);
   }
   for (const system of page.systems) {
+    const signature = signatureOf(system.sign);
+    const kept = before.get(signature);
+    if (kept && !after.has(signature)) {
+      before.delete(signature);
+      after.set(signature, kept);
+      const top = Number(kept.dataset.top ?? 0);
+      kept.style.left = `${system.x * UNIT}px`;
+      kept.style.top = `${(system.y - top) * UNIT}px`;
+      children.push(kept);
+      continue;
+    }
     const place = document.createElement('div');
     place.className = 'me-system';
+    /* VexFlow measures what it draws, so the system is drawn where it is in the document */
     target.append(place);
     try {
       const drawn = engraver.draw(place, system.sign);
       drawn.element.setAttribute('viewBox', `0 0 ${system.sign.width * UNIT} ${drawn.height * UNIT}`);
       drawn.element.setAttribute('width', String(system.sign.width * UNIT));
       drawn.element.setAttribute('height', String(drawn.height * UNIT));
+      place.dataset.top = String(drawn.top);
       place.style.cssText = `left:${system.x * UNIT}px;top:${(system.y - drawn.top) * UNIT}px`;
+      if (!after.has(signature)) after.set(signature, place);
     } catch (error) {
       place.className = 'me-system me-unsaid';
       place.textContent = `Bars ${system.firstBar} to ${system.lastBar} could not be drawn: ${String(error)}`;
       place.style.cssText = `left:${system.x * UNIT}px;top:${system.y * UNIT}px;font-size:${2 * UNIT}px`;
     }
+    children.push(place);
   }
   /* the number of every page after the first, at its top, outside the margin */
   if (page.number > 1) {
@@ -589,8 +676,10 @@ function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: Engraved
     number.textContent = String(page.number);
     const { sheet } = engraved;
     number.style.cssText = `right:${sheet.right * UNIT}px;top:${(sheet.top / 2) * UNIT}px;font-size:${2 * UNIT}px`;
-    target.append(number);
+    children.push(number);
   }
+  target.replaceChildren(...children);
+  drawnSystems.set(target, after);
 }
 
 /* the note, chord or rest under a point of the page, never the staff it is on: where the boxes of several are there, as
@@ -608,13 +697,49 @@ export function signAt(x: number, y: number): string | undefined {
   return best?.from;
 }
 
+/* marks the notes and chords that sound now, wherever they are drawn */
+const markSounding = (within: Element, heard: ReadonlySet<string>): void => markAs(within, 'me-sounding', heard);
+
+/* the page each note, chord and rest of an engraving is drawn on, by where it is written */
+const pagesOfFroms = new WeakMap<Engraved, Map<string, number>>();
+function pageOfFrom(engraved: Engraved, from: string): number | undefined {
+  let pages = pagesOfFroms.get(engraved);
+  if (!pages) {
+    const made = new Map<string, number>();
+    const walk = (value: unknown, page: number): void => {
+      if (Array.isArray(value)) for (const one of value) walk(one, page);
+      else if (value && typeof value === 'object')
+        for (const [key, one] of Object.entries(value))
+          if (key === 'from' && typeof one === 'string') {
+            if (!made.has(one)) made.set(one, page);
+          } else walk(one, page);
+    };
+    engraved.pages.forEach((page, index) => page.systems.forEach(system => walk(system.sign, index)));
+    pagesOfFroms.set(engraved, made);
+    pages = made;
+  }
+  return pages.get(from);
+}
+
 /* marks the notes, chords and rests that are selected, wherever they are drawn */
-function mark(within: Element, picked: string): void {
-  within.querySelectorAll('.me-picked').forEach(one => one.classList.remove('me-picked'));
-  for (const from of selectedFroms(picked))
+const mark = (within: Element, picked: string): void => markAs(within, 'me-picked', selectedFroms(picked));
+
+/* Gives the signs written at froms a class, and takes it from the others; a beam has it where every note it joins
+   has it. */
+function markAs(within: Element, name: string, froms: Iterable<string>): void {
+  within.querySelectorAll(`.${name}`).forEach(one => one.classList.remove(name));
+  for (const from of froms)
     within
       .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
-      .forEach(one => one.classList.add('me-picked'));
+      .forEach(one => one.classList.add(name));
+  for (const beam of within.querySelectorAll('.vf-beam[data-signs]')) {
+    const svg = beam.closest('svg');
+    const all = beam
+      .getAttribute('data-signs')!
+      .split(' ')
+      .every(id => svg?.querySelector(`[data-sign="${id}"]`)?.classList.contains(name));
+    if (all) beam.classList.add(name);
+  }
 }
 
 /* what a file of parts says above its music: that each staff is the music of a variable, and which scores include it */

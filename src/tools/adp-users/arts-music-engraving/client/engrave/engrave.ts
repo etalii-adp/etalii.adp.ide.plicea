@@ -195,8 +195,12 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
   });
 }
 
+/* what engraves one score of a book into systems: systemsOf itself, or one that keeps what it engraved, so that a
+   score of the book that did not change is not engraved again */
+export type SystemsOf = (score: ScoreMusic, index: number, engrave: () => EngravedSystem[]) => EngravedSystem[];
+
 /* engraves a book on its paper: the systems of its scores, page by page, under its titles */
-export function engrave(book: Book, bravura: Bravura): Engraved {
+export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_, __, made) => made()): Engraved {
   startIds();
   const sheet = sheetOf(book.paper);
   const bottom = sheet.height - sheet.bottom;
@@ -218,7 +222,7 @@ export function engrave(book: Book, bravura: Bravura): Engraved {
     const placed = titled ? titlesOf(score.headers, sheet, y) : own;
     page.titles.push(...placed.titles);
     y += placed.height;
-    for (const system of systemsOf(score, index, sheet, bravura)) {
+    for (const system of systemsFor(score, index, () => systemsOf(score, index, sheet, bravura))) {
       const top = y + system.above;
       if (top + system.below > bottom && page.systems.length) turn();
       const at = (page.systems.length ? y : Math.max(y, sheet.top)) + system.above;

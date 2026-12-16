@@ -25,6 +25,21 @@ test('the tones of a book: one a note, a chord its notes, a tie one longer tone,
     [120],
   );
   assert.equal(text(start), '0');
+  /* what is marked as it sounds: each note and chord from its start to its end, where it is written; a rest is not */
+  const { heard } = tonesOf(book, []);
+  assert.deepEqual(
+    heard.map(one => [text(one.at), text(one.end)]),
+    [
+      ['0', '1/4'],
+      ['1/4', '1/2'],
+      ['3/4', '1'],
+      ['1', '3/2'],
+    ],
+  );
+  assert.ok(
+    heard.every(one => /^:\d+:\d+$/.test(one.from)),
+    'each is where it is written',
+  );
   const second = eventsOf(book.scores[0]!.music).filter(event => event.kind === 'chord')[0]!;
   assert.equal(text(tonesOf(book, [fromKey(second)]).start), '1/4', 'from the selected note');
   assert.equal(quartersOf('Allegro molto (2 = 80)'), 160);

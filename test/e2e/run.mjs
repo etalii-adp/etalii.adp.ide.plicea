@@ -8452,6 +8452,8 @@ await test('music: a score of the examples opens as sheet music in the online ve
   await page.locator('#doc [data-page="1"] [data-sign^="staff-"]').first().waitFor();
   await page.locator('.me-pages button[title="The page before"]').click();
   await page.waitForFunction(() => /^Page 1 of/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''));
+  /* the page turned to again is drawn again */
+  await page.locator('#doc [data-page="0"] [data-sign^="staff-"]').first().waitFor();
   assert(/^Page 1 of \d+$/.test((await pageIs.innerText()).trim()), 'the page before is not the first again');
   /* zoomed in, the page is larger than it was */
   const zoomed = page.locator('#me-zoom-z');
@@ -8461,6 +8463,17 @@ await test('music: a score of the examples opens as sheet music in the online ve
     was => parseInt(document.querySelector('#me-zoom-z')?.textContent ?? '0', 10) > was,
     before,
   );
+  /* a note's stem is drawn with the note, also where a beam joins it, so that it is marked with the note; and what a
+     click would select is marked as the pointer is over it */
+  assert(!(await page.locator('#doc .vf-beam > .vf-stem').count()), 'a beam keeps the stems of its notes');
+  const under = await page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])').nth(6).boundingBox();
+  await page.mouse.move(under.x + under.width / 2, under.y + under.height / 2);
+  await page.locator('#doc .me-hover').first().waitFor();
+  /* while it plays, what sounds is marked where it is written, and Stop takes the marks away */
+  await page.locator('[data-play="play"]').click();
+  await page.locator('#doc .me-sounding').first().waitFor({ timeout: 5000 });
+  await page.locator('[data-play="stop"]').click();
+  await page.waitForFunction(() => !document.querySelector('#doc .me-sounding'));
   assert(!(await problemsOf(page, 'MozartWA-KV525')).length, 'the score has problems');
 });
 
@@ -8475,7 +8488,8 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
   for (; at < 40; at++) {
     await notes.nth(at).click();
     await page.locator('#doc .me-picked').first().waitFor();
-    if (await pitch.isVisible()) break;
+    /* a rest has a Pitch too, empty: a pitch makes it a note */
+    if ((await pitch.isVisible()) && (await pitch.inputValue())) break;
   }
   assert(at < 40, 'no single note on the first page is marked');
   const note = notes.nth(at);

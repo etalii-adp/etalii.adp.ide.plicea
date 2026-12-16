@@ -12,7 +12,7 @@ import { byId, byPath, everyItem, lockedWhy, ofKind, ofTool, readOnlyBy, reposit
 import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { toolSetting } from './layered';
-import { undo } from './undo';
+import { onItsWay, undo } from './undo';
 import { linksPart, problemsPart } from './given-parts';
 import { failed } from './failed';
 import { state, toolChanged, update } from './state';
@@ -76,9 +76,10 @@ export const toolHost: ToolHost = {
     state: item => project.content.state(item),
     held: item => project.content.held(item),
     onArrive: listener => project.content.onArrive(listener),
-    file: (owner, path) => project.content.file(owner, path),
+    file: (owner, path, outdated) => project.content.file(owner, path, outdated),
     saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
     saveFiles: (writes, label) => project.content.writeTexts(writes, label),
+    onItsWay,
     add: (parent, kind) => project.solution.add(parent, kind),
     setEntryKey: (item, key, value) => project.solution.setEntryKey(item, key, value),
     options: name => storage.catalogue.options(name),

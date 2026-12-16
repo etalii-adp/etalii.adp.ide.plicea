@@ -43,12 +43,21 @@ export function quartersOf(mark: string): number | undefined {
 const stavesOf = (group: StaffGroup): Staff[] =>
   group.children.flatMap(child => (child.type === 'group' ? stavesOf(child) : [child]));
 
-/* the tones of a book, its tempo marks, and where the first note selected starts */
+/* a note or chord as it is heard: from when to when, and where it is written */
+interface Heard {
+  readonly at: Rational;
+  readonly end: Rational;
+  readonly from: string;
+}
+
+/* the tones of a book, its tempo marks, the notes and chords as they are heard, and where the first note selected
+   starts */
 export function tonesOf(
   book: Book,
   from: readonly string[],
-): { tones: Tone[]; tempi: { at: Rational; quarters: number }[]; start: Rational } {
+): { tones: Tone[]; tempi: { at: Rational; quarters: number }[]; heard: Heard[]; start: Rational } {
   const tones: Tone[] = [];
+  const heard: Heard[] = [];
   const tempi: { at: Rational; quarters: number }[] = [];
   let start: Rational | undefined;
   let offset = ZERO;
@@ -66,6 +75,11 @@ export function tonesOf(
           if (!sounds(event)) continue;
           if (from.includes(fromKey(event)) && (!start || compare(add(offset, event.at), start) < 0))
             start = add(offset, event.at);
+          heard.push({
+            at: add(offset, event.at),
+            end: add(offset, add(event.at, event.length)),
+            from: fromKey(event),
+          });
           const now = new Map<number, Tone>();
           for (const note of event.notes ?? []) {
             const pitch = semitones(note.pitch);
@@ -84,7 +98,8 @@ export function tonesOf(
   }
   tones.sort((a, b) => compare(a.at, b.at));
   tempi.sort((a, b) => compare(a.at, b.at));
-  return { tones, tempi, start: start ?? ZERO };
+  heard.sort((a, b) => compare(a.at, b.at));
+  return { tones, tempi, heard, start: start ?? ZERO };
 }
 const sounds = (event: MusicEvent): boolean =>
   (event.kind === 'note' || event.kind === 'chord') && !event.grace && value(event.length) > 0;
@@ -106,12 +121,21 @@ function secondsAt(at: Rational, tempi: readonly { at: Rational; quarters: numbe
 /* what plays now, which stop ends */
 let playing: { stop: () => void } | undefined;
 export const isPlaying = (): boolean => !!playing;
+/* where the notes and chords that sound now are written, so that a page drawn while they sound marks them too */
+let soundingNow: ReadonlySet<string> = new Set();
+export const sounding = (): ReadonlySet<string> => soundingNow;
 
 /* Plays the tones of a book from a moment, scheduling a few seconds ahead at a time so that a long score starts at
-   once; ended is told when it has played to its end or was stopped. */
-export function play(book: Book, from: readonly string[], ended: () => void): void {
+   once; heard is told where the notes and chords that sound are written whenever that changes, and ended when it has
+   played to its end or was stopped. */
+export function play(
+  book: Book,
+  from: readonly string[],
+  ended: () => void,
+  heard: (froms: ReadonlySet<string>) => void = () => undefined,
+): void {
   stop();
-  const { tones, tempi, start } = tonesOf(book, from);
+  const { tones, tempi, heard: written, start } = tonesOf(book, from);
   const audio = new AudioContext();
   const master = audio.createGain();
   master.gain.value = 0.25;
@@ -148,11 +172,33 @@ export function play(book: Book, from: readonly string[], ended: () => void): vo
   };
   const timer = setInterval(schedule, 250);
   schedule();
+  /* what sounds is followed frame by frame, by the clock of the sound itself */
+  const marks = written
+    .filter(one => compare(one.end, start) > 0)
+    .map(one => ({ at: secondsAt(one.at, tempi) - zero, end: secondsAt(one.end, tempi) - zero, from: one.from }));
+  let reached = 0;
+  let live: (typeof marks)[number][] = [];
+  let frame = 0;
+  const follow = (): void => {
+    const now = audio.currentTime - begin;
+    for (; reached < marks.length && marks[reached]!.at <= now; reached++) live.push(marks[reached]!);
+    live = live.filter(one => one.end > now);
+    const froms = new Set(live.map(one => one.from));
+    if (froms.size !== soundingNow.size || [...froms].some(one => !soundingNow.has(one))) {
+      soundingNow = froms;
+      heard(froms);
+    }
+    frame = requestAnimationFrame(follow);
+  };
+  frame = requestAnimationFrame(follow);
   playing = {
     stop: () => {
       clearInterval(timer);
+      cancelAnimationFrame(frame);
       void audio.close();
       playing = undefined;
+      soundingNow = new Set();
+      heard(soundingNow);
       ended();
     },
   };

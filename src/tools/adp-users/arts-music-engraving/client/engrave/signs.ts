@@ -6,7 +6,7 @@ import type { ChangeSign, NoteSign, SignPitch, SpanSign, StaffSign } from '../..
 import { compare, rational, same, sub, add, value, ZERO, type Rational } from '../../model/rational';
 import type { Lyrics, Mark, MusicEvent, Voice } from '../../model/types';
 import { allotments, BAR_START, changesWidth, type State } from './breaking';
-import type { BarPlan, Plan, StaffPlan } from './columns';
+import type { BarPlan, Column, Entry, Plan, StaffPlan } from './columns';
 import { clefNamed, keyAlterations, positionOf, signOf } from './notation';
 import type { Bravura } from '../../../library-vexflow/client/public';
 
@@ -82,6 +82,8 @@ interface Drawn {
   readonly event: MusicEvent;
   readonly bar: BarPlan;
   readonly sign: Writable<Partial<NoteSign>> & { id: string };
+  /* the index of its voice in its staff */
+  readonly voice: number;
 }
 
 let counter = 0;
@@ -130,8 +132,7 @@ export function staffSign(
     const memory = new Map<string, number>();
     let x = start + BAR_START + changesWidth(bar, bravura) + (bar.columns[0]?.before ?? 0);
     bar.columns.forEach((column, columnIndex) => {
-      for (const entry of column.entries) {
-        if (entry.staff !== staff.index) continue;
+      for (const entry of entriesOf(column, staff.index)) {
         const event = entry.event;
         if (event.kind === 'clef') {
           clef = clefNamed(event.value);
@@ -201,7 +202,7 @@ export function staffSign(
         }
         decorate(sign, event.marks);
         voices[entry.voice]!.push(sign as NoteSign);
-        drawnOf.set(event, { id, event, bar, sign });
+        drawnOf.set(event, { id, event, bar, sign, voice: entry.voice });
       }
       x += allot[columnIndex]!;
     });
@@ -216,7 +217,18 @@ export function staffSign(
     lines.push({ x: barX[index + 1] ?? barX[index]!, line, number: bar.number });
   });
 
-  for (const voice of staff.voices) spans.push(...spansOf(voice, drawnOf, bars));
+  /* the events of each voice drawn in this system, in the order the voice has them */
+  const drawnIn = staff.voices.map((): MusicEvent[] => []);
+  for (const [event, drawn] of drawnOf) drawnIn[drawn.voice]!.push(event);
+  staff.voices.forEach((voice, index) =>
+    spans.push(
+      ...spansOf(
+        drawnIn[index]!.sort((a, b) => placeIn(voice, a) - placeIn(voice, b)),
+        drawnOf,
+        bars,
+      ),
+    ),
+  );
   return {
     id: `staff-${staff.index}`,
     from: fromText(staff.staff),
@@ -241,8 +253,33 @@ const positionAt = (bar: BarPlan, at: Rational, start: number, allot: readonly n
   return x;
 };
 
+/* the entries of a column on one staff, parted by staff once per column: a system of many staves would otherwise
+   look through every staff's entries for each */
+const byStaff = new WeakMap<Column, Map<number, Entry[]>>();
+function entriesOf(column: Column, staff: number): readonly Entry[] {
+  let parted = byStaff.get(column);
+  if (!parted) {
+    parted = new Map();
+    for (const entry of column.entries) {
+      const list = parted.get(entry.staff);
+      if (list) list.push(entry);
+      else parted.set(entry.staff, [entry]);
+    }
+    byStaff.set(column, parted);
+  }
+  return parted.get(staff) ?? [];
+}
+
+/* where each event of a voice is in it, found once per voice: a voice has thousands of events, each looked up */
+const placesOf = new WeakMap<Voice, Map<MusicEvent, number>>();
+function placeIn(voice: Voice, event: MusicEvent): number {
+  let places = placesOf.get(voice);
+  if (!places) placesOf.set(voice, (places = new Map(voice.events.map((one, index) => [one, index]))));
+  return places.get(event) ?? -1;
+}
+
 function previousNote(voice: Voice, event: MusicEvent): MusicEvent | undefined {
-  const index = voice.events.indexOf(event);
+  const index = placeIn(voice, event);
   for (let i = index - 1; i >= 0; i--) {
     const one = voice.events[i]!;
     if (one.kind === 'note' || one.kind === 'chord') return one;
@@ -271,9 +308,13 @@ function decorate(sign: Drawn['sign'], marks: readonly Mark[]): void {
 }
 
 /* the ties, slurs, hairpins, beams and tuplets of a voice in a system */
-function spansOf(voice: Voice, drawnOf: ReadonlyMap<MusicEvent, Drawn>, bars: readonly BarPlan[]): SpanSign[] {
+/* the ties, slurs, hairpins, beams and tuplets of the events of one voice drawn in a system, in their order */
+function spansOf(
+  events: readonly MusicEvent[],
+  drawnOf: ReadonlyMap<MusicEvent, Drawn>,
+  bars: readonly BarPlan[],
+): SpanSign[] {
   const spans: SpanSign[] = [];
-  const events = voice.events.filter(event => drawnOf.has(event));
   const slurs: string[] = [];
   const phrasing: string[] = [];
   let hairpin: { from: string; kind: 'crescendo' | 'decrescendo' } | undefined;

@@ -19,7 +19,7 @@ import {
   type Texts,
 } from '../format/edit';
 import { readLily } from '../format/syntax';
-import { ownerOf, scoreOf } from './shared';
+import { ownerOf, scoreOf, showAhead } from './shared';
 
 /* a file beside the score that a change rewrites: the level whose folder it is in, its path from there, its new text
    and the version it was read as */
@@ -43,12 +43,48 @@ export const saveScore = (
 /* Makes an edit of the score of an item, as the page has its texts now, and saves what it changed as one command. What
    is refused is said in the Problems with why; answers where the music it was of is written now, which stays
    selected, or undefined where nothing was saved. */
-export async function edit(
+/* the writing of each item's last edit, while it is on its way */
+const saving = new Map<string, Promise<void>>();
+
+export function edit(
   host: ToolHost,
   item: Item,
   text: string,
   label: string,
   by: (texts: Texts) => Edited,
+  /* told where the music is written now as soon as the edit is made, before it is written */
+  made?: (picked: readonly string[]) => void,
+): Promise<readonly string[] | undefined> {
+  /* An edit made while the one before is still being written waits for it, and is made on what it wrote: the score
+     shows that already, so the edit was meant on it, and it is written on the versions that writing leaves. Undo
+     waits for both, so that it takes back the last edit rather than the one before it. */
+  const before = saving.get(item.id);
+  const edited = (async () => {
+    if (before) {
+      await before;
+      text = host.hierarchy.doc<{ text: string }>(item)?.text ?? text;
+    }
+    return editNow(host, item, text, label, by, made);
+  })();
+  const done = edited.then(
+    () => undefined,
+    () => undefined,
+  );
+  saving.set(item.id, done);
+  host.hierarchy.onItsWay(done);
+  void done.then(() => {
+    if (saving.get(item.id) === done) saving.delete(item.id);
+  });
+  return edited;
+}
+
+async function editNow(
+  host: ToolHost,
+  item: Item,
+  text: string,
+  label: string,
+  by: (texts: Texts) => Edited,
+  made?: (picked: readonly string[]) => void,
 ): Promise<readonly string[] | undefined> {
   const read = scoreOf(host, item, text);
   if (read.waiting) {
@@ -71,7 +107,7 @@ export async function edit(
   const own = edited.changed.includes('') ? { text: edited.texts.get('')!, version: ownVersion } : undefined;
   const beside: BesideText[] = [];
   for (const path of edited.changed.filter(path => path !== '')) {
-    const file = owner ? host.hierarchy.file(owner, path) : undefined;
+    const file = owner ? host.hierarchy.file(owner, path, true) : undefined;
     if (!owner || !file || file.notText) {
       host.problems.failed(item, `${label} was not made: ${path} cannot be written.`);
       return undefined;
@@ -82,12 +118,16 @@ export async function edit(
     }
     beside.push({ owner, path, text: edited.texts.get(path)!, version: file.version });
   }
+  showAhead(item, edited.texts);
+  if (edited.picked?.length) made?.(edited.picked);
   try {
     await saveScore(host, item, own, beside, label);
     return edited.picked ?? [];
   } catch (error) {
     host.hierarchy.refused(error);
     return undefined;
+  } finally {
+    showAhead(item, undefined);
   }
 }
 
@@ -154,5 +194,6 @@ export const run = async (
   text: string,
   command: Command,
   froms: readonly string[],
+  made?: (picked: readonly string[]) => void,
 ): Promise<readonly string[] | undefined> =>
-  froms.length ? edit(host, item, text, command.label, texts => command.by(texts, froms)) : undefined;
+  froms.length ? edit(host, item, text, command.label, texts => command.by(texts, froms), made) : undefined;

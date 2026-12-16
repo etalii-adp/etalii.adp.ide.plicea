@@ -81,6 +81,9 @@ export class ContentStore {
   revision = 0;
   private readonly docs = new Map<string, Held>();
   private readonly files = new Map<string, FileText>();
+  /* the change of the storage each file's text was read after: one read before the last change may be another now */
+  private readonly filesRead = new Map<string, number>();
+  private filesChanged = 0;
   private readonly asked = new Set<string>();
   /* the documents held whose tool's form is on its way to the page (etalii.adp spec 116, part I) */
   private readonly formComing = new Set<string>();
@@ -179,10 +182,14 @@ export class ContentStore {
   }
   /* the text of a file beside the items, by the item it belongs to and its path from there; undefined while it is on
      its way */
-  file(owner: Item, path: string): FileText | undefined {
+  file(owner: Item, path: string, outdated = false): FileText | undefined {
     const key = owner.id + '/' + path;
     const held = this.files.get(key);
-    if (held) return held;
+    if (held && this.filesRead.get(key) === this.filesChanged) return held;
+    /* A file read before the last change is read again; asked for as outdated, it is given as it was until then, as a
+       document is: a tool that draws from several files, as a score from the files it includes, would otherwise lose
+       them all for a moment after every change anywhere, and read and draw itself again as each comes back. */
+    const round = this.filesChanged;
     this.fetch(key, async () => {
       try {
         const file = await this.call(Content.method.readFile, {
@@ -202,8 +209,9 @@ export class ContentStore {
         if (!(error instanceof Refused)) throw error;
         this.files.set(key, { text: '', holds: '', syntax: '', ...unread(error) });
       }
+      this.filesRead.set(key, round);
     });
-    return undefined;
+    return outdated ? held : undefined;
   }
   /* told when something that was asked for is there */
   onArrive(listener: () => void): () => void {
@@ -296,7 +304,10 @@ export class ContentStore {
         } else {
           const key = one.owner.id + '/' + one.path;
           const held = this.files.get(key);
-          if (held) this.files.set(key, { ...(held as FileText), text: one.text, version });
+          if (held) {
+            this.files.set(key, { ...(held as FileText), text: one.text, version });
+            this.filesRead.set(key, this.filesChanged);
+          }
         }
       }
       return written.versions;
@@ -500,8 +511,9 @@ export class ContentStore {
     const gap = this.revision !== 0 && event.revision !== this.revision + 1;
     const changes = fromBinary(ContentChangesSchema, event.changes);
     this.revision = event.revision;
-    /* a file's text follows from the items, so any change may have changed it */
-    this.files.clear();
+    /* a file's text follows from the items, so any change may have changed it: each is read again when it is asked
+       for, and shows what it held until then */
+    this.filesChanged++;
     if (changes.allStale || gap) this.docs.clear();
     else for (const id of changes.stale) this.outdated(id);
     for (const doc of changes.written) this.keep(doc);
@@ -543,6 +555,7 @@ export class ContentStore {
   private async reload(): Promise<void> {
     this.docs.clear();
     this.files.clear();
+    this.filesRead.clear();
     await this.load();
   }
   /* reads again what the hierarchy shows and is no longer held; the page is told when that changed what it shows */

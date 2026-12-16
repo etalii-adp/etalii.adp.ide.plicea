@@ -5,6 +5,17 @@ import { act, inTurn, project } from './storage';
 import { saveTyped } from './tools/code';
 import { sharing } from './sharing';
 
+/* the changes of the tools that are on their way and not written yet (ToolHost.hierarchy.onItsWay) */
+const onTheirWay = new Set<Promise<unknown>>();
+export const onItsWay = (change: Promise<unknown>): void => {
+  const settled = change.then(
+    () => undefined,
+    () => undefined,
+  );
+  onTheirWay.add(settled);
+  void settled.then(() => onTheirWay.delete(settled));
+};
+
 /* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
    text that was typed in and not saved yet is saved first, so that it is the last change, and it has its turn after
    the edits that are on their way, which are the changes before it. */
@@ -18,7 +29,7 @@ export const undo = (again = false): void => {
     });
     return;
   }
-  void saveTyped()
+  void Promise.all([saveTyped(), ...onTheirWay])
     .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
     .then(done => {
       if (done) settle();
