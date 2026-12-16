@@ -81,6 +81,7 @@ import {
   type TableGroup,
   type TableValue,
   LINKED,
+  holdsMany,
 } from './query';
 import {
   Tab,
@@ -133,13 +134,20 @@ export function conditionOf(property: Property, is: string): TableCondition {
 }
 /* gives a row a value for a property, under the key of the property's type; an empty one is no value, and the row
    has no cell for it then */
-export function setValue(row: TableRow, property: Pick<TableProperty, 'id' | 'type'>, value: TableValue): void {
+export function setValue(
+  row: TableRow,
+  property: Pick<TableProperty, 'id' | 'type' | 'limit'>,
+  value: TableValue,
+): void {
   const cells = row.cells ?? [];
   const at = cells.findIndex(cell => cell.property === property.id);
   const list = typeof value === 'object' ? value : [];
   const empty = value === '' || value === false || (typeof value === 'object' && !list.length);
   const cell: TableCell = { property: property.id };
   if (property.type === 'multipleSelection') cell.options = list.map(option => ({ option }));
+  else if (property.type === 'link' && typeof value === 'object')
+    if (!holdsMany(property)) cell.item = list[0] ?? '';
+    else cell.items = list.map(item => ({ item }));
   else if (property.type === 'relation') cell.rows = list.map(one => ({ row: one }));
   else if (property.type === 'checkbox') cell.checked = true;
   else if (property.type === 'number') cell.number = Number(value);

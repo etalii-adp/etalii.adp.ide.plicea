@@ -2,7 +2,7 @@
    (ToolHost.links) and Edit › Link › Find Potential Duplicates, and the two dialogs they open. The page starts it with
    what it reaches of the page. */
 import type { PagePart } from '../../../../core/client/common/tool/kit';
-import { duplicates, link, linkedMenu, reachOf } from './dialog';
+import { documents, duplicates, link, linkedMenu, reachOf } from './dialog';
 
 export const part: PagePart = {
   start: reachOf,
@@ -19,5 +19,6 @@ export const part: PagePart = {
       '-',
       { label: 'Link', submenu: [{ label: 'Find Potential Duplicates', action: () => duplicates() }] },
     ],
+    documents,
   },
 };

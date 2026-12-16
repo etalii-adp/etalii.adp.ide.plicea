@@ -29,10 +29,13 @@ export interface TableProperty {
   title?: true;
   /* what a selection chooses from */
   options?: TableOption[];
-  /* the item that holds the table a relation names rows of; without one, this table */
+  /* the item that holds the table a relation names rows of; without one, this table. Of a link, the item whose
+     document holds the items it names (by their key there, src/tools/_service/items.ts); without one, a link names
+     items of the project. */
   target?: string;
-  /* a relation whose cell holds one row */
-  limit?: 'one';
+  /* how many rows or items a cell holds: a relation holds any number unless one, a link holds one unless any (as a
+     link did before it could hold more) */
+  limit?: 'one' | 'any';
   /* a relation to this table that says which row a row is under */
   parent?: true;
   /* the name a relation has on the other table: kept as written, and not used */
@@ -52,8 +55,11 @@ export interface TableCell {
   options?: { option: string }[];
   /* ids of rows of the table the property names */
   rows?: { row: string }[];
-  /* the id of an item of the project */
+  /* the id of an item of the project, or the key of an item of the document a link names items of: of a link that
+     holds one */
   item?: string;
+  /* the same, of a link that holds any number */
+  items?: { item: string }[];
 }
 /* the keys a cell holds its value under */
 export type TableCellKey = Exclude<keyof TableCell, 'property'>;
@@ -230,4 +236,5 @@ export const VALUES: readonly TableCellKey[] = [
   'options',
   'rows',
   'item',
+  'items',
 ];

@@ -18,6 +18,7 @@ import type { Copied, personal, UpdateMethod } from '../../../storage/local';
 import type {
   Added,
   Done,
+  LinkableDocument,
   FileNamed,
   FileOf,
   FileState,
@@ -391,6 +392,9 @@ export interface HostToolbox {
 export interface HostLinks {
   /* the entry "Link" for an element of the document of an item; null where the page offers no linking */
   entry(item: Item, key: string, disabled?: string | null): MenuEntry | null;
+  /* the documents of the project whose items can be linked, each with its items and how many documents hold each
+     item's id, as they are now; none where the page offers no linking */
+  documents(): Promise<readonly LinkableDocument[]>;
 }
 /* what the part of ide-links does for the page: the two dialogs */
 export interface PageLinks {
@@ -398,6 +402,8 @@ export interface PageLinks {
   entry(item: Item, key: string, disabled?: string | null): MenuEntry;
   /* what linking adds to the Edit menu of the title bar */
   editEntries(): MenuEntry[];
+  /* the documents whose items can be linked, with their items (HostLinks.documents) */
+  documents(): Promise<readonly LinkableDocument[]>;
 }
 
 /* The administration (ide-administration, etalii.adp spec 116, FR-001, part F): what the administration portal has

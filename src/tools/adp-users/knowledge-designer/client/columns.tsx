@@ -3,7 +3,7 @@
    new property is asked; and the panel of the options of a selection. Each gesture is one operation of the table, or
    a few that belong together, in one change. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../document';
 import {
   addCondition,
@@ -11,6 +11,7 @@ import {
   addProperty,
   addSort,
   changePropertyType,
+  createLink,
   createRelation,
   deleteOption,
   deleteProperty,
@@ -27,6 +28,8 @@ import {
   renameProperty,
   setColumn,
   setParentRelation,
+  setLinkLimit,
+  setLinkTarget,
   setRelationLimit,
   setRelationTarget,
   setSortDirection,
@@ -48,6 +51,7 @@ import {
   type TableShown,
 } from './parts.tsx';
 import { comparisonsOf, groupable } from './query';
+import type { Linked } from './linked';
 import { $, follow, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
@@ -156,7 +160,55 @@ const relationIn = (form: HTMLElement): { target: string | undefined; limit: 'on
   target: $<HTMLSelectElement>('#kp-table', form).value || undefined,
   limit: $<HTMLSelectElement>('#kp-limit', form).value === 'one' ? 'one' : undefined,
 });
-/* what a new property is asked: its name, then its type, and for a relation what a relation is asked */
+/* What a link is asked: the document whose items it names, among those whose items can be linked but this table, or
+   the items of the project; and how many items a cell holds. The documents are read as the dialog opens. */
+const LinkAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
+  const [documents, read] = useState<Linked>(shown.linked);
+  useEffect(() => {
+    shown.host.links
+      .documents()
+      .then(read)
+      .catch(() => undefined);
+  }, []);
+  const offered = documents.filter(one => one.itemId !== shown.item.id);
+  return (
+    <>
+      <label for="kp-target">Items of</label>
+      <select class="in" id="kp-target">
+        <option value="" selected={!of?.target}>
+          The project
+        </option>
+        {offered.map(one => (
+          <option value={one.itemId} selected={of?.target === one.itemId}>
+            {one.name}
+          </option>
+        ))}
+        {of?.target && !offered.some(one => one.itemId === of.target) ? (
+          <option value={of.target} selected>
+            {shown.named(of.target)?.name ?? of.target}
+          </option>
+        ) : (
+          ''
+        )}
+      </select>
+      <label for="kp-holds">A cell holds</label>
+      <select class="in" id="kp-holds">
+        <option value="" selected={of?.limit !== 'any'}>
+          One item
+        </option>
+        <option value="any" selected={of?.limit === 'any'}>
+          Any number of items
+        </option>
+      </select>
+    </>
+  );
+};
+/* what a link was asked, as the dialog holds it */
+const linkIn = (form: HTMLElement): { target: string | undefined; limit: 'any' | undefined } => ({
+  target: $<HTMLSelectElement>('#kp-target', form).value || undefined,
+  limit: $<HTMLSelectElement>('#kp-holds', form).value === 'any' ? 'any' : undefined,
+});
+/* what a new property is asked: its name, then its type, and for a relation or a link what it is asked */
 const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
   const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
   return (
@@ -174,6 +226,7 @@ const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
         ))}
       </select>
       {type === 'relation' && <RelationAsked shown={shown} />}
+      {type === 'link' && <LinkAsked shown={shown} />}
     </>
   );
 };
@@ -186,11 +239,16 @@ function insert(
   name: string,
   type: TablePropertyType,
   after: string | null | undefined,
-  relation?: { target: string | undefined; limit: 'one' | undefined },
+  relation?: { target: string | undefined; limit: 'one' | 'any' | undefined },
+  own?: string,
 ): Outcome {
-  const added = relation
-    ? createRelation(table, name, { ...relation, after: after ?? undefined })
-    : addProperty(table, name, type, after ?? undefined);
+  const { target, limit } = relation ?? {};
+  const added =
+    relation && type === 'link'
+      ? createLink(table, name, { target, limit: limit === 'any' ? 'any' : undefined, after: after ?? undefined }, own)
+      : relation
+        ? createRelation(table, name, { target, limit: limit === 'one' ? 'one' : undefined, after: after ?? undefined })
+        : addProperty(table, name, type, after ?? undefined);
   if (!added.made) return added;
   if (after === null) moveProperty(table, added.made);
   if (after !== undefined) moveColumn(table, view, added.made, after ?? undefined);
@@ -202,9 +260,9 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
   shown.host.shell.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
     const name = $<HTMLInputElement>('#kp-name', form).value;
     const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
-    const relation = type === 'relation' ? relationIn(form) : undefined;
+    const relation = type === 'relation' ? relationIn(form) : type === 'link' ? linkIn(form) : undefined;
     shown.act(
-      table => insert(table, view.id, name, type, after, relation),
+      table => insert(table, view.id, name, type, after, relation, shown.item.id),
       made => `p.${made.properties.find(one => !shown.doc?.properties.some(was => was.id === one.id))?.id ?? ''}`,
     );
   });
@@ -223,6 +281,22 @@ function askRelation({ shown }: Of, property: Property): void {
     );
   });
   $<HTMLSelectElement>('.dlg #kp-table').focus();
+}
+
+/* "Edit link": the document whose items a link names and how many items a cell holds, as one change once it is
+   confirmed. */
+function askLink({ shown }: Of, property: Property): void {
+  shown.host.shell.dialog('Edit Link', <LinkAsked shown={shown} of={property} />, 'Save', form => {
+    const { target, limit } = linkIn(form);
+    shown.act(
+      table => {
+        const named = setLinkTarget(table, property.id, target, shown.item.id);
+        return named.refused ? named : setLinkLimit(table, property.id, limit);
+      },
+      () => `p.${property.id}`,
+    );
+  });
+  $<HTMLSelectElement>('.dlg #kp-target').focus();
 }
 
 /* ---- the headers ---- */
@@ -271,6 +345,7 @@ function linesOf(
     },
     selects(property) && { label: 'Edit options', icon: 'list', action: () => open.options(id) },
     property.type === 'relation' && { label: 'Edit relation', icon: 'join', action: () => askRelation(of, property) },
+    property.type === 'link' && { label: 'Edit link', icon: 'link', action: () => askLink(of, property) },
     '-',
     {
       label: 'Filter',
