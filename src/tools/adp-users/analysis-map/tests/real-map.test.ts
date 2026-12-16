@@ -10,7 +10,7 @@ import { SHOWN_WORDS } from '../../../../core/service/workspace/stores/catalogue
 import type { Item, ProjectStorage, Writable } from '../../../../core/storage';
 import type { MapDocument } from '../document';
 import type { GeoDocument } from '../../library-geo/public';
-import { userTools } from '../../../set';
+import { userTools } from '../../../../core/loader/set';
 import { realOpened as opened, realUntil as until, refused, soon } from '../../../../../test/support/for-tools';
 
 /* what a new item of each kind of the user portal starts with */

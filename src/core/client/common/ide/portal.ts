@@ -13,11 +13,11 @@ import type {
   ToolReads,
   ToolViews,
 } from '../tool/contract';
-import type { Language } from '../../../../tools/_client/language';
+import type { Language } from '../../../platform/client/language';
 import type { MenuEntry } from '../popups';
 import type { SettingsSection } from '../settings/dialog.tsx';
 import type { Item, PanelId } from './types';
-import type { LentImports } from '../../../../tools/loaded';
+import type { LentImports } from '../../../loader/loaded';
 
 /* a version of a tool the project runs that the page did not come with: its tool, its version, and the files of its
    package for the pages (layers.proto, ToolVersion) */
@@ -26,7 +26,7 @@ export interface LoadedFiles {
   readonly version: string;
   readonly client: string;
   readonly style: string;
-  /* what its code takes of what the page lends (src/tools/loaded.ts), where its package says so */
+  /* what its code takes of what the page lends (src/core/loader/loaded.ts), where its package says so */
   readonly clientImports?: LentImports;
 }
 
@@ -41,9 +41,9 @@ export interface Portal {
   panels: readonly PanelId[];
   /* whether a level shows as a canvas */
   canvas: boolean;
-  /* the gathered views of the page's tools (src/tools/_client/page-views.ts) */
+  /* the gathered views of the page's tools (src/core/loader/client/page-views.ts) */
   views: ToolViews;
-  /* what the Properties say of an item of a kind beside what they say of every item (src/tools/_client/page-views.ts) */
+  /* what the Properties say of an item of a kind beside what they say of every item (src/core/loader/client/page-views.ts) */
   properties: ToolProperties;
   /* the languages a text is highlighted as (the languages of each tool's package) */
   languages: readonly Language[];
@@ -93,7 +93,7 @@ export interface Portal {
   /* takes in the versions of tools the project runs that the page did not come with (tools-loaded.ts), and answers
      whether what it shows changed; a page without it shows the tools it came with */
   loadTools?: (versions: readonly LoadedFiles[]) => Promise<boolean>;
-  /* brings the code of the tools of kinds the page has not loaded yet (src/tools/_client/shown.ts), and answers once it
+  /* brings the code of the tools of kinds the page has not loaded yet (src/core/loader/client/shown.ts), and answers once it
      is here; a page without it has every tool's code at once */
   loadKinds?: (kinds: Iterable<string>) => Promise<boolean>;
   /* called each time the code of a tool a part asked for came, so that what shows is drawn again */

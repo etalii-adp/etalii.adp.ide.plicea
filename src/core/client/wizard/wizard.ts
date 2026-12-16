@@ -19,7 +19,7 @@ import { plural } from '../../storage/text';
 import { RemoteSetup } from '../common/tool/shared/repository';
 import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
 import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
-import { AREA, GROUP, SOLUTION } from '../../../tools/system';
+import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { log } from '../../log';
 
 const STEPS = [

@@ -7,8 +7,8 @@ import { join, kindError, settingsPath, type Carried, type DiskError } from './e
 import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
 import type { DocumentIdentity } from './identity';
-import { toolOf as typeOf } from '../../tools/kind';
-import { FILE_TYPE } from '../../tools/system';
+import { toolOf as typeOf } from '../platform/kind';
+import { FILE_TYPE } from '../loader/system';
 
 /* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
    its folder, or inside the file of its parent */

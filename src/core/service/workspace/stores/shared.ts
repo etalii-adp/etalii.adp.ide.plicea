@@ -67,7 +67,7 @@ export interface Workspace {
   /* the projects that are open, and a project of an account's list by its id */
   opened: OpenedProjects;
   /* what other documents become with a write of a document's text, as the tool that links items says
-     (ide-links, StoreLinks.follow in src/tools/_service/store-host.ts); none where no tool says */
+     (ide-links, StoreLinks.follow in src/core/platform/service/store-host.ts); none where no tool says */
   follows?: (opened: Opened, path: string, text: string) => Promise<readonly LinkChange[]>;
   /* what the documents that hold an item linked with an element become when it takes another name (ide-links,
      StoreLinks.named) */

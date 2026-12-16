@@ -1,8 +1,8 @@
-/* What the tools of the user portal offer the agent a person set (src/tools/_service/agent.ts), by the type of their
+/* What the tools of the user portal offer the agent a person set (src/core/platform/service/agent.ts), by the type of their
    kind. Read when they are asked for, never while a module loads. */
 import { userTools } from '../set';
-import type { AgentForm } from './agent';
-import { toolOf } from '../kind';
+import type { AgentForm } from '../../platform/service/agent';
+import { toolOf } from '../../platform/kind';
 
 /* what a kind offers the agent, by its type with or without a version; none for a kind that offers nothing */
 export function agentFormOf(type: string | undefined): AgentForm<unknown> | undefined {

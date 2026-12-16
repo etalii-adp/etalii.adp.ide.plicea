@@ -15,7 +15,7 @@ import type { KnowledgeTableDocument } from '../document';
 import { Refused } from '../../../../core/storage/backend';
 import { readTable, writeTable } from '../disk/disk';
 import { ContentStore } from '../../../../core/storage/stores/content';
-import { userTools } from '../../../set';
+import { userTools } from '../../../../core/loader/set';
 import {
   adp,
   cloneOfExample,

@@ -1,4 +1,4 @@
-/* What the checks of the tools share (src/tools/_service/statement.ts, DocumentChecks): the form of a file, said as
+/* What the checks of the tools share (src/core/platform/service/statement.ts, DocumentChecks): the form of a file, said as
    what each member is, and every place where the file is not that form, by its path in the document and in words for
    the person who keeps the file. Unlike a tool's client/reads.ts, which says the first thing that keeps the tool from
    reading a document, a check says all it finds, up to a number, and a member the tool does not know is no fault: it is

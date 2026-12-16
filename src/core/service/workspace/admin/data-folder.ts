@@ -24,7 +24,7 @@ import { commitOwn, init } from '../../../git/program/repository';
 import { changing } from '../../../git/program/run';
 import { versionOf } from '../text';
 import { writeWhole, type Step } from '../write';
-import { toolOf } from '../../../../tools/kind';
+import { toolOf } from '../../../platform/kind';
 
 const VERSION = '0.0.1';
 const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;

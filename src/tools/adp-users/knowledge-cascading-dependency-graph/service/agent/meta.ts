@@ -1,6 +1,6 @@
 /* What each function of the cascading dependency graph's agent statement tells the agent beside its name, description
-   and parameters (src/tools/_service/agent.ts, AgentFunctionMeta): its title, what calling it does, and when to use it. */
-import type { AgentFunctionMeta } from '../../../../_service/agent';
+   and parameters (src/core/platform/service/agent.ts, AgentFunctionMeta): its title, what calling it does, and when to use it. */
+import type { AgentFunctionMeta } from '../../../../../core/platform/service/agent';
 
 export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   add_element: { title: 'Add a cascading dependency graph element', effect: { does: 'adds' } },

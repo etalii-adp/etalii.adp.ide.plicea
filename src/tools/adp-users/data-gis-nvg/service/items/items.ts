@@ -1,9 +1,9 @@
-/* The elements of NATO Vector Graphics data as Link lists them (src/tools/_service/items.ts): each by its key, which is
+/* The elements of NATO Vector Graphics data as Link lists them (src/core/platform/service/items.ts): each by its key, which is
    its uri, or @ and its place where it has none (format/read.ts), named by its label, under the labels of the groups
    that hold it. An element that was linked and updated elsewhere takes the new id as its uri and the new name as its
    label, each a splice of the file's text, so the rest of the file stays as it was. A text that is not well-formed XML
    lists nothing and takes no update. */
-import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../_service/items';
+import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../core/platform/service/items';
 import type { NvgText } from '../../document';
 import { readNvg, type NvgElement } from '../../format/read';
 import { applied, attributeSet, elementOf } from '../../format/write';

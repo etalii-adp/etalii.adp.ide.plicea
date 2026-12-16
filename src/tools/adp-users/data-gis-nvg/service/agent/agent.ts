@@ -1,9 +1,9 @@
-/* What NATO Vector Graphics data offers the agent a person set (src/tools/_service/agent.ts; etalii.adp spec 117,
+/* What NATO Vector Graphics data offers the agent a person set (src/core/platform/service/agent.ts; etalii.adp spec 117,
    contracts/agent.md): its elements as a list, each by its key, and functions that change one element each as a splice
    of the file's text (nvg/write.ts), so that the rest of the file, its comments and what NVG does not know of, stays
    as it was. Nothing here reads a disk. */
-import type { AgentContext, AgentFunction, AgentForm } from '../../../../_service/agent';
-import { agentFunction as fn, randomId, textArg, withMeta } from '../../../../_service/agent-kit';
+import type { AgentContext, AgentFunction, AgentForm } from '../../../../../core/platform/service/agent';
+import { agentFunction as fn, randomId, textArg, withMeta } from '../../../../../core/platform/service/agent-kit';
 import type { NvgText } from '../../document';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../../format/read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from '../../format/write';

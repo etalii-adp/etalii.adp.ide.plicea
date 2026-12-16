@@ -3,7 +3,7 @@
    them as the code designer does (src/tools/base/library-designers/code/), which tools show their text in. */
 import { h } from 'preact';
 import { draw, escapeHtml } from '../../dom';
-import type { Language } from '../../../../../tools/_client/language';
+import type { Language } from '../../../../platform/client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
 import { inFull } from '../../../../storage/text';

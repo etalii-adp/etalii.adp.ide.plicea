@@ -1,7 +1,7 @@
 /* The keys a kind lets the entry of one of its files carry beside the common ones (etalii.adp spec 117, FR-016,
    contracts/adp-entry.md): the properties of `$defs/entry` of its tool's settings-schema.json, in the order the schema
    lists them, as the version of NVG a NATO Vector Graphics file is read as. A tool names them when its set is given
-   (src/tools/set.ts); the form on disk reads and writes them by the type of the entry's kind (settings.ts). Nothing
+   (src/core/loader/set.ts); the form on disk reads and writes them by the type of the entry's kind (settings.ts). Nothing
    here imports a tool. */
 
 /* what a key may hold, as far as an entry's keys are checked: a text, one of some, or one of a shape */
@@ -20,7 +20,7 @@ export interface EntryKey {
 
 const toolOf = (kind: string): string => kind.replace(/@.*$/, '');
 
-/* the settings schemas of the sets of tools that hold now, each set's as one list: the tools give them (src/tools/set.ts,
+/* the settings schemas of the sets of tools that hold now, each set's as one list: the tools give them (src/core/loader/set.ts,
    provideTools), as a project with versions of tools of its own has others */
 let source: () => readonly (readonly object[])[] = () => [];
 export function entryKeysFrom(schemas: () => readonly (readonly object[])[]): void {

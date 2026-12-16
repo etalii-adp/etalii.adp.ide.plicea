@@ -1,7 +1,7 @@
 /* How the sources that live at Anthropic are asked (etalii.adp spec 119, research R1, R2): over ide-io's network face,
    by the hosts the tool declares, with a key the tool's service read and never answers. A refusal is an Error whose
    sentence a person can act on, which the page puts in Problems (FR-034). */
-import type { ToolCallIo } from '../../../../_service/tool-service';
+import type { ToolCallIo } from '../../../../../core/platform/service/tool-service';
 
 export const ANTHROPIC = 'https://api.anthropic.com';
 /* how Anthropic is asked: ide-io's network face for this tool */

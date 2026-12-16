@@ -1,9 +1,9 @@
-/* What a Markdown document offers the agent a person set (src/tools/_service/agent.ts; an experiment): its outline and
+/* What a Markdown document offers the agent a person set (src/core/platform/service/agent.ts; an experiment): its outline and
    its text, and the functions that write it: the whole of it, a section under a heading, a passage replaced by
    another, and text added at its end. A section is everything from its heading to the next heading of its level or
    higher. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
-import { agentFunction as fn, textArg, withMeta } from '../../../../_service/agent-kit';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
+import { agentFunction as fn, textArg, withMeta } from '../../../../../core/platform/service/agent-kit';
 import type { MarkdownDocument } from '../../document';
 import { meta } from './meta';
 

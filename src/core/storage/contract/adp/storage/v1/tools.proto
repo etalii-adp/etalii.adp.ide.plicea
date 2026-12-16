@@ -1,5 +1,5 @@
 // Tools: what a tool's page asks its own service, and what its service tells the pages that show its items. Any tool
-// may declare calls of its own (src/tools/_service/tool-service.ts); the program answers them by the kind of the item
+// may declare calls of its own (src/core/platform/service/tool-service.ts); the program answers them by the kind of the item
 // a call is made for, and never answers a key, a token or a sign-in.
 syntax = "proto3";
 

@@ -1,6 +1,6 @@
 /* What an agent brings to the New Project wizard: language models and agents, with their prompts and evaluations, in
    the AI area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   options: [

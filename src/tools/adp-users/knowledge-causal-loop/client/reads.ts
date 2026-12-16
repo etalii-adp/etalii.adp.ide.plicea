@@ -12,7 +12,7 @@ import {
   oneOf,
   share,
   text,
-} from '../../../_client/reading';
+} from '../../../../core/platform/client/reading';
 
 const variable = object((members, at) =>
   first(

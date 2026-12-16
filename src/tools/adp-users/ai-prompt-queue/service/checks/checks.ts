@@ -1,8 +1,8 @@
 /* What is wrong in a prompt queue's .prompts.md, as its designer reads it (client/queue.ts, etalii.adp spec 111): the
    envelope on line 1 that says what the file is, a title, and the list of prompts under `## Prompts`. None of it keeps
    the designer from showing the file; a line of the list that is no prompt is a note of its own, and no fault. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { said } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { said } from '../../../../../core/platform/service/checking';
 import { readQueue } from '../../client/queue';
 import { ENVELOPE } from '../../disk/starter';
 

@@ -1,9 +1,9 @@
-/* The readers of the elements whose documents are the files of their folders (src/tools/disk.ts,
+/* The readers of the elements whose documents are the files of their folders (src/core/platform/disk.ts,
    FolderReader), from every tool set, by the type of the kind their .adp names. A reader may read with a parser that
    is for Node, so the program, the worker of a clone and the build import this, and no page does (checks.mjs). */
 import { readersGiven } from './set';
-import type { FolderReader } from './disk';
-import { toolOf } from './kind';
+import type { FolderReader } from '../platform/disk';
+import { toolOf } from '../platform/kind';
 
 const READERS = (): Readonly<Record<string, FolderReader<unknown>>> => readersGiven();
 

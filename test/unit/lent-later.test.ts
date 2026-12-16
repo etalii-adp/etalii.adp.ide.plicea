@@ -1,4 +1,4 @@
-/* What a page lends the code of a version of a tool (src/tools/loaded.ts): Preact and its own modules at once, and
+/* What a page lends the code of a version of a tool (src/core/loader/loaded.ts): Preact and its own modules at once, and
    every module that only tools take (the public faces of the tools Plicea comes with, the packages of npm only they use) when a
    version's code first takes it, so that a page carries no code of a tool until it shows one. */
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import {
   lendLater,
   lentNow,
   unlendFacesOf,
-} from '../../src/tools/loaded';
+} from '../../src/core/loader/loaded';
 import { MODULES as PAGE_MODULES, MODULES_LATER as PAGE_MODULES_LATER } from 'plicea:lent/client';
 import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
 

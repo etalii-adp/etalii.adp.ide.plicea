@@ -1,5 +1,5 @@
-/* What the tool says of itself to the pages (src/tools/_client/statement.ts, ToolClient): gathered by tools.mjs. */
-import type { ToolClient } from '../../../_client/statement';
+/* What the tool says of itself to the pages (src/core/platform/client/statement.ts, ToolClient): gathered by tools.mjs. */
+import type { ToolClient } from '../../../../core/platform/client/statement';
 import { view } from './view';
 
 /* a level names its table alone: it shows as that and as Text */

@@ -4,7 +4,7 @@
    the coordinator's thread, made of the notes it sent. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ToolCallIo, ToolListed } from '../../../_service/tool-service';
+import type { ToolCallIo, ToolListed } from '../../../../core/platform/service/tool-service';
 import { envelopeOf, titleFrom, unwrap } from '../service/calls/envelopes';
 import { COORDINATOR, LocalSource } from '../service/calls/local';
 

@@ -1,6 +1,6 @@
 /* What keeps the tool of Scribbles from reading a drawing that the form on disk read: a shape of a primitive the tool
    has not. The tool draws every type of object the file holds, and a document is never drawn in part. */
-import type { Fault } from '../../../_client/reading';
+import type { Fault } from '../../../../core/platform/client/reading';
 import type { ScribblesDocument, ScribblesObject } from '../document';
 import { primitiveOf } from './primitives';
 

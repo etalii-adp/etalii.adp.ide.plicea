@@ -8,7 +8,7 @@
    thread, made of the notes the coordinator sent into its threads, as the coordinator itself runs at claude.ai and
    keeps nothing on this computer. A message is sent by resuming the session with the claude command, in the folder
    it worked in. Read through ide-io only, offered only on a person's own computer. */
-import type { ToolCallIo, ToolListed } from '../../../../_service/tool-service';
+import type { ToolCallIo, ToolListed } from '../../../../../core/platform/service/tool-service';
 import {
   listOf,
   readOf,

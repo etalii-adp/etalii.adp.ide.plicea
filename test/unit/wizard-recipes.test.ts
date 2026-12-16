@@ -7,8 +7,8 @@ import {
   questions as questionsOf,
   recipes as recipesOf,
 } from '../../src/core/service/common/catalogue/wizard';
-import { userTools } from '../../src/tools/set';
-import { GROUP } from '../../src/tools/system';
+import { userTools } from '../../src/core/loader/set';
+import { GROUP } from '../../src/core/loader/system';
 
 const AREAS = areasOf();
 const QUESTIONS = questionsOf();

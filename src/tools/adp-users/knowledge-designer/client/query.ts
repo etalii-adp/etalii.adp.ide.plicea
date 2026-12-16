@@ -66,7 +66,7 @@ export const titleOf = (doc: Doc, row: Row): string => {
   return (title && textOf(valueOf(row, title))) || 'Untitled';
 };
 /* A row is linked with items of other documents (ide-links) by its id only where that is an id Link gave it, ten of
-   0-9 and a-z (src/tools/_service/items.ts): the ids a table gives its rows itself (row1, smart-charging) are the same
+   0-9 and a-z (src/core/platform/service/items.ts): the ids a table gives its rows itself (row1, smart-charging) are the same
    in many tables and documents without naming the same thing, so a row that was never linked is known to Link by its
    place, @ and its id, and takes an id of Link once it is linked. */
 export const LINKED = /^[0-9a-z]{10}$/;

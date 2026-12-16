@@ -21,8 +21,8 @@ import { foldersOf, type Folders } from '../core/service/workspace/system';
 import { readGitPath, useGitPath } from '../core/git/program/executable';
 import { VERSION } from '../core/service/version';
 import { ProjectTools } from '../core/service/workspace/tool-loading';
-import type { GivenTools } from '../tools/set';
-import type { Statements } from '../tools/loaded';
+import type { GivenTools } from '../core/loader/set';
+import type { Statements } from '../core/loader/loaded';
 
 export interface Arguments {
   /* a folder in a clone: the project to open; the folder the program was started in where none is named */

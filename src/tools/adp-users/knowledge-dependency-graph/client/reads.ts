@@ -12,7 +12,7 @@ import {
   oneOf,
   text,
   type Fault,
-} from '../../../_client/reading';
+} from '../../../../core/platform/client/reading';
 
 const STATE = oneOf('done', 'doing', 'blocked', 'todo');
 const node = object((members, at) =>

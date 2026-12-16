@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { MindMapDocument, MindNode } from '../document';
 import { nodeAt } from '../client/operations';
-import { userTools } from '../../../set';
+import { userTools } from '../../../../core/loader/set';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;

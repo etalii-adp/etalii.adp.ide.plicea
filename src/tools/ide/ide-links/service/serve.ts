@@ -3,7 +3,7 @@
    link, which writes every document it changes as one command, so that one Undo takes it back and every window that
    shows one of them follows; and, before any document is written, what other documents become with it. */
 import { Content } from '../../../../core/storage/gen/adp/storage/v1/content_pb';
-import type { OpenedProject, StoreHost } from '../../../_service/store-host';
+import type { OpenedProject, StoreHost } from '../../../../core/platform/service/store-host';
 import { ItemIndex, itemsCacheOf } from './index';
 
 export function serve(host: StoreHost): void {

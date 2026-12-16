@@ -1,5 +1,5 @@
 /* The language of a C# file. */
-import type { Language } from '../../../_client/language';
+import type { Language } from '../../../../core/platform/client/language';
 
 export const language: Language = {
   endings: ['.cs'],

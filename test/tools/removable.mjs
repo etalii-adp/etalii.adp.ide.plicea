@@ -19,7 +19,7 @@
    the other tool.
 
    Every tool can be taken away (etalii.adp spec 110, SC-001): there is no list of tools that cannot. The
-   system tools (src/tools/system.ts) cannot be taken away and are not tried. */
+   system tools (src/core/loader/system.ts) cannot be taken away and are not tried. */
 import { execFile } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
@@ -72,7 +72,7 @@ const setOf = new Map(
       : [],
   ),
 );
-/* the system tools (system: true in their tool.ts, named in src/tools/system.ts) cannot be taken away, and are
+/* the system tools (system: true in their tool.ts, named in src/core/loader/system.ts) cannot be taken away, and are
    not tried */
 /* what a tool says of itself: its tool.ts */
 const said = folder => readFileSync(join(setOf.get(folder), folder, 'tool.ts'), 'utf8');

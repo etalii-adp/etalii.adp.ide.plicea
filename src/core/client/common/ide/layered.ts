@@ -32,7 +32,7 @@ import {
   TOOL_SECRET_PREFIX,
   TOOL_REPOSITORIES,
 } from '../../../storage/rules';
-import { chosenVersion, compareVersions, LATEST, LATEST_PREVIEW } from '../../../../tools/loaded';
+import { chosenVersion, compareVersions, LATEST, LATEST_PREVIEW } from '../../../loader/loaded';
 import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from '../keys';
@@ -407,7 +407,7 @@ const TOOL_PLACES: readonly Setting[] = [
   },
 ];
 /* What the version of the tool of a kind that the project runs depends on, in a tooltip on its name on Tools
-   (src/tools/kind.ts, ToolNeed): the tools it cannot run without, and those it works with where they are there, each
+   (src/core/platform/kind.ts, ToolNeed): the tools it cannot run without, and those it works with where they are there, each
    with the versions of it that fit. Nothing where the program says nothing of the versions it runs. */
 function needsNote(type: string): { note?: string; tip?: string } {
   const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');

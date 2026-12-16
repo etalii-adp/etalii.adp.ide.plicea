@@ -22,7 +22,7 @@ import {
 } from '../client/operations';
 import { DAY, lasting, readTime } from '../client/times';
 import { laidOut, ticks } from '../client/layout';
-import { userTools } from '../../../set';
+import { userTools } from '../../../../core/loader/set';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;

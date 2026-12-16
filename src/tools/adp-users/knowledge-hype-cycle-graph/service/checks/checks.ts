@@ -1,6 +1,6 @@
 /* What is wrong in a hype cycle graph's .ghg: trends over months on rows with how many phases they show, triggers at a
    month, and influences from a trend or a trigger to a trend, by their places in their lists. */
-import type { DocumentChecks } from '../../../../_service/statement';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
 import {
   checked,
   isObject,
@@ -11,7 +11,7 @@ import {
   text,
   whole,
   wholeFrom,
-} from '../../../../_service/checking';
+} from '../../../../../core/platform/service/checking';
 
 const trend = objectOf(
   {

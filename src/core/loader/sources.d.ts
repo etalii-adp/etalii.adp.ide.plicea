@@ -13,10 +13,10 @@ declare module 'plicea:test-tools' {
   export const COMMON: readonly object[];
 }
 declare module 'plicea:page-tools' {
-  /* what a page says of the tools of each set before it loads them, from their folders (src/tools/_client/page-tools.ts) */
-  export const USER: readonly import('./_client/page-tools').PageTool[];
-  export const ADMIN: readonly import('./_client/page-tools').PageTool[];
-  export const BASE: readonly import('./_client/page-tools').PageTool[];
+  /* what a page says of the tools of each set before it loads them, from their folders (src/core/loader/client/page-tools.ts) */
+  export const USER: readonly import('./client/page-tools').PageTool[];
+  export const ADMIN: readonly import('./client/page-tools').PageTool[];
+  export const BASE: readonly import('./client/page-tools').PageTool[];
 }
 declare module 'plicea:lent/client' {
   /* what the pages lend a package's code at once, and what when it first takes it */

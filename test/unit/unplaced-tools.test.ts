@@ -6,8 +6,8 @@ import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { allTools } from '../../src/tools/set';
-import type { ToolShared } from '../../src/tools/kind';
+import { allTools } from '../../src/core/loader/set';
+import type { ToolShared } from '../../src/core/platform/kind';
 import { defaultAccepts, kinds } from '../../src/core/service/common/catalogue/kinds';
 import { areas, recipes } from '../../src/core/service/common/catalogue/wizard';
 import { kindError } from '../../src/core/disk/errors';
@@ -59,7 +59,7 @@ test('an item that names a tool without a kind as its kind is refused as a kind 
 
 test("the code that is no one tool's names no tool without a kind either, but a system tool (checks.mjs)", async () => {
   const named = new Set(((await toolNames()) as readonly { folder: string }[]).map(one => one.folder));
-  /* a system tool (src/tools/system.ts) is no tool that can be taken away, so the code may name it */
+  /* a system tool (src/core/loader/system.ts) is no tool that can be taken away, so the code may name it */
   for (const folder of UNPLACED) {
     const { tool } = (await import(`../../${HOME.get(folder)}/${folder}/tool.ts`)) as { tool: ToolShared };
     assert.equal(

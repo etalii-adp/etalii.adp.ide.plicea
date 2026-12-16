@@ -1,7 +1,7 @@
-/* The versions of tools each project runs (src/tools/loaded.ts): the ones Plicea comes with, and the versions the
+/* The versions of tools each project runs (src/core/loader/loaded.ts): the ones Plicea comes with, and the versions the
    places tools are found in have (the settings toolLocations.folders and toolLocations.repositories), as the project
    chose them (toolVersions.<kind>). Every project has its own: a call for a project is answered with its own sets
-   (Server.within, src/tools/set.ts useToolScope), and once its settings change, its sets are made again and its pages
+   (Server.within, src/core/loader/set.ts useToolScope), and once its settings change, its sets are made again and its pages
    are told (the Layers snapshot), which take in the versions they are told of.
 
    What a project runs is what its project, workspace and host instance levels say, never a person's own: everyone who
@@ -17,7 +17,7 @@ import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { git } from '../../git/port';
 import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../storage/rules';
-import { provideTools, useToolScope, type GivenTools } from '../../../tools/set';
+import { provideTools, useToolScope, type GivenTools } from '../../loader/set';
 import {
   chosenVersion,
   COMES_WITH,
@@ -39,8 +39,8 @@ import {
   type Statements,
   type ToolPackage,
   type ToolVersionThere,
-} from '../../../tools/loaded';
-import type { ToolKind, ToolNeed } from '../../../tools/kind';
+} from '../../loader/loaded';
+import type { ToolKind, ToolNeed } from '../../platform/kind';
 import { HOST_SETTINGS, levelIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
 import type { RunningVersion, ToolProblem, ToolsRun } from './stores/faces';
@@ -478,7 +478,7 @@ export class ProjectTools implements ToolsRun {
       if (!need.optional && !changing.has(need.tool) && !fits(need, COMES_WITH))
         throw new Error(`it needs ${needSaid(need)}, and ${need.tool} ${COMES_WITH} runs.`);
     /* what its code takes that this Plicea does not lend, the public faces of other tools taken from the packages of
-       the versions of them that run (src/tools/loaded.ts, lendFaces): refused before the code runs */
+       the versions of them that run (src/core/loader/loaded.ts, lendFaces): refused before the code runs */
     await lendFor(read.imports?.service);
     const missing = importsRefused(read.imports?.service, lentNow());
     if (missing) throw new Error(missing);

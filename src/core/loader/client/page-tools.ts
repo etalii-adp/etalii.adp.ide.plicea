@@ -8,14 +8,14 @@
    kind is first asked for (shown.ts), the form on disk, what keeps it from reading a document and how its documents hold
    items when a document of its kind is first read, how its documents are shared when a collaboration starts, and what
    a link says once the source said there is a tool that says it. */
-import type { ToolKind } from '../kind';
-import type { DiskForm } from '../disk';
-import type { InsideForm } from '../_service/inside';
-import type { ToolService } from '../_service/statement';
-import type { Language } from './language';
+import type { ToolKind } from '../../platform/kind';
+import type { DiskForm } from '../../platform/disk';
+import type { InsideForm } from '../../platform/service/inside';
+import type { ToolService } from '../../platform/service/statement';
+import type { Language } from '../../platform/client/language';
 import { ShownTools } from './shown';
-import type { ToolClient } from './statement';
-import type { PagePart } from '../../core/client/common/tool/kit';
+import type { ToolClient } from '../../platform/client/statement';
+import type { PagePart } from '../../client/common/tool/kit';
 
 /* how a tool's documents are shared (spec 102) */
 type Sharing = Exclude<NonNullable<ToolService['collaborate']>, readonly unknown[]>;
@@ -43,7 +43,7 @@ export interface PageTool {
   readonly linked?: () => Promise<Linked | undefined>;
   /* what it adds to the page besides views of its items (client/part.ts) */
   readonly part?: () => Promise<PagePart | undefined>;
-  /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
+  /* the public faces it offers other tools, by the name they import them by (src/core/loader/loaded.ts, lendFaces) */
   readonly faces?: () => Promise<Readonly<Record<string, object>> | undefined>;
 }
 /* what brings the public faces of a tool */
@@ -155,7 +155,7 @@ export class PageTools {
     this.listeners.push(listener);
   }
 
-  /* The public face of a tool by the name another tool imports it by (src/tools/loaded.ts, lendFaces), from the version
+  /* The public face of a tool by the name another tool imports it by (src/core/loader/loaded.ts, lendFaces), from the version
      of that tool that runs on the page: the one a project runs in place of the one Plicea comes with, or that one.
      Nothing where the tool is not here. */
   faceOf(owner: string, name: string): Promise<object | undefined> | undefined {

@@ -1,6 +1,6 @@
 /* What a service brings to the New Project wizard: a service with an API and a worker in each language, and the API
    gateway of a large solution, in the Services area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   recipes: ({ languages, large, backed, item, group, level, code, source, sources }) => [

@@ -3,8 +3,8 @@
    name is what that project is called. Any other key is not read, and a source least of all: each person reads with the
    source their own settings choose (FR-010d). Each sentence is a warning. */
 import { parse } from 'yaml';
-import type { DocumentChecks } from '../../../../_service/statement';
-import { isObject, said } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { isObject, said } from '../../../../../core/platform/service/checking';
 
 const KEYS = new Set(['project', 'name']);
 

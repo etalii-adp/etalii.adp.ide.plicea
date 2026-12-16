@@ -22,7 +22,7 @@ import {
   whyNotDependency,
 } from '../client/operations';
 import { dependencyCurve, laidOut } from '../client/layout';
-import { userTools } from '../../../set';
+import { userTools } from '../../../../core/loader/set';
 import { starter } from '../disk/starter';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */

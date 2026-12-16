@@ -1,5 +1,5 @@
 /* A page has the tools of every set as their packages say (etalii.adp spec 116, part I, FR-034,
-   src/tools/_client/page-packages.ts): what it knows of each before its code came is what the build's index for the
+   src/core/loader/client/page-packages.ts): what it knows of each before its code came is what the build's index for the
    pages says (scripts/tool-index.mjs, page.js), and that is what the tools' folders say (scripts/tools.mjs, plicea:page-tools),
    so that a page that takes them from their packages has what one that took them from the bundle had. No tool is named
    here, so that any of them can be taken away (test/tools/removable.mjs). */
@@ -10,11 +10,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { writeToolIndex } from '../../scripts/tool-index.mjs';
-import { languageOf, packagedPageTools, type PagePackageIndex } from '../../src/tools/_client/page-packages';
-import { PageTools, type PageTool } from '../../src/tools/_client/page-tools';
+import { languageOf, packagedPageTools, type PagePackageIndex } from '../../src/core/loader/client/page-packages';
+import { PageTools, type PageTool } from '../../src/core/loader/client/page-tools';
 import { ADMIN, BASE, USER } from 'plicea:page-tools';
-import { PAGE_INDEX } from '../../src/tools/packaged';
-import { faceOwner } from '../../src/tools/loaded';
+import { PAGE_INDEX } from '../../src/core/loader/packaged';
+import { faceOwner } from '../../src/core/loader/loaded';
 import { MODULES } from 'plicea:lent/service';
 import { MODULES as PAGE_MODULES, MODULES_LATER } from 'plicea:lent/client';
 import { MODULES as SERVING } from 'plicea:lent/serve';

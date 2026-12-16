@@ -1,6 +1,6 @@
 /* What a tool says it depends on, read from the text of its tool.ts, so that the
    checks, the scripts that take tools away and make packages of them, and the tests read it in one way without running
-   it (src/tools/kind.ts, ToolNeed):
+   it (src/core/platform/kind.ts, ToolNeed):
 
      export const needs = [
        { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
@@ -52,7 +52,7 @@ export function statementOf(folder) {
   return existsSync(join(folder, 'tool.ts')) ? readFileSync(join(folder, 'tool.ts'), 'utf8') : '';
 }
 
-/* What a tool's disk/ folder adds to what its tool.ts says (src/tools/kind.ts, ToolShared): what a new item starts
+/* What a tool's disk/ folder adds to what its tool.ts says (src/core/platform/kind.ts, ToolShared): what a new item starts
    with (starter), what it brings the New Project wizard (wizard), and its form on disk (form or folder, and unnamed
    where it reads files that name no kind). Each is a member of the tool's statement of that name, exported under it by
    the file named; the packages and what tools.mjs makes while bundling (tool-package.mjs, sideEntry) put the statement together, so that

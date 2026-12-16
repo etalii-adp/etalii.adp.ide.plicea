@@ -1,9 +1,9 @@
 /* What can be placed in what (etalii.adp spec 110, FR-013 to FR-019): among the system tools the system's rules say it
-   (src/tools/system.ts), and otherwise what a level accepts, which starts as what its kind takes and is changed by a
+   (src/core/loader/system.ts), and otherwise what a level accepts, which starts as what its kind takes and is changed by a
    person per level. No tool names another as what it may be placed in. The program asks this before an element is
    added to a level or moved into one. */
 import { allTools } from './set';
-import { toolOf } from './kind';
+import { toolOf } from '../platform/kind';
 import { systemPlacement, type Holding } from './system';
 
 /* what each kind says it holds beside what it accepts, by its type without a version */

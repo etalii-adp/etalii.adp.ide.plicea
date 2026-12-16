@@ -4,7 +4,7 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { keptNameRefused } from '../../src/tools/_service/tool-service';
+import { keptNameRefused } from '../../src/core/platform/service/tool-service';
 import { named, refused } from './support';
 import { page, until, withNotes } from '../support/stores';
 

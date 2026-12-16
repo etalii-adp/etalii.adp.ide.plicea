@@ -7,7 +7,7 @@ import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import type { ToolCallIo, ToolServiceHost } from '../../../_service/tool-service';
+import type { ToolCallIo, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { calls, keptOf, stopWatching } from '../service/calls/calls';
 import { FIXTURES, fixtureIo, type Answers } from './fixture-io';
 
