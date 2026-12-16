@@ -15,6 +15,7 @@ import {
   everyPart,
   examples,
   FIELD_SERVICE,
+  ORCHESTRAL,
   KNOWLEDGE,
   OPENS,
   read,
@@ -37,6 +38,7 @@ test('every example is a project that reads without an error, with the files a r
     'components/identity-access',
     'components/outage-map',
     FIELD_SERVICE,
+    ORCHESTRAL,
     KNOWLEDGE,
   ]);
   for (const folder of ROOTS) {

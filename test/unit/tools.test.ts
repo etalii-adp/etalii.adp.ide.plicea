@@ -569,7 +569,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
     for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject'])
       assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
     /* and so does a copy of each example */
-    assert.equal(storage.catalogue.examples.length, 3);
+    assert.equal(storage.catalogue.examples.length, 4);
     for (const one of storage.catalogue.examples) {
       const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
       const project = await storage.projects.create(answers);

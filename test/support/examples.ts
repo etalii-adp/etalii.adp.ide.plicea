@@ -20,7 +20,12 @@ export const SAID = parse(readFileSync('examples/examples.yaml', 'utf8')) as {
   examples: { id: string; folder: string; branch: string }[];
 };
 export const folderOf = (id: string): string => SAID.examples.find(one => one.id === id)!.folder;
-export const [OPENS, KNOWLEDGE, FIELD_SERVICE] = [folderOf('atlas'), folderOf('knowledge'), folderOf('field-service')];
+export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
+  folderOf('atlas'),
+  folderOf('knowledge'),
+  folderOf('field-service'),
+  folderOf('orchestral'),
+];
 /* the text of every file of an example by its path from the folder of the examples: the files the repository has or
    would take, without the pictures, the data folder of the administration, what says how the examples are kept and
    what is said around them (source/) */

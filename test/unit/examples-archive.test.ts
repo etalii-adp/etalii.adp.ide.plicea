@@ -216,6 +216,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['atlas', 'Atlas Platform', 'develop'],
       ['knowledge', 'Smart Charging Strategy', 'main'],
       ['field-service', 'Field Service App', 'main'],
+      ['orchestral', 'Orchestral Scores', 'main'],
     ],
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));

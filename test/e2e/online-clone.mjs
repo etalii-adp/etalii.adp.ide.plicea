@@ -275,7 +275,7 @@ export async function onlineWizard(context, site, newPage, stand) {
   await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
   equal(
     await page.locator('.wz-ex b').allInnerTexts(),
-    ['Atlas Platform', 'Smart Charging Strategy', 'Field Service App'],
+    ['Atlas Platform', 'Smart Charging Strategy', 'Field Service App', 'Orchestral Scores'],
     'the examples offered',
   );
   await page.locator('[data-example="knowledge"]').click();

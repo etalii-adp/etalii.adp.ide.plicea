@@ -4755,10 +4755,10 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   const opens = await page.locator('.pj-row .pj-t b').first().innerText();
   await wizard(page);
   assert(
-    (await page.locator('.wz-ex b').allInnerTexts()).join() === `${opens},Smart Charging Strategy,Field Service App`,
-    'the wizard does not offer its three examples',
+    (await page.locator('.wz-ex b').allInnerTexts()).join() === `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores`,
+    'the wizard does not offer its four examples',
   );
-  /* all three fit under the kinds of solution: nothing of the first step has to be scrolled to */
+  /* all four fit under the kinds of solution: nothing of the first step has to be scrolled to */
   assert(
     await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
     'the first step of the wizard has to be scrolled',

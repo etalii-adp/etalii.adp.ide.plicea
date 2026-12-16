@@ -134,7 +134,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
   for (const one of related) assert.ok(rows.has(one.row));
 });
 
-test('the wizard offers the project that opens, the knowledge management example and the field service app to make a copy of', async () => {
+test('the wizard offers the project that opens, the knowledge management example, the field service app and the orchestral scores to make a copy of', async () => {
   const storage = await page();
   const opens = storage.projects.list.find(project => project.name === 'Atlas Platform')!;
   assert.deepEqual(
@@ -143,6 +143,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['atlas', opens.name],
       ['knowledge', 'Smart Charging Strategy'],
       ['field-service', 'Field Service App'],
+      ['orchestral', 'Orchestral Scores'],
     ],
   );
   for (const one of storage.catalogue.examples) {
