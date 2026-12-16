@@ -260,10 +260,11 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     /* the folder of a tool holds its kind and the schema of its settings, its form on disk and the shape of its
        document, what each side reads of it, and the tests of the tool alone, which go with it when it is taken away;
        where its file is in a format of its own that both sides read, the reader and writer of that format and the
-       schemas it is checked against (format/, as data-gis-nvg's) */
+       schemas it is checked against (format/, as data-gis-nvg's), and the model both sides read it into (model/, as the
+       music engraving designer's) */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
-        one => !['disk', 'format', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
+        one => !['disk', 'format', 'model', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
       ),
       [],
       `${folder} holds what is of neither side and of both`,
