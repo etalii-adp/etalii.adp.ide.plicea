@@ -50,6 +50,8 @@ const GAP = 16;
 const LEAST = 0.2;
 const MOST = 4;
 const STEP = 1.2;
+/* the button a context menu comes from, which also moves the pages where it is the button that moves a canvas */
+const CONTEXT_BUTTON = 2;
 /* the pixels of a millimetre on a screen of 96 pixels to the inch: what 100% is */
 const PIXELS_PER_MM = 96 / 25.4;
 
@@ -132,6 +134,7 @@ export const MusicPages = ({
         '-',
         {
           label: 'Change Duration',
+          icon: 'hourglass',
           disabled: locked || !on.length,
           submenu: [0, 1, 2, 3, 4, 5].flatMap(log => [0, 1].map(dots => entry(durationCommand(log, dots)))),
         },
@@ -143,6 +146,7 @@ export const MusicPages = ({
         '-',
         {
           label: 'Export Page as SVG',
+          icon: 'download',
           disabled: !engraved || !engraver,
           action: () =>
             engraved &&
@@ -151,6 +155,7 @@ export const MusicPages = ({
         },
         {
           label: 'Export Book as PDF',
+          icon: 'download',
           disabled: !engraved || !engraver,
           action: () => engraved && engraver && void exportPdf(host, item, engraved, engraver, shownBook),
         },
@@ -444,7 +449,7 @@ const Pages = ({
     (scroller.closest('.me') as HTMLElement | null)?.focus({ preventScroll: true });
     const under = signAt(event.clientX, event.clientY);
     const start = { x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop };
-    if (event.button === moveButton() || event.button === 2) {
+    if (event.button === moveButton() || event.button === CONTEXT_BUTTON) {
       let moved = false;
       const moves = event.button === moveButton();
       const move = (to: PointerEvent): void => {
@@ -459,7 +464,7 @@ const Pages = ({
       };
       addEventListener('pointermove', move);
       addEventListener('pointerup', up);
-      if (event.button === 2)
+      if (event.button === CONTEXT_BUTTON)
         addEventListener(
           'contextmenu',
           menuEvent => {
