@@ -99,4 +99,9 @@ test('the Properties of a marked note say what it is, where it is written, and e
   assert.equal(rows(chord).Pitches, "e'' g''");
   assert.equal(sheetOf(events.findIndex(event => event.kind === 'rest'))!.title, 'Rest');
   assert.equal(signSheet({ text: SCORE }, 'something else', sheets), null, 'what is no sign has no sheet');
+  /* the staff a note is on, and its verses: one is added where the staff's music is written after \new Staff */
+  assert.equal(rows(note).Instrument, 'No name');
+  assert.equal('Lyrics' in rows(note), false, 'music of a variable has no verse to add here');
+  const later = eventsOf(read.score.books[1]!.scores[0]!.music).find(event => event.kind === 'note')!;
+  assert.equal(rows(signSheet({ text: SCORE }, signOf(fromText(later)), sheets)!).Lyrics, '');
 });

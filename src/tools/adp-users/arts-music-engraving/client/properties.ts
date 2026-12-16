@@ -2,7 +2,18 @@
    FR-036): what it is, its pitches as the score's language names them, its duration and its marks, each changed there
    as an edit of the text where the music is written, and the file and line that is. */
 import type { Choice, DeepReadonly, PropRow, PropSheet, Sheets } from '../../../../core/client/common/tool/kit';
-import { addMark, durationText, removeMarks, setDuration, setPitches, toRests, type Texts } from '../format/edit';
+import {
+  addMark,
+  durationText,
+  removeMarks,
+  setDuration,
+  setLyrics,
+  setPitches,
+  staffOfEvent,
+  toRests,
+  verseText,
+  type Texts,
+} from '../format/edit';
 import { MARKS, markLabel } from '../format/marks';
 import { marksOf, nameOf, pitchOf } from '../format/pitch';
 import { eventsOf } from '../model/place';
@@ -130,12 +141,32 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
       '',
       { action: 'Make rest', icon: 'eraser', run: () => change('Make rest', texts => toRests(texts, [from])) },
     ]);
+  /* the staff it is on, and the verses sung to it, each typed as its words; an empty last one adds a verse */
+  const staff = staffOfEvent(read.score, from);
+  const verses = staff?.lyrics.filter(one => one.syllables.length) ?? [];
+  const verseRow = (at: number): PropRow => [
+    verses.length === 0 && at === 0 ? 'Lyrics' : `Verse ${at + 1}`,
+    {
+      field: verses[at] ? verseText(read.texts, verses[at]) : '',
+      hint: verses[at] ? undefined : 'Words sung to the notes: syl -- la -- bles',
+      lock: locked,
+      set: value => change('Set lyrics', texts => setLyrics(texts, from, at, value)),
+    },
+  ];
+  const staffRows: PropRow[] = staff
+    ? [
+        ['Instrument', staff.instrument || 'No name'],
+        ...verses.map((_, at) => verseRow(at)),
+        ...(staff.ends !== undefined ? [verseRow(verses.length)] : []),
+      ]
+    : [];
   return {
     icon: 'music',
     title: KINDS[event.kind] ?? 'Note',
     subtitle: `Bar ${event.bar}`,
     groups: [
       ['Music', music],
+      staffRows.length ? ['Staff', staffRows] : false,
       [
         'Defined in',
         [

@@ -19,6 +19,7 @@ import {
   removeMarks,
   scoreOfTexts,
   setDuration,
+  setLyrics,
   setPitches,
   toRests,
   transpose,
@@ -28,7 +29,7 @@ import {
 } from '../format/edit';
 import { MARKS } from '../format/marks';
 import { eventsOf } from '../model/place';
-import type { MusicEvent } from '../model/types';
+import type { MusicEvent, Staff, StaffGroup } from '../model/types';
 import { starter } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 
@@ -61,6 +62,14 @@ const music = (texts: Texts): MusicEvent[] =>
   );
 /* the notes, chords and rests by where they are written, the included file's first */
 const nth = (texts: Texts, ...indices: number[]): string[] => indices.map(index => fromKey(music(texts)[index]!));
+
+/* the first note of the staff of an instrument */
+const firstOn = (texts: Texts, instrument: string): string => {
+  const staves = (group: StaffGroup): Staff[] =>
+    group.children.flatMap(child => (child.type === 'group' ? staves(child) : [child]));
+  const staff = staves(scoreOfTexts(texts).books[0]!.scores[0]!.music).find(one => one.instrument === instrument)!;
+  return fromKey(staff.voices.flatMap(voice => voice.events).find(event => event.kind === 'note')!);
+};
 
 /* writes the texts into a folder of their own, has LilyPond engrave the score, and says what it said where it failed */
 function engraves(texts: Texts, what: string): void {
@@ -119,6 +128,16 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
     ['a sharp', () => alterBy(texts, at(2), 1)],
     ['a flat', () => alterBy(texts, at(8), -1)],
     ['a dot', () => addDot(texts, at(1))],
+    /* the upper staff's verse follows its voice from a Lyrics of its own; the lower staff has none until one is added */
+    ['a verse written anew', () => setLyrics(texts, firstOn(texts, 'Upper'), 0, 'Sing -- ing all the day __ _ long')],
+    ['a verse added', () => setLyrics(texts, firstOn(texts, 'Lower'), 0, 'Low and low -- er')],
+    [
+      'a second verse added',
+      () => {
+        const one = made(setLyrics(texts, firstOn(texts, 'Lower'), 0, 'Low and low -- er'), 'a verse');
+        return setLyrics(one, firstOn(one, 'Lower'), 1, 'Deep and deep -- er');
+      },
+    ],
     ...MARKS.map(([written, label]): [string, () => Edited] => [label, () => addMark(texts, at(0, 2), written)]),
   ];
   for (const [what, edit] of edits) engraves(made(edit(), what), what);
@@ -162,6 +181,7 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
     ],
     ['bars transposed', 'transpose', { from: 1, to: 2, steps: 2 }],
     ['notes removed', 'remove', { staff: '1', from: { bar: 1, index: 2 }, to: { bar: 1, index: 3 }, what: 'notes' }],
+    ['lyrics', 'set_lyrics', { staff: '1', verse: 1, words: 'Sing a -- long, sing' }],
     ['a composer', 'set_header', { field: 'composer', value: 'Anon "the elder"' }],
     ['no title', 'set_header', { field: 'title', value: '' }],
   ];

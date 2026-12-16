@@ -15,6 +15,7 @@ import {
   removeMarks,
   scoreOfTexts,
   setDuration,
+  setLyrics,
   setPitches,
   toRests,
   transpose,
@@ -300,6 +301,30 @@ export const functions: readonly AgentFunction<Doc>[] = [
         );
       }
       return { said: lines.join('\n') };
+    },
+  ),
+  fn(
+    'set_lyrics',
+    'Sets the words of a verse sung to a staff: syllables apart, -- between the syllables of a word, __ where one is held, _ for a note without one; each is sung to the next note. The verse after the last adds one.',
+    {
+      book: BOOK,
+      staff: STAFF,
+      verse: { type: 'integer', minimum: 1, description: 'The verse, from 1; the one after the last adds a verse.' },
+      words: { type: 'string', description: 'Its words, as LilyPond writes lyrics: Twin -- kle, twin -- kle.' },
+    },
+    ['staff', 'verse', 'words'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffOf(music, textArg(args, 'staff'));
+      const verse = numberArg(args, 'verse', true);
+      if (verse === undefined || verse < 1) throw new Error('verse is a number from 1.');
+      const first = staff.voices.flatMap(voice => voice.events).find(event => MUSIC.has(event.kind));
+      if (!first) throw new Error(`${staffName(staff)} has no notes to sing words to.`);
+      const edited = setLyrics(texts, fromKey(first), verse - 1, textArg(args, 'words'));
+      const elsewhere = edited.changed?.find(path => path !== '');
+      if (elsewhere) throw new Error(`That verse is written in ${elsewhere}: change it on the item of that file.`);
+      return done(doc, edited, `Verse ${verse} of ${staffName(staff)} is set.`, 'Set lyrics');
     },
   ),
   fn(

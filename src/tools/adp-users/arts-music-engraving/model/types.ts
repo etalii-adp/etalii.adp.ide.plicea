@@ -143,6 +143,8 @@ export interface Staff {
   readonly voices: Voice[];
   readonly lyrics: Lyrics[];
   readonly from: From;
+  /* where the music of the staff ends, where it is written right after \new Staff, in the same file */
+  readonly ends?: number;
 }
 export type GroupKind = 'StaffGroup' | 'PianoStaff' | 'GrandStaff' | 'ChoirStaff' | 'none';
 export interface StaffGroup {

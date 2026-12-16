@@ -63,7 +63,14 @@ class Placer {
     this.root = { type: 'group', kind: 'none', children: [], from };
   }
 
-  private staffIn(group: StaffGroup, kind: StaffKind, from: From, id?: string, given: ContextWith = {}): Staff {
+  private staffIn(
+    group: StaffGroup,
+    kind: StaffKind,
+    from: From,
+    id?: string,
+    given: ContextWith = {},
+    ends?: number,
+  ): Staff {
     const staff: Staff = {
       type: 'staff',
       id: id ?? `staff-${++this.made}`,
@@ -73,6 +80,7 @@ class Placer {
       voices: [],
       lyrics: [],
       from,
+      ends,
     };
     group.children.push(staff);
     this.staves.push(staff);
@@ -206,7 +214,10 @@ class Placer {
           ].includes(type)
             ? (type as StaffKind)
             : 'Staff';
-          const staff = known ?? this.staffIn(place.group, kind, music.from, music.id, music.with);
+          const written = bracedOf(music.music);
+          const ends =
+            written && written.file === music.from.file && written.start >= music.from.end ? written.end : undefined;
+          const staff = known ?? this.staffIn(place.group, kind, music.from, music.id, music.with, ends);
           return this.place(music.music, at, { ...place, staff, voice: undefined });
         }
         if (type === 'Voice' || type === 'CueVoice' || type === 'NullVoice') {
@@ -432,6 +443,13 @@ class Placer {
 }
 
 const copy = copyOf;
+
+/* where music in braces or in << >> is written, through \relative, \fixed or \transpose before it: its end is where
+   what follows the music may be written */
+function bracedOf(music: Music): From | undefined {
+  if (music.t === 'seq' || music.t === 'sim') return music.from;
+  return music.t === 'relative' ? bracedOf(music.music) : undefined;
+}
 
 /* What \partCombine shows of two parts on one staff, as LilyPond 2.26 sets them: where both rest alike, one rest; where
    one part rests while the other plays, its rest is not shown (solo); notes in unison keep a head each. What is not shown stays in its voice as a spacer, so it keeps its place and the file's words. */

@@ -17,6 +17,8 @@ import {
   removeMarks,
   scoreOfTexts,
   setDuration,
+  setLyrics,
+  staffOfEvent,
   setPitches,
   toRests,
   transpose,
@@ -24,7 +26,7 @@ import {
   type Texts,
 } from '../format/edit';
 import { eventsOf } from '../model/place';
-import type { MusicEvent } from '../model/types';
+import type { MusicEvent, Staff } from '../model/types';
 import { marksOf, nameOf } from '../format/pitch';
 
 const textsOf = (own: string, files: Record<string, string> = {}): Texts =>
@@ -137,4 +139,25 @@ test('typing a note name adds the nearest note after the selection with its dura
   assert.deepEqual(heard(done(alterBy(texts, [fromKey(e!)], -1)))[1], "es''/8");
   assert.equal(beside(texts, fromKey(e!), 1), fromKey(musicOf(texts)[2]!));
   assert.equal(beside(texts, fromKey(low!), -1), undefined);
+});
+
+test('lyrics typed for a staff are sung one syllable to a note, a verse is written anew where it is, and another is added', () => {
+  const staffOf = (texts: Texts): Staff => staffOfEvent(scoreOfTexts(texts), nth(texts, 0))!;
+  const words = (texts: Texts, verse: number) => staffOf(texts).lyrics[verse]!.syllables.map(one => one.text);
+  let texts = textsOf("\\score { \\new Staff \\relative c' { c4 d e f | g1 } }");
+  texts = done(setLyrics(texts, nth(texts, 0), 0, 'Twin -- kle twin -- kle star'));
+  assert.equal(
+    texts.get(''),
+    "\\score { \\new Staff \\relative c' { c4 d e f | g1 } \\addlyrics { Twin -- kle twin -- kle star } }",
+  );
+  assert.deepEqual(words(texts, 0), ['Twin', 'kle', 'twin', 'kle', 'star']);
+  texts = done(setLyrics(texts, nth(texts, 2), 0, 'Up a -- bove the world'));
+  assert.deepEqual(words(texts, 0), ['Up', 'a', 'bove', 'the', 'world']);
+  texts = done(setLyrics(texts, nth(texts, 0), 1, 'How I won -- der what'));
+  assert.deepEqual(words(texts, 1), ['How', 'I', 'won', 'der', 'what']);
+  assert.deepEqual(heard(texts), ["c'/4", "d'/4", "e'/4", "f'/4", "g'/1"], 'the notes are as they were');
+  assert.match(setLyrics(texts, nth(texts, 0), 3, 'la').refused!, /the next is 3/);
+  assert.match(setLyrics(texts, nth(texts, 0), 0, 'la { la').refused!, /no \{ \}/);
+  const held = textsOf("tune = { c'4 d' }\n\\score { \\new Staff \\tune }");
+  assert.match(setLyrics(held, nth(held, 0), 0, 'la la').refused!, /not written right after/);
 });

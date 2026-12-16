@@ -782,8 +782,21 @@ class Reader {
     return [Number(a.value), Number((cursor.nodes[cursor.index - 1] as Token).value)];
   }
 
-  /* one music expression, from the cursor on; undefined where what is there is none */
+  /* one music expression, from the cursor on, with the verses \addlyrics gives it after it; undefined where what is
+     there is none */
   music(cursor: Cursor): Music | undefined {
+    let music = this.single(cursor);
+    while (music && isToken(cursor.peek(), 'COMMAND', '\\addlyrics')) {
+      const from = fromOf(cursor.peek()!, cursor.file);
+      cursor.next();
+      const lyrics = this.lyricsMusic(cursor, from);
+      if (!lyrics) break;
+      music = { t: 'addlyrics', music, lyrics: [lyrics], from };
+    }
+    return music;
+  }
+  /* one music expression without what follows it */
+  private single(cursor: Cursor): Music | undefined {
     const node = cursor.peek();
     if (!node) return undefined;
     const from = fromOf(node, cursor.file);
@@ -1256,8 +1269,9 @@ class Reader {
       t: 'event',
       event: { kind, value, marks: [], from: spanning(from, until) },
     });
+    /* the music a command takes, which \addlyrics after it follows as a whole, as LilyPond reads it */
     const take = (): Music | undefined => {
-      const music = this.music(cursor);
+      const music = this.single(cursor);
       if (!music) this.problem(`\\${name} is followed by no music.`, from, 'error');
       return music;
     };
