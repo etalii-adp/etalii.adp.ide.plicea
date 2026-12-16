@@ -100,10 +100,6 @@ export const toolHost: ToolHost = {
   },
   properties: { inspected: () => state.inspected, inspect, uninspect, leads },
   problems: {
-    problemOf: item =>
-      problemsPart()
-        .now()
-        .find(problem => problem.item === item)?.message || '',
     report: (item, found) => problemsPart().report(item, found),
     failed: (item, message) => failed(message, undefined, item),
   },

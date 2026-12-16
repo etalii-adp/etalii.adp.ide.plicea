@@ -22,7 +22,6 @@ export const needs = [
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-toolbox', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
