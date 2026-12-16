@@ -66,3 +66,13 @@ test('what the reader finds is said where it is written in this file, and what i
     'a bar that does not add up',
   );
 });
+
+test('a part a score includes says no name unknown, as the score that includes it defines them', async () => {
+  assert.deepEqual(await run("violinI = \\relative c'' { \\noTupletBracket c4 \\preTurnSharp d }\n"), []);
+});
+
+test('a file named .ily is a part a score includes, even where it holds a \\score of the names it is given', async () => {
+  const text = '\\score { \\include \\instrument \\pPiece }\n';
+  assert.equal((await checks({ text, name: 'part.ily' })).length, 0);
+  assert.ok((await checks({ text, name: 'score.ly' })).length > 0);
+});

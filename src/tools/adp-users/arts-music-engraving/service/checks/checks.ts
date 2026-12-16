@@ -32,8 +32,12 @@ export const checks: FindingChecks = async file => {
   }
   const found: Finding[] = [];
   const said = new Set<string>();
+  /* a file that holds no \score or \book, or that is named .ily, is a part a score includes, whose names the
+     including score defines */
+  const fragment = !/\\(score|book|bookpart)\b/.test(file.text) || !!file.name?.endsWith('.ily');
   for (const problem of score.problems) {
     if (problem.from.file !== '') continue;
+    if (fragment && / is not known: /.test(problem.message)) continue;
     const key = `${problem.from.line}:${problem.from.column}:${problem.message}`;
     if (said.has(key)) continue;
     said.add(key);
