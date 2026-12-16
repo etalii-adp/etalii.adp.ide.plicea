@@ -2,15 +2,22 @@
    reads them while it shows: read again whenever the table changes, so that what a link names is called as it is now.
    Nothing is read for a table that has no link that names items of a document. */
 import { useEffect, useState } from 'preact/hooks';
-import type { KnowledgeTableDocument } from '../document';
+import { LINKED_ROWS, type KnowledgeTableDocument } from '../document';
 import type { DeepReadonly, LinkableDocument, LinkableItem, ToolHost } from '../../../../core/client/common/tool/kit';
 import type { Named } from './query';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 export type Linked = readonly LinkableDocument[];
 
-/* whether a table has a link that names items of a document */
-const asks = (doc: Doc): boolean => doc.properties.some(property => property.type === 'link' && !!property.target);
+/* whether a table has a link that names items of a document, or a rollup that fetches through a link or from the
+   rows a row is linked with */
+const asks = (doc: Doc): boolean =>
+  doc.properties.some(
+    property =>
+      (property.type === 'link' && !!property.target) ||
+      (property.type === 'rollup' &&
+        (property.via === LINKED_ROWS || doc.properties.some(one => one.id === property.via && one.type === 'link'))),
+  );
 
 /* the documents as they were read last, for what shows a table outside its page, as the Properties of a row */
 let last: Linked = [];

@@ -14,7 +14,8 @@ export type TablePropertyType =
   | 'selection'
   | 'multipleSelection'
   | 'relation'
-  | 'link';
+  | 'link'
+  | 'rollup';
 export interface TableOption {
   id: string;
   name: string;
@@ -40,7 +41,18 @@ export interface TableProperty {
   parent?: true;
   /* the name a relation has on the other table: kept as written, and not used */
   backlinkName?: string;
+  /* Of a rollup, which a row is given and never holds: what it fetches from, a relation or a link of this table by its
+     id, or LINKED_ROWS, the rows and items of other documents the row is linked with (ide-links); without one it
+     shows nothing. */
+  via?: string;
+  /* of a rollup, what it shows of each: a property, by its id in the table the relation or the link names, and by its
+     name in each table rows are linked with; without one, the name of each */
+  shows?: string;
+  /* of a rollup, a calculation of what it shows, as under a column; without one, each value as it is */
+  calculate?: TableCalculation;
 }
+/* what a rollup fetches from where it shows what the rows linked with a row hold (TableProperty.via) */
+export const LINKED_ROWS = 'linked';
 /* the value of a row for one property, under the key of the type it was given as */
 export interface TableCell {
   property: string;
@@ -169,6 +181,7 @@ export const TYPES: readonly TablePropertyType[] = [
   'multipleSelection',
   'relation',
   'link',
+  'rollup',
 ];
 /* the definition's ten, and teal, which the concept draws; gray, brown and pink are kept and drawn as default */
 export const COLOURS: readonly string[] = [

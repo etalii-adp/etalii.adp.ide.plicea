@@ -174,6 +174,9 @@ const OWN = [
   'cascade.ts',
   /* what the documents a knowledge table's links name hold, as the table reads them while it shows */
   'linked.ts',
+  /* what a rollup of a knowledge table fetches and shows, and what the calculations of a column are called */
+  'rollup.ts',
+  'calculations.ts',
   /* the settings of a tool's settings panel and what reads them, as the NVG version and symbol set of NVG */
   'tool-settings.ts',
   /* the base layer under a data tool's map, chosen as the GeoJSON data chooses it (NVG) */

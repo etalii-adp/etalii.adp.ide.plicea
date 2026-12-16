@@ -15,7 +15,16 @@ import {
   textsArg,
   withMeta,
 } from '../../../../_service/agent-kit';
-import { COLOURS, TYPES, type KnowledgeTableDocument, type TableProperty, type TableRow } from '../../document';
+import {
+  CALCULATIONS,
+  COLOURS,
+  LINKED_ROWS,
+  TYPES,
+  type KnowledgeTableDocument,
+  type TableCalculation,
+  type TableProperty,
+  type TableRow,
+} from '../../document';
 import { readTable, writeTable, type TableIdentity } from '../../disk/disk';
 import {
   addOption,
@@ -38,6 +47,7 @@ import {
   setTime,
   addItem,
   createLink,
+  setRollup,
   createRelation,
   removeItem,
   type Outcome,
@@ -131,7 +141,9 @@ export function describe(doc: Doc): string {
           ? property.target
             ? `; items of the document of item ${property.target} (by their keys there, as find_items lists them)${holds}`
             : `; items of the project (by their ids)${holds}`
-          : '';
+          : property.type === 'rollup'
+            ? rollupText(table, property)
+            : '';
     lines.push(
       `- "${property.name}" (id ${property.id}), ${property.type}${property.title ? ', names each row' : ''}${target}${options}`,
     );
@@ -164,6 +176,8 @@ function setCell(table: Table, rows: string[], property: TableProperty, value: s
     return;
   }
   switch (property.type) {
+    case 'rollup':
+      throw new Error(ROLLUP_FETCHED);
     case 'text':
       done(setText(table, rows, id, value));
       return;
@@ -205,6 +219,45 @@ function setCell(table: Table, rows: string[], property: TableProperty, value: s
   }
 }
 
+const ROLLUP_FETCHED = 'A rollup shows what it fetches; its cells are never set.';
+/* what a rollup fetches and shows, in words */
+function rollupText(table: Table, property: TableProperty): string {
+  const via =
+    property.via === LINKED_ROWS
+      ? 'the rows and items each row is linked with'
+      : property.via
+        ? `"${table.properties.find(one => one.id === property.via)?.name ?? property.via}"`
+        : 'nothing yet';
+  const shows = property.shows ? `property ${property.shows}` : 'the name of each';
+  const calculate = property.calculate ? `, calculated as ${property.calculate}` : ', each value';
+  return `; fetched from ${via}, showing ${shows}${calculate} (never set)`;
+}
+/* what a rollup is told: the relation or link it fetches through, by its name or id, or "linked" */
+function rollupArgs(table: Table, args: Args): { via?: string; shows?: string; calculate?: TableCalculation | '' } {
+  const via = textArg(args, 'via', true);
+  const shows = typeof args.shows === 'string' ? args.shows : undefined;
+  const calculate = typeof args.calculate === 'string' ? (args.calculate as TableCalculation | '') : undefined;
+  return {
+    ...(via ? { via: via === LINKED_ROWS ? via : propertyAt(table, via).id } : {}),
+    ...(shows !== undefined ? { shows } : {}),
+    ...(calculate !== undefined ? { calculate } : {}),
+  };
+}
+const VIA = {
+  type: 'string',
+  description:
+    'For a rollup: the relation or link of this table it fetches through (its name or id), or "linked" for the rows and items of other documents each row is linked with.',
+} as const;
+const SHOWS = {
+  type: 'string',
+  description:
+    'For a rollup: what it shows of each row it fetches. Through a relation or a link to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. Empty: the name of each.',
+} as const;
+const CALCULATE = {
+  type: 'string',
+  enum: [...CALCULATIONS, ''],
+  description: 'For a rollup: a calculation of what it shows, as under a column; empty shows each value.',
+} as const;
 const PROPERTY = { type: 'string', description: 'A property: its name, or its id.' } as const;
 const ROWS = {
   type: 'array',
@@ -251,6 +304,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         description:
           'For a relation or a link: whether a cell holds one row or item, or any number. A relation holds any number and a link one, unless this says otherwise.',
       },
+      via: VIA,
+      shows: SHOWS,
+      calculate: CALCULATE,
     },
     ['name', 'type'],
     change((table, args, doc: Doc) => {
@@ -267,6 +323,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
             : addProperty(table, name, type),
       );
       for (const option of textsArg(args, 'options')) done(addOption(table, made!, option));
+      const rollup = rollupArgs(table, args);
+      if (Object.keys(rollup).length && type !== 'rollup') throw new Error('Only a rollup fetches and shows.');
+      if (type === 'rollup') done(setRollup(table, made!, rollup));
       const property = propertyAt(table, made!);
       return { said: `Added the ${type} property "${property.name}" (id ${made}).`, label: `Add ${property.name}` };
     }),
@@ -288,6 +347,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const type = textArg(args, 'type', true) as TableProperty['type'] | '';
       if (type) done(changePropertyType(table, property.id, type, UNNAMED));
       return { said: `"${was}" is now the ${property.type} property "${property.name}".`, label: `Change ${was}` };
+    }),
+  ),
+  fn(
+    'set_rollup',
+    'Says what a rollup fetches, what it shows of each and whether it calculates them; what is not given stays.',
+    { property: PROPERTY, via: VIA, shows: SHOWS, calculate: CALCULATE },
+    ['property'],
+    change((table, args) => {
+      const property = propertyAt(table, textArg(args, 'property'));
+      if (property.type !== 'rollup') throw new Error(`"${property.name}" is no rollup.`);
+      done(setRollup(table, property.id, rollupArgs(table, args)));
+      return { said: `"${property.name}"${rollupText(table, property)}.`, label: `Change ${property.name}` };
     }),
   ),
   fn(
@@ -560,7 +631,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
 export const agent: AgentForm<Doc> = {
   name: 'knowledge_table',
   about:
-    'A knowledge table (the Knowledge designer) holds what is known as rows, with a cell for each property (column) they have a value for. A property has a type: text, number, checkbox, date, dateTime, time, selection, multipleSelection (options with colours), relation (rows of this or another table) or link (items of one other document, or items of the project). One text property names each row: its title. Views show the table in their own ways. Read a table before you change it; add the properties first, then the rows, then fill their cells.',
+    'A knowledge table (the Knowledge designer) holds what is known as rows, with a cell for each property (column) they have a value for. A property has a type: text, number, checkbox, date, dateTime, time, selection, multipleSelection (options with colours), relation (rows of this or another table), link (items of one other document, or items of the project) or rollup (what the rows a relation or a link names, or the rows a row is linked with, hold: fetched and never set). One text property names each row: its title. Views show the table in their own ways. Read a table before you change it; add the properties first, then the rows, then fill their cells.',
   read: source => {
     const read = readTable(source);
     if ('error' in read) throw new Error(read.error);
