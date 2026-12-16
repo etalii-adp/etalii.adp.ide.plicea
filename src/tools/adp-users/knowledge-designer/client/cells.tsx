@@ -27,6 +27,7 @@ import { itemsOf } from './linked';
 import { rolledUp } from './rollup';
 import { ItemIcon, Leads, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
+import { ProjectPicker } from '../../../ide/ide-links/client/public';
 
 type Property = DeepReadonly<TableProperty>;
 type Row = DeepReadonly<TableRow>;
@@ -54,7 +55,6 @@ const Picker = ({
   choose,
   make,
   done,
-  start = '',
 }: {
   lines: readonly Choice[];
   /* what the cell holds */
@@ -68,10 +68,8 @@ const Picker = ({
   /* makes what was typed, and answers what it made of it; without it, the list makes nothing */
   make?: (name: string) => Choice | undefined;
   done: () => void;
-  /* what the search holds as it opens, as what was typed after @ in the title of a new row */
-  start?: string;
 }): VNode => {
-  const [query, ask] = useState(start);
+  const [query, ask] = useState('');
   const [at, mark] = useState(0);
   const [ticked, tick] = useState(holds);
   const [made, add] = useState<readonly Choice[]>([]);
@@ -276,38 +274,23 @@ function pickExisting(shown: TableShown, row: Row, from: HTMLElement, query: str
   const box = cell.getBoundingClientRect();
   const own = shown.item.id;
   const taken = new Set(shown.doc?.rows.map(one => one.id));
-  void shown.host.links.documents().then(documents => {
-    const lines = documents
-      .filter(document => document.itemId !== own)
-      .flatMap(document =>
-        document.items
-          .filter(item => !item.id || !taken.has(item.id))
-          .map(item => ({
-            id: `${document.itemId}\n${item.key}`,
-            label: `${[...item.path, item.name].join(' › ')} · ${document.name}`,
-          })),
-      );
+  void shown.host.links.documents().then(documents =>
     shown.host.shell.popup(
       () =>
-        h(Picker, {
-          lines,
-          holds: [],
-          many: false,
-          asks: 'Search for an item to add',
+        h(ProjectPicker, {
+          documents,
+          offered: (document, item) => document.itemId !== own && (!item.id || !taken.has(item.id)),
           start: query,
-          choose: id => {
-            const [itemId = '', key = ''] = id.split('\n');
-            const item = documents.find(one => one.itemId === itemId)?.items.find(one => one.key === key);
-            if (!item) return;
+          asks: 'Search for an item to add',
+          choose: picked =>
             void shown.host.links.link(
               [
                 { itemId: own, key: keyOfRow(row) },
-                { itemId, key },
+                { itemId: picked.itemId, key: picked.key },
               ],
-              item.name,
+              picked.name,
               1,
-            );
-          },
+            ),
           done: () => {
             shown.host.shell.closePopup();
             cell.focus();
@@ -315,8 +298,8 @@ function pickExisting(shown: TableShown, row: Row, from: HTMLElement, query: str
         }),
       box.left,
       box.bottom + 2,
-    );
-  });
+    ),
+  );
 }
 
 /* What a link that names items of a document holds: each item by its name, which opens that document; one that is

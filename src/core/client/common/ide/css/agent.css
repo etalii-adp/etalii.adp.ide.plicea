@@ -247,7 +247,19 @@
 }
 .ag-about {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   min-width: 0;
+}
+/* a document or an item the question adds with @, which its cross takes out again */
+.ag-mention {
+  max-width: 220px;
+  padding-right: 2px;
+}
+.ag-mention .ib {
+  width: 16px;
+  height: 16px;
+  padding: 0;
 }
 .ag-on {
   display: inline-flex;

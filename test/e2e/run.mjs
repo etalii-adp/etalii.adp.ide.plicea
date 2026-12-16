@@ -5619,6 +5619,53 @@ await test('editing: the relations between knowledge tables are worked with, as 
 
 /* a rollup (Peter, 2026-12-16): a new property asks what it fetches, what it shows of each and a calculation, and
    its cells show what the rows its relation names hold, each value or calculated; "Edit rollup" changes it */
+/* @ in the question (Peter, 2026-12-16): the list of the documents and items of the project opens, what is typed
+   searches it, and the one chosen is named in the question and added to it, until it is sent */
+await test('agent: @ in the question lists the documents and items of the project, and the one chosen is added to the question', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await charging(page, '?backend=browser');
+  await page.locator('[data-tw="agent"]').click();
+  const field = page.locator('.ag-ask textarea');
+  await field.click();
+  await page.keyboard.type('What threatens @');
+  const list = page.locator('body > .lk-pick');
+  await list.waitFor();
+  assert(
+    await page.locator('#lk-pick-q').evaluate(one => one === document.activeElement),
+    'the search of @ has no focus',
+  );
+  await page.keyboard.type('pilot starts');
+  const line = list.locator('.mi', { hasText: 'Pilot starts' }).first();
+  await line.waitFor();
+  assert((await line.innerText()).includes('Milestones'), `where the item is said to be: ${await line.innerText()}`);
+  await page.keyboard.press('Enter');
+  await list.waitFor({ state: 'detached' });
+  assert((await field.inputValue()) === 'What threatens @Pilot starts ', `the question: ${await field.inputValue()}`);
+  assert(await field.evaluate(one => one === document.activeElement), 'the question has no focus after @');
+  await page.locator('.ag-mention', { hasText: 'Pilot starts' }).waitFor();
+  /* a document is offered as itself */
+  await page.keyboard.type('and @');
+  await list.waitFor();
+  await page.keyboard.type('risks');
+  assert(
+    (await list.locator('.mi').allInnerTexts()).some(words => words.trim().startsWith('Risks')),
+    'the document Risks is not offered',
+  );
+  /* Escape leaves the @ as it was typed */
+  await page.keyboard.press('Escape');
+  await list.waitFor({ state: 'detached' });
+  assert(
+    (await field.inputValue()) === 'What threatens @Pilot starts and @',
+    `the question after Escape: ${await field.inputValue()}`,
+  );
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('?');
+  await page.keyboard.press('Enter');
+  await page.locator('.ag-msg.mine .ag-text', { hasText: 'What threatens @Pilot starts and ?' }).waitFor();
+  assert((await page.locator('.ag-mention').count()) === 0, 'what @ added stays once the question was sent');
+});
+
 /* a row made as an item that exists (Peter, 2026-12-16): @ first in the title of a new row lists the items of the
    other documents, what is typed after it searches them, and the one chosen is the row, linked with it and called by
    its name */
@@ -5627,7 +5674,7 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
   await charging(page, '?backend=browser');
   await openTool(page, 'Risks');
   const tool = page.locator('#doc');
-  const list = page.locator('body > .km-choose');
+  const list = page.locator('body > .lk-pick');
   const before = await tool.locator('tbody tr[data-el]').count();
   await tool.locator('#km-row').click();
   await page.waitForFunction(n => document.querySelectorAll('#doc tbody tr[data-el]').length === n + 1, before);
@@ -5636,14 +5683,14 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
   await page.keyboard.type('@');
   await list.waitFor();
   assert(
-    await page.locator('#km-q').evaluate(field => field === document.activeElement),
+    await page.locator('#lk-pick-q').evaluate(field => field === document.activeElement),
     'the search of the list has no focus',
   );
   await page.keyboard.type('Pilot');
   const offered = (await list.locator('.mi').allInnerTexts()).map(words => words.replace(/\s+/g, ' ').trim());
-  assert(offered.includes('Pilot starts · Milestones'), `what @Pilot offers: ${JSON.stringify(offered)}`);
-  assert(!offered.some(line => line.endsWith('· Risks')), 'a row of the table itself is offered');
-  await list.locator('.mi', { hasText: 'Pilot starts · Milestones' }).click();
+  assert(offered.includes('Pilot starts Milestones'), `what @Pilot offers: ${JSON.stringify(offered)}`);
+  assert(!offered.some(line => line.endsWith(' Risks')), 'a row of the table itself is offered');
+  await list.locator('.mi', { hasText: 'Pilot starts' }).first().click();
   await list.waitFor({ state: 'detached' });
   /* the new row is called by the item's name and has the id the two share now */
   await page.waitForFunction(
@@ -5663,6 +5710,12 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
     !(await tool.locator('tbody .ttl').evaluateAll(fields => fields.some(one => one.value.startsWith('@')))),
     'a title kept the @',
   );
+  /* the row's menu knows it is linked: Link lists the document it is linked in */
+  await tool.locator(`tbody tr[data-item="${shared}"] .ttl`).click({ button: 'right' });
+  await menuItem(page, 'Link').hover();
+  const under = page.locator('.menu .menu > .mi', { hasText: 'Milestones' });
+  await under.first().waitFor();
+  await page.keyboard.press('Escape');
 });
 
 await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit rollup"', async (context, errors) => {

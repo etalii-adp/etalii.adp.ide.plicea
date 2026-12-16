@@ -30,7 +30,7 @@ import type { Call } from '../../common/core';
 import { AcpSessions } from './acp';
 import type { Answerer, Answering } from './conversations';
 import { askModel, type ModelApi, type ServerTool } from './model';
-import { agentTools } from './tools';
+import { agentTools, mentionedIn } from './tools';
 
 export const NOT_CONNECTED = 'not-connected';
 const WHERE = 'Settings › Agent';
@@ -99,7 +99,12 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
             part,
             settings.serverTools.includes('web_fetch'),
           );
-          const system = systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context);
+          const system = systemOf(
+            value(AGENT_PROMPT),
+            project.disk.root.found.name,
+            account.name,
+            tools.context + mentionedIn(conversation),
+          );
           return askModel(settings, system, conversation, partial, undefined, tools);
         };
       }
@@ -108,7 +113,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
       const folder = project.disk.folder;
       return async (conversation, asked, aboutId, partial, part) => {
         const tools = await agentTools(workspace, project, call, aboutId, part);
-        const context = `${systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context)}\n\nThe functions are those of the MCP server "plicea".`;
+        const context = `${systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context + mentionedIn(conversation))}\n\nThe functions are those of the MCP server "plicea".`;
         return sessions().ask(conversation.about!.id, settings, folder, asked, partial, { ...tools, context });
       };
     },

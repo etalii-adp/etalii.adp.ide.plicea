@@ -253,13 +253,15 @@ function linked(shown: Shown): void {
   /* the item picked in Link is the target; of the duplicates, the first that was ticked */
   const target = shown.mode === 'link' ? 1 : 0;
   forget();
-  void reach.act(
-    reach.project().content.linkItems(
-      all.map(one => ({ itemId: one.document.itemId, key: one.item.key })),
-      shown.name,
-      target,
-    ),
-  );
+  void reach
+    .act(
+      reach.project().content.linkItems(
+        all.map(one => ({ itemId: one.document.itemId, key: one.item.key })),
+        shown.name,
+        target,
+      ),
+    )
+    .finally(forget);
 }
 
 /* unlinks the item from the documents that are ticked: it takes a new id with those that are not, as one command */
@@ -272,7 +274,7 @@ function unlinked(shown: Shown): void {
       return item ? [{ itemId: document.itemId, key: item.key }] : [];
     });
   forget();
-  void reach.act(reach.project().content.unlinkItems([shown.source, ...staying]));
+  void reach.act(reach.project().content.unlinkItems([shown.source, ...staying])).finally(forget);
 }
 
 const PRESSED = { link: 'Link', duplicates: 'Link', open: 'Open', unlink: 'Unlink' } as const;
@@ -326,9 +328,17 @@ const KEPT_MS = 3000;
 let kept: { at: number; documents: Promise<readonly LinkableDocument[]> } | undefined;
 const forget = (): void => void (kept = undefined);
 /** The documents whose items can be linked, with their items, as a tool asks for them (HostLinks.documents). */
-/* links items as one command, as Link does: whether it was done */
-export const linkNow = async (items: readonly ItemInDocument[], name: string, target: number): Promise<boolean> =>
-  !!reach && !!(await reach.act(reach.project().content.linkItems(items, name, target)));
+/* links items as one command, as Link does: whether it was done. What was read of the items before is forgotten once
+   it is done, so that a menu opened after it reads the link (and not, kept, what it read while the link was made). */
+export async function linkNow(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean> {
+  if (!reach) return false;
+  forget();
+  try {
+    return !!(await reach.act(reach.project().content.linkItems(items, name, target)));
+  } finally {
+    forget();
+  }
+}
 export const documents = (): Promise<readonly LinkableDocument[]> => (reach ? linkables(reach) : Promise.resolve([]));
 function linkables(page: PageReach): Promise<readonly LinkableDocument[]> {
   if (!kept || Date.now() - kept.at > KEPT_MS) {

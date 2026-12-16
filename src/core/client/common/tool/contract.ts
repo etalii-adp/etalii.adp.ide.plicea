@@ -74,6 +74,7 @@ import type {
   MenuItem,
   notice,
   popupAt,
+  closePopup,
   toast,
 } from '../popups';
 import type { MenuLine } from '../popups.tsx';
@@ -624,6 +625,7 @@ export interface PageReach {
     menu: typeof menu;
     menuAt: typeof menuAt;
     popupAt: typeof popupAt;
+    closePopup: typeof closePopup;
     dialog: typeof dialog;
     notice: typeof notice;
     closeNotice: typeof closeNotice;

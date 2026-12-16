@@ -62,4 +62,8 @@ test('a row without a title cell gets one, and an unknown row is not updated', (
   assert.equal(items.update(DOC, { key: 'abc0123xyz', name: 'Again' })!.table.rows[3].cells![0].text, 'Again');
   assert.equal(items.accepts('abc0123xyz'), true);
   assert.equal(items.accepts('two words'), false);
+  /* a row takes an id of Link or of a document, never one a table makes or another tool's own (real-linked-rows) */
+  assert.equal(items.accepts('32j9m7wcwxkj930yi065jviin'), true);
+  assert.equal(items.accepts('n6oxyacaqa16'), false);
+  assert.equal(items.accepts('row1'), false);
 });

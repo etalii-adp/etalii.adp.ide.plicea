@@ -14,8 +14,10 @@ import {
   Author,
   ConversationSchema,
   ConversationSummarySchema,
+  MentionSchema,
   type AgentMessage,
   type Conversation,
+  type Mention,
 } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { newShortGuid } from '../../../storage/ids';
 import type { Call } from '../../common/core';
@@ -31,6 +33,8 @@ export const TITLE = 56;
 export const LAST = 90;
 /* the most of the name of a picked part the agent is told */
 const PART = 200;
+/* the most documents and items one question adds with @ */
+const MENTIONS = 20;
 /* the agent itself, as the one who caused a change */
 const AGENT: Call = { id: '', user: 'Agent' };
 
@@ -52,10 +56,19 @@ const clock = (): string => {
 };
 
 /* adds a message to a conversation, and keeps when and what was said last for the list of conversations */
-function say(conversation: Conversation, author: Author, text: string, itemIds: string[], steps: string[] = []): void {
+function say(
+  conversation: Conversation,
+  author: Author,
+  text: string,
+  itemIds: string[],
+  steps: string[] = [],
+  mentions: Mention[] = [],
+): void {
   const about = conversation.about!;
   const time = clock();
-  conversation.messages.push(create(AgentMessageSchema, { id: newShortGuid(), author, text, time, itemIds, steps }));
+  conversation.messages.push(
+    create(AgentMessageSchema, { id: newShortGuid(), author, text, time, itemIds, steps, mentions }),
+  );
   about.day = 'Today';
   about.time = time;
   about.messages = conversation.messages.length;
@@ -225,7 +238,26 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     /* the conversation that was spoken in last is the first of the list */
     talk.conversations = [found, ...talk.conversations.filter(conversation => conversation !== found)];
     const aboutId = project.disk.node(request.aboutItemId) ? request.aboutItemId : '';
-    say(found, Author.USER, text, aboutId ? [aboutId] : []);
+    /* what the question added with @: documents of the project as they are, a few at the most */
+    const mentions = request.mentions
+      .filter(one => !!project.disk.node(one.itemId) && !!one.key)
+      .slice(0, MENTIONS)
+      .map(one =>
+        create(MentionSchema, {
+          itemId: one.itemId,
+          key: cut(one.key, PART),
+          name: cut(one.name, PART),
+          document: cut(one.document, PART),
+        }),
+      );
+    say(
+      found,
+      Author.USER,
+      text,
+      [...new Set([...(aboutId ? [aboutId] : []), ...mentions.map(one => one.itemId)])],
+      [],
+      mentions,
+    );
     found.about!.answering = true;
     tell(project, talk, call, found);
     void answer(project, talk, found, answering, text, aboutId, aboutId ? cut(request.aboutPart.trim(), PART) : '');
