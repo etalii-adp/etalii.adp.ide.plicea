@@ -263,7 +263,7 @@ export const Agent = ({
             data-mention={`${one.itemId} ${one.key}`}
             title={one.whole ? one.name : `${one.name} in ${one.document}`}
           >
-            {ico(one.whole ? 'doc' : 'target')}
+            {ico(one.whole ? 'file' : 'target')}
             <span>{one.name || 'Untitled'}</span>
             <button
               type="button"

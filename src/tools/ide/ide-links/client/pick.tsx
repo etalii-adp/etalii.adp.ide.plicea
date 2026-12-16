@@ -117,7 +117,7 @@ export const ProjectPicker = ({
             take(line);
           }}
         >
-          {ico(line.picked.whole ? 'doc' : 'target', 'c-muted')}
+          {ico(line.picked.whole ? 'file' : 'target', 'c-muted')}
           <span class="lk-pick-name">{line.picked.name || 'Untitled'}</span>
           {line.under ? <span class="lk-pick-under">{line.under}</span> : ''}
         </button>
