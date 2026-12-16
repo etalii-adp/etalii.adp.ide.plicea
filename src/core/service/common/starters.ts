@@ -1,6 +1,6 @@
 /* What a new item starts with, by its kind: the small document its tool has for it (starter.ts in the folder of
    the tool). A kind without one starts with nothing, and its tool says so itself. */
-import { once, userTools } from '../../../tools/set';
+import { once, userTools } from '../../loader/set';
 import { writeDocument, type AdpDocument } from '../../disk/document';
 import { SETTINGS_FILE } from '../../storage/rules';
 import { kinds } from './catalogue/kinds';

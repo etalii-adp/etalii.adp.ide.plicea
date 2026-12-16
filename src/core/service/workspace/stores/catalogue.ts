@@ -10,8 +10,8 @@ import {
   KindSchema,
   type CatalogueSnapshot,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { toolOf } from '../../../../tools/kind';
-import { FILE_TYPE } from '../../../../tools/system';
+import { toolOf } from '../../../platform/kind';
+import { FILE_TYPE } from '../../../loader/system';
 
 /* The kinds whose tool shows here what their text holds, and changes nothing, are those that say so themselves
    (shownFromText in the tool.ts of their folder): their document is the JSON their tool reads, so it is drawn

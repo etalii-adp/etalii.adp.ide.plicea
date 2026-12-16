@@ -11,13 +11,13 @@ import { inTurn, refused, storage } from '../common/ide/storage';
 import type { Item } from '../common/ide/types';
 import { DeleteData, DeleteUser, NewPassword, NewUser } from './actions.tsx';
 
-/* the system tools of the administration portal, as src/tools/system.ts names them */
+/* the system tools of the administration portal, as src/core/loader/system.ts names them */
 import {
   ADMIN_USER as USER,
   ADMIN_USERS as USERS,
   ADMIN_WORKSPACE as WORKSPACE,
   ADMIN_REPOSITORY as REPOSITORY,
-} from '../../../tools/system';
+} from '../../loader/system';
 
 export { USER, USERS, WORKSPACE, REPOSITORY };
 

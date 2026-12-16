@@ -78,7 +78,7 @@ export interface AgentDone<D> {
 export interface AgentContext {
   readonly keys?: Readonly<Record<string, string>>;
   readonly settings?: Readonly<Record<string, unknown>>;
-  /* what the tool's service kept for the person the agent works for (src/tools/_service/tool-service.ts), by the names
+  /* what the tool's service kept for the person the agent works for (src/core/platform/service/tool-service.ts), by the names
      the function's keeps asks for; null where nothing is kept under a name (etalii.adp spec 119) */
   readonly kept?: Readonly<Record<string, string | null>>;
 }

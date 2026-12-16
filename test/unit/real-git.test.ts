@@ -777,7 +777,7 @@ test('a rollback leaves the named files as the last commit has them, tells every
     files: [{ itemId: id('Docs'), path: 'thrown.md' }],
     deleteAdded: true,
   });
-  assert.equal(thrown.message, 'Rolled back local changes in thrown');
+  assert.equal(thrown.message, 'Deleted thrown.md');
   await assert.rejects(text('docs/thrown.md'), { code: 'ENOENT' });
   assert.deepEqual(await changes(), ['added: added.md UNVERSIONED', 'new: new.md UNVERSIONED']);
   assert.equal(await text('docs/new.md'), '# New\n');
@@ -798,11 +798,20 @@ test('a rollback leaves the named files as the last commit has them, tells every
   await call(Git.method.rollback, { projectId, files: [fresh] });
   assert.deepEqual(await changes(), ['added: added.md UNVERSIONED', 'new: new.md UNVERSIONED']);
   assert.equal(await text('docs/new.md'), '# New\n');
+  /* the Commit part's "Delete" of a file git does not track deletes it from disk, and no file beside it */
+  const loose = await call(Git.method.rollback, {
+    projectId,
+    files: [{ itemId: id('Docs'), path: 'added.md' }],
+    deleteAdded: true,
+  });
+  assert.equal(loose.message, 'Deleted added.md');
+  await assert.rejects(text('docs/added.md'), { code: 'ENOENT' });
+  assert.deepEqual(await changes(), ['new: new.md UNVERSIONED']);
+  assert.equal(await text('docs/new.md'), '# New\n');
   /* beside the project nothing was touched */
   assert.equal(await readFile(join(repository, 'outside.txt'), 'utf8'), 'outside, changed\n');
   assert.deepEqual(git('status', '--porcelain').split('\n').filter(Boolean).sort(), [
     ' M outside.txt',
-    '?? projects/shop/docs/added.md',
     '?? projects/shop/docs/new.md',
   ]);
   close();

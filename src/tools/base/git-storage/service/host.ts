@@ -1,8 +1,8 @@
-/* What git storage uses of the program, through the host it is handed (src/tools/_service/store-host.ts): the same
+/* What git storage uses of the program, through the host it is handed (src/core/platform/service/store-host.ts): the same
    names the service's own modules have, so that what git storage does reads as it did when it was part of the
    service (etalii.adp spec 113, part D). */
 import { ignored } from '../../../../core/log';
-import type { OpenedProject, StoreCall, StoreHost } from '../../../_service/store-host';
+import type { OpenedProject, StoreCall, StoreHost } from '../../../../core/platform/service/store-host';
 
 export type {
   OpenedProject as Opened,
@@ -11,7 +11,7 @@ export type {
   StoreDisk as DiskProject,
   StoreHost as Workspace,
   StoreNode as Node,
-} from '../../../_service/store-host';
+} from '../../../../core/platform/service/store-host';
 
 /* the account a call is made for */
 export const accountOf = (host: StoreHost, call: StoreCall) => host.accountOf(call);

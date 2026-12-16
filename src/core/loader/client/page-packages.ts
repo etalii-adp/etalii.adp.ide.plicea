@@ -4,13 +4,13 @@
    for the pages (client.js), with its styles, the first time it needs a part of it, lending it first what it takes of
    the page (plicea:lent/client, scripts/tools.mjs). A tool whose package is taken out of the folder, and out of the index, is not
    on the page; nothing is built anew for it. */
-import type { ToolShared } from '../kind';
-import type { ToolService } from '../_service/statement';
+import type { ToolShared } from '../../platform/kind';
+import type { ToolService } from '../../platform/service/statement';
 import { importsRefused, lendFor, lentNow, type LentImports } from '../loaded';
-import type { Language } from './language';
+import type { Language } from '../../platform/client/language';
 import type { PageTool, Reads } from './page-tools';
-import type { ToolClient } from './statement';
-import type { PagePart } from '../../core/client/common/tool/kit';
+import type { ToolClient } from '../../platform/client/statement';
+import type { PagePart } from '../../client/common/tool/kit';
 
 /* a language as the index writes it, its comment as the source and flags of its pattern */
 export type LanguageSaid = Omit<Language, 'comment'> & { readonly comment: { source: string; flags: string } };

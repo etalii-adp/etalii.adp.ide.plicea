@@ -1,8 +1,8 @@
-/* The books and staves of a score as Link and search list them (src/tools/_service/items.ts; etalii.adp spec 120,
+/* The books and staves of a score as Link and search list them (src/core/platform/service/items.ts; etalii.adp spec 120,
    FR-050): LilyPond gives them no ids, so each is known by its place, b.1 for the first book and b.1.s.2 for its second
    staff, and named by its title or its instrument. A staff renamed elsewhere takes the new name as its instrument where
    its file writes that name as words. Nothing here reads a disk. */
-import { placedKey, placeOfKey, type ItemsForm, type LinkableItem } from '../../../../_service/items';
+import { placedKey, placeOfKey, type ItemsForm, type LinkableItem } from '../../../../../core/platform/service/items';
 import { scoreOfTexts } from '../../format/edit';
 import { readLily } from '../../format/syntax';
 import type { Score, Staff, StaffGroup } from '../../model/types';

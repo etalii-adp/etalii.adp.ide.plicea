@@ -1,7 +1,7 @@
 /* What is wrong in a map's .gmap beside what keeps its tool from reading it: a layer colour that is none of the
    palette, an id that is no layer id or that two layers carry, a place or a zoom the map cannot show, and a filter
    that is not one of the language of filters, read as the map reads it, by its Lark grammar (client/filter.ts). */
-import type { DocumentChecks } from '../../../../_service/statement';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
 import {
   checked,
   flag,
@@ -13,7 +13,7 @@ import {
   text,
   textLike,
   twice,
-} from '../../../../_service/checking';
+} from '../../../../../core/platform/service/checking';
 import { LAYER_COLOURS, LAYER_ID } from '../../document';
 import { ZOOM } from '../../../library-geo/public';
 import { loaded, parse } from '../../client/filter';

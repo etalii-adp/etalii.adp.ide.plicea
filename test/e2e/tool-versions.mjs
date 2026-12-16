@@ -1,4 +1,4 @@
-/* Versions of tools from the places they are found in (src/tools/loaded.ts): a package of the mind map at 0.2.0 in a
+/* Versions of tools from the places they are found in (src/core/loader/loaded.ts): a package of the mind map at 0.2.0 in a
    folder the host instance names is listed beside the one Plicea comes with, and once the project chooses it, the
    project runs it, its page takes its code in, and choosing the one Plicea comes with gives that back, while the page
    stays open. */
@@ -49,7 +49,7 @@ await test('a version of a tool in a folder the host instance names is listed, r
       'the versions of the mind map',
     );
     /* in a tooltip on the tool's name, what the version that runs needs and works with, one tool to a line
-       (src/tools/kind.ts, ToolNeed) */
+       (src/core/platform/kind.ts, ToolNeed) */
     const needs = await page.locator('label[for="st-tools.mindmap"][title]').getAttribute('title');
     if (
       !/^Needs:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(

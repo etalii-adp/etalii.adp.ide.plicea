@@ -1,7 +1,13 @@
-/* The elements of a timeline as Link lists them (src/tools/_service/items.ts): each by its id, or, where it has none
+/* The elements of a timeline as Link lists them (src/core/platform/service/items.ts): each by its id, or, where it has none
    yet, by its place (e.0 for the first); and one that was linked and updated elsewhere takes its id and its label here
    too, with the connections that name it. */
-import { placedKey, placeOfKey, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../_service/items';
+import {
+  placedKey,
+  placeOfKey,
+  type ItemsForm,
+  type ItemUpdate,
+  type LinkableItem,
+} from '../../../../../core/platform/service/items';
 import type { TimelineDocument } from '../../document';
 import { isId } from '../../client/operations';
 import { agent } from '../agent/agent';

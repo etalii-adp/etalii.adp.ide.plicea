@@ -6,7 +6,7 @@
    (Settings > Tools, NVG version) where a level of the project sets it, and a version the file declares that differs
    is a warning that says how to set it. A symbol of the other symbol set than the document's (format/symbol-set.ts) is a
    warning at its element. */
-import type { Finding } from '../../../../_service/statement';
+import type { Finding } from '../../../../../core/platform/service/statement';
 import { checkXml } from '../../../library-xsd/public';
 import { drawnCode, isSymbolCode, schemeOf, SYMBOL_SETS } from '../../../library-mil-sym/public';
 import { setLabel, symbolSetFor } from '../../format/symbol-set';

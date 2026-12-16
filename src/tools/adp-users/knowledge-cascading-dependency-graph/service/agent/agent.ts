@@ -1,10 +1,10 @@
-/* What the cascading dependency graph offers the agent a person set (src/tools/_service/agent.ts): the graph in words,
+/* What the cascading dependency graph offers the agent a person set (src/core/platform/service/agent.ts): the graph in words,
    its elements with where they are, their thresholds, whether they are critical, the state each is in and why, and
    what each depends on; and the functions that add, change, move and take away its elements and dependencies, as a
    person does them on the canvas. An element is named by its id, or by its name where no other element has that name;
    a dependency by its id, or by its two elements. Every argument is checked for what it is before anything changes,
    and a mistake is answered in words. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import {
   agentFunction,
   copyOf,
@@ -16,7 +16,7 @@ import {
   textArg,
   textsArg,
   withMeta,
-} from '../../../../_service/agent-kit';
+} from '../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
 import type { CascadingDocument } from '../../document';
 import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/disk/public';

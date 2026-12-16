@@ -5,8 +5,8 @@
    of the note in it; none takes LilyPond to parse but a header's words. A function works on the file of one item: the
    music a score includes from another file is changed on that file's own item. Each change answers the problems it
    caused. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction, AgentParameter, AgentSchema } from '../../../../_service/agent';
-import { agentFunction as fn, numberArg, textArg, withMeta } from '../../../../_service/agent-kit';
+import type { AgentForm, AgentFunction, AgentParameter, AgentSchema } from '../../../../../core/platform/service/agent';
+import { agentFunction as fn, numberArg, textArg, withMeta } from '../../../../../core/platform/service/agent-kit';
 import {
   addAfter,
   addMark,

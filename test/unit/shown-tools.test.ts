@@ -1,14 +1,14 @@
 /* The tools a page shows of a set whose tools are loaded when first needed (etalii.adp spec 116, part I, FR-036,
-   src/tools/_client/shown.ts): a kind's view comes the first time it is asked for, the page is told so that it draws
+   src/core/loader/client/shown.ts): a kind's view comes the first time it is asked for, the page is told so that it draws
    again, and a version a project runs stays in place of the one Plicea comes with. */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import '../support/page-tools';
-import { ShownTools } from '../../src/tools/_client/shown';
-import type { ToolClient } from '../../src/tools/_client/statement';
-import { PAGE_TOOLS } from '../../src/tools/_client/page-tools';
-import { loadKindsOf } from '../../src/tools/_client/page-views';
+import { ShownTools } from '../../src/core/loader/client/shown';
+import type { ToolClient } from '../../src/core/platform/client/statement';
+import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
+import { loadKindsOf } from '../../src/core/loader/client/page-views';
 
 const TOOLS_SHOWN = PAGE_TOOLS.shown;
 const SHOWN = TOOLS_SHOWN.shown;
@@ -57,7 +57,7 @@ test('a version a project runs stays in place of the tool Plicea comes with, als
 });
 
 test('the pages have the views of the tools that can be taken away only once a kind of them is asked for', async () => {
-  /* a page has no gatherer of the tools: what it has of them is what their source says (src/tools/_client/page-tools.ts,
+  /* a page has no gatherer of the tools: what it has of them is what their source says (src/core/loader/client/page-tools.ts,
      page-views.ts), from their packages on a page and from their folders here */
   assert.ok(!existsSync('src/tools/adp-users/_client'));
   assert.equal(SHOWN.has('mindmap'), false);

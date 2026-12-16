@@ -1,6 +1,6 @@
 /* What is wrong in a mind map's .mm beside what keeps its tool from reading it: a colour that is none of the palette
    and no #rrggbb, and an id that more than one node carries. */
-import type { DocumentChecks } from '../../../../_service/statement';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
 import {
   checked,
   either,
@@ -12,7 +12,7 @@ import {
   oneOf,
   text,
   type Check,
-} from '../../../../_service/checking';
+} from '../../../../../core/platform/service/checking';
 import { COLOURS } from '../../client/operations';
 
 const node: Check = (value, path, found) =>

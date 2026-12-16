@@ -3,8 +3,8 @@
    dependencies have, dependencies that name no element, an element itself or the same two as one before, and warning
    thresholds that are never reached (client/operations.ts, findingsOf), which the graph also lists while it shows. The
    service runs it whenever the file is another, whoever changed it. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { said } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { said } from '../../../../../core/platform/service/checking';
 import { findingsOf } from '../../client/operations';
 import { readCascading } from '../../disk/disk';
 import type { CascadingDocument } from '../../document';

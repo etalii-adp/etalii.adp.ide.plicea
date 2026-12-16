@@ -446,6 +446,13 @@
 .dlg .cm-rb .cm-f {
   padding-left: 50px;
 }
+/* the new files a delete takes away from disk */
+.dlg .cm-del {
+  max-height: 160px;
+  overflow: auto;
+  margin: 0;
+  padding-left: 18px;
+}
 .dlg .cm-count {
   display: flex;
   gap: 12px;

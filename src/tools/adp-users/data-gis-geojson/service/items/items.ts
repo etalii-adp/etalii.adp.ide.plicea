@@ -1,7 +1,7 @@
-/* The features of GeoJSON data as Link lists them (src/tools/_service/items.ts): each by its id, which every feature
+/* The features of GeoJSON data as Link lists them (src/core/platform/service/items.ts): each by its id, which every feature
    has, named by its name property (or its id), and said to be a point, a line or an area. A feature that was linked and
    updated elsewhere takes the new id and the new name here too. */
-import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../_service/items';
+import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../core/platform/service/items';
 import type { GeoDocument } from '../../document';
 import { GEOMETRY, nameOf } from '../../../library-geo/public';
 import { agent } from '../agent/agent';

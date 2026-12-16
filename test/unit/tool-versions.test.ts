@@ -1,4 +1,4 @@
-/* Versions of tools from the places they are found in (src/tools/loaded.ts, tool-loading.ts): how versions are
+/* Versions of tools from the places they are found in (src/core/loader/loaded.ts, tool-loading.ts): how versions are
    compared and chosen, what a package and a place may be, and a project that runs a version of a folder and one of a
    git repository, with its own set while another project keeps the one Plicea comes with. */
 // tag: real git
@@ -18,8 +18,8 @@ import {
   packageRefused,
   settleNeeds,
   type ToolVersionThere,
-} from '../../src/tools/loaded';
-import type { ToolNeed } from '../../src/tools/kind';
+} from '../../src/core/loader/loaded';
+import type { ToolNeed } from '../../src/core/platform/kind';
 import {
   levelledValueRefused,
   notSettableWhy,
@@ -27,7 +27,7 @@ import {
   TOOL_FOLDERS,
   TOOL_REPOSITORIES,
 } from '../../src/core/storage/rules';
-import { userTools } from '../../src/tools/set';
+import { userTools } from '../../src/core/loader/set';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
 
@@ -161,7 +161,7 @@ test('a loaded version runs only where what it needs, and what needs it, fits; a
 });
 
 test('every tool Plicea comes with needs what it is given', async () => {
-  const { needsGiven } = await import('../../src/tools/loaded');
+  const { needsGiven } = await import('../../src/core/loader/loaded');
   const named = USER_STATEMENTS.named!;
   const bundled = Object.fromEntries(Object.entries(named).map(([tool, said]) => [tool, needsGiven(said.needs)]));
   assert.ok(Object.keys(bundled).length > 60);

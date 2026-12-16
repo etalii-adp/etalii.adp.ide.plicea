@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { userTools } from '../../src/tools/set';
+import { userTools } from '../../src/core/loader/set';
 import { SETTINGS_FILE } from '../../src/core/storage/rules';
-import type { ToolKind } from '../../src/tools/kind';
+import type { ToolKind } from '../../src/core/platform/kind';
 
 /* the user portal's tools: their kinds, what keeps each from reading a document and what a new item starts with */
 const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();

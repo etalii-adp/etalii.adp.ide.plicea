@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { packageTool } from '../../scripts/tool-package.mjs';
-import { provideTools, userTools } from '../../src/tools/set';
+import { provideTools, userTools } from '../../src/core/loader/set';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
 import { catalogue } from '../../src/core/service/common/catalogue';

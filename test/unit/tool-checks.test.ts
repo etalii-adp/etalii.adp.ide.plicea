@@ -1,9 +1,9 @@
 /* What the check of each tool with a file format of its own finds wrong in a file it still reads (the checks of
-   src/tools/_service/statement.ts, DocumentChecks), in words with where; and nothing in one that is right. */
+   src/core/platform/service/statement.ts, DocumentChecks), in words with where; and nothing in one that is right. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentChecks, FindingChecks } from '../../src/tools/_service/statement';
-import { userTools } from '../../src/tools/set';
+import type { DocumentChecks, FindingChecks } from '../../src/core/platform/service/statement';
+import { userTools } from '../../src/core/loader/set';
 
 const check = async (kind: string, document: unknown, text = ''): Promise<readonly string[]> => {
   const one: DocumentChecks | FindingChecks | undefined = userTools().checks?.[kind];

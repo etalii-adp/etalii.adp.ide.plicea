@@ -49,7 +49,7 @@ export async function levelIn(file: string): Promise<Record<string, string>> {
 }
 /* The settings of the tools of a project (toolSettings.<kind>.<key>) as its project's, its workspace's and its host
    instance's levels say them, the most specific holding, each a JSON text by its key: what the checks of the tools are
-   given (src/tools/_service/statement.ts). A person's own level is not among them, so that everyone in a project is
+   given (src/core/platform/service/statement.ts). A person's own level is not among them, so that everyone in a project is
    told the same of its files. */
 export async function toolSettingsIn(workspace: Workspace, projectFolder: string): Promise<Record<string, string>> {
   const [host, kept, project] = await Promise.all([

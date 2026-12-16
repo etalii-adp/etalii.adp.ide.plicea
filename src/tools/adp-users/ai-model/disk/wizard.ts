@@ -1,6 +1,6 @@
 /* What a model brings to the New Project wizard: machine learning models, with their evaluations and notebooks, in the
    AI area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   options: [

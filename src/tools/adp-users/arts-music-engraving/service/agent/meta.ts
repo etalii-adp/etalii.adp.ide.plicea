@@ -1,6 +1,6 @@
 /* What each function of the score's agent statement tells the agent beside its name, description and parameters
-   (src/tools/_service/agent.ts, AgentFunctionMeta; etalii.adp spec 120, contracts/agent.md). */
-import type { AgentFunctionMeta } from '../../../../_service/agent';
+   (src/core/platform/service/agent.ts, AgentFunctionMeta; etalii.adp spec 120, contracts/agent.md). */
+import type { AgentFunctionMeta } from '../../../../../core/platform/service/agent';
 
 export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   read_score: {

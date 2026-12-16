@@ -2,7 +2,7 @@
    that item's document and in no file of their own (an ontology model holds its entity types). In the inside/ folder
    of its folder (src/tools/<set>/<tool>/service/inside/inside.ts), named in its service/service.ts as inside, and
    found by the type of its kind in the sets (insides). The storage, the backends and the example data ask the form of an item's kind, and name no tool. */
-import type { Item, Writable } from '../../core/storage/views';
+import type { Item, Writable } from '../../storage/views';
 
 /* an item its document holds, as the file of the document names it */
 export interface HeldItem {

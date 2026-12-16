@@ -5,7 +5,7 @@
    reads is used as it reads, whatever its schema says of it. The schemas are compiled the first time a kind's is
    asked for, and again where the sets of tools are others (a project with versions of tools of its own). */
 import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
-import { allTools, once } from '../../../tools/set';
+import { allTools, once } from '../../loader/set';
 
 /* the type of a kind without its version, as adp/knowledge-timeline */
 const toolOf = (kind: string): string => kind.replace(/@.*$/, '');

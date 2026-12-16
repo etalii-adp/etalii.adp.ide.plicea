@@ -1,6 +1,6 @@
 /* What is wrong in a Wardley map's .owm: components with a name, how visible and how evolved they are (0 to 1) and
    where they are evolving to, and what needs what by the places of both in the list of components. */
-import type { DocumentChecks } from '../../../../_service/statement';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
 import {
   checked,
   flag,
@@ -11,7 +11,7 @@ import {
   text,
   twice,
   wholeFrom,
-} from '../../../../_service/checking';
+} from '../../../../../core/platform/service/checking';
 
 const component = objectOf(
   { id: text, name: text, visibility: share, evolution: share, user: flag, evolving: share, link: text },

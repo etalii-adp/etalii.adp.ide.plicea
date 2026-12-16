@@ -13,7 +13,7 @@ import type {
   WizardQuestionSchema,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { log } from '../../../log';
-import { once, userTools } from '../../../../tools/set';
+import { once, userTools } from '../../../loader/set';
 
 import type {
   ToolKind,
@@ -22,8 +22,8 @@ import type {
   WizardMaking,
   WizardOption,
   WizardRecipe,
-} from '../../../../tools/kind';
-import { GROUP } from '../../../../tools/system';
+} from '../../../platform/kind';
+import { GROUP } from '../../../loader/system';
 
 type Size = MessageInitShape<typeof SolutionSizeSchema>;
 type Question = MessageInitShape<typeof WizardQuestionSchema>;
@@ -37,7 +37,7 @@ export const WIZARD_VERSION = '2026.3-3';
 /* What the wizard offers, made of the user portal's tools the first time it is asked for, never while the module loads
    (modularity analysis F5). */
 const made = once(() => {
-  /* the user portal's tools, as the entry point gave them (src/tools/set.ts) */
+  /* the user portal's tools, as the entry point gave them (src/core/loader/set.ts) */
   const KINDS = userTools().kinds;
   const OFFERED = userTools().offered.flatMap(kind => (kind.offer ? [{ ...kind, offer: kind.offer }] : []));
   const WIZARD = userTools().wizard;
@@ -161,7 +161,7 @@ const made = once(() => {
   const HOSTING = brought('hosting');
   const AI = brought('ai');
   /* knowledge management: one option for each of the ADP tools a team thinks with, as each tool offers itself
-     (the offered of each tool.ts, as src/tools/packaged.ts orders them) */
+     (the offered of each tool.ts, as src/core/loader/packaged.ts orders them) */
   const KNOWLEDGE = options(
     ...OFFERED.map(({ offer }): [string, string, string] => [`km-${offer.id}`, offer.option, offer.about]),
   );

@@ -1,6 +1,6 @@
 /* What TypeScript brings to the New Project wizard: the language, how its projects and files are named, and which
    kinds they are of. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   languages: [

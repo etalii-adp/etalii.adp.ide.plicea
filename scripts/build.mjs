@@ -102,7 +102,7 @@ for (const file of included) await rm(`${out}/${file}`);
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
 /* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
    set, folder by folder. The user portal's tools bring theirs with their packages (scripts/tool-index.mjs,
-   src/tools/_client/page-packages.ts), which a page puts where this sheet is, so that a tool taken out of the packages
+   src/core/loader/client/page-packages.ts), which a page puts where this sheet is, so that a tool taken out of the packages
    leaves nothing behind: its sheet is written without them. */
 const sheet = 'view.css';
 const packagedSets = new Set(LOADABLE);
@@ -126,7 +126,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
   );
 }
 
-/* The pages of their own that tools serve (ToolPages, src/tools/_client/statement.ts), each from the client/pages.ts of
+/* The pages of their own that tools serve (ToolPages, src/core/platform/client/statement.ts), each from the client/pages.ts of
    its tool, under tools/pages/<tool>/: what a tool shows in a frame, as the visualization of a causal loop diagram
    shows its flow page. A page of a tool is written as its pages.ts makes it when the pages are built, so it cannot be
    out of step with what it is made from, and the program serves it as the one kind of page another page may frame

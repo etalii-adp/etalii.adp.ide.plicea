@@ -68,10 +68,22 @@ const Seek = ({ control, label }: { control: PropField; label: string }): VNode 
     const away = (event: PointerEvent): void => {
       if (!box.current?.contains(event.target as Node)) setOpen(false);
     };
-    /* the list stays where it was put, so it closes when what is under it moves */
+    /* the list is fixed on the page, so it follows its field when a box that holds the field is scrolled (as the
+       Properties, also by the browser when the field is focused), and closes once the field is out of sight; a scroll
+       of anything else, as a table beside the Properties, leaves it where it is */
     const moved = (event: Event): void => {
-      if (!(event.target instanceof Node && box.current?.querySelector('.pseek-pop')?.contains(event.target)))
-        setOpen(false);
+      const scrolled = event.target instanceof Document ? event.target.documentElement : event.target;
+      const field = box.current;
+      if (!(scrolled instanceof Node) || !field || scrolled === field || !scrolled.contains(field)) return;
+      const r = field.getBoundingClientRect();
+      const seen = scrolled instanceof Element ? scrolled.getBoundingClientRect() : null;
+      const out =
+        r.height === 0 ||
+        r.bottom < 0 ||
+        r.top > innerHeight ||
+        (!!seen && (r.bottom < seen.top || r.top > seen.bottom));
+      if (out) setOpen(false);
+      else place(popAt(field));
     };
     const shut = (): void => setOpen(false);
     addEventListener('pointerdown', away, true);

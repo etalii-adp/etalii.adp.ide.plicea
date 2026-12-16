@@ -1,8 +1,8 @@
 /* The keys a kind lets the entry of one of its files carry (etalii.adp spec 117, FR-016), as the service has them: of
-   the settings schemas of the sets of tools that hold for the call (src/tools/set.ts, allTools), which the form on
+   the settings schemas of the sets of tools that hold for the call (src/core/loader/set.ts, allTools), which the form on
    disk reads entries by (src/core/disk/entry-keys.ts). Importing this hands them over; the sets are read when a key is
    asked for, never while a module loads. */
-import { allTools } from '../../../../tools/set';
+import { allTools } from '../../../loader/set';
 import { entryKeysFrom } from '../../../disk/entry-keys';
 
 entryKeysFrom(() => {

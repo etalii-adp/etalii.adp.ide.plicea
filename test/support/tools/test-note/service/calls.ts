@@ -1,6 +1,6 @@
-/* A call of the test note's page (src/tools/_service/tool-service.ts): says back what it is given, keeps it, and tells
+/* A call of the test note's page (src/core/platform/service/tool-service.ts): says back what it is given, keeps it, and tells
    the pages that it did, so that a test sees every face a call is handed. */
-import type { ToolCalls } from '../../../../../src/tools/_service/tool-service';
+import type { ToolCalls } from '../../../../../src/core/platform/service/tool-service';
 
 export const calls: ToolCalls = {
   echo: {

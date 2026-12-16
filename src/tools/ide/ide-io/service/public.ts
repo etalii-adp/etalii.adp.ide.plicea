@@ -14,7 +14,7 @@ import { execFile } from 'node:child_process';
 import { watch as watchFolder } from 'node:fs';
 import { open, readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, isAbsolute, join, sep } from 'node:path';
-import type { ToolIo } from '../../../kind';
+import type { ToolIo } from '../../../../core/platform/kind';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
 const given = (path: string): string => {

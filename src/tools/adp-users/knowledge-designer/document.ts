@@ -14,7 +14,8 @@ export type TablePropertyType =
   | 'selection'
   | 'multipleSelection'
   | 'relation'
-  | 'link';
+  | 'link'
+  | 'rollup';
 export interface TableOption {
   id: string;
   name: string;
@@ -29,15 +30,29 @@ export interface TableProperty {
   title?: true;
   /* what a selection chooses from */
   options?: TableOption[];
-  /* the item that holds the table a relation names rows of; without one, this table */
+  /* the item that holds the table a relation names rows of; without one, this table. Of a link, the item whose
+     document holds the items it names (by their key there, src/core/platform/service/items.ts); without one, a link names
+     items of the project. */
   target?: string;
-  /* a relation whose cell holds one row */
-  limit?: 'one';
+  /* how many rows or items a cell holds: a relation holds any number unless one, a link holds one unless any (as a
+     link did before it could hold more) */
+  limit?: 'one' | 'any';
   /* a relation to this table that says which row a row is under */
   parent?: true;
   /* the name a relation has on the other table: kept as written, and not used */
   backlinkName?: string;
+  /* Of a rollup, which a row is given and never holds: what it fetches from, a relation or a link of this table by its
+     id, or LINKED_ROWS, the rows and items of other documents the row is linked with (ide-links); without one it
+     shows nothing. */
+  via?: string;
+  /* of a rollup, what it shows of each: a property, by its id in the table the relation or the link names, and by its
+     name in each table rows are linked with; without one, the name of each */
+  shows?: string;
+  /* of a rollup, a calculation of what it shows, as under a column; without one, each value as it is */
+  calculate?: TableCalculation;
 }
+/* what a rollup fetches from where it shows what the rows linked with a row hold (TableProperty.via) */
+export const LINKED_ROWS = 'linked';
 /* the value of a row for one property, under the key of the type it was given as */
 export interface TableCell {
   property: string;
@@ -52,8 +67,11 @@ export interface TableCell {
   options?: { option: string }[];
   /* ids of rows of the table the property names */
   rows?: { row: string }[];
-  /* the id of an item of the project */
+  /* the id of an item of the project, or the key of an item of the document a link names items of: of a link that
+     holds one */
   item?: string;
+  /* the same, of a link that holds any number */
+  items?: { item: string }[];
 }
 /* the keys a cell holds its value under */
 export type TableCellKey = Exclude<keyof TableCell, 'property'>;
@@ -163,6 +181,7 @@ export const TYPES: readonly TablePropertyType[] = [
   'multipleSelection',
   'relation',
   'link',
+  'rollup',
 ];
 /* the definition's ten, and teal, which the concept draws; gray, brown and pink are kept and drawn as default */
 export const COLOURS: readonly string[] = [
@@ -230,4 +249,5 @@ export const VALUES: readonly TableCellKey[] = [
   'options',
   'rows',
   'item',
+  'items',
 ];

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sharedFormOf } from '../../../../base/collaborate/service/public';
-import type { ToolServiceHost } from '../../../../_service/tool-service';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { withChosen } from '../../document';
 import { starter } from '../../disk/starter';
 import { sourceFor } from '../../service/calls/source';

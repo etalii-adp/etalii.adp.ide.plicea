@@ -1,9 +1,9 @@
-/* What GeoJSON data offers the agent a person set (src/tools/_service/agent.ts; an experiment): its features in words,
+/* What GeoJSON data offers the agent a person set (src/core/platform/service/agent.ts; an experiment): its features in words,
    each with its id, what it is (a point, a line or an area), where it is and its properties; and the functions that
    add features, give them another place or shape, set and take away their properties, and take them away. A place is
    longitude and latitude in degrees, as GeoJSON has it. Features are added and reshaped as the designer's own drawing
    does (library-geo/draw.ts). Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import {
   agentFunction as fn,
   copyOf,
@@ -12,7 +12,7 @@ import {
   textArg,
   textsArg,
   withMeta,
-} from '../../../../_service/agent-kit';
+} from '../../../../../core/platform/service/agent-kit';
 import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../../document';
 import { addDrawn, AREA, drawn, erase, LINE, POINT, reshape, rounded, type DrawWay } from '../../../library-geo/public';
 import { meta } from './meta';

@@ -1,7 +1,7 @@
-/* The trends and triggers of a hype cycle graph as Link lists them (src/tools/_service/items.ts): each by its id, or,
+/* The trends and triggers of a hype cycle graph as Link lists them (src/core/platform/service/items.ts): each by its id, or,
    where it has none yet, by its place (t.0 for the first trend, g.0 for the first trigger); what influences what is
    said by their places, never their ids. */
-import { JSON_FILE, namedLists } from '../../../../_service/items';
+import { JSON_FILE, namedLists } from '../../../../../core/platform/service/items';
 import type { HypeGraphDocument } from '../../document';
 
 export const TRENDS = { list: 'trends', sort: 't', name: 'name', what: 'Trend' } as const;

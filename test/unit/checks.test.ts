@@ -177,9 +177,9 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
     assert.ok(find(file, `import type { HtmlRead } from '${named}';`).length >= 1, 'a type of ' + named);
     assert.ok(find(file, `const read = await import('${named}');`).length >= 1, 'when it runs, ' + named);
   }
-  /* what hands the readers on to the program reads them through the set its entry point gives it (src/tools/set.ts) */
+  /* what hands the readers on to the program reads them through the set its entry point gives it (src/core/loader/set.ts) */
   assert.equal(
-    find('src/tools/readers.ts', "import { readPageHtml } from './adp-users/web-page/disk/html';").length,
+    find('src/core/loader/readers.ts', "import { readPageHtml } from './adp-users/web-page/disk/html';").length,
     0,
   );
 });
@@ -239,7 +239,7 @@ test('a tool provides the form of its documents in the disk folder of its backen
   const form = 'src/tools/adp-users/knowledge-scribbles/disk/disk.ts';
   /* it imports the modules of the form, the contract it implements and the shapes of the documents */
   assert.equal(find(form, "import { identityOf } from '../../../../core/disk/identity';").length, 0);
-  assert.equal(find(form, "import type { DiskForm } from '../../../disk';").length, 0);
+  assert.equal(find(form, "import type { DiskForm } from '../../../../core/platform/disk';").length, 0);
   assert.equal(find(form, "import type { ScribblesDocument } from '../../../../core/storage/documents';").length, 0);
   assert.equal(find(form, "import { parseDocument } from 'yaml';").length, 0);
   /* and, as every module of the form, neither Node nor a page nor a backend */
@@ -375,7 +375,7 @@ test('a tool reaches the page through the contract alone: the host it is handed,
   for (const open of [
     '../../../../core/client/common/tool/kit',
     '../../../../core/client/common/tool/contract',
-    '../../../kind',
+    '../../../../core/platform/kind',
     './view.tsx',
     '../../data-ontology/public',
     'preact',
@@ -416,7 +416,7 @@ test('a tool reaches the page through the contract alone: the host it is handed,
 });
 
 test('the page reaches a tool through the sets it is given and the tools it loads alone', () => {
-  for (const contract of ['../../../tools/_client/page-tools', '../../../tools/_client/language', '../../../tools/set'])
+  for (const contract of ['../../loader/client/page-tools', '../../platform/client/language', '../../loader/set'])
     assert.equal(find('src/core/client/ide/main.ts', `import { a } from '${contract}';`).length, 0, contract);
   for (const tool of [
     '../../../../tools/adp-admin/admin-user/client/view',
@@ -432,10 +432,7 @@ test('the page reaches a tool through the sets it is given and the tools it load
       .length,
     1,
   );
-  assert.equal(
-    find('src/core/client/admin/main.ts', "import { a } from '../../../tools/_client/page-views';").length,
-    0,
-  );
+  assert.equal(find('src/core/client/admin/main.ts', "import { a } from '../../loader/client/page-views';").length, 0);
 });
 
 test('what the tool side of the contract imports, to the end, holds nothing of the window', () => {
@@ -763,7 +760,10 @@ test('a tool uses another through its public face, and what several share is a t
     2,
   );
   /* the contracts every tool goes by are no set's */
-  assert.deepEqual(sharedFoldersIn({ 'src/tools/_client/page-tools.ts': '', 'src/tools/_service/items.ts': '' }), []);
+  assert.deepEqual(
+    sharedFoldersIn({ 'src/core/loader/client/page-tools.ts': '', 'src/core/platform/service/items.ts': '' }),
+    [],
+  );
 });
 
 test("no code of one tool is in src/tools outside that tool's folder", () => {
@@ -789,8 +789,8 @@ test("no code of one tool is in src/tools outside that tool's folder", () => {
   assert.deepEqual(
     outsideToolsIn({
       [tool]: '',
-      'src/tools/adp-users/library-geo/geo.ts': "import { a } from '../../kind';",
-      'src/tools/_service/items.ts': "import type { c } from '../kind';",
+      'src/tools/adp-users/library-geo/geo.ts': "import { a } from '../../../core/platform/kind';",
+      'src/core/platform/service/items.ts': "import type { c } from '../kind';",
     }),
     [],
   );

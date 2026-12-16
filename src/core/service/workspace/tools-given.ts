@@ -1,19 +1,19 @@
-/* The tool sets the unit tests and the programs they build run with (etalii.adp spec 110, FR-020, src/tools/set.ts):
+/* The tool sets the unit tests and the programs they build run with (etalii.adp spec 110, FR-020, src/core/loader/set.ts):
    every tool of every set taken from its folder while the test is bundled (scripts/tools.mjs, plicea:tools), each as its
-   package holds it, made into the sets as the program makes them of the packages (src/tools/packaged.ts, sourcedSet).
+   package holds it, made into the sets as the program makes them of the packages (src/core/loader/packaged.ts, sourcedSet).
    The program itself and the online version's worker load the packages (tools-packaged.ts). test/unit/tools-given.ts
    imports this first, so that every module it loads after finds them. */
 import '../common/catalogue/icons-given';
 import { TOOLS, COMMON } from 'plicea:tools';
 import { MODULES } from 'plicea:lent/service';
-import { provideTools } from '../../../tools/set';
+import { provideTools } from '../../loader/set';
 import { provideStores } from './store-host';
-import { lendModules, type Statements } from '../../../tools/loaded';
-import { sourcedSet } from '../../../tools/packaged';
-import type { GivenTools } from '../../../tools/set';
-import type { StoreHost } from '../../../tools/_service/store-host';
+import { lendModules, type Statements } from '../../loader/loaded';
+import { sourcedSet } from '../../loader/packaged';
+import type { GivenTools } from '../../loader/set';
+import type { StoreHost } from '../../platform/service/store-host';
 
-/* what a version of a tool that is loaded asks of Plicea's own (src/tools/loaded.ts), lent before any is loaded */
+/* what a version of a tool that is loaded asks of Plicea's own (src/core/loader/loaded.ts), lent before any is loaded */
 lendModules(MODULES);
 const { sets, statements, readers, serves } = sourcedSet<StoreHost>(TOOLS, COMMON);
 

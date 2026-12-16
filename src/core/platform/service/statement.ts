@@ -3,7 +3,7 @@
    shape is a type error, and gathered by tools.mjs from the file alone. The reader of its folder that reads with a
    parser for Node is its disk/html.ts, gathered by its being there, so that what a collaboration takes in holds
    no parser for Node. */
-import type { Sharing } from '../../core/storage/collaborate/forms';
+import type { Sharing } from '../../storage/collaborate/forms';
 import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
 import type { ItemsForm } from './items';
@@ -60,11 +60,11 @@ export interface ToolService {
   readonly checks?: DocumentChecks | FindingChecks;
   readonly collaborate?: Sharing | readonly Sharing[];
   readonly inside?: InsideForm<any>;
-  /* what the agent a person set may read and do with its documents (src/tools/_service/agent.ts) */
+  /* what the agent a person set may read and do with its documents (src/core/platform/service/agent.ts) */
   readonly agent?: AgentForm<any>;
   /* the items of its documents that can be linked with items of other documents, and how it follows an update of one
-     (src/tools/_service/items.ts); every diagram has it */
+     (src/core/platform/service/items.ts); every diagram has it */
   readonly items?: ItemsForm<any>;
-  /* what its pages ask its service (src/tools/_service/tool-service.ts), by the names of the calls */
+  /* what its pages ask its service (src/core/platform/service/tool-service.ts), by the names of the calls */
   readonly calls?: ToolCalls;
 }

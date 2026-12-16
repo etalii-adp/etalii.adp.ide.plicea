@@ -1,8 +1,8 @@
-/* The forms of the kinds whose documents hold items of their own (src/tools/_service/inside.ts), from every tool set, by
+/* The forms of the kinds whose documents hold items of their own (src/core/platform/service/inside.ts), from every tool set, by
    the type of their kind. */
 import { allShared, once } from '../set';
-import type { InsideForm } from './inside';
-import { toolOf } from '../kind';
+import type { InsideForm } from '../../platform/service/inside';
+import { toolOf } from '../../platform/kind';
 
 const INSIDE = once((): Readonly<Record<string, InsideForm<unknown>>> =>
   Object.assign({}, ...allShared().map(set => set.insides)),

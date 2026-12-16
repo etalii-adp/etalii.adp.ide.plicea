@@ -3,7 +3,7 @@
    views comes from its package the first time the page asks for a kind of it, or opens a project that holds one.
    What asks of a kind that is not here yet is answered as if it had no tool, and the page is drawn again once it is
    here. A version of a tool a project runs (tools-loaded.ts) is shown in place of the one Plicea comes with. */
-import type { ToolClient } from './statement';
+import type { ToolClient } from '../../platform/client/statement';
 
 /* how many tools' code is on its way; while any is, the page's root says so (data-tools-coming), which is how a test
    knows that what it sees is drawn again once they are here */

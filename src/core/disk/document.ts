@@ -4,10 +4,10 @@
    its tool provides (src/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
    tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
    way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
-import { allShared, once, toolsReady } from '../../tools/set';
-import type { DiskForm, FormRead } from '../../tools/disk';
+import { allShared, once, toolsReady } from '../loader/set';
+import type { DiskForm, FormRead } from '../platform/disk';
 import type { DocumentIdentity } from './identity';
-import { toolOf } from '../../tools/kind';
+import { toolOf } from '../platform/kind';
 
 export type { DocumentIdentity } from './identity';
 /* what such a file holds beside what identifies it: the document of the tool whose form reads it, which only that tool
@@ -17,7 +17,7 @@ export type AdpDocument = object;
 export type DocumentRead = FormRead<AdpDocument>;
 
 /* how the files of one kind are read and written, and what a document nothing was written of yet holds: the forms
-   the tools provide in their disk/ folders (src/tools/disk.ts), by the type of the kind a file names */
+   the tools provide in their disk/ folders (src/core/platform/disk.ts), by the type of the kind a file names */
 type Form = DiskForm<AdpDocument>;
 const FORMS = once(
   (): Readonly<Record<string, Form>> => Object.assign({}, ...allShared().map(set => set.forms)) as Record<string, Form>,
@@ -56,7 +56,7 @@ export const writeDocument = (identity: DocumentIdentity, document: AdpDocument)
 export const emptyDocument = (kind: string): AdpDocument => formOf(kind).empty();
 
 /* The text of a document's file with what it names of items that are gone left out, where the form of its kind names
-   items (src/tools/disk.ts, without); a text that cannot be read, or whose form names none, is as it was. */
+   items (src/core/platform/disk.ts, without); a text that cannot be read, or whose form names none, is as it was. */
 export function withoutGone(source: string, held: (id: string) => boolean): string {
   const read = readDocument(source);
   const form = formOf('error' in read ? '' : read.identity.kind);

@@ -1,14 +1,9 @@
 {
   "$comment": "The imports of src/core/ (and the uses of files, processes and the network) by tools that are not system tools, each group with its reason (etalii.adp spec 116). The list only shrinks: a new crossing is refused, and one that no longer crosses must be taken off. Parts C to G of spec 116 empty it.",
-  "contracts": {
-    "reason": "the contracts of the tools (src/tools/_service/) name types of the core until parts B to E of spec 116 give each to its face.",
+  "loader": {
+    "reason": "collaborate's forms read how every loaded set shares its kinds from the loader (src/core/loader/set.ts), as they did while the loader was src/tools' own: to go when ide-collaboration's face hands a tool the sets' sharing.",
     "imports": [
-      "src/tools/_service/inside.ts -> src/core/storage/views",
-      "src/tools/_service/statement.ts -> src/core/storage/collaborate/forms",
-      "src/tools/_service/store-host.ts -> src/core/git/port",
-      "src/tools/disk.ts -> src/core/disk/identity",
-      "src/tools/disk.ts -> src/core/disk/settings",
-      "src/tools/set.ts -> src/core/storage/collaborate/forms"
+      "src/tools/base/collaborate/service/forms.ts -> src/core/loader/set"
     ]
   },
   "composition-root": {

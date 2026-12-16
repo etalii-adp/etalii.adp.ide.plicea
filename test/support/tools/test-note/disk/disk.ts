@@ -8,7 +8,7 @@ import {
   type DocumentIdentity,
 } from '../../../../../src/tools/ide/ide-hierarchy/disk/public';
 import { list, once, pairsOf, quoted, text, word } from '../../../../../src/tools/ide/ide-settings/disk/public';
-import type { DiskForm, FormRead } from '../../../../../src/tools/disk';
+import type { DiskForm, FormRead } from '../../../../../src/core/platform/disk';
 import type { TestNote, TestNoteDocument } from '../document';
 
 /* the line a note is written as */

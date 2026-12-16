@@ -1,7 +1,7 @@
 /* ide-io as the program hands it to the Claude Project Viewer, over the files of tests/fixtures (or a folder a test
    made of them), with Anthropic answering what was recorded there, by path and page. Only tests read it. */
 import { readFileSync, readdirSync, statSync, watch } from 'node:fs';
-import type { ToolCallIo } from '../../../_service/tool-service';
+import type { ToolCallIo } from '../../../../core/platform/service/tool-service';
 
 export const FIXTURES = 'src/tools/adp-users/ai-anthropic-project/tests/fixtures';
 export type Answers = Record<string, Record<string, unknown>>;

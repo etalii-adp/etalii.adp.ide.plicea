@@ -1,7 +1,7 @@
 /* What is wrong in a graph query's .gql: its text, which has to be a query of the language of graph queries, read as
    the query's tool reads it, by its Lark grammar (library-graph-query/query.ts), and how it shows what it finds. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { checked, isObject, objectOf, oneOf, text } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { checked, isObject, objectOf, oneOf, text } from '../../../../../core/platform/service/checking';
 import { loaded, parse } from '../../../library-graph-query/public';
 
 export const checks: DocumentChecks = async ({ document }) => {

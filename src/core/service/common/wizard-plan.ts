@@ -8,7 +8,7 @@ import { answersOf, fits } from '../../storage/rules';
 import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
 import { briefKind, defaultAccepts } from './catalogue/kinds';
-import { AREA, GROUP, SOLUTION } from '../../../tools/system';
+import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { log } from '../../log';
 
 /* an element of a project that is to be made */

@@ -1,11 +1,18 @@
-/* What a map view offers the agent a person set (src/tools/_service/agent.ts; an experiment): the map in words, its
+/* What a map view offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the map in words, its
    layers in the order they are drawn (the first over the others), each with the GeoJSON data it shows, its colour
    and its filter, and where the map opens; and the functions that add, change, order and take away layers and say
    where the map opens and over which base layer. The features themselves are in the GeoJSON data, whose own
    functions change them. A filter is checked as the map reads it, once the language of filters is loaded. Nothing
    here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
-import { agentFunction as fn, copyOf, namedIn, numberArg, textArg, withMeta } from '../../../../_service/agent-kit';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
+import {
+  agentFunction as fn,
+  copyOf,
+  namedIn,
+  numberArg,
+  textArg,
+  withMeta,
+} from '../../../../../core/platform/service/agent-kit';
 import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../../document';
 import { BASE_IDS } from '../../../library-geo/public';
 import { loaded, parse, ready } from '../../client/filter';

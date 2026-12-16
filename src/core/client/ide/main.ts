@@ -10,8 +10,8 @@ import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
 import { highlight } from '../../../tools/base/library-designers/code/highlight';
 import { startShell } from '../common/ide/shell';
-import { BASE_TOOLS, PAGE_TOOLS } from '../../../tools/_client/page-tools';
-import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../../tools/_client/page-views';
+import { BASE_TOOLS, PAGE_TOOLS } from '../../loader/client/page-tools';
+import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../loader/client/page-views';
 import { PAGE_READS as READS } from '../common/tools-given';
 
 /* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */

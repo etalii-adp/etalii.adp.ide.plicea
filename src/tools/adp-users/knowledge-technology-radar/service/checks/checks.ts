@@ -1,7 +1,15 @@
 /* What is wrong in a technology radar's .radar.yaml: its trends, each with a name, how far along the curve it is (0 to
    100) and how long it has to go to the plateau. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { checked, listOf, objectOf, oneOf, text, twice, type Check } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import {
+  checked,
+  listOf,
+  objectOf,
+  oneOf,
+  text,
+  twice,
+  type Check,
+} from '../../../../../core/platform/service/checking';
 
 const along: Check = (value, path, found) => {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100)

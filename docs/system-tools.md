@@ -5,7 +5,7 @@ A tool reaches Plicea through the system tools of the IDE, `src/tools/ide/ide-*/
 - a member of the host the page hands a tool (`host.<member>`, `src/core/client/common/tool/contract.ts`);
 - a public face that a tool imports: `public.ts` for both sides, `client/public.ts` for the page, `service/public.ts` for the backend and `disk/public.ts` for the form on disk.
 
-A tool names every system tool it reaches in its `needs` (`src/tools/kind.ts`, `ToolNeed`), and `test/unit/tool-interface.test.ts` holds the two to each other. A tool that imports a public face needs that tool; it cannot be optional, because the code does not run without it. Every system tool is at version 0.0.1, the version Plicea comes with (`COMES_WITH` in `src/tools/loaded.ts`). A loaded version of a tool that needs another version of a system tool is refused before its code runs.
+A tool names every system tool it reaches in its `needs` (`src/core/platform/kind.ts`, `ToolNeed`), and `test/unit/tool-interface.test.ts` holds the two to each other. A tool that imports a public face needs that tool; it cannot be optional, because the code does not run without it. Every system tool is at version 0.0.1, the version Plicea comes with (`COMES_WITH` in `src/core/loader/loaded.ts`). A loaded version of a tool that needs another version of a system tool is refused before its code runs.
 
 `scripts/checks.mjs` refuses an import of the core by a tool. The exceptions are the tools' contracts and the composition root, listed with their reasons in `scripts/checks.boundary.json`. It also refuses an import of a tool by the core outside that composition root.
 

@@ -1,6 +1,6 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import { packagedTools } from '../core/service/workspace/tools-packaged';
-import { PACKAGES } from '../tools/packaged';
+import { PACKAGES } from '../core/loader/packaged';
 import '../core/service/workspace/git-host';
 import pages from 'adp-pages';
 import { startLogging } from './logging';

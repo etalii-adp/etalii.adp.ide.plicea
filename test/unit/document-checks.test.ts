@@ -1,5 +1,5 @@
 /* What the tools find wrong in the files of their documents, on the service, whenever a file is another (the checks of
-   src/tools/_service/statement.ts, DocumentChecks): warnings of the item whose file it is, with Open as Text, which
+   src/core/platform/service/statement.ts, DocumentChecks): warnings of the item whose file it is, with Open as Text, which
    neither keep its tool from opening it nor refuse a change. The files of the examples have nothing wrong. */
 // tag: real git
 import assert from 'node:assert/strict';

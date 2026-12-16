@@ -4,7 +4,7 @@
    with the few functions it adds (src/core/service/workspace/store-host.ts). Each member is what the store tools use,
    and no more. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
-import type { GitRoot } from '../../core/git/port';
+import type { GitRoot } from '../../git/port';
 import type { ItemsForm } from './items';
 
 /* one change to a project's files, as a command carries them out (the program's write.ts has the same) */
@@ -107,7 +107,7 @@ export interface StoreRename {
 /** What linking changes: the text of a document, or the name of an element. */
 export type StoreLinkChange = StoreDocumentChange | StoreRename;
 /* what the program hands the tool that links items of documents (ide-links): the documents whose tools list items
-   (src/tools/_service/items.ts), their files as they are now, a file of its own in the program's data folder, and the
+   (src/core/platform/service/items.ts), their files as they are now, a file of its own in the program's data folder, and the
    writes of documents, before each of which it is asked what other documents become with it */
 export interface StoreLinks {
   /* the elements of a project whose tool lists items, and the form of the tool of one; none for a folder, a link or

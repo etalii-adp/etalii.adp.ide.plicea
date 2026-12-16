@@ -4,7 +4,7 @@
    usage, whose failure is a line and never a problem. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ToolCallIo, ToolListed, ToolServiceHost } from '../../../_service/tool-service';
+import type { ToolCallIo, ToolListed, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { ComplianceSource } from '../service/calls/compliance';
 import { LocalSource, linesOf, messageOf } from '../service/calls/local';
 import { ManagedSource, managedMessageOf } from '../service/calls/managed';

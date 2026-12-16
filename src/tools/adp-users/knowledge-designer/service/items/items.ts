@@ -1,8 +1,13 @@
-/* The rows of a knowledge table as Link lists them (src/tools/_service/items.ts), named by their title (keyOfRow).
+/* The rows of a knowledge table as Link lists them (src/core/platform/service/items.ts), named by their title (keyOfRow).
    A row that was linked and updated elsewhere takes its id and its title here too, with every relation of this table
    that names it and the groups of a view grouped by such a relation. Relations of other tables that name the row keep
    its old id: nothing here reads another file. */
-import { placeOfKey, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../_service/items';
+import {
+  placeOfKey,
+  type ItemsForm,
+  type ItemUpdate,
+  type LinkableItem,
+} from '../../../../../core/platform/service/items';
 import type { KnowledgeTableDocument, TableRow } from '../../document';
 import { keyOfRow, LINKED, titleIn, titleOf } from '../../client/query';
 import { agent } from '../agent/agent';

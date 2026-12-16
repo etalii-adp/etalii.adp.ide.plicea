@@ -1,6 +1,6 @@
-/* What Plicea lends the code of a version of a tool that it loads (src/tools/loaded.ts): every module that the tools of
+/* What Plicea lends the code of a version of a tool that it loads (src/core/loader/loaded.ts): every module that the tools of
    ADP import of what is not their own, for each side. tools.mjs makes them while a bundle is made, as the modules
-   plicea:lent/client and plicea:lent/service (src/tools/sources.d.ts), and tool-package.mjs writes each import of such a module in a package as a
+   plicea:lent/client and plicea:lent/service (src/core/loader/sources.d.ts), and tool-package.mjs writes each import of such a module in a package as a
    module Plicea lends. A module is named by its path from the root of the repository without its ending
    (src/core/client/common/tool/kit), and a package of npm by its name (preact). */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { dirname, join, posix, relative, sep } from 'node:path';
 /* the sets whose tools can be loaded in another version: the user portal's */
 export const LOADABLE = ['src/tools/adp-users', 'src/tools/github'];
 /* The sets whose tools the build ships as packages, which the program, the online version's worker and the shared view
-   load their service sides from (src/tools/packaged.ts): every set. Those of the administration portal and the base are
+   load their service sides from (src/core/loader/packaged.ts): every set. Those of the administration portal and the base are
    loaded at the version Plicea comes with, and a project runs no other version of them (Peter, 2026-12-14). */
 export const PACKAGED = [...LOADABLE, 'src/tools/adp-admin', 'src/tools/base', 'src/tools/ide'];
 /* the files of a tool that each side starts from; a tool's folder has them in one of two shapes, before and after its
@@ -70,7 +70,7 @@ export const lentName = (root, path) =>
     .replace(/(\/index)?\.tsx?$/, '');
 
 /* What a file outside a tool's folder is to a package of the tool (etalii.adp spec 116, part I): the public face of
-   another tool, which a package takes from the version of that tool that runs (src/tools/loaded.ts, lendFaces), named by
+   another tool, which a package takes from the version of that tool that runs (src/core/loader/loaded.ts, lendFaces), named by
    the tool; or what Plicea lends. On the pages' side the faces of the tools of a set whose tools can be loaded in another
    version are; on the service's side those of every set, since the service loads every set from its packages, but a file
    of a tool that Plicea's own code imports (src/core, src/service), which there is one of, and Plicea lends it. Code
@@ -224,21 +224,21 @@ export function lentModules(root) {
 
 /* What a page has before any tool is shown, which it lends at once: Preact and the page's own modules. Every other
    module the tools take (the public faces of the tools Plicea comes with, the packages of npm only tools use) a page lends when a
-   version's code first takes it (src/tools/loaded.ts, lendFor), so that it carries no code of a tool until it shows one. */
+   version's code first takes it (src/core/loader/loaded.ts, lendFor), so that it carries no code of a tool until it shows one. */
 const PAGE_HAS = name => name === 'preact' || name.startsWith('preact/') || name.startsWith('src/core/');
 
 /* What the service side lends to a page that loads the service side of packages, as the shared view of a collaboration
    does: every module when a package first takes it (lendFor), so that the page carries none of them before. */
 export function laterText(modules) {
-  const from = 'src/tools/_service';
+  const from = 'src/core/loader/service';
   const pathOf = name => {
     const path = name.startsWith('src/') ? posix.relative(from, name) : name;
     return path.startsWith('.') || !name.startsWith('src/') ? path : './' + path;
   };
-  return `/* What Plicea lends the service side of a package a page loads (src/tools/loaded.ts, lendFor): the modules of
+  return `/* What Plicea lends the service side of a package a page loads (src/core/loader/loaded.ts, lendFor): the modules of
    plicea:lent/service, each brought when a package first takes it, so that a page that loads them, as the shared
    view of a collaboration does, carries none of them before. */
-import type { LentLater } from '${posix.relative(from, 'src/tools/loaded')}';
+import type { LentLater } from '${posix.relative(from, 'src/core/loader/loaded')}';
 
 export const MODULES_LATER = {
 ${modules.map(name => `  '${name}': () => import('${pathOf(name)}'),`).join('\n')}
@@ -246,9 +246,9 @@ ${modules.map(name => `  '${name}': () => import('${pathOf(name)}'),`).join('\n'
 `;
 }
 
-/* the text of the module that lends a side's modules, plicea:lent/<side> (tools.mjs), read as if it were in src/tools/_<side>/ */
+/* the text of the module that lends a side's modules, plicea:lent/<side> (tools.mjs), read as if it were in src/core/loader/<side>/ */
 export function lendingText(side, modules) {
-  const from = `src/tools/_${side}`;
+  const from = `src/core/loader/${side}`;
   const id = at => `m${at}`;
   const pathOf = name => {
     const path = name.startsWith('src/') ? posix.relative(from, name) : name;
@@ -257,7 +257,7 @@ export function lendingText(side, modules) {
   const now = side === 'client' ? modules.filter(PAGE_HAS) : modules;
   const later = side === 'client' ? modules.filter(name => !PAGE_HAS(name)) : [];
   const imported = now.map((name, at) => `import * as ${id(at)} from '${pathOf(name)}';`);
-  return `/* What Plicea lends the code of a version of a tool it loads, on the ${side === 'client' ? 'pages' : 'service'}' side (src/tools/loaded.ts): every module the tools
+  return `/* What Plicea lends the code of a version of a tool it loads, on the ${side === 'client' ? 'pages' : 'service'}' side (src/core/loader/loaded.ts): every module the tools
    of ADP import of what is not their own, by the name a package asks for it by (tool-modules.mjs).${
      side === 'client'
        ? `
@@ -265,7 +265,7 @@ export function lendingText(side, modules) {
    it (lendFor).`
        : ''
    } */
-import type { LentModules${later.length ? ', LentLater' : ''} } from '${posix.relative(from, 'src/tools/loaded')}';
+import type { LentModules${later.length ? ', LentLater' : ''} } from '${posix.relative(from, 'src/core/loader/loaded')}';
 ${imported.join('\n')}
 
 export const MODULES = {

@@ -1,10 +1,10 @@
-/* What the mind map offers the agent a person set (src/tools/_service/agent.ts; an experiment): the map in words, as an
+/* What the mind map offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the map in words, as an
    outline of its nodes, and the functions that add, change, move and take away its nodes, a node moved with everything
    under it, to another place among its siblings or under another node. A node is named by its id, or by its text where
    no other node has that text. Every node a function answers has an id, as a node a person adds has one (spec 102), so
    that the agent can name it by its id afterwards and a map that is shared moves that one node. Nothing here reads a
    disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import type { MindMapDocument, MindNode } from '../../document';
 import {
   addChild,
@@ -20,7 +20,7 @@ import {
   remove,
   whyNotUnder,
 } from '../../client/operations';
-import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../_service/agent-kit';
+import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
 
 type Doc = MindMapDocument;
