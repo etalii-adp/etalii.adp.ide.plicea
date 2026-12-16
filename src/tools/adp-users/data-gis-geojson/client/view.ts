@@ -20,10 +20,10 @@ import { baseChoice, baseFor, basesMenu } from './bases';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button
    under the table adds. A collection that has nothing gets it where longitude and latitude are 0. */
-function addPoint(doc: GeoDocument, shared: boolean): string {
+function addPoint(doc: GeoDocument): string {
   const box = boxOf(doc.features);
   const at: Position = box ? [(box.west + box.east) / 2, (box.south + box.north) / 2] : [0, 0];
-  return `f.${addDrawn(doc, { type: 'Point', coordinates: at }, shared)}`;
+  return `f.${addDrawn(doc, { type: 'Point', coordinates: at })}`;
 }
 
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
@@ -55,7 +55,6 @@ export const view: Tool = toolBy(host =>
         colour: host.hierarchy.kind(shown.item.kind).colour,
         together: togetherOf(host, shown.item),
         menu: menuOf(host, shown.item),
-        shared: !!host.collaboration.presence(shown.item),
         showMap: () => host.shell.openDoc(shown.item, 'map'),
         /* the base layer GeoJSON data shows is chosen in this browser alone: the data is GeoJSON and keeps nothing else */
         base: baseFor(host, host.shell.looked(baseLook(shown.item.id)) as string | undefined),
@@ -74,7 +73,7 @@ export const view: Tool = toolBy(host =>
           let made = '';
           void shown.change(
             doc => {
-              made = addPoint(doc, !!host.collaboration.presence(shown.item));
+              made = addPoint(doc);
             },
             () => made,
           );

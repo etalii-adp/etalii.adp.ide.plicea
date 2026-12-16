@@ -30,7 +30,7 @@ test('the agent builds a table: properties with options, rows by their titles, a
   doc = run(doc, 'add_property', { name: 'Blocks', type: 'relation' }).document!;
   doc = run(doc, 'add_row', { title: 'No tariff' }).document!;
   const added = run(doc, 'add_row', { title: 'Late meters' });
-  assert.match(added.said, /^Added the row "Late meters" \(id row\d+\)\.$/);
+  assert.match(added.said, /^Added the row "Late meters" \(id [0-9a-z]{25}\)\.$/);
   doc = added.document!;
   doc = run(doc, 'set_cell', { rows: ['no tariff'], property: 'Severity', value: 'High' }).document!;
   /* an option that is not there yet is made */
@@ -44,10 +44,10 @@ test('the agent builds a table: properties with options, rows by their titles, a
   const described = agent.describe(doc);
   assert.match(
     described,
-    /- "Severity" \(id property\d+\), selection; options: "High" \(default\), "Low" \(default\), "Medium" \(default\)/,
+    /- "Severity" \(id [0-9a-z]{25}\), selection; options: "High" \(default\), "Low" \(default\), "Medium" \(default\)/,
   );
-  assert.match(described, /- "No tariff" \(id row\d+\): Severity: High; Chance: 2; Handled: yes/);
-  assert.match(described, /- "Late meters" \(id row\d+\): Severity: Medium; Chance: 2; Blocks: No tariff/);
+  assert.match(described, /- "No tariff" \(id [0-9a-z]{25}\): Severity: High; Chance: 2; Handled: yes/);
+  assert.match(described, /- "Late meters" \(id [0-9a-z]{25}\): Severity: Medium; Chance: 2; Blocks: No tariff/);
   /* written as the tool writes it, and read back the same */
   assert.deepEqual(agent.read(agent.write(doc)), doc);
 });

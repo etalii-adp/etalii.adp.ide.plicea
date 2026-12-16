@@ -1,4 +1,4 @@
-import { slug } from '../../../core/client/common/tool/kit';
+import { newShortGuidBeside } from '../../../core/platform/ids';
 
 export type SectionType = 'nav' | 'hero' | 'cards' | 'map' | 'chart' | 'form' | 'table' | 'footer' | 'title' | 'drop';
 export interface PageSection {
@@ -26,8 +26,8 @@ export interface PageDocument {
   css: string;
 }
 
-/* The id the element of a new section gets: made of what the section is called, and one no other section of the page
-   has. The line of the section in the page's .adp names it by that id. */
+/* The id the element of a new section gets: a ShortGuid (src/core/platform/ids.ts) no other section of the page has. The
+   line of the section in the page's .adp names it by that id, and says what the section is called. */
 /* Whether anything is known of a section beside its HTML: what a line of the page's .adp says of it. */
 export const known = (section: {
   readonly type?: string;
@@ -37,10 +37,5 @@ export const known = (section: {
   readonly unbound?: boolean;
 }): boolean => !!(section.type || section.component || section.binding || section.refresh || section.unbound);
 
-export function sectionIdOf(name: string, page: { readonly sections: readonly { readonly id?: string }[] }): string {
-  const taken = new Set(page.sections.map(section => section.id));
-  const word = slug(name) || 'section';
-  let id = word;
-  for (let nth = 2; taken.has(id); nth++) id = `${word}-${nth}`;
-  return id;
-}
+export const sectionIdOf = (page: { readonly sections: readonly { readonly id?: string }[] }): string =>
+  newShortGuidBeside(page.sections.map(section => section.id));

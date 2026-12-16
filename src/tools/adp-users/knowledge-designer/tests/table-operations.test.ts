@@ -64,19 +64,25 @@ function refused(by: (doc: KnowledgeTableDocument) => on.Outcome, why: string, o
   assert.deepEqual(of, was);
 }
 const GONE = 'That is no longer in the table.';
+/* what an operation made: a new ShortGuid (src/core/platform/ids.ts) */
+function made(outcome: on.Outcome): string {
+  assert.ok('made' in outcome && outcome.made, JSON.stringify(outcome));
+  assert.match(outcome.made, /^[0-9a-z]{25}$/);
+  return outcome.made;
+}
 
 test('addView: a new view with no settings, after the others, made the one the table is left in', () => {
   const doc = risks();
-  assert.deepEqual(on.addView(doc), { made: 'view3' });
-  assert.deepEqual(doc.views[2], { id: 'view3', name: 'View 3' });
-  assert.equal(doc.activeView, 'view3');
-  assert.deepEqual(on.addView(doc, 'Handled'), { made: 'view4' });
-  assert.deepEqual(doc.views[3], { id: 'view4', name: 'Handled' });
-  assert.equal(doc.activeView, 'view4');
+  const view3 = made(on.addView(doc));
+  assert.deepEqual(doc.views[2], { id: view3, name: 'View 3' });
+  assert.equal(doc.activeView, view3);
+  const view4 = made(on.addView(doc, 'Handled'));
+  assert.deepEqual(doc.views[3], { id: view4, name: 'Handled' });
+  assert.equal(doc.activeView, view4);
   /* an id and a name the table has already are not given a second time */
   doc.views.push({ id: 'view6', name: 'View 6' });
-  assert.deepEqual(on.addView(doc), { made: 'view7' });
-  assert.equal(view(doc, 'view7').name, 'View 7');
+  const view7 = made(on.addView(doc));
+  assert.equal(view(doc, view7).name, 'View 7');
 });
 
 test('renameView: the name, and nothing else; a view keeps a name', () => {
@@ -91,17 +97,17 @@ test('renameView: the name, and nothing else; a view keeps a name', () => {
 test('duplicateView: the copy holds every setting of the original, after it, and the table stays in its view', () => {
   const doc = risks();
   const original = structuredClone(view(doc, 'open'));
-  assert.deepEqual(on.duplicateView(doc, 'all'), { made: 'view3' });
-  assert.deepEqual(ids(doc), ['all', 'view3', 'open']);
-  assert.deepEqual(view(doc, 'view3'), { id: 'view3', name: 'All risks copy' });
-  assert.deepEqual(on.duplicateView(doc, 'open'), { made: 'view4' });
-  assert.deepEqual(ids(doc), ['all', 'view3', 'open', 'view4']);
-  assert.deepEqual(view(doc, 'view4'), { ...original, id: 'view4', name: 'Open risks copy' });
+  const view3 = made(on.duplicateView(doc, 'all'));
+  assert.deepEqual(ids(doc), ['all', view3, 'open']);
+  assert.deepEqual(view(doc, view3), { id: view3, name: 'All risks copy' });
+  const view4 = made(on.duplicateView(doc, 'open'));
+  assert.deepEqual(ids(doc), ['all', view3, 'open', view4]);
+  assert.deepEqual(view(doc, view4), { ...original, id: view4, name: 'Open risks copy' });
   assert.equal(doc.activeView, undefined);
   /* the copy is its own: what changes in it does not change the original */
-  on.removeSort(doc, 'view4', 0);
-  on.removeCondition(doc, 'view4', [1, 1, 0]);
-  on.unsetGroup(doc, 'view4', 'collapsed', 'low');
+  on.removeSort(doc, view4, 0);
+  on.removeCondition(doc, view4, [1, 1, 0]);
+  on.unsetGroup(doc, view4, 'collapsed', 'low');
   assert.deepEqual(view(doc, 'open'), original);
   refused(doc => on.duplicateView(doc, 'gone'), GONE);
 });
@@ -116,17 +122,17 @@ test('deleteView: refused on the only view; the table is left in the first other
 
   /* the first view goes while the table is in it: it is in the view that is first then */
   const first = risks();
-  on.addView(first);
+  const view3 = made(on.addView(first));
   on.switchView(first, 'all');
   assert.deepEqual(on.deleteView(first, 'all'), {});
-  assert.deepEqual(ids(first), ['open', 'view3']);
+  assert.deepEqual(ids(first), ['open', view3]);
   assert.equal(first.activeView, undefined);
 
   /* a view the table is not in goes: it stays in its view, which is written when it is not the first */
   const other = risks();
-  on.addView(other);
+  const added = made(on.addView(other));
   assert.deepEqual(on.deleteView(other, 'open'), {});
-  assert.equal(other.activeView, 'view3');
+  assert.equal(other.activeView, added);
   on.deleteView(other, 'all');
   assert.equal(other.activeView, undefined);
   refused(doc => on.deleteView(doc, 'gone'), GONE);
@@ -134,17 +140,17 @@ test('deleteView: refused on the only view; the table is left in the first other
 
 test('moveView: after another view, or first; the table stays in the view it was in', () => {
   const doc = risks();
-  on.addView(doc);
+  const view3 = made(on.addView(doc));
   on.switchView(doc, 'all');
-  assert.deepEqual(on.moveView(doc, 'view3'), {});
-  assert.deepEqual(ids(doc), ['view3', 'all', 'open']);
+  assert.deepEqual(on.moveView(doc, view3), {});
+  assert.deepEqual(ids(doc), [view3, 'all', 'open']);
   /* the table was in its first view, which is written now that another is first */
   assert.equal(doc.activeView, 'all');
-  assert.deepEqual(on.moveView(doc, 'view3', 'open'), {});
-  assert.deepEqual(ids(doc), ['all', 'open', 'view3']);
+  assert.deepEqual(on.moveView(doc, view3, 'open'), {});
+  assert.deepEqual(ids(doc), ['all', 'open', view3]);
   assert.equal(doc.activeView, undefined);
   assert.deepEqual(on.moveView(doc, 'all', 'open'), {});
-  assert.deepEqual(ids(doc), ['open', 'all', 'view3']);
+  assert.deepEqual(ids(doc), ['open', 'all', view3]);
   assert.equal(doc.activeView, 'all');
   /* where it is already, nothing moves */
   const was = structuredClone(doc);
@@ -559,12 +565,12 @@ test('uniqueName: the name where no other has it, ignoring case, and else the na
 
 test('addProperty: a property of a type "after the column to the left", or last, with a name no other has', () => {
   const doc = risks();
-  assert.deepEqual(on.addProperty(doc, ' Owner ', 'text', 'severity'), { made: 'property5' });
-  assert.deepEqual(properties(doc), ['name', 'severity', 'property5', 'chance', 'handled']);
-  assert.deepEqual(doc.properties[2], { id: 'property5', name: 'Owner', type: 'text' });
+  const property5 = made(on.addProperty(doc, ' Owner ', 'text', 'severity'));
+  assert.deepEqual(properties(doc), ['name', 'severity', property5, 'chance', 'handled']);
+  assert.deepEqual(doc.properties[2], { id: property5, name: 'Owner', type: 'text' });
   /* last where it is after none, and with a number where the name is taken, ignoring case */
-  assert.deepEqual(on.addProperty(doc, 'owner', 'selection'), { made: 'property6' });
-  assert.deepEqual(doc.properties[5], { id: 'property6', name: 'owner 2', type: 'selection' });
+  const property6 = made(on.addProperty(doc, 'owner', 'selection'));
+  assert.deepEqual(doc.properties[5], { id: property6, name: 'owner 2', type: 'selection' });
   /* nothing else of the table changed */
   const was = risks();
   assert.deepEqual(doc.views, was.views);
@@ -588,10 +594,10 @@ test('renameProperty: the name, and nothing else; refused for no name and for "a
 test('duplicateProperty: the property and its options, right after it, with a name of its own; the values are not copied', () => {
   const doc = risks();
   doc.rows[0].cells?.push({ property: 'severity', option: 'high' });
-  assert.deepEqual(on.duplicateProperty(doc, 'severity'), { made: 'property5' });
-  assert.deepEqual(properties(doc), ['name', 'severity', 'property5', 'chance', 'handled']);
+  const property5 = made(on.duplicateProperty(doc, 'severity'));
+  assert.deepEqual(properties(doc), ['name', 'severity', property5, 'chance', 'handled']);
   assert.deepEqual(doc.properties[2], {
-    id: 'property5',
+    id: property5,
     name: 'Severity 2',
     type: 'selection',
     options: [
@@ -611,12 +617,12 @@ test('duplicateProperty: the property and its options, right after it, with a na
     },
   ]);
   /* a copy of the property that names a row is a text as any other, and a relation keeps what it names */
-  assert.deepEqual(on.duplicateProperty(doc, 'name'), { made: 'property6' });
-  assert.deepEqual(doc.properties[1], { id: 'property6', name: 'Name 2', type: 'text' });
+  const property6 = made(on.duplicateProperty(doc, 'name'));
+  assert.deepEqual(doc.properties[1], { id: property6, name: 'Name 2', type: 'text' });
   doc.properties.push({ id: 'under', name: 'Under', type: 'relation', limit: 'one', parent: true, target: 'other' });
-  assert.deepEqual(on.duplicateProperty(doc, 'under'), { made: 'property8' });
+  const property8 = made(on.duplicateProperty(doc, 'under'));
   assert.deepEqual(doc.properties.at(-1), {
-    id: 'property8',
+    id: property8,
     name: 'Under 2',
     type: 'relation',
     limit: 'one',
@@ -720,6 +726,16 @@ function typed(type: TablePropertyType, cells: Record<string, Omit<TableCell, 'p
     })),
   };
 }
+/* the options of the property as their names: an option that is made is given a new ShortGuid */
+const optionNames = (doc: KnowledgeTableDocument): Record<string, unknown> => {
+  const name = new Map(doc.properties[1].options?.map(one => [one.id, one.name]));
+  const named = (id: string): string => (name.has(id) && !/^(open|closed)$/.test(id) ? `#${name.get(id)}` : id);
+  return JSON.parse(
+    JSON.stringify(after(doc), (key, value: unknown) =>
+      key === 'option' && typeof value === 'string' ? named(value) : value,
+    ),
+  ) as Record<string, unknown>;
+};
 /* what each row has for the property after a change of type: its cell without the property, or nothing */
 const after = (doc: KnowledgeTableDocument): Record<string, unknown> =>
   Object.fromEntries(
@@ -798,16 +814,24 @@ test('changePropertyType, text to a date, a date and time and a time: "parsed as
   );
 });
 test('changePropertyType, text to selection: "the option of that name, ignoring case, created when there is none", in the same step', () => {
-  const doc = changed(
-    'text',
-    'selection',
-    { a: { text: 'In doubt' }, b: { text: 'in doubt' }, c: { text: 'Done' }, d: { text: 'IN DOUBT' } },
-    { a: { option: 'in-doubt' }, b: { option: 'in-doubt' }, c: { option: 'done' }, d: { option: 'in-doubt' } },
+  const doc = typed('text', {
+    a: { text: 'In doubt' },
+    b: { text: 'in doubt' },
+    c: { text: 'Done' },
+    d: { text: 'IN DOUBT' },
+  });
+  assert.deepEqual(on.changePropertyType(doc, 'it', 'selection', NAMED), {});
+  assert.deepEqual(optionNames(doc), {
+    a: { option: '#In doubt' },
+    b: { option: '#In doubt' },
+    c: { option: '#Done' },
+    d: { option: '#In doubt' },
+  });
+  assert.deepEqual(
+    doc.properties[1].options?.map(one => one.name),
+    ['In doubt', 'Done'],
   );
-  assert.deepEqual(doc.properties[1].options, [
-    { id: 'in-doubt', name: 'In doubt' },
-    { id: 'done', name: 'Done' },
-  ]);
+  assert.ok(doc.properties[1].options?.every(one => /^[0-9a-z]{25}$/.test(one.id)));
   /* a property that had options before keeps them, and an option that is there is not made again */
   const again = typed('selection', { a: { option: 'open' } });
   assert.deepEqual(on.changePropertyType(again, 'it', 'text', NAMED), {});
@@ -816,28 +840,25 @@ test('changePropertyType, text to selection: "the option of that name, ignoring 
     { id: 'c', cells: [{ property: 'it', text: 'Open!' }] },
   );
   assert.deepEqual(on.changePropertyType(again, 'it', 'selection', NAMED), {});
-  assert.deepEqual(after(again), { a: { option: 'open' }, b: { option: 'closed' }, c: { option: 'open-2' } });
-  assert.deepEqual(again.properties[1].options, [
+  assert.deepEqual(optionNames(again), { a: { option: 'open' }, b: { option: 'closed' }, c: { option: '#Open!' } });
+  assert.deepEqual(again.properties[1].options?.slice(0, 2), [
     { id: 'open', name: 'Open', colour: 'orange' },
     { id: 'closed', name: 'Closed' },
-    { id: 'open-2', name: 'Open!' },
   ]);
+  assert.equal(again.properties[1].options?.[2]?.name, 'Open!');
 });
 test('changePropertyType, text to multiple selection: "as selection, one item"', () => {
-  const doc = changed(
-    'text',
-    'multipleSelection',
-    { a: { text: 'Grid' }, b: { text: 'grid' }, c: { text: 'Grid, tariff' } },
-    {
-      a: { options: [{ option: 'grid' }] },
-      b: { options: [{ option: 'grid' }] },
-      c: { options: [{ option: 'grid-tariff' }] },
-    },
+  const doc = typed('text', { a: { text: 'Grid' }, b: { text: 'grid' }, c: { text: 'Grid, tariff' } });
+  assert.deepEqual(on.changePropertyType(doc, 'it', 'multipleSelection', NAMED), {});
+  assert.deepEqual(optionNames(doc), {
+    a: { options: [{ option: '#Grid' }] },
+    b: { options: [{ option: '#Grid' }] },
+    c: { options: [{ option: '#Grid, tariff' }] },
+  });
+  assert.deepEqual(
+    doc.properties[1].options?.map(one => one.name),
+    ['Grid', 'Grid, tariff'],
   );
-  assert.deepEqual(doc.properties[1].options, [
-    { id: 'grid', name: 'Grid' },
-    { id: 'grid-tariff', name: 'Grid, tariff' },
-  ]);
 });
 test('changePropertyType, text to relation and to link: "kept"', () => {
   kept('text', 'relation', { text: 'Far away' });
@@ -1004,16 +1025,16 @@ const options = (doc: KnowledgeTableDocument): unknown => doc.properties.find(on
 
 test('addOption: an option of a selection, after the others, in a colour or in none; only a selection has options', () => {
   const doc = risks();
-  assert.deepEqual(on.addOption(doc, 'severity', ' In between '), { made: 'in-between' });
-  assert.deepEqual(on.addOption(doc, 'severity', 'High!', 'purple'), { made: 'high-2' });
-  assert.deepEqual(on.addOption(doc, 'severity', 'None', 'default'), { made: 'none-2' });
+  const inBetween = made(on.addOption(doc, 'severity', ' In between '));
+  const high2 = made(on.addOption(doc, 'severity', 'High!', 'purple'));
+  const none2 = made(on.addOption(doc, 'severity', 'None', 'default'));
   assert.deepEqual(options(doc), [
     { id: 'high', name: 'High', colour: 'red' },
     { id: 'low', name: 'Low' },
-    { id: 'in-between', name: 'In between' },
-    { id: 'high-2', name: 'High!', colour: 'purple' },
+    { id: inBetween, name: 'In between' },
+    { id: high2, name: 'High!', colour: 'purple' },
     /* none is the key of the group of rows without a value: no option has it as its id */
-    { id: 'none-2', name: 'None' },
+    { id: none2, name: 'None' },
   ]);
   refused(doc => on.addOption(doc, 'severity', 'HIGH'), 'Another option is called High.');
   refused(doc => on.addOption(doc, 'severity', ' '), 'An option has a name.');
@@ -1046,16 +1067,16 @@ test('renameOption, recolourOption: the name or the colour, and nothing else: "c
 
 test('moveOption: after another option of its property, or first', () => {
   const doc = risks();
-  on.addOption(doc, 'severity', 'Middle');
-  assert.deepEqual(on.moveOption(doc, 'severity', 'middle', 'high'), {});
+  const middle = made(on.addOption(doc, 'severity', 'Middle'));
+  assert.deepEqual(on.moveOption(doc, 'severity', middle, 'high'), {});
   assert.deepEqual(
     doc.properties[1].options?.map(one => one.id),
-    ['high', 'middle', 'low'],
+    ['high', middle, 'low'],
   );
   assert.deepEqual(on.moveOption(doc, 'severity', 'low'), {});
   assert.deepEqual(
     doc.properties[1].options?.map(one => one.id),
-    ['low', 'high', 'middle'],
+    ['low', 'high', middle],
   );
   refused(doc => on.moveOption(doc, 'severity', 'gone'), GONE);
   refused(doc => on.moveOption(doc, 'severity', 'low', 'gone'), GONE);
@@ -1196,12 +1217,12 @@ const OTHER_TYPE = 'The property holds another type of value.';
 
 test('addRow: a row with no cells, after the others, under a given row, and with the value that puts it in a group', () => {
   const doc = sheet();
-  assert.deepEqual(on.addRow(doc), { made: 'row4' });
-  assert.deepEqual(doc.rows.at(-1), { id: 'row4' });
-  assert.deepEqual(on.addRow(doc, { after: 'a' }), { made: 'row5' });
+  const row4 = made(on.addRow(doc));
+  assert.deepEqual(doc.rows.at(-1), { id: row4 });
+  const row5 = made(on.addRow(doc, { after: 'a' }));
   assert.deepEqual(
     doc.rows.map(one => one.id),
-    ['a', 'row5', 'b', 'c', 'row4'],
+    ['a', row5, 'b', 'c', row4],
   );
   /* "A row added in a group gets the value that puts it there": by the key of the group */
   const grouped = (property: string, key: string): TableCell[] | undefined => {
@@ -1325,18 +1346,18 @@ test('setOption and setNewOption: an option that is chosen, and one that is made
   assert.deepEqual(on.setOption(doc, ['a'], 'severity', 'low'), {});
   assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: 'low' });
   /* "typing a name that is not an option and confirming creates the option", and chooses it */
-  assert.deepEqual(on.setNewOption(doc, ['a'], 'severity', 'Medium'), { made: 'medium' });
-  assert.deepEqual(doc.properties[7].options?.at(-1), { id: 'medium', name: 'Medium' });
-  assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: 'medium' });
+  const medium = made(on.setNewOption(doc, ['a'], 'severity', 'Medium'));
+  assert.deepEqual(doc.properties[7].options?.at(-1), { id: medium, name: 'Medium' });
+  assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: medium });
   /* a name an option has, ignoring case, is that option, and none is made */
   assert.deepEqual(on.setNewOption(doc, ['b'], 'severity', 'HIGH'), {});
   assert.equal(doc.properties[7].options?.length, 3);
   assert.deepEqual(cellOf(doc, 'b', 'severity'), { property: 'severity', option: 'high' });
   /* of a multiple selection the new option is one more of the cell */
-  assert.deepEqual(on.setNewOption(doc, ['b'], 'tags', 'Pilot'), { made: 'pilot' });
+  const pilot = made(on.setNewOption(doc, ['b'], 'tags', 'Pilot'));
   assert.deepEqual(cellOf(doc, 'b', 'tags'), {
     property: 'tags',
-    options: [{ option: 'grid' }, { option: 'pilot' }],
+    options: [{ option: 'grid' }, { option: pilot }],
   });
   refused(other => on.setOption(other, ['a'], 'severity', 'gone'), GONE, sheet());
   refused(other => on.setOption(other, ['a'], 'tags', 'grid'), OTHER_TYPE, sheet());
@@ -1424,17 +1445,17 @@ const PARENT_HOLDS_ONE = 'The parent relation holds one row.';
 
 test('createRelation: a relation with "the target file" and "one row or no limit", after the others or after a column, with a name no other has', () => {
   const doc = sheet();
-  assert.deepEqual(on.createRelation(doc, 'Owner', { target: 'stak0000', limit: 'one' }), { made: 'property13' });
+  const property13 = made(on.createRelation(doc, 'Owner', { target: 'stak0000', limit: 'one' }));
   assert.deepEqual(doc.properties.at(-1), {
-    id: 'property13',
+    id: property13,
     name: 'Owner',
     type: 'relation',
     target: 'stak0000',
     limit: 'one',
   });
   /* a relation to the table itself names no table, and one that holds any number of rows no limit */
-  assert.deepEqual(on.createRelation(doc, ' After ', { after: 'name' }), { made: 'property14' });
-  assert.deepEqual(doc.properties[1], { id: 'property14', name: 'After 2', type: 'relation' });
+  const property14 = made(on.createRelation(doc, ' After ', { after: 'name' }));
+  assert.deepEqual(doc.properties[1], { id: property14, name: 'After 2', type: 'relation' });
   /* no row has a value for it, and no view says anything of it */
   assert.deepEqual([doc.rows, doc.views], [sheet().rows, sheet().views]);
   refused(other => on.createRelation(other, '  ', { target: 'stak0000' }), 'A property has a name.', sheet());
@@ -1544,17 +1565,17 @@ test('a row under a parent: "a change that would make a row its own ancestor is 
   /* a relation that is not the parent relation is not looked at for it */
   assert.deepEqual(on.addItem(doc, ['a'], 'after', 'a'), {});
   /* a row that is added under a row of a view grouped by the parent relation is under it */
-  assert.deepEqual(on.addRow(doc, { group: { property: 'one', key: 'c' } }), { made: 'row4' });
-  assert.deepEqual(cellOf(doc, 'row4', 'one'), { property: 'one', rows: [{ row: 'c' }] });
+  const row4 = made(on.addRow(doc, { group: { property: 'one', key: 'c' } }));
+  assert.deepEqual(cellOf(doc, row4, 'one'), { property: 'one', rows: [{ row: 'c' }] });
 });
 
 test('addRowNamed: a row that is made from a relation cell is after the others of its table, with the title that was typed', () => {
   const doc = sheet();
-  assert.deepEqual(on.addRowNamed(doc, ' Launch '), { made: 'row4' });
-  assert.deepEqual(doc.rows.at(-1), { id: 'row4', cells: [{ property: 'name', text: 'Launch' }] });
+  const row4 = made(on.addRowNamed(doc, ' Launch '));
+  assert.deepEqual(doc.rows.at(-1), { id: row4, cells: [{ property: 'name', text: 'Launch' }] });
   /* it is related in the same step, where the relation is to the table itself */
-  assert.deepEqual(on.addItem(doc, ['a'], 'after', 'row4'), {});
-  assert.deepEqual(cellOf(doc, 'a', 'after'), { property: 'after', rows: [{ row: 'row4' }] });
+  assert.deepEqual(on.addItem(doc, ['a'], 'after', row4), {});
+  assert.deepEqual(cellOf(doc, 'a', 'after'), { property: 'after', rows: [{ row: row4 }] });
   refused(other => on.addRowNamed(other, '  '), 'A row that is made from a cell has a title.', sheet());
   /* a table without a property that names its rows gets no row this way */
   const untitled = sheet();
@@ -1597,8 +1618,8 @@ test('a relation\'s `backlinkName` in a file is "kept as written" through every 
   /* and a relation that is made here has none */
   assert.equal(doc.properties.at(-1)?.backlinkName, undefined);
   /* a copy of the property has it as the property does: "backlinkName": "self.backlinkName" */
-  assert.deepEqual(on.duplicateProperty(doc, 'one'), { made: 'property14' });
-  assert.equal(doc.properties.find(one => one.id === 'property14')?.backlinkName, 'Risks');
+  const property14 = made(on.duplicateProperty(doc, 'one'));
+  assert.equal(doc.properties.find(one => one.id === property14)?.backlinkName, 'Risks');
 });
 
 /* ---- the calculations (spec 098, FR-025) ---- */

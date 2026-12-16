@@ -50,6 +50,18 @@ export function walker(page, { read, undone }) {
         ),
       );
   const columns = async () => (await tool.locator('thead th[data-el]').allInnerTexts()).map(name => name.trim());
+  /* the id of a column by the name its header shows: what a property the walk adds is given, a new ShortGuid
+     (src/core/platform/ids.ts) */
+  const columnOf = async name => {
+    const id = await tool
+      .locator('thead th[data-el^="p."]')
+      .evaluateAll((heads, name) => heads.find(head => head.innerText.trim() === name)?.dataset.col, name);
+    if (!/^[0-9a-z]{25}$/.test(id ?? '')) fail(`The column ${name} has the id ${id}, where a ShortGuid was expected.`);
+    return id;
+  };
+  /* the id of an option of a property by its name, in a table as its file has it */
+  const optionOf = (table, property, name) =>
+    table.properties.find(one => one.id === property)?.options?.find(one => one.name === name)?.id;
   const menuLines = async () =>
     (await page.locator('body > .menu > .mi').allInnerTexts()).map(line => line.trim()).filter(Boolean);
   const choose = name =>
@@ -72,5 +84,22 @@ export function walker(page, { read, undone }) {
     await page.keyboard.press('Control+z');
     undone?.();
   };
-  return { tool, fail, shows, leaves, rows, tabs, inView, chips, headings, columns, menuLines, choose, drag, undo };
+  return {
+    tool,
+    fail,
+    shows,
+    leaves,
+    rows,
+    tabs,
+    inView,
+    chips,
+    headings,
+    columns,
+    columnOf,
+    optionOf,
+    menuLines,
+    choose,
+    drag,
+    undo,
+  };
 }

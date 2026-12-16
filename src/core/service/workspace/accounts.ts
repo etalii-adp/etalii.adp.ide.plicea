@@ -8,6 +8,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../storage/backend';
+import { newShortGuid } from '../../storage/ids';
 import { readKept, writeKept } from './system';
 
 export interface Account {
@@ -171,7 +172,7 @@ export class Accounts {
     if (!password) throw new Refused('incomplete', 'Enter a password.');
     if (this.accounts.some(account => key(account.email) === key(given.email)))
       throw new Refused('taken', this.naming.taken(given.email));
-    const account: Account = { id: randomBytes(12).toString('hex'), ...given, ...(await this.kept(password)) };
+    const account: Account = { id: newShortGuid(), ...given, ...(await this.kept(password)) };
     this.accounts.push(account);
     await this.write(this.file);
     return account;

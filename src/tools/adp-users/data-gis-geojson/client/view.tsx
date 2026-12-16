@@ -27,7 +27,6 @@ export const GeoData = ({
   chooseBase,
   together,
   menu,
-  shared,
   up,
 }: Shown<GeoDocument> & {
   colour: string;
@@ -39,8 +38,6 @@ export const GeoData = ({
   /* opens the context menu of a feature ('f.' and its id) or of the map ('') at a point of the page; false where it has
      nothing to offer */
   menu: (x: number, y: number, element: string) => boolean;
-  /* whether the data is shared with others now (spec 102) */
-  shared?: boolean;
 }): VNode => {
   const mode = shows === 'map' ? 'map' : 'table';
   const [search, find] = useState('');
@@ -156,7 +153,7 @@ export const GeoData = ({
                     draw: geometry => {
                       let made = '';
                       void change(
-                        doc => void (made = `f.${addDrawn(doc, geometry, shared)}`),
+                        doc => void (made = `f.${addDrawn(doc, geometry)}`),
                         () => made,
                       );
                     },

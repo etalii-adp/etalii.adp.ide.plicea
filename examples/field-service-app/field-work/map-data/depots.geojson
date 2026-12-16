@@ -3,7 +3,7 @@
   "features": [
     {
       "type": "Feature",
-      "id": "depot-lage-weide",
+      "id": "4wws4drmskn8mkgxg4dlcs4zz",
       "geometry": {
         "type": "Point",
         "coordinates": [
@@ -20,7 +20,7 @@
     },
     {
       "type": "Feature",
-      "id": "depot-rijnsweerd",
+      "id": "7lhjdzwdee9pesnp49ryhwn9p",
       "geometry": {
         "type": "Point",
         "coordinates": [
@@ -37,7 +37,7 @@
     },
     {
       "type": "Feature",
-      "id": "depot-nieuwegein",
+      "id": "bsaiobk7x78bthhjvx5k7pr9q",
       "geometry": {
         "type": "Point",
         "coordinates": [

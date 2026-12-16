@@ -19,7 +19,7 @@ import {
   deleteProperty,
   deleteRows,
   deleteView,
-  fresh,
+  freshId,
   optionId,
   renameProperty,
   setColumn,
@@ -562,10 +562,7 @@ export const view: Tool = toolBy(host =>
         return `v.${doc.views.length - 1}`;
       }
       const type = entry as TablePropertyType;
-      const id = fresh(
-        doc.properties.map(property => property.id),
-        'property',
-      );
+      const id = freshId(doc.properties.map(property => property.id));
       doc.properties.push({
         id,
         name: TYPES[type].label,
@@ -685,13 +682,13 @@ export const view: Tool = toolBy(host =>
                                 ),
                               ];
                               /* an option that keeps its name keeps its id and its colour, so the rows that have it
-                               still do; a new one gets an id made from its name and a colour by turns */
+                               still do; a new one gets a new id and a colour by turns */
                               const was = found.options ?? [];
                               const ids = was.map(option => option.id);
                               found.options = names.map((name, i) => {
                                 const same = was.find(option => option.name === name);
                                 if (same) return same;
-                                const id = optionId(name, ids);
+                                const id = optionId(ids);
                                 ids.push(id);
                                 return { id, name, colour: COLOURS[i % COLOURS.length] };
                               });

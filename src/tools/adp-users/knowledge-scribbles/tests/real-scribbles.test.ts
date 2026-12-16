@@ -687,7 +687,7 @@ test('a stroke that a pen draws is one command, "Draw stroke", and a look that i
   /* a stroke of a marker: one line after the lines that are there, over the strokes that are there */
   await drawn(doc => addStroke(doc, { points: [5, 60, 25, 64, 45, 60], pen: 'marker', colour: 'blue' }), 'Draw stroke');
   const [, , first] = held().objects as ScribblesStroke[];
-  assert.match(first.id, /^[0-9a-z]{10}$/);
+  assert.match(first.id, /^[0-9a-z]{25}$/);
   assert.deepEqual([first.order, first.pen, first.colour], [3, 'marker', 'blue']);
   const line = `  - { id: ${first.id}, type: stroke, order: 3, x: 5, y: 60, width: 40, height: 4, pen: marker, colour: blue, points: [0, 0, 20, 4, 40, 0] }`;
   assert.deepEqual(lines(PATH), ['+' + line]);

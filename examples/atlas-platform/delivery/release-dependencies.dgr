@@ -1,7 +1,7 @@
 {
   "elements": [
     {
-      "id": "meter-readings-in-bronze",
+      "id": "3r14zyb5mn7g0ywatzz14z8cp",
       "label": "Meter readings in Bronze",
       "x": 720,
       "row": 0,
@@ -10,7 +10,7 @@
       "owner": "Jonas Weber"
     },
     {
-      "id": "release-pipelines",
+      "id": "59nozh2zxi36k46hgoevvuvnd",
       "label": "Release pipelines",
       "x": 720,
       "row": 1,
@@ -19,7 +19,7 @@
       "owner": "Sam Rivera"
     },
     {
-      "id": "outage-map-page",
+      "id": "0u7s0gzedsgqp4wogipavieag",
       "label": "Outage map page",
       "x": 480,
       "row": 0,
@@ -28,7 +28,7 @@
       "owner": "Priya Nair"
     },
     {
-      "id": "tariff-classes",
+      "id": "dpq7arwvef46xst6ymg2u2141",
       "label": "Tariff classes",
       "x": 480,
       "row": 1,
@@ -37,7 +37,7 @@
       "owner": "Jonas Weber"
     },
     {
-      "id": "2025-readings-for-the-ba",
+      "id": "a1s5v96fyoox1d2ykgbkztio5",
       "label": "2025 readings for the backtest",
       "x": 720,
       "row": 2,
@@ -45,7 +45,7 @@
       "owner": "Priya Nair"
     },
     {
-      "id": "forecast-backtest",
+      "id": "a5qlmrbqdwl9l1524balpu5b0",
       "label": "Load forecast backtest",
       "x": 480,
       "row": 2,
@@ -54,7 +54,7 @@
       "owner": "Priya Nair"
     },
     {
-      "id": "0-9-released",
+      "id": "dk3x3d0vgbop2s89e74k0x2lb",
       "label": "Release 0.9",
       "x": 240,
       "row": 0,
@@ -63,7 +63,7 @@
       "owner": "Sam Rivera"
     },
     {
-      "id": "outage-reports",
+      "id": "8676h8ygr80rheasx5ycwtiyd",
       "label": "Outage reports",
       "x": 240,
       "row": 1,
@@ -71,7 +71,7 @@
       "state": "todo"
     },
     {
-      "id": "1-0-released",
+      "id": "ddsv2mhx22qxvt1ubonqp5bty",
       "label": "Release 1.0",
       "x": 0,
       "row": 1,
@@ -81,59 +81,59 @@
   ],
   "relations": [
     {
-      "id": "qn1zqbn1",
-      "from": "outage-map-page",
-      "to": "meter-readings-in-bronze"
+      "id": "ek6re46gv0d3dgw5rzaousjfa",
+      "from": "0u7s0gzedsgqp4wogipavieag",
+      "to": "3r14zyb5mn7g0ywatzz14z8cp"
     },
     {
-      "id": "tq70llz7",
-      "from": "tariff-classes",
-      "to": "meter-readings-in-bronze"
+      "id": "8hvewlacltymy1o4licgj4trm",
+      "from": "dpq7arwvef46xst6ymg2u2141",
+      "to": "3r14zyb5mn7g0ywatzz14z8cp"
     },
     {
-      "id": "98q4acqd",
-      "from": "forecast-backtest",
-      "to": "2025-readings-for-the-ba"
+      "id": "9v2v50czp8hu79luc73l8bnmc",
+      "from": "a5qlmrbqdwl9l1524balpu5b0",
+      "to": "a1s5v96fyoox1d2ykgbkztio5"
     },
     {
-      "id": "y1lxyj4n",
-      "from": "forecast-backtest",
-      "to": "meter-readings-in-bronze"
+      "id": "e9t67un9usf3mg2wwe6dk58u7",
+      "from": "a5qlmrbqdwl9l1524balpu5b0",
+      "to": "3r14zyb5mn7g0ywatzz14z8cp"
     },
     {
-      "id": "ylkzl0zu",
-      "from": "0-9-released",
-      "to": "release-pipelines"
+      "id": "dpcciccuehil7whfq86egpv3y",
+      "from": "dk3x3d0vgbop2s89e74k0x2lb",
+      "to": "59nozh2zxi36k46hgoevvuvnd"
     },
     {
-      "id": "jlsnhc1e",
-      "from": "0-9-released",
-      "to": "outage-map-page"
+      "id": "di8ldm1vsu4kzc7k5xrbew00z",
+      "from": "dk3x3d0vgbop2s89e74k0x2lb",
+      "to": "0u7s0gzedsgqp4wogipavieag"
     },
     {
-      "id": "nluu87iy",
-      "from": "0-9-released",
-      "to": "tariff-classes"
+      "id": "3fckgy3ijo38bzohzhulvbwex",
+      "from": "dk3x3d0vgbop2s89e74k0x2lb",
+      "to": "dpq7arwvef46xst6ymg2u2141"
     },
     {
-      "id": "useqe2km",
-      "from": "0-9-released",
-      "to": "forecast-backtest"
+      "id": "0u30qn0f1or6llcbs0akczbtz",
+      "from": "dk3x3d0vgbop2s89e74k0x2lb",
+      "to": "a5qlmrbqdwl9l1524balpu5b0"
     },
     {
-      "id": "f46i5k76",
-      "from": "outage-reports",
-      "to": "outage-map-page"
+      "id": "9wfsyanhcz7z8imdobfjambs5",
+      "from": "8676h8ygr80rheasx5ycwtiyd",
+      "to": "0u7s0gzedsgqp4wogipavieag"
     },
     {
-      "id": "3mfrs181",
-      "from": "1-0-released",
-      "to": "0-9-released"
+      "id": "7s6zzjacy7vj1616lvmo7fy4a",
+      "from": "ddsv2mhx22qxvt1ubonqp5bty",
+      "to": "dk3x3d0vgbop2s89e74k0x2lb"
     },
     {
-      "id": "iab7d566",
-      "from": "1-0-released",
-      "to": "outage-reports"
+      "id": "119lqo1u2c745ftmmbre0mqpj",
+      "from": "ddsv2mhx22qxvt1ubonqp5bty",
+      "to": "8676h8ygr80rheasx5ycwtiyd"
     }
   ]
 }

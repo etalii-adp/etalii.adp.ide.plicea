@@ -1,5 +1,5 @@
 # Shared settings of this folder. Committed with the project.
-id: 3ef0ebe4e30fbd124cf07362
+id: 7zhjvwur2s3he2l5ludj5wgzm
 name: "Sam Rivera"
 kind: adp/admin-user@0.0.1
 account: { email: "sam.rivera@example.com", state: active, created: "2026-10-12T08:15:00Z" }

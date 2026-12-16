@@ -2,6 +2,7 @@
    shows the features of GeoJSON data, an item of the project named by its id, in a colour, with or without their
    names, and keeps them to what its filter says. */
 import type { Position } from '../library-geo/public';
+import { newShortGuid } from '../../../core/platform/ids';
 
 export interface MapLayer {
   /* what the layer is known by while the map view is shared with others (spec 102); a layer without one gets one */
@@ -33,7 +34,5 @@ export const LAYER_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yell
 /* what an id of a layer may be: letters, digits, - and _, short enough that the id of its object is one of the
    protocol (spec 102) */
 export const LAYER_ID = /^[A-Za-z0-9_-]{1,62}$/;
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a new id of a layer, at random */
-export const newLayerId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(12))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of a layer: a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const newLayerId = newShortGuid;

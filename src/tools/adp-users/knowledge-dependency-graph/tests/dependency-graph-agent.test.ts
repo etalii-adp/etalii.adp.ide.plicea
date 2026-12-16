@@ -51,7 +51,7 @@ test('the agent adds a node beside another, depending on what it names, and the 
   const node = doc.elements[2];
   assert.deepEqual([node.label, node.x, node.row, node.state, node.owner], ['Database', 480, 0, 'todo', 'Ana']);
   assert.deepEqual([doc.relations[1].from, doc.relations[1].to], ['auth', node.id]);
-  assert.match(done.said, /Added "Database" \(id [a-z0-9]{8}\) at x 480, row 0/);
+  assert.match(done.said, /Added "Database" \(id [a-z0-9]{25}\) at x 480, row 0/);
   assert.equal(READS.depgraph(doc), undefined);
 });
 

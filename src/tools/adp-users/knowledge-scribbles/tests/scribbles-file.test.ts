@@ -211,7 +211,7 @@ const REFUSED: [name: string, source: string, says: RegExp, by?: 'the reader alo
   ['an unknown key at the top', HEAD + 'zoom: 2\n', /key "zoom"/],
   ['an unknown key of an object', one(stroke.replace(' }', ', zoom: 2 }')), /Line 5 has the key "zoom"/],
   ['no id', one(stroke.replace('id: a000000001, ', '')), /Line 5, id is empty/],
-  ['an id of another form', one(stroke.replace('a000000001', 'A-1')), /Line 5, id is "A-1", and is 10 characters/],
+  ['an id of another form', one(stroke.replace('a000000001', 'A-1')), /Line 5, id is "A-1", and is 25 characters/],
   ['no type', one(stroke.replace('type: stroke, ', '')), /Line 5, type is empty/],
   [
     'a type that is none of the four',

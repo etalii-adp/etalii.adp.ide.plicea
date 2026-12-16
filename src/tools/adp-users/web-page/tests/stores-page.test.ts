@@ -90,12 +90,12 @@ test('a web page shows as its three files, written from its document, and a chan
   for (const file of PAGE_FILES) assert.equal(start[file], kept(file), file);
   assert.deepEqual(changedOf(project, home), []);
 
-  /* a section is added, as the Toolbox adds one: second, with an id made of its name */
+  /* a section is added, as the Toolbox adds one: second, with an id of its own */
   project.content.doc(home);
   await soon(400);
   const doc = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
-  const id = sectionIdOf('Card grid', doc);
-  assert.equal(id, 'card-grid');
+  const id = sectionIdOf(doc);
+  assert.match(id, /^[0-9a-z]{25}$/);
   const element = `<section id="${id}"><div>Card grid</div></section>`;
   doc.sections.splice(1, 0, {
     id,
@@ -120,7 +120,7 @@ test('a web page shows as its three files, written from its document, and a chan
     lines(start['.adp']).toSpliced(
       first,
       0,
-      '  - { id: card-grid, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }',
+      `  - { id: ${id}, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }`,
     ),
   );
   assert.equal(now['page.css'], start['page.css']);
@@ -131,10 +131,10 @@ test('a web page shows as its three files, written from its document, and a chan
   assert.equal(shown.before, start['page.html']);
   assert.equal(shown.after, now['page.html']);
 
-  /* a second section of that name has another id, and a change of what a section is bound to is a change of the .adp
+  /* a second section has another id, and a change of what a section is bound to is a change of the .adp
      alone */
   const again = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
-  assert.equal(sectionIdOf('Card grid', again), 'card-grid-2');
+  assert.notEqual(sectionIdOf(again), id);
   await project.history.undo();
   await storesUntil(() => changedOf(project, home).length === 0, 'the page still shows as changed');
   assert.deepEqual(await filesOfPage(project, home), start);

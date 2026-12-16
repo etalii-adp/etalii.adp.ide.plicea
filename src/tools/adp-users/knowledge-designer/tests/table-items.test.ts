@@ -24,11 +24,12 @@ const table = (): KnowledgeTableDocument => ({
     },
     { id: 'blank' },
     { id: 'abc0123xyz', cells: [{ property: 'name', text: 'Linked' }] },
+    { id: '0b2f7k3m9q1x5z8c4v6n0p2r7', cells: [{ property: 'name', text: 'New' }] },
   ],
 });
 const DOC = { identity: {}, table: table() } as unknown as Parameters<typeof items.items>[0];
 
-test('a knowledge table lists its rows by title, by their place until Link gave them an id', () => {
+test('a knowledge table lists its rows by title: by their ShortGuid, or the id Link gave them before, and else by their place', () => {
   assert.deepEqual(
     items.items(DOC).map(one => [one.key, one.id, one.name]),
     [
@@ -36,6 +37,7 @@ test('a knowledge table lists its rows by title, by their place until Link gave 
       ['@meter', undefined, 'Meter'],
       ['@blank', undefined, 'Untitled'],
       ['abc0123xyz', 'abc0123xyz', 'Linked'],
+      ['0b2f7k3m9q1x5z8c4v6n0p2r7', '0b2f7k3m9q1x5z8c4v6n0p2r7', 'New'],
     ],
   );
 });
@@ -60,9 +62,9 @@ test('a row without a title cell gets one, and an unknown row is not updated', (
   /* a row Link gave an id is known by it, and not by its place */
   assert.equal(items.update(DOC, { key: '@abc0123xyz', name: 'X' }), undefined);
   assert.equal(items.update(DOC, { key: 'abc0123xyz', name: 'Again' })!.table.rows[3].cells![0].text, 'Again');
-  assert.equal(items.accepts('abc0123xyz'), true);
   assert.equal(items.accepts('two words'), false);
-  /* a row takes an id of Link or of a document, never one a table makes or another tool's own (real-linked-rows) */
+  /* a row takes a ShortGuid, never an id of an older shape (Link gives the padded one, src/core/platform/ids.ts) */
+  assert.equal(items.accepts('abc0123xyz'), false);
   assert.equal(items.accepts('32j9m7wcwxkj930yi065jviin'), true);
   assert.equal(items.accepts('n6oxyacaqa16'), false);
   assert.equal(items.accepts('row1'), false);

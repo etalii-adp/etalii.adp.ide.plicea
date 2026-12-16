@@ -16,6 +16,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { colourOf } from '../../library-graph-query/client/public';
+import { newShortGuidBeside } from '../../../../core/platform/ids';
 
 type Doc = DeepReadonly<KnowledgeGraphDocument>;
 type Tab = 'nodes' | 'relations' | 'types';
@@ -31,18 +32,17 @@ export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', '
 export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
   if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
   const of = doc.types.find(one => one.name === type) ?? doc.types[0];
-  const ids = doc.nodes.map(node => node.id);
-  let number = doc.nodes.length + 1;
-  while (ids.includes(`n${number}`)) number++;
+  /* a new id: a ShortGuid, as every id (src/core/platform/ids.ts) */
+  const id = newShortGuidBeside(doc.nodes.map(node => node.id));
   doc.nodes.push({
-    id: `n${number}`,
+    id,
     type: of.name,
     name: free(
       `New ${of.name.toLowerCase()}`,
       doc.nodes.map(node => node.name),
     ),
   });
-  return `n.n${number}`;
+  return `n.${id}`;
 }
 /* what a node says for a property, as a text */
 const said = (node: DeepReadonly<GraphNode>, property: string): GraphValue | '' => node.values?.[property] ?? '';

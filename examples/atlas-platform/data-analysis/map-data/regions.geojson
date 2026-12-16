@@ -3,7 +3,7 @@
   "features": [
     {
       "type": "Feature",
-      "id": "region-north",
+      "id": "cc06qkjtf2odwhxbbta52ci7j",
       "geometry": {
         "type": "Polygon",
         "coordinates": [
@@ -56,7 +56,7 @@
     },
     {
       "type": "Feature",
-      "id": "region-south",
+      "id": "c5t0zmrk9nfivbojg3o95xsnh",
       "geometry": {
         "type": "Polygon",
         "coordinates": [

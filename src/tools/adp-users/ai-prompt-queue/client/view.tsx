@@ -53,6 +53,7 @@ import {
   type FieldName,
   type Queue,
 } from './queue';
+import { shortGuidOf } from '../../../../core/platform/ids';
 
 /* what the page hands the view: the text it shows, how it writes and keeps, and what it asks of the page */
 export interface QueuePage {
@@ -94,17 +95,9 @@ const LOOKS: Record<EntryState, { icon: string; colour: string }> = {
   processing: { icon: 'play', colour: 'c-orange' },
   processed: { icon: 'check', colour: 'c-green' },
 };
-/* What names an entry to the others where the queue is shared: its key, which is read alike from alike texts, made a
-   word of letters and digits as the collaboration's ids are (FNV-1a, two rounds). */
-const sharedId = (key: string): string => {
-  let one = 0x811c9dc5;
-  let two = 0x01000193;
-  for (let at = 0; at < key.length; at++) {
-    one = Math.imul(one ^ key.charCodeAt(at), 0x01000193) >>> 0;
-    two = Math.imul(two ^ key.charCodeAt(at), 0x811c9dc5) >>> 0;
-  }
-  return `e${one.toString(36)}${two.toString(36)}`;
-};
+/* What names an entry to the others where the queue is shared: its key, which is read alike from alike texts, made
+   into a ShortGuid (src/core/platform/ids.ts). */
+const sharedId = (key: string): string => shortGuidOf(`prompt-queue/${key}`);
 const NOT_MOVED = 'The rows are sorted by type: press Type to put them in the order of the file, then move them';
 const SORTS = { none: '', asc: ' ↑', desc: ' ↓' } as const;
 const prompts = (count: number): string => `${count} ${count === 1 ? 'prompt' : 'prompts'}`;

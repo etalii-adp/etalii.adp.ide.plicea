@@ -27,9 +27,9 @@ offerSource({
   empty: emptyCollection,
   features: doc =>
     doc && typeof doc === 'object' && Array.isArray((doc as GeoDocument).features) ? (doc as GeoDocument).features : [],
-  apply: (doc, edit, shared) => {
+  apply: (doc, edit) => {
     const data = doc as GeoDocument;
-    if ('add' in edit) return addDrawn(data, edit.add, shared);
+    if ('add' in edit) return addDrawn(data, edit.add);
     if ('reshape' in edit) reshape(data, edit.reshape, edit.geometry);
     else erase(data, edit.delete);
     return '';

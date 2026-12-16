@@ -248,6 +248,8 @@ function formMay(file, named) {
     CATALOGUE.test(reached) ||
     reached === storage + 'rules' ||
     reached === storage + 'ids' ||
+    /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
+    reached === 'src/core/platform/ids' ||
     /* the shapes of the documents, types alone, which the IDE's hierarchy hands the forms (etalii.adp spec 116) */
     (file === HIERARCHY_FORM && reached === storage + 'documents') ||
     reached === SYMBOLS + 'colours' ||
@@ -786,10 +788,11 @@ export function kindNamesIn(texts, named, allowed = {}) {
 const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
-  /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116) */
+  /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
+     id (src/core/platform/ids.ts), which the tools import and the storage hands on */
   [
     'shared',
-    /^src\/core\/(symbols\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.)/,
+    /^src\/core\/(symbols\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/ids\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],

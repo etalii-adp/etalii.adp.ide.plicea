@@ -267,7 +267,7 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
   const map = await add('docs0000', 'mindmap');
   assert.match(
     await onDisk('docs/new-mind-map.mm'),
-    /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{12}",\n {4}"text": "New mind map",[^]*\n\}\n$/,
+    /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{25}",\n {4}"text": "New mind map",[^]*\n\}\n$/,
   );
   assert.ok((await items()).includes(`docs/new-mind-map.mm | New mind map | ${map.itemId}`));
 });

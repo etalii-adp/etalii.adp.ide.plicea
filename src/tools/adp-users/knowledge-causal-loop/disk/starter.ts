@@ -1,11 +1,10 @@
 /* What a new causal loop diagram starts with: a small document that shows what the tool is for, which a person
    makes their own. Every variable and loop has an id of its own from the start, as every one a person adds gets one. */
 import type { CausalLoopDocument } from '../document';
+import { newShortGuid } from '../../../../core/platform/ids';
 
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a new id of a variable or a loop: twelve letters and digits at random */
-const newLoopsId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(12))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of a variable or a loop: a ShortGuid, as every id (src/core/platform/ids.ts) */
+const newLoopsId = newShortGuid;
 
 export const starter = (): CausalLoopDocument => ({
   variables: [
