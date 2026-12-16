@@ -33,8 +33,8 @@ const ROOT = resolve('.');
 /* the sets of the user portal, and the tools other tools are made of, which every
    portal is given (etalii.adp spec 113) */
 const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base', 'src/tools/ide'];
-/* what is no tool in the folder of a set: its shared code of each side (_client, _service, skipped as every folder starting
-   with _), and the base's library of designers, a system tool */
+/* what is no tool in the folder of a set: the base's library of designers, a system tool (and every folder starting
+   with _ is skipped) */
 const SIDES = new Set(['library-designers']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
