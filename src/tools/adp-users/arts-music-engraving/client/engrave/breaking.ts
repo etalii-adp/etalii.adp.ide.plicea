@@ -74,9 +74,12 @@ export function changesWidth(bar: BarPlan, bravura: Bravura): number {
 export function allotments(bar: BarPlan, stretch: number): number[] {
   return bar.columns.map((column, index) => {
     const next = bar.columns[index + 1];
-    return Math.max(column.ideal * stretch, column.ink + (next?.before ?? 0) + 0.3);
+    /* the last column's space reaches to the first note of the next bar, as LilyPond's does: the bar line stands in it */
+    const shared = next ? 0 : SHARED;
+    return Math.max(column.ideal * stretch - shared, column.ink + (next?.before ?? 0) + 0.3);
   });
 }
+const SHARED = 1.4;
 
 export const barWidth = (bar: BarPlan, stretch: number, bravura: Bravura): number =>
   BAR_START +
@@ -105,7 +108,10 @@ export interface Line {
   readonly to: number;
 }
 
-/* the breaks over the whole score that stretch and squeeze its systems least */
+/* The breaks over the whole score that stretch and squeeze its systems least, as LilyPond's breaker weighs them: each
+   bar is springs that stretch by what they ask and squeeze down to what their signs need, a line's force is how far
+   its springs are pulled or pushed to fill it, and the breaks are those whose lines' forces squared add up least. A
+   line squeezed below what its signs need cannot be. */
 export function breaksOf(
   plan: Plan,
   states: readonly (readonly State[])[],
@@ -115,31 +121,44 @@ export function breaksOf(
 ): Line[] {
   const bars = plan.bars;
   const natural = bars.map(bar => barWidth(bar, 1, bravura));
+  const least = bars.map(bar => barWidth(bar, 0, bravura));
+  const springs = bars.map(bar => bar.columns.reduce((sum, column) => sum + column.ideal, 0));
   const count = bars.length;
   /* best[i]: the least cost of breaking the bars before i, and the line count it takes */
   const best: { cost: number; from: number; lines: number }[] = [{ cost: 0, from: -1, lines: 0 }];
   for (let end = 1; end <= count; end++) {
     best[end] = { cost: Infinity, from: 0, lines: 0 };
     let width = 0;
+    let narrowest = 0;
+    let stretches = 0;
     for (let start = end - 1; start >= 0; start--) {
       /* a line may not go across a forced break, nor end where a break is forbidden */
       if (start < end - 1 && (bars[start]!.breakAfter === 'break' || bars[start]!.breakAfter === 'pageBreak')) break;
       width += natural[start]!;
+      narrowest += least[start]!;
+      stretches += springs[start]!;
       if (end < count && bars[end - 1]!.breakAfter === 'noBreak') continue;
       const before = best[start]!;
       if (before.cost === Infinity) continue;
-      const available = widthOf(before.lines);
-      const full = width + openingWidth(states[start]!, start === 0 || bars[start]!.starts.size > 0, bravura);
-      const ratio = available / full;
-      if (ratio < 0.85 && end - start > 1) break;
+      const opening = openingWidth(states[start]!, start === 0 || bars[start]!.starts.size > 0, bravura);
+      const available = widthOf(before.lines) - opening;
+      /* too full even squeezed as far as it goes: a longer line is fuller still, unless it is the only bar */
+      if (available < narrowest && end - start > 1) break;
+      const force =
+        available >= width
+          ? (available - width) / Math.max(stretches, 0.001)
+          : (SQUEEZE * (available - width)) / Math.max(width - narrowest, 0.001);
       const last = end === count;
-      const cost = last && (raggedLast || ratio > 1) ? 0 : ratio >= 1 ? (ratio - 1) ** 2 : 4 * (1 / ratio - 1) ** 2;
-      const total = before.cost + cost + 0.02;
+      const cost = last && (raggedLast || force > 0) ? 0 : force * force;
+      const total = before.cost + cost + LINE_COST;
       if (total < best[end]!.cost) best[end] = { cost: total, from: start, lines: before.lines + 1 };
-      if (end - start > 60) break;
     }
   }
   const lines: Line[] = [];
   for (let end = count; end > 0; end = best[end]!.from) lines.unshift({ from: best[end]!.from, to: end });
   return lines;
 }
+/* squeezing weighs half what stretching does, as LilyPond fills its lines fuller than they ask; each line costs a
+   little, so that of two ways alike the one with fewer lines is taken */
+const SQUEEZE = 0.5;
+const LINE_COST = 0.1;
