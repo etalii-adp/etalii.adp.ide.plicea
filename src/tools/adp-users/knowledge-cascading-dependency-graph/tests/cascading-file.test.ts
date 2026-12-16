@@ -117,8 +117,9 @@ test('a list twice, as a union merge of git leaves it, is read as one', () => {
 
 test('a new graph starts with the starter, which is written and read again as itself', () => {
   const identity = { header: [], id: '5v0e2a6k1m9q3s7u4w8y0b2d4', name: 'New', kind: KIND };
-  const text = writeCascading(identity, starter());
-  assert.deepEqual(readOk(text).graph, starter());
+  const graph = starter();
+  const text = writeCascading(identity, graph);
+  assert.deepEqual(readOk(text).graph, graph);
   assert.equal(writeCascading(identity, form.empty()), HEAD.replace('Power grid', 'New'));
 });
 

@@ -16,6 +16,7 @@ import {
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import type { Linked } from './linked';
 import { calculated, calculationsOfValues, linkedId, saidOf, titleOf, valueOf, type Named } from './query';
+import { asShortGuid } from '../../../../core/platform/ids';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -73,11 +74,12 @@ export function fetched(doc: Doc, rollup: Property, row: Row, reach: Reach): Fet
    an id has (linkedId) */
 function linkedWith(row: Row, reach: Reach): Fetched[] {
   if (!linkedId(row.id)) return [];
+  const id = asShortGuid(row.id);
   return reach.linked
     .filter(document => document.itemId !== reach.own)
     .flatMap(document =>
       document.items
-        .filter(one => one.id === row.id)
+        .filter(one => one.id !== undefined && asShortGuid(one.id) === id)
         .map((one): Fetched => {
           const table = reach.tableOf(document.itemId);
           const found = table && rowByKey(table, one.key);

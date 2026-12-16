@@ -1,11 +1,10 @@
 /* What a new mind map starts with: a small document that shows what the tool is for, which a person makes their
    own. Every node has an id of its own from the start, as every node a person adds gets one. */
 import type { MindMapDocument, MindNode } from '../document';
+import { newShortGuid } from '../../../../core/platform/ids';
 
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a new id of a node: twelve letters and digits at random */
-const nodeId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(12))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of a node: a ShortGuid, as every id (src/core/platform/ids.ts) */
+const nodeId = newShortGuid;
 /* a node with its id, and its branches */
 const node = (text: string, children?: MindNode[]): MindNode => ({
   id: nodeId(),

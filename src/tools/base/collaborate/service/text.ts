@@ -13,6 +13,7 @@ import type { DocumentIdentity } from '../../../ide/ide-hierarchy/service/public
 import { blocksIn, mergedText } from '../../../ide/ide-hierarchy/service/public';
 import type { SharedForm } from '../../../ide/ide-collaboration/public';
 import type { Lines, Shared } from '../../../ide/ide-collaboration/public';
+import { newShortGuid } from '../../../../core/platform/ids';
 
 export interface TextBlock {
   id: string;
@@ -25,10 +26,8 @@ export type TextShared = Shared<TextBlock>;
 
 /* an id a block may have: what an id of the protocol may be */
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const ID_LENGTH = 12;
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-const newBlockId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(ID_LENGTH))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new block's id: a ShortGuid, as every id (src/core/platform/ids.ts) */
+const newBlockId = newShortGuid;
 /* the most a block holds, as the most a text document holds */
 const MOST_TEXT = 2 * 1024 * 1024;
 const KEYS = new Set(['id', 'order', 'text', 'was']);

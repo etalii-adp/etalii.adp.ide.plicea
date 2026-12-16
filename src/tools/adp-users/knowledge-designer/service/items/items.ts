@@ -9,6 +9,7 @@ import {
   type LinkableItem,
 } from '../../../../../core/platform/service/items';
 import type { KnowledgeTableDocument, TableRow } from '../../document';
+import { isShortGuid } from '../../../../../core/platform/ids';
 import { keyOfRow, linkedId, titleIn, titleOf } from '../../client/query';
 import { agent } from '../agent/agent';
 
@@ -71,6 +72,6 @@ export const items: ItemsForm<Doc> = {
     if (update.name !== undefined) retitle(copy.table, row, update.name);
     return copy;
   },
-  /* what Link gives a row: an id of Link or of a document, never one a table could have made (linkedId) */
-  accepts: id => linkedId(id),
+  /* what Link gives a row: a ShortGuid, never an id a table was given by hand (linkedId) */
+  accepts: id => isShortGuid(id),
 };

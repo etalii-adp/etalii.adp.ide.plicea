@@ -184,7 +184,7 @@ test('a file that is empty, that is not JSON, and that is JSON its tool does not
 });
 
 /* a file as it is laid out, without the ids of the nodes of a mind map, which each new one gets anew at random */
-const idless = (text: string): string => text.replace(/^ *"id": "[0-9a-z]{12}",\n/gm, '');
+const idless = (text: string): string => text.replace(/^ *"id": "[0-9a-z]{25}",\n/gm, '');
 
 test('a new map view and GeoJSON data each get a file with what the online version gives a new one, which their tool reads, and a map keeps its data when both are renamed and moved, and is deleted with its file', async () => {
   /* a document as a tool writes it to a real file */

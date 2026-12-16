@@ -484,7 +484,7 @@ export const strokesOf = page =>
   );
 /* the lines of the objects of a document's file */
 export const linesOf = text => text.split('\n').filter(line => line.startsWith('  - { id: '));
-export const idOf = line => /^ {2}- \{ id: ([0-9a-z]{10}), /.exec(line)?.[1];
+export const idOf = line => /^ {2}- \{ id: ((?:[0-9a-z]{25}|[0-9a-z]{10})), /.exec(line)?.[1];
 
 /* Drags the mouse over places of the surface, given in pixels from its top left corner; held is called while the
    button is still down. */
@@ -753,7 +753,7 @@ export async function draws(page, { read } = {}) {
   let lines = await written(1, 'the first stroke');
   if (read) {
     const said =
-      /^ {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 1, x: ([\d.]+), y: ([\d.]+), width: ([\d.]+), height: ([\d.]+), points: \[([\d., ]+)\] \}$/.exec(
+      /^ {2}- \{ id: [0-9a-z]{25}, type: stroke, order: 1, x: ([\d.]+), y: ([\d.]+), width: ([\d.]+), height: ([\d.]+), points: \[([\d., ]+)\] \}$/.exec(
         lines[0],
       );
     if (!said) fail(`the line of the first stroke is: ${lines[0]}`);

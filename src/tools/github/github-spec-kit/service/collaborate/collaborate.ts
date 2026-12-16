@@ -9,6 +9,7 @@ import type { Sharing } from '../../../../ide/ide-collaboration/public';
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import { mergedText } from '../../../../ide/ide-hierarchy/service/public';
 import { isShared, projectFiles, rootOf, sharedOfText, sharedText, type SharedSpecKit } from '../../document';
+import { shortGuidOf } from '../../../../../core/platform/ids';
 
 /* the item's own text, or a file of its project by its path; null is a file whose text is not shared */
 interface Part {
@@ -24,16 +25,8 @@ const ITEM = 'item';
 const MOST_PATH = 1024;
 const MOST_TEXT = 1024 * 1024;
 const KEYS = new Set(['id', 'path', 'text', 'unwritable', 'was']);
-/* an id of the protocol for a path: a word of letters and digits (FNV-1a, two rounds) */
-function idOf(path: string): string {
-  let one = 0x811c9dc5;
-  let two = 0x01000193;
-  for (let at = 0; at < path.length; at++) {
-    one = Math.imul(one ^ path.charCodeAt(at), 0x01000193) >>> 0;
-    two = Math.imul(two ^ path.charCodeAt(at), 0x811c9dc5) >>> 0;
-  }
-  return `f${one.toString(36)}${two.toString(36)}`;
-}
+/* an id of the protocol for a path: the ShortGuid made from it, the same on every load (src/core/platform/ids.ts) */
+const idOf = (path: string): string => shortGuidOf(`spec-kit/${path}`);
 
 const lineOf = (part: Part): string =>
   JSON.stringify({

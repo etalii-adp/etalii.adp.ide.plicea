@@ -89,8 +89,8 @@ test('GeoJSON data is its features and back, each property a member of its own, 
   assert.deepEqual(back, { name: 'North', load: 91, open: true });
   /* what is drawn while the data is shared has an id another who draws at once does not make */
   const drawn = data();
-  const id = addDrawn(drawn, { type: 'Point', coordinates: [5, 52] }, true);
-  assert.match(id, /^f3-[0-9a-z]{5}$/);
+  const id = addDrawn(drawn, { type: 'Point', coordinates: [5, 52] });
+  assert.match(id, /^[0-9a-z]{25}$/);
 });
 
 test('a map view is its map and its layers and back, a layer without an id gets one, and a layer moved up is the one object that changes', () => {
@@ -190,7 +190,7 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
 
   /* Ana draws a point in the data, and makes a layer blue */
   const drawn = structuredClone(told.docs.get(shown.id)) as GeoDocument;
-  const id = addDrawn(drawn, { type: 'Point', coordinates: [5.05, 52.05] }, true);
+  const id = addDrawn(drawn, { type: 'Point', coordinates: [5.05, 52.05] });
   ana.changed(drawn, 'Draw', shown.id);
   const blue = structuredClone(told.docs.get(map.id)) as MapDocument;
   blue.layers[1].colour = 'blue';

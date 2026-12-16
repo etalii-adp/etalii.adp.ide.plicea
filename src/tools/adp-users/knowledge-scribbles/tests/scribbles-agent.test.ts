@@ -14,7 +14,7 @@ const run = (doc: Doc, name: string, args: Record<string, unknown>) => {
   assert.ok(one, name);
   return one.run(doc, args);
 };
-const idOf = (said: string): string => /([0-9a-z]{10})\.?$/.exec(said.split(' from ')[0]!.replace(/\.$/, ''))![1]!;
+const idOf = (said: string): string => /([0-9a-z]{25})\.?$/.exec(said.split(' from ')[0]!.replace(/\.$/, ''))![1]!;
 
 test('the agent draws two shapes, a line between them that follows, and a memo', () => {
   const start = agent.read(SOURCE);

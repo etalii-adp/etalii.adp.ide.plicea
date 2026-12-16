@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Where the crews of the field service stand by when a storm is forecast, drawn with the symbols of APP-6 B. -->
 <nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">
-  <point uri="urn:field-service:standby:coordination" x="5.1065" y="52.0905" label="Storm coordination" symbol="app6b:SFGPUCE---AF---" modifiers="T:SC"/>
-  <point uri="urn:field-service:standby:crew-north" x="5.0598" y="52.1088" label="Crew North on standby" symbol="app6b:SFGPUCE----A---" modifiers="T:CN"/>
-  <point uri="urn:field-service:standby:crew-east" x="5.1556" y="52.0864" label="Crew East on standby" symbol="app6b:SFGPUCE----A---" modifiers="T:CE"/>
-  <point uri="urn:field-service:standby:crew-south" x="5.0921" y="52.0337" label="Crew South on standby" symbol="app6b:SFGPUCE----A---" modifiers="T:CS"/>
-  <point uri="urn:field-service:standby:parts" x="5.0632" y="52.1071" label="Spare cables and meters" symbol="app6b:SFGPUSX--------" modifiers="T:SP"/>
-  <polygon uri="urn:field-service:standby:area" points="5.02,52.01 5.19,52.01 5.19,52.137 5.02,52.137" label="Area of the standby" symbol="app6b:GFGPSAO--------"/>
-  <polyline uri="urn:field-service:standby:boundary" points="5.02,52.075 5.1,52.08 5.19,52.072" label="North and south sectors" symbol="app6b:GFGPGLB--------"/>
+  <point uri="urn:plicea:ebqzdal6fz4zj55hxad0wrnzw" x="5.1065" y="52.0905" label="Storm coordination" symbol="app6b:SFGPUCE---AF---" modifiers="T:SC"/>
+  <point uri="urn:plicea:33d89sx69ohrfja62fd22znkb" x="5.0598" y="52.1088" label="Crew North on standby" symbol="app6b:SFGPUCE----A---" modifiers="T:CN"/>
+  <point uri="urn:plicea:anyw0p4fyjzqxyze4gc5boj19" x="5.1556" y="52.0864" label="Crew East on standby" symbol="app6b:SFGPUCE----A---" modifiers="T:CE"/>
+  <point uri="urn:plicea:1ctmtoniofwpvj5rnhv4yvlrm" x="5.0921" y="52.0337" label="Crew South on standby" symbol="app6b:SFGPUCE----A---" modifiers="T:CS"/>
+  <point uri="urn:plicea:0c6mdf2v4xjuikf22gj0iounf" x="5.0632" y="52.1071" label="Spare cables and meters" symbol="app6b:SFGPUSX--------" modifiers="T:SP"/>
+  <polygon uri="urn:plicea:6hpivpnuemxau8yqrktk8zwia" points="5.02,52.01 5.19,52.01 5.19,52.137 5.02,52.137" label="Area of the standby" symbol="app6b:GFGPSAO--------"/>
+  <polyline uri="urn:plicea:cnozladt3zz26k8gg0iqyld1g" points="5.02,52.075 5.1,52.08 5.19,52.072" label="North and south sectors" symbol="app6b:GFGPGLB--------"/>
 </nvg>

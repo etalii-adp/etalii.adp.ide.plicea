@@ -35,7 +35,7 @@ test('a point and an area are added as valid NVG, and the rest of the file stays
   });
   const text = area.document!;
   assert.ok(text.startsWith(SMALL.slice(0, SMALL.indexOf('</nvg>'))));
-  assert.match(text, /<point x="5\.3" y="52\.1" uri="urn:plicea:[a-z0-9]{10}" label="Depot"\/>/);
+  assert.match(text, /<point x="5\.3" y="52\.1" uri="urn:plicea:[a-z0-9]{25}" label="Depot"\/>/);
   assert.match(text, /<polygon points="5\.1,52 5\.2,52 5\.15,52\.1" uri="urn:area:1"\/>/);
   assert.deepEqual(await checks({ text }), []);
 });
@@ -138,7 +138,7 @@ test('a circle, a rect, an arcband and a corridor are added by their measures in
     text = run('add_measured_shape', text, args).document!;
   assert.match(
     text,
-    /<circle cx="5\.1" cy="52" r="800" uri="urn:plicea:[a-z0-9]{10}" symbol="app6b:GFFPACSC-------"\/>/,
+    /<circle cx="5\.1" cy="52" r="800" uri="urn:plicea:[a-z0-9]{25}" symbol="app6b:GFFPACSC-------"\/>/,
   );
   assert.match(text, /<rect cx="5\.2" cy="52" rx="600" ry="300" rotation="0" /);
   assert.match(text, /<arcband cx="5\.3" cy="52" minr="0" maxr="2000" startangle="30" endangle="120" /);

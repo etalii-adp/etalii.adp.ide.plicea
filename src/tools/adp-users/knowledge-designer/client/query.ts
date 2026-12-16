@@ -12,6 +12,7 @@ import type {
   TableView,
 } from '../document';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { isShortGuid } from '../../../../core/platform/ids';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -72,14 +73,14 @@ export const titleOf = (doc: Doc, row: Row): string => {
   const title = titleIn(doc);
   return (title && textOf(valueOf(row, title))) || 'Untitled';
 };
-/* A row is linked with items of other documents (ide-links) by its id only where that is an id of Link: ten of 0-9 and
-   a-z (src/core/platform/service/items.ts), or the id of a document, twenty-five of them. The ids a table gives its
-   rows itself (row1, smart-charging) are the same in many tables and documents without naming the same thing, so a
-   row that was never linked is known to Link by its place, @ and its id, and takes an id of Link once it is linked;
-   the table accepts no other (service/items/items.ts), so Link gives what it is linked with a new one where that
-   holds an id of another shape. */
-export const LINK_ID = /^(?:[0-9a-z]{10}|[0-9a-z]{25})$/;
-export const linkedId = (id: string): boolean => LINK_ID.test(id);
+/* A row is linked with items of other documents (ide-links) by its id where that is a ShortGuid, as every row is given
+   now (src/core/platform/ids.ts), or the id Link gave a row before ids were ShortGuids, ten of 0-9 and a-z, which Link
+   reads padded (asShortGuid). The ids tables gave their rows by hand before (row1, smart-charging) are the same in many
+   tables and documents without naming the same thing, so such a row is known to Link by its place, @ and its id, and
+   takes a ShortGuid once it is linked; the table accepts no other (service/items/items.ts), so Link gives what it is
+   linked with a new one where that holds an id of another shape. */
+const LINKED_BEFORE = /^[0-9a-z]{10}$/;
+export const linkedId = (id: string): boolean => isShortGuid(id) || LINKED_BEFORE.test(id);
 export const keyOfRow = (row: { readonly id: string }): string => (linkedId(row.id) ? row.id : `@${row.id}`);
 /* what an option of a property is called */
 export const optionName = (property: Property, id: string): string =>

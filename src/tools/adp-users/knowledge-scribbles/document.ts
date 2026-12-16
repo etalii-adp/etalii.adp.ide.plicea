@@ -48,8 +48,9 @@ export const TEXT_SIZES = [10, 12, 14, 16, 20, 24, 32, 48, 64] as const;
 export const TEXT_SIZE_RANGE = [4, 256] as const;
 /* the width of a brush at a point, as a part of its size */
 export const WIDTH_RANGE = [0.2, 2] as const;
-/* how many characters the id of an object has */
-export const OBJECT_ID_LENGTH = 10;
+/* what the id of an object is: a ShortGuid (src/core/platform/ids.ts), or the ten characters of 0-9 and a-z drawings
+   gave their objects before, which are read as they are */
+export const OBJECT_ID = /^(?:[0-9a-z]{10}|[0-9a-z]{25})$/;
 
 /* what a key holds where the file does not say */
 export const DEFAULTS = {

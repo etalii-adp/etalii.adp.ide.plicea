@@ -3,7 +3,7 @@
   "features": [
     {
       "type": "Feature",
-      "id": "district-north",
+      "id": "7rihc3dyggvpuqnvns8dn3ebq",
       "geometry": {
         "type": "Polygon",
         "coordinates": [
@@ -55,7 +55,7 @@
     },
     {
       "type": "Feature",
-      "id": "district-east",
+      "id": "aryowpurt7t70aanhuzrq34z3",
       "geometry": {
         "type": "Polygon",
         "coordinates": [
@@ -99,7 +99,7 @@
     },
     {
       "type": "Feature",
-      "id": "district-south",
+      "id": "dzxkh72m57hyuyvfz1662kin1",
       "geometry": {
         "type": "Polygon",
         "coordinates": [

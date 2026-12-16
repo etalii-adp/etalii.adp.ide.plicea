@@ -351,13 +351,11 @@ test('each web page of the examples is its three files: written again from what 
   assert.equal(lines, 38);
 });
 
-test('a new section gets an id made of its name that no other section of the page has', () => {
+test('a new section gets a ShortGuid that no other section of the page has', () => {
   const has = (...ids: (string | undefined)[]): Pick<PageDocument, 'sections'> => ({
     sections: ids.map(id => ({ id, html: '', name: '', binding: '', refresh: '' })),
   });
-  assert.equal(sectionIdOf('Card grid', has('header', 'cards')), 'card-grid');
-  assert.equal(sectionIdOf('Card grid', has('card-grid')), 'card-grid-2');
-  assert.equal(sectionIdOf('Card grid', has('card-grid', 'card-grid-2', undefined)), 'card-grid-3');
-  assert.equal(sectionIdOf('Été & Übung', has()), 't-bung');
-  assert.equal(sectionIdOf('***', has('section')), 'section-2');
+  const id = sectionIdOf(has('header', 'cards', undefined));
+  assert.match(id, /^[0-9a-z]{25}$/);
+  assert.notEqual(sectionIdOf(has(id)), id);
 });

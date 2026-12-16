@@ -16,7 +16,7 @@ import {
   FONTS,
   LINE_ENDS,
   NO_FILL,
-  OBJECT_ID_LENGTH,
+  OBJECT_ID,
   OBJECT_TYPES,
   PALETTE,
   PENS,
@@ -86,8 +86,7 @@ const KEYS: Record<ScribblesObject['type'], readonly string[]> = {
   text: [...COMMON, ...BOX, 'form', 'fill', ...WORDS, 'colour'],
 };
 const EVERY = [...new Set(Object.values(KEYS).flat())];
-/* an object's own id, or that of a document it is linked with (ide-links), which is a ShortGuid of 25 */
-const ID = new RegExp(`^(?:[0-9a-z]{${OBJECT_ID_LENGTH}}|[0-9a-z]{25})$`);
+const ID = OBJECT_ID;
 /* a tenth is as fine as a place, a size and a point are kept */
 const tenth = (value: number): number => {
   const rounded = Math.round(value * 10) / 10;
@@ -235,7 +234,7 @@ function objectOf(pairs: [string, Node | null][], what: string, streams?: Record
   for (const key of [...all.keys(), ...Object.keys(streams ?? {})])
     if (!KEYS[type].includes(key)) fail(`${what} has the key "${key}", which a ${NAMED[type]} does not have.`);
   const id = text(all.get('id'), `${what}, id`);
-  if (!ID.test(id)) fail(`${what}, id is "${id}", and is ${OBJECT_ID_LENGTH} characters of 0-9 and a-z.`);
+  if (!ID.test(id)) fail(`${what}, id is "${id}", and is 25 characters of 0-9 and a-z.`);
   const order = number(all.get('order'), `${what}, order`);
   if (!Number.isInteger(order)) fail(`${what}, order is ${order}, and is a whole number.`);
   const has = (key: string): boolean => all.has(key) || (!!streams && Object.hasOwn(streams, key));

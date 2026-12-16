@@ -5,6 +5,7 @@
    ids. Nothing here draws. */
 import type { TimelineConnection, TimelineDocument, TimelineElement } from '../document';
 import { DAY, dateText, dayOf, hasClock, readTime, textLike, today } from './times';
+import { newShortGuid } from '../../../../core/platform/ids';
 
 type ReadonlyDoc = {
   readonly elements: readonly Readonly<TimelineElement>[];
@@ -18,10 +19,8 @@ export const AFTER = 6;
 /* ---- ids and names on the canvas -------------------------------------------------------------------------------- */
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a new id, 8 characters of 0-9a-z, as the timeline of every host makes one (spec 089) */
-export const newId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(8))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id: a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const newId = newShortGuid;
 export const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
 
 export const elementKey = (at: number): string => `e.${at}`;

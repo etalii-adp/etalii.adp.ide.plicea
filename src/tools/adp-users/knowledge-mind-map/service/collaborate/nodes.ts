@@ -6,6 +6,7 @@
    written as is made from the nodes, and the nodes from the tree, keeping the orders the nodes had. A node keeps its id
    in the file (`id`), which is how the nodes are known again in the tree a person changed. Nothing here draws. */
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
+import { newShortGuid } from '../../../../../core/platform/ids';
 
 /* a node of a mind map as its file holds it, as the mind map's own tool has it */
 export interface MindTreeNode {
@@ -36,11 +37,8 @@ export type MindShared = Shared<MindObject>;
 
 /* an id a node may have: what an id of the protocol may be, of letters, digits, - and _ */
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const ID_LENGTH = 12;
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a new id of a node, at random */
-export const newNodeId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(ID_LENGTH))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of a node: a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const newNodeId = newShortGuid;
 
 const MOST_TEXT = 100_000;
 const KEYS = new Set(['id', 'parent', 'order', 'text', 'note', 'link', 'colour', 'folded']);

@@ -7,6 +7,7 @@
    Nothing here draws. */
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import type { Inspection } from '../../document';
+import { newShortGuid } from '../../../../../core/platform/ids';
 
 /* a variable, a link and a loop as the file holds them, as the causal loop diagram's own tool has them */
 export interface LoopsVariable {
@@ -112,11 +113,8 @@ export type LoopsShared = Shared<LoopsObject>;
 /* an id a variable or a loop may have: what an id of the protocol may be, of letters, digits, - and _, short enough
    that the id of a link, which joins two, is one too */
 const ID = /^[A-Za-z0-9_-]{1,31}$/;
-const ID_LENGTH = 12;
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a new id of a variable or a loop, at random */
-export const newLoopsId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(ID_LENGTH))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of a variable or a loop: a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const newLoopsId = newShortGuid;
 /* the id of the link from one variable to another */
 export const linkId = (from: string, to: string): string => `${from}.${to}`;
 

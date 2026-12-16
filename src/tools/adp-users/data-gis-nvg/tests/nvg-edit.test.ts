@@ -32,7 +32,7 @@ const elementOf = (text: string, key: string) => allOf(readNvg(text).elements).f
 test('an element that is added gets a uri and comes at the end, the rest of the text as it was', () => {
   const xml = pointXml([6, 53], { label: 'New & old', symbol: 'app6d:10031000001211000000' });
   const uri = uriIn(xml)!;
-  assert.match(uri, /^urn:plicea:[0-9a-z]{10}$/);
+  assert.match(uri, /^urn:plicea:[0-9a-z]{25}$/);
   const text = withAdded(FILE, xml);
   assert.ok(text.startsWith(FILE.split('</nvg>')[0]));
   const added = elementOf(text, uri)!;

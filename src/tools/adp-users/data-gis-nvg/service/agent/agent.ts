@@ -69,7 +69,7 @@ const EXAMPLE: Readonly<Record<string, string>> = {
 function namedAttributes(args: Args, context: AgentContext | undefined): string {
   const said: string[] = [];
   for (const name of ['uri', 'label', 'symbol'] as const) {
-    const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${randomId(10)}` : '');
+    const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${randomId()}` : '');
     if (!value) continue;
     said.push(` ${name}="${escaped(name === 'symbol' ? symbolArg(value, context) : value)}"`);
   }

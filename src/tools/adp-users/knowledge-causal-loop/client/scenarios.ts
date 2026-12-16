@@ -21,12 +21,10 @@ import type {
   CausalVariable,
   Inspection,
 } from '../document';
+import { newShortGuid } from '../../../../core/platform/ids';
 
-/* a new id of a variable, a loop or a scenario: twelve letters and digits at random, as the end of a ShortGuid is */
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-const ID_LENGTH = 12;
-export const newLoopsId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(ID_LENGTH))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of a variable, a loop or a scenario: a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const newLoopsId = newShortGuid;
 
 /* what may be said of what is better for a variable, in the order the Properties offer it */
 export const INSPECTS = ['neutral', 'full', 'empty', 'middle'] as const satisfies readonly Inspection[];

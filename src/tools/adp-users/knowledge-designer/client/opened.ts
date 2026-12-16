@@ -6,6 +6,7 @@ import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './parts.tsx';
 import { linkableFrom } from './cells.tsx';
 import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
 import { rolledUp, rollupCalculations, rollupShows, rollupSources, type Reach } from './rollup';
+import { keptIds } from '../../../../core/platform/ids';
 import { calculationName } from './calculations';
 import { conditionOf, filterIn, setValue, Table } from './view.tsx';
 import {
@@ -19,7 +20,7 @@ import {
   deleteProperty,
   deleteRows,
   deleteView,
-  fresh,
+  freshId,
   optionId,
   renameProperty,
   setColumn,
@@ -413,7 +414,9 @@ export const view: Tool = toolBy(host =>
       const id = shown.item.id;
       const ahead = aheadOf(id);
       const now = (): Doc => ahead.now() ?? host.hierarchy.doc<KnowledgeTableDocument>(shown.item) ?? doc;
-      const does: TableShown['does'] = (by, pick) => {
+      const does: TableShown['does'] = (operation, pick) => {
+        /* it is run once to try it and again when its turn comes: each run makes the ids the first made */
+        const by = keptIds(operation);
         const { after, refused } = attempted(host, now(), by);
         if (after) {
           /* It is done when its turn comes, on the table as it is by then: something else may have had its turn in
@@ -440,11 +443,12 @@ export const view: Tool = toolBy(host =>
         const { item: other, doc: theirs } = relatedTo(host, shown.item, here, property);
         let made = '';
         const related = (table: KnowledgeTableDocument): Outcome => addItem(table, [row], property.id, made);
-        const named = (table: KnowledgeTableDocument): Outcome => {
+        /* the row gets the same id each time it is made: when it is tried and when it is done */
+        const named = keptIds((table: KnowledgeTableDocument): Outcome => {
           const added = addRowNamed(table, title);
           made = added.made ?? '';
           return added;
-        };
+        });
         if (!other || other.id === shown.item.id) {
           const kept = does(table => {
             const added = named(table);
@@ -475,7 +479,7 @@ export const view: Tool = toolBy(host =>
             ];
             if (!there || !held) return undefined;
             const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
-            const added = addRowNamed(theirs2, title);
+            const added = named(theirs2);
             if (added.refused || added.made !== madeRow) return undefined;
             if (addItem(mine2, [row], property.id, madeRow).refused) return undefined;
             return [
@@ -562,10 +566,7 @@ export const view: Tool = toolBy(host =>
         return `v.${doc.views.length - 1}`;
       }
       const type = entry as TablePropertyType;
-      const id = fresh(
-        doc.properties.map(property => property.id),
-        'property',
-      );
+      const id = freshId(doc.properties.map(property => property.id));
       doc.properties.push({
         id,
         name: TYPES[type].label,
@@ -636,7 +637,8 @@ export const view: Tool = toolBy(host =>
             if (found) by(found);
           });
         /* an operation of the table, as on the table itself: one that is refused says why */
-        const act = (by: (table: KnowledgeTableDocument) => Outcome): void => {
+        const act = (operation: (table: KnowledgeTableDocument) => Outcome): void => {
+          const by = keptIds(operation);
           if (tried(host, doc, by)) void change(table => void by(table));
         };
         const selects = property.type === 'selection' || property.type === 'multipleSelection';
@@ -685,13 +687,13 @@ export const view: Tool = toolBy(host =>
                                 ),
                               ];
                               /* an option that keeps its name keeps its id and its colour, so the rows that have it
-                               still do; a new one gets an id made from its name and a colour by turns */
+                               still do; a new one gets a new id and a colour by turns */
                               const was = found.options ?? [];
                               const ids = was.map(option => option.id);
                               found.options = names.map((name, i) => {
                                 const same = was.find(option => option.name === name);
                                 if (same) return same;
-                                const id = optionId(name, ids);
+                                const id = optionId(ids);
                                 ids.push(id);
                                 return { id, name, colour: COLOURS[i % COLOURS.length] };
                               });

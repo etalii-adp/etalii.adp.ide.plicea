@@ -50,15 +50,17 @@ test('what is drawn is added with an id no other feature has, and is named for w
     features: [{ type: 'Feature', id: 'f2', geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} }],
   };
   const id = addDrawn(doc, { type: 'LineString', coordinates: places.slice(0, 2) });
-  assert.equal(id, 'f3');
+  assert.match(id, /^[0-9a-z]{25}$/);
   assert.equal(doc.features[1].properties.name, 'New line');
-  assert.equal(addDrawn(doc, { type: 'Point', coordinates: [1, 1] }), 'f4');
-  reshape(doc, 'f3', { type: 'LineString', coordinates: places });
+  const point = addDrawn(doc, { type: 'Point', coordinates: [1, 1] });
+  assert.match(point, /^[0-9a-z]{25}$/);
+  assert.notEqual(point, id);
+  reshape(doc, id, { type: 'LineString', coordinates: places });
   assert.equal((doc.features[1].geometry as { coordinates: Position[] }).coordinates.length, 3);
-  erase(doc, ['f2', 'f4']);
+  erase(doc, ['f2', point]);
   assert.deepEqual(
     doc.features.map(feature => feature.id),
-    ['f3'],
+    [id],
   );
 });
 

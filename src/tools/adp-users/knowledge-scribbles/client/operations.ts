@@ -6,7 +6,6 @@ import {
   FONTS,
   LINE_ENDS,
   NO_FILL,
-  OBJECT_ID_LENGTH,
   PALETTE,
   PENS,
   ROUTES,
@@ -52,6 +51,7 @@ import {
 } from './geometry';
 import { primitiveOf } from './primitives';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { newShortGuid } from '../../../../core/platform/ids';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is
    filled with, which can be nothing; of a connection line its route and what is drawn at its begin and at its end;
@@ -84,11 +84,8 @@ export interface Drawn extends Look {
   widths?: readonly number[];
 }
 
-/* an id of random lowercase base-36 digits, as the end of an item's ShortGuid is; made here because the program reads
-   this file for the agent, and a tool imports nothing of the storage */
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-export const newObjectId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(OBJECT_ID_LENGTH))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* a new id of an object: a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const newObjectId = newShortGuid;
 /* an id no object of a drawing has */
 export function objectId(objects: readonly { id: string }[], make: () => string = newObjectId): string {
   const taken = new Set(objects.map(object => object.id));

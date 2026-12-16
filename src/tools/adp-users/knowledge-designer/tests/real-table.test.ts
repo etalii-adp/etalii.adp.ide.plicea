@@ -430,7 +430,17 @@ test('Add makes one new file that says what the table is and one new line of its
   /* what its tool starts a new one with, and no line that is not of the form */
   const read = readTable(file);
   assert.ok('table' in read, 'error' in read ? read.error : '');
-  assert.deepEqual(read.table, STARTERS.knowledgetable!('New knowledge table'));
+  /* the starter names what it holds with new ShortGuids each time: the same table, by the order its ids come in */
+  const shaped = (table: unknown): unknown => {
+    const seen = new Map<string, string>();
+    return JSON.parse(
+      JSON.stringify(table).replace(
+        /"[0-9a-z]{25}"/g,
+        id => seen.get(id) ?? (seen.set(id, `"#${seen.size}"`), seen.get(id)!),
+      ),
+    );
+  };
+  assert.deepEqual(shaped(read.table), shaped(STARTERS.knowledgetable!('New knowledge table')));
   assert.equal(writeTable(read.identity, read.table), file);
   assert.deepEqual(lines('side/.adp'), [`+children:`, `+  - { id: ${added.id}, file: new-knowledge-table.adp }`]);
   assert.deepEqual(staged(), ['A  side/new-knowledge-table.adp', 'M  side/.adp']);

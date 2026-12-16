@@ -421,7 +421,7 @@ test('what a recipe names is written as its kind is kept: a folder with the file
   /* a new item starts with what its tool starts one with, as its file keeps it */
   assert.match(
     files.get('data/shared/inner.mm')!,
-    /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{12}",\n {4}"text": "Inner",[^]*\n\}\n$/,
+    /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{25}",\n {4}"text": "Inner",[^]*\n\}\n$/,
   );
   assert.match(files.get('data/flow/.adp')!, /\nname: "Flow"\nkind: adp\/data-pipeline@/);
   /* a document that is the files of a folder starts as its tool starts one: its files, and an .adp that says what it

@@ -16,22 +16,28 @@ test('the agent adds a point, a line and an area, sets their properties, reshape
   assert.deepEqual(start.features, [], 'the document it was given stays as it was');
   doc = run(doc, 'add_feature', { kind: 'line', places: [5, 52, 5.1, 52.1], name: 'Feeder 7' }).document!;
   const area = run(doc, 'add_feature', { kind: 'area', places: [5, 52, 5.2, 52, 5.1, 52.2], name: 'North' });
-  assert.equal(area.said, 'Added "North" (id f3).');
   doc = area.document!;
+  /* a new feature is given a ShortGuid, as every id (src/core/platform/ids.ts) */
+  const [f1, f2, f3] = doc.features.map(feature => String(feature.id));
+  assert.ok(
+    [f1, f2, f3].every(id => /^[0-9a-z]{25}$/.test(id!)),
+    [f1, f2, f3].join(),
+  );
+  assert.equal(area.said, `Added "North" (id ${f3}).`);
   /* an area is closed as GeoJSON has it */
   const ring = doc.features[2]!.geometry.coordinates as number[][][];
   assert.deepEqual(ring[0]!.at(-1), [5, 52]);
-  doc = run(doc, 'set_property', { features: ['f1', 'f2'], property: 'voltage', value: '150' }).document!;
-  doc = run(doc, 'set_property', { features: ['f1'], property: 'code', value: '007', as: 'text' }).document!;
-  doc = run(doc, 'reshape_feature', { feature: 'f1', places: [5.06, 52.11] }).document!;
+  doc = run(doc, 'set_property', { features: [f1, f2], property: 'voltage', value: '150' }).document!;
+  doc = run(doc, 'set_property', { features: [f1], property: 'code', value: '007', as: 'text' }).document!;
+  doc = run(doc, 'reshape_feature', { feature: f1, places: [5.06, 52.11] }).document!;
   const described = agent.describe(doc);
-  assert.match(described, /- "Lage Weide" \(id f1\), point at 5\.06 52\.11; voltage: 150, code: "007"/);
-  assert.match(described, /- "Feeder 7" \(id f2\), line of 2 places: 5 52, 5\.1 52\.1; voltage: 150/);
-  assert.match(described, /- "North" \(id f3\), area of 3 places: 5 52, 5\.2 52, 5\.1 52\.2/);
-  doc = run(doc, 'remove_features', { features: ['f2'] }).document!;
+  assert.ok(described.includes(`- "Lage Weide" (id ${f1}), point at 5.06 52.11; voltage: 150, code: "007"`), described);
+  assert.ok(described.includes(`- "Feeder 7" (id ${f2}), line of 2 places: 5 52, 5.1 52.1; voltage: 150`), described);
+  assert.ok(described.includes(`- "North" (id ${f3}), area of 3 places: 5 52, 5.2 52, 5.1 52.2`), described);
+  doc = run(doc, 'remove_features', { features: [f2] }).document!;
   assert.deepEqual(
     doc.features.map(feature => feature.id),
-    ['f1', 'f3'],
+    [f1, f3],
   );
   assert.deepEqual(agent.read(agent.write(doc)), doc);
   assert.throws(() => run(doc, 'add_feature', { kind: 'line', places: [5, 52], name: 'x' }), /two different places/);
@@ -62,13 +68,16 @@ test('the agent imports many features as one change: ids and properties along, a
   assert.deepEqual(start.features, [], 'the document it was given stays as it was');
   const doc = done.document!;
   assert.deepEqual(
-    doc.features.map(one => [one.id, one.geometry.type, one.properties.name]),
+    doc.features.map(one => [one.geometry.type, one.properties.name]),
     [
-      ['ut', 'Point', 'Utrecht'],
-      ['f2', 'LineString', 'Pair'],
-      ['f3', 'Polygon', 'New area'],
+      ['Point', 'Utrecht'],
+      ['LineString', 'Pair'],
+      ['Polygon', 'New area'],
     ],
   );
+  /* an id that is given is kept; the others are new ShortGuids */
+  assert.equal(doc.features[0]!.id, 'ut');
+  assert.ok(doc.features.slice(1).every(one => /^[0-9a-z]{25}$/.test(String(one.id))));
   assert.deepEqual(doc.features[0]!.properties, { name: 'Utrecht', homes: 120, code: '007' });
   const rings = doc.features[2]!.geometry.coordinates as number[][][];
   assert.equal(rings.length, 2, 'an area keeps its hole');

@@ -28,7 +28,7 @@ test('the agent builds a loop: a variable put where nothing is, arrows, and a lo
   const doc = added.document!;
   const investment = doc.variables[2]!;
   assert.equal(investment.name, 'Investment');
-  assert.match(investment.id!, /^[0-9a-z]{12}$/);
+  assert.match(investment.id!, /^[0-9a-z]{25}$/);
   /* not on top of another */
   for (const other of doc.variables.slice(0, 2))
     assert.ok(Math.abs(other.x - investment.x) > 100 || Math.abs(other.y - investment.y) > 50);
@@ -46,7 +46,7 @@ test('the agent builds a loop: a variable put where nothing is, arrows, and a lo
   assert.match(marked.said, /Marked B "Growth": Demand → Revenue → Investment → Demand/);
   const described = agent.describe(marked.document!);
   assert.match(described, /- "Investment" → "Demand" \(-\), with a delay/);
-  assert.match(described, /- B "Growth" \(id [0-9a-z]{12}\): Demand → Revenue → Investment → Demand/);
+  assert.match(described, /- B "Growth" \(id [0-9a-z]{25}\): Demand → Revenue → Investment → Demand/);
   assert.match(described, /Cycles of the arrows that no loop marks \(0\)/);
 });
 
@@ -134,7 +134,7 @@ test('the agent sets the pressures and the scenarios that overwrite them, as the
   );
   assert.match(
     agent.describe(impacted.document!),
-    /- "Calm" \(id [0-9a-z]{12}\) \(selected\): "Demand" pressure 0.2; "Revenue" impact -3x/,
+    /- "Calm" \(id [0-9a-z]{25}\) \(selected\): "Demand" pressure 0.2; "Revenue" impact -3x/,
   );
 
   /* the Properties list the variations a scenario makes rather than count them; an overwrite that says nothing is none */

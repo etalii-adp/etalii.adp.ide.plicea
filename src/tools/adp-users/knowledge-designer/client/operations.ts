@@ -16,14 +16,7 @@ import type {
 import { CALCULATIONS, HIERARCHICAL_NAME, ITSELF, LINKED_ROWS } from '../document';
 import { calculationsOf, held, holdsMany, KEYS, linkedName, titleOf, type Named } from './query';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
-
-/* a name made into a key, as a file name is made of it (slug in src/core/storage/rules.ts); written here because the
-   program reads this file for the agent, and a tool imports nothing of the storage */
-const slug = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+import { newShortGuidBeside } from '../../../../core/platform/ids';
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {
@@ -40,6 +33,8 @@ const DONE: Outcome = {};
 export const GONE = 'That is no longer in the table.';
 const gone = (): Outcome => ({ refused: GONE });
 
+/* an id nothing of a list has yet: a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const freshId = (taken: readonly string[]): string => newShortGuidBeside(taken);
 /* a name nothing of a list has yet: a word and a number */
 export const fresh = (taken: readonly string[], word: string): string => {
   let number = taken.length + 1;
@@ -71,10 +66,7 @@ function leaveIn(doc: KnowledgeTableDocument, id: string | undefined): void {
 /* A new view with no settings, after the others, made the one the table is left in. Without a name it is named by
    its number. */
 export function addView(doc: KnowledgeTableDocument, name?: string): Outcome {
-  const id = fresh(
-    doc.views.map(one => one.id),
-    'view',
-  );
+  const id = freshId(doc.views.map(one => one.id));
   doc.views.push({
     id,
     name:
@@ -98,10 +90,7 @@ export function renameView(doc: KnowledgeTableDocument, id: string, name: string
 export function duplicateView(doc: KnowledgeTableDocument, id: string): Outcome {
   const at = doc.views.findIndex(one => one.id === id);
   if (at < 0) return gone();
-  const made = fresh(
-    doc.views.map(one => one.id),
-    'view',
-  );
+  const made = freshId(doc.views.map(one => one.id));
   const original = doc.views[at];
   doc.views.splice(at + 1, 0, { ...structuredClone(original), id: made, name: `${original.name} copy` });
   return { made };
@@ -457,11 +446,7 @@ export function uniqueName(name: string, taken: readonly string[]): string {
 const NAMELESS = 'A property has a name.';
 const propertyIn = (doc: KnowledgeTableDocument, id: string): TableProperty | undefined =>
   doc.properties.find(one => one.id === id);
-const propertyId = (doc: KnowledgeTableDocument): string =>
-  fresh(
-    doc.properties.map(one => one.id),
-    'property',
-  );
+const propertyId = (doc: KnowledgeTableDocument): string => freshId(doc.properties.map(one => one.id));
 /* A property of a type, after another property, or last. Its name is the one that is given, with a number where
    another property has it. */
 export function addProperty(
@@ -585,24 +570,16 @@ export function moveProperty(doc: KnowledgeTableDocument, id: string, after?: st
 
 const selects = (property: TableProperty | undefined): property is TableProperty =>
   property?.type === 'selection' || property?.type === 'multipleSelection';
-/* An id for an option, made from its name: one no other option of its property has. none is the key of the group of
-   the rows without a value, so no option has it. */
-export function optionId(name: string, taken: readonly string[]): string {
-  const base = slug(name) || 'option';
-  let id = base;
-  for (let number = 2; taken.includes(id) || id === 'none'; number++) id = `${base}-${number}`;
-  return id;
-}
+/* An id for an option: a ShortGuid no other option of its property has (src/core/platform/ids.ts). none is the key of the
+   group of the rows without a value, and is no ShortGuid. */
+export const optionId = (taken: readonly string[]): string => freshId(taken);
 /* the colour an option has where it is given none, which is not written */
 export const PLAIN = 'default';
 /* a new option after the others of a property */
 function option(property: TableProperty, name: string, colour?: string): TableOption {
   const options = (property.options ??= []);
   const made: TableOption = {
-    id: optionId(
-      name,
-      options.map(one => one.id),
-    ),
+    id: optionId(options.map(one => one.id)),
     name,
   };
   if (colour && colour !== PLAIN) made.colour = colour;
@@ -903,10 +880,7 @@ export function addRow(
   const content = by && to.group ? groupCell(doc, by, to.group.key) : null;
   if ((to.group && !by) || content === undefined) return gone();
   const row: TableRow = {
-    id: fresh(
-      doc.rows.map(one => one.id),
-      'row',
-    ),
+    id: freshId(doc.rows.map(one => one.id)),
   };
   if (content && by) write(row, by.id, content);
   doc.rows.splice(after + 1, 0, row);

@@ -113,7 +113,7 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await label.press('Enter');
     await page.locator('#doc #nvg-elements tbody tr', { hasText: 'Checkpoint Alpha' }).waitFor();
     await until(page, 'the label in the file', async () => /<point [^>]*label="Checkpoint Alpha"/.test(await file()));
-    assert(/<point [^>]*uri="urn:plicea:[0-9a-z]{10}"[^>]*label="Checkpoint Alpha"/.test(await file()), 'a uri');
+    assert(/<point [^>]*uri="urn:plicea:[0-9a-z]{25}"[^>]*label="Checkpoint Alpha"/.test(await file()), 'a uri');
     /* no Standard and no Symbol row: the code comes first, without its scheme, and each part of it is a row of its
        own; the function of a point without a symbol is found by what it stands for, in a list that is searched */
     equal(await page.locator('[data-panel="properties"] [data-f="Symbol"]').count(), 0, 'no Symbol row');
@@ -451,7 +451,7 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await page.locator('#toolbox [data-entry="s:GFFPACSC-------"]').click();
     await page.mouse.click(room.x + 200, room.y + 220);
     await until(page, 'the circle placed', async () =>
-      /<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" uri="urn:plicea:[a-z0-9]{10}" label="Circular" symbol="app6b:GFFPACSC-------"\/>/.test(
+      /<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" uri="urn:plicea:[a-z0-9]{25}" label="Circular" symbol="app6b:GFFPACSC-------"\/>/.test(
         await file(),
       ),
     );

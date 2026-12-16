@@ -175,7 +175,7 @@ function add(host: ToolHost, area: HTMLElement, item: Item, component: string, a
         : last >= 0 && doc.sections[last].type === 'footer'
           ? last
           : doc.sections.length;
-      const id = sectionIdOf(component, doc);
+      const id = sectionIdOf(doc);
       doc.sections.splice(made, 0, {
         id,
         type: 'drop',

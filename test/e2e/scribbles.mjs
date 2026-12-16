@@ -414,7 +414,7 @@ await test('first stroke: a new person adds Scribbles from the Toolbox, opens it
     const file = `${LEVEL}/new-scribbles.adp`;
     const now = await onDisk(clone, file, now => objectLines(now).length === 1);
     assert(
-      /^id: [0-9a-z]{25}\nname: "New scribbles"\nkind: adp\/knowledge-scribbles@0\.0\.1\nobjects:\n {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 1, x: [\d.]+, y: [\d.]+, width: [\d.]+, height: [\d.]+, points: \[[\d., ]+\] \}\n$/.test(
+      /^id: [0-9a-z]{25}\nname: "New scribbles"\nkind: adp\/knowledge-scribbles@0\.0\.1\nobjects:\n {2}- \{ id: [0-9a-z]{25}, type: stroke, order: 1, x: [\d.]+, y: [\d.]+, width: [\d.]+, height: [\d.]+, points: \[[\d., ]+\] \}\n$/.test(
         now,
       ),
       `The file after a first stroke is: ${now}`,
@@ -607,7 +607,7 @@ await test('line: a line that is drawn between two shapes is one added line of t
     /* a line somebody writes into the file is drawn as the file says, and from where its shape is now: the place the
        file says for an end that is on a shape is where it was when the line was last written */
     const before = await text(clone, EMPTY);
-    const [, shape] = /\n {2}- \{ id: ([0-9a-z]{10}), type: shape, order: 1, x: 30, y: 30, /.exec(before) ?? [];
+    const [, shape] = /\n {2}- \{ id: ([0-9a-z]{25}), type: shape, order: 1, x: 30, y: 30, /.exec(before) ?? [];
     equal(typeof shape, 'string', 'that the first shape of the file is where the walk left it');
     await put(
       clone,
@@ -951,7 +951,7 @@ await test('large: on a drawing of five thousand strokes a stroke follows the po
     assert(now.startsWith(large), 'The lines of the large drawing are not the lines they were.');
     equal(objectLines(now).length, STROKES + 1, 'how many objects the file holds after the stroke');
     assert(
-      /^ {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 5001, /.test(now.slice(large.length)),
+      /^ {2}- \{ id: [0-9a-z]{25}, type: stroke, order: 5001, /.test(now.slice(large.length)),
       `The stroke is not the last line of the file, over all others: ${now.slice(large.length, large.length + 120)}`,
     );
     equal(status(clone), [` M ${LARGE}`], 'what git says changed after a stroke on the large drawing');

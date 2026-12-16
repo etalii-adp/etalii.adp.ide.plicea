@@ -2,14 +2,14 @@
   "timeline": 1,
   "elements": [
     {
-      "id": "decision-to-go",
+      "id": "2vvei5pybcxwdzq732gioyyqy",
       "label": "Decision to go",
       "begin": "2026-12-01",
       "row": 0,
       "link": "6zpwr0v5jl80kf2y0nms439sz"
     },
     {
-      "id": "app-first-version",
+      "id": "9d9t6y4oiflw5qrmimm9et4ef",
       "label": "App, first version",
       "begin": "2027-01-01",
       "end": "2027-03-31",
@@ -17,14 +17,14 @@
       "link": "6na27zobvo2xf4vw4o0xkdhqt"
     },
     {
-      "id": "signal-to-the-charge-poi",
+      "id": "2g6p4zeu77w5mf4duul2r3jbe",
       "label": "Signal to the charge points",
       "begin": "2027-01-01",
       "end": "2027-04-30",
       "row": 2
     },
     {
-      "id": "reinforce-the-weakest-st",
+      "id": "bu6zalkwvjo5h311rmibjqob4",
       "label": "Reinforce the weakest streets",
       "begin": "2027-02-01",
       "end": "2027-12-31",
@@ -32,14 +32,14 @@
       "link": "1wmsgfsbbhtks529ck3iaylv3"
     },
     {
-      "id": "pilot-starts",
+      "id": "aehl5mkjaxkpugoltpa9qmcgs",
       "label": "Pilot starts",
       "begin": "2027-05-01",
       "row": 0,
       "link": "6ya0hsyna514n8p8mr5y4ljwy"
     },
     {
-      "id": "pilot-in-two-neighbourho",
+      "id": "1v3azkt0s5l6snm3dq2ff9cwq",
       "label": "Pilot in two neighbourhoods",
       "begin": "2027-06-01",
       "end": "2027-09-30",
@@ -47,21 +47,21 @@
       "link": "dgzx32t3uemb8gyxi0q513wcg"
     },
     {
-      "id": "dynamic-tariff-in-the-ap",
+      "id": "3sifq9o0czpkx99y0qpher365",
       "label": "Dynamic tariff in the app",
       "begin": "2027-05-01",
       "end": "2027-08-31",
       "row": 1
     },
     {
-      "id": "smart-by-default",
+      "id": "7tbzwi2wf7ak4taxema9jv4cj",
       "label": "Smart by default",
       "begin": "2027-10-01",
       "row": 0,
       "link": "6ya0hsyna514n8p8mr5y4ljwy"
     },
     {
-      "id": "every-new-charge-point",
+      "id": "cnnqbgocs8fz37tprmcdcehju",
       "label": "Every new charge point",
       "begin": "2027-11-01",
       "end": "2028-02-29",
@@ -70,50 +70,50 @@
   ],
   "connections": [
     {
-      "id": "c1",
-      "from": "decision-to-go",
-      "to": "app-first-version"
+      "id": "0zzabmuo7f1fau136f0eekurf",
+      "from": "2vvei5pybcxwdzq732gioyyqy",
+      "to": "9d9t6y4oiflw5qrmimm9et4ef"
     },
     {
-      "id": "c2",
-      "from": "decision-to-go",
-      "to": "signal-to-the-charge-poi"
+      "id": "0yrq1o4aj1ha396pj77032zwj",
+      "from": "2vvei5pybcxwdzq732gioyyqy",
+      "to": "2g6p4zeu77w5mf4duul2r3jbe"
     },
     {
-      "id": "c3",
-      "from": "app-first-version",
-      "to": "pilot-starts"
+      "id": "6q5jdmxb42fo9igmjbcjzb2cg",
+      "from": "9d9t6y4oiflw5qrmimm9et4ef",
+      "to": "aehl5mkjaxkpugoltpa9qmcgs"
     },
     {
-      "id": "c4",
-      "from": "signal-to-the-charge-poi",
-      "to": "pilot-starts"
+      "id": "aual3ff5h63qsw7wo47xjkggy",
+      "from": "2g6p4zeu77w5mf4duul2r3jbe",
+      "to": "aehl5mkjaxkpugoltpa9qmcgs"
     },
     {
-      "id": "c5",
-      "from": "pilot-starts",
-      "to": "pilot-in-two-neighbourho"
+      "id": "dxc4pgbmjejqueflp3b5ka225",
+      "from": "aehl5mkjaxkpugoltpa9qmcgs",
+      "to": "1v3azkt0s5l6snm3dq2ff9cwq"
     },
     {
-      "id": "c6",
-      "from": "app-first-version",
-      "to": "dynamic-tariff-in-the-ap"
+      "id": "d00h461qemrl7gd65hptsd0zt",
+      "from": "9d9t6y4oiflw5qrmimm9et4ef",
+      "to": "3sifq9o0czpkx99y0qpher365"
     },
     {
-      "id": "c7",
-      "from": "pilot-in-two-neighbourho",
-      "to": "smart-by-default",
+      "id": "bdv7xyu20wtbj7f6hzwugpu0n",
+      "from": "1v3azkt0s5l6snm3dq2ff9cwq",
+      "to": "7tbzwi2wf7ak4taxema9jv4cj",
       "label": "decides"
     },
     {
-      "id": "c8",
-      "from": "dynamic-tariff-in-the-ap",
-      "to": "smart-by-default"
+      "id": "0cgz1g1mpqriew7yfywmlwj9k",
+      "from": "3sifq9o0czpkx99y0qpher365",
+      "to": "7tbzwi2wf7ak4taxema9jv4cj"
     },
     {
-      "id": "c9",
-      "from": "smart-by-default",
-      "to": "every-new-charge-point"
+      "id": "crn2vzs5xdn3zy7e0hew8m09b",
+      "from": "7tbzwi2wf7ak4taxema9jv4cj",
+      "to": "cnnqbgocs8fz37tprmcdcehju"
     }
   ]
 }

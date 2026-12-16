@@ -40,6 +40,14 @@ async function opened(another, errors, example, person = {}) {
   return { program, clone, page, tiles };
 }
 const text = (clone, path) => readFile(join(clone.folder, path), 'utf8');
+/* how many features a GeoJSON text holds, or none while it is being written */
+const featuresIn = text => {
+  try {
+    return JSON.parse(text).features.length;
+  } catch {
+    return 0;
+  }
+};
 /* waits until a file of the clone is as somebody expects it */
 async function onDisk(clone, path, is, within = 3000) {
   const until = Date.now() + within;
@@ -164,11 +172,11 @@ await test('a map view of a clone opens as a map and its data as a table, read f
       'Name,Geometry,feeder,rating,load,installed',
       'the columns of the table',
     );
-    await mark(page, 'f.t-1003').click();
+    await mark(page, 'f.1t0jf7ndiebusw59pgd55q6v7').click();
     await properties(page);
     equal(await field(page, 'rating').inputValue(), '250', 'what the Properties show of a feature');
     await typeIn(page, 'load', '91');
-    await page.locator('#doc [data-el="f.t-1003"] td', { hasText: '91' }).waitFor();
+    await page.locator('#doc [data-el="f.1t0jf7ndiebusw59pgd55q6v7"] td', { hasText: '91' }).waitFor();
     await onDisk(clone, DATA, now => now.includes('"load": 91'));
     equal(changedLines(clone, DATA), ['-        "load": 47,', '+        "load": 91,'], 'what the table changed');
     equal(status(clone), [` M ${DATA}`], 'what git says changed after a value was typed');
@@ -301,7 +309,7 @@ await test('the text of GeoJSON data that is typed in is that change in its file
     await over('"load": 82', '"load": 87');
     await onDisk(clone, DATA, now => now.includes('"load": 87'));
     await page.locator('#dm [data-dm="table"]').click();
-    await page.locator('#doc [data-el="f.t-1001"] td', { hasText: '87' }).waitFor();
+    await page.locator('#doc [data-el="f.01vc25ebl4e4o94cz1l8j0okr"] td', { hasText: '87' }).waitFor();
     /* A text is not what its tool reads at every key. One that is saved as it cannot be read says so in the Problems,
        shows no table, and is typed on where it stands: it is the person who writes it, and not the tool. */
     await page.locator('#dm [data-dm="text"]').click();
@@ -425,7 +433,7 @@ await test('a mind map of a clone opens as the mind map and a Wardley map as tex
       /* a new branch has an id of its own, given at random */
       changedLines(clone, MIND)
         .filter(line => line.startsWith('+') && line.includes('": '))
-        .map(line => line.replace(/"id": "[0-9a-z]{12}"/, '"id": "…"')),
+        .map(line => line.replace(/"id": "[0-9a-z]{25}"/, '"id": "…"')),
       [
         '+        "text": "Steer the charging",',
         '+            "id": "…",',
@@ -699,11 +707,12 @@ await test('GeoJSON data of a clone gets a point, a line and an area drawn with 
     await page.locator('#doc .gm-map.drawing').waitFor();
     const room = await page.locator('#doc .gm-map').boundingBox();
     const [mx, my] = [room.x + room.width / 2, room.y + room.height / 2];
-    for (const [what, id, geometry, clicks] of [
-      ['point', 'f13', 'Point', [[mx - 80, my + 60]]],
+    /* each new feature gets a ShortGuid of its own, read from the file */
+    const drawn = [];
+    for (const [what, geometry, clicks] of [
+      ['point', 'Point', [[mx - 80, my + 60]]],
       [
         'line',
-        'f14',
         'LineString',
         [
           [mx - 40, my + 60],
@@ -713,7 +722,6 @@ await test('GeoJSON data of a clone gets a point, a line and an area drawn with 
       ],
       [
         'area',
-        'f15',
         'Polygon',
         [
           [mx - 40, my - 80],
@@ -725,8 +733,11 @@ await test('GeoJSON data of a clone gets a point, a line and an area drawn with 
     ]) {
       await page.locator(`#toolbox [data-way="${what}"]`).click();
       for (const [x, y] of clicks) await page.mouse.click(x, y);
-      const now = await onDisk(clone, DATA, now => now.includes(`"id": "${id}"`), SOON);
-      equal(JSON.parse(now).features.at(-1).geometry.type, geometry, `the geometry of a new ${what}`);
+      const now = await onDisk(clone, DATA, now => featuresIn(now) === 12 + drawn.length + 1, SOON);
+      const { id, geometry: made } = JSON.parse(now).features.at(-1);
+      equal(made.type, geometry, `the geometry of a new ${what}`);
+      assert(/^[0-9a-z]{25}$/.test(id), `the id of a new ${what} is ${id}`);
+      drawn.push(id);
       await page.locator(`#doc [data-el="f.${id}"]`).first().waitFor({ state: 'attached' });
     }
     await page.locator('#toolbox [data-way="select"]').click();
@@ -734,18 +745,19 @@ await test('GeoJSON data of a clone gets a point, a line and an area drawn with 
     await page.locator('#doc #gd-features').waitFor();
     equal(await countOf(page, '#gd-features tbody tr'), 15, 'how many features the table has with three more');
     /* the point gets a name and a value, and the line is removed */
-    await mark(page, 'f.f13').click();
+    const [point, line] = drawn;
+    await mark(page, `f.${point}`).click();
     await properties(page);
     await typeIn(page, 'Name', 'Depot');
-    await page.locator('#doc [data-el="f.f13"]', { hasText: 'Depot' }).waitFor();
+    await page.locator(`#doc [data-el="f.${point}"]`, { hasText: 'Depot' }).waitFor();
     await onDisk(clone, DATA, now => now.includes('"name": "Depot"'), SOON);
     await typeIn(page, 'rating', '400');
     await onDisk(clone, DATA, now => now.includes('"rating": 400'), SOON);
-    await mark(page, 'f.f14').click();
+    await mark(page, `f.${line}`).click();
     await properties(page);
     await page.locator('[data-panel="properties"] [data-act="Remove feature"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#doc #gd-features tbody tr').length === 14);
-    await onDisk(clone, DATA, now => !now.includes('"id": "f14"'), SOON);
+    await onDisk(clone, DATA, now => !now.includes(`"id": "${line}"`), SOON);
     /* nothing that was there is another: git takes away at most the line that closed the last feature before */
     equal(
       changedLines(clone, DATA).filter(line => line.startsWith('-') && line.trim() !== '-    }'),

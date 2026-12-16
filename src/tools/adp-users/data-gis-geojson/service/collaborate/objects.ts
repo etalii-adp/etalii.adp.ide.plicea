@@ -6,6 +6,7 @@
    last. Nothing here draws. */
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../../document';
+import { newShortGuidBeside } from '../../../../../core/platform/ids';
 
 /* a feature as an object: its id, its geometry, and its properties as members of their own */
 export type GeoObject = { id: string; t: 'f'; g: Geometry } & { [property: `p.${string}`]: GeoValue };
@@ -82,16 +83,11 @@ export function geoDocOf(shared: GeoShared): GeoDocument {
 }
 
 /* The objects of GeoJSON data. A feature whose id another has already, or one that is no id of the protocol, gets a
-   new one, as f and a number no other feature has. */
+   new one, a ShortGuid (src/core/platform/ids.ts). */
 export function geoSharedOf(doc: GeoDocument): GeoShared {
   const taken = new Set<string>();
-  const all = new Set(doc.features.map(feature => feature.id));
-  let number = doc.features.length;
-  const free = (): string => {
-    do number++;
-    while (all.has(`f${number}`) || taken.has(`f${number}`));
-    return `f${number}`;
-  };
+  const all = doc.features.map(feature => feature.id);
+  const free = (): string => newShortGuidBeside([...all, ...taken]);
   return {
     objects: doc.features.map(feature => {
       const id = isId(feature.id) && !taken.has(feature.id) ? feature.id : free();

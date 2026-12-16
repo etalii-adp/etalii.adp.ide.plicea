@@ -3,14 +3,13 @@
    down, with dots between them: "r", "r.0", "r.0.2"). Nothing here draws. */
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
+import { newShortGuid } from '../../../../core/platform/ids';
 
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* A new id of a node: twelve letters and digits at random, as a new mind map's nodes get (disk/starter.ts). Every
+/* A new id of a node: a ShortGuid, as every id (src/core/platform/ids.ts), as a new mind map's nodes get (disk/starter.ts). Every
    node has one from when it is made, by which the changes of several people are told apart while the mind map is
    shared (spec 102). Made here rather than by the kit, so that the service, whose agent changes a mind map as a
    person does, reads nothing of a page. */
-export const newNodeId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(12))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+export const newNodeId = newShortGuid;
 
 /* the node a path names */
 export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>>(

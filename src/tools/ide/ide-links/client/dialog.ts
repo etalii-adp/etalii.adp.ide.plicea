@@ -293,7 +293,7 @@ function opened(shown: Shown, title: string): void {
     PRESSED[shown.mode],
     () =>
       shown.mode === 'open'
-        ? openDocument(shown.chosen[0], shown.shows)
+        ? void openDocument(shown.chosen[0], shown.shows)
         : shown.mode === 'unlink'
           ? unlinked(shown)
           : linked(shown),
@@ -362,10 +362,16 @@ const SHOWS_WITHIN_MS = 4000;
 /* Opens a document of the project, by the item whose document it is, and brings the element of the item of it with the
    id into view once the document shows it: an element that another document in the document area held before is not
    it. The tool is told first (REVEAL), and one that moves its own plane shows it itself. */
-function openDocument(itemId: string | undefined, id?: string): void {
+async function openDocument(itemId: string | undefined, id?: string): Promise<void> {
   const item = itemId ? reach?.model.byId(itemId) : undefined;
   if (!item || !reach) return;
-  const selector = id ? `#doc [data-item="${CSS.escape(id)}"]` : '';
+  /* the element is marked with the item's key in that document, which is its id as the file holds it: an id of an
+     older shape there, where Link compares it padded (asShortGuid) */
+  const key = id
+    ? (await documents().catch(() => [])).find(one => one.itemId === itemId)?.items.find(one => one.id === id)?.key
+    : undefined;
+  const marked = key && !key.startsWith('@') ? key : id;
+  const selector = marked ? `#doc [data-item="${CSS.escape(marked)}"]` : '';
   const before = new Set(selector ? document.querySelectorAll(selector) : []);
   reach.open(item);
   if (!selector) return;
@@ -421,7 +427,7 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
           label: document.name,
           sub: placeIn(document) || undefined,
           icon: page.kinds.of[document.kind]?.icon,
-          action: () => openDocument(document.itemId, found.item?.id),
+          action: () => void openDocument(document.itemId, found.item?.id),
         }));
   return [
     { heading: 'Linked in' },
