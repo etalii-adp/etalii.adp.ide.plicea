@@ -187,6 +187,37 @@ export async function symbolInfo(scheme: string, code: string): Promise<SymbolIn
   };
 }
 
+/* how fast a symbol that moves is said to go where only its course is given, in km/h: as fast as makes its leader
+   about half as long as the symbol is large, for what flies (or is in space) and for the rest */
+const LEADER_FAST = 556;
+const LEADER_SLOW = 28;
+/** The modifiers mil-sym-ts draws a symbol with, where its course (Q, the direction of movement) is drawn as the
+    standard draws it for that symbol: as the arrow of a land unit or piece of equipment, and as the speed leader (AJ)
+    of what flies, sails or dives, which mil-sym-ts draws only from "<speed> KPH <degrees>" (Peter, 2026-12-16: the
+    course of an air symbol drew nothing). The leader is as long as its speed (Z) says, or about half the symbol. */
+export function withCourse(
+  lib: Library,
+  drawn: string,
+  modifiers: Readonly<Record<string, string>>,
+): Map<string, string> {
+  const keys = keysOf(lib, modifiers);
+  const { Q_DIRECTION_OF_MOVEMENT: Q, AJ_SPEED_LEADER: AJ, Z_SPEED: Z } = lib.Modifiers;
+  const course = keys.get(Q);
+  if (!course || keys.has(AJ) || !/^\d+(\.\d+)?$/.test(course)) return keys;
+  if (lib.SymbolUtilities.hasModifier(drawn, Q) || !lib.SymbolUtilities.hasModifier(drawn, AJ)) return keys;
+  const set = lib.SymbolID.getSymbolSet(drawn);
+  const flies = [
+    lib.SymbolID.SymbolSet_Air,
+    lib.SymbolID.SymbolSet_AirMissile,
+    lib.SymbolID.SymbolSet_Space,
+    lib.SymbolID.SymbolSet_SpaceMissile,
+  ].includes(set);
+  const speed = Math.round(Number(keys.get(Z))) || (flies ? LEADER_FAST : LEADER_SLOW);
+  const degrees = String(Math.round(Number(course)) % 360).padStart(3, '0');
+  keys.set(AJ, `${speed} KPH ${degrees}`);
+  return keys;
+}
+
 /** The picture of an icon, as SVG of a size in pixels, with where its place is in it. */
 export async function symbolPicture(
   scheme: string,
@@ -201,7 +232,7 @@ export async function symbolPicture(
   const attributes = new Map([[lib.MilStdAttributes.PixelSize, String(size)]]);
   const colour = graphicColour(lib, drawn);
   if (colour) attributes.set(lib.MilStdAttributes.LineColor, colour);
-  const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, keysOf(lib, modifiers), attributes);
+  const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, withCourse(lib, drawn, modifiers), attributes);
   if (!made) return undefined;
   const bounds = made.getImageBounds?.() ?? made.getSymbolBounds();
   const symbol = made.getSymbolBounds();

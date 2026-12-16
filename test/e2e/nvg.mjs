@@ -167,7 +167,7 @@ await test('an element is added from the table and the Toolbox, changed in the P
       ['Type', 'text'],
       ['Quantity of equipment', 'number'],
       ['Speed', 'number'],
-      ['Altitude/Depth (m)', 'number'],
+      ['Altitude/Depth', 'number'],
       ['Date & time', 'datetime-local'],
     ])
       equal(
@@ -183,6 +183,13 @@ await test('an element is added from the table and the Toolbox, changed in the P
       (await page.locator('[data-panel="properties"] .punit:has(input[data-f="Speed"]) small').textContent())?.trim(),
       'km/h',
       'the unit of the speed',
+    );
+    equal(
+      (
+        await page.locator('[data-panel="properties"] .punit:has(input[data-f="Altitude/Depth"]) small').textContent()
+      )?.trim(),
+      'm',
+      'the unit of the altitude',
     );
     const course = page.locator('[data-panel="properties"] .pslider[data-f="Course"]');
     equal(await course.locator('input[type="range"]').getAttribute('max'), '360', 'the most course');
