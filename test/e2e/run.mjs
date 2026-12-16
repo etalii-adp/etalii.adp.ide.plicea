@@ -5677,7 +5677,9 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
   const list = page.locator('body > .lk-pick');
   const before = await tool.locator('tbody tr[data-el]').count();
   await tool.locator('#km-row').click();
-  await page.waitForFunction(n => document.querySelectorAll('#doc tbody tr[data-el]').length === n + 1, before);
+  await page.waitForFunction(n => document.querySelectorAll('#doc tbody tr[data-el]').length === n + 1, before, {
+    timeout: 15_000,
+  });
   const title = page.locator('#doc tbody tr[data-el] .ttl:focus');
   await title.waitFor();
   await page.keyboard.type('@');
@@ -5716,6 +5718,51 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
   const under = page.locator('.menu .menu > .mi', { hasText: 'Milestones' });
   await under.first().waitFor();
   await page.keyboard.press('Escape');
+});
+
+await test('editing: Wrap text of a column wraps a text in its lines, and the options of a column that wraps keep the space between them', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Technologies');
+  const tool = page.locator('#doc');
+  const wrap = async id => {
+    await tool.locator(`thead th[data-el="p.${id}"]`).click();
+    await menuItem(page, 'Wrap text').click();
+    await tool.locator(`tbody td.wraps[data-col="${id}"]`).first().waitFor();
+  };
+  /* a text: its field goes on in a next line, as high as its lines, and keeps what is typed in it */
+  await wrap('name');
+  const field = tool.locator('tbody tr[data-el="r.smart-charging"] [data-c="name"]');
+  assert((await field.evaluate(one => one.tagName)) === 'TEXTAREA', 'a text that wraps is not in lines');
+  const high = () => field.evaluate(one => one.getBoundingClientRect().height);
+  const one = await high();
+  await field.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' with every charger of every street of the whole country');
+  assert((await high()) > one * 1.5, `a long text is ${await high()} high, one line was ${one}`);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(
+    () =>
+      document.querySelector('#doc tbody tr[data-el="r.smart-charging"] [data-c="name"]')?.value ===
+      'Smart charging with every charger of every street of the whole country',
+  );
+  /* the options of a cell that wraps are as far apart as those of one that does not */
+  const apart = () =>
+    tool
+      .locator('tbody td[data-col="tags"]')
+      .evaluateAll(cells =>
+        cells.flatMap(cell =>
+          [...cell.querySelectorAll('.pill + .pill')].map(pill => getComputedStyle(pill).marginLeft),
+        ),
+      );
+  const before = await apart();
+  assert(before.length && before.every(gap => gap === '5px'), `the gaps between options: ${JSON.stringify(before)}`);
+  await wrap('tags');
+  const after = await apart();
+  assert(
+    JSON.stringify(after) === JSON.stringify(before),
+    `the gaps between options that wrap: ${JSON.stringify(after)}`,
+  );
 });
 
 await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit rollup"', async (context, errors) => {

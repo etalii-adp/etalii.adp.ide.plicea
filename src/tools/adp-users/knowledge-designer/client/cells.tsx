@@ -397,10 +397,13 @@ export const Cell = ({
   shown,
   property,
   row,
+  wraps,
 }: {
   shown: TableShown;
   property: Property;
   row: Row;
+  /* the view wraps the column: a text goes on in a next line where it is longer than the column is wide */
+  wraps?: boolean;
 }): VNode | string | readonly (VNode | string)[] => {
   const { locked, named, open, pick } = shown;
   /* an operation that is done, or refused with the reason */
@@ -431,10 +434,13 @@ export const Cell = ({
     },
   });
   switch (property.type) {
-    case 'text':
+    case 'text': {
+      const Field = wraps ? 'textarea' : 'input';
       return (
-        <input
-          class={'in cell' + (property.title ? ' ttl' : '')}
+        <Field
+          class={'in cell' + (property.title ? ' ttl' : '') + (wraps ? ' km-wrapped' : '')}
+          rows={wraps ? 1 : undefined}
+          ref={wraps ? (field: HTMLTextAreaElement | HTMLInputElement | null) => fitHeight(field) : undefined}
           {...mark}
           {...typed(textOf(value), text => act(table => setText(table, on, property.id, text)))}
           onInput={
@@ -447,10 +453,13 @@ export const Cell = ({
                   field.value = '';
                   pickExisting(shown, row, field, query);
                 }
-              : undefined
+              : wraps
+                ? event => fitHeight(event.currentTarget)
+                : undefined
           }
         />
       );
+    }
     case 'number':
       return (
         <input
@@ -661,17 +670,24 @@ function cellBeside(cell: HTMLElement, line: HTMLElement, step: 1 | -1): HTMLEle
   const other = rowBeside(line, step);
   return other && cellsOf(other).at(step > 0 ? 0 : -1);
 }
+/* A text that wraps is as high as its lines, where the browser does not size a field to what it holds itself */
+function fitHeight(field: HTMLTextAreaElement | HTMLInputElement | null): void {
+  if (!(field instanceof HTMLTextAreaElement)) return;
+  field.style.height = 'auto';
+  field.style.height = `${field.scrollHeight}px`;
+}
 /* An edit of a cell is started: its field is typed in with what it holds selected, its box is ticked, its list
    opens. */
 export function start(cell: HTMLElement): void {
-  const field = cell.querySelector<HTMLElement>('input:not(.km-tick), select, .km-many');
+  const field = cell.querySelector<HTMLElement>('input:not(.km-tick), textarea, select, .km-many');
   if (!field || field.matches(':disabled, [aria-disabled="true"]')) return;
   const open = openers.get(field);
   if (open) open();
   else if (field instanceof HTMLInputElement && field.type === 'checkbox') field.click();
   else {
     field.focus();
-    if (field instanceof HTMLInputElement && field.type !== 'date') field.select?.();
+    if ((field instanceof HTMLInputElement && field.type !== 'date') || field instanceof HTMLTextAreaElement)
+      field.select();
   }
 }
 /* The keys of the sheet. On a cell: the arrows move to the cell beside, above and under it, Enter starts an edit,
