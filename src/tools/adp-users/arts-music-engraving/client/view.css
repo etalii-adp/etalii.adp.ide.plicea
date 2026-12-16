@@ -102,3 +102,20 @@
   color: var(--red);
   white-space: normal;
 }
+.me-pages-of {
+  position: relative;
+}
+/* the frame a left drag draws, which selects what it touches */
+.me-frame {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
+/* an entry of the Toolbox drawn with its sign of Bravura */
+.me-glyph {
+  font-family: Bravura, serif;
+  font-size: 18px;
+  line-height: 1;
+}

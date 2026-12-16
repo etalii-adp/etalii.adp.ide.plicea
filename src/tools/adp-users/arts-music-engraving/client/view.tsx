@@ -6,11 +6,23 @@
    the designer keeps without drawing is named above the pages, hatched. A click on a note, chord or rest marks it. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Steady, ZoomBar, type Shown } from '../../../../core/client/common/tool/kit';
+import {
+  addsToSelection,
+  idsOf,
+  moveButton,
+  pickedOf,
+  Steady,
+  toggled,
+  ZoomBar,
+  type MenuEntry,
+  type Shown,
+} from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { engraving, UNIT, type Engraving } from '../../library-vexflow/client/public';
 import type { Engraved, EngravedPage } from './engrave/engrave';
-import { bookName, engravedOf, fromOfSign, scoreOf, signOf } from './shared';
+import { exportPdf, exportSvg } from './export';
+import { COMMANDS, DURATION_KEYS, durationCommand, run, type Command } from './operations';
+import { bookName, engravedOf, scoreOf, selectedFroms, signOf } from './shared';
 
 /* how the pages show: one at a time, two side by side, or all one under the other */
 export type PageMode = 'one' | 'side' | 'continuous';
@@ -48,6 +60,7 @@ export const MusicPages = ({
   doc,
   picked,
   pick,
+  locked,
   look,
   keep,
 }: Shown<{ text: string }> & { look: Look; keep: (look: Look) => void }): VNode => {
@@ -86,9 +99,98 @@ export const MusicPages = ({
   const books = read.score.books;
   const bookIndex = Math.min(look.book, Math.max(0, books.length - 1));
   const engraved = engraver ? engravedOf(item, read, bookIndex, engraver.bravura) : undefined;
+  const shownBook = books[bookIndex] ? bookName(books[bookIndex]) : '';
   const gaps = [...new Set(read.score.gaps.map(gap => gap.construct))];
+  const text = doc.text;
+  const froms = selectedFroms(picked);
+  const act = (command: Command, on: readonly string[] = froms): void => {
+    if (locked) return;
+    /* what was edited stays selected, where it is written now */
+    void run(host, item, text, command, on).then(now => now?.length && pick(pickedOf(now.map(signOf))));
+  };
+  /* the context menu of what is selected; a sign right-clicked outside the selection is selected alone first */
+  const menu = (x: number, y: number, under: string | undefined): void => {
+    const on = under && !froms.includes(under) ? [under] : froms;
+    if (under && !froms.includes(under)) pick(signOf(under));
+    const entry = (command: Command): MenuEntry => ({
+      label: command.label,
+      shortcut: command.shortcut,
+      disabled: locked || !on.length || (command.needs === 'two' && on.length < 2),
+      action: () => act(command, on),
+    });
+    host.shell.menu(
+      [
+        entry(COMMANDS.up),
+        entry(COMMANDS.down),
+        entry(COMMANDS.octaveUp),
+        entry(COMMANDS.octaveDown),
+        '-',
+        {
+          label: 'Change Duration',
+          disabled: locked || !on.length,
+          submenu: [0, 1, 2, 3, 4, 5].flatMap(log => [0, 1].map(dots => entry(durationCommand(log, dots)))),
+        },
+        entry(COMMANDS.tie),
+        entry(COMMANDS.slur),
+        entry(COMMANDS.unmark),
+        '-',
+        entry(COMMANDS.rest),
+        '-',
+        {
+          label: 'Export Page as SVG',
+          disabled: !engraved || !engraver,
+          action: () =>
+            engraved &&
+            engraver &&
+            void exportSvg(host, item, engraved, engraver, Math.min(look.page, engraved.pages.length - 1), shownBook),
+        },
+        {
+          label: 'Export Book as PDF',
+          disabled: !engraved || !engraver,
+          action: () => engraved && engraver && void exportPdf(host, item, engraved, engraver, shownBook),
+        },
+      ],
+      x,
+      y,
+    );
+  };
+  /* the keys of what is selected: the arrows move it a step (with Ctrl an octave), the numbers set its duration (with
+     Shift a dotted one), Delete makes it rest, Escape selects nothing and Ctrl+A every note of the book */
+  const keys = (event: KeyboardEvent): void => {
+    const control = event.ctrlKey || event.metaKey;
+    const command =
+      event.key === 'ArrowUp'
+        ? control
+          ? COMMANDS.octaveUp
+          : COMMANDS.up
+        : event.key === 'ArrowDown'
+          ? control
+            ? COMMANDS.octaveDown
+            : COMMANDS.down
+          : event.key === 'Delete' || event.key === 'Backspace'
+            ? COMMANDS.rest
+            : DURATION_KEYS[event.code.replace('Digit', '')] !== undefined && !control
+              ? durationCommand(DURATION_KEYS[event.code.replace('Digit', '')]!, event.shiftKey ? 1 : 0)
+              : undefined;
+    if (command && froms.length) {
+      event.preventDefault();
+      act(command);
+      return;
+    }
+    if (event.key === 'Escape' && picked) {
+      event.preventDefault();
+      pick('');
+    }
+    if (control && event.key.toLowerCase() === 'a' && room.current) {
+      event.preventDefault();
+      const all = [...room.current.querySelectorAll('[data-from]:not([data-sign^="staff-"])')].map(sign =>
+        signOf(sign.getAttribute('data-from')!),
+      );
+      pick(pickedOf([...new Set(all)]));
+    }
+  };
   return (
-    <div class="tool me" tabIndex={-1}>
+    <div class="tool me" tabIndex={-1} onKeyDown={keys}>
       <div class="me-bar-room">
         <Steady>
           <div class="tb me-bar">
@@ -142,6 +244,7 @@ export const MusicPages = ({
             room={roomSize}
             picked={picked}
             pick={pick}
+            menu={menu}
           />
         ) : engraver && !books.length ? (
           <div class="me-note">This file holds no music to engrave.</div>
@@ -231,6 +334,7 @@ const Pages = ({
   room,
   picked,
   pick,
+  menu,
 }: {
   engraved: Engraved;
   engraver: Engraving;
@@ -239,6 +343,7 @@ const Pages = ({
   room: { width: number; height: number };
   picked: string;
   pick: (element: string) => void;
+  menu: (x: number, y: number, under: string | undefined) => void;
 }): VNode => {
   const zoom = zoomOf(look, engraved, room);
   const { sheet } = engraved;
@@ -300,29 +405,86 @@ const Pages = ({
     if (holder.current) mark(holder.current, picked);
   }, [picked, engraved]);
   /* the pages move with the right button held, as every canvas does (Settings, Canvas) */
+  const [frame, framed] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  /* The mouse as on every canvas: the button that moves the canvas (Settings, Canvas) moves the pages, a right click
+     that did not move opens the context menu, a click selects a sign (Shift or Ctrl adds it or takes it out), and a left
+     drag from beside the signs draws a frame that selects what it touches. */
   const pressed = (event: PointerEvent): void => {
     const scroller = holder.current?.parentElement;
-    if (!scroller) return;
-    if (event.button === 2) {
-      const start = { x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop };
+    if (!scroller || !holder.current) return;
+    (scroller.closest('.me') as HTMLElement | null)?.focus({ preventScroll: true });
+    const under = signAt(event.clientX, event.clientY);
+    const start = { x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop };
+    if (event.button === moveButton() || event.button === 2) {
       let moved = false;
+      const moves = event.button === moveButton();
       const move = (to: PointerEvent): void => {
         moved ||= Math.abs(to.clientX - start.x) + Math.abs(to.clientY - start.y) > 3;
+        if (!moves) return;
         scroller.scrollLeft = start.left - (to.clientX - start.x);
         scroller.scrollTop = start.top - (to.clientY - start.y);
       };
       const up = (): void => {
         removeEventListener('pointermove', move);
         removeEventListener('pointerup', up);
-        if (moved) addEventListener('contextmenu', stop => stop.preventDefault(), { once: true, capture: true });
       };
       addEventListener('pointermove', move);
       addEventListener('pointerup', up);
+      if (event.button === 2)
+        addEventListener(
+          'contextmenu',
+          menuEvent => {
+            menuEvent.preventDefault();
+            if (!moved) menu(menuEvent.clientX, menuEvent.clientY, under);
+          },
+          { once: true, capture: true },
+        );
       return;
     }
     if (event.button !== 0) return;
-    const from = signAt(event.clientX, event.clientY);
-    pick(from ? signOf(from) : '');
+    const adds = addsToSelection(event);
+    const ids = idsOf(picked);
+    if (under) {
+      pick(adds ? pickedOf(toggled(ids, signOf(under))) : signOf(under));
+      return;
+    }
+    const box = holder.current.getBoundingClientRect();
+    const corner = { x: event.clientX - box.left, y: event.clientY - box.top };
+    let dragged = false;
+    const move = (to: PointerEvent): void => {
+      const x = to.clientX - box.left;
+      const y = to.clientY - box.top;
+      dragged ||= Math.abs(x - corner.x) + Math.abs(y - corner.y) > 3;
+      if (dragged)
+        framed({
+          x: Math.min(x, corner.x),
+          y: Math.min(y, corner.y),
+          width: Math.abs(x - corner.x),
+          height: Math.abs(y - corner.y),
+        });
+    };
+    const up = (to: PointerEvent): void => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      framed(null);
+      if (!dragged) {
+        if (!adds) pick('');
+        return;
+      }
+      const left = Math.min(to.clientX, start.x);
+      const right = Math.max(to.clientX, start.x);
+      const top = Math.min(to.clientY, start.y);
+      const bottom = Math.max(to.clientY, start.y);
+      const touched = [...holder.current!.querySelectorAll('[data-from]:not([data-sign^="staff-"])')]
+        .filter(sign => {
+          const at = sign.getBoundingClientRect();
+          return at.right >= left && at.left <= right && at.bottom >= top && at.top <= bottom;
+        })
+        .map(sign => signOf(sign.getAttribute('data-from')!));
+      pick(pickedOf(adds ? [...new Set([...ids, ...touched])] : [...new Set(touched)]));
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
   };
   const width = sheet.width * space;
   const height = sheet.height * space;
@@ -333,6 +495,12 @@ const Pages = ({
       style={`gap:${GAP}px;padding:${GAP}px;grid-template-columns:repeat(${across(look.mode)}, ${width}px)`}
       onPointerDown={pressed}
     >
+      {frame ? (
+        <div
+          class="me-frame"
+          style={`left:${frame.x}px;top:${frame.y}px;width:${frame.width}px;height:${frame.height}px`}
+        />
+      ) : null}
       {shown.map(index => (
         <div
           key={`${look.book}-${index}`}
@@ -392,7 +560,7 @@ function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: Engraved
 
 /* the note, chord or rest under a point of the page, never the staff it is on: where the boxes of several are there, as
    a long rest's is over the notes of other voices, the smallest */
-function signAt(x: number, y: number): string | undefined {
+export function signAt(x: number, y: number): string | undefined {
   /* VexFlow lets few of its shapes take the pointer, so the signs are found by where they are drawn */
   const sheet = document.elementsFromPoint(x, y).find(element => element.classList.contains('me-sheet'));
   let best: { from: string; area: number } | undefined;
@@ -405,12 +573,11 @@ function signAt(x: number, y: number): string | undefined {
   return best?.from;
 }
 
-/* marks the note, chord or rest that is picked, wherever it is drawn */
+/* marks the notes, chords and rests that are selected, wherever they are drawn */
 function mark(within: Element, picked: string): void {
   within.querySelectorAll('.me-picked').forEach(one => one.classList.remove('me-picked'));
-  const from = fromOfSign(picked);
-  if (!from) return;
-  within
-    .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
-    .forEach(one => one.classList.add('me-picked'));
+  for (const from of selectedFroms(picked))
+    within
+      .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
+      .forEach(one => one.classList.add('me-picked'));
 }

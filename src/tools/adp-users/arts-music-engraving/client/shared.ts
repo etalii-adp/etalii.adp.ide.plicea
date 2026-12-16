@@ -1,18 +1,24 @@
 /* What the designer reads and engraves (etalii.adp spec 120, FR-012, FR-018, FR-019): the score's own text with the files
    it includes, which are files of its level read through the page, made into the model, and each book of it engraved
    on its paper. A score is read again only when one of its texts is another, and a book engraved again only then. */
-import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
+import { idsOf, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import type { Bravura } from '../../library-vexflow/client/public';
 import { readScore } from '../format/read';
 import { eventsOf, placeScore } from '../model/place';
 import type { Book, Score } from '../model/types';
 import { engrave, type Engraved } from './engrave/engrave';
 
-/* a note, chord or rest of the drawing, by where it is written: the file, and where it starts and ends there */
+/* a note, chord or rest of the drawing, by where it is written: the file, and where it starts and ends there; a space
+   of a file's name is written %20, since a space parts the ids of a selection */
 export const SIGN = 'n:';
-export const signOf = (from: string): string => SIGN + from;
+export const signOf = (from: string): string => SIGN + from.replaceAll('%', '%25').replaceAll(' ', '%20');
 export const fromOfSign = (element: string): string | undefined =>
-  element.startsWith(SIGN) ? element.slice(SIGN.length) : undefined;
+  element.startsWith(SIGN) ? element.slice(SIGN.length).replaceAll('%20', ' ').replaceAll('%25', '%') : undefined;
+/* where the notes, chords and rests selected are written */
+export const selectedFroms = (picked: string): string[] =>
+  idsOf(picked)
+    .map(fromOfSign)
+    .filter((from): from is string => !!from);
 
 /* a score as the page has it now: the model, and whether a file it includes is still on its way */
 export interface ScoreRead {

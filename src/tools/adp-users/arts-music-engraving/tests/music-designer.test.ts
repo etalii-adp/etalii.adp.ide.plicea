@@ -73,7 +73,7 @@ test('books are named by their title, else by their kind, number and tempo, and 
   assert.equal(engravedOf(item, read, 5, bravura), undefined, 'a book that is not there is none');
 });
 
-test('the Properties of a marked note say what it is and where it is written', () => {
+test('the Properties of a marked note say what it is, where it is written, and edit its pitch and duration', () => {
   const level = levelOf({ 'parts/music.ily': "melody = \\relative { cis''4. d8 <e g>2 | r1 }" });
   level.arrive();
   const item = level.item();
@@ -83,10 +83,16 @@ test('the Properties of a marked note say what it is and where it is written', (
   const sheetOf = (index: number) => signSheet({ text: SCORE }, signOf(fromText(events[index]!)), sheets);
   const note = sheetOf(events.findIndex(event => event.kind === 'note'))!;
   assert.equal(note.title, 'Note');
-  const rows = (sheet: typeof note) => Object.fromEntries(sheet.groups.flatMap(group => (group ? group[1] : [])));
+  /* a row's value, whether it is shown as words or in a field that edits it */
+  const shown = (row: unknown): unknown =>
+    row && typeof row === 'object' && 'field' in row ? (row as { field: unknown }).field : row;
+  const rows = (sheet: typeof note): Record<string, unknown> =>
+    Object.fromEntries(
+      sheet.groups.flatMap(group => (group ? group[1] : [])).map(([label, row]) => [label, shown(row)]),
+    );
   assert.deepEqual(
     { pitch: rows(note).Pitch, duration: rows(note).Duration, file: rows(note).File, line: rows(note).Line },
-    { pitch: "cis''", duration: 'Dotted quarter', file: 'parts/music.ily', line: '1' },
+    { pitch: "cis''", duration: '4.', file: 'parts/music.ily', line: '1' },
   );
   const chord = sheetOf(events.findIndex(event => event.kind === 'chord'))!;
   assert.equal(chord.title, 'Chord');

@@ -1,13 +1,17 @@
-/* What the Properties say of a note, chord or rest that is marked in the drawing (etalii.adp spec 120, FR-029): what it
-   is, its pitches as the score's language names them, its duration and bar, its marks, and the file and line it is
-   written at. Changing them comes with the editing of the score (etalii.adp spec 120, part G). */
-import type { DeepReadonly, PropSheet, Sheets } from '../../../../core/client/common/tool/kit';
-import { marksOf, nameOf } from '../format/pitch';
+/* What the Properties say of a note, chord or rest that is marked in the drawing (etalii.adp spec 120, FR-029, FR-030,
+   FR-036): what it is, its pitches as the score's language names them, its duration and its marks, each changed there
+   as an edit of the text where the music is written, and the file and line that is. */
+import type { Choice, DeepReadonly, PropRow, PropSheet, Sheets } from '../../../../core/client/common/tool/kit';
+import { addMark, durationText, removeMarks, setDuration, setPitches, toRests, type Texts } from '../format/edit';
+import { MARKS, markLabel } from '../format/marks';
+import { marksOf, nameOf, pitchOf } from '../format/pitch';
 import { eventsOf } from '../model/place';
-import type { Duration, MusicEvent } from '../model/types';
+import type { MusicEvent, Pitch } from '../model/types';
 import { fromText } from './engrave/signs';
-import { fromOfSign, scoreOf } from './shared';
+import { edit } from './operations';
+import { scoreOf, selectedFroms } from './shared';
 
+type Doc = { text: string };
 const KINDS: Partial<Record<MusicEvent['kind'], string>> = {
   note: 'Note',
   chord: 'Chord',
@@ -15,9 +19,7 @@ const KINDS: Partial<Record<MusicEvent['kind'], string>> = {
   fullBarRest: 'Rest of whole bars',
   spacer: 'Spacer',
 };
-const DURATIONS: Record<number, string> = {
-  [-3]: 'Maxima',
-  [-2]: 'Longa',
+const NAMES: Record<number, string> = {
   [-1]: 'Breve',
   0: 'Whole',
   1: 'Half',
@@ -26,54 +28,174 @@ const DURATIONS: Record<number, string> = {
   4: 'Sixteenth',
   5: 'Thirty-second',
   6: 'Sixty-fourth',
-  7: 'Hundred twenty-eighth',
 };
-const DOTS = ['', 'Dotted ', 'Double dotted ', 'Triple dotted '];
-const durationOf = (duration: Duration): string => {
-  const name = DURATIONS[duration.log] ?? '';
-  const dotted = duration.dots ? `${DOTS[duration.dots] ?? `${duration.dots} dots `}${name.toLowerCase()}` : name;
-  const { n, d } = duration.factor;
-  return n === d ? dotted : `${dotted} × ${n}/${d}`;
-};
+/* the durations the Properties choose from: each with no dot and with one */
+export const DURATIONS: readonly Choice[] = Object.entries(NAMES)
+  .map(([log, name]) => [Number(log), name] as const)
+  .sort((a, b) => a[0] - b[0])
+  .flatMap(([log, name]) => [
+    [durationText(log, 0), name] as const,
+    [durationText(log, 1), `Dotted ${name.toLowerCase()}`] as const,
+  ]);
+/* a duration as written (8.) as its log and dots */
+export function durationOfText(text: string): { log: number; dots: number } | undefined {
+  const found = /^(\d+|\\breve)(\.*)$/.exec(text);
+  if (!found) return undefined;
+  const log = found[1] === '\\breve' ? -1 : Math.log2(Number(found[1]));
+  return Number.isInteger(log) ? { log, dots: found[2]!.length } : undefined;
+}
+/* pitches typed as LilyPond writes them outside \relative, in the score's language: fis'' or e'' g'' */
+export function pitchesOfText(text: string, language: string): Pitch[] | undefined {
+  const pitches: Pitch[] = [];
+  for (const word of text.trim().replace(/[<>]/g, ' ').split(/\s+/).filter(Boolean)) {
+    const found = /^([a-z-]+?)([',]*)$/.exec(word);
+    const marks = found ? [...found[2]!].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0) : 0;
+    const pitch = found ? pitchOf(found[1]!, marks, language) : undefined;
+    if (!pitch) return undefined;
+    pitches.push(pitch);
+  }
+  return pitches.length ? pitches : undefined;
+}
 
-export function signSheet(
-  doc: DeepReadonly<{ text: string }>,
-  element: string,
-  sheets: Sheets<{ text: string }>,
-): PropSheet | null {
-  const from = fromOfSign(element);
+export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheets<Doc>): PropSheet | null {
+  const froms = selectedFroms(element);
+  if (froms.length > 1) return severalSheet(doc, froms, sheets);
+  const from = froms[0];
   if (!from) return null;
-  const read = scoreOf(sheets.host, sheets.item, doc.text);
+  const { host, item, locked } = sheets;
+  const read = scoreOf(host, item, doc.text);
   const event = read.score.books
     .flatMap(book => book.scores)
     .flatMap(score => eventsOf(score.music))
     .find(one => fromText(one) === from);
-  if (!event) return null;
+  /* what an edit just selected where the score's new text is still on its way */
+  if (!event) return { icon: 'music', title: 'Note', subtitle: 'Being read', groups: [] };
   const language = read.score.language;
+  const change = (label: string, by: (texts: Texts) => ReturnType<typeof setDuration>): void =>
+    void edit(host, item, doc.text, label, by);
+  const pitched = event.kind === 'note' || event.kind === 'chord';
   const pitches = (event.notes ?? []).map(note => nameOf(note.pitch, language) + marksOf(note.pitch.octave));
-  const marks = event.marks.filter(mark => mark.kind !== 'beam').map(mark => `${mark.kind} ${mark.value}`.trim());
+  const written = event.marks
+    .filter(mark => mark.kind !== 'beam')
+    .map(mark => read.texts.get(mark.from.file)?.slice(mark.from.start, mark.from.end) ?? '')
+    .filter(Boolean);
+  const music: PropRow[] = [];
+  if (pitched || event.kind === 'rest')
+    music.push([
+      pitches.length > 1 ? 'Pitches' : 'Pitch',
+      {
+        field: pitches.join(' '),
+        hint: event.kind === 'rest' ? 'A pitch makes it a note' : undefined,
+        lock: locked,
+        set: value => {
+          const wanted = pitchesOfText(value, language);
+          if (!wanted) {
+            host.problems.failed(item, `"${value}" is no pitch of LilyPond: write it as c'' or fis' a'.`);
+            return;
+          }
+          change('Set pitch', texts => setPitches(texts, from, wanted));
+        },
+      },
+    ]);
+  if (event.duration && event.kind !== 'spacer') {
+    const now = durationText(event.duration.log, event.duration.dots);
+    music.push([
+      'Duration',
+      {
+        field: now,
+        options: DURATIONS.some(([value]) => value === now) ? DURATIONS : [[now, now], ...DURATIONS],
+        lock: locked,
+        set: value => {
+          const wanted = durationOfText(value);
+          if (wanted) change('Set duration', texts => setDuration(texts, [from], wanted.log, wanted.dots));
+        },
+      },
+    ]);
+  }
+  if (event.bars) music.push(['Bars', String(event.bars)]);
+  music.push(['Bar', String(event.bar)]);
+  if (event.kind !== 'spacer')
+    music.push([
+      'Marks',
+      {
+        many: written.map(one => [one, markLabel(one)] as const),
+        options: MARKS.filter(([one]) => !written.includes(one)).map(([one, label]) => [one, label] as const),
+        lock: locked,
+        add: value => change('Add mark', texts => addMark(texts, [from], value)),
+        remove: value => change('Remove mark', texts => removeMarks(texts, [from], { written: value })),
+      },
+    ]);
+  if (pitched && !locked)
+    music.push([
+      '',
+      { action: 'Make rest', icon: 'eraser', run: () => change('Make rest', texts => toRests(texts, [from])) },
+    ]);
   return {
     icon: 'music',
     title: KINDS[event.kind] ?? 'Note',
     subtitle: `Bar ${event.bar}`,
     groups: [
-      [
-        'Music',
-        [
-          ...(pitches.length
-            ? [[pitches.length > 1 ? 'Pitches' : 'Pitch', pitches.join(' ')] as [string, string]]
-            : []),
-          ...(event.duration ? [['Duration', durationOf(event.duration)] as [string, string]] : []),
-          ...(event.bars ? [['Bars', String(event.bars)] as [string, string]] : []),
-          ['Bar', String(event.bar)],
-          ...(marks.length ? [['Marks', marks.join(', ')] as [string, string]] : []),
-        ],
-      ],
+      ['Music', music],
       [
         'Defined in',
         [
-          ['File', event.from.file || sheets.item.name],
+          ['File', event.from.file || item.name],
           ['Line', String(event.from.line)],
+        ],
+      ],
+    ],
+  };
+}
+
+/* what the Properties say of several notes, chords and rests selected at once: how many, and what is set on all of them:
+   a duration, a mark, or rests in their place */
+function severalSheet(doc: DeepReadonly<Doc>, froms: readonly string[], sheets: Sheets<Doc>): PropSheet {
+  const { host, item, locked } = sheets;
+  const change = (label: string, by: (texts: Texts) => ReturnType<typeof setDuration>): void =>
+    void edit(host, item, doc.text, label, by);
+  return {
+    icon: 'music',
+    title: `${froms.length} selected`,
+    subtitle: 'Notes, chords and rests',
+    groups: [
+      [
+        'Music',
+        [
+          [
+            'Duration',
+            {
+              field: '',
+              differs: true,
+              options: DURATIONS,
+              lock: locked,
+              set: value => {
+                const wanted = durationOfText(value);
+                if (wanted) change('Set duration', texts => setDuration(texts, froms, wanted.log, wanted.dots));
+              },
+            },
+          ],
+          [
+            'Add mark',
+            {
+              field: '',
+              hint: 'Choose a mark for all of them',
+              options: MARKS.map(([one, label]) => [one, label] as const),
+              lock: locked,
+              set: value => value && change('Add mark', texts => addMark(texts, froms, value)),
+            },
+          ],
+          ...(locked
+            ? []
+            : [
+                [
+                  '',
+                  {
+                    action: 'Make rests',
+                    icon: 'eraser',
+                    run: () => change('Make rests', texts => toRests(texts, froms)),
+                  },
+                ] as PropRow,
+              ]),
         ],
       ],
     ],

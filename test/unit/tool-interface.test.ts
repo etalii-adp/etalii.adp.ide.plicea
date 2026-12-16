@@ -183,7 +183,6 @@ const USED_BY_ONE: Record<string, string> = {
   'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
   'hierarchy.saveFiles':
     'saves several texts as one step of Undo, for any tool whose document is spread over files that one edit changes together',
-  'hierarchy.held': 'what is held of a document here, for any tool that shows what is still on its way',
   'hierarchy.state': 'what is known of the file of a document, for any tool that shows it',
   'shell.closePopup': 'the popups of the page, which any tool opens',
   'shell.popup': 'the popups of the page, which any tool opens',

@@ -10,6 +10,7 @@ export * from '../public';
 export type { Bravura, GlyphBox } from './metrics';
 export type { DrawnSystem } from './draw';
 export { UNIT, ROOM } from './draw';
+export { outline } from './outline';
 
 export interface Engraving {
   readonly bravura: Bravura;
