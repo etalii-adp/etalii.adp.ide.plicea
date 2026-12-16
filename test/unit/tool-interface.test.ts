@@ -179,7 +179,6 @@ test('the contract imports nothing of the page', async () => {
    are what a few tools need, and are not counted, nor is the administration, which the portal's tools alone reach. */
 const USED_BY_ONE: Record<string, string> = {
   'shell.unreadable': 'any tool that reads its document itself draws that it cannot read it',
-  'hierarchy.everyItem': 'every item of the project, which any tool that looks across the project reads',
   'hierarchy.repositoryOf': 'the repository a link reads, for any tool that shows a link',
   'hierarchy.add': 'adds an item of a kind under another, as any tool that makes items does',
   'hierarchy.setEntryKey':
