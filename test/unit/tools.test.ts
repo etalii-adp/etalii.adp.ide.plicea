@@ -264,7 +264,10 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
        music engraving designer's) */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
-        one => !['disk', 'format', 'model', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(one),
+        one =>
+          !['disk', 'format', 'model', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(
+            one,
+          ),
       ),
       [],
       `${folder} holds what is of neither side and of both`,
