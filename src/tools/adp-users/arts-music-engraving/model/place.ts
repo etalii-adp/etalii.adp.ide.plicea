@@ -52,6 +52,8 @@ class Placer {
   readonly checks: { at: Rational; from: From }[] = [];
   /* the voice music last went into, which \addlyrics follows */
   private lastVoice: Voice | undefined;
+  /* the parts of voices that \change Staff moved to another staff, which are put on it once every staff is there */
+  private readonly moved: { staff: string; voice: Voice }[] = [];
   private made = 0;
 
   constructor(
@@ -100,6 +102,7 @@ class Placer {
     switch (music.t) {
       case 'seq': {
         let now = at;
+        let started = at;
         let here = place;
         for (const item of music.items) {
           /* music that made the staff it is in goes on in it */
@@ -108,6 +111,16 @@ class Placer {
             const made = this.ensure(here, 'from' in item ? item.from : item.event.from);
             here = { ...here, staff: made.staff, voice: made.voice };
           }
+          if (item.t === 'change') {
+            this.changed(item.staff, here, item.from);
+            continue;
+          }
+          /* after grace notes stand at a fraction of the note before them, and take no time */
+          if (item.t === 'grace' && item.after) {
+            this.place(item, add(started, mul(sub(now, started), item.after)), here);
+            continue;
+          }
+          started = now;
           now = this.place(item, now, here);
         }
         return now;
@@ -116,6 +129,7 @@ class Placer {
         let end = at;
         if (music.voices) {
           const staff = place.staff ?? this.ensure(place, music.from).staff;
+          const parts: Voice[] = [];
           music.items.forEach((item, index) => {
             const voice =
               index === 0 && place.voice
@@ -123,9 +137,11 @@ class Placer {
                 : (this.findVoice(`${staff.id}-part-${index + 1}`)?.voice ??
                   this.voiceIn(staff, `${staff.id}-part-${index + 1}`));
             voice.role = index + 1;
+            parts.push(voice);
             end = max(end, this.place(item, at, { ...place, staff, voice }));
           });
           if (place.voice) place.voice.role = 0;
+          if (music.combined && parts.length === 2) combine(parts[0]!, parts[1]!, at, end);
           return end;
         }
         for (const item of music.items) end = max(end, this.place(item, at, place));
@@ -133,7 +149,9 @@ class Placer {
       }
       case 'event': {
         const draft = music.event;
-        const { voice } = this.ensure(place, draft.from);
+        const written = this.ensure(place, draft.from).voice;
+        /* a voice that \change Staff moved goes on on the other staff, until it changes back */
+        const voice = this.away.get(written) ?? written;
         this.lastVoice = voice;
         const length = place.grace
           ? ZERO
@@ -192,7 +210,16 @@ class Placer {
           return this.place(music.music, at, { ...place, staff, voice: undefined });
         }
         if (type === 'Voice' || type === 'CueVoice' || type === 'NullVoice') {
-          const known = music.id ? this.findVoice(music.id) : undefined;
+          /* as LilyPond finds a context by its name: a voice of that name on the staff in place, and only where no staff
+             is in place, one anywhere; on another staff a voice of the same name is one of its own */
+          const known = !music.id
+            ? undefined
+            : place.staff
+              ? (() => {
+                  const voice = place.staff.voices.find(one => one.id === music.id);
+                  return voice && { staff: place.staff, voice };
+                })()
+              : this.findVoice(music.id);
           const staff = known?.staff ?? place.staff ?? this.ensure(place, music.from).staff;
           const voice = known?.voice ?? this.voiceIn(staff, music.id, type === 'NullVoice');
           return this.place(music.music, at, { ...place, staff, voice });
@@ -305,6 +332,8 @@ class Placer {
       case 'check':
         this.checks.push({ at, from: music.from });
         return at;
+      case 'change':
+        return at;
       case 'gap': {
         const end = music.music ? this.place(music.music, at, place) : at;
         const { voice } = this.ensure(place, music.from);
@@ -355,8 +384,45 @@ class Placer {
     }
   }
 
+  /* After \change Staff = "name", what the voice holds goes into a voice of its own on that staff, found once every
+     staff is made, until it changes back to the staff it is written in. As in LilyPond, the change holds where it is
+     made in the music and after it, not only in the braces it is written in. */
+  private changed(name: string, place: Place, from: From): void {
+    const { staff, voice } = this.ensure(place, from);
+    const home = this.homes.get(voice) ?? staff;
+    this.homes.set(voice, home);
+    if (name === home.id) {
+      this.away.delete(voice);
+      return;
+    }
+    const id = `${voice.id}>${name}`;
+    let moved = this.moved.find(one => one.voice.id === id)?.voice;
+    if (!moved) {
+      moved = { id, events: [], role: voice.role };
+      this.moved.push({ staff: name, voice: moved });
+      this.owners.set(moved, voice);
+    }
+    this.away.set(voice, moved);
+  }
+  /* the voice a moved part is of, the staff each such voice is written in, and where each voice is now */
+  private readonly owners = new Map<Voice, Voice>();
+  private readonly homes = new Map<Voice, Staff>();
+  private readonly away = new Map<Voice, Voice>();
+
   /* lyrics given a voice by name go under its staff, once every voice is there */
   finish(): void {
+    for (const { staff, voice } of this.moved) {
+      if (!voice.events.length) continue;
+      const own = this.owners.get(voice)!;
+      voice.role = own.role;
+      const target = this.staves.find(one => one.id === staff);
+      if (target) target.voices.push(voice);
+      else {
+        /* a staff that is not there: the music stays where it is written */
+        own.events.push(...voice.events);
+        own.events.sort((a, b) => compare(a.at, b.at));
+      }
+    }
     for (const { voice, lyrics, staff } of this.lyricsFor) {
       const found = this.findVoice(voice);
       if (!found) (lyrics as { voice?: string }).voice = undefined;
@@ -366,6 +432,38 @@ class Placer {
 }
 
 const copy = copyOf;
+
+/* What \partCombine shows of two parts on one staff, as LilyPond 2.26 sets them: where both rest alike, one rest; where
+   one part rests while the other plays, its rest is not shown (solo); notes in unison keep a head each. What is not shown stays in its voice as a spacer, so it keeps its place and the file's words. */
+function combine(one: Voice, two: Voice, from: Rational, to: Rational): void {
+  one.combined = true;
+  two.combined = true;
+  const within = (voice: Voice) =>
+    voice.events.filter(event => compare(event.at, from) >= 0 && compare(event.at, to) < 0 && !event.grace);
+  const sounding = (voice: Voice, start: Rational, end: Rational) =>
+    within(voice).some(
+      event =>
+        (event.kind === 'note' || event.kind === 'chord') &&
+        compare(event.at, end) < 0 &&
+        compare(add(event.at, event.length), start) > 0,
+    );
+  const hide = (event: MusicEvent) => {
+    (event as { kind: MusicEvent['kind'] }).kind = 'spacer';
+  };
+  const resting = (event: MusicEvent) => event.kind === 'rest' || event.kind === 'fullBarRest';
+  const second = within(two);
+  for (const event of within(one)) {
+    const end = add(event.at, event.length);
+    if (resting(event)) {
+      const alike = second.find(
+        other => resting(other) && same(other.at, event.at) && same(other.length, event.length),
+      );
+      if (alike) hide(alike);
+      else if (sounding(two, event.at, end)) hide(event);
+    }
+  }
+  for (const event of second) if (resting(event) && sounding(one, event.at, add(event.at, event.length))) hide(event);
+}
 
 /* every voice of a group of staves */
 export function voicesOf(group: StaffGroup): Voice[] {

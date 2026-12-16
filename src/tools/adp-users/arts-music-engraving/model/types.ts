@@ -108,6 +108,8 @@ export interface Voice {
   role: number;
   /* a voice that is not drawn (NullVoice), which lyrics follow */
   readonly hidden?: boolean;
+  /* one of two parts \partCombine sets on one staff, whose rests LilyPond shows by rules of its own */
+  combined?: boolean;
   /* the variable or the file it is written in, where it is not the score's own file */
   readonly defined?: string;
 }
