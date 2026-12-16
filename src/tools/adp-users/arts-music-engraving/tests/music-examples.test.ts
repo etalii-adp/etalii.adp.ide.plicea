@@ -24,7 +24,7 @@ const filesIn = (folder: string): string[] =>
     .filter(path => statSync(path).isFile());
 
 test('every score of the examples is free to use, says so in its own header, and is as it was published', () => {
-  assert.ok(scores.length >= 7, 'the seven scores');
+  assert.ok(scores.length >= 6, 'the six scores');
   for (const score of scores) {
     const folder = score;
     const music = filesIn(folder).filter(path => /\.i?ly$/.test(path));

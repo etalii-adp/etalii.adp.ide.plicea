@@ -14,8 +14,8 @@ import { readLily } from '../../format/syntax';
 const MOST_ROUNDS = 24;
 
 export const checks: FindingChecks = async file => {
-  const read = readLily(file.text);
-  if (read.fault) return [{ severity: 'error', ...read.fault }];
+  const syntax = readLily(file.text);
+  if (syntax.fault) return [{ severity: 'error', ...syntax.fault }];
   /* the reader asks for the files it includes as it meets them, so the score is read again with each file it asked for
      that was not yet fetched, until it asks for none */
   const files = new Map<string, string | undefined>();
@@ -28,15 +28,17 @@ export const checks: FindingChecks = async file => {
     if (!asked.length) break;
     for (const path of new Set(asked)) files.set(path, await file.beside(path));
   }
-  const score = placeScore(readScore(file.text, path => files.get(path)));
+  /* a file that holds no \score or \book, or that is named .ily, is a part a score includes, read in the language,
+     names and places the including score gives it: alone it is judged only by what it includes, and it is not placed */
+  const fragment = !/\\(score|book|bookpart)\b/.test(file.text) || !!file.name?.endsWith('.ily');
+  const read = readScore(file.text, path => files.get(path));
+  const problems = fragment
+    ? read.problems.filter(problem => problem.message.startsWith('The file "'))
+    : placeScore(read).problems;
   const found: Finding[] = [];
   const said = new Set<string>();
-  /* a file that holds no \score or \book, or that is named .ily, is a part a score includes, whose names the
-     including score defines */
-  const fragment = !/\\(score|book|bookpart)\b/.test(file.text) || !!file.name?.endsWith('.ily');
-  for (const problem of score.problems) {
+  for (const problem of problems) {
     if (problem.from.file !== '') continue;
-    if (fragment && / is not known: /.test(problem.message)) continue;
     const key = `${problem.from.line}:${problem.from.column}:${problem.message}`;
     if (said.has(key)) continue;
     said.add(key);

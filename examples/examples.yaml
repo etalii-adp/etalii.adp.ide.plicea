@@ -27,8 +27,8 @@ examples:
     branch: main
   - id: orchestral
     folder: orchestral-scores
-    about: Three large LilyPond scores for orchestra, soloist and choir, engraved and played.
+    about: Two large LilyPond scores for orchestra, piano and choir, engraved and played.
     icon: mic
-    parts: [ Tchaikovsky's Violin Concerto, Mozart's Piano Concerto No. 23, Mendelssohn's Psalm 42, A score of many files, Play and stop ]
-    summary: Music · 3 scores
+    parts: [ Mozart's Piano Concerto No. 23, Mendelssohn's Psalm 42, Three movements and seven, A score of many files, Play and stop ]
+    summary: Music · 2 scores
     branch: main
