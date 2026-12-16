@@ -11,6 +11,7 @@ import {
   ChangelistForm,
   Commit,
   CommitTabs,
+  DeleteNew,
   fileKey,
   MoveForm,
   RollbackForm,
@@ -176,6 +177,20 @@ export function rollbackSelected(): void {
   rollback(line ? filesOf(lists, line.row) : everyChange());
 }
 
+/* whether the files of a row are all new: added to git and never committed, or not tracked by it at all. Only such
+   files are deleted from the Commit part, since no commit keeps them and nothing else would. */
+const allNew = (list: CommitList, files: readonly Rolled[]): boolean =>
+  files.length > 0 && (list.unversioned || files.every(file => file.vcs === 'A'));
+/* "Delete": new files are deleted from disk, once it is confirmed; git forgets an added one first */
+function deleteNew(files: readonly Rolled[]): void {
+  dialog(
+    files.length === 1 ? 'Delete File' : 'Delete Files',
+    h(DeleteNew, { files: files.map(one => one.file) }),
+    'Delete',
+    () => then(project.git.rollback(files, true)),
+  );
+}
+
 /* the changelist of a name, as it is listed */
 const named = (name: string): CommitList | undefined =>
   listed().find(list => !list.unversioned && list.name.toLowerCase() === name.trim().toLowerCase());
@@ -294,6 +309,14 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
     },
     line.file && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => showDiff(line) },
     line.group && { label: 'Jump to Source', shortcut: KEYS.source, action: () => jump(line) },
+    /* a new file, or the new files of an item, are deleted from disk: an item or changelist of other changes is not */
+    line.group &&
+      allNew(list, files) && {
+        label: 'Delete',
+        shortcut: KEYS.remove,
+        icon: 'trash',
+        action: () => deleteNew(files),
+      },
   ];
   const of = fileIn(line);
   if (of) {
@@ -476,6 +499,8 @@ export function renderCommit(): void {
             else if (pressed(event, KEYS.addToVcs) && line.list.unversioned && line.ticks.length)
               then(git.add(filesOf(lists, line.row)));
             else if (pressed(event, KEYS.shelveSilently) && line.ticks.length) shelve();
+            else if (pressed(event, KEYS.remove) && line.group && allNew(line.list, filesOf(lists, line.row)))
+              deleteNew(filesOf(lists, line.row));
             else return;
             event.preventDefault();
           },
