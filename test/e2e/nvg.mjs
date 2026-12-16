@@ -134,6 +134,12 @@ await test('an element is added from the table and the Toolbox, changed in the P
     );
     for (let at = 1; at < boxes.length; at++)
       assert(boxes[at][0] >= boxes[at - 1][1] - 0.5, `option ${at + 1} of the list lies over the one before it`);
+    /* a scroll of something the field is not in, as the explorer, leaves the list open */
+    await page.evaluate(() =>
+      document.querySelector('#explorer, [data-panel="explorer"]')?.dispatchEvent(new Event('scroll')),
+    );
+    await page.evaluate(() => document.querySelector('#doc')?.dispatchEvent(new Event('scroll')));
+    await page.locator('[data-panel="properties"] [data-seek="Function ID"]').waitFor({ timeout: 1000 });
     await page.locator('[data-panel="properties"] [data-seek="Function ID"]').press('Enter');
     await until(page, 'the symbol found in the file', async () =>
       new RegExp(`<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:SFGP${first}`).test(await file()),
