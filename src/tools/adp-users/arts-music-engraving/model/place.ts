@@ -23,8 +23,15 @@ import type {
   Voice,
 } from './types';
 
-/* how long a duration lasts, as a fraction of a whole note */
+/* how long a duration lasts, as a fraction of a whole note; once for each duration, which reading a score again
+   mostly shares */
+const LENGTHS = new WeakMap<Duration, Rational>();
 export function lengthOf(duration: Duration): Rational {
+  let known = LENGTHS.get(duration);
+  if (!known) LENGTHS.set(duration, (known = lengthNow(duration)));
+  return known;
+}
+function lengthNow(duration: Duration): Rational {
   let length = duration.log >= 0 ? rational(1, 2 ** duration.log) : rational(2 ** -duration.log);
   let dot = length;
   for (let i = 0; i < duration.dots; i++) {

@@ -74,20 +74,28 @@ export function keptScoreOf(texts: Texts, unread: (path: string) => boolean): Sc
 }
 
 /* every event of the score once, as it is written: by file, and where it starts there */
+const writtenOf = new WeakMap<Score, MusicEvent[]>();
 function written(score: Score): MusicEvent[] {
-  const seen = new Map<string, MusicEvent>();
+  const known = writtenOf.get(score);
+  if (known) return known;
+  /* by file, by where each starts: music a variable holds is placed once for each use of it */
+  const files = new Map<string, Map<number, MusicEvent>>();
   for (const book of score.books)
     for (const one of book.scores)
       for (const event of eventsOf(one.music)) {
         if (event.kind === 'gap') continue;
-        const key = fromKey(event);
-        if (!seen.has(key)) seen.set(key, event);
+        let starts = files.get(event.from.file);
+        if (!starts) files.set(event.from.file, (starts = new Map()));
+        /* a key of where it starts and ends, as numbers: no text is that long */
+        const key = event.from.start * 1e8 + event.from.end;
+        if (!starts.has(key)) starts.set(key, event);
       }
-  return [...seen.values()].sort((a, b) =>
-    a.from.file === b.from.file ? a.from.start - b.from.start : a.from.file < b.from.file ? -1 : 1,
-  );
+  const all: MusicEvent[] = [];
+  for (const file of [...files.keys()].sort())
+    all.push(...[...files.get(file)!.values()].sort((a, b) => a.from.start - b.from.start));
+  writtenOf.set(score, all);
+  return all;
 }
-
 const MUSIC = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer']);
 const PITCHED = new Set(['note', 'chord']);
 
