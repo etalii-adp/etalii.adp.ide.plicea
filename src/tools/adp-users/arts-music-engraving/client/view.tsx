@@ -11,7 +11,7 @@ import {
   idsOf,
   moveButton,
   pickedOf,
-  Steady,
+  Side,
   toggled,
   ZoomBar,
   type MenuEntry,
@@ -21,6 +21,7 @@ import { ico } from '../../../ide/ide-symbols/client/public';
 import { engraving, UNIT, type Engraving } from '../../library-vexflow/client/public';
 import type { Engraved, EngravedPage } from './engrave/engrave';
 import { exportPdf, exportSvg } from './export';
+import { play, stop } from './play';
 import { beside } from '../format/edit';
 import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
 import { bookName, engravedOf, scoreOf, selectedFroms, signOf } from './shared';
@@ -68,6 +69,9 @@ export const MusicPages = ({
   const [engraver, setEngraver] = useState<Engraving | undefined>(loaded);
   const [, arrived] = useState(0);
   const [failed, setFailed] = useState('');
+  /* whether the preview plays; it stops when the score is closed */
+  const [sounding, setSounding] = useState(false);
+  useEffect(() => () => stop(), []);
   useEffect(() => {
     if (engraver) return;
     let current = true;
@@ -206,43 +210,53 @@ export const MusicPages = ({
   };
   return (
     <div class="tool me" tabIndex={-1} onKeyDown={keys}>
-      <div class="me-bar-room">
-        <Steady>
-          <div class="tb me-bar">
-            {books.length > 1 ? (
-              <select
-                class="in me-book"
-                title="The book of the score that shows"
-                value={String(bookIndex)}
-                onChange={event =>
-                  keep({ ...look, book: Number((event.currentTarget as HTMLSelectElement).value), page: 0 })
-                }
-              >
-                {books.map((book, index) => (
-                  <option key={book.id} value={String(index)}>
-                    {bookName(book)}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span class="me-title">{books[0] ? bookName(books[0]) : 'No music'}</span>
-            )}
-            <span class="sp" />
-            {MODES.map(([mode, title, icon]) => (
-              <button
-                key={mode}
-                class={`ib${look.mode === mode ? ' on' : ''}`}
-                data-mode={mode}
-                title={title}
-                onClick={() => keep({ ...look, mode })}
-              >
-                {ico(icon)}
-              </button>
-            ))}
-            <PageIndicator engraved={engraved} look={look} keep={keep} room={room} />
-          </div>
-        </Steady>
-      </div>
+      <Side>
+        <span class="me-bar">
+          {books.length > 1 ? (
+            <select
+              class="in me-book"
+              title="The book of the score that shows"
+              value={String(bookIndex)}
+              onChange={event =>
+                keep({ ...look, book: Number((event.currentTarget as HTMLSelectElement).value), page: 0 })
+              }
+            >
+              {books.map((book, index) => (
+                <option key={book.id} value={String(index)}>
+                  {bookName(book)}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          <button
+            class={`ib me-play${sounding ? ' on' : ''}`}
+            data-play={sounding ? 'stop' : 'play'}
+            title={sounding ? 'Stop' : froms.length ? 'Play from the selected note' : 'Play'}
+            disabled={!books[bookIndex]}
+            onClick={() => {
+              if (sounding) stop();
+              else if (books[bookIndex]) {
+                play(books[bookIndex], froms, () => setSounding(false));
+                setSounding(true);
+              }
+            }}
+          >
+            {ico(sounding ? 'stop' : 'play')}
+          </button>
+          {MODES.map(([mode, title, icon]) => (
+            <button
+              key={mode}
+              class={`ib${look.mode === mode ? ' on' : ''}`}
+              data-mode={mode}
+              title={title}
+              onClick={() => keep({ ...look, mode })}
+            >
+              {ico(icon)}
+            </button>
+          ))}
+          <PageIndicator engraved={engraved} look={look} keep={keep} room={room} />
+        </span>
+      </Side>
       {gaps.length ? (
         <div class="me-gaps" title="These are kept in the file as they are, and not drawn">
           Not drawn: {gaps.join(', ')}

@@ -94,3 +94,6 @@ export function bookName(book: Book): string {
   const tempo = first ? eventsOf(first.music).find(event => event.kind === 'tempo' && event.value)?.value : undefined;
   return tempo ? `${book.title}: ${tempo}` : book.title;
 }
+
+/* the score of an item as it was last read, where its designer read it */
+export const lastScore = (item: Item): Score | undefined => kept.get(item.id)?.read.score;

@@ -2,5 +2,6 @@
 import type { ToolClient } from '../../../_client/statement';
 import { view, shows } from './view';
 import { language } from './language';
+import { properties } from './about';
 
-export const tool = { view, shows, language } satisfies ToolClient;
+export const tool = { view, shows, language, properties } satisfies ToolClient;

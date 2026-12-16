@@ -19,7 +19,6 @@ export const checks: FindingChecks = async file => {
   /* the reader asks for the files it includes as it meets them, so the score is read again with each file it asked for
      that was not yet fetched, until it asks for none */
   const files = new Map<string, string | undefined>();
-  let score = placeScore(readScore(file.text, path => files.get(path)));
   for (let round = 0; round < MOST_ROUNDS && file.beside; round++) {
     const asked: string[] = [];
     readScore(file.text, path => {
@@ -28,8 +27,8 @@ export const checks: FindingChecks = async file => {
     });
     if (!asked.length) break;
     for (const path of new Set(asked)) files.set(path, await file.beside(path));
-    score = placeScore(readScore(file.text, path => files.get(path)));
   }
+  const score = placeScore(readScore(file.text, path => files.get(path)));
   const found: Finding[] = [];
   const said = new Set<string>();
   /* a file that holds no \score or \book, or that is named .ily, is a part a score includes, whose names the

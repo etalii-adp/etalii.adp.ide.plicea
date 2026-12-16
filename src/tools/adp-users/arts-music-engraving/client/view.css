@@ -10,20 +10,14 @@
 .me:focus {
   outline: none;
 }
-/* the room the bar is drawn over: the bar itself is in the document area's overlay, so it stays where it is while the
-   document area tweens */
-.me-bar-room {
-  position: relative;
-  flex: none;
-  height: 36px;
+/* the bar beside the breadcrumbs: the book, the preview, how the pages show and which is in sight */
+.me-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 .me-book {
   max-width: 320px;
-}
-.me-title {
-  color: var(--fg);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .me-pages {
   display: inline-flex;

@@ -183,6 +183,9 @@ const OWN = [
   'flow-page',
   /* how a tool lays out what it draws on pages, as the music engraving designer's engraver (engrave/) */
   'engrave',
+  /* the words of a score's header in its Properties, and the preview that plays it (music engraving designer) */
+  'about.ts',
+  'play.ts',
   /* the pages of a score saved as files, an SVG of a page and a PDF of a book (music engraving designer) */
   'export.ts',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
