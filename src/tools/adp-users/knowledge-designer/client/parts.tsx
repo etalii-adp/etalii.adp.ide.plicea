@@ -1,6 +1,8 @@
 /* The parts the designer of a knowledge table is drawn with, whichever part of it draws: what a type of property is
    called and its sign, the colours of the options, what the table is drawn with, and what a press that becomes a
    drag, a menu under a button, a field that is typed in at once and the handle of a line do. */
+import type { Linked } from './linked';
+import type { Reach } from './rollup';
 import type { VNode } from 'preact';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../document';
 import type { Outcome } from './operations';
@@ -34,6 +36,7 @@ export const TYPES: Record<TablePropertyType, { label: string; icon: string }> =
   time: { label: 'Time', icon: 'clock' },
   relation: { label: 'Relation', icon: 'join' },
   link: { label: 'Link', icon: 'link' },
+  rollup: { label: 'Rollup', icon: 'fetch' },
 };
 /* the property that names the rows is a text, and is called and signed as what it is */
 const TITLE = { label: 'Title', icon: 'tagi' };
@@ -49,6 +52,7 @@ export const OFFERED: readonly TablePropertyType[] = [
   'date',
   'relation',
   'link',
+  'rollup',
 ];
 /* the colours the options of a selection get by turns when they are made */
 export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
@@ -86,6 +90,10 @@ export interface TableShown extends Shown<KnowledgeTableDocument> {
   related: (property: Property) => { item: Item | undefined; doc: Doc | null | undefined };
   tables: readonly Item[];
   linkable: readonly Item[];
+  /* the documents whose items a link can name, with their items, once they are read (linked.ts) */
+  linked: Linked;
+  /* what a rollup reaches beyond the table (rollup.ts) */
+  reach: Reach;
   add: (entry: 'row' | 'view') => void;
   show: (view: string) => void;
   act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;

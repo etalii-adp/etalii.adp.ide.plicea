@@ -72,7 +72,7 @@ test('the core that imports a tool is refused, but the contracts of the tools ar
     reaches({
       [CORE]: [
         "import type { ToolHost } from '../../../tools/tool';",
-        "import type { PagePart } from '../../../tools/_client/part';",
+        "import type { ToolClient } from '../../platform/client/statement';",
       ].join('\n'),
     }),
     [],

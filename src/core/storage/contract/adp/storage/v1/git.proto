@@ -421,7 +421,8 @@ message RollbackRequest {
   string project_id = 1;
   repeated FileRef files = 3;
   string root = 4;
-  // A file that was added and never committed is deleted, where it otherwise stays as a file git does not track.
+  // A file that was added and never committed is deleted, where it otherwise stays as a file git does not track; a
+  // file git does not track may be named too, and is deleted.
   bool delete_added = 5;
 }
 

@@ -6,8 +6,8 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { WatchedRoot } from '../../../git/program/status';
 import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
-import type { ToolVersionThere } from '../../../../tools/loaded';
-import type { ToolNeed } from '../../../../tools/kind';
+import type { ToolVersionThere } from '../../../loader/loaded';
+import type { ToolNeed } from '../../../platform/kind';
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';
 import type { Changes, Done } from '../write';
@@ -72,7 +72,7 @@ export type RunningVersion = ToolVersionThere & {
   client?: string;
   style?: string;
   needs: readonly ToolNeed[];
-  /* what its code for the pages takes of what Plicea lends (src/tools/loaded.ts, LentImports), as JSON text */
+  /* what its code for the pages takes of what Plicea lends (src/core/loader/loaded.ts, LentImports), as JSON text */
   clientImports?: string;
   /* why the project does not run it though a level chose it, where that is so */
   refused?: string;

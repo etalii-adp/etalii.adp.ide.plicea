@@ -1,7 +1,7 @@
 /* What is wrong in a data schema's .schema.json: its fields, each a name, a type, whether it is required, a constraint
    and what it maps to, and its settings: format, version and compatibility. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { checked, flag, listOf, objectOf, text } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { checked, flag, listOf, objectOf, text } from '../../../../../core/platform/service/checking';
 
 const field = (value: unknown, path: string, found: string[]): void => {
   if (!Array.isArray(value) || value.length !== 5)

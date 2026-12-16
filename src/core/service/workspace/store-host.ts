@@ -4,9 +4,9 @@
    program made: the project it is handed back is the one the workspace opened. */
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { OpenedProject, StoreHost, StoreLinks, StoreNode, StoreServer } from '../../../tools/_service/store-host';
-import { userTools } from '../../../tools/set';
-import type { ItemsForm } from '../../../tools/_service/items';
+import type { OpenedProject, StoreHost, StoreLinks, StoreNode, StoreServer } from '../../platform/service/store-host';
+import { userTools } from '../../loader/set';
+import type { ItemsForm } from '../../platform/service/items';
 import type { Node } from './nodes';
 import { readOnly } from './nodes';
 import { versionOf } from './text';

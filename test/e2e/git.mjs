@@ -3444,7 +3444,7 @@ await test('a file beside the items is added to .gitignore from the Explorer and
   }
 });
 
-await test('"Add to VCS" on a file git does not track makes it a change of the active changelist, as git add in a terminal does', async ({
+await test('"Add to VCS" on a file git does not track makes it a change of the active changelist, as git add in a terminal does, and "Delete" takes a new file off the disk', async ({
   another,
   errors,
 }) => {
@@ -3479,7 +3479,48 @@ await test('"Add to VCS" on a file git does not track makes it a change of the a
     await file(page, 'release-notes.md').click({ button: 'right' });
     assert(!(await menuItem(page, 'Add to VCS').count()), 'A file that is added still offers "Add to VCS".');
     assert(await menuItem(page, 'Rollback').count(), 'A file that is added does not offer "Rollback".');
+    /* a new file is deleted from disk by "Delete" of its menu, once that is confirmed: git forgets it first */
+    await menuItem(page, 'Delete').click();
+    equal(await page.locator('.dlg .cm-del li').allTextContents(), ['release-notes.md'], 'the files Delete names');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Deleted release-notes.md' }).waitFor();
+    equal(status(clone), [], 'what git in a terminal says after "Delete" of an added file');
+    assert(
+      !(await readFile(join(clone.folder, NOTE)).then(
+        () => true,
+        () => false,
+      )),
+      'The added file is still on disk after "Delete".',
+    );
+    /* so is a file git does not track; a file that is changed and was committed has no "Delete" */
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n');
+    await writeFile(join(clone.folder, DOCUMENT), 'Changed.\n');
+    await shows(
+      page,
+      [
+        '*Changes (1 file)',
+        '    [ ] architecture-overview.md M',
+        'Unversioned Files (1 file)',
+        '    [ ] release-notes.md U',
+      ],
+      'the Commit part with a changed file and one git does not track',
+      SOON,
+      async () => (await shown(page)).filter(line => !/^ {2}\S/.test(line)),
+    );
+    await file(page, 'architecture-overview.md').click({ button: 'right' });
+    assert(!(await menuItem(page, 'Delete').count()), 'A file that was committed offers "Delete".');
     await page.keyboard.press('Escape');
+    await file(page, 'release-notes.md').click({ button: 'right' });
+    await menuItem(page, 'Delete').click();
+    await confirm(page);
+    await shows(
+      page,
+      ['*Changes (1 file)', '    [ ] architecture-overview.md M'],
+      'the Commit part after "Delete" of a file git does not track',
+      SOON,
+      async () => (await shown(page)).filter(line => !/^ {2}\S/.test(line)),
+    );
+    equal(status(clone), [` M ${DOCUMENT}`], 'what git in a terminal says after "Delete" of a file it does not track');
   } finally {
     await program.stop();
   }

@@ -1,6 +1,6 @@
 /* What a new Gartner hype cycle graph starts with: a small document that shows what the tool is for, which a person
    makes their own. */
-import { month } from '../../../starting';
+import { month } from '../../../../core/platform/starting';
 import type { HypeGraphDocument } from '../document';
 
 export const starter = (): HypeGraphDocument => ({

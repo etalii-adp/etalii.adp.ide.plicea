@@ -3,7 +3,7 @@
    since the reading of .adp files and the kinds both ask it. */
 
 /* the types kinds were called before, each with the type it is now, as the sets that were given say them
-   (src/tools/set.ts, provideTools) */
+   (src/core/loader/set.ts, provideTools) */
 const FORMER = new Map<string, string>();
 
 /* Learns what the kinds were called before: adp/<former> is read as adp/<called> from now on. */

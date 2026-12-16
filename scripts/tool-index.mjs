@@ -15,7 +15,7 @@ import { packageTool } from './tool-package.mjs';
 import { packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
-/* the version every tool Plicea comes with is at (src/tools/loaded.ts, COMES_WITH) */
+/* the version every tool Plicea comes with is at (src/core/loader/loaded.ts, COMES_WITH) */
 const COMES_WITH = '0.0.1';
 
 /* what a tool's tool.ts says, read by running it: its kind and its place */
@@ -39,7 +39,7 @@ const membersOf = file =>
   existsSync(file) ? (/export const tool = \{([^}]*)\}/.exec(readFileSync(file, 'utf8'))?.[1] ?? '') : '';
 
 /* the language a tool's files are highlighted as, read by running its client/language.ts, which holds data alone: its
-   comment as the source and flags of its pattern, as JSON holds it (src/tools/_client/page-packages.ts, languageOf) */
+   comment as the source and flags of its pattern, as JSON holds it (src/core/loader/client/page-packages.ts, languageOf) */
 async function languageIn(folder) {
   const file = join(folder, 'client', 'language.ts');
   if (!existsSync(file))
@@ -58,8 +58,8 @@ async function languageIn(folder) {
   return { ...language, comment: { source: language.comment.source, flags: language.comment.flags } };
 }
 
-/* What a page knows of a tool before its code came, and which parts its code for the pages has (src/tools/_client/
-   page-packages.ts, PageSaid): read from the files of its folder, as tools.mjs gathers them. */
+/* What a page knows of a tool before its code came, and which parts its code for the pages has (src/core/loader/
+   client/page-packages.ts, PageSaid): read from the files of its folder, as tools.mjs gathers them. */
 async function pageSaidOf(folder, said, kind) {
   const client = membersOf(join(folder, 'client', 'client.ts'));
   const service = membersOf(join(folder, 'service', 'service.ts'));
@@ -131,14 +131,14 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   const index = { plicea, tools, ...(commonSchemas.length ? { commonSchemas } : {}) };
   await writeFile(join(out, 'index.json'), JSON.stringify(index, null, 2) + '\n');
   /* the same as a module, with what each package's tool.json and the settings schemas say, which the program, the
-     online version's worker and the shared view load the packages by (src/tools/packaged.ts) */
+     online version's worker and the shared view load the packages by (src/core/loader/packaged.ts) */
   const said = {};
   for (const one of tools) said[one.package] = JSON.parse(await readFile(join(out, one.package, 'tool.json'), 'utf8'));
   const schemas = {};
   for (const path of [...commonSchemas, ...tools.flatMap(one => (one.settingsSchema ? [one.settingsSchema] : []))])
     schemas[path] = JSON.parse(await readFile(join(out, path), 'utf8'));
   await writeFile(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
-  /* what a page reads of them before it loads any (src/tools/_client/page-packages.ts), as a module of its own, so that
+  /* what a page reads of them before it loads any (src/core/loader/client/page-packages.ts), as a module of its own, so that
      a page takes in neither the tool.json of each nor the settings schemas */
   const page = tools.map(({ tool, name, called, set, package: at, page: said }) => ({
     tool,

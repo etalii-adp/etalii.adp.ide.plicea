@@ -18,15 +18,23 @@ const inCode = file => file.startsWith('src/core/') || file.startsWith('src/tool
 const storage = 'src/core/storage/';
 /* The tools are in src/tools/: a set of them in src/tools/<set>/, a tool in src/tools/<set>/<tool>/. What the page
    alone reads is in a client/ folder, what the service alone reads in a service/ folder, and what both read beside
-   them: a tool's form on disk (disk/) and the shape of its document (document.ts), and the contracts every tool goes
-   by (src/tools/*.ts). */
+   them: a tool's form on disk (disk/) and the shape of its document (document.ts). The contracts every tool goes by
+   are no tool's, and are in the core (src/core/platform/, src/core/loader/). */
 const tools = 'src/tools/';
 /* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
 const BACKEND_TOOL =
-  /^src\/tools\/((_|[\w-]+\/_)service\/|[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|(disk|readers|set)(\.ts)?$)/;
+  /^src\/tools\/[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|^src\/core\/(platform\/(service\/|disk(\.ts)?$)|loader\/(service\/|(readers|set)(\.ts)?$))/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
-const CATALOGUE_CONTRACT = /^src\/tools\/(kind|formerly|starting|_client\/[\w-]+)(\.ts)?$/;
+const CATALOGUE_CONTRACT =
+  /^src\/core\/(platform\/(kind|formerly|starting|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
+/* What every tool goes by, which is no tool: the platform, what a tool declares itself with and is handed
+   (src/core/platform/), and the loader, which finds the tools, loads them and gives them to the page and the service
+   (src/core/loader/). They were src/tools' own files until they moved into the core, and the rules hold them as they
+   held them there. */
+const PLATFORM = 'src/core/platform/';
+const LOADER = 'src/core/loader/';
+const isContract = file => file.startsWith(PLATFORM) || file.startsWith(LOADER);
 /* what is behind the storage, the service: the backends, the form of a project on disk, the tools' files of the
    service and the program */
 const service = 'src/core/service/';
@@ -206,11 +214,11 @@ function partFindings(file, text) {
    parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
 const disk = 'src/core/disk/';
 /* A tool provides the form of its documents in the disk/ folder of its folder
-   (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and its kind beside it
+   (src/tools/<set>/<tool>/disk/), with the contract it implements (src/core/platform/disk.ts), and its kind beside it
    (src/tools/<set>/<tool>/kind.ts); the tool's statement (its tool.ts) names it: that is of the form too, and imports
    what the form's own modules import, and the modules of the form. */
 const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/(tool|kind)\.ts$)/;
-const DISK_CONTRACT = 'src/tools/disk';
+const DISK_CONTRACT = 'src/core/platform/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
 /* a module of the form, as an import names it: one of src/core/disk/, of a tool's disk/ folder, or its kind */
 const FORM_MODULE = /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool|kind))$/;
@@ -218,13 +226,13 @@ const FORM_MODULE = /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk
    neither Node nor a page either */
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
 /* what a tool declares of itself (its kind, and its starter in its disk/ folder) goes by the contracts of the catalogue
-   (src/tools/*.ts, src/tools/_client/*.ts), the system tools (src/tools/system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
+   (src/core/platform/kind.ts, formerly.ts, starting.ts and client/), the sets and the system tools (src/core/loader/set.ts, system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
 const CATALOGUE =
-  /^src\/tools\/(kind|formerly|starting|system|set|_client\/[\w-]+|base\/library-designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document)$/;
+  /^(src\/core\/platform\/(kind|formerly|starting|client\/[\w-]+)|src\/core\/loader\/(system|set|client\/[\w-]+)|src\/tools\/(base\/library-designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document))$/;
 const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 /* and what hands it on to the program */
-const HTML_READERS = [HTML_READER, 'src/tools/readers'];
+const HTML_READERS = [HTML_READER, 'src/core/loader/readers'];
 const HTML_PARSER = 'parse5';
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(core\/)?(storage\/)?documents'/g;
 /* the face of the IDE's hierarchy that the forms are written with (etalii.adp spec 116, part D), which re-exports the
@@ -265,7 +273,7 @@ const LINKS_STORE = tools + 'ide/ide-links/service';
 /* and the faces of the IDE's git and of its files, processes and network that the Git store reaches git and the disk
    through (etalii.adp spec 116, part E) */
 const PROGRAM_FACES = [tools + 'ide/ide-git/service', tools + 'ide/ide-io/service'];
-const STORE_TOOLS = [GIT_STORE, LINKS_STORE, tools + '_service/store-host.ts', ...PROGRAM_FACES];
+const STORE_TOOLS = [GIT_STORE, LINKS_STORE, PLATFORM + 'service/store-host.ts', ...PROGRAM_FACES];
 /* and so is what makes and reads the example archive, which the build and the worker do and no page (spec 109) */
 const EXAMPLE_ARCHIVE = ['src/core/service/examples-archive.ts', 'src/core/service/examples-history.ts'];
 const programs = [program, SERVICE.slice(0, -1), ...PROGRAM_GIT, ...STORE_TOOLS, ...EXAMPLE_ARCHIVE];
@@ -305,14 +313,14 @@ export function copiesIn(texts) {
 /* The contract between the page and its tools (src/core/client/common/tool/contract.ts), held in both directions. A tool's folder
    is handed the host where the page calls it (what it asks of the page), and imports src/core/client/common/tool/kit (what it is
    built from, holding nothing of the window) and src/core/client/common/tool/contract (the types of both), the contracts of the
-   catalogue (src/tools/*.ts, src/tools/_client/*.ts), the folders of tools, and packages: nothing else of the page. The
-   page reaches a tool only through the tool sets as it makes them of the packages (src/tools/_client/page-tools.ts),
+   catalogue (src/core/platform/, src/core/loader/), the folders of tools, and packages: nothing else of the page. The
+   page reaches a tool only through the tool sets as it makes them of the packages (src/core/loader/client/page-tools.ts),
    or, in the tests, of the tools' folders while they are bundled (plicea:page-tools). What kit and host import, to the end, holds nothing of the window (toolSideIn). */
 const TOOL_SIDE = 'src/core/client/common/tool/';
 /* the tools' files of the page: all of src/tools/ that is not behind the storage */
-const isTool = file => file.startsWith(tools) && !isBackendTool(file);
+const isTool = file => isToolFolder(file) && !isBackendTool(file);
 /* the files of the tools, of the page and of the service */
-const isToolFolder = file => file.startsWith(tools);
+const isToolFolder = file => file.startsWith(tools) || isContract(file);
 /* The relay to GitHub's git service (spec 105) is deployed on its own: it imports nothing of the pages or the
    program. The worker that holds a clone in the browser runs the program's service, not the IDE's window: it imports
    the program, which no page does, and nothing of src/core/client/common/ide/ or of a tool's folder. */
@@ -331,14 +339,14 @@ const WORKER_READS = new Set([
   'storage/gen/adp/storage/v1/workbench_pb',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by
-   (src/tools/kind.ts, src/tools/starting.ts, src/tools/_client/*.ts) */
-const inToolFolder = file => file.startsWith(tools) && !CATALOGUE_CONTRACT.test(file);
+   (src/core/platform/kind.ts, src/core/platform/starting.ts, src/core/platform/client/, src/core/loader/client/) */
+const inToolFolder = file => isToolFolder(file) && !CATALOGUE_CONTRACT.test(file);
 /* what the page may import of the tools: the contracts of the catalogue */
-const GATHERER = /^src\/tools\/((_client|_service)\/)?[\w-]+(\.ts)?$/;
+const GATHERER = /^src\/core\/(platform|loader)\/|^src\/tools\/[\w-]+(\.ts)?$/;
 /* What is made of the tools' folders while a bundle is made (scripts/tools.mjs, plicea:tools and the rest), and who
    may import it (etalii.adp spec 110, FR-020, contracts/checks.md "Gatherers"; Peter, 2026-12-15): the modules that
    give an entry point its tools (their tools-given.ts, tools-packaged.ts, page-tools-given.ts), which hand them to the
-   shared code (src/tools/set.ts). Every other module reads the sets as it is given them, so that a set it was not made
+   shared code (src/core/loader/set.ts). Every other module reads the sets as it is given them, so that a set it was not made
    with is no import of it. A type is no import of a module. */
 const MADE = /^plicea:/;
 const GIVES_TOOLS =
@@ -361,11 +369,7 @@ const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
 const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
-  return m &&
-    !m[1].startsWith('_') &&
-    !(m[1] === 'base' && m[2] === 'library-designers') &&
-    m[2] !== '_client' &&
-    m[2] !== '_service'
+  return m && !m[1].startsWith('_') && !(m[1] === 'base' && m[2] === 'library-designers')
     ? { set: m[1], folder: m[2] }
     : undefined;
 };
@@ -408,7 +412,7 @@ const CONTRACT = /^src\/core\/client\/common\/tool\/(contract|types)\.ts$/;
 export function findingsIn(file, source, names) {
   const found = [];
   const text = bare(source);
-  if ((file.startsWith(tools) || file.startsWith('src/core/client/common/tool/')) && HOLDS_HOST.test(text))
+  if ((isToolFolder(file) || file.startsWith('src/core/client/common/tool/')) && HOLDS_HOST.test(text))
     found.push(
       `${file}:${lineOf(text, text.search(HOLDS_HOST))}: holds a host for others to import; the page hands its host to a tool where it calls one`,
     );
@@ -443,7 +447,7 @@ export function findingsIn(file, source, names) {
       );
     if (MADE.test(named) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, m.index))
       found.push(
-        `${file}:${lineOf(text, m.index)}: imports ${named}, which is made of the tools' folders; the shared code reads the sets it is given (src/tools/set.ts), and only a module that gives an entry point its tools imports it (its tools-given.ts)`,
+        `${file}:${lineOf(text, m.index)}: imports ${named}, which is made of the tools' folders; the shared code reads the sets it is given (src/core/loader/set.ts), and only a module that gives an entry point its tools imports it (its tools-given.ts)`,
       );
     if (TOOL_TEST.test(file) && reached.startsWith('test/') && !reached.startsWith('test/support/'))
       found.push(
@@ -485,7 +489,7 @@ export function findingsIn(file, source, names) {
       !reached.startsWith(SYMBOLS)
     )
       found.push(
-        `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the sets it is given and the tools it loads (src/tools/set.ts, src/tools/_client/page-tools.ts)`,
+        `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the sets it is given and the tools it loads (src/core/loader/set.ts, src/core/loader/client/page-tools.ts)`,
       );
     if (file.startsWith(RELAY) && named.startsWith('.') && !reached.startsWith(RELAY))
       found.push(
@@ -533,7 +537,7 @@ export function findingsIn(file, source, names) {
         !(isTool(file) && isBackendTool(reached)) &&
         !(worker && WORKER_READS.has(named)) &&
         !(worker && isProgram(reached)) &&
-        !(GIVES_TOOLS.test(file) && reached === 'src/tools/set')
+        !(GIVES_TOOLS.test(file) && reached === 'src/core/loader/set')
       )
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}; pages read through storage/index`);
     }
@@ -685,7 +689,7 @@ export function toolSideIn(texts) {
    a tool (src/tools/<set>/<tool>/) no kind name, tool folder or type of
    a tool that is no system tool stands in quotes or in an import, so that taking a tool's folder away leaves nothing
    that still asks for it. A kind name that is an ordinary word too (page, service, source) is refused only where it
-   is compared with a kind, given as one or listed as accepted. The system tools are named in src/tools/system.ts, and
+   is compared with a kind, given as one or listed as accepted. The system tools are named in src/core/loader/system.ts, and
    what tools.mjs makes while bundling is in no file. What is still allowed is in checks.names.json, each file with the
    names it may still use and why. */
 const ORDINARY = new Set([
@@ -695,7 +699,7 @@ const ORDINARY = new Set([
 ]);
 /* the tools that are no one tool's own: the generic designers a kind opens in */
 const GENERIC = new Set(['form', 'flow', 'check', 'code']);
-const OWN_FOLDER = /^src\/tools\/[\w-]+\/(?!_client\/|_service\/)[\w-]+\//;
+const OWN_FOLDER = /^src\/tools\/[\w-]+\/[\w-]+\//;
 export async function toolNames(root = '.') {
   const named = [];
   for (const set of await readdir(posix.join(root, tools), { withFileTypes: true })) {
@@ -774,7 +778,7 @@ export function kindNamesIn(texts, named, allowed = {}) {
 /* The layers of the code (modularity analysis F2): every folder of src/core and src/tools is in one area, and an area
    imports only areas of its own layer or below, so that the folders form no circle. From the bottom: what everything
    may use (the log, the contract's generated code), the rules and shapes a page and the storage share, git's port and
-   its differences, the foundations of the tools (src/tools' own files, the tool kit and contract of the page and the page's primitives it is built from, the
+   its differences, the foundations of the tools (the platform and the loader, src/core/platform/ and src/core/loader/, the tool kit and contract of the page and the page's primitives it is built from, the
    tool-facing helpers of a collaboration, the form of a project on disk), the tools, the storage,
    git's two adapters, the Git store, the service, the pages, and the program that is started (src/service/). An
    import that goes up is refused unless checks.layers.json lists it with its reason, and an entry there that no
@@ -805,11 +809,7 @@ const LAYERS = [
     /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|base\/git-storage\/service\/|ide\/ide-(git|io)\/service\/)/,
     7,
   ],
-  [
-    'tools-framework',
-    /^src\/tools\/([\w-]+\.|(_client|_service|base\/library-designers)\/|[\w-]+\/(_client|_service)\/)/,
-    3,
-  ],
+  ['tools-framework', /^src\/core\/(platform|loader)\/|^src\/tools\/base\/library-designers\//, 3],
   ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],
   ['storage', /^src\/core\/storage\//, 5],
   ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
@@ -931,7 +931,12 @@ export function cyclesIn(texts) {
    a type a tool needs is part of the face that owns it. And no tool reads or writes a file, starts a process or
    reaches the network by itself: that is ide-io's (spec 116, FR-005). */
 const SYSTEM_TOOLS = /^src\/tools\/ide\//;
-const CONTRACT_MODULES = [/^src\/core\/log$/, /^src\/core\/storage\/gen\//, /^src\/core\/client\/common\/tool\/kit$/];
+const CONTRACT_MODULES = [
+  /^src\/core\/log$/,
+  /^src\/core\/storage\/gen\//,
+  /^src\/core\/client\/common\/tool\/kit$/,
+  /^src\/core\/platform\//,
+];
 /* the face that offers what a module of the core holds, for the message of a refusal */
 const FACES = [
   [/^src\/core\/storage\/collaborate\//, 'ide-collaboration'],
@@ -994,9 +999,9 @@ export function crossingsIn(texts, allowed) {
    symbols of the IDE, the code designer's highlighting) it is handed where an entry point starts, by the modules that
    give it the tools: the composition root, each module of it listed in checks.boundary.json under composition-root with
    what it imports, a list that only shrinks. What every tool and the core go by, the contracts of the tools
-   (src/tools/*.ts, src/tools/_client/, src/tools/_service/), is no tool, and the core reads it freely. So no import of
+   (src/core/platform/, src/core/loader/), is in the core and no tool, and the core reads it freely. So no import of
    the core goes into a tool, and no circle runs between the core and the tools. */
-const TOOL_CONTRACT = /^src\/tools\/([\w-]+|(_client|_service)\/[\w.-]+)$/;
+const TOOL_CONTRACT = /^src\/tools\/[\w.-]+$/;
 export function coreReachesIn(texts, allowed) {
   const found = [];
   const listed = new Set(allowed['composition-root']?.imports ?? []);
@@ -1035,8 +1040,8 @@ export function sharedFoldersIn(texts) {
 }
 
 /* No code of one tool is anywhere in src/tools but in that tool's folder (Peter, 2026-12-14): every folder of a set is
-   a tool (it has a tool.ts), and the code no tool owns (src/tools/*.ts, src/tools/_client/, src/tools/_service/) is the
-   contract every tool goes by, which imports no tool. Code of one tool goes in its folder, and
+   a tool (it has a tool.ts), and the code no tool owns, the contract every tool goes by, is in the core
+   (src/core/platform/, src/core/loader/) and imports no tool. Code of one tool goes in its folder, and
    code several tools share is a tool of its own (library-geo, library-markdown), which they need. */
 export function outsideToolsIn(texts) {
   const found = new Set();

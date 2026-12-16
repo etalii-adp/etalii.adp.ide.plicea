@@ -17,7 +17,6 @@ import {
   unwritable,
 } from './model';
 import { portal } from './portal';
-import { problemsPart } from './given-parts';
 import { toolHost } from './tool-host';
 import { act, project, refused } from './storage';
 import type { Falsy, Item, PropActions, PropGroup, PropRow, PropSheet } from './types';
@@ -83,9 +82,6 @@ export function sheetOf(item: Item): PropSheet {
   const level = linkOf(item);
   const box = !!item.children;
   const lockedBy = lockedWhy(item);
-  const mine = problemsPart()
-    .now()
-    .filter(problem => problem.item === item);
   /* what the tool of the item says of it; a key of its entry it shows in a row of its own, by the same title, is not
      shown again among the general ones (the base layer of NATO Vector Graphics data, chosen as GeoJSON data's is) */
   const own = portal.properties.propertiesOf(item, toolHost);
@@ -144,16 +140,12 @@ export function sheetOf(item: Item): PropSheet {
       ['Last change', item.lastChange ?? ''],
     ],
   ];
-  const problems: PropGroup | false = mine.length > 0 && [
-    'Problems',
-    mine.map((problem): PropRow => [capital(problem.severity), problem.message, problem.severity === 'error' ? 1 : 0]),
-  ];
   return {
     icon: item.icon || KINDS[item.kind].icon,
     colour: iconColour(item),
     title: item.name,
     subtitle: KINDS[item.kind].label,
-    groups: [general, own, storage, linked, git, problems],
+    groups: [general, own, storage, linked, git],
   };
 }
 

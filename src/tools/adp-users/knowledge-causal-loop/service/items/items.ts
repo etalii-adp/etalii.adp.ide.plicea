@@ -1,8 +1,14 @@
-/* The variables and loops of a causal loop diagram as Link lists them (src/tools/_service/items.ts): each by its id,
+/* The variables and loops of a causal loop diagram as Link lists them (src/core/platform/service/items.ts): each by its id,
    or, where it has none yet, by its place (v.0 for the first variable, o.0 for the first loop); and one that was linked
    and updated elsewhere takes its id and its name here too, with every place its id is named: the members of the
    loops and what the scenarios say of it. */
-import { placedKey, placeOfKey, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../_service/items';
+import {
+  placedKey,
+  placeOfKey,
+  type ItemsForm,
+  type ItemUpdate,
+  type LinkableItem,
+} from '../../../../../core/platform/service/items';
 import type { CausalLoopDocument } from '../../document';
 import { agent } from '../agent/agent';
 

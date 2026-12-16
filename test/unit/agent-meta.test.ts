@@ -1,12 +1,12 @@
 /* What every function a tool offers the agent tells it beside its name, description and parameters
-   (src/tools/_service/agent.ts, AgentFunctionMeta; an experiment): a title, what calling it does, and examples that are
+   (src/core/platform/service/agent.ts, AgentFunctionMeta; an experiment): a title, what calling it does, and examples that are
    arguments it takes; and how that reaches a model (its description) and a coding agent (MCP's title and tool
    annotations). None of it changes what a function does; the bounds a parameter tells are held, with the rest of it, by wrongArgs. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { AgentParameters } from '../../src/tools/_service/agent';
-import { withMeta } from '../../src/tools/_service/agent-kit';
-import { agentForms } from '../../src/tools/_service/agents';
+import type { AgentParameters } from '../../src/core/platform/service/agent';
+import { withMeta } from '../../src/core/platform/service/agent-kit';
+import { agentForms } from '../../src/core/loader/service/agents';
 import { annotationsOf, toldOf, wrongArgs } from '../../src/core/service/workspace/agent/tools';
 
 const withItem = (parameters: AgentParameters): AgentParameters => ({

@@ -1,6 +1,6 @@
 /* Which documents of a project hold each id, and the messages that keep the items that share an id the same: what Link
    and Edit › Link › Find Potential Duplicates are made of. Every diagram says which items its documents hold and how
-   it follows an update of one (src/tools/_service/items.ts, ItemsForm); an id may be held by several documents, and an
+   it follows an update of one (src/core/platform/service/items.ts, ItemsForm); an id may be held by several documents, and an
    item whose id is held by two or more is linked.
 
    - The index is the project's own: what the documents of one project hold, read from their files whenever a file is
@@ -12,17 +12,17 @@
      id and one name.
 
    Nothing here writes a file of the project or reads a disk: the program hands it its documents and its data folder
-   (StoreLinks, src/tools/_service/store-host.ts), it answers what the files are to become, and the program writes
+   (StoreLinks, src/core/platform/service/store-host.ts), it answers what the files are to become, and the program writes
    them as one command. */
 import { Refused } from '../../../../core/storage/backend';
-import { newLinkId, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../_service/items';
+import { newLinkId, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../core/platform/service/items';
 import type {
   OpenedProject,
   StoreDocumentChange,
   StoreLinks,
   StoreNode,
   StoreRename,
-} from '../../../_service/store-host';
+} from '../../../../core/platform/service/store-host';
 
 type Node = StoreNode;
 

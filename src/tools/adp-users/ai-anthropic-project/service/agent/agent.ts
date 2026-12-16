@@ -1,10 +1,10 @@
-/* What a Claude project item offers the agent a person set (src/tools/_service/agent.ts, etalii.adp spec 119,
+/* What a Claude project item offers the agent a person set (src/core/platform/service/agent.ts, etalii.adp spec 119,
    contracts/agent.md): which Claude project it shows, the functions that choose one and choose none, and the functions
    that read its threads and a thread's conversation as the program last kept them for the person. No function sends a
    message: that stays a person's act in the prompt (FR-028). Nothing here reads a disk: what was kept is handed in. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
-import { agentFunction as fn, textArg, withMeta } from '../../../../_service/agent-kit';
-import type { AgentContext } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
+import { agentFunction as fn, textArg, withMeta } from '../../../../../core/platform/service/agent-kit';
+import type { AgentContext } from '../../../../../core/platform/service/agent';
 import { keptName, SOURCE_IDS, type KeptProject, type Message, type Part } from '../../format/read';
 import { chosenOf, withChosen, type ClaudeProjectDocument } from '../../document';
 import { meta } from './meta';

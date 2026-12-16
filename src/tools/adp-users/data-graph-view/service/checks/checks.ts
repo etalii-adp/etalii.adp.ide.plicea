@@ -1,8 +1,8 @@
 /* What is wrong in a graph view's .gview: its query, which has to be a query of the language of graph queries, read by
    its Lark grammar as the view reads it (library-graph-query/query.ts), how it lays the nodes out, and where nodes that
    were moved are. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { checked, isObject, number, objectOf, oneOf, text } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { checked, isObject, number, objectOf, oneOf, text } from '../../../../../core/platform/service/checking';
 import { loaded, parse } from '../../../library-graph-query/public';
 
 const place = objectOf({ x: number, y: number }, ['x', 'y']);

@@ -324,6 +324,8 @@ export function duplicates(): void {
 const KEPT_MS = 3000;
 let kept: { at: number; documents: Promise<readonly LinkableDocument[]> } | undefined;
 const forget = (): void => void (kept = undefined);
+/** The documents whose items can be linked, with their items, as a tool asks for them (HostLinks.documents). */
+export const documents = (): Promise<readonly LinkableDocument[]> => (reach ? linkables(reach) : Promise.resolve([]));
 function linkables(page: PageReach): Promise<readonly LinkableDocument[]> {
   if (!kept || Date.now() - kept.at > KEPT_MS) {
     const documents = page.project().content.linkables();

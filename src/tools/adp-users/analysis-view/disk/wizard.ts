@@ -1,6 +1,6 @@
 /* What a view of analysis brings to the New Project wizard: views, queries and notebooks on the data of a lakehouse,
    in the Analysis area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   recipes: ({ item, group }) => [

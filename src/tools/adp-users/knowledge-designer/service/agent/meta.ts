@@ -1,7 +1,7 @@
 /* What each function of the knowledge table's agent statement tells the agent beside its name, description and
-   parameters (src/tools/_service/agent.ts, AgentFunctionMeta): its title, what calling it does, when to use it, and
+   parameters (src/core/platform/service/agent.ts, AgentFunctionMeta): its title, what calling it does, when to use it, and
    examples. */
-import type { AgentFunctionMeta } from '../../../../_service/agent';
+import type { AgentFunctionMeta } from '../../../../../core/platform/service/agent';
 
 export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   add_property: {
@@ -13,6 +13,12 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     ],
   },
   change_property: { title: 'Rename or retype a table property', effect: { does: 'changes' } },
+  set_rollup: {
+    title: 'Set what a rollup shows',
+    effect: { does: 'changes' },
+    when: 'After add_property with type rollup, or to change what a rollup fetches, shows or calculates.',
+    examples: [{ property: 'Owners', via: 'Team', shows: 'role', calculate: 'count-unique' }],
+  },
   remove_property: { title: 'Remove a table property', effect: { does: 'removes' } },
   add_option: { title: 'Add an option to a selection', effect: { does: 'adds' } },
   remove_option: { title: 'Remove an option of a selection', effect: { does: 'removes' } },

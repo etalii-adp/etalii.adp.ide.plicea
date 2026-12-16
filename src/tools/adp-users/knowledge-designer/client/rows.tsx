@@ -22,6 +22,7 @@ import {
 import type { ColumnLook } from './columns.tsx';
 import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './parts.tsx';
 import { calculated, calculationsOf, keyOfRow } from './query';
+import { CALCULATIONS } from './calculations';
 import { $, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
@@ -267,25 +268,6 @@ export const Selected = ({
 
 /* ---- the calculations ---- */
 
-/* what a calculation is called in the menu that chooses one, and before its value in the line */
-const CALCULATIONS: Record<TableCalculation, readonly [string, string]> = {
-  'count-all': ['Count all', 'Count'],
-  'count-values': ['Count values', 'Values'],
-  'count-unique': ['Count unique values', 'Unique'],
-  'count-empty': ['Count empty', 'Empty'],
-  'count-not-empty': ['Count not empty', 'Not empty'],
-  'percent-empty': ['Percent empty', 'Empty'],
-  'percent-not-empty': ['Percent not empty', 'Not empty'],
-  earliest: ['Earliest date', 'Earliest'],
-  latest: ['Latest date', 'Latest'],
-  'date-range': ['Date range', 'Range'],
-  sum: ['Sum', 'Sum'],
-  average: ['Average', 'Average'],
-  median: ['Median', 'Median'],
-  min: ['Min', 'Min'],
-  max: ['Max', 'Max'],
-  range: ['Range', 'Range'],
-};
 /* a box that is ticked is not empty, and is called what it is */
 const OF_BOXES: Partial<Record<TableCalculation, readonly [string, string]>> = {
   'count-empty': ['Count unchecked', 'Unchecked'],

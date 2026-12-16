@@ -1,6 +1,6 @@
 /* The functions of Plicea that the agent a person set may call (an experiment beyond etalii.adp spec 115, which
    offered none): finding the documents of a project whose tools offer the agent something, reading one, and the
-   functions each such tool declares in its service/service.ts (src/tools/_service/agent.ts). A function that changes a
+   functions each such tool declares in its service/service.ts (src/core/platform/service/agent.ts). A function that changes a
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */
@@ -11,8 +11,8 @@ import type {
   AgentFunctionMeta,
   AgentParameters,
   AgentSchema,
-} from '../../../../tools/_service/agent';
-import { agentFormOf, agentForms } from '../../../../tools/_service/agents';
+} from '../../../platform/service/agent';
+import { agentFormOf, agentForms } from '../../../loader/service/agents';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { Node } from '../nodes';
@@ -20,7 +20,7 @@ import { changeForAgent, documentForAgent } from '../stores/content';
 import type { Opened } from '../stores/opened';
 import { accountOf, type Workspace } from '../stores/shared';
 import { join } from 'node:path';
-import { keptNameRefused } from '../../../../tools/_service/tool-service';
+import { keptNameRefused } from '../../../platform/service/tool-service';
 import { readKept } from '../system';
 import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from './downloads';
 import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';

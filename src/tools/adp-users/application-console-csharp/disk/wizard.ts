@@ -1,6 +1,6 @@
 /* What a C# console application brings to the New Project wizard: the console application of each language whose console
    application is one, in the Applications area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   recipes: ({ languages, code, source, sources }) =>

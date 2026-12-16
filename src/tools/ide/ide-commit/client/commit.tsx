@@ -346,6 +346,22 @@ export const MoveForm = ({ names, name }: { names: readonly string[]; name: stri
   </>
 );
 
+/* what deleting new files from disk asks: the files, by their paths, and that nothing brings them back */
+export const DeleteNew = ({ files }: { files: readonly string[] }): VNode => (
+  <>
+    <p>
+      {files.length === 1
+        ? 'Delete this new file from disk? No commit has it, so it cannot be restored after that.'
+        : `Delete these ${files.length} new files from disk? No commit has them, so they cannot be restored after that.`}
+    </p>
+    <ul class="cm-del mono">
+      {files.map(file => (
+        <li key={file}>{file}</li>
+      ))}
+    </ul>
+  </>
+);
+
 /* a file whose changes can be taken back: the item it is of, its path in that item's folder, and what git says of it */
 export interface Rolled {
   readonly item: Item;

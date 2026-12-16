@@ -1,7 +1,7 @@
 /* What each function of the GeoJSON data's agent statement tells the agent beside its name, description and
-   parameters (src/tools/_service/agent.ts, AgentFunctionMeta): its title, what calling it does, when to use it, and
+   parameters (src/core/platform/service/agent.ts, AgentFunctionMeta): its title, what calling it does, when to use it, and
    examples. */
-import type { AgentFunctionMeta } from '../../../../_service/agent';
+import type { AgentFunctionMeta } from '../../../../../core/platform/service/agent';
 
 export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   add_feature: {

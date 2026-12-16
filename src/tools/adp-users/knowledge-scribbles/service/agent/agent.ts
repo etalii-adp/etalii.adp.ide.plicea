@@ -1,10 +1,16 @@
-/* What Scribbles offers the agent a person set (src/tools/_service/agent.ts; an experiment): the drawing in words, its
+/* What Scribbles offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the drawing in words, its
    shapes, texts, connection lines and strokes, each with its id, place and look, and the functions that add shapes,
    texts and lines, change what they say and how they look, move them and take them away. They are the operations
    the tool's own canvas carries out (client/operations.ts), so a drawing the agent makes is one a person could have
    drawn. A stroke is drawn by a pen, not by the agent. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
-import { agentFunction as fn, numberArg, textArg, textsArg, withMeta } from '../../../../_service/agent-kit';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
+import {
+  agentFunction as fn,
+  numberArg,
+  textArg,
+  textsArg,
+  withMeta,
+} from '../../../../../core/platform/service/agent-kit';
 import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/service/public';
 import {
   DASHES,

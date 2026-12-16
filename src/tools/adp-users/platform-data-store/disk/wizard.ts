@@ -1,6 +1,6 @@
 /* What a data store brings to the New Project wizard: the stores a solution keeps what it knows in, and a database,
    a cache or a place for files of each, in the Data area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 const DATA = [
   ['postgres', 'PostgreSQL', 'A relational database'],

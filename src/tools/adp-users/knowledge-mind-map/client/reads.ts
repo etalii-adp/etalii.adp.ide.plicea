@@ -1,6 +1,16 @@
 /* What keeps the mind map's tool from reading a document: a central topic with a text, and under every node branches
    that are nodes. */
-import { document, first, flag, list, maybe, needed, object, text, type Fault } from '../../../_client/reading';
+import {
+  document,
+  first,
+  flag,
+  list,
+  maybe,
+  needed,
+  object,
+  text,
+  type Fault,
+} from '../../../../core/platform/client/reading';
 
 const node = (value: unknown, path: string): Fault =>
   object((members, at) =>

@@ -2,7 +2,7 @@
    language a tool names. It is the page's text editor, which every item shows its text in; a tool whose items are text
    (a source file, a prompt, a query) shows them in it as its view, and reaches it through the tool contract alone. */
 import type { Tool } from '../../../../core/client/common/tool/kit';
-import type { Language } from '../../../_client/language';
+import type { Language } from '../../../../core/platform/client/language';
 
 /* the code designer, as a tool's view: of a language where one is named, and else of the language the name of the
    item's file ends as; with laid, what shows is the document of an item whose tool shows it in another way as well */

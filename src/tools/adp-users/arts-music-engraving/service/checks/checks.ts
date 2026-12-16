@@ -2,7 +2,7 @@
    service whenever the file, or a file it includes, is another: where it stops being a whole text of LilyPond, as an
    error at its place, and each \include of a file that is not there, or is outside the project, as a warning on the
    line that includes it. */
-import type { Finding, FindingChecks } from '../../../../_service/statement';
+import type { Finding, FindingChecks } from '../../../../../core/platform/service/statement';
 import { lexLily } from '../../format/lexer';
 import { readLily, unquote } from '../../format/syntax';
 

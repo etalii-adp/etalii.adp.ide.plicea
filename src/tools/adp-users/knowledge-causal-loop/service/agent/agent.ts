@@ -1,8 +1,8 @@
-/* What the causal loop diagram offers the agent a person set (src/tools/_service/agent.ts; an experiment): the diagram
+/* What the causal loop diagram offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the diagram
    in words, with the cycles its arrows make and what is wrong with it, and the functions that add, change and take
    away its variables, arrows and loops. A variable is named by its name, or by its id where two have one name. A
    variable that is added without a place is put where nothing is yet, near the others. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import type { CausalLoopDocument, CausalVariable, Inspection } from '../../document';
 import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../client/loops';
 import {
@@ -26,7 +26,7 @@ import {
   setInspection,
   setPressure,
 } from '../../client/scenarios';
-import { withMeta } from '../../../../_service/agent-kit';
+import { withMeta } from '../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
 
 type Doc = CausalLoopDocument;

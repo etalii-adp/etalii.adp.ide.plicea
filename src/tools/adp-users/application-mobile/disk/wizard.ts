@@ -1,6 +1,6 @@
 /* What a mobile app brings to the New Project wizard: the technologies of a mobile app, and an app of each, in the
    Mobile area. */
-import type { WizardElement, WizardMaking, WizardPart } from '../../../kind';
+import type { WizardElement, WizardMaking, WizardPart } from '../../../../core/platform/kind';
 
 const MOBILE = [
   ['reactnative', 'React Native', 'One app for iOS and Android, in TypeScript'],

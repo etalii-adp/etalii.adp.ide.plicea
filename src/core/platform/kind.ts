@@ -30,7 +30,7 @@ export interface ToolKind {
   /* the kinds an item of the kind takes, where the kind decides that: the accepted tools a new item of it starts with,
      which a person changes per item afterwards */
   takes?: readonly string[];
-  /* true where the tool is part of the system (src/tools/system.ts): it cannot be taken away, and the code that is no
+  /* true where the tool is part of the system (src/core/loader/system.ts): it cannot be taken away, and the code that is no
      tool's may name it, through system.ts alone */
   system?: true;
   /* true where files can be placed in an item of the kind, beside what it accepts */
@@ -176,8 +176,8 @@ export interface WizardPart {
 
 /* What a tool's folder declares of itself to both sides, in its tool.ts (etalii.adp spec 110, FR-022): typed, so that
    a mistake in its shape is a type error, and gathered by tools.mjs from the file alone. Its form on disk is imported
-   with its declarations; what the pages alone read of it is in client/client.ts (src/tools/_client/statement.ts), what
-   the service alone reads in service/service.ts (src/tools/_service/statement.ts). The shape of its document is the
+   with its declarations; what the pages alone read of it is in client/client.ts (src/core/platform/client/statement.ts), what
+   the service alone reads in service/service.ts (src/core/platform/service/statement.ts). The shape of its document is the
    types of its document.ts, and what keeps it from reading a document is its client/reads.ts, which both
    sides read and which neither statement imports, so that neither side takes in what the other alone reads. */
 /* What a tool's backend reaches beyond its project's files through ide-io (etalii.adp spec 116, FR-006): the commands
@@ -194,7 +194,7 @@ export interface ToolShared {
   readonly kind?: ToolKind;
   /* where it stands in the catalogue, among the kinds of its set; a tool without a kind stands nowhere */
   readonly at?: number;
-  /* true where a tool without a kind is part of the system (src/tools/system.ts) and cannot be taken away; a tool with
+  /* true where a tool without a kind is part of the system (src/core/loader/system.ts) and cannot be taken away; a tool with
      a kind says so on its kind */
   readonly system?: true;
   /* where it stands among the tools a team thinks with, where the New Project wizard offers it */
@@ -207,7 +207,7 @@ export interface ToolShared {
   readonly starter?: (name: string) => unknown;
   /* what it brings to the New Project wizard */
   readonly wizard?: WizardPart;
-  /* how a document that is an .adp of its own is read and written (src/tools/disk.ts) */
+  /* how a document that is an .adp of its own is read and written (src/core/platform/disk.ts) */
   readonly form?: DiskForm<any>;
   /* how a document that is the files of a folder is read and written */
   readonly folder?: FolderForm<any>;

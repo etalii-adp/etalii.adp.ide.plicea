@@ -3,7 +3,7 @@
    reads does not. */
 import type { EntityContent, OntologyDocument } from '../../document';
 import type { Relation } from '../../../../ide/ide-hierarchy/service/public';
-import type { InsideForm } from '../../../../_service/inside';
+import type { InsideForm } from '../../../../../core/platform/service/inside';
 
 /* an entity type as the file of its model holds it */
 type KeptEntity = EntityContent & { name: string };

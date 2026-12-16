@@ -185,7 +185,8 @@ export async function columnsOfRisks(page, { read }) {
   await tool.locator('.km-views .chip[data-says="filter"] .fb-x').click();
   gestures++;
   await shows('the rows after the condition was removed', rows, ['no-tariff', 'too-few', 'rebound', 'hype']);
-  await tool.locator('#km-editor-x').click();
+  /* a press outside the popup of the editor closes it */
+  await shows('the editors that are open after a press outside the popup', () => tool.locator('.km-editor').count(), 0);
 
   /* ---- Group: the view is grouped by the column, and not grouped when it is chosen again ---- */
   await pick('severity', 'Group');

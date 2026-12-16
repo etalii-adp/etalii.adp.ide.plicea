@@ -1,5 +1,5 @@
 /* A group, as the catalogue has it. */
-import type { ToolKind, ToolShared } from '../../kind';
+import type { ToolKind, ToolShared } from '../../../core/platform/kind';
 
 export const kind = {
   name: 'group',
@@ -15,5 +15,5 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 30;
 
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
 export const tool = { kind, at } satisfies ToolShared;

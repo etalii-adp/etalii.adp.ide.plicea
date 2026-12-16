@@ -10,7 +10,7 @@ import { ID, KNOCKOUT, LEAST, MOST, ROUTES, STRAIGHT } from './values';
 import type { CascadingDependency, CascadingDocument, CascadingElement, CascadingRoute } from '../document';
 import { headerOf, quoted, word } from '../../../ide/ide-settings/disk/public';
 import { IDENTITY, identityLines, type DocumentIdentity } from '../../../ide/ide-hierarchy/disk/public';
-import type { DiskForm, FormRead } from '../../../disk';
+import type { DiskForm, FormRead } from '../../../../core/platform/disk';
 
 /* the kind a file of this tool names, without its version */
 export const FILE_KIND = 'adp/knowledge-cascading-dependency-graph';
@@ -228,7 +228,7 @@ export function writeCascading(identity: DocumentIdentity, graph: CascadingDocum
   return lines.join('\n') + '\n';
 }
 
-/* a graph as the form of a project on disk reads and writes it (src/tools/disk.ts) */
+/* a graph as the form of a project on disk reads and writes it (src/core/platform/disk.ts) */
 export const form: DiskForm<CascadingDocument> = {
   read: (source): FormRead<CascadingDocument> => {
     const read = readCascading(source);

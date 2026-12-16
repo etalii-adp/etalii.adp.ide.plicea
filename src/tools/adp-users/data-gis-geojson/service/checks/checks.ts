@@ -1,7 +1,7 @@
 /* What is wrong in GeoJSON data beside what keeps its tool from reading it: a place that is no place on the earth, a
    line or an area with too few places, an area that is not closed, and an id that more than one feature carries. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { isObject, said, twice } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { isObject, said, twice } from '../../../../../core/platform/service/checking';
 
 const onEarth = (place: unknown): boolean =>
   Array.isArray(place) && Math.abs(Number(place[0])) <= 180 && Math.abs(Number(place[1])) <= 90;

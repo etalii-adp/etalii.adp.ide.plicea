@@ -1,9 +1,9 @@
-/* What the timeline offers the agent a person set (src/tools/_service/agent.ts; an experiment): the timeline in words,
+/* What the timeline offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the timeline in words,
    its elements in the order of time with their ids, and the functions that add, change, connect, arrange and take away
    its elements, the same operations its canvas runs (client/operations.ts). An element is named by its id, or by its
    label where no other element has that label. Every element and connection a function answers has an id, so that
    the agent can name it afterwards and a timeline that is shared changes that one alone. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import type { TimelineDocument, TimelineElement } from '../../document';
 import {
   arrange,
@@ -24,7 +24,7 @@ import {
   elementKey,
 } from '../../client/operations';
 import { hasClock, readTime } from '../../client/times';
-import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../_service/agent-kit';
+import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
 
 type Doc = TimelineDocument;

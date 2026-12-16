@@ -340,7 +340,7 @@ test('a file that is not a table cannot be read, and says what is wrong with its
     ],
     [
       small('properties:', '  - { id: b, name: "B", type: money }'),
-      /^Line 9, type is "money", and is one of text, number, checkbox, date, dateTime, time, selection, multipleSelection, relation, link\.$/,
+      /^Line 9, type is "money", and is one of text, number, checkbox, date, dateTime, time, selection, multipleSelection, relation, link, rollup\.$/,
     ],
     [small('properties:', '  - { id: b, name: "B", type: text, width: 3 }'), /^Line 9 has the key "width"/],
     [

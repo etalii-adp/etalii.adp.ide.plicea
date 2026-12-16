@@ -9,14 +9,14 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { ToolChangesSchema, Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
-import { userTools } from '../../../tools/set';
+import { userTools } from '../../loader/set';
 import {
   keptNameRefused,
   type ToolCallIo,
   type ToolDeclaring,
   type ToolOffer,
   type ToolServiceHost,
-} from '../../../tools/_service/tool-service';
+} from '../../platform/service/tool-service';
 import type { Call } from '../common/core';
 import { wrongArgs } from './agent/tools';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';

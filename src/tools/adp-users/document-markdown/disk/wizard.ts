@@ -1,6 +1,6 @@
 /* What a Markdown document brings to the New Project wizard: the documentation a newcomer reads first, and runbooks,
    in the Documentation area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   options: [

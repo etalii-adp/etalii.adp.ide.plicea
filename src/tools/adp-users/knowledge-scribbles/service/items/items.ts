@@ -1,8 +1,8 @@
-/* The shapes and texts of a Scribbles drawing that say something, as Link lists them (src/tools/_service/items.ts):
+/* The shapes and texts of a Scribbles drawing that say something, as Link lists them (src/core/platform/service/items.ts):
    each by its id, which every object of a drawing has, named by its text; and one that was linked and updated elsewhere
    takes its id and its text here too, with the ends of the lines that are attached to it. Strokes, lines and objects
    without text are not listed. */
-import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../_service/items';
+import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../core/platform/service/items';
 import { OBJECT_ID_LENGTH, type ScribblesObject } from '../../document';
 import { agent } from '../agent/agent';
 

@@ -2,8 +2,8 @@
    project set, as the storage keeps them, told again when another window or person changed one. A person's own level
    is not here: it is kept with the identity's settings (local.ts, `values`). */
 import { Layer, Layers, LayersSnapshotSchema, type LayersSnapshot } from '../gen/adp/storage/v1/layers_pb';
-import type { LentImports, ToolVersionThere } from '../../../tools/loaded';
-import type { ToolNeed } from '../../../tools/kind';
+import type { LentImports, ToolVersionThere } from '../../loader/loaded';
+import type { ToolNeed } from '../../platform/kind';
 import type { Link, ProjectCall } from '../link';
 import type { Done } from '../views';
 
@@ -39,7 +39,7 @@ export class LayersStore {
     readonly loaded: boolean;
     readonly client: string;
     readonly style: string;
-    /* the tools the version depends on (src/tools/kind.ts, ToolNeed) */
+    /* the tools the version depends on (src/core/platform/kind.ts, ToolNeed) */
     readonly needs: readonly ToolNeed[];
     /* what its code for the pages takes of what Plicea lends, where its package says so */
     readonly clientImports?: LentImports;

@@ -37,15 +37,15 @@ import { newShortGuid } from '../../storage/ids';
 import { inSentence, PREVIEW_FILE, SETTINGS_FILE, slug, USER_SETTINGS_FILE } from '../../storage/rules';
 import { iconColours } from '../../symbols';
 import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
-import { placedIn } from '../../../tools/relations';
+import { placedIn } from '../../loader/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
 import { type DiskProject } from './project';
 import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
-import { toolOf as typeOf } from '../../../tools/kind';
-import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../../tools/system';
+import { toolOf as typeOf } from '../../platform/kind';
+import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {

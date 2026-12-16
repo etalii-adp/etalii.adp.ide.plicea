@@ -1,10 +1,10 @@
-/* The versions of tools the project that is open runs, beside the ones Plicea comes with (src/tools/loaded.ts): the
+/* The versions of tools the project that is open runs, beside the ones Plicea comes with (src/core/loader/loaded.ts): the
    program that loaded a version serves its side for the pages, and this page takes it in in place of the tool it came
    with, as the Layers snapshot tells it, and back again once the project runs the one it came with. Plicea lends the
    code of such a version what it has of its own (plicea:lent/client, page-tools-given.ts). */
-import { provideTools } from '../../../tools/set';
-import { PAGE_TOOLS } from '../../../tools/_client/page-tools';
-import type { ToolClient } from '../../../tools/_client/statement';
+import { provideTools } from '../../loader/set';
+import { PAGE_TOOLS } from '../../loader/client/page-tools';
+import type { ToolClient } from '../../platform/client/statement';
 import {
   importsRefused,
   lendFor,
@@ -13,7 +13,7 @@ import {
   packageAddress,
   sharedWithLoaded,
   type LoadedTool,
-} from '../../../tools/loaded';
+} from '../../loader/loaded';
 import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES, onFormsArrived, placeReads } from './tools-given';
@@ -60,7 +60,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   taken = now;
   const loaded: (LoadedTool & { client?: ToolClient })[] = [];
   /* the code of each version, loaded once: the public faces a version offers other tools are lent from it, also to the
-     versions loaded with it, and no longer those of the version that ran before (src/tools/loaded.ts, lendFaces) */
+     versions loaded with it, and no longer those of the version that ran before (src/core/loader/loaded.ts, lendFaces) */
   const importing = new Map<string, () => Promise<ClientSide>>();
   for (const { tool, version, client } of versions) {
     if (!client) continue;

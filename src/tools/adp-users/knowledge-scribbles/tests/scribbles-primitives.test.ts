@@ -27,7 +27,7 @@ import {
   spelled,
   stretched,
 } from '../client/primitives';
-import { userTools } from '../../../set';
+import { userTools } from '../../../../core/loader/set';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;

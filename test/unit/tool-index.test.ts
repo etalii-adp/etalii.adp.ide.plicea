@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { writeToolIndex } from '../../scripts/tool-index.mjs';
-import { COMES_WITH, faceOwner, importsMissing, packageRefused, type ToolPackage } from '../../src/tools/loaded';
+import { COMES_WITH, faceOwner, importsMissing, packageRefused, type ToolPackage } from '../../src/core/loader/loaded';
 import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
-import { userTools } from '../../src/tools/set';
+import { userTools } from '../../src/core/loader/set';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 import { packagedTools } from '../../src/core/service/workspace/tools-packaged';
-import { PACKAGES } from '../../src/tools/packaged';
+import { PACKAGES } from '../../src/core/loader/packaged';
 
 test('every tool of the user portal is a package at the version Plicea comes with, and the index says it', async () => {
   const out = await mkdtemp(join(tmpdir(), 'plicea-tool-index-'));

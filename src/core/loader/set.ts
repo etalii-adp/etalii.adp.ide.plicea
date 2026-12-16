@@ -1,17 +1,17 @@
 /* The tool sets the shared code works with (etalii.adp spec 110, FR-020, FR-021, contracts/tool-set.md): what an entry
    point hands it, so that no module of the shared code imports a tool. Each set is made of the packages of its tools
-   (src/tools/packaged.ts), or, for the unit tests, of the tools' folders while they are bundled (scripts/tools.mjs); an
+   (src/core/loader/packaged.ts), or, for the unit tests, of the tools' folders while they are bundled (scripts/tools.mjs); an
    entry point gives the sets it is made with (provideTools), in a module of its own that it imports first (its
    tools-given.ts), so that a module that reads them as it is loaded finds them there. */
-import type { Sharing } from '../core/storage/collaborate/forms';
-import type { DiskForm, FolderForm, FolderReader } from './disk';
-import type { ToolKind, WizardPart } from './kind';
-import { knowFormerly } from './formerly';
-import type { InsideForm } from './_service/inside';
-import type { AgentForm } from './_service/agent';
-import type { ToolCalls } from './_service/tool-service';
-import type { DocumentChecks, FindingChecks } from './_service/statement';
-import type { ItemsForm } from './_service/items';
+import type { Sharing } from '../storage/collaborate/forms';
+import type { DiskForm, FolderForm, FolderReader } from '../platform/disk';
+import type { ToolKind, WizardPart } from '../platform/kind';
+import { knowFormerly } from '../platform/formerly';
+import type { InsideForm } from '../platform/service/inside';
+import type { AgentForm } from '../platform/service/agent';
+import type { ToolCalls } from '../platform/service/tool-service';
+import type { DocumentChecks, FindingChecks } from '../platform/service/statement';
+import type { ItemsForm } from '../platform/service/items';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
    on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of
@@ -48,13 +48,13 @@ export interface ToolSet extends SharedTools {
   readonly reads: Readonly<Record<string, (document: unknown) => string | undefined>>;
   /* what the agent a person set may read and do with the documents of a kind, by the type of its kind */
   readonly agents?: Readonly<Record<string, AgentForm<unknown>>>;
-  /* what the pages of a kind ask its service, by the type of its kind (src/tools/_service/tool-service.ts) */
+  /* what the pages of a kind ask its service, by the type of its kind (src/core/platform/service/tool-service.ts) */
   readonly calls?: Readonly<Record<string, ToolCalls>>;
   /* what is wrong in the file of a document of a kind beside what keeps its tool from reading it, by the name of its
-     kind (src/tools/_service/statement.ts, DocumentChecks) */
+     kind (src/core/platform/service/statement.ts, DocumentChecks) */
   readonly checks?: Readonly<Record<string, DocumentChecks | FindingChecks>>;
   /* the items of the documents of a kind that can be linked, and how its documents follow an update of one, by the
-     name of its kind (src/tools/_service/items.ts) */
+     name of its kind (src/core/platform/service/items.ts) */
   readonly items?: Readonly<Record<string, ItemsForm<unknown>>>;
   /* the JSON Schemas of the settings the .adp of an element of each of its kinds keeps, with those they are made of
      (settings-schema.json of each tool) */
@@ -80,7 +80,7 @@ export interface GivenToPages {
 
 let given: GivenTools | GivenToPages | undefined;
 /* the sets of the project a call is answered for, where it has sets of its own: versions of tools that were loaded from
-   the places tools are found in, as the project's settings chose them (src/tools/loaded.ts). The program says which
+   the places tools are found in, as the project's settings chose them (src/core/loader/loaded.ts). The program says which
    they are at each call (useToolScope); elsewhere, and where a project has none, the sets that were given hold. */
 let scoped: () => GivenTools | undefined = () => undefined;
 export function useToolScope(scope: () => GivenTools | undefined): void {

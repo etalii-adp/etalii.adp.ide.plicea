@@ -12,7 +12,7 @@ import {
   oneOf,
   place,
   text,
-} from '../../../_client/reading';
+} from '../../../../core/platform/client/reading';
 
 const layer = object((members, at) =>
   first(

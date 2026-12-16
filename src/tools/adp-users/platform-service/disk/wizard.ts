@@ -1,6 +1,6 @@
 /* What a platform service brings to the New Project wizard: where a solution runs, and the services of each way of
    hosting it, the managed services of its stores and messaging and an identity provider, in the Platform area. */
-import type { WizardPart } from '../../../kind';
+import type { WizardPart } from '../../../../core/platform/kind';
 
 const HOSTING = [
   ['paas', 'Platform as a service', 'Managed hosting, databases and secrets'],

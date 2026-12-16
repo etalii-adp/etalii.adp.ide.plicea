@@ -83,7 +83,6 @@ function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void
           ['Timeout', '5 min'],
         ],
       ],
-      node.f === 'err' && ['Problem', [['Error', host.problems.problemOf(item), 1]]],
       node.f === 'new' && ['Git', [['Status', 'Added, not committed']]],
     ],
   });

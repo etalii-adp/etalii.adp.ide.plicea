@@ -2,8 +2,8 @@
    (disk/disk.ts): what names a property, an option, a view or a row by an id that the table does not have, ids that
    more than one property, view or row carries, and more than one property that names the rows. Each is read as the
    designer reads it: a cell of a property that is not there is not shown, a view of one is shown without it. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { said, twice } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { said, twice } from '../../../../../core/platform/service/checking';
 import type { KnowledgeTableDocument, TableFilter } from '../../document';
 
 export const checks: DocumentChecks = ({ document }) => {

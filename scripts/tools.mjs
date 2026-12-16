@@ -9,32 +9,32 @@
 
    What a tool offers is what its statements say, typed so that the type check proves them:
 
-   src/tools/<set>/<tool>/tool.ts            what both sides read (src/tools/kind.ts, ToolShared): its kind, where it
+   src/tools/<set>/<tool>/tool.ts            what both sides read (src/core/platform/kind.ts, ToolShared): its kind, where it
                                              stands, what it depends on. Every tool has it. What a new one starts with,
                                              what it brings to the New Project wizard and its form on disk are in its
                                              disk/ folder (scripts/tool-needs.mjs, DISK_PARTS).
-   src/tools/<set>/<tool>/client/client.ts   what the pages read (src/tools/_client/statement.ts, ToolClient)
-   src/tools/<set>/<tool>/service/service.ts what the service reads (src/tools/_service/statement.ts, ToolService)
+   src/tools/<set>/<tool>/client/client.ts   what the pages read (src/core/platform/client/statement.ts, ToolClient)
+   src/tools/<set>/<tool>/service/service.ts what the service reads (src/core/platform/service/statement.ts, ToolService)
 
    Three files are taken by their being there: client/reads.ts, what keeps it from reading a document, disk/html.ts, the
    reader of its folder that reads with a parser for Node, and service/serve.ts, how a tool answers a service of the
    storage contract, which runs in the program and the worker alone (etalii.adp spec 113).
 
-   The program, the online version's worker and the pages load every tool from its package (src/tools/packaged.ts,
+   The program, the online version's worker and the pages load every tool from its package (src/core/loader/packaged.ts,
    page-packages.ts), which tool-package.mjs makes of the tool's folder. What a bundle needs of the tools besides is made
    while it is bundled, by the plugin toolSources, never written into a file:
 
    plicea:tools              the tools of every set as the unit tests and the programs they build take them: each
                              tool's service side as its package holds it (tool-package.mjs, sideEntry), made from its
-                             folder, which src/tools/packaged.ts makes the sets of (sourcedSet), as it makes them of the
+                             folder, which src/core/loader/packaged.ts makes the sets of (sourcedSet), as it makes them of the
                              packages
    plicea:test-tools         the same of the tools of the tests (test/support/tools/README.md)
    plicea:page-tools         what a page says of the tools of each set before it loads them, from their folders, as the
-                             unit tests take them (src/tools/_client/page-tools.ts, PageTool)
+                             unit tests take them (src/core/loader/client/page-tools.ts, PageTool)
    plicea:lent/<side>        what Plicea lends the code of a package it loads (tool-modules.mjs): client, service,
                              service-later and serve
 
-   src/tools/sources.d.ts declares them. node scripts/tools.mjs checks the folders of every set as the plugin reads
+   src/core/loader/sources.d.ts declares them. node scripts/tools.mjs checks the folders of every set as the plugin reads
    them, and takes away what an earlier tools.mjs wrote into src/tools/, which a checkout that is not new still holds. */
 import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
 import { join, sep } from 'node:path';
@@ -42,8 +42,8 @@ import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { sideEntry } from './tool-package.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
-/* the sets, each with the folders of its tools, and what a page calls its source of them (src/tools/_client/
-   page-tools.ts) */
+/* the sets, each with the folders of its tools, and what a page calls its source of them (src/core/loader/
+   client/page-tools.ts) */
 export const SETS = [
   /* the tools that can be taken away: the code of their views is loaded when a page first needs it (etalii.adp spec 116,
      part I) */
@@ -69,7 +69,7 @@ const capabilitiesOf = text => ({
   holds: /\binside\b/.test(/export const tool = \{([^}]*)\}/.exec(text)?.[1] ?? ''),
   insideFile: /import \{ form as inside \} from '\.\/inside\/inside';/.test(text),
 });
-/* the members of a tool's client (src/tools/_client/statement.ts) that every page reads of every tool at once */
+/* the members of a tool's client (src/core/platform/client/statement.ts) that every page reads of every tool at once */
 /* what a tool's client says that every page needs before it asks for any kind, each from a file of its own beside its
    client.ts, so that a page that loads the tool's views when first needed takes in that file alone (etalii.adp spec 116,
    part I): the language its files are highlighted as, and what a link says of itself */
@@ -102,7 +102,9 @@ function tools(root, set) {
       if (seen.has(folder)) throw new Error(`${seen.get(folder)} and ${of} both have a tool ${folder}`);
       seen.set(folder, of);
       if (!has(root, `${of}/${folder}/tool.ts`))
-        throw new Error(`${of}/${folder} has no tool.ts: a tool's folder says what it is there (src/tools/kind.ts)`);
+        throw new Error(
+          `${of}/${folder} has no tool.ts: a tool's folder says what it is there (src/core/platform/kind.ts)`,
+        );
       found.push({
         folder,
         of,
@@ -158,10 +160,10 @@ export function toolsOf(root, sets) {
 /* a path as an import of a module made here names it: absolute, with forward slashes, which esbuild reads on every
    system */
 const named = path => JSON.stringify(path.split(sep).join('/'));
-/* the set a tool's folder is in, as its folder below src/tools/ (src/tools/packaged.ts) */
+/* the set a tool's folder is in, as its folder below src/tools/ (src/core/loader/packaged.ts) */
 const setOf = one => one.of.replace(/^src\/tools\//, '');
 
-/* the tools of these sets as the unit tests take them (src/tools/packaged.ts, SourceTool) */
+/* the tools of these sets as the unit tests take them (src/core/loader/packaged.ts, SourceTool) */
 function sourcesText(root, sets) {
   const lines = [];
   const all = toolsOf(root, sets).map((one, at) => {
@@ -188,9 +190,9 @@ export const COMMON = [${common.map((_, at) => `common_${at}`).join(', ')}];
 `;
 }
 
-/* What a page says of the tools of each set before it loads them, as the unit tests take them (src/tools/_client/
-   page-tools.ts, PageTool): each part from the file of its tool's folder, loaded when it is first needed. A page takes
-   them from their packages (src/tools/_client/page-packages.ts). */
+/* What a page says of the tools of each set before it loads them, as the unit tests take them (src/core/loader/
+   client/page-tools.ts, PageTool): each part from the file of its tool's folder, loaded when it is first needed. A page takes
+   them from their packages (src/core/loader/client/page-packages.ts). */
 function pageToolsText(root) {
   const lines = [];
   const lists = SETS.map(set => {
@@ -244,22 +246,22 @@ export function toolSources(root = process.cwd()) {
     'plicea:page-tools': () => ({ contents: pageToolsText(root), resolveDir: root, loader: 'js' }),
     'plicea:lent/client': () => ({
       contents: lendingText('client', lentOf(root).client),
-      resolveDir: join(root, 'src', 'tools', '_client'),
+      resolveDir: join(root, 'src', 'core', 'loader', 'client'),
       loader: 'ts',
     }),
     'plicea:lent/service': () => ({
       contents: lendingText('service', lentOf(root).service),
-      resolveDir: join(root, 'src', 'tools', '_service'),
+      resolveDir: join(root, 'src', 'core', 'loader', 'service'),
       loader: 'ts',
     }),
     'plicea:lent/service-later': () => ({
       contents: laterText(lentOf(root).service),
-      resolveDir: join(root, 'src', 'tools', '_service'),
+      resolveDir: join(root, 'src', 'core', 'loader', 'service'),
       loader: 'ts',
     }),
     'plicea:lent/serve': () => ({
       contents: lendingText('service', lentOf(root).serve),
-      resolveDir: join(root, 'src', 'tools', '_service'),
+      resolveDir: join(root, 'src', 'core', 'loader', 'service'),
       loader: 'ts',
     }),
   };

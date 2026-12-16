@@ -2946,7 +2946,7 @@ await test('tool windows: every side has two groups that show together, and a to
       '▣ Bottom Right',
       '▣ Right Top',
       '▣ Right Bottom (here)',
-      'Hide',
+      '▣ Hide',
     ],
     'the menu of the Properties',
   );
@@ -5454,7 +5454,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await toolbox(page);
   assert(
     (await offeredFor(page)) === 'Technologies Designer' &&
-      (await offered(page)) === 'row text number selection multipleSelection checkbox date relation link view',
+      (await offered(page)) === 'row text number selection multipleSelection checkbox date relation link rollup view',
     `the Toolbox of a table offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   const wide = (await columns()).length;
@@ -5609,6 +5609,62 @@ await test('editing: the relations between knowledge tables are worked with, as 
   await openTool(page, 'Risks');
   /* the gestures of a clone (test/e2e/tables.mjs, "relations"), on the tables the online version holds */
   await relationsOfRisks(page, {});
+});
+
+/* a rollup (Peter, 2026-12-16): a new property asks what it fetches, what it shows of each and a calculation, and
+   its cells show what the rows its relation names hold, each value or calculated; "Edit rollup" changes it */
+await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit rollup"', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  const tool = page.locator('#doc');
+  const is = (found, wanted, what = 'the rollup') =>
+    assert(JSON.stringify(found) === JSON.stringify(wanted), `${what}: ${JSON.stringify(found)}`);
+  const dialog = page.locator('.dlg');
+  const rolled = () =>
+    tool
+      .locator('tbody tr[data-el="r.no-tariff"] .km-rollup .km-rolled')
+      .evaluateAll(list => list.map(one => one.textContent));
+  await tool.locator('#km-property').click();
+  await dialog.waitFor();
+  await dialog.locator('#kp-name').fill('Dates');
+  await dialog.locator('#kp-type').selectOption({ label: 'Rollup' });
+  is(
+    (await dialog.locator('#kp-via option').allInnerTexts()).map(name => name.trim()),
+    ['Threatens', 'About', 'Seen in', 'The rows it is linked with'],
+  );
+  await dialog.locator('#kp-via').selectOption({ label: 'Threatens' });
+  is(
+    (await dialog.locator('#kp-shows option').allInnerTexts()).map(name => name.trim()),
+    ['The name of each', 'Date', 'State', 'Needs', 'Owner', 'Comes after', 'Planned in'],
+  );
+  await dialog.locator('#kp-shows').selectOption({ label: 'Date' });
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  await tool.locator('thead th[data-el]', { hasText: 'Dates' }).waitFor();
+  is(await rolled(), ['2027-04-01', '2027-10-01']);
+  /* "Edit rollup" offers the calculations of dates, and the cell shows the one chosen */
+  await tool.locator('thead th[data-el]', { hasText: 'Dates' }).click();
+  await page.locator('body > .menu .mi', { hasText: 'Edit rollup' }).click();
+  await dialog.waitFor();
+  assert(
+    (await dialog.locator('#kp-calculate option').allInnerTexts()).some(name => name.trim() === 'Earliest date'),
+    'Edit rollup offers no Earliest date',
+  );
+  await dialog.locator('#kp-calculate').selectOption({ label: 'Earliest date' });
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(
+    () => document.querySelectorAll('#doc tbody tr[data-el="r.no-tariff"] .km-rolled').length === 1,
+  );
+  is(await rolled(), ['2027-04-01']);
+  /* a rollup is fetched: no field to type in and nothing to pick */
+  is(
+    await tool
+      .locator('tbody tr[data-el="r.no-tariff"] .km-rollup input, tbody tr[data-el="r.no-tariff"] .km-rollup button')
+      .count(),
+    0,
+  );
 });
 
 /* the knowledge tables of the project that opens (Peter, 2026-12-05): two in "Delivery" and one in "Documentation" */

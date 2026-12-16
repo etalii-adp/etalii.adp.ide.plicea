@@ -101,10 +101,6 @@ export const toolHost: ToolHost = {
   },
   properties: { inspected: () => state.inspected, inspect, uninspect, leads },
   problems: {
-    problemOf: item =>
-      problemsPart()
-        .now()
-        .find(problem => problem.item === item)?.message || '',
     report: (item, found) => problemsPart().report(item, found),
     failed: (item, message) => failed(message, undefined, item),
   },
@@ -126,6 +122,7 @@ export const toolHost: ToolHost = {
      given the part that links */
   links: {
     entry: (item, key, disabled) => linksPart()?.entry(item, key, disabled) ?? null,
+    documents: () => linksPart()?.documents() ?? Promise.resolve([]),
   },
   /* what a tool's page asks its own service, and what that service tells it (ide-io) */
   service: {

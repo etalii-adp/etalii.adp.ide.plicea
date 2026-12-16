@@ -3,14 +3,21 @@
    new property is asked; and the panel of the options of a selection. Each gesture is one operation of the table, or
    a few that belong together, in one change. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
-import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../document';
+import { useEffect, useState } from 'preact/hooks';
+import type {
+  KnowledgeTableDocument,
+  TableCalculation,
+  TableProperty,
+  TablePropertyType,
+  TableView,
+} from '../document';
 import {
   addCondition,
   addOption,
   addProperty,
   addSort,
   changePropertyType,
+  createLink,
   createRelation,
   deleteOption,
   deleteProperty,
@@ -27,6 +34,9 @@ import {
   renameProperty,
   setColumn,
   setParentRelation,
+  setLinkLimit,
+  setLinkTarget,
+  setRollup,
   setRelationLimit,
   setRelationTarget,
   setSortDirection,
@@ -48,6 +58,9 @@ import {
   type TableShown,
 } from './parts.tsx';
 import { comparisonsOf, groupable } from './query';
+import type { Linked } from './linked';
+import { rollupCalculations, rollupShows, rollupSources } from './rollup';
+import { calculationName } from './calculations';
 import { $, follow, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
@@ -67,9 +80,11 @@ export const EVERY_TYPE: readonly TablePropertyType[] = [
   'multipleSelection',
   'relation',
   'link',
+  'rollup',
 ];
-/* the types the menu of a column changes it to: a relation is made with the table it names rows of */
-const CHANGED_TO = EVERY_TYPE.filter(type => type !== 'relation');
+/* the types the menu of a column changes it to: a relation is made with the table it names rows of, and a rollup with
+   what it fetches */
+const CHANGED_TO = EVERY_TYPE.filter(type => type !== 'relation' && type !== 'rollup');
 /* the colours an option is given, the plain one first, and what each is called */
 export const PALETTE: readonly (readonly [string, string])[] = [
   [PLAIN, 'Default'],
@@ -156,7 +171,127 @@ const relationIn = (form: HTMLElement): { target: string | undefined; limit: 'on
   target: $<HTMLSelectElement>('#kp-table', form).value || undefined,
   limit: $<HTMLSelectElement>('#kp-limit', form).value === 'one' ? 'one' : undefined,
 });
-/* what a new property is asked: its name, then its type, and for a relation what a relation is asked */
+/* What a link is asked: the document whose items it names, among those whose items can be linked but this table, or
+   the items of the project; and how many items a cell holds. The documents are read as the dialog opens. */
+const LinkAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
+  const [documents, read] = useState<Linked>(shown.linked);
+  useEffect(() => {
+    shown.host.links
+      .documents()
+      .then(read)
+      .catch(() => undefined);
+  }, []);
+  const offered = documents.filter(one => one.itemId !== shown.item.id);
+  return (
+    <>
+      <label for="kp-target">Items of</label>
+      <select class="in" id="kp-target">
+        <option value="" selected={!of?.target}>
+          The project
+        </option>
+        {offered.map(one => (
+          <option value={one.itemId} selected={of?.target === one.itemId}>
+            {one.name}
+          </option>
+        ))}
+        {of?.target && !offered.some(one => one.itemId === of.target) ? (
+          <option value={of.target} selected>
+            {shown.named(of.target)?.name ?? of.target}
+          </option>
+        ) : (
+          ''
+        )}
+      </select>
+      <label for="kp-holds">A cell holds</label>
+      <select class="in" id="kp-holds">
+        <option value="" selected={of?.limit !== 'any'}>
+          One item
+        </option>
+        <option value="any" selected={of?.limit === 'any'}>
+          Any number of items
+        </option>
+      </select>
+    </>
+  );
+};
+/* what a link was asked, as the dialog holds it */
+const linkIn = (form: HTMLElement): { target: string | undefined; limit: 'any' | undefined } => ({
+  target: $<HTMLSelectElement>('#kp-target', form).value || undefined,
+  limit: $<HTMLSelectElement>('#kp-holds', form).value === 'any' ? 'any' : undefined,
+});
+/* What a rollup is asked: what it fetches from, what it shows of each (a property of the table it fetches rows of,
+   or of linked rows one by its name) and whether it shows each value or a calculation of them. */
+const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
+  const doc = shown.doc!;
+  const [via, setVia] = useState(of?.via ?? rollupSources(doc)[0]?.[0] ?? '');
+  const [showing, setShowing] = useState(of?.via === via ? (of?.shows ?? '') : '');
+  const shows = rollupShows(doc, { via }, shown.reach);
+  const calculations = rollupCalculations(
+    doc,
+    { ...(of ?? { id: '', name: '', type: 'rollup' }), via, shows: showing || undefined },
+    shown.reach,
+  );
+  return (
+    <>
+      <label for="kp-via">Fetches from</label>
+      <select
+        class="in"
+        id="kp-via"
+        onChange={event => {
+          setVia((event.currentTarget as HTMLSelectElement).value);
+          setShowing('');
+        }}
+      >
+        {rollupSources(doc).map(([id, name]) => (
+          <option value={id} selected={via === id}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <label for="kp-shows">Shows</label>
+      {shows ? (
+        <select
+          class="in"
+          id="kp-shows"
+          onChange={event => setShowing((event.currentTarget as HTMLSelectElement).value)}
+        >
+          {shows.map(([id, name]) => (
+            <option value={id} selected={showing === id}>
+              {name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          class="in"
+          id="kp-shows"
+          autocomplete="off"
+          placeholder="The name of a property they have"
+          value={showing}
+          onInput={event => setShowing((event.currentTarget as HTMLInputElement).value)}
+        />
+      )}
+      <label for="kp-calculate">Calculate</label>
+      <select class="in" id="kp-calculate">
+        <option value="" selected={!of?.calculate}>
+          Show each
+        </option>
+        {calculations.map(one => (
+          <option value={one} selected={of?.calculate === one}>
+            {calculationName(one)}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+};
+/* what a rollup was asked, as the dialog holds it */
+const rollupIn = (form: HTMLElement): { via: string; shows: string; calculate: TableCalculation | '' } => ({
+  via: $<HTMLSelectElement>('#kp-via', form).value,
+  shows: $<HTMLInputElement | HTMLSelectElement>('#kp-shows', form).value.trim(),
+  calculate: $<HTMLSelectElement>('#kp-calculate', form).value as TableCalculation | '',
+});
+/* what a new property is asked: its name, then its type, and for a relation, a link or a rollup what it is asked */
 const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
   const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
   return (
@@ -174,6 +309,8 @@ const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
         ))}
       </select>
       {type === 'relation' && <RelationAsked shown={shown} />}
+      {type === 'link' && <LinkAsked shown={shown} />}
+      {type === 'rollup' && <RollupAsked shown={shown} />}
     </>
   );
 };
@@ -186,11 +323,16 @@ function insert(
   name: string,
   type: TablePropertyType,
   after: string | null | undefined,
-  relation?: { target: string | undefined; limit: 'one' | undefined },
+  relation?: { target: string | undefined; limit: 'one' | 'any' | undefined },
+  own?: string,
 ): Outcome {
-  const added = relation
-    ? createRelation(table, name, { ...relation, after: after ?? undefined })
-    : addProperty(table, name, type, after ?? undefined);
+  const { target, limit } = relation ?? {};
+  const added =
+    relation && type === 'link'
+      ? createLink(table, name, { target, limit: limit === 'any' ? 'any' : undefined, after: after ?? undefined }, own)
+      : relation
+        ? createRelation(table, name, { target, limit: limit === 'one' ? 'one' : undefined, after: after ?? undefined })
+        : addProperty(table, name, type, after ?? undefined);
   if (!added.made) return added;
   if (after === null) moveProperty(table, added.made);
   if (after !== undefined) moveColumn(table, view, added.made, after ?? undefined);
@@ -202,9 +344,13 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
   shown.host.shell.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
     const name = $<HTMLInputElement>('#kp-name', form).value;
     const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
-    const relation = type === 'relation' ? relationIn(form) : undefined;
+    const relation = type === 'relation' ? relationIn(form) : type === 'link' ? linkIn(form) : undefined;
+    const rollup = type === 'rollup' ? rollupIn(form) : undefined;
     shown.act(
-      table => insert(table, view.id, name, type, after, relation),
+      table => {
+        const added = insert(table, view.id, name, type, after, relation, shown.item.id);
+        return rollup && added.made ? orAdded(setRollup(table, added.made, rollup), added) : added;
+      },
       made => `p.${made.properties.find(one => !shown.doc?.properties.some(was => was.id === one.id))?.id ?? ''}`,
     );
   });
@@ -225,6 +371,37 @@ function askRelation({ shown }: Of, property: Property): void {
   $<HTMLSelectElement>('.dlg #kp-table').focus();
 }
 
+/* "Edit rollup": what a rollup fetches from, what it shows of each and the calculation, as one change once it is
+   confirmed. */
+function askRollup({ shown }: Of, property: Property): void {
+  shown.host.shell.dialog('Edit Rollup', <RollupAsked shown={shown} of={property} />, 'Save', form => {
+    const asked = rollupIn(form);
+    shown.act(
+      table => setRollup(table, property.id, asked),
+      () => `p.${property.id}`,
+    );
+  });
+  $<HTMLSelectElement>('.dlg #kp-via').focus();
+}
+/* what was made, unless what is done after it is refused */
+const orAdded = (then: Outcome, added: Outcome): Outcome => (then.refused ? then : added);
+
+/* "Edit link": the document whose items a link names and how many items a cell holds, as one change once it is
+   confirmed. */
+function askLink({ shown }: Of, property: Property): void {
+  shown.host.shell.dialog('Edit Link', <LinkAsked shown={shown} of={property} />, 'Save', form => {
+    const { target, limit } = linkIn(form);
+    shown.act(
+      table => {
+        const named = setLinkTarget(table, property.id, target, shown.item.id);
+        return named.refused ? named : setLinkLimit(table, property.id, limit);
+      },
+      () => `p.${property.id}`,
+    );
+  });
+  $<HTMLSelectElement>('.dlg #kp-target').focus();
+}
+
 /* ---- the headers ---- */
 
 /* the view of a table that is being changed, by its id */
@@ -237,7 +414,7 @@ function linesOf(
   of: Of,
   properties: readonly Property[],
   property: Property,
-  open: { rename: (property: string) => void; options: (property: string) => void; filter: () => void },
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void },
 ): MenuEntry[] {
   const { shown, doc, view } = of;
   const { act } = shown;
@@ -271,17 +448,19 @@ function linesOf(
     },
     selects(property) && { label: 'Edit options', icon: 'list', action: () => open.options(id) },
     property.type === 'relation' && { label: 'Edit relation', icon: 'join', action: () => askRelation(of, property) },
+    property.type === 'link' && { label: 'Edit link', icon: 'link', action: () => askLink(of, property) },
+    property.type === 'rollup' && { label: 'Edit rollup', icon: 'fetch', action: () => askRollup(of, property) },
     '-',
-    {
+    property.type !== 'rollup' && {
       label: 'Filter',
       icon: 'filter',
       action: () => {
         act(table => addCondition(table, view.id, [], { property: id, operator: comparisonsOf(property.type)[0] }));
-        open.filter();
+        open.filter(id);
       },
     },
-    { label: 'Sort ascending', icon: 'up', action: sort('ascending') },
-    { label: 'Sort descending', icon: 'down', action: sort('descending') },
+    property.type !== 'rollup' && { label: 'Sort ascending', icon: 'up', action: sort('ascending') },
+    property.type !== 'rollup' && { label: 'Sort descending', icon: 'down', action: sort('descending') },
     groupable(property) && {
       label: 'Group',
       checked: view.groupBy === id,
@@ -405,7 +584,7 @@ export const Headers = ({
   properties: readonly Property[];
   /* the property that is being named, if one is */
   naming: string;
-  open: { rename: (property: string) => void; options: (property: string) => void; filter: () => void };
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void };
   /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
      changed */
   all?: { on: boolean; select: (on: boolean) => void };

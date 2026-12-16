@@ -429,7 +429,7 @@ export function mountTitlebar(): void {
       ...storage.projects.list
         .filter(project => project.id !== info.id && !project.asset)
         .slice(0, 2)
-        .map(project => ({ label: project.name, action: () => open(project.id) })),
+        .map(project => ({ label: project.name, icon: 'folder', action: () => open(project.id) })),
       '-',
       { label: 'All Projects', action: () => go('projects') },
       { label: 'Close Project', action: () => go('projects') },

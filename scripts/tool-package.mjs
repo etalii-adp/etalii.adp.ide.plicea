@@ -1,4 +1,4 @@
-/* Makes a package of a version of a tool (src/tools/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
+/* Makes a package of a version of a tool (src/core/loader/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
    <version> --out <folder>. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are; the package is
    written to <folder>/<tool>/: tool.json, with the tools it depends on, client.js with what the pages read of it, service.js with what the service
    reads, serve.js with the services of the storage contract it answers where it answers any, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
@@ -17,7 +17,7 @@ import { lentModules, lentName, offeredFaces, reachedAs, resolved } from './tool
 import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
 
 const ROOT = resolve('.');
-/* what each side's code holds of the tool, by the names src/tools/loaded.ts reads, from whichever file has it */
+/* what each side's code holds of the tool, by the names src/core/loader/loaded.ts reads, from whichever file has it */
 const EXPORTS = {
   client: [
     ['tool', ['tool.ts']],
@@ -35,7 +35,7 @@ const EXPORTS = {
     ['reader', ['disk/html.ts']],
   ],
   /* the services of the storage contract it answers, which the program and the online version's worker hand it
-     (src/tools/_service/store-host.ts) and no page runs */
+     (src/core/platform/service/store-host.ts) and no page runs */
   serve: [['serve', ['service/serve.ts']]],
 };
 const NAMED = {
@@ -140,7 +140,7 @@ export function takenIn(code) {
 }
 
 /* What a side's code of the tool holds, as the text of a module in the tool's folder: what each of its files says by
-   the names src/tools/loaded.ts reads, and the public faces it offers other tools (src/tools/loaded.ts, lendFaces). A
+   the names src/core/loader/loaded.ts reads, and the public faces it offers other tools (src/core/loader/loaded.ts, lendFaces). A
    package is bundled from it, and so are the tools the tests run with, from their folders (tool-sources.mjs). */
 export function sideEntry(folder, side, root = ROOT) {
   const lines = EXPORTS[side].flatMap(([name, candidates]) => {
@@ -157,7 +157,7 @@ export function sideEntry(folder, side, root = ROOT) {
     }
     return [`export { ${NAMED[name]} as ${name} } from './${file.replace(/\.tsx?$/, '')}';`];
   });
-  /* the public faces it offers other tools, by the name they import them by (src/tools/loaded.ts, lendFaces) */
+  /* the public faces it offers other tools, by the name they import them by (src/core/loader/loaded.ts, lendFaces) */
   const faces = offeredFaces(root, folder, side);
   lines.push(
     ...faces.map((one, at) => `import * as face_${at} from './${one}';`),

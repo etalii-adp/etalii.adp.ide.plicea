@@ -50,7 +50,7 @@ import {
   Unreadable,
   word,
 } from '../../../ide/ide-settings/disk/public';
-import type { DiskForm } from '../../../disk';
+import type { DiskForm } from '../../../../core/platform/disk';
 
 /* what a file read as: what identifies the document and the drawing; or why it cannot be read */
 export type ScribblesRead = { identity: DocumentIdentity; drawing: ScribblesDocument } | { error: string };
@@ -576,7 +576,7 @@ export function writeScribbles(identity: DocumentIdentity, drawing: ScribblesDoc
   return lines.join('\n') + '\n';
 }
 
-/* a drawing as the form of a project on disk reads and writes it (src/tools/disk.ts) */
+/* a drawing as the form of a project on disk reads and writes it (src/core/platform/disk.ts) */
 export const form: DiskForm<ScribblesDocument> = {
   read: source => {
     const read = readScribbles(source);
