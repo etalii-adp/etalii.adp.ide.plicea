@@ -2861,6 +2861,9 @@ await test('tool windows: every side has two groups that show together, and a to
     );
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
+  /* the page shows its skeleton once a moment has passed, while the project is still being opened and checked; the
+     tool windows take their places when it is drawn */
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   /* a new window: the Toolbox over the Properties at the right, and the stripes say which group a button is of */
   equal(
     await placed(page),
