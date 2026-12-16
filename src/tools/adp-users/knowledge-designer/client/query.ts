@@ -36,13 +36,20 @@ export const KEYS: Record<TablePropertyType, TableCellKey> = {
   multipleSelection: 'options',
   relation: 'rows',
   link: 'item',
+  /* a rollup holds nothing: what it shows is fetched (rollup.ts) */
+  rollup: 'text',
 };
 /* what a cell, or the condition of a filter, holds for a property of a type; a value under the key of another type
    is not one of this type, and shows as none */
+/* whether a cell of a relation or a link holds any number of rows or items, rather than one (TableProperty.limit) */
+export const holdsMany = (property: DeepReadonly<Pick<TableProperty, 'type' | 'limit'>>): boolean =>
+  property.type === 'link' ? property.limit === 'any' : property.limit !== 'one';
 export const held = (cell: DeepReadonly<TableCell> | undefined, type: TablePropertyType): TableValue | undefined => {
-  if (!cell) return undefined;
+  if (!cell || type === 'rollup') return undefined;
   if (type === 'multipleSelection') return cell.options?.map(one => one.option);
   if (type === 'relation') return cell.rows?.map(one => one.row);
+  /* a link holds one item under item, or any number under items */
+  if (type === 'link') return cell.items?.map(one => one.item) ?? (cell.item === undefined ? undefined : [cell.item]);
   return cell[KEYS[type]] as string | number | boolean | undefined;
 };
 /* what a row has for a property */
@@ -80,9 +87,14 @@ export const optionName = (property: Property, id: string): string =>
 export interface Named {
   row: (property: Property, id: string) => string | undefined;
   item: (id: string) => string | undefined;
+  /* an item of the document a link names items of, by its key there */
+  element?: (property: Property, key: string) => string | undefined;
 }
 /* for a table that is looked at by itself: it names nothing outside it */
 export const UNNAMED: Named = { row: () => undefined, item: () => undefined };
+/* what an item a link names is called: an item of the project, or one of the document the link names items of */
+export const linkedName = (property: Property, key: string, named: Named): string | undefined =>
+  property.target ? named.element?.(property, key) : named.item(key);
 /* what a row a relation names is called: a row of this table by its title here, one of another table as named says */
 function relatedTitle(doc: Doc, property: Property, id: string, named: Named): string | undefined {
   if (property.target) return named.row(property, id);
@@ -104,7 +116,7 @@ export function saidOf(
     case 'relation':
       return listOf(value).flatMap(id => relatedTitle(doc, property, id, named) ?? []);
     case 'link':
-      return listOf(value).flatMap(id => named.item(id) ?? []);
+      return listOf(value).flatMap(id => linkedName(property, id, named) ?? []);
     case 'checkbox':
       return [];
     default:
@@ -187,6 +199,8 @@ const COMPARISONS: Record<TablePropertyType, readonly TableOperator[]> = {
   relation: SEVERAL,
   /* a link to an item is there or not */
   link: [],
+  /* what a rollup shows is fetched as the table shows, and no view filters by it */
+  rollup: [],
 };
 /* the comparisons a condition on a property of a type chooses from: every type is also empty or not */
 export const comparisonsOf = (type: TablePropertyType): readonly TableOperator[] => [
@@ -510,10 +524,13 @@ const OF_DATES: readonly TableCalculation[] = ['earliest', 'latest', 'date-range
 const OF_NUMBERS: readonly TableCalculation[] = ['sum', 'average', 'median', 'min', 'max', 'range'];
 /* The calculations that suit a property, by its type: the counts and the shares every type, three more dates and
    dates and times, and six more numbers. */
-export const calculationsOf = (property: Pick<Property, 'type'>): readonly TableCalculation[] => [
+export const calculationsOf = (property: Pick<Property, 'type'>): readonly TableCalculation[] =>
+  property.type === 'rollup' ? [] : calculationsOfValues(property.type);
+/* the calculations of the values of a type, as a rollup calculates what it fetches too */
+export const calculationsOfValues = (type: TablePropertyType): readonly TableCalculation[] => [
   ...COUNTS,
-  ...(property.type === 'date' || property.type === 'dateTime' ? OF_DATES : []),
-  ...(property.type === 'number' ? OF_NUMBERS : []),
+  ...(type === 'date' || type === 'dateTime' ? OF_DATES : []),
+  ...(type === 'number' ? OF_NUMBERS : []),
 ];
 /* a number as the line of the calculations writes it: to two decimals, and no more than it has */
 const rounded = (value: number): string => String(Math.round(value * 100) / 100);

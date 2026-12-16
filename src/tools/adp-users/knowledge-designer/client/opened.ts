@@ -4,6 +4,9 @@
 import { h, type VNode } from 'preact';
 import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './parts.tsx';
 import { linkableFrom } from './cells.tsx';
+import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
+import { rolledUp, rollupCalculations, rollupShows, rollupSources, type Reach } from './rollup';
+import { calculationName } from './calculations';
 import { conditionOf, filterIn, setValue, Table } from './view.tsx';
 import {
   activeView,
@@ -22,11 +25,29 @@ import {
   setColumn,
   setRelationLimit,
   setRelationTarget,
+  setRollup,
   switchView,
   type Outcome,
 } from './operations';
-import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './query';
-import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../document';
+import {
+  holdsMany,
+  listOf,
+  optionName,
+  rowsIn,
+  textOf,
+  titleOf,
+  UNNAMED,
+  valueOf,
+  type Named,
+  type TableValue,
+} from './query';
+import type {
+  KnowledgeTableDocument,
+  TableCalculation,
+  TableProperty,
+  TablePropertyType,
+  TableView,
+} from '../document';
 import {
   choice,
   removes,
@@ -152,6 +173,67 @@ const namesOf = (host: ToolHost, item: Item, doc: Doc): Named => ({
   item: id => host.hierarchy.byId(id)?.name,
 });
 
+/* what a rollup of a table reaches beyond it: the knowledge table of an item where it is one */
+const reachOf = (host: ToolHost, item: Item, doc: Doc, linked: Linked): Reach => ({
+  related: property => relatedTo(host, item, doc, property).doc,
+  tableOf: id => {
+    const other = host.hierarchy.byId(id);
+    return other && tables(host).includes(other) ? host.hierarchy.doc<KnowledgeTableDocument>(other) : undefined;
+  },
+  linked,
+  named: id => {
+    const other = id === item.id ? item : host.hierarchy.byId(id);
+    const table = other && (other === item ? doc : host.hierarchy.doc<KnowledgeTableDocument>(other));
+    return other && table ? withElements(namesOf(host, other, table), linked) : UNNAMED;
+  },
+  itemName: id => host.hierarchy.byId(id)?.name,
+  own: item.id,
+});
+
+/* What a rollup fetches from, what it shows of each and the calculation of them, in the Properties: a property of
+   the table it fetches rows of is chosen, and of linked rows one is named. */
+function rollupRows(
+  host: ToolHost,
+  item: Item,
+  doc: Doc,
+  property: DeepReadonly<TableProperty>,
+  act: (by: (table: KnowledgeTableDocument) => Outcome) => void,
+  locked: boolean,
+): PropRow[] {
+  const reach = reachOf(host, item, doc, lastLinked());
+  const id = property.id;
+  const shows = rollupShows(doc, property, reach);
+  return [
+    [
+      'Fetches from',
+      choice(
+        property.via ?? '',
+        [['', 'Nothing'], ...rollupSources(doc)],
+        via => act(table => setRollup(table, id, { via })),
+        locked,
+      ),
+    ],
+    [
+      'Shows',
+      shows
+        ? choice(property.shows ?? '', shows, chosen => act(table => setRollup(table, id, { shows: chosen })), locked)
+        : typed(property.shows ?? '', name => act(table => setRollup(table, id, { shows: name })), locked),
+    ],
+    [
+      'Calculate',
+      choice(
+        property.calculate ?? '',
+        [
+          ['', 'Show each'],
+          ...rollupCalculations(doc, property, reach).map((one): Choice => [one, calculationName(one)]),
+        ],
+        calculate => act(table => setRollup(table, id, { calculate: calculate as TableCalculation | '' })),
+        locked,
+      ),
+    ],
+  ];
+}
+
 /* A row that is added: it has what the view that shows filters by, so it shows there. */
 function addRow(doc: KnowledgeTableDocument, view: number): string {
   const id = newRow(doc).made ?? '';
@@ -272,19 +354,25 @@ function valueControl(
         lock: locked,
       };
     }
-    case 'link':
-      return choice(
-        textOf(value),
-        [
-          ['', 'Nothing'],
-          ...host.hierarchy
+    case 'link': {
+      /* the items of the document it names items of, or the items of the project */
+      const offered: Choice[] = property.target
+        ? itemsOf(lastLinked(), property.target).map((one): Choice => [one.key, one.name])
+        : host.hierarchy
             .everyItem()
             .filter(other => other !== item && !!other.parent)
-            .map((other): Choice => [other.id, other.name]),
-        ],
-        set,
-        locked,
-      );
+            .map((other): Choice => [other.id, other.name]);
+      const has = listOf(value);
+      if (!holdsMany(property)) return choice(has[0] ?? '', [['', 'Nothing'], ...offered], set, locked);
+      const named = (key: string): Choice => offered.find(([one]) => one === key) ?? [key, key];
+      return {
+        many: has.map(named),
+        options: offered.filter(([key]) => !has.includes(key)),
+        add: key => set([...has, key]),
+        remove: key => set(has.filter(one => one !== key)),
+        lock: locked,
+      };
+    }
     case 'number':
       return typed(
         textOf(value),
@@ -312,6 +400,7 @@ export const view: Tool = toolBy(host =>
     /* a table nothing was written of yet shows as an empty one, which a row can be added to */
     View: (shown: Shown<KnowledgeTableDocument>): VNode => {
       const doc = shown.doc ?? emptyTable();
+      const linked = useLinked(host, doc);
       /* while the table is shared, which view shows is of each page's own, as of a table that cannot be changed: one
          person who looks at another view takes no one else there */
       const together = togetherOf(host, shown.item);
@@ -414,7 +503,9 @@ export const view: Tool = toolBy(host =>
         ...shown,
         doc,
         view,
-        names: namesOf(host, shown.item, doc),
+        names: withElements(namesOf(host, shown.item, doc), linked),
+        linked,
+        reach: reachOf(host, shown.item, doc, linked),
         related: property => relatedTo(host, shown.item, doc, property),
         tables: tables(host).filter(other => other.id !== shown.item.id),
         linkable: linkableFrom(host.hierarchy.everyItem(), shown.item),
@@ -506,19 +597,21 @@ export const view: Tool = toolBy(host =>
               [
                 ...doc.properties.map((property): PropRow => [
                   property.name,
-                  valueControl(
-                    host,
-                    item,
-                    doc,
-                    property,
-                    valueOf(row, property),
-                    value =>
-                      void change(doc => {
-                        const found = doc.rows.find(one => one.id === id);
-                        if (found) setValue(found, property, value);
-                      }),
-                    locked,
-                  ),
+                  property.type === 'rollup'
+                    ? rolledUp(doc, property, row, reachOf(host, item, doc, lastLinked())).join(', ')
+                    : valueControl(
+                        host,
+                        item,
+                        doc,
+                        property,
+                        valueOf(row, property),
+                        value =>
+                          void change(doc => {
+                            const found = doc.rows.find(one => one.id === id);
+                            if (found) setValue(found, property, value);
+                          }),
+                        locked,
+                      ),
                 ]),
                 ['In', item.name],
               ],
@@ -638,6 +731,7 @@ export const view: Tool = toolBy(host =>
                       ] as PropRow,
                     ]
                   : []),
+                ...(property.type === 'rollup' ? rollupRows(host, item, doc, property, act, locked) : []),
                 ['In', item.name],
               ],
             ],

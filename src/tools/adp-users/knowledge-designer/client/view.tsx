@@ -81,6 +81,7 @@ import {
   type TableGroup,
   type TableValue,
   LINKED,
+  holdsMany,
 } from './query';
 import {
   Tab,
@@ -133,13 +134,20 @@ export function conditionOf(property: Property, is: string): TableCondition {
 }
 /* gives a row a value for a property, under the key of the property's type; an empty one is no value, and the row
    has no cell for it then */
-export function setValue(row: TableRow, property: Pick<TableProperty, 'id' | 'type'>, value: TableValue): void {
+export function setValue(
+  row: TableRow,
+  property: Pick<TableProperty, 'id' | 'type' | 'limit'>,
+  value: TableValue,
+): void {
   const cells = row.cells ?? [];
   const at = cells.findIndex(cell => cell.property === property.id);
   const list = typeof value === 'object' ? value : [];
   const empty = value === '' || value === false || (typeof value === 'object' && !list.length);
   const cell: TableCell = { property: property.id };
   if (property.type === 'multipleSelection') cell.options = list.map(option => ({ option }));
+  else if (property.type === 'link' && typeof value === 'object')
+    if (!holdsMany(property)) cell.item = list[0] ?? '';
+    else cell.items = list.map(item => ({ item }));
   else if (property.type === 'relation') cell.rows = list.map(one => ({ row: one }));
   else if (property.type === 'checkbox') cell.checked = true;
   else if (property.type === 'number') cell.number = Number(value);
@@ -206,7 +214,8 @@ function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefi
   }
 }
 
-/* the editors of a view, which open under the bar, one at a time: what each is called, and its sign */
+/* the editors of a view, which open one at a time in a popup under what opened them: what each is called, and its
+   sign */
 type Editing = 'columns' | 'filter' | 'sort' | 'group';
 const EDITORS: readonly (readonly [Editing, string, string])[] = [
   ['columns', 'Property visibility', 'eye'],
@@ -343,7 +352,7 @@ const Tabs = ({
 
 /* The items of the bar: each sort of the view and each condition of its filter, in words. A press on one opens its
    editor, and its × removes it; a table that cannot be changed only says them. */
-const Items = ({ shown, doc, view, edit }: Of & { edit: (editor: Editing) => void }): VNode => {
+const Items = ({ shown, doc, view, edit }: Of & { edit: (editor: Editing, from: string) => void }): VNode => {
   const { locked, act, names } = shown;
   const item = (
     says: 'filter' | 'sort',
@@ -358,7 +367,7 @@ const Items = ({ shown, doc, view, edit }: Of & { edit: (editor: Editing) => voi
       icon={icon}
       words={words}
       locked={!!locked}
-      open={() => edit(says)}
+      open={() => edit(says, `.chip[data-says="${says}"][data-at="${at}"]`)}
       remove={() => act(remove)}
       openTitle={says === 'sort' ? 'Change the sorts' : 'Change the filter'}
       removeTitle={says === 'sort' ? 'Remove this sort' : 'Remove this condition'}
@@ -835,6 +844,68 @@ const ROW_TALL = 33;
 const SUMS_TALL = 27;
 const sumOf = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
 
+/* the button the editors are chosen with, which a popup that nothing else opened stands under */
+const SETTINGS = '#km-settings';
+/* what the popup of an editor is called */
+const title = (open: string, options: string | undefined): string =>
+  open === 'options' ? `Options of ${options ?? ''}` : (EDITORS.find(([editor]) => editor === open)?.[1] ?? '');
+
+/* The popup an editor of the view opens in, as Notion opens them: under what opened it (from, a selector in the
+   table; the settings button where that is gone), kept inside the window and placed again as the window or the table
+   scrolls. Escape closes it, and so does a click outside it that is not on a menu or a dialog it raised, once that click
+   has done what it does there. */
+const EditorPopup = ({ from, close, children }: { from: string; close: () => void; children: VNode }): VNode => {
+  const box = useRef<HTMLDivElement>(null);
+  const closing = useRef(close);
+  closing.current = close;
+  const placeIt = (): void => {
+    const popup = box.current?.firstElementChild as HTMLElement | null;
+    const table = box.current?.closest('.km-table');
+    if (!popup || !table) return;
+    const under = (table.querySelector(from) ?? table.querySelector(SETTINGS) ?? table.querySelector('.km-views'))!;
+    const at = under.getBoundingClientRect();
+    const size = popup.getBoundingClientRect();
+    /* it starts where what opened it starts, or, where it would run past the table, ends where that ends */
+    const left = at.left + size.width > table.getBoundingClientRect().right ? at.right - size.width : at.left;
+    popup.style.left = `${Math.max(6, Math.min(left, innerWidth - size.width - 6))}px`;
+    const below = at.bottom + 4;
+    popup.style.top = `${below + size.height > innerHeight - 6 ? Math.max(6, at.top - size.height - 4) : below}px`;
+  };
+  useLayoutEffect(placeIt);
+  useEffect(() => {
+    const again = (): void => placeIt();
+    const pressed = (event: MouseEvent): void => {
+      const target = event.target as Element | null;
+      if (!target?.isConnected || box.current?.contains(target)) return;
+      if (target.closest('body > .menu, .dlg, .toast, .notice')) return;
+      const table = box.current?.closest('.km-table');
+      if (table?.querySelector(from)?.contains(target)) return;
+      closing.current();
+    };
+    const key = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || document.querySelector('body > .menu, .dlg')) return;
+      if (!box.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
+      event.preventDefault();
+      closing.current();
+    };
+    addEventListener('resize', again);
+    addEventListener('scroll', again, true);
+    document.addEventListener('click', pressed);
+    document.addEventListener('keydown', key);
+    return () => {
+      removeEventListener('resize', again);
+      removeEventListener('scroll', again, true);
+      document.removeEventListener('click', pressed);
+      document.removeEventListener('keydown', key);
+    };
+  }, [from]);
+  return (
+    <div class="km-popup" ref={box}>
+      {children}
+    </div>
+  );
+};
+
 /* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
    in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
 let typing = false;
@@ -857,6 +928,8 @@ export const Table = (shown: TableShown): VNode => {
      that are selected */
   const [renaming, rename] = useState('');
   const [opted, opt] = useState('');
+  /* what the open editor's popup stands under: a selector in the table */
+  const [from, fromAt] = useState(SETTINGS);
   const [ticked, tick] = useState<readonly string[]>([]);
   /* a frozen column stays as far from the left as the frozen ones before it are wide, which is known once it is drawn;
      the cell of a row that was added from the keys has the focus once the row is drawn; and a row that was added by
@@ -995,10 +1068,12 @@ export const Table = (shown: TableShown): VNode => {
   /* one thing is open under the bar at a time: an editor of the view, or the options of a selection */
   const options = locked ? undefined : doc.properties.find(property => property.id === opted && property.options);
   const open = locked ? '' : options ? 'options' : editing;
-  const editWith = (editor: Editing | ''): void => {
+  const editWith = (editor: Editing | '', at = SETTINGS): void => {
     opt('');
+    fromAt(at);
     edit(editor);
   };
+  const header = (property: string): string => `thead [data-col="${CSS.escape(property)}"]`;
   /* the rows that are selected, of those that show; one that is gone or out of sight is not selected any more */
   const ticks = new Set(ticked);
   const selected = locked ? [] : rows.filter(row => ticks.has(row.id)).map(row => row.id);
@@ -1275,26 +1350,33 @@ export const Table = (shown: TableShown): VNode => {
         )}
       </div>
       {open ? (
-        <div class="km-editor fb-editor" data-editor={open}>
-          <div class="fb-line km-editor-h">
-            <b>{options ? `Options of ${options.name}` : EDITORS.find(([editor]) => editor === open)?.[1]}</b>
-            <span class="sp"></span>
-            <button class="ib" id="km-editor-x" title="Close" onClick={() => editWith('')}>
-              {ico('x')}
-            </button>
+        <EditorPopup from={from} close={() => editWith('')}>
+          <div
+            class="km-editor fb-editor km-pop"
+            data-editor={open}
+            role="dialog"
+            aria-label={title(open, options?.name)}
+          >
+            <div class="fb-line km-editor-h">
+              <b>{title(open, options?.name)}</b>
+              <span class="sp"></span>
+              <button class="ib" id="km-editor-x" title="Close" onClick={() => editWith('')}>
+                {ico('x')}
+              </button>
+            </div>
+            {options ? (
+              <Options shown={shown} doc={doc} property={options} />
+            ) : open === 'columns' ? (
+              <Columns {...of} />
+            ) : open === 'filter' ? (
+              <Conditions {...of} path={[]} list={view.filter ?? []} match={view.filterMatch ?? 'all'} />
+            ) : open === 'sort' ? (
+              <Sorts {...of} />
+            ) : (
+              <Groups {...of} groups={groups} />
+            )}
           </div>
-          {options ? (
-            <Options shown={shown} doc={doc} property={options} />
-          ) : open === 'columns' ? (
-            <Columns {...of} />
-          ) : open === 'filter' ? (
-            <Conditions {...of} path={[]} list={view.filter ?? []} match={view.filterMatch ?? 'all'} />
-          ) : open === 'sort' ? (
-            <Sorts {...of} />
-          ) : (
-            <Groups {...of} groups={groups} />
-          )}
-        </div>
+        </EditorPopup>
       ) : (
         ''
       )}
@@ -1323,7 +1405,15 @@ export const Table = (shown: TableShown): VNode => {
               {...of}
               properties={properties}
               naming={renaming}
-              open={{ rename, options: opt, filter: () => editWith('filter') }}
+              open={{
+                rename,
+                options: property => {
+                  edit('');
+                  fromAt(header(property));
+                  opt(property);
+                },
+                filter: property => editWith('filter', header(property)),
+              }}
               all={
                 locked
                   ? undefined

@@ -463,6 +463,13 @@ select.km-pick:is(:hover, :open):not(:disabled) {
 .km-many[aria-disabled='true'] {
   cursor: default;
 }
+/* a rollup shows what it fetched, which is changed where it is held: nothing is pressed, and each value stands apart */
+.km-many.km-rollup {
+  cursor: default;
+}
+.km-rolled + .km-rolled::before {
+  content: ', ';
+}
 /* the list of a cell: a search over the lines, which scroll where they are many */
 .menu.km-choose {
   width: 280px;
@@ -552,4 +559,19 @@ select.km-pick:is(:hover, :open):not(:disabled) {
 .km-opt .in,
 #km-option {
   width: 220px;
+}
+/* the editors of a view open in a popup under what opened them (EditorPopup) */
+.km-editor.km-pop {
+  position: fixed;
+  z-index: 40;
+  width: max-content;
+  min-width: 280px;
+  max-width: min(760px, calc(100vw - 12px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 6px 12px 10px;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
 }

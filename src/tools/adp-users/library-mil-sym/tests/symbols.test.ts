@@ -134,3 +134,17 @@ test('a tactical graphic is drawn in the colour of its affiliation, an obstacle 
   /* an APP-6D friendly boundary as well */
   assert.equal(await coloursOf('app6d', '10032500001101000000'), '#80E0FF');
 });
+
+/* the course of what flies, sails or dives is drawn as its speed leader, which mil-sym-ts draws from "<speed> KPH
+   <degrees>" only; the course of a land unit stays the arrow it draws itself (Peter, 2026-12-16) */
+test('a course is drawn as the arrow of a land unit and as the speed leader of an aircraft', async () => {
+  const { loaded, withCourse } = await import('../client/draw');
+  const lib = await loaded();
+  const AIR = '10030100221102000302';
+  const { AJ_SPEED_LEADER: AJ, Q_DIRECTION_OF_MOVEMENT: Q } = lib.Modifiers;
+  assert.equal(withCourse(lib, AIR, { Q: '90' }).get(AJ), '556 KPH 090');
+  assert.equal(withCourse(lib, AIR, { Q: '360', Z: '200' }).get(AJ), '200 KPH 000');
+  assert.equal(withCourse(lib, AIR, {}).has(AJ), false);
+  const land = withCourse(lib, INFANTRY, { Q: '90' });
+  assert.deepEqual([land.get(Q), land.has(AJ)], ['90', false]);
+});

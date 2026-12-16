@@ -22,7 +22,9 @@ import {
   setTime,
 } from './operations';
 import { COLOURS, colourOf, typedIn, type TableShown } from './parts.tsx';
-import { listOf, optionName, textOf, titleOf, valueOf } from './query';
+import { holdsMany, listOf, optionName, textOf, titleOf, valueOf } from './query';
+import { itemsOf } from './linked';
+import { rolledUp } from './rollup';
 import { ItemIcon, Leads, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
@@ -221,24 +223,36 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
     box.bottom + 2,
   );
 }
-/* The list of the items of the project a link can name, under its cell. */
+/* The list of what a link can name, under its cell: the items of the document it names items of, each by its name
+   and, where it has them, the names above it; or, where it names none, the items of the project. A link that holds one
+   item is given the one that is chosen; any other ticks the items it holds. */
 function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
+  const many = holdsMany(property);
   shown.host.shell.popup(
     () =>
       h(Picker, {
-        lines: shown.linkable.map(item => ({
-          id: item.id,
-          label: item.name,
-          icon: <ItemIcon host={shown.host} item={item} />,
-        })),
+        lines: property.target
+          ? itemsOf(shown.linked, property.target).map(item => ({
+              id: item.key,
+              label: [...item.path, item.name].join(' › '),
+            }))
+          : shown.linkable.map(item => ({
+              id: item.id,
+              label: item.name,
+              icon: <ItemIcon host={shown.host} item={item} />,
+            })),
         holds: listOf(valueOf(row, property)),
-        many: false,
+        many,
         asks: 'Search for an item',
-        none: 'Nothing',
+        none: many ? undefined : 'Nothing',
         choose: (id, chosen) => {
-          shown.act(table => setLink(table, [row.id], property.id, chosen ? id : ''));
+          shown.act(table =>
+            chosen || many
+              ? (chosen ? addItem : removeItem)(table, [row.id], property.id, id)
+              : setLink(table, [row.id], property.id, ''),
+          );
         },
         done: () => {
           shown.host.shell.closePopup();
@@ -250,6 +264,44 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
   );
 }
 
+/* What a link that names items of a document holds: each item by its name, which opens that document; one that is
+   not in it shows as its key with the mark that it is not found, and nothing is marked while the document is not
+   read yet. */
+const Elements = ({ shown, property, keys }: { shown: TableShown; property: Property; keys: readonly string[] }) => {
+  const document = shown.linked.find(one => one.itemId === property.target);
+  const item = property.target ? shown.named(property.target) : undefined;
+  return (
+    <>
+      {keys.map(key => {
+        const found = document?.items.find(one => one.key === key);
+        if (found && item)
+          return (
+            <button
+              class="lnk km-rel"
+              data-linked={key}
+              title={`Open ${item.name}`}
+              onClick={event => {
+                event.stopPropagation();
+                shown.open(item);
+              }}
+            >
+              {found.name}
+            </button>
+          );
+        return document ? (
+          <span class="km-rel km-lost c-muted" data-lost={key} title={item ? `Not found in ${item.name}` : LINK_LOST}>
+            {ico('warning')}
+            {key}
+          </span>
+        ) : (
+          ''
+        );
+      })}
+    </>
+  );
+};
+const LINK_LOST = 'The document of this item is not found';
+
 /* The list of the rows a relation can name, under its cell: those of the table it names rows of, each by its title.
    A relation that holds one row is given the one that is chosen; any other ticks the rows it holds. A title that is
    typed there and is no row makes that row in the table the relation names rows of, and relates it here. */
@@ -257,7 +309,7 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
   const { doc } = shown.related(property);
-  const many = property.limit !== 'one';
+  const many = holdsMany(property);
   shown.host.shell.popup(
     () =>
       h(Picker, {
@@ -515,7 +567,20 @@ export const Cell = ({
           ref={locked ? undefined : opens(from => pickItem(shown, property, row, from))}
           onClick={event => locked || pickItem(shown, property, row, event.currentTarget)}
         >
-          <Leads host={shown.host} to={named(textOf(value) || undefined)} open={open} />
+          {property.target ? (
+            <Elements shown={shown} property={property} keys={listOf(value)} />
+          ) : (
+            listOf(value).map(id => <Leads host={shown.host} to={named(id)} open={open} />)
+          )}
+        </div>
+      );
+    case 'rollup':
+      /* what is fetched shows, and is changed where it is held */
+      return (
+        <div class="km-many km-rollup" data-c={property.id} aria-label={property.name} aria-readonly="true">
+          {(shown.doc ? rolledUp(shown.doc, property, row, shown.reach) : []).map(text => (
+            <span class="km-rolled">{text}</span>
+          ))}
         </div>
       );
   }

@@ -67,6 +67,8 @@ function holdsValue(value: Members, beside: readonly string[], needed: boolean):
       return listOf(one, option => isRecord(option) && only(option, ['option']) && isText(option.option));
     case 'rows':
       return listOf(one, row => isRecord(row) && only(row, ['row']) && isText(row.row));
+    case 'items':
+      return listOf(one, item => isRecord(item) && only(item, ['item']) && isText(item.item));
     default:
       return isText(one);
   }
@@ -105,7 +107,19 @@ function isFilter(value: unknown, level: number): boolean {
 }
 
 /* what each kind of object may hold beside its id, its type, its order and what it was */
-const PROPERTY = ['name', 'type', 'title', 'options', 'target', 'limit', 'parent', 'backlinkName'];
+const PROPERTY = [
+  'name',
+  'type',
+  'title',
+  'options',
+  'target',
+  'limit',
+  'parent',
+  'backlinkName',
+  'via',
+  'shows',
+  'calculate',
+];
 const VIEW = [
   'name',
   'columns',
@@ -126,9 +140,12 @@ const isProperty = (value: Members): boolean =>
   (value.title === undefined || value.title === true) &&
   (value.options === undefined || listOf(value.options, isOption)) &&
   (value.target === undefined || isText(value.target)) &&
-  (value.limit === undefined || value.limit === 'one') &&
+  (value.limit === undefined || value.limit === 'one' || value.limit === 'any') &&
   (value.parent === undefined || value.parent === true) &&
-  (value.backlinkName === undefined || isText(value.backlinkName));
+  (value.backlinkName === undefined || isText(value.backlinkName)) &&
+  (value.via === undefined || isText(value.via)) &&
+  (value.shows === undefined || isText(value.shows)) &&
+  (value.calculate === undefined || among(CALCULATIONS)(value.calculate));
 const isView = (value: Members): boolean =>
   only(value, VIEW) &&
   isText(value.name) &&

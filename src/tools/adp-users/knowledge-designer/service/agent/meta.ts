@@ -13,6 +13,12 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     ],
   },
   change_property: { title: 'Rename or retype a table property', effect: { does: 'changes' } },
+  set_rollup: {
+    title: 'Set what a rollup shows',
+    effect: { does: 'changes' },
+    when: 'After add_property with type rollup, or to change what a rollup fetches, shows or calculates.',
+    examples: [{ property: 'Owners', via: 'Team', shows: 'role', calculate: 'count-unique' }],
+  },
   remove_property: { title: 'Remove a table property', effect: { does: 'removes' } },
   add_option: { title: 'Add an option to a selection', effect: { does: 'adds' } },
   remove_option: { title: 'Remove an option of a selection', effect: { does: 'removes' } },

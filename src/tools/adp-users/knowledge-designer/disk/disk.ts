@@ -81,6 +81,10 @@ function valueOf(found: Map<string, Node | null>, what: string): Partial<TableCe
     return {
       rows: list(node, of).map(item => ({ row: text(once(pairsOf(item, of), of, ['row']).get('row'), of) })),
     };
+  if (key === 'items')
+    return {
+      items: list(node, of).map(item => ({ item: text(once(pairsOf(item, of), of, ['item']).get('item'), of) })),
+    };
   return { [key]: text(node, of) };
 }
 const hasValue = (cell: Partial<TableCell>): boolean =>
@@ -110,6 +114,9 @@ function propertyOf(keys: Keys, what: string): TableProperty {
     'limit',
     'parent',
     'backlinkName',
+    'via',
+    'shows',
+    'calculate',
   ]);
   const property: TableProperty = {
     id: text(found.get('id'), `${what}, id`),
@@ -120,10 +127,13 @@ function propertyOf(keys: Keys, what: string): TableProperty {
   const options = list(found.get('options'), `${what}, options`).map(item => optionOf(item, `${what}, options`));
   if (options.length) property.options = options;
   if (found.has('target')) property.target = text(found.get('target'), `${what}, target`);
-  if (found.has('limit') && oneOf(found.get('limit'), `${what}, limit`, ['one', 'none']) === 'one')
-    property.limit = 'one';
+  const limit = found.has('limit') ? oneOf(found.get('limit'), `${what}, limit`, ['one', 'any', 'none']) : 'none';
+  if (limit !== 'none') property.limit = limit;
   if (found.has('parent') && flag(found.get('parent'), `${what}, parent`)) property.parent = true;
   if (found.has('backlinkName')) property.backlinkName = text(found.get('backlinkName'), `${what}, backlinkName`);
+  if (found.has('via')) property.via = text(found.get('via'), `${what}, via`);
+  if (found.has('shows')) property.shows = text(found.get('shows'), `${what}, shows`);
+  if (found.has('calculate')) property.calculate = oneOf(found.get('calculate'), `${what}, calculate`, CALCULATIONS);
   return property;
 }
 
@@ -302,6 +312,7 @@ function valueText(cell: Partial<TableCell>): string | false {
     if (key === 'checked') return !!value && 'checked: true';
     if (key === 'options') return listOf('options', cell.options, one => `{ option: ${word(one.option)} }`);
     if (key === 'rows') return listOf('rows', cell.rows, one => `{ row: ${word(one.row)} }`);
+    if (key === 'items') return listOf('items', cell.items, one => `{ item: ${word(one.item)} }`);
     return `${key}: ${key === 'option' || key === 'item' ? word(value as string) : quoted(value as string)}`;
   }
   return false;
@@ -320,9 +331,12 @@ const propertyLine = (property: TableProperty): string =>
     property.title && 'title: true',
     listOf('options', property.options, optionText),
     !!property.target && `target: ${word(property.target)}`,
-    property.limit === 'one' && 'limit: one',
+    !!property.limit && `limit: ${property.limit}`,
     property.parent && 'parent: true',
     property.backlinkName !== undefined && `backlinkName: ${quoted(property.backlinkName)}`,
+    property.via !== undefined && `via: ${word(property.via)}`,
+    property.shows !== undefined && `shows: ${word(property.shows)}`,
+    property.calculate !== undefined && `calculate: ${property.calculate}`,
   ]);
 const columnText = (column: TableColumn): string =>
   braces([
