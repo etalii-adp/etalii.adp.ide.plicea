@@ -278,7 +278,7 @@ jobs:
           LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
         run: node src/tools/adp-users/arts-music-engraving/tests/reference/make.mjs --check
       - if: steps.changed.outputs.run == 'true'
-        run: npm ci
+        run: npm ci && npm run generate
       - name: Engrave what every kind of edit leaves
         if: steps.changed.outputs.run == 'true'
         env:
