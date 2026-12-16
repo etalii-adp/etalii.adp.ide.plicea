@@ -16,6 +16,8 @@ export interface EventDraft {
   readonly marks: Mark[];
   readonly value?: string;
   readonly bars?: number;
+  /* q, which repeats the chord before it as it sounds */
+  readonly repeated?: boolean;
   readonly from: From;
 }
 
@@ -35,7 +37,15 @@ export interface ContextWith {
 
 export type Music =
   | { readonly t: 'seq'; readonly items: Music[]; readonly from: From }
-  | { readonly t: 'sim'; readonly items: Music[]; readonly voices: boolean; readonly from: From }
+  /* music at once: in voices of their own where it is <<{ } \\ { }>>, and two parts set on one staff where \partCombine
+     made it (combined) */
+  | {
+      readonly t: 'sim';
+      readonly items: Music[];
+      readonly voices: boolean;
+      readonly combined?: boolean;
+      readonly from: From;
+    }
   | { readonly t: 'event'; readonly event: EventDraft }
   | {
       readonly t: 'context';
@@ -66,10 +76,14 @@ export type Music =
       readonly from: From;
     }
   | { readonly t: 'times'; readonly factor: Rational; readonly music: Music; readonly from: From }
-  | { readonly t: 'grace'; readonly music: Music; readonly from: From }
+  /* grace notes, and after grace notes (\afterGrace), which stand at a fraction of the note before them, 3/4 unless
+     given */
+  | { readonly t: 'grace'; readonly music: Music; readonly after?: Rational; readonly from: From }
   | { readonly t: 'relative'; readonly music: Music; readonly from: From }
   /* a bar check, |, where a bar is to end */
   | { readonly t: 'check'; readonly from: From }
+  /* \change Staff = "name": what the voice holds after it stands on that staff, until it changes back */
+  | { readonly t: 'change'; readonly staff: string; readonly from: From }
   /* a construct the designer does not draw, of the length its music has where it has one */
   | { readonly t: 'gap'; readonly construct: string; readonly music?: Music; readonly from: From };
 
@@ -114,15 +128,23 @@ const eachNote = (music: Music, visit: (note: Note, event: EventDraft, first: bo
 };
 
 /* \relative: every pitch from the one before, a chord's notes each from the one before it and the note after a chord
-   from its first note; music already made relative inside it is left as it is, and goes on from its last pitch */
+   from its first note; music already made relative inside it is left as it is, and what follows it goes on from the pitch before it */
 export function makeRelative(music: Music, start: Pitch): Music {
   let before = start;
+  let chord: readonly Pitch[] = [];
   const walk = (part: Music): void => {
     switch (part.t) {
       case 'event': {
         const notes = part.event.notes;
         /* a key's pitch, a chord name and a figure are no notes: they leave the one before as it is */
         if (!notes?.length || ['chordName', 'figure', 'key'].includes(part.event.kind)) return;
+        /* q is the chord before as it sounds, which LilyPond repeats after \relative made its pitches */
+        if (part.event.repeated) {
+          notes.forEach((note, index) => {
+            if (chord[index]) notes[index] = { ...note, pitch: chord[index]! };
+          });
+          return;
+        }
         let inChord = before;
         notes.forEach((note, index) => {
           const marks = note.pitch.octave + 1;
@@ -131,10 +153,11 @@ export function makeRelative(music: Music, start: Pitch): Music {
           inChord = pitch;
         });
         before = notes[0]!.pitch;
+        if (part.event.kind === 'chord') chord = notes.map(note => note.pitch);
         return;
       }
+      /* as LilyPond 2.26 does: what comes after it goes on from the pitch before it (tests/reference) */
       case 'relative':
-        eachNote(part.music, note => (before = note.pitch));
         return;
       case 'seq':
       case 'sim':

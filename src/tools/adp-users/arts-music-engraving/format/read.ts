@@ -835,6 +835,16 @@ class Reader {
       }
       if (isToken(node, 'SCHEME')) {
         cursor.next();
+        /* #(define afterGraceFraction (cons 15 16)): where the \afterGrace that follow stand; any other value of it, as
+           the one kept before, is LilyPond's own 3/4 again */
+        const fraction = /^#\(define\s+afterGraceFraction\s+(\S[\s\S]*)\)$/.exec(node.value.trim());
+        if (fraction) {
+          const pair = /^\(cons\s+(\d+)\s+(\d+)\)$|^'\((\d+)\s*\.\s*(\d+)\)$/.exec(fraction[1]!.trim());
+          this.afterGraceFraction = pair
+            ? rational(Number(pair[1] ?? pair[3]), Number(pair[2] ?? pair[4]))
+            : rational(3, 4);
+          continue;
+        }
         if (!/^[#$]['(]/.test(node.value) && !/^[#$]\w/.test(node.value)) continue;
         if (/^(?:#\(make-|\$\()/.test(node.value)) {
           const from = fromOf(node, cursor.file);
@@ -907,7 +917,7 @@ class Reader {
       this.tied(notes, marks);
       return {
         t: 'event',
-        event: { kind: notes && notes.length > 1 ? 'chord' : 'note', duration, notes, marks, from },
+        event: { kind: notes && notes.length > 1 ? 'chord' : 'note', duration, notes, marks, repeated: true, from },
       };
     }
     const pitched = this.pitched(cursor);
@@ -933,10 +943,12 @@ class Reader {
     const marks = this.postEvents(cursor);
     const notes = [pitched];
     this.tied(notes, marks);
-    this.lastChord = notes;
+    /* q repeats the last chord, not a note */
     return { t: 'event', event: { kind: 'note', duration, notes, marks, from: spanning(from, this.lastFrom(cursor)) } };
   }
   private lastChord: Note[] | undefined;
+  /* where \afterGrace puts its grace notes, of the note before them */
+  private afterGraceFraction = rational(3, 4);
   private lastFrom(cursor: Cursor): From {
     const node = cursor.nodes[cursor.index - 1];
     return node ? fromOf(node, cursor.file) : { file: cursor.file, start: 0, end: 0, line: 1, column: 1 };
@@ -1329,12 +1341,20 @@ class Reader {
       }
       case 'afterGrace': {
         cursor.next();
-        if (isToken(cursor.peek(), 'NUMBER') || isToken(cursor.peek(), 'SCHEME'))
-          this.fraction(cursor) ?? cursor.next();
+        let fraction: [number, number] | undefined;
+        if (isToken(cursor.peek(), 'NUMBER') || isToken(cursor.peek(), 'SCHEME')) {
+          fraction = this.fraction(cursor);
+          if (!fraction) cursor.next();
+        }
         const main = take();
         const grace = this.music(cursor);
+        const after = fraction ? rational(fraction[0], fraction[1]) : this.afterGraceFraction;
         return (
-          main && { t: 'seq', items: [main, ...(grace ? [{ t: 'grace', music: grace, from } as Music] : [])], from }
+          main && {
+            t: 'seq',
+            items: [main, ...(grace ? [{ t: 'grace', music: grace, after, from } as Music] : [])],
+            from,
+          }
         );
       }
       case 'repeat': {
@@ -1589,13 +1609,21 @@ class Reader {
         cursor.next();
         const a = take();
         const b = this.music(cursor);
-        return a && { t: 'sim', voices: true, items: b ? [a, b] : [a], from };
+        return a && { t: 'sim', voices: true, combined: true, items: b ? [a, b] : [a], from };
       }
-      case 'change':
+      case 'change': {
         cursor.next();
-        cursor.next();
-        if (isToken(cursor.peek(), 'SIGN', '=')) cursor.index += 2;
-        return { t: 'seq', items: [], from };
+        const context = cursor.next();
+        let staff = '';
+        if (isToken(cursor.peek(), 'SIGN', '=')) {
+          cursor.next();
+          const named = cursor.next();
+          if (isToken(named)) staff = named.type === 'STRING' ? unquote(named.value) : named.value;
+        }
+        return isToken(context) && /Staff$/.test(context.value) && staff
+          ? { t: 'change', staff, from }
+          : { t: 'seq', items: [], from };
+      }
       case 'ottava': {
         cursor.next();
         const value = cursor.next();
