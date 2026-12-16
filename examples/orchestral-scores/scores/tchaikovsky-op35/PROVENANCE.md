@@ -7,7 +7,7 @@ Pyotr Ilyich Tchaikovsky, Violin Concerto in D major, Op. 35 (violin and piano),
 | Source | [MutopiaProject/MutopiaProject](https://github.com/MutopiaProject/MutopiaProject), folder `ftp/TchaikovskyPI/O35/tchai_op35/tchai_op35-lys` |
 | Commit | `2af1c3486af62562fa519e31dfb3365b4d3fdea6` |
 | Licence | CC0 1.0 Universal, as the score's own header says (`license = "CC0-1.0"`); its text is `LICENSE` beside this file |
-| Changes | None: every `.ly` and `.ily` file is as published, byte for byte, and no `convert-ly` was run. The build files of the Mutopia folder (Makefiles, scripts, images) are left out |
+| Changes | None: every `.ly` and `.ily` file here is as published, byte for byte, and no `convert-ly` was run. The build files of the Mutopia folder (Makefiles, scripts, images) are left out; the 18 files that print single parts or movements are left out, so that the example opens quickly, and the full score is complete |
 
 The printed edition the typesetter worked from is named in the score's `source` header; scans of it and of other editions can be found on [IMSLP](https://imslp.org).
 
@@ -28,7 +28,6 @@ What it does not show: the designer keeps every construct of these files, but dr
 | `mvmt1/global.ily` | `4bbe247f93a50faccf1716d1ec78e5ed546b2f257369ee54861fc4404e757279` |
 | `mvmt1/header.ily` | `5ace99a536f016a3f8eb40f224c0cc8d0b88807d1d1c34073a0947171c929857` |
 | `mvmt1/includes.ily` | `deb828b92609fffca4ed8f9ec289e735e1a6afd45e685bc06e802aa312019bb3` |
-| `mvmt1/mvmt1.ly` | `2f259ef8419af0dd770b1193a6a494f4102a7cafad02891b7ed7122d524439b9` |
 | `mvmt1/oboi.ily` | `1105d2efbc67982132c3a27f05f1f05a5b298ad8eba1eef0aeb780e4ed8b1609` |
 | `mvmt1/score.ily` | `df94dbd862ce3ba0531033b725ae24499bbcea049680e9af56feb00d7f1e3ea6` |
 | `mvmt1/solo.ily` | `1eef2c22e7f1edca612eb1dbe6ead6965a1893e4efa1b695430c36f213513ccf` |
@@ -46,7 +45,6 @@ What it does not show: the designer keeps every construct of these files, but dr
 | `mvmt2/global.ily` | `2cf341b20b498841f864c2651df30377be6990b53d14a08b210e69a812d4e496` |
 | `mvmt2/header.ily` | `7d8b7b45cd29758faa4db5bcae5f154d36d027721a5993436e9eea35306dfe48` |
 | `mvmt2/includes.ily` | `d78701bdda661616088c1003d03be4e65d735fee48a11c941bd0fc29c0e24dd3` |
-| `mvmt2/mvmt2.ly` | `2f259ef8419af0dd770b1193a6a494f4102a7cafad02891b7ed7122d524439b9` |
 | `mvmt2/oboi.ily` | `a2b8ffc48466739d09366157f5c05d5af6efdfc99078545a9b92fcfd0433019b` |
 | `mvmt2/score.ily` | `ed4d3c462ae189704b900ea69ce13d72bb3ce91fae427a5c7579bd9d505f1369` |
 | `mvmt2/solo.ily` | `698d8c364bccb7e80b14300cd531f25a5cff4b0218a20ef146db7824a6d2f882` |
@@ -64,7 +62,6 @@ What it does not show: the designer keeps every construct of these files, but dr
 | `mvmt3/global.ily` | `c8c7279f65dda22aa40f6db37d97e8559309fd203a175fb4516408cc7219b39e` |
 | `mvmt3/header.ily` | `a22e08f308ca42923e54d5eaf8322840d6db4704762460f70316e811d8ad6a3d` |
 | `mvmt3/includes.ily` | `30ec899552f68f4a2fde8ee83117f7235dac6c5ce6fe340aa01dbad216f8f747` |
-| `mvmt3/mvmt3.ly` | `944139bc76d6fb8c4ddff65b52ec40307f0e8ea25405ff0ac42eca0c3c5a5a72` |
 | `mvmt3/oboi.ily` | `0b958c4d9f874c7e74c6788e31af397941bc4a8c47bccf906b0f393163ac7573` |
 | `mvmt3/score.ily` | `6c0942cf27083ab34075921c7da539c8791cec34f083f380639ff2df14574a08` |
 | `mvmt3/solo.ily` | `6b36ece4d21662e6e4b978f126580f7cdcaca5b16fc39876cd6cea82fe7f152a` |
@@ -75,19 +72,19 @@ What it does not show: the designer keeps every construct of these files, but dr
 | `mvmt3/violino2.ily` | `18ffc583370c7fc4c86bddb0a7539d2f84c7dc36bcebea46d324b2a8d486bef1` |
 | `mvmt3/violoncello.ily` | `11806b59420360fcb0139cc23b94640f3fcbc94b8a794fe8e3b4359fd79be218` |
 | `paper.ily` | `d28050232247fc3248ae5b15d7c244736a10d9c55ff4f04b45e21c4c04dee334` |
-| `parts/clarinetti.ly` | `d31b1701aace3cd75a8186bfe91f284cf7dc268c36f353428f673caecf61052e` |
-| `parts/contrabasso.ly` | `c3526671b8e4ff03d53a4af1d2ae3b9bd331fd66be2b3f60c686d386edfdf124` |
-| `parts/corniF.ly` | `bb64e93673c519731a9ba10225dec7a2be101ad5f41701885f5f066aba65ef73` |
-| `parts/corniF2.ly` | `e1086bd43447c0f2ca7c32123caa70f56ed8b8ae710ee2c7ca15242b25d34253` |
-| `parts/fagotti.ly` | `5ce28da8bda862367f4c986bf07bfea499925328f2630f8415e2dc0e9601ccf7` |
-| `parts/flauti.ly` | `205c4918e021834233d175c312ffc518cf4f4fad258a2bba706d55378b1f6d7a` |
-| `parts/flauti2.ly` | `e7c13f6a9356e38e6c65359aee3d8205f64305caa499df9cba95393171392cb9` |
-| `parts/oboi.ly` | `ffc272d5a46e522dcd859ad5267d46eb886899364d53cb02ab32e6e6f2890247` |
-| `parts/solo.ly` | `40280d13da6b777eb242efd9a3cf50db66419724b007ac9e32438608ee6b9a9c` |
-| `parts/timpani.ly` | `f37fe466e463d1f8976ec2c284dc9b61953f8c874f0d92dcfd5e937f7ac0dcc7` |
-| `parts/trombeD.ly` | `d803e82679ad2607b77a2bf801e6f8ac23e45b17a4eb93c63371f6616c765b4c` |
-| `parts/viola.ly` | `7defc28de151891a8c1962a4e3036a0dc893f9dce45a5caa4ba9e4c663d4c1a9` |
-| `parts/violino1.ly` | `ff6c2e616cd52d1fc8003d0228202dbbba8ad2b7112182579eead99edce0976b` |
-| `parts/violino2.ly` | `c6f6103737dc056b9b6032907de30ca343ffcb7ed9689db718d79eecf36f93b4` |
-| `parts/violoncello.ly` | `3e64310f96094c3b8c556f5bf4167fbae1cb94e8242639176738adb2c9c9649e` |
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
+larinetti.ly` |/d
 | `tchai_op35.ly` | `2fde6a06f91a7d1df77a424231820da148f2b231727961e940c4dca5ade05e83` |

@@ -7,7 +7,7 @@ Wolfgang Amadeus Mozart, Piano Concerto No. 23 in A major, KV 488, typeset in Li
 | Source | [MutopiaProject/MutopiaProject](https://github.com/MutopiaProject/MutopiaProject), folder `ftp/MozartWA/KV488/Mozart-KV488/Mozart-KV488-lys` |
 | Commit | `2af1c3486af62562fa519e31dfb3365b4d3fdea6` |
 | Licence | CC0 1.0 Universal, as the score's own header says (`license = "CC0-1.0"`); its text is `LICENSE` beside this file |
-| Changes | None: every `.ly` and `.ily` file is as published, byte for byte, and no `convert-ly` was run. The build files of the Mutopia folder (Makefiles, scripts, images) are left out |
+| Changes | None: every `.ly` and `.ily` file here is as published, byte for byte, and no `convert-ly` was run. The build files of the Mutopia folder (Makefiles, scripts, images) are left out; the 15 files that print single parts or movements are left out, so that the example opens quickly, and the full score is complete |
 
 The printed edition the typesetter worked from is named in the score's `source` header; scans of it and of other editions can be found on [IMSLP](https://imslp.org).
 
@@ -64,18 +64,3 @@ What it does not show: the designer keeps every construct of these files, but dr
 | `common/variables.ily` | `f68d7332c8886da9a43c34b7b5d2f5d3b7b2d79111122b26cfa34c556bff1686` |
 | `common/version.ily` | `46582f472b47e86eaa21674ad6c47fb9a254ac474aec2de215c4b437f8bb5a6f` |
 | `mutopia-header.ily` | `318c4164630992240d3865e43a0068f367f98efcd1ead0b563fe002f20776b93` |
-| `parts/MozartWA-KV488-midi-1-allegro.ly` | `fcb2d1093f2d75d064497e9a959a43177c74631a01f4202d6bb4461068989e03` |
-| `parts/MozartWA-KV488-midi-2-andante.ly` | `0f81ab9e32401db3973008a3657e7b91f7e7fef125ee220d8c43da53f70152a3` |
-| `parts/MozartWA-KV488-midi-3-presto.ly` | `317b9a49be28a22c17bb315bd93cb6273b49d1495bb2a43058348d52ca73c08d` |
-| `parts/MozartWA-KV488-movement-1-allegro.ly` | `4baea96f84dc258aef40d008d98b685b58607c92f05ce8bf5bc043c801c59fab` |
-| `parts/MozartWA-KV488-movement-2-andante.ly` | `b4fa3c523cb607a4bef877fe58d1ff8a2b6a0cadf051214779160554e3e45f0d` |
-| `parts/MozartWA-KV488-movement-3-presto.ly` | `447c1e39e5f53813fca5c8054ffc3ead2a459dd7a09a4716ea94063d2437b458` |
-| `parts/MozartWA-KV488-part-bassoon.ly` | `e09ca9abf53f9ce35bed839c11aa943da7be28423be417472e1997505cede287` |
-| `parts/MozartWA-KV488-part-cello.ly` | `11fc178f342df992999c23aeb0ca4b72076e4c95d8152f5e98a82879ad3341e9` |
-| `parts/MozartWA-KV488-part-clarinet.ly` | `4b7280901cd1d9b2b7aefa79ca31d136a07854a3d6718a0f740c813b38a90712` |
-| `parts/MozartWA-KV488-part-flute.ly` | `31d2dec185c1cac9fcb779aa400f44418117ee3bdfd5dfd1e22e4183127c528c` |
-| `parts/MozartWA-KV488-part-horn.ly` | `88cfa72274b0008b62fbb10b1814f03bcd75e28f232365e42ee703788fc9bce2` |
-| `parts/MozartWA-KV488-part-piano.ly` | `c893bfb2307d18808f7106fc7600bc7c2ce37e42bdc9c4fe3bd8448161a6f9b2` |
-| `parts/MozartWA-KV488-part-viola.ly` | `1094b40da6edc54fdcadc57800738173d04cb56e34376232d6c255dba3514bea` |
-| `parts/MozartWA-KV488-part-violin-i.ly` | `4bd65d21cfcea955ae5da34ec640d6d493a5ad2105f891f0f1240ce597a39ad7` |
-| `parts/MozartWA-KV488-part-violin-ii.ly` | `dcdab2bf25d8ff77ea90ca00d0e0d4b6246a7be36f1dddd90ec65378d0ab8d00` |
