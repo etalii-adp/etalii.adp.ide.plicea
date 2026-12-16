@@ -111,7 +111,8 @@ export function stavesOf(
 
 /* the duration a column's space is reckoned by: from it to the next thing that starts on any staff */
 const spaceFor = (duration: number, shortest: number): number =>
-  SPACING_INCREMENT * (SHORTEST_SPACE + Math.max(0, Math.log2(duration / shortest)));
+  SPACING_INCREMENT *
+  (duration < shortest ? SHORTEST_SPACE - 1 + duration / shortest : SHORTEST_SPACE + Math.log2(duration / shortest));
 
 /* lays a score out in time */
 export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
@@ -244,6 +245,13 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
             });
             graceRun = [];
             columnAt(columns, event.at, 0).entries.push({ staff: plan.index, voice: voiceIndex, event });
+            /* a rest of several bars is a rest in each of them, unless they are drawn as one */
+            if (event.kind === 'fullBarRest') {
+              const end = add(event.at, event.length);
+              for (const later of bars)
+                if (compare(later.at, event.at) > 0 && compare(later.at, end) < 0)
+                  columnAt(columns, later.at, 0).entries.push({ staff: plan.index, voice: voiceIndex, event });
+            }
         }
       }
     });
@@ -251,7 +259,7 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
   const ordered = [...columns.values()].sort((a, b) => compare(a.at, b.at) || a.grace - b.grace);
   for (const column of ordered) barAt(column.at).columns.push(column);
   const shortest = commonShortest(bars);
-  for (const bar of bars) widthsOf(bar, shortest, bravura);
+  for (const bar of bars) widthsOf(bar, shortest, flaggedOf(bar), bravura);
   /* bars of rest on every staff, while rests are compressed, are drawn as one */
   compressedAt.sort((a, b) => compare(a.at, b.at));
   const merged: BarPlan[] = [];
@@ -277,6 +285,13 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
       };
     else merged.push(bar);
   }
+  /* bars of rest drawn as one show their number over the rest, which takes room */
+  for (const bar of merged)
+    if (bar.numbers > 1)
+      for (const column of bar.columns) {
+        column.ink = Math.max(column.ink, 8);
+        column.ideal = Math.max(column.ideal, 8.3);
+      }
   return { staves: plans, groups, bars: merged, opening };
 }
 
@@ -294,39 +309,63 @@ function columnAt(columns: Map<string, Column>, at: Rational, grace: number): Co
   return column;
 }
 
-/* the shortest distance between columns that most bars have, as LilyPond's common shortest duration */
+/* LilyPond's common shortest duration: in each bar the shortest note or rest that starts there, and of those the one
+   most bars have (the shorter where as many have each), never longer than a dotted eighth (base-shortest-duration) */
 function commonShortest(bars: readonly BarPlan[]): number {
   const counts = new Map<number, number>();
   for (const bar of bars) {
     let shortest = Infinity;
-    const main = bar.columns.filter(column => column.grace === 0);
-    main.forEach((column, index) => {
-      const next = main[index + 1]?.at ?? bar.end;
-      const distance = value(sub(next, column.at));
-      if (distance > 0) shortest = Math.min(shortest, distance);
-    });
+    for (const column of bar.columns) {
+      if (column.grace !== 0) continue;
+      for (const { event } of column.entries)
+        if ((event.kind === 'note' || event.kind === 'chord' || event.kind === 'rest') && !event.grace) {
+          const length = value(event.length);
+          if (length > 0) shortest = Math.min(shortest, length);
+        }
+    }
     if (shortest < Infinity) counts.set(shortest, (counts.get(shortest) ?? 0) + 1);
   }
   let best = 1 / 8;
   let most = 0;
   for (const [shortest, count] of counts)
     if (count > most || (count === most && shortest < best)) [best, most] = [shortest, count];
-  return Math.max(best, 1 / 64);
+  return Math.max(Math.min(best, 3 / 16), 1 / 64);
+}
+
+/* The eighths and shorter of a bar that are drawn with a flag: those with no such note beside them in their voice to
+   be beamed with. Beamed notes have no flag, so they need no room for one. */
+function flaggedOf(bar: BarPlan): Set<MusicEvent> {
+  const voices = new Map<string, MusicEvent[]>();
+  for (const column of bar.columns)
+    for (const { staff, voice, event } of column.entries) {
+      const key = `${staff}/${voice}`;
+      if (!voices.has(key)) voices.set(key, []);
+      voices.get(key)!.push(event);
+    }
+  const short = (event: MusicEvent | undefined): boolean =>
+    !!event && (event.kind === 'note' || event.kind === 'chord') && !event.grace && (event.duration?.log ?? 2) >= 3;
+  const flagged = new Set<MusicEvent>();
+  for (const events of voices.values())
+    events.forEach((event, index) => {
+      if (short(event) && !short(events[index - 1]) && !short(events[index + 1])) flagged.add(event);
+    });
+  return flagged;
 }
 
 const HEADS: Record<number, string> = { [-1]: 'noteheadDoubleWhole', 0: 'noteheadWhole', 1: 'noteheadHalf' };
 
 /* the space each column of a bar asks, and the ink it holds */
-function widthsOf(bar: BarPlan, shortest: number, bravura: Bravura): void {
+function widthsOf(bar: BarPlan, shortest: number, flagged: ReadonlySet<MusicEvent>, bravura: Bravura): void {
   const main = bar.columns.filter(column => column.grace === 0);
   for (const column of bar.columns) {
     let ink = 0;
     let before = 0;
-    let after = 0;
+    let dots = 0;
+    let flag = 0;
     for (const { event } of column.entries) {
       if (event.kind === 'spacer') continue;
       if (event.kind === 'fullBarRest') {
-        ink = Math.max(ink, (event.bars ?? 1) > 1 ? 8 : 2);
+        ink = Math.max(ink, 2);
         continue;
       }
       const log = event.duration?.log ?? 2;
@@ -337,9 +376,11 @@ function widthsOf(bar: BarPlan, shortest: number, bravura: Bravura): void {
       ink = Math.max(ink, head * (seconds ? 2 : 1) * (event.grace ? 0.7 : 1));
       const accidentals = (event.notes ?? []).filter(note => note.pitch.alter !== 0 || note.accidental).length;
       before = Math.max(before, Math.min(accidentals, 3) * 1.1);
-      after = Math.max(after, (event.duration?.dots ?? 0) * 0.6 + (log >= 3 && !event.grace ? 0.9 : 0));
+      dots = Math.max(dots, (event.duration?.dots ?? 0) * 0.6);
+      flag = Math.max(flag, flagged.has(event) ? 0.9 : 0);
     }
-    column.ink = ink + after;
+    column.ink = ink + dots + flag;
+    const asked = column.ink;
     column.before = before;
     if (column.grace < 0) {
       column.ideal = column.ink + 0.6;
@@ -348,7 +389,7 @@ function widthsOf(bar: BarPlan, shortest: number, bravura: Bravura): void {
     const index = main.indexOf(column);
     const next = main[index + 1]?.at ?? bar.end;
     const distance = value(sub(next, column.at));
-    column.ideal = Math.max(spaceFor(Math.max(distance, shortest), shortest), column.ink + 0.6);
+    column.ideal = Math.max(spaceFor(distance, shortest), asked + 0.3);
   }
 }
 
