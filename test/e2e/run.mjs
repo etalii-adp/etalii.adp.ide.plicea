@@ -2946,7 +2946,7 @@ await test('tool windows: every side has two groups that show together, and a to
       '▣ Bottom Right',
       '▣ Right Top',
       '▣ Right Bottom (here)',
-      'Hide',
+      '▣ Hide',
     ],
     'the menu of the Properties',
   );
