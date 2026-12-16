@@ -120,12 +120,11 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     });
   }
   await rm(join(out, '.making'), { recursive: true, force: true });
-  /* the schemas the settings schemas of a set's tools are made of, which are no tool's own */
+  /* the schema the settings schemas of the tools of every set are made of, which is no tool's own */
   const commonSchemas = [];
-  for (const set of new Set(tools.map(one => one.set))) {
-    const common = join(root, 'src', 'tools', set, 'tools-settings-common-schema.json');
-    if (!existsSync(common)) continue;
-    const name = `${set.replaceAll('/', '-')}.settings-common-schema.json`;
+  const common = join(root, 'src', 'tools', 'tools-settings-common-schema.json');
+  if (existsSync(common)) {
+    const name = 'tools-settings-common-schema.json';
     await copyFile(common, join(out, name));
     commonSchemas.push(name);
   }

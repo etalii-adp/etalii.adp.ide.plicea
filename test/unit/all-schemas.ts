@@ -31,7 +31,7 @@ export function allSchemas(): string {
       then: { $ref: `${folderOf(kind)}/${SETTINGS}` },
     })),
     $defs: {
-      common: read(`${SETS[0]}/tools-settings-common-schema.json`),
+      common: read('src/tools/tools-settings-common-schema.json'),
       ...Object.fromEntries(
         KINDS.map(kind => [folderOf(kind), read(`${homeOf(folderOf(kind))}/${folderOf(kind)}/${SETTINGS}`)]),
       ),

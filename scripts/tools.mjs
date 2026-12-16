@@ -176,9 +176,9 @@ function sourcesText(root, sets) {
       ...(one.settings ? [`settingsSchema: schema_${at}`] : []),
     ];
   });
-  const common = sets.flatMap(set =>
-    set.of.map(of => join(root, of, 'tools-settings-common-schema.json')).filter(path => existsSync(path)),
-  );
+  /* the schema the settings schemas of the tools of every set are made of, beside the sets in src/tools/ */
+  const shared = join(root, 'src', 'tools', 'tools-settings-common-schema.json');
+  const common = sets.some(set => set.of.some(of => of.startsWith('src/tools/'))) && existsSync(shared) ? [shared] : [];
   lines.push(...common.map((path, at) => `import common_${at} from ${named(path)};`));
   return `${lines.join('\n')}
 export const TOOLS = [

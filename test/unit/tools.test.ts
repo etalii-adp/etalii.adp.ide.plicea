@@ -69,7 +69,7 @@ const SETTINGS = 'settings-schema.json';
 type Json = Record<string, any>;
 type Kind = (typeof KINDS)[number];
 
-const json = (path: string): Json => JSON.parse(readFileSync(`${BACK}/${path}`, 'utf8'));
+const json = (path: string): Json => JSON.parse(readFileSync(`src/tools/${path}`, 'utf8'));
 /* a tool is a kind by its type without the version, and its folder is named as what follows adp/ */
 const toolOf = (kind: Kind): string => kind.type!.slice(0, kind.type!.indexOf('@'));
 const folderOf = (kind: Kind): string => toolOf(kind).slice('adp/'.length);
@@ -296,13 +296,14 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     for (const needed of ['tool.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder} has no ${needed}`);
     assert.ok(existsSync(`${at(folder)}/tool.ts`), `${folder} has no tool.ts`);
   }
-  /* beside the folders: the schemas every folder shares */
+  /* beside the folders nothing: the schema every tool's settings schema is made of is beside the sets */
   const filesIn = (path: string): string[] =>
     readdirSync(path, { withFileTypes: true })
       .filter(entry => entry.isFile())
       .map(entry => entry.name)
       .sort();
-  assert.deepEqual(filesIn(BACK), [COMMON]);
+  assert.deepEqual(filesIn(BACK), []);
+  assert.ok(filesIn('src/tools').includes(COMMON), `src/tools has no ${COMMON}`);
   /* and nothing that gathers them: the bundles make that of the folders as they are made (scripts/tools.mjs) */
   for (const side of ['_client', '_service']) assert.ok(!existsSync(`${BACK}/${side}`), `${BACK}/${side}`);
 });
