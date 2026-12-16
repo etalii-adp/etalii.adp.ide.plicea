@@ -1,11 +1,15 @@
 /* The notes on the canvas that shows: which one is selected, which one is typed in, and what selecting, typing, moving,
    resizing, colouring and deleting do. A note is kept with its level, so every change here is a command of the levels
-   store, which can be taken back. */
+   store, which can be taken back. A note of an item is a Markdown document of the level shown as a note in the place
+   of its card: its colour, place and size are kept with the level as a note's are, and its text is the document's
+   file, which typing in it changes as the document's own tool does. */
 import { $maybe, clamp, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
 import { toast } from '../popups';
 import { read, tick } from './markdown';
-import { fromLink, linkOf } from './model';
+import { byId, fromLink, linkOf, lockedWhy, unwritable } from './model';
+import { layoutOf } from './card-places';
+import { editSeveral } from './tools/shared';
 import { enter, indent, list, wrap, type Typed } from './note-text';
 import type { Format, NoteActions, NoteView } from './notes.tsx';
 import { settle, state } from './state';
@@ -32,7 +36,7 @@ let stage: Stage | null = null;
 /* the selected note, by its id; the note that is typed in with its text as far as it was typed; the note that is being
    moved or resized, with where it is and how large while it is */
 let selected: string | null = null;
-let editing: { id: string; draft: string } | null = null;
+let editing: { id: string; draft: string; from: string } | null = null;
 let moving: { id: string; box: NoteBox } | null = null;
 /* what the Properties show of the selected note: while they show something else, no note is selected */
 let sheet: PropSheet | null = null;
@@ -41,6 +45,24 @@ const clicks = new Clicks();
 
 const noteOf = (id: string | null): Note | undefined =>
   id ? stage?.level.notes?.find(note => note.id === id) : undefined;
+/* the item a note shows in the place of its card, where it is one of an item that is still on the level */
+const itemOf = (note: Note | undefined, level: Item | undefined = stage?.level): Item | undefined => {
+  const item = note?.of ? byId(note.of) : undefined;
+  return item && item.parent === level ? item : undefined;
+};
+/* the text of a note: its own, or the text of the file of the item it shows; undefined while that is on its way */
+const textOf = (note: Note): string | undefined => {
+  if (!note.of) return note.text;
+  const item = itemOf(note);
+  return item ? project.content.text(item) : '';
+};
+/* The note that shows an item of a level in the place of its card: the first one, where a merge left two. */
+export const noteFor = (level: Item, item: Item): Note | undefined => level.notes?.find(note => note.of === item.id);
+/* why a note of an item cannot be typed in, where its file is not written */
+const fileLocked = (note: Note): string | null => {
+  const item = itemOf(note);
+  return item ? (lockedWhy(item) ?? unwritable(item)) : null;
+};
 /* the linked repository that makes the notes of a level read-only: one the level is, or is in */
 const lockOf = (level: Item): Item | null => linkOf(level);
 
@@ -49,21 +71,23 @@ export { whenOf };
 
 /* the sheet of a note, for the Properties */
 function sheetOf(note: Note, level: Item): PropSheet {
-  const lines = read(note.text);
+  const item = itemOf(note, level);
+  const words = (item ? project.content.text(item) : note.text) ?? '';
+  const lines = read(words);
   const boxes = lines.filter(line => line.kind === 'check');
   const done = boxes.filter(box => box.kind === 'check' && box.checked).length;
   const from = lockOf(level);
   return {
     icon: 'note',
     colour: note.colour,
-    title: 'Note',
-    subtitle: 'On ' + level.name,
+    title: item ? item.name : 'Note',
+    subtitle: item ? `Shown as a note on ${level.name}` : 'On ' + level.name,
     groups: [
       [
         'Note',
         [
-          ['Added by', note.author],
-          ['Added', inFull(note.addedAt)],
+          [item ? 'Shown so by' : 'Added by', note.author],
+          [item ? 'Shown so' : 'Added', inFull(note.addedAt)],
           ['Colour', capital(note.colour)],
           ['On canvas', level.name],
         ],
@@ -71,9 +95,10 @@ function sheetOf(note: Note, level: Item): PropSheet {
       [
         'Text',
         [
-          ['Lines', String(note.text.trim() ? note.text.trim().split('\n').length : 0)],
+          ['Lines', String(words.trim() ? words.trim().split('\n').length : 0)],
           ['Checkboxes', boxes.length ? `${done} of ${boxes.length} ticked` : 'None'],
-          ['Stored as', 'Markdown, in .adp'],
+          ['Stored as', item ? 'Markdown, in its own file' : 'Markdown, in .adp'],
+          ...(item ? ([['Colour and layout', 'In .adp']] as [string, string][]) : []),
         ],
       ],
       [
@@ -122,6 +147,15 @@ function commit(): void {
   const note = noteOf(current?.id ?? null);
   if (!current) return;
   editing = null;
+  const item = itemOf(note);
+  /* the text of a note of an item is its file, changed as the document's own tool changes it: one command, merged with
+     what changed the file meanwhile, and shared where the document is */
+  if (item) {
+    if (current.from !== current.draft)
+      void editSeveral(() => [{ item, doc: current.draft, from: current.from }], `Edit ${item.name}`).then(changed);
+    else stage?.paint();
+    return;
+  }
   if (note && note.text !== current.draft) void change(current.id, { text: current.draft });
   else stage?.paint();
 }
@@ -159,20 +193,31 @@ export function noteViews(): NoteView[] {
   if (editing && !noteOf(editing.id)) editing = null;
   const locked = !!lockOf(level);
   const now = new Date();
-  return (level.notes ?? []).map(note => {
+  const shown = new Set<string>();
+  return (level.notes ?? []).flatMap(note => {
+    const item = itemOf(note, level);
+    /* a note of an item that left the level shows nothing, and a second note of one item neither */
+    if (note.of && (!item || shown.has(item.id))) return [];
+    if (item) shown.add(item.id);
     const typed = editing?.id === note.id ? editing.draft : null;
     const box = moving?.id === note.id ? moving.box : { x: note.x, y: note.y, width: note.width, height: note.height };
-    return {
-      note,
-      box,
-      selected: selected === note.id,
-      editing: typed !== null,
-      draft: typed ?? '',
-      lines: read(note.text),
-      when: whenOf(note.addedAt, now),
-      whenInFull: inFull(note.addedAt),
-      locked,
-    };
+    const text = textOf(note);
+    return [
+      {
+        note,
+        box,
+        selected: selected === note.id,
+        editing: typed !== null,
+        draft: typed ?? '',
+        text: text ?? '',
+        coming: text === undefined,
+        lines: read(text ?? ''),
+        when: whenOf(note.addedAt, now),
+        whenInFull: inFull(note.addedAt),
+        locked,
+        ...(item ? { item, place: (level.children ?? []).indexOf(item), fileLocked: !!fileLocked(note) } : {}),
+      },
+    ];
   });
 }
 /* where the notes are and how large, for a canvas that fits everything it holds */
@@ -198,9 +243,14 @@ function edit(id: string): void {
   const note = noteOf(id);
   const level = stage?.level;
   if (!note || !level || lockOf(level)) return;
+  /* a file that is not written is not typed in: the note says so by its Edit button, which is off */
+  if (fileLocked(note)) return;
+  const text = textOf(note);
+  /* the file of an item is typed in once it is here */
+  if (text === undefined) return;
   if (editing?.id !== id) {
     commit();
-    editing = { id, draft: note.text };
+    editing = { id, draft: text, from: text };
   }
   selected = id;
   show();
@@ -237,6 +287,11 @@ const KEYS: Record<string, Format> = { b: 'bold', i: 'italic', u: 'underline' };
 function remove(id: string): void {
   const level = stage?.level;
   if (!level || lockOf(level)) return;
+  const item = itemOf(noteOf(id));
+  if (item) {
+    void showAsCard(item);
+    return;
+  }
   if (editing?.id === id) editing = null;
   project.levels.removeNote(level, id).then(done => {
     changed();
@@ -256,7 +311,13 @@ export const noteActions: NoteActions = {
   },
   tick: (id, box, checked) => {
     const note = noteOf(id);
-    if (note) void change(id, { text: tick(note.text, box, checked) });
+    const item = itemOf(note);
+    const text = note && textOf(note);
+    if (item && text !== undefined && !fileLocked(note!)) {
+      void editSeveral(() => [{ item, doc: tick(text, box, checked), from: text }], `Edit ${item.name}`).then(changed);
+      return;
+    }
+    if (note && !note.of) void change(id, { text: tick(note.text, box, checked) });
   },
   input: (id, text) => {
     if (editing?.id === id) editing.draft = text;
@@ -291,8 +352,11 @@ export const noteActions: NoteActions = {
    selects nothing. False for a key that is not for a note. */
 export function noteKey(event: KeyboardEvent): boolean {
   if (!noteSelected() || !selected || editing) return false;
-  if (event.key === 'Delete' || event.key === 'Backspace') remove(selected);
-  else if (event.key === 'Enter' || event.key === 'F2') edit(selected);
+  /* Delete takes a note of an item away no more than it takes the item away: the item shows as a card from its menu */
+  if (event.key === 'Delete' || event.key === 'Backspace') {
+    if (noteOf(selected)?.of) return false;
+    remove(selected);
+  } else if (event.key === 'Enter' || event.key === 'F2') edit(selected);
   else if (event.key === 'Escape') selectNote(null);
   else return false;
   event.preventDefault();
@@ -420,6 +484,45 @@ export async function addNote(at?: Point): Promise<void> {
     selected = made.note.id;
     changed();
     editWhenShown(made.note.id);
+  } catch (error) {
+    refused(error);
+  }
+}
+
+/* how large an item shown as a note is at first */
+const SHOWN = { width: 320, height: 240 };
+/* Shows an item of a level as a note in the place of its card, where its card is; the note is selected where the
+   canvas of the level shows. */
+export async function showAsNote(item: Item): Promise<void> {
+  const level = item.parent;
+  if (!level || noteFor(level, item)) return;
+  const at = layoutOf(level)[(level.children ?? []).indexOf(item)] ?? { x: 0, y: 0 };
+  try {
+    const made = await project.levels.addNote(
+      level,
+      { x: Math.round(at.x), y: Math.round(at.y), ...SHOWN },
+      '',
+      '',
+      '',
+      item.id,
+    );
+    if (stage?.level.id !== level.id) return;
+    selected = made.note.id;
+    changed();
+  } catch (error) {
+    refused(error);
+  }
+}
+/* Shows an item that shows as a note as its card again, where the note was. */
+export async function showAsCard(item: Item): Promise<void> {
+  const level = item.parent;
+  const note = level && noteFor(level, item);
+  if (!level || !note) return;
+  if (editing?.id === note.id) commit();
+  try {
+    await project.levels.removeNote(level, note.id);
+    if (selected === note.id) selected = null;
+    changed();
   } catch (error) {
     refused(error);
   }

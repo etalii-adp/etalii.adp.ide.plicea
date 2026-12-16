@@ -26,6 +26,7 @@ function canvasOf(level: Item, shown: ReadonlySet<string>): CanvasDocument {
       .map(([from, to]) => [from.id, to.id] as [string, string]),
     notes: (level.notes ?? []).map(note => ({
       id: note.id,
+      ...(note.of ? { of: note.of } : {}),
       x: note.x,
       y: note.y,
       width: note.width,
@@ -64,13 +65,13 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
   for (const note of after.notes) {
     const old = notes.get(note.id);
     const box = { x: note.x, y: note.y, width: note.width, height: note.height };
-    if (!old) await act(project.levels.addNote(level, box, note.colour, note.text, note.id));
+    if (!old) await act(project.levels.addNote(level, box, note.colour, note.of ? '' : note.text, note.id, note.of));
     else {
       const moved = old.x !== note.x || old.y !== note.y || old.width !== note.width || old.height !== note.height;
       const change = {
         ...(moved ? { box } : {}),
         ...(old.colour !== note.colour ? { colour: note.colour } : {}),
-        ...(old.text !== note.text ? { text: note.text } : {}),
+        ...(old.text !== note.text && !note.of ? { text: note.text } : {}),
       };
       if (Object.keys(change).length) await act(project.levels.changeNote(level, note.id, change));
     }

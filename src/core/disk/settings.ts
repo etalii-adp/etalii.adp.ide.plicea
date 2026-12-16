@@ -44,9 +44,12 @@ export interface FlowLine {
   from: string;
   to: string;
 }
-/* a note on the canvas, by its own id: who added it and when, its colour, its box, and its text as Markdown */
+/* a note on the canvas, by its own id: who added it and when, its colour, its box, and its text as Markdown. A note of
+   an element (of) is that element shown as a note in the place of its card: its text is the element's own file, and
+   the line keeps none (text is empty then). */
 export interface NoteLine {
   note: string;
+  of?: string;
   by: string;
   at: string;
   colour: string;
@@ -249,10 +252,14 @@ function flowOf(keys: [string, Node | null][], what: string): FlowLine {
   return { from: text(found.get('from'), `${what}, from`), to: text(found.get('to'), `${what}, to`) };
 }
 function noteOf(keys: [string, Node | null][], what: string): NoteLine {
-  const found = once(keys, what, ['note', 'by', 'at', 'colour', 'box', 'text']);
+  const found = once(keys, what, ['note', 'of', 'by', 'at', 'colour', 'box', 'text']);
   const box = once(pairsOf(found.get('box'), `${what}, box`), `${what}, box`, ['x', 'y', 'width', 'height']);
+  const of = found.has('of') ? text(found.get('of'), `${what}, of`) : undefined;
+  if (of !== undefined && found.has('text'))
+    fail(`${what} shows the element ${of} as a note: its text is in that element's file, not here.`);
   return {
     note: text(found.get('note'), `${what}, note`),
+    ...(of !== undefined ? { of } : {}),
     by: text(found.get('by'), `${what}, by`),
     at: text(found.get('at'), `${what}, at`),
     colour: text(found.get('colour'), `${what}, colour`),
@@ -262,7 +269,7 @@ function noteOf(keys: [string, Node | null][], what: string): NoteLine {
       width: number(box.get('width'), `${what}, box.width`),
       height: number(box.get('height'), `${what}, box.height`),
     },
-    text: text(found.get('text'), `${what}, text`),
+    text: of !== undefined ? '' : text(found.get('text'), `${what}, text`),
   };
 }
 const SECTION = ['id', 'name', 'type', 'component', 'binding', 'refresh', 'unbound'] as const;
@@ -692,7 +699,7 @@ const canvasLine = (line: CanvasLine): string =>
     ? `  - { place: ${word(line.place)}, x: ${line.x}, y: ${line.y} }`
     : isFlow(line)
       ? `  - { from: ${word(line.from)}, to: ${word(line.to)} }`
-      : `  - { note: ${word(line.note)}, by: ${quoted(line.by)}, at: ${quoted(line.at)}, colour: ${word(line.colour)}, box: { x: ${line.box.x}, y: ${line.box.y}, width: ${line.box.width}, height: ${line.box.height} }, text: ${quoted(line.text)} }`;
+      : `  - { note: ${word(line.note)}${line.of !== undefined ? `, of: ${word(line.of)}` : ''}, by: ${quoted(line.by)}, at: ${quoted(line.at)}, colour: ${word(line.colour)}, box: { x: ${line.box.x}, y: ${line.box.y}, width: ${line.box.width}, height: ${line.box.height} }${line.of !== undefined ? '' : `, text: ${quoted(line.text)}`} }`;
 
 /* what is known of one section of a web page, on one line */
 const sectionLine = (section: SectionLine): string =>

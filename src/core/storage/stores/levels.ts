@@ -20,6 +20,7 @@ const notes = (list: KeptNote[]): Note[] | undefined =>
   list.length
     ? list.map(note => ({
         id: note.id,
+        ...(note.of ? { of: note.of } : {}),
         x: note.box?.x ?? 0,
         y: note.box?.y ?? 0,
         width: note.box?.width ?? 0,
@@ -94,14 +95,15 @@ export class LevelsStore {
   }
 
   /* puts a note on the canvas of a level; the backend says who added it and when. id is the id it is to have, where a
-     collaboration gave it one. */
-  async addNote(level: Item, box: NoteBox, colour = '', text = '', id = ''): Promise<NoteAdded> {
+     collaboration gave it one; of is the child item the note shows in the place of its card, whose file is its text. */
+  async addNote(level: Item, box: NoteBox, colour = '', text = '', id = '', of = ''): Promise<NoteAdded> {
     const added = await this.call(Levels.method.addNote, {
       itemId: level.id,
       box,
       colour,
       text,
       noteId: id,
+      of,
     });
     const note = level.notes?.find(note => note.id === added.noteId);
     if (!note) throw new Error('The note that was added is not on its level.');

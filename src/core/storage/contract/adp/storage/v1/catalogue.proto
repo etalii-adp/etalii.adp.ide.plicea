@@ -50,6 +50,9 @@ message Kind {
   // The other endings a file of the kind may have, beside stored_suffix, as ".ily" beside ".ly": a file with one of
   // them under a level that takes the kind is an item of it as well (etalii.adp spec 120).
   repeated string also_suffixes = 17;
+  // True where an item of the kind can show on its level's canvas as a note whose text is its file, in the place of
+  // its card.
+  bool notes = 18;
 }
 
 // A key the entry of a file of a kind may carry, with the values it may take where it is one of some.

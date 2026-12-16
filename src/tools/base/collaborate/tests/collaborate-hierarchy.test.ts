@@ -49,6 +49,17 @@ test("an area's canvas is its objects and back, and a moved card is the only obj
   /* an arrow whose id is not the two it joins, and an arrow from a card to itself, are no objects */
   assert.equal(canvasOfLine('{"id":"f.a.b","t":"f","from":"a","to":"c"}'), undefined);
   assert.equal(canvasOfLine('{"id":"f.a.a","t":"f","from":"a","to":"a"}'), undefined);
+  /* a note that shows an item names it, and keeps no text of its own */
+  const shown = canvas();
+  shown.notes.push({ ...shown.notes[0], id: 'note2', of: 'loop000000', text: '' });
+  const withShown = canvasSharedOf(shown);
+  assert.deepEqual(canvasDocOf(withShown), shown);
+  for (const object of withShown.objects) assert.deepEqual(canvasOfLine(CANVAS_LINES.lineOf(object)), object);
+  assert.equal(CANVAS_LINES.lineOf(withShown.objects[3]).includes('"of"'), false);
+  assert.equal(
+    canvasOfLine(CANVAS_LINES.lineOf(withShown.objects[4]).replace('"of":"loop000000"', '"of":"no such id!"')),
+    undefined,
+  );
   const moved = canvas();
   moved.places[1].x = 400;
   assert.deepEqual(

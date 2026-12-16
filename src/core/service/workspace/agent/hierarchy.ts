@@ -101,9 +101,15 @@ export function hierarchyTools(
     const flows = (level.held?.settings.canvas ?? []).filter(isFlow);
     const notes = settingsOf(level)?.notes ?? [];
     const lines = [`Items on the canvas (${children.length}):`];
+    const shown = new Map(notes.filter(note => note.of).map(note => [note.of, note]));
     for (const child of children) {
       const place = places.get(child.id);
-      const at = place ? ` at x ${Math.round(place.x)}, y ${Math.round(place.y)}` : ', placed by the canvas';
+      const note = shown.get(child.id);
+      const at = note
+        ? `, shown as note ${note.id}`
+        : place
+          ? ` at x ${Math.round(place.x)}, y ${Math.round(place.y)}`
+          : ', placed by the canvas';
       lines.push(`- "${child.found.name}", a ${labelOf(child)} (id ${child.id})${at}`);
     }
     lines.push('', `Arrows (${flows.length}):`);
@@ -111,7 +117,7 @@ export function hierarchyTools(
     lines.push('', `Notes (${notes.length}), each with its top left corner and size:`);
     for (const note of notes)
       lines.push(
-        `- note ${note.id} (${note.colour}) at x ${note.box?.x ?? 0}, y ${note.box?.y ?? 0}, ${note.box?.width ?? 0} × ${note.box?.height ?? 0}: ${JSON.stringify(note.text ?? '')}`,
+        `- note ${note.id} (${note.colour}) at x ${note.box?.x ?? 0}, y ${note.box?.y ?? 0}, ${note.box?.width ?? 0} × ${note.box?.height ?? 0}: ${note.of ? `${name(note.of)} shown as a note; its text is that document's file` : JSON.stringify(note.text ?? '')}`,
       );
     const kinds = takenBy(level);
     lines.push(
@@ -410,7 +416,8 @@ export function hierarchyTools(
     name: 'canvas_change_note',
     title: 'Change a note on a canvas',
     effect: { does: 'changes' },
-    description: 'Changes a note on a canvas: its text, its colour, its place or its size. Only what is given changes.',
+    description:
+      "Changes a note on a canvas: its text, its colour, its place or its size. Only what is given changes. The text of a note that shows a Markdown document is that document: changing it changes the document's file.",
     parameters: {
       type: 'object',
       properties: {
@@ -459,13 +466,65 @@ export function hierarchyTools(
     name: 'canvas_remove_note',
     title: 'Remove a note from a canvas',
     effect: { does: 'removes' },
-    description: 'Takes a note away from a canvas.',
+    description:
+      'Takes a note away from a canvas. A note that shows a Markdown document is not deleted with its document: the document shows as its card again.',
     parameters: { type: 'object', properties: { level: LEVEL, note: NOTE }, required: ['level', 'note'] },
     run: async args => {
       const level = await levelOf(words(args, 'level'));
       const noteId = words(args, 'note');
       await server.run(Levels.method.removeNote, { projectId, itemId: level.id, noteId }, nextCall());
       return { said: `Took note ${noteId} away.`, changed: [level.id], step: `Took a note from ${level.found.name}` };
+    },
+  };
+  const showAs: AgentTool = {
+    name: 'canvas_show_document_as',
+    title: 'Show a document on a canvas as a note or as a card',
+    effect: { does: 'changes' },
+    description:
+      "Shows a Markdown document of a canvas as a note in the place of its card, or as its card again. As a note its colour, place and size are kept on the canvas, and its text is the document's own file: canvas_change_note changes either.",
+    parameters: {
+      type: 'object',
+      properties: {
+        level: LEVEL,
+        item: ON_CANVAS,
+        as: { type: 'string', description: 'How it shows from now on.', enum: ['note', 'card'] },
+        colour: COLOUR,
+      },
+      required: ['level', 'item', 'as'],
+    },
+    run: async args => {
+      const level = await levelOf(words(args, 'level'));
+      const child = childOf(level, words(args, 'item'));
+      const as = words(args, 'as');
+      if (as !== 'note' && as !== 'card') throw new Refused('invalid', '"as" is note or card.');
+      const note = settingsOf(level)?.notes?.find(one => one.of === child.id);
+      if (as === 'card') {
+        if (!note) return { said: `"${child.found.name}" shows as its card already.`, changed: [] };
+        await server.run(Levels.method.removeNote, { projectId, itemId: level.id, noteId: note.id }, nextCall());
+        return {
+          said: `"${child.found.name}" shows as its card again.`,
+          changed: [level.id],
+          step: `Showed ${child.found.name} as a card`,
+        };
+      }
+      if (note) return { said: `"${child.found.name}" shows as note ${note.id} already.`, changed: [] };
+      const place = placesOf(level).find(one => one.itemId === child.id) ?? besideAll(level);
+      const { noteId } = await server.run(
+        Levels.method.addNote,
+        {
+          projectId,
+          itemId: level.id,
+          of: child.id,
+          colour: maybeWords(args, 'colour') ?? '',
+          box: { x: Math.round(place.x), y: Math.round(place.y), width: 320, height: 240 },
+        },
+        nextCall(),
+      );
+      return {
+        said: `"${child.found.name}" shows as note ${noteId}; its text is its own file.`,
+        changed: [level.id],
+        step: `Showed ${child.found.name} as a note`,
+      };
     },
   };
   const arrow =
@@ -547,6 +606,7 @@ export function hierarchyTools(
     addNote,
     changeNote,
     removeNote,
+    showAs,
     connect,
     disconnect,
     moveItem,

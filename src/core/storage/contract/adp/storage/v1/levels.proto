@@ -55,6 +55,9 @@ message Note {
   // The name of who added it, and when, as RFC 3339.
   string author = 5;
   string added_at = 6;
+  // The id of the child item the note shows in the place of its card, as a Markdown document can show: its text is
+  // that item's own file then, and text is empty. Empty for a note of its own.
+  string of = 7;
 }
 
 message Level {
@@ -123,6 +126,9 @@ message AddNoteRequest {
   string text = 5;
   // The id the note is to have, where a collaboration gave it one; another is made where it is empty or taken.
   string note_id = 6;
+  // The id of the child item the note shows, whose kind can show as a note; text is not given then. Empty for a note
+  // of its own.
+  string of = 7;
 }
 
 message NoteAdded {

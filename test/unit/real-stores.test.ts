@@ -589,6 +589,8 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
     /* another place in its own level, before the first, and last again */
     toolCall('move_item', { item: 'note0000', before: 'docs0000' }),
     toolCall('move_item', { item: 'note0000', before: 'note0000' }),
+    toolCall('canvas_show_document_as', { level: 'root0000', item: 'Notes', as: 'note', colour: 'blue' }),
+    toolCall('read_canvas', { level: 'root0000' }),
     { choices: [{ message: { content: 'Done.' } }] },
   ];
   const server = createServer((request, response) => {
@@ -646,10 +648,17 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
   assert.match(result(9), /^"Notes" cannot go before itself\.$/);
   const root = (await call(Solution.method.read, { projectId })).items.find(item => item.id === 'root0000')!;
   assert.deepEqual(root.children.slice(0, 2), ['note0000', 'docs0000']);
+  /* a Markdown document shows as a note whose text is its file */
+  assert.match(result(10), /^"Notes" shows as note \S+; its text is its own file\.$/);
+  assert.match(result(11), /- "Notes", a Markdown document \(id note0000\), shown as note \S+/);
+  assert.match(
+    result(11),
+    /\(blue\) at x \d+, y \d+, 320 × 240: "Notes" shown as a note; its text is that document's file/,
+  );
 
   /* every change is the person's command, which Undo takes back, newest first */
   const levels = await call(Levels.method.read, { projectId });
-  assert.equal(levels.levels.find(level => level.itemId === 'root0000')!.notes.length, 2);
+  assert.equal(levels.levels.find(level => level.itemId === 'root0000')!.notes.length, 3);
   const history = await call(History.method.read, { projectId });
   assert.match(history.undoLabel, /note/i);
   close();

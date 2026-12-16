@@ -138,8 +138,16 @@ A YAML list in block style, each entry one line in flow style, in the order the 
 | A place | Where an element of the level is | `place`: the element's id, `x`, `y` |
 | An arrow | A flow from one element of the level to another | `from` and `to`: the ids of the two |
 | A note | A note for everyone who opens the level | `note`: the note's own id, `by`, `at`, `colour`, `box` with `x`, `y`, `width` and `height`, and `text`: its Markdown |
+| An element shown as a note | An element whose kind can show as a note (a Markdown document, section 15), shown in the place of its card | As a note, with `of`: the element's id, and no `text`: the text is the element's own file |
 
 A writer changes the line of the entry that changed, and adds a new entry as the last line of the list.
+
+An element shown as a note keeps its colour, its box, who showed it so and when in its line, as a note does, and its text in its own file: typing in the note changes the file, and a change of the file shows in the note. Its card does not show while the line is there; taking the line out shows the card again, where the note was. A line with `of` and `text` both is an error. A merge can leave two lines `of` the same element: the first one counts, and a person deletes the other by showing the element as a card again. An element that leaves the level takes its line with it, as it does its place and its arrows.
+
+```yaml
+canvas:
+  - { note: n7c1d2e3f4a5b6c7d8e9f0a1b2, of: arch0000000000000000000001, by: "Priya Nair", at: "2026-12-16T14:00:00Z", colour: blue, box: { x: 40, y: 220, width: 320, height: 240 } }
+```
 
 ## 6. `.user.adp`: what one person set
 
@@ -846,6 +854,8 @@ children:
 A `.md` file of a level that no entry names, such as a `README.md` that was copied in, is a Markdown document all the same: it shows under an id made from its path, and its file is not changed for that.
 
 The tool reads the file as it is: CommonMark with GitHub's tables, task lists, strikethrough and footnotes, and a front matter between `---` lines at the top. It shows the document as rich text, block by block, and the file as its text. A change made in the rich text changes the lines of the block it was made in and no other: what was not touched, the front matter, HTML, a footnote, a line end of either kind and the line end at the end of the file, are kept byte for byte. A block that the rich text cannot write back as it is, as HTML or a footnote, is shown and is changed in the text.
+
+On the canvas of its level a Markdown document shows as a card, or as a note whose text is the file (section 5): which of the two is a choice of its context menu, kept in the level's `.adp` for everyone.
 
 A new Markdown document starts as a heading of its name and a paragraph to type over. The document the New Project wizard writes, which says what it was told, is a Markdown document.
 

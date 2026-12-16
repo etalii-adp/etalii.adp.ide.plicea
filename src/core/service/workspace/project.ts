@@ -1080,6 +1080,7 @@ export class DiskProject {
         ownLayout: (user?.canvas ?? []).map(place => ({ itemId: place.place, x: place.x, y: place.y })),
         notes: notes.map(note => ({
           id: note.note,
+          of: note.of ?? '',
           box: note.box,
           colour: note.colour,
           text: note.text,

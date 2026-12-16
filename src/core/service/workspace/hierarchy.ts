@@ -152,13 +152,17 @@ async function stamped(
   if (written === kept.text) return [];
   return [{ do: 'write', path: at, bytes: text.saved(bytes, written, node.path), base: text.versionOf(bytes) }];
 }
-/* takes an element out of the .adp of its level: its entry, its place on the canvas, and the arrows it is at an end
-   of */
+/* takes an element out of the .adp of its level: its entry, its place on the canvas, the arrows it is at an end of,
+   and the note it shows as */
 function leaves(sheet: Sheet, node: Node): void {
   const { settings } = sheet;
   settings.children = settings.children.filter(entry => onDisk(entry) !== node.found.disk);
   settings.canvas = settings.canvas.filter(line =>
-    isPlace(line) ? line.place !== node.id : isFlow(line) ? line.from !== node.id && line.to !== node.id : true,
+    isPlace(line)
+      ? line.place !== node.id
+      : isFlow(line)
+        ? line.from !== node.id && line.to !== node.id
+        : line.of !== node.id,
   );
 }
 /* The step that writes an .adp, where the command changed what it holds: none where it did not. The file is written

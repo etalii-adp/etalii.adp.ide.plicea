@@ -415,6 +415,11 @@ const editable = (level: Item): boolean => !level.relations && !toolboxPart().lo
 function paint(): void {
   const canvas = live;
   if (!canvas) return;
+  /* an item shown as a note is where its note is: arrows end there, and the canvas fits it there */
+  const notes = noteViews();
+  for (const note of notes)
+    if (note.item && note.place !== undefined && note.place >= 0)
+      canvas.places[note.place] = { x: note.box.x, y: note.box.y };
   const show = (): void =>
     draw(
       canvas.area,
@@ -428,7 +433,7 @@ function paint(): void {
         arrows: arrowsOf(canvas),
         relating: relating && editable(canvas.level),
         chosen: new Set(noteSelected() ? [] : chosenNow()),
-        notes: noteViews(),
+        notes,
         colours: noteColours(),
         noteOn: noteActions,
         animated: state.animated,
@@ -675,6 +680,11 @@ const on: CanvasActions = {
        note is moved, resized and selected by it */
     if (hit(event, '.nbar,.nt,.md-check input')) return;
     const note = hit(event, '.note');
+    /* with the relation tool chosen, an arrow is drawn from an item that shows as a note as from its card */
+    if (note?.dataset.i && relating && editable(canvas.level) && !addsToSelection(event)) {
+      relate(event, canvas, event.currentTarget as HTMLElement, Number(note.dataset.i), 'to', null);
+      return;
+    }
     if (note) {
       pressNote(event, note, event.currentTarget as HTMLElement);
       return;
@@ -766,9 +776,10 @@ const on: CanvasActions = {
   menu: event => {
     const canvas = live;
     if (!canvas) return;
-    const card = hit(event, '.card');
+    /* an item that shows as a note has the menu of the item, as its card has */
+    const card = hit(event, '.card') ?? hit(event, '.note[data-of]');
     event.preventDefault();
-    const item = (card && byId(card.dataset.id!)) || canvas.level;
+    const item = (card && byId(card.dataset.id ?? card.dataset.of!)) || canvas.level;
     if (card && !chosenNow().includes(item.id)) choose([item.id]);
     menu(contextMenu(item), event.clientX, event.clientY);
   },

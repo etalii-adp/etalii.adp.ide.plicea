@@ -15,6 +15,7 @@ export const kind = {
   text: true,
   everywhere: true,
   brief: true,
+  notes: true,
   areas: ['Knowledge management', 'Documentation'],
 } as const satisfies ToolKind;
 
