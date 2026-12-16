@@ -143,6 +143,12 @@ const IMAGES = [
     path: ['Components', 'Live outage map', 'src', 'OutageMap.tsx'],
     tab: 'Outage map view',
   },
+  {
+    file: 'music-engraving.png',
+    example: 'Atlas Platform',
+    path: ['Arts', 'Mozart - Eine kleine Nachtmusik, KV 525', 'Score'],
+    ready: '#doc .me-room svg',
+  },
   { file: 'solution.png', example: 'Atlas Platform', path: [], view: 'canvas', ready: '#doc .card' },
   { file: 'area.png', example: 'Atlas Platform', path: ['Data analysis'], view: 'canvas', ready: '#doc .card' },
 ];
