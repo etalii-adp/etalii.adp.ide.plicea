@@ -156,26 +156,53 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   );
   await table(RISKS);
 
-  /* ---- scenario 1: a new relation asks the table whose rows it names, this table first, and whether a cell holds
-     one row or any number; nothing is written before it is confirmed ---- */
+  /* ---- scenario 1: a new relation asks what it names, the rows of this table first, then those of the other tables,
+     the items of the other documents and the items of the project; whether a cell holds one or any number; and what
+     the rows are shown and searched by; nothing is written before it is confirmed ---- */
   const before = await columns();
   await tool.locator('#km-property').click();
   await dialog.waitFor();
   await dialog.locator('#kp-name').fill('Blocks');
   await shows('what a new property is asked before it is a relation', () => dialog.locator('#kp-table').count(), 0);
   await dialog.locator('#kp-type').selectOption({ label: 'Relation' });
+  const targets = async () => (await dialog.locator('#kp-table option').allInnerTexts()).map(name => name.trim());
   await shows(
     'the tables a new relation can name rows of, this table first',
-    async () => (await dialog.locator('#kp-table option').allInnerTexts()).map(name => name.trim()),
-    ['This table', 'Technologies', 'Stakeholders', 'Milestones'],
+    async () => (await targets()).filter(name => name.startsWith('Rows of')),
+    ['Rows of this table', 'Rows of Technologies', 'Rows of Stakeholders', 'Rows of Milestones'],
   );
   await shows(
-    'how many rows a cell of a new relation can hold',
-    async () => (await dialog.locator('#kp-limit option').allInnerTexts()).map(name => name.trim()),
-    ['Any number of rows', 'One row'],
+    'what a new relation names after the rows of the tables',
+    async () => {
+      const all = await targets();
+      return [all.slice(4).every(name => name.startsWith('Items of ')), all.at(-1)];
+    },
+    [true, 'Items of the project'],
   );
-  await dialog.locator('#kp-table').selectOption({ label: MILESTONES });
-  await dialog.locator('#kp-limit').selectOption({ label: 'One row' });
+  await shows(
+    'how many a cell of a new relation can hold',
+    async () => (await dialog.locator('#kp-limit option').allInnerTexts()).map(name => name.trim()),
+    ['Any number', 'One'],
+  );
+  /* what the rows are shown by: the title, or a property of the table it names rows of; items by their names */
+  const by = async () => (await dialog.locator('#kp-by option').allInnerTexts()).map(name => name.trim());
+  await dialog.locator('#kp-table').selectOption({ label: 'Items of the project' });
+  await shows(
+    'what the items of the project are shown by',
+    async () => [await by(), await dialog.locator('#kp-by').isDisabled()],
+    [['Name'], true],
+  );
+  await dialog.locator('#kp-table').selectOption({ label: `Rows of ${MILESTONES}` });
+  await shows('what the rows of another table can be shown by', by, [
+    'Title',
+    'Date',
+    'State',
+    'Needs',
+    'Owner',
+    'Comes after',
+    'Planned in',
+  ]);
+  await dialog.locator('#kp-limit').selectOption({ label: 'One' });
   await shows('the columns while a new relation is asked', columns, before);
   await leaves('A new relation that is not confirmed yet', ({ risks }) => [named(risks, 'Blocks'), undefined]);
   await dialog.locator('.btn.pri').click();
@@ -245,19 +272,31 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
     'what "Edit relation" shows of the relation',
     () =>
       dialog.evaluate(asked =>
-        ['#kp-table', '#kp-limit'].map(id => asked.querySelector(id).selectedOptions[0].textContent.trim()),
+        ['#kp-table', '#kp-limit', '#kp-by'].map(id => asked.querySelector(id).selectedOptions[0].textContent.trim()),
       ),
-    [MILESTONES, 'One row'],
+    [`Rows of ${MILESTONES}`, 'One', 'Title'],
   );
-  await dialog.locator('#kp-limit').selectOption({ label: 'Any number of rows' });
+  await dialog.locator('#kp-limit').selectOption({ label: 'Any number' });
+  await dialog.locator('#kp-by').selectOption({ label: 'State' });
   await leaves('"Edit relation" that is not confirmed yet', ({ risks }) => [named(risks, 'Blocks').limit, 'one']);
   await dialog.locator('.btn.pri').click();
   await dialog.waitFor({ state: 'detached' });
   gestures++;
-  await leaves('"Edit relation" that is confirmed', ({ risks, milestones }) => [
-    named(risks, 'Blocks'),
-    { id: blocks, name: 'Blocks', type: 'relation', target: milestones.id },
-  ]);
+  let state = '';
+  await leaves('"Edit relation" that is confirmed', ({ risks, milestones }) => {
+    state = milestones.properties.find(one => one.name === 'State')?.id;
+    return [
+      named(risks, 'Blocks'),
+      { id: blocks, name: 'Blocks', type: 'relation', target: milestones.id, shows: state },
+    ];
+  });
+  /* the rows it names show as the property it is shown by says, and are searched by it */
+  await shows('the row a relation names, shown by a property', () => related(RISK.hype, blocks), ['Planned']);
+  await listOf(RISK.hype, blocks, 'a relation shown by a property');
+  await page.keyboard.type('Planned');
+  await shows('the rows that are shown by what is typed', async () => (await offered()).includes('Planned'), true);
+  await page.keyboard.press('Escape');
+  await closed();
   /* the Properties show the relation, which is marked, as it is now */
   if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
   await shows(

@@ -26,6 +26,7 @@ import {
   type TableCalculation,
   type TableProperty,
   type TableRow,
+  PROJECT,
 } from '../../document';
 import { readTable, writeTable, type TableIdentity } from '../../disk/disk';
 import {
@@ -48,9 +49,11 @@ import {
   setText,
   setTime,
   addItem,
-  createLink,
   setRollup,
   createRelation,
+  setRelationLimit,
+  setRelationShows,
+  setRelationTarget,
   removeItem,
   type Outcome,
 } from '../../client/operations';
@@ -109,12 +112,11 @@ function cellText(table: Table, row: TableRow, property: TableProperty): string 
   const value = valueOf(row, property);
   if (value === undefined) return undefined;
   if (property.type === 'checkbox') return value ? 'yes' : undefined;
-  if (property.type === 'link')
+  if (property.type === 'relation' && property.target)
     return listOf(value)
-      .map(key => `item ${key}`)
+      .map(id => `${property.target === PROJECT ? 'item' : 'row or item'} ${id}`)
       .join(', ');
   const said = saidOf(table, property, value, UNNAMED);
-  if (property.type === 'relation' && property.target) return (value as string[]).map(id => `row ${id}`).join(', ');
   return said.join(', ');
 }
 
@@ -126,26 +128,12 @@ export function describe(doc: Doc): string {
     const options = property.options?.length
       ? `; options: ${property.options.map(option => `"${option.name}" (${option.colour ?? 'default'})`).join(', ')}`
       : '';
-    const holds =
-      property.type === 'link'
-        ? holdsMany(property)
-          ? ', holds any number'
-          : ', holds one'
-        : property.limit === 'one'
-          ? ', holds one'
-          : '';
     const target =
       property.type === 'relation'
-        ? property.target
-          ? `; rows of item ${property.target}${holds}`
-          : `; rows of this table${holds}`
-        : property.type === 'link'
-          ? property.target
-            ? `; items of the document of item ${property.target} (by their keys there, as find_items lists them)${holds}`
-            : `; items of the project (by their ids)${holds}`
-          : property.type === 'rollup'
-            ? rollupText(table, property)
-            : '';
+        ? relationText(table, property)
+        : property.type === 'rollup'
+          ? rollupText(table, property)
+          : '';
     lines.push(
       `- "${property.name}" (id ${property.id}), ${property.type}${property.title ? ', names each row' : ''}${target}${options}`,
     );
@@ -212,13 +200,41 @@ function setCell(table: Table, rows: string[], property: TableProperty, value: s
     case 'relation':
       done(clearCell(table, rows, id));
       for (const named of values.length ? values : [value])
-        done(addItem(table, rows, id, property.target ? named : rowAt(table, named).id));
-      return;
-    case 'link':
-      done(clearCell(table, rows, id));
-      for (const key of values.length ? values : [value]) if (key) done(addItem(table, rows, id, key));
+        if (named) done(addItem(table, rows, id, property.target ? named : rowAt(table, named).id));
       return;
   }
+}
+
+/* what a relation names, how many a cell holds and what a row is shown by, in words */
+function relationText(table: Table, property: TableProperty): string {
+  const holds = holdsMany(property) ? ', holds any number' : ', holds one';
+  const names = !property.target
+    ? 'rows of this table'
+    : property.target === PROJECT
+      ? 'items of the project (by their ids)'
+      : `rows or items of the document of item ${property.target} (by their ids, as find_items lists them)`;
+  const by = property.shows
+    ? `, shown by ${property.target ? `property ${property.shows}` : `"${table.properties.find(one => one.id === property.shows)?.name ?? property.shows}"`}`
+    : '';
+  return `; ${names}${holds}${by}`;
+}
+/* What a relation is told: what it names, how many a cell holds and what a row is shown by. own is this table's item,
+   was what the relation names now. A property of this table is found by its name too. */
+function relationArgs(
+  table: Table,
+  args: Args,
+  own: string,
+  was?: string,
+): { target?: string | undefined; limit?: 'one' | undefined; shows?: string | undefined } {
+  const given = typeof args.target === 'string' ? args.target.trim() : undefined;
+  const holds = typeof args.holds === 'string' ? args.holds : undefined;
+  const shows = typeof args.shows === 'string' ? args.shows.trim() : undefined;
+  const target = given === undefined ? was : given && given !== own ? given : undefined;
+  return {
+    ...(given !== undefined ? { target } : {}),
+    ...(holds !== undefined ? { limit: holds === 'one' ? ('one' as const) : undefined } : {}),
+    ...(shows !== undefined ? { shows: shows && !target ? propertyAt(table, shows).id : shows || undefined } : {}),
+  };
 }
 
 const ROLLUP_FETCHED = 'A rollup shows what it fetches; its cells are never set.';
@@ -241,7 +257,7 @@ function rollupText(table: Table, property: TableProperty): string {
   const calculate = property.calculate ? `, calculated as ${property.calculate}` : ', each value';
   return `; fetched from ${via}, showing ${shows}${calculate} (never set)`;
 }
-/* what a rollup is told: the relation or link it fetches through, by its name or id, or "linked" */
+/* what a rollup is told: the relation it fetches through, by its name or id, or "linked" */
 function rollupArgs(table: Table, args: Args): { via?: string; shows?: string; calculate?: TableCalculation | '' } {
   const via = textArg(args, 'via', true);
   const shows = typeof args.shows === 'string' ? args.shows : undefined;
@@ -255,12 +271,22 @@ function rollupArgs(table: Table, args: Args): { via?: string; shows?: string; c
 const VIA = {
   type: 'string',
   description:
-    'For a rollup: the relation or link of this table it fetches through (its name or id), "linked" for the rows and items of other documents each row is linked with, or "itself" for the row itself.',
+    'For a rollup: the relation of this table it fetches through (its name or id), "linked" for the rows and items of other documents each row is linked with, or "itself" for the row itself.',
 } as const;
 const SHOWS = {
   type: 'string',
   description:
-    'For a rollup: what it shows of each row it fetches. Through a relation or a link to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. "/": the hierarchical name of each, the names of the rows it is under (by the parent relation of its table) and its own between " / ", as "Europe / Germany / Berlin"; with via "itself" this is that of the row itself. Empty: the name of each.',
+    'For a relation: the property a row it names is shown and searched by (of this table: its name or id; of another knowledge table: its id there); empty: the title. For a rollup: what it shows of each row it fetches. Through a relation to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. "/": the hierarchical name of each, the names of the rows it is under (by the parent relation of its table) and its own between " / ", as "Europe / Germany / Berlin"; with via "itself" this is that of the row itself. Empty: the name of each.',
+} as const;
+const TARGET = {
+  type: 'string',
+  description:
+    'For a relation: what it names. Empty: the rows of this table. The id of the item of another knowledge table: its rows. The id of the item of another document: its items, by their ids (as find_items lists them). "project": the items of the project, by their ids.',
+} as const;
+const HOLDS = {
+  type: 'string',
+  enum: ['one', 'any'],
+  description: 'For a relation: whether a cell holds one row or item, or any number (any, unless this says otherwise).',
 } as const;
 const CALCULATE = {
   type: 'string',
@@ -277,13 +303,12 @@ const ROWS = {
 const VALUE = {
   type: 'string',
   description:
-    'What the cell holds, as the property reads it: a text; a number; "yes" or "no"; a date as 2026-12-31; a date and time as 2026-12-31T09:00:00Z; a time as 09:00; the name of an option (made where it has none); a row by its title; an item by its id (of a link that names items of a document, by its key there, as find_items lists it). Empty empties it.',
+    'What the cell holds, as the property reads it: a text; a number; "yes" or "no"; a date as 2026-12-31; a date and time as 2026-12-31T09:00:00Z; a time as 09:00; the name of an option (made where it has none); a row by its title; a row or item by its id (of a relation that names rows or items of another document or of the project, as find_items lists it). Empty empties it.',
 } as const;
 const VALUES = {
   type: 'array',
   items: { type: 'string' },
-  description:
-    'For a multiple selection, a relation or a link: every option name, row or item it holds, in place of value.',
+  description: 'For a multiple selection or a relation: every option name, row or item it holds, in place of value.',
 } as const;
 
 const change =
@@ -302,17 +327,8 @@ export const functions: readonly AgentFunction<Doc>[] = [
       name: { type: 'string', description: 'What it is called.' },
       type: { type: 'string', description: 'The type of its values.', enum: TYPES },
       options: { type: 'array', items: { type: 'string' }, description: 'The options of a selection.' },
-      target: {
-        type: 'string',
-        description:
-          'For a relation: the id of the item of the table it names rows of (none: this table). For a link: the id of the item of the document it names items of, never this table (none: items of the project).',
-      },
-      holds: {
-        type: 'string',
-        enum: ['one', 'any'],
-        description:
-          'For a relation or a link: whether a cell holds one row or item, or any number. A relation holds any number and a link one, unless this says otherwise.',
-      },
+      target: TARGET,
+      holds: HOLDS,
       via: VIA,
       shows: SHOWS,
       calculate: CALCULATE,
@@ -320,19 +336,21 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['name', 'type'],
     change((table, args, doc: Doc) => {
       const type = textArg(args, 'type') as TableProperty['type'];
-      const target = typeof args.target === 'string' && args.target ? args.target : undefined;
-      if ((target || args.holds !== undefined) && type !== 'relation' && type !== 'link')
-        throw new Error('Only a relation or a link has a target and says how many a cell holds.');
+      if ((args.target || args.holds !== undefined) && type !== 'relation')
+        throw new Error('Only a relation has a target and says how many a cell holds.');
       const name = textArg(args, 'name');
+      const relation = type === 'relation' ? relationArgs(table, args, doc.identity.id) : {};
       const { made } = done(
         type === 'relation'
-          ? createRelation(table, name, { target, limit: args.holds === 'one' ? 'one' : undefined })
-          : type === 'link'
-            ? createLink(table, name, { target, limit: args.holds === 'any' ? 'any' : undefined }, doc.identity.id)
-            : addProperty(table, name, type),
+          ? createRelation(table, name, {
+              target: relation.target,
+              limit: relation.limit,
+              shows: relation.shows,
+            })
+          : addProperty(table, name, type),
       );
       for (const option of textsArg(args, 'options')) done(addOption(table, made!, option));
-      const rollup = rollupArgs(table, args);
+      const rollup = type === 'relation' ? {} : rollupArgs(table, args);
       if (Object.keys(rollup).length && type !== 'rollup') throw new Error('Only a rollup fetches and shows.');
       if (type === 'rollup') done(setRollup(table, made!, rollup));
       const property = propertyAt(table, made!);
@@ -356,6 +374,21 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const type = textArg(args, 'type', true) as TableProperty['type'] | '';
       if (type) done(changePropertyType(table, property.id, type, UNNAMED));
       return { said: `"${was}" is now the ${property.type} property "${property.name}".`, label: `Change ${was}` };
+    }),
+  ),
+  fn(
+    'set_relation',
+    'Says what a relation names, how many a cell holds and what a row it names is shown and searched by; what is not given stays.',
+    { property: PROPERTY, target: TARGET, holds: HOLDS, shows: SHOWS },
+    ['property'],
+    change((table, args, doc: Doc) => {
+      const property = propertyAt(table, textArg(args, 'property'));
+      if (property.type !== 'relation') throw new Error(`"${property.name}" is no relation.`);
+      const asked = relationArgs(table, args, doc.identity.id, property.target);
+      if ('target' in asked) done(setRelationTarget(table, property.id, asked.target, doc.identity.id));
+      if ('limit' in asked) done(setRelationLimit(table, property.id, asked.limit));
+      if ('shows' in asked) done(setRelationShows(table, property.id, asked.shows));
+      return { said: `"${property.name}"${relationText(table, property)}.`, label: `Change ${property.name}` };
     }),
   ),
   fn(
@@ -488,8 +521,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
               if (property.title) done(setText(table, [made!], property.id, value));
               else
                 try {
-                  const several =
-                    property.type === 'multipleSelection' || property.type === 'relation' || property.type === 'link';
+                  const several = property.type === 'multipleSelection' || property.type === 'relation';
                   const values = several
                     ? value
                         .split(';')
@@ -611,7 +643,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'remove_item_from_cell',
-    'Takes one option, one related row or one linked item out of the cells of rows that hold several.',
+    'Takes one option or one related row or item out of the cells of rows that hold several.',
     {
       rows: ROWS,
       property: PROPERTY,
@@ -628,7 +660,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const id =
         property.type === 'multipleSelection'
           ? optionOf(property, value)
-          : property.target || property.type === 'link'
+          : property.target
             ? value
             : rowAt(table, value).id;
       done(removeItem(table, rows, property.id, id));
@@ -640,7 +672,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
 export const agent: AgentForm<Doc> = {
   name: 'knowledge_table',
   about:
-    'A knowledge table (the Knowledge designer) holds what is known as rows, with a cell for each property (column) they have a value for. A property has a type: text, number, checkbox, date, dateTime, time, selection, multipleSelection (options with colours), relation (rows of this or another table), link (items of one other document, or items of the project) or rollup (what the rows a relation or a link names, or the rows a row is linked with, hold: fetched and never set). One text property names each row: its title. Views show the table in their own ways. Read a table before you change it; add the properties first, then the rows, then fill their cells.',
+    'A knowledge table (the Knowledge designer) holds what is known as rows, with a cell for each property (column) they have a value for. A property has a type: text, number, checkbox, date, dateTime, time, selection, multipleSelection (options with colours), relation (rows of this or another table, items of another document, or items of the project, each by its id) or rollup (what the rows a relation names, or the rows a row is linked with, hold: fetched and never set). One text property names each row: its title. Views show the table in their own ways. Read a table before you change it; add the properties first, then the rows, then fill their cells.',
   read: source => {
     const read = readTable(source);
     if ('error' in read) throw new Error(read.error);

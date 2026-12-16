@@ -3,7 +3,13 @@
    what the definition says the gesture leaves. An operation that is refused changes nothing and says why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { KnowledgeTableDocument, TableCell, TablePropertyType, TableView } from '../document';
+import {
+  PROJECT,
+  type KnowledgeTableDocument,
+  type TableCell,
+  type TablePropertyType,
+  type TableView,
+} from '../document';
 import * as on from '../client/operations';
 import type { Named } from '../client/query';
 
@@ -860,9 +866,8 @@ test('changePropertyType, text to multiple selection: "as selection, one item"',
     ['Grid', 'Grid, tariff'],
   );
 });
-test('changePropertyType, text to relation and to link: "kept"', () => {
+test('changePropertyType, text to relation: "kept"', () => {
   kept('text', 'relation', { text: 'Far away' });
-  kept('text', 'link', { text: 'The plan' });
 });
 test('changePropertyType, number to text: "its written form"; to any other type: "kept"', () => {
   changed(
@@ -875,30 +880,12 @@ test('changePropertyType, number to text: "its written form"; to any other type:
       c: { text: '-3' },
     },
   );
-  for (const to of [
-    'checkbox',
-    'date',
-    'dateTime',
-    'time',
-    'selection',
-    'multipleSelection',
-    'relation',
-    'link',
-  ] as const)
+  for (const to of ['checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'] as const)
     kept('number', to, { number: 1 });
 });
 test('changePropertyType, checkbox to text: "true"; to any other type: "kept"', () => {
   changed('checkbox', 'text', { a: { checked: true } }, { a: { text: 'true' } });
-  for (const to of [
-    'number',
-    'date',
-    'dateTime',
-    'time',
-    'selection',
-    'multipleSelection',
-    'relation',
-    'link',
-  ] as const)
+  for (const to of ['number', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'] as const)
     kept('checkbox', to, { checked: true });
 });
 test('changePropertyType, a date, a date and time and a time to text: "its written form"; "kept (each to another)" and to any other type', () => {
@@ -925,7 +912,6 @@ test('changePropertyType, a date, a date and time and a time to text: "its writt
       'selection',
       'multipleSelection',
       'relation',
-      'link',
     ] as const)
       if (from !== to) kept(from, to, moments[from]);
 });
@@ -945,7 +931,7 @@ test('changePropertyType, selection to text: "the option\'s name"; to multiple s
     { a: { option: 'open' }, b: { option: 'gone' } },
     { a: { options: [{ option: 'open' }] }, b: { options: [{ option: 'gone' }] } },
   );
-  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation', 'link'] as const)
+  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation'] as const)
     kept('selection', to, { option: 'open' });
 });
 test('changePropertyType, multiple selection to text: "the names, joined by `, `"; to selection: "the only item, when there is one"; else "kept"', () => {
@@ -961,10 +947,10 @@ test('changePropertyType, multiple selection to text: "the names, joined by `, `
     { a: { options: [{ option: 'open' }, { option: 'closed' }] }, b: { options: [{ option: 'closed' }] } },
     { a: { options: [{ option: 'open' }, { option: 'closed' }] }, b: { option: 'closed' } },
   );
-  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation', 'link'] as const)
+  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation'] as const)
     kept('multipleSelection', to, { options: [{ option: 'open' }] });
 });
-test('changePropertyType, relation to text: "the related rows\' titles, joined by `, `"; a link to text: the name of its item; else "kept"', () => {
+test('changePropertyType, relation to text: "the related rows\' titles, joined by `, `"; items of the project to text: their names; else "kept"', () => {
   /* rows of this table by their title here */
   changed(
     'relation',
@@ -980,34 +966,12 @@ test('changePropertyType, relation to text: "the related rows\' titles, joined b
   assert.deepEqual(after(far), { a: { text: 'Far away' } });
   /* "keeps the property's target, limit … until the type changes back or the property is deleted" */
   assert.deepEqual(far.properties[1], { id: 'it', name: 'It', type: 'text', target: 'other', limit: 'one' });
-  changed(
-    'link',
-    'text',
-    { a: { item: 'plan' }, b: { item: 'gone' } },
-    { a: { text: 'The plan' }, b: { item: 'gone' } },
-  );
-  for (const to of [
-    'number',
-    'checkbox',
-    'date',
-    'dateTime',
-    'time',
-    'selection',
-    'multipleSelection',
-    'link',
-  ] as const)
+  const project = typed('relation', { a: { rows: [{ row: 'plan' }] }, b: { rows: [{ row: 'gone' }] } });
+  project.properties[1].target = PROJECT;
+  assert.deepEqual(on.changePropertyType(project, 'it', 'text', NAMED), {});
+  assert.deepEqual(after(project), { a: { text: 'The plan' }, b: { rows: [{ row: 'gone' }] } });
+  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection'] as const)
     kept('relation', to, { rows: [{ row: 'a' }] });
-  for (const to of [
-    'number',
-    'checkbox',
-    'date',
-    'dateTime',
-    'time',
-    'selection',
-    'multipleSelection',
-    'relation',
-  ] as const)
-    kept('link', to, { item: 'plan' });
 });
 test('changePropertyType: "the title property\'s type does not change", a value under another key stays as it is, and the type it has already changes nothing', () => {
   refused(doc => on.changePropertyType(doc, 'name', 'number', NAMED), 'The property that names a row stays a text.');
@@ -1190,7 +1154,7 @@ const sheet = (): KnowledgeTableDocument => ({
     },
     { id: 'after', name: 'After', type: 'relation' },
     { id: 'one', name: 'Under', type: 'relation', limit: 'one' },
-    { id: 'shown', name: 'Shown in', type: 'link' },
+    { id: 'shown', name: 'Shown in', type: 'relation', target: PROJECT, limit: 'one' },
   ],
   views: [
     { id: 'all', name: 'All' },
@@ -1392,11 +1356,12 @@ test('addItem and removeItem: one option or one row more or fewer; a relation to
   refused(other => on.removeItem(other, ['b'], 'name', 'x'), OTHER_TYPE, sheet());
 });
 
-test('setLink and clearCell: the item a link names, and a cell that is cleared whatever it holds', () => {
+test('addItem and clearCell: the item of the project a relation names, and a cell that is cleared whatever it holds', () => {
   const doc = sheet();
-  assert.deepEqual(on.setLink(doc, ['a'], 'shown', 'item-1'), {});
-  assert.deepEqual(cellOf(doc, 'a', 'shown'), { property: 'shown', item: 'item-1' });
-  assert.deepEqual(on.setLink(doc, ['a'], 'shown', ''), {});
+  assert.deepEqual(on.addItem(doc, ['a'], 'shown', 'item-1'), {});
+  assert.deepEqual(on.addItem(doc, ['a'], 'shown', 'item-2'), {});
+  assert.deepEqual(cellOf(doc, 'a', 'shown'), { property: 'shown', rows: [{ row: 'item-2' }] });
+  assert.deepEqual(on.clearCell(doc, ['a'], 'shown'), {});
   assert.equal(cellOf(doc, 'a', 'shown'), undefined);
   assert.deepEqual(on.clearCell(doc, ['b'], 'after'), {});
   assert.equal(cellOf(doc, 'b', 'after'), undefined);
@@ -1408,7 +1373,7 @@ test('setLink and clearCell: the item a link names, and a cell that is cleared w
   rowOf(doc, 'a')?.push({ property: 'since', text: 'soon' });
   assert.deepEqual(on.clearCell(doc, ['a'], 'since'), {});
   assert.equal(cellOf(doc, 'a', 'since'), undefined);
-  refused(other => on.setLink(other, ['a'], 'name', 'item-1'), OTHER_TYPE, sheet());
+  refused(other => on.addItem(other, ['a'], 'name', 'item-1'), OTHER_TYPE, sheet());
   refused(other => on.clearCell(other, ['a'], 'gone'), GONE, sheet());
 });
 

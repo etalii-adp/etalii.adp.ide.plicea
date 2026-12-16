@@ -34,13 +34,20 @@ const links = (doc: unknown): string[] =>
             key === 'link' && typeof value === 'string' ? [value] : links(value),
           )
       : [];
-/* the items a knowledge table names: the tables its relations name rows of, and what the links of its rows lead to */
+/* the items a knowledge table names: the tables its relations name rows of, and the items of the project its
+   relations to the project name */
 const tableLinks = (doc: Json): string[] => {
-  const linking: string[] = doc.properties.filter((property: Json) => property.type === 'link').map((p: Json) => p.id);
+  const project: string[] = doc.properties
+    .filter((property: Json) => property.type === 'relation' && property.target === 'project')
+    .map((p: Json) => p.id);
   return [
-    ...doc.properties.flatMap((property: Json) => (property.target ? [property.target as string] : [])),
+    ...doc.properties.flatMap((property: Json) =>
+      property.target && property.target !== 'project' ? [property.target as string] : [],
+    ),
     ...doc.rows.flatMap((row: Json) =>
-      (row.cells ?? []).flatMap((cell: Json) => (linking.includes(cell.property) && cell.item ? [cell.item] : [])),
+      (row.cells ?? []).flatMap((cell: Json) =>
+        project.includes(cell.property) ? (cell.rows ?? []).map((one: Json) => one.row as string) : [],
+      ),
     ),
   ];
 };
@@ -226,12 +233,15 @@ test('a copy of the knowledge management example has its ten tools in four areas
         }
   }
   assert.equal(reached.size, tools.length);
-  /* a relation of a table names rows that are there, of the table it says: its own, or that of another item */
+  /* a relation of a table names rows that are there, of the table it says: its own, or that of another item; one to
+     the items of the project names what the links above reach */
   let related = 0;
   for (const tool of root.children![0].children!) {
     const table = (await read(project, tool))!;
     assert.ok(table.views.length >= 2, `${tool.name} has one view only`);
-    for (const property of table.properties.filter((one: Json) => one.type === 'relation')) {
+    for (const property of table.properties.filter(
+      (one: Json) => one.type === 'relation' && one.target !== 'project',
+    )) {
       const target = property.target ? ids.get(property.target as string) : tool;
       assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
       const there = new Set((await read(project, target!))!.rows.map((row: Json) => row.id));

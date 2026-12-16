@@ -5472,7 +5472,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await toolbox(page);
   assert(
     (await offeredFor(page)) === 'Technologies Designer' &&
-      (await offered(page)) === 'row text number selection multipleSelection checkbox date relation link rollup view',
+      (await offered(page)) === 'row text number selection multipleSelection checkbox date relation rollup view',
     `the Toolbox of a table offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   const wide = (await columns()).length;

@@ -298,6 +298,7 @@ export async function viewsOfRisks(page, { read, leave, again }) {
     'Threatens',
     'About',
     'Handled',
+    'Seen in',
   ]);
   await tool.locator('#km-group-by').selectOption({ label: 'Handled' });
   gestures++;

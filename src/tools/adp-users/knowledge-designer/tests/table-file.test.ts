@@ -20,12 +20,12 @@ const EXAMPLE =
   - { id: chance, name: "Chance in 5", type: number }
   - { id: threatens, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
   - { id: handled, name: "Handled", type: checkbox }
-  - { id: seen, name: "Seen in", type: link }
+  - { id: seen, name: "Seen in", type: relation, target: project, limit: one }
 views:
   - { id: all, name: "All risks" }
   - { id: open, name: "Open risks", columns: [{ property: chance, width: 96 }, { property: seen, visible: false }], sorts: [{ property: severity }, { property: chance, direction: descending }], filter: [{ property: handled, operator: is-not-checked }], groupBy: severity }
 rows:
-  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, item: dgzx32t3uemb8gyxi0q513wcg }] }
+  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, rows: [{ row: dgzx32t3uemb8gyxi0q513wcg }] }] }
 `;
 
 /* what a text reads as; a text that cannot be read fails the test with why */
@@ -61,7 +61,7 @@ test("a table's file reads as what identifies the table and everything in it, ea
       ['chance', 'number'],
       ['threatens', 'relation'],
       ['handled', 'checkbox'],
-      ['seen', 'link'],
+      ['seen', 'relation'],
     ],
   );
   assert.deepEqual(table.properties[0], { id: 'name', name: 'Name', type: 'text', title: true });
@@ -93,7 +93,7 @@ test("a table's file reads as what identifies the table and everything in it, ea
         { property: 'severity', option: 'high' },
         { property: 'chance', number: 2 },
         { property: 'threatens', rows: [{ row: 'tariff' }, { row: 'default' }] },
-        { property: 'seen', item: 'dgzx32t3uemb8gyxi0q513wcg' },
+        { property: 'seen', rows: [{ row: 'dgzx32t3uemb8gyxi0q513wcg' }] },
       ],
     },
   ]);
@@ -340,7 +340,7 @@ test('a file that is not a table cannot be read, and says what is wrong with its
     ],
     [
       small('properties:', '  - { id: b, name: "B", type: money }'),
-      /^Line 9, type is "money", and is one of text, number, checkbox, date, dateTime, time, selection, multipleSelection, relation, link, rollup\.$/,
+      /^Line 9, type is "money", and is one of text, number, checkbox, date, dateTime, time, selection, multipleSelection, relation, rollup\.$/,
     ],
     [small('properties:', '  - { id: b, name: "B", type: text, width: 3 }'), /^Line 9 has the key "width"/],
     [

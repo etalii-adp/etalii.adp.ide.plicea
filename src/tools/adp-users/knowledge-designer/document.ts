@@ -1,8 +1,9 @@
 /* Designer of knowledge, as the Knowledge designer of ADP has it (definitions/designers/knowledge.md): a table of rows
    with a cell for each property they have a value for, where a property is of a type, and views that each show the
    table in their own way. Everything that names a property, an option, a view or a row names it by its id. A relation
-   names rows of a table, which is this one or another item of the project (target, by its id); a link names an item,
-   by its id. It is what the file of a table holds beside what identifies it (project-format.md): a key that is not
+   names items by their ids: rows of this table, rows of another table, items of another document (target, by its
+   id), or items of the project (PROJECT). Link is not a type of property: linking is what makes items of different
+   documents one (ide-links). A file of before reads its link properties as relations (disk.ts, converted). It is what the file of a table holds beside what identifies it (project-format.md): a key that is not
    there has its default. */
 export type TablePropertyType =
   | 'text'
@@ -14,7 +15,6 @@ export type TablePropertyType =
   | 'selection'
   | 'multipleSelection'
   | 'relation'
-  | 'link'
   | 'rollup';
 export interface TableOption {
   id: string;
@@ -30,12 +30,11 @@ export interface TableProperty {
   title?: true;
   /* what a selection chooses from */
   options?: TableOption[];
-  /* the item that holds the table a relation names rows of; without one, this table. Of a link, the item whose
-     document holds the items it names (by their key there, src/core/platform/service/items.ts); without one, a link names
-     items of the project. */
+  /* the item whose document holds what a relation names: a knowledge table, whose rows it names, or another document,
+     whose items it names (by their ids, src/core/platform/service/items.ts); PROJECT for items of the project; without
+     one, the rows of this table */
   target?: string;
-  /* how many rows or items a cell holds: a relation holds any number unless one, a link holds one unless any (as a
-     link did before it could hold more) */
+  /* how many rows or items a cell holds: any number unless one */
   limit?: 'one' | 'any';
   /* a relation to this table that says which row a row is under */
   parent?: true;
@@ -45,14 +44,17 @@ export interface TableProperty {
      id, LINKED_ROWS, the rows and items of other documents the row is linked with (ide-links), or ITSELF, the row
      itself; without one it shows nothing. */
   via?: string;
-  /* of a rollup, what it shows of each: a property, by its id in the table the relation or the link names, and by its
-     name in each table rows are linked with, or HIERARCHICAL_NAME; without one, the name of each */
+  /* Of a relation, what a row it names is shown and searched by: a property of the table it names rows of, by its id;
+     without one, its title. Of a rollup, what it shows of each: a property, by its id in the table the relation
+     names, and by its name in each table rows are linked with, or HIERARCHICAL_NAME; without one, the name of each. */
   shows?: string;
   /* of a rollup, a calculation of what it shows, as under a column; without one, each value as it is */
   calculate?: TableCalculation;
 }
 /* what a rollup fetches from where it shows what the rows linked with a row hold (TableProperty.via) */
 export const LINKED_ROWS = 'linked';
+/* what a relation names where it names items of the project, documents and levels (TableProperty.target) */
+export const PROJECT = 'project';
 /* what a rollup fetches from where it shows what the row itself holds (TableProperty.via), as its hierarchical name */
 export const ITSELF = 'itself';
 /* what a rollup shows of each row it fetches where it shows its hierarchical name: the names of the rows it is under,
@@ -70,12 +72,12 @@ export interface TableCell {
   /* the id of an option */
   option?: string;
   options?: { option: string }[];
-  /* ids of rows of the table the property names */
+  /* of a relation, the ids of the rows or items it names; a key of Link (@ and a place) where an item of another
+     document had no id when it was named */
   rows?: { row: string }[];
-  /* the id of an item of the project, or the key of an item of the document a link names items of: of a link that
-     holds one */
+  /* of a link of before, which a file still holds until it is written again: one item, or any number (disk.ts reads
+     them as rows) */
   item?: string;
-  /* the same, of a link that holds any number */
   items?: { item: string }[];
 }
 /* the keys a cell holds its value under */
@@ -170,6 +172,10 @@ export interface KnowledgeTableDocument {
   properties: TableProperty[];
   views: TableView[];
   rows: TableRow[];
+  /* read from a file of before, which still holds links as properties of their own or as cells of them: read as
+     relations, never written as such, and the table is written once as it reads now when it is first opened
+     (client/opened.ts) */
+  converted?: true;
 }
 
 /* The words of a knowledge table: the types of a property, the colours of an option, the operators of a condition, the
@@ -185,7 +191,6 @@ export const TYPES: readonly TablePropertyType[] = [
   'selection',
   'multipleSelection',
   'relation',
-  'link',
   'rollup',
 ];
 /* the definition's ten, and teal, which the concept draws; gray, brown and pink are kept and drawn as default */
