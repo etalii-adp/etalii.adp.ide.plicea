@@ -480,6 +480,17 @@ const Pages = ({
   /* The mouse as on every canvas: the button that moves the canvas (Settings, Canvas) moves the pages, a right click
      that did not move opens the context menu, a click selects a sign (Shift or Ctrl adds it or takes it out), and a left
      drag from beside the signs draws a frame that selects what it touches. */
+  /* what a click would select shows under the pointer, looked up once a frame */
+  const hovering = useRef(0);
+  const hovered = (event: PointerEvent): void => {
+    if (event.buttons || hovering.current) return;
+    const { clientX, clientY } = event;
+    hovering.current = requestAnimationFrame(() => {
+      hovering.current = 0;
+      const under = signAt(clientX, clientY);
+      if (holder.current) markAs(holder.current, 'me-hover', under ? [under] : []);
+    });
+  };
   const pressed = (event: PointerEvent): void => {
     const scroller = holder.current?.parentElement;
     if (!scroller || !holder.current) return;
@@ -565,6 +576,8 @@ const Pages = ({
       ref={holder}
       style={`gap:${GAP}px;padding:${GAP}px;grid-template-columns:repeat(${across(look.mode)}, ${width}px)`}
       onPointerDown={pressed}
+      onPointerMove={hovered}
+      onPointerLeave={() => holder.current && markAs(holder.current, 'me-hover', [])}
     >
       {frame ? (
         <div
@@ -685,13 +698,7 @@ export function signAt(x: number, y: number): string | undefined {
 }
 
 /* marks the notes and chords that sound now, wherever they are drawn */
-function markSounding(within: Element, heard: ReadonlySet<string>): void {
-  within.querySelectorAll('.me-sounding').forEach(one => one.classList.remove('me-sounding'));
-  for (const from of heard)
-    within
-      .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
-      .forEach(one => one.classList.add('me-sounding'));
-}
+const markSounding = (within: Element, heard: ReadonlySet<string>): void => markAs(within, 'me-sounding', heard);
 
 /* the page each note, chord and rest of an engraving is drawn on, by where it is written */
 const pagesOfFroms = new WeakMap<Engraved, Map<string, number>>();
@@ -715,12 +722,24 @@ function pageOfFrom(engraved: Engraved, from: string): number | undefined {
 }
 
 /* marks the notes, chords and rests that are selected, wherever they are drawn */
-function mark(within: Element, picked: string): void {
-  within.querySelectorAll('.me-picked').forEach(one => one.classList.remove('me-picked'));
-  for (const from of selectedFroms(picked))
+const mark = (within: Element, picked: string): void => markAs(within, 'me-picked', selectedFroms(picked));
+
+/* Gives the signs written at froms a class, and takes it from the others; a beam has it where every note it joins
+   has it. */
+function markAs(within: Element, name: string, froms: Iterable<string>): void {
+  within.querySelectorAll(`.${name}`).forEach(one => one.classList.remove(name));
+  for (const from of froms)
     within
       .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
-      .forEach(one => one.classList.add('me-picked'));
+      .forEach(one => one.classList.add(name));
+  for (const beam of within.querySelectorAll('.vf-beam[data-signs]')) {
+    const svg = beam.closest('svg');
+    const all = beam
+      .getAttribute('data-signs')!
+      .split(' ')
+      .every(id => svg?.querySelector(`[data-sign="${id}"]`)?.classList.contains(name));
+    if (all) beam.classList.add(name);
+  }
 }
 
 /* what a file of parts says above its music: that each staff is the music of a variable, and which scores include it */

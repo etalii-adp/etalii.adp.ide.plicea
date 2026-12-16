@@ -338,15 +338,18 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
   }
 
   /* beams first, as they set the stems the notes are drawn with */
-  const beams: VexFlowModule.Beam[] = [];
+  const beams: { beam: VexFlowModule.Beam; ids: string[] }[] = [];
   for (const staff of system.staves)
     for (const span of staff.spans ?? [])
       if (span.kind === 'beam') {
-        const beamed = span.notes.map(id => notes.get(id)).filter((note): note is Note => !!note);
-        if (beamed.length > 1) beams.push(new vf.Beam(beamed));
+        const ids = span.notes.filter(id => notes.has(id));
+        if (ids.length > 1) beams.push({ beam: new vf.Beam(ids.map(id => notes.get(id)!)), ids });
       }
   for (const draw of drawLater) draw();
-  for (const beam of beams) beam.setContext(context).draw();
+  for (const { beam, ids } of beams) {
+    beam.setContext(context).draw();
+    ownStems(context.svg, ids, notes);
+  }
 
   for (const group of system.groups ?? []) {
     const from = firstStaves[group.from];
@@ -365,6 +368,18 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
       text.setStave(firstStaves[index]!).setContext(context).draw();
     }
   return { element: context.svg, height, top, boxes };
+}
+
+/* A beam draws the stems of its notes in its own group: each is moved into its note's group, so that a note marked or
+   found by a click is the whole note, its stem too. The beam's group says which notes it joins (data-signs). */
+function ownStems(svg: SVGElement, ids: readonly string[], notes: ReadonlyMap<string, Note>): void {
+  const beam = svg.lastElementChild;
+  if (!beam?.classList.contains('vf-beam')) return;
+  beam.setAttribute('data-signs', ids.join(' '));
+  const stems = [...beam.children].filter(child => child.classList.contains('vf-stem'));
+  const stemmed = ids.filter(id => notes.get(id)!.getStem());
+  if (stems.length !== stemmed.length) return;
+  stemmed.forEach((id, index) => svg.querySelector(`[data-sign="${id}"]`)?.appendChild(stems[index]!));
 }
 
 function drawSpans(

@@ -8463,6 +8463,12 @@ await test('music: a score of the examples opens as sheet music in the online ve
     was => parseInt(document.querySelector('#me-zoom-z')?.textContent ?? '0', 10) > was,
     before,
   );
+  /* a note's stem is drawn with the note, also where a beam joins it, so that it is marked with the note; and what a
+     click would select is marked as the pointer is over it */
+  assert(!(await page.locator('#doc .vf-beam > .vf-stem').count()), 'a beam keeps the stems of its notes');
+  const under = await page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])').nth(6).boundingBox();
+  await page.mouse.move(under.x + under.width / 2, under.y + under.height / 2);
+  await page.locator('#doc .me-hover').first().waitFor();
   /* while it plays, what sounds is marked where it is written, and Stop takes the marks away */
   await page.locator('[data-play="play"]').click();
   await page.locator('#doc .me-sounding').first().waitFor({ timeout: 5000 });

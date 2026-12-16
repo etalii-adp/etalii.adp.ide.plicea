@@ -88,15 +88,30 @@
 .me-system svg [stroke]:not([stroke='none']) {
   stroke: var(--page-fg);
 }
+/* what the pointer is over, what is selected and what sounds: the whole sign, its stem and ledger lines too, so these
+   name the parts drawn with a colour of their own as the ink does */
+.me-system svg .me-hover,
+.me-system svg .me-hover [fill]:not([fill='none']) {
+  fill: color-mix(in srgb, var(--accent) 65%, var(--page-fg));
+}
+.me-system svg .me-hover,
+.me-system svg .me-hover [stroke]:not([stroke='none']) {
+  stroke: color-mix(in srgb, var(--accent) 65%, var(--page-fg));
+}
 .me-system svg .me-picked,
-.me-system svg .me-picked * {
+.me-system svg .me-picked [fill]:not([fill='none']) {
   fill: var(--accent);
+}
+.me-system svg .me-picked,
+.me-system svg .me-picked [stroke]:not([stroke='none']) {
   stroke: var(--accent);
 }
-/* what sounds while the score plays */
 .me-system svg .me-sounding,
-.me-system svg .me-sounding * {
+.me-system svg .me-sounding [fill]:not([fill='none']) {
   fill: var(--green);
+}
+.me-system svg .me-sounding,
+.me-system svg .me-sounding [stroke]:not([stroke='none']) {
   stroke: var(--green);
 }
 .me-unsaid {
@@ -105,6 +120,8 @@
 }
 .me-pages-of {
   position: relative;
+  /* a click with Shift adds to the selection of signs, and selects no text of the page */
+  user-select: none;
 }
 /* the frame a left drag draws, which selects what it touches */
 .me-frame {
