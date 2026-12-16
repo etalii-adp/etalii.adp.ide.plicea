@@ -31,17 +31,58 @@ export type Edited =
 export const fromKey = (event: { from: { file: string; start: number; end: number } }): string =>
   `${event.from.file}:${event.from.start}:${event.from.end}`;
 
-/* the score of texts, as the designer and the service read it */
-export const scoreOfTexts = (texts: Texts): Score =>
-  placeScore(readScore(texts.get('') ?? '', path => texts.get(path)));
+/* the score of texts, as the designer and the service read it; the last few texts read are kept with their score, as
+   an edit reads the score it starts from and the one it makes more than once, and the designer then draws the one it
+   made; what is read is never changed */
+const SCORES_KEPT = 8;
+interface KeptScore {
+  readonly score: Score;
+  /* the files the score includes that are not among its texts */
+  readonly missing: ReadonlySet<string>;
+}
+const scoresKept = new Map<string, KeptScore>();
+const keyOf = (texts: Texts): string =>
+  [...texts]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .flat()
+    .join('\u0000');
+export function scoreOfTexts(texts: Texts): Score {
+  const key = keyOf(texts);
+  const kept = scoresKept.get(key);
+  if (kept) {
+    scoresKept.delete(key);
+    scoresKept.set(key, kept);
+    return kept.score;
+  }
+  const missing = new Set<string>();
+  const score = placeScore(
+    readScore(texts.get('') ?? '', path => {
+      const text = texts.get(path);
+      if (text === undefined) missing.add(path);
+      return text;
+    }),
+  );
+  scoresKept.set(key, { score, missing });
+  if (scoresKept.size > SCORES_KEPT) scoresKept.delete(scoresKept.keys().next().value!);
+  return score;
+}
+/* the score of texts where it was read lately, and every file it includes that is not among them is one the reader
+   would not have either */
+export function keptScoreOf(texts: Texts, unread: (path: string) => boolean): Score | undefined {
+  const kept = scoresKept.get(keyOf(texts));
+  return kept && [...kept.missing].every(unread) ? kept.score : undefined;
+}
 
 /* every event of the score once, as it is written: by file, and where it starts there */
 function written(score: Score): MusicEvent[] {
   const seen = new Map<string, MusicEvent>();
   for (const book of score.books)
     for (const one of book.scores)
-      for (const event of eventsOf(one.music))
-        if (event.kind !== 'gap' && !seen.has(fromKey(event))) seen.set(fromKey(event), event);
+      for (const event of eventsOf(one.music)) {
+        if (event.kind === 'gap') continue;
+        const key = fromKey(event);
+        if (!seen.has(key)) seen.set(key, event);
+      }
   return [...seen.values()].sort((a, b) =>
     a.from.file === b.from.file ? a.from.start - b.from.start : a.from.file < b.from.file ? -1 : 1,
   );
@@ -198,10 +239,34 @@ export function setDuration(texts: Texts, froms: readonly string[], log: number,
     one => MUSIC.has(one.event.kind) && one.event.kind !== 'spacer',
   );
   if (!events.length) return nothing('that has a duration');
-  const splices = events.map(({ event }) => {
+  const splices: Splice[] = events.map(({ event }) => {
     const at = durationAt(texts.get(event.from.file) ?? '', event);
     return { file: event.from.file, start: at.start, end: at.end, text: durationText(log, dots) };
   });
+  /* the music after each that takes its duration from it keeps the one it has, written, which reading the score
+     again would otherwise find and write */
+  const all = written(scoreOfTexts(texts));
+  const edited = new Set(events.map(one => one.index));
+  for (const { event, index } of events) {
+    const next = all[index + 1];
+    if (
+      !next ||
+      edited.has(index + 1) ||
+      next.from.file !== event.from.file ||
+      next.kind === 'chord' ||
+      !MUSIC.has(next.kind)
+    )
+      continue;
+    if (!next.duration || next.duration.factor.n !== next.duration.factor.d) continue;
+    const at = durationAt(texts.get(next.from.file) ?? '', next);
+    if (!at.written)
+      splices.push({
+        file: next.from.file,
+        start: at.start,
+        end: at.end,
+        text: durationText(next.duration.log, next.duration.dots),
+      });
+  }
   return settled(
     texts,
     splices,
