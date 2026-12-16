@@ -358,8 +358,6 @@ export interface HostProperties {
 
 /* ide-problems, the Problems: what was found wrong with an item */
 export interface HostProblems {
-  /* what the last run or check of an item found wrong with it, or nothing */
-  problemOf(item: Item): string;
   /* says what the tool found wrong with the document of an item while it shows it, which the Problems tool window
      lists instead of a notice of the tool's own; each time it says all of it, and an empty list takes it away */
   report(item: Item, found: readonly ToolProblem[]): void;

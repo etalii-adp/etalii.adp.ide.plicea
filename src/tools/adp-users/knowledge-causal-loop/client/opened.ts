@@ -36,7 +36,7 @@ import {
   shownOf,
   type ScenarioDelta,
 } from './scenarios';
-import { cycleKey, cycleName, cyclesOf, idsOfCycle, loopState } from './loops';
+import { cycleKey, cycleName, cyclesOf, idsOfCycle } from './loops';
 import {
   choice,
   removes,
@@ -360,7 +360,6 @@ export const view: Tool = toolBy(host =>
         const cycles = cyclesOf(doc);
         const now = cycleKey(loop?.members ?? []);
         const found = cycles.findIndex(cycle => !!now && cycleKey(idsOfCycle(doc, cycle) ?? []) === now);
-        const state = loop ? loopState(doc, at) : undefined;
         return loop
           ? {
               icon: 'causalloop',
@@ -403,7 +402,6 @@ export const view: Tool = toolBy(host =>
                         locked,
                       ),
                     ],
-                    ...(state?.finding ? [['Problem', state.finding.message] as [string, string]] : []),
                     ['In', sheets.item.name],
                   ],
                 ],
