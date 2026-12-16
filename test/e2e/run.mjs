@@ -3184,6 +3184,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await entry(page, 'note').focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('#doc .note').length === 2);
+  /* the canvas can draw the note from the project read again before the answer to adding it starts the typing */
+  await page.locator('#doc .note textarea').waitFor();
   assert((await fieldOf(page)) === '', 'a note that was added with Enter is not typed in');
 });
 

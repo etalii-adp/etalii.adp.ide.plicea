@@ -948,6 +948,9 @@ export const canvasLevel = (): Item | null => live?.level ?? null;
 export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
   const level = live?.level;
   if (!level) return;
+  /* where the keys went when it was asked for: the canvas takes them at the end only where nothing else took them
+     while the item was made, such as another entry of the Toolbox */
+  const keysWere = document.activeElement;
   const made = await act(project.solution.add(level, kind));
   if (!made) return;
   update('expanded', set => void set.add(level.id));
@@ -972,7 +975,8 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
     update('ownViews', set => void set.delete(level.id));
     fit(canvas);
   }
-  $maybe('.cv', canvas?.area)?.focus();
+  if (document.activeElement === keysWere || document.activeElement === document.body)
+    $maybe('.cv', canvas?.area)?.focus();
 }
 /* shows the selected item as the marked card, on the canvas that shows */
 export function markCanvas(): void {
