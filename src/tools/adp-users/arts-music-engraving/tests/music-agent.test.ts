@@ -73,6 +73,9 @@ test('the agent changes notes, marks and headers where it says, and nothing else
     what: 'notes',
   });
   assert.match(rests.document!, /g4 r r \|/);
+  const sung = run(SCORE, 'set_lyrics', { staff: 'Flute', verse: 1, words: 'Sing a -- long' });
+  assert.match(sung.document!, /c2\. \| \} \\addlyrics \{ Sing a -- long \}/);
+  assert.throws(() => run(SCORE, 'set_lyrics', { staff: '1', verse: 2, words: 'la' }), /the next is 1/);
   const header = run(SCORE, 'set_header', { field: 'composer', value: 'Anon "the elder"' });
   assert.match(header.document!, /\\header \{ title = "Song"\n {2}composer = "Anon \\"the elder\\""\n\}/);
   const title = run(SCORE, 'set_header', { field: 'title', value: 'Air' });

@@ -8,7 +8,7 @@
    A text that changes nothing else is what an edit leaves; what it cannot write so is refused, with why. */
 import { keyAlterations, fifthsOf } from '../model/keys';
 import { eventsOf, placeScore } from '../model/place';
-import type { MusicEvent, Pitch, Score } from '../model/types';
+import type { Lyrics, MusicEvent, Pitch, Score, Staff, StaffGroup } from '../model/types';
 import { nameOf } from './pitch';
 import { readScore } from './read';
 import { readLily } from './syntax';
@@ -31,17 +31,58 @@ export type Edited =
 export const fromKey = (event: { from: { file: string; start: number; end: number } }): string =>
   `${event.from.file}:${event.from.start}:${event.from.end}`;
 
-/* the score of texts, as the designer and the service read it */
-export const scoreOfTexts = (texts: Texts): Score =>
-  placeScore(readScore(texts.get('') ?? '', path => texts.get(path)));
+/* the score of texts, as the designer and the service read it; the last few texts read are kept with their score, as
+   an edit reads the score it starts from and the one it makes more than once, and the designer then draws the one it
+   made; what is read is never changed */
+const SCORES_KEPT = 8;
+interface KeptScore {
+  readonly score: Score;
+  /* the files the score includes that are not among its texts */
+  readonly missing: ReadonlySet<string>;
+}
+const scoresKept = new Map<string, KeptScore>();
+const keyOf = (texts: Texts): string =>
+  [...texts]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .flat()
+    .join('\u0000');
+export function scoreOfTexts(texts: Texts): Score {
+  const key = keyOf(texts);
+  const kept = scoresKept.get(key);
+  if (kept) {
+    scoresKept.delete(key);
+    scoresKept.set(key, kept);
+    return kept.score;
+  }
+  const missing = new Set<string>();
+  const score = placeScore(
+    readScore(texts.get('') ?? '', path => {
+      const text = texts.get(path);
+      if (text === undefined) missing.add(path);
+      return text;
+    }),
+  );
+  scoresKept.set(key, { score, missing });
+  if (scoresKept.size > SCORES_KEPT) scoresKept.delete(scoresKept.keys().next().value!);
+  return score;
+}
+/* the score of texts where it was read lately, and every file it includes that is not among them is one the reader
+   would not have either */
+export function keptScoreOf(texts: Texts, unread: (path: string) => boolean): Score | undefined {
+  const kept = scoresKept.get(keyOf(texts));
+  return kept && [...kept.missing].every(unread) ? kept.score : undefined;
+}
 
 /* every event of the score once, as it is written: by file, and where it starts there */
 function written(score: Score): MusicEvent[] {
   const seen = new Map<string, MusicEvent>();
   for (const book of score.books)
     for (const one of book.scores)
-      for (const event of eventsOf(one.music))
-        if (event.kind !== 'gap' && !seen.has(fromKey(event))) seen.set(fromKey(event), event);
+      for (const event of eventsOf(one.music)) {
+        if (event.kind === 'gap') continue;
+        const key = fromKey(event);
+        if (!seen.has(key)) seen.set(key, event);
+      }
   return [...seen.values()].sort((a, b) =>
     a.from.file === b.from.file ? a.from.start - b.from.start : a.from.file < b.from.file ? -1 : 1,
   );
@@ -198,10 +239,34 @@ export function setDuration(texts: Texts, froms: readonly string[], log: number,
     one => MUSIC.has(one.event.kind) && one.event.kind !== 'spacer',
   );
   if (!events.length) return nothing('that has a duration');
-  const splices = events.map(({ event }) => {
+  const splices: Splice[] = events.map(({ event }) => {
     const at = durationAt(texts.get(event.from.file) ?? '', event);
     return { file: event.from.file, start: at.start, end: at.end, text: durationText(log, dots) };
   });
+  /* the music after each that takes its duration from it keeps the one it has, written, which reading the score
+     again would otherwise find and write */
+  const all = written(scoreOfTexts(texts));
+  const edited = new Set(events.map(one => one.index));
+  for (const { event, index } of events) {
+    const next = all[index + 1];
+    if (
+      !next ||
+      edited.has(index + 1) ||
+      next.from.file !== event.from.file ||
+      next.kind === 'chord' ||
+      !MUSIC.has(next.kind)
+    )
+      continue;
+    if (!next.duration || next.duration.factor.n !== next.duration.factor.d) continue;
+    const at = durationAt(texts.get(next.from.file) ?? '', next);
+    if (!at.written)
+      splices.push({
+        file: next.from.file,
+        start: at.start,
+        end: at.end,
+        text: durationText(next.duration.log, next.duration.dots),
+      });
+  }
   return settled(
     texts,
     splices,
@@ -459,4 +524,75 @@ export function beside(texts: Texts, from: string, by: 1 | -1): string | undefin
         }
       }
   return undefined;
+}
+
+/* the staves of a score, in every book, from the top */
+function stavesOfGroup(group: StaffGroup): Staff[] {
+  return group.children.flatMap(child => (child.type === 'group' ? stavesOfGroup(child) : [child]));
+}
+/* the staff a note, chord or rest is on */
+export function staffOfEvent(score: Score, from: string): Staff | undefined {
+  for (const book of score.books)
+    for (const one of book.scores)
+      for (const staff of stavesOfGroup(one.music))
+        if (staff.voices.some(voice => voice.events.some(event => fromKey(event) === from))) return staff;
+  return undefined;
+}
+/* a verse of lyrics as it is written: from its first syllable to its last, on one line */
+export function verseText(texts: Texts, lyrics: Lyrics): string {
+  const first = lyrics.syllables[0];
+  const last = lyrics.syllables.at(-1);
+  if (!first || !last) return '';
+  return (texts.get(first.from.file) ?? '').slice(first.from.start, last.from.end).replace(/\s+/g, ' ').trim();
+}
+
+/* The words of a verse of the staff a note is on (etalii.adp spec 120, User Story 4, T043), written as LilyPond's
+   lyrics are: syllables apart, -- between the syllables of a word, __ where one is held, _ for a note that has none;
+   each is sung to the next note of the voice the verse follows. A verse that is there is written anew where its
+   syllables are; one more is written after the staff's music as \addlyrics, where that music is written right after
+   \new Staff in the same file. */
+export function setLyrics(texts: Texts, from: string, verse: number, words: string): Edited {
+  const score = scoreOfTexts(texts);
+  const staff = staffOfEvent(score, from);
+  if (!staff) return nothing('on a staff');
+  const said = words.replace(/\s+/g, ' ').trim();
+  if (/[{}\\%#"]/.test(said))
+    return { refused: 'Lyrics are words here, with -- between syllables, __ and _; no { }, \\, %, # or ".' };
+  const verses = staff.lyrics.filter(one => one.syllables.length);
+  const index = named(score, [from])[0]?.index ?? -1;
+  const at = verses[verse];
+  if (at) {
+    if (!said) return { refused: 'A verse keeps at least one syllable: change it in the text to take it away.' };
+    const first = at.syllables[0]!;
+    const last = at.syllables.at(-1)!;
+    if (first.from.file !== last.from.file)
+      return { refused: 'The verse is written in two files: change it in the text.' };
+    return settled(
+      texts,
+      [{ file: first.from.file, start: first.from.start, end: last.from.end, text: said }],
+      new Map(),
+      [index],
+    );
+  }
+  if (verse !== verses.length)
+    return { refused: `The staff has ${verses.length} verses; the next is ${verses.length + 1}.` };
+  if (!said) return { texts, changed: [], picked: [from] };
+  if (staff.ends === undefined)
+    return { refused: 'The music of this staff is not written right after \\new Staff: add its lyrics in the text.' };
+  /* after the verses that follow the staff's music, each \addlyrics after the one before */
+  let after = staff.ends;
+  const last = verses.at(-1)?.syllables.at(-1);
+  if (last) {
+    const text = texts.get(staff.from.file) ?? '';
+    const close = last.from.file === staff.from.file ? text.indexOf('}', last.from.end) : -1;
+    if (close < 0 || !/^\s*\\addlyrics\b/.test(text.slice(staff.ends, close)))
+      return { refused: 'The verses of this staff are not written after its music: add one in the text.' };
+    after = close + 1;
+  }
+  return settled(
+    texts,
+    [{ file: staff.from.file, start: after, end: after, text: ` \\addlyrics { ${said} }` }],
+    new Map(),
+    [index],
+  );
 }

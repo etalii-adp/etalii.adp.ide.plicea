@@ -10,14 +10,15 @@
 .me:focus {
   outline: none;
 }
-/* the bar beside the breadcrumbs: the book, the preview, how the pages show and which is in sight */
+/* the bar beside the breadcrumbs: the book, the preview, how the pages show and which is in sight; the breadcrumbs give
+   way to it, since every part of it is a button (whole) */
 .me-bar {
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
 .me-book {
-  max-width: 320px;
+  max-width: 220px;
 }
 .me-pages {
   display: inline-flex;

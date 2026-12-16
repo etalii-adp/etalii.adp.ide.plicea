@@ -3,6 +3,7 @@
    on its paper. A score is read again only when one of its texts is another, and a book engraved again only then. */
 import { idsOf, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import type { Bravura } from '../../library-vexflow/client/public';
+import { keptScoreOf } from '../format/edit';
 import { readScore } from '../format/read';
 import { eventsOf, placeScore } from '../model/place';
 import type { Book, Score } from '../model/types';
@@ -57,10 +58,30 @@ export function scoreOf(host: ToolHost, item: Item, text: string): ScoreRead {
   /* read again only where one of its texts is another, or a file it includes was still on its way */
   const held = kept.get(item.id);
   if (held && !held.read.waiting && sameTexts(host, owner, held.read.texts, text)) return held.read;
-  const score = placeScore(readScore(text, filesOf));
-  const read = { score, waiting, texts };
+  /* what an edit made was read by the edit already, where it includes the same files */
+  const made = held && !held.read.waiting ? textsNow(host, owner, held.read.texts, text) : undefined;
+  const reused = made && keptScoreOf(made, path => !owner || !path || path.startsWith('../'));
+  const read: ScoreRead = reused
+    ? { score: reused, waiting: false, texts: made }
+    : { score: placeScore(readScore(text, filesOf)), waiting, texts };
   kept.set(item.id, { read, books: new Map() });
   return read;
+}
+
+/* the texts a score was read from as they are now, where each file is still there and is text */
+function textsNow(
+  host: ToolHost,
+  owner: Item | null,
+  texts: ReadonlyMap<string, string>,
+  text: string,
+): Map<string, string> | undefined {
+  const now = new Map<string, string>();
+  for (const path of texts.keys()) {
+    const file = path === '' ? { text } : owner ? host.hierarchy.file(owner, path) : undefined;
+    if (!file || ('notText' in file && file.notText)) return undefined;
+    now.set(path, file.text);
+  }
+  return now;
 }
 
 /* whether the texts a score was read from are all as they were */
@@ -97,3 +118,24 @@ export function bookName(book: Book): string {
 
 /* the score of an item as it was last read, where its designer read it */
 export const lastScore = (item: Item): Score | undefined => kept.get(item.id)?.read.score;
+
+/* whether a file is a part that scores include, with no \\score of its own: an .ily, or a file of no \\score or
+   \\book; opened alone it shows the music of its variables, one staff each (etalii.adp spec 120, T024) */
+export const isPart = (item: Item, text: string): boolean =>
+  !!item.file?.endsWith('.ily') || !/\\(score|book|bookpart)\b/.test(text);
+
+/* the scores of the item's level that include its file, by their names */
+export function includersOf(host: ToolHost, item: Item): string[] {
+  const file = item.file;
+  if (!file) return [];
+  return host.hierarchy
+    .everyItem()
+    .filter(one => one !== item && one.parent === item.parent && one.kind === item.kind)
+    .filter(one => {
+      const text = host.hierarchy.doc<{ text: string }>(one)?.text ?? '';
+      return [...text.matchAll(/\\include\s+"([^"]+)"/g)].some(
+        ([, path]) => path === file || path!.endsWith(`/${file}`),
+      );
+    })
+    .map(one => one.name);
+}

@@ -14,6 +14,11 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     when: 'Use it before changing notes, to learn the number of each note in its bar.',
     examples: [{ staff: '1', from: 1, to: 4 }],
   },
+  set_lyrics: {
+    title: 'Set the lyrics of a staff',
+    effect: { does: 'changes' },
+    examples: [{ staff: '1', verse: 1, words: 'Twin -- kle, twin -- kle, lit -- tle star' }],
+  },
   set_header: {
     title: 'Set a header field of a score',
     effect: { does: 'changes' },

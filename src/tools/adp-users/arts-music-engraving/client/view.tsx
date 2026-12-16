@@ -24,7 +24,7 @@ import { exportPdf, exportSvg } from './export';
 import { play, stop } from './play';
 import { beside } from '../format/edit';
 import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
-import { bookName, engravedOf, scoreOf, selectedFroms, signOf } from './shared';
+import { bookName, engravedOf, includersOf, isPart, scoreOf, selectedFroms, signOf } from './shared';
 
 /* how the pages show: one at a time, two side by side, or all one under the other */
 export type PageMode = 'one' | 'side' | 'continuous';
@@ -216,7 +216,7 @@ export const MusicPages = ({
   return (
     <div class="tool me" tabIndex={-1} onKeyDown={keys}>
       <Side>
-        <span class="me-bar">
+        <span class="me-bar whole">
           {books.length > 1 ? (
             <select
               class="in me-book"
@@ -268,6 +268,7 @@ export const MusicPages = ({
         </div>
       ) : null}
       {read.waiting ? <div class="me-note">Reading the files the score includes</div> : null}
+      {isPart(item, doc.text) ? <PartOf names={includersOf(host, item)} /> : null}
       <div class="me-room" ref={room}>
         {engraved && engraver ? (
           <Pages
@@ -615,3 +616,11 @@ function mark(within: Element, picked: string): void {
       .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
       .forEach(one => one.classList.add('me-picked'));
 }
+
+/* what a file of parts says above its music: that each staff is the music of a variable, and which scores include it */
+const PartOf = ({ names }: { names: readonly string[] }): VNode => (
+  <div class="me-note me-part">
+    Each staff is the music of a variable of this file.{' '}
+    {names.length ? `Included by ${names.join(', ')}.` : 'No score of this level includes it.'}
+  </div>
+);

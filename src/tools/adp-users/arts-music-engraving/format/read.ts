@@ -308,6 +308,36 @@ class Reader {
     problems: [],
   };
   private readonly values = new Map<string, Value>();
+
+  /* A file of parts that a score includes, with no \score of its own (etalii.adp spec 120, T024): each music its
+     variables hold is a staff named by the variable, in the order they are defined, as one score, so the file shows
+     what it holds when it is opened alone. Lyrics are no staff. */
+  parts(path: string): void {
+    const staves: Music[] = [];
+    for (const variable of this.read.variables.values()) {
+      const value = this.values.get(variable.name);
+      if (variable.from.file !== path || value?.kind !== 'music') continue;
+      if (value.music.t === 'lyrics' || value.music.t === 'lyricsto') continue;
+      staves.push({
+        t: 'context',
+        type: 'Staff',
+        id: variable.name,
+        create: true,
+        with: { instrument: variable.name },
+        music: copyOf(value.music),
+        from: variable.from,
+      });
+    }
+    const first = staves[0];
+    if (!first || first.t !== 'context') return;
+    this.read.books.push({
+      kind: 'score',
+      headers: {},
+      paper: this.read.paper,
+      scores: [{ music: { t: 'sim', items: staves, voices: false, from: first.from }, headers: {}, from: first.from }],
+      from: first.from,
+    });
+  }
   /* the duration a note without one has: the one written before it */
   private lastDuration: Duration = { log: 2, dots: 0, factor: rational(1) };
 
@@ -782,8 +812,21 @@ class Reader {
     return [Number(a.value), Number((cursor.nodes[cursor.index - 1] as Token).value)];
   }
 
-  /* one music expression, from the cursor on; undefined where what is there is none */
+  /* one music expression, from the cursor on, with the verses \addlyrics gives it after it; undefined where what is
+     there is none */
   music(cursor: Cursor): Music | undefined {
+    let music = this.single(cursor);
+    while (music && isToken(cursor.peek(), 'COMMAND', '\\addlyrics')) {
+      const from = fromOf(cursor.peek()!, cursor.file);
+      cursor.next();
+      const lyrics = this.lyricsMusic(cursor, from);
+      if (!lyrics) break;
+      music = { t: 'addlyrics', music, lyrics: [lyrics], from };
+    }
+    return music;
+  }
+  /* one music expression without what follows it */
+  private single(cursor: Cursor): Music | undefined {
     const node = cursor.peek();
     if (!node) return undefined;
     const from = fromOf(node, cursor.file);
@@ -1256,8 +1299,9 @@ class Reader {
       t: 'event',
       event: { kind, value, marks: [], from: spanning(from, until) },
     });
+    /* the music a command takes, which \addlyrics after it follows as a whole, as LilyPond reads it */
     const take = (): Music | undefined => {
-      const music = this.music(cursor);
+      const music = this.single(cursor);
       if (!music) this.problem(`\\${name} is followed by no music.`, from, 'error');
       return music;
     };
@@ -1908,5 +1952,6 @@ class Reader {
 export function readScore(text: string, filesOf: FilesOf, path = ''): Read {
   const reader = new Reader(filesOf);
   reader.file(path, text);
+  if (!reader.read.books.length) reader.parts(path);
   return reader.read;
 }

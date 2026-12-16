@@ -91,12 +91,14 @@ export type Music =
 export const copyOf = (music: Music): Music => copied(music);
 
 /* music is plain objects, arrays and values all through, which a walk copies several times faster than
-   structuredClone, the cost of a score that uses its variables many times */
+   structuredClone, the cost of a score that uses its variables many times; where a piece is written is shared */
 function copied<T>(value: T): T {
   if (Array.isArray(value)) return value.map(copied) as T;
   if (value === null || typeof value !== 'object') return value;
   const out: Record<string, unknown> = {};
-  for (const key in value) out[key] = copied((value as Record<string, unknown>)[key]);
+  for (const key in value)
+    out[key] =
+      key === 'from' ? (value as Record<string, unknown>)[key] : copied((value as Record<string, unknown>)[key]);
   return out as T;
 }
 
