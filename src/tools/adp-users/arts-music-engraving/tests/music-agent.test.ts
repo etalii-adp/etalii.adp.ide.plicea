@@ -1,0 +1,103 @@
+/* What a score offers the agent (etalii.adp spec 120, FR-050, contracts/agent.md): it reads the score and its bars as
+   the functions name them, and every function changes the text only where it says, through the edits the designer
+   makes; a mistake in what was asked is refused with why. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { agent } from '../service/agent/agent';
+import { items } from '../service/items/items';
+
+const run = (doc: string, name: string, args: Record<string, unknown>) => {
+  const one = agent.functions.find(fn => fn.name === name);
+  assert.ok(one, name);
+  return one.run(doc, args);
+};
+const SCORE = String.raw`\version "2.24.0"
+\header { title = "Song" }
+\score {
+  \new Staff \with { instrumentName = "Flute" } \relative c'' { \key g \major \time 3/4 g4 a b | c2. | }
+}
+`;
+
+test('the agent reads the staves and the bars as its functions name them', () => {
+  const read = run(SCORE, 'read_score', {}).said;
+  assert.match(read, /Staff 1: Flute; clef treble, key g major, time 3\/4/);
+  const bars = run(SCORE, 'read_bars', { staff: 'flute', from: 1, to: 2 }).said;
+  assert.match(bars, /Bar 1:\n {2}1\. g4 4 \(line 4\)\n {2}2\. a4 4/);
+  assert.match(bars, /Bar 2:\n {2}1\. c5 2\./);
+  assert.throws(
+    () => run(SCORE, 'read_bars', { staff: 'Oboe', from: 1 }),
+    /No staff is "Oboe". The staves are: 1 Flute/,
+  );
+});
+
+test('the agent changes notes, marks and headers where it says, and nothing else', () => {
+  const pitch = run(SCORE, 'set_note', {
+    staff: '1',
+    at: { bar: 1, index: 2 },
+    field: 'pitch',
+    pitches: [{ step: 'f', alter: 1, octave: 4 }],
+  });
+  assert.match(pitch.document!, /g4 fis b \|/);
+  const duration = run(SCORE, 'set_note', { staff: '1', at: { bar: 1, index: 3 }, field: 'duration', duration: '8' });
+  assert.match(duration.document!, /g4 a b8 \|/);
+  assert.match(duration.said, /caused/, 'a bar that no longer adds up is said');
+  const added = run(SCORE, 'insert_notes', {
+    staff: '1',
+    after: { bar: 2, index: 1 },
+    notes: [{ pitches: [{ step: 'd', octave: 5 }], duration: '4' }, { duration: '4' }],
+  });
+  assert.match(added.document!, /c2\. d4 r4 \|/);
+  const dynamic = run(SCORE, 'add_mark', { staff: '1', from: { bar: 1, index: 1 }, mark: 'dynamic', value: 'mf' });
+  assert.match(dynamic.document!, /g4\\mf a b/);
+  const slur = run(SCORE, 'add_mark', {
+    staff: '1',
+    from: { bar: 1, index: 1 },
+    to: { bar: 1, index: 3 },
+    mark: 'slur',
+  });
+  assert.match(slur.document!, /g4\( a b\)/);
+  const hairpin = run(SCORE, 'add_mark', {
+    staff: '1',
+    from: { bar: 1, index: 1 },
+    to: { bar: 2, index: 1 },
+    mark: 'hairpin',
+    value: 'crescendo',
+  });
+  assert.match(hairpin.document!, /g4\\< a b \| c2\.\\!/);
+  const up = run(SCORE, 'transpose', { from: 1, to: 1, steps: 1 });
+  assert.match(up.document!, /a4 b c \| c2\./, 'steps of the key, the octaves kept as the relative music reads');
+  const rests = run(SCORE, 'remove', {
+    staff: '1',
+    from: { bar: 1, index: 2 },
+    to: { bar: 1, index: 3 },
+    what: 'notes',
+  });
+  assert.match(rests.document!, /g4 r r \|/);
+  const header = run(SCORE, 'set_header', { field: 'composer', value: 'Anon "the elder"' });
+  assert.match(header.document!, /\\header \{ title = "Song"\n {2}composer = "Anon \\"the elder\\""\n\}/);
+  const title = run(SCORE, 'set_header', { field: 'title', value: 'Air' });
+  assert.match(title.document!, /\\header \{ title = "Air" \}/);
+  assert.throws(
+    () => run(SCORE, 'add_mark', { staff: '1', from: { bar: 1, index: 1 }, mark: 'dynamic', value: 'loud' }),
+    /loud is no dynamic here/,
+  );
+  assert.throws(
+    () => run(SCORE, 'set_note', { staff: '1', at: { bar: 1, index: 9 }, field: 'tie', tie: true }),
+    /has 3 notes/,
+  );
+  assert.throws(() => run('{ c4 ', 'read_bars', { staff: '1', from: 1 }), /not whole LilyPond/);
+});
+
+test('the books and staves of a score are items to link, known by their places, and a staff renamed takes its name', () => {
+  const listed = items.items(SCORE);
+  assert.deepEqual(
+    listed.map(one => [one.key, one.name, one.path.join('/'), one.what]),
+    [
+      ['@b.1', 'Song', '', 'Book'],
+      ['@b.1.s.1', 'Flute', 'Song', 'Staff'],
+    ],
+  );
+  assert.match(items.update(SCORE, { key: '@b.1.s.1', name: 'Alto "flute"' })!, /instrumentName = "Alto \\"flute\\""/);
+  assert.equal(items.update(SCORE, { key: '@b.1', name: 'Other' }), undefined);
+  assert.equal(items.accepts('abc'), false);
+});

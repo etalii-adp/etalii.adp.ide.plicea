@@ -5,13 +5,16 @@
    elsewhere, as is one made while the score is no whole text of LilyPond. */
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import {
+  addDot,
   addMark,
+  alterBy,
   addSlur,
   durationText,
   removeMarks,
   setDuration,
   toRests,
   transpose,
+  typedAfter,
   type Edited,
   type Texts,
 } from '../format/edit';
@@ -123,6 +126,23 @@ const DURATION_WORDS: Record<number, string> = {
   3: 'Eighth',
   4: 'Sixteenth',
   5: 'Thirty-second',
+};
+/* keyboard entry (research R7): a note name typed adds that note after what is selected, r a rest, . a dot, + and - a
+   sharp or a flat more */
+const STEP_KEYS = 'cdefgab';
+export const typedCommand = (key: string): Command | undefined => {
+  const step = STEP_KEYS.indexOf(key);
+  if (step >= 0 || key === 'r')
+    return {
+      label: step >= 0 ? 'Type Note' : 'Type Rest',
+      needs: 'one',
+      by: (texts, froms) => typedAfter(texts, froms.at(-1)!, step >= 0 ? step : null),
+    };
+  if (key === '.') return { label: 'Add Dot', needs: 'one', by: addDot };
+  if (key === '+' || key === '=')
+    return { label: 'Sharpen', needs: 'one', by: (texts, froms) => alterBy(texts, froms, 1) };
+  if (key === '-') return { label: 'Flatten', needs: 'one', by: (texts, froms) => alterBy(texts, froms, -1) };
+  return undefined;
 };
 /* the keys of the durations, as Frescobaldi and most note entry programs have them */
 export const DURATION_KEYS: Readonly<Record<string, number>> = { '1': 0, '2': 1, '4': 2, '8': 3, '6': 4, '3': 5 };

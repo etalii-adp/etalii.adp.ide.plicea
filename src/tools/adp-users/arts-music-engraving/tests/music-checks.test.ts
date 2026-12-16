@@ -42,3 +42,27 @@ test('an included file that is not there is a warning on the line that includes 
   ]);
   assert.equal(unquote('"a\\"b\\\\c"'), 'a"b\\c');
 });
+
+test('what the reader finds is said where it is written in this file, and what is wrong in an included file is not', async () => {
+  const text = [
+    '\\version "2.26.0"',
+    '\\include "parts/a.ily"',
+    "\\score { \\new Staff { \\time 3/4 c'4 d e f | g2. \\melody \\nope } }",
+    '',
+  ].join('\n');
+  const found = await run(text, { 'parts/a.ily': '\\include "../parts/a.ily"\nbroken = { c4 \\wrong }' });
+  const said = found.map(one => (typeof one === 'string' ? one : `${one.severity} ${one.line}: ${one.message}`));
+  assert.ok(said.length >= 2, 'the score itself has problems');
+  assert.ok(
+    said.every(one => one.includes(' 3: ')),
+    'every one on the line of the score, none of the included file',
+  );
+  assert.ok(
+    said.some(one => /melody/.test(one)),
+    'a variable used and never defined',
+  );
+  assert.ok(
+    said.some(one => /does not add up/.test(one)),
+    'a bar that does not add up',
+  );
+});

@@ -386,3 +386,77 @@ function keyBefore(score: Score, event: MusicEvent): number {
 }
 const voicesOfGroup = (group: Score['books'][number]['scores'][number]['music']): { events: MusicEvent[] }[] =>
   group.children.flatMap(child => (child.type === 'group' ? voicesOfGroup(child) : child.voices));
+
+/* ---- keyboard entry (etalii.adp spec 120, FR-033, research R7) ---- */
+
+/* the pitch of a step nearest to another, as LilyPond's relative mode reads a note name: within a fourth */
+export function nearest(step: number, to: Pitch): Pitch {
+  const from = to.octave * 7 + to.step;
+  let octave = to.octave;
+  let at = octave * 7 + step;
+  if (at - from > 3) octave--;
+  else if (from - at > 3) octave++;
+  at = octave * 7 + step;
+  return { step, alter: 0, octave: Math.floor(at / 7) };
+}
+
+/* Adds a note of a step (or a rest, where none) after an event, as typing its name does: the nearest pitch to the last
+   note at or before it, and the duration of that event where none is given. */
+export function typedAfter(texts: Texts, from: string, step: number | null, log?: number, dots?: number): Edited {
+  const score = scoreOfTexts(texts);
+  const all = written(score);
+  const index = all.findIndex(event => fromKey(event) === from);
+  const event = all[index];
+  if (!event || !MUSIC.has(event.kind)) return nothing('to type after');
+  const before = all
+    .slice(0, index + 1)
+    .reverse()
+    .find(one => one.from.file === event.from.file && PITCHED.has(one.kind));
+  const last = before?.notes?.at(0)?.pitch ?? { step: 0, alter: 0, octave: 0 };
+  return addAfter(
+    texts,
+    from,
+    step === null ? null : nearest(step, last),
+    log ?? Math.max(0, event.duration?.log ?? 2),
+    dots ?? (log === undefined ? (event.duration?.dots ?? 0) : 0),
+  );
+}
+
+/* raises or lowers the notes and chords named by a semitone, as + and - do: a sharp more, or a flat more */
+export function alterBy(texts: Texts, froms: readonly string[], by: 1 | -1): Edited {
+  const score = scoreOfTexts(texts);
+  const [one, ...more] = named(score, froms).filter(found => PITCHED.has(found.event.kind));
+  if (!one) return nothing('with a pitch');
+  if (more.length) return { refused: 'An accidental is typed on one note or chord at a time.' };
+  const pitches = one.event.notes!.map(note => ({ ...note.pitch, alter: note.pitch.alter + by / 2 }));
+  if (pitches.some(pitch => Math.abs(pitch.alter) > 1))
+    return { refused: 'LilyPond writes no more than a double sharp or flat.' };
+  return setPitches(texts, fromKey(one.event), pitches);
+}
+
+/* adds a dot to the duration of the notes, chords and rests named, as . does; up to two */
+export function addDot(texts: Texts, froms: readonly string[]): Edited {
+  const events = named(scoreOfTexts(texts), froms).filter(one => one.event.duration);
+  if (!events.length) return nothing('that has a duration');
+  const [first, ...more] = events;
+  if (more.length) return { refused: 'A dot is typed on one note, chord or rest at a time.' };
+  const duration = first!.event.duration!;
+  if (duration.dots >= 2) return { refused: 'A note has two dots at most here.' };
+  return setDuration(texts, froms, duration.log, duration.dots + 1);
+}
+
+/* the note, chord or rest before or after one in its voice, as Left and Right move to; undefined at either end */
+export function beside(texts: Texts, from: string, by: 1 | -1): string | undefined {
+  const score = scoreOfTexts(texts);
+  for (const book of score.books)
+    for (const one of book.scores)
+      for (const voice of voicesOfGroup(one.music)) {
+        const music = voice.events.filter(event => MUSIC.has(event.kind));
+        const at = music.findIndex(event => fromKey(event) === from);
+        if (at >= 0) {
+          const next = music[at + by];
+          return next ? fromKey(next) : undefined;
+        }
+      }
+  return undefined;
+}

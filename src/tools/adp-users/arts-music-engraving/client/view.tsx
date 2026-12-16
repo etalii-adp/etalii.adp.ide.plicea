@@ -21,7 +21,8 @@ import { ico } from '../../../ide/ide-symbols/client/public';
 import { engraving, UNIT, type Engraving } from '../../library-vexflow/client/public';
 import type { Engraved, EngravedPage } from './engrave/engrave';
 import { exportPdf, exportSvg } from './export';
-import { COMMANDS, DURATION_KEYS, durationCommand, run, type Command } from './operations';
+import { beside } from '../format/edit';
+import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
 import { bookName, engravedOf, scoreOf, selectedFroms, signOf } from './shared';
 
 /* how the pages show: one at a time, two side by side, or all one under the other */
@@ -175,6 +176,20 @@ export const MusicPages = ({
     if (command && froms.length) {
       event.preventDefault();
       act(command);
+      return;
+    }
+    /* typing: a note name, r, a dot, + or - (research R7) */
+    const typed = !control && !event.altKey ? typedCommand(event.key) : undefined;
+    if (typed && froms.length) {
+      event.preventDefault();
+      act(typed);
+      return;
+    }
+    /* Left and Right move the selection to the note before or after it in its voice */
+    if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && froms.length && !control) {
+      event.preventDefault();
+      const next = beside(read.texts, froms.at(-1)!, event.key === 'ArrowRight' ? 1 : -1);
+      if (next) pick(signOf(next));
       return;
     }
     if (event.key === 'Escape' && picked) {

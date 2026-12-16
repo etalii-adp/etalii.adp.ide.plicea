@@ -7,6 +7,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addAfter,
+  addDot,
+  alterBy,
+  beside,
+  typedAfter,
   addMark,
   addSlur,
   fromKey,
@@ -118,4 +122,19 @@ test('a note added after another goes in the same voice, and what follows keeps 
   assert.deepEqual(heard(added), ["c'/4", "g''/8", "d'/4", "e'/4"]);
   const rest = done(addAfter(texts, nth(texts, 2), null, 2, 0));
   assert.equal(rest.get(''), "\\relative { c'4 d e r4 }");
+});
+
+test('typing a note name adds the nearest note after the selection with its duration, and r, ., + and - do what they say', () => {
+  const texts = textsOf("\\relative c'' { c4 e8 g }");
+  const [, e] = musicOf(texts);
+  const typed = done(typedAfter(texts, fromKey(e!), 1));
+  assert.deepEqual(heard(typed), ["c''/4", "e''/8", "d''/8", "g''/8"], 'd is nearest e, an eighth as e is');
+  const [low] = musicOf(texts);
+  assert.deepEqual(heard(done(typedAfter(texts, fromKey(low!), 6))).slice(0, 2), ["c''/4", "b'/4"], 'b is below c');
+  assert.deepEqual(heard(done(typedAfter(texts, fromKey(low!), null))).slice(0, 2), ["c''/4", 'r/4']);
+  assert.deepEqual(heard(done(addDot(texts, [fromKey(low!)]))).slice(0, 1), ["c''/4."]);
+  assert.deepEqual(heard(done(alterBy(texts, [fromKey(e!)], 1)))[1], "eis''/8");
+  assert.deepEqual(heard(done(alterBy(texts, [fromKey(e!)], -1)))[1], "es''/8");
+  assert.equal(beside(texts, fromKey(e!), 1), fromKey(musicOf(texts)[2]!));
+  assert.equal(beside(texts, fromKey(low!), -1), undefined);
 });
