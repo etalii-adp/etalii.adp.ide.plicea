@@ -47,6 +47,9 @@ message Kind {
   bool adopts = 15;
   // The keys the entry of a file of this kind may carry beside the common ones, in their order.
   repeated EntryKey entry_keys = 16;
+  // The other endings a file of the kind may have, beside stored_suffix, as ".ily" beside ".ly": a file with one of
+  // them under a level that takes the kind is an item of it as well (etalii.adp spec 120).
+  repeated string also_suffixes = 17;
 }
 
 // A key the entry of a file of a kind may carry, with the values it may take where it is one of some.

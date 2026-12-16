@@ -1,0 +1,168 @@
+/* Music as the reader makes it of the text, before it is placed in staves and voices (etalii.adp spec 120,
+   contracts/language.md, Resolver): sequences, music at once, contexts, events, lyrics, repeats, tuplets and grace
+   notes, each with where it is written. \relative, \fixed and \transpose change its pitches in place, in the order the
+   music is written, as LilyPond's do. */
+import type { Rational } from '../model/rational';
+import type { Duration, EventKind, From, Mark, Note, Pitch } from '../model/types';
+import { relativeTo, transposed } from './pitch';
+
+/* an event as it is written: its length comes from its duration, its moment from where it is placed */
+export interface EventDraft {
+  readonly kind: EventKind;
+  readonly duration?: Duration;
+  /* how long it lasts, where it has a length and no duration (a rest of whole bars with *n) */
+  readonly length?: Rational;
+  notes?: Note[];
+  readonly marks: Mark[];
+  readonly value?: string;
+  readonly bars?: number;
+  readonly from: From;
+}
+
+export interface SyllableDraft {
+  readonly text: string;
+  hyphen: boolean;
+  extender: boolean;
+  readonly duration?: Duration;
+  readonly from: From;
+}
+
+/* what a context is given: its instrument names, from \with or \set */
+export interface ContextWith {
+  instrument?: string;
+  shortInstrument?: string;
+}
+
+export type Music =
+  | { readonly t: 'seq'; readonly items: Music[]; readonly from: From }
+  | { readonly t: 'sim'; readonly items: Music[]; readonly voices: boolean; readonly from: From }
+  | { readonly t: 'event'; readonly event: EventDraft }
+  | {
+      readonly t: 'context';
+      readonly type: string;
+      readonly id?: string;
+      readonly create: boolean;
+      readonly with: ContextWith;
+      readonly music: Music;
+      readonly from: From;
+    }
+  | { readonly t: 'lyrics'; readonly syllables: SyllableDraft[]; readonly from: From }
+  | { readonly t: 'lyricsto'; readonly voice: string; readonly music: Music; readonly from: From }
+  | { readonly t: 'addlyrics'; readonly music: Music; readonly lyrics: Music[]; readonly from: From }
+  | {
+      readonly t: 'set';
+      readonly context: string;
+      readonly property: string;
+      readonly value: string;
+      readonly from: From;
+    }
+  | { readonly t: 'voice'; readonly role: number; readonly from: From }
+  | {
+      readonly t: 'repeat';
+      readonly type: string;
+      readonly count: number;
+      readonly music: Music;
+      readonly alternatives: Music[];
+      readonly from: From;
+    }
+  | { readonly t: 'times'; readonly factor: Rational; readonly music: Music; readonly from: From }
+  | { readonly t: 'grace'; readonly music: Music; readonly from: From }
+  | { readonly t: 'relative'; readonly music: Music; readonly from: From }
+  /* a bar check, |, where a bar is to end */
+  | { readonly t: 'check'; readonly from: From }
+  /* a construct the designer does not draw, of the length its music has where it has one */
+  | { readonly t: 'gap'; readonly construct: string; readonly music?: Music; readonly from: From };
+
+/* a deep copy, so that music held by a variable is changed by \relative or \transpose only where it is used */
+export const copyOf = (music: Music): Music => structuredClone(music);
+
+const eachNote = (music: Music, visit: (note: Note, event: EventDraft, first: boolean) => void): void => {
+  switch (music.t) {
+    case 'event':
+      music.event.notes?.forEach((note, index) => visit(note, music.event, index === 0));
+      return;
+    case 'seq':
+    case 'sim':
+      music.items.forEach(item => eachNote(item, visit));
+      return;
+    case 'addlyrics':
+      eachNote(music.music, visit);
+      return;
+    case 'repeat':
+      eachNote(music.music, visit);
+      music.alternatives.forEach(item => eachNote(item, visit));
+      return;
+    case 'context':
+    case 'times':
+    case 'grace':
+    case 'relative':
+    case 'lyricsto':
+      eachNote(music.music, visit);
+      return;
+    default:
+  }
+};
+
+/* \relative: every pitch from the one before, a chord's notes each from the one before it and the note after a chord
+   from its first note; music already made relative inside it is left as it is, and goes on from its last pitch */
+export function makeRelative(music: Music, start: Pitch): Music {
+  let before = start;
+  const walk = (part: Music): void => {
+    switch (part.t) {
+      case 'event': {
+        const notes = part.event.notes;
+        /* a key's pitch, a chord name and a figure are no notes: they leave the one before as it is */
+        if (!notes?.length || ['chordName', 'figure', 'key'].includes(part.event.kind)) return;
+        let inChord = before;
+        notes.forEach((note, index) => {
+          const marks = note.pitch.octave + 1;
+          const pitch = relativeTo(inChord, note.pitch.step, note.pitch.alter, marks);
+          notes[index] = { ...note, pitch };
+          inChord = pitch;
+        });
+        before = notes[0]!.pitch;
+        return;
+      }
+      case 'relative':
+        eachNote(part.music, note => (before = note.pitch));
+        return;
+      case 'seq':
+      case 'sim':
+        part.items.forEach(walk);
+        return;
+      case 'addlyrics':
+        walk(part.music);
+        return;
+      case 'repeat':
+        walk(part.music);
+        part.alternatives.forEach(walk);
+        return;
+      case 'context':
+      case 'times':
+      case 'grace':
+      case 'lyricsto':
+        walk(part.music);
+        return;
+      default:
+    }
+  };
+  walk(music);
+  return { t: 'relative', music, from: 'from' in music ? music.from : music.event.from };
+}
+
+/* \fixed: every pitch an octave mark more or less, as its pitch is above or below c */
+export function makeFixed(music: Music, by: Pitch): Music {
+  eachNote(music, (note, event) => {
+    if (event.kind === 'key') return;
+    (note as { pitch: Pitch }).pitch = { ...note.pitch, octave: note.pitch.octave + by.octave + 1 };
+  });
+  return { t: 'relative', music, from: 'from' in music ? music.from : music.event.from };
+}
+
+/* \transpose: every pitch, and a key's, by the interval from one pitch to another */
+export function transpose(music: Music, from: Pitch, to: Pitch): Music {
+  eachNote(music, note => {
+    (note as { pitch: Pitch }).pitch = transposed(note.pitch, from, to);
+  });
+  return music;
+}

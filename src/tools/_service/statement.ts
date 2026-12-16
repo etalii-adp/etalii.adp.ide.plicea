@@ -25,6 +25,9 @@ export type DocumentChecks = (file: {
   readonly document?: unknown;
   readonly keys?: Readonly<Record<string, string>>;
   readonly settings?: Readonly<Record<string, unknown>>;
+  /* a file beside the document by its path from the folder its file is in, as text, or undefined where it is not
+     there or is no text; the document is checked again when a file it read changes (etalii.adp spec 120) */
+  readonly beside?: (path: string) => Promise<string | undefined>;
 }) => readonly string[] | Promise<readonly string[]>;
 /* The checks of a tool whose findings say how bad each is and where it is (Finding), as those of a file format with a
    schema of its own: the same as DocumentChecks otherwise. */
@@ -33,6 +36,9 @@ export type FindingChecks = (file: {
   readonly document?: unknown;
   readonly keys?: Readonly<Record<string, string>>;
   readonly settings?: Readonly<Record<string, unknown>>;
+  /* a file beside the document by its path from the folder its file is in, as text, or undefined where it is not
+     there or is no text; the document is checked again when a file it read changes (etalii.adp spec 120) */
+  readonly beside?: (path: string) => Promise<string | undefined>;
 }) => readonly (string | Finding)[] | Promise<readonly (string | Finding)[]>;
 
 /* What a check found, where a sentence alone says too little (etalii.adp spec 117, FR-011): how bad it is, an error

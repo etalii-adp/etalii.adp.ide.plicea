@@ -78,6 +78,7 @@ export const toolHost: ToolHost = {
     onArrive: listener => project.content.onArrive(listener),
     file: (owner, path) => project.content.file(owner, path),
     saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
+    saveFiles: (writes, label) => project.content.writeTexts(writes, label),
     add: (parent, kind) => project.solution.add(parent, kind),
     setEntryKey: (item, key, value) => project.solution.setEntryKey(item, key, value),
     options: name => storage.catalogue.options(name),
