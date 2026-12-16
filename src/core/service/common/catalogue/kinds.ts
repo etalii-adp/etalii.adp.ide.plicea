@@ -35,6 +35,7 @@ export const kindOf = ({
   run,
   inherits,
   adopts,
+  also = [],
 }: ToolKind): KindInit => ({
   name,
   type: typeOf(called),
@@ -46,6 +47,7 @@ export const kindOf = ({
   storedSuffix: typeof stored === 'string' && stored !== '@' ? stored : '',
   storedFiles: typeof stored === 'object' ? [...stored] : [],
   storedInside: stored === '@',
+  alsoSuffixes: typeof stored === 'string' && stored !== '@' ? [...also] : [],
   files: !!files,
   text: !!text,
   runs: !!run,

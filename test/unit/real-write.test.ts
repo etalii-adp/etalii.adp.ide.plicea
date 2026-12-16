@@ -161,6 +161,59 @@ test('a file beside the items is saved as text, a settings file among them, and 
   assert.equal((await refused(saveFile('root0000', 'nowhere.txt', '', 'x'))).code, 'gone');
 });
 
+test('a document and a file beside the items are saved as one command, which one Undo takes back (spec 120)', async () => {
+  const { page, projectId, read, file, onDisk, history } = await shop();
+  const several = (documents: object[]) =>
+    page.wire.call(Content.method.writeSeveral, { projectId, label: 'Edit both', documents });
+  const note = await read('note0000');
+  const beside = await file('root0000', 'readme.txt');
+  const saved = await several([
+    { itemId: 'note0000', baseVersion: note.version, text: '# Notes\nfirst\nsecond\nthird\n' },
+    { ownerId: 'root0000', path: 'readme.txt', baseVersion: beside.version, text: 'beside the items\nchanged\n' },
+  ]);
+  assert.equal((await onDisk('notes.md')).toString(), '# Notes\nfirst\nsecond\nthird\n');
+  assert.equal((await onDisk('readme.txt')).toString(), 'beside the items\nchanged\n');
+  assert.deepEqual(saved.versions, [
+    text.versionOf(await onDisk('notes.md')),
+    text.versionOf(await onDisk('readme.txt')),
+  ]);
+  assert.deepEqual(await history(), ['Edit both', '', ['Edit both']]);
+
+  /* one Undo takes both back */
+  await page.wire.call(History.method.undo, { projectId });
+  assert.equal((await onDisk('notes.md')).toString(), '# Notes\nfirst\nsecond\n');
+  assert.equal((await onDisk('readme.txt')).toString(), 'beside the items\n');
+
+  /* a stale version of either writes neither */
+  const again = await file('root0000', 'readme.txt');
+  const error = await refused(
+    several([
+      { itemId: 'note0000', baseVersion: (await read('note0000')).version, text: '# Notes\nnot written\n' },
+      { ownerId: 'root0000', path: 'readme.txt', baseVersion: beside.version + 'x', text: 'not written\n' },
+    ]),
+  );
+  assert.equal(error.code, 'conflict');
+  assert.equal((await onDisk('notes.md')).toString(), '# Notes\nfirst\nsecond\n');
+  assert.equal((await onDisk('readme.txt')).toString(), again.text);
+
+  /* a path that leaves the folder is refused, and a file named twice */
+  assert.equal(
+    (await refused(several([{ ownerId: 'root0000', path: '../outside.txt', baseVersion: '', text: 'x' }]))).code,
+    'outside',
+  );
+  assert.equal(
+    (
+      await refused(
+        several([
+          { ownerId: 'root0000', path: 'notes.md', baseVersion: note.version, text: 'x' },
+          { itemId: 'note0000', baseVersion: note.version, text: 'y' },
+        ]),
+      )
+    ).code,
+    'invalid',
+  );
+});
+
 test('a file an error disables is not saved, unless the error is repaired in its own text', async () => {
   const { page, projectId, read, save, file, saveFile, onDisk } = await shop();
   const problems = async (): Promise<string[]> =>

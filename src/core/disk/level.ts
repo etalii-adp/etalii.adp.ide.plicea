@@ -18,6 +18,8 @@ export interface KindOnDisk {
   readonly storedSuffix: string;
   readonly storedFiles: readonly string[];
   readonly storedInside: boolean;
+  /* the other endings a file of it may have, as .ily beside .ly (etalii.adp spec 120) */
+  readonly alsoSuffixes?: readonly string[];
   /* the names of the kinds an element of it can hold, where the kind decides that */
   readonly takes?: readonly string[];
 }
@@ -79,15 +81,18 @@ export function kindsByEnding(
   kinds: readonly KindOnDisk[],
   takes?: readonly string[],
 ): readonly KindOnDisk[] {
-  const fits = kinds.filter(
-    kind =>
-      kind.storedSuffix &&
-      file.length > kind.storedSuffix.length &&
-      file.endsWith(kind.storedSuffix) &&
-      (!takes || takes.includes(typeOf(kind.type))),
+  const fits = kinds.filter(kind => endingOf(file, kind) && (!takes || takes.includes(typeOf(kind.type))));
+  const longest = Math.max(0, ...fits.map(kind => endingOf(file, kind).length));
+  return fits.filter(kind => endingOf(file, kind).length === longest);
+}
+/* the ending of a kind a file's name has, its stored one or another it may have (alsoSuffixes), the longest where
+   several fit; empty where none does, or the name is no more than the ending */
+export function endingOf(file: string, kind: Pick<KindOnDisk, 'storedSuffix' | 'alsoSuffixes'>): string {
+  if (!kind.storedSuffix) return '';
+  const endings = [kind.storedSuffix, ...(kind.alsoSuffixes ?? [])].filter(
+    ending => file.length > ending.length && file.endsWith(ending),
   );
-  const longest = Math.max(0, ...fits.map(kind => kind.storedSuffix.length));
-  return fits.filter(kind => kind.storedSuffix.length === longest);
+  return endings.reduce((longest, ending) => (ending.length > longest.length ? ending : longest), '');
 }
 /* the kind a file nobody entered is of by its ending alone: none when no kind or more than one fits */
 export function kindByEnding(
@@ -316,7 +321,7 @@ export function readLevel(
     }
     files.push({
       id: shortGuidOf(path),
-      name: listed.name.slice(0, -kind.storedSuffix.length),
+      name: listed.name.slice(0, -endingOf(listed.name, kind).length),
       kind: kind.type,
       disk: listed.name,
       folder: false,

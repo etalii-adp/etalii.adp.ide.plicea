@@ -21,6 +21,9 @@ export interface ToolKind {
   /* how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file; without one it
      is a folder of its own */
   stored?: string | readonly string[];
+  /* the other endings a file of an item of the kind may have, where stored is one ending: a file with one of them
+     under a level that takes the kind is an item of it too, as .ily beside .ly (etalii.adp spec 120) */
+  also?: readonly string[];
   /* what an item of the kind opens in, and what that is; a kind without one shows what it holds */
   tool?: string;
   word?: ToolWord;

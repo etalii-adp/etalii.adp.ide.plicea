@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/arts-music-engraving/settings-schema.json",
+  "title": "Music Engraving Designer",
+  "description": "The settings of a score of the Music Engraving Designer, as the .adp file of its level keeps them: its file, *.ly or *.ily, holds only its LilyPond, so it has no folder of its own, and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/arts-music-engraving@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .ly, or in .ily for a file a score includes.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.i?ly$"
+    }
+  },
+  "unevaluatedProperties": false
+}

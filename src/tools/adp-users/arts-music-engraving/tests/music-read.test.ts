@@ -1,0 +1,108 @@
+/* How a score of LilyPond is read into the model (etalii.adp spec 120, part C): pitches in every note-name language,
+   relative and fixed octaves, durations, included files, variables, voices, lyrics, groups of staves, bars with
+   cadenzas, and bar checks that do not add up. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readScore } from '../format/read';
+import { pitchOf, nameOf, marksOf, semitones } from '../format/pitch';
+import { placeScore, voicesOf, eventsOf } from '../model/place';
+import { text } from '../model/rational';
+import type { Score } from '../model/types';
+
+const scoreOf = (source: string, files: Record<string, string> = {}): Score =>
+  placeScore(readScore(source, path => files[path]));
+const first = (score: Score) => score.books[0]!.scores[0]!;
+const pitches = (score: Score, voice = 0) =>
+  voicesOf(first(score).music)
+    [voice]!.events.filter(e => e.kind === 'note' || e.kind === 'chord')
+    .flatMap(e => e.notes!.map(n => nameOf(n.pitch, 'nederlands') + marksOf(n.pitch.octave)));
+
+test('note names of every language mean the same pitch', () => {
+  const cis = semitones(pitchOf('cis', 1, 'nederlands')!);
+  assert.equal(semitones(pitchOf('cs', 1, 'english')!), cis);
+  assert.equal(semitones(pitchOf('c-sharp', 1, 'english')!), cis);
+  assert.equal(semitones(pitchOf('csharp', 1, 'english')!), cis);
+  assert.equal(semitones(pitchOf('dob', 1, 'italiano')!) + 1, semitones(pitchOf('do', 1, 'italiano')!));
+  assert.equal(semitones(pitchOf('h', 1, 'deutsch')!), semitones(pitchOf('b', 1, 'nederlands')!));
+  assert.equal(pitchOf('cis', 1, 'nowhere'), undefined);
+});
+
+test('relative octaves follow the note before, and fixed and absolute ones do not', () => {
+  assert.deepEqual(pitches(scoreOf("\\relative c' { c4 g' c, f, }")), ["c'", "g'", "c'", 'f']);
+  assert.deepEqual(pitches(scoreOf("\\relative { c'4 <e g c> d }")), ["c'", "e'", "g'", "c''", "d'"]);
+  assert.deepEqual(pitches(scoreOf("\\fixed c' { c4 g c' }")), ["c'", "g'", "c''"]);
+  assert.deepEqual(pitches(scoreOf('{ c4 g c,, }')), ['c', 'g', 'c,,']);
+  assert.deepEqual(pitches(scoreOf("\\transpose c d { c'4 fis' }")), ["d'", "gis'"]);
+  assert.deepEqual(pitches(scoreOf('\\language "english" { cs\'4 bf }')), ["cis'", 'bes']);
+});
+
+test('durations carry over, take dots and scale, and fill bars', () => {
+  const score = scoreOf("{ \\time 3/4 c'4. d8 e4 | f2. | \\tuplet 3/2 { g8 a b } c2 | R2.*2 }");
+  const events = eventsOf(first(score).music);
+  assert.deepEqual(
+    events.filter(e => e.kind === 'note').map(e => text(e.length)),
+    ['3/8', '1/8', '1/4', '3/4', '1/12', '1/12', '1/12', '1/2'],
+  );
+  const rest = events.find(e => e.kind === 'fullBarRest')!;
+  assert.equal(rest.bars, 2);
+  assert.equal(rest.bar, 4);
+  assert.equal(first(score).bars.length, 5);
+  assert.deepEqual(score.problems, []);
+});
+
+test('a bar check that falls inside a bar is a warning, and a cadenza stands between bars', () => {
+  const wrong = scoreOf("{ c'4 d e | f g a b }");
+  assert.equal(wrong.problems.length, 1);
+  assert.match(wrong.problems[0]!.message, /falls 3\/4 of a whole note into bar 1/);
+  const cadenza = scoreOf("{ c'1 | \\cadenzaOn c8 d e f g a b c d e \\cadenzaOff | c1 | }");
+  assert.deepEqual(cadenza.problems, []);
+});
+
+test('included files are read beside the score, and variables carry music between them', () => {
+  const files = {
+    'parts/notes.ily': 'melody = \\relative c\'\' { c4 b a g }\n\\include "words.ily"',
+    'parts/words.ily': 'words = \\lyricmode { la la la la }',
+  };
+  const score = scoreOf(
+    '\\version "2.26.0"\n\\include "parts/notes.ily"\n\\score { << \\new Staff \\new Voice = "v" \\melody \\new Lyrics \\lyricsto "v" \\words >> }',
+    files,
+  );
+  assert.deepEqual(score.files, ['', 'parts/notes.ily', 'parts/words.ily']);
+  assert.deepEqual(pitches(score), ["c''", "b'", "a'", "g'"]);
+  assert.deepEqual(score.problems, []);
+  const staff = first(score).music.children[0]!;
+  assert.ok('lyrics' in staff);
+  assert.deepEqual(
+    staff.lyrics[0]!.syllables.map(s => s.text),
+    ['la', 'la', 'la', 'la'],
+  );
+});
+
+test('a file included that is not there and an unknown command are problems, never faults', () => {
+  const score = scoreOf('\\include "gone.ily"\n{ c4 \\noSuchCommand d }');
+  assert.ok(score.problems.length >= 1);
+  assert.deepEqual(pitches(score), ['c', 'd']);
+});
+
+test('groups of staves and two voices on one staff', () => {
+  const score = scoreOf(
+    "\\new PianoStaff << \\new Staff { << { e''2 f'' } \\\\ { c''1 } >> } \\new Staff { \\clef bass c1 } >>",
+  );
+  const top = first(score).music;
+  const music = top.kind === 'PianoStaff' ? top : (top.children[0] as typeof top);
+  assert.equal(music.kind, 'PianoStaff');
+  const staves = music.children.filter(c => c.type === 'staff');
+  assert.equal(staves.length, 2);
+  assert.equal(voicesOf(music).filter(v => v.events.some(e => e.kind === 'note')).length, 3);
+});
+
+test('books, book parts and several scores keep their order and titles', () => {
+  const score = scoreOf(
+    '\\book { \\header { title = "One" } \\score { { c1 } } \\score { { d1 } } }\n\\book { \\bookpart { \\header { title = "Two" } \\score { { e1 } } } }',
+  );
+  assert.deepEqual(
+    score.books.map(b => b.title),
+    ['One', 'Two'],
+  );
+  assert.equal(score.books[0]!.scores.length, 2);
+});

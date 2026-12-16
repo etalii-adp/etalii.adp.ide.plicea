@@ -19,7 +19,7 @@ import { Refused } from '../../storage/backend';
 import { inherits } from '../common/catalogue/kinds';
 import { starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
-import { PLAIN_FILE } from '../../disk/level';
+import { endingOf, PLAIN_FILE } from '../../disk/level';
 import { newDiskName, refusedIn } from '../../disk/names';
 import {
   isFlow,
@@ -206,8 +206,11 @@ async function nameFree(disk: DiskProject, level: Node, name: string, but?: Node
   if (taken) throw new Refused('taken', `"${name}" already exists in ${level.found.name}.`);
 }
 /* the ending the one file of an element has by its kind */
-const suffixOf = (disk: DiskProject, node: Node): string =>
-  node.found.folder ? '' : (disk.kind(node)?.storedSuffix ?? '');
+const suffixOf = (disk: DiskProject, node: Node): string => {
+  const kind = node.found.folder ? undefined : disk.kind(node);
+  /* a file with another ending of its kind keeps that one (ToolKind.also) */
+  return kind ? endingOf(node.found.disk, kind) || kind.storedSuffix : '';
+};
 
 /* A new element of a kind as the last of a level: its file with what a new one starts with, or its folder with an
    .adp of its own and the files of its kind, and its entry. */

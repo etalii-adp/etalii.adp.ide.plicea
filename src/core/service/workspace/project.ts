@@ -123,6 +123,9 @@ export class DiskProject {
   /* what the checks of the tools found wrong in the files of documents beside what keeps a tool from reading one
      (src/tools/_service/statement.ts, DocumentChecks): warnings, by the path of the file, with the element it is of */
   private readonly found = new Map<string, { itemId: string; messages: readonly CheckFound[] }>();
+  /* the files beside the elements that the checks of elements read, each with the paths of the elements that read it,
+     which are checked again when it changes (etalii.adp spec 120) */
+  private readonly readers = new Map<string, Set<string>>();
   /* the files whose entry was read again with other keys, which are checked again once their level is read */
   private readonly rekeyed = new Set<Node>();
   /* the settings of each kind's tool (toolSettings.<kind>.<key>) as the project's, the workspace's and the host
@@ -678,7 +681,7 @@ export class DiskProject {
   }
   /* what is wrong with an element's own file: it holds a conflict, or it is not text; and what is wrong with a web
      page, which is the files of its folder */
-  private async check(node: Node, folder?: string): Promise<void> {
+  private async check(node: Node, folder?: string, again = false): Promise<void> {
     if (node.found.folder) return this.checkPage(node);
     if (node.out) return;
     let file: string;
@@ -704,7 +707,7 @@ export class DiskProject {
             const about = await opened?.stat();
             const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
             /* what is wrong with a file that is an .adp of its own is said where its level is read */
-            if (seen === node.seen || node.found.adp) return unasked(seen);
+            if ((seen === node.seen && !again) || node.found.adp) return unasked(seen);
             if (!opened || !about?.isFile() || text.tooLarge(about.size)) return unasked(seen);
             const bytes = new Uint8Array(about.size);
             const { bytesRead } = await opened.read(bytes, 0, about.size, 0);
@@ -726,7 +729,7 @@ export class DiskProject {
     } catch {
       return;
     }
-    if (looked.seen === node.seen) return;
+    if (looked.seen === node.seen && !again) return;
     node.seen = looked.seen;
     node.wrong = undefined;
     /* what was found in it is found again, where it is still read */
@@ -747,6 +750,7 @@ export class DiskProject {
         await this.findingsOf(node.path, node.id, this.kind(node)?.name, {
           text: read.text,
           ...(node.found.keys ? { keys: node.found.keys } : {}),
+          beside: this.besideReader(node.path),
         });
       if (why)
         node.wrong = {
@@ -866,7 +870,12 @@ export class DiskProject {
     path: string,
     itemId: string,
     kind: string | undefined,
-    file: { text?: string; document?: unknown; keys?: Readonly<Record<string, string>> },
+    file: {
+      text?: string;
+      document?: unknown;
+      keys?: Readonly<Record<string, string>>;
+      beside?: (path: string) => Promise<string | undefined>;
+    },
   ): Promise<void> {
     const checks = kind ? userTools().checks?.[kind] : undefined;
     /* an empty file is a document nothing was written of yet, which its tool reads as it starts */
@@ -888,12 +897,44 @@ export class DiskProject {
         ...(document !== undefined ? { document } : {}),
         ...(file.keys ? { keys: file.keys } : {}),
         ...(this.toolSettings.has(kind!) ? { settings: this.toolSettings.get(kind!)! } : {}),
+        ...(file.beside ? { beside: file.beside } : {}),
       });
     } catch (error) {
       messages = [`it could not be checked: ${error instanceof Error ? error.message : String(error)}`];
     }
     if (messages.length) this.found.set(path, { itemId, messages });
     else this.found.delete(path);
+  }
+  /* What a check of the element at a path reads of the files beside it (etalii.adp spec 120): a file by its path from
+     the folder the element's file is in, as text, or undefined where it is not there, is no text, or would lie
+     outside the project. Each file read is kept as one the element's findings follow: when it changes, the element is
+     checked again (readers). */
+  private besideReader(itemPath: string): (path: string) => Promise<string | undefined> {
+    for (const readers of this.readers.values()) readers.delete(itemPath);
+    const cut = itemPath.lastIndexOf('/');
+    const folder = cut < 0 ? '' : itemPath.slice(0, cut);
+    return async relative => {
+      const parts: string[] = folder ? folder.split('/') : [];
+      for (const part of relative.split(/[\\/]/)) {
+        if (!part || part === '.') continue;
+        if (part === '..') {
+          if (!parts.length) return undefined;
+          parts.pop();
+        } else parts.push(part);
+      }
+      const path = parts.join('/');
+      if (!path) return undefined;
+      if (!this.readers.has(path)) this.readers.set(path, new Set());
+      this.readers.get(path)!.add(itemPath);
+      try {
+        const bytes = await readFile(await this.absolute(path));
+        if (text.tooLarge(bytes.length)) return undefined;
+        const read = text.read(bytes);
+        return 'notText' in read ? undefined : read.text;
+      } catch {
+        return undefined;
+      }
+    };
   }
   /* everything that is wrong, as one text: another whenever what is wrong is */
   private wrong(): string {
@@ -1306,6 +1347,13 @@ export class DiskProject {
           }
         }
       }
+      /* an element whose check read a file that changed is checked again, though its own file is as it was */
+      if (this.scanned)
+        for (const path of touched)
+          for (const reader of [...(this.readers.get(path) ?? [])]) {
+            const node = this.at(reader);
+            if (node && !node.found.folder && !touched.has(reader)) await this.check(node, undefined, true);
+          }
       /* a web page whose .adp says another thing of it is another page: a line of sections is a part of its document,
          and one whose .adp cannot be read has none */
       for (const page of pages) {
