@@ -18,6 +18,8 @@ import {
 import {
   CALCULATIONS,
   COLOURS,
+  HIERARCHICAL_NAME,
+  ITSELF,
   LINKED_ROWS,
   TYPES,
   type KnowledgeTableDocument,
@@ -225,10 +227,17 @@ function rollupText(table: Table, property: TableProperty): string {
   const via =
     property.via === LINKED_ROWS
       ? 'the rows and items each row is linked with'
-      : property.via
-        ? `"${table.properties.find(one => one.id === property.via)?.name ?? property.via}"`
-        : 'nothing yet';
-  const shows = property.shows ? `property ${property.shows}` : 'the name of each';
+      : property.via === ITSELF
+        ? 'the row itself'
+        : property.via
+          ? `"${table.properties.find(one => one.id === property.via)?.name ?? property.via}"`
+          : 'nothing yet';
+  const shows =
+    property.shows === HIERARCHICAL_NAME
+      ? 'the hierarchical name of each (the names of the rows it is under, then its own, between " / ")'
+      : property.shows
+        ? `property ${property.shows}`
+        : 'the name of each';
   const calculate = property.calculate ? `, calculated as ${property.calculate}` : ', each value';
   return `; fetched from ${via}, showing ${shows}${calculate} (never set)`;
 }
@@ -238,7 +247,7 @@ function rollupArgs(table: Table, args: Args): { via?: string; shows?: string; c
   const shows = typeof args.shows === 'string' ? args.shows : undefined;
   const calculate = typeof args.calculate === 'string' ? (args.calculate as TableCalculation | '') : undefined;
   return {
-    ...(via ? { via: via === LINKED_ROWS ? via : propertyAt(table, via).id } : {}),
+    ...(via ? { via: via === LINKED_ROWS || via === ITSELF ? via : propertyAt(table, via).id } : {}),
     ...(shows !== undefined ? { shows } : {}),
     ...(calculate !== undefined ? { calculate } : {}),
   };
@@ -246,12 +255,12 @@ function rollupArgs(table: Table, args: Args): { via?: string; shows?: string; c
 const VIA = {
   type: 'string',
   description:
-    'For a rollup: the relation or link of this table it fetches through (its name or id), or "linked" for the rows and items of other documents each row is linked with.',
+    'For a rollup: the relation or link of this table it fetches through (its name or id), "linked" for the rows and items of other documents each row is linked with, or "itself" for the row itself.',
 } as const;
 const SHOWS = {
   type: 'string',
   description:
-    'For a rollup: what it shows of each row it fetches. Through a relation or a link to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. Empty: the name of each.',
+    'For a rollup: what it shows of each row it fetches. Through a relation or a link to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. "/": the hierarchical name of each, the names of the rows it is under (by the parent relation of its table) and its own between " / ", as "Europe / Germany / Berlin"; with via "itself" this is that of the row itself. Empty: the name of each.',
 } as const;
 const CALCULATE = {
   type: 'string',

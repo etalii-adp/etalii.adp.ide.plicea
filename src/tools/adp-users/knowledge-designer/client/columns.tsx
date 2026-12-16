@@ -11,6 +11,7 @@ import type {
   TablePropertyType,
   TableView,
 } from '../document';
+import { HIERARCHICAL_NAME, ITSELF } from '../document';
 import {
   addCondition,
   addOption,
@@ -238,8 +239,10 @@ const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode
         class="in"
         id="kp-via"
         onChange={event => {
-          setVia((event.currentTarget as HTMLSelectElement).value);
-          setShowing('');
+          const chosen = (event.currentTarget as HTMLSelectElement).value;
+          setVia(chosen);
+          /* of the row itself, its hierarchical name is what is most likely asked */
+          setShowing(chosen === ITSELF ? HIERARCHICAL_NAME : '');
         }}
       >
         {rollupSources(doc).map(([id, name]) => (

@@ -134,10 +134,10 @@ test('a rollup through a relation shows a property of the rows it names, each va
   assert.deepEqual(shown(doc, hours), ['12.5']);
   assert.equal(on.setRollup(doc, hours, { calculate: 'count-all' }).refused, undefined);
   assert.deepEqual(shown(doc, hours), ['2']);
-  /* what it can show: the name of each, or a property of the table the relation names rows of */
+  /* what it can show: the name of each, its hierarchical name, or a property of the table the relation names rows of */
   assert.deepEqual(
     rollupShows(doc, { via: 'who' }, reach)?.map(([id]) => id),
-    ['', 'role', 'hours'],
+    ['', '/', 'role', 'hours'],
   );
 });
 
@@ -207,4 +207,82 @@ test('the agent adds a rollup, sets what it shows, reads it in the table, and ne
   assert.throws(() => run(doc, 'set_cell', { rows: ['A'], property: 'Roles', value: 'x' }), /never set/);
   assert.throws(() => run(doc, 'set_rollup', { property: 'Who', via: 'linked' }), /no rollup/);
   assert.throws(() => run(doc, 'add_property', { name: 'Odd', type: 'text', via: 'Who' }), /Only a rollup/);
+});
+
+/* places, each under the one it is in by the parent relation of the table */
+const places = (): KnowledgeTableDocument => ({
+  properties: [
+    { id: 'name', name: 'Name', type: 'text', title: true },
+    { id: 'in', name: 'In', type: 'relation', parent: true, limit: 'one' },
+    { id: 'near', name: 'Near', type: 'relation' },
+  ],
+  views: [{ id: 'all', name: 'All' }],
+  rows: [
+    {
+      id: 'berlin',
+      cells: [
+        { property: 'name', text: 'Berlin' },
+        { property: 'in', rows: [{ row: 'germany' }] },
+        { property: 'near', rows: [{ row: 'potsdam' }] },
+      ],
+    },
+    {
+      id: 'germany',
+      cells: [
+        { property: 'name', text: 'Germany' },
+        { property: 'in', rows: [{ row: 'europe' }] },
+      ],
+    },
+    { id: 'europe', cells: [{ property: 'name', text: 'Europe' }] },
+    {
+      id: 'potsdam',
+      cells: [
+        { property: 'name', text: 'Potsdam' },
+        { property: 'in', rows: [{ row: 'germany' }] },
+      ],
+    },
+  ],
+});
+const placesReach: Reach = { ...reach, related: () => undefined };
+const ofRow = (doc: KnowledgeTableDocument, id: string, row: number): string[] =>
+  rolledUp(
+    doc,
+    doc.properties.find(one => one.id === id)!,
+    doc.rows[row]!,
+    { ...placesReach, related: () => doc },
+  );
+
+test('a rollup of the row itself shows its hierarchical name: the names of the rows it is under, then its own', () => {
+  const doc = places();
+  const where = rollup(doc, { via: 'itself' });
+  /* from the row itself it shows the hierarchical name unless it is told otherwise */
+  assert.equal(doc.properties.find(one => one.id === where)!.shows, '/');
+  assert.deepEqual(ofRow(doc, where, 0), ['Europe / Germany / Berlin']);
+  assert.deepEqual(ofRow(doc, where, 2), ['Europe']);
+  /* through a relation, of each row it names */
+  const near = rollup(doc, { via: 'near', shows: '/' });
+  assert.deepEqual(ofRow(doc, near, 0), ['Europe / Germany / Potsdam']);
+  /* rows under each other in a loop: each name once */
+  doc.rows[2]!.cells!.push({ property: 'in', rows: [{ row: 'berlin' }] });
+  assert.deepEqual(ofRow(doc, where, 0), ['Europe / Germany / Berlin']);
+  /* the file keeps it, and the agent says it */
+  const base = readTable(
+    `id: ${OWN}\nname: "Places"\nkind: adp/knowledge-designer@0.0.1\nproperties:\n  - { id: name, name: "Name", type: text, title: true }\nviews:\n  - { id: all, name: "All" }\n`,
+  );
+  assert.ok(!('error' in base));
+  const read = readTable(writeTable(base.identity, doc));
+  assert.ok(!('error' in read));
+  assert.deepEqual(read.table, doc);
+});
+
+test('the agent makes a rollup of the row itself that shows its hierarchical name', () => {
+  const source = `id: ${OWN}\nname: "Places"\nkind: adp/knowledge-designer@0.0.1\nproperties:\n  - { id: name, name: "Name", type: text, title: true }\n  - { id: in, name: "In", type: relation, parent: true, limit: one }\nviews:\n  - { id: all, name: "All" }\nrows:\n  - { id: a, cells: [{ property: name, text: "A" }] }\n`;
+  const run = (doc: ReturnType<typeof agent.read>, name: string, args: Record<string, unknown>) =>
+    agent.functions.find(fn => fn.name === name)!.run(doc, args);
+  let doc = agent.read(source);
+  doc = run(doc, 'add_property', { name: 'Where', type: 'rollup', via: 'itself' }).document!;
+  const set = run(doc, 'set_rollup', { property: 'Where', calculate: '' });
+  assert.match(set.said, /fetched from the row itself, showing the hierarchical name of each/);
+  doc = set.document!;
+  assert.equal(doc.table.properties.find(one => one.name === 'Where')!.shows, '/');
 });

@@ -13,7 +13,7 @@ import type {
   TableRow,
   TableView,
 } from '../document';
-import { CALCULATIONS, LINKED_ROWS } from '../document';
+import { CALCULATIONS, HIERARCHICAL_NAME, ITSELF, LINKED_ROWS } from '../document';
 import { calculationsOf, held, holdsMany, KEYS, linkedName, titleOf, type Named } from './query';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 
@@ -1172,11 +1172,14 @@ export function createLink(
   if (to.limit) property.limit = to.limit;
   return added;
 }
-export const ROLLUP_FROM = 'A rollup fetches from a relation or a link of this table, or from the linked rows.';
+export const ROLLUP_FROM =
+  'A rollup fetches from a relation or a link of this table, from the linked rows, or from the row itself.';
+/* what a rollup can fetch from besides a relation or a link of its table */
+const FROM_ROWS: readonly string[] = [LINKED_ROWS, ITSELF];
 /* What a rollup fetches and shows (rollup.ts): from a relation or a link of the table, by its id, or LINKED_ROWS;
    what it shows of each, a property (by its id in the table it fetches from, by its name in linked rows) or, without
    one, the name of each; and a calculation of them, or each value. What is not given is not changed; an empty text
-   takes it away. */
+   takes it away. From the row itself it shows its hierarchical name unless it is told otherwise. */
 export function setRollup(
   doc: KnowledgeTableDocument,
   id: string,
@@ -1186,8 +1189,10 @@ export function setRollup(
   if (!isProperty(property)) return property;
   if (to.via) {
     const via = doc.properties.find(one => one.id === to.via);
-    if (to.via !== LINKED_ROWS && via?.type !== 'relation' && via?.type !== 'link') return { refused: ROLLUP_FROM };
+    if (!FROM_ROWS.includes(to.via) && via?.type !== 'relation' && via?.type !== 'link')
+      return { refused: ROLLUP_FROM };
     if (to.via !== property.via) delete property.shows;
+    if (to.via === ITSELF && to.via !== property.via && to.shows === undefined) property.shows = HIERARCHICAL_NAME;
     property.via = to.via;
   } else if (to.via === '') delete property.via;
   if (to.shows) property.shows = to.shows;
@@ -1203,7 +1208,7 @@ export function createRollup(
   name: string,
   to: { via?: string; shows?: string; calculate?: TableCalculation; after?: string } = {},
 ): Outcome {
-  if (to.via && to.via !== LINKED_ROWS) {
+  if (to.via && !FROM_ROWS.includes(to.via)) {
     const via = doc.properties.find(one => one.id === to.via);
     if (via?.type !== 'relation' && via?.type !== 'link') return { refused: ROLLUP_FROM };
   }

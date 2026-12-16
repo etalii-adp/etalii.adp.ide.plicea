@@ -5736,12 +5736,12 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
   await dialog.locator('#kp-type').selectOption({ label: 'Rollup' });
   is(
     (await dialog.locator('#kp-via option').allInnerTexts()).map(name => name.trim()),
-    ['Threatens', 'About', 'Seen in', 'The rows it is linked with'],
+    ['Threatens', 'About', 'Seen in', 'The rows it is linked with', 'The row itself'],
   );
   await dialog.locator('#kp-via').selectOption({ label: 'Threatens' });
   is(
     (await dialog.locator('#kp-shows option').allInnerTexts()).map(name => name.trim()),
-    ['The name of each', 'Date', 'State', 'Needs', 'Owner', 'Comes after', 'Planned in'],
+    ['The name of each', 'Hierarchical Name', 'Date', 'State', 'Needs', 'Owner', 'Comes after', 'Planned in'],
   );
   await dialog.locator('#kp-shows').selectOption({ label: 'Date' });
   await dialog.locator('.btn.pri').click();
@@ -5763,6 +5763,26 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
     () => document.querySelectorAll('#doc tbody tr[data-el="r.no-tariff"] .km-rolled').length === 1,
   );
   is(await rolled(), ['2027-04-01']);
+  /* of the row itself it shows the hierarchical name: here, of a row that is under none, its own name */
+  await tool.locator('#km-property').click();
+  await dialog.waitFor();
+  await dialog.locator('#kp-name').fill('Where');
+  await dialog.locator('#kp-type').selectOption({ label: 'Rollup' });
+  await dialog.locator('#kp-via').selectOption({ label: 'The row itself' });
+  is(
+    await dialog.locator('#kp-shows').evaluate(one => one.selectedOptions[0]?.textContent.trim()),
+    'Hierarchical Name',
+  );
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  await tool.locator('thead th[data-el]', { hasText: 'Where' }).waitFor();
+  is(
+    await tool
+      .locator('tbody tr[data-el="r.no-tariff"] .km-rollup')
+      .last()
+      .evaluate(cell => [...cell.querySelectorAll('.km-rolled')].map(one => one.textContent)),
+    ['The regulator does not approve a tariff by the hour'],
+  );
   /* a rollup is fetched: no field to type in and nothing to pick */
   is(
     await tool
