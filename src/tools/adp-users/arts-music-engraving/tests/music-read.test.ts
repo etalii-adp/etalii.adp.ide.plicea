@@ -106,3 +106,19 @@ test('books, book parts and several scores keep their order and titles', () => {
   );
   assert.equal(score.books[0]!.scores.length, 2);
 });
+
+test('a file of parts with no score of its own shows the music of each of its variables as a staff named by it', () => {
+  const score = scoreOf(
+    "\\include \"global.ily\"\nviolin = \\relative c'' { \\global c4 d e f }\nviola = \\relative c' { \\clef alto c1 }\nwords = \\lyricmode { la la la la }\n",
+    { 'global.ily': 'global = { \\time 4/4 }\nother = { g1 }' },
+  );
+  assert.equal(score.books.length, 1);
+  const staves = score.books[0]!.scores[0]!.music.children;
+  assert.deepEqual(
+    staves.map(staff => (staff.type === 'staff' ? staff.instrument : 'group')),
+    ['violin', 'viola'],
+    'the variables of this file, not of the file it includes, and no lyrics',
+  );
+  assert.equal(eventsOf(score.books[0]!.scores[0]!.music).filter(event => event.kind === 'note').length, 5);
+  assert.equal(scoreOf('violin = { c1 }\n\\score { \\violin }').books[0]!.scores[0]!.music.children.length, 1);
+});

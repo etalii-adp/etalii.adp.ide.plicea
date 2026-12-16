@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { Item, Sheets, ToolHost } from '../../../../core/client/common/tool/kit';
 import { engraving } from '../../library-vexflow/client/public';
 import { signSheet } from '../client/properties';
-import { bookName, engravedOf, scoreOf, signOf } from '../client/shared';
+import { bookName, engravedOf, includersOf, isPart, scoreOf, signOf } from '../client/shared';
 import { fromText } from '../client/engrave/signs';
 import { eventsOf } from '../model/place';
 
@@ -104,4 +104,28 @@ test('the Properties of a marked note say what it is, where it is written, and e
   assert.equal('Lyrics' in rows(note), false, 'music of a variable has no verse to add here');
   const later = eventsOf(read.score.books[1]!.scores[0]!.music).find(event => event.kind === 'note')!;
   assert.equal(rows(signSheet({ text: SCORE }, signOf(fromText(later)), sheets)!).Lyrics, '');
+});
+
+test('a file of parts says which scores of its level include it', () => {
+  const level = { id: 'level', name: 'Arts', kind: 'structure-group', parent: null } as unknown as Item;
+  const of = (name: string, file: string, text: string) => ({
+    item: { id: name, name, kind: 'music-engraving', parent: level, file } as unknown as Item,
+    text,
+  });
+  const part = of('Viola', 'viola.ily', 'viola = { c1 }');
+  const all = [
+    part,
+    of('Score', 'score.ly', '\\include "viola.ily"\n\\score { \\viola }'),
+    of('Part', 'part.ly', '\\include "parts/viola.ily"\n\\score { \\viola }'),
+    of('Other', 'other.ly', '\\score { { c1 } }'),
+  ];
+  const host = {
+    hierarchy: {
+      everyItem: () => all.map(one => one.item),
+      doc: (item: Item) => ({ text: all.find(one => one.item === item)!.text }),
+    },
+  } as unknown as ToolHost;
+  assert.equal(isPart(part.item, part.text), true);
+  assert.equal(isPart(all[1]!.item, all[1]!.text), false);
+  assert.deepEqual(includersOf(host, part.item), ['Score', 'Part']);
 });

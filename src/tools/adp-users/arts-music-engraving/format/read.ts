@@ -308,6 +308,36 @@ class Reader {
     problems: [],
   };
   private readonly values = new Map<string, Value>();
+
+  /* A file of parts that a score includes, with no \score of its own (etalii.adp spec 120, T024): each music its
+     variables hold is a staff named by the variable, in the order they are defined, as one score, so the file shows
+     what it holds when it is opened alone. Lyrics are no staff. */
+  parts(path: string): void {
+    const staves: Music[] = [];
+    for (const variable of this.read.variables.values()) {
+      const value = this.values.get(variable.name);
+      if (variable.from.file !== path || value?.kind !== 'music') continue;
+      if (value.music.t === 'lyrics' || value.music.t === 'lyricsto') continue;
+      staves.push({
+        t: 'context',
+        type: 'Staff',
+        id: variable.name,
+        create: true,
+        with: { instrument: variable.name },
+        music: copyOf(value.music),
+        from: variable.from,
+      });
+    }
+    const first = staves[0];
+    if (!first || first.t !== 'context') return;
+    this.read.books.push({
+      kind: 'score',
+      headers: {},
+      paper: this.read.paper,
+      scores: [{ music: { t: 'sim', items: staves, voices: false, from: first.from }, headers: {}, from: first.from }],
+      from: first.from,
+    });
+  }
   /* the duration a note without one has: the one written before it */
   private lastDuration: Duration = { log: 2, dots: 0, factor: rational(1) };
 
@@ -1922,5 +1952,6 @@ class Reader {
 export function readScore(text: string, filesOf: FilesOf, path = ''): Read {
   const reader = new Reader(filesOf);
   reader.file(path, text);
+  if (!reader.read.books.length) reader.parts(path);
   return reader.read;
 }

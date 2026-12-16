@@ -118,3 +118,24 @@ export function bookName(book: Book): string {
 
 /* the score of an item as it was last read, where its designer read it */
 export const lastScore = (item: Item): Score | undefined => kept.get(item.id)?.read.score;
+
+/* whether a file is a part that scores include, with no \\score of its own: an .ily, or a file of no \\score or
+   \\book; opened alone it shows the music of its variables, one staff each (etalii.adp spec 120, T024) */
+export const isPart = (item: Item, text: string): boolean =>
+  !!item.file?.endsWith('.ily') || !/\\(score|book|bookpart)\b/.test(text);
+
+/* the scores of the item's level that include its file, by their names */
+export function includersOf(host: ToolHost, item: Item): string[] {
+  const file = item.file;
+  if (!file) return [];
+  return host.hierarchy
+    .everyItem()
+    .filter(one => one !== item && one.parent === item.parent && one.kind === item.kind)
+    .filter(one => {
+      const text = host.hierarchy.doc<{ text: string }>(one)?.text ?? '';
+      return [...text.matchAll(/\\include\s+"([^"]+)"/g)].some(
+        ([, path]) => path === file || path!.endsWith(`/${file}`),
+      );
+    })
+    .map(one => one.name);
+}
