@@ -8410,6 +8410,110 @@ await test('diagrams: the Wardley map, the timeline, the technology radar and th
   }
 });
 
+/* a score of the Arts in the online version, opened in the Music Engraving Designer and drawn */
+const openScore = async (page, group) => {
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Arts');
+  await expand(page, group);
+  await openTool(page, 'Score');
+  await page.locator('#doc .me-room [data-page="0"] [data-sign^="staff-"]').first().waitFor({ timeout: 20000 });
+};
+/* what the Problems say of a file */
+const problemsOf = async (page, file) => {
+  if (await page.locator('[data-panel="problems"]').isHidden())
+    await page.locator('[data-tw="problems"]').first().click();
+  return page.locator('[data-panel="problems"] .prb', { hasText: file }).allInnerTexts();
+};
+await test('music: a score of the examples opens as sheet music in the online version, its four string parts named, on pages that are turned and zoomed, with nothing wrong in Problems (etalii.adp spec 120, T021)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await openScore(page, 'Mozart - Eine kleine Nachtmusik, KV 525');
+  const first = page.locator('#doc .me-room [data-page="0"]');
+  const staves = await first.locator('[data-sign^="staff-"]').evaluateAll(list => list.length);
+  assert(staves >= 8 && staves % 4 === 0, `the first page holds ${staves} staves, not systems of four`);
+  const names = await first.locator('text').allTextContents();
+  for (const name of ['Violin I', 'Violin II', 'Viola', 'Cello'])
+    assert(
+      names.some(one => one.includes(name)),
+      `the first system does not name the ${name}: ${names.slice(0, 12)}`,
+    );
+  /* the whole bar shows beside the breadcrumbs, which give way to it, on a window of 1440 pixels as well */
+  for (const part of ['.me-book', '[data-play]', '[data-mode="one"]', '[data-mode="side"]', '[data-mode="continuous"]'])
+    assert(await page.locator(part).isVisible(), `${part} of the bar is cut off`);
+  /* one page at a time, turned with the arrows of the bar */
+  await page.locator('[data-mode="one"]').click();
+  const pageIs = page.locator('.me-page-is');
+  await page.waitForFunction(() =>
+    /^Page 1 of \d+$/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''),
+  );
+  await page.locator('.me-pages button[title="The page after"]').click();
+  await page.waitForFunction(() => /^Page 2 of/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''));
+  await page.locator('#doc [data-page="1"] [data-sign^="staff-"]').first().waitFor();
+  await page.locator('.me-pages button[title="The page before"]').click();
+  await page.waitForFunction(() => /^Page 1 of/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''));
+  assert(/^Page 1 of \d+$/.test((await pageIs.innerText()).trim()), 'the page before is not the first again');
+  /* zoomed in, the page is larger than it was */
+  const zoomed = page.locator('#me-zoom-z');
+  const before = parseInt(await zoomed.innerText(), 10);
+  await page.locator('#me-zoom-in').click();
+  await page.waitForFunction(
+    was => parseInt(document.querySelector('#me-zoom-z')?.textContent ?? '0', 10) > was,
+    before,
+  );
+  assert(!(await problemsOf(page, 'MozartWA-KV525')).length, 'the score has problems');
+});
+
+await test('music: a person new to Plicea opens the Pathétique, marks a note and changes its pitch and its duration in the Properties, and Undo takes each back, with nothing wrong in Problems (etalii.adp spec 120, T039, T051)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await openScore(page, 'Beethoven - Piano Sonata No. 8 Pathétique, first movement');
+  /* the first single note of the first page, marked with a click: the Properties say its pitch */
+  const notes = page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])');
+  await properties(page);
+  const pitch = field(page, 'Pitch');
+  let at = 0;
+  for (; at < 40; at++) {
+    await notes.nth(at).click();
+    await page.locator('#doc .me-picked').first().waitFor();
+    if (await pitch.isVisible()) break;
+  }
+  assert(at < 40, 'no single note on the first page is marked');
+  const note = notes.nth(at);
+  const was = await pitch.inputValue();
+  const wanted = was.startsWith('d') ? was.replace(/^[a-g](is|es)*/, 'e') : was.replace(/^[a-g](is|es)*/, 'd');
+  await typeIn(page, 'Pitch', wanted);
+  await page.waitForFunction(
+    want => document.querySelector('[data-panel="properties"] [data-f="Pitch"]')?.value === want,
+    wanted,
+  );
+  const duration = field(page, 'Duration');
+  const length = await duration.inputValue();
+  const other = length === '8' ? '4' : '8';
+  await duration.selectOption(other);
+  await page.waitForFunction(
+    want => document.querySelector('[data-panel="properties"] [data-f="Duration"]')?.value === want,
+    other,
+  );
+  assert(await note.isVisible(), 'the note is no longer drawn');
+  /* Undo takes back the duration, and then the pitch */
+  await page.locator('#doc .me-room').click({ position: { x: 4, y: 4 } });
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await notes.nth(at).click();
+  await page.waitForFunction(
+    ([p, d]) =>
+      document.querySelector('[data-panel="properties"] [data-f="Pitch"]')?.value === p &&
+      document.querySelector('[data-panel="properties"] [data-f="Duration"]')?.value === d,
+    [was, length],
+  );
+  /* the checks of the service follow the file, so what the edits caused is gone a moment after Undo */
+  let problems = await problemsOf(page, 'pathetique-1');
+  for (let wait = 0; wait < 50 && problems.length; wait++) {
+    await page.waitForTimeout(200);
+    problems = await problemsOf(page, 'pathetique-1');
+  }
+  assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
+});
+
 await stand?.close();
 await browser.close();
 await site.close();

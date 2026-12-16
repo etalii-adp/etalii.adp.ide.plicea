@@ -216,7 +216,7 @@ export const MusicPages = ({
   return (
     <div class="tool me" tabIndex={-1} onKeyDown={keys}>
       <Side>
-        <span class="me-bar">
+        <span class="me-bar whole">
           {books.length > 1 ? (
             <select
               class="in me-book"
