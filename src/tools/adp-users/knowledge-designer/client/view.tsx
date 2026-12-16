@@ -1117,7 +1117,7 @@ export const Table = (shown: TableShown): VNode => {
       >
         {properties.map((property, at) => {
           const drawn = look(property);
-          const value = <Cell shown={shown} property={property} row={row} />;
+          const value = <Cell shown={shown} property={property} row={row} wraps={drawn.class.includes(' wraps')} />;
           const cell = under && property === foldIn ? nest(under, value) : value;
           return (
             <td
