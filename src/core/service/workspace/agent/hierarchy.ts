@@ -234,6 +234,59 @@ export function hierarchyTools(
     },
   };
 
+  /* to another level, or to another place in its own: the same command as the Explorer's Move, Move Up, Move Down
+     and a row dragged between two others */
+  const placeItem: AgentTool = {
+    name: 'move_item',
+    title: 'Move an item of the hierarchy',
+    effect: { does: 'changes' },
+    description:
+      'Moves an item of the hierarchy to another area or group, or to another place among the items of its own: before one of them, or last. The order is kept in the project files.',
+    parameters: {
+      type: 'object',
+      properties: {
+        item: ITEM('the item'),
+        to: {
+          type: 'string',
+          description:
+            'The id of the project, area or group it goes to, as list_items gives it; without it, the one it is in now.',
+        },
+        before: {
+          type: 'string',
+          description:
+            'The id of the item of that level it goes before, as list_items gives it; without it, it goes last.',
+        },
+      },
+      required: ['item'],
+    },
+    run: async args => {
+      const node = await nodeOf(words(args, 'item'));
+      if (!node.parent) throw new Refused('invalid', 'The project itself stays where it is.');
+      const toId = maybeWords(args, 'to');
+      const to = toId ? await levelOf(toId) : node.parent;
+      await disk.children(to);
+      const beforeId = maybeWords(args, 'before');
+      const before = beforeId ? (to.held?.children ?? []).find(child => child.id === beforeId) : undefined;
+      if (beforeId && !before)
+        throw new Refused(
+          'invalid',
+          `No item of "${to.found.name}" has the id "${beforeId}". list_items gives the ids.`,
+        );
+      if (before === node) throw new Refused('invalid', `"${node.found.name}" cannot go before itself.`);
+      await server.run(
+        Solution.method.move,
+        { projectId, itemId: node.id, parentId: to.id, beforeId: before?.id ?? '' },
+        nextCall(),
+      );
+      const where = before ? `before "${before.found.name}" in "${to.found.name}"` : `last in "${to.found.name}"`;
+      return {
+        said: `Moved "${node.found.name}" ${where}.`,
+        changed: [node.id, to.id],
+        step: `Moved ${node.found.name}`,
+      };
+    },
+  };
+
   const renameFile: AgentTool = {
     name: 'rename_file',
     title: 'Rename the file of an item',
@@ -547,6 +600,7 @@ export function hierarchyTools(
     readCanvas,
     addItem,
     renameItem,
+    placeItem,
     renameFile,
     addFile,
     addNote,
@@ -561,4 +615,4 @@ export function hierarchyTools(
 
 /** What the agent is told of the hierarchy, beside what Plicea tells it. */
 export const HIERARCHY_ABOUT =
-  'A project is one hierarchy: areas and groups hold diagrams, designers, documents and files, and the project, each area and each group has a canvas, where its items stand as cards, with arrows between them and notes beside them. list_items shows the hierarchy and its ids; read_canvas reads a canvas; add_item adds a new item, which its own functions then fill; the canvas_ functions draw notes and arrows and move cards.';
+  'A project is one hierarchy: areas and groups hold diagrams, designers, documents and files, and the project, each area and each group has a canvas, where its items stand as cards, with arrows between them and notes beside them. list_items shows the hierarchy and its ids; read_canvas reads a canvas; add_item adds a new item, which its own functions then fill; move_item moves an item to another level or to another place in its own, which is the order the Explorer shows; the canvas_ functions draw notes and arrows and move cards.';

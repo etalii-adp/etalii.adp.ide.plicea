@@ -586,6 +586,9 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
     toolCall('read_canvas', { level: 'root0000' }),
     toolCall('read_document', { item: 'note0000' }),
     toolCall('add_item', { parent: 'note0000', kind: 'group' }),
+    /* another place in its own level, before the first, and last again */
+    toolCall('move_item', { item: 'note0000', before: 'docs0000' }),
+    toolCall('move_item', { item: 'note0000', before: 'note0000' }),
     toolCall('canvas_show_document_as', { level: 'root0000', item: 'Notes', as: 'note', colour: 'blue' }),
     toolCall('read_canvas', { level: 'root0000' }),
     { choices: [{ message: { content: 'Done.' } }] },
@@ -641,11 +644,15 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
   assert.match(result(6), /^"Notes", a Markdown document:\n\nOutline \(1 headings\):\n- Notes\n/);
   /* a mistake is said, and changes nothing */
   assert.match(result(7), /^"Notes" is a .+, which has no canvas\.$/);
+  assert.equal(result(8), 'Moved "Notes" before "Docs" in "Shop".');
+  assert.match(result(9), /^"Notes" cannot go before itself\.$/);
+  const root = (await call(Solution.method.read, { projectId })).items.find(item => item.id === 'root0000')!;
+  assert.deepEqual(root.children.slice(0, 2), ['note0000', 'docs0000']);
   /* a Markdown document shows as a note whose text is its file */
-  assert.match(result(8), /^"Notes" shows as note \S+; its text is its own file\.$/);
-  assert.match(result(9), /- "Notes", a Markdown document \(id note0000\), shown as note \S+/);
+  assert.match(result(10), /^"Notes" shows as note \S+; its text is its own file\.$/);
+  assert.match(result(11), /- "Notes", a Markdown document \(id note0000\), shown as note \S+/);
   assert.match(
-    result(9),
+    result(11),
     /\(blue\) at x \d+, y \d+, 320 × 240: "Notes" shown as a note; its text is that document's file/,
   );
 

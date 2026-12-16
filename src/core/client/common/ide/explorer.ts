@@ -15,6 +15,7 @@ import {
   MoveItem,
   type ExplorerActions,
   type Naming,
+  type Place,
   type TreeLine,
 } from './explorer.tsx';
 import { acceptsPick } from './accepts';
@@ -160,7 +161,11 @@ const on: ExplorerActions = {
       showSelected();
       treeElement.focus();
     };
-    if (event.key === 'ArrowDown') {
+    /* Alt+Shift with an arrow gives the item another place in its level; the arrow alone goes to another row */
+    if (pressed(event, KEYS.moveUp) || pressed(event, KEYS.moveDown)) {
+      event.preventDefault();
+      if (item) void moveBy(item, pressed(event, KEYS.moveUp) ? -1 : 1);
+    } else if (event.key === 'ArrowDown') {
       event.preventDefault();
       moveTo(i + 1);
     } else if (event.key === 'ArrowUp') {
@@ -192,22 +197,42 @@ const on: ExplorerActions = {
     dragged = item && movable(item) ? item : null;
     return !!dragged;
   },
-  over: id => {
-    const level = byId(id);
-    return !!dragged && !!level && level !== dragged.parent && takes(level, dragged);
-  },
-  drop: id => {
-    const [item, level] = [dragged, byId(id)];
+  over: (id, y) => dropOf(id, y)?.place ?? null,
+  drop: (id, y) => {
+    const [item, drop] = [dragged, dropOf(id, y)];
     dragged = null;
-    if (item && level && takes(level, item)) void moveTo(item, level);
+    if (item && drop) void placeAt(item, drop.to, drop.before);
   },
   scroll: () => {
     const part = drawn && partOf(shown.length);
     if (part && drawn && (part.first !== drawn.first || part.last !== drawn.last)) paint();
   },
 };
-/* the item that is being dragged to another level */
+/* the item that is being dragged to another level, or to another place in its own */
 let dragged: Item | null = null;
+
+/* Where the dragged item goes when it is let go over a row, by how far down the row the pointer is (0 at its top, 1 at
+   its bottom): into the level the row is, in its middle, or before or after the row among the items of its level, at
+   its top or its bottom. A row that is no level has only a top half and a bottom half. Nothing where it would stay
+   where it is. */
+function dropOf(id: string, y: number): { place: Place; to: Item; before?: Item } | null {
+  const row = byId(id);
+  if (!dragged || !row) return null;
+  const item = dragged;
+  const into = row !== item.parent && takes(row, item);
+  const level = row.parent;
+  const beside =
+    row !== item && !row.pseudo && !!level && !level.pseudo && (level === item.parent || takes(level, item));
+  let place: Place = into && (!beside || (y >= 0.25 && y <= 0.75)) ? 'into' : y < 0.5 ? 'before' : 'after';
+  /* below an open level is its first item: what goes there goes into it */
+  if (place === 'after' && expanded(row) && shownChildren(row).length) place = 'into';
+  if (place === 'into') return into ? { place, to: row } : null;
+  if (!beside || !level) return null;
+  const others = placeable(level).filter(other => other !== item);
+  const at = others.indexOf(row) + (place === 'after' ? 1 : 0);
+  if (level === item.parent && placeable(level).indexOf(item) === at) return null;
+  return { place, to: level, before: others[at] };
+}
 
 /* draws the Explorer as it is now, with the name that is being typed as far as it was typed */
 function paint(): void {
@@ -320,9 +345,34 @@ export async function move(item: Item): Promise<void> {
 }
 /* moves an item to another level, which opens in the Explorer with the item selected in it */
 async function moveTo(item: Item, to: Item): Promise<void> {
-  if (to === item.parent || !(await act(project.solution.move(item, to)))) return;
+  if (to !== item.parent) await placeAt(item, to);
+}
+/* moves an item to a level, before one of its items or last, and selects it there; the order is that of the entries
+   of the level's .adp, so it is kept, and every window and collaborator sees it */
+async function placeAt(item: Item, to: Item, before?: Item): Promise<void> {
+  if (!(await act(project.solution.move(item, to, before)))) return;
   settle();
   pick(item);
+}
+/* the items of a level that have a place in its order: not the files beside them */
+const placeable = (level: Item): Item[] => (level.children ?? []).filter(child => !child.pseudo);
+/* Why an item cannot go one place up (-1) or down (1) in its level, or null where it can */
+function stepRefused(item: Item, by: -1 | 1): string | null {
+  if (!item.parent) return 'The project root stays';
+  const why = lockedWhy(item);
+  if (why || item.pseudo) return why ?? 'A file has no place of its own';
+  const all = placeable(item.parent);
+  const at = all.indexOf(item);
+  if (by < 0 && at <= 0) return `First in ${item.parent.name}`;
+  if (by > 0 && at >= all.length - 1) return `Last in ${item.parent.name}`;
+  return null;
+}
+/* gives an item the place before (-1) or after (1) the item beside it in its level */
+export async function moveBy(item: Item, by: -1 | 1): Promise<void> {
+  if (stepRefused(item, by) !== null || !item.parent) return;
+  const all = placeable(item.parent);
+  const at = all.indexOf(item);
+  await placeAt(item, item.parent, by < 0 ? all[at - 1] : all[at + 2]);
 }
 /* true while a new name is on its way to the storage */
 let renaming = false;
@@ -810,6 +860,19 @@ function shellMenu(item: Item): MenuEntry[] {
       shortcut: KEYS.move,
       disabled: item === ROOT ? 'The project root stays' : why,
       action: () => void move(item),
+    },
+    /* another place in its own level, the order its .adp keeps */
+    {
+      label: 'Move Up',
+      shortcut: KEYS.moveUp,
+      disabled: stepRefused(item, -1),
+      action: () => void moveBy(item, -1),
+    },
+    {
+      label: 'Move Down',
+      shortcut: KEYS.moveDown,
+      disabled: stepRefused(item, 1),
+      action: () => void moveBy(item, 1),
     },
     {
       label: 'Change Icon',

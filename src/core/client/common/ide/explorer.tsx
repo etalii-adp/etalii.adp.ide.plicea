@@ -28,6 +28,15 @@ export interface Naming {
   done: (apply: boolean) => void;
   left: () => void;
 }
+/* where a dragged row goes when it is let go over another: into it, or before or after it in its level */
+export type Place = 'into' | 'before' | 'after';
+const DROPS = ['drop', 'drop-before', 'drop-after'];
+/* how far down a row the pointer is, 0 at its top and 1 at its bottom */
+const depthIn = (event: DragEvent): number => {
+  const box = (event.currentTarget as Element).getBoundingClientRect();
+  return box.height ? (event.clientY - box.top) / box.height : 0.5;
+};
+
 /* what the Explorer asks for; an item is named by its id, and twisty says that the click was on the arrow that opens a
    row */
 export interface ExplorerActions {
@@ -35,10 +44,11 @@ export interface ExplorerActions {
   click: (id: string, twisty: boolean) => void;
   menu: (id: string, x: number, y: number) => void;
   key: (event: KeyboardEvent) => void;
-  /* a row is taken hold of to be moved, is over another row, which says whether it can go there, and is let go */
+  /* a row is taken hold of to be moved, is over another row, which says where it would go there (nothing where it
+     cannot), by how far down that row the pointer is, and is let go */
   drag: (id: string) => boolean;
-  over: (id: string) => boolean;
-  drop: (id: string) => void;
+  over: (id: string, y: number) => Place | null;
+  drop: (id: string, y: number) => void;
   /* how many take part in an item that this page shares with others, and 0 for one it does not (spec 102) */
   shared: (item: Item) => number;
   /* the others who look at an item now, where several documents are shared together */
@@ -93,15 +103,17 @@ const Row = ({
         else event.dataTransfer?.setData('text/plain', item.name);
       }}
       onDragOver={event => {
-        if (!on.over(item.id)) return;
+        const place = on.over(item.id, depthIn(event));
+        event.currentTarget.classList.remove(...DROPS);
+        if (!place) return;
         event.preventDefault();
-        event.currentTarget.classList.add('drop');
+        event.currentTarget.classList.add(place === 'into' ? 'drop' : 'drop-' + place);
       }}
-      onDragLeave={event => event.currentTarget.classList.remove('drop')}
+      onDragLeave={event => event.currentTarget.classList.remove(...DROPS)}
       onDrop={event => {
         event.preventDefault();
-        event.currentTarget.classList.remove('drop');
-        on.drop(item.id);
+        event.currentTarget.classList.remove(...DROPS);
+        on.drop(item.id, depthIn(event));
       }}
     >
       <span class={'tw' + (open ? ' open' : '')}>{has ? ico('chev') : ''}</span>
