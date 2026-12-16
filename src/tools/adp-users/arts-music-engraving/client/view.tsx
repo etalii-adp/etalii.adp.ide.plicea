@@ -21,7 +21,7 @@ import { ico } from '../../../ide/ide-symbols/client/public';
 import { engraving, UNIT, type Engraving } from '../../library-vexflow/client/public';
 import type { Engraved, EngravedPage } from './engrave/engrave';
 import { exportPdf, exportSvg } from './export';
-import { play, stop } from './play';
+import { play, sounding as soundingNow, stop } from './play';
 import { beside } from '../format/edit';
 import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
 import { bookName, engravedOf, includersOf, isPart, onAhead, scoreOf, selectedFroms, signOf } from './shared';
@@ -91,6 +91,7 @@ export const MusicPages = ({
   /* an edit shows what it writes at once */
   useEffect(() => onAhead(() => arrived(count => count + 1)), []);
   const room = useRef<HTMLDivElement>(null);
+  const following = useRef<{ engraved: Engraved | undefined; look: Look }>({ engraved: undefined, look });
   const [roomSize, setRoomSize] = useState({ width: 800, height: 600 });
   useLayoutEffect(() => {
     const element = room.current;
@@ -112,6 +113,29 @@ export const MusicPages = ({
   const gaps = [...new Set(read.score.gaps.map(gap => gap.construct))];
   const text = doc.text;
   const froms = selectedFroms(picked);
+  /* What sounds is marked where it is written, and the pages follow it: the page it is on is turned to, or scrolled
+     into sight. Read through a ref, as playing outlives this drawing. */
+  following.current = { engraved, look };
+  const follow = (heard: ReadonlySet<string>): void => {
+    const within = room.current;
+    if (!within) return;
+    markSounding(within, heard);
+    const now = following.current;
+    const first = [...heard][0];
+    if (!first || !now.engraved) return;
+    const page = pageOfFrom(now.engraved, first);
+    if (page === undefined) return;
+    if (now.look.mode === 'one') {
+      if (page !== now.look.page) keep({ ...now.look, page });
+      return;
+    }
+    const scroller = within.querySelector('.me-pages-of')?.parentElement;
+    const shown = within.querySelector('.me-sounding') ?? within.querySelector(`[data-page="${page}"]`);
+    if (!scroller || !shown) return;
+    const box = shown.getBoundingClientRect();
+    const sight = scroller.getBoundingClientRect();
+    if (box.top < sight.top || box.bottom > sight.bottom) shown.scrollIntoView({ block: 'center' });
+  };
   const act = (command: Command, on: readonly string[] = froms): void => {
     if (locked) return;
     /* what was edited stays selected, where it is written now */
@@ -246,7 +270,12 @@ export const MusicPages = ({
             onClick={() => {
               if (sounding) stop();
               else if (books[bookIndex]) {
-                play(books[bookIndex], froms, () => setSounding(false));
+                play(
+                  books[bookIndex],
+                  froms,
+                  () => setSounding(false),
+                  heard => follow(heard),
+                );
                 setSounding(true);
               }
             }}
@@ -392,8 +421,9 @@ const Pages = ({
   const one = Math.min(look.page, engraved.pages.length - 1);
   const shown = look.mode === 'one' ? [one] : engraved.pages.map((_, index) => index);
   const holder = useRef<HTMLDivElement>(null);
-  /* which pages are drawn, for the engraving they were drawn of */
-  const drawn = useMemo(() => new Set<number>(), [engraved]);
+  /* which sheets are drawn, for the engraving they were drawn of: a page turned to again in a sheet of its own is
+     drawn again */
+  const drawn = useMemo(() => new WeakSet<Element>(), [engraved]);
   useEffect(() => {
     const element = holder.current;
     if (!element) return;
@@ -403,10 +433,11 @@ const Pages = ({
           if (!entry.isIntersecting) continue;
           const target = entry.target as HTMLDivElement;
           const number = Number(target.dataset.page);
-          if (drawn.has(number)) continue;
-          drawn.add(number);
+          if (drawn.has(target)) continue;
+          drawn.add(target);
           drawPage(target.querySelector<HTMLDivElement>('.me-ink')!, engraved.pages[number]!, engraved, engraver);
           mark(target, picked);
+          markSounding(target, soundingNow());
         }
       },
       { root: element.parentElement, rootMargin: '100% 0px' },
@@ -651,6 +682,36 @@ export function signAt(x: number, y: number): string | undefined {
     if (!best || area < best.area) best = { from: sign.getAttribute('data-from')!, area };
   }
   return best?.from;
+}
+
+/* marks the notes and chords that sound now, wherever they are drawn */
+function markSounding(within: Element, heard: ReadonlySet<string>): void {
+  within.querySelectorAll('.me-sounding').forEach(one => one.classList.remove('me-sounding'));
+  for (const from of heard)
+    within
+      .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
+      .forEach(one => one.classList.add('me-sounding'));
+}
+
+/* the page each note, chord and rest of an engraving is drawn on, by where it is written */
+const pagesOfFroms = new WeakMap<Engraved, Map<string, number>>();
+function pageOfFrom(engraved: Engraved, from: string): number | undefined {
+  let pages = pagesOfFroms.get(engraved);
+  if (!pages) {
+    const made = new Map<string, number>();
+    const walk = (value: unknown, page: number): void => {
+      if (Array.isArray(value)) for (const one of value) walk(one, page);
+      else if (value && typeof value === 'object')
+        for (const [key, one] of Object.entries(value))
+          if (key === 'from' && typeof one === 'string') {
+            if (!made.has(one)) made.set(one, page);
+          } else walk(one, page);
+    };
+    engraved.pages.forEach((page, index) => page.systems.forEach(system => walk(system.sign, index)));
+    pagesOfFroms.set(engraved, made);
+    pages = made;
+  }
+  return pages.get(from);
 }
 
 /* marks the notes, chords and rests that are selected, wherever they are drawn */

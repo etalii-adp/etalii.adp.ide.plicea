@@ -93,6 +93,12 @@
   fill: var(--accent);
   stroke: var(--accent);
 }
+/* what sounds while the score plays */
+.me-system svg .me-sounding,
+.me-system svg .me-sounding * {
+  fill: var(--green);
+  stroke: var(--green);
+}
 .me-unsaid {
   color: var(--red);
   white-space: normal;
