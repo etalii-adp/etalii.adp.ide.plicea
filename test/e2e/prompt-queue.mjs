@@ -358,7 +358,7 @@ await test('the Type column is made wider and narrower by dragging its border, a
   const wider = await width();
   assert(Math.abs(wider - (was + 120)) <= 4, `the column is 120 pixels wider: ${was} became ${wider}`);
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
   if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();

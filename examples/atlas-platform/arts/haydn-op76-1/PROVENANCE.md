@@ -7,11 +7,11 @@ Joseph Haydn, String Quartet in G major, Op. 76 No. 1, typeset in LilyPond by a 
 | Source | [MutopiaProject/MutopiaProject](https://github.com/MutopiaProject/MutopiaProject), folder `ftp/HaydnFJ/O76/op76-n1/op76-n1-lys` |
 | Commit | `2af1c3486af62562fa519e31dfb3365b4d3fdea6` |
 | Licence | CC0 1.0 Universal, as the score's own header says (`license = "CC0-1.0"`); its text is `LICENSE` beside this file |
-| Changes | None: every `.ly` and `.ily` file is as published, byte for byte, and no `convert-ly` was run. The build files of the Mutopia folder (Makefiles, scripts, images) are left out |
+| Changes | Every `.ly` and `.ily` file is as published, byte for byte, and no `convert-ly` was run. The single parts and separate MIDI and movement files, which no file of the score includes, are left out, so the example opens quickly. The build files of the Mutopia folder (Makefiles, scripts, images) are left out |
 
 The printed edition the typesetter worked from is named in the score's `source` header; scans of it and of other editions can be found on [IMSLP](https://imslp.org).
 
-What it does not show: the designer keeps every construct of these files, but draws only what its reader knows; what it keeps without drawing is listed above the pages when the score is open. The parts and MIDI files of the folder are included as published and not opened as scores of their own.
+What it does not show: the designer keeps every construct of these files, but draws only what its reader knows; what it keeps without drawing is listed above the pages when the score is open.
 
 | File | SHA-256 |
 | --- | --- |
@@ -37,12 +37,4 @@ What it does not show: the designer keeps every construct of these files, but dr
 | `1/iv-violin2.ily` | `8c07256c833dfc089b72e0c4b5d9d13f5f302b660a53ae166ecd2c9606244d57` |
 | `1/iv-violoncello.ily` | `e13509083239d787118af8fca7d7f3ef71b3e845344bc277b9d0f0cf55dc4c89` |
 | `1/score.ly` | `c6b682f39e44b95f5b025850336ea3bc64bdbde2bff436506f434381ecd360e8` |
-| `1/viola.ly` | `57a33bd7818e2816c3265b3eba1cd7edce717401803e69bfbd989fba630a67d3` |
-| `1/viola_defs.ily` | `f6909ab772cf9706eab1d930d16ac1abee60055274ca6d1e21cd9a97b7c6a90e` |
-| `1/violin1.ly` | `bc154e4396272150dd5d8279475469c97a27507e83005e6d9c089efc3f97e834` |
-| `1/violin1_defs.ily` | `43da78f189fc35c1d543640034d5fc0f7084b0dd46fae90a7f541180f2c6e567` |
-| `1/violin2.ly` | `e63760272648a9519d97f4108a386d0e514ebb0b0ffe376dc4a854d362d3cfb7` |
-| `1/violin2_defs.ily` | `9282e441096cf94a2eab087d433169c12ae1ad2bb3aff4e709374a1d709b5cc3` |
-| `1/violoncello.ly` | `78803ffa3f75f6fa19eb51a91fba5c3a61166a076ab1bca019ee996138eeb8ee` |
-| `1/violoncello_defs.ily` | `6fd75ba134dd0a05b06863375896c7dd82b61def80cde600f162714ff1bba63c` |
 | `defs.ily` | `75ec0ed5118d9054cea9f1471e660ddb582b1d5458a17978b738d86f99d44a71` |
