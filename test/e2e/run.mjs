@@ -8493,6 +8493,8 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
   }
   assert(at < 40, 'no single note on the first page is marked');
   const note = notes.nth(at);
+  /* where the last note of the page is written: the edits move it, and Undo brings it back */
+  const written = await notes.last().getAttribute('data-from');
   const was = await pitch.inputValue();
   const wanted = was.startsWith('d') ? was.replace(/^[a-g](is|es)*/, 'e') : was.replace(/^[a-g](is|es)*/, 'd');
   await typeIn(page, 'Pitch', wanted);
@@ -8513,6 +8515,15 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
   await page.locator('#doc .me-room').click({ position: { x: 4, y: 4 } });
   await page.keyboard.press('Control+z');
   await page.keyboard.press('Control+z');
+  /* both steps are taken back before the note is selected again: one selected between them is written elsewhere once
+     the second is taken back, and is no longer selected */
+  await page.waitForFunction(
+    from =>
+      [...document.querySelectorAll('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])')]
+        .at(-1)
+        ?.getAttribute('data-from') === from,
+    written,
+  );
   await notes.nth(at).click();
   await page.waitForFunction(
     ([p, d]) =>
