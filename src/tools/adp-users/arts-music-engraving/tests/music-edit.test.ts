@@ -1,0 +1,140 @@
+/* The edits of a score (etalii.adp spec 120, part G, FR-011, FR-030 to FR-037): each is a splice at the place the music
+   is written, in that place's form, and every other note keeps its pitch and its duration: an implied duration is
+   written where it would otherwise change, octave marks of relative music are corrected after a note that moved, the
+   key spells a note moved by a step, the score's language names the pitches, and music in an included file is changed
+   there. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  addAfter,
+  addDot,
+  alterBy,
+  beside,
+  typedAfter,
+  addMark,
+  addSlur,
+  fromKey,
+  removeMarks,
+  scoreOfTexts,
+  setDuration,
+  setPitches,
+  toRests,
+  transpose,
+  type Edited,
+  type Texts,
+} from '../format/edit';
+import { eventsOf } from '../model/place';
+import type { MusicEvent } from '../model/types';
+import { marksOf, nameOf } from '../format/pitch';
+
+const textsOf = (own: string, files: Record<string, string> = {}): Texts =>
+  new Map([['', own], ...Object.entries(files)]);
+const musicOf = (texts: Texts): MusicEvent[] =>
+  eventsOf(scoreOfTexts(texts).books[0]!.scores[0]!.music).filter(event =>
+    ['note', 'chord', 'rest'].includes(event.kind),
+  );
+/* the pitches as absolute LilyPond names, and the durations, as they are read */
+const heard = (texts: Texts): string[] =>
+  musicOf(texts).map(
+    event =>
+      (event.notes?.map(note => nameOf(note.pitch, 'nederlands') + marksOf(note.pitch.octave)).join('+') ?? 'r') +
+      `/${2 ** (event.duration?.log ?? 2)}${'.'.repeat(event.duration?.dots ?? 0)}`,
+  );
+const done = (edited: Edited): Texts => {
+  assert.equal(edited.refused, undefined, edited.refused);
+  return edited.texts!;
+};
+const nth = (texts: Texts, index: number): string => fromKey(musicOf(texts)[index]!);
+
+test('a duration is written where the note is, and the next note keeps the duration it had', () => {
+  const texts = textsOf("\\relative { c'4 d e f }");
+  const edited = done(setDuration(texts, [nth(texts, 1)], 3, 0));
+  assert.equal(edited.get(''), "\\relative { c'4 d8 e4 f }");
+  assert.deepEqual(heard(edited), ["c'/4", "d'/8", "e'/4", "f'/4"]);
+  const dotted = done(setDuration(texts, [nth(texts, 0), nth(texts, 3)], 2, 1));
+  assert.equal(dotted.get(''), "\\relative { c'4. d4 e f4. }");
+});
+
+test('a note moved in relative music is written relative, and the note after it stays where it was', () => {
+  const texts = textsOf("\\relative c' { c d e f }");
+  assert.equal(done(transpose(texts, [nth(texts, 1)], 1)).get(''), "\\relative c' { c e e f }");
+  const octave = done(transpose(texts, [nth(texts, 1)], 0, 1));
+  assert.equal(octave.get(''), "\\relative c' { c d' e, f }");
+  assert.deepEqual(heard(octave), ["c'/4", "d''/4", "e'/4", "f'/4"]);
+  const down = done(transpose(texts, [nth(texts, 2)], -1));
+  assert.equal(down.get(''), "\\relative c' { c d d f }");
+});
+
+test('absolute music is written absolute, and a step follows the key', () => {
+  const absolute = textsOf("{ c'4 d' e' }");
+  assert.equal(done(transpose(absolute, [nth(absolute, 1)], 1)).get(''), "{ c'4 e' e' }");
+  const keyed = textsOf("\\relative { \\key d \\major d'4 e }");
+  assert.equal(done(transpose(keyed, [nth(keyed, 1)], 1)).get(''), "\\relative { \\key d \\major d'4 fis }");
+});
+
+test("pitches are named in the score's language, and a chord is written as one", () => {
+  const texts = textsOf('\\language "english"\n\\relative { c\'4 d }');
+  assert.equal(done(transpose(texts, [nth(texts, 1)], 1)).get(''), '\\language "english"\n\\relative { c\'4 e }');
+  const chord = done(
+    setPitches(texts, nth(texts, 1), [
+      { step: 3, alter: 0.5, octave: 0 },
+      { step: 5, alter: 0, octave: 0 },
+    ]),
+  );
+  assert.equal(chord.get(''), '\\language "english"\n\\relative { c\'4 <fs a> }');
+  assert.deepEqual(heard(chord), ["c'/4", "fis'+a'/4"]);
+});
+
+test('a note made a rest keeps its duration, and what follows keeps its pitch', () => {
+  const texts = textsOf("\\relative { c'4 g'' a }");
+  const before = heard(texts);
+  const rested = done(toRests(texts, [nth(texts, 1)]));
+  assert.match(rested.get('')!, /c'4 r a/);
+  assert.deepEqual(heard(rested), [before[0], 'r/4', before[2]]);
+});
+
+test('marks, ties and slurs are written after the note, once, and taken away again', () => {
+  const texts = textsOf("{ c'4 d' e' f' }");
+  const marked = done(addMark(texts, [nth(texts, 0), nth(texts, 2)], '-.'));
+  assert.equal(marked.get(''), "{ c'4-. d' e'-. f' }");
+  assert.equal(done(addMark(marked, [nth(marked, 0)], '-.')).get(''), marked.get(''), 'not twice');
+  const loud = done(addMark(marked, [nth(marked, 1)], '\\f'));
+  assert.equal(loud.get(''), "{ c'4-. d'\\f e'-. f' }");
+  const slurred = done(addSlur(texts, [nth(texts, 3), nth(texts, 1)]));
+  assert.equal(slurred.get(''), "{ c'4 d'( e' f') }");
+  assert.equal(done(removeMarks(loud, [nth(loud, 1)], { kind: 'dynamic' })).get(''), marked.get(''));
+  assert.equal(done(removeMarks(marked, [nth(marked, 2)], { written: '-.' })).get(''), "{ c'4-. d' e' f' }");
+  assert.equal(addSlur(texts, [nth(texts, 1)]).refused, 'A slur needs two notes or more selected.');
+});
+
+test('music written in an included file is changed there, and only there', () => {
+  const texts = textsOf('\\include "music.ily"\n\\score { \\melody }', {
+    'music.ily': "melody = \\relative { c'4 d e }",
+  });
+  const edited = setDuration(texts, [nth(texts, 2)], 1, 0);
+  assert.deepEqual(edited.changed, ['music.ily']);
+  assert.equal(edited.texts!.get('music.ily'), "melody = \\relative { c'4 d e2 }");
+});
+
+test('a note added after another goes in the same voice, and what follows keeps its pitch', () => {
+  const texts = textsOf("\\relative { c'4 d e }");
+  const added = done(addAfter(texts, nth(texts, 0), { step: 4, alter: 0, octave: 1 }, 3, 0));
+  assert.deepEqual(heard(added), ["c'/4", "g''/8", "d'/4", "e'/4"]);
+  const rest = done(addAfter(texts, nth(texts, 2), null, 2, 0));
+  assert.equal(rest.get(''), "\\relative { c'4 d e r4 }");
+});
+
+test('typing a note name adds the nearest note after the selection with its duration, and r, ., + and - do what they say', () => {
+  const texts = textsOf("\\relative c'' { c4 e8 g }");
+  const [, e] = musicOf(texts);
+  const typed = done(typedAfter(texts, fromKey(e!), 1));
+  assert.deepEqual(heard(typed), ["c''/4", "e''/8", "d''/8", "g''/8"], 'd is nearest e, an eighth as e is');
+  const [low] = musicOf(texts);
+  assert.deepEqual(heard(done(typedAfter(texts, fromKey(low!), 6))).slice(0, 2), ["c''/4", "b'/4"], 'b is below c');
+  assert.deepEqual(heard(done(typedAfter(texts, fromKey(low!), null))).slice(0, 2), ["c''/4", 'r/4']);
+  assert.deepEqual(heard(done(addDot(texts, [fromKey(low!)]))).slice(0, 1), ["c''/4."]);
+  assert.deepEqual(heard(done(alterBy(texts, [fromKey(e!)], 1)))[1], "eis''/8");
+  assert.deepEqual(heard(done(alterBy(texts, [fromKey(e!)], -1)))[1], "es''/8");
+  assert.equal(beside(texts, fromKey(e!), 1), fromKey(musicOf(texts)[2]!));
+  assert.equal(beside(texts, fromKey(low!), -1), undefined);
+});

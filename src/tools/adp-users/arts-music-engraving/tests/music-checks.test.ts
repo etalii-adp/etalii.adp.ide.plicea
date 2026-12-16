@@ -42,3 +42,37 @@ test('an included file that is not there is a warning on the line that includes 
   ]);
   assert.equal(unquote('"a\\"b\\\\c"'), 'a"b\\c');
 });
+
+test('what the reader finds is said where it is written in this file, and what is wrong in an included file is not', async () => {
+  const text = [
+    '\\version "2.26.0"',
+    '\\include "parts/a.ily"',
+    "\\score { \\new Staff { \\time 3/4 c'4 d e f | g2. \\melody \\nope } }",
+    '',
+  ].join('\n');
+  const found = await run(text, { 'parts/a.ily': '\\include "../parts/a.ily"\nbroken = { c4 \\wrong }' });
+  const said = found.map(one => (typeof one === 'string' ? one : `${one.severity} ${one.line}: ${one.message}`));
+  assert.ok(said.length >= 2, 'the score itself has problems');
+  assert.ok(
+    said.every(one => one.includes(' 3: ')),
+    'every one on the line of the score, none of the included file',
+  );
+  assert.ok(
+    said.some(one => /melody/.test(one)),
+    'a variable used and never defined',
+  );
+  assert.ok(
+    said.some(one => /does not add up/.test(one)),
+    'a bar that does not add up',
+  );
+});
+
+test('a part a score includes says no name unknown, as the score that includes it defines them', async () => {
+  assert.deepEqual(await run("violinI = \\relative c'' { \\noTupletBracket c4 \\preTurnSharp d }\n"), []);
+});
+
+test('a file named .ily is a part a score includes, even where it holds a \\score of the names it is given', async () => {
+  const text = '\\score { \\include \\instrument \\pPiece }\n';
+  assert.equal((await checks({ text, name: 'part.ily' })).length, 0);
+  assert.ok((await checks({ text, name: 'score.ly' })).length > 0);
+});

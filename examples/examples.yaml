@@ -9,7 +9,7 @@ examples:
     about: A whole solution on a platform as an energy utility builds it, from data to delivery.
     icon: cloud
     parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal and applications, Delivery and quality ]
-    summary: Platform · 11 areas, 174 items · 4 linked repositories
+    summary: Platform · 12 areas, 206 items · 4 linked repositories
     branch: develop
   - id: knowledge
     folder: smart-charging-strategy
@@ -24,4 +24,11 @@ examples:
     icon: phone
     parts: [ Knowledge tables, Mind map, Causal loops, Scribbles, Technology radar, Wardley map, Requirements, Timeline, Dependency graph, Decision log, Prompt queue, Mobile app screens, Maps and map data, Cascading dependencies, Feature specs ]
     summary: Application · 6 areas, 41 items · 2 linked repositories
+    branch: main
+  - id: orchestral
+    folder: orchestral-scores
+    about: Two large LilyPond scores for orchestra, piano and choir, engraved and played.
+    icon: mic
+    parts: [ Mozart's Piano Concerto No. 23, Mendelssohn's Psalm 42, Three movements and seven, A score of many files, Play and stop ]
+    summary: Music · 2 scores
     branch: main

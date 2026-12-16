@@ -1,0 +1,600 @@
+/* What a score of LilyPond offers the agent a person set (etalii.adp spec 120, FR-050, contracts/agent.md): its books,
+   staves and bars, the events of bars, and the functions that change it as the Properties, the Toolbox and the context
+   menu of the designer do, through the same edits (format/edit.ts). Every function takes things of their own kinds: a
+   pitch is a step, an alteration and an octave, a duration one of the values of a note, a place a bar and the number
+   of the note in it; none takes LilyPond to parse but a header's words. A function works on the file of one item: the
+   music a score includes from another file is changed on that file's own item. Each change answers the problems it
+   caused. Nothing here reads a disk. */
+import type { AgentForm, AgentFunction, AgentParameter, AgentSchema } from '../../../../../core/platform/service/agent';
+import { agentFunction as fn, numberArg, textArg, withMeta } from '../../../../../core/platform/service/agent-kit';
+import {
+  addAfter,
+  addMark,
+  addSlur,
+  fromKey,
+  removeMarks,
+  scoreOfTexts,
+  setDuration,
+  setPitches,
+  toRests,
+  transpose,
+  type Edited,
+  type Texts,
+} from '../../format/edit';
+import { MARKS } from '../../format/marks';
+import { readLily } from '../../format/syntax';
+import { text as rationalText, sub } from '../../model/rational';
+import type { Book, MusicEvent, Pitch, Score, ScoreMusic, Staff, StaffGroup } from '../../model/types';
+import { meta } from './meta';
+
+type Doc = string;
+type Args = Readonly<Record<string, unknown>>;
+
+const STEPS = ['c', 'd', 'e', 'f', 'g', 'a', 'b'] as const;
+const DURATIONS = ['1', '2', '4', '8', '16', '32', '64', '128'] as const;
+const MUSIC = new Set(['note', 'chord', 'rest', 'fullBarRest']);
+const HEADER_FIELDS = [
+  'title',
+  'subtitle',
+  'subsubtitle',
+  'composer',
+  'arranger',
+  'poet',
+  'opus',
+  'piece',
+  'instrument',
+  'dedication',
+  'meter',
+  'copyright',
+  'tagline',
+] as const;
+
+/* the parameters every function of a place in the music shares */
+const BOOK: AgentParameter = {
+  type: 'integer',
+  minimum: 1,
+  description: 'The book, from 1, as read_score numbers them; 1 where the score has one.',
+};
+const STAFF: AgentParameter = {
+  type: 'string',
+  description: 'The staff: its instrument name, or its number from 1 from the top, as read_score lists them.',
+};
+const PLACE: AgentParameter = {
+  type: 'object',
+  description: 'A note, chord or rest: the bar it is in, and its number in that bar from 1, as read_bars gives it.',
+  properties: {
+    bar: { type: 'integer', minimum: 0, description: 'The bar number; 0 is an upbeat.' },
+    index: { type: 'integer', minimum: 1, description: 'Its number in the bar, from 1.' },
+  },
+  required: ['bar', 'index'],
+};
+const PITCH: AgentSchema = {
+  type: 'object',
+  description: 'A pitch: its step, its alteration in semitones and its octave, 4 being the octave of middle C.',
+  properties: {
+    step: { type: 'string', enum: [...STEPS], description: 'The step, c to b.' },
+    alter: { type: 'integer', minimum: -2, maximum: 2, description: '-1 flat, 1 sharp, -2 and 2 double; 0 none.' },
+    octave: { type: 'integer', minimum: 0, maximum: 9, description: 'The octave in scientific pitch: C4 is middle C.' },
+  },
+  required: ['step', 'octave'],
+};
+const DURATION: AgentParameter = {
+  type: 'string',
+  enum: [...DURATIONS],
+  description: 'The value of the note: 1 whole, 2 half, 4 quarter, 8 eighth, 16, 32, 64, 128.',
+};
+const DOTS: AgentParameter = { type: 'integer', minimum: 0, maximum: 2, description: 'Its dots, 0 to 2.' };
+
+/* ---- reading ---- */
+
+/* the staves of a staff group, from the top */
+const stavesOf = (group: StaffGroup): Staff[] =>
+  group.children.flatMap(child => (child.type === 'group' ? stavesOf(child) : [child]));
+
+/* a staff of a score, by its name or number */
+function staffOf(music: ScoreMusic, named: string): Staff {
+  const staves = stavesOf(music.music);
+  const number = /^\d+$/.test(named.trim()) ? Number(named) : NaN;
+  const found =
+    staves[number - 1] ??
+    staves.find(staff => (staff.instrument ?? '').toLowerCase() === named.trim().toLowerCase()) ??
+    staves.find(staff => staff.id.toLowerCase() === named.trim().toLowerCase());
+  if (found) return found;
+  throw new Error(
+    `No staff is "${named}". The staves are: ${staves.map((staff, at) => `${at + 1} ${staffName(staff)}`).join(', ')}.`,
+  );
+}
+const staffName = (staff: Staff): string => staff.instrument || staff.id;
+
+/* the book asked for, and its music, which is its first score's */
+function bookOf(score: Score, args: Args): { book: Book; music: ScoreMusic; number: number } {
+  const number = numberArg(args, 'book', true) ?? 1;
+  const book = score.books[number - 1];
+  if (!book)
+    throw new Error(`The score has ${score.books.length} book${score.books.length === 1 ? '' : 's'}, not ${number}.`);
+  const music = book.scores[0];
+  if (!music) throw new Error(`Book ${number} has no music.`);
+  return { book, music, number };
+}
+
+/* the notes, chords and rests of a staff in a bar, its first voice first, as read_bars numbers them */
+const eventsInBar = (staff: Staff, bar: number): MusicEvent[] =>
+  staff.voices.flatMap(voice =>
+    voice.hidden ? [] : voice.events.filter(event => MUSIC.has(event.kind) && !event.grace && event.bar === bar),
+  );
+
+/* the event at a place */
+function eventAt(staff: Staff, place: unknown, name: string): MusicEvent {
+  const { bar, index } = (place ?? {}) as { bar?: number; index?: number };
+  if (typeof bar !== 'number' || typeof index !== 'number') throw new Error(`${name} is a bar and an index.`);
+  const events = eventsInBar(staff, bar);
+  const event = events[index - 1];
+  if (!event)
+    throw new Error(`Bar ${bar} of ${staffName(staff)} has ${events.length} notes and rests, not ${index}: read it.`);
+  return event;
+}
+
+/* a pitch as it is said: c#4, bb3 */
+const pitchSaid = (pitch: Pitch): string =>
+  STEPS[pitch.step]! +
+  (pitch.alter > 0 ? '#'.repeat(pitch.alter * 2) : 'b'.repeat(-pitch.alter * 2)) +
+  (pitch.octave + 4);
+/* a pitch from what the agent gave */
+function pitchOf(given: unknown): Pitch {
+  const { step, alter = 0, octave } = (given ?? {}) as { step?: string; alter?: number; octave?: number };
+  const at = STEPS.indexOf(step as (typeof STEPS)[number]);
+  if (at < 0 || typeof octave !== 'number') throw new Error('A pitch is a step c to b and an octave.');
+  return { step: at, alter: alter / 2, octave: octave - 4 };
+}
+const logOf = (duration: unknown): number => {
+  const at = DURATIONS.indexOf(String(duration) as (typeof DURATIONS)[number]);
+  if (at < 0) throw new Error(`A duration is one of ${DURATIONS.join(', ')}.`);
+  return at;
+};
+
+/* an event as read_bars says it */
+function eventSaid(event: MusicEvent, index: number): string {
+  const what =
+    event.kind === 'rest'
+      ? 'rest'
+      : event.kind === 'fullBarRest'
+        ? `rest of ${event.bars ?? 1} bar${(event.bars ?? 1) === 1 ? '' : 's'}`
+        : (event.notes ?? []).map(note => pitchSaid(note.pitch) + (note.tie ? ' tied' : '')).join(' + ');
+  const duration = event.duration
+    ? ` ${DURATIONS[event.duration.log] ?? `1/${2 ** event.duration.log}`}${'.'.repeat(event.duration.dots)}`
+    : '';
+  const marks = event.marks.filter(mark => mark.kind !== 'beam').map(mark => `${mark.kind} ${mark.value}`);
+  return `${index}. ${what}${duration}${marks.length ? ` [${marks.join(', ')}]` : ''} (line ${event.from.line}${event.from.file ? ` of ${event.from.file}` : ''})`;
+}
+
+export function describe(doc: Doc): string {
+  const fault = readLily(doc).fault;
+  if (fault) return `The file is not whole LilyPond: ${fault.message} (line ${fault.line}). Change it as text first.`;
+  const score = scoreOfTexts(new Map([['', doc]]));
+  const lines = [
+    `Language of pitch names: ${score.language}${score.version ? `, LilyPond ${score.version}` : ''}.`,
+    ...Object.entries(score.headers).map(([field, value]) => `${field}: ${value}`),
+  ];
+  if (score.files.length > 1)
+    lines.push(`Files it includes (each changed on its own item): ${score.files.slice(1).join(', ')}`);
+  score.books.forEach((book, at) => {
+    lines.push('', `Book ${at + 1}: ${book.headers.title ?? book.title ?? ''}`.trim());
+    for (const music of book.scores) {
+      lines.push(`  ${music.bars.length} bars, length ${rationalText(music.length)} whole notes.`);
+      stavesOf(music.music).forEach((staff, number) => {
+        const first = staff.voices[0]?.events ?? [];
+        const sign = (kind: string): string => {
+          const found = first.find(event => event.kind === kind);
+          const tonic = found?.notes?.[0]?.pitch;
+          return found ? (tonic ? pitchSaid(tonic).replace(/-?\d+$/, '') + ' ' : '') + (found.value ?? '') : '';
+        };
+        lines.push(
+          `  Staff ${number + 1}: ${staffName(staff)}; clef ${sign('clef') || 'treble'}, key ${sign('key') || 'c major'}, time ${sign('time') || music.bars[0]?.time || '4/4'}; ${staff.voices.length} voice${staff.voices.length === 1 ? '' : 's'}${staff.lyrics.length ? `, ${staff.lyrics.length} verse${staff.lyrics.length === 1 ? '' : 's'} of lyrics` : ''}`,
+        );
+      });
+    }
+  });
+  const gaps = [...new Set(score.gaps.map(gap => gap.construct))];
+  if (gaps.length) lines.push('', `Kept but not drawn: ${gaps.join(', ')}`);
+  if (score.problems.length)
+    lines.push(
+      '',
+      'Problems:',
+      ...score.problems.map(one => `- ${one.severity} line ${one.from.line}: ${one.message}`),
+    );
+  return lines.join('\n');
+}
+
+/* ---- changing ---- */
+
+/* what an edit made, with the problems it caused, or the words of why it was refused */
+function done(before: Doc, edited: Edited, said: string, label: string) {
+  if (edited.refused !== undefined) throw new Error(edited.refused);
+  const after = edited.texts.get('') ?? before;
+  if (after === before) return { said: `${said} It was so already; nothing changed.` };
+  const known = new Set(scoreOfTexts(new Map([['', before]])).problems.map(one => one.message));
+  const caused = scoreOfTexts(new Map([['', after]])).problems.filter(one => !known.has(one.message));
+  return {
+    document: after,
+    said: caused.length
+      ? `${said} It caused: ${caused.map(one => `${one.message} (line ${one.from.line})`).join('; ')}.`
+      : said,
+    label,
+  };
+}
+
+/* the score of a document, refused where it is not whole LilyPond */
+function scoreOf(doc: Doc): { score: Score; texts: Texts } {
+  const fault = readLily(doc).fault;
+  if (fault)
+    throw new Error(
+      `The file is not whole LilyPond (${fault.message}, line ${fault.line}); nothing can be changed in it.`,
+    );
+  const texts = new Map([['', doc]]);
+  return { score: scoreOfTexts(texts), texts };
+}
+
+/* the events between two places of a staff, or of whole bars from and to */
+function eventsBetween(staff: Staff, from: MusicEvent, to: MusicEvent | undefined): MusicEvent[] {
+  if (!to) return [from];
+  const all = staff.voices.flatMap(voice => voice.events.filter(event => MUSIC.has(event.kind)));
+  const [start, end] = sub(from.at, to.at).n <= 0 ? [from, to] : [to, from];
+  return all.filter(event => sub(event.at, start.at).n >= 0 && sub(end.at, event.at).n >= 0);
+}
+
+/* where a local event of the document is: only those in its own file can be changed here */
+function own(events: readonly MusicEvent[]): string[] {
+  const outside = events.find(event => event.from.file !== '');
+  if (outside) throw new Error(`That music is written in ${outside.from.file}: change it on the item of that file.`);
+  return events.map(fromKey);
+}
+
+const markWritten = (kind: string, value: string): string => {
+  const group = { articulation: 'Articulations', ornament: 'Ornaments', dynamic: 'Dynamics' }[kind];
+  const found = MARKS.find(
+    ([written, label, of]) =>
+      of === group && (label.toLowerCase() === value.trim().toLowerCase() || written === value.trim()),
+  );
+  if (!found)
+    throw new Error(
+      `${value} is no ${kind} here. They are: ${MARKS.filter(([, , of]) => of === group)
+        .map(([, label]) => label)
+        .join(', ')}.`,
+    );
+  return found[0];
+};
+
+export const functions: readonly AgentFunction<Doc>[] = [
+  fn(
+    'read_score',
+    'Reads the score: its books, staves (name, clef, key, time), bars, files, what it keeps undrawn and its problems.',
+    {},
+    [],
+    doc => ({
+      said: describe(doc),
+    }),
+  ),
+  fn(
+    'read_bars',
+    'Reads the notes, chords and rests of bars of one staff, numbered in each bar as the other functions name them.',
+    {
+      book: BOOK,
+      staff: STAFF,
+      from: { type: 'integer', minimum: 0, description: 'The first bar.' },
+      to: { type: 'integer', minimum: 0, description: 'The last bar; the first where not given.' },
+    },
+    ['staff', 'from'],
+    (doc, args) => {
+      const { score } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffOf(music, textArg(args, 'staff'));
+      const from = numberArg(args, 'from', true)!;
+      const to = Math.max(from, numberArg(args, 'to', true) ?? from);
+      if (to - from > 64) throw new Error('Read at most 64 bars at once.');
+      const lines = [`${staffName(staff)}, bars ${from} to ${to}:`];
+      for (let bar = from; bar <= to; bar++) {
+        const events = eventsInBar(staff, bar);
+        lines.push(
+          `Bar ${bar}:${events.length ? '' : ' nothing'}`,
+          ...events.map((event, at) => `  ${eventSaid(event, at + 1)}`),
+        );
+      }
+      return { said: lines.join('\n') };
+    },
+  ),
+  fn(
+    'set_header',
+    'Sets a field of the header of the score: its title, composer and the like, in plain words.',
+    {
+      field: { type: 'string', enum: [...HEADER_FIELDS], description: 'The field.' },
+      value: { type: 'string', description: 'Its words; empty takes the field away.' },
+    },
+    ['field', 'value'],
+    (doc, args) => {
+      scoreOf(doc);
+      const field = textArg(args, 'field');
+      if (!HEADER_FIELDS.includes(field as (typeof HEADER_FIELDS)[number])) throw new Error(`${field} is no field.`);
+      const value = typeof args.value === 'string' ? args.value.trim() : '';
+      const written = `${field} = "${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
+      const header = /\\header\s*\{/.exec(doc);
+      let after: string;
+      if (!header) {
+        if (!value) return { said: `The score has no ${field}.` };
+        const version = /\\version\s*"[^"]*"\s*\n?/.exec(doc);
+        const at = version ? version.index + version[0].length : 0;
+        after = `${doc.slice(0, at)}\\header {\n  ${written}\n}\n${doc.slice(at)}`;
+      } else {
+        const start = header.index + header[0].length;
+        const end = closingBrace(doc, start);
+        const inside = doc.slice(start, end);
+        const line = new RegExp(
+          `(^|\\n)([ \\t]*)${field}\\s*=\\s*(?:"(?:[^"\\\\]|\\\\.)*"|\\\\markup\\s*\\{[^}]*\\}|##[tf]|[^\\s}]+)`,
+        ).exec(inside);
+        const changed = line
+          ? value
+            ? inside.slice(0, line.index) + `${line[1]}${line[2]}${written}` + inside.slice(line.index + line[0].length)
+            : inside.slice(0, line.index) + inside.slice(line.index + line[0].length)
+          : value
+            ? `${inside.replace(/\s*$/, '')}\n  ${written}\n`
+            : inside;
+        after = doc.slice(0, start) + changed + doc.slice(end);
+      }
+      return done(doc, { texts: new Map([['', after]]), changed: [''] }, `Set the ${field}.`, `Set ${field}`);
+    },
+  ),
+  fn(
+    'insert_notes',
+    'Adds notes, chords or rests after a note, chord or rest of a staff, in its voice, one after the other.',
+    {
+      book: BOOK,
+      staff: STAFF,
+      after: { ...PLACE, description: 'The note, chord or rest they come after.' },
+      notes: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 64,
+        description: 'What is added, in order: each a note or chord (its pitches) or a rest (no pitches).',
+        items: {
+          type: 'object',
+          properties: {
+            pitches: { type: 'array', maxItems: 12, items: PITCH, description: 'Its pitches; none makes a rest.' },
+            duration: DURATION,
+            dots: DOTS,
+          },
+          required: ['duration'],
+        },
+      },
+    },
+    ['staff', 'after', 'notes'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffOf(music, textArg(args, 'staff'));
+      let [from] = own([eventAt(staff, args.after, 'after')]);
+      let now: Texts = texts;
+      const notes = args.notes as readonly { pitches?: unknown[]; duration: string; dots?: number }[];
+      for (const note of notes) {
+        const pitches = (note.pitches ?? []).map(pitchOf);
+        const added = addAfter(now, from!, pitches[0] ?? null, logOf(note.duration), note.dots ?? 0);
+        if (added.refused !== undefined) throw new Error(added.refused);
+        now = added.texts;
+        from = added.picked?.[0] ?? from;
+        if (pitches.length > 1) {
+          const chord = setPitches(now, from!, pitches);
+          if (chord.refused !== undefined) throw new Error(chord.refused);
+          now = chord.texts;
+          from = chord.picked?.[0] ?? from;
+        }
+      }
+      return done(doc, { texts: now, changed: [''] }, `Added ${notes.length} after it.`, 'Add Notes');
+    },
+  ),
+  fn(
+    'set_note',
+    'Changes one note, chord or rest: its pitches (one makes a note, several a chord, none a rest), its duration and dots, or whether it is tied to the next.',
+    {
+      book: BOOK,
+      staff: STAFF,
+      at: PLACE,
+      field: { type: 'string', enum: ['pitch', 'duration', 'tie'], description: 'What changes.' },
+      pitches: {
+        type: 'array',
+        maxItems: 12,
+        items: PITCH,
+        description: 'For pitch: its pitches; none makes it a rest.',
+      },
+      duration: DURATION,
+      dots: DOTS,
+      tie: { type: 'boolean', description: 'For tie: true ties it to the next note, false unties it.' },
+    },
+    ['staff', 'at', 'field'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffOf(music, textArg(args, 'staff'));
+      const event = eventAt(staff, args.at, 'at');
+      const froms = own([event]);
+      const field = textArg(args, 'field');
+      if (field === 'pitch') {
+        if (!Array.isArray(args.pitches)) throw new Error('pitches is a list of pitches for the field pitch.');
+        const pitches = args.pitches.map(pitchOf);
+        return done(
+          doc,
+          pitches.length ? setPitches(texts, froms[0]!, pitches) : toRests(texts, froms),
+          pitches.length ? `Set it to ${pitches.map(pitchSaid).join(' + ')}.` : 'Made it a rest.',
+          pitches.length ? 'Set Pitch' : 'Make Rest',
+        );
+      }
+      if (field === 'duration') {
+        if (args.duration === undefined) throw new Error('duration is needed for the field duration.');
+        const dots = numberArg(args, 'dots', true) ?? 0;
+        return done(
+          doc,
+          setDuration(texts, froms, logOf(args.duration), dots),
+          `Set its duration to ${String(args.duration)}${'.'.repeat(dots)}.`,
+          'Change Duration',
+        );
+      }
+      if (field === 'tie') {
+        if (typeof args.tie !== 'boolean') throw new Error('tie is true or false for the field tie.');
+        return done(
+          doc,
+          args.tie ? addMark(texts, froms, '~') : removeMarks(texts, froms, { kind: 'tie' }),
+          args.tie ? 'Tied it to the next note.' : 'Untied it.',
+          args.tie ? 'Add Tie' : 'Remove Tie',
+        );
+      }
+      throw new Error('field is pitch, duration or tie.');
+    },
+  ),
+  fn(
+    'add_mark',
+    'Adds a mark to a note, chord or rest, or from one to another: an articulation, an ornament (fermata included), a dynamic, a slur, a hairpin or a tie.',
+    {
+      book: BOOK,
+      staff: STAFF,
+      from: PLACE,
+      to: {
+        ...PLACE,
+        description: 'For a slur or a hairpin, where it ends; for the others, every note up to it is marked.',
+      },
+      mark: {
+        type: 'string',
+        enum: ['articulation', 'ornament', 'dynamic', 'slur', 'hairpin', 'tie'],
+        description: 'The kind of mark.',
+      },
+      value: {
+        type: 'string',
+        description:
+          'Which one: staccato, staccatissimo, accent, tenuto, marcato, portato; fermata, trill, turn, mordent, prall; ppp to fff, sf, sfz, fp; crescendo or decrescendo for a hairpin.',
+      },
+    },
+    ['staff', 'from', 'mark'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffOf(music, textArg(args, 'staff'));
+      const first = eventAt(staff, args.from, 'from');
+      const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
+      const mark = textArg(args, 'mark');
+      if (mark === 'slur') {
+        if (!last) throw new Error('A slur needs to: where it ends.');
+        return done(doc, addSlur(texts, own([first, last])), 'Added the slur.', 'Add Slur');
+      }
+      if (mark === 'hairpin') {
+        if (!last) throw new Error('A hairpin needs to: where it ends.');
+        const value = textArg(args, 'value').toLowerCase();
+        if (value !== 'crescendo' && value !== 'decrescendo') throw new Error('A hairpin is crescendo or decrescendo.');
+        const [start, end] = own([first, last]);
+        const opened = addMark(texts, [start!], value === 'crescendo' ? '\\<' : '\\>');
+        if (opened.refused !== undefined) throw new Error(opened.refused);
+        const moved = scoreOfTexts(opened.texts);
+        const endEvent = eventsInBar(staffOf(bookOf(moved, args).music, textArg(args, 'staff')), last.bar)[
+          (args.to as { index: number }).index - 1
+        ];
+        return done(
+          doc,
+          addMark(opened.texts, [endEvent ? fromKey(endEvent) : end!], '\\!'),
+          `Added a ${value}.`,
+          'Add Hairpin',
+        );
+      }
+      const written = mark === 'tie' ? '~' : markWritten(mark, textArg(args, 'value'));
+      return done(
+        doc,
+        addMark(texts, own(eventsBetween(staff, first, last)), written),
+        `Added the ${mark}.`,
+        'Add Mark',
+      );
+    },
+  ),
+  fn(
+    'transpose',
+    'Moves the notes and chords of bars up or down by steps of their key, and by whole octaves; on one staff, or on every staff where none is named.',
+    {
+      book: BOOK,
+      staff: { ...STAFF, description: `${STAFF.description} Every staff where not given.` },
+      from: { type: 'integer', minimum: 0, description: 'The first bar.' },
+      to: { type: 'integer', minimum: 0, description: 'The last bar; the first where not given.' },
+      steps: { type: 'integer', minimum: -7, maximum: 7, description: 'Steps of the key, up where more than 0.' },
+      octaves: { type: 'integer', minimum: -4, maximum: 4, description: 'Whole octaves, up where more than 0.' },
+    },
+    ['from'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const named = textArg(args, 'staff', true);
+      const staves = named ? [staffOf(music, named)] : stavesOf(music.music);
+      const from = numberArg(args, 'from', true)!;
+      const to = Math.max(from, numberArg(args, 'to', true) ?? from);
+      const steps = numberArg(args, 'steps', true) ?? 0;
+      const octaves = numberArg(args, 'octaves', true) ?? 0;
+      if (!steps && !octaves) throw new Error('steps or octaves is not 0.');
+      const events = staves.flatMap(staff =>
+        staff.voices.flatMap(voice => voice.events.filter(event => event.bar >= from && event.bar <= to)),
+      );
+      const pitched = events.filter(event => event.kind === 'note' || event.kind === 'chord');
+      if (!pitched.length) throw new Error(`Bars ${from} to ${to} have no notes there.`);
+      return done(
+        doc,
+        transpose(texts, own(pitched), steps, octaves),
+        `Moved ${pitched.length} notes and chords.`,
+        'Transpose',
+      );
+    },
+  ),
+  fn(
+    'remove',
+    'Takes notes away, leaving rests of their durations so the bars still add up, or takes the marks of notes away.',
+    {
+      book: BOOK,
+      staff: STAFF,
+      from: PLACE,
+      to: { ...PLACE, description: 'The last one; only from where not given.' },
+      what: {
+        type: 'string',
+        enum: ['notes', 'marks'],
+        description: 'notes makes them rests; marks takes their marks.',
+      },
+    },
+    ['staff', 'from', 'what'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffOf(music, textArg(args, 'staff'));
+      const first = eventAt(staff, args.from, 'from');
+      const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
+      const froms = own(eventsBetween(staff, first, last));
+      return textArg(args, 'what') === 'marks'
+        ? done(doc, removeMarks(texts, froms), 'Took the marks away.', 'Remove Marks')
+        : done(doc, toRests(texts, froms), 'Made them rests.', 'Make Rest');
+    },
+  ),
+];
+
+/* where the brace that closes a block ends, from just inside its opening one */
+function closingBrace(text: string, start: number): number {
+  let depth = 1;
+  let quoted = false;
+  for (let at = start; at < text.length; at++) {
+    const letter = text[at];
+    if (quoted) {
+      if (letter === '\\') at++;
+      else if (letter === '"') quoted = false;
+    } else if (letter === '"') quoted = true;
+    else if (letter === '%') at = text.indexOf('\n', at) < 0 ? text.length : text.indexOf('\n', at);
+    else if (letter === '{') depth++;
+    else if (letter === '}' && --depth === 0) return at;
+  }
+  return text.length;
+}
+
+export const agent: AgentForm<Doc> = {
+  name: 'music',
+  about:
+    'A score is music written in LilyPond, which the designer engraves as sheet music. Read it with read_score and read_bars before you change it: a note, chord or rest is named by its bar and its number in that bar on a staff. Pitches are steps with octaves in scientific pitch (C4 is middle C). Music a score includes from another file is changed on the item of that file.',
+  read: source => source,
+  write: doc => doc,
+  describe,
+  functions: withMeta(functions, meta),
+};

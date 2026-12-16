@@ -2,7 +2,7 @@
    and times as LilyPond names them and as they are drawn, where a pitch stands on a staff, the accidentals a key holds,
    and the signs of Bravura that articulations, ornaments and fermatas are drawn with. */
 import type { Clef } from '../../../library-vexflow/client/public';
-import type { MusicEvent, Pitch } from '../../model/types';
+import type { Pitch } from '../../model/types';
 
 /* LilyPond's names of clefs, as the clefs drawn */
 const CLEFS: Record<string, Clef> = {
@@ -58,33 +58,7 @@ export const pitchAt = (position: number, clef: Clef): { step: number; octave: n
   return { step: steps - octave * 7, octave };
 };
 
-const MODES: Record<string, number> = {
-  major: 0,
-  ionian: 0,
-  minor: -3,
-  aeolian: -3,
-  dorian: -2,
-  phrygian: -4,
-  lydian: 1,
-  mixolydian: -1,
-  locrian: -5,
-};
-const TONICS = [0, 2, 4, -1, 1, 3, 5];
-/* a key as the number of its sharps (up) or flats (down) */
-export function fifthsOf(key: MusicEvent): number {
-  const tonic = key.notes?.[0]?.pitch;
-  if (!tonic) return 0;
-  const fifths = TONICS[tonic.step]! + Math.round(tonic.alter * 14) + (MODES[key.value ?? 'major'] ?? 0);
-  return Math.max(-7, Math.min(7, fifths));
-}
-const SHARPS = [3, 0, 4, 1, 5, 2, 6];
-const FLATS = [6, 2, 5, 1, 4, 0, 3];
-/* the alteration a key gives each step */
-export function keyAlterations(fifths: number): number[] {
-  const alterations = [0, 0, 0, 0, 0, 0, 0];
-  for (let i = 0; i < Math.abs(fifths); i++) alterations[(fifths > 0 ? SHARPS : FLATS)[i]!] = fifths > 0 ? 0.5 : -0.5;
-  return alterations;
-}
+export { fifthsOf, keyAlterations } from '../../model/keys';
 
 /* a time as drawn: 4/4 and 2/2 as LilyPond draws them by default */
 export const timeShown = (time: string): string => (time === '4/4' ? 'C' : time === '2/2' ? 'C|' : time);

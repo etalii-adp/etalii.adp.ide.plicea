@@ -53,12 +53,27 @@ function faultOf(text: string, error: unknown): Fault {
   };
 }
 
+/* the texts read last and what they read as: a score that includes the same files again, and the checks and drawing
+   of several scores that include them, read each once; what is read is never changed by its readers */
+const READ_LAST = 256;
+const readLast = new Map<string, ReadLily>();
+
 export function readLily(text: string): ReadLily {
-  try {
-    return { tree: parseLily(text) };
-  } catch (error) {
-    return { fault: faultOf(text, error) };
+  const kept = readLast.get(text);
+  if (kept) {
+    readLast.delete(text);
+    readLast.set(text, kept);
+    return kept;
   }
+  let read: ReadLily;
+  try {
+    read = { tree: parseLily(text) };
+  } catch (error) {
+    read = { fault: faultOf(text, error) };
+  }
+  readLast.set(text, read);
+  if (readLast.size > READ_LAST) readLast.delete(readLast.keys().next().value!);
+  return read;
 }
 
 /* what a string of LilyPond says, without its quotes and with its escapes read */

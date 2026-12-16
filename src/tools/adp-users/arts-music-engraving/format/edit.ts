@@ -1,0 +1,462 @@
+/* The edits of a score as splices of its texts (etalii.adp spec 120, FR-011, FR-030 to FR-037): a duration, a pitch, a
+   mark, a tie or a slur, a note made a rest, a note added. Each is written in the file and at the place the music is
+   written in, in the form the place uses: the language of its pitch names, and its octaves as that place reads them,
+   relative to the note before, fixed or absolute. Rather than know each of LilyPond's ways of reading an octave, an
+   edit writes what it means, reads the score again, and corrects the octave marks of the first note that is not where
+   it should be, the one edited or the one after it, until every note is where it was or is meant to be. So also
+   whatever follows a note whose duration was implied keeps its duration, as the duration it took is written to it.
+   A text that changes nothing else is what an edit leaves; what it cannot write so is refused, with why. */
+import { keyAlterations, fifthsOf } from '../model/keys';
+import { eventsOf, placeScore } from '../model/place';
+import type { MusicEvent, Pitch, Score } from '../model/types';
+import { nameOf } from './pitch';
+import { readScore } from './read';
+import { readLily } from './syntax';
+
+/* the texts of a score by their path, '' for its own file */
+export type Texts = ReadonlyMap<string, string>;
+
+/* what an edit made: every text as it is now and the paths of those it changed; or why it was refused */
+export type Edited =
+  | {
+      readonly texts: Texts;
+      readonly changed: readonly string[];
+      /* where the music the edit is of is written once it is made, which stays selected */
+      readonly picked?: readonly string[];
+      readonly refused?: undefined;
+    }
+  | { readonly refused: string; readonly texts?: undefined; readonly changed?: undefined };
+
+/* where a sign of the drawing is written: file:start:end, as the drawing carries it (data-from) */
+export const fromKey = (event: { from: { file: string; start: number; end: number } }): string =>
+  `${event.from.file}:${event.from.start}:${event.from.end}`;
+
+/* the score of texts, as the designer and the service read it */
+export const scoreOfTexts = (texts: Texts): Score =>
+  placeScore(readScore(texts.get('') ?? '', path => texts.get(path)));
+
+/* every event of the score once, as it is written: by file, and where it starts there */
+function written(score: Score): MusicEvent[] {
+  const seen = new Map<string, MusicEvent>();
+  for (const book of score.books)
+    for (const one of book.scores)
+      for (const event of eventsOf(one.music))
+        if (event.kind !== 'gap' && !seen.has(fromKey(event))) seen.set(fromKey(event), event);
+  return [...seen.values()].sort((a, b) =>
+    a.from.file === b.from.file ? a.from.start - b.from.start : a.from.file < b.from.file ? -1 : 1,
+  );
+}
+
+const MUSIC = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer']);
+const PITCHED = new Set(['note', 'chord']);
+
+/* a splice of one text */
+interface Splice {
+  readonly file: string;
+  readonly start: number;
+  readonly end: number;
+  readonly text: string;
+}
+/* the texts with splices made, each text from its end to its start so that every place still holds */
+function spliced(texts: Texts, splices: readonly Splice[]): Map<string, string> {
+  const out = new Map(texts);
+  const ordered = [...splices].sort((a, b) => (a.file === b.file ? b.start - a.start : a.file < b.file ? -1 : 1));
+  for (const one of ordered) {
+    const text = out.get(one.file) ?? '';
+    out.set(one.file, text.slice(0, one.start) + one.text + text.slice(one.end));
+  }
+  return out;
+}
+
+/* where the duration of an event is written, right after its pitch, its chord or its r, R or s; and whether it is */
+function durationAt(text: string, event: MusicEvent): { start: number; end: number; written: boolean } {
+  let at = event.from.start;
+  if (event.kind === 'chord') at = text.indexOf('>', event.notes?.at(-1)?.from.end ?? at) + 1;
+  else if (event.kind === 'note') at = event.notes?.[0]?.from.end ?? at;
+  else at += 1;
+  while (text[at] === '!' || text[at] === '?') at++;
+  const found = /^(?:\d+|\\breve|\\longa|\\maxima)\.*(?:\s*\*\s*\d+(?:\/\d+)?)*/.exec(text.slice(at));
+  return { start: at, end: at + (found?.[0].length ?? 0), written: !!found };
+}
+const DURATION_NAMES: Record<number, string> = { [-1]: '\\breve', [-2]: '\\longa', [-3]: '\\maxima' };
+/* a duration as LilyPond writes it: 4, 8., \breve */
+export const durationText = (log: number, dots: number): string =>
+  (log >= 0 ? String(2 ** log) : (DURATION_NAMES[log] ?? '1')) + '.'.repeat(dots);
+
+/* the pitch of a note as written, its name and its octave marks, apart */
+function partsOf(text: string): { name: string; marks: number; tail: string } | undefined {
+  const found = /^([a-zA-Z-]+?)([',]*)(=[',]*)?([!?]*)$/.exec(text);
+  if (!found) return undefined;
+  const marks = [...found[2]!].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0);
+  return { name: found[1]!, marks, tail: (found[3] ?? '') + found[4]! };
+}
+const marksText = (marks: number): string => (marks >= 0 ? "'".repeat(marks) : ','.repeat(-marks));
+const samePitch = (a: Pitch, b: Pitch): boolean => a.step === b.step && a.alter === b.alter && a.octave === b.octave;
+
+/* what an edit means each event to be once it is made: its pitches, and its duration where it changes */
+interface Meant {
+  pitches?: readonly Pitch[];
+  log?: number;
+  dots?: number;
+}
+
+/* Makes the splices, then reads the score again and writes the octave marks and durations of the notes that moved
+   until each is as it was, or as meant. The events of the score are matched one to one in the order they are written,
+   which no edit here changes, but an added note, which is skipped in the comparison by its place in that order. */
+function settled(
+  texts: Texts,
+  splices: readonly Splice[],
+  meant: ReadonlyMap<number, Meant>,
+  targets: readonly number[],
+  added?: { readonly at: number },
+): Edited {
+  const before = written(scoreOfTexts(texts));
+  let now: Map<string, string> = spliced(texts, splices);
+  for (let round = 0; round < 64; round++) {
+    for (const path of new Set(splices.map(one => one.file))) {
+      const fault = readLily(now.get(path) ?? '').fault;
+      if (fault)
+        return { refused: `The change would leave ${path || 'the score'} no whole text of LilyPond: ${fault.message}` };
+    }
+    const after = written(scoreOfTexts(now));
+    if (after.length !== before.length + (added ? 1 : 0))
+      return { refused: 'The change would add or take away other music than it means to, and is not made.' };
+    const fix = firstWrong(before, after, meant, added, now);
+    if (fix === null)
+      return {
+        texts: now,
+        changed: [...now.keys()].filter(path => now.get(path) !== texts.get(path)),
+        picked: (added ? [added.at] : targets)
+          .map(index => after[index])
+          .filter((event): event is MusicEvent => !!event)
+          .map(fromKey),
+      };
+    if (!fix)
+      return {
+        refused: 'The change cannot be written where the music is without changing other notes, and is not made.',
+      };
+    now = spliced(now, [fix]);
+  }
+  return { refused: 'The change could not be written in the form of its place, and is not made.' };
+}
+/* the first event after an edit that is not as it was or as meant, and the splice that corrects it; null where every
+   one is right, and undefined where the one that is wrong cannot be corrected */
+function firstWrong(
+  before: readonly MusicEvent[],
+  after: readonly MusicEvent[],
+  meant: ReadonlyMap<number, Meant>,
+  added: { readonly at: number } | undefined,
+  texts: Texts,
+): Splice | null | undefined {
+  for (let index = 0; index < after.length; index++) {
+    const event = after[index]!;
+    const isAdded = added && index === added.at;
+    const was = isAdded ? undefined : before[added && index > added.at ? index - 1 : index];
+    const wanted = isAdded ? meant.get(-1) : meant.get(added && index > added.at ? index - 1 : index);
+    const text = texts.get(event.from.file) ?? '';
+    /* the pitches: the first note out of place is moved by its octave marks */
+    const pitches = wanted?.pitches ?? was?.notes?.map(note => note.pitch);
+    if (pitches && event.notes)
+      for (const [at, note] of event.notes.entries()) {
+        const want = pitches[at];
+        if (!want || samePitch(want, note.pitch)) continue;
+        if (want.step !== note.pitch.step || want.alter !== note.pitch.alter) return undefined;
+        const parts = partsOf(text.slice(note.from.start, note.from.end));
+        if (!parts || parts.tail.includes('=')) return undefined;
+        return {
+          file: event.from.file,
+          start: note.from.start,
+          end: note.from.end,
+          text: parts.name + marksText(parts.marks + want.octave - note.pitch.octave) + parts.tail,
+        };
+      }
+    /* the duration: one that was implied and is another now is written as it was */
+    const log = wanted?.log ?? was?.duration?.log;
+    const dots = wanted?.dots ?? was?.duration?.dots;
+    if (log !== undefined && event.duration && (event.duration.log !== log || event.duration.dots !== dots)) {
+      const at = durationAt(text, event);
+      if (at.written && !wanted) return undefined;
+      return { file: event.from.file, start: at.start, end: at.end, text: durationText(log, dots ?? 0) };
+    }
+  }
+  return null;
+}
+
+/* the events a list of signs names, as the score has them now, with their place in the order they are written */
+function named(score: Score, froms: readonly string[]): { event: MusicEvent; index: number }[] {
+  const all = written(score);
+  return froms
+    .map(from => all.findIndex(event => fromKey(event) === from))
+    .filter(index => index >= 0)
+    .map(index => ({ event: all[index]!, index }));
+}
+const nothing = (what: string): Edited => ({ refused: `Nothing ${what} is selected.` });
+
+/* sets the duration of the notes, chords and rests named */
+export function setDuration(texts: Texts, froms: readonly string[], log: number, dots: number): Edited {
+  const events = named(scoreOfTexts(texts), froms).filter(
+    one => MUSIC.has(one.event.kind) && one.event.kind !== 'spacer',
+  );
+  if (!events.length) return nothing('that has a duration');
+  const splices = events.map(({ event }) => {
+    const at = durationAt(texts.get(event.from.file) ?? '', event);
+    return { file: event.from.file, start: at.start, end: at.end, text: durationText(log, dots) };
+  });
+  return settled(
+    texts,
+    splices,
+    new Map(events.map(({ index }) => [index, { log, dots }])),
+    events.map(one => one.index),
+  );
+}
+
+/* moves the notes and chords named by steps of their key (up where steps is more than 0), or by whole octaves */
+export function transpose(texts: Texts, froms: readonly string[], steps: number, octaves = 0): Edited {
+  const score = scoreOfTexts(texts);
+  const events = named(score, froms).filter(one => PITCHED.has(one.event.kind));
+  if (!events.length) return nothing('with a pitch');
+  const language = score.language;
+  const splices: Splice[] = [];
+  const meant = new Map<number, Meant>();
+  for (const { event, index } of events) {
+    const alterations = keyAlterations(keyBefore(score, event));
+    const pitches = event.notes!.map(note => {
+      const at = note.pitch.octave * 7 + note.pitch.step + steps;
+      const octave = Math.floor(at / 7) + octaves;
+      const step = at - Math.floor(at / 7) * 7;
+      return { step, octave, alter: steps ? alterations[step]! : note.pitch.alter };
+    });
+    meant.set(index, { pitches });
+    event.notes!.forEach((note, at) => {
+      const text = texts.get(event.from.file) ?? '';
+      const parts = partsOf(text.slice(note.from.start, note.from.end));
+      splices.push({
+        file: event.from.file,
+        start: note.from.start,
+        end: note.from.end,
+        text: nameOf(pitches[at]!, language) + marksText(parts?.marks ?? 0) + (parts?.tail ?? ''),
+      });
+    });
+  }
+  return settled(
+    texts,
+    splices,
+    meant,
+    events.map(one => one.index),
+  );
+}
+
+/* sets the pitches of a note or chord: one pitch makes it a note, several a chord, in the language of the score */
+export function setPitches(texts: Texts, from: string, pitches: readonly Pitch[]): Edited {
+  const score = scoreOfTexts(texts);
+  const [one] = named(score, [from]);
+  if (!one || !MUSIC.has(one.event.kind) || one.event.kind === 'fullBarRest') return nothing('that a pitch is set on');
+  if (!pitches.length) return { refused: 'A note needs a pitch.' };
+  const { event, index } = one;
+  const text = texts.get(event.from.file) ?? '';
+  const at = durationAt(text, event);
+  const names = pitches.map(pitch => nameOf(pitch, score.language));
+  /* where the pitches are written, which they take the place of: the note, the chord, or the r of a rest */
+  const start = event.from.start;
+  const written = pitches.length > 1 ? `<${names.join(' ')}>` : names[0]!;
+  return settled(
+    texts,
+    [{ file: event.from.file, start, end: at.start, text: written }],
+    new Map([[index, { pitches }]]),
+    [index],
+  );
+}
+
+/* makes the notes and chords named rests of the same duration, which is how a note is taken away from a bar */
+export function toRests(texts: Texts, froms: readonly string[]): Edited {
+  const events = named(scoreOfTexts(texts), froms).filter(one => PITCHED.has(one.event.kind));
+  if (!events.length) return nothing('with a pitch');
+  const splices = events.map(({ event }) => {
+    const at = durationAt(texts.get(event.from.file) ?? '', event);
+    return { file: event.from.file, start: event.from.start, end: at.start, text: 'r' };
+  });
+  return settled(
+    texts,
+    splices,
+    new Map(events.map(({ index }) => [index, { pitches: [] }])),
+    events.map(one => one.index),
+  );
+}
+
+/* writes a mark after each note, chord or rest named: an articulation (-.), a dynamic (\f), a tie (~), the start or end
+   of a slur or hairpin; one it has already is not written twice */
+export function addMark(texts: Texts, froms: readonly string[], mark: string): Edited {
+  const events = named(scoreOfTexts(texts), froms).filter(one => MUSIC.has(one.event.kind));
+  if (!events.length) return nothing('to mark');
+  const splices: Splice[] = [];
+  for (const { event } of events) {
+    const text = texts.get(event.from.file) ?? '';
+    if (text.slice(event.from.start, event.from.end).includes(mark)) continue;
+    splices.push({ file: event.from.file, start: event.from.end, end: event.from.end, text: mark });
+  }
+  if (!splices.length) return { texts, changed: [], picked: froms };
+  return settled(
+    texts,
+    splices,
+    new Map(),
+    events.map(one => one.index),
+  );
+}
+
+/* a slur from the first of the events named to the last, in the order they are written */
+export function addSlur(texts: Texts, froms: readonly string[]): Edited {
+  const events = named(scoreOfTexts(texts), froms)
+    .filter(one => MUSIC.has(one.event.kind))
+    .sort((a, b) => a.index - b.index);
+  if (events.length < 2) return { refused: 'A slur needs two notes or more selected.' };
+  const first = events[0]!.event;
+  const last = events.at(-1)!.event;
+  if (first.from.file !== last.from.file)
+    return { refused: 'A slur is written in one file, and these notes are in two.' };
+  return settled(
+    texts,
+    [
+      { file: first.from.file, start: first.from.end, end: first.from.end, text: '(' },
+      { file: last.from.file, start: last.from.end, end: last.from.end, text: ')' },
+    ],
+    new Map(),
+    events.map(one => one.index),
+  );
+}
+
+/* takes marks away from the events named: those of a kind, those written as a text (-. or \\f), or every one */
+export function removeMarks(
+  texts: Texts,
+  froms: readonly string[],
+  which?: { kind?: string; written?: string },
+): Edited {
+  const events = named(scoreOfTexts(texts), froms);
+  const splices = events.flatMap(({ event }) =>
+    event.marks
+      .filter(
+        mark =>
+          mark.kind !== 'beam' &&
+          (!which?.kind || mark.kind === which.kind) &&
+          (!which?.written ||
+            (texts.get(mark.from.file) ?? '').slice(mark.from.start, mark.from.end) === which.written),
+      )
+      .map(mark => ({ file: mark.from.file, start: mark.from.start, end: mark.from.end, text: '' })),
+  );
+  if (!splices.length) return { refused: 'What is selected has no such mark.' };
+  return settled(
+    texts,
+    splices,
+    new Map(),
+    events.map(one => one.index),
+  );
+}
+
+/* adds a note (or a rest, with no pitch) of a duration after an event, in the same voice */
+export function addAfter(texts: Texts, from: string, pitch: Pitch | null, log: number, dots: number): Edited {
+  const score = scoreOfTexts(texts);
+  const [one] = named(score, [from]);
+  if (!one || !MUSIC.has(one.event.kind)) return nothing('to add after');
+  const { event, index } = one;
+  const text = (pitch ? nameOf(pitch, score.language) : 'r') + durationText(log, dots);
+  return settled(
+    texts,
+    [{ file: event.from.file, start: event.from.end, end: event.from.end, text: ' ' + text }],
+    new Map([[-1, { pitches: pitch ? [pitch] : [], log, dots }]]),
+    [],
+    { at: index + 1 },
+  );
+}
+
+/* the key that holds where an event is, in its voice: the last key before it, in fifths */
+function keyBefore(score: Score, event: MusicEvent): number {
+  for (const book of score.books)
+    for (const one of book.scores) {
+      const voices = voicesOfGroup(one.music);
+      for (const voice of voices) {
+        const at = voice.events.indexOf(event);
+        if (at < 0) continue;
+        const key = voice.events
+          .slice(0, at)
+          .reverse()
+          .find(other => other.kind === 'key');
+        return key ? fifthsOf(key) : 0;
+      }
+    }
+  return 0;
+}
+const voicesOfGroup = (group: Score['books'][number]['scores'][number]['music']): { events: MusicEvent[] }[] =>
+  group.children.flatMap(child => (child.type === 'group' ? voicesOfGroup(child) : child.voices));
+
+/* ---- keyboard entry (etalii.adp spec 120, FR-033, research R7) ---- */
+
+/* the pitch of a step nearest to another, as LilyPond's relative mode reads a note name: within a fourth */
+export function nearest(step: number, to: Pitch): Pitch {
+  const from = to.octave * 7 + to.step;
+  let octave = to.octave;
+  let at = octave * 7 + step;
+  if (at - from > 3) octave--;
+  else if (from - at > 3) octave++;
+  at = octave * 7 + step;
+  return { step, alter: 0, octave: Math.floor(at / 7) };
+}
+
+/* Adds a note of a step (or a rest, where none) after an event, as typing its name does: the nearest pitch to the last
+   note at or before it, and the duration of that event where none is given. */
+export function typedAfter(texts: Texts, from: string, step: number | null, log?: number, dots?: number): Edited {
+  const score = scoreOfTexts(texts);
+  const all = written(score);
+  const index = all.findIndex(event => fromKey(event) === from);
+  const event = all[index];
+  if (!event || !MUSIC.has(event.kind)) return nothing('to type after');
+  const before = all
+    .slice(0, index + 1)
+    .reverse()
+    .find(one => one.from.file === event.from.file && PITCHED.has(one.kind));
+  const last = before?.notes?.at(0)?.pitch ?? { step: 0, alter: 0, octave: 0 };
+  return addAfter(
+    texts,
+    from,
+    step === null ? null : nearest(step, last),
+    log ?? Math.max(0, event.duration?.log ?? 2),
+    dots ?? (log === undefined ? (event.duration?.dots ?? 0) : 0),
+  );
+}
+
+/* raises or lowers the notes and chords named by a semitone, as + and - do: a sharp more, or a flat more */
+export function alterBy(texts: Texts, froms: readonly string[], by: 1 | -1): Edited {
+  const score = scoreOfTexts(texts);
+  const [one, ...more] = named(score, froms).filter(found => PITCHED.has(found.event.kind));
+  if (!one) return nothing('with a pitch');
+  if (more.length) return { refused: 'An accidental is typed on one note or chord at a time.' };
+  const pitches = one.event.notes!.map(note => ({ ...note.pitch, alter: note.pitch.alter + by / 2 }));
+  if (pitches.some(pitch => Math.abs(pitch.alter) > 1))
+    return { refused: 'LilyPond writes no more than a double sharp or flat.' };
+  return setPitches(texts, fromKey(one.event), pitches);
+}
+
+/* adds a dot to the duration of the notes, chords and rests named, as . does; up to two */
+export function addDot(texts: Texts, froms: readonly string[]): Edited {
+  const events = named(scoreOfTexts(texts), froms).filter(one => one.event.duration);
+  if (!events.length) return nothing('that has a duration');
+  const [first, ...more] = events;
+  if (more.length) return { refused: 'A dot is typed on one note, chord or rest at a time.' };
+  const duration = first!.event.duration!;
+  if (duration.dots >= 2) return { refused: 'A note has two dots at most here.' };
+  return setDuration(texts, froms, duration.log, duration.dots + 1);
+}
+
+/* the note, chord or rest before or after one in its voice, as Left and Right move to; undefined at either end */
+export function beside(texts: Texts, from: string, by: 1 | -1): string | undefined {
+  const score = scoreOfTexts(texts);
+  for (const book of score.books)
+    for (const one of book.scores)
+      for (const voice of voicesOfGroup(one.music)) {
+        const music = voice.events.filter(event => MUSIC.has(event.kind));
+        const at = music.findIndex(event => fromKey(event) === from);
+        if (at >= 0) {
+          const next = music[at + by];
+          return next ? fromKey(next) : undefined;
+        }
+      }
+  return undefined;
+}

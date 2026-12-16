@@ -129,6 +129,8 @@ export const ICONS: Record<string, string> = {
   dropdown: '<path d="M5 6.500l3 3 3-3"/>',
   fetch: '<path d="M3 7.500a5 5 0 019-2.500M12.500 2.500V5.500h-3M13 8.500a5 5 0 01-9 2.500M3.500 13.500v-3h3"/>',
   play: '<path d="M4.500 2.500l8 5.500-8 5.500z" fill="currentColor"/>',
+  /* the square that stops what plays */
+  stop: '<path d="M4 4h8v8H4z" fill="currentColor"/>',
   canvas: '<path d="M2 2h5v5H2zM9 9h5v5H9zM9 2h5v3H9zM2 10h5v4H2z"/>',
   edit: '<path d="M3 13l.5-3L11 2.500l2.500 2.500L6 12.500zM9.500 4l2.500 2.500"/>',
   target: circle(8, 8, 5.5) + circle(8, 8, 1.2),

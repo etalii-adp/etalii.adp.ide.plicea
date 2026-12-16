@@ -1,8 +1,25 @@
-/* How a change of a score is saved (etalii.adp spec 120, FR-035, FR-036): music is often written in one file and
+/* How a change of a score is saved (etalii.adp spec 120, FR-035 to FR-039): music is often written in one file and
    included by another, so one edit can change the score's own text and files it includes beside it at once. They are
    saved as one command over the versions they were read as, one step of Undo, and refused whole, with nothing
-   written, where any of them changed meanwhile. */
+   written, where any of them changed meanwhile. An edit that cannot be written is said in the Problems, never
+   elsewhere, as is one made while the score is no whole text of LilyPond. */
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
+import {
+  addDot,
+  addMark,
+  alterBy,
+  addSlur,
+  durationText,
+  removeMarks,
+  setDuration,
+  toRests,
+  transpose,
+  typedAfter,
+  type Edited,
+  type Texts,
+} from '../format/edit';
+import { readLily } from '../format/syntax';
+import { ownerOf, scoreOf } from './shared';
 
 /* a file beside the score that a change rewrites: the level whose folder it is in, its path from there, its new text
    and the version it was read as */
@@ -22,3 +39,120 @@ export const saveScore = (
   beside: readonly BesideText[],
   label: string,
 ): Promise<readonly string[]> => host.hierarchy.saveFiles([...(own ? [{ item, ...own }] : []), ...beside], label);
+
+/* Makes an edit of the score of an item, as the page has its texts now, and saves what it changed as one command. What
+   is refused is said in the Problems with why; answers where the music it was of is written now, which stays
+   selected, or undefined where nothing was saved. */
+export async function edit(
+  host: ToolHost,
+  item: Item,
+  text: string,
+  label: string,
+  by: (texts: Texts) => Edited,
+): Promise<readonly string[] | undefined> {
+  const read = scoreOf(host, item, text);
+  if (read.waiting) {
+    host.problems.failed(item, `${label} was not made: the files the score includes are still being read.`);
+    return undefined;
+  }
+  const fault = readLily(text).fault;
+  if (fault) {
+    host.problems.failed(item, `${label} was not made: the score is no whole text of LilyPond (line ${fault.line}).`);
+    return undefined;
+  }
+  const edited = by(read.texts);
+  if (edited.refused !== undefined) {
+    host.problems.failed(item, `${label} was not made: ${edited.refused}`);
+    return undefined;
+  }
+  if (!edited.changed.length) return edited.picked ?? [];
+  const owner = ownerOf(item);
+  const ownVersion = host.hierarchy.held(item)?.version ?? '';
+  const own = edited.changed.includes('') ? { text: edited.texts.get('')!, version: ownVersion } : undefined;
+  const beside: BesideText[] = [];
+  for (const path of edited.changed.filter(path => path !== '')) {
+    const file = owner ? host.hierarchy.file(owner, path) : undefined;
+    if (!owner || !file || file.notText) {
+      host.problems.failed(item, `${label} was not made: ${path} cannot be written.`);
+      return undefined;
+    }
+    if (!file.editable || file.readOnly) {
+      host.problems.failed(item, `${label} was not made: ${path} is read only.`);
+      return undefined;
+    }
+    beside.push({ owner, path, text: edited.texts.get(path)!, version: file.version });
+  }
+  try {
+    await saveScore(host, item, own, beside, label);
+    return edited.picked ?? [];
+  } catch (error) {
+    host.hierarchy.refused(error);
+    return undefined;
+  }
+}
+
+/* What can be done to what is selected (etalii.adp spec 120, FR-033, FR-034): by the context menu, the keys and the
+   Toolbox alike, each one command. froms are where the selected notes, chords and rests are written. */
+export interface Command {
+  readonly label: string;
+  readonly shortcut?: string;
+  /* whether it takes several notes, as a slur does, or one, as a note added after it */
+  readonly needs?: 'two' | 'one';
+  readonly by: (texts: Texts, froms: readonly string[]) => Edited;
+}
+const step =
+  (steps: number, octaves = 0) =>
+  (texts: Texts, froms: readonly string[]) =>
+    transpose(texts, froms, steps, octaves);
+export const COMMANDS = {
+  up: { label: 'Up a Step', shortcut: 'Up', by: step(1) },
+  down: { label: 'Down a Step', shortcut: 'Down', by: step(-1) },
+  octaveUp: { label: 'Up an Octave', shortcut: 'Ctrl+Up', by: step(0, 1) },
+  octaveDown: { label: 'Down an Octave', shortcut: 'Ctrl+Down', by: step(0, -1) },
+  tie: { label: 'Add Tie', by: (texts, froms) => addMark(texts, froms, '~') },
+  slur: { label: 'Add Slur', needs: 'two', by: addSlur },
+  rest: { label: 'Make Rest', shortcut: 'Delete', by: toRests },
+  unmark: { label: 'Remove Marks', by: (texts, froms) => removeMarks(texts, froms) },
+} satisfies Record<string, Command>;
+/* a duration as a command: the keys 1, 2, 4, 8, 6 (a sixteenth) and 3 (a thirty-second), with Shift for a dotted one */
+export const durationCommand = (log: number, dots: number): Command => ({
+  label: `${dots ? 'Dotted ' : ''}${DURATION_WORDS[log] ?? durationText(log, 0)}`,
+  by: (texts, froms) => setDuration(texts, froms, log, dots),
+});
+const DURATION_WORDS: Record<number, string> = {
+  0: 'Whole',
+  1: 'Half',
+  2: 'Quarter',
+  3: 'Eighth',
+  4: 'Sixteenth',
+  5: 'Thirty-second',
+};
+/* keyboard entry (research R7): a note name typed adds that note after what is selected, r a rest, . a dot, + and - a
+   sharp or a flat more */
+const STEP_KEYS = 'cdefgab';
+export const typedCommand = (key: string): Command | undefined => {
+  const step = STEP_KEYS.indexOf(key);
+  if (step >= 0 || key === 'r')
+    return {
+      label: step >= 0 ? 'Type Note' : 'Type Rest',
+      needs: 'one',
+      by: (texts, froms) => typedAfter(texts, froms.at(-1)!, step >= 0 ? step : null),
+    };
+  if (key === '.') return { label: 'Add Dot', needs: 'one', by: addDot };
+  if (key === '+' || key === '=')
+    return { label: 'Sharpen', needs: 'one', by: (texts, froms) => alterBy(texts, froms, 1) };
+  if (key === '-') return { label: 'Flatten', needs: 'one', by: (texts, froms) => alterBy(texts, froms, -1) };
+  return undefined;
+};
+/* the keys of the durations, as Frescobaldi and most note entry programs have them */
+export const DURATION_KEYS: Readonly<Record<string, number>> = { '1': 0, '2': 1, '4': 2, '8': 3, '6': 4, '3': 5 };
+
+/* runs a command on what is selected, as one step of Undo */
+export const run = async (
+  host: ToolHost,
+  item: Item,
+  text: string,
+  command: Command,
+  froms: readonly string[],
+): Promise<readonly string[] | undefined> =>
+  froms.length ? edit(host, item, text, command.label, texts => command.by(texts, froms)) : undefined;

@@ -22,6 +22,8 @@ import type { ToolCalls } from './tool-service';
    same Problems: a key no level sets is not given, and the files of the kind are checked again when one changes. */
 export type DocumentChecks = (file: {
   readonly text: string;
+  /* the name of the file, as score.ly, where the service checks one */
+  readonly name?: string;
   readonly document?: unknown;
   readonly keys?: Readonly<Record<string, string>>;
   readonly settings?: Readonly<Record<string, unknown>>;
@@ -33,6 +35,8 @@ export type DocumentChecks = (file: {
    schema of its own: the same as DocumentChecks otherwise. */
 export type FindingChecks = (file: {
   readonly text: string;
+  /* the name of the file, as score.ly, where the service checks one */
+  readonly name?: string;
   readonly document?: unknown;
   readonly keys?: Readonly<Record<string, string>>;
   readonly settings?: Readonly<Record<string, unknown>>;

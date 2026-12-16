@@ -1,0 +1,72 @@
+/* What each function of the score's agent statement tells the agent beside its name, description and parameters
+   (src/core/platform/service/agent.ts, AgentFunctionMeta; etalii.adp spec 120, contracts/agent.md). */
+import type { AgentFunctionMeta } from '../../../../../core/platform/service/agent';
+
+export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
+  read_score: {
+    title: 'Read a score',
+    effect: { does: 'reads' },
+    when: 'Use it first, to learn the books and staves of the score and how they are named.',
+  },
+  read_bars: {
+    title: 'Read bars of a staff',
+    effect: { does: 'reads' },
+    when: 'Use it before changing notes, to learn the number of each note in its bar.',
+    examples: [{ staff: '1', from: 1, to: 4 }],
+  },
+  set_header: {
+    title: 'Set a header field of a score',
+    effect: { does: 'changes' },
+    examples: [{ field: 'title', value: 'Evening Song' }],
+  },
+  insert_notes: {
+    title: 'Add notes to a staff',
+    effect: { does: 'adds' },
+    when: 'Use it to write music after a note that is there; a new score has one rest to write after.',
+    examples: [
+      {
+        staff: '1',
+        after: { bar: 1, index: 1 },
+        notes: [
+          { pitches: [{ step: 'e', octave: 4 }], duration: '4' },
+          {
+            pitches: [
+              { step: 'g', octave: 4 },
+              { step: 'c', octave: 5 },
+            ],
+            duration: '2',
+            dots: 1,
+          },
+          { duration: '8' },
+        ],
+      },
+    ],
+  },
+  set_note: {
+    title: 'Change a note',
+    effect: { does: 'changes' },
+    examples: [
+      { staff: '1', at: { bar: 2, index: 3 }, field: 'pitch', pitches: [{ step: 'f', alter: 1, octave: 5 }] },
+      { staff: 'Violin', at: { bar: 4, index: 1 }, field: 'duration', duration: '2', dots: 1 },
+    ],
+  },
+  add_mark: {
+    title: 'Add a mark to notes',
+    effect: { does: 'adds', repeatable: true },
+    when: 'A mark a note has already is not written twice.',
+    examples: [
+      { staff: '1', from: { bar: 1, index: 1 }, mark: 'dynamic', value: 'mf' },
+      { staff: '1', from: { bar: 1, index: 1 }, to: { bar: 2, index: 4 }, mark: 'slur' },
+    ],
+  },
+  transpose: {
+    title: 'Transpose bars of a score',
+    effect: { does: 'changes', repeatable: false },
+    examples: [{ from: 1, to: 8, octaves: 1 }],
+  },
+  remove: {
+    title: 'Remove notes or marks',
+    effect: { does: 'removes' },
+    examples: [{ staff: '2', from: { bar: 3, index: 1 }, to: { bar: 3, index: 4 }, what: 'notes' }],
+  },
+};

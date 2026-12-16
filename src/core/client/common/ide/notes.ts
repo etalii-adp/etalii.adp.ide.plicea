@@ -393,6 +393,13 @@ function freePlace(on: Stage, surface: HTMLElement): Point {
   return best ?? { x: middleX + step, y: middleY + step };
 }
 
+/* starts typing in a note that was just added, once the level that shows holds it: the answer to adding it can come
+   before the level is read again with it, as it does where reading the level takes a while */
+function editWhenShown(id: string, until = performance.now() + 3000): void {
+  if (noteOf(id)) edit(id);
+  else if (performance.now() < until && selected === id) requestAnimationFrame(() => editWhenShown(id, until));
+}
+
 /* Puts a new note on the canvas that shows and starts typing in it: with its middle at a point of the page, or without
    one at a free place of what shows of the canvas. */
 export async function addNote(at?: Point): Promise<void> {
@@ -412,7 +419,7 @@ export async function addNote(at?: Point): Promise<void> {
     if (stage?.level.id !== on.level.id) return;
     selected = made.note.id;
     changed();
-    edit(made.note.id);
+    editWhenShown(made.note.id);
   } catch (error) {
     refused(error);
   }

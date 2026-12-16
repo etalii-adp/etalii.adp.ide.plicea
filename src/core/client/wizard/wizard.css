@@ -230,15 +230,15 @@
   font-weight: 400;
 }
 .wz-exs .wz-sizes {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .wz-ex {
   border: 1px solid var(--ctl);
   border-radius: 8px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   text-align: left;
 }
 .wz-ex:hover {
@@ -250,8 +250,8 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 .wz-ex > .i {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   flex: none;
   color: var(--link);
 }
@@ -268,11 +268,11 @@
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
-  /* three examples side by side: what each is about takes two lines, and the whole of it shows on hover */
+  /* four examples side by side: what each is about takes one line, and the whole of it shows on hover */
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
   overflow: hidden;
 }
 

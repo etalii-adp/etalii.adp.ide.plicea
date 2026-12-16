@@ -74,7 +74,17 @@ export type Music =
   | { readonly t: 'gap'; readonly construct: string; readonly music?: Music; readonly from: From };
 
 /* a deep copy, so that music held by a variable is changed by \relative or \transpose only where it is used */
-export const copyOf = (music: Music): Music => structuredClone(music);
+export const copyOf = (music: Music): Music => copied(music);
+
+/* music is plain objects, arrays and values all through, which a walk copies several times faster than
+   structuredClone, the cost of a score that uses its variables many times */
+function copied<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(copied) as T;
+  if (value === null || typeof value !== 'object') return value;
+  const out: Record<string, unknown> = {};
+  for (const key in value) out[key] = copied((value as Record<string, unknown>)[key]);
+  return out as T;
+}
 
 const eachNote = (music: Music, visit: (note: Note, event: EventDraft, first: boolean) => void): void => {
   switch (music.t) {

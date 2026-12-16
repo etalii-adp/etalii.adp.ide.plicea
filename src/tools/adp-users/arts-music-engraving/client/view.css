@@ -1,0 +1,115 @@
+/* What the Music Engraving Designer draws inside the document area (etalii.adp spec 120, FR-024): the pages of sheet
+   music on the colours of a page of the IDE, their ink the page's text colour, around them the document area's own.
+   Every colour is one of the IDE's own, by its name. */
+.me {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.me:focus {
+  outline: none;
+}
+/* the bar beside the breadcrumbs: the book, the preview, how the pages show and which is in sight */
+.me-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.me-book {
+  max-width: 320px;
+}
+.me-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+}
+.me-page-is {
+  min-width: 92px;
+  text-align: center;
+}
+.me-note {
+  padding: 8px 14px;
+  color: var(--muted);
+}
+/* what the score holds and the designer keeps without drawing it (FR-017) */
+.me-gaps {
+  flex: none;
+  padding: 6px 14px;
+  color: var(--fg);
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 8px);
+}
+.me-room {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--editor);
+}
+.me-pages-of {
+  display: grid;
+  justify-content: center;
+  align-content: start;
+}
+.me-sheet {
+  position: relative;
+  overflow: hidden;
+  background: var(--page);
+  color: var(--page-fg);
+  box-shadow: var(--shadow);
+}
+.me-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.me-heading,
+.me-number,
+.me-system {
+  position: absolute;
+  white-space: nowrap;
+}
+.me-heading,
+.me-number {
+  font-family: 'Times New Roman', Times, serif;
+  line-height: 1;
+}
+.me-system svg {
+  display: block;
+  overflow: visible;
+}
+/* the ink of the signs is the page's text colour, also where VexFlow names black */
+.me-system svg [fill]:not([fill='none']) {
+  fill: var(--page-fg);
+}
+.me-system svg [stroke]:not([stroke='none']) {
+  stroke: var(--page-fg);
+}
+.me-system svg .me-picked,
+.me-system svg .me-picked * {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.me-unsaid {
+  color: var(--red);
+  white-space: normal;
+}
+.me-pages-of {
+  position: relative;
+}
+/* the frame a left drag draws, which selects what it touches */
+.me-frame {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
+/* an entry of the Toolbox drawn with its sign of Bravura */
+.me-glyph {
+  font-family: Bravura, serif;
+  font-size: 18px;
+  line-height: 1;
+}

@@ -15,6 +15,7 @@ children:
   - { id: 9j9ec87b8m5qmi6nprw8efqt0, folder: delivery }
   - { id: envzv3i4b3y1bt0qlpkc0s503, folder: quality }
   - { id: 412udvm22k0yc8b4i2md7ny14, folder: documentation }
+  - { id: cbn8os2q27jrchg9ialjot1gl, folder: arts }
   - { id: t93cstytzkddalzj14d6nliu0, file: spec-kit.speckit.yaml, name: "Feature specs", kind: adp/github-spec-kit@0.0.1 }
 canvas:
   - { place: 0bi8o9am0axw43r5kmxiutm9x, x: 0, y: 95 }
@@ -28,6 +29,7 @@ canvas:
   - { place: 9j9ec87b8m5qmi6nprw8efqt0, x: 255, y: 275 }
   - { place: envzv3i4b3y1bt0qlpkc0s503, x: 0, y: 275 }
   - { place: 412udvm22k0yc8b4i2md7ny14, x: 765, y: -75 }
+  - { place: cbn8os2q27jrchg9ialjot1gl, x: 1020, y: -75 }
   - { from: 0mccl2f35hnt9u0ajmxz0d6ge, to: 0bi8o9am0axw43r5kmxiutm9x }
   - { from: 0bi8o9am0axw43r5kmxiutm9x, to: 3hrboxpt181yl7wr39nh9hhbv }
   - { from: 3hrboxpt181yl7wr39nh9hhbv, to: 3ub885byhvaq2oygn1ymss8u9 }

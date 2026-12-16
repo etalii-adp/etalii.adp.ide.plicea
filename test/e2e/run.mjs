@@ -2861,6 +2861,9 @@ await test('tool windows: every side has two groups that show together, and a to
     );
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
+  /* the page shows its skeleton once a moment has passed, while the project is still being opened and checked; the
+     tool windows take their places when it is drawn */
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   /* a new window: the Toolbox over the Properties at the right, and the stripes say which group a button is of */
   equal(
     await placed(page),
@@ -3184,6 +3187,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await entry(page, 'note').focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('#doc .note').length === 2);
+  /* the canvas can draw the note from the project read again before the answer to adding it starts the typing */
+  await page.locator('#doc .note textarea').waitFor();
   assert((await fieldOf(page)) === '', 'a note that was added with Enter is not typed in');
 });
 
@@ -4755,10 +4760,11 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   const opens = await page.locator('.pj-row .pj-t b').first().innerText();
   await wizard(page);
   assert(
-    (await page.locator('.wz-ex b').allInnerTexts()).join() === `${opens},Smart Charging Strategy,Field Service App`,
-    'the wizard does not offer its three examples',
+    (await page.locator('.wz-ex b').allInnerTexts()).join() ===
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores`,
+    'the wizard does not offer its four examples',
   );
-  /* all three fit under the kinds of solution: nothing of the first step has to be scrolled to */
+  /* all four fit under the kinds of solution: nothing of the first step has to be scrolled to */
   assert(
     await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
     'the first step of the wizard has to be scrolled',

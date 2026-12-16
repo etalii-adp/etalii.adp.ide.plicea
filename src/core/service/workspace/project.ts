@@ -894,6 +894,7 @@ export class DiskProject {
         }
       messages = await checks({
         text: file.text ?? '',
+        name: path.split('/').pop() ?? path,
         ...(document !== undefined ? { document } : {}),
         ...(file.keys ? { keys: file.keys } : {}),
         ...(this.toolSettings.has(kind!) ? { settings: this.toolSettings.get(kind!)! } : {}),
