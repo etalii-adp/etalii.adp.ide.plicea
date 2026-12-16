@@ -29,7 +29,7 @@ canvas:
   - { place: 9j9ec87b8m5qmi6nprw8efqt0, x: 255, y: 275 }
   - { place: envzv3i4b3y1bt0qlpkc0s503, x: 0, y: 275 }
   - { place: 412udvm22k0yc8b4i2md7ny14, x: 765, y: -75 }
-  - { place: cbn8os2q27jrchg9ialjot1gl, x: 1020, y: 300 }
+  - { place: cbn8os2q27jrchg9ialjot1gl, x: 1020, y: -75 }
   - { from: 0mccl2f35hnt9u0ajmxz0d6ge, to: 0bi8o9am0axw43r5kmxiutm9x }
   - { from: 0bi8o9am0axw43r5kmxiutm9x, to: 3hrboxpt181yl7wr39nh9hhbv }
   - { from: 3hrboxpt181yl7wr39nh9hhbv, to: 3ub885byhvaq2oygn1ymss8u9 }
