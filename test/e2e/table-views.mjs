@@ -113,12 +113,13 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   await settings('sort', 'Sort');
   await settings('group', 'Group');
   await settings('filter', 'Filter');
-  /* the editor is under the bar, and over the table */
-  const [bar, editor, sheet] = await Promise.all(
-    ['.km-views', '.km-editor', '.km-sheet'].map(part => tool.locator(part).boundingBox()),
+  /* the editor is a popup under the button that opened it, over the table, which keeps its place */
+  const [gear, editor, sheet] = await Promise.all(
+    ['#km-settings', '.km-editor', '.km-sheet'].map(part => tool.locator(part).boundingBox()),
   );
-  if (!(bar.y + bar.height <= editor.y + 1 && editor.y + editor.height <= sheet.y + 1))
-    fail(`An editor is not between the bar and the table: ${JSON.stringify([bar, editor, sheet])}`);
+  const floats = await tool.locator('.km-editor').evaluate(one => getComputedStyle(one).position);
+  if (!(floats === 'fixed' && gear.y + gear.height <= editor.y + 1 && editor.y < sheet.y + sheet.height))
+    fail(`An editor is not a popup under its button: ${JSON.stringify([floats, gear, editor, sheet])}`);
 
   /* ---- scenario 3: conditions, and a group of conditions that match all or any, to the depth the definition allows ---- */
   const add = async (what, into, property) => {
@@ -297,6 +298,9 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   await tool.locator('tr.km-group[data-group="true"] [data-move="hide"]').click();
   gestures++;
   await shows('the groups after one was hidden', headings, ['Unchecked 2']);
+  /* a click in the table closes the popup of the editor, which opens again from the settings */
+  await shows('the editors that are open after a click in the table', () => tool.locator('.km-editor').count(), 0);
+  await settings('group', 'Group');
   if (await tool.locator('[data-group-shows="true"]').isChecked())
     fail('The editor of the grouping still has the tick of a group that is hidden.');
   await leaves('A group hidden', table => [view(table, 'Open risks').hiddenGroups, ['true']]);

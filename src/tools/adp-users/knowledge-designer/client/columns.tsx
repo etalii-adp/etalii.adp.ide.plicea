@@ -237,7 +237,7 @@ function linesOf(
   of: Of,
   properties: readonly Property[],
   property: Property,
-  open: { rename: (property: string) => void; options: (property: string) => void; filter: () => void },
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void },
 ): MenuEntry[] {
   const { shown, doc, view } = of;
   const { act } = shown;
@@ -277,7 +277,7 @@ function linesOf(
       icon: 'filter',
       action: () => {
         act(table => addCondition(table, view.id, [], { property: id, operator: comparisonsOf(property.type)[0] }));
-        open.filter();
+        open.filter(id);
       },
     },
     { label: 'Sort ascending', icon: 'up', action: sort('ascending') },
@@ -405,7 +405,7 @@ export const Headers = ({
   properties: readonly Property[];
   /* the property that is being named, if one is */
   naming: string;
-  open: { rename: (property: string) => void; options: (property: string) => void; filter: () => void };
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void };
   /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
      changed */
   all?: { on: boolean; select: (on: boolean) => void };
