@@ -469,6 +469,19 @@ await test('what is wrong in the file is in Problems at its line', async ({ anot
       await page.locator('[data-tw="problems"]').first().click();
     const problem = page.locator('[data-panel="problems"]', { hasText: 'LongitudeType' });
     await problem.waitFor({ timeout: 15000 });
+    /* the Properties of the document say nothing of it: a problem is in the Problems only */
+    if (await page.locator('[data-panel="properties"]').isHidden())
+      await page.locator('[data-tw="properties"]').first().click();
+    await expand(page, 'Data analysis');
+    await expand(page, 'Map data');
+    await row(page, 'Outage response').click();
+    await page.locator('[data-panel="properties"] .pg-head', { hasText: 'Outage response' }).waitFor();
+    await page.locator('[data-panel="properties"] .pgrid .pc', { hasText: 'General' }).first().waitFor();
+    equal(
+      await page.locator('[data-panel="properties"] .pgrid .pc', { hasText: /^Problems$/ }).count(),
+      0,
+      'no Problems group in the Properties',
+    );
     /* the problem opens the file as text at its line, the one of the longitude that is no number */
     await page.locator('[data-panel="problems"] .prb button', { hasText: 'LongitudeType' }).first().click();
     await until(page, 'the text at the line of the problem', () =>
