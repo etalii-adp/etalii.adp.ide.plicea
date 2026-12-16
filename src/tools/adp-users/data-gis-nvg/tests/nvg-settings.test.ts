@@ -1,11 +1,12 @@
-/* The settings panel of NATO Vector Graphics data under its row of Settings > Tools: its NVG version and Symbol set. */
+/* The settings panel of NATO Vector Graphics data under its row of Settings > Tools: its NVG version, Symbol set, Symbol
+   size and Drawing hints. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 test('NATO Vector Graphics data has its NVG version and Symbol set in its settings panel: APP-6B unless a level says APP-6D', async () => {
-  const { settings, symbolSetOf } = await import('../client/tool-settings');
-  const [version, set] = settings;
-  assert.equal(settings.length, 2);
+  const { settings, symbolSetOf, symbolSizeOf, drawingHintsOf } = await import('../client/tool-settings');
+  const [version, set, size, hints] = settings;
+  assert.equal(settings.length, 4);
   /* no page of its own, so both are drawn under the tool's row of Tools */
   assert.ok(settings.every(one => one.page === undefined));
   assert.equal(version!.label, 'NVG version');
@@ -21,4 +22,18 @@ test('NATO Vector Graphics data has its NVG version and Symbol set in its settin
   assert.equal(symbolSetOf(host(undefined)), 'app6b');
   assert.equal(symbolSetOf(host('app6d')), 'app6d');
   assert.equal(symbolSetOf(host('2525z')), 'app6b');
+  /* how large a symbol is drawn, Medium unless a level says otherwise (Peter, 2026-12-15) */
+  assert.equal(size!.label, 'Symbol size');
+  assert.deepEqual(
+    size!.options?.map(([id]) => id),
+    ['24', '36', '48', '64'],
+  );
+  assert.equal(size!.fallback, '36');
+  assert.equal(symbolSizeOf(host(undefined)), 36);
+  assert.equal(symbolSizeOf(host('64')), 64);
+  assert.equal(symbolSizeOf(host('1000')), 36);
+  /* the hint while a graphic is drawn is said only where a level asks for it */
+  assert.deepEqual([hints!.label, hints!.kind, hints!.fallback], ['Drawing hints', 'toggle', false]);
+  assert.equal(drawingHintsOf(host(undefined)), false);
+  assert.equal(drawingHintsOf(host(true)), true);
 });

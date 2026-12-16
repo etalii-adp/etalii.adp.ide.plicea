@@ -167,7 +167,6 @@ await test('an element is added from the table and the Toolbox, changed in the P
       ['Type', 'text'],
       ['Quantity of equipment', 'number'],
       ['Speed', 'number'],
-      ['Course', 'number'],
       ['Altitude/Depth (m)', 'number'],
       ['Date & time', 'datetime-local'],
     ])
@@ -178,7 +177,61 @@ await test('an element is added from the table and the Toolbox, changed in the P
       );
     await page.locator('[data-panel="properties"] textarea[data-f="Staff comments"]').waitFor();
     await page.locator('[data-panel="properties"] textarea[data-f="Additional information"]').waitFor();
-    /* the country is found by its name */
+    /* the speed says its unit; the course is a slider from 0 to 360 degrees, which holds nothing until it is moved and
+       then draws the arrow of the direction of movement (Peter, 2026-12-15) */
+    equal(
+      (await page.locator('[data-panel="properties"] .punit:has(input[data-f="Speed"]) small').textContent())?.trim(),
+      'km/h',
+      'the unit of the speed',
+    );
+    const course = page.locator('[data-panel="properties"] .pslider[data-f="Course"]');
+    equal(await course.locator('input[type="range"]').getAttribute('max'), '360', 'the most course');
+    equal((await course.locator('output').textContent())?.trim(), 'Not set', 'no course yet');
+    /* the Properties keep where they were scrolled to while a value is changed: they do not jump to their top */
+    const grid = page.locator('[data-panel="properties"] .pgrid');
+    await course.scrollIntoViewIfNeeded();
+    const scrolled = await grid.evaluate(one => {
+      one.scrollTop = Math.min(one.scrollHeight - one.clientHeight, one.scrollTop + 40);
+      window.__grid = one;
+      return one.scrollTop;
+    });
+    assert(scrolled > 0, 'the Properties scroll');
+    await course.locator('input[type="range"]').evaluate(one => {
+      one.value = '90';
+      one.dispatchEvent(new Event('input', { bubbles: true }));
+      one.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await until(page, 'the course in the file', async () =>
+      /<point [^>]*label="Checkpoint Alpha"[^>]*modifiers="[^"]*Q:90/.test(await file()),
+    );
+    await until(
+      page,
+      'the course said in degrees',
+      async () => (await course.locator('output').textContent())?.trim() === '90°',
+    );
+    equal(
+      await grid.evaluate(one => [one === window.__grid, Math.abs(one.scrollTop - window.__grid.scrollTop) < 1]),
+      [true, true],
+      'the Properties stay as they were',
+    );
+    equal(await grid.evaluate(one => one.scrollTop), scrolled, 'the Properties stay where they were scrolled to');
+    /* the course is taken back to nothing */
+    await page.locator('[data-panel="properties"] [aria-label="Take back Course"]').click();
+    await until(
+      page,
+      'no course in the file',
+      async () => !/<point [^>]*label="Checkpoint Alpha"[^>]*modifiers="[^"]*Q:/.test(await file()),
+    );
+    /* the country is found by its name, in a list that stands over every panel, inside the page */
+    await page.locator('[data-panel="properties"] button[data-f="Country code"]').scrollIntoViewIfNeeded();
+    await page.locator('[data-panel="properties"] button[data-f="Country code"]').click();
+    const over = await page.locator('.pseek-pop').evaluate(pop => {
+      const box = pop.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.bottom - 6);
+      return [pop.contains(hit), box.top >= 0 && box.bottom <= innerHeight];
+    });
+    equal(over, [true, true], 'the list of countries over everything, inside the page');
+    await page.locator('[data-panel="properties"] [data-seek="Country code"]').press('Escape');
     await page.locator('[data-panel="properties"] button[data-f="Country code"]').click();
     await page.locator('[data-panel="properties"] [data-seek="Country code"]').fill('Netherlands (NL)');
     await page.locator('[data-panel="properties"] [data-seek="Country code"]').press('Enter');
@@ -270,15 +323,47 @@ await test('an element is added from the table and the Toolbox, changed in the P
     );
     await page.mouse.up();
     await until(page, 'the dropped unit', async () => (await units()) === unitsBefore + 2);
-    const marks = await page
-      .locator('#doc .gm-map .gm-point img.gm-mark')
-      .evaluateAll(all =>
-        all.map(one => one.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]),
-      );
+    /* its symbol is drawn once mil-sym-ts has drawn it: a dot stands in for it until then */
+    const marks = () =>
+      page
+        .locator('#doc .gm-map .gm-point img.gm-mark')
+        .evaluateAll(all =>
+          all.map(one => one.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]),
+        );
+    const near = ([x, y]) => Math.abs(x - to.x) < 12 && Math.abs(y - to.y) < 24;
+    for (let wait = 0; wait < 50 && !(await marks()).some(near); wait++) await page.waitForTimeout(100);
     assert(
-      marks.some(([x, y]) => Math.abs(x - to.x) < 12 && Math.abs(y - to.y) < 24),
-      `a unit drawn where it was dropped, at ${JSON.stringify(to)}: ${JSON.stringify(marks)}`,
+      (await marks()).some(near),
+      `a unit drawn where it was dropped, at ${JSON.stringify(to)}: ${JSON.stringify(await marks())}`,
     );
+    /* placed at the very edge of the map, where it is marked as a dot until its symbol is drawn, the map does not
+       scroll to show it, nor does anything around it: what is drawn stays under the pointer (Peter, 2026-12-15) */
+    await page.locator('#tx-q').fill('infantry');
+    const infantry = page.locator('#toolbox [data-entry^="s:SFGPUCI"]').first();
+    const pointsBefore = await points();
+    await infantry.click();
+    await page.mouse.click(room.x + room.width - 4, room.y + room.height - 4);
+    await until(page, 'the unit at the edge', async () => (await points()) === pointsBefore + 1);
+    await page.waitForTimeout(300);
+    equal(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('*')]
+          .filter(
+            one =>
+              (one.scrollTop || one.scrollLeft) &&
+              (one.closest('#doc') || one.contains(document.querySelector('#doc'))),
+          )
+          .map(one => one.className),
+      ),
+      [],
+      'the map, or a box around it, scrolled to a symbol at its edge',
+    );
+    await page.locator('#tx-q').fill('medical');
+    const tall = () =>
+      page
+        .locator('#doc .gm-map .gm-point.gm-marked img.gm-mark')
+        .evaluateAll(all => Math.max(...all.map(one => one.height)));
+    const medium = await tall();
     /* a tactical graphic is not dragged: it is clicked, then drawn place by place, a right click ending it */
     await page.locator('#tx-q').fill('boundary');
     const boundary = page.locator('#toolbox [data-entry="s:GFGPGLB--------"]');
@@ -291,9 +376,29 @@ await test('an element is added from the table and the Toolbox, changed in the P
       'the chosen entry is marked in the Toolbox',
     );
     await page.mouse.click(room.x + 120, room.y + 120);
-    /* while it is drawn, the map says what its places are as mil-sym-ts documents them, and shows it taking shape */
+    /* while it is drawn, the map says what its places are as mil-sym-ts documents them, where the Drawing hints of the
+       tool's settings ask for it (they do not at first), at the bottom left of the map; and shows it taking shape */
+    await page.waitForTimeout(600);
+    equal(await page.locator('#doc .gm-guide').count(), 0, 'no hint unless the settings ask for it');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Control+Alt+s');
+    await page.locator('.st-page[data-page="Tools"]').click();
+    await page.locator('[aria-label="Open the settings of NATO Vector Graphics data"]').click();
+    await page.locator('[id="st-toolSettings.nvg.drawingHints"]').check();
+    /* and the symbols are drawn as large as the settings say */
+    await page.locator('[id="st-toolSettings.nvg.symbolSize"]').selectOption('64');
+    await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+    await page.locator('#settings').waitFor({ state: 'detached' });
+    await until(page, 'the symbols drawn larger', async () => (await tall()) > medium * 1.4);
+    await boundary.click();
+    await page.mouse.click(room.x + 120, room.y + 120);
     await page.locator('#doc .gm-guide', { hasText: 'Place 2' }).waitFor();
     assert(/anchor points/.test(await page.locator('#doc .gm-guide').textContent()), 'the guide of its places');
+    const hint = await page.locator('#doc .gm-guide').boundingBox();
+    assert(
+      hint.x - room.x < 20 && room.y + room.height - (hint.y + hint.height) < 60,
+      `the hint at the bottom left of the map: ${JSON.stringify(hint)} in ${JSON.stringify(room)}`,
+    );
     await page.mouse.move(room.x + 200, room.y + 140, { steps: 3 });
     await page.locator('#doc .gm-sketch g.gm-fig path').first().waitFor({ timeout: 15000 });
     await page.mouse.click(room.x + 260, room.y + 150);

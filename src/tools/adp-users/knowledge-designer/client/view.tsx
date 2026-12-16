@@ -49,7 +49,7 @@ import {
 } from '../../library-filter-bar/client/public';
 import { Cell, sheetKeys, start } from './cells.tsx';
 import { Headers, looksOf, Options, placeFrozen } from './columns.tsx';
-import { RowLead, Selected, Sums } from './rows.tsx';
+import { RowLead, rowLines, Selected, Sums } from './rows.tsx';
 import {
   COLOURS,
   dragAmong,
@@ -80,6 +80,7 @@ import {
   type Named,
   type TableGroup,
   type TableValue,
+  LINKED,
 } from './query';
 import {
   Tab,
@@ -834,6 +835,15 @@ const ROW_TALL = 33;
 const SUMS_TALL = 27;
 const sumOf = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
 
+/* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
+   in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
+let typing = false;
+const pressedIn = (event: MouseEvent): void => {
+  const field = (event.target as Element | null)?.closest('input,textarea,[contenteditable="true"]');
+  typing =
+    !!field && field === document.activeElement && !(field instanceof HTMLInputElement && field.type === 'checkbox');
+};
+
 export const Table = (shown: TableShown): VNode => {
   const { picked, pick, locked, add, act } = shown;
   /* what is of the window alone, and gone with it: what is searched for and whether its field shows, the editor that
@@ -997,6 +1007,15 @@ export const Table = (shown: TableShown): VNode => {
     tick(on ? [...new Set([...selected, ...ids])] : selected.filter(id => !ids.includes(id)));
   /* a row that is added: the one the table did not have */
   const madeIn = (after: Doc): string => after.rows.find(row => !doc.rows.some(was => was.id === row.id))?.id ?? '';
+  /* the context menu of a row, anywhere on it: the menu of its handle (rowLines), on the row picked; in a field that is
+     being typed in the browser's own */
+  const rowMenu = (event: MouseEvent, row: Row, among: readonly Row[]): void => {
+    if (typing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (picked !== `r.${row.id}`) pick(`r.${row.id}`);
+    shown.host.shell.menu(rowLines(of, row, among), event.clientX, event.clientY);
+  };
   const line = (row: Row, key: string, among: readonly Row[], group?: string, under?: NestedRow): VNode => {
     const other = pickedBy.get(`r.${row.id}`);
     return (
@@ -1013,10 +1032,13 @@ export const Table = (shown: TableShown): VNode => {
         data-picked-by={other?.id}
         data-el={`r.${row.id}`}
         data-key={row.id}
+        data-item={LINKED.test(row.id) ? row.id : undefined}
         data-in={group}
         aria-level={under ? under.depth + 1 : undefined}
         aria-selected={chosen.has(row.id)}
         onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
+        onMouseDown={pressedIn}
+        onContextMenu={event => rowMenu(event, row, among)}
       >
         {properties.map((property, at) => {
           const drawn = look(property);

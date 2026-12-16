@@ -110,6 +110,8 @@ export interface PropField {
   step?: number;
   /* what an empty field says it takes */
   hint?: string;
+  /* what a number is counted in, said at the end of its field (km/h) */
+  unit?: string;
 }
 /* several things a part of a tool has, each of which can be taken away, and the ones that can be added */
 export interface PropMany {
@@ -139,6 +141,10 @@ export interface PropSliderValue {
   max: number;
   step: number;
   set: (value: number) => void;
+  /* what it is counted in, said after the number it holds (°) */
+  unit?: string;
+  /* nothing is set yet: the slider stands at its least and says so */
+  unset?: boolean;
 }
 export interface PropSlider {
   slider: PropSliderValue;

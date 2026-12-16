@@ -36,9 +36,28 @@ export const curveLeft = (x1: number, y1: number, x2: number, y2: number): strin
 export const widthOf = (text: string, each = 7.3, around = 28, most = 280): number =>
   Math.min(most, Math.round(text.length * each + around));
 
-/* scrolls a tool to something it shows, no further than that takes */
-export const reveal = (area: HTMLElement, selector: string): void =>
-  $maybe(selector, area)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+/* Scrolls a tool to something it shows, no further than that takes. A plane that is moved by itself rather than
+   scrolled, as a map, clips what goes past its edge (overflow clip) and is never scrolled, nor is anything around it:
+   scrollIntoView scrolled the boxes around a map to a symbol placed at its edge, after which the map, its buttons and
+   every symbol placed stood off from the pointer (Peter, 2026-12-15). */
+export const reveal = (area: HTMLElement, selector: string): void => {
+  const element = $maybe(selector, area);
+  if (!element) return;
+  const scrolled: HTMLElement[] = [];
+  for (let around = element.parentElement; around && around !== area.parentElement; around = around.parentElement) {
+    const style = getComputedStyle(around);
+    if (style.overflowX === 'clip' || style.overflowY === 'clip') return;
+    if (/auto|scroll|hidden/.test(style.overflowX + style.overflowY)) scrolled.push(around);
+  }
+  for (const around of scrolled) {
+    const box = element.getBoundingClientRect();
+    const port = around.getBoundingClientRect();
+    const by = (low: number, high: number, from: number, to: number): number =>
+      high - low > to - from || low < from ? low - from : high > to ? high - to : 0;
+    if (around.scrollHeight > around.clientHeight) around.scrollTop += by(box.top, box.bottom, port.top, port.bottom);
+    if (around.scrollWidth > around.clientWidth) around.scrollLeft += by(box.left, box.right, port.left, port.right);
+  }
+};
 /* What a tool does once it added something at a place of its document: it picks it and scrolls to it. The tool may have
    given way to something else by then (shows is what it draws itself in), and the document may have gone on (there says
    whether the place still holds what was added); then nothing is done. */
@@ -166,7 +185,7 @@ export const numbered = (
   value: string,
   set: (value: string) => void,
   locked: boolean,
-  bounds: { min?: number; max?: number; step?: number; hint?: string } = {},
+  bounds: { min?: number; max?: number; step?: number; hint?: string; unit?: string } = {},
 ): PropField => ({ field: value, set, lock: locked, input: 'number', ...bounds });
 /* a date and a time of day, as the browser picks them (2026-12-15T12:00); '' where it is emptied */
 export const timed = (value: string, set: (value: string) => void, locked: boolean): PropField => ({
@@ -183,7 +202,8 @@ export const slid = (
   step: number,
   set: (value: number) => void,
   locked: boolean,
-): PropSlider => ({ slider: { value, min, max, step, set }, lock: locked });
+  said: { unit?: string; unset?: boolean } = {},
+): PropSlider => ({ slider: { value, min, max, step, set, ...said }, lock: locked });
 /* a value stepped through a list, with a button on each side of it */
 export const stepped = (
   value: string,

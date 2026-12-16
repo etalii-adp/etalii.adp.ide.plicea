@@ -7,7 +7,7 @@
    functions, the entities, the countries) is searched as it is typed. The modifiers the symbol takes are rows of their
    own, each typed as what it holds (modifierRows). What depends on the symbols comes from mil-sym-ts, loaded the first
    time; the rows are drawn again once it came. */
-import { choice, numbered, sought, timed, typed, type PropRow } from '../../../../core/client/common/tool/kit';
+import { choice, numbered, slid, sought, timed, typed, type PropRow } from '../../../../core/client/common/tool/kit';
 import {
   dtgOf,
   localOf,
@@ -206,12 +206,29 @@ export function modifierRows(of: {
   const rows = fields.map((field): PropRow => {
     const now = Object.entries(modifiers).find(([name]) => name.toUpperCase() === field.letter)?.[1] ?? '';
     const { input } = field;
+    /* a number dragged with a slider (Course, 0 to 360°) holds nothing until it is dragged, and is taken back to nothing */
+    if (input.kind === 'number' && input.slider)
+      return [
+        field.label,
+        slid(
+          now === '' ? (input.min ?? 0) : Number(now),
+          input.min ?? 0,
+          input.max ?? 100,
+          input.step ?? 1,
+          value => change(field, String(value)),
+          locked,
+          { unit: input.unit, unset: now === '' },
+        ),
+        undefined,
+        now !== '' && !locked ? () => change(field, '') : undefined,
+      ];
     const control =
       input.kind === 'number'
         ? numbered(now, value => change(field, value), locked, {
             min: input.min,
             max: input.max,
             step: input.step ?? (input.whole ? 1 : undefined),
+            unit: input.unit,
           })
         : input.kind === 'time'
           ? timed(localOf(now), value => change(field, value ? dtgOf(value) : ''), locked)
