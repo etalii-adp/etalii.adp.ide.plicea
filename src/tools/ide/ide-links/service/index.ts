@@ -358,8 +358,9 @@ export class ItemIndex {
     if (ofDocuments.length > 1)
       throw new Refused('invalid', 'Two documents cannot be linked with each other: each keeps its own id.');
     const targetId = items[target].item.id;
-    const id =
+    const chosen =
       ofDocuments[0] ?? (targetId && linked.includes(targetId) ? targetId : (linked[0] ?? targetId ?? newLinkId()));
+    const id = ofDocuments[0] ? chosen : this.fitting(chosen, items, documents);
     this.oneInEach(items, new Set([...linked, id]));
     for (const { node, itself } of items) {
       if (itself) continue;
@@ -387,6 +388,19 @@ export class ItemIndex {
         throw new Refused('invalid', `${one.node.found.name} cannot keep the id ${id}, which its file does not allow.`);
     }
     return { id, changes: [...this.follow(documents, messages), ...renames] };
+  }
+
+  /* The id that linked items take: the one chosen, or, where the file of one of them does not allow it (a row of a
+     knowledge table takes only an id of Link), a new id of Link that every file allows, which the items and every
+     item linked with them take instead; the id of a document is never replaced. */
+  private fitting(chosen: string, items: readonly { node: Node }[], documents: ReadonlyMap<string, Opened>): string {
+    const fits = (id: string): boolean => items.every(({ node }) => documents.get(node.id)!.form.accepts(id));
+    if (fits(chosen)) return chosen;
+    for (let tries = 0; tries <= 20; tries++) {
+      const id = newLinkId();
+      if (fits(id) && this.uses(id) === 0) return id;
+    }
+    return chosen;
   }
 
   /* An item is linked with at most one item of each document: refused where what is linked now, with every item that

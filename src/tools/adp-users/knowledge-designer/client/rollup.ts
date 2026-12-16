@@ -12,7 +12,7 @@ import {
 } from '../document';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import type { Linked } from './linked';
-import { calculated, calculationsOfValues, LINKED, saidOf, titleOf, valueOf, type Named } from './query';
+import { calculated, calculationsOfValues, linkedId, saidOf, titleOf, valueOf, type Named } from './query';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -66,9 +66,9 @@ export function fetched(doc: Doc, rollup: Property, row: Row, reach: Reach): Fet
 }
 
 /* the rows and items of other documents a row is linked with: those that have its id, which only a row that Link gave
-   an id has (LINKED) */
+   an id has (linkedId) */
 function linkedWith(row: Row, reach: Reach): Fetched[] {
-  if (!LINKED.test(row.id)) return [];
+  if (!linkedId(row.id)) return [];
   return reach.linked
     .filter(document => document.itemId !== reach.own)
     .flatMap(document =>

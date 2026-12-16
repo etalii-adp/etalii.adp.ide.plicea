@@ -4,6 +4,7 @@
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */
+import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type {
   AgentEffect,
   AgentEffectKind,
@@ -401,4 +402,24 @@ export async function agentTools(
       }
     },
   };
+}
+
+/** What the person added to a conversation with @, in any of its questions, for the context the agent is given: each
+    document by its name and id, and each item by its name, its document and its key there. Nothing where nothing was. */
+export function mentionedIn(conversation: Conversation): string {
+  const seen = new Set<string>();
+  const lines = conversation.messages
+    .flatMap(message => message.mentions)
+    .filter(one => {
+      const key = `${one.itemId}\n${one.key}`;
+      return !seen.has(key) && !!seen.add(key);
+    })
+    .map(one =>
+      one.key === '@'
+        ? `- the document "${one.name}" (item ${one.itemId})`
+        : `- "${one.name}" in the document "${one.document}" (item ${one.itemId}), its key there ${one.key} (find_items lists it)`,
+    );
+  return lines.length
+    ? `\n\nWith @ the person added these to the conversation: "this", "these" or a name of one most likely means them. Read them with the functions before you talk about them or change them.\n${lines.join('\n')}`
+    : '';
 }

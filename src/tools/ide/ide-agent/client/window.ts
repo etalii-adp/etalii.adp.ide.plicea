@@ -13,6 +13,7 @@ import {
   type Talk,
 } from './window.tsx';
 import { page } from './reach';
+import { ProjectPicker, type Picked } from '../../ide-links/client/public';
 
 /* the page, once it started the part; nothing here is asked before that */
 const reach = () => page()!;
@@ -66,6 +67,8 @@ let kept: PartOwn | undefined;
 const mine = (): PartOwn => (kept ??= reach().own());
 let pending = '';
 let heldAtSend = 0;
+/* the documents and items the question adds with @, in the order they were added */
+let mentions: readonly Picked[] = [];
 
 /* the item a question is asked of: the selected one, or the item a file of the File System view belongs to */
 const selected = (): Item => ownerOf(reach().state.selected);
@@ -121,7 +124,46 @@ const on: AgentActions = {
     conversationMenu(conversation, rect.left - 110, rect.bottom + 3);
   },
   menu: conversationMenu,
+  mention: field => void mention(field),
+  unmention: at => {
+    mentions = mentions.filter((_, one) => one !== at);
+    paint();
+  },
 };
+
+/* The list of @, under the question, where @ was just typed at the start of it or after a space: what is typed then
+   searches the documents and items of the project, and the one chosen is added to the question, its name in place of
+   the @, and to what the agent is given of the conversation. Escape leaves the @ as it was typed. */
+async function mention(field: HTMLTextAreaElement): Promise<void> {
+  const at = field.selectionStart - 1;
+  if (field.value[at] !== '@' || (at > 0 && !/\s/.test(field.value[at - 1] ?? ''))) return;
+  const documents = await project()
+    .content.linkables()
+    .catch((error: unknown) => {
+      refused(error);
+      return [];
+    });
+  reach().popups.popupAt(field, () =>
+    h(ProjectPicker, {
+      documents,
+      offered: (document, item) => !mentions.some(one => one.itemId === document.itemId && one.key === item.key),
+      choose: picked => {
+        mentions = [...mentions, picked];
+        const named = `@${picked.name} `;
+        field.value = field.value.slice(0, at) + named + field.value.slice(at + 1);
+        field.selectionStart = field.selectionEnd = at + named.length;
+        on.typed(field.value);
+        field.focus();
+      },
+      done: () => {
+        reach().popups.closePopup();
+        field.focus();
+      },
+    }),
+  );
+  /* the field opened the list as a button would: it is no button that stays pressed */
+  field.classList.remove('open');
+}
 
 /* draws the tool window from its parts as they are */
 function paint(): void {
@@ -140,7 +182,7 @@ function paint(): void {
       },
     }),
   );
-  draw(body(), h(Agent, { title, lists: reach().state.showsConversations, talk, listing, about, on }));
+  draw(body(), h(Agent, { title, lists: reach().state.showsConversations, talk, listing, about, mentions, on }));
   drawn = true;
 }
 
@@ -195,10 +237,12 @@ function say(text: string): void {
   pending = question;
   heldAtSend = reach().state.conversationId ? (project().agent.messages(reach().state.conversationId)?.length ?? 0) : 0;
   field().value = '';
+  const added = mentions;
+  mentions = [];
   reach().state.showsConversations = false;
   mine().changed();
   project()
-    .agent.ask(question, reach().state.conversationId, about, part ? partNamed(part) : '')
+    .agent.ask(question, reach().state.conversationId, about, part ? partNamed(part) : '', mentions)
     .then(
       id => {
         reach().state.conversationId = id;
@@ -206,6 +250,7 @@ function say(text: string): void {
       (error: unknown) => {
         refused(error);
         if (!field().value) field().value = typed;
+        if (!mentions.length) mentions = added;
       },
     )
     .finally(() => {

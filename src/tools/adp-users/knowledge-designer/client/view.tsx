@@ -80,7 +80,7 @@ import {
   type Named,
   type TableGroup,
   type TableValue,
-  LINKED,
+  linkedId,
   holdsMany,
 } from './query';
 import {
@@ -1107,7 +1107,7 @@ export const Table = (shown: TableShown): VNode => {
         data-picked-by={other?.id}
         data-el={`r.${row.id}`}
         data-key={row.id}
-        data-item={LINKED.test(row.id) ? row.id : undefined}
+        data-item={linkedId(row.id) ? row.id : undefined}
         data-in={group}
         aria-level={under ? under.depth + 1 : undefined}
         aria-selected={chosen.has(row.id)}

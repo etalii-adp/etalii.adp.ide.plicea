@@ -5,6 +5,7 @@ import { Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import { hit, type AgentMessage, type ConversationInfo, type Item } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
 import { page } from './reach';
+import type { Picked } from '../../ide-links/client/public';
 
 /* What the log shows: the questions a new conversation offers to start with, or what was said; pending is a question
    that is on its way, and waiting says that the agent is answering. With it go the field's hint and whether a question
@@ -60,6 +61,10 @@ export interface AgentActions {
   link: (address: string) => void;
   more: (conversation: string, button: HTMLElement) => void;
   menu: (conversation: string, x: number, y: number) => void;
+  /* @ was typed in the question: the list of the documents and items of the project opens under it */
+  mention: (field: HTMLTextAreaElement) => void;
+  /* a document or an item added with @ is taken out of the question again */
+  unmention: (at: number) => void;
 }
 
 const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): VNode => (
@@ -189,6 +194,7 @@ export const Agent = ({
   talk,
   listing,
   about,
+  mentions = [],
   on,
 }: {
   title: string;
@@ -196,6 +202,8 @@ export const Agent = ({
   talk: Talk;
   listing: Listing | null;
   about: About | null;
+  /* the documents and items the question adds with @ */
+  mentions?: readonly Picked[];
   on: AgentActions;
 }): VNode => (
   <div class="ag">
@@ -249,6 +257,24 @@ export const Agent = ({
             {about.selected ? <Where path={about.path} /> : <span>About the whole project</span>}
           </button>
         )}
+        {mentions.map((one, at) => (
+          <span
+            class="ag-on ag-mention"
+            data-mention={`${one.itemId} ${one.key}`}
+            title={one.whole ? one.name : `${one.name} in ${one.document}`}
+          >
+            {ico(one.whole ? 'doc' : 'target')}
+            <span>{one.name || 'Untitled'}</span>
+            <button
+              type="button"
+              class="ib"
+              title={`Take ${one.name} out of the question`}
+              onClick={() => on.unmention(at)}
+            >
+              {ico('x')}
+            </button>
+          </span>
+        ))}
       </div>
       <div class="ag-box">
         {/* Enter sends, and Shift with Enter starts a new line */}
@@ -257,7 +283,10 @@ export const Agent = ({
           rows={2}
           placeholder={talk.hint}
           aria-label="Ask the agent"
-          onInput={event => on.typed(event.currentTarget.value)}
+          onInput={event => {
+            on.typed(event.currentTarget.value);
+            if ((event as InputEvent).data === '@') on.mention(event.currentTarget);
+          }}
           onKeyDown={event => {
             if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
               event.preventDefault();
