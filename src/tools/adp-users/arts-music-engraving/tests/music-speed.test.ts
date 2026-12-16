@@ -1,3 +1,4 @@
+// tag: timing
 /* How fast the designer is (etalii.adp spec 120, SC-002): the first page of Haydn's Op. 76 No. 1 is engraved within
    3 seconds of the score being opened, and a note's duration changed, the score read again and its book engraved again
    within 200 milliseconds. The score is read as the designer reads it, its included files from beside it. The edit is

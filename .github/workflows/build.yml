@@ -239,8 +239,9 @@ jobs:
 
   # LilyPond 2.26.0 engraves every example score and construct score of the Music Engraving Designer with
   # tests/reference/dump.ly, and what it placed where must be what is committed in tests/reference/json, which the unit
-  # tests compare the designer with (etalii.adp spec 120, FR-040). LilyPond runs here only, never in Plicea; it is
-  # taken from its release on gitlab.com. On a pull request it runs when the examples, the dump or this file changed.
+  # tests compare the designer with (etalii.adp spec 120, FR-040); and it engraves what every kind of edit leaves of a
+  # score (tests/music-edits-lilypond.test.ts, SC-006). LilyPond runs here only, never in Plicea; it is taken from its
+  # release on gitlab.com. On a pull request it runs when the examples, the designer or this file changed.
   music-reference:
     runs-on: ubuntu-latest
     steps:
@@ -252,14 +253,14 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
-          made="src/tools/adp-users/arts-music-engraving/tests/reference src/tools/adp-users/arts-music-engraving/tests/constructs examples/atlas-platform/arts examples/orchestral-scores .github/workflows/build.yml"
+          made="src/tools/adp-users/arts-music-engraving examples/atlas-platform/arts examples/orchestral-scores .github/workflows/build.yml"
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif git diff --name-only "$BASE" HEAD -- $made | grep -q .; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Nothing the reference is made of changed."
+            echo "Nothing the reference is made of, nor the designer, changed."
           fi
       - uses: actions/setup-node@v7
         if: steps.changed.outputs.run == 'true'
@@ -276,6 +277,13 @@ jobs:
         env:
           LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
         run: node src/tools/adp-users/arts-music-engraving/tests/reference/make.mjs --check
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci
+      - name: Engrave what every kind of edit leaves
+        if: steps.changed.outputs.run == 'true'
+        env:
+          LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
+        run: node test/unit/run.mjs music-edits-lilypond
 
   # The download to host and the desktop app with its installers (outputs.yml), kept as artifacts of the run; a tag
   # vX.Y.Z attaches them to its GitHub release (release.yml).

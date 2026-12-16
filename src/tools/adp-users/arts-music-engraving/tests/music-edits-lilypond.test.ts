@@ -1,0 +1,169 @@
+/* Every edit leaves LilyPond (etalii.adp spec 120, SC-006, T040, T041): each kind of edit that the Toolbox, the
+   Properties, the keys and the agent make is applied to a score of relative and absolute music, chords, two voices, an
+   included file, lyrics and a header, and LilyPond 2.26 engraves what it leaves without an error. So does a new score
+   as it starts. It runs where LILYPOND names LilyPond's program, as the job music-reference of the Build workflow does,
+   and is skipped elsewhere. */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import {
+  addAfter,
+  addDot,
+  addMark,
+  addSlur,
+  alterBy,
+  fromKey,
+  removeMarks,
+  scoreOfTexts,
+  setDuration,
+  setPitches,
+  toRests,
+  transpose,
+  typedAfter,
+  type Edited,
+  type Texts,
+} from '../format/edit';
+import { MARKS } from '../format/marks';
+import { eventsOf } from '../model/place';
+import type { MusicEvent } from '../model/types';
+import { starter } from '../disk/starter';
+import { agent } from '../service/agent/agent';
+
+const LILYPOND = process.env.LILYPOND;
+const skip = !LILYPOND && 'LILYPOND names no LilyPond';
+
+const SCORE = String.raw`\version "2.24.0"
+\header { title = "Edits" composer = "Nobody" }
+\include "upper.ily"
+lower = \relative c { \clef bass \key g \major \time 3/4 g4 b d | <g, d'>2. | }
+\score {
+  <<
+    \new Staff \with { instrumentName = "Upper" } \new Voice = "tune" \upper
+    \new Lyrics \lyricsto "tune" { la la la la la la la }
+    \new Staff \with { instrumentName = "Lower" } << { \voiceOne \lower } \new Voice { \voiceTwo s2. | g,2. } >>
+  >>
+  \layout { }
+}
+`;
+const UPPER = String.raw`upper = \relative c'' { \key g \major \time 3/4 g4 a8 b c4 | d2 r4 | <b d>4 e, fis | g2. | }
+`;
+const textsOf = (): Texts =>
+  new Map([
+    ['', SCORE],
+    ['upper.ily', UPPER],
+  ]);
+const music = (texts: Texts): MusicEvent[] =>
+  eventsOf(scoreOfTexts(texts).books[0]!.scores[0]!.music).filter(event =>
+    ['note', 'chord', 'rest'].includes(event.kind),
+  );
+/* the notes, chords and rests by where they are written, the included file's first */
+const nth = (texts: Texts, ...indices: number[]): string[] => indices.map(index => fromKey(music(texts)[index]!));
+
+/* writes the texts into a folder of their own, has LilyPond engrave the score, and says what it said where it failed */
+function engraves(texts: Texts, what: string): void {
+  const folder = mkdtempSync(join(tmpdir(), 'music-edit-'));
+  try {
+    for (const [path, text] of texts) writeFileSync(join(folder, path || 'score.ly'), text);
+    const run = spawnSync(LILYPOND!, ['-dno-point-and-click', '--svg', '-o', 'out', 'score.ly'], {
+      cwd: folder,
+      encoding: 'utf8',
+    });
+    const errors = (run.stderr ?? '').split('\n').filter(line => / error: /.test(line));
+    assert.ok(run.status === 0 && !errors.length, `${what}: LilyPond says\n${run.stderr}\n${texts.get('')}`);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+const made = (edited: Edited, what: string): Texts => {
+  assert.equal(edited.refused, undefined, `${what}: ${edited.refused}`);
+  return edited.texts!;
+};
+
+test('the score the edits start from is engraved by LilyPond', { skip }, () => {
+  engraves(textsOf(), 'the score');
+  engraves(new Map([['', starter()]]), 'a new score');
+});
+
+test('every edit of notes, rests and marks leaves a score LilyPond engraves', { skip }, () => {
+  const texts = textsOf();
+  const at = (...indices: number[]) => nth(texts, ...indices);
+  const edits: [string, () => Edited][] = [
+    ['a duration', () => setDuration(texts, at(1), 2, 0)],
+    ['a dotted duration of two notes', () => setDuration(texts, at(0, 5), 3, 1)],
+    ['a step up', () => transpose(texts, at(2, 3), 1)],
+    ['an octave down', () => transpose(texts, at(6), 0, -1)],
+    [
+      'a chord',
+      () =>
+        setPitches(texts, at(4)[0]!, [
+          { step: 0, alter: 0, octave: 1 },
+          { step: 2, alter: 0, octave: 1 },
+          { step: 4, alter: 0, octave: 1 },
+        ]),
+    ],
+    ['a rest', () => toRests(texts, at(0, 1))],
+    ['a slur', () => addSlur(texts, at(1, 3))],
+    [
+      'marks taken away',
+      () => {
+        const marked = made(addMark(texts, at(0), '->'), 'an accent');
+        return removeMarks(marked, nth(marked, 0));
+      },
+    ],
+    ['a note added', () => addAfter(texts, at(3)[0]!, { step: 1, alter: 1, octave: 1 }, 3, 0)],
+    ['a rest added', () => addAfter(texts, at(7)[0]!, null, 2, 1)],
+    ['a note typed', () => typedAfter(texts, at(2)[0]!, 5)],
+    ['a sharp', () => alterBy(texts, at(2), 1)],
+    ['a flat', () => alterBy(texts, at(8), -1)],
+    ['a dot', () => addDot(texts, at(1))],
+    ...MARKS.map(([written, label]): [string, () => Edited] => [label, () => addMark(texts, at(0, 2), written)]),
+  ];
+  for (const [what, edit] of edits) engraves(made(edit(), what), what);
+});
+
+test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
+  const run = (doc: string, name: string, args: Record<string, unknown>): string => {
+    const one = agent.functions.find(fn => fn.name === name);
+    assert.ok(one, name);
+    const done = one.run(doc, args);
+    assert.ok(done.document, `${name}: ${done.said}`);
+    return done.document;
+  };
+  const own = String.raw`\version "2.24.0"
+\header { title = "Song" }
+\score { \new Staff \with { instrumentName = "Flute" } \relative c'' { \key g \major \time 3/4 g4 a b | c2. | } }
+`;
+  const changes: [string, string, Record<string, unknown>][] = [
+    [
+      'a pitch',
+      'set_note',
+      { staff: '1', at: { bar: 1, index: 2 }, field: 'pitch', pitches: [{ step: 'f', alter: 1, octave: 4 }] },
+    ],
+    ['a duration', 'set_note', { staff: '1', at: { bar: 1, index: 3 }, field: 'duration', duration: '8' }],
+    ['a tie', 'set_note', { staff: '1', at: { bar: 1, index: 3 }, field: 'tie', tie: true }],
+    [
+      'notes inserted',
+      'insert_notes',
+      {
+        staff: '1',
+        after: { bar: 2, index: 1 },
+        notes: [{ pitches: [{ step: 'd', octave: 5 }], duration: '4' }, { duration: '4' }],
+      },
+    ],
+    ['a dynamic', 'add_mark', { staff: '1', from: { bar: 1, index: 1 }, mark: 'dynamic', value: 'mf' }],
+    ['a slur', 'add_mark', { staff: '1', from: { bar: 1, index: 1 }, to: { bar: 1, index: 3 }, mark: 'slur' }],
+    [
+      'a hairpin',
+      'add_mark',
+      { staff: '1', from: { bar: 1, index: 1 }, to: { bar: 2, index: 1 }, mark: 'hairpin', value: 'crescendo' },
+    ],
+    ['bars transposed', 'transpose', { from: 1, to: 2, steps: 2 }],
+    ['notes removed', 'remove', { staff: '1', from: { bar: 1, index: 2 }, to: { bar: 1, index: 3 }, what: 'notes' }],
+    ['a composer', 'set_header', { field: 'composer', value: 'Anon "the elder"' }],
+    ['no title', 'set_header', { field: 'title', value: '' }],
+  ];
+  for (const [what, name, args] of changes) engraves(new Map([['', run(own, name, args)]]), `the agent: ${what}`);
+});
