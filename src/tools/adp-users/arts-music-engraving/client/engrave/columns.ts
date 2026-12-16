@@ -245,6 +245,13 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
             });
             graceRun = [];
             columnAt(columns, event.at, 0).entries.push({ staff: plan.index, voice: voiceIndex, event });
+            /* a rest of several bars is a rest in each of them, unless they are drawn as one */
+            if (event.kind === 'fullBarRest') {
+              const end = add(event.at, event.length);
+              for (const later of bars)
+                if (compare(later.at, event.at) > 0 && compare(later.at, end) < 0)
+                  columnAt(columns, later.at, 0).entries.push({ staff: plan.index, voice: voiceIndex, event });
+            }
         }
       }
     });
@@ -278,6 +285,13 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
       };
     else merged.push(bar);
   }
+  /* bars of rest drawn as one show their number over the rest, which takes room */
+  for (const bar of merged)
+    if (bar.numbers > 1)
+      for (const column of bar.columns) {
+        column.ink = Math.max(column.ink, 8);
+        column.ideal = Math.max(column.ideal, 8.3);
+      }
   return { staves: plans, groups, bars: merged, opening };
 }
 
@@ -351,7 +365,7 @@ function widthsOf(bar: BarPlan, shortest: number, flagged: ReadonlySet<MusicEven
     for (const { event } of column.entries) {
       if (event.kind === 'spacer') continue;
       if (event.kind === 'fullBarRest') {
-        ink = Math.max(ink, (event.bars ?? 1) > 1 ? 8 : 2);
+        ink = Math.max(ink, 2);
         continue;
       }
       const log = event.duration?.log ?? 2;

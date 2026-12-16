@@ -14,6 +14,16 @@ import { staffSign, startIds, syllablesOf } from './signs';
 /* the least distance between the top lines of two staves of a system, and the room kept between systems */
 export const STAFF_DISTANCE = 9;
 export const SYSTEM_GAP = 4;
+/* the staff spaces between the bottom line of a system and the top line of the next, at the least */
+const SYSTEM_LINES = 8;
+
+/* how close the bottom of one staff and the top of the next come where they are drawn at the same place */
+const closest = (upper: ReadonlyMap<number, number>, lower: ReadonlyMap<number, number>): number => {
+  let most = 0;
+  for (const [at, below] of upper) most = Math.max(most, below + (lower.get(at) ?? 0));
+  for (const [at, above] of lower) if (!upper.has(at)) most = Math.max(most, above);
+  return most;
+};
 
 export interface EngravedSystem {
   readonly sign: SystemSign;
@@ -28,6 +38,11 @@ export interface EngravedSystem {
   /* the score of the book it is of, and whether a page turns after it */
   readonly score: number;
   readonly pageBreak: boolean;
+  /* from its first top line to its last bottom line, and how far its first staff reaches up and its last down along
+     it, so that the next system comes as close as LilyPond's skylines let it */
+  readonly lines: number;
+  readonly top: ReadonlyMap<number, number>;
+  readonly bottom: ReadonlyMap<number, number>;
 }
 
 export interface Title {
@@ -89,10 +104,18 @@ function titlesOf(headers: Headers, sheet: Sheet, top: number): { titles: Title[
   return { titles, height: titles.length ? y - top + 2 : 0 };
 }
 
-/* how far a staff of a system reaches above its top line and below its bottom line */
-function extentOf(sign: StaffSign): { above: number; below: number } {
-  let above = 0;
-  let below = 0;
+/* how far a staff of a system reaches above its top line and below its bottom line: over all of it, and along it, by
+   stretches of SKYLINE staff spaces, so that staves come as close as what is drawn at the same place lets them, as
+   LilyPond's skylines do */
+interface Extent {
+  above: number;
+  below: number;
+  readonly aboveAt: Map<number, number>;
+  readonly belowAt: Map<number, number>;
+}
+const SKYLINE = 2;
+function extentOf(sign: StaffSign): Extent {
+  const extent: Extent = { above: 0, below: 0, aboveAt: new Map(), belowAt: new Map() };
   const clef = sign.clef ?? 'treble';
   for (const voice of sign.voices)
     for (const note of voice) {
@@ -100,15 +123,24 @@ function extentOf(sign: StaffSign): { above: number; below: number } {
       const places = note.pitches.map(pitch => positionOf({ step: pitch.step, octave: pitch.octave, alter: 0 }, clef));
       const high = (Math.max(...places) - 4) / 2;
       const low = (-4 - Math.min(...places)) / 2;
-      above = Math.max(above, high + (note.stem === 'up' && note.log >= 1 ? 3.5 : 0.7));
-      below = Math.max(below, low + (note.stem === 'down' && note.log >= 1 ? 3.5 : 0.7));
+      let above = high + (note.stem === 'up' && note.log >= 1 ? 3.5 : 0.7);
+      let below = low + (note.stem === 'down' && note.log >= 1 ? 3.5 : 0.7);
       if (note.articulations?.some(one => one.above) || note.texts?.some(one => one.above))
         above = Math.max(above, high + 4.5, 2.5);
       if (note.dynamic || note.texts?.some(one => !one.above)) below = Math.max(below, 3.5);
       if (note.lyrics?.length) below = Math.max(below, Math.max(low + 1, 1) + note.lyrics.length * 2.6);
+      extent.above = Math.max(extent.above, above);
+      extent.below = Math.max(extent.below, below);
+      /* a note's ink, and what it carries, reaches about two staff spaces along the staff */
+      for (let at = Math.floor(note.x / SKYLINE); at <= Math.floor((note.x + 2) / SKYLINE); at++) {
+        extent.aboveAt.set(at, Math.max(extent.aboveAt.get(at) ?? 0, above));
+        extent.belowAt.set(at, Math.max(extent.belowAt.get(at) ?? 0, below));
+      }
     }
-  return { above, below };
+  return extent;
 }
+
+const nearest = (upper: Extent, lower: Extent): number => closest(upper.belowAt, lower.aboveAt);
 
 /* the width a staff's name takes at the left of a system */
 const nameWidth = (name: string | undefined): number => (name ? name.length * 0.95 + 1.5 : 0);
@@ -148,8 +180,9 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
     const width = Math.min(lineWidth, barX.at(-1)!);
     const staves: StaffSign[] = [];
     let y = 0;
-    let previous: { below: number } | undefined;
+    let previous: Extent | undefined;
     let above = 0;
+    let first: Extent | undefined;
     plan.staves.forEach((staff, staffIndex) => {
       const name = lineIndex === 0 ? staff.staff.instrument : staff.staff.shortInstrument;
       const sign = staffSign(
@@ -167,7 +200,8 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
         name,
       );
       const extent = extentOf(sign);
-      if (previous) y += Math.max(STAFF_DISTANCE, 4 + previous.below + extent.above + 1);
+      first ??= extent;
+      if (previous) y += Math.max(STAFF_DISTANCE, 4 + nearest(previous, extent) + 1);
       else above = Math.max(extent.above, bars.some(bar => bar.above.length) ? 3 : 0);
       staves.push({ ...sign, y });
       previous = extent;
@@ -187,6 +221,9 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
       y: 0,
       above,
       below: y + 4 + (previous?.below ?? 0),
+      lines: y + 4,
+      top: first?.aboveAt ?? new Map(),
+      bottom: previous?.belowAt ?? new Map(),
       firstBar: bars[0]!.number,
       lastBar: bars.at(-1)!.number + bars.at(-1)!.numbers - 1,
       score: index,
@@ -210,10 +247,12 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
   const heading = titlesOf(book.headers, sheet, y);
   page.titles.push(...heading.titles);
   y += heading.height;
+  let titledHere = false;
   const turn = () => {
     pages.push(page);
     page = { number: pages.length + 1, systems: [], titles: [] };
     y = sheet.top;
+    titledHere = false;
   };
   book.scores.forEach((score, index) => {
     const titled = index > 0 || !book.headers.title;
@@ -222,11 +261,23 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
     const placed = titled ? titlesOf(score.headers, sheet, y) : own;
     page.titles.push(...placed.titles);
     y += placed.height;
+    titledHere = placed.height > 0;
     for (const system of systemsFor(score, index, () => systemsOf(score, index, sheet, bravura))) {
-      const top = y + system.above;
-      if (top + system.below > bottom && page.systems.length) turn();
-      const at = (page.systems.length ? y : Math.max(y, sheet.top)) + system.above;
+      /* below the system before on the page, as close as LilyPond's system-system-spacing lets it: eight staff spaces
+         between their lines, or more where what they draw at the same place needs it, with one to spare */
+      const next = (): number => {
+        const before = page.systems.at(-1);
+        return before && !titledHere
+          ? before.y + before.lines + Math.max(SYSTEM_LINES, closest(before.bottom, system.top) + 1)
+          : Math.max(y, sheet.top) + system.above;
+      };
+      let at = next();
+      if (at - system.above + system.below > bottom && page.systems.length) {
+        turn();
+        at = next();
+      }
       page.systems.push({ ...system, y: at });
+      titledHere = false;
       y = at + system.below + SYSTEM_GAP;
       if (system.pageBreak) turn();
     }

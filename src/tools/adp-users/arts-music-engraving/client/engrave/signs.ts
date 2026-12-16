@@ -158,7 +158,7 @@ export function staffSign(
             pitches: [],
             log: 0,
             dots: 0,
-            barRest: { bars: bar.numbers > 1 ? bar.numbers : (event.bars ?? 1), width },
+            barRest: { bars: bar.numbers, width },
             x: start + 1,
           });
         } else {
