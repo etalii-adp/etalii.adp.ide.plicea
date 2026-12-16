@@ -67,8 +67,9 @@ export function serveCommit(context: GitContext): void {
       const state = await now(opened);
       const files = named(disk, state, request.files);
       if (!files.length) throw new Refused('invalid', 'Select at least one file to roll back.');
+      /* a file git does not track has nothing to roll back; it is named only to be deleted, as a new file is */
       const untracked = files.find(file => file.state === ChangeState.UNVERSIONED);
-      if (untracked)
+      if (untracked && !request.deleteAdded)
         throw new Refused('invalid', `${untracked.path} is not tracked by git: there is nothing to roll back.`);
       const owners = new Set(files.map(file => ownerOf(disk, file.path)));
       await byGit(() => rollback(git.repository, git.root, files, request.deleteAdded));
@@ -81,6 +82,17 @@ export function serveCommit(context: GitContext): void {
       await git.settled();
       await tell(opened, call);
       const [only] = owners;
+      /* where every file was new and is deleted, that is what was done */
+      const deleted =
+        request.deleteAdded &&
+        files.every(file => file.state === ChangeState.ADDED || file.state === ChangeState.UNVERSIONED);
+      if (deleted)
+        return {
+          message:
+            files.length === 1
+              ? `Deleted ${files[0].path.slice(files[0].path.lastIndexOf('/') + 1)}`
+              : `Deleted ${plural(files.length, 'file')}`,
+        };
       return {
         message:
           owners.size === 1

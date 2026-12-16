@@ -72,7 +72,8 @@ export async function add(repository: string, root: string, files: readonly Chan
 /* Takes the changes of the files that are named back: each is as the last commit has it. A file that was added and
    never committed is one git does not track again, and stays as a file, as in a JetBrains IDE; where deleteAdded is
    asked for, which is that IDE's "Delete local copies of added files", it is deleted. One that got another name has
-   the name it had. A file git does not track has nothing to take back, and whoever calls this names none. */
+   the name it had. A file git does not track has nothing to take back: it is named only with deleteAdded, which is
+   the Commit part's "Delete" of a new file, and is then deleted as well. */
 export async function rollback(
   repository: string,
   root: string,
@@ -86,11 +87,15 @@ export async function rollback(
     .flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])])
     .map(named);
   const moved = files.filter(file => file.state === ChangeState.RENAMED).map(file => named(file.path));
+  const loose = deleteAdded
+    ? files.filter(file => file.state === ChangeState.UNVERSIONED).map(file => named(file.path))
+    : [];
   await changing(repository, async () => {
     /* a file that was moved goes back to where it was: git is told of its new name first, so that it is taken away */
     if (moved.length) await git().add(repository, moved);
     if (others.length) await git().restore(repository, others);
     if (added.length) await git().forget(repository, added);
     if (added.length && deleteAdded) await git().clean(repository, added);
+    if (loose.length) await git().clean(repository, loose);
   });
 }

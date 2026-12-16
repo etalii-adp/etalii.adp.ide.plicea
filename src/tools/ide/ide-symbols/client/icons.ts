@@ -8,6 +8,13 @@ export const ICONS: Record<string, string> = {
   /* the icons of the menus' commands that no part draws otherwise (menu-icons.ts) */
   trash: '<path d="M2.500 4h11M6 4V2.500h4V4M4 4l.700 9.500h6.600L12 4M6.500 6.500v5M9.500 6.500v5"/>',
   copy: '<path d="M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3"/>',
+  cut: circle(4.5, 12, 2) + circle(11.5, 12, 2) + '<path d="M5.700 10.400L12 1.500M10.300 10.400L4 1.500"/>',
+  'select-all': '<path d="M2.500 2.500h11v11h-11z" stroke-dasharray="2 1.500"/><path d="M5.500 8l2 2 3.500-4"/>',
+  /* the one in front is drawn whole, the one behind it dashed */
+  'to-front': '<path d="M5.500 5.500h8v8h-8z"/><path d="M5.500 10.500h-3v-8h8v3" stroke-dasharray="1.500 1.500"/>',
+  'to-back': '<path d="M5.500 5.500h8v8h-8z" stroke-dasharray="1.500 1.500"/><path d="M5.500 10.500h-3v-8h8v3"/>',
+  /* a plus and a minus either side of a slash: the polarity of a link */
+  polarity: '<path d="M2.500 5h4M4.500 3v4M9.500 11h4M12.500 3.500l-9 9"/>',
   move: '<path d="M8 1.500v13M1.500 8h13M6 3.500l2-2 2 2M6 12.500l2 2 2-2M3.500 6l-2 2 2 2M12.500 6l2 2-2 2"/>',
   undo: '<path d="M3 6.500h7a3.500 3.500 0 010 7H7M3 6.500l3-3M3 6.500l3 3"/>',
   redo: '<path d="M13 6.500H6a3.500 3.500 0 000 7h3M13 6.500l-3-3M13 6.500l-3 3"/>',
