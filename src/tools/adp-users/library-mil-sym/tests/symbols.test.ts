@@ -135,16 +135,59 @@ test('a tactical graphic is drawn in the colour of its affiliation, an obstacle 
   assert.equal(await coloursOf('app6d', '10032500001101000000'), '#80E0FF');
 });
 
-/* the course of what flies, sails or dives is drawn as its speed leader, which mil-sym-ts draws from "<speed> KPH
-   <degrees>" only; the course of a land unit stays the arrow it draws itself (Peter, 2026-12-16) */
-test('a course is drawn as the arrow of a land unit and as the speed leader of an aircraft', async () => {
-  const { loaded, withCourse } = await import('../client/draw');
+/* the course of what flies, sails or dives is drawn as mil-sym-ts draws the arrow of a land unit, behind the symbol;
+   that of a land unit stays the arrow mil-sym-ts draws itself (Peter, 2026-12-16) */
+test('a course is drawn as the arrow of a land unit, for an aircraft and a ship too', async () => {
+  const { loaded, courseOf, courseArrow } = await import('../client/draw');
   const lib = await loaded();
   const AIR = '10030100221102000302';
-  const { AJ_SPEED_LEADER: AJ, Q_DIRECTION_OF_MOVEMENT: Q } = lib.Modifiers;
-  assert.equal(withCourse(lib, AIR, { Q: '90' }).get(AJ), '556 KPH 090');
-  assert.equal(withCourse(lib, AIR, { Q: '360', Z: '200' }).get(AJ), '200 KPH 000');
-  assert.equal(withCourse(lib, AIR, {}).has(AJ), false);
-  const land = withCourse(lib, INFANTRY, { Q: '90' });
-  assert.deepEqual([land.get(Q), land.has(AJ)], ['90', false]);
+  const SHIP = '10033000001201000000';
+  assert.equal(courseOf(lib, AIR, { Q: '90' }), 90);
+  assert.equal(courseOf(lib, AIR, { Q: '360' }), 0);
+  assert.equal(courseOf(lib, SHIP, { Q: '45' }), 45);
+  assert.equal(courseOf(lib, AIR, {}), undefined);
+  assert.equal(courseOf(lib, INFANTRY, { Q: '90' }), undefined, 'mil-sym-ts draws the arrow of a land unit itself');
+  /* the very points mil-sym-ts 2.11 draws the arrow of an infantry unit at 60 px with, at 45 degrees:
+     M29 40.90L29 69.90L46.85 52.14 and the head M50 49L48.94 54.24L44.76 50.04 */
+  const arrow = courseArrow({ x: 0, y: 0, width: 60, height: 40.90185676392573 }, 29, 45);
+  const near = (one: number[][], two: number[][]): boolean =>
+    one.length === two.length &&
+    one.every((point, at) => point.every((value, xy) => Math.abs(value - two[at]![xy]!) < 0.01));
+  assert.ok(
+    near(arrow.line, [
+      [29, 40.90185676392573],
+      [29, 69.90185676392573],
+      [46.85, 52.135],
+    ]),
+    JSON.stringify(arrow.line),
+  );
+  assert.ok(
+    near(arrow.head, [
+      [50, 49],
+      [48.940185676392574, 54.23527851458886],
+      [44.75981432360743, 50.03527851458886],
+    ]),
+    JSON.stringify(arrow.head),
+  );
+});
+
+/* the arrow lies behind the symbol: it is drawn first, and the picture grows to hold it, its place moving with it */
+test('the arrow of a course is drawn behind the symbol, in a picture that holds both', async () => {
+  const { behindArrow } = await import('../client/draw');
+  const picture = {
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30" viewBox="0 0 40 30"><rect width="40" height="30"/></svg>',
+    width: 40,
+    height: 30,
+    anchor: { x: 20, y: 15 },
+    body: { x: 0, y: 0, width: 40, height: 30 },
+  };
+  const left = behindArrow(picture, 270, '#000000', 2);
+  assert.ok(left.svg.indexOf('class="course"') < left.svg.indexOf('<rect'), 'the arrow comes before the symbol');
+  assert.ok(left.height > 30 && left.width > 40, 'the picture holds the arrow under and beside the symbol');
+  assert.deepEqual(
+    [left.anchor.x - left.body.x, left.anchor.y - left.body.y],
+    [20, 15],
+    'the place stays on the symbol',
+  );
+  assert.ok(left.anchor.x > 20, 'the symbol moves right where the arrow points left of it');
 });
