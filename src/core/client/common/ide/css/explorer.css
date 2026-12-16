@@ -41,6 +41,13 @@
   background: var(--sel);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+/* the line between two rows where a dragged item goes, in the level of the row it is drawn at */
+.row.drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.row.drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
 .row.ign {
   opacity: 0.55;
 }

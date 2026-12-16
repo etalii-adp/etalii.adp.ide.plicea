@@ -586,6 +586,9 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
     toolCall('read_canvas', { level: 'root0000' }),
     toolCall('read_document', { item: 'note0000' }),
     toolCall('add_item', { parent: 'note0000', kind: 'group' }),
+    /* another place in its own level, before the first, and last again */
+    toolCall('move_item', { item: 'note0000', before: 'docs0000' }),
+    toolCall('move_item', { item: 'note0000', before: 'note0000' }),
     { choices: [{ message: { content: 'Done.' } }] },
   ];
   const server = createServer((request, response) => {
@@ -639,6 +642,10 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
   assert.match(result(6), /^"Notes", a Markdown document:\n\nOutline \(1 headings\):\n- Notes\n/);
   /* a mistake is said, and changes nothing */
   assert.match(result(7), /^"Notes" is a .+, which has no canvas\.$/);
+  assert.equal(result(8), 'Moved "Notes" before "Docs" in "Shop".');
+  assert.match(result(9), /^"Notes" cannot go before itself\.$/);
+  const root = (await call(Solution.method.read, { projectId })).items.find(item => item.id === 'root0000')!;
+  assert.deepEqual(root.children.slice(0, 2), ['note0000', 'docs0000']);
 
   /* every change is the person's command, which Undo takes back, newest first */
   const levels = await call(Levels.method.read, { projectId });
