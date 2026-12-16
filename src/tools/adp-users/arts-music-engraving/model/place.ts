@@ -214,7 +214,15 @@ class Placer {
         return end;
       }
       case 'set': {
-        if (music.property === 'currentBarNumber' && /^\d+$/.test(music.value)) {
+        const timing =
+          music.property === 'currentBarNumber' && /^\d+$/.test(music.value)
+            ? `barNumber=${music.value}`
+            : music.property === 'skipBars'
+              ? music.value.includes('#t')
+                ? 'compress'
+                : 'expand'
+              : undefined;
+        if (timing) {
           const { voice } = this.ensure(place, music.from);
           voice.events.push({
             kind: 'timing',
@@ -222,7 +230,7 @@ class Placer {
             length: ZERO,
             marks: [],
             grace: false,
-            value: `barNumber=${music.value}`,
+            value: timing,
             bar: 0,
             from: music.from,
           });
@@ -489,13 +497,20 @@ function placeBook(
   index: number,
   problems: Problem[],
   titleOf: (book: BookDraft, index: number) => string,
+  read: Read,
 ): Book {
+  /* a book takes the headers and paper written outside any book, as LilyPond's books inherit them */
   return {
     id: `book-${index + 1}`,
     kind: draft.kind,
     title: titleOf(draft, index),
-    headers: draft.headers,
-    paper: draft.paper,
+    headers: { ...read.headers, ...draft.headers },
+    paper: {
+      size: draft.paper.size ?? read.paper.size,
+      landscape: draft.paper.landscape ?? read.paper.landscape,
+      staffSize: draft.paper.staffSize ?? read.paper.staffSize,
+      values: { ...read.paper.values, ...draft.paper.values },
+    },
     from: draft.from,
     scores: draft.scores.map(score => {
       const placer = new Placer(score.from, problems);
@@ -525,7 +540,7 @@ export function placeScore(read: Read): Score {
   /* a score that holds no staff, as music at the top that only sets something, is no score; a book of none is left
      out of the books shown, as a cover of text alone is */
   const books = read.books
-    .map((book, index) => placeBook(book, index, problems, titleOf))
+    .map((book, index) => placeBook(book, index, problems, titleOf, read))
     .map(book => ({ ...book, scores: book.scores.filter(score => score.music.children.length) }))
     .filter(book => book.scores.length)
     .map((book, index) => ({ ...book, id: `book-${index + 1}` }));

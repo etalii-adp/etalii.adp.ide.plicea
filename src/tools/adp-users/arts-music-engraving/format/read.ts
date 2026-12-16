@@ -1479,6 +1479,15 @@ class Reader {
       case 'cadenzaOff':
         cursor.next();
         return event('timing', name);
+      /* whole bars of rest drawn as one rest with their number, or each bar of its own */
+      case 'compressFullBarRests':
+      case 'compressEmptyMeasures':
+        cursor.next();
+        return event('timing', 'compress');
+      case 'expandFullBarRests':
+      case 'expandEmptyMeasures':
+        cursor.next();
+        return event('timing', 'expand');
       case 'break':
       case 'pageBreak':
       case 'pageTurn':
@@ -1566,7 +1575,6 @@ class Reader {
       }
       case 'unfoldRepeats':
       case 'compressMMRests':
-      case 'compressEmptyMeasures':
       case 'articulate':
       case 'void':
       case 'autochange':
