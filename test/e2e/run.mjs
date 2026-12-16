@@ -5619,6 +5619,52 @@ await test('editing: the relations between knowledge tables are worked with, as 
 
 /* a rollup (Peter, 2026-12-16): a new property asks what it fetches, what it shows of each and a calculation, and
    its cells show what the rows its relation names hold, each value or calculated; "Edit rollup" changes it */
+/* a row made as an item that exists (Peter, 2026-12-16): @ first in the title of a new row lists the items of the
+   other documents, what is typed after it searches them, and the one chosen is the row, linked with it and called by
+   its name */
+await test('editing: @ in the title of a new row of a knowledge table lists the items of other documents, and the one chosen is added as the row, linked with it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  const tool = page.locator('#doc');
+  const list = page.locator('body > .km-choose');
+  const before = await tool.locator('tbody tr[data-el]').count();
+  await tool.locator('#km-row').click();
+  await page.waitForFunction(n => document.querySelectorAll('#doc tbody tr[data-el]').length === n + 1, before);
+  const title = page.locator('#doc tbody tr[data-el] .ttl:focus');
+  await title.waitFor();
+  await page.keyboard.type('@');
+  await list.waitFor();
+  assert(
+    await page.locator('#km-q').evaluate(field => field === document.activeElement),
+    'the search of the list has no focus',
+  );
+  await page.keyboard.type('Pilot');
+  const offered = (await list.locator('.mi').allInnerTexts()).map(words => words.replace(/\s+/g, ' ').trim());
+  assert(offered.includes('Pilot starts · Milestones'), `what @Pilot offers: ${JSON.stringify(offered)}`);
+  assert(!offered.some(line => line.endsWith('· Risks')), 'a row of the table itself is offered');
+  await list.locator('.mi', { hasText: 'Pilot starts · Milestones' }).click();
+  await list.waitFor({ state: 'detached' });
+  /* the new row is called by the item's name and has the id the two share now */
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('#doc tbody tr[data-item]')].some(
+        line => line.querySelector('.ttl')?.value === 'Pilot starts',
+      ),
+    undefined,
+    { timeout: 20_000 },
+  );
+  const shared = await tool
+    .locator('tbody tr[data-item]')
+    .evaluateAll(lines => lines.find(line => line.querySelector('.ttl')?.value === 'Pilot starts')?.dataset.item);
+  assert(/^[0-9a-z]{10}$/.test(shared ?? ''), `the id of the row: ${shared}`);
+  assert((await tool.locator('tbody tr[data-el]').count()) === before + 1, 'the rows after an item was added');
+  assert(
+    !(await tool.locator('tbody .ttl').evaluateAll(fields => fields.some(one => one.value.startsWith('@')))),
+    'a title kept the @',
+  );
+});
+
 await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit rollup"', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');

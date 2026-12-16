@@ -22,7 +22,7 @@ import {
   setTime,
 } from './operations';
 import { COLOURS, colourOf, typedIn, type TableShown } from './parts.tsx';
-import { holdsMany, listOf, optionName, textOf, titleOf, valueOf } from './query';
+import { holdsMany, keyOfRow, listOf, optionName, textOf, titleOf, valueOf } from './query';
 import { itemsOf } from './linked';
 import { rolledUp } from './rollup';
 import { ItemIcon, Leads, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
@@ -54,6 +54,7 @@ const Picker = ({
   choose,
   make,
   done,
+  start = '',
 }: {
   lines: readonly Choice[];
   /* what the cell holds */
@@ -67,8 +68,10 @@ const Picker = ({
   /* makes what was typed, and answers what it made of it; without it, the list makes nothing */
   make?: (name: string) => Choice | undefined;
   done: () => void;
+  /* what the search holds as it opens, as what was typed after @ in the title of a new row */
+  start?: string;
 }): VNode => {
-  const [query, ask] = useState('');
+  const [query, ask] = useState(start);
   const [at, mark] = useState(0);
   const [ticked, tick] = useState(holds);
   const [made, add] = useState<readonly Choice[]>([]);
@@ -264,6 +267,58 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
   );
 }
 
+/* The items of the other documents of the project, under the title of a new row where @ was typed first: what is typed
+   after it searches them, and the one that is chosen is what the row is, linked with it (ide-links) and called by its
+   name. An item that is linked with a row of this table already is not offered, since one document holds an item
+   once. */
+function pickExisting(shown: TableShown, row: Row, from: HTMLElement, query: string): void {
+  const cell = cellOf(from) ?? from;
+  const box = cell.getBoundingClientRect();
+  const own = shown.item.id;
+  const taken = new Set(shown.doc?.rows.map(one => one.id));
+  void shown.host.links.documents().then(documents => {
+    const lines = documents
+      .filter(document => document.itemId !== own)
+      .flatMap(document =>
+        document.items
+          .filter(item => !item.id || !taken.has(item.id))
+          .map(item => ({
+            id: `${document.itemId}\n${item.key}`,
+            label: `${[...item.path, item.name].join(' › ')} · ${document.name}`,
+          })),
+      );
+    shown.host.shell.popup(
+      () =>
+        h(Picker, {
+          lines,
+          holds: [],
+          many: false,
+          asks: 'Search for an item to add',
+          start: query,
+          choose: id => {
+            const [itemId = '', key = ''] = id.split('\n');
+            const item = documents.find(one => one.itemId === itemId)?.items.find(one => one.key === key);
+            if (!item) return;
+            void shown.host.links.link(
+              [
+                { itemId: own, key: keyOfRow(row) },
+                { itemId, key },
+              ],
+              item.name,
+              1,
+            );
+          },
+          done: () => {
+            shown.host.shell.closePopup();
+            cell.focus();
+          },
+        }),
+      box.left,
+      box.bottom + 2,
+    );
+  });
+}
+
 /* What a link that names items of a document holds: each item by its name, which opens that document; one that is
    not in it shows as its key with the mark that it is not found, and nothing is marked while the document is not
    read yet. */
@@ -399,6 +454,18 @@ export const Cell = ({
           class={'in cell' + (property.title ? ' ttl' : '')}
           {...mark}
           {...typed(textOf(value), text => act(table => setText(table, on, property.id, text)))}
+          onInput={
+            property.title && !textOf(value) && !locked
+              ? event => {
+                  /* @ as the start of the title of a new row picks an item of another document to add it as */
+                  const field = event.currentTarget;
+                  if (!field.value.startsWith('@')) return;
+                  const query = field.value.slice(1);
+                  field.value = '';
+                  pickExisting(shown, row, field, query);
+                }
+              : undefined
+          }
         />
       );
     case 'number':
