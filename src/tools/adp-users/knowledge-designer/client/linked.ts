@@ -10,14 +10,20 @@ import type { Named } from './query';
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 export type Linked = readonly LinkableDocument[];
 
-/* whether a table has a relation that names another document, which may be one that is no table, or a rollup that
-   fetches from the rows a row is linked with */
-const asks = (doc: Doc): boolean =>
-  doc.properties.some(
+/* whether a table has a relation that names the items of a document that is no knowledge table, or a rollup that
+   fetches from the rows a row is linked with: the rows of a knowledge table are read from it, and need no reading of
+   every document after each change */
+const asks = (host: ToolHost, doc: Doc): boolean => {
+  const tables = new Set(host.hierarchy.ofTool('table').map(one => one.id));
+  return doc.properties.some(
     property =>
-      (property.type === 'relation' && !!property.target && property.target !== PROJECT) ||
+      (property.type === 'relation' &&
+        !!property.target &&
+        property.target !== PROJECT &&
+        !tables.has(property.target)) ||
       (property.type === 'rollup' && property.via === LINKED_ROWS),
   );
+};
 
 /* the documents as they were read last, for what shows a table outside its page, as the Properties of a row */
 let last: Linked = [];
@@ -26,7 +32,7 @@ export const lastLinked = (): Linked => last;
 /** The documents a table's links name items of, once they are read; none until then. */
 export function useLinked(host: ToolHost, doc: Doc): Linked {
   const [linked, setLinked] = useState<Linked>(last);
-  const wanted = asks(doc);
+  const wanted = asks(host, doc);
   useEffect(() => {
     if (!wanted) return;
     let gone = false;
