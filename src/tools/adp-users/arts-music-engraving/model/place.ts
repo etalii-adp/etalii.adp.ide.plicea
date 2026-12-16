@@ -5,7 +5,7 @@
    upbeat, and a bar check that falls inside a bar is a problem where it is written. */
 import type { BookDraft, Read } from '../format/read';
 import { GROUP_CONTEXTS, STAFF_CONTEXTS } from '../format/read';
-import type { ContextWith, Music } from '../format/music';
+import { copyOf, type ContextWith, type Music } from '../format/music';
 import { add, compare, div, max, mul, rational, same, sub, ZERO, type Rational } from './rational';
 import type {
   Book,
@@ -365,7 +365,7 @@ class Placer {
   }
 }
 
-const copy = (music: Music): Music => structuredClone(music);
+const copy = copyOf;
 
 /* every voice of a group of staves */
 export function voicesOf(group: StaffGroup): Voice[] {
