@@ -261,12 +261,12 @@ properties:
   - { id: chance, name: "Chance in 5", type: number }
   - { id: threatens, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
   - { id: handled, name: "Handled", type: checkbox }
-  - { id: seen, name: "Seen in", type: link }
+  - { id: seen, name: "Seen in", type: relation, target: project, limit: one }
 views:
   - { id: all, name: "All risks" }
   - { id: open, name: "Open risks", columns: [{ property: chance, width: 96 }, { property: seen, visible: false }], sorts: [{ property: severity }, { property: chance, direction: descending }], filter: [{ property: handled, operator: is-not-checked }], groupBy: severity }
 rows:
-  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, item: dgzx32t3uemb8gyxi0q513wcg }] }
+  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, rows: [{ row: dgzx32t3uemb8gyxi0q513wcg }] }] }
 ```
 
 ### 11.2 A property
@@ -277,17 +277,20 @@ One line of `properties`. Its keys, in the order they are written:
 | --- | --- | --- |
 | `id` | The property's id, by which cells and views name it | Always |
 | `name` | Its name. Two properties of one table **MUST NOT** have one name, ignoring case | Always |
-| `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `link` | Always |
+| `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `rollup` | Always |
 | `title` | `true` for the title property: exactly one property of a table, and its type is `text` | When `true` |
 | `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, colour }` with `colour` written when it is not `default` | When it has any |
-| `target` | For a relation: the id of the item that holds the table whose rows it names | When it is not this table |
-| `limit` | For a relation: `one` where a cell holds one row | When `one` |
+| `target` | For a relation: what it names. The id of the item that holds the knowledge table whose rows it names; the id of the item of another document whose items it names; or `project` for the items of the project | When it is not this table |
+| `limit` | For a relation: `one` where a cell holds one row or item | When `one` |
+| `shows` | For a relation to rows: the id of the property of the table it names rows of that a row is shown and searched by, in place of its title. For a rollup: what it shows of each row it fetches | When chosen |
 | `parent` | For a relation to this table with `limit: one`: `true` where it says which row a row is under | When `true` |
 | `backlinkName` | The name a relation has on the other table. Kept as written; nothing sets or reads it | As it was read |
 
 A colour is `default`, `orange`, `yellow`, `green`, `blue`, `purple`, `red` or `teal`. The definition's `gray`, `brown` and `pink` are read, kept as written and drawn as `default`.
 
 A change of type keeps a relation's `target`, `limit` and `parent` and a selection's `options` until the property is deleted, as the definition says.
+
+A file written while a link was a type of its own is read as it is: a property of type `link` reads as a relation to the document its `target` named, or to the items of the project (`target: project`) where it named none, holding one item unless its `limit` was `any`; a cell's `item` or `items` read as its `rows`. The first time such a table is opened where it can be changed, it is written in this form, and the rows and items it named by the keys Link knew them by are named by their ids.
 
 ### 11.3 A view
 
@@ -305,7 +308,7 @@ One line of `views`. Only `id` and `name` are always written; every other key on
 | `freeze` | The id of the last property that stays in sight when the table scrolls sideways | None |
 | `groupOrder`, `hiddenGroups`, `collapsed` | Lists of group keys: the order shown, the groups not shown, the groups folded. A key is an option's id, a related row's id, `true`, `false`, or `none` for rows without a value | Empty |
 
-The operators of a type are the definition's ("Values"); `is-empty` and `is-not-empty` are of every type. A property of type `link` has `is-empty` and `is-not-empty` alone, sorts by the name of the item, and has the calculations of every type.
+The operators of a type are the definition's ("Values"); `is-empty` and `is-not-empty` are of every type. A relation to items of another document or of the project sorts by the name of the item; one to rows by what each row is shown by.
 
 ### 11.4 A row
 
@@ -321,8 +324,7 @@ One line of `rows`: `{ id, cells: [...] }`, `cells` written when the row has a v
 | `time` | `time` | `"HH:MM"` or `"HH:MM:SS"` |
 | `selection` | `option` | The id of an option |
 | `multipleSelection` | `options` | `[{ option: <id> }, ...]` |
-| `relation` | `rows` | `[{ row: <id> }, ...]`: ids of rows of the table `target` names |
-| `link` | `item` | The id of an item of the project |
+| `relation` | `rows` | `[{ row: <id> }, ...]`: ids of the rows or items `target` names |
 
 A value that no longer fits its property's type, as after a change of type that could not convert it, stays under its old key. A cell that names a property that is gone, an option that is gone or a row that is gone is kept as written.
 

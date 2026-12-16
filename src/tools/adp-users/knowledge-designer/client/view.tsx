@@ -81,7 +81,6 @@ import {
   type TableGroup,
   type TableValue,
   linkedId,
-  holdsMany,
 } from './query';
 import {
   Tab,
@@ -145,9 +144,6 @@ export function setValue(
   const empty = value === '' || value === false || (typeof value === 'object' && !list.length);
   const cell: TableCell = { property: property.id };
   if (property.type === 'multipleSelection') cell.options = list.map(option => ({ option }));
-  else if (property.type === 'link' && typeof value === 'object')
-    if (!holdsMany(property)) cell.item = list[0] ?? '';
-    else cell.items = list.map(item => ({ item }));
   else if (property.type === 'relation') cell.rows = list.map(one => ({ row: one }));
   else if (property.type === 'checkbox') cell.checked = true;
   else if (property.type === 'number') cell.number = Number(value);
@@ -207,7 +203,6 @@ function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefi
     case 'number':
       return { number: Number(list[0]) };
     case 'checkbox':
-    case 'link':
       return {};
     default:
       return { [KEYS[property.type]]: list[0] };

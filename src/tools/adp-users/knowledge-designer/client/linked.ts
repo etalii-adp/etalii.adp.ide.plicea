@@ -1,22 +1,22 @@
-/* The documents of the project whose items a link of a table can name (ide-links, HostLinks.documents), as a table
-   reads them while it shows: read again whenever the table changes, so that what a link names is called as it is now.
-   Nothing is read for a table that has no link that names items of a document. */
+/* The documents of the project whose items a relation of a table can name (ide-links, HostLinks.documents), as a
+   table reads them while it shows: read again whenever the table changes, so that what a relation names is called as
+   it is now. Nothing is read for a table that has no relation that can name items of a document. */
 import { useEffect, useState } from 'preact/hooks';
-import { LINKED_ROWS, type KnowledgeTableDocument } from '../document';
+import { LINKED_ROWS, PROJECT, type KnowledgeTableDocument } from '../document';
+import { sameId } from '../../../../core/platform/ids';
 import type { DeepReadonly, LinkableDocument, LinkableItem, ToolHost } from '../../../../core/client/common/tool/kit';
 import type { Named } from './query';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 export type Linked = readonly LinkableDocument[];
 
-/* whether a table has a link that names items of a document, or a rollup that fetches through a link or from the
-   rows a row is linked with */
+/* whether a table has a relation that names another document, which may be one that is no table, or a rollup that
+   fetches from the rows a row is linked with */
 const asks = (doc: Doc): boolean =>
   doc.properties.some(
     property =>
-      (property.type === 'link' && !!property.target) ||
-      (property.type === 'rollup' &&
-        (property.via === LINKED_ROWS || doc.properties.some(one => one.id === property.via && one.type === 'link'))),
+      (property.type === 'relation' && !!property.target && property.target !== PROJECT) ||
+      (property.type === 'rollup' && property.via === LINKED_ROWS),
   );
 
 /* the documents as they were read last, for what shows a table outside its page, as the Properties of a row */
@@ -44,12 +44,17 @@ export function useLinked(host: ToolHost, doc: Doc): Linked {
   return linked;
 }
 
-/** The items of the document of an item, as a link names them; none where it holds none or is not read yet. */
+/** The items of the document of an item, as a relation names them; none where it holds none or is not read yet. */
 export const itemsOf = (linked: Linked, target: string | undefined): readonly LinkableItem[] =>
   linked.find(one => one.itemId === target)?.items ?? [];
 
-/** What a table names outside itself, with what a link names in a document called by its name there. */
+/** An item of a document by its id, or by the key Link knew it by where it had no id when it was named. */
+export const itemNamed = (linked: Linked, target: string | undefined, id: string): LinkableItem | undefined => {
+  const items = itemsOf(linked, target);
+  return items.find(one => one.key !== '@' && !!one.id && sameId(one.id, id)) ?? items.find(one => one.key === id);
+};
+/** What a table names outside itself, with what a relation names in a document called by its name there. */
 export const withElements = (names: Named, linked: Linked): Named => ({
   ...names,
-  element: (property, key) => itemsOf(linked, property.target).find(one => one.key === key)?.name,
+  element: (property, id) => itemNamed(linked, property.target, id)?.name,
 });

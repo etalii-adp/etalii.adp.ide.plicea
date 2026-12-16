@@ -229,7 +229,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
     await toolbox(page);
     equal(
       (await page.locator('#toolbox [data-entry]').evaluateAll(list => list.map(one => one.dataset.entry))).join(' '),
-      'row text number selection multipleSelection checkbox date relation link rollup view',
+      'row text number selection multipleSelection checkbox date relation rollup view',
       'what the Toolbox offers for a table',
     );
     /* and looking at the tables changed no file */
@@ -821,7 +821,7 @@ await test('rows and cells: every gesture on a cell of every type, of the keys o
     /* the table gets a property of a date and a time and one of a time in a terminal: the example has neither, and
        no type that is offered for a new property is one */
     const had = await text(clone, TABLE);
-    const shown = `  - { id: ${TECHNOLOGIES.shown}, name: "Shown in", type: link }\n`;
+    const shown = `  - { id: ${TECHNOLOGIES.shown}, name: "Shown in", type: relation, target: project, limit: one }\n`;
     assert(had.includes(shown), 'The table of the technologies has no property "Shown in" to add one after.');
     await put(
       clone,
@@ -1001,6 +1001,42 @@ await test('relations: a row made from a cell is one line in each of the two fil
     await onDisk(clone, RISKS, now => now === was[0], 3000);
     await onDisk(clone, MILESTONES, now => now === was[1], 3000);
     equal(status(clone), [], 'what git says changed after every gesture was taken back');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a table of before: its links read as relations, and the first time it is opened it is written as relations that name what they hold by their ids', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    /* the table as it was written while a link was a type of its own */
+    const now = await text(clone, TABLE);
+    const shown = TECHNOLOGIES.shown;
+    const before = now
+      .replace(`name: "Shown in", type: relation, target: project, limit: one }`, `name: "Shown in", type: link }`)
+      .replace(
+        new RegExp(`\\{ property: ${shown}, rows: \\[\\{ row: ([0-9a-z]+) \\}\\] \\}`, 'g'),
+        `{ property: ${shown}, item: $1 }`,
+      );
+    assert(
+      before !== now && before.includes('type: link') && before.includes('item: '),
+      'The table of before is not made.',
+    );
+    await put(clone, TABLE, before);
+    clone.git('commit', '--quiet', '--all', '-m', 'A table of before');
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    await onDisk(clone, TABLE, written => written === now, 5000).catch(async () =>
+      equal(await text(clone, TABLE), now, 'the table of before once it was opened'),
+    );
+    /* the items it names still show as what leads to them */
+    assert(
+      (await page.locator(`#doc tbody [data-c="${shown}"] .kl`).count()) > 0,
+      'The items a relation of before names do not show.',
+    );
   } finally {
     await program.stop();
   }

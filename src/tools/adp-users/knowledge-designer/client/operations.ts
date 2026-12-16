@@ -13,8 +13,8 @@ import type {
   TableRow,
   TableView,
 } from '../document';
-import { CALCULATIONS, HIERARCHICAL_NAME, ITSELF, LINKED_ROWS } from '../document';
-import { calculationsOf, held, holdsMany, KEYS, linkedName, titleOf, type Named } from './query';
+import { CALCULATIONS, HIERARCHICAL_NAME, ITSELF, LINKED_ROWS, TYPES } from '../document';
+import { calculationsOf, held, holdsMany, KEYS, relatedName, type Named } from './query';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import { newShortGuidBeside } from '../../../../core/platform/ids';
 
@@ -458,6 +458,7 @@ export function addProperty(
   const at = after === undefined ? doc.properties.length - 1 : doc.properties.findIndex(one => one.id === after);
   if (after !== undefined && at < 0) return gone();
   if (!name.trim()) return { refused: NAMELESS };
+  if (!TYPES.includes(type)) return { refused: NO_TYPE };
   const id = propertyId(doc);
   doc.properties.splice(at + 1, 0, {
     id,
@@ -737,15 +738,7 @@ function asText(doc: KnowledgeTableDocument, property: TableProperty, cell: Tabl
     case 'multipleSelection':
       return said((cell.options ?? []).map(one => optionName(one.option)));
     case 'relation':
-      return said(
-        (cell.rows ?? []).map(one => {
-          if (property.target) return named.row(property, one.row);
-          const row = doc.rows.find(other => other.id === one.row);
-          return row && titleOf(doc, row);
-        }),
-      );
-    case 'link':
-      return said(linkedIn(cell).map(key => linkedName(property, key, named)));
+      return said((cell.rows ?? []).map(one => relatedName(doc, property, one.row, named)));
     default:
       return undefined;
   }
@@ -797,6 +790,7 @@ export function changePropertyType(
 
 /* what an operation of a cell says of a property of another type than the one it sets */
 export const OTHER_TYPE = 'The property holds another type of value.';
+export const NO_TYPE = `A property is of one of these types: ${TYPES.join(', ')}.`;
 export const SORTED = 'The sort of the view gives the order of its rows.';
 /* what a cell holds beside the property it is of; nothing where the row has no cell for the property */
 type Content = Compared | null;
@@ -979,17 +973,9 @@ export function setOption(
    relation to one row holds the row that was added. A relation of the table to itself names a row it has, and the
    parent relation puts no row under itself. */
 export function addItem(doc: KnowledgeTableDocument, rows: readonly string[], property: string, id: string): Outcome {
-  const of = typed(doc, property, ['multipleSelection', 'relation', 'link']);
+  const of = typed(doc, property, ['multipleSelection', 'relation']);
   if (!isProperty(of)) return of;
-  /* a link that holds one item is given the one that is chosen, and any other one more */
-  if (of.type === 'link') {
-    if (!id) return { refused: 'An item is named.' };
-    return put(doc, rows, property, undefined, cell => {
-      if (!holdsMany(of)) return { item: id };
-      const held = linkedIn(cell);
-      return { items: (held.includes(id) ? held : [...held, id]).map(item => ({ item })) };
-    });
-  }
+  if (of.type === 'relation' && !id) return { refused: 'A row or an item is named.' };
   if (of.type === 'multipleSelection') {
     if (!of.options?.some(one => one.id === id)) return gone();
     return put(doc, rows, property, undefined, cell => {
@@ -1004,9 +990,6 @@ export function addItem(doc: KnowledgeTableDocument, rows: readonly string[], pr
     return { rows: held.some(one => one.row === id) ? held : [...held, { row: id }] };
   });
 }
-/* the items a cell of a link holds: one under item, or any number under items */
-const linkedIn = (cell: TableCell | undefined): string[] =>
-  cell?.items?.map(one => one.item) ?? (cell?.item === undefined ? [] : [cell.item]);
 /* One option, one row or one item fewer; a cell that is left with none is no cell. */
 export function removeItem(
   doc: KnowledgeTableDocument,
@@ -1014,11 +997,7 @@ export function removeItem(
   property: string,
   id: string,
 ): Outcome {
-  return put(doc, rows, property, ['multipleSelection', 'relation', 'link'], (cell, of) => {
-    if (of.type === 'link') {
-      const left = linkedIn(cell).filter(one => one !== id);
-      return !left.length ? null : holdsMany(of) ? { items: left.map(item => ({ item })) } : { item: left[0]! };
-    }
+  return put(doc, rows, property, ['multipleSelection', 'relation'], (cell, of) => {
     if (of.type === 'multipleSelection') {
       const options = (cell?.options ?? []).filter(one => one.option !== id);
       return options.length ? { options } : null;
@@ -1047,10 +1026,6 @@ export function setNewOption(
     of.type === 'selection' ? setOption(doc, rows, property, chosen.id) : addItem(doc, rows, property, chosen.id);
   return set.refused || known ? set : { made: chosen.id };
 }
-/* The item of the project a link names; none is no value. */
-export function setLink(doc: KnowledgeTableDocument, rows: readonly string[], property: string, item: string): Outcome {
-  return put(doc, rows, property, ['link'], () => (item ? { item } : null));
-}
 /* A cell that holds nothing any more, whatever it held and under whatever key. */
 export function clearCell(doc: KnowledgeTableDocument, rows: readonly string[], property: string): Outcome {
   return put(doc, rows, property, undefined, () => null);
@@ -1062,19 +1037,20 @@ export const PARENT_ONLY = 'Only a relation to this table can be the parent.';
 export const UNDER_ITSELF = 'That would put a row under itself.';
 export const PARENT_HOLDS_ONE = 'The parent relation holds one row.';
 
-/* A relation: the table it names rows of, by the id of the item that holds it, or this table where none is named,
-   and whether a cell holds one row or any number. It is after another property, or last, with a name no other has.
-   Nothing is asked of the other table, and nothing is written to it. */
+/* A relation: what it names (RelationTarget, setRelationTarget), whether a cell holds one or any number, and what a
+   row it names is shown and searched by (setRelationShows). It is after another property, or last, with a name no
+   other has. Nothing is asked of the other table or document, and nothing is written to it. */
 export function createRelation(
   doc: KnowledgeTableDocument,
   name: string,
-  to: { target?: string; limit?: 'one'; after?: string } = {},
+  to: { target?: string; limit?: 'one'; shows?: string; after?: string } = {},
 ): Outcome {
   const added = addProperty(doc, name, 'relation', to.after);
   const property = added.made === undefined ? undefined : propertyIn(doc, added.made);
   if (!property) return added;
   if (to.target) property.target = to.target;
   if (to.limit) property.limit = to.limit;
+  if (to.shows) property.shows = to.shows;
   return added;
 }
 /* Whether a cell of a relation holds one row or any number. A cell that holds more than a limit of one keeps them,
@@ -1087,9 +1063,10 @@ export function setRelationLimit(doc: KnowledgeTableDocument, id: string, limit:
   else delete property.limit;
   return DONE;
 }
-/* The table a relation names rows of: another table of the project, by the id of the item that holds it, or this
-   table, which is not named. own is the id of the item that holds this table. What the cells hold stays: a row that
-   is not in the table that is named now shows as not found. The parent relation is one to this table. */
+/* What a relation names: the rows of another table of the project, or the items of another document, by the id of
+   the item that holds it; the items of the project (PROJECT); or the rows of this table, which is not named. own is
+   the id of the item that holds this table. What the cells hold stays: what is not there now shows as not found.
+   What a row was shown by goes with another table. The parent relation is one to this table. */
 export function setRelationTarget(
   doc: KnowledgeTableDocument,
   id: string,
@@ -1100,54 +1077,39 @@ export function setRelationTarget(
   if (!isProperty(property)) return property;
   const other = target && target !== own ? target : undefined;
   if (other && property.parent) return { refused: PARENT_ONLY };
+  if (other !== property.target) delete property.shows;
   if (other) property.target = other;
   else delete property.target;
   return DONE;
 }
-export const LINK_ITSELF = 'A link names items of another document, never of this table.';
-/* A link: the item whose document holds the items it names, never this table, or none, where it names items of the
-   project; and whether a cell holds one item (as a link did before) or any number. A cell that holds more than one
-   keeps them,
-   until an item is picked in it. What the cells hold stays: an item that is not in the document that is named now
-   shows as not found. own is the id of the item that holds this table. */
-export function setLinkTarget(
-  doc: KnowledgeTableDocument,
-  id: string,
-  target: string | undefined,
-  own?: string,
-): Outcome {
-  const property = typed(doc, id, ['link']);
+/* What a row a relation names is shown and searched by: a property of the table it names rows of, by its id, or
+   its title where none is given. */
+export function setRelationShows(doc: KnowledgeTableDocument, id: string, shows: string | undefined): Outcome {
+  const property = typed(doc, id, ['relation']);
   if (!isProperty(property)) return property;
-  if (target && target === own) return { refused: LINK_ITSELF };
-  if (target) property.target = target;
-  else delete property.target;
+  if (shows) property.shows = shows;
+  else delete property.shows;
   return DONE;
 }
-export function setLinkLimit(doc: KnowledgeTableDocument, id: string, limit: 'any' | undefined): Outcome {
-  const property = typed(doc, id, ['link']);
-  if (!isProperty(property)) return property;
-  if (limit) property.limit = limit;
-  else delete property.limit;
-  return DONE;
-}
-/* A link, after another property or last, with a name no other has: the items it names (setLinkTarget) and how many
-   a cell holds (setLinkLimit). */
-export function createLink(
+/* What a file of before held as keys is held by ids (disk.ts, convertLinks): every row or item a relation names by a
+   key that idOf knows the id of is named by that id, and the table is no longer marked converted. A key idOf does not
+   know stays, and shows as it did. Nothing else changes. */
+export function relateByIds(
   doc: KnowledgeTableDocument,
-  name: string,
-  to: { target?: string; limit?: 'any'; after?: string } = {},
-  own?: string,
+  idOf: (property: DeepReadonly<TableProperty>, key: string) => string | undefined,
 ): Outcome {
-  if (to.target && to.target === own) return { refused: LINK_ITSELF };
-  const added = addProperty(doc, name, 'link', to.after);
-  const property = added.made === undefined ? undefined : propertyIn(doc, added.made);
-  if (!property) return added;
-  if (to.target) property.target = to.target;
-  if (to.limit) property.limit = to.limit;
-  return added;
+  delete doc.converted;
+  const relations = doc.properties.filter(one => one.type === 'relation');
+  for (const row of doc.rows)
+    for (const cell of row.cells ?? []) {
+      const property = relations.find(one => one.id === cell.property);
+      if (!property || !cell.rows) continue;
+      for (const held of cell.rows) held.row = idOf(property, held.row) ?? held.row;
+    }
+  return DONE;
 }
 export const ROLLUP_FROM =
-  'A rollup fetches from a relation or a link of this table, from the linked rows, or from the row itself.';
+  'A rollup fetches from a relation of this table, from the linked rows, or from the row itself.';
 /* what a rollup can fetch from besides a relation or a link of its table */
 const FROM_ROWS: readonly string[] = [LINKED_ROWS, ITSELF];
 /* What a rollup fetches and shows (rollup.ts): from a relation or a link of the table, by its id, or LINKED_ROWS;
@@ -1163,8 +1125,7 @@ export function setRollup(
   if (!isProperty(property)) return property;
   if (to.via) {
     const via = doc.properties.find(one => one.id === to.via);
-    if (!FROM_ROWS.includes(to.via) && via?.type !== 'relation' && via?.type !== 'link')
-      return { refused: ROLLUP_FROM };
+    if (!FROM_ROWS.includes(to.via) && via?.type !== 'relation') return { refused: ROLLUP_FROM };
     if (to.via !== property.via) delete property.shows;
     if (to.via === ITSELF && to.via !== property.via && to.shows === undefined) property.shows = HIERARCHICAL_NAME;
     property.via = to.via;
@@ -1184,7 +1145,7 @@ export function createRollup(
 ): Outcome {
   if (to.via && !FROM_ROWS.includes(to.via)) {
     const via = doc.properties.find(one => one.id === to.via);
-    if (via?.type !== 'relation' && via?.type !== 'link') return { refused: ROLLUP_FROM };
+    if (via?.type !== 'relation') return { refused: ROLLUP_FROM };
   }
   const added = addProperty(doc, name, 'rollup', to.after);
   if (added.made === undefined) return added;

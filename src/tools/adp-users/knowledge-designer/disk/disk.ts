@@ -12,6 +12,7 @@ import type {
   TableFilter,
   TableOption,
   TableProperty,
+  TablePropertyType,
   TableRow,
   TableSort,
   TableView,
@@ -31,7 +32,7 @@ import {
   word,
 } from '../../../ide/ide-settings/disk/public';
 import type { DiskForm } from '../../../../core/platform/disk';
-import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../document';
+import { CALCULATIONS, COLOURS, OPERATORS, PROJECT, TYPES, VALUES } from '../document';
 
 /* what identifies a table: what identifies every document that is an .adp of its own */
 export type TableIdentity = DocumentIdentity;
@@ -121,7 +122,11 @@ function propertyOf(keys: Keys, what: string): TableProperty {
   const property: TableProperty = {
     id: text(found.get('id'), `${what}, id`),
     name: text(found.get('name'), `${what}, name`),
-    type: oneOf(found.get('type'), `${what}, type`, TYPES),
+    /* a link of before is read as a relation (convertLinks) */
+    type:
+      text(found.get('type'), `${what}, type`) === LINK_BEFORE
+        ? (LINK_BEFORE as TablePropertyType)
+        : oneOf(found.get('type'), `${what}, type`, TYPES),
   };
   if (found.has('title') && flag(found.get('title'), `${what}, title`)) property.title = true;
   const options = list(found.get('options'), `${what}, options`).map(item => optionOf(item, `${what}, options`));
@@ -230,6 +235,34 @@ function rowOf(keys: Keys, what: string): TableRow {
   return row;
 }
 
+/* A link of before, a type of property of its own: a relation now, which names items by their ids */
+const LINK_BEFORE = 'link';
+/** What a file of before holds as links, read as relations: a link property is a relation to the same document, or to
+    the items of the project where it named no document, of one item unless it held any number; a cell of one holds
+    the items as rows. The table is marked converted, so that it is written as it reads now once it is used. */
+export function convertLinks(table: KnowledgeTableDocument): void {
+  for (const property of table.properties) {
+    if ((property.type as string) !== LINK_BEFORE) continue;
+    property.type = 'relation';
+    property.target ??= PROJECT;
+    if (property.limit === 'any') delete property.limit;
+    else property.limit = 'one';
+    table.converted = true;
+  }
+  for (const row of table.rows)
+    for (const cell of row.cells ?? []) {
+      if (cell.item === undefined && cell.items === undefined) continue;
+      const held = cell.items?.map(one => one.item) ?? (cell.item === undefined ? [] : [cell.item]);
+      delete cell.item;
+      delete cell.items;
+      if (held.length) cell.rows = held.map(row => ({ row }));
+      table.converted = true;
+    }
+  /* a cell of a property that is no link holds nothing under the keys of a link */
+  for (const row of table.rows) if (row.cells) row.cells = row.cells.filter(cell => hasValue(cell));
+  for (const row of table.rows) if (row.cells && !row.cells.length) delete row.cells;
+}
+
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
 const LISTS = ['properties', 'views', 'rows'];
 /* the keys that are there once: what identifies the table, and the view it was last left in */
@@ -285,6 +318,7 @@ export function readTable(source: string): TableRead {
         else if (is === 'row') table.rows.push(entry as TableRow);
         else table.views.push(entry as TableView);
       }
+    convertLinks(table);
     if (keys.has('activeView')) {
       const active = text(keys.get('activeView'), 'activeView');
       if (active !== table.views[0]?.id) table.activeView = active;
@@ -395,13 +429,20 @@ export const form: DiskForm<KnowledgeTableDocument> = {
   },
   write: writeTable,
   empty: () => ({ properties: [], views: [], rows: [] }),
-  /* the table a relation names rows of, and what the links of its rows lead to, left out where they are gone */
+  /* the document a relation names items of, and the items of the project a relation names, left out where they are
+     gone */
   without(table, held) {
     const kept = structuredClone(table);
+    const ofProject = new Set(kept.properties.filter(one => one.target === PROJECT).map(one => one.id));
     for (const property of kept.properties)
-      if (property.target !== undefined && !held(property.target)) delete property.target;
+      if (property.target !== undefined && property.target !== PROJECT && !held(property.target))
+        delete property.target;
     for (const row of kept.rows) {
-      const cells = row.cells?.filter(cell => cell.item === undefined || held(cell.item));
+      const cells = row.cells?.flatMap(cell => {
+        if (!ofProject.has(cell.property) || !cell.rows) return [cell];
+        const rows = cell.rows.filter(one => held(one.row));
+        return rows.length ? [{ ...cell, rows }] : [];
+      });
       if (cells?.length) row.cells = cells;
       else delete row.cells;
     }

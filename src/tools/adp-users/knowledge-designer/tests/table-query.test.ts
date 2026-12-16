@@ -59,7 +59,7 @@ const risks = (): KnowledgeTableDocument => ({
     { id: 'when', name: 'Reported', type: 'dateTime' },
     { id: 'threatens', name: 'Threatens', type: 'relation' },
     { id: 'decided', name: 'Decided in', type: 'relation', target: 'decisions' },
-    { id: 'about', name: 'About', type: 'link' },
+    { id: 'about', name: 'About', type: 'relation', target: 'project' },
   ],
   views: [{ id: 'all', name: 'All' }],
   rows: [
@@ -75,7 +75,7 @@ const risks = (): KnowledgeTableDocument => ({
         { property: 'when', dateTime: '2026-10-08T09:30:00+02:00' },
         { property: 'threatens', rows: [{ row: 'r2' }, { row: 'r3' }] },
         { property: 'decided', rows: [{ row: 'd2' }] },
-        { property: 'about', item: 'i1' },
+        { property: 'about', rows: [{ row: 'i1' }] },
       ],
     },
     {
@@ -100,7 +100,7 @@ const risks = (): KnowledgeTableDocument => ({
         { property: 'severity', option: 'medium' },
         { property: 'chance', number: 4 },
         { property: 'seen', date: '2026-03-01' },
-        { property: 'about', item: 'i2' },
+        { property: 'about', rows: [{ row: 'i2' }] },
       ],
     },
     {
@@ -154,8 +154,6 @@ test('the comparisons of each type are the ones the definition gives it, and eve
       [...comparisons, 'is-empty', 'is-not-empty'],
       `the comparisons of ${type}`,
     );
-  /* the concept's link to an item is there or not, and nothing more (contracts/table-file.md) */
-  assert.deepEqual(comparisonsOf('link'), ['is-empty', 'is-not-empty']);
 });
 
 test('a view without settings shows every row, in the order of the table', () => {
@@ -378,7 +376,7 @@ const groups = (settings: Partial<TableView>, doc = risks()): [string, string[]]
 test('a view is grouped by a selection, a multiple selection, a checkbox or a relation', () => {
   const doc = risks();
   const can = doc.properties.filter(groupable).map(property => property.id);
-  assert.deepEqual(can, ['severity', 'tags', 'handled', 'threatens', 'decided']);
+  assert.deepEqual(can, ['severity', 'tags', 'handled', 'threatens', 'decided', 'about']);
   /* not grouped: no grouping, one by a property of another type, and one by a property that is gone */
   assert.equal(groups({}), undefined);
   assert.equal(groups({ groupBy: 'chance' }), undefined);
@@ -613,7 +611,7 @@ const NUMBERS: readonly TableCalculation[] = ['sum', 'average', 'median', 'min',
 
 test('calculations: the counts and the shares are of every type, three more of dates and of dates and times, and six of numbers', () => {
   const of = (type: TablePropertyType): readonly TableCalculation[] => calculationsOf({ type });
-  for (const type of ['text', 'checkbox', 'time', 'selection', 'multipleSelection', 'relation', 'link'] as const)
+  for (const type of ['text', 'checkbox', 'time', 'selection', 'multipleSelection', 'relation'] as const)
     assert.deepEqual(of(type), COUNTS, type);
   assert.deepEqual(of('date'), [...COUNTS, ...DATES]);
   assert.deepEqual(of('dateTime'), [...COUNTS, ...DATES]);

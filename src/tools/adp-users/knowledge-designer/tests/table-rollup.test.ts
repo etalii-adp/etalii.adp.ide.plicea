@@ -1,4 +1,4 @@
-/* A rollup of a knowledge table (Peter, 2026-12-16), as Notion's: what the rows a relation or a link names hold, or
+/* A rollup of a knowledge table (Peter, 2026-12-16), as Notion's: what the rows and items a relation names hold, or
    the rows and items a row is linked with (ide-links), each value or a calculation of them; how it is set, kept in the
    file and told to the agent. */
 import assert from 'node:assert/strict';
@@ -57,13 +57,13 @@ const team: KnowledgeTableDocument = {
     },
   ],
 };
-/* this table: work that names people by a relation, by a link to the team table and by a link to a mind map */
+/* this table: work that names people by two relations to the team table, and ideas by a relation to a mind map */
 const work = (): KnowledgeTableDocument => ({
   properties: [
     { id: 'name', name: 'Name', type: 'text', title: true },
     { id: 'who', name: 'Who', type: 'relation', target: TEAM },
-    { id: 'named', name: 'Named', type: 'link', target: TEAM, limit: 'any' },
-    { id: 'ideas', name: 'Ideas', type: 'link', target: MAP, limit: 'any' },
+    { id: 'named', name: 'Named', type: 'relation', target: TEAM },
+    { id: 'ideas', name: 'Ideas', type: 'relation', target: MAP },
   ],
   views: [{ id: 'all', name: 'All' }],
   rows: [
@@ -72,8 +72,8 @@ const work = (): KnowledgeTableDocument => ({
       cells: [
         { property: 'name', text: 'Build' },
         { property: 'who', rows: [{ row: 'ann' }, { row: 'bob' }] },
-        { property: 'named', items: [{ item: '@bob' }, { item: LINK_ID }] },
-        { property: 'ideas', items: [{ item: 'n1' }, { item: 'gone' }] },
+        { property: 'named', rows: [{ row: '@bob' }, { row: LINK_ID }] },
+        { property: 'ideas', rows: [{ row: 'n1' }, { row: 'gone' }] },
       ],
     },
   ],
@@ -141,7 +141,7 @@ test('a rollup through a relation shows a property of the rows it names, each va
   );
 });
 
-test('a rollup through a link shows the rows of a table it names by their keys, and the names of other items', () => {
+test('a rollup through a relation shows the rows of a table it names, also by the keys of before, and the names of the items of another document', () => {
   const doc = work();
   const roles = rollup(doc, { via: 'named', shows: 'role' });
   assert.deepEqual(shown(doc, roles), ['Tester', 'Developer']);
@@ -163,7 +163,7 @@ test('a rollup of the linked rows shows what the rows and items a row shares its
   assert.deepEqual(shown(doc, names), []);
 });
 
-test('a rollup fetches through a relation or a link only, holds nothing, and fetches nothing once that is deleted', () => {
+test('a rollup fetches through a relation only, holds nothing, and fetches nothing once that is deleted', () => {
   const doc = work();
   assert.equal(on.createRollup(doc, 'Odd', { via: 'name' }).refused, on.ROLLUP_FROM);
   const made = rollup(doc, { via: 'who', shows: 'role' });

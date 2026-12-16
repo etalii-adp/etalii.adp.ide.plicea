@@ -510,7 +510,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
     cell(table, TECHNOLOGIES['smart-charging'], TECHNOLOGIES.chosen),
     { checked: true },
   ]);
-  /* Enter on the cell of a link opens the list of the items; one is chosen, and "Nothing" empties the cell */
+  /* Enter on the cell of a relation to the items of the project opens the list of the items; one is chosen, and "Nothing" empties the cell */
   await press('ArrowRight');
   await press('ArrowRight');
   await shows('where the keys are after two arrows more', at, [
@@ -519,43 +519,43 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
     TECHNOLOGIES.shown,
   ]);
   await press('Enter');
-  await opened('the list of a link');
+  await opened('the list of a relation to items');
   await page.keyboard.type('Rollout roadmap');
   await shows('the items that hold what is typed', offered, ['Rollout roadmap']);
   await press('Enter');
   await closed();
   gestures++;
   await shows(
-    'the item a link shows',
+    'the item a relation shows',
     () => field(TECHNOLOGIES['smart-charging'], TECHNOLOGIES.shown).locator('.kl').getAttribute('title'),
     'Open Rollout roadmap',
   );
   let linked = '';
-  await leaves('An item that is chosen in the list of a link', table => {
-    linked = cell(table, TECHNOLOGIES['smart-charging'], TECHNOLOGIES.shown)?.item ?? '';
+  await leaves('An item that is chosen in the list of a relation to items', table => {
+    linked = cell(table, TECHNOLOGIES['smart-charging'], TECHNOLOGIES.shown)?.rows?.[0]?.row ?? '';
     return [/^[0-9a-z]{25}$/.test(linked) && linked !== '4b45yc0pbvy1clhrchswqvaky', true];
   });
   await press('Enter');
-  await opened('the list of a link');
+  await opened('the list of a relation to items');
   await shows(
-    'the lines of the list of a link, of which the first empties it',
+    'the lines of the list of a relation to items, of which the first empties it',
     async () => (await offered())[0],
     'Nothing',
   );
   await list.locator('[data-pick="none"]').click();
   await closed();
   gestures++;
-  await leaves('"Nothing" of the list of a link', table => [
+  await leaves('"Nothing" of the list of a relation to items', table => [
     cell(table, TECHNOLOGIES['smart-charging'], TECHNOLOGIES.shown),
     null,
   ]);
   await undo();
   await leaves('One Undo after "Nothing"', table => [
     cell(table, TECHNOLOGIES['smart-charging'], TECHNOLOGIES.shown),
-    { item: linked },
+    { rows: [{ row: linked }] },
   ]);
   await shows(
-    'the item a link shows after one Undo',
+    'the item a relation shows after one Undo',
     () => field(TECHNOLOGIES['smart-charging'], TECHNOLOGIES.shown).locator('.kl').getAttribute('title'),
     'Open Rollout roadmap',
   );
@@ -611,19 +611,19 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   ]);
   await undo();
   await leaves('Undo of the name of the row that was added', table => [table.rows.at(-1), { id: last }]);
-  /* a relation and a link that hold nothing are pressed for their lists */
+  /* two relations that hold nothing are pressed for their lists */
   await field(last, TECHNOLOGIES.owner).click();
   await opened('the list of a relation that holds nothing');
   await press('Escape');
   await closed();
   await field(last, TECHNOLOGIES.shown).click();
-  await opened('the list of a link that holds nothing');
+  await opened('the list of a relation to items that holds nothing');
   await page.keyboard.type('Rollout dependencies');
   await press('Enter');
   await closed();
   gestures++;
-  await leaves('An item that is chosen for a link that held nothing', table => [
-    /^[0-9a-z]{25}$/.test(cell(table, last, TECHNOLOGIES.shown)?.item ?? ''),
+  await leaves('An item that is chosen for a relation to items that held nothing', table => [
+    /^[0-9a-z]{25}$/.test(cell(table, last, TECHNOLOGIES.shown)?.rows?.[0]?.row ?? ''),
     true,
   ]);
 

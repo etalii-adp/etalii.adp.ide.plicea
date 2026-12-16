@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Part } from '../../../../core/disk/project';
 import { readTable } from '../disk/disk';
+import { PROJECT } from '../document';
 import {
   everyPart,
   examples,
@@ -15,7 +16,7 @@ import {
 
 /* the knowledge tables of the examples: three in the project that opens, four in the knowledge management example
    and three in the field service app, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their ten knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, and a link names an element of its project', () => {
+test('the examples hold their ten knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
   const tables: [string, string, string][] = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -55,7 +56,7 @@ test('the examples hold their ten knowledge tables, each an element of its level
     for (const [id, { name, table }] of held) {
       const typed = new Map(table.properties.map(property => [property.id, property]));
       for (const property of table.properties) {
-        if (property.type !== 'relation') continue;
+        if (property.type !== 'relation' || property.target === PROJECT) continue;
         assert.ok(
           held.has(property.target ?? id),
           `"${property.name}" of ${name} names a table that is none of examples/${folder}`,
@@ -65,16 +66,19 @@ test('the examples hold their ten knowledge tables, each an element of its level
         for (const cell of row.cells ?? []) {
           const property = typed.get(cell.property);
           assert.ok(property, `the row ${row.id} of ${name} has a cell of no property: ${cell.property}`);
+          if (property.target === PROJECT) {
+            for (const { row: named } of cell.rows ?? [])
+              assert.ok(
+                elements.has(named),
+                `"${property.name}" of the row ${row.id} of ${name} names ${named}, which is no element of examples/${folder}`,
+              );
+            continue;
+          }
           const target = held.get(property.target ?? id)!;
           for (const { row: named } of cell.rows ?? [])
             assert.ok(
               target.table.rows.some(one => one.id === named),
               `"${property.name}" of the row ${row.id} of ${name} names the row ${named}, which ${target.name} does not hold`,
-            );
-          if (cell.item !== undefined)
-            assert.ok(
-              elements.has(cell.item),
-              `"${property.name}" of the row ${row.id} of ${name} names ${cell.item}, which is no element of examples/${folder}`,
             );
         }
       }

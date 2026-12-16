@@ -1,6 +1,6 @@
 /* A rollup: what a row is given of the rows or items it names elsewhere, as Notion's rollup is. It fetches from a
-   relation of the table (the rows it names), from a link (the items it names, and where they are rows of a knowledge
-   table, those rows), or from the rows and items of other documents the row is linked with (ide-links: they share its
+   relation of the table (the rows of a knowledge table it names, or the items of another document or of the project
+   it names, by their names), or from the rows and items of other documents the row is linked with (ide-links: they share its
    id), or from the row itself. Of each it shows a property, its name, or its hierarchical name (the names of the rows
    it is under and its own, as "Europe / Germany / Berlin"), and of all of them together each value or a calculation, as the line
    under a column calculates. A rollup holds nothing and is fetched whenever the table shows: nothing is written. */
@@ -8,6 +8,7 @@ import {
   HIERARCHICAL_NAME,
   ITSELF,
   LINKED_ROWS,
+  PROJECT,
   type KnowledgeTableDocument,
   type TableCell,
   type TableProperty,
@@ -15,7 +16,8 @@ import {
 } from '../document';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import type { Linked } from './linked';
-import { calculated, calculationsOfValues, linkedId, saidOf, titleOf, valueOf, type Named } from './query';
+import { calculated, calculationsOfValues, linkedId, rowNamed, saidOf, titleOf, valueOf, type Named } from './query';
+import { itemNamed } from './linked';
 import { asShortGuid } from '../../../../core/platform/ids';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
@@ -51,23 +53,19 @@ export function fetched(doc: Doc, rollup: Property, row: Row, reach: Reach): Fet
   if (!via) return [];
   const keys = valueOf(row, via);
   const named = typeof keys === 'object' ? keys : [];
-  if (via.type === 'relation') {
-    const other = reach.related(via);
-    const item = via.target ?? reach.own;
-    return other
-      ? named.flatMap(id => other.rows.filter(one => one.id === id).map(found => ({ doc: other, item, row: found })))
-      : [];
-  }
-  if (via.type !== 'link') return [];
-  if (!via.target) return named.map(id => ({ name: reach.itemName(id) ?? id }));
-  const target = via.target;
-  const table = reach.tableOf(target);
-  const items = reach.linked.find(one => one.itemId === target)?.items ?? [];
-  return named.map((key): Fetched => {
-    const found = table && rowByKey(table, key);
-    if (table && found) return { doc: table, item: target, row: found };
-    return { name: items.find(one => one.key === key)?.name ?? key };
-  });
+  if (via.type !== 'relation') return [];
+  /* items of the project, by their names */
+  if (via.target === PROJECT) return named.map(id => ({ name: reach.itemName(id) ?? id }));
+  /* rows of a knowledge table, this one where none is named */
+  const other = reach.related(via);
+  const item = via.target ?? reach.own;
+  if (other)
+    return named.flatMap(id => {
+      const found = rowNamed(other, id);
+      return found ? [{ doc: other, item, row: found }] : [];
+    });
+  /* items of another document, by their names */
+  return named.map(id => ({ name: itemNamed(reach.linked, via.target, id)?.name ?? id }));
 }
 
 /* the rows and items of other documents a row is linked with: those that have its id, which only a row that Link gave
@@ -149,23 +147,18 @@ function showsType(doc: Doc, rollup: Property, reach: Reach): TableProperty['typ
   return table?.properties.find(one => one.id === rollup.shows)?.type;
 }
 
-/* the one knowledge table a rollup fetches rows of: the one a relation names rows of, or the one a link names items
-   of, or this table for the row itself; none for a link to items of the project or another document, and for linked
-   rows */
+/* the one knowledge table a rollup fetches rows of: the one a relation names rows of, or this table for the row
+   itself; none for a relation to items of the project or another document, and for linked rows */
 export function sourceTable(doc: Doc, rollup: Pick<Property, 'via'>, reach: Reach): Doc | null | undefined {
   if (rollup.via === ITSELF) return doc;
   const via = doc.properties.find(one => one.id === rollup.via);
-  if (via?.type === 'relation') return reach.related(via);
-  if (via?.type === 'link' && via.target) return reach.tableOf(via.target);
-  return undefined;
+  return via?.type === 'relation' ? reach.related(via) : undefined;
 }
 
-/* What a rollup can fetch from, each with what it is called: the relations and the links of the table, and the rows
+/* What a rollup can fetch from, each with what it is called: the relations of the table, and the rows
    it is linked with, and the row itself. */
 export const rollupSources = (doc: Doc): readonly (readonly [string, string])[] => [
-  ...doc.properties
-    .filter(one => one.type === 'relation' || one.type === 'link')
-    .map(one => [one.id, one.name] as const),
+  ...doc.properties.filter(one => one.type === 'relation').map(one => [one.id, one.name] as const),
   [LINKED_ROWS, 'The rows it is linked with'],
   [ITSELF, 'The row itself'],
 ];
