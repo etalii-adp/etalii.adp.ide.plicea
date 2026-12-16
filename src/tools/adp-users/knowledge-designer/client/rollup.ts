@@ -1,9 +1,12 @@
 /* A rollup: what a row is given of the rows or items it names elsewhere, as Notion's rollup is. It fetches from a
    relation of the table (the rows it names), from a link (the items it names, and where they are rows of a knowledge
    table, those rows), or from the rows and items of other documents the row is linked with (ide-links: they share its
-   id). Of each it shows a property, or its name, and of all of them together each value or a calculation, as the line
+   id), or from the row itself. Of each it shows a property, its name, or its hierarchical name (the names of the rows
+   it is under and its own, as "Europe / Germany / Berlin"), and of all of them together each value or a calculation, as the line
    under a column calculates. A rollup holds nothing and is fetched whenever the table shows: nothing is written. */
 import {
+  HIERARCHICAL_NAME,
+  ITSELF,
   LINKED_ROWS,
   type KnowledgeTableDocument,
   type TableCell,
@@ -42,6 +45,7 @@ const rowByKey = (doc: Doc, key: string): Row | undefined =>
 export function fetched(doc: Doc, rollup: Property, row: Row, reach: Reach): Fetched[] {
   if (!rollup.via) return [];
   if (rollup.via === LINKED_ROWS) return linkedWith(row, reach);
+  if (rollup.via === ITSELF) return [{ doc, item: reach.own, row }];
   const via = doc.properties.find(one => one.id === rollup.via);
   if (!via) return [];
   const keys = valueOf(row, via);
@@ -85,7 +89,7 @@ function linkedWith(row: Row, reach: Reach): Fetched[] {
 /* the property a rollup shows of a row it fetched: by its id in the one table it fetches from, and by its name (ignoring
    case) in each table rows are linked with */
 const shownIn = (rollup: Property, doc: Doc): Property | undefined =>
-  rollup.shows === undefined
+  rollup.shows === undefined || rollup.shows === HIERARCHICAL_NAME
     ? undefined
     : rollup.via === LINKED_ROWS
       ? doc.properties.find(one => one.name.toLowerCase() === rollup.shows!.toLowerCase())
@@ -116,6 +120,7 @@ export function rolledUp(doc: Doc, rollup: Property, row: Row, reach: Reach): st
   return all.flatMap(one => {
     if (!('doc' in one)) return rollup.shows === undefined ? [one.name] : [];
     if (rollup.shows === undefined) return [titleOf(one.doc, one.row)];
+    if (rollup.shows === HIERARCHICAL_NAME) return [hierarchicalName(one.doc, one.row)];
     const property = shownIn(rollup, one.doc);
     return property ? saidOf(one.doc, property, valueOf(one.row, property), reach.named(one.item)) : [];
   });
@@ -125,6 +130,7 @@ export function rolledUp(doc: Doc, rollup: Property, row: Row, reach: Reach): st
 function cellOf(rollup: Property, one: Fetched, as: Property): DeepReadonly<TableCell>[] {
   if (!('doc' in one)) return rollup.shows === undefined ? [{ property: as.id, text: one.name }] : [];
   if (rollup.shows === undefined) return [{ property: as.id, text: titleOf(one.doc, one.row) }];
+  if (rollup.shows === HIERARCHICAL_NAME) return [{ property: as.id, text: hierarchicalName(one.doc, one.row) }];
   const property = shownIn(rollup, one.doc);
   const cell = property && property.type === as.type && one.row.cells?.find(found => found.property === property.id);
   return cell ? [{ ...cell, property: as.id }] : [];
@@ -136,14 +142,16 @@ export const rollupCalculations = (doc: Doc, rollup: Property, reach: Reach): Re
 
 /* the type of what a rollup shows, where it shows a property of the one table it fetches from */
 function showsType(doc: Doc, rollup: Property, reach: Reach): TableProperty['type'] | undefined {
-  if (rollup.shows === undefined || rollup.via === LINKED_ROWS) return undefined;
+  if (rollup.shows === undefined || rollup.shows === HIERARCHICAL_NAME || rollup.via === LINKED_ROWS) return undefined;
   const table = sourceTable(doc, rollup, reach);
   return table?.properties.find(one => one.id === rollup.shows)?.type;
 }
 
 /* the one knowledge table a rollup fetches rows of: the one a relation names rows of, or the one a link names items
-   of; none for a link to items of the project or another document, and for linked rows */
+   of, or this table for the row itself; none for a link to items of the project or another document, and for linked
+   rows */
 export function sourceTable(doc: Doc, rollup: Pick<Property, 'via'>, reach: Reach): Doc | null | undefined {
+  if (rollup.via === ITSELF) return doc;
   const via = doc.properties.find(one => one.id === rollup.via);
   if (via?.type === 'relation') return reach.related(via);
   if (via?.type === 'link' && via.target) return reach.tableOf(via.target);
@@ -151,15 +159,16 @@ export function sourceTable(doc: Doc, rollup: Pick<Property, 'via'>, reach: Reac
 }
 
 /* What a rollup can fetch from, each with what it is called: the relations and the links of the table, and the rows
-   it is linked with. */
+   it is linked with, and the row itself. */
 export const rollupSources = (doc: Doc): readonly (readonly [string, string])[] => [
   ...doc.properties
     .filter(one => one.type === 'relation' || one.type === 'link')
     .map(one => [one.id, one.name] as const),
   [LINKED_ROWS, 'The rows it is linked with'],
+  [ITSELF, 'The row itself'],
 ];
 /* What a rollup can show of what it fetches from the one table it fetches rows of: the name of each, or one of that
-   table's properties by its id; none to choose from (a property is named) for linked rows, and only the name for
+   table's properties by its id, or its hierarchical name; none to choose from (a property is named) for linked rows, and only the name for
    items that are no rows. */
 export function rollupShows(
   doc: Doc,
@@ -170,7 +179,26 @@ export function rollupShows(
   const table = sourceTable(doc, rollup, reach);
   return [
     ['', 'The name of each'],
+    [HIERARCHICAL_NAME, 'Hierarchical Name'],
     ...(table?.properties.filter(one => !one.title && one.type !== 'rollup').map(one => [one.id, one.name] as const) ??
       []),
   ];
+}
+
+/** The hierarchical name of a row: the names of the rows it is under, by the relation of its table that says which row
+    a row is under, from the top, and its own, between " / ", as "Europe / Germany / Berlin". A row that is under
+    itself, by a loop of parents, stops where the loop begins. */
+export function hierarchicalName(doc: Doc, row: Row): string {
+  const parent = doc.properties.find(one => one.type === 'relation' && one.parent && !one.target);
+  const names = [titleOf(doc, row)];
+  const seen = new Set([row.id]);
+  for (let at: Row | undefined = row; parent && at;) {
+    const above = valueOf(at, parent);
+    const id = typeof above === 'object' ? above[0] : undefined;
+    at = id === undefined || seen.has(id) ? undefined : doc.rows.find(one => one.id === id);
+    if (!at) break;
+    seen.add(at.id);
+    names.unshift(titleOf(doc, at));
+  }
+  return names.join(' / ');
 }
