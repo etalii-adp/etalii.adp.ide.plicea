@@ -187,35 +187,83 @@ export async function symbolInfo(scheme: string, code: string): Promise<SymbolIn
   };
 }
 
-/* how fast a symbol that moves is said to go where only its course is given, in km/h: as fast as makes its leader
-   about half as long as the symbol is large, for what flies (or is in space) and for the rest */
-const LEADER_FAST = 556;
-const LEADER_SLOW = 28;
-/** The modifiers mil-sym-ts draws a symbol with, where its course (Q, the direction of movement) is drawn as the
-    standard draws it for that symbol: as the arrow of a land unit or piece of equipment, and as the speed leader (AJ)
-    of what flies, sails or dives, which mil-sym-ts draws only from "<speed> KPH <degrees>" (Peter, 2026-12-16: the
-    course of an air symbol drew nothing). The leader is as long as its speed (Z) says, or about half the symbol. */
-export function withCourse(
-  lib: Library,
-  drawn: string,
-  modifiers: Readonly<Record<string, string>>,
-): Map<string, string> {
-  const keys = keysOf(lib, modifiers);
-  const { Q_DIRECTION_OF_MOVEMENT: Q, AJ_SPEED_LEADER: AJ, Z_SPEED: Z } = lib.Modifiers;
-  const course = keys.get(Q);
-  if (!course || keys.has(AJ) || !/^\d+(\.\d+)?$/.test(course)) return keys;
-  if (lib.SymbolUtilities.hasModifier(drawn, Q) || !lib.SymbolUtilities.hasModifier(drawn, AJ)) return keys;
-  const set = lib.SymbolID.getSymbolSet(drawn);
-  const flies = [
-    lib.SymbolID.SymbolSet_Air,
-    lib.SymbolID.SymbolSet_AirMissile,
-    lib.SymbolID.SymbolSet_Space,
-    lib.SymbolID.SymbolSet_SpaceMissile,
-  ].includes(set);
-  const speed = Math.round(Number(keys.get(Z))) || (flies ? LEADER_FAST : LEADER_SLOW);
-  const degrees = String(Math.round(Number(course)) % 360).padStart(3, '0');
-  keys.set(AJ, `${speed} KPH ${degrees}`);
-  return keys;
+/** The course (Q, the direction of movement) of a symbol that mil-sym-ts draws no arrow for, in degrees: what flies,
+    sails, dives or is in space, which the standard gives a speed leader from its middle. Peter (2026-12-16) wants it
+    drawn as the arrow of a land unit or piece of equipment instead, behind the symbol (courseArrow); undefined where
+    mil-sym-ts draws the arrow itself, where the symbol moves not, or where no course is given. */
+export function courseOf(lib: Library, drawn: string, modifiers: Readonly<Record<string, string>>): number | undefined {
+  const course = keysOf(lib, modifiers).get(lib.Modifiers.Q_DIRECTION_OF_MOVEMENT);
+  if (!course || !/^\d+(\.\d+)?$/.test(course)) return undefined;
+  const { Q_DIRECTION_OF_MOVEMENT: Q, AJ_SPEED_LEADER: AJ } = lib.Modifiers;
+  if (lib.SymbolUtilities.hasModifier(drawn, Q) || !lib.SymbolUtilities.hasModifier(drawn, AJ)) return undefined;
+  return Number(course) % 360;
+}
+
+/** The arrow of a course as mil-sym-ts draws that of a land unit (ModifierRenderer.createDOMArrowPoints and
+    createDOMArrowHead): a staff from the middle of the bottom of the symbol's frame, as long as 0.7 of its height,
+    then a line as long again in the direction of the course, which ends in a filled head. In the picture's own
+    measures: the box of the frame, its middle across and the course in degrees. */
+export function courseArrow(
+  frame: { x: number; y: number; width: number; height: number },
+  middle: number,
+  degrees: number,
+): { line: [number, number][]; head: [number, number][] } {
+  const length = Math.round(frame.height * 0.7);
+  const x = Math.round(middle);
+  const foot = frame.y + frame.height;
+  const bend = foot + length;
+  const radians = ((degrees - 90) * Math.PI) / 180;
+  const tip: [number, number] = [
+    Math.round(x + length * Math.cos(radians)),
+    Math.round(bend + length * Math.sin(radians)),
+  ];
+  const dx = tip[0] - x;
+  const dy = tip[1] - bend;
+  const long = Math.hypot(dx, dy) || 1;
+  const scale = long * 0.1;
+  const offset = scale * 1.5;
+  const [ux, uy] = [dx / long, dy / long];
+  const [nx, ny] = [-uy, ux];
+  const one: [number, number] = [tip[0] - offset * ux + scale * nx, tip[1] - offset * uy + scale * ny];
+  const two: [number, number] = [tip[0] - offset * ux - scale * nx, tip[1] - offset * uy - scale * ny];
+  return {
+    line: [
+      [x, foot],
+      [x, bend],
+      [(one[0] + two[0]) / 2, (one[1] + two[1]) / 2],
+    ],
+    head: [tip, one, two],
+  };
+}
+
+/* the picture of a symbol with the arrow of its course behind it: the picture grows to hold the arrow, which is drawn
+   first, so the symbol lies over it */
+export function behindArrow(picture: SymbolPicture, degrees: number, colour: string, stroke: number): SymbolPicture {
+  const arrow = courseArrow(picture.body, picture.anchor.x, degrees);
+  const all = [...arrow.line, ...arrow.head];
+  const room = stroke;
+  const left = Math.min(0, ...all.map(([x]) => x - room));
+  const top = Math.min(0, ...all.map(([, y]) => y - room));
+  const right = Math.max(picture.width, ...all.map(([x]) => x + room));
+  const bottom = Math.max(picture.height, ...all.map(([, y]) => y + room));
+  const [width, height] = [right - left, bottom - top];
+  const path = (points: [number, number][]): string =>
+    points.map(([x, y], at) => `${at ? 'L' : 'M'}${x - left} ${y - top}`).join('');
+  const inner = picture.svg.replace(
+    /<svg\b[^>]*>/,
+    `<svg x="${-left}" y="${-top}" width="${picture.width}" height="${picture.height}" viewBox="0 0 ${picture.width} ${picture.height}">`,
+  );
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<g class="course"><path d="${path(arrow.line)}" stroke="${colour}" stroke-width="${stroke}" stroke-linecap="round" fill="none"/>` +
+    `<path d="${path(arrow.head)}Z" stroke="none" fill="${colour}"/></g>${inner}</svg>`;
+  return {
+    svg,
+    width,
+    height,
+    anchor: { x: picture.anchor.x - left, y: picture.anchor.y - top },
+    body: { ...picture.body, x: picture.body.x - left, y: picture.body.y - top },
+  };
 }
 
 /** The picture of an icon, as SVG of a size in pixels, with where its place is in it. */
@@ -232,17 +280,20 @@ export async function symbolPicture(
   const attributes = new Map([[lib.MilStdAttributes.PixelSize, String(size)]]);
   const colour = graphicColour(lib, drawn);
   if (colour) attributes.set(lib.MilStdAttributes.LineColor, colour);
-  const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, withCourse(lib, drawn, modifiers), attributes);
+  const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, keysOf(lib, modifiers), attributes);
   if (!made) return undefined;
   const bounds = made.getImageBounds?.() ?? made.getSymbolBounds();
   const symbol = made.getSymbolBounds();
-  return {
+  const picture: SymbolPicture = {
     svg: made.getSVG(),
     width: bounds.width,
     height: bounds.height,
     anchor: { x: made.getSymbolCenterX(), y: made.getSymbolCenterY() },
     body: { x: symbol.x - bounds.x, y: symbol.y - bounds.y, width: symbol.width, height: symbol.height },
   };
+  /* the line as wide as mil-sym-ts draws the arrow of a land unit at this size, in the colour of its lines */
+  const degrees = courseOf(lib, drawn, modifiers);
+  return degrees === undefined ? picture : behindArrow(picture, degrees, colour ?? '#000000', size / 25);
 }
 
 /* the lines and areas of a geometry of the library's GeoJSON */
