@@ -11,11 +11,26 @@ import { positionOf } from './notation';
 import { sheetOf, type Sheet } from './paper';
 import { staffSign, startIds, syllablesOf } from './signs';
 
-/* the least distance between the top lines of two staves of a system, and the room kept between systems */
+/* LilyPond's springs between the top lines of two staves of a system (staff-staff-spacing, and its
+   staffgroup-staff-spacing between staves of different groups): the distance they keep where nothing presses them,
+   and how readily they stretch. LilyPond's page breaker takes a system as one rod, so they are never squeezed. */
 export const STAFF_DISTANCE = 9;
-export const SYSTEM_GAP = 4;
-/* the staff spaces between the bottom line of a system and the top line of the next, at the least */
+const STAFF_STRETCH = 5;
+const GROUP_DISTANCE = 10.5;
+const GROUP_STRETCH = 9;
+/* the same between the last staff of a system and the first of the next (system-system-spacing), and below the last
+   system of a page (last-bottom-spacing) */
 const SYSTEM_LINES = 8;
+const SYSTEM_LEAST = 4;
+const SYSTEM_STRETCH = 60;
+const BOTTOM_STRETCH = 30;
+/* the line LilyPond's default header (the page number) takes on every page but the first, with the padding below it
+   (top-system-spacing), the least distance from the top of the page to the first top line, and the padding below the
+   last system (last-bottom-spacing) */
+const PAGE_HEAD = 1.5 + 1;
+const PAGE_TOP = 4;
+const PAGE_FOOT = 1;
+export const SYSTEM_GAP = 4;
 
 /* how close the bottom of one staff and the top of the next come where they are drawn at the same place */
 const closest = (upper: ReadonlyMap<number, number>, lower: ReadonlyMap<number, number>): number => {
@@ -43,6 +58,8 @@ export interface EngravedSystem {
   readonly lines: number;
   readonly top: ReadonlyMap<number, number>;
   readonly bottom: ReadonlyMap<number, number>;
+  /* how readily its staves stretch apart */
+  readonly stretch: number;
 }
 
 export interface Title {
@@ -125,14 +142,20 @@ function extentOf(sign: StaffSign): Extent {
       const low = (-4 - Math.min(...places)) / 2;
       let above = high + (note.stem === 'up' && note.log >= 1 ? 3.5 : 0.7);
       let below = low + (note.stem === 'down' && note.log >= 1 ? 3.5 : 0.7);
-      if (note.articulations?.some(one => one.above) || note.texts?.some(one => one.above))
-        above = Math.max(above, high + 4.5, 2.5);
+      /* an articulation sits a space and a bit beyond the note head, or beyond the stem where it is on the stem's
+         side; words above the staff, about three spaces beyond the note */
+      if (note.articulations?.some(one => one.above))
+        above = Math.max(above, (note.stem === 'up' && note.log >= 1 ? high + 3.5 : high + 0.5) + 1.2, 1.2);
+      if (note.articulations?.some(one => !one.above))
+        below = Math.max(below, (note.stem === 'down' && note.log >= 1 ? low + 3.5 : low + 0.5) + 1.2, 1.2);
+      if (note.texts?.some(one => one.above)) above = Math.max(above, high + 3, 3);
       if (note.dynamic || note.texts?.some(one => !one.above)) below = Math.max(below, 3.5);
-      if (note.lyrics?.length) below = Math.max(below, Math.max(low + 1, 1) + note.lyrics.length * 2.6);
+      /* a line of lyrics keeps LilyPond's padding of 1.5 from the staff above it, and is about three spaces high */
+      if (note.lyrics?.length) below = Math.max(below, Math.max(low + 1, 1) + 1.5 + note.lyrics.length * 3);
       extent.above = Math.max(extent.above, above);
       extent.below = Math.max(extent.below, below);
-      /* a note's ink, and what it carries, reaches about two staff spaces along the staff */
-      for (let at = Math.floor(note.x / SKYLINE); at <= Math.floor((note.x + 2) / SKYLINE); at++) {
+      /* a note's ink reaches about a staff space and a fifth along the staff, its head's width */
+      for (let at = Math.floor(note.x / SKYLINE); at <= Math.floor((note.x + 1.2) / SKYLINE); at++) {
         extent.aboveAt.set(at, Math.max(extent.aboveAt.get(at) ?? 0, above));
         extent.belowAt.set(at, Math.max(extent.belowAt.get(at) ?? 0, below));
       }
@@ -183,9 +206,9 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
     let previous: Extent | undefined;
     let above = 0;
     let first: Extent | undefined;
-    plan.staves.forEach((staff, staffIndex) => {
-      const name = lineIndex === 0 ? staff.staff.instrument : staff.staff.shortInstrument;
-      const sign = staffSign(
+    let springs = 0;
+    const signs = plan.staves.map((staff, staffIndex) =>
+      staffSign(
         plan,
         staff,
         bars,
@@ -197,21 +220,42 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
         sung,
         bravura,
         0,
-        name,
-      );
+        lineIndex === 0 ? staff.staff.instrument : staff.staff.shortInstrument,
+      ),
+    );
+    /* a staff with nothing but rests here is left out where the score's \layout asks it, as LilyPond's
+       \RemoveEmptyStaves does, unless every staff is */
+    const hiding = score.hideEmpty === 'all' || (score.hideEmpty === 'later' && lineIndex > 0);
+    const sounding = (sign: StaffSign) =>
+      !!sign.bare || sign.voices.some(voice => voice.some(note => !note.rest && note.pitches.length > 0));
+    let shown = signs.map((_, index) => index).filter(index => !hiding || sounding(signs[index]!));
+    if (!shown.length) shown = signs.map((_, index) => index);
+    const holds = (group: { from: number; to: number }, at: number) => group.from <= at && at <= group.to;
+    let before = -1;
+    for (const staffIndex of shown) {
+      const sign = signs[staffIndex]!;
       const extent = extentOf(sign);
       first ??= extent;
-      if (previous) y += Math.max(STAFF_DISTANCE, 4 + nearest(previous, extent) + 1);
-      else above = Math.max(extent.above, bars.some(bar => bar.above.length) ? 3 : 0);
+      if (previous) {
+        const apart = plan.groups.some(group => holds(group, before) !== holds(group, staffIndex));
+        const ink = 4 + nearest(previous, extent) + 1;
+        springs += apart ? GROUP_STRETCH : STAFF_STRETCH;
+        y += Math.max(apart ? GROUP_DISTANCE : STAFF_DISTANCE, ink);
+      }
+      /* the bar number LilyPond prints above every system but the first, and the marks above its bars */
+      else above = Math.max(extent.above, lineIndex > 0 ? 3 : 0, bars.some(bar => bar.above.length) ? 3 : 0);
       staves.push({ ...sign, y });
       previous = extent;
+      before = staffIndex;
+    }
+    /* the groups, by the indexes of the staves shown */
+    const groups = plan.groups.flatMap(group => {
+      const from = shown.findIndex(index => index >= group.from);
+      const to = shown.filter(index => index <= group.to).length - 1;
+      return from < 0 || to < from
+        ? []
+        : [{ kind: group.kind, from, to, name: lineIndex === 0 ? group.name : group.shortName }];
     });
-    const groups = plan.groups.map(group => ({
-      kind: group.kind,
-      from: group.from,
-      to: group.to,
-      name: lineIndex === 0 ? group.name : group.shortName,
-    }));
     if (staves.length > 1 && !groups.some(group => group.from === 0 && group.to === staves.length - 1))
       groups.unshift({ kind: 'bracket', from: 0, to: staves.length - 1, name: undefined });
     const sign: SystemSign = { width, left: indent, staves, groups, firstBar: bars[0]!.number };
@@ -224,6 +268,7 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
       lines: y + 4,
       top: first?.aboveAt ?? new Map(),
       bottom: previous?.belowAt ?? new Map(),
+      stretch: springs,
       firstBar: bars[0]!.number,
       lastBar: bars.at(-1)!.number + bars.at(-1)!.numbers - 1,
       score: index,
@@ -236,53 +281,132 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
    score of the book that did not change is not engraved again */
 export type SystemsOf = (score: ScoreMusic, index: number, engrave: () => EngravedSystem[]) => EngravedSystem[];
 
-/* engraves a book on its paper: the systems of its scores, page by page, under its titles */
+/* engraves a book on its paper: the systems of its scores, page by page, under its titles. The pages are broken as
+   LilyPond's optimal page breaker does: each system is a rod, with springs between systems and below the last; a page
+   holds its systems where the springs between them, squeezed to their least, let it; and of the ways to break the
+   systems on the fewest pages or one more, the one whose pages need the least force to fill them is taken. */
 export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_, __, made) => made()): Engraved {
   startIds();
   const sheet = sheetOf(book.paper);
-  const bottom = sheet.height - sheet.bottom;
-  const pages: EngravedPage[] = [];
-  let page: EngravedPage = { number: 1, systems: [], titles: [] };
-  let y = sheet.top;
-  const heading = titlesOf(book.headers, sheet, y);
-  page.titles.push(...heading.titles);
-  y += heading.height;
-  let titledHere = false;
-  const turn = () => {
-    pages.push(page);
-    page = { number: pages.length + 1, systems: [], titles: [] };
-    y = sheet.top;
-    titledHere = false;
-  };
+  const bottom = sheet.height - sheet.bottom - PAGE_FOOT;
+  const heading = titlesOf(book.headers, sheet, sheet.top);
+  /* every system of the book in order, with the titles of its score where it is the score's first */
+  const all: { system: EngravedSystem; headers?: Headers }[] = [];
   book.scores.forEach((score, index) => {
     const titled = index > 0 || !book.headers.title;
-    const own = titled ? titlesOf(score.headers, sheet, y) : { titles: [], height: 0 };
-    if (own.height && y + own.height > bottom - 10 && page.systems.length) turn();
-    const placed = titled ? titlesOf(score.headers, sheet, y) : own;
-    page.titles.push(...placed.titles);
-    y += placed.height;
-    titledHere = placed.height > 0;
-    for (const system of systemsFor(score, index, () => systemsOf(score, index, sheet, bravura))) {
-      /* below the system before on the page, as close as LilyPond's system-system-spacing lets it: eight staff spaces
-         between their lines, or more where what they draw at the same place needs it, with one to spare */
-      const next = (): number => {
-        const before = page.systems.at(-1);
-        return before && !titledHere
-          ? before.y + before.lines + Math.max(SYSTEM_LINES, closest(before.bottom, system.top) + 1)
-          : Math.max(y, sheet.top) + system.above;
-      };
-      let at = next();
-      if (at - system.above + system.below > bottom && page.systems.length) {
-        turn();
-        at = next();
-      }
-      page.systems.push({ ...system, y: at });
-      titledHere = false;
-      y = at + system.below + SYSTEM_GAP;
-      if (system.pageBreak) turn();
-    }
+    const own = titled && titlesOf(score.headers, sheet, 0).height > 0 ? score.headers : undefined;
+    systemsFor(score, index, () => systemsOf(score, index, sheet, bravura)).forEach((system, at) =>
+      all.push({ system, headers: at === 0 ? own : undefined }),
+    );
   });
-  pages.push(page);
+  /* the systems from..to on a page: where each stands at its natural distances, and what the page may give */
+  const layout = (from: number, to: number) => {
+    const first = from === 0;
+    let y = first ? sheet.top + heading.height : sheet.top + PAGE_HEAD;
+    const lowest = first ? 0 : sheet.top + PAGE_TOP;
+    const places: { at: number; titles: Title[]; spring?: { natural: number; least: number } }[] = [];
+    let least = 0;
+    let natural = 0;
+    let stretch = BOTTOM_STRETCH;
+    let before: EngravedSystem | undefined;
+    for (let index = from; index < to; index++) {
+      const { system, headers } = all[index]!;
+      const titles = headers ? titlesOf(headers, sheet, y).titles : [];
+      if (headers) y += titlesOf(headers, sheet, y).height;
+      let at: number;
+      let spring: { natural: number; least: number } | undefined;
+      if (before && !headers) {
+        /* LilyPond's page breaker stacks systems by their whole extents, with a padding of one space between, or as
+           far apart as the least distance between their staves, whichever is more; the spring above that reaches to
+           the distance they keep where nothing presses them */
+        const rod = Math.max(SYSTEM_LEAST, before.below - before.lines + 1 + system.above);
+        spring = { natural: Math.max(SYSTEM_LINES, rod), least: rod };
+        at = places.at(-1)!.at + before.lines + spring.natural;
+        least += spring.natural - spring.least;
+        stretch += SYSTEM_STRETCH;
+      } else at = Math.max(y + system.above, headers ? 0 : lowest);
+      /* a system is one rod to the page breaker: its staves keep their distances */
+      stretch += system.stretch;
+      places.push({ at, titles, spring });
+      y = at + system.below + SYSTEM_GAP;
+      natural = at + system.below;
+      before = system;
+    }
+    return { places, room: bottom - natural, least, stretch };
+  };
+  /* the force a page needs to fill its height, or undefined where it cannot hold its systems; known once for each
+     page, as the breaker asks again for every count of pages */
+  const forces = new Map<number, number | undefined>();
+  const forceOf = (from: number, to: number): number | undefined => {
+    const key = from * (all.length + 1) + to;
+    if (!forces.has(key)) forces.set(key, pageForce(from, to));
+    return forces.get(key);
+  };
+  const pageForce = (from: number, to: number): number | undefined => {
+    const { room, least, stretch } = layout(from, to);
+    const last = to === all.length || all[to - 1]!.system.pageBreak;
+    if (room >= 0) return last || sheet.raggedBottom ? 0 : room / stretch;
+    if (room + least < 0) return undefined;
+    return room / least;
+  };
+  /* LilyPond's optimal page breaker: the fewest pages the systems fit on, filling each as far as it holds, and
+     then, of the ways to break them on that many pages or one more, the one whose pages need the least force */
+  let fewest = 0;
+  for (let from = 0; from < all.length; fewest++) {
+    let to = from + 1;
+    while (to < all.length && !all[to - 1]!.system.pageBreak && forceOf(from, to + 1) !== undefined) to++;
+    from = to;
+  }
+  const breakOn = (count: number): { cost: number; starts: number[] } => {
+    /* best[n][to]: the least cost of n pages holding the systems before to */
+    const best: { cost: number; from: number }[][] = [[{ cost: 0, from: 0 }]];
+    for (let n = 1; n <= count; n++) {
+      const row: { cost: number; from: number }[] = [{ cost: Infinity, from: 0 }];
+      for (let to = 1; to <= all.length; to++) {
+        let found = { cost: Infinity, from: 0 };
+        for (let from = to - 1; from >= 0; from--) {
+          if (from < to - 1 && all[from]!.system.pageBreak) break;
+          const force = forceOf(from, to);
+          const before = best[n - 1]![from]?.cost ?? Infinity;
+          if (force === undefined) {
+            if (from === to - 1 && before + 100 < found.cost) found = { cost: before + 100, from };
+            break;
+          }
+          if (before + force * force < found.cost) found = { cost: before + force * force, from };
+        }
+        row.push(found);
+      }
+      best.push(row);
+    }
+    const starts: number[] = [];
+    let to = all.length;
+    for (let n = count; n > 0 && to > 0; n--) {
+      const from = best[n]![to]!.from;
+      starts.unshift(from);
+      to = from;
+    }
+    return { cost: best[count]![all.length]!.cost, starts };
+  };
+  const fewer = breakOn(fewest);
+  const more = breakOn(fewest + 1);
+  const starts = (more.cost < fewer.cost ? more : fewer).starts;
+  const pages: EngravedPage[] = [];
+  starts.forEach((from, index) => {
+    const to = starts[index + 1] ?? all.length;
+    const { places, room, least } = layout(from, to);
+    const page: EngravedPage = { number: index + 1, systems: [], titles: from === 0 ? [...heading.titles] : [] };
+    /* a page that cannot hold its systems at their natural distances squeezes the springs between them alike */
+    const squeeze = room < 0 && least > 0 ? Math.min(1, -room / least) : 0;
+    let shift = 0;
+    places.forEach((place, at) => {
+      const { system } = all[from + at]!;
+      if (place.spring) shift -= squeeze * (place.spring.natural - place.spring.least);
+      page.titles.push(...place.titles.map(title => ({ ...title, y: title.y + shift })));
+      page.systems.push({ ...system, y: place.at + shift });
+    });
+    pages.push(page);
+  });
+  if (!pages.length) pages.push({ number: 1, systems: [], titles: heading.titles });
   if (!sheet.raggedBottom) for (const one of pages.slice(0, -1)) spread(one, bottom);
   return { sheet, pages };
 }

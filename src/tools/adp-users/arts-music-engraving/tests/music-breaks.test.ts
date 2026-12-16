@@ -1,7 +1,7 @@
-/* Where the designer breaks systems, against LilyPond 2.26 (etalii.adp spec 120, SC-004, T030): for every example
-   score, the number of systems is within a tenth of LilyPond's (or one), as the spacing by duration and the breaker's
-   weighing of stretched and squeezed lines follow LilyPond's. The bars each system starts with and the pages are
-   measured and written out; they are not yet held to SC-004's 95%. */
+/* Where the designer breaks systems and pages, against LilyPond 2.26 (etalii.adp spec 120, SC-004 as amended on
+   2026-12-16, T030): for every example score, the number of systems and the number of pages are each within a tenth of
+   LilyPond's (or one), as the spacing by duration, the line breaker, the distances between staves and systems and the
+   page breaker follow LilyPond's. How many systems start at the same bar is written out. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ const FOLDER = 'src/tools/adp-users/arts-music-engraving/tests/reference/json';
 const examples = readdirSync(FOLDER).filter(name => name.endsWith('.json') && !name.startsWith('construct-'));
 
 for (const name of examples)
-  test(`${name.replace(/\.json$/, '')}: as many systems as LilyPond, within a tenth`, async context => {
+  test(`${name.replace(/\.json$/, '')}: as many systems and pages as LilyPond, within a tenth`, async context => {
     const { bravura } = await engraving();
     const reference = JSON.parse(readFileSync(join(FOLDER, name), 'utf8')) as Reference;
     const ours: number[] = [];
@@ -36,4 +36,5 @@ for (const name of examples)
       Math.abs(ours.length - lily.length) <= Math.max(1, lily.length / 10),
       `${ours.length} systems, LilyPond ${lily.length}`,
     );
+    assert.ok(Math.abs(pages - lilyPages) <= Math.max(1, lilyPages / 10), `${pages} pages, LilyPond ${lilyPages}`);
   });

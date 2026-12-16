@@ -70,8 +70,8 @@ export function sheetOf(paper: Paper): Sheet {
   return {
     width: width * perMillimetre,
     height: height * perMillimetre,
-    top: (millimetres(values['top-margin']) ?? 5) * perMillimetre,
-    bottom: (millimetres(values['bottom-margin']) ?? 6) * perMillimetre,
+    top: (millimetres(values['top-margin']) ?? 10) * perMillimetre,
+    bottom: (millimetres(values['bottom-margin']) ?? 10) * perMillimetre,
     left: left * perMillimetre,
     right: right * perMillimetre,
     indent: (millimetres(values.indent) ?? 15) * perMillimetre,

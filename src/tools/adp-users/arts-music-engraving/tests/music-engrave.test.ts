@@ -103,3 +103,19 @@ test('a long score fills pages one after another, and a page break turns the pag
     [...numbers].sort((a, b) => a - b),
   );
 });
+
+test("a staff empty in a system is left out of it where the score asks, as LilyPond's \\RemoveEmptyStaves does", async () => {
+  const busy = Array.from({ length: 40 }, () => "c''4 d'' e'' f'' |").join(' ');
+  const quiet =
+    Array.from({ length: 20 }, () => "c'4 d' e' f' |").join(' ') +
+    ' ' +
+    Array.from({ length: 20 }, () => 'R1 |').join(' ');
+  const music = `<< \\new Staff { ${busy} } \\new Staff { ${quiet} } >>`;
+  const hidden = (
+    await engraved(`\\score { ${music} \\layout { \\context { \\Staff \\RemoveEmptyStaves } } }`)
+  ).pages.flatMap(page => page.systems);
+  assert.equal(hidden[0]!.sign.staves.length, 2, 'the first system keeps every staff');
+  assert.equal(hidden.at(-1)!.sign.staves.length, 1, 'a later system where the second staff only rests leaves it out');
+  const kept = (await engraved(`\\score { ${music} }`)).pages.flatMap(page => page.systems);
+  assert.equal(kept.at(-1)!.sign.staves.length, 2, 'without it every staff stays');
+});

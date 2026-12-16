@@ -105,6 +105,13 @@ test('books, book parts and several scores keep their order and titles', () => {
     ['One', 'Two'],
   );
   assert.equal(score.books[0]!.scores.length, 2);
+  /* scores outside any book are one book, as LilyPond engraves them one after the other on the same pages */
+  const loose = scoreOf('\\score { { c1 } \\header { piece = "I" } }\n\\score { { d1 } \\header { piece = "II" } }');
+  assert.equal(loose.books.length, 1);
+  assert.equal(loose.books[0]!.scores.length, 2);
+  /* what a \layout says of empty staves is kept with the score */
+  const hiding = scoreOf('\\score { { c1 } \\layout { \\context { \\Staff \\RemoveEmptyStaves } } }');
+  assert.equal(hiding.books[0]!.scores[0]!.hideEmpty, 'later');
 });
 
 test('a file of parts with no score of its own shows the music of each of its variables as a staff named by it', () => {

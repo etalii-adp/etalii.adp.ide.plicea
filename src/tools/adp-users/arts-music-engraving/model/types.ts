@@ -179,6 +179,8 @@ export interface Book {
 /* one \score: its headers, its staves, and the bars its timing makes */
 export interface ScoreMusic {
   readonly headers: Headers;
+  /* whether staves empty in a system are left out of it: in every system but the first, or in every one */
+  readonly hideEmpty?: 'later' | 'all';
   readonly music: StaffGroup;
   /* where each bar starts, the first at 0 (an upbeat's bar shorter), and the time signature it is in */
   readonly bars: readonly {
