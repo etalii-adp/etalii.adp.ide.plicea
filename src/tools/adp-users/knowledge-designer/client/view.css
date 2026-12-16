@@ -553,3 +553,18 @@ select.km-pick:is(:hover, :open):not(:disabled) {
 #km-option {
   width: 220px;
 }
+/* the editors of a view open in a popup under what opened them (EditorPopup) */
+.km-editor.km-pop {
+  position: fixed;
+  z-index: 40;
+  width: max-content;
+  min-width: 280px;
+  max-width: min(760px, calc(100vw - 12px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 6px 12px 10px;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
