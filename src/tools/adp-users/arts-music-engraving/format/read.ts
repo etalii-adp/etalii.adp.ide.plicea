@@ -38,6 +38,16 @@ const isTree = (node: Node | undefined): node is Tree => !!node && 'data' in nod
 const isToken = (node: Node | undefined, type?: string, value?: string): node is Token =>
   !!node && !('data' in node) && (!type || node.type === type) && (value === undefined || node.value === value);
 const kids = (tree: Tree): Node[] => tree.children.filter((child): child is Node => !!child);
+/* what a \layout block says of empty staves */
+const hidingOf = (node: Node | undefined): 'later' | 'all' | undefined => {
+  if (!node) return undefined;
+  if (isToken(node, 'COMMAND', '\\RemoveAllEmptyStaves')) return 'all';
+  if (isToken(node, 'COMMAND', '\\RemoveEmptyStaves')) return 'later';
+  if (!isTree(node)) return undefined;
+  let found: 'later' | 'all' | undefined;
+  for (const kid of kids(node)) found = hidingOf(kid) ?? found;
+  return found;
+};
 
 /* a value a variable or a key of a block holds */
 export type Value =
@@ -52,6 +62,9 @@ export interface ScoreDraft {
   readonly music: Music;
   readonly headers: Headers;
   readonly from: From;
+  /* whether its \layout takes staves out of a system where they are empty: \RemoveEmptyStaves (every system but
+     the first) or \RemoveAllEmptyStaves (every one) */
+  readonly hideEmpty?: 'later' | 'all';
 }
 export interface BookDraft {
   readonly kind: 'book' | 'bookpart' | 'score';
@@ -308,6 +321,8 @@ class Reader {
     problems: [],
   };
   private readonly values = new Map<string, Value>();
+  /* what the \layout at the top says of empty staves, for the scores after it */
+  private hiding: 'later' | 'all' | undefined;
 
   /* A file of parts that a score includes, with no \score of its own (etalii.adp spec 120, T024): each music its
      variables hold is a staff named by the variable, in the order they are defined, as one score, so the file shows
@@ -482,7 +497,10 @@ class Reader {
           case 'layout':
           case 'midi': {
             cursor.next();
-            if (isTree(cursor.peek())) cursor.next();
+            if (isTree(cursor.peek())) {
+              const block = cursor.next();
+              if (name === 'layout') this.hiding = hidingOf(block) ?? this.hiding;
+            }
             continue;
           }
           case 'score': {
@@ -492,14 +510,7 @@ class Reader {
             const score = this.score(block, cursor.file);
             if (!score) continue;
             if (book) book.scores.push(score);
-            else
-              this.read.books.push({
-                kind: 'score',
-                headers: {},
-                paper: { values: {} },
-                scores: [score],
-                from: score.from,
-              });
+            else this.topScore(score);
             continue;
           }
           case 'book':
@@ -549,9 +560,21 @@ class Reader {
       }
       const score: ScoreDraft = { music, headers: {}, from };
       if (book) book.scores.push(score);
-      else this.read.books.push({ kind: 'score', headers: {}, paper: { values: {} }, scores: [score], from });
+      else this.topScore(score);
     }
   }
+
+  /* a score outside any book joins the scores outside books just before it, as LilyPond engraves all of them as one
+     book, page after page, rather than a book each */
+  private topScore(score: ScoreDraft): void {
+    const last = this.read.books.at(-1);
+    if (last?.kind === 'score' && this.topBook === last) last.scores.push(score);
+    else {
+      this.topBook = { kind: 'score', headers: {}, paper: { values: {} }, scores: [score], from: score.from };
+      this.read.books.push(this.topBook);
+    }
+  }
+  private topBook: BookDraft | undefined;
 
   private language(cursor: Cursor, from: From): void {
     const value = cursor.next();
@@ -710,6 +733,7 @@ class Reader {
     const cursor = new Cursor(kids(block).slice(1, -1), file);
     let music: Music | undefined;
     const headers: Headers = {};
+    let hideEmpty = this.hiding;
     while (!cursor.done) {
       const node = cursor.peek()!;
       if (isToken(node, 'COMMAND', '\\header')) {
@@ -720,7 +744,10 @@ class Reader {
       }
       if (isToken(node, 'COMMAND') && (node.value === '\\layout' || node.value === '\\midi')) {
         cursor.next();
-        if (isTree(cursor.peek())) cursor.next();
+        if (isTree(cursor.peek())) {
+          const block = cursor.next();
+          if (node.value === '\\layout') hideEmpty = hidingOf(block) ?? hideEmpty;
+        }
         continue;
       }
       const read = this.music(cursor);
@@ -732,7 +759,7 @@ class Reader {
       if (!music || (music.t === 'seq' && !music.items.length)) music = read;
     }
     if (!music) return undefined;
-    return { music, headers, from: fromOf(block, file) };
+    return { music, headers, from: fromOf(block, file), ...(hideEmpty ? { hideEmpty } : {}) };
   }
 
   /* a pitch where a command takes one (\relative c'', \key d, \transpose c d) */

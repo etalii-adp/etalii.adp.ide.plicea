@@ -635,6 +635,7 @@ function placeBook(
       const length = eventsOf(placer.root).reduce((most, event) => max(most, add(event.at, event.length)), end);
       return {
         headers: score.headers,
+        ...(score.hideEmpty ? { hideEmpty: score.hideEmpty } : {}),
         music: placer.root,
         bars: timing(placer, length, problems),
         length,
