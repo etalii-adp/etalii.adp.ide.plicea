@@ -13,6 +13,7 @@ import type {
   TableRow,
   TableView,
 } from '../document';
+import { CALCULATIONS, LINKED_ROWS } from '../document';
 import { calculationsOf, held, holdsMany, KEYS, linkedName, titleOf, type Named } from './query';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 
@@ -532,6 +533,12 @@ export function deleteProperty(doc: KnowledgeTableDocument, id: string): Outcome
   if (!property) return gone();
   if (property.title) return { refused: 'The property that names a row cannot be deleted.' };
   doc.properties = doc.properties.filter(one => one !== property);
+  /* a rollup that fetched through it fetches nothing until it is told where from */
+  for (const rollup of doc.properties)
+    if (rollup.via === id) {
+      delete rollup.via;
+      delete rollup.shows;
+    }
   for (const row of doc.rows) {
     const cells = row.cells?.filter(cell => cell.property !== id);
     if (cells?.length) row.cells = cells;
@@ -1164,6 +1171,46 @@ export function createLink(
   if (to.target) property.target = to.target;
   if (to.limit) property.limit = to.limit;
   return added;
+}
+export const ROLLUP_FROM = 'A rollup fetches from a relation or a link of this table, or from the linked rows.';
+/* What a rollup fetches and shows (rollup.ts): from a relation or a link of the table, by its id, or LINKED_ROWS;
+   what it shows of each, a property (by its id in the table it fetches from, by its name in linked rows) or, without
+   one, the name of each; and a calculation of them, or each value. What is not given is not changed; an empty text
+   takes it away. */
+export function setRollup(
+  doc: KnowledgeTableDocument,
+  id: string,
+  to: { via?: string; shows?: string; calculate?: TableCalculation | '' },
+): Outcome {
+  const property = typed(doc, id, ['rollup']);
+  if (!isProperty(property)) return property;
+  if (to.via) {
+    const via = doc.properties.find(one => one.id === to.via);
+    if (to.via !== LINKED_ROWS && via?.type !== 'relation' && via?.type !== 'link') return { refused: ROLLUP_FROM };
+    if (to.via !== property.via) delete property.shows;
+    property.via = to.via;
+  } else if (to.via === '') delete property.via;
+  if (to.shows) property.shows = to.shows;
+  else if (to.shows === '') delete property.shows;
+  if (to.calculate && !CALCULATIONS.includes(to.calculate)) return { refused: 'That is no calculation.' };
+  if (to.calculate) property.calculate = to.calculate;
+  else if (to.calculate === '') delete property.calculate;
+  return DONE;
+}
+/* A rollup, after another property or last, with a name no other has, and what it fetches and shows (setRollup). */
+export function createRollup(
+  doc: KnowledgeTableDocument,
+  name: string,
+  to: { via?: string; shows?: string; calculate?: TableCalculation; after?: string } = {},
+): Outcome {
+  if (to.via && to.via !== LINKED_ROWS) {
+    const via = doc.properties.find(one => one.id === to.via);
+    if (via?.type !== 'relation' && via?.type !== 'link') return { refused: ROLLUP_FROM };
+  }
+  const added = addProperty(doc, name, 'rollup', to.after);
+  if (added.made === undefined) return added;
+  const set = setRollup(doc, added.made, { via: to.via, shows: to.shows, calculate: to.calculate });
+  return set.refused ? set : added;
 }
 /* the row a row is under by a relation: the first one its cell names */
 const parentOf = (doc: DeepReadonly<KnowledgeTableDocument>, relation: string, row: string): string | undefined =>

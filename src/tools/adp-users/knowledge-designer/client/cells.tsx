@@ -24,6 +24,7 @@ import {
 import { COLOURS, colourOf, typedIn, type TableShown } from './parts.tsx';
 import { holdsMany, listOf, optionName, textOf, titleOf, valueOf } from './query';
 import { itemsOf } from './linked';
+import { rolledUp } from './rollup';
 import { ItemIcon, Leads, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
@@ -571,6 +572,15 @@ export const Cell = ({
           ) : (
             listOf(value).map(id => <Leads host={shown.host} to={named(id)} open={open} />)
           )}
+        </div>
+      );
+    case 'rollup':
+      /* what is fetched shows, and is changed where it is held */
+      return (
+        <div class="km-many km-rollup" data-c={property.id} aria-label={property.name} aria-readonly="true">
+          {(shown.doc ? rolledUp(shown.doc, property, row, shown.reach) : []).map(text => (
+            <span class="km-rolled">{text}</span>
+          ))}
         </div>
       );
   }

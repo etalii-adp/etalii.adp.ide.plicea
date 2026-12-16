@@ -114,6 +114,9 @@ function propertyOf(keys: Keys, what: string): TableProperty {
     'limit',
     'parent',
     'backlinkName',
+    'via',
+    'shows',
+    'calculate',
   ]);
   const property: TableProperty = {
     id: text(found.get('id'), `${what}, id`),
@@ -128,6 +131,9 @@ function propertyOf(keys: Keys, what: string): TableProperty {
   if (limit !== 'none') property.limit = limit;
   if (found.has('parent') && flag(found.get('parent'), `${what}, parent`)) property.parent = true;
   if (found.has('backlinkName')) property.backlinkName = text(found.get('backlinkName'), `${what}, backlinkName`);
+  if (found.has('via')) property.via = text(found.get('via'), `${what}, via`);
+  if (found.has('shows')) property.shows = text(found.get('shows'), `${what}, shows`);
+  if (found.has('calculate')) property.calculate = oneOf(found.get('calculate'), `${what}, calculate`, CALCULATIONS);
   return property;
 }
 
@@ -328,6 +334,9 @@ const propertyLine = (property: TableProperty): string =>
     !!property.limit && `limit: ${property.limit}`,
     property.parent && 'parent: true',
     property.backlinkName !== undefined && `backlinkName: ${quoted(property.backlinkName)}`,
+    property.via !== undefined && `via: ${word(property.via)}`,
+    property.shows !== undefined && `shows: ${word(property.shows)}`,
+    property.calculate !== undefined && `calculate: ${property.calculate}`,
   ]);
 const columnText = (column: TableColumn): string =>
   braces([

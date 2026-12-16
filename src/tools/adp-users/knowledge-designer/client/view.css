@@ -463,6 +463,13 @@ select.km-pick:is(:hover, :open):not(:disabled) {
 .km-many[aria-disabled='true'] {
   cursor: default;
 }
+/* a rollup shows what it fetched, which is changed where it is held: nothing is pressed, and each value stands apart */
+.km-many.km-rollup {
+  cursor: default;
+}
+.km-rolled + .km-rolled::before {
+  content: ', ';
+}
 /* the list of a cell: a search over the lines, which scroll where they are many */
 .menu.km-choose {
   width: 280px;

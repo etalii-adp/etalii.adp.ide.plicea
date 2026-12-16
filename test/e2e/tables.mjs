@@ -225,7 +225,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
     await toolbox(page);
     equal(
       (await page.locator('#toolbox [data-entry]').evaluateAll(list => list.map(one => one.dataset.entry))).join(' '),
-      'row text number selection multipleSelection checkbox date relation link view',
+      'row text number selection multipleSelection checkbox date relation link rollup view',
       'what the Toolbox offers for a table',
     );
     /* and looking at the tables changed no file */
