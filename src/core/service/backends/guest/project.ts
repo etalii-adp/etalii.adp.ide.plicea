@@ -70,6 +70,7 @@ function linesOf(canvas: CanvasDocument, here: ReadonlySet<string>): CanvasLine[
     ...canvas.flows.filter(([from, to]) => here.has(from) && here.has(to)).map(([from, to]) => ({ from, to })),
     ...canvas.notes.map(note => ({
       note: note.id,
+      ...(note.of ? { of: note.of } : {}),
       by: note.author,
       at: note.addedAt,
       colour: note.colour,
@@ -304,6 +305,7 @@ export class GuestProject {
         flows: lines.filter(isFlow).map(flow => [flow.from, flow.to] as [string, string]),
         notes: lines.filter(isNote).map(note => ({
           id: note.note,
+          ...(note.of ? { of: note.of } : {}),
           x: note.box.x,
           y: note.box.y,
           width: note.box.width,

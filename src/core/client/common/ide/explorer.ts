@@ -26,6 +26,7 @@ import type { FileOf } from './types';
 import { KEYS, pressed } from '../keys';
 import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
+import { noteFor, showAsCard, showAsNote } from './notes';
 import {
   AS_CHECKED_OUT,
   asFile,
@@ -590,6 +591,23 @@ function gitOfFile(item: Item): MenuEntry[] {
     },
   ];
 }
+/* Show as Note or Show as Card, for an item of a kind that can show as a note on the canvas of its level; the level
+   keeps which one in its .adp, for everyone */
+function noteEntries(item: Item): MenuEntry[] {
+  const level = item.parent;
+  if (!level?.children || level.pseudo || !KINDS[item.kind]?.notes || item.pseudo) return [];
+  const why = level.link ? 'Read-only, from a linked repository' : lockedWhy(level);
+  return noteFor(level, item)
+    ? [
+        {
+          label: 'Show as Card',
+          icon: KINDS[item.kind].icon,
+          disabled: why,
+          action: () => void showAsCard(item),
+        },
+      ]
+    : [{ label: 'Show as Note', icon: 'note', disabled: why, action: () => void showAsNote(item) }];
+}
 /* the entry Collaborate of an item whose tool collaborates, where the page offers it */
 function collaborateEntry(item: Item): MenuEntry[] {
   const entry = toolHost.collaboration.offer(item);
@@ -764,6 +782,8 @@ function shellMenu(item: Item): MenuEntry[] {
         pick(item);
       },
     },
+    /* a Markdown document shows on the canvas of its level as its card or as a note whose text is its file */
+    ...noteEntries(item),
     /* sharing it with others, an area or a group with what is under it, where the page offers it (spec 102) */
     ...collaborateEntry(item),
     /* what the tool of its kind offers of its own, and the tools that add ways to it, as Generate visualization of a

@@ -227,3 +227,26 @@
   border-radius: 3px;
   padding: 0 3px;
 }
+
+/* an item shown as a note: its name over its text, which is its file */
+.note .nh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.note .nh b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the card of an item shown as a note keeps its place among the cards, as large as the note, and does not show */
+.card.as-note {
+  visibility: hidden;
+  pointer-events: none;
+  padding: 0;
+  border: 0;
+}

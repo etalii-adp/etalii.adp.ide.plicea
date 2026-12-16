@@ -167,7 +167,13 @@ export function serveLevels(workspace: Workspace): void {
      Undo. Nothing is carried out where nothing is another. */
   const noted =
     <Request extends { projectId: string; itemId: string }, Answer>(
-      change: (sheet: Sheet, request: Request, call: Call) => { label: string; answer: Answer },
+      change: (
+        sheet: Sheet,
+        request: Request,
+        call: Call,
+        disk: DiskProject,
+      ) =>
+        { label: string; answer: Answer; steps?: Step[] } | Promise<{ label: string; answer: Answer; steps?: Step[] }>,
     ) =>
     async (request: Request, call: Call): Promise<Answer> => {
       const project = await opened(request, call);
@@ -180,8 +186,8 @@ export function serveLevels(workspace: Workspace): void {
         /* the canvas of what a link brings is in the files it is read from */
         if (node.via || disk.isLink(node)) throw readOnly(node.via ?? node);
         const sheet = await sheetOf(disk, node);
-        const { label, answer } = change(sheet, request, call);
-        const steps = written(sheet);
+        const { label, answer, steps: beside = [] } = await change(sheet, request, call, disk);
+        const steps = [...written(sheet), ...beside];
         if (steps.length) await carryOut(workspace, project, call, label, steps);
         return answer;
       });
@@ -256,49 +262,100 @@ export function serveLevels(workspace: Workspace): void {
     return note;
   };
 
-  /* who adds a note and when is said here, not by the page */
+  /* The child of a level that a note shows in the place of its card: one of the level's own elements, of a kind that
+     can show as a note, which is not shown as one already. */
+  async function shownOf(disk: DiskProject, sheet: Sheet, id: string, note?: string): Promise<Node> {
+    const child = (await nodeOf(disk, id).catch(() => null)) as Node | null;
+    if (!child || child.parent !== sheet.node)
+      throw new Refused('invalid', `${sheet.node.found.name} holds no item ${id} to show as a note.`);
+    if (!disk.kind(child)?.notes || child.found.folder)
+      throw new Refused('invalid', `${child.found.name} cannot show as a note: only a Markdown document can.`);
+    if (sheet.settings.canvas.some(line => isNote(line) && line.of === id && line.note !== note))
+      throw new Refused('invalid', `${child.found.name} shows as a note already.`);
+    return child;
+  }
+  /* the text of the file of an element that shows as a note, and the step that writes another one; none where the
+     text is the same */
+  async function fileText(disk: DiskProject, child: Node): Promise<{ text: string; write: (now: string) => Step[] }> {
+    untouched(disk, child.path);
+    const bytes = await bytesAt(disk, child.path);
+    if (!bytes) throw new Refused('gone', `${child.path} is no longer there.`);
+    const kept = text.read(bytes, child.path);
+    if ('notText' in kept) throw new Refused('disabled', `${child.path} cannot be read. ${kept.notText}`);
+    return {
+      text: kept.text,
+      write: now =>
+        now === kept.text
+          ? []
+          : [{ do: 'write', path: child.path, bytes: text.saved(bytes, now, child.path), base: text.versionOf(bytes) }],
+    };
+  }
+
+  /* who adds a note and when is said here, not by the page; a note of an element shows it in the place of its card,
+     where its card was, and keeps no text: its text is the element's file */
   server.on(
     Levels.method.addNote,
-    noted((sheet, request, call) => {
+    noted(async (sheet, request, call, disk) => {
       const { x, y, width, height } = boxOf(request.box);
       const asked = request.noteId;
       const free =
         /^[A-Za-z0-9_-]{1,30}$/.test(asked) &&
         !sheet.settings.canvas.some(line => 'note' in line && line.note === asked);
+      const shown = request.of ? await shownOf(disk, sheet, request.of) : null;
+      if (shown && request.text) throw new Refused('invalid', `The text of ${shown.found.name} is its own file.`);
       const note: NoteLine = {
         note: free ? asked : newShortGuid(),
+        ...(shown ? { of: shown.id } : {}),
         by: accountOf(workspace, call).name,
         at: new Date(workspace.clock.now()).toISOString(),
         colour: colourOf(request.colour || FIRST_COLOUR),
         box: { x, y, width, height },
-        text: textOf(request.text),
+        text: shown ? '' : textOf(request.text),
       };
       sheet.settings.canvas.push(note);
-      return { label: `Add a note to ${sheet.node.found.name}`, answer: { noteId: note.note, message: '' } };
+      return {
+        label: shown ? `Show ${shown.found.name} as a note` : `Add a note to ${sheet.node.found.name}`,
+        answer: { noteId: note.note, message: '' },
+      };
     }),
   );
+  /* the text of a note of an element is written to the element's file, in the same change as the rest */
   server.on(
     Levels.method.changeNote,
-    noted((sheet, request) => {
+    noted(async (sheet, request, _call, disk) => {
       const note = noteOf(sheet, request.noteId);
       const box = request.box ? boxOf(request.box, note.box) : undefined;
       const colour = request.colour === undefined ? undefined : colourOf(request.colour);
       const words = request.text === undefined ? undefined : textOf(request.text);
-      const what = changeOf(note, box, colour, words);
+      const shown = note.of ? await shownOf(disk, sheet, note.of, note.note) : null;
+      const file = shown && words !== undefined ? await fileText(disk, shown) : null;
+      const what = changeOf(file ? { ...note, text: file.text } : note, box, colour, words);
       if (what) {
         if (box) note.box = { x: box.x, y: box.y, width: box.width, height: box.height };
         if (colour !== undefined) note.colour = colour;
-        if (words !== undefined) note.text = words;
+        if (words !== undefined && !shown) note.text = words;
       }
-      return { label: `${what} a note on ${sheet.node.found.name}`, answer: { message: '' } };
+      const steps = file && words !== undefined ? file.write(words) : [];
+      return {
+        label: shown ? `${what || 'Edit'} ${shown.found.name}` : `${what} a note on ${sheet.node.found.name}`,
+        answer: { message: '' },
+        steps,
+      };
     }),
   );
+  /* a note of an element that is taken away shows the element's card again, where the note was */
   server.on(
     Levels.method.removeNote,
     noted((sheet, request) => {
       const note = noteOf(sheet, request.noteId);
       sheet.settings.canvas = sheet.settings.canvas.filter(line => line !== note);
-      return { label: `Delete a note from ${sheet.node.found.name}`, answer: { message: 'Note deleted' } };
+      if (!note.of)
+        return { label: `Delete a note from ${sheet.node.found.name}`, answer: { message: 'Note deleted' } };
+      const place = sheet.settings.canvas.find(line => isPlace(line) && line.place === note.of);
+      if (place && isPlace(place)) [place.x, place.y] = [note.box.x, note.box.y];
+      else sheet.settings.canvas.push({ place: note.of, x: note.box.x, y: note.box.y });
+      const name = sheet.settings.children.find(entry => entry.id === note.of)?.name ?? 'The document';
+      return { label: `Show ${name} as a card`, answer: { message: '' } };
     }),
   );
 }

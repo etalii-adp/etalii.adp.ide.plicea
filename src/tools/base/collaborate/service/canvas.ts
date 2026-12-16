@@ -16,6 +16,8 @@ const KEYS = {
   f: ['id', 't', 'from', 'to'],
   n: ['id', 't', 'x', 'y', 'width', 'height', 'colour', 'text', 'author', 'addedAt'],
 } as const;
+/* the keys an object may have beside its own: a note of an item names the item it shows (of) */
+const MAY: Readonly<Record<CanvasObject['t'], readonly string[]>> = { p: [], f: [], n: ['of'] };
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length <= MOST_TEXT;
 export const placeId = (item: string): string => `p.${item}`;
@@ -23,7 +25,11 @@ export const flowId = (from: string, to: string): string => `f.${from}.${to}`;
 export const noteId = (note: string): string => `n.${note}`;
 
 export function lineOfCanvas(object: CanvasObject): string {
-  return JSON.stringify(Object.fromEntries(KEYS[object.t].map(key => [key, object[key as keyof CanvasObject]])));
+  const keys = [
+    ...KEYS[object.t],
+    ...MAY[object.t].filter(key => (object as Record<string, unknown>)[key] !== undefined),
+  ];
+  return JSON.stringify(Object.fromEntries(keys.map(key => [key, object[key as keyof CanvasObject]])));
 }
 export function canvasOfLine(line: string): CanvasObject | undefined {
   let value: unknown;
@@ -37,7 +43,11 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
   const t = object.t;
   if (t !== 'p' && t !== 'f' && t !== 'n') return undefined;
   const keys: readonly string[] = KEYS[t];
-  if (Object.keys(object).some(key => !keys.includes(key)) || keys.some(key => !(key in object))) return undefined;
+  if (
+    Object.keys(object).some(key => !keys.includes(key) && !MAY[t].includes(key)) ||
+    keys.some(key => !(key in object))
+  )
+    return undefined;
   if (typeof object.id !== 'string') return undefined;
   if (t === 'p')
     return object.id.startsWith('p.') && ID.test(object.id.slice(2)) && isNumber(object.x) && isNumber(object.y)
@@ -55,7 +65,8 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
   return object.id.startsWith('n.') &&
     ID.test(object.id.slice(2)) &&
     [object.x, object.y, object.width, object.height].every(isNumber) &&
-    [object.colour, object.text, object.author, object.addedAt].every(isText)
+    [object.colour, object.text, object.author, object.addedAt].every(isText) &&
+    (object.of === undefined || (typeof object.of === 'string' && ID.test(object.of)))
     ? (object as unknown as CanvasObject)
     : undefined;
 }

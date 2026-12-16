@@ -72,6 +72,7 @@ export class CatalogueStore {
         ...(kind.runs ? { runs: true } : {}),
         ...(kind.inherits ? { inherits: true } : {}),
         ...(kind.adopts ? { adopts: true } : {}),
+        ...(kind.notes ? { notes: true } : {}),
         ...(kind.entryKeys.length
           ? {
               entryKeys: kind.entryKeys.map(one => ({
