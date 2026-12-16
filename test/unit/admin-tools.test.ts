@@ -19,7 +19,7 @@ const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
 const folderOf = (type: string): string => toolOf(type).slice('adp/'.length);
 
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
-schemas.addSchema(JSON.parse(readFileSync('src/tools/adp-users/tools-settings-common-schema.json', 'utf8')));
+schemas.addSchema(JSON.parse(readFileSync('src/tools/tools-settings-common-schema.json', 'utf8')));
 for (const kind of KINDS)
   schemas.addSchema(JSON.parse(readFileSync(`${declared(folderOf(kind.type))}/settings-schema.json`, 'utf8')));
 const wrong = (folder: string, value: unknown): string => {

@@ -57,7 +57,7 @@ test('the file is YAML, and the settings schema of the tool allows it', () => {
   const folder = 'src/tools/adp-users';
   const json = (path: string): object => JSON.parse(readFileSync(`${folder}/${path}`, 'utf8')) as object;
   const ajv = new Ajv2020({ allErrors: true, strictTypes: true });
-  ajv.addSchema(json('tools-settings-common-schema.json'));
+  ajv.addSchema(JSON.parse(readFileSync('src/tools/tools-settings-common-schema.json', 'utf8')) as object);
   const allows = ajv.compile(json('knowledge-cascading-dependency-graph/settings-schema.json'));
   assert.ok(allows(parse(EXAMPLE)), JSON.stringify(allows.errors));
   assert.ok(!allows(parse(EXAMPLE.replace('knockout: 50', 'knockout: 150'))));
