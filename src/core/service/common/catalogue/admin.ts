@@ -3,7 +3,7 @@
    user portal holds none of these kinds, and this one none of that one's. */
 import { VERSION as RELEASE } from '../../version';
 import { create } from '@bufbuild/protobuf';
-import { adminTools } from '../../../../tools/set';
+import { adminTools } from '../../../loader/set';
 import { CatalogueSnapshotSchema, type CatalogueSnapshot } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { kindOf } from './kinds';
 

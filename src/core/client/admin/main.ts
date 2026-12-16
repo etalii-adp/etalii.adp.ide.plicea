@@ -5,7 +5,7 @@
 import '../common/symbols-given';
 import '../common/tools-given';
 import { givePageTools } from '../common/page-tools-given';
-import { ADMIN_TOOLS, BASE_TOOLS } from '../../../tools/_client/page-tools';
+import { ADMIN_TOOLS, BASE_TOOLS } from '../../loader/client/page-tools';
 import { highlight } from '../../../tools/base/library-designers/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, $$, elementOf } from '../common/dom';
@@ -40,7 +40,7 @@ import {
 } from './actions';
 import { checkGit, checkGitBefore, gitSettings, noticeAdmin } from './git';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
-import { propertiesOf, viewsOf } from '../../../tools/_client/page-views';
+import { propertiesOf, viewsOf } from '../../loader/client/page-views';
 
 /* the views of this portal's tools, from their packages */
 const { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf, menuOf } = viewsOf(ADMIN_TOOLS);

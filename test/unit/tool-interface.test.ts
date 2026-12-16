@@ -15,10 +15,14 @@ async function sources(dir: string): Promise<string[]> {
   }
   return found;
 }
-/* the files of the tools that the page reads: of a tool's client/ folder and beside it, and the contracts of the
-   page (src/tools/_client/) */
+/* the files of the tools that the page reads: of a tool's client/ folder and beside it */
 const toolSources = async (): Promise<string[]> =>
   (await sources('src/tools')).filter(file => !/\/(service|disk|tests)\//.test(file));
+/* the contracts of the page that the tools are read and shown through, which use the kit as the tools do */
+const contractSources = async (): Promise<string[]> => [
+  ...(await sources('src/core/platform/client')),
+  ...(await sources('src/core/loader/client')),
+];
 /* the names a module of the interface gives, from its export statements */
 /* library-designers offers the tools made of it one face on the pages (library-designers/client/public.ts), which
    says each of its parts from its folder: what a tool imports of it is the parts whose names it imports, by the folders
@@ -99,7 +103,7 @@ async function administeringFolders(): Promise<string[]> {
 }
 
 test('every name of the kit is one a tool uses', async () => {
-  const tools = await toolSources();
+  const tools = [...(await toolSources()), ...(await contractSources())];
   const texts = await Promise.all(tools.map(file => readFile(file, 'utf8')));
   const names = given(await readFile('src/core/client/common/tool/kit.ts', 'utf8'));
   const used = new Set(texts.flatMap(taken));
@@ -253,14 +257,14 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   );
 });
 
-/* Every tool reaches the IDE through its system tools (src/tools/system.ts, IDE_TOOLS): a member of ToolHost is a face
+/* Every tool reaches the IDE through its system tools (src/core/loader/system.ts, IDE_TOOLS): a member of ToolHost is a face
    of one of them (IDE_FACES), and a tool names in its needs each that it reaches, and none that it does not. What it
    reaches counts what the generic designers and the tools' shared client code it imports
    reach, what it imports of ide-symbols, and the kit's Leads and ItemIcon (an item's icon, host.symbols) and later
    (which draws the shell again); a tool that
    gives the agent functions (its service's agent) is reached by ide-agent. */
 test('a tool names in its needs the IDE tools it reaches, and no other', async () => {
-  const { IDE_FACES, IDE_TOOLS } = await import('../../src/tools/system');
+  const { IDE_FACES, IDE_TOOLS } = await import('../../src/core/loader/system');
   const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
   assert.deepEqual(
     groupsOf(contract, 'ToolHost')
@@ -377,8 +381,8 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
    reaches are not. A tool that shares its documents (collaborate in its
    service.ts) works with collaborate, optionally, as it runs alone where nothing is shared. */
 test('a tool needs the tools it imports and reaches, each in a range of versions, optional where it runs without them', async () => {
-  const { IDE_TOOLS } = await import('../../src/tools/system');
-  const { isRange } = await import('../../src/tools/loaded');
+  const { IDE_TOOLS } = await import('../../src/core/loader/system');
+  const { isRange } = await import('../../src/core/loader/loaded');
   const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/adp-admin', 'src/tools/base', 'src/tools/ide'];
   const folders = new Map<string, string>();
   for (const set of SETS)

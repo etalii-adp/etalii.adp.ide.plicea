@@ -22,8 +22,8 @@ import { connectingOf, DEFAULT_CONNECTING } from '../../storage/collaborate/wire
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
-import { BASE_TOOLS, PAGE_TOOLS } from '../../../tools/_client/page-tools';
-import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../../tools/_client/page-views';
+import { BASE_TOOLS, PAGE_TOOLS } from '../../loader/client/page-tools';
+import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../loader/client/page-views';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
 /* what the base adds to the page, from its packages (toolsGiven) */
 const PARTS = BASE_TOOLS.parts;

@@ -2,7 +2,7 @@
    comments and keywords marked. The page's text editor highlights with it as well, and so does a tool that shows a
    text of its own (a query, a schema as JSON). */
 import { escapeHtml } from '../../../../core/client/common/tool/kit';
-import type { Language } from '../../../_client/language';
+import type { Language } from '../../../../core/platform/client/language';
 
 /* the keywords of a language, as what marks them in a line that has its strings and numbers marked already */
 const keywordsOf = (language: Language): RegExp =>

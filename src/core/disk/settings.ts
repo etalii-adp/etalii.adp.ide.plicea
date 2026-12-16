@@ -10,7 +10,7 @@ import { isMap, isScalar, isSeq, LineCounter, Pair, parseDocument, Scalar, YAMLM
 import { shortGuidOf } from '../storage/ids';
 import { isAdpDocument } from '../storage/rules';
 import { iconColours } from '../symbols';
-import { typeNow } from '../../tools/formerly';
+import { typeNow } from '../platform/formerly';
 import { entryKeysOf, entryValueFault } from './entry-keys';
 
 export interface Place {

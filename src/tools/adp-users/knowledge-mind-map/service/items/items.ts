@@ -1,7 +1,13 @@
-/* The nodes of a mind map as Link lists them (src/tools/_service/items.ts): each by its id, or, where it has none yet,
+/* The nodes of a mind map as Link lists them (src/core/platform/service/items.ts): each by its id, or, where it has none yet,
    by its path as the map names it (r for the central topic, r.0 for its first branch), with the texts of the nodes
    above it as its path; and a node that was linked and updated elsewhere takes its id and its text here too. */
-import { placedKey, placeOfKey, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../_service/items';
+import {
+  placedKey,
+  placeOfKey,
+  type ItemsForm,
+  type ItemUpdate,
+  type LinkableItem,
+} from '../../../../../core/platform/service/items';
 import type { MindMapDocument, MindNode } from '../../document';
 import { agent } from '../agent/agent';
 

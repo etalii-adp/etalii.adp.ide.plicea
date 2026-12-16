@@ -1,11 +1,11 @@
-/* What the dependency graph offers the agent a person set (src/tools/_service/agent.ts; an experiment): the graph in
+/* What the dependency graph offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the graph in
    words, its nodes with where they are and what each depends on, and the functions that add, change, move and take
    away its nodes and dependencies, as a person does them on the canvas. A node is named by its id, or by its label
    where no other node has that label; a dependency by its id, or by the two nodes it joins. Every node and dependency
    a function answers has an id, so that the agent can name it by its id afterwards and a graph that is shared changes
    that one. What a function is given is checked before anything changes, and a mistake is answered in words. Nothing
    here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import {
   agentFunction,
   copyOf,
@@ -17,7 +17,7 @@ import {
   textArg,
   textsArg,
   withMeta,
-} from '../../../../_service/agent-kit';
+} from '../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
 import type { DependencyDocument, DependencyState } from '../../document';
 import {

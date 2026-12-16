@@ -6,10 +6,10 @@
    are. What is no one side's is here: what a package says of itself, how versions are compared, and how a set of tools
    holds a loaded version in place of the one it came with. */
 import semver from 'semver';
-import type { ToolKind, ToolNeed, ToolShared } from './kind';
+import type { ToolKind, ToolNeed, ToolShared } from '../platform/kind';
 import type { SharedTools, ToolSet } from './set';
-import type { ToolService } from './_service/statement';
-import type { FolderReader } from './disk';
+import type { ToolService } from '../platform/service/statement';
+import type { FolderReader } from '../platform/disk';
 
 /* what a package's tool.json says of it */
 export interface ToolPackage {
@@ -24,11 +24,11 @@ export interface ToolPackage {
   readonly style?: string;
   readonly service?: string;
   /* the services of the storage contract it answers, which the program and the online version's worker run and no page
-     does (src/tools/_service/store-host.ts) */
+     does (src/core/platform/service/store-host.ts) */
   readonly serve?: string;
   /* the files the page side loads only when its code first asks for them, beside client */
   readonly chunks?: readonly string[];
-  /* the tools it depends on (src/tools/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
+  /* the tools it depends on (src/core/platform/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
      has none */
   readonly needs?: readonly ToolNeed[];
   /* what its code takes of the modules Plicea lends (HOST_MODULES), for each side: the names it imports of each
@@ -284,7 +284,7 @@ const withOwn = <V>(record: Readonly<Record<string, V>>, key: string, value: V |
   value === undefined ? without(record, key) : { ...record, [key]: value };
 
 /* what of the statements a page has of the tools it came with: each tool's kind by its name and folder alone, which is
-   what is needed to find the tool a loaded version takes the place of (PageTools.kindsOnly, src/tools/_client/page-tools.ts) */
+   what is needed to find the tool a loaded version takes the place of (PageTools.kindsOnly, src/core/loader/client/page-tools.ts) */
 export interface StatementsNamed {
   readonly shared: readonly { readonly kind?: Pick<ToolKind, 'name' | 'called'> }[];
   readonly served: Statements['served'];

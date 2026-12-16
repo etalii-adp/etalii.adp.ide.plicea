@@ -1,6 +1,6 @@
 /* A test folder note as its folder holds it: notes.txt, a note on each line, beside the folder's .adp, which keeps
    nothing of it. */
-import type { FolderForm } from '../../../../../src/tools/disk';
+import type { FolderForm } from '../../../../../src/core/platform/disk';
 import type { TestFolderNoteDocument } from '../document';
 
 export const NOTES = 'notes.txt';

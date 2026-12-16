@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import { kinds as kindsOf } from '../../../../core/service/common/catalogue/kinds';
 import { readLevel } from '../../../../core/disk/level';
 import { readSettings, writeSettings } from '../../../../core/disk/settings';
-import { toolOf } from '../../../kind';
-import { typeNow } from '../../../formerly';
+import { toolOf } from '../../../../core/platform/kind';
+import { typeNow } from '../../../../core/platform/formerly';
 import { kind } from '../tool';
 
 const KINDS = kindsOf().map(one => ({

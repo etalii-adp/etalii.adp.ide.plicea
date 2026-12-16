@@ -6,7 +6,7 @@
    (src/service/http.ts). */
 /* Imported as the module is, not when it is first asked for: libxml2-wasm's modules import each other in a circle and
    wait for their WebAssembly at the top, which a bundle that loads them later never settles (esbuild's lazy modules).
-   The package of this tool is loaded only where a tool that checks XML is (src/tools/loaded.ts), and the program runs
+   The package of this tool is loaded only where a tool that checks XML is (src/core/loader/loaded.ts), and the program runs
    a package as the body of an async function, where that wait is allowed (src/service/adp-workspace.ts). */
 import * as libxml from 'libxml2-wasm';
 

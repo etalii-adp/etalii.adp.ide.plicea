@@ -1,8 +1,8 @@
 /* What is wrong in a Spec Kit project's .speckit.yaml, as its designer reads it (document.ts, rootOf): YAML, whose root
    names the folder that holds .specify/ and specs/, from the folder of the file and never out of it. */
 import { parse } from 'yaml';
-import type { DocumentChecks } from '../../../../_service/statement';
-import { isObject, said } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { isObject, said } from '../../../../../core/platform/service/checking';
 
 export const checks: DocumentChecks = ({ text }) => {
   let read: unknown;

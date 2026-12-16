@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { DependencyDocument } from '../document';
-import { userTools } from '../../../set';
+import { userTools } from '../../../../core/loader/set';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;

@@ -1,8 +1,8 @@
 /* The contract between the page and its tools, in both directions, and nothing else: a tool reaches the page only
    through ToolHost, which the page provides (host.ts), and the page reaches a tool only through what a tool's folder
-   gives its tool set as the page makes it of the tools' packages (src/tools/_client/page-packages.ts, page-views.ts), whose
+   gives its tool set as the page makes it of the tools' packages (src/core/loader/client/page-packages.ts, page-views.ts), whose
    shapes are the App side types below. checks.mjs holds both: a tool's folder imports nothing but src/core/client/common/tool/ (host, kit and
-   this file), the contracts of the catalogue (src/tools/*.ts, src/tools/_client/*.ts), the folders of other tools and packages; nothing of src/core/client/common/tool/ imports a module
+   this file), the platform and the loader (src/core/platform/, src/core/loader/), the folders of other tools and packages; nothing of src/core/client/common/tool/ imports a module
    that holds state of the window; and nothing outside the tool folders imports a file of one.
 
    This file declares and does nothing: it holds types alone. The shapes of the data a tool reads and hands back
@@ -29,7 +29,7 @@ import type {
   Storage,
   UserFacts,
 } from '../../../storage';
-import type { Language } from '../../../../tools/_client/language';
+import type { Language } from '../../../platform/client/language';
 import type { Connecting, Wire } from '../../../storage/collaborate/wire';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import type { GuestCollaboration } from '../../../storage/collaborate/guest';
@@ -142,7 +142,7 @@ export interface Adding {
 
 /* ------------------------------------------------------------------------------------------------------------------
    Tool side to page: what a tool may ask of the page it is drawn in. Every member belongs to one of the IDE's system
-   tools (src/tools/ide/ide-<name>/, src/tools/system.ts), and a tool reaches it as host.<that tool>: the frame of the IDE
+   tools (src/tools/ide/ide-<name>/, src/core/loader/system.ts), and a tool reaches it as host.<that tool>: the frame of the IDE
    (ide-shell), the hierarchy of the project (ide-hierarchy), the Properties (ide-properties), the Problems
    (ide-problems), the Toolbox (ide-toolbox), the collaboration of a document (ide-collaboration) and the icons
    (ide-symbols). A tool names in its
@@ -386,7 +386,7 @@ export interface HostToolbox {
 /* ide-links, linking items of several documents (Link, and Edit › Link › Find Potential Duplicates): the entry
    "Link" a diagram puts in the context menu of an item of its document, which opens the dialog where the item is
    linked with an item of another document. An element is named by its key in the document: its id, or, where it has
-   none yet, the key that starts with @ that the tool's items form gives it (src/tools/_service/items.ts). */
+   none yet, the key that starts with @ that the tool's items form gives it (src/core/platform/service/items.ts). */
 export interface HostLinks {
   /* the entry "Link" for an element of the document of an item; null where the page offers no linking */
   entry(item: Item, key: string, disabled?: string | null): MenuEntry | null;
@@ -474,7 +474,7 @@ export interface HostCollaborate {
   watch(item: Item, changed: () => void): () => void;
 }
 
-/* What every tool may ask of the page: a face of each of the IDE's system tools (src/tools/system.ts, IDE_TOOLS), by
+/* What every tool may ask of the page: a face of each of the IDE's system tools (src/core/loader/system.ts, IDE_TOOLS), by
    the tool's name without ide-. A face a page does not offer (as a shared view offers no Toolbox, or a project's page
    no administration) says so where it is asked. */
 export interface ToolHost {
@@ -797,7 +797,7 @@ export interface SharedFile {
 /* a way a tool shows an item in, apart from the text editor */
 export type ShownWay = Exclude<DocMode, 'editor'>;
 
-/* the views of a tool set (src/tools/_client/page-views.ts) */
+/* the views of a tool set (src/core/loader/client/page-views.ts) */
 export interface ToolViews {
   viewOf: (kind: string) => Tool | undefined;
   /* the ways a kind shows in, those its own tool shows and after them those other tools add to it */
@@ -816,7 +816,7 @@ export interface ToolViews {
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
 }
-/* what the Properties say of an item of a kind beside what they say of every item (src/tools/_client/page-views.ts) */
+/* what the Properties say of an item of a kind beside what they say of every item (src/core/loader/client/page-views.ts) */
 export interface ToolProperties {
   linkedOf: (item: Item, host: ToolHost) => PropGroup | false;
   propertiesOf: (item: Item, host: ToolHost) => PropGroup | false;

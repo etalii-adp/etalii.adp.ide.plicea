@@ -27,7 +27,7 @@ import {
   type DiskError,
 } from '../../disk/errors';
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../../disk/level';
-import { folderReaderOf } from '../../../tools/readers';
+import { folderReaderOf } from '../../loader/readers';
 import { takenBy } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
 import { readDocument, type DocumentRead } from '../../disk/document';
@@ -54,7 +54,7 @@ import {
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
 } from '../../storage/rules';
-import { userTools } from '../../../tools/set';
+import { userTools } from '../../loader/set';
 import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
@@ -71,11 +71,11 @@ import {
   type Node,
   type ProjectForm,
 } from './nodes';
-import { toolOf as typeOf } from '../../../tools/kind';
-import type { Finding } from '../../../tools/_service/statement';
+import { toolOf as typeOf } from '../../platform/kind';
+import type { Finding } from '../../platform/service/statement';
 /* the keys of a kind on a file's entry are read by the sets of tools of the call (etalii.adp spec 117) */
 import '../common/catalogue/entry-keys';
-import { FILE_TYPE, GROUP_TYPE } from '../../../tools/system';
+import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
 
 /* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
 type CheckFound = string | Finding;
@@ -121,7 +121,7 @@ export class DiskProject {
   private levelsOnce?: Promise<void>;
   private known = '';
   /* what the checks of the tools found wrong in the files of documents beside what keeps a tool from reading one
-     (src/tools/_service/statement.ts, DocumentChecks): warnings, by the path of the file, with the element it is of */
+     (src/core/platform/service/statement.ts, DocumentChecks): warnings, by the path of the file, with the element it is of */
   private readonly found = new Map<string, { itemId: string; messages: readonly CheckFound[] }>();
   /* the files beside the elements that the checks of elements read, each with the paths of the elements that read it,
      which are checked again when it changes (etalii.adp spec 120) */

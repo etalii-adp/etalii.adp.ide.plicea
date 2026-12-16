@@ -19,7 +19,7 @@
    the other tool.
 
    Every tool can be taken away (etalii.adp spec 110, SC-001): there is no list of tools that cannot. The
-   system tools (src/tools/system.ts) cannot be taken away and are not tried. */
+   system tools (src/core/loader/system.ts) cannot be taken away and are not tried. */
 import { execFile } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
@@ -33,8 +33,8 @@ const ROOT = resolve('.');
 /* the sets of the user portal, and the tools other tools are made of, which every
    portal is given (etalii.adp spec 113) */
 const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base', 'src/tools/ide'];
-/* what is no tool in the folder of a set: its shared code of each side (_client, _service, skipped as every folder starting
-   with _), and the base's library of designers, a system tool */
+/* what is no tool in the folder of a set: the base's library of designers, a system tool (and every folder starting
+   with _ is skipped) */
 const SIDES = new Set(['library-designers']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
@@ -72,7 +72,7 @@ const setOf = new Map(
       : [],
   ),
 );
-/* the system tools (system: true in their tool.ts, named in src/tools/system.ts) cannot be taken away, and are
+/* the system tools (system: true in their tool.ts, named in src/core/loader/system.ts) cannot be taken away, and are
    not tried */
 /* what a tool says of itself: its tool.ts */
 const said = folder => readFileSync(join(setOf.get(folder), folder, 'tool.ts'), 'utf8');

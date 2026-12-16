@@ -32,7 +32,7 @@ try {
   /* the sample tool: everything a tool says of itself, in its own folder */
   const files = {
     'tool.ts': `/* A sample tool, added by test/tools/addable.mjs. */
-import type { ToolKind, ToolShared } from '../../kind';
+import type { ToolKind, ToolShared } from '../../../core/platform/kind';
 
 export const kind = {
   name: 'sampleaddable',
@@ -52,7 +52,7 @@ export const tool = { kind, at } satisfies ToolShared;
 `,
     'disk/starter.ts': `export const starter = (name: string): string => \`# \${name}\`;
 `,
-    'disk/wizard.ts': `import type { WizardPart } from '../../../kind';
+    'disk/wizard.ts': `import type { WizardPart } from '../../../../core/platform/kind';
 
 export const wizard = {
   options: [{ question: 'delivery', id: 'sample', label: 'Sample', about: 'A sample tool', at: 90 }],
@@ -84,7 +84,7 @@ export const wizard = {
         null,
         2,
       ) + '\n',
-    'client/client.ts': `import type { ToolClient } from '../../../_client/statement';
+    'client/client.ts': `import type { ToolClient } from '../../../../core/platform/client/statement';
 import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;

@@ -1,5 +1,5 @@
 /* A theme, as the catalogue has it. */
-import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
+import type { ToolKind, ToolNeed, ToolShared } from '../../../core/platform/kind';
 
 export const kind = {
   name: 'theme',
@@ -14,7 +14,7 @@ export const kind = {
 
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 230;
-/* the system tools of the IDE it reaches (src/tools/system.ts) */
+/* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
@@ -22,5 +22,5 @@ export const needs = [
   { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
 export const tool = { kind, at, needs } satisfies ToolShared;

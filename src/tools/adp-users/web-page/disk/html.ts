@@ -9,7 +9,7 @@ import { parse, type DefaultTreeAdapterTypes, type ParserError } from 'parse5';
 import { pageOf, PAGE_CSS, PAGE_HTML, type HtmlSection } from './disk';
 import type { PageDocument } from '../document';
 import { SETTINGS_FILE } from '../../../ide/ide-hierarchy/disk/public';
-import type { FolderReader } from '../../../disk';
+import type { FolderReader } from '../../../../core/platform/disk';
 
 type Node = DefaultTreeAdapterTypes.ChildNode;
 type Element = DefaultTreeAdapterTypes.Element;
@@ -129,7 +129,7 @@ export function readPageHtml(source: string): HtmlRead {
   return { sections };
 }
 
-/* A web page read from its folder (src/tools/disk.ts, FolderReader): the sections of its page.html, what its
+/* A web page read from its folder (src/core/platform/disk.ts, FolderReader): the sections of its page.html, what its
    .adp says of them, and its page.css. */
 export const reader: FolderReader<PageDocument> = {
   read(folder, settings, texts) {

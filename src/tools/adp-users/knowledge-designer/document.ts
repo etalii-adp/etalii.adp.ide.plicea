@@ -31,7 +31,7 @@ export interface TableProperty {
   /* what a selection chooses from */
   options?: TableOption[];
   /* the item that holds the table a relation names rows of; without one, this table. Of a link, the item whose
-     document holds the items it names (by their key there, src/tools/_service/items.ts); without one, a link names
+     document holds the items it names (by their key there, src/core/platform/service/items.ts); without one, a link names
      items of the project. */
   target?: string;
   /* how many rows or items a cell holds: a relation holds any number unless one, a link holds one unless any (as a

@@ -18,13 +18,13 @@ import {
   type ToolPackage,
 } from './loaded';
 import type { GivenTools } from './set';
-import type { FolderReader } from './disk';
+import type { FolderReader } from '../platform/disk';
 
 /* where the packages are, among the files the pages are served with */
 export const PACKAGES = 'tools/packages';
 /* the module that says which packages there are */
 export const PACKAGE_INDEX = 'index.js';
-/* the module that says what a page knows of each before it loads it (src/tools/_client/page-packages.ts) */
+/* the module that says what a page knows of each before it loads it (src/core/loader/client/page-packages.ts) */
 export const PAGE_INDEX = 'page.js';
 
 /* what index.js holds (scripts/tool-index.mjs) */
@@ -51,7 +51,7 @@ export type ServiceSide = Partial<Omit<LoadedTool, 'package' | 'shared'>> & {
 };
 
 /* how a tool answers the services of the storage contract, with what the program hands it (StoreHost of
-   src/tools/_service/store-host.ts, which only the program and the worker know: the shared view serves nothing) */
+   src/core/platform/service/store-host.ts, which only the program and the worker know: the shared view serves nothing) */
 type Serve<Host = never> = (host: Host) => void;
 
 /* the sets each folder of src/tools/ is part of: the user portal's, the administration portal's and the base */

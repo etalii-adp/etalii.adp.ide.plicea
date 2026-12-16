@@ -2,7 +2,7 @@
    FR-030, research R7): read from the usage endpoint Claude Code itself asks, with a claude.ai sign-in token as the
    tool's secret. Peter chose this on 2026-12-15 knowing it is not documented and may change without notice: its
    failure is the line "Usage cannot be read", never a problem. */
-import type { ToolServiceHost } from '../../../../_service/tool-service';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { SETTING } from '../../format/settings';
 import { tool } from '../../tool';
 import { askJson } from './http';

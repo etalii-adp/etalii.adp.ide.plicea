@@ -3,7 +3,7 @@
    own computer; elsewhere such a choice reads the Compliance API and says so as a warning. The online version reads no
    source at all (FR-041). A source is kept while its settings stay the same, so that what it learned is not asked
    again. */
-import type { ToolServiceHost } from '../../../../_service/tool-service';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { SETTING } from '../../format/settings';
 import { tool } from '../../tool';
 import { ComplianceSource } from './compliance';

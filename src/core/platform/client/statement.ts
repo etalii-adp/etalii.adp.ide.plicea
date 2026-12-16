@@ -11,7 +11,7 @@ import type {
   Tool,
   ToolHost,
   ToolSetting,
-} from '../../core/client/common/tool/kit';
+} from '../../client/common/tool/kit';
 import type { Language } from './language';
 
 /* A way of showing an item of another tool's kind, which a tool without a kind of its own adds to that kind: its button

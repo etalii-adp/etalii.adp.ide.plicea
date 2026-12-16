@@ -1,4 +1,4 @@
-/* What the agent statements of the tools (src/tools/_service/agent.ts) share: a function made of its parts, the
+/* What the agent statements of the tools (src/core/platform/service/agent.ts) share: a function made of its parts, the
    arguments it was given read as what they are, and a thing of a document found by its id or its name. A mistake is
    thrown as an Error, whose words the agent is answered with. */
 import type { AgentFunction, AgentFunctionMeta, AgentParameter } from './agent';

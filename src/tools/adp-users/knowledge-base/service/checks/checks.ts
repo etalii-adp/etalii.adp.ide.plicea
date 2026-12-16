@@ -1,7 +1,7 @@
 /* What is wrong in a knowledge base's .kb.yaml: its properties, each a name and a type, and its entries, each a cell
    for every property. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { checked, isObject, listOf, objectOf, oneOf, text, twice } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import { checked, isObject, listOf, objectOf, oneOf, text, twice } from '../../../../../core/platform/service/checking';
 
 const property = objectOf({ name: text, type: oneOf('title', 'text', 'select', 'date', 'person', 'number') }, [
   'name',

@@ -21,15 +21,15 @@ import {
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
 import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
 import { TOOLS as FROM_FOLDERS } from 'plicea:tools';
-import { userTools } from '../../src/tools/set';
-import { PAGE_TOOLS } from '../../src/tools/_client/page-tools';
-import { languagesReady } from '../../src/tools/_client/page-views';
+import { userTools } from '../../src/core/loader/set';
+import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
+import { languagesReady } from '../../src/core/loader/client/page-views';
 
 const LANGUAGES = PAGE_TOOLS.languages;
-import type { ToolKind, ToolShared } from '../../src/tools/kind';
-import type { ToolClient } from '../../src/tools/_client/statement';
-import { SYSTEM_TYPES } from '../../src/tools/system';
-import { placedIn } from '../../src/tools/relations';
+import type { ToolKind, ToolShared } from '../../src/core/platform/kind';
+import type { ToolClient } from '../../src/core/platform/client/statement';
+import { SYSTEM_TYPES } from '../../src/core/loader/system';
+import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
@@ -119,7 +119,7 @@ const said = (check: ValidateFunction): string =>
    what it finds there, the list of what it works on and how Markdown is shown (project, tasks,
    tools-markdown); and where its document holds scenarios of itself, what they overwrite (scenarios) */
 const OWN = [
-  /* what the tool says of itself to the pages (src/tools/_client/statement.ts) */
+  /* what the tool says of itself to the pages (src/core/platform/client/statement.ts) */
   'client.ts',
   'view.ts',
   'view.tsx',
@@ -190,7 +190,7 @@ const OWN = [
   'engrave',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
   'public.ts',
-  /* the pages of its own it serves, which a page frames (src/tools/_client/statement.ts, ToolPages) */
+  /* the pages of its own it serves, which a page frames (src/core/platform/client/statement.ts, ToolPages) */
   'pages.ts',
 ];
 /* the folders of the tools of the sets */
@@ -232,15 +232,15 @@ const CAPABILITIES: Record<string, string[]> = {
   /* grammar.ts: the Lark grammar its file is read by, where it has one */
   disk: ['starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts', 'grammar.ts'],
   collaborate: ['collaborate.ts', 'nodes.ts', 'objects.ts'],
-  /* what the tool says of itself to the service (src/tools/_service/statement.ts) */
+  /* what the tool says of itself to the service (src/core/platform/service/statement.ts) */
   'service.ts': [],
   /* what of it another tool's service may use (etalii.adp spec 110, FR-027) */
   'public.ts': [],
   inside: ['inside.ts'],
-  /* what the agent a person set may read and do with its documents (src/tools/_service/agent.ts), and what each of its
+  /* what the agent a person set may read and do with its documents (src/core/platform/service/agent.ts), and what each of its
      functions tells the agent beside its description (AgentFunctionMeta) */
   agent: ['agent.ts', 'meta.ts'],
-  /* what its pages ask its service (src/tools/_service/tool-service.ts, etalii.adp spec 119), with what it reads to
+  /* what its pages ask its service (src/core/platform/service/tool-service.ts, etalii.adp spec 119), with what it reads to
      answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage */
   calls: [
     'calls.ts',
@@ -253,9 +253,9 @@ const CAPABILITIES: Record<string, string[]> = {
     'sse.ts',
     'usage.ts',
   ],
-  /* what is wrong in the file of one of its documents (src/tools/_service/statement.ts, DocumentChecks) */
+  /* what is wrong in the file of one of its documents (src/core/platform/service/statement.ts, DocumentChecks) */
   checks: ['checks.ts'],
-  /* the items of its documents that Link lists, joins under one id and keeps alike (src/tools/_service/items.ts) */
+  /* the items of its documents that Link lists, joins under one id and keeps alike (src/core/platform/service/items.ts) */
   items: ['items.ts'],
 };
 
@@ -887,7 +887,7 @@ test('what the settings of a level may say it accepts is any tool, by its type',
   }
 });
 
-test('a tool says it is a system tool where src/tools/system.ts names it, and no two tools of a set share a name or a place', () => {
+test('a tool says it is a system tool where src/core/loader/system.ts names it, and no two tools of a set share a name or a place', () => {
   /* the kinds the tools of a set say they are; these sets have no tool without a kind */
   const kindsOf = (tools: readonly ToolShared[]): readonly ToolKind[] =>
     tools.flatMap(tool => (tool.kind ? [tool.kind] : []));
@@ -905,7 +905,7 @@ test('a tool says it is a system tool where src/tools/system.ts names it, and no
       assert.equal(
         !!kind.system,
         SYSTEM_TYPES.has(`adp/${kind.called}`),
-        `${kind.called}: system: true and src/tools/system.ts`,
+        `${kind.called}: system: true and src/core/loader/system.ts`,
       );
   }
   const all = kindsOf([...ADP_TOOLS, ...ADMIN_TOOLS]);

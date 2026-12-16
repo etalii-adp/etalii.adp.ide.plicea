@@ -1,9 +1,9 @@
-/* What the knowledge table offers the agent a person set (src/tools/_service/agent.ts; an experiment): the table in
+/* What the knowledge table offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the table in
    words, its properties with their types and options, its views and its rows with what each holds, and the functions
    that add, change and take away properties, options, rows, cells and views. They are the operations the table's own
    page carries out (client/operations.ts), so what the agent does is what a person could do. A property, an option and
    a row are named by their id or their name (a row by its title). Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../_service/agent';
+import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import {
   agentFunction as fn,
   copyOf,
@@ -14,7 +14,7 @@ import {
   textArg,
   textsArg,
   withMeta,
-} from '../../../../_service/agent-kit';
+} from '../../../../../core/platform/service/agent-kit';
 import {
   CALCULATIONS,
   COLOURS,

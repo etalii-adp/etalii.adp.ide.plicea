@@ -1,12 +1,12 @@
-/* What the pages read of the tool sets (etalii.adp spec 110, FR-020, src/tools/set.ts): of the user portal's and the
+/* What the pages read of the tool sets (etalii.adp spec 110, FR-020, src/core/loader/set.ts): of the user portal's and the
    administration portal's sets only what the content of a project is read, written and shared with (SharedTools):
    the forms on disk, how a collaboration shares a document and how a document holds items of its own. The catalogue,
    the wizard, the starters and the folders are the service's, which runs in the worker or the program (modularity
    analysis F1). The pages that open a project
    import this first; the shared view is given the whole sets (collaborate/tools-given.ts), and the login, projects and
    wizard pages read nothing of a tool and import it not. */
-import { provideTools, type GivenToPages } from '../../../tools/set';
-import { ADMIN_TOOLS, BASE_TOOLS, PAGE_TOOLS } from '../../../tools/_client/page-tools';
+import { provideTools, type GivenToPages } from '../../loader/set';
+import { ADMIN_TOOLS, BASE_TOOLS, PAGE_TOOLS } from '../../loader/client/page-tools';
 
 /* what the user portal's tools are read with, filled as they come (page-tools.ts) */
 const FIRST_FORMS = PAGE_TOOLS.forms;

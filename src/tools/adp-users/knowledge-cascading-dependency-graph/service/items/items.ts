@@ -1,7 +1,7 @@
-/* The elements of a cascading dependency graph as Link lists them (src/tools/_service/items.ts): each by its id, which
+/* The elements of a cascading dependency graph as Link lists them (src/core/platform/service/items.ts): each by its id, which
    every element has; and one that was linked and updated elsewhere takes its id and its name here too, with the
    dependencies that name it. */
-import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../_service/items';
+import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../core/platform/service/items';
 import { ID } from '../../disk/values';
 import { agent } from '../agent/agent';
 

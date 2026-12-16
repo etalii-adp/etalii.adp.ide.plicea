@@ -30,7 +30,7 @@ import {
   Unreadable,
   word,
 } from '../../../ide/ide-settings/disk/public';
-import type { DiskForm } from '../../../disk';
+import type { DiskForm } from '../../../../core/platform/disk';
 import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../document';
 
 /* what identifies a table: what identifies every document that is an .adp of its own */
@@ -387,7 +387,7 @@ export function writeTable(identity: TableIdentity, table: KnowledgeTableDocumen
   return lines.join('\n') + '\n';
 }
 
-/* a knowledge table as the form of a project on disk reads and writes it (src/tools/disk.ts) */
+/* a knowledge table as the form of a project on disk reads and writes it (src/core/platform/disk.ts) */
 export const form: DiskForm<KnowledgeTableDocument> = {
   read: source => {
     const read = readTable(source);

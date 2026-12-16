@@ -1,5 +1,5 @@
 /* An entity type, as the catalogue has it. */
-import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
+import type { ToolKind, ToolNeed, ToolShared } from '../../../core/platform/kind';
 
 export const kind = {
   name: 'entity',
@@ -31,7 +31,7 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 80;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
-   (src/tools/kind.ts, ToolNeed; test/tools/removable.mjs) */
+   (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
   { tool: 'data-ontology', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
@@ -40,5 +40,5 @@ export const needs = [
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared): gathered by tools.mjs. */
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
 export const tool = { kind, at, needs } satisfies ToolShared;

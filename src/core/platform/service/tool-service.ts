@@ -41,7 +41,7 @@ export interface ToolServiceHost {
   io(tool: ToolDeclaring): ToolCallIo;
 }
 
-/** A tool as it says what it reaches: its kind and its io (src/tools/kind.ts). */
+/** A tool as it says what it reaches: its kind and its io (src/core/platform/kind.ts). */
 export interface ToolDeclaring {
   readonly kind?: { readonly called: string };
   readonly io?: ToolIo;

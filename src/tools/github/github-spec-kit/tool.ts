@@ -1,7 +1,7 @@
 /* A Spec Kit project, as the catalogue has it: one .speckit.yaml file that names the folder of a GitHub Spec Kit project
    (its .specify/ and specs/ folders), shown as a designer of its features, documents and tasks (etalii.adp spec 112).
    It is a tool of the GitHub set, for formats of GitHub's ecosystem, and none of ADP's own. */
-import type { ToolKind, ToolNeed, ToolShared } from '../../kind';
+import type { ToolKind, ToolNeed, ToolShared } from '../../../core/platform/kind';
 
 export const kind = {
   name: 'speckit',
@@ -20,7 +20,7 @@ export const kind = {
 
 /* where it stands in the catalogue: after the kinds of ADP's own set */
 export const at = 900;
-/* the system tools of the IDE it reaches (src/tools/system.ts) */
+/* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
@@ -32,5 +32,5 @@ export const needs = [
   { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
-/* What the tool says of itself to both sides (src/tools/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
 export const tool = { kind, at, needs } satisfies ToolShared;

@@ -3,9 +3,9 @@
    its properties, what a link says of itself, the languages of the files, and what brings the tools of kinds. A source
    says its tools from their packages, so nothing here names a tool. */
 import type { VNode } from 'preact';
-import type { Item, PropGroup, Tool, ToolHost } from '../../core/client/common/tool/kit';
+import type { Item, PropGroup, Tool, ToolHost } from '../../client/common/tool/kit';
 import type { PageTools } from './page-tools';
-import type { ToolClient } from './statement';
+import type { ToolClient } from '../../platform/client/statement';
 
 /* what draws the items of each kind of a source, and what its tools add to the kinds of others */
 export function viewsOf(tools: PageTools) {

@@ -1,7 +1,18 @@
 /* What keeps the timeline's tool from reading a document: its elements, each with a label, a begin and a whole row,
    and its connections, each from one element to another by their ids. A time that does not read is no fault here: the
    timeline draws what it can and lists it in the Problems. */
-import { document, first, list, maybe, needed, number, object, text, not, type Fault } from '../../../_client/reading';
+import {
+  document,
+  first,
+  list,
+  maybe,
+  needed,
+  number,
+  object,
+  text,
+  not,
+  type Fault,
+} from '../../../../core/platform/client/reading';
 
 const whole = (value: unknown, path: string): Fault =>
   number(value, path) ?? (Number.isInteger(value) ? undefined : not(path, 'a whole number'));

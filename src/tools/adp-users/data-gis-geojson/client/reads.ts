@@ -12,7 +12,7 @@ import {
   place,
   text,
   type Fault,
-} from '../../../_client/reading';
+} from '../../../../core/platform/client/reading';
 
 const SHAPES: Record<string, (value: unknown, path: string) => Fault> = {
   Point: place,

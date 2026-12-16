@@ -1,7 +1,15 @@
 /* What is wrong in hierarchical requirements: each requirement an id, a title, a state and a priority of their own
    words, and the requirements under it; and an id that more than one requirement carries. */
-import type { DocumentChecks } from '../../../../_service/statement';
-import { checked, isObject, listOf, objectOf, oneOf, text, type Check } from '../../../../_service/checking';
+import type { DocumentChecks } from '../../../../../core/platform/service/statement';
+import {
+  checked,
+  isObject,
+  listOf,
+  objectOf,
+  oneOf,
+  text,
+  type Check,
+} from '../../../../../core/platform/service/checking';
 
 const requirement: Check = (value, path, found) =>
   objectOf(
