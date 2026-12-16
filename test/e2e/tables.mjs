@@ -214,7 +214,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
     );
     equal(
       differs(technologies, await onDisk(clone, TABLE, now => now.includes('activeView'))),
-      { gone: [], came: ['activeView: in-the-strategy'] },
+      { gone: [], came: [`activeView: ${TECHNOLOGIES['in-the-strategy']}`] },
       'what showing another view did to the file',
     );
     await showView(page, 0);
@@ -868,7 +868,7 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
     await openTool(page, 'Technologies');
     await rowsShow(page, 8);
     const was = await text(clone, TABLE);
-    const box = id => page.locator(`#doc tbody tr[data-el="r.${id}"] [data-c="chosen"]`);
+    const box = id => page.locator(`#doc tbody tr[data-el="r.${id}"] [data-c="${TECHNOLOGIES.chosen}"]`);
     const chosen = async id =>
       !!parse(await text(clone, TABLE))
         .rows.find(row => row.id === id)
@@ -916,7 +916,7 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
       ])
         await page.waitForFunction(
           ([selector, checked]) => document.querySelector(selector)?.checked === checked,
-          [`#doc tbody tr[data-el="r.${id}"] [data-c="chosen"]`, is],
+          [`#doc tbody tr[data-el="r.${id}"] [data-c="${TECHNOLOGIES.chosen}"]`, is],
           { timeout: SHOWS },
         );
       await box(first).click();

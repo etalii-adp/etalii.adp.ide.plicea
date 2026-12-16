@@ -313,8 +313,10 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
     [table.properties.at(-1).name, table.properties.at(-1).type],
     ['Reviewed', 'date'],
   ]);
-  /* a new property has a new ShortGuid: the last column's */
-  const reviewed = (await tool.locator('thead th[data-el^="p."]').last().getAttribute('data-el')).slice(2);
+  /* a new property has a new ShortGuid: that of the column its header names */
+  const reviewed = await tool.locator('thead th[data-el^="p."]', { hasText: 'Reviewed' }).getAttribute('data-col');
+  if (!/^[0-9a-z]{25}$/.test(reviewed ?? ''))
+    fail(`The new property has the id ${reviewed}, where a ShortGuid was expected.`);
   await field(TECHNOLOGIES.batteries, reviewed).fill('2026-12-24');
   await field(TECHNOLOGIES.batteries, reviewed).press('Enter');
   gestures++;

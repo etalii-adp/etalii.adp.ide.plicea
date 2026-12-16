@@ -14,13 +14,37 @@ const shortGuid = (bytes: Uint8Array): string =>
     .reduce((sum, byte) => (sum << 8n) | BigInt(byte), 0n)
     .toString(36)
     .padStart(SHORT_GUID_LENGTH, '0');
+/* the ids an operation made the first time it ran, which it makes again each time it runs after (keptIds) */
+let replay: { ids: string[]; at: number } | undefined;
 /* a new id: a random UUID (version 4) */
 export const newShortGuid = (): string => {
+  if (replay) {
+    const kept = replay.ids[replay.at++];
+    if (kept !== undefined) return kept;
+  }
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6]! & 15) | 64;
   bytes[8] = (bytes[8]! & 63) | 128;
-  return shortGuid(bytes);
+  const made = shortGuid(bytes);
+  replay?.ids.push(made);
+  if (replay) replay.at = replay.ids.length;
+  return made;
 };
+/* An operation that is run more than once, as one that is tried on a table first and then done on it, makes the same
+   ids each time: what was made by the first run, in its order. Where ids were made from a counter or a name before, a
+   second run made them alike by itself; a random id needs to be kept. */
+export function keptIds<A extends unknown[], R>(operation: (...args: A) => R): (...args: A) => R {
+  const ids: string[] = [];
+  return (...args: A): R => {
+    const before = replay;
+    replay = { ids, at: 0 };
+    try {
+      return operation(...args);
+    } finally {
+      replay = before;
+    }
+  };
+}
 /* a new id that is none of those given: what a list that must not hold one twice takes */
 export const newShortGuidBeside = (taken: Iterable<string | undefined>): string => {
   const held = new Set(taken);

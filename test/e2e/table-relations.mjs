@@ -410,11 +410,11 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
     tool
       .locator('tbody td.t-title [data-fold]')
       .evaluateAll(all => all.map(one => `${one.dataset.fold} ${one.ariaExpanded}`));
-  await shows('the folds of the parents', folds, ['go true', 'tariff true']);
+  await shows('the folds of the parents', folds, [`${MILESTONE.go} true`, `${MILESTONE.tariff} true`]);
   await tool.locator(`[data-fold="${MILESTONE.go}"]`).click();
   gestures++;
   await shows('the rows after a parent was folded', nested, ['Decision to go 1', `${MADE} 1`]);
-  await shows('the folds after a parent was folded', folds, ['go false']);
+  await shows('the folds after a parent was folded', folds, [`${MILESTONE.go} false`]);
   await leaves('A parent that is folded', ({ milestones }) => [
     view(milestones, MILESTONE['all-milestones']).collapsed,
     [MILESTONE.go],

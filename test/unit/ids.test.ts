@@ -15,6 +15,7 @@ import {
   SHORT_GUID_LENGTH,
   asShortGuid,
   isShortGuid,
+  keptIds,
   newShortGuid,
   newShortGuidBeside,
   sameId,
@@ -52,6 +53,26 @@ test('a new id beside others is none of them', () => {
   const id = newShortGuidBeside(taken);
   assert.ok(isShortGuid(id));
   assert.ok(!taken.includes(id));
+});
+
+test('an operation that is run again makes the ids it made the first time, in their order, and more if it asks for more', () => {
+  let more = false;
+  const operation = keptIds((list: string[]) => {
+    list.push(newShortGuid(), newShortGuidBeside(list));
+    if (more) list.push(newShortGuid());
+    return list;
+  });
+  const first = operation([]);
+  assert.deepEqual(operation([]), first);
+  more = true;
+  const third = operation([]);
+  assert.deepEqual(third.slice(0, 2), first);
+  assert.ok(isShortGuid(third[2]) && !first.includes(third[2]!));
+  assert.deepEqual(operation([]), third);
+  /* outside it, ids are new again */
+  assert.ok(!first.includes(newShortGuid()));
+  /* another operation keeps ids of its own */
+  assert.notDeepEqual(keptIds((list: string[]) => [...list, newShortGuid()])([]), [first[0]]);
 });
 
 test('an id made from a name is the same for that name on every load, another for another name, and a UUID of version 8', () => {
