@@ -5696,6 +5696,8 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
   await openTool(page, 'Risks');
   const tool = page.locator('#doc');
   const list = page.locator('body > .lk-pick');
+  /* the four rows of the table once it is read: counted before that, a table still on its way had none */
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr[data-el]').length === 4);
   const before = await tool.locator('tbody tr[data-el]').count();
   await tool.locator('#km-row').click();
   await page.waitForFunction(n => document.querySelectorAll('#doc tbody tr[data-el]').length === n + 1, before, {
