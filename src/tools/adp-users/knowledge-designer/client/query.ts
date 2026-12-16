@@ -39,10 +39,15 @@ export const KEYS: Record<TablePropertyType, TableCellKey> = {
 };
 /* what a cell, or the condition of a filter, holds for a property of a type; a value under the key of another type
    is not one of this type, and shows as none */
+/* whether a cell of a relation or a link holds any number of rows or items, rather than one (TableProperty.limit) */
+export const holdsMany = (property: DeepReadonly<Pick<TableProperty, 'type' | 'limit'>>): boolean =>
+  property.type === 'link' ? property.limit === 'any' : property.limit !== 'one';
 export const held = (cell: DeepReadonly<TableCell> | undefined, type: TablePropertyType): TableValue | undefined => {
   if (!cell) return undefined;
   if (type === 'multipleSelection') return cell.options?.map(one => one.option);
   if (type === 'relation') return cell.rows?.map(one => one.row);
+  /* a link holds one item under item, or any number under items */
+  if (type === 'link') return cell.items?.map(one => one.item) ?? (cell.item === undefined ? undefined : [cell.item]);
   return cell[KEYS[type]] as string | number | boolean | undefined;
 };
 /* what a row has for a property */
@@ -80,9 +85,14 @@ export const optionName = (property: Property, id: string): string =>
 export interface Named {
   row: (property: Property, id: string) => string | undefined;
   item: (id: string) => string | undefined;
+  /* an item of the document a link names items of, by its key there */
+  element?: (property: Property, key: string) => string | undefined;
 }
 /* for a table that is looked at by itself: it names nothing outside it */
 export const UNNAMED: Named = { row: () => undefined, item: () => undefined };
+/* what an item a link names is called: an item of the project, or one of the document the link names items of */
+export const linkedName = (property: Property, key: string, named: Named): string | undefined =>
+  property.target ? named.element?.(property, key) : named.item(key);
 /* what a row a relation names is called: a row of this table by its title here, one of another table as named says */
 function relatedTitle(doc: Doc, property: Property, id: string, named: Named): string | undefined {
   if (property.target) return named.row(property, id);
@@ -104,7 +114,7 @@ export function saidOf(
     case 'relation':
       return listOf(value).flatMap(id => relatedTitle(doc, property, id, named) ?? []);
     case 'link':
-      return listOf(value).flatMap(id => named.item(id) ?? []);
+      return listOf(value).flatMap(id => linkedName(property, id, named) ?? []);
     case 'checkbox':
       return [];
     default:

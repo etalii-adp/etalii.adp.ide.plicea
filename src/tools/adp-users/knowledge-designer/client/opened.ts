@@ -4,6 +4,7 @@
 import { h, type VNode } from 'preact';
 import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './parts.tsx';
 import { linkableFrom } from './cells.tsx';
+import { itemsOf, lastLinked, useLinked, withElements } from './linked';
 import { conditionOf, filterIn, setValue, Table } from './view.tsx';
 import {
   activeView,
@@ -25,7 +26,7 @@ import {
   switchView,
   type Outcome,
 } from './operations';
-import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './query';
+import { holdsMany, listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './query';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from '../document';
 import {
   choice,
@@ -272,19 +273,25 @@ function valueControl(
         lock: locked,
       };
     }
-    case 'link':
-      return choice(
-        textOf(value),
-        [
-          ['', 'Nothing'],
-          ...host.hierarchy
+    case 'link': {
+      /* the items of the document it names items of, or the items of the project */
+      const offered: Choice[] = property.target
+        ? itemsOf(lastLinked(), property.target).map((one): Choice => [one.key, one.name])
+        : host.hierarchy
             .everyItem()
             .filter(other => other !== item && !!other.parent)
-            .map((other): Choice => [other.id, other.name]),
-        ],
-        set,
-        locked,
-      );
+            .map((other): Choice => [other.id, other.name]);
+      const has = listOf(value);
+      if (!holdsMany(property)) return choice(has[0] ?? '', [['', 'Nothing'], ...offered], set, locked);
+      const named = (key: string): Choice => offered.find(([one]) => one === key) ?? [key, key];
+      return {
+        many: has.map(named),
+        options: offered.filter(([key]) => !has.includes(key)),
+        add: key => set([...has, key]),
+        remove: key => set(has.filter(one => one !== key)),
+        lock: locked,
+      };
+    }
     case 'number':
       return typed(
         textOf(value),
@@ -312,6 +319,7 @@ export const view: Tool = toolBy(host =>
     /* a table nothing was written of yet shows as an empty one, which a row can be added to */
     View: (shown: Shown<KnowledgeTableDocument>): VNode => {
       const doc = shown.doc ?? emptyTable();
+      const linked = useLinked(host, doc);
       /* while the table is shared, which view shows is of each page's own, as of a table that cannot be changed: one
          person who looks at another view takes no one else there */
       const together = togetherOf(host, shown.item);
@@ -414,7 +422,8 @@ export const view: Tool = toolBy(host =>
         ...shown,
         doc,
         view,
-        names: namesOf(host, shown.item, doc),
+        names: withElements(namesOf(host, shown.item, doc), linked),
+        linked,
         related: property => relatedTo(host, shown.item, doc, property),
         tables: tables(host).filter(other => other.id !== shown.item.id),
         linkable: linkableFrom(host.hierarchy.everyItem(), shown.item),

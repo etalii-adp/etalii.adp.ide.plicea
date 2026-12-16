@@ -13,7 +13,7 @@ import type {
   TableRow,
   TableView,
 } from '../document';
-import { calculationsOf, held, KEYS, titleOf, type Named } from './query';
+import { calculationsOf, held, holdsMany, KEYS, linkedName, titleOf, type Named } from './query';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 
 /* a name made into a key, as a file name is made of it (slug in src/core/storage/rules.ts); written here because the
@@ -761,7 +761,7 @@ function asText(doc: KnowledgeTableDocument, property: TableProperty, cell: Tabl
         }),
       );
     case 'link':
-      return said([named.item(cell.item ?? '')]);
+      return said(linkedIn(cell).map(key => linkedName(property, key, named)));
     default:
       return undefined;
   }
@@ -998,8 +998,17 @@ export function setOption(
    relation to one row holds the row that was added. A relation of the table to itself names a row it has, and the
    parent relation puts no row under itself. */
 export function addItem(doc: KnowledgeTableDocument, rows: readonly string[], property: string, id: string): Outcome {
-  const of = typed(doc, property, ['multipleSelection', 'relation']);
+  const of = typed(doc, property, ['multipleSelection', 'relation', 'link']);
   if (!isProperty(of)) return of;
+  /* a link that holds one item is given the one that is chosen, and any other one more */
+  if (of.type === 'link') {
+    if (!id) return { refused: 'An item is named.' };
+    return put(doc, rows, property, undefined, cell => {
+      if (!holdsMany(of)) return { item: id };
+      const held = linkedIn(cell);
+      return { items: (held.includes(id) ? held : [...held, id]).map(item => ({ item })) };
+    });
+  }
   if (of.type === 'multipleSelection') {
     if (!of.options?.some(one => one.id === id)) return gone();
     return put(doc, rows, property, undefined, cell => {
@@ -1010,18 +1019,25 @@ export function addItem(doc: KnowledgeTableDocument, rows: readonly string[], pr
   if (!of.target && !doc.rows.some(one => one.id === id)) return gone();
   if (of.parent && rows.some(row => under(doc, of, id, row))) return { refused: UNDER_ITSELF };
   return put(doc, rows, property, undefined, cell => {
-    const held = of.limit === 'one' ? [] : (cell?.rows ?? []);
+    const held = holdsMany(of) ? (cell?.rows ?? []) : [];
     return { rows: held.some(one => one.row === id) ? held : [...held, { row: id }] };
   });
 }
-/* One option or one row fewer; a cell that is left with none is no cell. */
+/* the items a cell of a link holds: one under item, or any number under items */
+const linkedIn = (cell: TableCell | undefined): string[] =>
+  cell?.items?.map(one => one.item) ?? (cell?.item === undefined ? [] : [cell.item]);
+/* One option, one row or one item fewer; a cell that is left with none is no cell. */
 export function removeItem(
   doc: KnowledgeTableDocument,
   rows: readonly string[],
   property: string,
   id: string,
 ): Outcome {
-  return put(doc, rows, property, ['multipleSelection', 'relation'], (cell, of) => {
+  return put(doc, rows, property, ['multipleSelection', 'relation', 'link'], (cell, of) => {
+    if (of.type === 'link') {
+      const left = linkedIn(cell).filter(one => one !== id);
+      return !left.length ? null : holdsMany(of) ? { items: left.map(item => ({ item })) } : { item: left[0]! };
+    }
     if (of.type === 'multipleSelection') {
       const options = (cell?.options ?? []).filter(one => one.option !== id);
       return options.length ? { options } : null;
@@ -1106,6 +1122,48 @@ export function setRelationTarget(
   if (other) property.target = other;
   else delete property.target;
   return DONE;
+}
+export const LINK_ITSELF = 'A link names items of another document, never of this table.';
+/* A link: the item whose document holds the items it names, never this table, or none, where it names items of the
+   project; and whether a cell holds one item (as a link did before) or any number. A cell that holds more than one
+   keeps them,
+   until an item is picked in it. What the cells hold stays: an item that is not in the document that is named now
+   shows as not found. own is the id of the item that holds this table. */
+export function setLinkTarget(
+  doc: KnowledgeTableDocument,
+  id: string,
+  target: string | undefined,
+  own?: string,
+): Outcome {
+  const property = typed(doc, id, ['link']);
+  if (!isProperty(property)) return property;
+  if (target && target === own) return { refused: LINK_ITSELF };
+  if (target) property.target = target;
+  else delete property.target;
+  return DONE;
+}
+export function setLinkLimit(doc: KnowledgeTableDocument, id: string, limit: 'any' | undefined): Outcome {
+  const property = typed(doc, id, ['link']);
+  if (!isProperty(property)) return property;
+  if (limit) property.limit = limit;
+  else delete property.limit;
+  return DONE;
+}
+/* A link, after another property or last, with a name no other has: the items it names (setLinkTarget) and how many
+   a cell holds (setLinkLimit). */
+export function createLink(
+  doc: KnowledgeTableDocument,
+  name: string,
+  to: { target?: string; limit?: 'any'; after?: string } = {},
+  own?: string,
+): Outcome {
+  if (to.target && to.target === own) return { refused: LINK_ITSELF };
+  const added = addProperty(doc, name, 'link', to.after);
+  const property = added.made === undefined ? undefined : propertyIn(doc, added.made);
+  if (!property) return added;
+  if (to.target) property.target = to.target;
+  if (to.limit) property.limit = to.limit;
+  return added;
 }
 /* the row a row is under by a relation: the first one its cell names */
 const parentOf = (doc: DeepReadonly<KnowledgeTableDocument>, relation: string, row: string): string | undefined =>
