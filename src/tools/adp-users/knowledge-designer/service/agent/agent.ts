@@ -289,7 +289,7 @@ const VIA = {
 const SHOWS = {
   type: 'string',
   description:
-    'For a relation: the property a row it names is shown and searched by, a rollup too (of this table: its name or id; of another knowledge table: its id there); empty: the title. For a rollup: what it shows of each row it fetches. Through a relation to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. "/": the hierarchical name of each, the names of all the rows it is under (up the relation it fetches through where that is one of its own table, else the relation of its table that nests the rows) and its own, each named as nameFrom says, between " / ", as "Europe / Germany / Berlin"; with via "itself" this is that of the row itself. Empty: the name of each.',
+    'For a relation: the property a row it names is shown and searched by, a rollup too (of this table: its name or id; of another knowledge table: its id there); empty: the title. For a rollup: what it shows of each row it fetches. Through a relation to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. "/": the hierarchical name of each, the names of all the rows it is under (up the relation it fetches through where that is one of its own table, else the relation of its table that nests the rows) and its own, each named as nameFrom says, between " / ", as "Europe / Germany / Berlin"; with via "itself", or via the relation of this table that says which row a row is under, this is that of the row itself, its own name last. Empty: the name of each.',
 } as const;
 const TARGET = {
   type: 'string',

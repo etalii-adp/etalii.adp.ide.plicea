@@ -114,7 +114,7 @@ export function rolledUp(
   reach: Reach,
   busy: ReadonlySet<string> = new Set([rollup.id]),
 ): string[] {
-  const all = fetched(doc, rollup, row, reach);
+  const all = upward(doc, rollup, reach) ? [{ doc, item: reach.own, row }] : fetched(doc, rollup, row, reach);
   const as = readAs(rollup, all);
   if (rollup.calculate) {
     /* the values as rows of one property, of the type of what is shown, or the names as texts */
@@ -132,6 +132,14 @@ export function rolledUp(
   });
 }
 
+/* Whether a rollup shows the hierarchical name of the row itself: through the relation its table says which row a row
+   is under by (upwardOf), the path of the row above is the row's own path without its own name, so the row's own path
+   is shown, its own name last (Peter, 2026-12-17). */
+function upward(doc: Doc, rollup: Property, reach: Reach): boolean {
+  if (rollup.shows !== HIERARCHICAL_NAME) return false;
+  const via = doc.properties.find(one => one.id === rollup.via);
+  return !!via && via.type === 'relation' && upwardOf(doc, reach.own, via) === via;
+}
 /* The hierarchical name of a row a rollup fetched: up the relation it fetched through where that is one of the row's
    own table, and named by the property the rollup says (TableProperty.nameFrom). */
 const namedUp = (
