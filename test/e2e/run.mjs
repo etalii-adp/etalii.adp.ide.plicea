@@ -8895,6 +8895,46 @@ await test('music: a person adds instruments to a new score from the context men
   assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
 });
 
+await test('owl: a person new to Plicea opens the grid ontology as a Diagram, draws a subclass from one class to another, sees it in the Properties and deletes it, and widens the tree of the designer by its separator', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Ontology');
+  await openTool(page, 'Grid ontology');
+  /* the tree of the designer: an open class points down, and its separator makes the tree wider */
+  await page.locator('#doc .owl-row').first().waitFor();
+  const tree = page.locator('#doc .owl-left');
+  const wide = await tree.evaluate(left => left.offsetWidth);
+  const [x, y] = await middleOf(page.locator('#owl-sash'));
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 100, y, { steps: 5 });
+  await page.mouse.up();
+  const wider = await tree.evaluate(left => left.offsetWidth);
+  assert(wider > wide + 50, `the separator moved the tree from ${wide} to ${wider} pixels wide`);
+  /* the Diagram: the classes and the individuals, and the arrows between them */
+  await page.locator('#dm [data-dm="diagram"]').click();
+  await page.locator('#doc .owl-g .kn').first().waitFor();
+  const arrows = page.locator('#doc .owl-g path.hit');
+  const before = await arrows.count();
+  assert(before > 10 && (await page.locator('#doc .owl-g .kn').count()) > 10, 'the Diagram draws too little');
+  const from = page.locator('#doc .owl-g [data-node]', { hasText: /^Switch$/ }).first();
+  const to = page.locator('#doc .owl-g [data-node]', { hasText: /^Substation$/ }).first();
+  await from.hover();
+  const [ax, ay] = await middleOf(from.locator('.owl-g-anchor'));
+  const [tx, ty] = await middleOf(to);
+  await page.mouse.move(ax, ay);
+  await page.mouse.down();
+  await page.mouse.move(tx, ty, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForFunction(was => document.querySelectorAll('#doc .owl-g path.hit').length === was + 1, before);
+  await page.locator('#doc .owl-g path.owl-g-line.sub.on').waitFor();
+  await page.locator('[data-panel="properties"]', { hasText: 'Subclass of' }).first().waitFor();
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(was => document.querySelectorAll('#doc .owl-g path.hit').length === was, before);
+  assert(!(await problemsOf(page, 'grid-ontology')).length, 'the ontology has problems');
+});
+
 await stand?.close();
 await browser.close();
 await site.close();

@@ -7,12 +7,13 @@ import { iri, literal, readTurtle, RDF_TYPE } from '../format/turtle';
 import { rewritten, turtleText } from '../format/write';
 import { ontologyOfText, entitiesOf, parentsOf, characteristicsOf, shownName, SUB_CLASS } from '../model/owl';
 import { said } from '../model/manchester';
-import { addEntity, addRestriction, edited, renameEntity, setItemId } from '../model/edit';
+import { addEntity, addRestriction, edited, removeTriple, renameEntity, setItemId, setLinked } from '../model/edit';
 import { checks } from '../service/checks/checks';
 import { agent } from '../service/agent/agent';
 import { items } from '../service/items/items';
 import { starter } from '../disk/starter';
 import { renamedTo } from '../client/properties';
+import { edgeOf, graphOf, partsOfEdge, tripleOfEdge, NODE } from '../client/layout';
 import type { Finding } from '../../../../core/platform/service/statement';
 
 const found = async (text: string) => (await checks({ text })) as readonly Finding[];
@@ -176,4 +177,45 @@ test('a name typed in the Properties stays in the namespace of the entity, and a
   assert.equal(renamedTo(`${NS}Pump`, 'water pump'), `${NS}waterPump`);
   assert.equal(renamedTo(`${NS}Pump`, 'https://example.org/other#Pump'), 'https://example.org/other#Pump');
   assert.throws(() => renamedTo(`${NS}Pump`, '***'));
+});
+
+test('the Diagram lays the classes out as a tree from left to right, with the individuals right of their class and the arrows between them', () => {
+  const text = `${GRID}
+:feeds rdfs:domain :Pump ; rdfs:range :Line .
+:p1 a owl:NamedIndividual , :Pump ; :feeds :l1 .
+:l1 a owl:NamedIndividual , :Line .
+`;
+  const ontology = ontologyOfText(text);
+  const graph = graphOf(ontology, true);
+  const at = (value: string) => graph.nodes.find(one => one.value === `${NS}${value}`)!;
+  assert.deepEqual(graph.nodes.map(one => one.value.slice(NS.length)).sort(), ['Asset', 'Line', 'Pump', 'l1', 'p1']);
+  assert.ok(at('Pump').x > at('Asset').x, 'a subclass is right of its class');
+  assert.ok(at('p1').x > at('Pump').x && at('l1').x > at('Line').x, 'an individual is right of its class');
+  assert.ok(graph.width >= at('p1').x + NODE.width);
+  const kinds = graph.edges.map(one => `${one.kind} ${one.from.slice(NS.length)} ${one.to.slice(NS.length)}`).sort();
+  assert.deepEqual(kinds, ['assertion p1 l1', 'property Pump Line', 'sub Pump Asset', 'type l1 Line', 'type p1 Pump']);
+  assert.equal(graph.edges.find(one => one.kind === 'assertion')?.label, 'feeds');
+  /* without the individuals, or without the object properties, those are left out */
+  assert.deepEqual(
+    graphOf(ontology, false).nodes.map(one => one.sort),
+    ['class', 'class', 'class'],
+  );
+  assert.deepEqual(
+    graphOf(ontology, true, false)
+      .edges.map(one => one.kind)
+      .sort(),
+    ['sub', 'type', 'type'],
+  );
+});
+
+test('an arrow of the Diagram is a triple: drawn, it is added, and deleted, it is taken away', () => {
+  const element = edgeOf(`${NS}Line`, SUB_CLASS, `${NS}Asset`);
+  assert.ok(!element.includes(' '), 'a selection of several elements is said with spaces between them');
+  assert.deepEqual(partsOfEdge(element), [`${NS}Line`, SUB_CLASS, `${NS}Asset`]);
+  assert.equal(partsOfEdge('c.x'), undefined);
+  const drawn = edited(GRID, editing => setLinked(editing, `${NS}Line`, SUB_CLASS, `${NS}Asset`, true));
+  assert.deepEqual(parentsOf(ontologyOfText(drawn), `${NS}Line`, 'class'), [`${NS}Asset`]);
+  assert.ok(graphOf(ontologyOfText(drawn), true).edges.some(one => one.element === element));
+  const deleted = edited(drawn, editing => removeTriple(editing, tripleOfEdge(element)!));
+  assert.equal(deleted, GRID);
 });

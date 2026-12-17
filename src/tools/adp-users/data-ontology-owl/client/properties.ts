@@ -31,6 +31,7 @@ import {
   objectsOf,
   shortName,
   shownName,
+  SUB_CLASS,
   typesOf,
   type EntitySort,
   type Ontology,
@@ -39,6 +40,7 @@ import {
   headerSubject,
   localOf,
   removeEntity,
+  removeTriple,
   renameEntity,
   setAnnotation,
   setCharacteristic,
@@ -48,6 +50,7 @@ import {
 } from '../model/edit';
 import { HEADER, COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
 import { remade } from './operations';
+import { partsOfEdge, tripleOfEdge } from './layout';
 
 /* the literal of an annotation in English, else in no language, else the first */
 function annotationOf(ontology: Ontology, subject: Term | undefined, property: string): string {
@@ -82,6 +85,7 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
   const edit = (make: (editing: Editing) => void, pick?: string | (() => string)): void =>
     void change(doc => void remade(host, item, doc, make), pick);
   if (element === HEADER) return headerSheet(ontology, frozen, edit);
+  if (element.startsWith('e.')) return arrowSheet(ontology, element, frozen, edit);
   const entity = entityOf(element);
   if (!entity || !ontology.entities.get(entity.value)?.sorts.has(entity.sort)) return null;
   const { sort, value } = entity;
@@ -219,6 +223,42 @@ function typesMany(
 }
 
 /* the ontology itself */
+/* an arrow of the Diagram (graph.tsx): the triple it is, which can be taken away; nothing where it is gone */
+function arrowSheet(
+  ontology: Ontology,
+  element: string,
+  frozen: boolean,
+  edit: (make: (editing: Editing) => void, pick?: string) => void,
+): PropSheet | null {
+  const parts = partsOfEdge(element);
+  const key = tripleOfEdge(element);
+  if (!parts || !key) return null;
+  const [s, p, o] = parts;
+  if (
+    !ontology.triples.some(
+      one => one.p === p && one.s.t === 'iri' && one.s.v === s && one.o.t === 'iri' && one.o.v === o,
+    )
+  )
+    return null;
+  const says = p === SUB_CLASS ? 'Subclass of' : p === RDF_TYPE ? 'Individual of' : 'Object property assertion';
+  return {
+    icon: 'relation',
+    title: `${shownName(ontology, s)} → ${shownName(ontology, o)}`,
+    subtitle: says,
+    groups: [
+      [
+        'Arrow',
+        [
+          ['From', shownName(ontology, s)],
+          ['Says', p === SUB_CLASS ? 'rdfs:subClassOf' : p === RDF_TYPE ? 'rdf:type' : shownName(ontology, p)],
+          ['To', shownName(ontology, o)],
+        ],
+      ],
+      removes('this arrow', () => edit(editing => removeTriple(editing, key), ''), frozen),
+    ],
+  };
+}
+
 function headerSheet(ontology: Ontology, frozen: boolean, edit: (make: (editing: Editing) => void) => void): PropSheet {
   const { header } = ontology;
   const annotate = (property: string) => (text: string) =>

@@ -16,10 +16,12 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { starter } from '../disk/starter';
 import { keyOfEntity, ontologyOfText, SORTS, SORT_NAMES, type EntitySort } from '../model/owl';
-import { addEntity, edited, removeEntity, type Editing } from '../model/edit';
+import { addEntity, edited, removeEntity, removeTriple, type Editing } from '../model/edit';
 import { COLOUR_OF, HEADER, elementOf, entityOf, type OwlBox } from './shared';
 import { changed, remade } from './operations';
 import { OwlDesigner } from './view.tsx';
+import { WAYS } from './graph';
+import { tripleOfEdge } from './layout';
 import { owlSheet } from './properties';
 
 /* what the Toolbox offers: one entry for each sort of entity */
@@ -93,6 +95,20 @@ function menuOf(host: ToolHost, shown: Shown<OwlBox>): (element: string, x: numb
     const under = entity && UNDER[entity.sort];
     const ontology = entity && shown.doc ? ontologyOfText(shown.doc.text) : undefined;
     const known = entity && ontology?.entities.has(entity.value) ? ontology : undefined;
+    /* an arrow of the Diagram that is one triple (graph.tsx): taken away */
+    const triple = tripleOfEdge(element);
+    const arrow: MenuEntry[] = triple
+      ? [
+          {
+            label: 'Delete',
+            icon: 'trash',
+            disabled: frozen,
+            action: () => void changed(host, item, change, editing => removeTriple(editing, triple), ''),
+          },
+        ]
+      : [];
+    /* the empty Diagram: a class or an individual added at the top */
+    const empty: MenuEntry[] = element ? [] : [adding('class', 'Add Class'), adding('individual', 'Add Individual')];
     const entries: MenuEntry[] = entity
       ? [
           under && adding(under[0], under[1]),
@@ -107,7 +123,7 @@ function menuOf(host: ToolHost, shown: Shown<OwlBox>): (element: string, x: numb
             action: () => void changed(host, item, change, editing => removeEntity(editing, entity.value), ''),
           },
         ]
-      : [];
+      : [...arrow, ...empty];
     const offer = host.collaboration.offer(item);
     if (offer) entries.push('-', offer);
     if (!entries.some(one => one && one !== '-')) return false;
@@ -124,6 +140,8 @@ export const view: Tool = toolBy(host =>
     empty: () => ({ text: starter('ontology') }),
     onto: 'the ontology',
     offers: OFFERS,
+    /* on the Diagram: select, or draw the arrows between classes and individuals */
+    ways: WAYS,
     search: 'Search entities to add',
     add: (box, { entry, item, picked }) =>
       SORTS.includes(entry as EntitySort) ? addedEntity(host, item, box, entry as EntitySort, picked) : '',
@@ -135,8 +153,11 @@ export const view: Tool = toolBy(host =>
       },
       remove: (box, elements) => {
         const values = [...new Set(elements.map(one => entityOf(one)?.value).filter((one): one is string => !!one))];
-        if (!values.length) return;
+        /* the arrows of the Diagram that are one triple each */
+        const triples = elements.map(tripleOfEdge).filter((one): one is string => !!one);
+        if (!values.length && !triples.length) return;
         box.text = edited(box.text, editing => {
+          for (const key of triples) removeTriple(editing, key);
           for (const value of values) removeEntity(editing, value);
         });
       },
