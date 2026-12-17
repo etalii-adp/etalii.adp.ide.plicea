@@ -302,6 +302,7 @@ export function renderAgent(): void {
   /* the agent's answer is coming in where the conversation answers and its last message is the agent's */
   const streaming = !!open?.answering && !!last && !last.mine;
   const now = `${reach().state.conversationId}/${said?.length ?? -1}/${open?.answering ?? sending}/${last?.text.length ?? 0}`;
+  const wasWaiting = talk.waiting;
   talk = {
     hello: !open && !sending ? { project: root().name, starters: STARTERS } : null,
     said: said ?? [],
@@ -318,10 +319,14 @@ export function renderAgent(): void {
   const log = drawn ? $('.ag-log', element()) : null;
   const atEnd = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   const grew = now.slice(0, now.lastIndexOf('/')) === shown.slice(0, shown.lastIndexOf('/'));
+  /* the agent starts to work in the conversation that was shown, by itself and not on a question just sent here: its
+     spark is brought into view only where the person was at the end of the log, never while they read what was said
+     before (Peter, 2026-12-17) */
+  const startsWorking = talk.waiting && !wasWaiting && !sending && now.split('/')[0] === shown.split('/')[0];
   paint();
   if (now !== shown) {
     shown = now;
-    if (!grew || atEnd) {
+    if (startsWorking ? atEnd : !grew || atEnd) {
       const drawnLog = $('.ag-log', element());
       drawnLog.scrollTop = drawnLog.scrollHeight;
     }

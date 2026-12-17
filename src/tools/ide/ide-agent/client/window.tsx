@@ -2,7 +2,13 @@
    there are, and what it adds to the header of its tool window. */
 import type { VNode } from 'preact';
 import { Markdown, treeOf } from '../../../base/library-markdown/client/public';
-import { hit, type AgentMessage, type ConversationInfo, type Item } from '../../../../core/client/common/tool/kit';
+import {
+  hit,
+  InfinitySpark,
+  type AgentMessage,
+  type ConversationInfo,
+  type Item,
+} from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
 import { page } from './reach';
 import type { Picked } from '../../ide-links/client/public';
@@ -137,10 +143,8 @@ const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
       {talk.waiting ? (
         <div class="ag-msg ag-wait">
           <small>Agent</small>
-          <div class="ag-dots" aria-label="The agent is answering">
-            <i></i>
-            <i></i>
-            <i></i>
+          <div class="ag-spark" aria-label="The agent is answering">
+            <InfinitySpark size={40} />
           </div>
         </div>
       ) : (

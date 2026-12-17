@@ -412,3 +412,10 @@ textarea.in {
     transition: none !important;
   }
 }
+
+/* the infinity spark of the tool kit (shared/infinity-spark.tsx): a canvas of its own size, drawn in the colour of its
+   text, which whatever holds it sets */
+.infinity-spark {
+  display: block;
+  flex: none;
+}
