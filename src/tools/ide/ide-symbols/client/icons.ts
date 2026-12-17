@@ -154,6 +154,8 @@ export const ICONS: Record<string, string> = {
   note: '<path d="M2.500 2.500h11v7l-4 4h-7zM13.500 9.500h-4v4M5 6h6M5 9h2.500"/>',
   /* two beamed notes, the family Arts (the Music Engraving Designer, etalii.adp spec 120) */
   music: '<path d="M6 12.500V3.500l7.500-2V11M6 6.500l7.500-2"/>' + circle(4.5, 12.5, 1.5) + circle(12, 11, 1.5),
+  /* a ribbon bookmark, the Website bookmark */
+  bookmark: '<path d="M4 1.500h8v13L8 11l-4 3.500z"/>',
   toolbox: '<path d="M1.500 5.500h13v8h-13zM5.500 5.500v-3h5v3M1.500 9h13M8 8v2"/>',
   checkbox: '<path d="M2.500 2.500h11v11h-11zM5 8l2.200 2.200L11 5.800"/>',
   indent: '<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M2 6.300l2.500 1.700L2 9.700"/>',

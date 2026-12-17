@@ -418,6 +418,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       .map(kind => `${kind.name} in ${kind.tool}`)
       .sort(),
     [
+      'bookmark in bookmark',
       'cascade in cascade',
       'causalloop in loops',
       'claudeproject in claudeproject',

@@ -105,6 +105,18 @@ const IMAGES = [
     fit: true,
   },
   { file: 'markdown-editor.png', example: 'Atlas Platform', path: ['Documentation', 'Architecture overview'] },
+  {
+    file: 'website-bookmark.png',
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Smart grid'],
+    ready: '#doc .bm-frame',
+    wait: page =>
+      page
+        .frameLocator('#doc iframe.bm-frame')
+        .locator('#firstHeading')
+        .waitFor({ timeout: 30000 })
+        .then(() => page.waitForTimeout(3000)),
+  },
   { file: 'causal-loop-diagram.png', example: 'Smart Charging Strategy', path: ['Explore', 'Congestion dynamics'] },
   {
     file: 'dependency-graph.png',
