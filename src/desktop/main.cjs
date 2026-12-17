@@ -2,11 +2,12 @@
    Node.js on a folder of the person's computer, and its pages in a window of their own in place of the browser. The
    program is the one `npm run service` starts, unchanged: it keeps its data where it always does, asks for its start
    code where it always does, and the app only reads what it says on its output to know where to open the window. */
-const { app, BrowserWindow, dialog, ipcMain, Menu, shell, clipboard } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, session, shell, clipboard } = require('electron');
 const { spawn } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { isAbsolute, join, resolve } = require('node:path');
 const updates = require('./updates.cjs');
+const { letBookmarksFrame } = require('./framing.cjs');
 
 /* where the program is: beside the app once it is installed, in the folder program/ beside this file in the npm package
    @etalii/adp-plicea-desktop (src/npm/), in the build of the folder above while it is developed */
@@ -366,6 +367,8 @@ else {
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(async () => {
     buildMenu();
+    /* a website bookmark shows a website that refuses to be framed elsewhere (framing.cjs) */
+    letBookmarksFrame(session.defaultSession, () => window);
     if (!existsSync(PROGRAM)) {
       await dialog.showMessageBox({
         type: 'error',

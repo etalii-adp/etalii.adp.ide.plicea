@@ -2,7 +2,9 @@
    Browser. A bookmark that names none says where its address is entered; one whose address cannot be shown says why
    it is not shown, and the Problems say what is wrong (service/checks/checks.ts). A website that refuses to be framed
    by another page, as many do with X-Frame-Options or frame-ancestors, cannot be told apart from an empty one by the
-   page that frames it, so the bar says that Open in Browser shows such a website. The frame is sandboxed: the website
+   page that frames it, so in a browser the bar says that Open in Browser shows such a website. The desktop app shows
+   such a website all the same (src/desktop/framing.cjs), and says so (pliceaApp.framesAnyWebsite), so there the bar
+   says nothing of it. The frame is sandboxed: the website
    runs its own scripts at its own origin, and may open windows, which open in the person's browser, but never leads
    Plicea's page away. */
 import type { VNode } from 'preact';
@@ -10,6 +12,10 @@ import { useState } from 'preact/hooks';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { urlOf, useOf } from '../document';
 import { openInBrowser } from './links';
+
+/* whether the page runs in the desktop app, which shows websites that refuse to be framed elsewhere */
+const framesAnyWebsite = (): boolean =>
+  (globalThis as { pliceaApp?: { framesAnyWebsite?: boolean } }).pliceaApp?.framesAnyWebsite === true;
 
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 
@@ -58,7 +64,11 @@ export const BookmarkView = ({ text }: { text: string }): VNode => {
     );
   return (
     <div class="bm" data-shown="">
-      <Bar url={url} reload={() => setLoads(loads + 1)} hint="Stays empty? The website refuses to be shown here" />
+      <Bar
+        url={url}
+        reload={() => setLoads(loads + 1)}
+        hint={framesAnyWebsite() ? '' : 'Stays empty? The website refuses to be shown here'}
+      />
       <iframe
         key={`${url}#${loads}`}
         class="bm-frame"
