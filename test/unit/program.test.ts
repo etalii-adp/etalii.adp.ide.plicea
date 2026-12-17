@@ -288,6 +288,8 @@ test('it serves its pages to its own address, and refuses another host, another 
       "object-src 'none'",
       "frame-ancestors 'none'",
       "base-uri 'none'",
+      /* the website of a website bookmark, at an https address, besides the program's own pages */
+      "frame-src 'self' https:",
     ])
       assert.ok(CONTENT_SECURITY_POLICY.split('; ').includes(rule), rule);
     /* a page a tool serves (build.mjs, tools/pages/) may be framed, by a page of the program alone, and frames

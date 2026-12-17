@@ -1,0 +1,55 @@
+/* What a website bookmark draws inside the document area. Every colour is one of the IDE's own, by its name. */
+.bm {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+.bm-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.bm-note {
+  color: var(--muted);
+  margin: 0;
+  text-align: center;
+}
+.bm-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.bm-icon {
+  display: inline-flex;
+  color: var(--muted);
+}
+.bm-url {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.bm-hint {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  min-width: 0;
+}
+.bm-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
