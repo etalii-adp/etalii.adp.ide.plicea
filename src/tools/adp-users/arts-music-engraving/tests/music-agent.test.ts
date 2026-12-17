@@ -104,3 +104,19 @@ test('the books and staves of a score are items to link, known by their places, 
   assert.equal(items.update(SCORE, { key: '@b.1', name: 'Other' }), undefined);
   assert.equal(items.accepts('abc'), false);
 });
+
+test('the agent makes a chord of notes and two voices of chords, as the context menu does', () => {
+  const chord = run(SCORE, 'group_notes', {
+    staff: '1',
+    from: { bar: 1, index: 1 },
+    to: { bar: 1, index: 3 },
+    how: 'chord',
+  });
+  assert.match(chord.document!, /<g a b>4 \|/);
+  const voices = run(chord.document!, 'group_notes', { staff: '1', from: { bar: 1, index: 1 }, how: 'voices' });
+  assert.match(voices.document!, /<< \{ b'?4 \} \\\\ \{ <g,? a>4 \} >> \|/);
+  assert.throws(
+    () => run(SCORE, 'group_notes', { staff: '1', from: { bar: 1, index: 1 }, how: 'voices' }),
+    /chords of two notes/,
+  );
+});

@@ -9,7 +9,7 @@
 import { keyAlterations, fifthsOf } from '../model/keys';
 import { eventsOf, placeScore } from '../model/place';
 import type { Lyrics, MusicEvent, Pitch, Score, Staff, StaffGroup } from '../model/types';
-import { nameOf } from './pitch';
+import { marksOf, nameOf } from './pitch';
 import { readScore } from './read';
 import { readLily } from './syntax';
 
@@ -149,17 +149,42 @@ interface Meant {
   dots?: number;
 }
 
+/* how an edit changes the order of the events as they are written: those it takes away, by their place before it,
+   and those it adds, by their place after it, with what each is meant to be */
+interface Shape {
+  readonly removed?: ReadonlySet<number>;
+  readonly inserted?: ReadonlyMap<number, Meant>;
+}
+/* for each event after an edit, the event it was before it, or what it is meant to be where the edit added it */
+type Planned = { readonly was: number } | { readonly added: Meant };
+function planOf(count: number, shape: Shape): Planned[] {
+  const plan: Planned[] = [];
+  const inserted = shape.inserted ?? new Map<number, Meant>();
+  let was = 0;
+  const kept = (): void => {
+    while (inserted.has(plan.length)) plan.push({ added: inserted.get(plan.length)! });
+  };
+  for (; was < count; was++) {
+    if (shape.removed?.has(was)) continue;
+    kept();
+    plan.push({ was });
+  }
+  kept();
+  return plan;
+}
+
 /* Makes the splices, then reads the score again and writes the octave marks and durations of the notes that moved
    until each is as it was, or as meant. The events of the score are matched one to one in the order they are written,
-   which no edit here changes, but an added note, which is skipped in the comparison by its place in that order. */
+   which no edit here changes but by the events its shape says it takes away or adds. */
 function settled(
   texts: Texts,
   splices: readonly Splice[],
   meant: ReadonlyMap<number, Meant>,
   targets: readonly number[],
-  added?: { readonly at: number },
+  shape: Shape = {},
 ): Edited {
   const before = written(scoreOfTexts(texts));
+  const plan = planOf(before.length, shape);
   let now: Map<string, string> = spliced(texts, splices);
   for (let round = 0; round < 64; round++) {
     for (const path of new Set(splices.map(one => one.file))) {
@@ -168,14 +193,17 @@ function settled(
         return { refused: `The change would leave ${path || 'the score'} no whole text of LilyPond: ${fault.message}` };
     }
     const after = written(scoreOfTexts(now));
-    if (after.length !== before.length + (added ? 1 : 0))
+    if (after.length !== plan.length)
       return { refused: 'The change would add or take away other music than it means to, and is not made.' };
-    const fix = firstWrong(before, after, meant, added, now);
+    const fix = firstWrong(before, after, meant, plan, now);
     if (fix === null)
       return {
         texts: now,
         changed: [...now.keys()].filter(path => now.get(path) !== texts.get(path)),
-        picked: (added ? [added.at] : targets)
+        picked: (targets.length
+          ? targets.map(target => plan.findIndex(one => 'was' in one && one.was === target))
+          : [...(shape.inserted?.keys() ?? [])]
+        )
           .map(index => after[index])
           .filter((event): event is MusicEvent => !!event)
           .map(fromKey),
@@ -194,14 +222,14 @@ function firstWrong(
   before: readonly MusicEvent[],
   after: readonly MusicEvent[],
   meant: ReadonlyMap<number, Meant>,
-  added: { readonly at: number } | undefined,
+  plan: readonly Planned[],
   texts: Texts,
 ): Splice | null | undefined {
   for (let index = 0; index < after.length; index++) {
     const event = after[index]!;
-    const isAdded = added && index === added.at;
-    const was = isAdded ? undefined : before[added && index > added.at ? index - 1 : index];
-    const wanted = isAdded ? meant.get(-1) : meant.get(added && index > added.at ? index - 1 : index);
+    const planned = plan[index]!;
+    const was = 'was' in planned ? before[planned.was] : undefined;
+    const wanted = 'was' in planned ? meant.get(planned.was) : planned.added;
     const text = texts.get(event.from.file) ?? '';
     /* the pitches: the first note out of place is moved by its octave marks */
     const pitches = wanted?.pitches ?? was?.notes?.map(note => note.pitch);
@@ -434,9 +462,107 @@ export function addAfter(texts: Texts, from: string, pitch: Pitch | null, log: n
   return settled(
     texts,
     [{ file: event.from.file, start: event.from.end, end: event.from.end, text: ' ' + text }],
-    new Map([[-1, { pitches: pitch ? [pitch] : [], log, dots }]]),
+    new Map(),
     [],
-    { at: index + 1 },
+    { inserted: new Map([[index + 1, { pitches: pitch ? [pitch] : [], log, dots }]]) },
+  );
+}
+
+/* the notes and chords named, in the order they are written, where they follow one another in one file with nothing
+   but spaces between them: what Make Chord joins and Split into Voices parts; or why they do not */
+function inARow(texts: Texts, score: Score, froms: readonly string[]): { event: MusicEvent; index: number }[] | string {
+  const events = named(score, froms)
+    .filter(one => PITCHED.has(one.event.kind))
+    .sort((a, b) => a.index - b.index);
+  if (!events.length) return 'Nothing with a pitch is selected.';
+  for (let at = 1; at < events.length; at++) {
+    const one = events[at - 1]!;
+    const next = events[at]!;
+    const text = texts.get(one.event.from.file) ?? '';
+    if (
+      next.index !== one.index + 1 ||
+      next.event.from.file !== one.event.from.file ||
+      !/^\s*$/.test(text.slice(one.event.from.end, next.event.from.start))
+    )
+      return 'The notes selected are not written one right after another in one voice.';
+  }
+  return events;
+}
+const height = (pitch: Pitch): number => pitch.octave * 7 + pitch.step;
+/* a pitch as the language names it, with its octave written as an absolute one; reading the score again corrects the
+   marks where the place reads octaves another way */
+const pitchText = (pitch: Pitch, language: string): string => nameOf(pitch, language) + marksOf(pitch.octave);
+/* what follows the pitch of an event as it is written: its duration, written as it was or as it was implied, and its
+   marks */
+function tailOf(text: string, event: MusicEvent): string {
+  const at = durationAt(text, event);
+  const duration = at.written ? '' : durationText(event.duration?.log ?? 2, event.duration?.dots ?? 0);
+  return duration + text.slice(at.start, event.from.end);
+}
+
+/* Make Chord (FR-034): the notes and chords named, written one after another, become one chord in the place of the
+   first, of every pitch among them, lowest first, with the first one's duration and marks */
+export function makeChord(texts: Texts, froms: readonly string[]): Edited {
+  const score = scoreOfTexts(texts);
+  const events = inARow(texts, score, froms);
+  if (typeof events === 'string') return { refused: events };
+  if (events.length < 2) return { refused: 'Make Chord needs two notes or more selected.' };
+  const pitches = events
+    .flatMap(one => one.event.notes!.map(note => note.pitch))
+    .filter((pitch, at, all) => all.findIndex(other => samePitch(other, pitch)) === at)
+    .sort((a, b) => height(a) - height(b) || a.alter - b.alter);
+  const first = events[0]!.event;
+  const last = events.at(-1)!.event;
+  const text = texts.get(first.from.file) ?? '';
+  const chord = `<${pitches.map(pitch => pitchText(pitch, score.language)).join(' ')}>`;
+  return settled(
+    texts,
+    [{ file: first.from.file, start: first.from.start, end: last.from.end, text: chord + tailOf(text, first) }],
+    new Map([[events[0]!.index, { pitches, log: first.duration?.log, dots: first.duration?.dots }]]),
+    [events[0]!.index],
+    { removed: new Set(events.slice(1).map(one => one.index)) },
+  );
+}
+
+/* Split into Voices (FR-034): the chords named, written one after another, become two voices at once, the highest note
+   of each in the upper one with its marks, the others in the lower one, each with the chord's duration */
+export function splitVoices(texts: Texts, froms: readonly string[]): Edited {
+  const score = scoreOfTexts(texts);
+  const events = inARow(texts, score, froms);
+  if (typeof events === 'string') return { refused: events };
+  if (events.some(one => (one.event.notes?.length ?? 0) < 2))
+    return { refused: 'Split into Voices takes chords of two notes or more.' };
+  const first = events[0]!.event;
+  const last = events.at(-1)!.event;
+  const text = texts.get(first.from.file) ?? '';
+  const parts = events.map(({ event }) => {
+    const sorted = [...event.notes!.map(note => note.pitch)].sort((a, b) => height(a) - height(b));
+    const top = sorted.at(-1)!;
+    const rest = sorted.slice(0, -1);
+    const tail = tailOf(text, event);
+    const duration = durationText(event.duration?.log ?? 2, event.duration?.dots ?? 0);
+    const tie = /~/.test(text.slice(durationAt(text, event).end, event.from.end)) ? '~' : '';
+    const lower = rest.map(pitch => pitchText(pitch, score.language));
+    return {
+      upper: pitchText(top, score.language) + tail,
+      lower: (lower.length > 1 ? `<${lower.join(' ')}>` : lower[0]!) + duration + tie,
+      meantUpper: { pitches: [top], log: event.duration?.log, dots: event.duration?.dots },
+      meantLower: { pitches: rest, log: event.duration?.log, dots: event.duration?.dots },
+    };
+  });
+  const written = `<< { ${parts.map(one => one.upper).join(' ')} } \\\\ { ${parts.map(one => one.lower).join(' ')} } >>`;
+  const at = events[0]!.index;
+  const inserted = new Map<number, Meant>();
+  parts.forEach((one, index) => {
+    inserted.set(at + index, one.meantUpper);
+    inserted.set(at + parts.length + index, one.meantLower);
+  });
+  return settled(
+    texts,
+    [{ file: first.from.file, start: first.from.start, end: last.from.end, text: written }],
+    new Map(),
+    [],
+    { removed: new Set(events.map(one => one.index)), inserted },
   );
 }
 

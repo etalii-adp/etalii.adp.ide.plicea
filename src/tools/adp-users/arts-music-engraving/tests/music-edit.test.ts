@@ -13,6 +13,8 @@ import {
   typedAfter,
   addMark,
   addSlur,
+  makeChord,
+  splitVoices,
   fromKey,
   removeMarks,
   scoreOfTexts,
@@ -160,4 +162,20 @@ test('lyrics typed for a staff are sung one syllable to a note, a verse is writt
   assert.match(setLyrics(texts, nth(texts, 0), 0, 'la { la').refused!, /no \{ \}/);
   const held = textsOf("tune = { c'4 d' }\n\\score { \\new Staff \\tune }");
   assert.match(setLyrics(held, nth(held, 0), 0, 'la la').refused!, /not written right after/);
+});
+
+test("notes written one after another become one chord, and a chord's notes become two voices", () => {
+  const texts = textsOf("\\relative { c'4 e g-. c f,2 }");
+  const chord = done(makeChord(texts, [nth(texts, 2), nth(texts, 1), nth(texts, 0)]));
+  assert.equal(chord.get(''), "\\relative { <c' e g>4 c' f,2 }");
+  assert.deepEqual(heard(chord), ["c'+e'+g'/4", "c''/4", "f'/2"]);
+  const voices = done(splitVoices(chord, [nth(chord, 0)]));
+  assert.deepEqual(heard(voices), ["g'/4", "c'+e'/4", "c''/4", "f'/2"]);
+  assert.match(voices.get('')!, /<< \{ g'?4 \} \\\\ \{ <c,? e>4 \} >>/);
+  assert.equal(
+    makeChord(texts, [nth(texts, 0), nth(texts, 2)]).refused,
+    'The notes selected are not written one right after another in one voice.',
+  );
+  assert.equal(makeChord(texts, [nth(texts, 0)]).refused, 'Make Chord needs two notes or more selected.');
+  assert.equal(splitVoices(texts, [nth(texts, 0)]).refused, 'Split into Voices takes chords of two notes or more.');
 });
