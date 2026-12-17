@@ -77,6 +77,19 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       { staff: '2', clef: 'bass' },
     ],
   },
+  add_staff: {
+    title: 'Add an instrument',
+    effect: { does: 'adds', repeatable: false },
+    examples: [
+      { instrument: 'Viola', clef: 'alto' },
+      { instrument: 'Cello', clef: 'bass', after: '2' },
+    ],
+  },
+  remove_staff: {
+    title: 'Remove an instrument',
+    effect: { does: 'removes', repeatable: false },
+    examples: [{ staff: 'Viola' }],
+  },
   set_bar: {
     title: 'Set the key or time from a bar',
     effect: { does: 'changes', repeatable: true },

@@ -270,6 +270,25 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
     staff.voices.forEach((voice, voiceIndex) => {
       for (const sign of voice) {
         const bar = barOf(sign.x);
+        if (sign.space) {
+          const width = sign.space.width;
+          drawLater.push(() => {
+            const group = context.openGroup('space', sign.id);
+            group.setAttribute('data-sign', sign.id);
+            if (sign.from) group.setAttribute('data-from', sign.from);
+            const top = bar.stave.getYForLine(0);
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('class', 'vf-space');
+            rect.setAttribute('x', String(sign.x * UNIT));
+            rect.setAttribute('y', String(top));
+            rect.setAttribute('width', String(Math.max(1, width * UNIT)));
+            rect.setAttribute('height', String(bar.stave.getYForLine((staff.lines ?? 5) - 1) - top));
+            group.appendChild(rect);
+            context.closeGroup();
+            boxes.set(sign.id, { x: sign.x, y: staff.y, width, height: (staff.lines ?? 5) - 1 });
+          });
+          continue;
+        }
         if (sign.barRest) {
           const rest = new vf.MultiMeasureRest(sign.barRest.bars, {
             numberOfMeasures: sign.barRest.bars,

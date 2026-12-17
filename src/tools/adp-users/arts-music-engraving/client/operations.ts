@@ -6,6 +6,8 @@
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import {
   addDot,
+  addStaff,
+  removeStaff,
   addMark,
   alterBy,
   addSlur,
@@ -62,10 +64,13 @@ export function edit(
      waits for both, so that it takes back the last edit rather than the one before it. */
   const before = saving.get(item.id);
   const edited = (async () => {
-    if (before) {
-      await before;
-      text = host.hierarchy.doc<{ text: string }>(item)?.text ?? text;
-    }
+    if (before) await before;
+    /* what is selected was told where it is written as soon as the edit before was made, which can be before the score
+       is drawn again: the edit is made on the text as it is kept, which is the one that selection is in */
+    const kept = host.hierarchy.doc<{ text: string }>(item)?.text ?? text;
+    /* a store that has not read the file again since the last edit wrote it still holds the text before that edit */
+    const wrote = lastWritten.get(item.id);
+    text = wrote && kept === wrote.from ? wrote.to : kept;
     return editNow(host, item, text, label, by, made);
   })();
   const done = edited.then(
@@ -79,6 +84,9 @@ export function edit(
   });
   return edited;
 }
+
+/* the text each item's last edit was made on, and the text it wrote */
+const lastWritten = new Map<string, { from: string; to: string }>();
 
 async function editNow(
   host: ToolHost,
@@ -124,6 +132,7 @@ async function editNow(
   if (edited.picked?.length) made?.(edited.picked);
   try {
     await saveScore(host, item, own, beside, label);
+    if (own) lastWritten.set(item.id, { from: text, to: own.text });
     return edited.picked ?? [];
   } catch (error) {
     host.hierarchy.refused(error);
@@ -140,6 +149,8 @@ export interface Command {
   readonly shortcut?: string;
   /* whether it takes several notes, as a slur does, or one, as a note added after it */
   readonly needs?: 'two' | 'one';
+  /* that it is made with nothing selected too */
+  readonly always?: boolean;
   readonly by: (texts: Texts, froms: readonly string[]) => Edited;
 }
 const step =
@@ -158,6 +169,37 @@ export const COMMANDS = {
   rest: { label: 'Make Rest', shortcut: 'Delete', by: toRests },
   unmark: { label: 'Remove Marks', by: (texts, froms) => removeMarks(texts, froms) },
 } satisfies Record<string, Command>;
+/* the instruments Add Instrument offers, each with the clef it is written in; the name is changed in the Properties of
+   any bar of its staff */
+export const INSTRUMENTS: readonly (readonly [name: string, clef: string])[] = [
+  ['Flute', 'treble'],
+  ['Oboe', 'treble'],
+  ['Clarinet', 'treble'],
+  ['Bassoon', 'bass'],
+  ['Horn', 'treble'],
+  ['Trumpet', 'treble'],
+  ['Trombone', 'bass'],
+  ['Violin', 'treble'],
+  ['Viola', 'alto'],
+  ['Cello', 'bass'],
+  ['Double Bass', 'bass_8'],
+  ['Soprano', 'treble'],
+  ['Alto', 'treble'],
+  ['Tenor', 'treble_8'],
+  ['Bass', 'bass'],
+  ['Instrument', 'treble'],
+];
+/* a staff for an instrument, after the staff of what is selected or after the last; it may run with nothing selected */
+export const instrumentCommand = (name: string, clef: string): Command => ({
+  label: name,
+  always: true,
+  by: (texts, froms) => addStaff(texts, froms.at(-1), name, clef),
+});
+export const REMOVE_INSTRUMENT: Command = {
+  label: 'Remove Instrument',
+  needs: 'one',
+  by: (texts, froms) => removeStaff(texts, froms.at(-1)!),
+};
 /* a duration as a command: the keys 1, 2, 4, 8, 6 (a sixteenth) and 3 (a thirty-second), with Shift for a dotted one */
 export const durationCommand = (log: number, dots: number): Command => ({
   label: `${dots ? 'Dotted ' : ''}${DURATION_WORDS[log] ?? durationText(log, 0)}`,
@@ -200,4 +242,6 @@ export const run = async (
   froms: readonly string[],
   made?: (picked: readonly string[]) => void,
 ): Promise<readonly string[] | undefined> =>
-  froms.length ? edit(host, item, text, command.label, texts => command.by(texts, froms), made) : undefined;
+  froms.length || command.always
+    ? edit(host, item, text, command.label, texts => command.by(texts, froms), made)
+    : undefined;
