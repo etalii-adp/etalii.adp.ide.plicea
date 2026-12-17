@@ -8,7 +8,13 @@ import {
   removeMarks,
   setDuration,
   setLyrics,
+  setClef,
+  setDirection,
+  setKey,
   setPitches,
+  setStaffName,
+  setTime,
+  CLEFS,
   staffOfEvent,
   toRests,
   verseText,
@@ -17,7 +23,7 @@ import {
 import { MARKS, markLabel } from '../format/marks';
 import { marksOf, nameOf, pitchOf } from '../format/pitch';
 import { eventsOf } from '../model/place';
-import type { MusicEvent, Pitch } from '../model/types';
+import type { Mark, MusicEvent, Pitch, Staff } from '../model/types';
 import { fromText } from './engrave/signs';
 import { edit } from './operations';
 import { repick, scoreOf, selectedFroms } from './shared';
@@ -67,6 +73,44 @@ export function pitchesOfText(text: string, language: string): Pitch[] | undefin
   }
   return pitches.length ? pitches : undefined;
 }
+
+/* the last signature of a kind in a voice, up to an event */
+function lastOf(
+  voice: Staff['voices'][number],
+  event: MusicEvent,
+  kind: 'clef' | 'key' | 'time',
+): MusicEvent | undefined {
+  const at = voice.events.indexOf(event);
+  for (let index = at; index >= 0; index--) if (voice.events[index]!.kind === kind) return voice.events[index];
+  return undefined;
+}
+/* the time where an event is: the last one written up to it in any voice of its staff */
+function timeOf(staff: Staff, event: MusicEvent): string {
+  let best: MusicEvent | undefined;
+  for (const voice of staff.voices)
+    for (const one of voice.events)
+      if (one.kind === 'time' && one.at.n * event.at.d <= event.at.n * one.at.d) best = one;
+  return best?.value ?? '4/4';
+}
+const clefName = (clef: string): string => clef.replace(/_8$/, ' 8 below').replace(/^./, first => first.toUpperCase());
+/* the keys of the Properties, by their tonic in Dutch names and their mode, by fifths */
+const KEYS: readonly (readonly [string, 'major' | 'minor'])[] = [
+  ...'ces ges des as es bes f c g d a e b fis cis'.split(' ').map(name => [name, 'major'] as const),
+  ...'as es bes f c g d a e b fis cis gis dis ais'.split(' ').map(name => [name, 'minor'] as const),
+];
+/* the marks whose place above or below the Properties set, and their names */
+const PLACED: Partial<Record<Mark['kind'], string>> = {
+  slur: 'Slur',
+  phrasingSlur: 'Phrasing slur',
+  hairpin: 'Hairpin',
+  text: 'Text',
+  fingering: 'Fingering',
+};
+const DIRECTIONS: readonly Choice[] = [
+  ['default', 'Where LilyPond puts it'],
+  ['up', 'Above'],
+  ['down', 'Below'],
+];
 
 export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheets<Doc>): PropSheet | null {
   const froms = selectedFroms(element);
@@ -153,13 +197,104 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
       set: value => change('Set lyrics', texts => setLyrics(texts, from, at, value)),
     },
   ];
+  const voice = staff?.voices.find(one => one.events.includes(event));
   const staffRows: PropRow[] = staff
     ? [
-        ['Instrument', staff.instrument || 'No name'],
+        [
+          'Instrument',
+          {
+            field: staff.instrument ?? '',
+            hint: 'The name before the staff',
+            lock: locked,
+            set: value => change('Set instrument', texts => setStaffName(texts, from, 'instrument', value)),
+          },
+        ],
+        [
+          'Short name',
+          {
+            field: staff.shortInstrument ?? '',
+            hint: 'The name before the later systems',
+            lock: locked,
+            set: value => change('Set short name', texts => setStaffName(texts, from, 'short', value)),
+          },
+        ],
+        ...(voice
+          ? [
+              [
+                'Clef',
+                {
+                  field: lastOf(voice, event, 'clef')?.value ?? 'treble',
+                  options: CLEFS.map(clef => [clef, clefName(clef)] as const),
+                  lock: locked,
+                  set: (value: string) => change('Set clef', texts => setClef(texts, from, value)),
+                },
+              ] as PropRow,
+            ]
+          : []),
         ...verses.map((_, at) => verseRow(at)),
         ...(staff.ends !== undefined ? [verseRow(verses.length)] : []),
       ]
     : [];
+  /* the key and the time from this bar on, as they are written at its start in the voice, or as they hold there */
+  const keyNow = voice && lastOf(voice, event, 'key');
+  const keyText = keyNow?.notes?.[0]
+    ? `${nameOf(keyNow.notes[0].pitch, language)} ${keyNow.value === 'minor' ? 'minor' : 'major'}`
+    : `${nameOf({ step: 0, alter: 0, octave: 0 }, language)} major`;
+  const keys = KEYS.map(([name, mode]) => {
+    const pitch = pitchOf(name, 0, 'nederlands')!;
+    return [`${nameOf(pitch, language)} ${mode}`, `${nameOf(pitch, language)} ${mode}`] as const;
+  });
+  const timeNow = staff ? timeOf(staff, event) : '4/4';
+  const barRows: PropRow[] = voice
+    ? [
+        [
+          'Key',
+          {
+            field: keyText,
+            options: keys.some(([one]) => one === keyText) ? keys : [[keyText, keyText], ...keys],
+            lock: locked,
+            set: value => {
+              const [name, mode] = value.split(' ');
+              const tonic = name ? pitchOf(name, 0, language) : undefined;
+              if (tonic) change('Set key', texts => setKey(texts, from, tonic, mode === 'minor' ? 'minor' : 'major'));
+            },
+          },
+        ],
+        [
+          'Time',
+          {
+            field: timeNow,
+            hint: '3/4',
+            lock: locked,
+            set: value => {
+              const found = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(value);
+              if (!found) {
+                host.problems.failed(item, `"${value}" is no time: write it as 3/4 or 6/8.`);
+                return;
+              }
+              change('Set time', texts => setTime(texts, from, Number(found[1]), Number(found[2])));
+            },
+          },
+        ],
+      ]
+    : [];
+  /* the slurs, hairpins, texts and fingerings that start on it, each above, below or where LilyPond puts it */
+  const spanRows: PropRow[] = event.marks
+    .filter(mark => PLACED[mark.kind] && !(mark.value === 'end' || mark.value === '!'))
+    .map(mark => [
+      PLACED[mark.kind]!,
+      {
+        field: mark.direction,
+        options: DIRECTIONS,
+        lock: locked,
+        set: value =>
+          change('Set direction', texts =>
+            setDirection(texts, from, fromText(mark), value as 'up' | 'down' | 'default'),
+          ),
+      },
+    ]);
+  if (event.duration && event.duration.factor.n !== event.duration.factor.d)
+    spanRows.push(['Tuplet', `${event.duration.factor.d}:${event.duration.factor.n}`]);
   return {
     icon: 'music',
     title: KINDS[event.kind] ?? 'Note',
@@ -167,6 +302,8 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
     groups: [
       ['Music', music],
       staffRows.length ? ['Staff', staffRows] : false,
+      barRows.length ? [`Bar ${event.bar}`, barRows] : false,
+      spanRows.length ? ['Spans', spanRows] : false,
       [
         'Defined in',
         [

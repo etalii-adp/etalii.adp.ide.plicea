@@ -20,9 +20,14 @@ import {
   fromKey,
   removeMarks,
   scoreOfTexts,
+  setClef,
+  setDirection,
   setDuration,
+  setKey,
   setLyrics,
   setPitches,
+  setStaffName,
+  setTime,
   toRests,
   transpose,
   typedAfter,
@@ -148,6 +153,20 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
         return setLyrics(one, firstOn(one, 'Lower'), 1, 'Deep and deep -- er');
       },
     ],
+    ['a staff named', () => setStaffName(texts, firstOn(texts, 'Lower'), 'instrument', 'Bass "low"')],
+    ['a short name', () => setStaffName(texts, firstOn(texts, 'Upper'), 'short', 'Up.')],
+    ['a clef', () => setClef(texts, at(1)[0]!, 'alto')],
+    ['a key from a later bar', () => setKey(texts, at(4)[0]!, { step: 2, alter: 0, octave: 0 }, 'minor')],
+    ['a time from a later bar', () => setTime(texts, at(4)[0]!, 6, 8)],
+    [
+      'a slur placed below',
+      () => {
+        const slurred = made(addSlur(texts, at(1, 3)), 'a slur');
+        const first = music(slurred)[1]!;
+        const slur = first.marks.find(mark => mark.kind === 'slur')!;
+        return setDirection(slurred, fromKey(first), fromKey(slur), 'down');
+      },
+    ],
     ...MARKS.map(([written, label]): [string, () => Edited] => [label, () => addMark(texts, at(0, 2), written)]),
   ];
   for (const [what, edit] of edits) engraves(made(edit(), what), what);
@@ -194,6 +213,8 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
     ['lyrics', 'set_lyrics', { staff: '1', verse: 1, words: 'Sing a -- long, sing' }],
     ['a composer', 'set_header', { field: 'composer', value: 'Anon "the elder"' }],
     ['no title', 'set_header', { field: 'title', value: '' }],
+    ['a staff', 'set_staff', { staff: '1', instrument: 'Piccolo', short_name: 'Picc.', clef: 'treble_8' }],
+    ['a bar', 'set_bar', { staff: '1', bar: 2, key: { tonic: 'e', mode: 'minor' }, time: { beats: 6, unit: 8 } }],
   ];
   for (const [what, name, args] of changes) engraves(new Map([['', run(own, name, args)]]), `the agent: ${what}`);
 });
