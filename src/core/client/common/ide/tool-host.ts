@@ -16,6 +16,7 @@ import { onItsWay, undo } from './undo';
 import { linksPart, problemsPart } from './given-parts';
 import { failed } from './failed';
 import { state, toolChanged, update } from './state';
+import { toggleAnimated } from './animated';
 import { act, project, refused, storage } from './storage';
 import { toolboxPart } from './given-parts';
 import { codeTool } from './tools/code';
@@ -51,6 +52,8 @@ export const toolHost: ToolHost = {
     shownAs,
     looked: name => looks.get(name),
     look: (name, look) => looks.set(name, look),
+    animated: () => state.animated,
+    animate: toggleAnimated,
     openDoc,
     openNow,
     higher,

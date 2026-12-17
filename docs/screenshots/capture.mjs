@@ -332,6 +332,7 @@ const IMAGES = [
     tools: ['data-ontology-owl'],
     example: 'Atlas Platform',
     path: ['Ontology', 'Grid ontology'],
+    view: 'designer',
     ready: '#doc .owl-list .owl-row',
     act: async page => {
       await page.locator('#doc .owl-row', { hasText: 'Substation' }).first().click();

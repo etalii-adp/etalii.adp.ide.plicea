@@ -8915,12 +8915,15 @@ await test('music: a person adds instruments to a new score from the context men
   assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
 });
 
-await test('owl: a person new to Plicea opens the grid ontology as a Diagram, draws a subclass from one class to another, sees it in the Properties and deletes it, and widens the tree of the designer by its separator', async (context, errors) => {
+await test('owl: a person new to Plicea opens the grid ontology as a Diagram, draws a subclass from one class to another, sees it in the Properties and deletes it, hides its individuals, and widens the tree of the designer by its separator', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await expand(page, 'Ontology');
   await openTool(page, 'Grid ontology');
+  /* it opens as its Diagram, the designer a button to the left */
+  await page.locator('#doc .owl-g .kn').first().waitFor();
+  await page.locator('#dm [data-dm="designer"]').click();
   /* the tree of the designer: an open class points down, and its separator makes the tree wider */
   await page.locator('#doc .owl-row').first().waitFor();
   const tree = page.locator('#doc .owl-left');
@@ -8952,6 +8955,12 @@ await test('owl: a person new to Plicea opens the grid ontology as a Diagram, dr
   await page.locator('[data-panel="properties"]', { hasText: 'Subclass of' }).first().waitFor();
   await page.keyboard.press('Delete');
   await page.waitForFunction(was => document.querySelectorAll('#doc .owl-g path.hit').length === was, before);
+  /* the toggles in the header row hide the individuals; the bar that zooms has the button that animates moving */
+  const nodes = await page.locator('#doc .owl-g .kn').count();
+  await page.locator('[data-owl-show="individuals"]').click();
+  await page.waitForFunction(was => document.querySelectorAll('#doc .owl-g .kn').length < was, nodes);
+  await page.locator('[data-owl-show="individuals"]').click();
+  assert(await page.locator('#owl-g-an').isVisible(), 'the zoom of the Diagram has no button that animates moving');
   assert(!(await problemsOf(page, 'grid-ontology')).length, 'the ontology has problems');
 });
 

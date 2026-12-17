@@ -3,7 +3,6 @@ import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, elementOf, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
 import { menu } from '../popups';
-import { personal } from '../../../storage';
 import { Canvas, Picture, type Arrows, type CanvasActions } from './canvas.tsx';
 import { contextMenu } from './explorer';
 import { acceptsOf } from './kinds';
@@ -23,6 +22,7 @@ import {
 } from './notes';
 import { openDoc, pick } from './open';
 import { state, toolChanged, update } from './state';
+import { onAnimated, toggleAnimated } from './animated';
 import { act, project, refused } from './storage';
 import { toolboxPart } from './given-parts';
 import type { ToolboxGroup } from './types';
@@ -640,12 +640,10 @@ function panFrom(event: PointerEvent, canvas: Live): void {
 /* the clicks on the cards, to tell a double click */
 const clicks = new Clicks();
 /* what the pointer, the wheel, the keys and the buttons do on the canvas that shows */
-/* moving between levels animated or not: the button at the bottom right of the canvas and the View menu say the same */
-export function toggleAnimated(): void {
-  state.animated = !state.animated;
-  paint();
-  personal.set({ anim: state.animated });
-}
+/* moving between levels animated or not: the button at the bottom right of the canvas and the View menu say the same,
+   and the canvas shows it as it is now (animated.ts) */
+export { toggleAnimated };
+onAnimated(() => paint());
 
 const on: CanvasActions = {
   wheel: event => {

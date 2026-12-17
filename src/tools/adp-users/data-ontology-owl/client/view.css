@@ -323,7 +323,3 @@
   font-size: 12px;
   pointer-events: none;
 }
-.owl-g-people.on {
-  border-color: var(--accent);
-  color: var(--accent);
-}

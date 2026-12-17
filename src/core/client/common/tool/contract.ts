@@ -190,6 +190,10 @@ export interface HostShell {
      makes of the item's id, and keeping it (null forgets it); it is never written into a file */
   looked(name: string): unknown;
   look(name: string, look: unknown): void;
+  /* whether moving between items and levels is animated (a short zoom or slide), as the button at the bottom right of
+     the canvas and the View menu say, and turning it on or off, for every place that offers that button */
+  animated(): boolean;
+  animate(): void;
   /* opens an item, in a way of it where one is named */
   openDoc(item: Item, mode?: DocMode): void;
   /* opens an item as it is now, with an element of it marked; one that is gone meanwhile is not opened */
