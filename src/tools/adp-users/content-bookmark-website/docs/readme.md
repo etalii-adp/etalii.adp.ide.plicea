@@ -7,7 +7,7 @@ A designer that keeps a website in the solution and shows it inside Plicea, so t
 ## What you can do
 
 - Set the address of a website and see the page inside the document area.
-- Reload it, or open it in the browser.
+- Reload it, or open it in the browser, with the two buttons beside the breadcrumbs. Some websites do not allow being shown inside another page; in the online version Plicea says so there, and Open in Browser shows them. The desktop app shows them all the same.
 - Let the agent set or clear the address.
 
 ## How it is kept
