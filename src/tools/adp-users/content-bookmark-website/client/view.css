@@ -17,35 +17,15 @@
   margin: 0;
   text-align: center;
 }
-.bm-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--line);
-  min-width: 0;
-}
-.bm-icon {
-  display: inline-flex;
-  color: var(--muted);
-}
-.bm-url {
-  font-family: var(--mono);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
+/* what is said beside the breadcrumbs, before the buttons: it gives way first, ending in an ellipsis */
 .bm-hint {
-  flex: 1;
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-align: right;
-  min-width: 0;
 }
 .bm-frame {
   flex: 1;
