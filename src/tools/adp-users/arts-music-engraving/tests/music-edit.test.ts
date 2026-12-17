@@ -20,6 +20,7 @@ import {
   setStaffName,
   setTime,
   splitVoices,
+  startOfEmpty,
   fromKey,
   removeMarks,
   scoreOfTexts,
@@ -35,6 +36,8 @@ import {
 import { eventsOf } from '../model/place';
 import type { MusicEvent, Staff } from '../model/types';
 import { marksOf, nameOf } from '../format/pitch';
+import { starter } from '../disk/starter';
+import { entryEdit } from '../client/toolbox';
 
 const textsOf = (own: string, files: Record<string, string> = {}): Texts =>
   new Map([['', own], ...Object.entries(files)]);
@@ -234,4 +237,42 @@ test("a staff's names and clef, a bar's key and time and a slur's place are writ
     setStaffName(textsOf("{ c'4 }"), nth(textsOf("{ c'4 }"), 0), 'instrument', 'X').refused,
     'This staff is made without \\new Staff, so it has no place to be named.',
   );
+});
+
+test('a new score is filled from its empty bar: a note takes the place of empty time, and what is left of it stays', () => {
+  const texts = textsOf(starter());
+  const empty = startOfEmpty(texts)!;
+  assert.ok(empty, 'a new score has a place to add to with nothing selected');
+  const one = done(addAfter(texts, empty, { step: 0, alter: 0, octave: 0 }, 2, 0));
+  assert.match(one.get('')!, /\\time 4\/4\n {4}c'4 s2\.\n/);
+  assert.equal(startOfEmpty(one), undefined, 'a score with music adds after what is selected');
+  const two = done(addAfter(one, nth(one, 0), { step: 1, alter: 0, octave: 0 }, 1, 0));
+  assert.match(two.get('')!, /c'4 d'2 s4\n/);
+  const full = done(addAfter(two, nth(two, 1), null, 2, 0));
+  assert.match(full.get('')!, /c'4 d'2 r4\n/);
+  assert.deepEqual(heard(full), ["c'/4", "d'/2", 'r/4']);
+  /* a spacer whose time no one value is, and a note longer than the spacer */
+  const odd = done(
+    addAfter(
+      textsOf('{ s2 }'),
+      fromKey(
+        eventsOf(scoreOfTexts(textsOf('{ s2 }')).books[0]!.scores[0]!.music).find(event => event.kind === 'spacer')!,
+      ),
+      null,
+      4,
+      1,
+    ),
+  );
+  assert.equal(odd.get(''), '{ r16. s1*13/32 }');
+  /* typed, a note after empty time is a quarter */
+  assert.match(done(typedAfter(texts, empty, 4)).get('')!, /g4? s2\./);
+});
+
+test('the Toolbox fills an empty score with nothing selected, and still asks for a note to add after in one with music', () => {
+  const adding = (entry: string) => ({ entry, picked: '' }) as unknown as Parameters<typeof entryEdit>[1];
+  const texts = textsOf(starter());
+  const added = done(entryEdit(texts, adding('note:2'), undefined));
+  assert.match(added.get('')!, /c''4 s2\./);
+  assert.match(entryEdit(added, adding('note:2'), undefined).refused ?? '', /Select a note first/);
+  assert.match(entryEdit(texts, adding('mark:->'), undefined).refused ?? '', /Select a note first/);
 });

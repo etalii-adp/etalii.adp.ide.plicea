@@ -8760,6 +8760,62 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
   assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
 });
 
+await test('music: a person new to Plicea makes a new score in the Arts and fills its empty bar by typing a note and from the Toolbox, with nothing selected first, and nothing wrong in Problems (etalii.adp spec 120, FR-005)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await row(page, 'Arts').click({ button: 'right' });
+  await menuItem(page, 'New').click();
+  await menuItem(page, 'New')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
+    .first()
+    .click();
+  await typed(page, 'Tune');
+  await page.keyboard.press('Enter');
+  await row(page, 'Tune').waitFor();
+  await page.locator('#doc .me-room [data-page="0"] [data-sign^="staff-"]').first().waitFor({ timeout: 20000 });
+  const notes = page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])');
+  assert((await notes.count()) === 0, 'a new score has notes');
+  const more = count =>
+    page.waitForFunction(
+      was => document.querySelectorAll('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])').length > was,
+      count,
+      { timeout: 10000 },
+    );
+  /* nothing is selected: a quarter note of the Toolbox, double-clicked, fills the first bar */
+  await properties(page);
+  await toolbox(page);
+  await entry(page, 'note:2').dblclick();
+  await more(0);
+  /* what was added is selected, and a note name typed adds after it */
+  await page.locator('#doc .me-picked').first().waitFor();
+  const before = await notes.count();
+  /* the keys go to the score again, as after a click on it */
+  await page.locator('#doc .tool.me').focus();
+  await page.keyboard.press('d');
+  await more(before);
+  /* on another new score, a note name typed with nothing selected fills its first bar too */
+  await row(page, 'Arts').click({ button: 'right' });
+  await menuItem(page, 'New').click();
+  await menuItem(page, 'New')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
+    .first()
+    .click();
+  await typed(page, 'Song');
+  await page.keyboard.press('Enter');
+  await row(page, 'Song').waitFor();
+  await page.locator('#doc .me-room [data-page="0"] [data-sign^="staff-"]').first().waitFor({ timeout: 20000 });
+  await page.locator('#doc .me-room').click({ position: { x: 300, y: 300 } });
+  await page.keyboard.press('c');
+  await more(0);
+  let problems = await problemsOf(page, 'Tune');
+  for (let wait = 0; wait < 25 && problems.length; wait++) {
+    await page.waitForTimeout(200);
+    problems = await problemsOf(page, 'Tune');
+  }
+  assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
+});
+
 await stand?.close();
 await browser.close();
 await site.close();

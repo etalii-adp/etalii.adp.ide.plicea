@@ -16,6 +16,7 @@ import {
   addSlur,
   makeChord,
   splitVoices,
+  startOfEmpty,
   alterBy,
   fromKey,
   removeMarks,
@@ -101,6 +102,9 @@ const made = (edited: Edited, what: string): Texts => {
 test('the score the edits start from is engraved by LilyPond', { skip }, () => {
   engraves(textsOf(), 'the score');
   engraves(new Map([['', starter()]]), 'a new score');
+  const blank = new Map([['', starter()]]);
+  const first = made(addAfter(blank, startOfEmpty(blank)!, { step: 0, alter: 0, octave: 0 }, 3, 1), 'a first note');
+  engraves(first, 'a new score with its first note');
 });
 
 test('every edit of notes, rests and marks leaves a score LilyPond engraves', { skip }, () => {
@@ -213,6 +217,7 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
     ['lyrics', 'set_lyrics', { staff: '1', verse: 1, words: 'Sing a -- long, sing' }],
     ['a composer', 'set_header', { field: 'composer', value: 'Anon "the elder"' }],
     ['no title', 'set_header', { field: 'title', value: '' }],
+    ['notes at the end', 'insert_notes', { staff: '1', notes: [{ duration: '8' }] }],
     ['a staff', 'set_staff', { staff: '1', instrument: 'Piccolo', short_name: 'Picc.', clef: 'treble_8' }],
     ['a bar', 'set_bar', { staff: '1', bar: 2, key: { tonic: 'e', mode: 'minor' }, time: { beats: 6, unit: 8 } }],
   ];

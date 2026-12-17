@@ -4,7 +4,7 @@
    the pages are engraved in, once the engraver is loaded. */
 import type { VNode } from 'preact';
 import type { ToolboxGroup } from '../../../../core/client/common/tool/kit';
-import { addAfter, addMark, scoreOfTexts, type Edited, type Texts } from '../format/edit';
+import { addAfter, addMark, scoreOfTexts, startOfEmpty, type Edited, type Texts } from '../format/edit';
 import { MARKS, type MarkGroup } from '../format/marks';
 import { eventsOf } from '../model/place';
 import type { Pitch } from '../model/types';
@@ -93,9 +93,11 @@ export const toolboxGroups = (): readonly ToolboxGroup[] => [
 
 /* what an entry of the Toolbox does to a score, on the sign it was dropped on, else on what is selected: a mark is
    written on each, and a note or rest is added after the last, a note at that one's pitch (or the c above middle c
-   after a rest) */
+   after a rest); on an empty score, with nothing selected, a note or rest fills its first bar */
 export function entryEdit(texts: Texts, adding: Adding, under: string | undefined): Edited {
-  const froms = under ? [under] : selectedFroms(adding.picked);
+  const empty = adding.entry.startsWith(MARK) ? undefined : startOfEmpty(texts);
+  const chosen = under ? [under] : selectedFroms(adding.picked);
+  const froms = chosen.length || !empty ? chosen : [empty];
   if (!froms.length) return { refused: 'Select a note first, or drop the entry on one.' };
   if (adding.entry.startsWith(MARK)) return addMark(texts, froms, adding.entry.slice(MARK.length));
   const log = Number(adding.entry.slice(adding.entry.indexOf(':') + 1));

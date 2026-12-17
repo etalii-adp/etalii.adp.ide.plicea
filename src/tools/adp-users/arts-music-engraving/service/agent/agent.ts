@@ -138,9 +138,22 @@ function eventAt(staff: Staff, place: unknown, name: string): MusicEvent {
   if (typeof bar !== 'number' || typeof index !== 'number') throw new Error(`${name} is a bar and an index.`);
   const events = eventsInBar(staff, bar);
   const event = events[index - 1];
+  if (!event && !events.length && name === 'after')
+    throw new Error(
+      `Bar ${bar} of ${staffName(staff)} has no notes or rests yet: leave out after to add at the end of the staff's music.`,
+    );
   if (!event)
     throw new Error(`Bar ${bar} of ${staffName(staff)} has ${events.length} notes and rests, not ${index}: read it.`);
   return event;
+}
+
+/* the last note, chord, rest or empty time of a staff's first voice: where music added at its end follows */
+function lastMusicOf(staff: Staff): MusicEvent {
+  const last = (staff.voices[0]?.events ?? [])
+    .filter(event => ['note', 'chord', 'rest', 'fullBarRest', 'spacer'].includes(event.kind))
+    .at(-1);
+  if (!last) throw new Error(`${staffName(staff)} has no music to add to: give after.`);
+  return last;
 }
 
 /* a pitch as it is said: c#4, bb3 */
@@ -377,11 +390,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'insert_notes',
-    'Adds notes, chords or rests after a note, chord or rest of a staff, in its voice, one after the other.',
+    "Adds notes, chords or rests after a note, chord or rest of a staff, in its voice, one after the other; without after, at the end of the staff's music, which is how a new, empty score is filled. Notes added where the music is empty time (a spacer, s) take its place.",
     {
       book: BOOK,
       staff: STAFF,
-      after: { ...PLACE, description: 'The note, chord or rest they come after.' },
+      after: {
+        ...PLACE,
+        description: "The note, chord or rest they come after; left out, they come at the end of the staff's music.",
+      },
       notes: {
         type: 'array',
         minItems: 1,
@@ -398,12 +414,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
         },
       },
     },
-    ['staff', 'after', 'notes'],
+    ['staff', 'notes'],
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
       const staff = staffOf(music, textArg(args, 'staff'));
-      let [from] = own([eventAt(staff, args.after, 'after')]);
+      let [from] = own([args.after === undefined ? lastMusicOf(staff) : eventAt(staff, args.after, 'after')]);
       let now: Texts = texts;
       const notes = args.notes as readonly { pitches?: unknown[]; duration: string; dots?: number }[];
       for (const note of notes) {
@@ -419,7 +435,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
           from = chord.picked?.[0] ?? from;
         }
       }
-      return done(doc, { texts: now, changed: [''] }, `Added ${notes.length} after it.`, 'Add Notes');
+      return done(
+        doc,
+        { texts: now, changed: [''] },
+        `Added ${notes.length} ${args.after === undefined ? `at the end of ${staffName(staff)}` : 'after it'}.`,
+        'Add Notes',
+      );
     },
   ),
   fn(
