@@ -20,7 +20,7 @@ import { eventsOf } from '../model/place';
 import type { MusicEvent, Pitch } from '../model/types';
 import { fromText } from './engrave/signs';
 import { edit } from './operations';
-import { scoreOf, selectedFroms } from './shared';
+import { repick, scoreOf, selectedFroms } from './shared';
 
 type Doc = { text: string };
 const KINDS: Partial<Record<MusicEvent['kind'], string>> = {
@@ -83,7 +83,7 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
   if (!event) return { icon: 'music', title: 'Note', subtitle: 'Being read', groups: [] };
   const language = read.score.language;
   const change = (label: string, by: (texts: Texts) => ReturnType<typeof setDuration>): void =>
-    void edit(host, item, doc.text, label, by);
+    void edit(host, item, doc.text, label, by, froms => repick(item, froms));
   const pitched = event.kind === 'note' || event.kind === 'chord';
   const pitches = (event.notes ?? []).map(note => nameOf(note.pitch, language) + marksOf(note.pitch.octave));
   const written = event.marks
@@ -183,7 +183,7 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
 function severalSheet(doc: DeepReadonly<Doc>, froms: readonly string[], sheets: Sheets<Doc>): PropSheet {
   const { host, item, locked } = sheets;
   const change = (label: string, by: (texts: Texts) => ReturnType<typeof setDuration>): void =>
-    void edit(host, item, doc.text, label, by);
+    void edit(host, item, doc.text, label, by, froms => repick(item, froms));
   return {
     icon: 'music',
     title: `${froms.length} selected`,

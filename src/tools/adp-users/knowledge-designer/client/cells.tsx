@@ -294,7 +294,7 @@ const RelatedRows = ({
                 else shown.open(item, `r.${other.id}`);
               }}
             >
-              {shownAs(doc, property.shows, other)}
+              {shown.names.row(property, other.id) ?? shownAs(doc, property.shows, other)}
             </button>
           );
         return item && doc === undefined ? (
@@ -365,7 +365,7 @@ function relatedLines(shown: TableShown, property: Property): Choice[] {
   const doc = related.doc;
   return (doc?.rows ?? []).map(other => ({
     id: other.id,
-    label: doc ? shownAs(doc, property.shows, other) : other.id,
+    label: doc ? (shown.names.row(property, other.id) ?? shownAs(doc, property.shows, other)) : other.id,
   }));
 }
 /* The list of what a relation can name, under its cell, searched by what each shows as. A relation that holds one is

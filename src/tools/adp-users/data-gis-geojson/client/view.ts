@@ -52,6 +52,7 @@ export const view: Tool = toolBy(host =>
     View: (shown: Shown<GeoDocument>): VNode =>
       h(GeoData, {
         ...shown,
+        host,
         colour: host.hierarchy.kind(shown.item.kind).colour,
         together: togetherOf(host, shown.item),
         menu: menuOf(host, shown.item),

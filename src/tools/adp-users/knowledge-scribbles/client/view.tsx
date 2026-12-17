@@ -90,7 +90,9 @@ import {
   zoomedAround,
   type PlaneView,
   type Shown,
+  type ToolHost,
 } from '../../../../core/client/common/tool/kit';
+import { LinkIcon, useLinkedKeys } from '../../../ide/ide-links/client/public';
 import { liveLine, liveOf } from './live';
 import {
   PointerMark,
@@ -416,6 +418,7 @@ const Others = ({
 );
 
 export const Scribbles = ({
+  host,
   item,
   doc,
   up: higher,
@@ -442,7 +445,10 @@ export const Scribbles = ({
   watch,
   report,
   followOne,
-}: Shown<ScribblesDocument> & Left & Pens & Selects & Texts & Together): VNode => {
+}: Shown<ScribblesDocument> & Left & Pens & Selects & Texts & Together & { host: ToolHost }): VNode => {
+  /* the shapes and texts that are linked with items of other documents, which show the link icon at the end of their
+     top edge (ide-links) */
+  const linked = useLinkedKeys(host, item);
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(() => watch(() => again(times => times + 1)), [item.id]);
@@ -1447,6 +1453,19 @@ export const Scribbles = ({
           {faint ? <style id="sc-faint">{faint}</style> : null}
           <g id="sc-plane" transform={`translate(${said(now.x)} ${said(now.y)}) scale(${now.k})`}>
             {drawing}
+            {below.map(object =>
+              object.type !== 'stroke' && object.type !== 'line' && linked.has(object.id) ? (
+                <g
+                  key={'lk.' + object.id}
+                  class="sc-linked"
+                  transform={`translate(${said(object.x + (object.width ?? 0))} ${said(object.y)}) scale(${1 / now.k})`}
+                >
+                  <foreignObject x="2" y="-18" width="16" height="16">
+                    <LinkIcon go={from => host.links.go(item, object.id, from)} />
+                  </foreignObject>
+                </g>
+              ) : null,
+            )}
             {follows ? <g id="sc-trailing">{follows}</g> : null}
             {up ? (
               <g id="sc-lifted" ref={lifted}>

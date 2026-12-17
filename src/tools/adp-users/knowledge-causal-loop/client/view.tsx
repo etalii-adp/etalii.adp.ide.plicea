@@ -62,6 +62,7 @@ import {
   type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel, useLinkedKeys } from '../../../ide/ide-links/client/public';
 
 /* what a causal loop diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
@@ -206,6 +207,9 @@ export const CausalLoops = ({
       if (typing && next) rename(next);
     });
   };
+  /* the variables and loops that are linked with items of other documents, whose names the link icon follows
+     (ide-links) */
+  const linked = useLinkedKeys(host, item);
   /* the entry Collaborate, where the page offers it */
   const offered = (): MenuEntry[] => {
     const entry = together?.offer();
@@ -234,7 +238,7 @@ export const CausalLoops = ({
         </Nothing>
       </div>
     );
-  const { boxes, arrows, moved, width, height } = laidOut(doc);
+  const { boxes, arrows, moved, width, height } = laidOut(doc, linked);
   /* where the document places a point of the page */
   const placeOf = (event: MouseEvent): Point => {
     const on = plane.current ? onPlane(plane.current, { x: event.clientX, y: event.clientY }) : { x: 0, y: 0 };
@@ -644,7 +648,7 @@ export const CausalLoops = ({
                     data-el={`v.${i}`}
                     onDblClick={() => !locked && rename(`v.${i}`)}
                   >
-                    <span>{variable.name}</span>
+                    <ItemLabel host={host} item={item} linkKey={variable.id} name={variable.name} />
                   </button>
                 )}
                 <Leads host={host} to={named(variable.link)} open={open} short />
@@ -672,7 +676,11 @@ export const CausalLoops = ({
                 onDblClick={() => !locked && rename(`o.${i}`)}
               >
                 <b>{loop.type}</b>
-                {renaming === `o.${i}` ? field(`o.${i}`, loop.name) : <span>{loop.name}</span>}
+                {renaming === `o.${i}` ? (
+                  field(`o.${i}`, loop.name)
+                ) : (
+                  <ItemLabel host={host} item={item} linkKey={loop.id} name={loop.name} />
+                )}
               </button>
             ))}
             {loneLink && loneDrawn ? (

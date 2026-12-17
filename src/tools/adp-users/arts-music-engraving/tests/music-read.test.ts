@@ -129,3 +129,22 @@ test('a file of parts with no score of its own shows the music of each of its va
   assert.equal(eventsOf(score.books[0]!.scores[0]!.music).filter(event => event.kind === 'note').length, 5);
   assert.equal(scoreOf('violin = { c1 }\n\\score { \\violin }').books[0]!.scores[0]!.music.children.length, 1);
 });
+
+test('a variable whose text did not change is read as it was, and again where what it reads changed', () => {
+  /* the variables of another file than the one that changed are those read before */
+  const parts = (a: string) => ({ 'a.ily': `a = { ${a} }\n`, 'parts.ily': 'b = { \\a d }\nc = { e }\n' });
+  const score = '\\include "a.ily"\n\\include "parts.ily"\n\\score { << \\new Staff \\b \\new Staff \\c >> }';
+  const durations = (one: Score) =>
+    voicesOf(first(one).music).map(voice => voice.events.map(event => `${event.duration?.log}`).join(' '));
+  assert.deepEqual(durations(scoreOf(score, parts("c'2"))), ['1 1', '1']);
+  /* b reads a, and c takes the duration a and b leave behind */
+  assert.deepEqual(durations(scoreOf(score, parts("c'8"))), ['3 3', '3']);
+  assert.deepEqual(pitches(scoreOf(score, parts("g'8"))), ["g'", 'd']);
+  assert.deepEqual(durations(scoreOf(score, parts("c'2"))), ['1 1', '1']);
+  /* the problems of a variable read before are told every time */
+  const wrong = { 'parts.ily': 'a = { c4 | d2 | }\nb = { \\a xyz4 }\n' };
+  const problems = () =>
+    readScore('\\include "parts.ily"\n{ \\b }', path => (wrong as Record<string, string>)[path]).problems;
+  assert.ok(problems().length > 0);
+  assert.deepEqual(problems(), problems());
+});

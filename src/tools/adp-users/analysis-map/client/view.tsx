@@ -4,6 +4,7 @@ import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { LAYER_COLOURS, type MapDocument } from '../document';
 import { Leads, LevelHead, Nothing, Search, Side, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { GEOMETRY, linkOf, nameOf, propertiesOf, says } from '../../library-geo/public';
 import { MapPlane, type MapAt, type MapEdit, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
@@ -193,7 +194,9 @@ export const MapView = ({
                     {ico(one.layer.hidden ? 'eyeoff' : 'eye')}
                   </button>
                   <span class={'sq c-' + one.layer.colour}></span>
-                  <span class="gm-called">{one.layer.name}</span>
+                  <span class="gm-called">
+                    <ItemLabel host={host} item={item} linkKey={one.layer.id} name={one.layer.name} />
+                  </span>
                   {one.layer.filter ? <span title={one.layer.filter}>{ico('filter')}</span> : ''}
                   <Leads host={host} to={one.item} open={open} short />
                   {one.wrong ? <div class="gm-wrong">{one.wrong}</div> : ''}

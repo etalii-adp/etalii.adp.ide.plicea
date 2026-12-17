@@ -318,6 +318,30 @@ textarea.in {
   white-space: nowrap;
 }
 
+/* what a row of a tree says after its item's name (RowNote of the tool kit): a line in the name's size and weight,
+   centred in the row as the name is, whose smaller text stands on that line's baseline, which is the name's. It gives
+   way where the row is narrow; the name does not (Peter, 2026-12-15) */
+.row-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs);
+  font-weight: 400;
+  color: var(--muted);
+}
+.row-note > small {
+  font-size: 11px;
+}
+/* the view a level has of its own, in a thin box */
+.row-note > .tag {
+  font-size: 10.5px;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
 /* pieces more than one page uses */
 /* a panel on the dotted plane: the login form and the project overview. Named sheet, because the tool windows of the
    IDE are .panel */

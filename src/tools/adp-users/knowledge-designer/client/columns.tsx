@@ -58,7 +58,7 @@ import {
 } from './parts.tsx';
 import { comparisonsOf, groupable } from './query';
 import type { Linked } from './linked';
-import { rollupCalculations, rollupShows, rollupSources } from './rollup';
+import { rollupCalculations, rollupNames, rollupShows, rollupSources } from './rollup';
 import { calculationName } from './calculations';
 import { $, follow, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
@@ -200,7 +200,7 @@ const RelationAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNo
           {named.kind === 'rows' ? 'Title' : 'Name'}
         </option>
         {properties
-          .filter(one => !one.title && one.type !== 'rollup')
+          .filter(one => !one.title)
           .map(one => (
             <option value={one.id} selected={of?.shows === one.id && (of?.target ?? '') === target}>
               {one.name}
@@ -272,6 +272,20 @@ const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode
           onInput={event => setShowing((event.currentTarget as HTMLInputElement).value)}
         />
       )}
+      {showing === HIERARCHICAL_NAME ? (
+        <>
+          <label for="kp-named">Named by</label>
+          <select class="in" id="kp-named">
+            {rollupNames(doc, { via }, shown.reach).map(([id, name]) => (
+              <option value={id} selected={of?.via === via && (of?.nameFrom ?? '') === id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </>
+      ) : (
+        ''
+      )}
       <label for="kp-calculate">Calculate</label>
       <select class="in" id="kp-calculate">
         <option value="" selected={!of?.calculate}>
@@ -287,7 +301,10 @@ const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode
   );
 };
 /* what a rollup was asked, as the dialog holds it */
-const rollupIn = (form: HTMLElement): { via: string; shows: string; calculate: TableCalculation | '' } => ({
+const rollupIn = (
+  form: HTMLElement,
+): { via: string; shows: string; nameFrom: string; calculate: TableCalculation | '' } => ({
+  nameFrom: form.querySelector<HTMLSelectElement>('#kp-named')?.value ?? '',
   via: $<HTMLSelectElement>('#kp-via', form).value,
   shows: $<HTMLInputElement | HTMLSelectElement>('#kp-shows', form).value.trim(),
   calculate: $<HTMLSelectElement>('#kp-calculate', form).value as TableCalculation | '',

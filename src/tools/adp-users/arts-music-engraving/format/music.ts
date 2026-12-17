@@ -87,19 +87,40 @@ export type Music =
   /* a construct the designer does not draw, of the length its music has where it has one */
   | { readonly t: 'gap'; readonly construct: string; readonly music?: Music; readonly from: From };
 
-/* a deep copy, so that music held by a variable is changed by \relative or \transpose only where it is used */
-export const copyOf = (music: Music): Music => copied(music);
-
-/* music is plain objects, arrays and values all through, which a walk copies several times faster than
-   structuredClone, the cost of a score that uses its variables many times; where a piece is written is shared */
-function copied<T>(value: T): T {
-  if (Array.isArray(value)) return value.map(copied) as T;
-  if (value === null || typeof value !== 'object') return value;
-  const out: Record<string, unknown> = {};
-  for (const key in value)
-    out[key] =
-      key === 'from' ? (value as Record<string, unknown>)[key] : copied((value as Record<string, unknown>)[key]);
-  return out as T;
+/* a copy, so that music held by a variable is changed by \relative or \transpose only where it is used. What these
+   and placing change is copied: every piece of music, an event and its notes, the syllables of lyrics (their hyphens
+   and extenders) and what a context is given; what is never changed in place is shared: where a piece is written,
+   pitches, durations, lengths and marks. A variable used many times is copied each time, so this is kept narrow. */
+export function copyOf(music: Music): Music {
+  switch (music.t) {
+    case 'event': {
+      const event = music.event;
+      return {
+        t: 'event',
+        event: event.notes ? { ...event, notes: event.notes.map(note => ({ ...note })) } : { ...event },
+      };
+    }
+    case 'seq':
+    case 'sim':
+      return { ...music, items: music.items.map(copyOf) };
+    case 'lyrics':
+      return { ...music, syllables: music.syllables.map(one => ({ ...one })) };
+    case 'context':
+      return { ...music, with: { ...music.with }, music: copyOf(music.music) };
+    case 'addlyrics':
+      return { ...music, music: copyOf(music.music), lyrics: music.lyrics.map(copyOf) };
+    case 'repeat':
+      return { ...music, music: copyOf(music.music), alternatives: music.alternatives.map(copyOf) };
+    case 'lyricsto':
+    case 'times':
+    case 'grace':
+    case 'relative':
+      return { ...music, music: copyOf(music.music) };
+    case 'gap':
+      return music.music ? { ...music, music: copyOf(music.music) } : { ...music };
+    default:
+      return { ...music };
+  }
 }
 
 const eachNote = (music: Music, visit: (note: Note, event: EventDraft, first: boolean) => void): void => {

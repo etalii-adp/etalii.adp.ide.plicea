@@ -14,11 +14,11 @@ import {
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
 import type { FlowDocument, StepType } from './document';
-import { Flow, GRID, TYPE_COLOURS } from './flow.tsx';
+import { Flow, GRID, TYPE_COLOURS, type NameLabel } from './flow.tsx';
 
 /* the step that was clicked, by its place, and the item it is of, for each view: a diagram of another item starts
    with none, and the same one drawn again, as once the storage told of a change, keeps it */
-const views = perView(() => ({ picked: -1, pickedIn: '' }));
+const views = perView(() => ({ picked: -1, pickedIn: '', label: undefined as NameLabel | undefined }));
 
 /* draws the diagram of an item, or that its document is on its way */
 function paint(area: HTMLElement, item: Item, host: ToolHost): void {
@@ -31,6 +31,8 @@ function paint(area: HTMLElement, item: Item, host: ToolHost): void {
     area,
     h(Flow, {
       key: item.id,
+      host,
+      label: views(area).label,
       item,
       called: host.hierarchy.kind(item.kind).label,
       doc,
@@ -119,9 +121,11 @@ function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?:
 
 /* the diagram of steps, as a tool's view whose steps are of these types */
 export const flow =
-  ({ types }: { types: readonly StepType[] }): Tool =>
+  ({ types, label }: { types: readonly StepType[]; label?: NameLabel }): Tool =>
   (area, item, host) => {
     const view = views(area);
+    /* the names of the steps, with the link icon after those that are linked where the tool gives a label (ide-links) */
+    view.label = label;
     if (view.pickedIn !== item.id) view.picked = -1;
     view.pickedIn = item.id;
     host.toolbox.offers(
@@ -138,3 +142,4 @@ export const flow =
     paint(area, item, host);
   };
 export type * from './document';
+export type { NameLabel } from './flow.tsx';

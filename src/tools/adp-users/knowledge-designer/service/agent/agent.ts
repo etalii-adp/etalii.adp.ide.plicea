@@ -250,7 +250,7 @@ function rollupText(table: Table, property: TableProperty): string {
           : 'nothing yet';
   const shows =
     property.shows === HIERARCHICAL_NAME
-      ? 'the hierarchical name of each (the names of the rows it is under, then its own, between " / ")'
+      ? `the hierarchical name of each (the names of the rows it is under, then its own, between " / ", each named by ${property.nameFrom ? `property ${property.nameFrom}` : 'its title'})`
       : property.shows
         ? `property ${property.shows}`
         : 'the name of each';
@@ -258,13 +258,26 @@ function rollupText(table: Table, property: TableProperty): string {
   return `; fetched from ${via}, showing ${shows}${calculate} (never set)`;
 }
 /* what a rollup is told: the relation it fetches through, by its name or id, or "linked" */
-function rollupArgs(table: Table, args: Args): { via?: string; shows?: string; calculate?: TableCalculation | '' } {
+function rollupArgs(
+  table: Table,
+  args: Args,
+  was?: TableProperty,
+): { via?: string; shows?: string; nameFrom?: string; calculate?: TableCalculation | '' } {
   const via = textArg(args, 'via', true);
   const shows = typeof args.shows === 'string' ? args.shows : undefined;
+  const nameFrom = typeof args.nameFrom === 'string' ? args.nameFrom.trim() : undefined;
+  /* what names a row is a property of this table, found by its name too, where the rows are of this table */
+  const from = via || was?.via;
+  const fetched =
+    from && from !== ITSELF && from !== LINKED_ROWS
+      ? table.properties.find(one => one.id === from || one.name.toLowerCase() === from.toLowerCase())
+      : undefined;
+  const here = from === ITSELF || (!!fetched && !fetched.target);
   const calculate = typeof args.calculate === 'string' ? (args.calculate as TableCalculation | '') : undefined;
   return {
     ...(via ? { via: via === LINKED_ROWS || via === ITSELF ? via : propertyAt(table, via).id } : {}),
     ...(shows !== undefined ? { shows } : {}),
+    ...(nameFrom !== undefined ? { nameFrom: nameFrom && here ? propertyAt(table, nameFrom).id : nameFrom } : {}),
     ...(calculate !== undefined ? { calculate } : {}),
   };
 }
@@ -276,7 +289,7 @@ const VIA = {
 const SHOWS = {
   type: 'string',
   description:
-    'For a relation: the property a row it names is shown and searched by (of this table: its name or id; of another knowledge table: its id there); empty: the title. For a rollup: what it shows of each row it fetches. Through a relation to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. "/": the hierarchical name of each, the names of the rows it is under (by the parent relation of its table) and its own between " / ", as "Europe / Germany / Berlin"; with via "itself" this is that of the row itself. Empty: the name of each.',
+    'For a relation: the property a row it names is shown and searched by, a rollup too (of this table: its name or id; of another knowledge table: its id there); empty: the title. For a rollup: what it shows of each row it fetches. Through a relation to a knowledge table: the id of a property of that table. From linked rows: the name of a property they have. "/": the hierarchical name of each, the names of all the rows it is under (up the relation it fetches through where that is one of its own table, else the relation of its table that nests the rows) and its own, each named as nameFrom says, between " / ", as "Europe / Germany / Berlin"; with via "itself" this is that of the row itself. Empty: the name of each.',
 } as const;
 const TARGET = {
   type: 'string',
@@ -287,6 +300,11 @@ const HOLDS = {
   type: 'string',
   enum: ['one', 'any'],
   description: 'For a relation: whether a cell holds one row or item, or any number (any, unless this says otherwise).',
+} as const;
+const NAME_FROM = {
+  type: 'string',
+  description:
+    'For a rollup that shows "/": the property each row in the hierarchical name is named by, any property (a relation and a rollup too) of the table it fetches rows of (of this table: its name or id; of another: its id there). Empty: the title.',
 } as const;
 const CALCULATE = {
   type: 'string',
@@ -331,6 +349,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       holds: HOLDS,
       via: VIA,
       shows: SHOWS,
+      nameFrom: NAME_FROM,
       calculate: CALCULATE,
     },
     ['name', 'type'],
@@ -394,12 +413,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'set_rollup',
     'Says what a rollup fetches, what it shows of each and whether it calculates them; what is not given stays.',
-    { property: PROPERTY, via: VIA, shows: SHOWS, calculate: CALCULATE },
+    { property: PROPERTY, via: VIA, shows: SHOWS, nameFrom: NAME_FROM, calculate: CALCULATE },
     ['property'],
     change((table, args) => {
       const property = propertyAt(table, textArg(args, 'property'));
       if (property.type !== 'rollup') throw new Error(`"${property.name}" is no rollup.`);
-      done(setRollup(table, property.id, rollupArgs(table, args)));
+      done(setRollup(table, property.id, rollupArgs(table, args, property)));
       return { said: `"${property.name}"${rollupText(table, property)}.`, label: `Change ${property.name}` };
     }),
   ),

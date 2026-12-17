@@ -1119,19 +1119,26 @@ const FROM_ROWS: readonly string[] = [LINKED_ROWS, ITSELF];
 export function setRollup(
   doc: KnowledgeTableDocument,
   id: string,
-  to: { via?: string; shows?: string; calculate?: TableCalculation | '' },
+  to: { via?: string; shows?: string; nameFrom?: string; calculate?: TableCalculation | '' },
 ): Outcome {
   const property = typed(doc, id, ['rollup']);
   if (!isProperty(property)) return property;
   if (to.via) {
     const via = doc.properties.find(one => one.id === to.via);
     if (!FROM_ROWS.includes(to.via) && via?.type !== 'relation') return { refused: ROLLUP_FROM };
-    if (to.via !== property.via) delete property.shows;
+    if (to.via !== property.via) {
+      delete property.shows;
+      delete property.nameFrom;
+    }
     if (to.via === ITSELF && to.via !== property.via && to.shows === undefined) property.shows = HIERARCHICAL_NAME;
     property.via = to.via;
   } else if (to.via === '') delete property.via;
   if (to.shows) property.shows = to.shows;
   else if (to.shows === '') delete property.shows;
+  if (to.nameFrom) property.nameFrom = to.nameFrom;
+  else if (to.nameFrom === '') delete property.nameFrom;
+  /* only a hierarchical name is named by a property */
+  if (property.shows !== HIERARCHICAL_NAME) delete property.nameFrom;
   if (to.calculate && !CALCULATIONS.includes(to.calculate)) return { refused: 'That is no calculation.' };
   if (to.calculate) property.calculate = to.calculate;
   else if (to.calculate === '') delete property.calculate;
@@ -1141,7 +1148,7 @@ export function setRollup(
 export function createRollup(
   doc: KnowledgeTableDocument,
   name: string,
-  to: { via?: string; shows?: string; calculate?: TableCalculation; after?: string } = {},
+  to: { via?: string; shows?: string; nameFrom?: string; calculate?: TableCalculation; after?: string } = {},
 ): Outcome {
   if (to.via && !FROM_ROWS.includes(to.via)) {
     const via = doc.properties.find(one => one.id === to.via);
@@ -1149,7 +1156,12 @@ export function createRollup(
   }
   const added = addProperty(doc, name, 'rollup', to.after);
   if (added.made === undefined) return added;
-  const set = setRollup(doc, added.made, { via: to.via, shows: to.shows, calculate: to.calculate });
+  const set = setRollup(doc, added.made, {
+    via: to.via,
+    shows: to.shows,
+    nameFrom: to.nameFrom,
+    calculate: to.calculate,
+  });
   return set.refused ? set : added;
 }
 /* the row a row is under by a relation: the first one its cell names */

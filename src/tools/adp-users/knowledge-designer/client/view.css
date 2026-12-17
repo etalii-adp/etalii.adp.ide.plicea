@@ -386,6 +386,16 @@ select.km-pick:is(:hover, :open):not(:disabled) {
 .km-first .cell {
   flex: 1;
 }
+/* the title of a row, and the link icon after it where the row is linked (ide-links) */
+.km-titled {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.km-titled .cell {
+  flex: 1;
+}
 .km-sheet td.t-title .km-first .cell {
   min-width: 200px;
 }

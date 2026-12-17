@@ -404,6 +404,9 @@ export interface HostLinks {
   /* links items of several documents as one command, all called name, sharing the id of the one at target where none
      of them is linked yet; whether it was done (a refusal is said in the Problems) */
   link(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean>;
+  /* goes to where an element of the document of an item is linked: the one other document that holds it, opened with
+     the element in view, or, where several do, the list of them under from, to pick one; nothing where none does */
+  go(item: Item, key: string, from: HTMLElement): void;
 }
 /* what the part of ide-links does for the page: the two dialogs */
 export interface PageLinks {
@@ -415,6 +418,8 @@ export interface PageLinks {
   documents(): Promise<readonly LinkableDocument[]>;
   /* links items as one command (HostLinks.link) */
   link(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean>;
+  /* goes to where an element is linked (HostLinks.go) */
+  go(item: Item, key: string, from: HTMLElement): void;
 }
 
 /* The administration (ide-administration, etalii.adp spec 116, FR-001, part F): what the administration portal has

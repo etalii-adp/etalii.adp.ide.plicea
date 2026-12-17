@@ -63,6 +63,7 @@ import {
   type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel, LINK_ICON_WIDTH, useLinkedKeys } from '../../../ide/ide-links/client/public';
 
 /* what a mind map asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
@@ -104,19 +105,30 @@ export interface PlacedNote {
   height: number;
 }
 
+/* what a node shows beside its text: the button of its link, and the link icon after its name where it is linked
+   with items of other documents (ide-links) */
+const besides = (node: DeepReadonly<MindNode>, linked: ReadonlySet<string>, root: boolean) => ({
+  root,
+  link: !!node.link,
+  icon: node.id && linked.has(node.id) ? LINK_ICON_WIDTH : 0,
+});
 /* whether a compact node cuts what it says short */
-const cutShort = (node: DeepReadonly<MindNode>, side: number): boolean =>
-  sizeOf(node.text, 'expanded', { root: !side, link: !!node.link }).width >
-  sizeOf(node.text, 'compact', { root: !side, link: !!node.link }).width;
+const cutShort = (node: DeepReadonly<MindNode>, side: number, linked: ReadonlySet<string>): boolean =>
+  sizeOf(node.text, 'expanded', besides(node, linked, !side)).width >
+  sizeOf(node.text, 'compact', besides(node, linked, !side)).width;
 /* how a node is drawn in the mode it shows in: the map's where it has none of its own */
-const sized = (node: DeepReadonly<MindNode>, mode: TextMode, root = false): { width: number; height: number } =>
-  sizeOf(node.text, mode, { root, link: !!node.link });
+const sized = (
+  node: DeepReadonly<MindNode>,
+  mode: TextMode,
+  linked: ReadonlySet<string>,
+  root = false,
+): { width: number; height: number } => sizeOf(node.text, mode, besides(node, linked, root));
 const shownUnder = (node: DeepReadonly<MindNode>): readonly DeepReadonly<MindNode>[] =>
   node.folded ? [] : (node.children ?? []);
 /* how high a node is with everything under it */
-const tall = (node: DeepReadonly<MindNode>, mode: TextMode): number => {
-  const own = sized(node, node.mode ?? mode).height + NODE.gap;
-  const under = shownUnder(node).reduce((sum, child) => sum + tall(child, mode), 0);
+const tall = (node: DeepReadonly<MindNode>, mode: TextMode, linked: ReadonlySet<string>): number => {
+  const own = sized(node, node.mode ?? mode, linked).height + NODE.gap;
+  const under = shownUnder(node).reduce((sum, child) => sum + tall(child, mode, linked), 0);
   return Math.max(own, under);
 };
 
@@ -131,9 +143,10 @@ function place(
   from: Placed,
   into: Placed[],
   map: TextMode,
+  linked: ReadonlySet<string>,
 ): void {
   const mode = node.mode ?? map;
-  const { width, height } = sized(node, mode);
+  const { width, height } = sized(node, mode, linked);
   const placed: Placed = {
     path,
     node,
@@ -149,9 +162,9 @@ function place(
   };
   into.push(placed);
   const under = shownUnder(node);
-  let top = middle - under.reduce((sum, child) => sum + tall(child, map), 0) / 2;
+  let top = middle - under.reduce((sum, child) => sum + tall(child, map, linked), 0) / 2;
   under.forEach((child, i) => {
-    const height = tall(child, map);
+    const height = tall(child, map, linked);
     place(
       child,
       `${path}.${i}`,
@@ -162,6 +175,7 @@ function place(
       placed,
       into,
       map,
+      linked,
     );
     top += height;
   });
@@ -169,7 +183,10 @@ function place(
 
 /* Every node of a mind map placed, and its notes, with the middle of its central topic (origin) that the places of the
    notes are counted from. */
-export function laidOut(doc: DeepReadonly<MindMapDocument>): {
+export function laidOut(
+  doc: DeepReadonly<MindMapDocument>,
+  linked: ReadonlySet<string> = new Set(),
+): {
   nodes: Placed[];
   notes: PlacedNote[];
   origin: { x: number; y: number };
@@ -180,9 +197,9 @@ export function laidOut(doc: DeepReadonly<MindMapDocument>): {
   const branches = shownUnder(doc.root);
   const right = Math.ceil(branches.length / 2);
   const heightOf = (from: number, to: number): number =>
-    branches.slice(from, to).reduce((sum, branch) => sum + tall(branch, map), 0);
+    branches.slice(from, to).reduce((sum, branch) => sum + tall(branch, map, linked), 0);
   const rootMode = doc.root.mode ?? map;
-  const rootSize = sized(doc.root, rootMode, true);
+  const rootSize = sized(doc.root, rootMode, linked, true);
   const height = Math.max(heightOf(0, right), heightOf(right, branches.length), rootSize.height + 8);
   const root: Placed = {
     path: 'r',
@@ -200,7 +217,7 @@ export function laidOut(doc: DeepReadonly<MindMapDocument>): {
   const side = (from: number, to: number, sign: number): void => {
     let top = (height - heightOf(from, to)) / 2;
     for (let i = from; i < to; i++) {
-      const tallness = tall(branches[i], map);
+      const tallness = tall(branches[i], map, linked);
       place(
         branches[i],
         `r.${i}`,
@@ -211,6 +228,7 @@ export function laidOut(doc: DeepReadonly<MindMapDocument>): {
         root,
         nodes,
         map,
+        linked,
       );
       top += tallness;
     }
@@ -379,6 +397,8 @@ export const MindMap = ({
     });
   };
   useEffect(looked, [!!shared]);
+  /* the nodes that are linked with items of other documents, which show the link icon after their names (ide-links) */
+  const linked = useLinkedKeys(host, item);
   if (!doc?.root)
     return (
       <Nothing says="This mind map has no central topic yet.">
@@ -388,7 +408,7 @@ export const MindMap = ({
   const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
   const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
   const onto = dragging && dragging.of === doc ? (dragging.onto ?? '') : '';
-  const { nodes, notes: placedNotes, origin, width, height } = laidOut(drawn);
+  const { nodes, notes: placedNotes, origin, width, height } = laidOut(drawn, linked);
   laid.current = nodes;
   /* the others' marked nodes, where they show */
   const others = shared?.others ?? [];
@@ -810,7 +830,7 @@ export const MindMap = ({
                     data-el={path}
                     data-mode={mode}
                     /* what a compact node cuts short shows where the pointer rests on it */
-                    title={one.note ?? (mode === 'compact' && cutShort(one, side) ? one.text : undefined)}
+                    title={one.note ?? (mode === 'compact' && cutShort(one, side, linked) ? one.text : undefined)}
                     onClick={() => pick(path)}
                     onDblClick={() => !locked && rename(path)}
                     onPointerDown={event => press(event, path)}
@@ -820,7 +840,7 @@ export const MindMap = ({
                       host.shell.menu(actions(path), event.clientX, event.clientY);
                     }}
                   >
-                    <span>{one.text}</span>
+                    <ItemLabel host={host} item={item} linkKey={one.id} name={one.text} />
                   </button>
                 )}
                 <Leads host={host} to={named(one.link)} open={open} short />

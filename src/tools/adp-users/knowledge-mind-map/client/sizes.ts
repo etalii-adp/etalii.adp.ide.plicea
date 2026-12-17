@@ -52,13 +52,14 @@ function measured(text: string, root: boolean, wrap?: number): readonly [number,
   return size;
 }
 
-/* how wide and how high a node is drawn, by what it says, whether it has a link, and its mode */
+/* how wide and how high a node is drawn, by what it says, whether it has a link, how wide an icon after its text is
+   (none: 0), and its mode */
 export function sizeOf(
   text: string,
   mode: TextMode,
-  { root = false, link = false }: { root?: boolean; link?: boolean } = {},
+  { root = false, link = false, icon = 0 }: { root?: boolean; link?: boolean; icon?: number } = {},
 ): { width: number; height: number } {
-  const around = (root ? AROUND.root : AROUND.node) + (link ? AROUND.link : 0);
+  const around = (root ? AROUND.root : AROUND.node) + (link ? AROUND.link : 0) + icon;
   const line = root ? LINE.root : LINE.height;
   const least = around + 12;
   if (mode === 'multiline') {

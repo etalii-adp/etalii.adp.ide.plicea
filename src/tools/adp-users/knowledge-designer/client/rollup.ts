@@ -107,30 +107,58 @@ const readAs = (rollup: Property, all: readonly Fetched[]): Property | undefined
 
 /* The texts a rollup shows for a row: each value of what it fetched, as it reads (an option by its name, a row by its
    title), or one text that is the calculation of them. */
-export function rolledUp(doc: Doc, rollup: Property, row: Row, reach: Reach): string[] {
+export function rolledUp(
+  doc: Doc,
+  rollup: Property,
+  row: Row,
+  reach: Reach,
+  busy: ReadonlySet<string> = new Set([rollup.id]),
+): string[] {
   const all = fetched(doc, rollup, row, reach);
   const as = readAs(rollup, all);
   if (rollup.calculate) {
     /* the values as rows of one property, of the type of what is shown, or the names as texts */
     const property: Property = as ?? { id: 'shown', name: rollup.name, type: 'text' };
-    const rows = all.map((one, at): Row => ({ id: `${at}`, cells: cellOf(rollup, one, property) }));
+    const rows = all.map((one, at): Row => ({ id: `${at}`, cells: cellOf(doc, rollup, one, property, reach, busy) }));
     const result = calculated({ ...property, id: property.id }, rows, rollup.calculate);
     return result === undefined ? [] : [result];
   }
   return all.flatMap(one => {
     if (!('doc' in one)) return rollup.shows === undefined ? [one.name] : [];
     if (rollup.shows === undefined) return [titleOf(one.doc, one.row)];
-    if (rollup.shows === HIERARCHICAL_NAME) return [hierarchicalName(one.doc, one.row)];
+    if (rollup.shows === HIERARCHICAL_NAME) return [namedUp(doc, rollup, one, reach, busy)];
     const property = shownIn(rollup, one.doc);
     return property ? saidOf(one.doc, property, valueOf(one.row, property), reach.named(one.item)) : [];
   });
 }
 
+/* The hierarchical name of a row a rollup fetched: up the relation it fetched through where that is one of the row's
+   own table, and named by the property the rollup says (TableProperty.nameFrom). */
+const namedUp = (
+  doc: Doc,
+  rollup: Property,
+  one: { doc: Doc; item: string; row: Row },
+  reach: Reach,
+  busy: ReadonlySet<string>,
+): string =>
+  hierarchicalName(one.doc, one.row, reach, {
+    item: one.item,
+    up: one.doc === doc ? doc.properties.find(found => found.id === rollup.via) : undefined,
+    by: rollup.nameFrom,
+    busy,
+  });
 /* what a fetched row or item holds of the property a rollup calculates with, as a cell of it */
-function cellOf(rollup: Property, one: Fetched, as: Property): DeepReadonly<TableCell>[] {
+function cellOf(
+  doc: Doc,
+  rollup: Property,
+  one: Fetched,
+  as: Property,
+  reach: Reach,
+  busy: ReadonlySet<string>,
+): DeepReadonly<TableCell>[] {
   if (!('doc' in one)) return rollup.shows === undefined ? [{ property: as.id, text: one.name }] : [];
   if (rollup.shows === undefined) return [{ property: as.id, text: titleOf(one.doc, one.row) }];
-  if (rollup.shows === HIERARCHICAL_NAME) return [{ property: as.id, text: hierarchicalName(one.doc, one.row) }];
+  if (rollup.shows === HIERARCHICAL_NAME) return [{ property: as.id, text: namedUp(doc, rollup, one, reach, busy) }];
   const property = shownIn(rollup, one.doc);
   const cell = property && property.type === as.type && one.row.cells?.find(found => found.property === property.id);
   return cell ? [{ ...cell, property: as.id }] : [];
@@ -180,20 +208,79 @@ export function rollupShows(
   ];
 }
 
-/** The hierarchical name of a row: the names of the rows it is under, by the relation of its table that says which row
-    a row is under, from the top, and its own, between " / ", as "Europe / Germany / Berlin". A row that is under
-    itself, by a loop of parents, stops where the loop begins. */
-export function hierarchicalName(doc: Doc, row: Row): string {
-  const parent = doc.properties.find(one => one.type === 'relation' && one.parent && !one.target);
-  const names = [titleOf(doc, row)];
+/* The relation a row of a table is under another row of it by, among those of the table to itself: the one that
+   nests the rows ("Nest rows by this"); where none does, the one given (a rollup through it); else the one that holds
+   one row, or the first. */
+function upwardOf(doc: Doc, own: string, given?: Property): Property | undefined {
+  const itself = doc.properties.filter(one => one.type === 'relation' && (!one.target || one.target === own));
+  return (
+    itself.find(one => one.parent) ??
+    (given && itself.includes(given) ? given : undefined) ??
+    itself.find(one => one.limit === 'one') ??
+    itself[0]
+  );
+}
+/* what names a row in its hierarchical name: the property the rollup says (any property, a relation and a rollup
+   too, as it reads), or its title; its title where that says nothing. busy holds the rollups being worked out, so
+   that one that names by itself, round about or not, gives the title in place of going on forever. */
+function nameOf(
+  doc: Doc,
+  item: string,
+  row: Row,
+  by: string | undefined,
+  reach: Reach,
+  busy: ReadonlySet<string>,
+): string {
+  const property = by === undefined ? undefined : doc.properties.find(one => one.id === by);
+  if (!property || property.title) return titleOf(doc, row);
+  const said =
+    property.type === 'rollup'
+      ? busy.has(property.id)
+        ? []
+        : item === reach.own
+          ? rolledUp(doc, property, row, reach, new Set([...busy, property.id]))
+          : []
+      : saidOf(doc, property, valueOf(row, property), reach.named(item));
+  const text = said.join(', ');
+  return text || titleOf(doc, row);
+}
+
+/* What a hierarchical name can name each row by: its title, or any other property of the table it fetches rows of,
+   a relation and a rollup too. */
+export function rollupNames(
+  doc: Doc,
+  rollup: Pick<Property, 'via'>,
+  reach: Reach,
+): readonly (readonly [string, string])[] {
+  const table = sourceTable(doc, rollup, reach);
+  return [
+    ['', 'Title'],
+    ...(table?.properties.filter(one => !one.title).map(one => [one.id, one.name] as const) ?? []),
+  ];
+}
+
+/** The hierarchical name of a row: the names of the rows it is under, from the top, and its own, between " / ", as
+    "Europe / Germany / Berlin". A row is under the row the relation of its table names that says so (upwardOf), and
+    each is named by the property `by` names, or by its title. A row that is under itself, by a loop of parents, stops
+    where the loop begins. */
+export function hierarchicalName(
+  doc: Doc,
+  row: Row,
+  reach?: Reach,
+  { item, up, by, busy }: { item?: string; up?: Property; by?: string; busy?: ReadonlySet<string> } = {},
+): string {
+  const own = item ?? reach?.own ?? '';
+  const parent = upwardOf(doc, own, up);
+  const name = (one: Row): string => (reach ? nameOf(doc, own, one, by, reach, busy ?? new Set()) : titleOf(doc, one));
+  const names = [name(row)];
   const seen = new Set([row.id]);
   for (let at: Row | undefined = row; parent && at;) {
     const above = valueOf(at, parent);
     const id = typeof above === 'object' ? above[0] : undefined;
-    at = id === undefined || seen.has(id) ? undefined : doc.rows.find(one => one.id === id);
-    if (!at) break;
+    at = id === undefined ? undefined : rowNamed(doc, id);
+    if (!at || seen.has(at.id)) break;
     seen.add(at.id);
-    names.unshift(titleOf(doc, at));
+    names.unshift(name(at));
   }
   return names.join(' / ');
 }

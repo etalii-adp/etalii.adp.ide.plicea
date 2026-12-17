@@ -5,7 +5,7 @@
    repeats and lyrics, and the blocks \header, \paper, \score, \book and \bookpart. What it does not draw it keeps as a
    gap, and what is wrong is a problem with its place. The music it makes is placed in staves by place.ts. */
 import type { Token, Tree } from '@etalii/lark';
-import { rational } from '../model/rational';
+import { rational, type Rational } from '../model/rational';
 import type {
   Direction,
   Duration,
@@ -234,25 +234,23 @@ function register(node: Node, file: string): void {
 }
 
 /* where a node is written */
+/* made once for each node and file: the same nodes are read again every time a score is, and where they are written is
+   never changed */
+const FROMS = new WeakMap<object, From>();
 function fromOf(node: Node, home: string): From {
   const file = FILES.get(node) ?? home;
-  if (isTree(node)) {
-    const meta = node.meta;
-    return {
-      file,
-      start: meta.startPos ?? 0,
-      end: meta.endPos ?? 0,
-      line: meta.line ?? 1,
-      column: meta.column ?? 1,
-    };
-  }
-  return {
+  const known = FROMS.get(node);
+  if (known?.file === file) return known;
+  const at = isTree(node) ? node.meta : node;
+  const from: From = {
     file,
-    start: node.startPos ?? 0,
-    end: node.endPos ?? 0,
-    line: node.line ?? 1,
-    column: node.column ?? 1,
+    start: at.startPos ?? 0,
+    end: at.endPos ?? 0,
+    line: at.line ?? 1,
+    column: at.column ?? 1,
   };
+  FROMS.set(node, from);
+  return from;
 }
 const spanning = (first: From, last: From): From => ({ ...first, end: Math.max(first.end, last.end) });
 
@@ -308,6 +306,36 @@ const LANGUAGE_FILES = new Set([
   'vlaams',
 ]);
 
+/* what reading a value at the top noted, and what it made: see Reader.rememberedValue */
+interface Journal {
+  readonly reads: Map<string, Value | undefined>;
+  readonly uses: [string, From][];
+  readonly chord: Note[] | undefined;
+  usesChord: boolean;
+  impure: boolean;
+}
+interface Remembered {
+  readonly file: string;
+  readonly language: string;
+  readonly taken: readonly Node[];
+  readonly reads: ReadonlyMap<string, Value | undefined>;
+  readonly durationBefore: Duration;
+  readonly graceBefore: Rational;
+  readonly usesChord: boolean;
+  readonly chordBefore: Note[] | undefined;
+  readonly value: Value | undefined;
+  readonly problems: readonly Problem[];
+  readonly gaps: readonly Gap[];
+  readonly uses: readonly [string, From][];
+  readonly durationAfter: Duration;
+  readonly chordAfter: { readonly changed: boolean; readonly chord: Note[] | undefined };
+  readonly graceAfter: Rational;
+}
+/* by the first node of the value, which is the same node for as long as its file's text is the same */
+const REMEMBERED = new WeakMap<object, Remembered>();
+const sameDuration = (a: Duration, b: Duration): boolean =>
+  a.log === b.log && a.dots === b.dots && a.factor.n === b.factor.n && a.factor.d === b.factor.d;
+
 /* The reader of the files of one score. */
 class Reader {
   readonly read: Read = {
@@ -330,7 +358,7 @@ class Reader {
   parts(path: string): void {
     const staves: Music[] = [];
     for (const variable of this.read.variables.values()) {
-      const value = this.values.get(variable.name);
+      const value = this.held(variable.name);
       if (variable.from.file !== path || value?.kind !== 'music') continue;
       if (value.music.t === 'lyrics' || value.music.t === 'lyricsto') continue;
       staves.push({
@@ -379,7 +407,11 @@ class Reader {
       return undefined;
     }
     const nodes = kids(read.tree);
-    nodes.forEach(node => register(node, path));
+    /* a tree read before under the same path was registered then: the reader keeps the trees of texts it read lately */
+    if (FILES.get(read.tree) !== path) {
+      nodes.forEach(node => register(node, path));
+      FILES.set(read.tree, path);
+    }
     return nodes;
   }
 
@@ -393,12 +425,13 @@ class Reader {
      \include was, as LilyPond reads them; none for a file LilyPond brings, a file that is not there, or one that
      would include itself */
   private include(cursor: Cursor): void {
+    if (this.journal) this.journal.impure = true;
     const command = cursor.next()!;
     const named = cursor.peek();
     const from = fromOf(command, cursor.file);
     /* \include "file.ily", or \include \name with a variable that holds the name */
     const held = isToken(named, 'COMMAND')
-      ? this.values.get(named.value.slice(1))
+      ? this.held(named.value.slice(1))
       : isToken(named, 'SCHEME')
         ? this.joined(named.value)
         : undefined;
@@ -441,7 +474,7 @@ class Reader {
     for (const part of form[1]!.match(/"(?:[^"\\]|\\.)*"|[A-Za-z][\w-]*/g) ?? []) {
       if (part.startsWith('"')) text += unquote(part);
       else {
-        const held = this.values.get(part);
+        const held = this.held(part);
         if (held?.kind !== 'text') return undefined;
         text += held.text;
       }
@@ -603,13 +636,86 @@ class Reader {
     cursor.next();
     const from = fromOf(name, cursor.file);
     const key = name.type === 'STRING' ? unquote(name.value) : name.value;
-    const value = this.value(cursor);
+    const value = this.rememberedValue(cursor);
     if (!value) {
       this.problem(`${key} is given no value that can be read.`, from, 'error');
       return;
     }
     this.values.set(key, value);
     this.read.variables.set(key, { name: key, from, uses: this.read.variables.get(key)?.uses ?? [] });
+  }
+
+  /* The value of a variable at the top, read once for as long as its file's text stays as it is (etalii.adp spec 120,
+     T018): an edit reads the score again, and of its variables only those whose text changed, or whose music reads
+     what changed, are read again. What a value is read from beside its own nodes is noted as it is read: the variables
+     it uses, the duration and chord written before it, the file it is in; and what it leaves: problems, uses, the
+     duration and chord after it. A value that includes a file is read every time. */
+  private journal: Journal | undefined;
+  private rememberedValue(cursor: Cursor): Value | undefined {
+    const first = cursor.peek();
+    if (!first || this.journal) return this.value(cursor);
+    const known = REMEMBERED.get(first);
+    if (known && this.fits(known, cursor)) {
+      cursor.index += known.taken.length;
+      this.read.problems.push(...known.problems);
+      this.read.gaps.push(...known.gaps);
+      for (const [name, from] of known.uses) this.used(name, from);
+      this.lastDuration = known.durationAfter;
+      if (known.chordAfter.changed) this.lastChord = known.chordAfter.chord;
+      this.afterGraceFraction = known.graceAfter;
+      return known.value;
+    }
+    const journal: Journal = {
+      reads: new Map(),
+      uses: [],
+      chord: this.lastChord,
+      usesChord: false,
+      impure: false,
+    };
+    const start = cursor.index;
+    const problems = this.read.problems.length;
+    const gaps = this.read.gaps.length;
+    const duration = this.lastDuration;
+    const grace = this.afterGraceFraction;
+    const language = this.read.language;
+    this.journal = journal;
+    let value: Value | undefined;
+    try {
+      value = this.value(cursor);
+    } finally {
+      this.journal = undefined;
+    }
+    if (!journal.impure && this.read.language === language)
+      REMEMBERED.set(first, {
+        file: cursor.file,
+        language,
+        taken: cursor.nodes.slice(start, cursor.index),
+        reads: journal.reads,
+        durationBefore: duration,
+        graceBefore: grace,
+        usesChord: journal.usesChord,
+        chordBefore: journal.chord,
+        value,
+        problems: this.read.problems.slice(problems),
+        gaps: this.read.gaps.slice(gaps),
+        uses: journal.uses,
+        durationAfter: this.lastDuration,
+        chordAfter: { changed: this.lastChord !== journal.chord, chord: this.lastChord },
+        graceAfter: this.afterGraceFraction,
+      });
+    return value;
+  }
+  /* whether a value remembered is read here as it was then */
+  private fits(known: Remembered, cursor: Cursor): boolean {
+    if (known.file !== cursor.file || known.language !== this.read.language) return false;
+    if (!sameDuration(known.durationBefore, this.lastDuration)) return false;
+    if (known.graceBefore.n !== this.afterGraceFraction.n || known.graceBefore.d !== this.afterGraceFraction.d)
+      return false;
+    if (known.usesChord && known.chordBefore !== this.lastChord) return false;
+    for (let at = 0; at < known.taken.length; at++)
+      if (cursor.nodes[cursor.index + at] !== known.taken[at]) return false;
+    for (const [name, value] of known.reads) if (this.values.get(name) !== value) return false;
+    return true;
   }
 
   /* the value after =: music, a markup, a string, a number, Scheme, a \with block */
@@ -651,7 +757,7 @@ class Reader {
       return { kind: 'text', text: '' };
     }
     if (isToken(node, 'COMMAND')) {
-      const held = this.values.get(node.value.slice(1));
+      const held = this.held(node.value.slice(1));
       if (held && held.kind !== 'music') {
         cursor.next();
         this.used(node.value.slice(1), fromOf(node, cursor.file));
@@ -663,7 +769,14 @@ class Reader {
   }
 
   private used(name: string, from: From): void {
+    this.journal?.uses.push([name, from]);
     this.read.variables.get(name)?.uses.push(from);
+  }
+  /* the value a variable holds, noted where the value being read is remembered */
+  private held(name: string): Value | undefined {
+    const value = this.values.get(name);
+    if (this.journal && !this.journal.reads.has(name)) this.journal.reads.set(name, value);
+    return value;
   }
 
   private headers(block: Tree, file: string): Headers {
@@ -982,6 +1095,7 @@ class Reader {
       cursor.next();
       const duration = this.duration(cursor) ?? this.lastDuration;
       this.lastDuration = duration;
+      if (this.journal && this.lastChord === this.journal.chord) this.journal.usesChord = true;
       const notes = this.lastChord?.map(note => ({ ...note, tie: false, from }));
       const marks = this.postEvents(cursor);
       this.tied(notes, marks);
@@ -992,7 +1106,7 @@ class Reader {
     }
     const pitched = this.pitched(cursor);
     if (!pitched) {
-      const held = this.values.get(name);
+      const held = this.held(name);
       cursor.next();
       if (held) this.problem(`${name} is a variable: it is used as \\${name}.`, from, 'error');
       else
@@ -1146,7 +1260,7 @@ class Reader {
           else if (isToken(cursor.peek(), 'COMMAND')) {
             /* a variable or a function written after a direction: what it holds is written on the note */
             const name = (cursor.next() as Token).value.slice(1);
-            const held = this.values.get(name);
+            const held = this.held(name);
             if (held) this.used(name, fromOf(what, cursor.file));
             mark('text', held?.kind === 'text' ? held.text : name, direction);
           }
@@ -1192,7 +1306,7 @@ class Reader {
           continue;
         }
         /* a variable that holds a dynamic or a text written after a note */
-        const held = this.values.get(name);
+        const held = this.held(name);
         if (held && (held.kind === 'text' || held.kind === 'scheme')) {
           cursor.next();
           this.used(name, from);
@@ -1376,7 +1490,7 @@ class Reader {
             given = this.withBlock(block, cursor.file);
           } else if (isToken(block, 'COMMAND')) {
             cursor.next();
-            const held = this.values.get(block.value.slice(1));
+            const held = this.held(block.value.slice(1));
             if (held?.kind === 'with') given = { ...held.with };
           }
         }
@@ -1537,7 +1651,7 @@ class Reader {
           text = value.value.replace(/^#/, '');
         } else if (isToken(value, 'COMMAND')) {
           cursor.next();
-          const held = this.values.get(value.value.slice(1));
+          const held = this.held(value.value.slice(1));
           text = held?.kind === 'text' ? held.text : value.value;
         }
         return event('mark', name === 'mark' ? text : `${name}:${text}`, this.lastFrom(cursor));
@@ -1762,7 +1876,7 @@ class Reader {
         }
         if (this.skipCommand(name, cursor)) return { t: 'seq', items: [], from };
         if (name in SPECIAL_DURATIONS) return undefined;
-        const held = this.values.get(name);
+        const held = this.held(name);
         if (held) {
           cursor.next();
           this.used(name, from);
@@ -1803,7 +1917,7 @@ class Reader {
       return { t: 'lyrics', syllables: this.syllables(node, cursor.file), from: fromOf(node, cursor.file) };
     }
     if (isToken(node, 'COMMAND')) {
-      const held = this.values.get(node.value.slice(1));
+      const held = this.held(node.value.slice(1));
       if (held?.kind === 'music') {
         cursor.next();
         this.used(node.value.slice(1), fromOf(node, cursor.file));
@@ -1870,7 +1984,7 @@ class Reader {
           }
           continue;
         }
-        const held = this.values.get(name);
+        const held = this.held(name);
         if (held?.kind === 'music' && held.music.t === 'lyrics') {
           this.used(name, from);
           syllables.push(...structuredClone(held.music.syllables));

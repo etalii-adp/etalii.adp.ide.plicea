@@ -13,6 +13,7 @@ import {
   widthOf,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 
 /* the plane the curve is drawn on */
 const PLANE = { width: 740, height: 430, left: 56, right: 690, top: 34, bottom: 340 } as const;
@@ -173,7 +174,7 @@ export const HypeCycle = ({
                     data-el={i}
                     title={trend.note ?? undefined}
                   >
-                    <span>{trend.name}</span>
+                    <ItemLabel host={host} item={item} linkKey={trend.id} name={trend.name} />
                   </button>
                   <Leads host={host} to={named(trend.link)} open={open} short />
                 </div>

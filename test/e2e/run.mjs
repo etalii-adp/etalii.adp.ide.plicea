@@ -5845,15 +5845,32 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
     await dialog.locator('#kp-shows').evaluate(one => one.selectedOptions[0]?.textContent.trim()),
     'Hierarchical Name',
   );
+  /* each row in it is named by its title, or by another column of the table, a relation and a rollup too */
+  is((await dialog.locator('#kp-named option').allInnerTexts()).map(name => name.trim()).slice(0, 2), [
+    'Title',
+    'Severity',
+  ]);
+  is(await dialog.locator('#kp-named option', { hasText: 'Dates' }).count(), 1);
   await dialog.locator('.btn.pri').click();
   await dialog.waitFor({ state: 'detached' });
   await tool.locator('thead th[data-el]', { hasText: 'Where' }).waitFor();
-  is(
-    await tool
+  const where = () =>
+    tool
       .locator(`tbody tr[data-el="r.${RISKS['no-tariff']}"] .km-rollup`)
       .last()
-      .evaluate(cell => [...cell.querySelectorAll('.km-rolled')].map(one => one.textContent)),
-    ['The regulator does not approve a tariff by the hour'],
+      .evaluate(cell => [...cell.querySelectorAll('.km-rolled')].map(one => one.textContent));
+  is(await where(), ['The regulator does not approve a tariff by the hour']);
+  /* named by the severity in "Edit rollup" */
+  await tool.locator('thead th[data-el]', { hasText: 'Where' }).click();
+  await page.locator('body > .menu .mi', { hasText: 'Edit rollup' }).click();
+  await dialog.waitFor();
+  await dialog.locator('#kp-named').selectOption({ label: 'Severity' });
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(
+    id => [...document.querySelectorAll(`#doc tbody tr[data-el="r.${id}"] .km-rollup`)].at(-1)?.textContent === 'High',
+    RISKS['no-tariff'],
+    { timeout: 3000 },
   );
   /* a rollup is fetched: no field to type in and nothing to pick */
   is(
