@@ -14,6 +14,8 @@ import {
   addDot,
   addMark,
   addSlur,
+  makeChord,
+  splitVoices,
   alterBy,
   fromKey,
   removeMarks,
@@ -128,6 +130,14 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
     ['a sharp', () => alterBy(texts, at(2), 1)],
     ['a flat', () => alterBy(texts, at(8), -1)],
     ['a dot', () => addDot(texts, at(1))],
+    ['notes made a chord', () => makeChord(texts, at(1, 2, 3))],
+    [
+      'a chord split into voices',
+      () => {
+        const joined = made(makeChord(texts, at(1, 2, 3)), 'a chord');
+        return splitVoices(joined, nth(joined, 1));
+      },
+    ],
     /* the upper staff's verse follows its voice from a Lyrics of its own; the lower staff has none until one is added */
     ['a verse written anew', () => setLyrics(texts, firstOn(texts, 'Upper'), 0, 'Sing -- ing all the day __ _ long')],
     ['a verse added', () => setLyrics(texts, firstOn(texts, 'Lower'), 0, 'Low and low -- er')],
