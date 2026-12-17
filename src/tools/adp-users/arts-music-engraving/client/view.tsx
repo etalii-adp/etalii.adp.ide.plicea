@@ -185,6 +185,9 @@ export const MusicPages = ({
         entry(COMMANDS.slur),
         entry(COMMANDS.unmark),
         '-',
+        entry(COMMANDS.chord),
+        entry(COMMANDS.voices),
+        '-',
         entry(COMMANDS.rest),
         '-',
         {

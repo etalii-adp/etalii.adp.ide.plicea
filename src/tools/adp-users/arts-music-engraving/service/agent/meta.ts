@@ -69,6 +69,14 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'changes', repeatable: false },
     examples: [{ from: 1, to: 8, octaves: 1 }],
   },
+  group_notes: {
+    title: 'Make a chord or two voices',
+    effect: { does: 'changes', repeatable: false },
+    examples: [
+      { staff: '1', from: { bar: 1, index: 1 }, to: { bar: 1, index: 3 }, how: 'chord' },
+      { staff: 'Piano', from: { bar: 2, index: 1 }, to: { bar: 2, index: 2 }, how: 'voices' },
+    ],
+  },
   remove: {
     title: 'Remove notes or marks',
     effect: { does: 'removes' },

@@ -12,11 +12,13 @@ import {
   addMark,
   addSlur,
   fromKey,
+  makeChord,
   removeMarks,
   scoreOfTexts,
   setDuration,
   setLyrics,
   setPitches,
+  splitVoices,
   toRests,
   transpose,
   type Edited,
@@ -593,6 +595,35 @@ export const functions: readonly AgentFunction<Doc>[] = [
       return textArg(args, 'what') === 'marks'
         ? done(doc, removeMarks(texts, froms), 'Took the marks away.', 'Remove Marks')
         : done(doc, toRests(texts, froms), 'Made them rests.', 'Make Rest');
+    },
+  ),
+  fn(
+    'group_notes',
+    'Joins notes written one after another on a staff into one chord, or parts chords written one after another into two voices: the highest note of each above, the others below.',
+    {
+      book: BOOK,
+      staff: STAFF,
+      from: PLACE,
+      to: { ...PLACE, description: 'The last one; only from where not given.' },
+      how: {
+        type: 'string',
+        enum: ['chord', 'voices'],
+        description: 'chord makes one chord of them; voices makes two voices of the chords.',
+      },
+    },
+    ['staff', 'from', 'how'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffOf(music, textArg(args, 'staff'));
+      const first = eventAt(staff, args.from, 'from');
+      const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
+      const froms = own(eventsBetween(staff, first, last));
+      const how = textArg(args, 'how');
+      if (how !== 'chord' && how !== 'voices') throw new Error('how is chord or voices.');
+      return how === 'chord'
+        ? done(doc, makeChord(texts, froms), 'Made them one chord.', 'Make Chord')
+        : done(doc, splitVoices(texts, froms), 'Split them into two voices.', 'Split into Voices');
     },
   ),
 ];

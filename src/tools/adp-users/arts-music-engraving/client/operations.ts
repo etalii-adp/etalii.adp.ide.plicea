@@ -12,6 +12,8 @@ import {
   durationText,
   removeMarks,
   setDuration,
+  makeChord,
+  splitVoices,
   toRests,
   transpose,
   typedAfter,
@@ -151,6 +153,8 @@ export const COMMANDS = {
   octaveDown: { label: 'Down an Octave', shortcut: 'Ctrl+Down', by: step(0, -1) },
   tie: { label: 'Add Tie', by: (texts, froms) => addMark(texts, froms, '~') },
   slur: { label: 'Add Slur', needs: 'two', by: addSlur },
+  chord: { label: 'Make Chord', needs: 'two', by: makeChord },
+  voices: { label: 'Split into Voices', by: splitVoices },
   rest: { label: 'Make Rest', shortcut: 'Delete', by: toRests },
   unmark: { label: 'Remove Marks', by: (texts, froms) => removeMarks(texts, froms) },
 } satisfies Record<string, Command>;
