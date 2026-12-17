@@ -1,6 +1,12 @@
-/* Takes the screenshots of this folder: node docs/screenshots/capture.mjs [image.png ...], after npm run build.
-   Serves the built pages as the online version of Plicea does, opens each example project from the project overview,
-   opens each document and saves the viewport. readme.md says what each image must show. */
+/* Takes the screenshots of this folder and of the tools' documentation: node docs/screenshots/capture.mjs [image.png ...],
+   after npm run build, or node docs/screenshots/capture.mjs --copy. Serves the built pages as the online version of Plicea does, opens each example project from the
+   project overview, opens each document and saves the viewport. readme.md says what each image of this folder must show.
+
+   Each image of this folder is copied as well into the docs/ folder of the tools it shows (src/tools/<set>/<tool>/docs/),
+   whose readme.md shows it; the images of TOOL_IMAGES are taken for those folders alone, where the catalogue has no
+   image of a tool: the IDE's system tools, the administration portal, and the kinds the examples hold none of, which
+   are made in the online version to be shown. test/unit/tool-npm.test.ts holds the copies to this folder's images. */
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -8,44 +14,122 @@ import { expand, row } from '../../test/e2e/page.mjs';
 import { serve } from '../../test/e2e/serve.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PAGES = join(HERE, '..', '..', 'dist', 'pages');
+const ROOT = join(HERE, '..', '..');
+const PAGES = join(ROOT, 'dist', 'pages');
 const VIEWPORT = { width: 1600, height: 1000 };
+
+/* the docs/ folder of a tool, by the name of its folder */
+const TOOLS = join(ROOT, 'src', 'tools');
+const docsOf = tool => {
+  const set = readdirSync(TOOLS).find(one => existsSync(join(TOOLS, one, tool, 'tool.ts')));
+  if (!set) throw new Error(`no tool ${tool} in src/tools`);
+  return join(TOOLS, set, tool, 'docs');
+};
 
 /* per image: the example, the rows to open in the Explorer (the last one is the document, none for the project itself),
    the name of its tab where a folder shown as files names its row by its file, the view to switch to where it does not
    open in the one shown, whether it is a map whose base tiles are waited for, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
 const IMAGES = [
-  { file: 'prompt-queue.png', example: 'Atlas Platform', path: ['AI', 'Prompts', 'Next for the agent'] },
-  { file: 'cascading-dependency-graph.png', example: 'Atlas Platform', path: ['Quality', 'Outage impact'] },
-  { file: 'scribbles.png', example: 'Atlas Platform', path: ['Documentation', 'Platform sketch'] },
-  { file: 'html-editor.png', example: 'Atlas Platform', path: ['Documentation', 'Release notes'] },
-  { file: 'spec-kit.png', example: 'Atlas Platform', path: ['Feature specs'] },
+  {
+    file: 'prompt-queue.png',
+    tools: ['ai-prompt-queue', 'library-markdown', 'library-filter-bar'],
+    example: 'Atlas Platform',
+    path: ['AI', 'Prompts', 'Next for the agent'],
+  },
+  {
+    file: 'cascading-dependency-graph.png',
+    tools: ['knowledge-cascading-dependency-graph'],
+    example: 'Atlas Platform',
+    path: ['Quality', 'Outage impact'],
+  },
+  {
+    file: 'scribbles.png',
+    tools: ['knowledge-scribbles'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Platform sketch'],
+  },
+  {
+    file: 'html-editor.png',
+    tools: ['document-html'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Release notes'],
+  },
+  { file: 'spec-kit.png', tools: ['github-spec-kit'], example: 'Atlas Platform', path: ['Feature specs'] },
   {
     file: 'nato-vector-graphics.png',
+    tools: ['data-gis-nvg', 'library-mil-sym', 'library-xsd'],
     map: true,
     example: 'Atlas Platform',
     path: ['Data analysis', 'Map data', 'Outage response'],
     wait: page => page.locator('#doc .gm-point.gm-marked img.gm-mark').nth(5).waitFor({ timeout: 20000 }),
   },
-  { file: 'knowledge-base.png', example: 'Smart Charging Strategy', path: ['Decide', 'Decision log'] },
-  { file: 'technology-radar.png', example: 'Smart Charging Strategy', path: ['Explore', 'Global technology radar'] },
-  { file: 'ai-agent.png', example: 'Atlas Platform', path: ['AI', 'Agents', 'Outage triage agent'] },
-  { file: 'ai-evaluation-set.png', example: 'Atlas Platform', path: ['AI', 'Evaluation sets', 'Triage golden set'] },
-  { file: 'ai-model.png', example: 'Atlas Platform', path: ['AI', 'Models', 'Load forecast'] },
-  { file: 'ai-prompt.png', example: 'Atlas Platform', path: ['AI', 'Prompts', 'Summarize outage'] },
-  { file: 'map-view.png', example: 'Atlas Platform', path: ['Data analysis', 'Maps', 'Open outages'], map: true },
-  { file: 'notebook.png', example: 'Atlas Platform', path: ['Data analysis', 'Notebooks', 'Forecast error analysis'] },
-  { file: 'query.png', example: 'Atlas Platform', path: ['Data analysis', 'Queries', 'Peak load by feeder'] },
+  {
+    file: 'knowledge-base.png',
+    tools: ['knowledge-base'],
+    example: 'Smart Charging Strategy',
+    path: ['Decide', 'Decision log'],
+  },
+  {
+    file: 'technology-radar.png',
+    tools: ['knowledge-technology-radar'],
+    example: 'Smart Charging Strategy',
+    path: ['Explore', 'Global technology radar'],
+  },
+  {
+    file: 'ai-agent.png',
+    tools: ['ai-agent'],
+    example: 'Atlas Platform',
+    path: ['AI', 'Agents', 'Outage triage agent'],
+  },
+  {
+    file: 'ai-evaluation-set.png',
+    tools: ['ai-evaluation-set'],
+    example: 'Atlas Platform',
+    path: ['AI', 'Evaluation sets', 'Triage golden set'],
+  },
+  { file: 'ai-model.png', tools: ['ai-model'], example: 'Atlas Platform', path: ['AI', 'Models', 'Load forecast'] },
+  {
+    file: 'ai-prompt.png',
+    tools: ['ai-prompt'],
+    example: 'Atlas Platform',
+    path: ['AI', 'Prompts', 'Summarize outage'],
+  },
+  {
+    file: 'map-view.png',
+    tools: ['analysis-map', 'library-geo'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Maps', 'Open outages'],
+    map: true,
+  },
+  {
+    file: 'notebook.png',
+    tools: ['analysis-notebook'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Notebooks', 'Forecast error analysis'],
+  },
+  {
+    file: 'query.png',
+    tools: ['analysis-query'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Peak load by feeder'],
+  },
   {
     file: 'csharp-console-application.png',
+    tools: ['application-console-csharp'],
     example: 'Atlas Platform',
     path: ['Applications', 'Console client'],
     view: 'canvas',
     ready: '#doc .card',
   },
-  { file: 'csharp-file.png', example: 'Atlas Platform', path: ['Applications', 'Console client', 'Program'] },
+  {
+    file: 'csharp-file.png',
+    tools: ['source-csharp'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Console client', 'Program'],
+  },
   {
     file: 'python-project.png',
+    tools: ['application-project-python'],
     example: 'Atlas Platform',
     path: ['Applications', 'Reading collector'],
     view: 'canvas',
@@ -53,11 +137,13 @@ const IMAGES = [
   },
   {
     file: 'python-file.png',
+    tools: ['source-python'],
     example: 'Atlas Platform',
     path: ['Applications', 'Reading collector', 'Collector', 'Head-end client'],
   },
   {
     file: 'mobile-app.png',
+    tools: ['application-mobile'],
     example: 'Field Service App',
     path: ['Technician app'],
     view: 'canvas',
@@ -65,6 +151,7 @@ const IMAGES = [
   },
   {
     file: 'geojson-data.png',
+    tools: ['data-gis-geojson'],
     example: 'Atlas Platform',
     path: ['Data analysis', 'Map data', 'Substations'],
     view: 'map',
@@ -72,41 +159,77 @@ const IMAGES = [
   },
   {
     file: 'graph-query.png',
+    tools: ['data-graph-query'],
     example: 'Atlas Platform',
     path: ['Ontology', 'Grid knowledge graph', 'Large transformers'],
   },
   {
     file: 'graph-view.png',
+    tools: ['data-graph-view', 'library-graph-query'],
     example: 'Atlas Platform',
     path: ['Ontology', 'Grid knowledge graph', 'Network of Lage Weide'],
   },
-  { file: 'knowledge-graph.png', example: 'Atlas Platform', path: ['Ontology', 'Grid knowledge graph'] },
-  { file: 'ontology-model.png', example: 'Atlas Platform', path: ['Ontology', 'Asset model'] },
+  {
+    file: 'knowledge-graph.png',
+    tools: ['data-knowledge-graph'],
+    example: 'Atlas Platform',
+    path: ['Ontology', 'Grid knowledge graph'],
+  },
+  {
+    file: 'ontology-model.png',
+    tools: ['data-ontology', 'data-entity'],
+    example: 'Atlas Platform',
+    path: ['Ontology', 'Asset model'],
+  },
   {
     file: 'data-pipeline.png',
+    tools: ['data-pipeline'],
     example: 'Atlas Platform',
     path: ['Ingestion', 'Pipelines', 'Meter readings to Bronze'],
     fit: true,
     out: 2,
   },
-  { file: 'schema.png', example: 'Atlas Platform', path: ['Schemas', 'Source schemas', 'Meter reading'] },
+  {
+    file: 'schema.png',
+    tools: ['data-schema'],
+    example: 'Atlas Platform',
+    path: ['Schemas', 'Source schemas', 'Meter reading'],
+  },
   {
     file: 'data-source.png',
+    tools: ['data-source'],
     example: 'Atlas Platform',
     path: ['Ingestion', 'Sources', 'smart-meter-readings.source.yaml'],
     tab: 'Smart meter readings',
   },
-  { file: 'vocabulary.png', example: 'Atlas Platform', path: ['Ontology', 'Vocabularies', 'Asset types'] },
-  { file: 'environment.png', example: 'Atlas Platform', path: ['Delivery', 'Environments', 'Production'] },
+  {
+    file: 'vocabulary.png',
+    tools: ['data-vocabulary'],
+    example: 'Atlas Platform',
+    path: ['Ontology', 'Vocabularies', 'Asset types'],
+  },
+  {
+    file: 'environment.png',
+    tools: ['deployment-environment', 'library-designers'],
+    example: 'Atlas Platform',
+    path: ['Delivery', 'Environments', 'Production'],
+  },
   {
     file: 'release-pipeline.png',
+    tools: ['deployment-release', 'library-designers'],
     example: 'Atlas Platform',
     path: ['Delivery', 'Release pipelines', 'Deploy to production'],
     fit: true,
   },
-  { file: 'markdown-editor.png', example: 'Atlas Platform', path: ['Documentation', 'Architecture overview'] },
+  {
+    file: 'markdown-editor.png',
+    tools: ['document-markdown'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Architecture overview'],
+  },
   {
     file: 'website-bookmark.png',
+    tools: ['content-bookmark-website'],
     example: 'Atlas Platform',
     path: ['Documentation', 'Smart grid'],
     ready: '#doc .bm-frame',
@@ -117,33 +240,74 @@ const IMAGES = [
         .waitFor({ timeout: 30000 })
         .then(() => page.waitForTimeout(3000)),
   },
-  { file: 'causal-loop-diagram.png', example: 'Smart Charging Strategy', path: ['Explore', 'Congestion dynamics'] },
+  {
+    file: 'causal-loop-diagram.png',
+    tools: ['knowledge-causal-loop'],
+    example: 'Smart Charging Strategy',
+    path: ['Explore', 'Congestion dynamics'],
+  },
   {
     file: 'dependency-graph.png',
+    tools: ['knowledge-dependency-graph'],
     example: 'Smart Charging Strategy',
     path: ['Plan', 'Rollout dependencies'],
     fit: true,
   },
-  { file: 'knowledge-table.png', example: 'Atlas Platform', path: ['Delivery', 'Release work'] },
-  { file: 'hype-cycle-graph.png', example: 'Smart Charging Strategy', path: ['Explore', 'Technology hype cycle'] },
-  { file: 'mind-map.png', example: 'Smart Charging Strategy', path: ['Explore', 'Charging options'], fit: true },
+  {
+    file: 'knowledge-table.png',
+    tools: ['knowledge-designer', 'library-filter-bar'],
+    example: 'Atlas Platform',
+    path: ['Delivery', 'Release work'],
+  },
+  {
+    file: 'hype-cycle-graph.png',
+    tools: ['knowledge-hype-cycle-graph'],
+    example: 'Smart Charging Strategy',
+    path: ['Explore', 'Technology hype cycle'],
+  },
+  {
+    file: 'mind-map.png',
+    tools: ['knowledge-mind-map'],
+    example: 'Smart Charging Strategy',
+    path: ['Explore', 'Charging options'],
+    fit: true,
+  },
   {
     file: 'hierarchical-requirements.png',
+    tools: ['knowledge-requirements'],
     example: 'Smart Charging Strategy',
     path: ['Plan', 'Smart charging requirements'],
   },
-  { file: 'timeline.png', example: 'Smart Charging Strategy', path: ['Plan', 'Rollout roadmap'], fit: true },
-  { file: 'wardley-map.png', example: 'Smart Charging Strategy', path: ['Decide', 'Charging value chain'] },
+  {
+    file: 'timeline.png',
+    tools: ['knowledge-timeline'],
+    example: 'Smart Charging Strategy',
+    path: ['Plan', 'Rollout roadmap'],
+    fit: true,
+  },
+  {
+    file: 'wardley-map.png',
+    tools: ['knowledge-wardley-map'],
+    example: 'Smart Charging Strategy',
+    path: ['Decide', 'Charging value chain'],
+  },
   {
     file: 'validation-procedure.png',
+    tools: ['quality-procedure'],
     example: 'Atlas Platform',
     path: ['Quality', 'Validation procedures', 'Data quality rules'],
   },
-  { file: 'test-suite.png', example: 'Atlas Platform', path: ['Quality', 'Test suites', 'Portal end-to-end'] },
-  { file: 'web-page.png', example: 'Atlas Platform', path: ['Portal', 'Pages', 'Home'] },
-  { file: 'theme.png', example: 'Atlas Platform', path: ['Portal', 'Portal theme'] },
+  {
+    file: 'test-suite.png',
+    tools: ['quality-test-suite'],
+    example: 'Atlas Platform',
+    path: ['Quality', 'Test suites', 'Portal end-to-end'],
+  },
+  { file: 'web-page.png', tools: ['web-page'], example: 'Atlas Platform', path: ['Portal', 'Pages', 'Home'] },
+  { file: 'theme.png', tools: ['web-theme'], example: 'Atlas Platform', path: ['Portal', 'Portal theme'] },
   {
     file: 'typescript-component.png',
+    tools: ['component-tscript', 'structure-link'],
     example: 'Atlas Platform',
     path: ['Components', 'Live outage map'],
     view: 'canvas',
@@ -151,33 +315,327 @@ const IMAGES = [
   },
   {
     file: 'typescript-file.png',
+    tools: ['source-tscript'],
     example: 'Atlas Platform',
     path: ['Components', 'Live outage map', 'src', 'OutageMap.tsx'],
     tab: 'Outage map view',
   },
   {
     file: 'music-engraving.png',
+    tools: ['arts-music-engraving', 'library-vexflow', 'library-pdf'],
     example: 'Atlas Platform',
     path: ['Arts', 'Mozart - Eine kleine Nachtmusik, KV 525', 'Score'],
     ready: '#doc .me-room svg',
   },
-  { file: 'solution.png', example: 'Atlas Platform', path: [], view: 'canvas', ready: '#doc .card' },
-  { file: 'area.png', example: 'Atlas Platform', path: ['Data analysis'], view: 'canvas', ready: '#doc .card' },
+  {
+    file: 'solution.png',
+    tools: ['structure-solution'],
+    example: 'Atlas Platform',
+    path: [],
+    view: 'canvas',
+    ready: '#doc .card',
+  },
+  {
+    file: 'area.png',
+    tools: ['structure-area'],
+    example: 'Atlas Platform',
+    path: ['Data analysis'],
+    view: 'canvas',
+    ready: '#doc .card',
+  },
+  /* taken on the program by test/e2e/claude-project.mjs (readme.md), and only copied here */
+  { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },
 ];
 
+/* a stripe button of a tool window, which shows or hides it */
+const toolWindow = (page, name) => page.locator(`[data-tw="${name}"]`).first().click();
+/* an item of a context menu, or of the menu it opens */
+const menuItem = (page, text) => page.locator('body > .menu .mi, .menu .menu .mi', { hasText: text }).first();
+/* a kind the example's solution does not accept yet is accepted, and a new item of it made and opened */
+const made = label => async page => {
+  const root = row(page, 'Field Service App');
+  await root.click({ button: 'right' });
+  await menuItem(page, 'Accepted Tools').click();
+  await page.keyboard.type(label);
+  const exactly = new RegExp(`^\\s*${label}\\s*$`);
+  await page.locator('label').filter({ hasText: exactly }).first().click();
+  await page.keyboard.press('Escape');
+  await root.click({ button: 'right' });
+  await menuItem(page, /^New/).hover();
+  await page.locator('.menu .menu .mi').filter({ hasText: exactly }).first().click();
+  await page.locator('#tabs .on', { hasText: `New ${label.toLowerCase()}` }).waitFor();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+};
+
+/* The images of the tools' documentation alone, per image as above, and: the tools whose docs/ folder it goes into, what
+   is done before it is taken (act), the part of the page it shows where it is not the viewport (clip), what is done
+   after (undo), and where the page is not the example's IDE, the page (url). An image with no path opens no document. */
+const TOOL_IMAGES = [
+  {
+    file: 'ide.png',
+    tools: ['ide-shell'],
+    example: 'Atlas Platform',
+    path: [],
+    view: 'canvas',
+    ready: '#doc .card',
+    act: page => toolWindow(page, 'git'),
+    undo: page => toolWindow(page, 'git'),
+  },
+  {
+    file: 'explorer.png',
+    tools: ['ide-hierarchy', 'ide-io'],
+    example: 'Atlas Platform',
+    act: async page => {
+      for (const folder of ['Ingestion', 'Sources', 'Pipelines', 'Ontology']) await expand(page, folder);
+    },
+    clip: '#dock-left',
+  },
+  {
+    file: 'toolbox.png',
+    tools: ['ide-toolbox'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Platform sketch'],
+    clip: '#place-right-top',
+  },
+  {
+    file: 'properties.png',
+    tools: ['ide-properties'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Release notes'],
+    clip: '#place-right-bottom',
+  },
+  {
+    file: 'git.png',
+    tools: ['ide-git', 'git-storage'],
+    example: 'Atlas Platform',
+    act: page => toolWindow(page, 'git'),
+    clip: '#dock-bottom',
+    undo: page => toolWindow(page, 'git'),
+  },
+  {
+    file: 'commit.png',
+    tools: ['ide-commit'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Architecture overview'],
+    act: page => toolWindow(page, 'commit'),
+    /* the Commit window takes the Explorer's place, which comes back */
+    undo: page => toolWindow(page, 'explorer'),
+  },
+  {
+    file: 'problems.png',
+    tools: ['ide-problems'],
+    example: 'Atlas Platform',
+    path: ['Ingestion', 'Pipelines', 'Meter readings to Bronze'],
+    fit: true,
+    out: 2,
+    act: page => toolWindow(page, 'problems'),
+    undo: page => toolWindow(page, 'problems'),
+  },
+  {
+    file: 'agent.png',
+    tools: ['ide-agent'],
+    example: 'Smart Charging Strategy',
+    path: ['Explore', 'Charging options'],
+    fit: true,
+    act: page => toolWindow(page, 'agent'),
+    undo: page => toolWindow(page, 'agent'),
+  },
+  {
+    file: 'settings.png',
+    tools: ['ide-settings'],
+    example: 'Atlas Platform',
+    act: async page => {
+      await page.keyboard.press('Control+Alt+S');
+      await page.locator('.dlg').first().waitFor();
+    },
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'icon-picker.png',
+    tools: ['ide-symbols'],
+    example: 'Atlas Platform',
+    path: ['Ontology', 'Asset model'],
+    act: async page => {
+      await page.locator('#p-icon').click();
+      await page.waitForTimeout(500);
+    },
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'link.png',
+    tools: ['ide-links'],
+    example: 'Atlas Platform',
+    path: ['Delivery', 'Release work'],
+    act: async page => {
+      await page.locator('#doc tbody .ttl').first().click({ button: 'right' });
+      await menuItem(page, 'Link').click();
+      await page.locator('.dlg').first().waitFor();
+    },
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'collaborate.png',
+    tools: ['ide-collaboration', 'collaborate'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Platform sketch'],
+    ready: '#doc #sc-surface',
+    act: async page => {
+      const room = await page.locator('#doc').boundingBox();
+      await page.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
+      await menuItem(page, 'Collaborate').click();
+      await page.locator('.dlg').first().waitFor();
+    },
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'visualize.png',
+    tools: ['knowledge-causal-loop-visualization'],
+    example: 'Smart Charging Strategy',
+    path: ['Explore', 'Congestion dynamics'],
+    view: 'visualize',
+    ready: '#doc iframe',
+    wait: page => page.waitForTimeout(3000),
+  },
+  {
+    file: 'analysis-view.png',
+    tools: ['analysis-view'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Views', 'Outage heatmap'],
+  },
+  {
+    file: 'component.png',
+    tools: ['component-web'],
+    example: 'Atlas Platform',
+    path: ['Components', 'Design system', 'Card grid'],
+  },
+  {
+    file: 'group.png',
+    tools: ['structure-group'],
+    example: 'Atlas Platform',
+    path: ['Ingestion', 'Pipelines'],
+    view: 'canvas',
+    ready: '#doc .card',
+  },
+  {
+    file: 'file.png',
+    tools: ['structure-file'],
+    example: 'Atlas Platform',
+    path: ['Components', 'Live outage map', 'package.json'],
+  },
+  {
+    file: 'platform-service.png',
+    tools: ['platform-service'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Platform service'),
+  },
+  {
+    file: 'message-channel.png',
+    tools: ['platform-channel'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Message channel'),
+  },
+  {
+    file: 'data-store.png',
+    tools: ['platform-data-store'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Data store'),
+  },
+  {
+    file: 'service.png',
+    tools: ['application-service'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Service'),
+  },
+  {
+    file: 'web-application.png',
+    tools: ['application-web'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Web application'),
+  },
+  {
+    file: 'source-project.png',
+    tools: ['application-project'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Source project'),
+  },
+  {
+    file: 'source-file.png',
+    tools: ['source-file'],
+    example: 'Atlas Platform',
+    path: ['Components', 'Live outage map', 'vite.config.ts'],
+  },
+  {
+    file: 'users.png',
+    tools: ['admin-users', 'admin-portal', 'ide-administration'],
+    example: 'Administration',
+    url: 'admin/index.html?backend=browser',
+    path: ['Users'],
+    ready: '#doc table',
+  },
+  {
+    file: 'user.png',
+    tools: ['admin-user'],
+    example: 'Administration',
+    url: 'admin/index.html?backend=browser',
+    path: ['Users', 'Sam Rivera'],
+  },
+  {
+    file: 'workspace.png',
+    tools: ['admin-workspace'],
+    example: 'Administration',
+    url: 'admin/index.html?backend=browser',
+    path: ['Users', 'Sam Rivera', 'Default'],
+  },
+  {
+    file: 'repository.png',
+    tools: ['admin-repository'],
+    example: 'Administration',
+    url: 'admin/index.html?backend=browser',
+    path: ['Users', 'Sam Rivera', 'Default', 'atlas-platform'],
+  },
+];
+
+/* every image of this folder that was asked for, into the docs/ folder of each tool it shows */
+const copy = asked => {
+  for (const image of IMAGES.filter(one => asked.length === 0 || asked.includes(one.file)))
+    for (const tool of image.tools) {
+      mkdirSync(docsOf(tool), { recursive: true });
+      copyFileSync(join(HERE, image.file), join(docsOf(tool), image.file));
+    }
+};
+/* --copy takes no image, and copies those of this folder into the tools' docs/ folders */
+if (process.argv.includes('--copy')) {
+  copy([]);
+  process.exit(0);
+}
 const asked = process.argv.slice(2);
-const images = IMAGES.filter(image => asked.length === 0 || asked.includes(image.file));
+const all = [...IMAGES.filter(image => image.taken !== false), ...TOOL_IMAGES.map(image => ({ ...image, docs: true }))];
+const images = all.filter(image => asked.length === 0 || asked.includes(image.file));
 const site = await serve(PAGES);
 const browser = await chromium.launch();
 let failed = 0;
-for (const example of [...new Set(images.map(image => image.example))]) {
+/* the images taken in one page, which the documents and items of one example are opened and made in */
+const contextOf = image => `${image.example}/${image.context ?? ''}`;
+for (const key of [...new Set(images.map(contextOf))]) {
+  const first = images.find(image => contextOf(image) === key);
+  const { example } = first;
   const context = await browser.newContext({ viewport: VIEWPORT, colorScheme: 'dark' });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   if (process.env.CAPTURE_DEBUG)
     page.on('console', message => console.log('  console:', message.type(), message.text().slice(0, 300)));
-  await page.goto(site.url + 'projects/index.html?backend=browser');
-  await page.locator('.pj-row', { hasText: example }).first().dblclick();
+  if (first.url) await page.goto(site.url + first.url);
+  else {
+    await page.goto(site.url + 'projects/index.html?backend=browser');
+    await page.locator('.pj-row', { hasText: example }).first().dblclick();
+  }
   await page.locator('#tree .row .nm', { hasText: example }).first().waitFor();
   await page.waitForTimeout(1000);
   /* the documents the example opens with are closed, and so is the Git panel, so the document has the room */
@@ -186,25 +644,29 @@ for (const example of [...new Set(images.map(image => image.example))]) {
     await page.waitForTimeout(100);
   }
   if (await page.getByText('HEAD (Current Branch)').isVisible()) await page.locator('[data-tw="git"]').first().click();
-  for (const image of images.filter(candidate => candidate.example === example)) {
+  for (const image of images.filter(candidate => contextOf(candidate) === key)) {
+    /* an image of this folder is written here, and one of a tool's documentation into a folder of its own */
+    const path = image.docs ? join(docsOf(image.tools[0]), image.file) : join(HERE, image.file);
     try {
       /* each image shows its own document alone: the Explorer folded up to the project, no other document open */
       await page.locator('#ex-col').click();
       await expand(page, example);
-      for (const folder of image.path.slice(0, -1)) await expand(page, folder);
-      const name = image.path.at(-1) ?? example;
-      await row(page, name).dblclick();
-      await page.locator('#tabs .on', { hasText: image.tab ?? name }).waitFor();
-      if (image.view) await page.locator(`#dm [data-dm="${image.view}"]`).click();
-      await page
-        .locator(image.ready ?? '#doc .tool')
-        .first()
-        .waitFor();
+      if (image.path) {
+        for (const folder of image.path.slice(0, -1)) await expand(page, folder);
+        const name = image.path.at(-1) ?? example;
+        await row(page, name).dblclick();
+        await page.locator('#tabs .on', { hasText: image.tab ?? name }).waitFor();
+        if (image.view) await page.locator(`#dm [data-dm="${image.view}"]`).click();
+        await page
+          .locator(image.ready ?? '#doc .tool')
+          .first()
+          .waitFor();
+      }
       /* a diagram wider than the room is fitted into it, so none of it is cut off at the edge */
       if (image.fit) await page.locator('[id$="-fit"]:visible').first().click();
       for (let step = 0; step < (image.out ?? 0); step++) await page.locator('[id$="-out"]:visible').first().click();
       await image.wait?.(page);
-      await page.mouse.move(VIEWPORT.width - 2, VIEWPORT.height - 2);
+      if (!image.act) await page.mouse.move(VIEWPORT.width - 2, VIEWPORT.height - 2);
       /* a map draws its base from the internet: its tiles are waited for, so the base map is in the image */
       if (image.map)
         await page.waitForFunction(
@@ -216,13 +678,25 @@ for (const example of [...new Set(images.map(image => image.example))]) {
           { timeout: 30000 },
         );
       await page.waitForTimeout(image.map ? 3000 : 1500);
-      await page.screenshot({ path: join(HERE, image.file) });
+      await image.act?.(page);
+      if (image.act) await page.waitForTimeout(1000);
+      mkdirSync(dirname(path), { recursive: true });
+      if (image.clip) await page.locator(image.clip).first().screenshot({ path });
+      else await page.screenshot({ path });
+      /* and into the docs/ folder of every other tool it shows */
+      if (image.docs)
+        for (const tool of image.tools.slice(1)) {
+          mkdirSync(docsOf(tool), { recursive: true });
+          copyFileSync(path, join(docsOf(tool), image.file));
+        }
       console.log(`${image.file}: taken`);
-      await page.locator('#tabs .on .x').click();
+      await image.undo?.(page);
+      if (await page.locator('#tabs .on .x').count()) await page.locator('#tabs .on .x').click();
     } catch (error) {
       failed++;
       console.error(`${image.file}: ${error.message}`);
       if (process.env.CAPTURE_DEBUG) await page.screenshot({ path: join(HERE, `failed-${image.file}`) });
+      await page.keyboard.press('Escape');
       /* what a failed image opened is closed, so the next one starts as every other does */
       for (let open = await page.locator('#tabs .tab .x').count(); open > 0; open--) {
         await page.locator('#tabs .tab .x').first().click();
@@ -234,4 +708,5 @@ for (const example of [...new Set(images.map(image => image.example))]) {
 }
 await browser.close();
 await site.close?.();
+copy(asked);
 process.exit(failed ? 1 : 0);

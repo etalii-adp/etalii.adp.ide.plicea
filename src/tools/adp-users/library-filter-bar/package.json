@@ -1,0 +1,33 @@
+{
+  "name": "@etalii/adp-plicea-tool-library-filter-bar",
+  "version": "0.0.1",
+  "description": "The filter bar that the tools showing rows share: the search, the filters and the tabs above a table or a list.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "adp-users"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/adp-users/library-filter-bar/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/adp-users/library-filter-bar"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0"
+  }
+}

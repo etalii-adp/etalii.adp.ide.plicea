@@ -47,11 +47,12 @@ test('the administration portal has five kinds, each a folder with what its tool
     folders(BACK).filter(folder => folder !== '_client' && folder !== '_service'),
     KINDS.map(kind => folderOf(kind.type)).sort(),
   );
-  /* a folder of a tool holds its declarations, and what the portal shows of it */
+  /* a folder of a tool holds its declarations, and what the portal shows of it, and the documentation of its package
+     (docs/, test/unit/tool-npm.test.ts) */
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.deepEqual(
-      folders(`${BACK}/${folder}`).filter(one => one !== 'disk' && one !== 'client' && one !== 'service'),
+      folders(`${BACK}/${folder}`).filter(one => !['disk', 'client', 'service', 'docs'].includes(one)),
       [],
       `${folder} holds a folder of neither`,
     );

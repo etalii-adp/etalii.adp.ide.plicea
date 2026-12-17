@@ -1,0 +1,18 @@
+# Wardley map
+
+A diagram of a value chain, by how visible each part is to the user and how evolved it is, from genesis to commodity.
+
+![The components of the charging value chain from the visible to the invisible and from genesis to commodity](wardley-map.png)
+
+## What you can do
+
+- Place the components of a value chain by visibility and evolution.
+- Draw the links between them.
+
+## How it is kept
+
+One `.owm` file, as Online Wardley Maps writes it.
+
+---
+
+This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

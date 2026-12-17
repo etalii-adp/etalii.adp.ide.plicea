@@ -3,7 +3,7 @@ export function packageTool(
   folder: string,
   version: string,
   out: string,
-  options?: { plicea?: string; metafiles?: object[] },
+  options?: { plicea?: string; metafiles?: object[]; npm?: boolean },
 ): Promise<string>;
 /* what code bundled with the lent modules left as imports takes of each of them, by module (test/unit/packages.test.ts) */
 export function takenIn(code: string): Record<string, string[]>;

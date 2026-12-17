@@ -59,6 +59,9 @@ const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).inc
 const at = (folder: string): string => `${homeOf(folder)}/${folder}`;
 /* the folders of each side, in a tool's folder (and in no set's folder, which has only tools and _ folders) */
 const SIDES = ['client', 'service'];
+/* what every folder of a tool has to be a package of npm: its package.json and its documentation, which
+   test/unit/tool-npm.test.ts holds */
+const PACKAGE = ['package.json', 'docs'];
 /* the folder of one tool's declarations, and the folder of what the pages show of it */
 const declared = (folder: string): string => `${at(folder)}/disk`;
 const client = (folder: string): string => `${at(folder)}/client`;
@@ -280,9 +283,18 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
     assert.deepEqual(
       readdirSync(at(folder)).filter(
         one =>
-          !['disk', 'format', 'model', 'tool.ts', SETTINGS, 'public.ts', 'document.ts', 'tests', ...SIDES].includes(
-            one,
-          ),
+          ![
+            'disk',
+            'format',
+            'model',
+            'tool.ts',
+            SETTINGS,
+            'public.ts',
+            'document.ts',
+            'tests',
+            ...SIDES,
+            ...PACKAGE,
+          ].includes(one),
       ),
       [],
       `${folder} holds what is of neither side and of both`,
@@ -345,7 +357,7 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
   const folders = foldersOfAll().filter(adding);
   for (const folder of folders) {
     assert.deepEqual(
-      readdirSync(at(folder)).filter(one => !['tool.ts', 'tests', 'client'].includes(one)),
+      readdirSync(at(folder)).filter(one => !['tool.ts', 'tests', 'client', ...PACKAGE].includes(one)),
       [],
       `${folder} has no kind, so it has nothing on disk and nothing of the service`,
     );

@@ -1,0 +1,18 @@
+# Gartner hype cycle graph
+
+A diagram of each technology as a bar over time, through the phases of its hype.
+
+![The technologies as bars through the phases of the hype over the years](hype-cycle-graph.png)
+
+## What you can do
+
+- Add technologies and the phases of their hype over the years.
+- Mark events on them, and filter them by tag.
+
+## How it is kept
+
+One `.ghg` file.
+
+---
+
+This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

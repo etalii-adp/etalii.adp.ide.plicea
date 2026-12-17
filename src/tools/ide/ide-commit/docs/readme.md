@@ -1,0 +1,15 @@
+# Commit
+
+The Commit window of the IDE: the changes of a project, by item and file, ready to be committed.
+
+![The Commit window with the changed and unversioned files by item](commit.png)
+
+## What you can do
+
+- See the changed and unversioned files, grouped by the item they belong to.
+- Choose what to commit, write a message, and Commit or Commit and Push.
+- Amend the last commit, roll back a change, and refresh.
+
+---
+
+This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

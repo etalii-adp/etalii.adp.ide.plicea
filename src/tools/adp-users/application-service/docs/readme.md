@@ -1,0 +1,18 @@
+# Service
+
+A service of a solution: a container for the source projects and schemas it is built from.
+
+![A new service on its canvas, with what can be added to it in the Toolbox](service.png)
+
+## What you can do
+
+- Keep the source projects and schemas of one service together.
+- See them as cards on a canvas, draw relations between them and add notes.
+
+## How it is kept
+
+A folder with a `.adp` file.
+
+---
+
+This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).
