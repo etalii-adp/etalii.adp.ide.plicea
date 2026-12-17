@@ -48,7 +48,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
 export const agent: AgentForm<Doc> = {
   name: 'bookmark',
   about:
-    'A website bookmark is a .url file, an Internet Shortcut, that names the address of one website, which Plicea shows as the document. Set the address with set_url; Plicea shows https websites, and a website that refuses to be shown inside another page is opened in a browser instead.',
+    'A website bookmark is a .url file, an Internet Shortcut, that names the address of one website, which Plicea shows as the document. Set the address with set_url; Plicea shows https websites; the desktop app shows every one of them, and in a browser a website that refuses to be shown inside another page stays empty there and is opened in the browser instead.',
   read: source => source,
   write: doc => doc,
   describe,

@@ -10,6 +10,8 @@ const OVERLAY = process.argv.includes('--plicea-overlay');
 /* the commands of the app the page's menus may ask for; main.cjs does each and knows no other */
 contextBridge.exposeInMainWorld('pliceaApp', {
   platform: process.platform,
+  /* a website bookmark shows websites that refuse to be framed elsewhere (framing.cjs) */
+  framesAnyWebsite: true,
   run: command => ipcRenderer.send('plicea:run', String(command)),
   /* what is known of a newer version (updates.cjs): now, and each time it changes */
   update: () => ipcRenderer.invoke('plicea:update'),
