@@ -141,8 +141,29 @@ export function staffSign(
           continue;
         }
         drawnYet = true;
-        if (event.kind === 'spacer') continue;
         const id = `s${++counter}`;
+        /* empty time is a place a click selects, to the next sign of its voice or the end of its bar */
+        if (event.kind === 'spacer') {
+          let until = x;
+          let later = columnIndex;
+          do until += allot[later++] ?? 0;
+          while (
+            later < bar.columns.length &&
+            !entriesOf(bar.columns[later]!, staff.index).some(one => one.voice === entry.voice)
+          );
+          if (later >= bar.columns.length) until = barX[index + 1] ?? until;
+          voices[entry.voice]?.push({
+            id,
+            from: fromText(event),
+            x,
+            pitches: [],
+            log: 0,
+            dots: 0,
+            rest: true,
+            space: { width: Math.max(2, until - x - 0.5) },
+          });
+          continue;
+        }
         const sign: Drawn['sign'] = {
           id,
           from: fromText(event),

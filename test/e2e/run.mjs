@@ -8774,11 +8774,15 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   await page.keyboard.press('Enter');
   await row(page, 'Tune').waitFor();
   await page.locator('#doc .me-room [data-page="0"] [data-sign^="staff-"]').first().waitFor({ timeout: 20000 });
-  const notes = page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])');
+  /* the notes, chords and rests drawn, not the empty time a click selects */
+  const notes = page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"]):not(:has(rect.vf-space))');
   assert((await notes.count()) === 0, 'a new score has notes');
   const more = count =>
     page.waitForFunction(
-      was => document.querySelectorAll('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])').length > was,
+      was =>
+        document.querySelectorAll(
+          '#doc [data-page="0"] [data-from]:not([data-sign^="staff-"]):not(:has(rect.vf-space))',
+        ).length > was,
       count,
       { timeout: 10000 },
     );
@@ -8812,6 +8816,81 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   for (let wait = 0; wait < 25 && problems.length; wait++) {
     await page.waitForTimeout(200);
     problems = await problemsOf(page, 'Tune');
+  }
+  assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
+});
+
+await test('music: a person adds instruments to a new score from the context menu, clicks an empty bar of one and types a note in it, and takes one out again, with nothing wrong in Problems (Peter, 2026-12-17)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await row(page, 'Arts').click({ button: 'right' });
+  await menuItem(page, 'New').click();
+  await menuItem(page, 'New')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
+    .first()
+    .click();
+  await typed(page, 'Quartet');
+  await page.keyboard.press('Enter');
+  await row(page, 'Quartet').waitFor();
+  const staves = page.locator('#doc .me-room [data-page="0"] [data-sign^="staff-"]');
+  await staves.first().waitFor({ timeout: 20000 });
+  const instrument = async name => {
+    await page.locator('#doc .me-room').click({ button: 'right', position: { x: 40, y: 40 } });
+    await menuItem(page, 'Add Instrument').click();
+    await menuItem(page, 'Add Instrument')
+      .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) })
+      .first()
+      .click();
+  };
+  const stavesAre = (count, what) =>
+    page
+      .waitForFunction(
+        count => document.querySelectorAll('#doc [data-page="0"] [data-sign^="staff-"]').length === count,
+        count,
+        { timeout: 10000 },
+      )
+      .catch(async () => {
+        throw new Error(`${what}: the page shows ${await staves.count()} staves, not ${count}`);
+      });
+  await instrument('Viola');
+  await stavesAre(2, 'the Viola added');
+  await instrument('Cello');
+  await stavesAre(3, 'the Cello added');
+  /* the empty bar of the second staff is clicked, and a note typed fills it */
+  const notes = '#doc [data-page="0"] [data-from]:not([data-sign^="staff-"]):not(:has(rect.vf-space))';
+  assert((await page.locator(notes).count()) === 0, 'the new score has notes');
+  const spaces = '#doc [data-page="0"] [data-from]:has(> rect.vf-space)';
+  const [above, second] = await page
+    .locator(spaces)
+    .evaluateAll(groups => groups.map(group => group.getAttribute('data-from')));
+  const empty = await page.locator(spaces).nth(1).locator('rect.vf-space').boundingBox();
+  await page.mouse.click(empty.x + empty.width / 2, empty.y + empty.height / 2);
+  /* the Cello's empty bar is picked after it was added, so wait until the click picked the Viola's */
+  await page.waitForFunction(
+    from => document.querySelector('#doc .me-picked:has(> rect.vf-space)')?.getAttribute('data-from') === from,
+    second,
+    { timeout: 10000 },
+  );
+  await page.keyboard.press('c');
+  await page.waitForFunction(selector => document.querySelectorAll(selector).length === 1, notes, { timeout: 10000 });
+  /* the note took the place of the second staff's empty bar, and the first staff's empty bar is still there */
+  const startOf = from => from.split(':').slice(0, -1).join(':');
+  const made = await page.locator(notes).first().getAttribute('data-from');
+  assert(startOf(made) === startOf(second), `the note was not typed in the second staff (${made}, not ${second})`);
+  assert(
+    (await page.locator(spaces).first().getAttribute('data-from')) === above,
+    'the first staff lost its empty bar',
+  );
+  /* the Cello is taken out again from the context menu of its empty bar */
+  const cello = await page.locator('#doc [data-page="0"] rect.vf-space').last().boundingBox();
+  await page.mouse.click(cello.x + cello.width / 2, cello.y + cello.height / 2, { button: 'right' });
+  await menuItem(page, 'Remove Instrument').click();
+  await stavesAre(2, 'the Cello taken out');
+  let problems = await problemsOf(page, 'Quartet');
+  for (let wait = 0; wait < 25 && problems.length; wait++) {
+    await page.waitForTimeout(200);
+    problems = await problemsOf(page, 'Quartet');
   }
   assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
 });
