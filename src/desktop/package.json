@@ -30,6 +30,7 @@
       "preload.cjs",
       "updates.cjs",
       "releases.cjs",
+      "framing.cjs",
       "package.json"
     ],
     "extraResources": [
