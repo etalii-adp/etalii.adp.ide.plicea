@@ -26,7 +26,10 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     title: 'Set what a rollup shows',
     effect: { does: 'changes' },
     when: 'After add_property with type rollup, or to change what a rollup fetches, shows or calculates.',
-    examples: [{ property: 'Owners', via: 'Team', shows: 'role', calculate: 'count-unique' }],
+    examples: [
+      { property: 'Owners', via: 'Team', shows: 'role', calculate: 'count-unique' },
+      { property: 'Path', via: 'itself', shows: '/', nameFrom: 'Code' },
+    ],
   },
   remove_property: { title: 'Remove a table property', effect: { does: 'removes' } },
   add_option: { title: 'Add an option to a selection', effect: { does: 'adds' } },

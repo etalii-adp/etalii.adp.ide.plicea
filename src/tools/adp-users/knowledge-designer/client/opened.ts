@@ -6,7 +6,7 @@ import { useEffect } from 'preact/hooks';
 import { COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown } from './parts.tsx';
 import { linkableFrom } from './cells.tsx';
 import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
-import { rolledUp, rollupCalculations, rollupShows, rollupSources, type Reach } from './rollup';
+import { rolledUp, rollupCalculations, rollupNames, rollupShows, rollupSources, type Reach } from './rollup';
 import { keptIds } from '../../../../core/platform/ids';
 import { calculationName } from './calculations';
 import { conditionOf, filterIn, setValue, Table } from './view.tsx';
@@ -52,9 +52,10 @@ import type {
   TableCalculation,
   TableProperty,
   TablePropertyType,
+  TableRow,
   TableView,
 } from '../document';
-import { PROJECT } from '../document';
+import { HIERARCHICAL_NAME, PROJECT } from '../document';
 import {
   choice,
   removes,
@@ -126,9 +127,7 @@ const showsOf = (related: Related): Choice[] =>
   related.kind === 'rows'
     ? [
         ['', 'Title'],
-        ...(related.doc?.properties ?? [])
-          .filter(one => !one.title && one.type !== 'rollup')
-          .map((one): Choice => [one.id, one.name]),
+        ...(related.doc?.properties ?? []).filter(one => !one.title).map((one): Choice => [one.id, one.name]),
       ]
     : [['', 'Name']];
 /* The id a relation of a file of before names a row or item by, where it named it by a key (disk.ts, convertLinks):
@@ -227,13 +226,35 @@ function removing(host: ToolHost, item: Item, rows: readonly string[], run: () =
   });
 }
 
+/* A row as a relation shows it (shownAs), where a rollup of its table, which is held by holder, is worked out as that
+   table shows it. */
+const rowShown = (
+  host: ToolHost,
+  holder: Item,
+  table: Doc,
+  shows: string | undefined,
+  row: DeepReadonly<TableRow>,
+): string =>
+  shownAs(table, shows, row, (property, one) => {
+    /* a rollup that is shown by way of what it shows itself, round about, shows nothing the second time */
+    const working = `${holder.id} ${property.id} ${one.id}`;
+    if (rolling.has(working)) return [];
+    rolling.add(working);
+    try {
+      return rolledUp(table, property, one, reachOf(host, holder, table, lastLinked()));
+    } finally {
+      rolling.delete(working);
+    }
+  });
+/* the rollups being worked out for rowShown, by table, rollup and row */
+const rolling = new Set<string>();
 /* what a table names outside itself is called: a row of another table as the relation shows it, and an item by its
    name */
 const namesOf = (host: ToolHost, item: Item, doc: Doc): Named => ({
   row: (property, id) => {
-    const other = relatedTo(host, item, doc, property).doc;
+    const { item: holder, doc: other } = relatedTo(host, item, doc, property);
     const row = other && rowNamed(other, id);
-    return row && other ? shownAs(other, property.shows, row) : undefined;
+    return row && other && holder ? rowShown(host, holder, other, property.shows, row) : undefined;
   },
   item: id => host.hierarchy.byId(id)?.name,
 });
@@ -284,6 +305,19 @@ function rollupRows(
         ? choice(property.shows ?? '', shows, chosen => act(table => setRollup(table, id, { shows: chosen })), locked)
         : typed(property.shows ?? '', name => act(table => setRollup(table, id, { shows: name })), locked),
     ],
+    ...(property.shows === HIERARCHICAL_NAME
+      ? [
+          [
+            'Named by',
+            choice(
+              property.nameFrom ?? '',
+              rollupNames(doc, property, reach),
+              nameFrom => act(table => setRollup(table, id, { nameFrom })),
+              locked,
+            ),
+          ] as PropRow,
+        ]
+      : []),
     [
       'Calculate',
       choice(
@@ -419,7 +453,10 @@ function valueControl(
             ? itemsOf(lastLinked(), property.target)
                 .filter(one => one.key !== '@')
                 .map((one): Choice => [one.id ?? one.key, one.name])
-            : (table?.rows ?? []).map((row): Choice => [row.id, shownAs(table!, property.shows, row)]);
+            : (table?.rows ?? []).map((row): Choice => [
+                row.id,
+                related.item ? rowShown(host, related.item, table!, property.shows, row) : row.id,
+              ]);
       const has = listOf(value);
       if (!holdsMany(property)) return choice(has[0] ?? '', [['', 'Nothing'], ...offered], set, locked);
       const named = (id: string): Choice => offered.find(([one]) => one === id) ?? [id, id];
