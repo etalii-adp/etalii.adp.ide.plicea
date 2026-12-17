@@ -16,6 +16,10 @@ const PROGRAM = app.isPackaged
   : existsSync(join(__dirname, 'program', 'adp-workspace.mjs'))
     ? join(__dirname, 'program', 'adp-workspace.mjs')
     : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
+/* Plicea's logo, for the window, the taskbar and the Dock where the app is not installed: run from a clone (npm run
+   application) or from the npm package, Electron would show its own. An installed app has the logo from its installer. */
+const ICON = join(__dirname, 'build', 'icon.png');
+const OWN_ICON = !app.isPackaged && existsSync(ICON);
 /* what the app remembers between starts: the folder it was last started on */
 const REMEMBERED = () => join(app.getPath('userData'), 'desktop.json');
 
@@ -156,6 +160,7 @@ function createWindow() {
     height: 900,
     title: 'Plicea',
     backgroundColor: '#14201b',
+    ...(OWN_ICON ? { icon: ICON } : {}),
     autoHideMenuBar: process.platform !== 'darwin',
     ...(OVERLAY
       ? {
@@ -366,6 +371,7 @@ else {
   });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(async () => {
+    if (OWN_ICON && process.platform === 'darwin') app.dock?.setIcon(ICON);
     buildMenu();
     /* a website bookmark shows a website that refuses to be framed elsewhere (framing.cjs) */
     letBookmarksFrame(session.defaultSession, () => window);
