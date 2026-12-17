@@ -4,7 +4,9 @@
    node that is added or moved gets one between those of the nodes it comes between, and every other node keeps its
    own, so that two nodes moved at once among the same siblings each go where they were put. The tree a mind map is
    written as is made from the nodes, and the nodes from the tree, keeping the orders the nodes had. A node keeps its id
-   in the file (`id`), which is how the nodes are known again in the tree a person changed. Nothing here draws. */
+   in the file (`id`), which is how the nodes are known again in the tree a person changed. A node's text mode goes
+   with it. Each note of the map is an object of its own too, so that two people move or type in two notes at once, and
+   the map's own text mode is one object, by the id _map. Nothing here draws. */
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/public';
 import { newShortGuid } from '../../../../../core/platform/ids';
 
@@ -16,11 +18,28 @@ export interface MindTreeNode {
   link?: string;
   colour?: string;
   folded?: boolean;
+  mode?: TextMode;
   children?: MindTreeNode[];
+}
+/* a note of a mind map as its file holds it */
+export interface MindTreeNote {
+  id: string;
+  text: string;
+  colour: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  author?: string;
+  addedAt?: string;
 }
 export interface MindTree {
   root: MindTreeNode;
+  mode?: TextMode;
+  notes?: MindTreeNote[];
 }
+type TextMode = 'compact' | 'expanded' | 'multiline';
+const MODES: readonly string[] = ['compact', 'expanded', 'multiline'];
 
 /* a node as a shared object: under parent ('' for the central topic), at order among its siblings */
 export interface MindObject {
@@ -32,8 +51,21 @@ export interface MindObject {
   link?: string;
   colour?: string;
   folded?: true;
+  mode?: TextMode;
 }
-export type MindShared = Shared<MindObject>;
+/* a note as a shared object */
+export interface MindNoteObject extends MindTreeNote {
+  kind: 'note';
+}
+/* the map's own text mode, as the one object of its id */
+export interface MindMapObject {
+  id: typeof MAP_ID;
+  kind: 'map';
+  mode: TextMode;
+}
+export const MAP_ID = '_map';
+export type MindShared = Shared<MindObject | MindNoteObject | MindMapObject>;
+const isNode = (object: MindObject | MindNoteObject | MindMapObject): object is MindObject => !('kind' in object);
 
 /* an id a node may have: what an id of the protocol may be, of letters, digits, - and _ */
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -41,12 +73,29 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
 export const newNodeId = newShortGuid;
 
 const MOST_TEXT = 100_000;
-const KEYS = new Set(['id', 'parent', 'order', 'text', 'note', 'link', 'colour', 'folded']);
+const KEYS = new Set(['id', 'parent', 'order', 'text', 'note', 'link', 'colour', 'folded', 'mode']);
+const NOTE_KEYS = new Set(['id', 'kind', 'text', 'colour', 'x', 'y', 'width', 'height', 'author', 'addedAt']);
 const optional = (value: unknown): boolean =>
   value === undefined || (typeof value === 'string' && value.length <= MOST_TEXT);
 
-/* a node as one line: its members in one order, so that the same node is the same line */
-export function lineOfNode(node: MindObject): string {
+/* a node, a note or the map as one line: its members in one order, so that the same object is the same line */
+export function lineOfNode(object: MindObject | MindNoteObject | MindMapObject): string {
+  if (!isNode(object))
+    return object.kind === 'map'
+      ? JSON.stringify({ id: object.id, kind: 'map', mode: object.mode })
+      : JSON.stringify({
+          id: object.id,
+          kind: 'note',
+          text: object.text,
+          colour: object.colour,
+          x: object.x,
+          y: object.y,
+          width: object.width,
+          height: object.height,
+          ...(object.author !== undefined ? { author: object.author } : {}),
+          ...(object.addedAt !== undefined ? { addedAt: object.addedAt } : {}),
+        });
+  const node = object;
   return JSON.stringify({
     id: node.id,
     parent: node.parent,
@@ -56,10 +105,26 @@ export function lineOfNode(node: MindObject): string {
     ...(node.link !== undefined ? { link: node.link } : {}),
     ...(node.colour !== undefined ? { colour: node.colour } : {}),
     ...(node.folded ? { folded: true } : {}),
+    ...(node.mode !== undefined ? { mode: node.mode } : {}),
   });
 }
-/* the node a line holds, where it is one a mind map can hold */
-export function nodeOfLine(line: string): MindObject | undefined {
+const finite = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
+/* the note or the map a line holds, where it is one a mind map can hold */
+function otherOfLine(object: Record<string, unknown>): MindNoteObject | MindMapObject | undefined {
+  if (object.kind === 'map')
+    return Object.keys(object).length === 3 && object.id === MAP_ID && MODES.includes(object.mode as string)
+      ? (object as unknown as MindMapObject)
+      : undefined;
+  if (object.kind !== 'note' || Object.keys(object).some(key => !NOTE_KEYS.has(key))) return undefined;
+  if (typeof object.id !== 'string' || !ID.test(object.id) || object.id === MAP_ID) return undefined;
+  if (typeof object.text !== 'string' || object.text.length > MOST_TEXT) return undefined;
+  if (typeof object.colour !== 'string' || object.colour.length > 64) return undefined;
+  if (![object.x, object.y, object.width, object.height].every(finite)) return undefined;
+  if (!optional(object.author) || !optional(object.addedAt)) return undefined;
+  return object as unknown as MindNoteObject;
+}
+/* the node, note or map a line holds, where it is one a mind map can hold */
+export function nodeOfLine(line: string): MindObject | MindNoteObject | MindMapObject | undefined {
   let value: unknown;
   try {
     value = JSON.parse(line);
@@ -68,7 +133,9 @@ export function nodeOfLine(line: string): MindObject | undefined {
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
   const node = value as Record<string, unknown>;
+  if ('kind' in node) return otherOfLine(node);
   if (Object.keys(node).some(key => !KEYS.has(key))) return undefined;
+  if (node.mode !== undefined && !MODES.includes(node.mode as string)) return undefined;
   if (typeof node.id !== 'string' || !ID.test(node.id)) return undefined;
   if (typeof node.parent !== 'string' || (node.parent !== '' && !ID.test(node.parent))) return undefined;
   if (node.parent === node.id) return undefined;
@@ -96,9 +163,12 @@ function underEach(objects: readonly MindObject[]): Map<string, MindObject[]> {
    branch was taken away while another added it, or one that is under none besides the central topic, is in it no
    more, at the host and at every guest alike. Two nodes that were each moved under the other at once, by two people,
    are under each other and under nothing else: of such a ring of nodes, the one of the least id goes under the
-   central topic, with the others under it as they are, so that no one's nodes are lost, alike everywhere. */
+   central topic, with the others under it as they are, so that no one's nodes are lost, alike everywhere. The notes
+   and the map's mode stay as they are. */
 export function settledNodes(document: MindShared): MindShared {
-  let objects = document.objects;
+  const given = document.objects.filter(isNode);
+  const others = document.objects.filter(object => !isNode(object));
+  let objects = given;
   let under = underEach(objects);
   const root = under.get('')?.[0];
   if (!root) return { ...document, objects: [] };
@@ -132,12 +202,12 @@ export function settledNodes(document: MindShared): MindShared {
     under = underEach(objects);
     keep(rescued);
   }
-  return kept.size === document.objects.length && objects === document.objects
+  return kept.size === given.length && objects === given
     ? document
-    : { ...document, objects: objects.filter(object => kept.has(object.id)) };
+    : { ...document, objects: [...objects.filter(object => kept.has(object.id)), ...others] };
 }
 
-export const MIND_LINES: Lines<MindObject> = {
+export const MIND_LINES: Lines<MindObject | MindNoteObject | MindMapObject> = {
   lineOf: lineOfNode,
   objectOf: nodeOfLine,
   settled: settledNodes,
@@ -147,7 +217,7 @@ export const MIND_LINES: Lines<MindObject> = {
 
 /* the tree of a mind map, made of its nodes; one without a central topic has a new one */
 export function treeOf(document: MindShared): MindTree {
-  const under = underEach(document.objects);
+  const under = underEach(document.objects.filter(isNode));
   const root = under.get('')?.[0];
   const made = (node: MindObject, seen: Set<string>): MindTreeNode => {
     seen.add(node.id);
@@ -159,10 +229,24 @@ export function treeOf(document: MindShared): MindTree {
       ...(node.link !== undefined ? { link: node.link } : {}),
       ...(node.colour !== undefined ? { colour: node.colour } : {}),
       ...(node.folded ? { folded: true } : {}),
+      ...(node.mode !== undefined ? { mode: node.mode } : {}),
       ...(children.length ? { children } : {}),
     };
   };
-  return { root: root ? made(root, new Set()) : { id: newNodeId(), text: 'Central topic' } };
+  /* the notes in the order they were added, and two added at once by their ids */
+  const notes = document.objects
+    .filter((object): object is MindNoteObject => !isNode(object) && object.kind === 'note')
+    .map(({ kind: _kind, ...note }) => note)
+    .sort(
+      (one, other) =>
+        (one.addedAt ?? '').localeCompare(other.addedAt ?? '') || (one.id < other.id ? -1 : one.id > other.id ? 1 : 0),
+    );
+  const map = document.objects.find((object): object is MindMapObject => !isNode(object) && object.kind === 'map');
+  return {
+    root: root ? made(root, new Set()) : { id: newNodeId(), text: 'Central topic' },
+    ...(map && map.mode !== 'compact' ? { mode: map.mode } : {}),
+    ...(notes.length ? { notes } : {}),
+  };
 }
 
 /* The places of a row of siblings that keep the order they had: the longest run of them, from the first to the last,
@@ -191,7 +275,7 @@ function keeping(orders: readonly (number | undefined)[]): Set<number> {
    the id of a node that was there before, under the same node and with the same text and gone otherwise, or a new
    one. A node that has an id another node of the tree has already gets a new one. */
 export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
-  const was = new Map((before?.objects ?? []).map(object => [object.id, object]));
+  const was = new Map((before?.objects ?? []).filter(isNode).map(object => [object.id, object]));
   const taken = new Set<string>();
   /* the ids of the tree, so that one that is gone otherwise is known */
   const named = new Set<string>();
@@ -200,7 +284,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
     for (const child of node.children ?? []) nameAll(child);
   };
   nameAll(tree.root);
-  const unclaimed = (before?.objects ?? []).filter(object => !named.has(object.id));
+  const unclaimed = (before?.objects ?? []).filter(isNode).filter(object => !named.has(object.id));
   const idOf = (node: MindTreeNode, parent: string): string => {
     if (node.id && ID.test(node.id) && !taken.has(node.id)) return node.id;
     const same = unclaimed.findIndex(
@@ -211,7 +295,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
     while (taken.has(id) || was.has(id)) id = newNodeId();
     return id;
   };
-  const objects: MindObject[] = [];
+  const objects: (MindObject | MindNoteObject | MindMapObject)[] = [];
   const add = (node: MindTreeNode, id: string, parent: string, order: number): void => {
     taken.add(id);
     objects.push({
@@ -223,6 +307,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
       ...(node.link !== undefined ? { link: node.link } : {}),
       ...(node.colour !== undefined ? { colour: node.colour } : {}),
       ...(node.folded ? { folded: true as const } : {}),
+      ...(node.mode !== undefined ? { mode: node.mode } : {}),
     });
     const children = node.children ?? [];
     const ids = children.map(child => idOf(child, id));
@@ -234,6 +319,14 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
   const rootId = idOf(tree.root, '');
   const root = was.get(rootId);
   add(tree.root, rootId, '', root?.parent === '' ? root.order : 0);
+  /* the notes, each with an id of its own: one it has that no node nor note took yet, or a new one */
+  for (const note of tree.notes ?? []) {
+    let id = note.id && ID.test(note.id) && note.id !== MAP_ID && !taken.has(note.id) ? note.id : newNodeId();
+    while (taken.has(id)) id = newNodeId();
+    taken.add(id);
+    objects.push({ ...note, id, kind: 'note' });
+  }
+  if (tree.mode && tree.mode !== 'compact') objects.push({ id: MAP_ID, kind: 'map', mode: tree.mode });
   return { objects };
 }
 
@@ -267,7 +360,8 @@ function ordersFor(orders: readonly (number | undefined)[], kept: ReadonlySet<nu
   return placed;
 }
 
-/* whether a tree has a node without an id, or two of one id, which a collaboration gives one before it shares it */
+/* whether a tree has a node or a note without an id, or two of one id, which a collaboration gives one before it
+   shares it */
 export function needsIds(tree: MindTree): boolean {
   const seen = new Set<string>();
   const lacks = (node: MindTreeNode): boolean => {
@@ -275,5 +369,10 @@ export function needsIds(tree: MindTree): boolean {
     seen.add(node.id);
     return (node.children ?? []).some(lacks);
   };
-  return lacks(tree.root);
+  if (lacks(tree.root)) return true;
+  for (const note of tree.notes ?? []) {
+    if (!note.id || !ID.test(note.id) || seen.has(note.id)) return true;
+    seen.add(note.id);
+  }
+  return false;
 }

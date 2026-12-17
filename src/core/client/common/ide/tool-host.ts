@@ -43,6 +43,7 @@ export const toolHost: ToolHost = {
     /* a tool says what it shows changed; the page knows which of its parts show it */
     redraw: toolChanged,
     document: () => state.document,
+    me: () => storage.identity.user.name,
     viewOf: id => state.views[id],
     setView: (id, view) => {
       update('views', all => void (all[id] = view));

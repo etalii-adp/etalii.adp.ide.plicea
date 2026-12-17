@@ -96,3 +96,51 @@
 .km-mind .km-others path {
   opacity: 1;
 }
+
+/* The text modes of a node (document.ts): compact cuts what it says short on one line, expanded shows all of it on one
+   line, and multiline wraps it, with the line breaks it was typed with, as high as that takes. */
+.km-mind .kn[data-mode='multiline'] {
+  white-space: pre-wrap;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.km-mind .kn[data-mode='multiline'] > span {
+  overflow-wrap: anywhere;
+  line-height: 17px;
+  max-height: 100%;
+}
+.km-mind .root .kn[data-mode='multiline'] > span {
+  line-height: 19px;
+}
+.km-mind textarea.km-edit {
+  resize: none;
+  padding: 4px 8px;
+  line-height: 17px;
+  overflow: auto;
+}
+/* what measures the text of a node (sizes.ts), written as a node writes it and seen by nobody */
+.km-mind-measure {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  font: var(--fs) var(--ui);
+  white-space: nowrap;
+}
+.km-mind-measure.wraps {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 17px;
+}
+.km-mind-measure.root {
+  font-weight: 600;
+}
+.km-mind-measure.root.wraps {
+  line-height: 19px;
+}
+
+/* a note of the map is drawn as a note on a canvas is (notes.css); what holds it is no box of its own */
+.km-note {
+  display: contents;
+}

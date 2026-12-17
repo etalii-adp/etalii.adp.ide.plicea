@@ -3,13 +3,25 @@
    under it, to another place among its siblings or under another node. A node is named by its id, or by its text where
    no other node has that text. Every node a function answers has an id, as a node a person adds has one (spec 102), so
    that the agent can name it by its id afterwards and a map that is shared moves that one node. Nothing here reads a
-   disk. */
+   disk. The functions set a node's text mode and the map's too, and add, change and take away the notes of the map. */
 import type { AgentForm, AgentFunction } from '../../../../../core/platform/service/agent';
 import type { MindMapDocument, MindNode } from '../../document';
 import {
   addChild,
+  addNote,
+  changeNote,
   COLOUR_VALUE,
   COLOURS,
+  isTextMode,
+  mapMode,
+  MODE_LABELS,
+  NOTE_COLOURS,
+  NOTE_LONGEST,
+  NOTE_SIZE,
+  noteOf,
+  removeNote,
+  setMapMode,
+  TEXT_MODES,
   moveTo,
   moveUnder,
   newNodeId,
@@ -59,6 +71,53 @@ const colourOf = (args: Args): string | undefined => {
   throw new Error(`colour is one of ${COLOURS.join(', ')}, a value as #rrggbb, or "" to take it away.`);
 };
 
+/* a text mode, where one was given: one of the three, or "" for none of its own (a node shows in the map's) */
+const modeOf = (args: Args): string | undefined => {
+  const value = args.mode;
+  if (value === undefined || value === null) return undefined;
+  if (value === '' || isTextMode(value)) return value;
+  throw new Error(`mode is one of ${TEXT_MODES.join(', ')}, or "" to show it in the map's mode.`);
+};
+/* a number of pixels, where one was given */
+const pixels = (args: Args, name: string): number | undefined => {
+  const value = args[name];
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.round(value);
+  throw new Error(`${name} is a number of pixels.`);
+};
+/* a size of a note, where one was given, within what a note can be */
+const noteSize = (args: Args, name: 'width' | 'height'): number | undefined => {
+  const value = pixels(args, name);
+  const least = NOTE_SIZE.least[name];
+  if (value !== undefined && (value < least || value > NOTE_SIZE.most))
+    throw new Error(`${name} is from ${least} to ${NOTE_SIZE.most} pixels.`);
+  return value;
+};
+/* the colour of a note, where one was given */
+const noteColour = (args: Args): string | undefined => {
+  const value = args.colour;
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'string' && (NOTE_COLOURS as readonly string[]).includes(value)) return value;
+  throw new Error(`colour is one of ${NOTE_COLOURS.join(', ')}.`);
+};
+/* the text of a note, where one was given */
+const noteText = (args: Args): string | undefined => {
+  const value = args.text;
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string') throw new Error('text is the text of the note, in Markdown.');
+  if (value.length > NOTE_LONGEST) throw new Error(`text is ${NOTE_LONGEST} characters at most.`);
+  return value;
+};
+/* the id of a note of the map */
+function noteNamed(doc: Doc, args: Args): string {
+  const id = text(args, 'note');
+  if (noteOf(doc, id)) return id;
+  const ids = (doc.notes ?? []).map(note => note.id);
+  throw new Error(
+    ids.length ? `No note has the id "${id}". The notes are: ${ids.join(', ')}.` : 'The map has no notes.',
+  );
+}
+
 /* every node of a map with its path, in the order an outline reads them */
 function everyNode(doc: Doc): { path: string; node: MindNode }[] {
   const all: { path: string; node: MindNode }[] = [];
@@ -90,7 +149,8 @@ export function describe(doc: Doc): string {
   const lines: string[] = [];
   const all = everyNode(doc);
   lines.push(
-    `Central topic: "${doc.root.text}"${doc.root.id ? ` (id ${doc.root.id})` : ''}${doc.root.note ? `, note: ${JSON.stringify(doc.root.note)}` : ''}`,
+    `Central topic: "${doc.root.text}"${doc.root.id ? ` (id ${doc.root.id})` : ''}${doc.root.mode ? `, text mode ${doc.root.mode}` : ''}${doc.root.note ? `, note: ${JSON.stringify(doc.root.note)}` : ''}`,
+    `Text mode of the map: ${mapMode(doc)} (a node without a text mode of its own shows in it)`,
     '',
     `Nodes (${all.length - 1}), each indented under the node it is under, in their order among their siblings (position 0 first); a node has the colour of the branch it is in unless it says its own:`,
   );
@@ -101,11 +161,23 @@ export function describe(doc: Doc): string {
       node.id ? `id ${node.id}` : '',
       node.colour ? `colour ${node.colour}` : '',
       node.folded ? 'folded' : '',
+      node.mode ? `text mode ${node.mode}` : '',
       node.note ? `note: ${JSON.stringify(node.note)}` : '',
       node.link ? `link: ${node.link}` : '',
     ].filter(Boolean);
     lines.push(`${'  '.repeat(depth)}- "${node.text}"${bits.length ? ` (${bits.join(', ')})` : ''}`);
   }
+  /* the notes, where it has any: a map without says nothing of them, as add_note tells how one is added */
+  const notes = doc.notes ?? [];
+  if (notes.length)
+    lines.push(
+      '',
+      `Notes on the map (${notes.length}), each placed by its top left corner, in pixels from the middle of the central topic (x to the right, y down):`,
+      ...notes.map(
+        note =>
+          `- id ${note.id}, ${note.colour}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
+      ),
+    );
   return lines.join('\n');
 }
 
@@ -127,6 +199,29 @@ const POSITION = {
   description:
     'Its place among the branches of the node it is under, 0 for the first; after the last where none is given.',
 } as const;
+const MODE = {
+  type: 'string',
+  enum: ['', ...TEXT_MODES],
+  description: `Its text mode: ${TEXT_MODES.map(mode => `${mode} (${MODE_LABELS[mode]})`).join(', ')}; compact shows its text on one line cut short, expanded on one line as long as it is, multiline wrapped over as many lines as it takes. "" shows it in the map's text mode.`,
+} as const;
+const NOTE = { type: 'string', description: 'A note of the map, by its id.' } as const;
+const NOTE_COLOUR = {
+  type: 'string',
+  enum: [...NOTE_COLOURS],
+  description: 'The colour of the note.',
+} as const;
+const PLACE = (axis: 'x' | 'y') =>
+  ({
+    type: 'number',
+    description: `Where its top left corner is, in pixels from the middle of the central topic, ${axis === 'x' ? 'to the right (less than 0 to the left)' : 'down (less than 0 up)'}.`,
+  }) as const;
+const SIZE = (side: 'width' | 'height') =>
+  ({
+    type: 'integer',
+    minimum: NOTE_SIZE.least[side],
+    maximum: NOTE_SIZE.most,
+    description: `Its ${side} in pixels.`,
+  }) as const;
 const COLOUR = {
   type: 'string',
   description: `Its own colour: one of ${COLOURS.join(', ')}, or a value as #rrggbb; "" takes it away, and it has the colour of its branch.`,
@@ -149,6 +244,12 @@ function setDetails(node: MindNode, args: Args): string[] {
     else delete node.colour;
     said.push(colour ? `coloured ${colour}` : 'its own colour taken away');
   }
+  const mode = modeOf(args);
+  if (mode !== undefined) {
+    if (isTextMode(mode)) node.mode = mode;
+    else delete node.mode;
+    said.push(mode ? `text mode ${mode}` : "shown in the map's text mode");
+  }
   return said;
 }
 
@@ -163,6 +264,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
       link: { type: 'string', description: 'A link to another document or an https address.' },
       colour: COLOUR,
+      mode: MODE,
     },
     ['parent', 'text'],
     (before, args) => {
@@ -234,6 +336,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
             note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
             link: { type: 'string', description: 'A link to another document or an https address.' },
             colour: COLOUR,
+            mode: MODE,
           },
           required: ['text'],
         },
@@ -266,13 +369,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'change_node',
-    'Changes what a node says, its note, its link, its own colour, or whether it is folded (its branches hidden). What is not given stays as it is.',
+    'Changes what a node says, its note, its link, its own colour, its text mode, or whether it is folded (its branches hidden). What is not given stays as it is.',
     {
       node: NODE,
       text: { type: 'string', description: 'What it says now.' },
       note: { type: 'string', description: 'Its note; "" takes it away.' },
       link: { type: 'string', description: 'Its link; "" takes it away.' },
       colour: COLOUR,
+      mode: MODE,
       folded: { type: 'boolean', description: 'Whether its branches are hidden; only a node that has branches folds.' },
     },
     ['node'],
@@ -296,7 +400,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
         else delete node.folded;
         said.push(args.folded ? 'folded' : 'unfolded');
       }
-      if (!said.length) throw new Error('Say what to change: text, note, link, colour or folded.');
+      if (!said.length) throw new Error('Say what to change: text, note, link, colour, mode or folded.');
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },
   ),
@@ -356,6 +460,101 @@ export const functions: readonly AgentFunction<Doc>[] = [
       };
     },
   ),
+  fn(
+    'set_map_text_mode',
+    'Sets the text mode of the map, which every node without a text mode of its own shows its text in: compact (one line, cut short where it is long), expanded (one line, as long as it is) or multiline (wrapped over as many lines as it takes).',
+    { mode: { type: 'string', enum: [...TEXT_MODES], description: 'The text mode of the map.' } },
+    ['mode'],
+    (before, args) => {
+      const mode = modeOf(args);
+      if (!mode || !isTextMode(mode)) throw new Error(`mode is one of ${TEXT_MODES.join(', ')}.`);
+      const doc = copyOf(before);
+      setMapMode(doc, mode);
+      return {
+        document: doc,
+        said: `The map shows its nodes ${MODE_LABELS[mode].toLowerCase()} now, but those with a text mode of their own.`,
+        label: `Text mode ${MODE_LABELS[mode]}`,
+      };
+    },
+  ),
+  fn(
+    'add_note',
+    'Adds a note to the map, as a note on a canvas: a text in Markdown (**bold**, *italic*, - bullets, - [ ] checkboxes) in a box of its own beside the nodes, in a colour. It belongs to no node.',
+    {
+      text: { type: 'string', description: 'What the note says, in Markdown.' },
+      colour: NOTE_COLOUR,
+      x: PLACE('x'),
+      y: PLACE('y'),
+      width: SIZE('width'),
+      height: SIZE('height'),
+    },
+    ['text'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const said = noteText(args) ?? '';
+      const count = doc.notes?.length ?? 0;
+      /* where none is given: above the map, in a row of the notes added so */
+      const x = pixels(args, 'x') ?? -330 + (count % 4) * 240;
+      const y = pixels(args, 'y') ?? -260 - Math.floor(count / 4) * 170;
+      const id = addNote(
+        doc,
+        { x, y },
+        {
+          text: said,
+          colour: noteColour(args) ?? NOTE_COLOURS[0],
+          author: 'Agent',
+          ...(noteSize(args, 'width') !== undefined ? { width: noteSize(args, 'width') } : {}),
+          ...(noteSize(args, 'height') !== undefined ? { height: noteSize(args, 'height') } : {}),
+        },
+      );
+      const note = noteOf(doc, id)!;
+      return {
+        document: doc,
+        said: `Added a ${note.colour} note (id ${id}) at ${note.x}, ${note.y}, ${note.width} × ${note.height}.`,
+        label: 'Add a note',
+      };
+    },
+  ),
+  fn(
+    'change_note',
+    'Changes a note of the map: its text, its colour, where it is or how large. What is not given stays as it is.',
+    {
+      note: NOTE,
+      text: { type: 'string', description: 'What it says now, in Markdown.' },
+      colour: NOTE_COLOUR,
+      x: PLACE('x'),
+      y: PLACE('y'),
+      width: SIZE('width'),
+      height: SIZE('height'),
+    },
+    ['note'],
+    (before, args) => {
+      const doc = copyOf(before);
+      const id = noteNamed(doc, args);
+      const what = {
+        text: noteText(args),
+        colour: noteColour(args),
+        x: pixels(args, 'x'),
+        y: pixels(args, 'y'),
+        width: noteSize(args, 'width'),
+        height: noteSize(args, 'height'),
+      };
+      const given = Object.entries(what).filter(([, value]) => value !== undefined);
+      if (!given.length) throw new Error('Say what to change: text, colour, x, y, width or height.');
+      changeNote(doc, id, Object.fromEntries(given));
+      return {
+        document: doc,
+        said: `Changed the note ${id}: ${given.map(([name]) => name).join(', ')}.`,
+        label: 'Change a note',
+      };
+    },
+  ),
+  fn('remove_note', 'Takes a note of the map away.', { note: NOTE }, ['note'], (before, args) => {
+    const doc = copyOf(before);
+    const id = noteNamed(doc, args);
+    removeNote(doc, id);
+    return { document: doc, said: `Took the note ${id} away.`, label: 'Remove a note' };
+  }),
 ];
 
 const isDocument = (value: unknown): value is Doc =>
@@ -368,7 +567,7 @@ const isDocument = (value: unknown): value is Doc =>
 export const agent: AgentForm<Doc> = {
   name: 'mind_map',
   about:
-    'A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a colour of its own (otherwise it has the colour of its branch). The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.',
+    "A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a colour of its own (otherwise it has the colour of its branch). A node shows its text in a text mode, its own or the map's: compact, expanded or multiline. Beside its nodes a map has notes, as a canvas has: texts in Markdown in boxes of their own, placed from the middle of the central topic. The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.",
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { root: { text: 'Central topic' } };
     if (!isDocument(doc)) throw new Error('A mind map has a central topic.');
