@@ -176,6 +176,8 @@ export { KEYS, pressed } from '../page-base';
 export { Sash } from './shared/sash.tsx';
 /* every row of tabs, the open documents' look (common/css/tabs.css): no tool draws a tab of its own */
 export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';
+/* what a row of a tree says after its item's name, on the name's baseline (common/css/base.css) */
+export { RowNote } from './shared/row-note.tsx';
 /* how many commits there are to take in and to push, drawn as the title bar draws them */
 export { SyncCount, type SyncWay } from './shared/sync-count.tsx';
 export { RemoteSetup } from './shared/repository';

@@ -9,6 +9,7 @@ import { worstSeverity } from './severity';
 import type { Item } from './types';
 import type { Collaborator } from '../tool/contract';
 import { Figure } from '../tool/presence.tsx';
+import { RowNote } from '../tool/shared/row-note.tsx';
 import { gitPart } from './given-parts';
 
 /* a row of the tree: an item at its depth, whether it has rows under it and whether those show */
@@ -147,9 +148,9 @@ const Row = ({
         ''
       )}
       {item.mode ? (
-        <span class="tag" title="This level has its own view setting">
+        <RowNote boxed title="This level has its own view setting">
           {item.mode}
-        </span>
+        </RowNote>
       ) : (
         ''
       )}

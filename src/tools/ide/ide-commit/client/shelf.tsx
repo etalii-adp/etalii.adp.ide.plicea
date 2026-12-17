@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../ide-symbols/client/public';
 import type { Shelved, ShelvedFile } from '../../../../core/client/common/tool/kit';
 import { files, onRow, tool } from './commit.tsx';
-import { KEYS } from '../../../../core/client/common/tool/kit';
+import { KEYS, RowNote } from '../../../../core/client/common/tool/kit';
 
 /* A row of the tab: a shelved change, a file of one, or "Recently Deleted" where it is neither. key names the row for
    as long as it is there; under says that it is under "Recently Deleted". */
@@ -86,7 +86,7 @@ export const Shelf = ({
             <>
               {ico('file', 'c-muted')}
               <span class={'mono nm v' + line.file.vcs}>{nameOf(line.file.path)}</span>
-              <small>{folderOf(line.file.path)}</small>
+              <RowNote>{folderOf(line.file.path)}</RowNote>
             </>
           ) : (
             <>
@@ -96,7 +96,9 @@ export const Shelf = ({
               {line.shelved ? (
                 <>
                   <span>{line.shelved.name}</span>
-                  <small>{[files(line.shelved.files.length), when(line.shelved.at)].filter(Boolean).join(', ')}</small>
+                  <RowNote>
+                    {[files(line.shelved.files.length), when(line.shelved.at)].filter(Boolean).join(', ')}
+                  </RowNote>
                 </>
               ) : (
                 <span>Recently Deleted</span>
