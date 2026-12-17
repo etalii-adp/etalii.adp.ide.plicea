@@ -154,6 +154,9 @@ interface Meant {
 interface Shape {
   readonly removed?: ReadonlySet<number>;
   readonly inserted?: ReadonlyMap<number, Meant>;
+  /* kinds of events that are not matched at all, as an edit of a clef, a key or a time writes or takes them away;
+     the places of removed, inserted, meant and targets are then those among the other events */
+  readonly beside?: ReadonlySet<string>;
 }
 /* for each event after an edit, the event it was before it, or what it is meant to be where the edit added it */
 type Planned = { readonly was: number } | { readonly added: Meant };
@@ -183,7 +186,9 @@ function settled(
   targets: readonly number[],
   shape: Shape = {},
 ): Edited {
-  const before = written(scoreOfTexts(texts));
+  const matched = (events: readonly MusicEvent[]): readonly MusicEvent[] =>
+    shape.beside ? events.filter(event => !shape.beside!.has(event.kind)) : events;
+  const before = matched(written(scoreOfTexts(texts)));
   const plan = planOf(before.length, shape);
   let now: Map<string, string> = spliced(texts, splices);
   for (let round = 0; round < 64; round++) {
@@ -192,7 +197,7 @@ function settled(
       if (fault)
         return { refused: `The change would leave ${path || 'the score'} no whole text of LilyPond: ${fault.message}` };
     }
-    const after = written(scoreOfTexts(now));
+    const after = matched(written(scoreOfTexts(now)));
     if (after.length !== plan.length)
       return { refused: 'The change would add or take away other music than it means to, and is not made.' };
     const fix = firstWrong(before, after, meant, plan, now);
@@ -729,4 +734,162 @@ export function setLyrics(texts: Texts, from: string, verse: number, words: stri
     new Map(),
     [index],
   );
+}
+
+/* The staff, the bar and the spans of a note (etalii.adp spec 120, FR-030, T034): the names and the clef of its staff,
+   the key and the time from its bar on, and whether a slur, a hairpin or a text is above or below. Each is written
+   where it is written already, and else where the staff or the bar starts in the voice of the note. */
+const SIGNATURES = new Set(['clef', 'key', 'time']);
+
+/* the staff, the voice and the event a sign names, and the place of the event among the music the edits match */
+function placeOfEvent(
+  score: Score,
+  from: string,
+): { staff: Staff; voice: Staff['voices'][number]; event: MusicEvent; index: number } | undefined {
+  const staff = staffOfEvent(score, from);
+  const voice = staff?.voices.find(one => one.events.some(event => fromKey(event) === from));
+  const event = voice?.events.find(one => fromKey(one) === from);
+  if (!staff || !voice || !event) return undefined;
+  const index = written(score)
+    .filter(one => !SIGNATURES.has(one.kind))
+    .findIndex(one => fromKey(one) === from);
+  return { staff, voice, event, index };
+}
+const quoted = (text: string): string => `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+/* the name of a note's staff, or its short name, as \with { instrumentName = "..." } of its \new Staff writes it */
+export function setStaffName(texts: Texts, from: string, which: 'instrument' | 'short', name: string): Edited {
+  const score = scoreOfTexts(texts);
+  const place = placeOfEvent(score, from);
+  if (!place) return nothing('on a staff');
+  const property = which === 'instrument' ? 'instrumentName' : 'shortInstrumentName';
+  const { staff } = place;
+  const text = texts.get(staff.from.file) ?? '';
+  const rest = text.slice(staff.from.start);
+  const opening = /^\\(?:new|context)\s+Staff(?:\s*=\s*(?:"[^"]*"|[A-Za-z]+))?/.exec(rest);
+  if (!opening) return { refused: 'This staff is made without \\new Staff, so it has no place to be named.' };
+  const withBlock = /^\s*\\with\s*\{/.exec(rest.slice(opening[0].length));
+  const inside = staff.from.start + opening[0].length + (withBlock?.[0].length ?? 0);
+  /* the \with block, to its closing brace */
+  let depth = 1;
+  let end = inside;
+  while (withBlock && end < text.length && depth > 0) {
+    if (text[end] === '{') depth++;
+    else if (text[end] === '}') depth--;
+    end++;
+  }
+  const found = withBlock
+    ? new RegExp(`\\b${property}\\s*=\\s*#?("(?:[^"\\\\]|\\\\.)*")`).exec(text.slice(inside, end))
+    : null;
+  const splice: Splice = found
+    ? {
+        file: staff.from.file,
+        start: inside + found.index + found[0].length - found[1]!.length,
+        end: inside + found.index + found[0].length,
+        text: quoted(name),
+      }
+    : {
+        file: staff.from.file,
+        start: inside,
+        end: inside,
+        text: withBlock ? ` ${property} = ${quoted(name)}` : ` \\with { ${property} = ${quoted(name)} }`,
+      };
+  return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
+}
+
+/* where a signature of a kind is written in the voice of a note: the last one before the note or with it, where
+   the bar asks for the one at its start; or the first music of the voice, or of the bar, to write one before */
+function signatureAt(
+  voice: Staff['voices'][number],
+  event: MusicEvent,
+  kind: 'clef' | 'key' | 'time',
+  inBar: boolean,
+): { replace?: MusicEvent; before?: MusicEvent } {
+  const events = voice.events;
+  const at = events.indexOf(event);
+  if (inBar) {
+    const start = events.findIndex(one => one.bar === event.bar);
+    for (let index = start; index >= 0 && index < events.length && events[index]!.bar === event.bar; index++) {
+      const one = events[index]!;
+      if (one.kind === kind) return { replace: one };
+      if (MUSIC.has(one.kind)) return { before: one };
+    }
+    return { before: events[start] };
+  }
+  for (let index = at; index >= 0; index--) if (events[index]!.kind === kind) return { replace: events[index] };
+  return { before: events.find(one => MUSIC.has(one.kind)) };
+}
+function signatureSplice(at: { replace?: MusicEvent; before?: MusicEvent }, text: string): Splice | undefined {
+  if (at.replace) return { file: at.replace.from.file, start: at.replace.from.start, end: at.replace.from.end, text };
+  if (at.before)
+    return { file: at.before.from.file, start: at.before.from.start, end: at.before.from.start, text: `${text} ` };
+  return undefined;
+}
+
+export const CLEFS = [
+  'treble',
+  'bass',
+  'alto',
+  'tenor',
+  'soprano',
+  'mezzosoprano',
+  'baritone',
+  'percussion',
+  'treble_8',
+  'bass_8',
+];
+
+/* the clef in force where a note is: the one written before it in its voice, or a new one at the voice's start */
+export function setClef(texts: Texts, from: string, clef: string): Edited {
+  if (!/^[A-Za-z_^0-9]+$/.test(clef)) return { refused: `"${clef}" is no clef LilyPond knows.` };
+  const score = scoreOfTexts(texts);
+  const place = placeOfEvent(score, from);
+  if (!place) return nothing('on a staff');
+  const splice = signatureSplice(signatureAt(place.voice, place.event, 'clef', false), `\\clef ${clef}`);
+  if (!splice) return nothing('on a staff');
+  return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
+}
+
+/* the key from a note's bar on: the one written at the start of the bar in its voice, or a new one there */
+export function setKey(texts: Texts, from: string, tonic: Pitch, mode: 'major' | 'minor'): Edited {
+  const score = scoreOfTexts(texts);
+  const place = placeOfEvent(score, from);
+  if (!place) return nothing('on a staff');
+  const splice = signatureSplice(
+    signatureAt(place.voice, place.event, 'key', true),
+    `\\key ${nameOf({ ...tonic, octave: -1 }, score.language)} \\${mode}`,
+  );
+  if (!splice) return nothing('on a staff');
+  return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
+}
+
+/* the time from a note's bar on: the one written at the start of the bar in its voice, or a new one there */
+export function setTime(texts: Texts, from: string, beats: number, unit: number): Edited {
+  if (!Number.isInteger(beats) || beats < 1 || ![1, 2, 4, 8, 16, 32, 64].includes(unit))
+    return { refused: `${beats}/${unit} is no time LilyPond writes.` };
+  const score = scoreOfTexts(texts);
+  const place = placeOfEvent(score, from);
+  if (!place) return nothing('on a staff');
+  const splice = signatureSplice(signatureAt(place.voice, place.event, 'time', true), `\\time ${beats}/${unit}`);
+  if (!splice) return nothing('on a staff');
+  return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
+}
+
+/* whether a slur, a hairpin, a text or a fingering of a note is above (^), below (_) or where LilyPond puts it (-) */
+export function setDirection(texts: Texts, from: string, mark: string, direction: 'up' | 'down' | 'default'): Edited {
+  const score = scoreOfTexts(texts);
+  const place = placeOfEvent(score, from);
+  const found = place?.event.marks.find(one => fromKey(one) === mark);
+  if (!place || !found) return nothing('with that mark');
+  const text = texts.get(found.from.file) ?? '';
+  const sign = direction === 'up' ? '^' : direction === 'down' ? '_' : '-';
+  const before = text[found.from.start - 1];
+  const has = before === '^' || before === '_' || before === '-';
+  /* a slur or a hairpin needs no sign where LilyPond places it */
+  const written = direction === 'default' && !['text', 'fingering'].includes(found.kind) ? '' : sign;
+  const splice: Splice = has
+    ? { file: found.from.file, start: found.from.start - 1, end: found.from.start, text: written }
+    : { file: found.from.file, start: found.from.start, end: found.from.start, text: written };
+  if (!has && !written) return { texts, changed: [], picked: [from] };
+  return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
 }

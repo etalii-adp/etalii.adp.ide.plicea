@@ -14,6 +14,11 @@ import {
   addMark,
   addSlur,
   makeChord,
+  setClef,
+  setDirection,
+  setKey,
+  setStaffName,
+  setTime,
   splitVoices,
   fromKey,
   removeMarks,
@@ -178,4 +183,55 @@ test("notes written one after another become one chord, and a chord's notes beco
   );
   assert.equal(makeChord(texts, [nth(texts, 0)]).refused, 'Make Chord needs two notes or more selected.');
   assert.equal(splitVoices(texts, [nth(texts, 0)]).refused, 'Split into Voices takes chords of two notes or more.');
+});
+
+test("a staff's names and clef, a bar's key and time and a slur's place are written where they are, or where they start", () => {
+  const texts = textsOf(String.raw`\new Staff \relative { \time 3/4 c'4 d( e) | f2.\< | g4\! a b | }`);
+  const at = (index: number) => nth(texts, index);
+  const named = done(setStaffName(texts, at(0), 'instrument', 'Flute'));
+  assert.equal(
+    named.get(''),
+    String.raw`\new Staff \with { instrumentName = "Flute" } \relative { \time 3/4 c'4 d( e) | f2.\< | g4\! a b | }`,
+  );
+  assert.match(
+    done(setStaffName(named, nth(named, 1), 'instrument', 'Alto "flute"')).get('')!,
+    /= "Alto \\"flute\\"" }/,
+  );
+  assert.match(
+    done(setStaffName(named, nth(named, 1), 'short', 'Fl.')).get('')!,
+    /\\with { shortInstrumentName = "Fl." instrumentName/,
+  );
+  /* the clef where the voice starts, the key and the time where the bar starts, the time already there replaced */
+  assert.equal(
+    done(setClef(texts, at(3), 'bass')).get(''),
+    String.raw`\new Staff \relative { \time 3/4 \clef bass c'4 d( e) | f2.\< | g4\! a b | }`,
+  );
+  assert.equal(
+    done(setKey(texts, at(4), { step: 4, alter: 0, octave: 0 }, 'minor')).get(''),
+    String.raw`\new Staff \relative { \time 3/4 c'4 d( e) | f2.\< | \key g \minor g4\! a b | }`,
+  );
+  assert.equal(
+    done(setTime(texts, at(3), 6, 8)).get(''),
+    String.raw`\new Staff \relative { \time 3/4 c'4 d( e) | \time 6/8 f2.\< | g4\! a b | }`,
+  );
+  assert.equal(
+    done(setTime(texts, at(1), 4, 4)).get(''),
+    String.raw`\new Staff \relative { \time 4/4 c'4 d( e) | f2.\< | g4\! a b | }`,
+  );
+  assert.deepEqual(heard(done(setClef(texts, at(3), 'bass'))), heard(texts), 'the notes are where they were');
+  /* a slur above, read as one; a hairpin below, and back where LilyPond puts it */
+  const slur = musicOf(texts)[1]!.marks.find(mark => mark.kind === 'slur')!;
+  const above = done(setDirection(texts, at(1), fromKey(slur), 'up'));
+  assert.match(above.get('')!, /d\^\( e\)/);
+  assert.equal(musicOf(above)[1]!.marks.find(mark => mark.kind === 'slur')?.direction, 'up');
+  const hairpin = musicOf(texts)[3]!.marks.find(mark => mark.kind === 'hairpin')!;
+  const below = done(setDirection(texts, at(3), fromKey(hairpin), 'down'));
+  assert.match(below.get('')!, /f2\._\\</);
+  const back = musicOf(below)[3]!.marks.find(mark => mark.kind === 'hairpin')!;
+  assert.equal(done(setDirection(below, nth(below, 3), fromKey(back), 'default')).get(''), texts.get(''));
+  assert.equal(setTime(texts, at(0), 3, 5).refused, '3/5 is no time LilyPond writes.');
+  assert.equal(
+    setStaffName(textsOf("{ c'4 }"), nth(textsOf("{ c'4 }"), 0), 'instrument', 'X').refused,
+    'This staff is made without \\new Staff, so it has no place to be named.',
+  );
 });

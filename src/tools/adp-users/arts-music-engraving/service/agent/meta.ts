@@ -69,6 +69,27 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'changes', repeatable: false },
     examples: [{ from: 1, to: 8, octaves: 1 }],
   },
+  set_staff: {
+    title: 'Name a staff or set its clef',
+    effect: { does: 'changes', repeatable: true },
+    examples: [
+      { staff: '1', instrument: 'Flute', short_name: 'Fl.' },
+      { staff: '2', clef: 'bass' },
+    ],
+  },
+  set_bar: {
+    title: 'Set the key or time from a bar',
+    effect: { does: 'changes', repeatable: true },
+    examples: [
+      { staff: '1', bar: 9, key: { tonic: 'g', mode: 'major' } },
+      { staff: '1', bar: 1, time: { beats: 6, unit: 8 } },
+    ],
+  },
+  place_mark: {
+    title: 'Put a slur or hairpin above or below',
+    effect: { does: 'changes', repeatable: true },
+    examples: [{ staff: '1', at: { bar: 2, index: 1 }, mark: 'slur', direction: 'up' }],
+  },
   group_notes: {
     title: 'Make a chord or two voices',
     effect: { does: 'changes', repeatable: false },

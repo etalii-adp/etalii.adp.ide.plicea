@@ -1264,6 +1264,11 @@ class Reader {
             if (held) this.used(name, fromOf(what, cursor.file));
             mark('text', held?.kind === 'text' ? held.text : name, direction);
           }
+        } else if (isToken(what, 'SIGN') && ['(', ')', '~'].includes(what.value)) {
+          /* ^( _) -~: a slur or a tie placed above or below */
+          const kept = this.postEvents(cursor);
+          if (kept.length) marks.push({ ...kept[0]!, direction }, ...kept.slice(1));
+          else cursor.next();
         } else if (isToken(what, 'SIGN') || isToken(what, 'SCHEME')) {
           cursor.next();
         }

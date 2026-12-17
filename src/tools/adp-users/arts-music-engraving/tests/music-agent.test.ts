@@ -120,3 +120,31 @@ test('the agent makes a chord of notes and two voices of chords, as the context 
     /chords of two notes/,
   );
 });
+
+test("the agent names a staff, sets its clef, a bar's key and time, and places a slur, as the Properties do", () => {
+  const staff = run(SCORE, 'set_staff', { staff: '1', instrument: 'Piccolo', short_name: 'Picc.', clef: 'treble_8' });
+  assert.match(staff.document!, /instrumentName = "Piccolo"/);
+  assert.match(staff.document!, /shortInstrumentName = "Picc."/);
+  assert.match(staff.document!, /\\clef treble_8 g4/);
+  const bar = run(SCORE, 'set_bar', {
+    staff: 'Flute',
+    bar: 2,
+    key: { tonic: 'e', mode: 'minor' },
+    time: { beats: 6, unit: 8 },
+  });
+  assert.match(bar.document!, /\| \\key e \\minor \\time 6\/8 c2\. \|/);
+  const slurred = run(SCORE, 'add_mark', {
+    staff: '1',
+    from: { bar: 1, index: 1 },
+    to: { bar: 1, index: 3 },
+    mark: 'slur',
+  });
+  const placed = run(slurred.document!, 'place_mark', {
+    staff: '1',
+    at: { bar: 1, index: 1 },
+    mark: 'slur',
+    direction: 'down',
+  });
+  assert.match(placed.document!, /g4_\( a b\)/);
+  assert.throws(() => run(SCORE, 'set_bar', { staff: '1', bar: 1 }), /Give key or time/);
+});
