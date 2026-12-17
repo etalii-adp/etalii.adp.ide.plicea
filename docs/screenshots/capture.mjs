@@ -328,6 +328,17 @@ const IMAGES = [
     ready: '#doc .me-room svg',
   },
   {
+    file: 'owl-ontology.png',
+    tools: ['data-ontology-owl'],
+    example: 'Atlas Platform',
+    path: ['Ontology', 'Grid ontology'],
+    ready: '#doc .owl-list .owl-row',
+    act: async page => {
+      await page.locator('#doc .owl-row', { hasText: 'Substation' }).first().click();
+      await page.locator('#doc .owl-describe h3').waitFor();
+    },
+  },
+  {
     file: 'solution.png',
     tools: ['structure-solution'],
     example: 'Atlas Platform',

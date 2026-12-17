@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/data-ontology-owl/settings-schema.json",
+  "title": "OWL Ontology",
+  "description": "The settings of an OWL ontology, as the .adp file of its level keeps them: its file, *.ttl, is the Turtle of an OWL 2 ontology, so it has no folder of its own and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/data-ontology-owl@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .ttl.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.ttl$"
+    }
+  },
+  "unevaluatedProperties": false
+}

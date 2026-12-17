@@ -9,7 +9,7 @@ examples:
     about: A whole solution on a platform as an energy utility builds it, from data to delivery.
     icon: cloud
     parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal and applications, Delivery and quality ]
-    summary: Platform · 12 areas, 208 items · 4 linked repositories
+    summary: Platform · 12 areas, 209 items · 4 linked repositories
     branch: develop
   - id: knowledge
     folder: smart-charging-strategy
