@@ -58,6 +58,17 @@ export const onAhead = (listener: () => void): (() => void) => {
   return () => void aheadListeners.delete(listener);
 };
 
+/* What an edit of the Properties selects: the music it changed, where it is written now, as the context menu's edits
+   select it. The Properties have no selection of their own to change, so the score's pages, which do, are told. */
+const repickListeners = new Set<(item: string, froms: readonly string[]) => void>();
+export function repick(item: Item, froms: readonly string[]): void {
+  for (const listener of repickListeners) listener(item.id, froms);
+}
+export const onRepick = (listener: (item: string, froms: readonly string[]) => void): (() => void) => {
+  repickListeners.add(listener);
+  return () => void repickListeners.delete(listener);
+};
+
 /* the level whose folder holds the score's file: the files it includes are read from there */
 export const ownerOf = (item: Item): Item | null => item.parent;
 

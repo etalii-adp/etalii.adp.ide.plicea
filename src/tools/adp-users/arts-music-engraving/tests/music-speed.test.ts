@@ -2,7 +2,9 @@
 /* How fast the designer is (etalii.adp spec 120, SC-002): the first page of Haydn's Op. 76 No. 1 is engraved within
    3 seconds of the score being opened, and a note's duration changed, the score read again and its book engraved again
    within 200 milliseconds. The score is read as the designer reads it, its included files from beside it. The edit is
-   measured as the median of several notes, so that one pause of the runner does not decide it. */
+   measured as the median of several notes, so that one pause of the runner does not decide it, in the string quartet
+   and in the largest score of the examples, Mozart's piano concerto KV 488, whose 25 files are read again only where
+   an edit changed them (T018). */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
@@ -14,6 +16,7 @@ import { engrave } from '../client/engrave/engrave';
 import { engraving } from '../../library-vexflow/client/public';
 
 const HAYDN = 'examples/atlas-platform/arts/haydn-op76-1/1/score.ly';
+const MOZART = 'examples/orchestral-scores/scores/mozart-kv488/Mozart-KV488.ly';
 
 /* the score's own text and every file it includes, by the path it is included by */
 function textsOf(path: string): Map<string, string> {
@@ -41,15 +44,17 @@ test('the first page of a string quartet is engraved within 3 seconds', async ()
   assert.ok(took < 3000, `the first page took ${Math.round(took)} ms`);
 });
 
-test("a note's duration is changed and drawn again within 200 milliseconds", async () => {
-  let texts = textsOf(HAYDN);
+/* the median time of changing the duration of several notes of a score's first book, each time reading the score
+   again and engraving the book again */
+async function editsOf(path: string, first: number, step: number, count: number): Promise<number[]> {
+  let texts = textsOf(path);
   const { bravura } = await engraving();
   engrave(scoreOfTexts(texts).books[0]!, bravura);
   const notesOf = (): MusicEvent[] =>
     eventsOf(scoreOfTexts(texts).books[0]!.scores[0]!.music).filter(event => event.kind === 'note');
   const took: number[] = [];
-  for (let at = 0; at < 7; at++) {
-    const note = notesOf()[40 + at * 60]!;
+  for (let at = 0; at < count; at++) {
+    const note = notesOf()[first + at * step]!;
     const started = performance.now();
     const edited = setDuration(texts, [fromKey(note)], note.duration?.log === 3 ? 4 : 3, 0);
     assert.ok(edited.texts, edited.refused);
@@ -57,6 +62,16 @@ test("a note's duration is changed and drawn again within 200 milliseconds", asy
     took.push(performance.now() - started);
     texts = new Map(edited.texts);
   }
-  const median = [...took].sort((a, b) => a - b)[Math.floor(took.length / 2)]!;
-  assert.ok(median < 200, `an edit took ${Math.round(median)} ms (${took.map(Math.round).join(', ')})`);
+  return took;
+}
+const medianOf = (took: readonly number[]): number => [...took].sort((a, b) => a - b)[Math.floor(took.length / 2)]!;
+
+test("a note's duration is changed and drawn again within 200 milliseconds", async () => {
+  const took = await editsOf(HAYDN, 40, 60, 7);
+  assert.ok(medianOf(took) < 200, `an edit took ${Math.round(medianOf(took))} ms (${took.map(Math.round).join(', ')})`);
+});
+
+test("a note's duration in a piano concerto is changed and drawn again within 200 milliseconds", async () => {
+  const took = await editsOf(MOZART, 100, 150, 9);
+  assert.ok(medianOf(took) < 200, `an edit took ${Math.round(medianOf(took))} ms (${took.map(Math.round).join(', ')})`);
 });
