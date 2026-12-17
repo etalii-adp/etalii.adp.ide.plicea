@@ -6,6 +6,9 @@ import type { LinkableDocument, LinkableItem } from '../../../../core/client/com
 export const LISTED = 7;
 /* between the names of the levels above a document */
 export const SEP = ' › ';
+/* the event the page sends on its document once a link was made or taken away, so that what shows which elements are
+   linked (label.tsx) reads them again */
+export const LINKS_CHANGED = 'adp-links-changed';
 
 /** The item of a document by its key there, and the other documents that hold its id, in the order the project lists
     them; none where the item has no id or is held by no other document. */

@@ -125,6 +125,7 @@ export const toolHost: ToolHost = {
     entry: (item, key, disabled) => linksPart()?.entry(item, key, disabled) ?? null,
     documents: () => linksPart()?.documents() ?? Promise.resolve([]),
     link: (items, name, target) => linksPart()?.link(items, name, target) ?? Promise.resolve(false),
+    go: (item, key, from) => linksPart()?.go(item, key, from),
   },
   /* what a tool's page asks its own service, and what that service tells it (ide-io) */
   service: {

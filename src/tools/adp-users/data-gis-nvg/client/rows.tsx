@@ -3,7 +3,8 @@
    well-formed XML, the last document that could be read stays shown, marked as out of date, with where the text breaks. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { LevelHead, Search, Side, type Item } from '../../../../core/client/common/tool/kit';
+import { LevelHead, Search, Side, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { schemeOf } from '../../library-mil-sym/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { ELEMENT } from './shared';
@@ -41,6 +42,7 @@ const standardOf = (element: NvgElement): string =>
   element.symbol ? (schemeOf(element.symbol.scheme)?.label ?? element.symbol.scheme) : '';
 
 export const Elements = ({
+  host,
   item,
   text,
   up,
@@ -49,6 +51,8 @@ export const Elements = ({
   menu,
   add,
 }: {
+  /* where the page gives none, no element shows whether it is linked */
+  host?: ToolHost;
   item: Item;
   text: string;
   up: (() => void) | undefined;
@@ -118,7 +122,13 @@ export const Elements = ({
                 }}
               >
                 <td>{element.type}</td>
-                <td class="ttl">{element.key}</td>
+                <td class="ttl">
+                  {host ? (
+                    <ItemLabel host={host} item={item} linkKey={element.key.replace(/#\d+$/, '')} name={element.key} />
+                  ) : (
+                    element.key
+                  )}
+                </td>
                 <td>{element.label ?? element.content ?? ''}</td>
                 <td>{element.symbol ? `${element.symbol.scheme}:${element.symbol.code}` : ''}</td>
                 <td>{symbolNameOf(element) ?? ''}</td>

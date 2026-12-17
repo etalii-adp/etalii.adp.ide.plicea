@@ -5,6 +5,9 @@ import type { CausalLoopDocument } from '../document';
 
 /* how high a variable is, and the margin around the diagram */
 export const BOX = { height: 30, margin: 28 } as const;
+/* how much wider the link icon after the name of a linked variable makes its box: LINK_ICON_WIDTH of ide-links, which
+   this file does not import, as the visualization lays the diagram out too and links nothing */
+const LINKED_WIDTH = 16;
 
 /* one arrow as it is drawn: its path, where it starts and ends, where its sign goes, and the strokes of a change that
    comes late */
@@ -83,10 +86,12 @@ export const MARK = { across: 84, up: 18, down: 36 } as const;
 
 /* A causal loop diagram as it is laid out: everything where the document places it, inside the margin. What the
    document places left of or over where it starts moves the whole of it, so that nothing is cut off; nothing else
-   does, so what is dragged away from an edge stays where it was let go. */
-export function laidOut(doc: DeepReadonly<CausalLoopDocument>) {
+   does, so what is dragged away from an edge stays where it was let go. linked: the ids of the variables that are linked with items of other documents, whose names the link icon follows
+   (ide-links). */
+export function laidOut(doc: DeepReadonly<CausalLoopDocument>, linked: ReadonlySet<string> = new Set()) {
   const boxes = doc.variables.map(variable => {
-    const width = widthOf(variable.name) + (variable.link ? 26 : 0);
+    const width =
+      widthOf(variable.name) + (variable.link ? 26 : 0) + (variable.id && linked.has(variable.id) ? LINKED_WIDTH : 0);
     return {
       width,
       x: variable.x + width / 2,

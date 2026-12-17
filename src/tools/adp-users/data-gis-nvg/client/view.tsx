@@ -92,6 +92,7 @@ export const NvgData = ({
   if (mode === 'table')
     return (
       <Elements
+        host={host}
         item={item}
         text={doc.text}
         up={up}

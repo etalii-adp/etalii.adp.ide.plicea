@@ -80,6 +80,7 @@ import {
   type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 
 /* what a timeline asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
@@ -707,7 +708,7 @@ export const Timeline = ({
                     field(key, element.label)
                   ) : (
                     <button class={'kn' + (on ? ' on' : '')} data-el={key} onDblClick={() => !locked && rename(key)}>
-                      <span>{shownLabel(element)}</span>
+                      <ItemLabel host={host} item={item} linkKey={element.id} name={shownLabel(element)} />
                     </button>
                   )}
                   <Leads host={host} to={named(element.link)} open={open} short />
