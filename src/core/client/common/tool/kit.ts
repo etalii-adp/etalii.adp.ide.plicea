@@ -185,6 +185,8 @@ export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';
 export { RowNote } from './shared/row-note.tsx';
 /* how many commits there are to take in and to push, drawn as the title bar draws them */
 export { SyncCount, type SyncWay } from './shared/sync-count.tsx';
+/* the one animated sign that something is being worked on, in the colour of its text and at any size */
+export { InfinitySpark } from './shared/infinity-spark.tsx';
 export { RemoteSetup } from './shared/repository';
 export { Repository } from './shared/repository.tsx';
 export { follow, still, take } from '../page-base';

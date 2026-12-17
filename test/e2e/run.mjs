@@ -1009,10 +1009,21 @@ await test('agent: an empty project is answered as well, and a slow storage show
   await slow.locator('.ag-ask textarea').fill('Who changed what lately?');
   await slow.keyboard.press('Enter');
   await slow.locator('.ag-msg.mine .ag-text', { hasText: 'Who changed what lately?' }).waitFor({ timeout: 400 });
-  assert((await slow.locator('.ag-dots').count()) === 1, 'nothing shows that the agent is asked');
+  assert((await slow.locator('.ag-spark').count()) === 1, 'nothing shows that the agent is asked');
+  /* the infinity spark draws, in the colour the agent gives it */
+  await slow.waitForFunction(
+    () => {
+      const canvas = document.querySelector('.ag-spark canvas.infinity-spark');
+      const pixels = canvas?.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data ?? [];
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return true;
+      return false;
+    },
+    null,
+    { timeout: 400 },
+  );
   await answered(slow, 1);
   assert(
-    (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-dots').count()) === 0,
+    (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-spark').count()) === 0,
     'the question shows twice, or the agent still seems to answer',
   );
   /* a storage that takes no changes refuses the question in words, and the question is still in the field; in a browser of its own, since the storage in the browser keeps the window and the conversation of the tab before */
@@ -4576,7 +4587,7 @@ await test('typing: the next question stays in its field while the agent answers
   await page.locator('[data-tw="agent"]').click();
   await page.locator('.ag-ask textarea').fill('Who changed what lately?');
   await page.keyboard.press('Enter');
-  await page.locator('.ag-dots').waitFor();
+  await page.locator('.ag-spark').waitFor();
   await page.keyboard.type('And what is wrong');
   assert(await page.locator('#ag-send').isDisabled(), 'a second question can be sent while the first is on its way');
   await answered(page, 1);
