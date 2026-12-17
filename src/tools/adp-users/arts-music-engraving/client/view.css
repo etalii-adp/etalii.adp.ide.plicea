@@ -137,3 +137,15 @@
   font-size: 18px;
   line-height: 1;
 }
+
+/* empty time: nothing to see, but the place a click selects, lightly filled when hovered or selected */
+.me-system svg rect.vf-space {
+  fill: transparent;
+  stroke: none;
+}
+.me-system svg .me-hover rect.vf-space {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.me-system svg .me-picked rect.vf-space {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}

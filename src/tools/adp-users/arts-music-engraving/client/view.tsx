@@ -23,7 +23,17 @@ import type { Engraved, EngravedPage } from './engrave/engrave';
 import { exportPdf, exportSvg } from './export';
 import { play, sounding as soundingNow, stop } from './play';
 import { beside, startOfEmpty } from '../format/edit';
-import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
+import {
+  COMMANDS,
+  DURATION_KEYS,
+  durationCommand,
+  INSTRUMENTS,
+  instrumentCommand,
+  REMOVE_INSTRUMENT,
+  run,
+  typedCommand,
+  type Command,
+} from './operations';
 import { bookName, engravedOf, includersOf, isPart, onAhead, onRepick, scoreOf, selectedFroms, signOf } from './shared';
 
 /* how the pages show: one at a time, two side by side, or all one under the other */
@@ -152,11 +162,15 @@ export const MusicPages = ({
   };
   const act = (command: Command, on: readonly string[] = froms): void => {
     if (locked) return;
-    /* what was edited stays selected, where it is written now */
+    /* what was edited stays selected, where it is written now; once it is written it is selected again only if the
+       person picked nothing else meanwhile */
+    let chosen: string | undefined;
     const select = (now: readonly string[] | undefined): void => {
-      if (now?.length) pick(pickedOf(now.map(signOf)));
+      if (now?.length) pick((chosen = pickedOf(now.map(signOf))));
     };
-    void run(host, item, text, command, on, select).then(select);
+    void run(host, item, text, command, on, select).then(now => {
+      if (chosen === undefined || selected.current === chosen) select(now);
+    });
   };
   /* the context menu of what is selected; a sign right-clicked outside the selection is selected alone first */
   const menu = (x: number, y: number, under: string | undefined): void => {
@@ -165,7 +179,7 @@ export const MusicPages = ({
     const entry = (command: Command): MenuEntry => ({
       label: command.label,
       shortcut: command.shortcut,
-      disabled: locked || !on.length || (command.needs === 'two' && on.length < 2),
+      disabled: locked || (!on.length && !command.always) || (command.needs === 'two' && on.length < 2),
       action: () => act(command, on),
     });
     host.shell.menu(
@@ -189,6 +203,14 @@ export const MusicPages = ({
         entry(COMMANDS.voices),
         '-',
         entry(COMMANDS.rest),
+        '-',
+        {
+          label: 'Add Instrument',
+          icon: 'plus',
+          disabled: locked,
+          submenu: INSTRUMENTS.map(([name, clef]) => entry(instrumentCommand(name, clef))),
+        },
+        entry(REMOVE_INSTRUMENT),
         '-',
         {
           label: 'Export Page as SVG',

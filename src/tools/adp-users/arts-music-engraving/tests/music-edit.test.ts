@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addAfter,
+  addStaff,
+  removeStaff,
   addDot,
   alterBy,
   beside,
@@ -275,4 +277,55 @@ test('the Toolbox fills an empty score with nothing selected, and still asks for
   assert.match(added.get('')!, /c''4 s2\./);
   assert.match(entryEdit(added, adding('note:2'), undefined).refused ?? '', /Select a note first/);
   assert.match(entryEdit(texts, adding('mark:->'), undefined).refused ?? '', /Select a note first/);
+});
+
+test('an instrument is a staff of its own after the one selected, with empty bars as the score has, which notes fill; and it is taken out again', () => {
+  const lone = textsOf(String.raw`\score {
+  \new Staff \with { instrumentName = "Flute" } \relative c'' { \key g \major \time 3/4 g4 a b | c2. | }
+}`);
+  const viola = done(addStaff(lone, nth(lone, 1), 'Viola', 'alto'));
+  assert.equal(
+    viola.get(''),
+    String.raw`\score {
+  <<
+    \new Staff \with { instrumentName = "Flute" } \relative c'' { \key g \major \time 3/4 g4 a b | c2. | }
+    \new Staff \with { instrumentName = "Viola" } {
+      \clef alto \key g \major
+      s2. | s2. |
+    }
+  >>
+}`,
+  );
+  assert.deepEqual(heard(viola), heard(lone), 'the music that was there stays as it was');
+  const staves = scoreOfTexts(viola).books[0]!.scores[0]!.music.children;
+  assert.deepEqual(
+    staves.map(staff => staff.type === 'staff' && staff.instrument),
+    ['Flute', 'Viola'],
+  );
+  /* its first empty bar is selected, and a note added there takes its place */
+  const added = done(addStaff(lone, undefined, 'Viola', 'alto'));
+  const picked = addStaff(lone, undefined, 'Viola', 'alto').picked![0]!;
+  const played = done(addAfter(added, picked, { step: 4, alter: 0, octave: 0 }, 1, 1));
+  assert.match(played.get('')!, /\n {6}g'2\. \| s2\. \|\n/);
+  /* a third goes after the last staff, inside the << >> that is there now */
+  const cello = done(addStaff(viola, undefined, 'Cello', 'bass'));
+  assert.match(
+    cello.get('')!,
+    /"Viola"[^]*\n {4}\\new Staff \\with \{ instrumentName = "Cello" \} \{\n {6}\\clef bass \\key g \\major\n {6}s2\. \| s2\. \|\n {4}\}\n {2}>>/,
+  );
+  /* an upbeat's bar is as short in the new staff, which goes after the group the staff selected is in */
+  const upbeat = textsOf(
+    String.raw`\score { << \new Staff { \time 3/4 \partial 4 c'4 | d'2. } \new PianoStaff << \new Staff { c'4 | c'2. } \new Staff { \clef bass c4 | c2. } >> >> }`,
+  );
+  assert.match(
+    done(addStaff(upbeat, nth(upbeat, 2), 'Horn', 'treble')).get('')!,
+    /c2\. \} >>\n\\new Staff \\with \{ instrumentName = "Horn" \} \{\n {2}\\clef treble\n {2}s4 \| s2\. \|\n\} >> \}$/,
+  );
+  /* taken out again, the score is as it was before it was added, but for the << >>; its last staff stays */
+  const cellos = scoreOfTexts(cello).books[0]!.scores[0]!.music.children;
+  const last = cellos.at(-1)!;
+  assert.ok(last.type === 'staff');
+  const removed = done(removeStaff(cello, fromKey(last.voices[0]!.events.find(event => event.kind === 'spacer')!)));
+  assert.equal(removed.get(''), viola.get(''));
+  assert.match(removeStaff(lone, nth(lone, 0)).refused ?? '', /keeps its last staff/);
 });

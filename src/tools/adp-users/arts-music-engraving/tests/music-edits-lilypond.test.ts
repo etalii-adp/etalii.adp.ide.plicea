@@ -14,6 +14,8 @@ import {
   addDot,
   addMark,
   addSlur,
+  addStaff,
+  removeStaff,
   makeChord,
   splitVoices,
   startOfEmpty,
@@ -105,6 +107,10 @@ test('the score the edits start from is engraved by LilyPond', { skip }, () => {
   const blank = new Map([['', starter()]]);
   const first = made(addAfter(blank, startOfEmpty(blank)!, { step: 0, alter: 0, octave: 0 }, 3, 1), 'a first note');
   engraves(first, 'a new score with its first note');
+  const second = addStaff(first, undefined, 'Bass', 'bass');
+  const two = made(second, 'a second instrument');
+  const bass = made(addAfter(two, second.picked![0]!, { step: 4, alter: 0, octave: -1 }, 1, 0), 'its first note');
+  engraves(bass, 'a new score with two instruments');
 });
 
 test('every edit of notes, rests and marks leaves a score LilyPond engraves', { skip }, () => {
@@ -171,6 +177,15 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
         return setDirection(slurred, fromKey(first), fromKey(slur), 'down');
       },
     ],
+    ['an instrument added', () => addStaff(texts, at(4)[0]!, 'Cello "solo"', 'bass')],
+    ['an instrument added to the upper staff', () => addStaff(texts, at(0)[0]!, 'Horn', 'treble')],
+    [
+      'an instrument taken out',
+      () => {
+        const more = made(addStaff(texts, at(4)[0]!, 'Cello', 'bass'), 'an instrument');
+        return removeStaff(more, at(4)[0]!);
+      },
+    ],
     ...MARKS.map(([written, label]): [string, () => Edited] => [label, () => addMark(texts, at(0, 2), written)]),
   ];
   for (const [what, edit] of edits) engraves(made(edit(), what), what);
@@ -218,6 +233,7 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
     ['a composer', 'set_header', { field: 'composer', value: 'Anon "the elder"' }],
     ['no title', 'set_header', { field: 'title', value: '' }],
     ['notes at the end', 'insert_notes', { staff: '1', notes: [{ duration: '8' }] }],
+    ['an instrument', 'add_staff', { instrument: 'Viola', clef: 'alto' }],
     ['a staff', 'set_staff', { staff: '1', instrument: 'Piccolo', short_name: 'Picc.', clef: 'treble_8' }],
     ['a bar', 'set_bar', { staff: '1', bar: 2, key: { tonic: 'e', mode: 'minor' }, time: { beats: 6, unit: 8 } }],
   ];

@@ -18,6 +18,8 @@ import {
   setDuration,
   setLyrics,
   setClef,
+  addStaff,
+  removeStaff,
   setDirection,
   setKey,
   setPitches,
@@ -147,11 +149,19 @@ function eventAt(staff: Staff, place: unknown, name: string): MusicEvent {
   return event;
 }
 
-/* the last note, chord, rest or empty time of a staff's first voice: where music added at its end follows */
+/* the first note, chord, rest or empty time of a staff, by which an edit finds the staff */
+function firstOfStaff(staff: Staff): MusicEvent {
+  const events = staff.voices.flatMap(voice => voice.events);
+  const first = events.find(event => MUSIC.has(event.kind)) ?? events.find(event => event.kind === 'spacer');
+  if (!first) throw new Error(`${staffName(staff)} has no music to find it by.`);
+  return first;
+}
+
+/* where music added at the end of a staff follows: its first voice's last note, chord or rest, or, where it has none
+   yet, its first empty time, which the music then takes the place of */
 function lastMusicOf(staff: Staff): MusicEvent {
-  const last = (staff.voices[0]?.events ?? [])
-    .filter(event => ['note', 'chord', 'rest', 'fullBarRest', 'spacer'].includes(event.kind))
-    .at(-1);
+  const events = staff.voices[0]?.events ?? [];
+  const last = events.filter(event => MUSIC.has(event.kind)).at(-1) ?? events.find(event => event.kind === 'spacer');
   if (!last) throw new Error(`${staffName(staff)} has no music to add to: give after.`);
   return last;
 }
@@ -390,13 +400,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'insert_notes',
-    "Adds notes, chords or rests after a note, chord or rest of a staff, in its voice, one after the other; without after, at the end of the staff's music, which is how a new, empty score is filled. Notes added where the music is empty time (a spacer, s) take its place.",
+    "Adds notes, chords or rests after a note, chord or rest of a staff, in its voice, one after the other; without after, after the staff's last note, chord or rest, or from its start where it has none yet, which is how a new score or a new staff is filled. Notes added where the music is empty time (a spacer, s) take its place.",
     {
       book: BOOK,
       staff: STAFF,
       after: {
         ...PLACE,
-        description: "The note, chord or rest they come after; left out, they come at the end of the staff's music.",
+        description:
+          "The note, chord or rest they come after; left out, after the staff's last note, chord or rest, or from its start.",
       },
       notes: {
         type: 'array',
@@ -641,8 +652,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const step = (make: (from: string) => Edited, done: string): void => {
         const score = scoreOfTexts(texts);
         const staff = staffOf(bookOf(score, args).music, textArg(args, 'staff'));
-        const first = staff.voices.flatMap(voice => voice.events).find(event => MUSIC.has(event.kind));
-        if (!first) throw new Error(`${staffName(staff)} has no notes to find it by.`);
+        const first = firstOfStaff(staff);
         const edited = make(fromKey(first));
         if (edited.refused !== undefined) throw new Error(edited.refused);
         texts = edited.texts;
@@ -659,6 +669,43 @@ export const functions: readonly AgentFunction<Doc>[] = [
       }
       if (!said.length) throw new Error('Give instrument, short_name or clef.');
       return done(doc, { texts, changed: [''] }, said.join(' '), 'Set Staff');
+    },
+  ),
+  fn(
+    'add_staff',
+    'Adds an instrument: a staff of its own with its name and clef, the key the score starts in and an empty bar for each bar of the score, below the staff named (below the group it is in) or below the last; fill it with insert_notes without after.',
+    {
+      book: BOOK,
+      instrument: { type: 'string', minLength: 1, maxLength: 80, description: 'The name before the new staff.' },
+      clef: { type: 'string', enum: [...CLEFS], description: 'The clef it is written in; treble where not given.' },
+      after: { ...STAFF, description: 'The staff it comes below; the last where not given.' },
+    },
+    ['instrument'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const clef = args.clef === undefined ? 'treble' : textArg(args, 'clef');
+      if (!CLEFS.includes(clef)) throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+      const music = bookOf(score, args).music;
+      const below = args.after === undefined ? stavesOf(music.music).at(-1) : staffOf(music, textArg(args, 'after'));
+      if (!below) throw new Error('The score has no staff to add an instrument below.');
+      const instrument = textArg(args, 'instrument').trim();
+      if (!instrument) throw new Error('Give the instrument a name.');
+      const added = addStaff(texts, fromKey(firstOfStaff(below)), instrument, clef);
+      if (added.refused !== undefined) throw new Error(added.refused);
+      return done(doc, added, `Added the staff ${instrument} below ${staffName(below)}.`, 'Add Instrument');
+    },
+  ),
+  fn(
+    'remove_staff',
+    'Takes a staff out of the score, with the music written in it; a score keeps its last staff.',
+    { book: BOOK, staff: STAFF },
+    ['staff'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const staff = staffOf(bookOf(score, args).music, textArg(args, 'staff'));
+      const removed = removeStaff(texts, fromKey(firstOfStaff(staff)));
+      if (removed.refused !== undefined) throw new Error(removed.refused);
+      return done(doc, removed, `Removed ${staffName(staff)}.`, 'Remove Instrument');
     },
   ),
   fn(
