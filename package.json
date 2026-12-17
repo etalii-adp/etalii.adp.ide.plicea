@@ -74,6 +74,7 @@
     "pako": "1.0.11",
     "saxes": "6.0.0",
     "semver": "^7.8.6",
+    "spessasynth_core": "4.4.16",
     "svg2pdf.js": "2.9.0",
     "vexflow": "5.11.0"
   }

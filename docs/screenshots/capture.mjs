@@ -322,7 +322,7 @@ const IMAGES = [
   },
   {
     file: 'music-engraving.png',
-    tools: ['arts-music-engraving', 'library-vexflow', 'library-pdf'],
+    tools: ['arts-music-engraving', 'library-vexflow', 'library-pdf', 'library-soundfont'],
     example: 'Atlas Platform',
     path: ['Arts', 'Mozart - Eine kleine Nachtmusik, KV 525', 'Score'],
     ready: '#doc .me-room svg',
