@@ -1,0 +1,368 @@
+# The grid ontology of the Atlas platform: what a substation, a feeder, a transformer and a region are, how they
+# hang together, and the real ones of the Utrecht service area as individuals. Each individual is linked with its
+# feature on the maps of Data analysis (plicea:item), so Link goes from the one to the other.
+@prefix : <https://atlas.example.org/grid#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix plicea: <https://plicea.net/ns/owl#> .
+
+<https://atlas.example.org/grid> a owl:Ontology ;
+    owl:versionIRI <https://atlas.example.org/grid/1.0> ;
+    rdfs:label "Atlas grid ontology"@en ;
+    rdfs:comment "The assets of the distribution grid, their topology and the service area they are in."@en ;
+    dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+plicea:item a owl:AnnotationProperty ;
+    rdfs:label "Plicea item"@en .
+
+# Classes
+
+:GridAsset a owl:Class ;
+    rdfs:label "Grid asset"@en ;
+    rdfs:comment "Anything of the grid that the operator owns, maintains and records in the asset register."@en .
+
+:Substation a owl:Class ;
+    rdfs:subClassOf :GridAsset , [ a owl:Restriction ; owl:onProperty :hasFeeder ; owl:someValuesFrom :Feeder ] ,
+        [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:cardinality 1 ] ;
+    rdfs:label "Substation"@en ;
+    skos:definition "A station that steps high voltage down to medium voltage and feeds the feeders leaving it."@en .
+
+:Feeder a owl:Class ;
+    rdfs:subClassOf :GridAsset , [ a owl:Restriction ; owl:onProperty :feedsFrom ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Substation ] ;
+    rdfs:label "Feeder"@en ;
+    skos:definition "A medium-voltage cable from a substation, with the transformers along it."@en .
+
+:Transformer a owl:Class ;
+    rdfs:subClassOf :GridAsset , [ a owl:Restriction ; owl:onProperty :suppliedBy ; owl:someValuesFrom :Feeder ] ;
+    rdfs:label "Transformer"@en ;
+    skos:definition "A distribution transformer that steps medium voltage down to the low voltage of homes."@en .
+
+:Switch a owl:Class ;
+    rdfs:subClassOf :GridAsset ;
+    rdfs:label "Switch"@en .
+
+:OverloadedTransformer a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Transformer [ a owl:Restriction ; owl:onProperty :loadPercent ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:integer ; owl:withRestrictions ( [ xsd:minInclusive 85 ] ) ] ] ) ] ;
+    rdfs:label "Overloaded transformer"@en ;
+    rdfs:comment "A transformer loaded to 85 percent of its rating or more, which planning looks at first."@en .
+
+:Region a owl:Class ;
+    rdfs:label "Region"@en ;
+    rdfs:comment "A district of the service area, with the crew that answers its outages."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Substation :Feeder :Transformer :Switch ) .
+
+:Region owl:disjointWith :GridAsset .
+
+# Object properties
+
+:locatedIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Substation ;
+    rdfs:range :Region ;
+    rdfs:label "located in"@en .
+
+:hasFeeder a owl:ObjectProperty , owl:InverseFunctionalProperty ;
+    owl:inverseOf :feedsFrom ;
+    rdfs:domain :Substation ;
+    rdfs:range :Feeder ;
+    rdfs:label "has feeder"@en .
+
+:feedsFrom a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Feeder ;
+    rdfs:range :Substation ;
+    rdfs:label "feeds from"@en .
+
+:supplies a owl:ObjectProperty ;
+    owl:inverseOf :suppliedBy ;
+    rdfs:domain :Feeder ;
+    rdfs:range :Transformer ;
+    rdfs:label "supplies"@en .
+
+:suppliedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "supplied by"@en .
+
+:connectedTo a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:domain :GridAsset ;
+    rdfs:range :GridAsset ;
+    rdfs:label "connected to"@en .
+
+# Data properties
+
+:name a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "name"@en .
+
+:voltageKV a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Substation ;
+    rdfs:range xsd:integer ;
+    rdfs:label "voltage (kV)"@en .
+
+:capacityMVA a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Substation ;
+    rdfs:range xsd:integer ;
+    rdfs:label "capacity (MVA)"@en .
+
+:ratedCurrentA a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Feeder ;
+    rdfs:range xsd:integer ;
+    rdfs:label "rated current (A)"@en .
+
+:ratingKVA a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Transformer ;
+    rdfs:range xsd:integer ;
+    rdfs:label "rating (kVA)"@en .
+
+:loadPercent a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:range xsd:integer ;
+    rdfs:label "load (%)"@en .
+
+:installed a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Transformer ;
+    rdfs:range xsd:gYear ;
+    rdfs:label "installed"@en .
+
+:switchOpen a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Feeder ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "switch open"@en .
+
+# Individuals: the regions, substations, feeders and transformers of the maps
+
+:NorthDistrict a owl:NamedIndividual , :Region ;
+    rdfs:label "North district"@en ;
+    :name "North district" ;
+    plicea:item "cc06qkjtf2odwhxbbta52ci7j" .
+
+:SouthDistrict a owl:NamedIndividual , :Region ;
+    rdfs:label "South district"@en ;
+    :name "South district" ;
+    plicea:item "c5t0zmrk9nfivbojg3o95xsnh" .
+
+:LageWeide a owl:NamedIndividual , :Substation ;
+    rdfs:label "Substation Lage Weide"@en ;
+    :name "Lage Weide" ;
+    :voltageKV 150 ;
+    :capacityMVA 240 ;
+    :locatedIn :NorthDistrict ;
+    :hasFeeder :FeederLW01 , :FeederLW02 ;
+    plicea:item "elmjn5welnn9xyety5ysff6k9" .
+
+:Overvecht a owl:NamedIndividual , :Substation ;
+    rdfs:label "Substation Overvecht"@en ;
+    :name "Overvecht" ;
+    :voltageKV 50 ;
+    :capacityMVA 80 ;
+    :locatedIn :NorthDistrict ;
+    :hasFeeder :FeederOV01 , :FeederOV02 ;
+    plicea:item "9ael4p4soxkmgp7hjpiz07shf" .
+
+:Lunetten a owl:NamedIndividual , :Substation ;
+    rdfs:label "Substation Lunetten"@en ;
+    :name "Lunetten" ;
+    :voltageKV 50 ;
+    :capacityMVA 80 ;
+    :locatedIn :SouthDistrict ;
+    :hasFeeder :FeederLU01 , :FeederLU02 ;
+    plicea:item "ebq89ngh2h3v5p0vihflqtndg" .
+
+:Nieuwegein a owl:NamedIndividual , :Substation ;
+    rdfs:label "Substation Nieuwegein"@en ;
+    :name "Nieuwegein" ;
+    :voltageKV 150 ;
+    :capacityMVA 200 ;
+    :locatedIn :SouthDistrict ;
+    :hasFeeder :FeederNG01 , :FeederNG02 ;
+    plicea:item "2gdm78kk3kmb3uxxlebmes8qt" .
+
+:FeederLW01 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder LW-01"@en ;
+    :name "LW-01" ;
+    :ratedCurrentA 400 ;
+    :loadPercent 71 ;
+    :switchOpen false ;
+    :feedsFrom :LageWeide ;
+    :supplies :TransformerT1001 , :TransformerT1002 ;
+    plicea:item "4mrn5ibg5f2bm0fcyt5ttviuh" .
+
+:FeederLW02 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder LW-02"@en ;
+    :name "LW-02" ;
+    :ratedCurrentA 630 ;
+    :loadPercent 44 ;
+    :switchOpen false ;
+    :feedsFrom :LageWeide ;
+    :supplies :TransformerT1003 ;
+    plicea:item "9wfrcr9henm42l5ri48p9b0uv" .
+
+:FeederOV01 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder OV-01"@en ;
+    :name "OV-01" ;
+    :ratedCurrentA 400 ;
+    :loadPercent 83 ;
+    :switchOpen false ;
+    :feedsFrom :Overvecht ;
+    :supplies :TransformerT2001 , :TransformerT2002 ;
+    plicea:item "1j6vmal6q3ehfczdfm3g00gc1" .
+
+:FeederOV02 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder OV-02"@en ;
+    :name "OV-02" ;
+    :ratedCurrentA 250 ;
+    :loadPercent 0 ;
+    :switchOpen true ;
+    :feedsFrom :Overvecht ;
+    :supplies :TransformerT2003 ;
+    plicea:item "6hjc4d77g1vaquhzbm6a4suck" .
+
+:FeederLU01 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder LU-01"@en ;
+    :name "LU-01" ;
+    :ratedCurrentA 400 ;
+    :loadPercent 66 ;
+    :switchOpen false ;
+    :feedsFrom :Lunetten ;
+    :supplies :TransformerT3001 ;
+    plicea:item "3sspxogpg2dnc9bgi8oxw1bgy" .
+
+:FeederLU02 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder LU-02"@en ;
+    :name "LU-02" ;
+    :ratedCurrentA 250 ;
+    :loadPercent 79 ;
+    :switchOpen false ;
+    :feedsFrom :Lunetten ;
+    :supplies :TransformerT3002 , :TransformerT3003 ;
+    plicea:item "aupum08qfsrbdmdpaooiz8lm9" .
+
+:FeederNG01 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder NG-01"@en ;
+    :name "NG-01" ;
+    :ratedCurrentA 630 ;
+    :loadPercent 58 ;
+    :switchOpen false ;
+    :feedsFrom :Nieuwegein ;
+    :supplies :TransformerT4001 ;
+    plicea:item "7fi10thzk61sb6nzehxsdesh4" .
+
+:FeederNG02 a owl:NamedIndividual , :Feeder ;
+    rdfs:label "Feeder NG-02"@en ;
+    :name "NG-02" ;
+    :ratedCurrentA 400 ;
+    :loadPercent 86 ;
+    :switchOpen false ;
+    :feedsFrom :Nieuwegein ;
+    :supplies :TransformerT4002 , :TransformerT4003 ;
+    plicea:item "axp8ykulz8d0q2wmbscsixgta" .
+
+:TransformerT1001 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-1001"@en ;
+    :name "T-1001" ;
+    :ratingKVA 630 ;
+    :loadPercent 82 ;
+    :installed "2014"^^xsd:gYear ;
+    :suppliedBy :FeederLW01 ;
+    plicea:item "01vc25ebl4e4o94cz1l8j0okr" .
+
+:TransformerT1002 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-1002"@en ;
+    :name "T-1002" ;
+    :ratingKVA 400 ;
+    :loadPercent 64 ;
+    :installed "2009"^^xsd:gYear ;
+    :suppliedBy :FeederLW01 ;
+    plicea:item "62cplyxojz89ddpyrkfs0swjj" .
+
+:TransformerT1003 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-1003"@en ;
+    :name "T-1003" ;
+    :ratingKVA 250 ;
+    :loadPercent 47 ;
+    :installed "2018"^^xsd:gYear ;
+    :suppliedBy :FeederLW02 ;
+    plicea:item "1t0jf7ndiebusw59pgd55q6v7" .
+
+:TransformerT2001 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-2001"@en ;
+    :name "T-2001" ;
+    :ratingKVA 400 ;
+    :loadPercent 91 ;
+    :installed "2006"^^xsd:gYear ;
+    :suppliedBy :FeederOV01 ;
+    plicea:item "aq368jktwfmypbqswip16wf2i" .
+
+:TransformerT2002 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-2002"@en ;
+    :name "T-2002" ;
+    :ratingKVA 250 ;
+    :loadPercent 58 ;
+    :installed "2016"^^xsd:gYear ;
+    :suppliedBy :FeederOV01 ;
+    plicea:item "1uq8ybfe8qtjxtnffovwscody" .
+
+:TransformerT2003 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-2003"@en ;
+    :name "T-2003" ;
+    :ratingKVA 160 ;
+    :loadPercent 0 ;
+    :installed "2011"^^xsd:gYear ;
+    :suppliedBy :FeederOV02 ;
+    plicea:item "85sgxtrc7hlmk069somanlf1f" .
+
+:TransformerT3001 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-3001"@en ;
+    :name "T-3001" ;
+    :ratingKVA 400 ;
+    :loadPercent 73 ;
+    :installed "2012"^^xsd:gYear ;
+    :suppliedBy :FeederLU01 ;
+    plicea:item "4j1y49kb1rlona2smmunnuu83" .
+
+:TransformerT3002 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-3002"@en ;
+    :name "T-3002" ;
+    :ratingKVA 250 ;
+    :loadPercent 88 ;
+    :installed "2004"^^xsd:gYear ;
+    :suppliedBy :FeederLU02 ;
+    plicea:item "em8iam4653ko1179o79kma4fb" .
+
+:TransformerT3003 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-3003"@en ;
+    :name "T-3003" ;
+    :ratingKVA 630 ;
+    :loadPercent 69 ;
+    :installed "2020"^^xsd:gYear ;
+    :suppliedBy :FeederLU02 ;
+    plicea:item "2ns3nnj59scm7f710g44h0eb9" .
+
+:TransformerT4001 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-4001"@en ;
+    :name "T-4001" ;
+    :ratingKVA 1000 ;
+    :loadPercent 77 ;
+    :installed "2017"^^xsd:gYear ;
+    :suppliedBy :FeederNG01 ;
+    plicea:item "2i11j3sy6az29xsr31doiaxj8" .
+
+:TransformerT4002 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-4002"@en ;
+    :name "T-4002" ;
+    :ratingKVA 400 ;
+    :loadPercent 52 ;
+    :installed "2013"^^xsd:gYear ;
+    :suppliedBy :FeederNG02 ;
+    plicea:item "dtox1l43ui6yq1g4lupx1oyxl" .
+
+:TransformerT4003 a owl:NamedIndividual , :Transformer ;
+    rdfs:label "Transformer T-4003"@en ;
+    :name "T-4003" ;
+    :ratingKVA 250 ;
+    :loadPercent 95 ;
+    :installed "2002"^^xsd:gYear ;
+    :suppliedBy :FeederNG02 ;
+    plicea:item "10l1uf2pnze5dzq1i3hpst76d" .

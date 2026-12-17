@@ -1,0 +1,220 @@
+/* What the designer of an OWL ontology draws inside the document area, after Protégé: the entities of a tab as a tree
+   on the left, the description of the one marked beside it, and the ontology itself on its own tab. Every colour is
+   one of the IDE's own, by its name. */
+.owl {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--editor);
+}
+.owl-split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(220px, 34%) 1fr;
+}
+.owl-split.stale,
+.owl-header.stale {
+  opacity: 0.7;
+}
+.owl-stale {
+  flex: none;
+  margin: 0;
+  padding: 6px 14px;
+  color: var(--fg);
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 8px);
+}
+/* the entities of the tab */
+.owl-list {
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0;
+  border-right: 1px solid var(--line);
+}
+.owl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--row);
+  padding-right: 8px;
+  white-space: nowrap;
+  user-select: none;
+}
+.owl-row:hover {
+  background: var(--hover);
+}
+.owl-row.on {
+  background: var(--sel);
+}
+.owl-top {
+  color: var(--muted);
+}
+.owl-fold {
+  width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+}
+.owl-fold.shut .i {
+  transform: rotate(-90deg);
+}
+.owl-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.owl-note {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.owl-none {
+  margin: 8px 14px;
+  color: var(--muted);
+}
+/* the description of the entity marked, and of the ontology */
+.owl-describe {
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 16px 24px;
+}
+.owl-header {
+  flex: 1;
+}
+.owl-nothing {
+  color: var(--muted);
+}
+.owl-describe h3 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.owl-describe h3 .sq {
+  align-self: center;
+}
+.owl-iri {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
+}
+.owl-section {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.owl-section h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: none;
+}
+.owl-section ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.owl-section li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--row);
+}
+.owl-section li:hover .owl-x {
+  visibility: visible;
+}
+.owl-x {
+  visibility: hidden;
+  margin-left: auto;
+}
+.owl-go {
+  color: var(--link);
+  text-align: left;
+}
+.owl-go:hover {
+  text-decoration: underline;
+}
+.owl-said,
+.owl-go {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.owl-key {
+  color: var(--key);
+  margin-right: 6px;
+}
+.owl-empty {
+  margin: 2px 0 6px;
+  color: var(--dim);
+}
+.owl-adder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+.owl-adder .in {
+  width: auto;
+  min-width: 140px;
+}
+.owl-ticks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 2px 12px;
+  padding: 4px 0;
+}
+.owl-ticks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.owl-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 0 6px;
+}
+.owl-facts dt {
+  color: var(--muted);
+}
+.owl-facts dd {
+  margin: 0;
+  word-break: break-all;
+}
+.owl-prefixes td:first-child,
+.owl-metrics td.num {
+  font-family: var(--mono);
+}
+.owl-metrics td.num {
+  text-align: right;
+}
+/* the search over the entities of the tab, above them */
+.owl-left {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+}
+.owl-find {
+  flex: none;
+  padding: 6px 8px 2px;
+}
+.owl-find .find {
+  width: 100%;
+}
+.owl-left .owl-list {
+  flex: 1;
+  border-right: none;
+}

@@ -431,6 +431,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'mindmap in mind',
       'music-engraving in music-engraving',
       'nvg in nvg',
+      'owl-ontology in owl-ontology',
       'page in page',
       'promptqueue in queue',
       'scribbles in scribbles',
