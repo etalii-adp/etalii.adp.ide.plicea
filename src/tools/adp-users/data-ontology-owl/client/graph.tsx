@@ -34,6 +34,7 @@ import {
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { iri, RDF_TYPE } from '../format/turtle';
 import { entitiesOf, LABEL, objectsOf, shownName, SUB_CLASS, type EntitySort } from '../model/owl';
 import { addEntity, renameEntity, setAnnotation, setLinked, type Editing } from '../model/edit';
@@ -104,6 +105,9 @@ export const OwlGraph = ({
   const plane = useRef<HTMLDivElement>(null);
   const [people, showPeople] = useState(() => host.shell.looked(PEOPLE) !== false);
   const [has, showHas] = useState(() => host.shell.looked(HAS) !== false);
+  /* whether moving between items is animated, as the canvas's button says: shown as it is when drawn, and at once when
+     it is pressed here */
+  const [animated, animate] = useState(() => host.shell.animated());
   /* the node whose name is typed in place, and the same this moment (see the dependency graph) */
   const [renaming, rename] = useState<string | null>(null);
   const renamingNow = useRef<string | null>(null);
@@ -274,28 +278,34 @@ export const OwlGraph = ({
       onPointerLeave={() => held.over(false)}
     >
       <Side>
-        <button
-          class={'btn owl-g-people' + (people ? ' on' : '')}
-          aria-pressed={people}
-          title={people ? 'Show the classes alone' : 'Show the individuals beside their classes'}
-          onClick={() => {
-            host.shell.look(PEOPLE, !people);
-            showPeople(!people);
-          }}
-        >
-          Individuals
-        </button>
-        <button
-          class={'btn owl-g-people' + (has ? ' on' : '')}
-          aria-pressed={has}
-          title={has ? 'Hide the arrows of the object properties' : 'Show the arrows of the object properties'}
-          onClick={() => {
-            host.shell.look(HAS, !has);
-            showHas(!has);
-          }}
-        >
-          Object properties
-        </button>
+        <div class="seg owl-g-shows" role="group" aria-label="What the Diagram shows">
+          <button
+            class={people ? 'on' : ''}
+            data-owl-show="individuals"
+            aria-pressed={people}
+            title={people ? 'Show the classes alone' : 'Show the individuals beside their classes'}
+            onClick={() => {
+              host.shell.look(PEOPLE, !people);
+              showPeople(!people);
+            }}
+          >
+            {ico('people')}
+            Individuals
+          </button>
+          <button
+            class={has ? 'on' : ''}
+            data-owl-show="properties"
+            aria-pressed={has}
+            title={has ? 'Hide the arrows of the object properties' : 'Show the arrows of the object properties'}
+            onClick={() => {
+              host.shell.look(HAS, !has);
+              showHas(!has);
+            }}
+          >
+            {ico('relation')}
+            Object properties
+          </button>
+        </div>
       </Side>
       {stale ? (
         <p class="owl-stale" role="status">
@@ -314,6 +324,20 @@ export const OwlGraph = ({
       {graph.nodes.length ? (
         <Surface
           of={item.id}
+          bar={
+            <button
+              class={'ib' + (animated ? ' on' : '')}
+              id="owl-g-an"
+              title="Animate moving between levels: a short zoom when going deeper or higher, a short slide between neighbours"
+              aria-pressed={animated}
+              onClick={() => {
+                host.shell.animate();
+                animate(!animated);
+              }}
+            >
+              {ico('motion')}
+            </button>
+          }
           unpick={() => pick('')}
           band={frozen ? undefined : (elements, adds) => selecting.band(elements, adds)}
           menu={event => {

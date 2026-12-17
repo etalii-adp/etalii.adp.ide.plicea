@@ -352,9 +352,12 @@ export const Surface = ({
   band,
   unpick,
   stretch,
+  bar,
   children,
 }: {
   of: string;
+  /* what the diagram adds to the bar that zooms it, left of its buttons (as the button that animates moving) */
+  bar?: ComponentChildren;
   ruled?: boolean;
   stretch?: (factor: number, across: number) => number | undefined;
   opens?: (surface: HTMLElement | null) => void;
@@ -503,7 +506,9 @@ export const Surface = ({
           says={`${Math.round(zoom * 100)}%`}
           fits="Show the whole diagram"
           clear={clear}
-        />
+        >
+          {bar}
+        </ZoomBar>
       ) : (
         ''
       )}
