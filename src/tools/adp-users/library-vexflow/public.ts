@@ -43,6 +43,8 @@ export interface NoteSign {
   readonly rest?: boolean;
   /* a rest that fills a bar, drawn in the middle of it, with the number of bars it stands for above it where more */
   readonly barRest?: { readonly bars: number; readonly width: number };
+  /* empty time (a spacer), drawn as nothing but a place of that width a click finds, filled lightly where marked */
+  readonly space?: { readonly width: number };
   readonly stem?: 'up' | 'down';
   readonly grace?: boolean;
   /* signs above or below it: SMuFL names of articulations and ornaments ('articStaccatoAbove', 'fermataAbove', ...) */

@@ -959,3 +959,173 @@ export function setDirection(texts: Texts, from: string, mark: string, direction
   if (!has && !written) return { texts, changed: [], picked: [from] };
   return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
 }
+
+/* where a music expression that starts at an offset ends: \new and \context with their \with, braces, << >>, \relative,
+   \fixed and \transpose with their pitches, a variable; strings and comments are passed over */
+export function expressionEnd(text: string, at: number): number {
+  const skip = (from: number): number => {
+    let index = from;
+    for (;;) {
+      while (index < text.length && /\s/.test(text[index]!)) index++;
+      if (text.startsWith('%{', index)) {
+        const end = text.indexOf('%}', index + 2);
+        index = end < 0 ? text.length : end + 2;
+      } else if (text[index] === '%') {
+        const end = text.indexOf('\n', index);
+        index = end < 0 ? text.length : end + 1;
+      } else return index;
+    }
+  };
+  const word = (from: number): number => {
+    let index = from;
+    while (index < text.length && /[\\A-Za-z0-9_.,'!?=-]/.test(text[index]!) && !text.startsWith('<<', index)) {
+      if (index > from && text[index] === '\\') break;
+      index++;
+    }
+    return index;
+  };
+  /* to the closing of what opens at from, by the depth of its own kind of bracket */
+  const closing = (from: number, open: string, close: string): number => {
+    let depth = 0;
+    let index = from;
+    while (index < text.length) {
+      if (text[index] === '"') {
+        index++;
+        while (index < text.length && text[index] !== '"') index += text[index] === '\\' ? 2 : 1;
+        index++;
+        continue;
+      }
+      if (text[index] === '%') {
+        index = skip(index);
+        continue;
+      }
+      if (text.startsWith(open, index)) {
+        depth++;
+        index += open.length;
+        continue;
+      }
+      if (text.startsWith(close, index)) {
+        depth--;
+        index += close.length;
+        if (depth === 0) return index;
+        continue;
+      }
+      index++;
+    }
+    return text.length;
+  };
+  const start = skip(at);
+  if (text[start] === '{') return closing(start, '{', '}');
+  if (text.startsWith('<<', start)) return closing(start, '<<', '>>');
+  const command = /^\\[A-Za-z]+/.exec(text.slice(start))?.[0];
+  if (command === '\\new' || command === '\\context') {
+    let index = skip(start + command.length);
+    index = word(index);
+    const named = /^\s*=\s*(?:"(?:[^"\\]|\\.)*"|[A-Za-z]+)/.exec(text.slice(index));
+    if (named) index += named[0].length;
+    const withBlock = /^\s*\\with\s*/.exec(text.slice(index));
+    if (withBlock) index = closing(index + withBlock[0].length, '{', '}');
+    return expressionEnd(text, index);
+  }
+  if (command === '\\relative' || command === '\\fixed' || command === '\\transpose') {
+    let index = start + command.length;
+    const pitches = command === '\\transpose' ? 2 : command === '\\fixed' ? 1 : 0;
+    for (let one = 0; one < pitches; one++) index = word(skip(index));
+    /* \relative takes a pitch where one is written before its music */
+    const next = skip(index);
+    if (command === '\\relative' && /^[a-z]/.test(text.slice(next))) index = word(next);
+    return expressionEnd(text, index);
+  }
+  return word(start);
+}
+
+/* the staves of a score and the groups at its top: each staff with the child of the score's music it is in */
+function topOf(music: StaffGroup, staff: Staff): StaffGroup | Staff {
+  return (
+    music.children.find(child => child === staff || (child.type === 'group' && stavesOfGroup(child).includes(staff))) ??
+    staff
+  );
+}
+
+/* A staff for an instrument (Peter's ask, 2026-12-17): a \new Staff with its name and clef, the key the score starts
+   in, and a bar of empty time for each bar of the score, written after the staff of what is selected (after the group
+   that staff is in), or after the last staff; the staves are put in << >> where the score has one alone. */
+export function addStaff(texts: Texts, near: string | undefined, instrument: string, clef: string): Edited {
+  if (!/^[A-Za-z_^0-9]+$/.test(clef)) return { refused: `"${clef}" is no clef LilyPond knows.` };
+  const score = scoreOfTexts(texts);
+  const one = near
+    ? score.books
+        .flatMap(book => book.scores)
+        .find(each => stavesOfGroup(each.music).some(staff => staff === staffOfEvent(score, near)))
+    : score.books[0]?.scores[0];
+  if (!one) return { refused: 'The score has no music to add an instrument to.' };
+  const staves = stavesOfGroup(one.music);
+  const staff = (near && staffOfEvent(score, near)) || staves.at(-1);
+  if (!staff) return { refused: 'The score has no staff to add an instrument after.' };
+  const top = topOf(one.music, staff);
+  const file = top.from.file;
+  const text = texts.get(file) ?? '';
+  const start = top.from.start;
+  const end = top.type === 'staff' && top.ends !== undefined ? top.ends : expressionEnd(text, start);
+  /* the key the first staff starts in, as it is written */
+  const first = staves[0]?.voices[0]?.events ?? [];
+  const key = first.find(event => event.kind === 'key' && event.bar <= 1);
+  const keyText = key && key.from.file === file ? text.slice(key.from.start, key.from.end) : '';
+  /* a bar of empty time for each bar of the score */
+  const bars = one.bars.length ? one.bars : [{ at: rational(0), time: '4/4', number: 1 }];
+  const ends = [...bars.slice(1).map(bar => bar.at), one.length];
+  const spacers = bars
+    .map((bar, index) => sub(ends[index]!, bar.at))
+    .map(length => (length.n > 0 ? spacerOf(length).text : 's1'));
+  const line = text.lastIndexOf('\n', start - 1) + 1;
+  const indent = /^[ \t]*/.exec(text.slice(line))![0];
+  const staffText =
+    `\\new Staff \\with { instrumentName = ${quoted(instrument)} } {\n` +
+    `${indent}  \\clef ${clef}${keyText ? ' ' + keyText : ''}\n` +
+    `${indent}  ${spacers.join(' | ')} |\n${indent}}`;
+  /* the staves are simultaneous: where the score's music is no << >> of its own, it is made one */
+  const before = text.slice(0, start).replace(/\s+$/, '');
+  const inside = one.music.children.length > 1 || before.endsWith('<<');
+  const splice: Splice = inside
+    ? { file, start: end, end, text: `\n${indent}${staffText}` }
+    : {
+        file,
+        start,
+        end,
+        text: `<<\n${indent}  ${text.slice(start, end).replace(/\n/g, '\n  ')}\n${indent}  ${staffText.replace(/\n/g, '\n  ')}\n${indent}>>`,
+      };
+  /* the empty time added is matched by where it is written in the new text */
+  const added = splice.start + splice.text.lastIndexOf('\\new Staff \\with { instrumentName');
+  const upto = splice.start + splice.text.length;
+  const after = written(scoreOfTexts(spliced(texts, [splice]))).filter(event => !SIGNATURES.has(event.kind));
+  const inserted = new Map<number, Meant>();
+  after.forEach((event, index) => {
+    if (event.from.file === file && event.from.start >= added && event.from.end <= upto && event.duration)
+      inserted.set(index, { log: event.duration.log, dots: event.duration.dots });
+  });
+  return settled(texts, [splice], new Map(), [], {
+    inserted,
+    beside: SIGNATURES,
+    picks: [...inserted.keys()].slice(0, 1),
+  });
+}
+
+/* takes the staff of what is selected out of the score, with its music where it is written in it; the last staff
+   stays */
+export function removeStaff(texts: Texts, near: string): Edited {
+  const score = scoreOfTexts(texts);
+  const staff = staffOfEvent(score, near);
+  if (!staff) return nothing('on a staff');
+  const one = score.books.flatMap(book => book.scores).find(each => stavesOfGroup(each.music).includes(staff))!;
+  if (stavesOfGroup(one.music).length < 2) return { refused: 'A score keeps its last staff.' };
+  const file = staff.from.file;
+  const text = texts.get(file) ?? '';
+  const end = staff.ends ?? expressionEnd(text, staff.from.start);
+  /* from the line it starts on, where nothing else is on that line before it */
+  const line = text.lastIndexOf('\n', staff.from.start - 1) + 1;
+  const start = /^\s*$/.test(text.slice(line, staff.from.start)) ? Math.max(0, line - 1) : staff.from.start;
+  const mine = new Set(staff.voices.flatMap(voice => voice.events).map(fromKey));
+  const before = written(score).filter(event => !SIGNATURES.has(event.kind));
+  const removed = new Set(before.flatMap((event, index) => (mine.has(fromKey(event)) ? [index] : [])));
+  return settled(texts, [{ file, start, end, text: '' }], new Map(), [], { removed, beside: SIGNATURES });
+}

@@ -178,3 +178,27 @@ test('the agent fills a new, empty score: notes without after go to the end of t
   });
   assert.match(more.document!, /c'4 <e' g'>2 r4 d''1\n/);
 });
+
+test('the agent adds instruments, names them, fills them and takes one out again', () => {
+  const viola = run(SCORE, 'add_staff', { instrument: 'Viola', clef: 'alto' });
+  assert.match(viola.said, /Added the staff Viola below Flute/);
+  assert.match(
+    viola.document!,
+    /\\new Staff \\with \{ instrumentName = "Viola" \} \{\n {6}\\clef alto \\key g \\major\n {6}s2\. \| s2\. \|/,
+  );
+  const read = run(viola.document!, 'read_score', {}).said;
+  assert.match(read, /Staff 2: Viola; clef alto/);
+  const filled = run(viola.document!, 'insert_notes', {
+    staff: 'Viola',
+    notes: [{ pitches: [{ step: 'd', octave: 4 }], duration: '2' }, { duration: '4' }],
+  });
+  assert.match(filled.document!, /d'2 r4 \| s2\. \|/);
+  const named = run(filled.document!, 'set_staff', { staff: '2', short_name: 'Vla.' });
+  assert.match(named.document!, /shortInstrumentName = "Vla." instrumentName = "Viola"/);
+  const cello = run(named.document!, 'add_staff', { instrument: 'Cello', clef: 'bass', after: '1' });
+  assert.match(cello.document!, /"Flute"[^]*"Cello"[^]*"Viola"/);
+  const removed = run(cello.document!, 'remove_staff', { staff: 'Cello' });
+  assert.equal(removed.document, named.document);
+  assert.throws(() => run(SCORE, 'remove_staff', { staff: '1' }), /keeps its last staff/);
+  assert.throws(() => run(SCORE, 'add_staff', { instrument: 'Tuba', clef: 'nonsense' }), /clef is one of/);
+});
