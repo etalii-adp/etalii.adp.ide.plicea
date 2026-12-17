@@ -1,0 +1,36 @@
+{
+  "name": "@etalii/adp-plicea-tool-admin-repository",
+  "version": "0.0.1",
+  "description": "One repository in a workspace of a user, as the administrator sees it: its state and how much room it takes on disk.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "adp-admin"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/adp-admin/admin-repository/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/adp-admin/admin-repository"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-admin-user": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-administration": ">=0.0.1 <1.0.0"
+  }
+}

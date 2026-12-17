@@ -1,0 +1,41 @@
+{
+  "name": "@etalii/adp-plicea-tool-document-html",
+  "version": "0.0.1",
+  "description": "An editor for an HTML page, edited in place as it will look, at the widths of a desktop, a tablet and a phone.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "adp-users"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/adp-users/document-html/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/adp-users/document-html"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@etalii/adp-plicea-tool-collaborate": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@etalii/adp-plicea-tool-application-project-python",
+  "version": "0.0.1",
+  "description": "A Python project of a solution, shown as a canvas of its modules and tests.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "adp-users"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/adp-users/application-project-python/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/adp-users/application-project-python"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ]
+}

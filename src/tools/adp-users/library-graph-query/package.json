@@ -1,0 +1,30 @@
+{
+  "name": "@etalii/adp-plicea-tool-library-graph-query",
+  "version": "0.0.1",
+  "description": "What the tools of a knowledge graph share: the graph, its query language, its layout and its drawing.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "adp-users"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/adp-users/library-graph-query/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/adp-users/library-graph-query"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ]
+}

@@ -1,5 +1,5 @@
 /* Makes a package of a version of a tool (src/core/loader/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
-   <version> --out <folder>. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are; the package is
+   <version> --out <folder> [--npm]. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are; the package is
    written to <folder>/<tool>/: tool.json, with the tools it depends on, client.js with what the pages read of it, service.js with what the service
    reads, serve.js with the services of the storage contract it answers where it answers any, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
    the root of a repository with the tag <tool>@<version>, and Plicea finds that version of the tool (the settings
@@ -9,7 +9,7 @@
    that the package runs with the page and the service that load it. A package of npm that Plicea does not lend is
    copied in. */
 import { build } from 'esbuild';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -167,12 +167,14 @@ export function sideEntry(folder, side, root = ROOT) {
 }
 
 /* writes the package of the tool in folder at version into out, and says where: of both sides, or of the service's alone
-   for a tool whose code for the pages comes with them (the administration portal's and the base's, tool-index.mjs) */
+   for a tool whose code for the pages comes with them (the administration portal's and the base's, tool-index.mjs).
+   With npm, it is a package of npm as well: the tool's package.json at that version (tool-npm.mjs), its settings
+   schema, its docs/ folder and its readme as README.md beside what Plicea loads, ready for npm pack. */
 export async function packageTool(
   folder,
   version,
   out,
-  { plicea = 'dev', metafiles, sides = ['client', 'service', 'serve'] } = {},
+  { plicea = 'dev', metafiles, sides = ['client', 'service', 'serve'], npm = false } = {},
 ) {
   const tool = basename(folder);
   if (!existsSync(join(folder, 'tool.ts'))) throw new Error(`${folder} has no tool.ts: it is no folder of a tool.`);
@@ -265,6 +267,19 @@ export async function packageTool(
     join(into, 'tool.json'),
     JSON.stringify({ tool, version, plicea, ...files, ...(needs.length ? { needs } : {}), imports }, null, 2) + '\n',
   );
+  if (npm) {
+    const manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
+    writeFileSync(join(into, 'package.json'), JSON.stringify({ ...manifest, version }, null, 2) + '\n');
+    for (const one of ['settings-schema.json', 'docs'])
+      if (existsSync(join(folder, one))) cpSync(join(folder, one), join(into, one), { recursive: true });
+    /* npm shows the README.md at the root of a package: the tool's readme, its images where the package has them */
+    const readme = join(folder, 'docs', 'readme.md');
+    if (existsSync(readme))
+      writeFileSync(
+        join(into, 'README.md'),
+        readFileSync(readme, 'utf8').replace(/(!\[[^\]]*\]\()(?![a-z]+:|\/)([^)]+\))/g, '$1docs/$2'),
+      );
+  }
   return into;
 }
 
@@ -278,7 +293,7 @@ if (process.argv[1]?.endsWith('tool-package.mjs')) {
   const version = option('--version');
   const out = option('--out');
   if (!folder || !version || !out) {
-    console.error('node scripts/tool-package.mjs <folder of the tool> --version <version> --out <folder>');
+    console.error('node scripts/tool-package.mjs <folder of the tool> --version <version> --out <folder> [--npm]');
     process.exit(2);
   }
   let plicea = 'dev';
@@ -287,5 +302,5 @@ if (process.argv[1]?.endsWith('tool-package.mjs')) {
   } catch {
     /* a Plicea without a version of its own is dev */
   }
-  console.log(await packageTool(resolve(folder), version, resolve(out), { plicea }));
+  console.log(await packageTool(resolve(folder), version, resolve(out), { plicea, npm: given.includes('--npm') }));
 }
