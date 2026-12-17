@@ -9,7 +9,19 @@
    was read last stays shown, marked as out of date, with where the text breaks. */
 import type { ComponentChildren, VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { REVEAL, Search, Side, Tab, TabStrip, type Item, type Shown } from '../../../../core/client/common/tool/kit';
+import {
+  REVEAL,
+  Sash,
+  Search,
+  Side,
+  clamp,
+  follow,
+  type ToolHost,
+  Tab,
+  TabStrip,
+  type Item,
+  type Shown,
+} from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { iri, RDF_TYPE, type Term, type Triple, tripleKey, termKey } from '../format/turtle';
 import {
@@ -71,6 +83,7 @@ import {
   type Quantifier,
 } from '../model/edit';
 import { EntityList } from './rows';
+import { OwlGraph } from './graph';
 import { COLOUR_OF, HEADER, elementOf, entityOf, ontologyOfItem, type OwlBox, type OwlTab } from './shared';
 import { changed } from './operations';
 
@@ -746,22 +759,37 @@ const Description = ({ describing, item }: { describing: Describing | undefined;
   );
 };
 
+/* how wide the list of entities is, as its sash was last dragged to in this browser, for every ontology */
+const TREE_WIDTH = 'owl-tree-width';
+const treeWidth = (host: ToolHost): number => {
+  const kept = host.shell.looked(TREE_WIDTH);
+  return typeof kept === 'number' ? kept : 320;
+};
+/* the sash between the list and the description is followed until it is let go, and the width it leaves is kept */
+function resized(event: PointerEvent, host: ToolHost): void {
+  const bar = event.currentTarget as HTMLElement;
+  const box = bar.parentElement!;
+  const from = (bar.previousElementSibling as HTMLElement).offsetWidth;
+  let width = from;
+  follow(event, bar, {
+    move: dx => {
+      width = clamp(from + dx, 180, Math.max(180, box.offsetWidth - 240));
+      box.style.setProperty('--owl-tree', `${width}px`);
+    },
+    up: () => host.shell.look(TREE_WIDTH, width),
+  });
+}
+
 /* the tab an element is on */
 const tabOf = (element: string): OwlTab | undefined => (element === HEADER ? HEADER : entityOf(element)?.sort);
 
-export const OwlDesigner = ({
-  host,
-  item,
-  doc,
-  picked,
-  pick,
-  locked,
-  change,
-  menu,
-}: Shown<OwlBox> & {
-  /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
-  menu: (element: string, x: number, y: number) => boolean;
-}): VNode => {
+export const OwlDesigner = (
+  shown: Shown<OwlBox> & {
+    /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
+    menu: (element: string, x: number, y: number) => boolean;
+  },
+): VNode => {
+  const { host, item, doc, picked, pick, locked, change, menu } = shown;
   const [tab, show] = useState<OwlTab>(() => tabOf(picked) ?? 'class');
   const [search, find] = useState('');
   const [shut, setShut] = useState<ReadonlySet<string>>(new Set());
@@ -795,6 +823,13 @@ export const OwlDesigner = ({
       ?.scrollIntoView({ block: 'nearest' });
   }, [picked, tab]);
   if (!doc) return <div class="tool owl" ref={root}></div>;
+  /* the Diagram: the classes and individuals as a graph, changed on it as well (graph.tsx) */
+  if (shown.shows === 'diagram')
+    return (
+      <div class="tool owl" ref={root}>
+        <OwlGraph {...shown} />
+      </div>
+    );
   const { ontology, stale } = ontologyOfItem(item, doc.text);
   const edit =
     locked || stale ? undefined : (make: (editing: Editing) => void): void => void changed(host, item, change, make);
@@ -850,7 +885,7 @@ export const OwlDesigner = ({
       {tab === HEADER ? (
         <OntologyDescription ontology={ontology} {...(edit ? { edit } : {})} />
       ) : (
-        <div class={'owl-split' + (stale ? ' stale' : '')}>
+        <div class={'owl-split' + (stale ? ' stale' : '')} style={{ '--owl-tree': `${treeWidth(host)}px` }}>
           <div class="owl-left">
             <div class="owl-find">
               <Search value={search} find={find} label="Search these entities" />
@@ -873,6 +908,7 @@ export const OwlDesigner = ({
               menu={menu}
             />
           </div>
+          <Sash id="owl-sash" grab={event => resized(event, host)} />
           <Description describing={describing} item={item} />
         </div>
       )}

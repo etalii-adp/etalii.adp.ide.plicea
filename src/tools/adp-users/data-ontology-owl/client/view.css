@@ -11,8 +11,11 @@
 .owl-split {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(220px, 34%) 1fr;
+  display: flex;
+}
+.owl-split > .owl-describe {
+  flex: 1;
+  min-width: 0;
 }
 .owl-split.stale,
 .owl-header.stale {
@@ -59,8 +62,12 @@
   flex: none;
   color: var(--muted);
 }
-.owl-fold.shut .i {
-  transform: rotate(-90deg);
+/* the arrow points right while what is under a row is hidden, and down while it shows */
+.owl-fold .i {
+  transition: transform 0.1s;
+}
+.owl-fold:not(.shut) .i {
+  transform: rotate(90deg);
 }
 .owl-name {
   min-width: 0;
@@ -202,6 +209,8 @@
 }
 /* the search over the entities of the tab, above them */
 .owl-left {
+  flex: none;
+  width: var(--owl-tree, 320px);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -217,4 +226,104 @@
 .owl-left .owl-list {
   flex: 1;
   border-right: none;
+}
+
+/* the Diagram (graph.tsx): classes and individuals as rounded nodes, the arrows between them, as OntoGraf draws them */
+.owl-graph {
+  flex-direction: column;
+}
+.owl-g .owl-g-node .kn {
+  touch-action: none;
+}
+.owl-g .owl-g-node.class .kn {
+  border-color: var(--yellow);
+}
+.owl-g .owl-g-node.individual .kn {
+  border-color: var(--purple);
+  border-radius: 14px;
+}
+.owl-g .owl-g-node .kn.on {
+  border-color: var(--accent);
+}
+.owl-g path.owl-g-line.sub {
+  stroke: var(--muted);
+}
+.owl-g path.owl-g-line.type {
+  stroke: var(--purple);
+  stroke-dasharray: 4 3;
+}
+.owl-g path.owl-g-line.assertion {
+  stroke: var(--blue);
+}
+.owl-g path.owl-g-line.property {
+  stroke: var(--blue);
+  stroke-dasharray: 6 4;
+  opacity: 0.8;
+}
+.owl-g path.owl-g-line.on {
+  stroke: var(--accent);
+  opacity: 1;
+}
+.owl-g text.assertion,
+.owl-g text.property {
+  fill: var(--blue);
+}
+/* the anchor on the right of a node, which an arrow is drawn from */
+.owl-g-anchor {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: crosshair;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.owl-g .kx:hover .owl-g-anchor,
+.owl-g .kx:has(.kn.on) .owl-g-anchor,
+.owl-g.relating .owl-g-anchor {
+  opacity: 1;
+}
+.owl-g-anchor:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.owl-g.relating [data-node] {
+  cursor: crosshair;
+}
+/* the name of a node typed in place */
+.owl-g .owl-g-edit {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+/* what a drag that was let go was refused for */
+.owl-g-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
+}
+.owl-g-people.on {
+  border-color: var(--accent);
+  color: var(--accent);
 }
