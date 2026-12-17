@@ -44,7 +44,7 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   };
   /* the rows a cell of a relation names, by their titles, and the ones it shows as not found */
   const related = async (id, property) =>
-    (await field(id, property).locator('button.km-rel').allInnerTexts()).map(title => title.trim());
+    (await field(id, property).locator('.km-rel:not(.km-lost)').allInnerTexts()).map(title => title.trim());
   const lost = (id, property) =>
     field(id, property)
       .locator('.km-lost')
@@ -147,7 +147,7 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   ]);
 
   /* ---- a related row leads to its table, with the row selected ---- */
-  await field(RISK.hype, RISK.threatens).locator('button.km-rel').click();
+  await field(RISK.hype, RISK.threatens).locator('.km-rel .ilk').click();
   await page.locator('#tabs .on', { hasText: MILESTONES }).waitFor();
   await shows(
     'the row that is selected in the table a related row leads to',
