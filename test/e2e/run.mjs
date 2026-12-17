@@ -8689,9 +8689,29 @@ await test('music: a score of the examples opens as sheet music in the online ve
   const under = await page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])').nth(6).boundingBox();
   await page.mouse.move(under.x + under.width / 2, under.y + under.height / 2);
   await page.locator('#doc .me-hover').first().waitFor();
-  /* while it plays, what sounds is marked where it is written, and Stop takes the marks away */
+  /* while it plays, what sounds is marked where it is written, and Stop takes the marks away; it sounds as the
+     instruments of the bank of library-soundfont (Peter's card, 2026-12-17), made as pieces of sound ahead of time,
+     not as tones of the browser's own */
+  await page.evaluate(() => {
+    window.sounds = { pieces: 0, loud: 0, tones: 0 };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...given) {
+      window.sounds.pieces++;
+      const left = this.buffer.getChannelData(0);
+      for (const one of left) window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
+      return start.apply(this, given);
+    };
+    const tone = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      window.sounds.tones++;
+      return tone.call(this);
+    };
+  });
   await page.locator('[data-play="play"]').click();
-  await page.locator('#doc .me-sounding').first().waitFor({ timeout: 5000 });
+  await page.locator('#doc .me-sounding').first().waitFor({ timeout: 30000 });
+  await page.waitForFunction(() => window.sounds.loud > 0.01, undefined, { timeout: 10000 });
+  const sounds = await page.evaluate(() => window.sounds);
+  assert(sounds.pieces > 0 && sounds.tones === 0, `it plays no instruments of the bank: ${JSON.stringify(sounds)}`);
   await page.locator('[data-play="stop"]').click();
   await page.waitForFunction(() => !document.querySelector('#doc .me-sounding'));
   assert(!(await problemsOf(page, 'MozartWA-KV525')).length, 'the score has problems');

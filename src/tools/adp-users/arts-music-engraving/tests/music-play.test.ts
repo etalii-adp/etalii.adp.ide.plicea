@@ -47,3 +47,33 @@ test('the tones of a book: one a note, a chord its notes, a tie one longer tone,
   assert.equal(quartersOf('(4. = 60)'), 90);
   assert.equal(quartersOf('Something'), undefined);
 });
+
+test('each staff plays as the instrument its name says, a piano where it says none, its dynamics how hard (Peter, 2026-12-17)', () => {
+  const score = scoreOfTexts(
+    new Map([
+      [
+        '',
+        `<<
+  \\new Staff \\with { instrumentName = "Violino I." } \\relative c'' { c4\\p d e\\ff f-> | g-. a\\sfz b c }
+  \\new Staff \\with { instrumentName = "Flauto" } \\relative c'' { c1 }
+  \\new PianoStaff \\with { instrumentName = "Pianoforte" } << \\new Staff { c'1 } \\new Staff { \\clef bass c1 } >>
+  \\new Staff { c'1 }
+>>`,
+      ],
+    ]),
+  );
+  const { tones } = tonesOf(score.books[0]!, []);
+  const violin = tones.filter(tone => tone.program === 40);
+  assert.deepEqual(
+    violin.map(tone => tone.velocity),
+    [55, 55, 110, 125, 110, 112, 110, 110],
+    'p, then ff, an accent louder, sfz for its note alone',
+  );
+  assert.deepEqual(
+    violin.map(tone => tone.held),
+    [1, 1, 1, 1, 0.5, 1, 1, 1],
+    'a staccato note sounds half its length',
+  );
+  assert.equal(tones.filter(tone => tone.program === 73).length, 1, 'the flute');
+  assert.equal(tones.filter(tone => tone.program === 0).length, 3, 'both staves of the piano, and the unnamed staff');
+});
