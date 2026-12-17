@@ -6,6 +6,7 @@
    does, so nothing here reads a page. */
 import type { DeepReadonly, Point } from '../../../../core/client/common/tool/kit';
 import type { DependencyDocument, DependencyRelation, DependencyState, EarlierDependencyDocument } from '../document';
+import { newShortGuid } from '../../../../core/platform/ids';
 
 /* How a graph is drawn, as every ADP host draws it: a row is 60 high, a node 160 by 36 with its top left corner at (x,
    row × 60), which leaves 24 between rows; a node added to the right of another is 240 further. */
@@ -23,10 +24,8 @@ export const STATES: Record<DependencyState, { label: string; colour: string }> 
   done: { label: 'Done', colour: 'green' },
 };
 
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* A new id of a node or a dependency: eight letters and digits at random, as ADP makes them (spec 089). */
-export const newDependencyId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(8))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* A new id of a node or a dependency: a ShortGuid, as every id (src/core/platform/ids.ts). */
+export const newDependencyId = newShortGuid;
 /* an id that no node nor dependency of a graph has */
 export function freeId(doc: DeepReadonly<DependencyDocument>): string {
   const taken = new Set([...doc.elements.map(node => node.id), ...doc.relations.map(relation => relation.id)]);

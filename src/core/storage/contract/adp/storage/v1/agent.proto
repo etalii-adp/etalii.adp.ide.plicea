@@ -30,6 +30,19 @@ message AgentMessage {
   repeated string item_ids = 5;
   // What the agent did to get to its answer, a few words each.
   repeated string steps = 6;
+  // What a question added to the conversation with @: documents and items of the project.
+  repeated Mention mentions = 7;
+}
+
+// A document of the project, or an item of its document, that a question added with @.
+message Mention {
+  // The item whose document it is.
+  string item_id = 1;
+  // Its key in that document, as the items that can be linked name it; "@" for the document itself.
+  string key = 2;
+  string name = 3;
+  // The name of its document.
+  string document = 4;
 }
 
 // A conversation without its messages, as a list shows it.
@@ -78,6 +91,8 @@ message AskRequest {
   string about_item_id = 4;
   // What of that item was picked in its tool, as the Properties name it ("Variable \"Revenue\""), when something was.
   string about_part = 5;
+  // The documents and items the question added to the conversation with @.
+  repeated Mention mentions = 6;
 }
 
 message Asked {

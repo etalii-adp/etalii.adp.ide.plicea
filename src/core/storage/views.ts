@@ -28,6 +28,8 @@ export interface KindInfo {
   readonly inherits?: boolean;
   /* a plain file of a level whose name ends in its stored ending can be made an item of it, keeping the file */
   readonly adopts?: boolean;
+  /* an item of it can show on its level's canvas as a note whose text is its file, in the place of its card */
+  readonly notes?: boolean;
   /* the keys the entry of one of its files may carry, in their order, with the values each may take where it is one
      of some (etalii.adp spec 117, FR-016) */
   readonly entryKeys?: readonly {
@@ -60,9 +62,11 @@ export interface RepoLink {
 export type Relation = readonly [from: Item, to: Item, label: string];
 
 /* A note on a level's canvas: where it is and how large, its colour by name, its text as Markdown, and who added it and
-   when. */
+   when. A note of an item (of) shows that child of the level in the place of its card: its text is the item's file,
+   and text is empty. */
 export interface Note {
   readonly id: string;
+  readonly of?: string;
   readonly x: number;
   readonly y: number;
   readonly width: number;

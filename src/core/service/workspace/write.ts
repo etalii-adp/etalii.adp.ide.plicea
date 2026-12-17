@@ -7,7 +7,7 @@
    A file is written beside itself and renamed over what was there, so nobody reads half a file. */
 import { ignored, log } from '../../log';
 import { chmod, copyFile, cp, lstat, mkdir, readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { newShortGuid } from '../../storage/ids';
 import { basename, dirname, join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { besideOf } from './beside';
@@ -61,7 +61,7 @@ export const CHANGED = 'changed';
 export const FAILED = 'failed';
 
 /* this run of the program */
-const RUN = randomUUID();
+const RUN = newShortGuid();
 
 /* thrown by a test in the place of the program stopping: nothing is taken back, and the journal stays */
 export class Stopped extends Error {}

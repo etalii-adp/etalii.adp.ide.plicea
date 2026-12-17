@@ -2,18 +2,18 @@ id: 6ya0hsyna514n8p8mr5y4ljwy
 name: "Milestones"
 kind: adp/knowledge-designer@0.0.1
 properties:
-  - { id: name, name: "Name", type: text, title: true }
-  - { id: date, name: "Date", type: date }
-  - { id: state, name: "State", type: selection, options: [{ id: done, name: "Done", colour: green }, { id: planned, name: "Planned", colour: blue }, { id: at-risk, name: "At risk", colour: red }] }
-  - { id: needs, name: "Needs", type: relation, target: 8vdb0e4m7x1wc95d6ic54funu }
-  - { id: owner, name: "Owner", type: relation, target: 8cgx17v7s58v12vv0tdqyv5fv }
-  - { id: after, name: "Comes after", type: relation }
-  - { id: planned, name: "Planned in", type: link }
+  - { id: 2ww3x38ok60wvzqu6j0a73jly, name: "Name", type: text, title: true }
+  - { id: 35rwze5tf224637iz4zzftwhu, name: "Date", type: date }
+  - { id: ba81ww78gwrxcz272mumbqzu4, name: "State", type: selection, options: [{ id: 9l7o6ety5rat26ajnuwtsm68l, name: "Done", colour: green }, { id: 4are70pjl9md7ceniia7evkmg, name: "Planned", colour: blue }, { id: 9idyl1w41zct01cwg0szd9jou, name: "At risk", colour: red }] }
+  - { id: 7qxo1szwnpwnk4p0wyc29r7m6, name: "Needs", type: relation, target: 8vdb0e4m7x1wc95d6ic54funu }
+  - { id: 5jbl1uilx8d6mhxas6rxgaaie, name: "Owner", type: relation, target: 8cgx17v7s58v12vv0tdqyv5fv }
+  - { id: ef39yfgb4fi0rxsfisfih4okz, name: "Comes after", type: relation }
+  - { id: b9a7qgavvrlwyhg3f3mxxcaj9, name: "Planned in", type: relation, target: project, limit: one }
 views:
-  - { id: all-milestones, name: "All milestones", columns: [{ property: name, calculate: count-all }, { property: date }, { property: state, calculate: count-unique }], sorts: [{ property: date }] }
-  - { id: at-risk, name: "At risk", columns: [{ property: name, calculate: count-all }, { property: date }, { property: state, calculate: count-unique }], filter: [{ property: state, operator: is, option: at-risk }] }
+  - { id: 7x68ln2096bp9eti0xo7r31p5, name: "All milestones", columns: [{ property: 2ww3x38ok60wvzqu6j0a73jly, calculate: count-all }, { property: 35rwze5tf224637iz4zzftwhu }, { property: ba81ww78gwrxcz272mumbqzu4, calculate: count-unique }], sorts: [{ property: 35rwze5tf224637iz4zzftwhu }] }
+  - { id: 5pypkv7vgp240b647smqokw2l, name: "At risk", columns: [{ property: 2ww3x38ok60wvzqu6j0a73jly, calculate: count-all }, { property: 35rwze5tf224637iz4zzftwhu }, { property: ba81ww78gwrxcz272mumbqzu4, calculate: count-unique }], filter: [{ property: ba81ww78gwrxcz272mumbqzu4, operator: is, option: 9idyl1w41zct01cwg0szd9jou }] }
 rows:
-  - { id: go, cells: [{ property: name, text: "Decision to go" }, { property: date, date: "2026-12-01" }, { property: state, option: done }, { property: owner, rows: [{ row: operator }] }, { property: planned, item: 6zpwr0v5jl80kf2y0nms439sz }] }
-  - { id: pilot, cells: [{ property: name, text: "Pilot starts" }, { property: date, date: "2027-05-01" }, { property: state, option: planned }, { property: needs, rows: [{ row: smart-charging }, { row: smart-meters }] }, { property: owner, rows: [{ row: operator }, { row: charge-points }] }, { property: after, rows: [{ row: go }] }, { property: planned, item: 83vpel7ngqzz6hu3r20qyb4ya }] }
-  - { id: tariff, cells: [{ property: name, text: "Tariff by the hour approved" }, { property: date, date: "2027-04-01" }, { property: state, option: at-risk }, { property: needs, rows: [{ row: dynamic-tariffs }] }, { property: owner, rows: [{ row: regulator }] }, { property: after, rows: [{ row: go }] }, { property: planned, item: dgzx32t3uemb8gyxi0q513wcg }] }
-  - { id: default, cells: [{ property: name, text: "Smart by default" }, { property: date, date: "2027-10-01" }, { property: state, option: planned }, { property: needs, rows: [{ row: smart-charging }, { row: dynamic-tariffs }] }, { property: owner, rows: [{ row: operator }] }, { property: after, rows: [{ row: pilot }, { row: tariff }] }, { property: planned, item: 83vpel7ngqzz6hu3r20qyb4ya }] }
+  - { id: ahp8abxlyphsyb5hncf3jdglr, cells: [{ property: 2ww3x38ok60wvzqu6j0a73jly, text: "Decision to go" }, { property: 35rwze5tf224637iz4zzftwhu, date: "2026-12-01" }, { property: ba81ww78gwrxcz272mumbqzu4, option: 9l7o6ety5rat26ajnuwtsm68l }, { property: 5jbl1uilx8d6mhxas6rxgaaie, rows: [{ row: 6wijv6s9y3kwe2lggbtwov3om }] }, { property: b9a7qgavvrlwyhg3f3mxxcaj9, rows: [{ row: 6zpwr0v5jl80kf2y0nms439sz }] }] }
+  - { id: 5jw3x0q8b408cmrh0qvpf230k, cells: [{ property: 2ww3x38ok60wvzqu6j0a73jly, text: "Pilot starts" }, { property: 35rwze5tf224637iz4zzftwhu, date: "2027-05-01" }, { property: ba81ww78gwrxcz272mumbqzu4, option: 4are70pjl9md7ceniia7evkmg }, { property: 7qxo1szwnpwnk4p0wyc29r7m6, rows: [{ row: bzc2k3pnrmyv7u8j322eewz3l }, { row: e1or0vd5z36ledhvakn9vbw5x }] }, { property: 5jbl1uilx8d6mhxas6rxgaaie, rows: [{ row: 6wijv6s9y3kwe2lggbtwov3om }, { row: b4h7rm87d8p87f9tijalbsyn7 }] }, { property: ef39yfgb4fi0rxsfisfih4okz, rows: [{ row: ahp8abxlyphsyb5hncf3jdglr }] }, { property: b9a7qgavvrlwyhg3f3mxxcaj9, rows: [{ row: 83vpel7ngqzz6hu3r20qyb4ya }] }] }
+  - { id: 4ohattc9793si6507vrrf1cws, cells: [{ property: 2ww3x38ok60wvzqu6j0a73jly, text: "Tariff by the hour approved" }, { property: 35rwze5tf224637iz4zzftwhu, date: "2027-04-01" }, { property: ba81ww78gwrxcz272mumbqzu4, option: 9idyl1w41zct01cwg0szd9jou }, { property: 7qxo1szwnpwnk4p0wyc29r7m6, rows: [{ row: 9lnh5d6dxd8gp2hv27xsldt7c }] }, { property: 5jbl1uilx8d6mhxas6rxgaaie, rows: [{ row: ezpecb44t8cmw2of7tg7wprar }] }, { property: ef39yfgb4fi0rxsfisfih4okz, rows: [{ row: ahp8abxlyphsyb5hncf3jdglr }] }, { property: b9a7qgavvrlwyhg3f3mxxcaj9, rows: [{ row: dgzx32t3uemb8gyxi0q513wcg }] }] }
+  - { id: 7238fcez29tw65xca62k78jz8, cells: [{ property: 2ww3x38ok60wvzqu6j0a73jly, text: "Smart by default" }, { property: 35rwze5tf224637iz4zzftwhu, date: "2027-10-01" }, { property: ba81ww78gwrxcz272mumbqzu4, option: 4are70pjl9md7ceniia7evkmg }, { property: 7qxo1szwnpwnk4p0wyc29r7m6, rows: [{ row: bzc2k3pnrmyv7u8j322eewz3l }, { row: 9lnh5d6dxd8gp2hv27xsldt7c }] }, { property: 5jbl1uilx8d6mhxas6rxgaaie, rows: [{ row: 6wijv6s9y3kwe2lggbtwov3om }] }, { property: ef39yfgb4fi0rxsfisfih4okz, rows: [{ row: 5jw3x0q8b408cmrh0qvpf230k }, { row: 4ohattc9793si6507vrrf1cws }] }, { property: b9a7qgavvrlwyhg3f3mxxcaj9, rows: [{ row: 83vpel7ngqzz6hu3r20qyb4ya }] }] }

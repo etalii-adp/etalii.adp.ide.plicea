@@ -337,7 +337,19 @@ select.km-pick:is(:hover, :open):not(:disabled) {
   white-space: normal;
 }
 .km-sheet td.wraps .pill {
-  margin: 2px 0;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+/* a text that wraps is a field of as many lines as it takes, as high as they are */
+.km-sheet td.wraps textarea.cell {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  field-sizing: content;
 }
 /* The columns a view freezes stay in sight when the sheet is scrolled sideways: over the cells that pass under them,
    and under the headers when it is scrolled down. The last of them has a line where the others begin. */

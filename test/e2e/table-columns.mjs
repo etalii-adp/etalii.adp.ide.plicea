@@ -4,6 +4,7 @@
    panel of the options. The online version and a clone make the same gestures, so they are written once. Where the table
    is a file, read gives what the file holds, and each gesture is compared with what the definition of the designer
    says it leaves (definitions/designers/knowledge.md, "Changing a property's type" and "Gestures and operations"). */
+import { RISKS } from './example-ids.mjs';
 import { walker } from './table-walk.mjs';
 
 /* the rows of the example, by what they are of: how severe, the chance in 5, and whether they are handled; the view
@@ -13,10 +14,15 @@ import { walker } from './table-walk.mjs';
      too-few    Medium  3  open
      no-tariff  High    2  open */
 const NAMES = ['Name', 'Severity', 'Chance in 5', 'Threatens', 'About', 'Handled', 'Seen in'];
-const IDS = ['name', 'severity', 'chance', 'threatens', 'about', 'handled', 'seen'];
+const IDS = [RISKS.name, RISKS.severity, RISKS.chance, RISKS.threatens, RISKS.about, RISKS.handled, RISKS.seen];
 /* What the view of the example calculates under its columns, which it lists them for up to Handled; and a column as
    the view lists it, with what is said of it beside that, in the order the file has them. */
-const CALCULATED = { name: 'count-all', severity: 'count-unique', chance: 'range', handled: 'count-not-empty' };
+const CALCULATED = {
+  [RISKS.name]: 'count-all',
+  [RISKS.severity]: 'count-unique',
+  [RISKS.chance]: 'range',
+  [RISKS.handled]: 'count-not-empty',
+};
 const column = (property, said = {}) => ({
   property,
   ...said,
@@ -28,7 +34,22 @@ const NARROWEST = 32;
 export async function columnsOfRisks(page, { read }) {
   /* how many steps of Undo the gestures made so far are */
   let gestures = 0;
-  const { tool, fail, shows, leaves, rows, chips, headings, columns, menuLines, choose, drag, undo } = walker(page, {
+  const {
+    tool,
+    fail,
+    shows,
+    leaves,
+    rows,
+    chips,
+    headings,
+    columns,
+    columnOf,
+    optionOf,
+    menuLines,
+    choose,
+    drag,
+    undo,
+  } = walker(page, {
     read,
     undone: () => gestures--,
   });
@@ -77,7 +98,7 @@ export async function columnsOfRisks(page, { read }) {
   };
   const property = (table, id) => table.properties.find(one => one.id === id);
   const named = (table, name) => table.properties.find(one => one.name === name);
-  const view = table => table.views.find(one => one.id === 'all-risks');
+  const view = table => table.views.find(one => one.id === RISKS['all-risks']);
   /* what each row has for a property: its cell without the property, or nothing */
   const cells = (table, id) =>
     Object.fromEntries(
@@ -94,7 +115,12 @@ export async function columnsOfRisks(page, { read }) {
 
   const was = read ? await read() : undefined;
   await shows('the columns of the table at first', columns, NAMES);
-  await shows('the rows of the table at first', rows, ['hype', 'rebound', 'too-few', 'no-tariff']);
+  await shows('the rows of the table at first', rows, [
+    RISKS.hype,
+    RISKS.rebound,
+    RISKS['too-few'],
+    RISKS['no-tariff'],
+  ]);
 
   /* ---- scenarios 1 and 3: a press on a header opens the menu of its column, with the entries that apply to it ---- */
   const EVERY = [
@@ -116,17 +142,17 @@ export async function columnsOfRisks(page, { read }) {
     'Delete',
   ];
   const without = (...lines) => EVERY.filter(line => !lines.includes(line));
-  await menuOf('severity');
+  await menuOf(RISKS.severity);
   await shows('the menu of the column of a selection', menuLines, EVERY);
   await closeMenu();
-  await menuOf('chance');
+  await menuOf(RISKS.chance);
   await shows('the menu of the column of a number', menuLines, without('Edit options', 'Group'));
   await closeMenu();
-  await menuOf('handled');
+  await menuOf(RISKS.handled);
   await shows('the menu of the column of a checkbox', menuLines, without('Edit options'));
   await closeMenu();
   /* the property that names a row is not deleted, hidden or given another type */
-  await menuOf('name');
+  await menuOf(RISKS.name);
   await shows(
     'the menu of the column that names a row',
     menuLines,
@@ -135,71 +161,86 @@ export async function columnsOfRisks(page, { read }) {
   await closeMenu();
 
   /* ---- Rename: the property is named in its header; a name another property has is refused, ignoring case ---- */
-  await pick('chance', 'Rename');
-  await head('chance').locator('.km-name').fill('Chance');
-  await head('chance').locator('.km-name').press('Enter');
+  await pick(RISKS.chance, 'Rename');
+  await head(RISKS.chance).locator('.km-name').fill('Chance');
+  await head(RISKS.chance).locator('.km-name').press('Enter');
   gestures++;
   await shows('the columns after one was renamed', columns, NAMES.with(2, 'Chance'));
-  await leaves('Rename of a column', table => [property(table, 'chance').name, 'Chance']);
-  await pick('chance', 'Rename');
-  await head('chance').locator('.km-name').fill('severity');
-  await head('chance').locator('.km-name').press('Enter');
+  await leaves('Rename of a column', table => [property(table, RISKS.chance).name, 'Chance']);
+  await pick(RISKS.chance, 'Rename');
+  await head(RISKS.chance).locator('.km-name').fill('severity');
+  await head(RISKS.chance).locator('.km-name').press('Enter');
   await refused('Another property is called Severity.');
   await shows('the columns after a name another property has was refused', columns, NAMES.with(2, 'Chance'));
-  await pick('chance', 'Rename');
-  await head('chance').locator('.km-name').fill('Left with Escape');
-  await head('chance').locator('.km-name').press('Escape');
+  await pick(RISKS.chance, 'Rename');
+  await head(RISKS.chance).locator('.km-name').fill('Left with Escape');
+  await head(RISKS.chance).locator('.km-name').press('Escape');
   await shows('the columns after a name was left with Escape', columns, NAMES.with(2, 'Chance'));
-  await leaves('A name that is refused and one that is left', table => [property(table, 'chance').name, 'Chance']);
+  await leaves('A name that is refused and one that is left', table => [property(table, RISKS.chance).name, 'Chance']);
 
   /* ---- Sort ascending, Sort descending: the sort by the column, or one more sort ---- */
-  await pick('chance', 'Sort ascending');
+  await pick(RISKS.chance, 'Sort ascending');
   gestures++;
-  await shows('the rows after "Sort ascending"', rows, ['no-tariff', 'rebound', 'too-few', 'hype']);
+  await shows('the rows after "Sort ascending"', rows, [
+    RISKS['no-tariff'],
+    RISKS.rebound,
+    RISKS['too-few'],
+    RISKS.hype,
+  ]);
   await leaves('"Sort ascending" of a column the view sorts by', table => [
     view(table).sorts,
-    [{ property: 'chance' }],
+    [{ property: RISKS.chance }],
   ]);
-  await pick('severity', 'Sort descending');
+  await pick(RISKS.severity, 'Sort descending');
   gestures++;
-  await shows('the rows after "Sort descending" of a second column', rows, ['no-tariff', 'too-few', 'rebound', 'hype']);
+  await shows('the rows after "Sort descending" of a second column', rows, [
+    RISKS['no-tariff'],
+    RISKS['too-few'],
+    RISKS.rebound,
+    RISKS.hype,
+  ]);
   await leaves('"Sort descending" of another column', table => [
     view(table).sorts,
-    [{ property: 'chance' }, { property: 'severity', direction: 'descending' }],
+    [{ property: RISKS.chance }, { property: RISKS.severity, direction: 'descending' }],
   ]);
   await shows('what the bar says of the sorts', () => chips('sort'), ['Chance', 'Severity']);
 
   /* ---- Filter: a condition by the column, and the editor of the filter opens ---- */
-  await pick('handled', 'Filter');
+  await pick(RISKS.handled, 'Filter');
   gestures++;
   await shows(
     'the editors that are open after "Filter"',
     () => tool.locator('.km-editor').evaluateAll(list => list.map(one => one.dataset.editor)),
     ['filter'],
   );
-  await shows('the rows after "Filter" of a checkbox', rows, ['rebound', 'hype']);
+  await shows('the rows after "Filter" of a checkbox', rows, [RISKS.rebound, RISKS.hype]);
   await leaves('"Filter" of a column', table => [
     view(table).filter,
-    [{ property: 'handled', operator: 'is-checked' }],
+    [{ property: RISKS.handled, operator: 'is-checked' }],
   ]);
   await tool.locator('.km-views .chip[data-says="filter"] .fb-x').click();
   gestures++;
-  await shows('the rows after the condition was removed', rows, ['no-tariff', 'too-few', 'rebound', 'hype']);
+  await shows('the rows after the condition was removed', rows, [
+    RISKS['no-tariff'],
+    RISKS['too-few'],
+    RISKS.rebound,
+    RISKS.hype,
+  ]);
   /* a press outside the popup of the editor closes it */
   await shows('the editors that are open after a press outside the popup', () => tool.locator('.km-editor').count(), 0);
 
   /* ---- Group: the view is grouped by the column, and not grouped when it is chosen again ---- */
-  await pick('severity', 'Group');
+  await pick(RISKS.severity, 'Group');
   gestures++;
   await shows('the groups after "Group"', async () => (await headings()).slice(0, 3), ['High 2', 'Medium 1', 'Low 1']);
-  await leaves('"Group" of a column', table => [view(table).groupBy, 'severity']);
-  await pick('severity', 'Group');
+  await leaves('"Group" of a column', table => [view(table).groupBy, RISKS.severity]);
+  await pick(RISKS.severity, 'Group');
   gestures++;
   await shows('the groups after "Group" was chosen again', headings, []);
   await leaves('"Group" of the column a view is grouped by', table => ['groupBy' in view(table), false]);
 
   /* ---- Hide in view: the column is listed where it shows, so that it shows there again ---- */
-  await pick('about', 'Hide in view');
+  await pick(RISKS.about, 'Hide in view');
   gestures++;
   await shows(
     'the columns after "Hide in view"',
@@ -209,42 +250,46 @@ export async function columnsOfRisks(page, { read }) {
   await leaves('"Hide in view"', table => [
     view(table).columns,
     [
-      ...['name', 'severity', 'chance', 'threatens'].map(id => column(id)),
-      column('about', { visible: false }),
-      column('handled'),
+      ...[RISKS.name, RISKS.severity, RISKS.chance, RISKS.threatens].map(id => column(id)),
+      column(RISKS.about, { visible: false }),
+      column(RISKS.handled),
     ],
   ]);
   await tool.locator('#km-settings').click();
   await choose('Property visibility');
-  await tool.locator('[data-shows="about"]').click();
+  await tool.locator(`[data-shows="${RISKS.about}"]`).click();
   gestures++;
   await shows('the columns after the hidden one shows again, where it was', columns, NAMES.with(2, 'Chance'));
   await tool.locator('#km-editor-x').click();
 
   /* ---- Wrap text ---- */
-  await pick('name', 'Wrap text');
+  await pick(RISKS.name, 'Wrap text');
   gestures++;
-  await leaves('"Wrap text"', table => [view(table).columns[0], column('name', { wrap: true })]);
-  await shows('the cells of a column that wraps', () => tool.locator('tbody td.wraps[data-col="name"]').count(), 4);
-  await pick('name', 'Wrap text');
+  await leaves('"Wrap text"', table => [view(table).columns[0], column(RISKS.name, { wrap: true })]);
+  await shows(
+    'the cells of a column that wraps',
+    () => tool.locator(`tbody td.wraps[data-col="${RISKS.name}"]`).count(),
+    4,
+  );
+  await pick(RISKS.name, 'Wrap text');
   gestures++;
-  await leaves('"Wrap text" of a column that wraps', table => [view(table).columns[0], column('name')]);
+  await leaves('"Wrap text" of a column that wraps', table => [view(table).columns[0], column(RISKS.name)]);
 
   /* ---- Freeze up to column: the columns up to it stay in sight when the table is scrolled sideways ---- */
-  await pick('severity', 'Freeze up to column');
+  await pick(RISKS.severity, 'Freeze up to column');
   gestures++;
-  await leaves('"Freeze up to column"', table => [view(table).freeze, 'severity']);
+  await leaves('"Freeze up to column"', table => [view(table).freeze, RISKS.severity]);
   await shows(
     'the headers that are frozen',
     () => tool.locator('thead th.km-frozen').evaluateAll(list => list.map(one => one.dataset.col)),
-    ['name', 'severity'],
+    [RISKS.name, RISKS.severity],
   );
   /* the sheet is made narrower than its columns, so that it scrolls; the frozen ones stay where they are */
   const scroll = tool.locator('.scroll');
   const before = [
-    await head('name').boundingBox(),
-    await head('severity').boundingBox(),
-    await head('handled').boundingBox(),
+    await head(RISKS.name).boundingBox(),
+    await head(RISKS.severity).boundingBox(),
+    await head(RISKS.handled).boundingBox(),
   ];
   const scrolled = await scroll.evaluate(sheet => {
     sheet.style.maxWidth = '420px';
@@ -253,9 +298,9 @@ export async function columnsOfRisks(page, { read }) {
   });
   if (scrolled < 100) fail(`The sheet does not scroll sideways: it is at ${scrolled}.`);
   const after = [
-    await head('name').boundingBox(),
-    await head('severity').boundingBox(),
-    await head('handled').boundingBox(),
+    await head(RISKS.name).boundingBox(),
+    await head(RISKS.severity).boundingBox(),
+    await head(RISKS.handled).boundingBox(),
   ];
   if (Math.abs(after[0].x - before[0].x) > 1 || Math.abs(after[1].x - before[1].x) > 1)
     fail(`A frozen column moved when the table was scrolled sideways: ${before[1].x} to ${after[1].x}.`);
@@ -265,7 +310,7 @@ export async function columnsOfRisks(page, { read }) {
     sheet.scrollLeft = 0;
     sheet.style.maxWidth = '';
   });
-  await menuOf('severity');
+  await menuOf(RISKS.severity);
   await shows(
     'the menu of the column a view freezes up to',
     async () =>
@@ -282,7 +327,7 @@ export async function columnsOfRisks(page, { read }) {
   );
 
   /* ---- a column is moved by its menu and by dragging its header: in this view, and not among the properties ---- */
-  await pick('severity', 'Move right');
+  await pick(RISKS.severity, 'Move right');
   gestures++;
   await shows('the columns after "Move right"', columns, [
     'Name',
@@ -293,18 +338,18 @@ export async function columnsOfRisks(page, { read }) {
     'Handled',
     'Seen in',
   ]);
-  await pick('severity', 'Move left');
+  await pick(RISKS.severity, 'Move left');
   gestures++;
   await shows('the columns after "Move left"', columns, NAMES.with(2, 'Chance'));
-  await menuOf('name');
+  await menuOf(RISKS.name);
   if (!(await page.locator('body > .menu > .mi.dis', { hasText: 'Move left' }).count()))
     fail('"Move left" is offered for the first column.');
   await closeMenu();
   /* The table is wider than the document area, and a sheet scrolls by itself under a header that is held at its
      side. The header that is dragged here and the place it is dragged to are in sight together, in a window as wide
      as the one of a clone too, so that where it lands is where the pointer was. */
-  const to = await head('severity').boundingBox();
-  await drag(head('threatens'), to.x + 4, to.y + to.height / 2);
+  const to = await head(RISKS.severity).boundingBox();
+  await drag(head(RISKS.threatens), to.x + 4, to.y + to.height / 2);
   gestures++;
   await shows('the columns after a header was dragged', columns, [
     'Name',
@@ -318,62 +363,62 @@ export async function columnsOfRisks(page, { read }) {
   await leaves('A header that is dragged', table => [
     [view(table).columns.map(one => one.property), table.properties.map(one => one.id)],
     /* the columns the view lists are those up to Handled, the last it calculates something under */
-    [['name', 'threatens', 'severity', 'chance', 'about', 'handled'], IDS],
+    [[RISKS.name, RISKS.threatens, RISKS.severity, RISKS.chance, RISKS.about, RISKS.handled], IDS],
   ]);
   if (await page.locator('body > .menu').count()) fail('A header that was dragged opened its menu.');
 
   /* ---- scenario 4: the right border of a header is dragged; the column follows, and one width is written ---- */
-  const wide = await widthOf('name');
-  const border = head('name').locator('.km-size');
+  const wide = await widthOf(RISKS.name);
+  const border = head(RISKS.name).locator('.km-size');
   const grip = await border.boundingBox();
   const [gripX, gripY] = [grip.x + grip.width / 2, grip.y + grip.height / 2];
   await page.mouse.move(gripX, gripY);
   await page.mouse.down();
   await page.mouse.move(gripX - 40, gripY, { steps: 4 });
-  await shows('the width of a column while its border is dragged', () => widthOf('name'), wide - 40);
+  await shows('the width of a column while its border is dragged', () => widthOf(RISKS.name), wide - 40);
   if (read) {
-    const meanwhile = view(await read()).columns.find(one => one.property === 'name');
+    const meanwhile = view(await read()).columns.find(one => one.property === RISKS.name);
     if (meanwhile.width !== undefined) fail('A width was written while the border was still being dragged.');
   }
   await page.mouse.move(gripX - 100, gripY, { steps: 4 });
   await page.mouse.up();
   gestures++;
-  await shows('the width of a column after its border was let go', () => widthOf('name'), wide - 100);
+  await shows('the width of a column after its border was let go', () => widthOf(RISKS.name), wide - 100);
   await leaves('The right border of a header that is dragged', table => [
-    view(table).columns.find(one => one.property === 'name'),
-    column('name', { width: wide - 100 }),
+    view(table).columns.find(one => one.property === RISKS.name),
+    column(RISKS.name, { width: wide - 100 }),
   ]);
   /* never narrower than the smallest width */
-  const narrow = await head('threatens').locator('.km-size').boundingBox();
+  const narrow = await head(RISKS.threatens).locator('.km-size').boundingBox();
   await page.mouse.move(narrow.x + narrow.width / 2, narrow.y + narrow.height / 2);
   await page.mouse.down();
   await page.mouse.move(narrow.x - 600, narrow.y + narrow.height / 2, { steps: 6 });
   await shows(
     'the width of a column while it is dragged past the smallest width',
-    () => widthOf('threatens'),
+    () => widthOf(RISKS.threatens),
     NARROWEST,
   );
   await page.mouse.up();
   gestures++;
-  await shows('the width of a column that was dragged as narrow as it goes', () => widthOf('threatens'), NARROWEST);
+  await shows('the width of a column that was dragged as narrow as it goes', () => widthOf(RISKS.threatens), NARROWEST);
   await leaves('A border that is dragged past the smallest width', table => [
-    view(table).columns.find(one => one.property === 'threatens'),
-    column('threatens', { width: NARROWEST }),
+    view(table).columns.find(one => one.property === RISKS.threatens),
+    column(RISKS.threatens, { width: NARROWEST }),
   ]);
   if (await page.locator('body > .menu').count()) fail('A border that was dragged opened the menu of its column.');
   /* a width has a way without the pointer too (FR-026): the Properties of the property that a press on its header
      picks have it as a field */
-  await menuOf('severity');
+  await menuOf(RISKS.severity);
   await closeMenu();
   if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
   const typed = page.locator('[data-panel="properties"] [data-f="Width"]').first();
   await typed.fill('120');
   await typed.press('Enter');
   gestures++;
-  await shows('the width of a column that was typed in the Properties', () => widthOf('severity'), 120);
+  await shows('the width of a column that was typed in the Properties', () => widthOf(RISKS.severity), 120);
   await leaves('A width that is typed in the Properties', table => [
-    view(table).columns.find(one => one.property === 'severity'),
-    column('severity', { width: 120 }),
+    view(table).columns.find(one => one.property === RISKS.severity),
+    column(RISKS.severity, { width: 120 }),
   ]);
 
   /* ---- the + after the last header, Insert left and Insert right ask a name and then a type, and add it there ---- */
@@ -381,11 +426,12 @@ export async function columnsOfRisks(page, { read }) {
   await add('Owner', 'Text');
   gestures++;
   await shows('the columns after the + after the last header', async () => (await columns()).at(-1), 'Owner');
+  const owner = await columnOf('Owner');
   await leaves('The + after the last header', table => [
     table.properties.at(-1),
-    { id: 'property8', name: 'Owner', type: 'text' },
+    { id: owner, name: 'Owner', type: 'text' },
   ]);
-  await pick('severity', 'Insert left');
+  await pick(RISKS.severity, 'Insert left');
   await add('Since', 'Date');
   gestures++;
   await shows('the columns after "Insert left"', columns, [
@@ -399,31 +445,33 @@ export async function columnsOfRisks(page, { read }) {
     'Seen in',
     'Owner',
   ]);
+  const since = await columnOf('Since');
   await leaves('"Insert left"', table => [
     [named(table, 'Since'), table.properties.map(one => one.id)],
     /* "after the column to the left" among the properties too, which is Threatens here */
     [
-      { id: 'property9', name: 'Since', type: 'date' },
-      ['name', 'severity', 'chance', 'threatens', 'property9', 'about', 'handled', 'seen', 'property8'],
+      { id: since, name: 'Since', type: 'date' },
+      [RISKS.name, RISKS.severity, RISKS.chance, RISKS.threatens, since, RISKS.about, RISKS.handled, RISKS.seen, owner],
     ],
   ]);
-  await pick('name', 'Insert left');
+  await pick(RISKS.name, 'Insert left');
   await add('owner', 'Number');
   gestures++;
   await shows('the columns after "Insert left" of the first column', async () => (await columns()).slice(0, 2), [
     'owner 2',
     'Name',
   ]);
+  const owner2 = await columnOf('owner 2');
   await leaves('"Insert left" of the first column', table => [
     table.properties[0],
     /* a name another property has, ignoring case, gets a number */
-    { id: 'property10', name: 'owner 2', type: 'number' },
+    { id: owner2, name: 'owner 2', type: 'number' },
   ]);
   /* a property no row has a value for is deleted without a question */
-  await pick('property10', 'Delete');
+  await pick(owner2, 'Delete');
   gestures++;
   await shows('the columns after a property without values was deleted', async () => (await columns())[0], 'Name');
-  await pick('property9', 'Insert right');
+  await pick(since, 'Insert right');
   await page.locator('.veil .dlg [data-x]').click();
   await page.locator('.veil .dlg').waitFor({ state: 'detached' });
   await shows('the columns after a new property was not added after all', async () => (await columns()).length, 9);
@@ -432,38 +480,38 @@ export async function columnsOfRisks(page, { read }) {
   /* the rows are converted in the order the file has them, in which "rebound" comes before "hype": the option is
      named as the first of them wrote it */
   for (const [row, text] of [
-    ['hype', 'grid team'],
-    ['rebound', 'Grid team'],
-    ['too-few', 'Market desk'],
+    [RISKS.hype, 'grid team'],
+    [RISKS.rebound, 'Grid team'],
+    [RISKS['too-few'], 'Market desk'],
   ]) {
-    await cell(row, 'property8').fill(text);
-    await cell(row, 'property8').press('Enter');
-    await cell(row, 'property8').blur();
+    await cell(row, owner).fill(text);
+    await cell(row, owner).press('Enter');
+    await cell(row, owner).blur();
     gestures++;
-    await leaves('A text that is typed in a cell', table => [cells(table, 'property8')[row], { text }]);
+    await leaves('A text that is typed in a cell', table => [cells(table, owner)[row], { text }]);
   }
-  await menuOf('property8');
+  await menuOf(owner);
   await choose('Change type');
   await inner('Selection').click();
   gestures++;
   await leaves('A text property that becomes a selection', table => [
-    [property(table, 'property8'), cells(table, 'property8')],
+    [property(table, owner), cells(table, owner)],
     [
       {
-        id: 'property8',
+        id: owner,
         name: 'Owner',
         type: 'selection',
         /* "the option of that name, ignoring case, created when there is none" */
         options: [
-          { id: 'grid-team', name: 'Grid team' },
-          { id: 'market-desk', name: 'Market desk' },
+          { id: optionOf(table, owner, 'Grid team'), name: 'Grid team' },
+          { id: optionOf(table, owner, 'Market desk'), name: 'Market desk' },
         ],
       },
       {
-        'no-tariff': null,
-        rebound: { option: 'grid-team' },
-        'too-few': { option: 'market-desk' },
-        hype: { option: 'grid-team' },
+        [RISKS['no-tariff']]: null,
+        [RISKS.rebound]: { option: optionOf(table, owner, 'Grid team') },
+        [RISKS['too-few']]: { option: optionOf(table, owner, 'Market desk') },
+        [RISKS.hype]: { option: optionOf(table, owner, 'Grid team') },
       },
     ],
   ]);
@@ -471,77 +519,88 @@ export async function columnsOfRisks(page, { read }) {
     'what the cells of a text property that became a selection show',
     () =>
       tool
-        .locator('tbody select[data-c="property8"]')
+        .locator(`tbody select[data-c="${owner}"]`)
         .evaluateAll(list => list.map(one => one.selectedOptions[0].textContent)),
     ['', 'Market desk', 'Grid team', 'Grid team'],
   );
-  await menuOf('property8');
+  await menuOf(owner);
   await choose('Change type');
   await inner('Text').click();
   gestures++;
   await leaves('A selection that becomes a text', table => [
-    cells(table, 'property8'),
+    cells(table, owner),
     /* "the option's name": the row that was typed in small letters has the name of the option it became */
     {
-      'no-tariff': null,
-      rebound: { text: 'Grid team' },
-      'too-few': { text: 'Market desk' },
-      hype: { text: 'Grid team' },
+      [RISKS['no-tariff']]: null,
+      [RISKS.rebound]: { text: 'Grid team' },
+      [RISKS['too-few']]: { text: 'Market desk' },
+      [RISKS.hype]: { text: 'Grid team' },
     },
   ]);
   /* a number becomes its written form, and a text that is a number is parsed; no value is thrown away */
-  await menuOf('chance');
+  await menuOf(RISKS.chance);
   await choose('Change type');
   await inner('Text').click();
   gestures++;
   await leaves('A number that becomes a text', table => [
-    cells(table, 'chance'),
-    { 'no-tariff': { text: '2' }, rebound: { text: '3' }, 'too-few': { text: '3' }, hype: { text: '4' } },
+    cells(table, RISKS.chance),
+    {
+      [RISKS['no-tariff']]: { text: '2' },
+      [RISKS.rebound]: { text: '3' },
+      [RISKS['too-few']]: { text: '3' },
+      [RISKS.hype]: { text: '4' },
+    },
   ]);
   /* The file has the texts a moment before the page has drawn them, and a cell that is drawn again shows what the
      table holds: what is typed into the number cell in that moment is gone with it, and the table keeps "4". A
      person types once the column shows as text, and so does the walk. */
-  await tool.locator('tbody tr[data-el="r.hype"] [data-c="chance"]:not(.num)').waitFor();
-  await cell('hype', 'chance').fill('often');
-  await cell('hype', 'chance').press('Enter');
-  await cell('hype', 'chance').blur();
+  await tool.locator(`tbody tr[data-el="r.${RISKS.hype}"] [data-c="${RISKS.chance}"]:not(.num)`).waitFor();
+  await cell(RISKS.hype, RISKS.chance).fill('often');
+  await cell(RISKS.hype, RISKS.chance).press('Enter');
+  await cell(RISKS.hype, RISKS.chance).blur();
   gestures++;
-  await menuOf('chance');
+  await menuOf(RISKS.chance);
   await choose('Change type');
   await inner('Number').click();
   gestures++;
   await leaves('A text that becomes a number', table => [
-    cells(table, 'chance'),
+    cells(table, RISKS.chance),
     /* "a value that has none keeps its old key" */
-    { 'no-tariff': { number: 2 }, rebound: { number: 3 }, 'too-few': { number: 3 }, hype: { text: 'often' } },
+    {
+      [RISKS['no-tariff']]: { number: 2 },
+      [RISKS.rebound]: { number: 3 },
+      [RISKS['too-few']]: { number: 3 },
+      [RISKS.hype]: { text: 'often' },
+    },
   ]);
 
   /* ---- Duplicate: the property and its options right after it; the values are not copied ---- */
-  await pick('severity', 'Duplicate');
+  await pick(RISKS.severity, 'Duplicate');
   gestures++;
   await shows('the columns after "Duplicate"', async () => (await columns()).slice(3, 5), ['Severity', 'Severity 2']);
+  const severity2 = await columnOf('Severity 2');
   await leaves('"Duplicate"', table => [
-    [named(table, 'Severity 2'), cells(table, 'property10')],
+    [named(table, 'Severity 2'), cells(table, severity2)],
     [
       {
-        id: 'property10',
+        id: severity2,
         name: 'Severity 2',
         type: 'selection',
         options: [
-          { id: 'high', name: 'High', colour: 'red' },
-          { id: 'medium', name: 'Medium', colour: 'orange' },
-          { id: 'low', name: 'Low' },
+          { id: RISKS.high, name: 'High', colour: 'red' },
+          { id: RISKS.medium, name: 'Medium', colour: 'orange' },
+          { id: RISKS.low, name: 'Low' },
         ],
       },
-      { 'no-tariff': null, rebound: null, 'too-few': null, hype: null },
+      { [RISKS['no-tariff']]: null, [RISKS.rebound]: null, [RISKS['too-few']]: null, [RISKS.hype]: null },
     ],
   ]);
 
   /* ---- scenario 5: Edit options opens the panel of the options of the column ---- */
   const option = id => tool.locator(`.km-opt[data-option="${id}"]`);
   const options = () => tool.locator('.km-opt').evaluateAll(list => list.map(one => one.dataset.option));
-  const optionsOf = table => property(table, 'severity').options;
-  await pick('severity', 'Edit options');
+  const optionsOf = table => property(table, RISKS.severity).options;
+  await pick(RISKS.severity, 'Edit options');
   await shows(
     'what is open under the bar after "Edit options"',
     async () => [
@@ -550,27 +609,27 @@ export async function columnsOfRisks(page, { read }) {
     ],
     [['options'], 'Options of Severity'],
   );
-  await shows('the options in the panel', options, ['high', 'medium', 'low']);
+  await shows('the options in the panel', options, [RISKS.high, RISKS.medium, RISKS.low]);
   /* renamed in place */
-  await option('low').locator('[data-names]').fill('Minor');
-  await option('low').locator('[data-names]').press('Enter');
+  await option(RISKS.low).locator('[data-names]').fill('Minor');
+  await option(RISKS.low).locator('[data-names]').press('Enter');
   gestures++;
-  await leaves('An option that is renamed', table => [optionsOf(table)[2], { id: 'low', name: 'Minor' }]);
+  await leaves('An option that is renamed', table => [optionsOf(table)[2], { id: RISKS.low, name: 'Minor' }]);
   await shows(
     'what a cell shows of an option that was renamed',
-    async () => (await cell('hype', 'severity').evaluate(one => one.selectedOptions[0].textContent)).trim(),
+    async () => (await cell(RISKS.hype, RISKS.severity).evaluate(one => one.selectedOptions[0].textContent)).trim(),
     'Minor',
   );
-  await option('low').locator('[data-names]').fill('HIGH');
-  await option('low').locator('[data-names]').press('Enter');
+  await option(RISKS.low).locator('[data-names]').fill('HIGH');
+  await option(RISKS.low).locator('[data-names]').press('Enter');
   await refused('Another option is called High.');
   await shows(
     'the name of an option after one was refused',
-    () => option('low').locator('[data-names]').inputValue(),
+    () => option(RISKS.low).locator('[data-names]').inputValue(),
     'Minor',
   );
   /* another colour, of the eight the concept has */
-  await option('high').locator('[data-colour]').click();
+  await option(RISKS.high).locator('[data-colour]').click();
   await shows('the colours an option is given', menuLines, [
     'Default',
     'Orange',
@@ -585,72 +644,87 @@ export async function columnsOfRisks(page, { read }) {
   gestures++;
   await leaves('An option that is given another colour', table => [
     optionsOf(table)[0],
-    { id: 'high', name: 'High', colour: 'purple' },
+    { id: RISKS.high, name: 'High', colour: 'purple' },
   ]);
   await shows(
     'the tag of an option in its colour',
     async () => [
-      await option('high')
+      await option(RISKS.high)
         .locator('.pill')
         .evaluate(tag => tag.classList.contains('c-purple')),
-      await cell('rebound', 'severity').evaluate(one => one.classList.contains('c-purple')),
+      await cell(RISKS.rebound, RISKS.severity).evaluate(one => one.classList.contains('c-purple')),
     ],
     [true, true],
   );
-  await option('medium').locator('[data-colour]').click();
+  await option(RISKS.medium).locator('[data-colour]').click();
   await choose('Default');
   gestures++;
   await leaves('An option that is given the plain colour', table => [
     optionsOf(table)[1],
-    { id: 'medium', name: 'Medium' },
+    { id: RISKS.medium, name: 'Medium' },
   ]);
   /* reordered by its menu and by dragging */
-  await option('low').locator('.km-grip').click();
+  await option(RISKS.low).locator('.km-grip').click();
   await choose('Move up');
   gestures++;
-  await shows('the options after "Move up"', options, ['high', 'low', 'medium']);
-  const first = await option('high').boundingBox();
-  await drag(option('medium').locator('.km-grip'), first.x + 20, first.y - 6);
+  await shows('the options after "Move up"', options, [RISKS.high, RISKS.low, RISKS.medium]);
+  const first = await option(RISKS.high).boundingBox();
+  await drag(option(RISKS.medium).locator('.km-grip'), first.x + 20, first.y - 6);
   gestures++;
-  await shows('the options after one was dragged to the top', options, ['medium', 'high', 'low']);
-  await leaves('Options that are reordered', table => [optionsOf(table).map(one => one.id), ['medium', 'high', 'low']]);
+  await shows('the options after one was dragged to the top', options, [RISKS.medium, RISKS.high, RISKS.low]);
+  await leaves('Options that are reordered', table => [
+    optionsOf(table).map(one => one.id),
+    [RISKS.medium, RISKS.high, RISKS.low],
+  ]);
   /* a new one, in a colour by turns */
   await tool.locator('#km-option').fill('Critical');
   await tool.locator('#km-option').press('Enter');
   gestures++;
-  await leaves('A new option', table => [optionsOf(table)[3], { id: 'critical', name: 'Critical', colour: 'purple' }]);
+  /* its id is a new ShortGuid (src/core/platform/ids.ts) */
+  const critical = await tool.locator('.km-opt[data-option]').nth(3).getAttribute('data-option');
+  if (!/^[0-9a-z]{25}$/.test(critical ?? ''))
+    fail(`A new option has the id ${critical}, where a ShortGuid was expected.`);
+  await leaves('A new option', table => [optionsOf(table)[3], { id: critical, name: 'Critical', colour: 'purple' }]);
   /* an option no row uses is deleted at once, and one that rows use after a question; the rows lose the value */
-  await option('critical').locator('[data-drop]').click();
+  await option(critical).locator('[data-drop]').click();
   gestures++;
-  await shows('the options after one that no row uses was deleted', options, ['medium', 'high', 'low']);
-  await option('high').locator('[data-drop]').click();
+  await shows('the options after one that no row uses was deleted', options, [RISKS.medium, RISKS.high, RISKS.low]);
+  await option(RISKS.high).locator('[data-drop]').click();
   await confirm('2 rows use High. Delete it and clear them?');
   gestures++;
-  await shows('the options after one that rows use was deleted', options, ['medium', 'low']);
+  await shows('the options after one that rows use was deleted', options, [RISKS.medium, RISKS.low]);
   await leaves('An option that rows use, deleted', table => [
-    [optionsOf(table).map(one => one.id), cells(table, 'severity')],
-    [['medium', 'low'], { 'no-tariff': null, rebound: null, 'too-few': { option: 'medium' }, hype: { option: 'low' } }],
+    [optionsOf(table).map(one => one.id), cells(table, RISKS.severity)],
+    [
+      [RISKS.medium, RISKS.low],
+      {
+        [RISKS['no-tariff']]: null,
+        [RISKS.rebound]: null,
+        [RISKS['too-few']]: { option: RISKS.medium },
+        [RISKS.hype]: { option: RISKS.low },
+      },
+    ],
   ]);
   await tool.locator('#km-editor-x').click();
   await shows('what is open under the bar after the panel was closed', () => tool.locator('.km-editor').count(), 0);
 
   /* ---- Delete: a property that rows have a value for is deleted after a question, with what names it ---- */
-  await pick('chance', 'Delete');
+  await pick(RISKS.chance, 'Delete');
   await confirm('Delete Chance and its values in 4 rows?');
   gestures++;
   await shows('the columns after a property was deleted', async () => (await columns()).includes('Chance'), false);
   await leaves('"Delete" of a property', table => [
     [
-      property(table, 'chance') ?? null,
+      property(table, RISKS.chance) ?? null,
       view(table).sorts,
-      view(table).columns.some(one => one.property === 'chance'),
-      cells(table, 'chance'),
+      view(table).columns.some(one => one.property === RISKS.chance),
+      cells(table, RISKS.chance),
     ],
     [
       null,
-      [{ property: 'severity', direction: 'descending' }],
+      [{ property: RISKS.severity, direction: 'descending' }],
       false,
-      { 'no-tariff': null, rebound: null, 'too-few': null, hype: null },
+      { [RISKS['no-tariff']]: null, [RISKS.rebound]: null, [RISKS['too-few']]: null, [RISKS.hype]: null },
     ],
   ]);
 
@@ -658,8 +732,8 @@ export async function columnsOfRisks(page, { read }) {
   await undo();
   await shows('the columns after one Undo', async () => (await columns()).includes('Chance'), true);
   await leaves('One Undo after a property was deleted', table => [
-    [property(table, 'chance'), cells(table, 'chance').rebound],
-    [{ id: 'chance', name: 'Chance', type: 'number' }, { number: 3 }],
+    [property(table, RISKS.chance), cells(table, RISKS.chance)[RISKS.rebound]],
+    [{ id: RISKS.chance, name: 'Chance', type: 'number' }, { number: 3 }],
   ]);
   return { gestures, was };
 }

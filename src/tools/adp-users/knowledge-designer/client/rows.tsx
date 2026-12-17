@@ -187,7 +187,6 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
             ]
           : [];
       case 'relation':
-      case 'link':
         return [];
       default: {
         const asked = field(property.type);

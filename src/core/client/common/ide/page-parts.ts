@@ -2,7 +2,7 @@
    (given-parts.ts), started with what they reach of the page, so that a part imports nothing of the shell. */
 import type { PageReach, PartState } from '../tool/contract';
 import { pageParts } from './given-parts';
-import { closeNotice, copy, dialog, menu, menuAt, notice, popupAt, toast } from '../popups';
+import { closeNotice, closePopup, copy, dialog, menu, menuAt, notice, popupAt, toast } from '../popups';
 import { MenuLine } from '../popups.tsx';
 import { personal } from '../../../storage';
 import { commitsStay, visitsClone } from '../connect';
@@ -83,7 +83,7 @@ const reach: PageReach = {
   windows: { body, element: id => panelElements[id], show, offered: id => portal.panels.includes(id) },
   kinds: { of: KINDS, colour: iconColour, word: tool => WORD[tool] },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },
-  popups: { menu, menuAt, popupAt, dialog, notice, closeNotice, toast, copy, MenuLine },
+  popups: { menu, menuAt, popupAt, closePopup, dialog, notice, closeNotice, toast, copy, MenuLine },
   get gitMissing() {
     return portal.gitMissing;
   },

@@ -6,6 +6,7 @@
 import type { DeepReadonly, Point } from '../../../../core/client/common/tool/kit';
 import type { CascadingDocument, CascadingElement, CascadingRoute } from '../document';
 import { KNOCKOUT, LEAST, MOST, STRAIGHT } from '../disk/values';
+import { newShortGuid } from '../../../../core/platform/ids';
 
 /* How a graph is drawn: an element is a box 150 by 110 with its top left corner at (x, y); one added beside another is
    220 further to the right, and one added under another 160 further down. */
@@ -14,10 +15,8 @@ export const STEP = { x: 220, y: 160 } as const;
 /* what an element is called that a person did not name */
 export const NEW_ELEMENT = 'New element';
 
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* A new id of an element or a dependency: ten letters and digits at random. */
-export const newCascadingId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(10))].map(byte => DIGITS[byte % DIGITS.length]).join('');
+/* A new id of an element or a dependency: a ShortGuid, as every id (src/core/platform/ids.ts). */
+export const newCascadingId = newShortGuid;
 /* an id that no element nor dependency of a graph has */
 export function freeId(doc: DeepReadonly<CascadingDocument>): string {
   const taken = new Set([...doc.elements.map(one => one.id), ...doc.dependencies.map(one => one.id)]);

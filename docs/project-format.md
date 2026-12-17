@@ -138,8 +138,16 @@ A YAML list in block style, each entry one line in flow style, in the order the 
 | A place | Where an element of the level is | `place`: the element's id, `x`, `y` |
 | An arrow | A flow from one element of the level to another | `from` and `to`: the ids of the two |
 | A note | A note for everyone who opens the level | `note`: the note's own id, `by`, `at`, `colour`, `box` with `x`, `y`, `width` and `height`, and `text`: its Markdown |
+| An element shown as a note | An element whose kind can show as a note (a Markdown document, section 15), shown in the place of its card | As a note, with `of`: the element's id, and no `text`: the text is the element's own file |
 
 A writer changes the line of the entry that changed, and adds a new entry as the last line of the list.
+
+An element shown as a note keeps its colour, its box, who showed it so and when in its line, as a note does, and its text in its own file: typing in the note changes the file, and a change of the file shows in the note. Its card does not show while the line is there; taking the line out shows the card again, where the note was. A line with `of` and `text` both is an error. A merge can leave two lines `of` the same element: the first one counts, and a person deletes the other by showing the element as a card again. An element that leaves the level takes its line with it, as it does its place and its arrows.
+
+```yaml
+canvas:
+  - { note: n7c1d2e3f4a5b6c7d8e9f0a1b2, of: arch0000000000000000000001, by: "Priya Nair", at: "2026-12-16T14:00:00Z", colour: blue, box: { x: 40, y: 220, width: 320, height: 240 } }
+```
 
 ## 6. `.user.adp`: what one person set
 
@@ -253,12 +261,12 @@ properties:
   - { id: chance, name: "Chance in 5", type: number }
   - { id: threatens, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
   - { id: handled, name: "Handled", type: checkbox }
-  - { id: seen, name: "Seen in", type: link }
+  - { id: seen, name: "Seen in", type: relation, target: project, limit: one }
 views:
   - { id: all, name: "All risks" }
   - { id: open, name: "Open risks", columns: [{ property: chance, width: 96 }, { property: seen, visible: false }], sorts: [{ property: severity }, { property: chance, direction: descending }], filter: [{ property: handled, operator: is-not-checked }], groupBy: severity }
 rows:
-  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, item: dgzx32t3uemb8gyxi0q513wcg }] }
+  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, rows: [{ row: dgzx32t3uemb8gyxi0q513wcg }] }] }
 ```
 
 ### 11.2 A property
@@ -269,17 +277,20 @@ One line of `properties`. Its keys, in the order they are written:
 | --- | --- | --- |
 | `id` | The property's id, by which cells and views name it | Always |
 | `name` | Its name. Two properties of one table **MUST NOT** have one name, ignoring case | Always |
-| `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `link` | Always |
+| `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `rollup` | Always |
 | `title` | `true` for the title property: exactly one property of a table, and its type is `text` | When `true` |
 | `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, colour }` with `colour` written when it is not `default` | When it has any |
-| `target` | For a relation: the id of the item that holds the table whose rows it names | When it is not this table |
-| `limit` | For a relation: `one` where a cell holds one row | When `one` |
+| `target` | For a relation: what it names. The id of the item that holds the knowledge table whose rows it names; the id of the item of another document whose items it names; or `project` for the items of the project | When it is not this table |
+| `limit` | For a relation: `one` where a cell holds one row or item | When `one` |
+| `shows` | For a relation to rows: the id of the property of the table it names rows of that a row is shown and searched by, in place of its title. For a rollup: what it shows of each row it fetches | When chosen |
 | `parent` | For a relation to this table with `limit: one`: `true` where it says which row a row is under | When `true` |
 | `backlinkName` | The name a relation has on the other table. Kept as written; nothing sets or reads it | As it was read |
 
 A colour is `default`, `orange`, `yellow`, `green`, `blue`, `purple`, `red` or `teal`. The definition's `gray`, `brown` and `pink` are read, kept as written and drawn as `default`.
 
 A change of type keeps a relation's `target`, `limit` and `parent` and a selection's `options` until the property is deleted, as the definition says.
+
+A file written while a link was a type of its own is read as it is: a property of type `link` reads as a relation to the document its `target` named, or to the items of the project (`target: project`) where it named none, holding one item unless its `limit` was `any`; a cell's `item` or `items` read as its `rows`. The first time such a table is opened where it can be changed, it is written in this form, and the rows and items it named by the keys Link knew them by are named by their ids.
 
 ### 11.3 A view
 
@@ -297,7 +308,7 @@ One line of `views`. Only `id` and `name` are always written; every other key on
 | `freeze` | The id of the last property that stays in sight when the table scrolls sideways | None |
 | `groupOrder`, `hiddenGroups`, `collapsed` | Lists of group keys: the order shown, the groups not shown, the groups folded. A key is an option's id, a related row's id, `true`, `false`, or `none` for rows without a value | Empty |
 
-The operators of a type are the definition's ("Values"); `is-empty` and `is-not-empty` are of every type. A property of type `link` has `is-empty` and `is-not-empty` alone, sorts by the name of the item, and has the calculations of every type.
+The operators of a type are the definition's ("Values"); `is-empty` and `is-not-empty` are of every type. A relation to items of another document or of the project sorts by the name of the item; one to rows by what each row is shown by.
 
 ### 11.4 A row
 
@@ -313,8 +324,7 @@ One line of `rows`: `{ id, cells: [...] }`, `cells` written when the row has a v
 | `time` | `time` | `"HH:MM"` or `"HH:MM:SS"` |
 | `selection` | `option` | The id of an option |
 | `multipleSelection` | `options` | `[{ option: <id> }, ...]` |
-| `relation` | `rows` | `[{ row: <id> }, ...]`: ids of rows of the table `target` names |
-| `link` | `item` | The id of an item of the project |
+| `relation` | `rows` | `[{ row: <id> }, ...]`: ids of the rows or items `target` names |
 
 A value that no longer fits its property's type, as after a change of type that could not convert it, stays under its old key. A cell that names a property that is gone, an option that is gone or a row that is gone is kept as written.
 
@@ -846,6 +856,8 @@ children:
 A `.md` file of a level that no entry names, such as a `README.md` that was copied in, is a Markdown document all the same: it shows under an id made from its path, and its file is not changed for that.
 
 The tool reads the file as it is: CommonMark with GitHub's tables, task lists, strikethrough and footnotes, and a front matter between `---` lines at the top. It shows the document as rich text, block by block, and the file as its text. A change made in the rich text changes the lines of the block it was made in and no other: what was not touched, the front matter, HTML, a footnote, a line end of either kind and the line end at the end of the file, are kept byte for byte. A block that the rich text cannot write back as it is, as HTML or a footnote, is shown and is changed in the text.
+
+On the canvas of its level a Markdown document shows as a card, or as a note whose text is the file (section 5): which of the two is a choice of its context menu, kept in the level's `.adp` for everyone.
 
 A new Markdown document starts as a heading of its name and a paragraph to type over. The document the New Project wizard writes, which says what it was told, is a Markdown document.
 

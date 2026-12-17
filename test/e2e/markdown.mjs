@@ -314,6 +314,48 @@ await test('a new document from the Explorer starts with the name it is given, o
   assert(text.startsWith('# Meeting notes\n'), `the heading: ${text}`);
 });
 
+await test('a Markdown document on the canvas of its level shows as a note whose text is its file, typed in there, and as its card again', async page => {
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await row(page, 'Documentation').dblclick();
+  const card = page.locator('#doc .cv .card:not(.as-note)', { has: page.locator('.ch b:text-is("Onboarding guide")') });
+  await card.waitFor();
+  await card.click({ button: 'right' });
+  await menuItem(page, 'Show as Note').click();
+  const note = page.locator('#doc .cv .note.of');
+  await note.waitFor();
+  /* its card does not show, its note is where the card was, with the document's name and its text */
+  assert(!(await card.count()), 'the card still shows');
+  assert((await note.locator('.nh b').textContent()) === 'Onboarding guide', 'the note does not name the document');
+  await note.locator('.nb .md-h1', { hasText: 'Onboarding guide' }).waitFor();
+  /* typed in, the document's file changes */
+  await note.dblclick();
+  const field = note.locator('textarea');
+  await field.waitFor();
+  await field.press('Control+End');
+  await page.keyboard.type('\nTyped on the canvas.');
+  /* Escape leaves the note, which hands over what was typed */
+  await page.keyboard.press('Escape');
+  await page.locator('#doc .cv .note.of .nb').waitFor();
+  await page.waitForTimeout(800);
+  /* the note shows what it says now, from the file */
+  assert(
+    (await note.locator('.nb').textContent()).includes('Typed on the canvas.'),
+    'the note does not show what was typed',
+  );
+  await row(page, 'Onboarding guide').click();
+  await page.locator('#doc .rich-doc').waitFor();
+  const text = await textOf(page);
+  assert(text.includes('Typed on the canvas.'), `the file does not have what was typed: ${text.slice(-200)}`);
+  /* and back on the canvas it shows as its card again from its menu */
+  await row(page, 'Documentation').dblclick();
+  await note.waitFor();
+  await note.click({ button: 'right' });
+  await menuItem(page, 'Show as Card').click();
+  await card.waitFor();
+  assert(!(await note.count()), 'the note still shows');
+});
+
 await browser.close();
 site.close?.();
 process.exit(failed ? 1 : 0);

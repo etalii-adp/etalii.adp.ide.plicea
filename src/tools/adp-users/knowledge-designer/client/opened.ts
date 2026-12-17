@@ -2,10 +2,12 @@
    that each show it in their own way. A relation names rows of a table, this one or another of the project, and a
    link names an item. */
 import { h, type VNode } from 'preact';
-import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './parts.tsx';
+import { useEffect } from 'preact/hooks';
+import { COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown } from './parts.tsx';
 import { linkableFrom } from './cells.tsx';
 import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
 import { rolledUp, rollupCalculations, rollupShows, rollupSources, type Reach } from './rollup';
+import { keptIds } from '../../../../core/platform/ids';
 import { calculationName } from './calculations';
 import { conditionOf, filterIn, setValue, Table } from './view.tsx';
 import {
@@ -19,11 +21,13 @@ import {
   deleteProperty,
   deleteRows,
   deleteView,
-  fresh,
+  freshId,
   optionId,
   renameProperty,
   setColumn,
+  relateByIds,
   setRelationLimit,
+  setRelationShows,
   setRelationTarget,
   setRollup,
   switchView,
@@ -36,6 +40,8 @@ import {
   rowsIn,
   textOf,
   titleOf,
+  rowNamed,
+  shownAs,
   UNNAMED,
   valueOf,
   type Named,
@@ -48,6 +54,7 @@ import type {
   TablePropertyType,
   TableView,
 } from '../document';
+import { PROJECT } from '../document';
 import {
   choice,
   removes,
@@ -95,16 +102,73 @@ const togetherOf = (host: ToolHost, item: Item): NonNullable<TableShown['togethe
 
 /* the tables of the project: the items a relation can name rows of */
 const tables = (host: ToolHost): readonly Item[] => host.hierarchy.ofTool('table');
+/* What a relation can name, each with what it is called: the rows of this table, of the other knowledge tables, the
+   items of the other documents whose items can be linked (as they were last read), and the items of the project; and
+   what it names now where that is none of them. */
+const targetsOf = (host: ToolHost, item: Item, now: string | undefined): Choice[] => {
+  const others = tables(host).filter(other => other !== item);
+  const listed = new Set([item.id, ...others.map(other => other.id)]);
+  const targets: Choice[] = [
+    ['', 'Rows of this table'],
+    ...others.map((other): Choice => [other.id, `Rows of ${other.name}`]),
+    ...lastLinked()
+      .filter(one => !listed.has(one.itemId))
+      .map((one): Choice => [one.itemId, `Items of ${one.name}`]),
+    [PROJECT, 'Items of the project'],
+  ];
+  return now && !targets.some(([id]) => id === now)
+    ? [...targets, [now, host.hierarchy.byId(now)?.name ?? now]]
+    : targets;
+};
+/* what the rows a relation names can be shown and searched by: their title, or a property of their table; items are
+   shown by their names */
+const showsOf = (related: Related): Choice[] =>
+  related.kind === 'rows'
+    ? [
+        ['', 'Title'],
+        ...(related.doc?.properties ?? [])
+          .filter(one => !one.title && one.type !== 'rollup')
+          .map((one): Choice => [one.id, one.name]),
+      ]
+    : [['', 'Name']];
+/* The id a relation of a file of before names a row or item by, where it named it by a key (disk.ts, convertLinks):
+   a row of a knowledge table by its id where the key is @ and that id, and an item of another document by the id it
+   has there, where it has one. */
+const idByKey =
+  (host: ToolHost, item: Item, doc: Doc, linked: Linked) =>
+  (property: DeepReadonly<TableProperty>, key: string): string | undefined => {
+    if (property.target === PROJECT) return undefined;
+    const related = relatedTo(host, item, doc, property);
+    if (related.kind === 'rows') return key.startsWith('@') && related.doc ? rowNamed(related.doc, key)?.id : undefined;
+    const found = itemsOf(linked, property.target).find(one => one.key === key && one.key !== '@');
+    return found?.id;
+  };
+/* whether a table of before is still held as it was: marked converted, or naming a row or item by a key an id is known
+   for */
+const keyed = (doc: Doc, idOf: ReturnType<typeof idByKey>): boolean =>
+  !!doc.converted ||
+  doc.properties.some(
+    property =>
+      property.type === 'relation' &&
+      doc.rows.some(row =>
+        row.cells?.some(
+          cell =>
+            cell.property === property.id &&
+            cell.rows?.some(held => {
+              const id = idOf(property, held.row);
+              return id !== undefined && id !== held.row;
+            }),
+        ),
+      ),
+  );
+
 /* the table a relation names rows of, with the item that holds it */
-const relatedTo = (
-  host: ToolHost,
-  item: Item,
-  doc: Doc,
-  property: DeepReadonly<TableProperty>,
-): { item: Item | undefined; doc: Doc | null | undefined } => {
-  if (!property.target) return { item, doc };
+const relatedTo = (host: ToolHost, item: Item, doc: Doc, property: DeepReadonly<TableProperty>): Related => {
+  if (!property.target) return { kind: 'rows', item, doc };
+  if (property.target === PROJECT) return { kind: 'project', item: undefined, doc: null };
   const other = host.hierarchy.byId(property.target);
-  return { item: other, doc: other && host.hierarchy.doc<KnowledgeTableDocument>(other) };
+  if (other && !tables(host).includes(other)) return { kind: 'items', item: other, doc: null };
+  return { kind: 'rows', item: other, doc: other && host.hierarchy.doc<KnowledgeTableDocument>(other) };
 };
 
 /* The table of an item once it is read: nothing for one that cannot be read, and for one the storage does not
@@ -163,12 +227,13 @@ function removing(host: ToolHost, item: Item, rows: readonly string[], run: () =
   });
 }
 
-/* what a table names outside itself is called: a row of another table by its title there, and an item by its name */
+/* what a table names outside itself is called: a row of another table as the relation shows it, and an item by its
+   name */
 const namesOf = (host: ToolHost, item: Item, doc: Doc): Named => ({
   row: (property, id) => {
     const other = relatedTo(host, item, doc, property).doc;
-    const row = other?.rows.find(one => one.id === id);
-    return row && other ? titleOf(other, row) : undefined;
+    const row = other && rowNamed(other, id);
+    return row && other ? shownAs(other, property.shows, row) : undefined;
   },
   item: id => host.hierarchy.byId(id)?.name,
 });
@@ -340,36 +405,29 @@ function valueControl(
       };
     }
     case 'relation': {
-      const has = listOf(value);
-      const other = relatedTo(host, item, doc, property).doc;
-      const named = (id: string): Choice => {
-        const row = other?.rows.find(one => one.id === id);
-        return [id, row && other ? titleOf(other, row) : id];
-      };
-      return {
-        many: has.map(named),
-        options: (other?.rows ?? []).filter(row => !has.includes(row.id)).map(row => named(row.id)),
-        add: id => set([...has, id]),
-        remove: id => set(has.filter(one => one !== id)),
-        lock: locked,
-      };
-    }
-    case 'link': {
-      /* the items of the document it names items of, or the items of the project */
-      const offered: Choice[] = property.target
-        ? itemsOf(lastLinked(), property.target).map((one): Choice => [one.key, one.name])
-        : host.hierarchy
-            .everyItem()
-            .filter(other => other !== item && !!other.parent)
-            .map((other): Choice => [other.id, other.name]);
+      /* the rows of the table it names rows of, as it shows them; the items of the document it names items of; or the
+         items of the project */
+      const related = relatedTo(host, item, doc, property);
+      const table = related.doc;
+      const offered: Choice[] =
+        related.kind === 'project'
+          ? host.hierarchy
+              .everyItem()
+              .filter(other => other !== item && !!other.parent)
+              .map((other): Choice => [other.id, other.name])
+          : related.kind === 'items'
+            ? itemsOf(lastLinked(), property.target)
+                .filter(one => one.key !== '@')
+                .map((one): Choice => [one.id ?? one.key, one.name])
+            : (table?.rows ?? []).map((row): Choice => [row.id, shownAs(table!, property.shows, row)]);
       const has = listOf(value);
       if (!holdsMany(property)) return choice(has[0] ?? '', [['', 'Nothing'], ...offered], set, locked);
-      const named = (key: string): Choice => offered.find(([one]) => one === key) ?? [key, key];
+      const named = (id: string): Choice => offered.find(([one]) => one === id) ?? [id, id];
       return {
         many: has.map(named),
-        options: offered.filter(([key]) => !has.includes(key)),
-        add: key => set([...has, key]),
-        remove: key => set(has.filter(one => one !== key)),
+        options: offered.filter(([id]) => !has.includes(id)),
+        add: id => set([...has, id]),
+        remove: id => set(has.filter(one => one !== id)),
         lock: locked,
       };
     }
@@ -413,7 +471,9 @@ export const view: Tool = toolBy(host =>
       const id = shown.item.id;
       const ahead = aheadOf(id);
       const now = (): Doc => ahead.now() ?? host.hierarchy.doc<KnowledgeTableDocument>(shown.item) ?? doc;
-      const does: TableShown['does'] = (by, pick) => {
+      const does: TableShown['does'] = (operation, pick) => {
+        /* it is run once to try it and again when its turn comes: each run makes the ids the first made */
+        const by = keptIds(operation);
         const { after, refused } = attempted(host, now(), by);
         if (after) {
           /* It is done when its turn comes, on the table as it is by then: something else may have had its turn in
@@ -432,6 +492,13 @@ export const view: Tool = toolBy(host =>
         return !refused;
       };
       const act: TableShown['act'] = (by, pick) => void does(by, pick);
+      /* A table of before is converted the first time it is opened where it can be changed: what it held as links is
+         written as relations, and the rows and items it named by their keys are named by their ids. */
+      useEffect(() => {
+        if (shown.locked || !shown.doc) return;
+        const idOf = idByKey(host, shown.item, shown.doc, linked);
+        if (keyed(shown.doc, idOf)) act(table => relateByIds(table, idOf));
+      }, [shown.doc, linked, shown.locked]);
       /* A row with a title is made in the table a relation names rows of, and a cell here relates to it. In this
        table that is one change of it; in another table it is one command over both, which one Undo takes back in
        both files (FR-027). Each is tried first, and what is refused says why and writes nothing. */
@@ -440,11 +507,12 @@ export const view: Tool = toolBy(host =>
         const { item: other, doc: theirs } = relatedTo(host, shown.item, here, property);
         let made = '';
         const related = (table: KnowledgeTableDocument): Outcome => addItem(table, [row], property.id, made);
-        const named = (table: KnowledgeTableDocument): Outcome => {
+        /* the row gets the same id each time it is made: when it is tried and when it is done */
+        const named = keptIds((table: KnowledgeTableDocument): Outcome => {
           const added = addRowNamed(table, title);
           made = added.made ?? '';
           return added;
-        };
+        });
         if (!other || other.id === shown.item.id) {
           const kept = does(table => {
             const added = named(table);
@@ -475,7 +543,7 @@ export const view: Tool = toolBy(host =>
             ];
             if (!there || !held) return undefined;
             const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
-            const added = addRowNamed(theirs2, title);
+            const added = named(theirs2);
             if (added.refused || added.made !== madeRow) return undefined;
             if (addItem(mine2, [row], property.id, madeRow).refused) return undefined;
             return [
@@ -562,10 +630,7 @@ export const view: Tool = toolBy(host =>
         return `v.${doc.views.length - 1}`;
       }
       const type = entry as TablePropertyType;
-      const id = fresh(
-        doc.properties.map(property => property.id),
-        'property',
-      );
+      const id = freshId(doc.properties.map(property => property.id));
       doc.properties.push({
         id,
         name: TYPES[type].label,
@@ -636,7 +701,8 @@ export const view: Tool = toolBy(host =>
             if (found) by(found);
           });
         /* an operation of the table, as on the table itself: one that is refused says why */
-        const act = (by: (table: KnowledgeTableDocument) => Outcome): void => {
+        const act = (operation: (table: KnowledgeTableDocument) => Outcome): void => {
+          const by = keptIds(operation);
           if (tried(host, doc, by)) void change(table => void by(table));
         };
         const selects = property.type === 'selection' || property.type === 'multipleSelection';
@@ -685,13 +751,13 @@ export const view: Tool = toolBy(host =>
                                 ),
                               ];
                               /* an option that keeps its name keeps its id and its colour, so the rows that have it
-                               still do; a new one gets an id made from its name and a colour by turns */
+                               still do; a new one gets a new id and a colour by turns */
                               const was = found.options ?? [];
                               const ids = was.map(option => option.id);
                               found.options = names.map((name, i) => {
                                 const same = was.find(option => option.name === name);
                                 if (same) return same;
-                                const id = optionId(name, ids);
+                                const id = optionId(ids);
                                 ids.push(id);
                                 return { id, name, colour: COLOURS[i % COLOURS.length] };
                               });
@@ -704,15 +770,10 @@ export const view: Tool = toolBy(host =>
                 ...(property.type === 'relation'
                   ? [
                       [
-                        'Rows of',
+                        'Relates to',
                         choice(
                           property.target ?? '',
-                          [
-                            ['', 'This table'],
-                            ...tables(host)
-                              .filter(other => other !== item)
-                              .map((other): Choice => [other.id, other.name]),
-                          ],
+                          targetsOf(host, item, property.target),
                           target => act(table => setRelationTarget(table, id, target || undefined, item.id)),
                           locked,
                         ),
@@ -722,10 +783,19 @@ export const view: Tool = toolBy(host =>
                         choice(
                           property.limit ?? '',
                           [
-                            ['', 'Any number of rows'],
-                            ['one', 'One row'],
+                            ['', 'Any number'],
+                            ['one', 'One'],
                           ],
                           limit => act(table => setRelationLimit(table, id, limit === 'one' ? 'one' : undefined)),
+                          locked,
+                        ),
+                      ] as PropRow,
+                      [
+                        'Shown by',
+                        choice(
+                          property.shows ?? '',
+                          showsOf(relatedTo(host, item, doc, property)),
+                          shows => act(table => setRelationShows(table, id, shows || undefined)),
                           locked,
                         ),
                       ] as PropRow,

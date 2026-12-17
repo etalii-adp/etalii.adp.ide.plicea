@@ -198,9 +198,24 @@ export const Canvas = ({
             ''
           )}
         </svg>
-        {items.map((item, i) => (
-          <Card key={item.id} item={item} place={i} at={at[i]} selected={chosen.has(item.id)} />
-        ))}
+        {items.map((item, i) => {
+          /* an item shown as a note keeps a card that does not show, as large as the note, where arrows end and a frame
+             finds it */
+          const shown = notes.find(note => note.item === item);
+          return shown ? (
+            <div
+              key={item.id}
+              class={'card as-note' + (chosen.has(item.id) ? ' on' : '')}
+              data-id={item.id}
+              data-el={item.id}
+              data-i={i}
+              aria-hidden="true"
+              style={`left:${shown.box.x}px;top:${shown.box.y}px;width:${shown.box.width}px;height:${shown.box.height}px`}
+            />
+          ) : (
+            <Card key={item.id} item={item} place={i} at={at[i]} selected={chosen.has(item.id)} />
+          );
+        })}
         {/* the ends of the arrow that is picked, over the cards, to drag to another card */}
         {arrows.ends
           ? arrows.ends.map((end, i) => (

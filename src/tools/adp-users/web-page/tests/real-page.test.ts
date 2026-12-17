@@ -37,6 +37,12 @@ const PAGES: Record<string, string> = {
   'components/identity-and-access/sign-in-page': '../components/identity-access/sign-in-page',
 };
 const USAGE = 'portal/pages/my-usage';
+/* the ids of its sections, ShortGuids as every id (src/core/platform/ids.ts) */
+const HEADER = 'e21gnemga42w3x7jslqn7vztz';
+const HEADING = 'evq2e5ppa4ij51c38gfanbf02';
+const CHART = '0atrgoajgbteory0l0lei9j8a';
+const CARDS = '6aouki5u8qtusn82xogk0j0ea';
+const FOOTER = '3mfubyar5hl3lgnbqv7jae6kx';
 /* why a web page is not changed in a real workspace (spec 099, FR-007) */
 const SHOWN = 'A web page is shown here, and not changed.';
 
@@ -123,16 +129,16 @@ test('a web page of a clone opens with the page tool, which is handed the sectio
   assert.deepEqual(
     handed.sections.map(section => [section.id, section.name, section.type, section.binding, section.refresh]),
     [
-      ['header', 'Header', 'nav', 'Static', 'On load'],
-      ['heading', 'Heading', 'title', 'Static', 'On load'],
-      ['chart', 'Chart', 'chart', 'Data analysis / Outage heatmap', 'On load'],
-      ['cards', 'Card grid', 'cards', 'Data analysis / Outage heatmap', 'On load'],
-      ['footer', 'Footer', 'footer', 'Static', 'On load'],
+      [HEADER, 'Header', 'nav', 'Static', 'On load'],
+      [HEADING, 'Heading', 'title', 'Static', 'On load'],
+      [CHART, 'Chart', 'chart', 'Data analysis / Outage heatmap', 'On load'],
+      [CARDS, 'Card grid', 'cards', 'Data analysis / Outage heatmap', 'On load'],
+      [FOOTER, 'Footer', 'footer', 'Static', 'On load'],
     ],
   );
   assert.equal(handed.from, 'Design system @ develop');
   assert.ok(handed.components.includes('Live outage map'));
-  assert.match(handed.sections[1]!.html, /^<section id="heading"><h2>My usage<\/h2>/);
+  assert.match(handed.sections[1]!.html, new RegExp(`^<section id="${HEADING}"><h2>My usage</h2>`));
 
   /* the version of a page is of its three files: it is another when any of them is, and the same when they are */
   const first = await version(usage);
@@ -206,9 +212,9 @@ test('a page whose files cannot be read as one page is an error in the words of 
   assert.deepEqual(errors(), []);
 
   /* page.html cut where a person would leave it: inside the tag of a section, and inside a section */
-  const chart = was[HTML]!.indexOf('<section id="chart">');
+  const chart = was[HTML]!.indexOf(`<section id="${CHART}">`);
   const inTag = was[HTML]!.slice(0, chart + '<section id="ch'.length);
-  const inSection = was[HTML]!.slice(0, chart + '<section id="chart"><div class="pbars">'.length);
+  const inSection = was[HTML]!.slice(0, chart + `<section id="${CHART}"><div class="pbars">`.length);
   const wordsOf = (html: string): string => {
     const read = readPageHtml(html);
     assert.ok('error' in read);
@@ -216,10 +222,10 @@ test('a page whose files cannot be read as one page is an error in the words of 
   };
   assert.match(wordsOf(inTag), /^It ends inside .+ that starts on line \d+\.$/);
   assert.match(wordsOf(inSection), /^It ends inside .+ that starts on line \d+\.$/);
-  const twice = was[HTML]!.replace('<section id="heading">', '<section id="header">');
-  assert.match(wordsOf(twice), /^The id "header" is on two sections, on lines \d+ and \d+\.$/);
+  const twice = was[HTML]!.replace(`<section id="${HEADING}">`, `<section id="${HEADER}">`);
+  assert.match(wordsOf(twice), new RegExp(`^The id "${HEADER}" is on two sections, on lines \\d+ and \\d+\\.$`));
   const without = was[HTML]!.split('\n')
-    .filter(line => !line.startsWith('<section id="chart">'))
+    .filter(line => !line.startsWith(`<section id="${CHART}">`))
     .join('\n');
   const sides = (text: string): string => text.replace('\n', '\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n');
 
@@ -244,7 +250,7 @@ test('a page whose files cannot be read as one page is an error in the words of 
     [HTML, inTag, `${HTML} cannot be read. ${wordsOf(inTag)}`, HTML],
     [HTML, inSection, `${HTML} cannot be read. ${wordsOf(inSection)}`, HTML],
     [HTML, twice, `${HTML} cannot be read. ${wordsOf(twice)}`, HTML],
-    [HTML, without, `${ADP} names the section "chart", which ${HTML} does not hold.`, ADP],
+    [HTML, without, `${ADP} names the section "${CHART}", which ${HTML} does not hold.`, ADP],
     [ADP, was[ADP] + 'shape: round\n', /^portal\/pages\/my-usage\/\.adp cannot be read\. /, ADP],
     [HTML, sides(was[HTML]!), `${HTML} holds a conflict that is not resolved.`, HTML],
     [CSS, sides(was[CSS]!), `${CSS} holds a conflict that is not resolved.`, CSS],

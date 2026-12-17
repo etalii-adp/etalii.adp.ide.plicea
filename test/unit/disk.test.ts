@@ -118,6 +118,17 @@ test('an .adp that is read is what was written, and written again it is the same
   assert.equal(writeSettings(settingsOf(text)), text);
 });
 
+test('an element shown as a note is a note line with of and no text, read and written as the same text', () => {
+  const shown = `  - { note: ${C}, of: ${N}, by: "A person", at: "2026-12-16T14:00:00Z", colour: blue, box: { x: 40, y: 220, width: 320, height: 240 } }`;
+  const text = writeSettings(full).replace(NOTE_TWO_LINE, NOTE_TWO_LINE + '\n' + shown);
+  const read = settingsOf(text);
+  const note = read.canvas.filter(isNote).find(one => one.note === C)!;
+  assert.deepEqual([note.of, note.text], [N, '']);
+  assert.equal(writeSettings(read), text);
+  /* its text is its element's file, never the line's */
+  assert.match(errorOf(text.replace(' } }\n', ' }, text: "x" }\n')), /its text is in that element's file/);
+});
+
 test('a key is written only when it says something', () => {
   const least: Settings = {
     header: [],

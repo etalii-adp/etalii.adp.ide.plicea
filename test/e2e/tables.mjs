@@ -20,6 +20,7 @@ import {
   runner,
   startProgram,
 } from './program.mjs';
+import { RISKS as RISK_IDS, TECHNOLOGIES } from './example-ids.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
@@ -106,7 +107,7 @@ const typeIn = (page, label, value) => typeOver(field(page, label), value);
 /* The property "Since" gets another name in the Properties, once they show the property: a row has a field "Name" as
    well, for its own name. */
 const renameSince = async page => {
-  await mark(page, 'p.since').click();
+  await mark(page, `p.${TECHNOLOGIES.since}`).click();
   await properties(page);
   await page
     .locator('.pg-head', { hasText: /Since\s*Property/ })
@@ -176,13 +177,16 @@ await test('opens: each of the four tables of a clone opens with the table tool 
        and its order, and a relation that leads to the table its rows are of */
     await openTool(page, 'Technologies');
     equal(
-      [await sum(page, 'name'), await sum(page, 'since'), await sum(page, 'chosen'), await sum(page, 'maturity')].join(
-        ', ',
-      ),
+      [
+        await sum(page, TECHNOLOGIES.name),
+        await sum(page, TECHNOLOGIES.since),
+        await sum(page, TECHNOLOGIES.chosen),
+        await sum(page, TECHNOLOGIES.maturity),
+      ].join(', '),
       'Count 8, Range 12, Checked 4, Unique 5',
       'what the columns come to',
     );
-    const first = page.locator('#doc [data-el="r.smart-charging"]');
+    const first = page.locator(`#doc [data-el="r.${TECHNOLOGIES['smart-charging']}"]`);
     equal(
       [
         await first.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent),
@@ -210,12 +214,12 @@ await test('opens: each of the four tables of a clone opens with the table tool 
     );
     equal(
       differs(technologies, await onDisk(clone, TABLE, now => now.includes('activeView'))),
-      { gone: [], came: ['activeView: in-the-strategy'] },
+      { gone: [], came: [`activeView: ${TECHNOLOGIES['in-the-strategy']}`] },
       'what showing another view did to the file',
     );
     await showView(page, 0);
     await onDisk(clone, TABLE, now => now === technologies);
-    await page.locator('#doc [data-el="r.vehicle-to-grid"] .km-rel').click();
+    await page.locator(`#doc [data-el="r.${TECHNOLOGIES['vehicle-to-grid']}"] .km-rel`).click();
     await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
     assert(
       (await shownRows(page)).includes('Charge point operators'),
@@ -225,7 +229,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
     await toolbox(page);
     equal(
       (await page.locator('#toolbox [data-entry]').evaluateAll(list => list.map(one => one.dataset.entry))).join(' '),
-      'row text number selection multipleSelection checkbox date relation link rollup view',
+      'row text number selection multipleSelection checkbox date relation rollup view',
       'what the Toolbox offers for a table',
     );
     /* and looking at the tables changed no file */
@@ -264,12 +268,14 @@ await test('one line: a row added, a cell changed and a property renamed are eac
     await page.locator('#doc tbody tr.on .ttl').press('Enter');
     ({ gone, came } = await changed('a row was named', now => now.includes('text: "Heat pumps"')));
     assert(
-      gone.length === 1 && came.length === 1 && came[0].includes('{ property: name, text: "Heat pumps" }'),
+      gone.length === 1 &&
+        came.length === 1 &&
+        came[0].includes(`{ property: ${TECHNOLOGIES.name}, text: "Heat pumps" }`),
       `Naming a row took away ${JSON.stringify(gone)} and added ${JSON.stringify(came)}.`,
     );
 
     /* a cell is changed in its place */
-    const since = page.locator('#doc [data-el="r.smart-meters"] [data-c="since"]');
+    const since = page.locator(`#doc [data-el="r.${TECHNOLOGIES['smart-meters']}"] [data-c="${TECHNOLOGIES.since}"]`);
     await since.fill('2009');
     await since.press('Enter');
     ({ gone, came } = await changed('a cell was changed', now => now.includes('number: 2009')));
@@ -285,7 +291,10 @@ await test('one line: a row added, a cell changed and a property renamed are eac
     ({ gone, came } = await changed('a property was renamed', now => now.includes('name: "First seen"')));
     equal(
       [gone, came],
-      [['  - { id: since, name: "Since", type: number }'], ['  - { id: since, name: "First seen", type: number }']],
+      [
+        [`  - { id: ${TECHNOLOGIES.since}, name: "Since", type: number }`],
+        [`  - { id: ${TECHNOLOGIES.since}, name: "First seen", type: number }`],
+      ],
       'the lines a property that was renamed took away and added',
     );
 
@@ -409,7 +418,11 @@ await test('cannot be read: a table left empty, cut short, with an unknown key, 
     await page.locator('[data-tw="problems"]').first().click();
     for (const [what, broken, says] of [
       ['empty', '', `${TABLE} cannot be read. It is empty.`],
-      ['cut short', whole.slice(0, whole.indexOf('{ id: tags') + 40), `${TABLE} cannot be read. It is not YAML:`],
+      [
+        'cut short',
+        whole.slice(0, whole.indexOf(`{ id: ${TECHNOLOGIES.tags}`) + 40),
+        `${TABLE} cannot be read. It is not YAML:`,
+      ],
       [
         'with an unknown key',
         whole + 'shape: round\n',
@@ -418,10 +431,10 @@ await test('cannot be read: a table left empty, cut short, with an unknown key, 
       [
         'with two lines for one row',
         whole.replace(
-          '  - { id: dynamic-tariffs,',
-          '  - { id: smart-charging, cells: [{ property: name, text: "Charging at night" }] }\n  - { id: dynamic-tariffs,',
+          `  - { id: ${TECHNOLOGIES['dynamic-tariffs']},`,
+          `  - { id: ${TECHNOLOGIES['smart-charging']}, cells: [{ property: ${TECHNOLOGIES.name}, text: "Charging at night" }] }\n  - { id: ${TECHNOLOGIES['dynamic-tariffs']},`,
         ),
-        `${TABLE} cannot be read. The row "smart-charging" is there twice, on lines 17 and 18; take one of them out.`,
+        `${TABLE} cannot be read. The row "${TECHNOLOGIES['smart-charging']}" is there twice, on lines 17 and 18; take one of them out.`,
       ],
       [
         'with the markers of a conflict',
@@ -486,10 +499,14 @@ await test('from outside: a line added in a terminal shows in the open table wit
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
     });
     const whole = await text(clone, TABLE);
-    await put(clone, TABLE, whole + '  - { id: heat-pumps, cells: [{ property: name, text: "Heat pumps" }] }\n');
+    await put(
+      clone,
+      TABLE,
+      whole + `  - { id: heat-pumps, cells: [{ property: ${TECHNOLOGIES.name}, text: "Heat pumps" }] }\n`,
+    );
     await rowsShow(page, 9);
     assert((await shownRows(page)).includes('Heat pumps'), 'A row that was added in a terminal does not show.');
-    equal(await sum(page, 'name'), 'Count 9', 'what the first column comes to');
+    equal(await sum(page, TECHNOLOGIES.name), 'Count 9', 'what the first column comes to');
     /* and a line that is changed there */
     await put(clone, TABLE, whole.replace('text: "Smart meters"', 'text: "Meters that are read from afar"'));
     await page
@@ -516,11 +533,15 @@ await test('from outside: a line added in a terminal shows in the open table wit
     /* A name is being typed in the Properties while a line is added in a terminal: the table shows the line, and the
        field is not taken away under the one who types. It keeps the focus and what was typed, and the name is taken
        when Enter is pressed and not before. */
-    await mark(page, 'p.since').click();
+    await mark(page, `p.${TECHNOLOGIES.since}`).click();
     await properties(page);
     await page.locator('.pg-head', { hasText: /Since\s*Property/ }).waitFor({ timeout: SHOWS });
     await field(page, 'Name').fill('First seen');
-    await put(clone, TABLE, whole + '  - { id: heat-pumps, cells: [{ property: name, text: "Heat pumps" }] }\n');
+    await put(
+      clone,
+      TABLE,
+      whole + `  - { id: heat-pumps, cells: [{ property: ${TECHNOLOGIES.name}, text: "Heat pumps" }] }\n`,
+    );
     await rowsShow(page, 9);
     equal(
       await field(page, 'Name').evaluate(input => [input.value, document.activeElement === input]),
@@ -585,7 +606,7 @@ await test('from outside: a line added in a terminal shows in the open table wit
       });
     await page.keyboard.type('Grid operator');
     await page.keyboard.press('Enter');
-    await onDisk(clone, file, now => now.endsWith('cells: [{ property: name, text: "Grid operator" }] }\n'));
+    await onDisk(clone, file, now => /cells: \[\{ property: [0-9a-z]{25}, text: "Grid operator" \}\] \}\n$/.test(now));
     equal(await lines(file), had + 1, 'how many lines the file of a new table has after a row was added and named');
     await row(page, 'Suppliers').click();
     await page.keyboard.press('F2');
@@ -800,7 +821,7 @@ await test('rows and cells: every gesture on a cell of every type, of the keys o
     /* the table gets a property of a date and a time and one of a time in a terminal: the example has neither, and
        no type that is offered for a new property is one */
     const had = await text(clone, TABLE);
-    const shown = '  - { id: shown, name: "Shown in", type: link }\n';
+    const shown = `  - { id: ${TECHNOLOGIES.shown}, name: "Shown in", type: relation, target: project, limit: one }\n`;
     assert(had.includes(shown), 'The table of the technologies has no property "Shown in" to add one after.');
     await put(
       clone,
@@ -847,22 +868,24 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
     await openTool(page, 'Technologies');
     await rowsShow(page, 8);
     const was = await text(clone, TABLE);
-    const box = id => page.locator(`#doc tbody tr[data-el="r.${id}"] [data-c="chosen"]`);
+    const box = id => page.locator(`#doc tbody tr[data-el="r.${id}"] [data-c="${TECHNOLOGIES.chosen}"]`);
     const chosen = async id =>
       !!parse(await text(clone, TABLE))
         .rows.find(row => row.id === id)
-        ?.cells?.find(cell => cell.property === 'chosen')?.checked;
+        ?.cells?.find(cell => cell.property === TECHNOLOGIES.chosen)?.checked;
     /* The boxes row by row, as the file holds them and as the page shows them. A tick that is not in the file was
        seen three times on the build machine and never where it could be looked at, so the test says where it went:
        whether the page shows it, whether another row got it, and whether it is there three seconds later. */
     const boxes = async () => ({
       file: parse(await text(clone, TABLE)).rows.map(
-        row => `${row.id}: ${!!row.cells?.find(cell => cell.property === 'chosen')?.checked}`,
+        row => `${row.id}: ${!!row.cells?.find(cell => cell.property === TECHNOLOGIES.chosen)?.checked}`,
       ),
-      page: await page.evaluate(() =>
-        [...document.querySelectorAll('#doc tbody tr')].map(
-          row => `${row.dataset.el}: ${row.querySelector('[data-c="chosen"]')?.checked}`,
-        ),
+      page: await page.evaluate(
+        chosen =>
+          [...document.querySelectorAll('#doc tbody tr')].map(
+            row => `${row.dataset.el}: ${row.querySelector(`[data-c="${chosen}"]`)?.checked}`,
+          ),
+        TECHNOLOGIES.chosen,
       ),
     });
     const holds = async (id, is, what) => {
@@ -882,7 +905,7 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
         await new Promise(next => setTimeout(next, 25));
       }
     };
-    const [first, second] = ['hydrogen', 'batteries'];
+    const [first, second] = [TECHNOLOGIES.hydrogen, TECHNOLOGIES.batteries];
     const ticked = await chosen(second);
     for (let round = 1; round <= 10; round++) {
       const before = await chosen(first);
@@ -893,7 +916,7 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
       ])
         await page.waitForFunction(
           ([selector, checked]) => document.querySelector(selector)?.checked === checked,
-          [`#doc tbody tr[data-el="r.${id}"] [data-c="chosen"]`, is],
+          [`#doc tbody tr[data-el="r.${id}"] [data-c="${TECHNOLOGIES.chosen}"]`, is],
           { timeout: SHOWS },
         );
       await box(first).click();
@@ -952,7 +975,9 @@ await test('relations: a row made from a cell is one line in each of the two fil
           `The file of the other table differs in more than the line of the new row: ${JSON.stringify(there)}`,
         );
         assert(
-          here.length === 2 && here[0].startsWith('-  - { id: hype,') && here[1].startsWith('+  - { id: hype,'),
+          here.length === 2 &&
+            here[0].startsWith(`-  - { id: ${RISK_IDS.hype},`) &&
+            here[1].startsWith(`+  - { id: ${RISK_IDS.hype},`),
           `The file of the table differs in more than the line of the row: ${JSON.stringify(here)}`,
         );
       },
@@ -976,6 +1001,42 @@ await test('relations: a row made from a cell is one line in each of the two fil
     await onDisk(clone, RISKS, now => now === was[0], 3000);
     await onDisk(clone, MILESTONES, now => now === was[1], 3000);
     equal(status(clone), [], 'what git says changed after every gesture was taken back');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a table of before: its links read as relations, and the first time it is opened it is written as relations that name what they hold by their ids', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    /* the table as it was written while a link was a type of its own */
+    const now = await text(clone, TABLE);
+    const shown = TECHNOLOGIES.shown;
+    const before = now
+      .replace(`name: "Shown in", type: relation, target: project, limit: one }`, `name: "Shown in", type: link }`)
+      .replace(
+        new RegExp(`\\{ property: ${shown}, rows: \\[\\{ row: ([0-9a-z]+) \\}\\] \\}`, 'g'),
+        `{ property: ${shown}, item: $1 }`,
+      );
+    assert(
+      before !== now && before.includes('type: link') && before.includes('item: '),
+      'The table of before is not made.',
+    );
+    await put(clone, TABLE, before);
+    clone.git('commit', '--quiet', '--all', '-m', 'A table of before');
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    await onDisk(clone, TABLE, written => written === now, 5000).catch(async () =>
+      equal(await text(clone, TABLE), now, 'the table of before once it was opened'),
+    );
+    /* the items it names still show as what leads to them */
+    assert(
+      (await page.locator(`#doc tbody [data-c="${shown}"] .kl`).count()) > 0,
+      'The items a relation of before names do not show.',
+    );
   } finally {
     await program.stop();
   }
@@ -1010,7 +1071,9 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
       'how many ways to add a read-only table offers',
     );
     equal(
-      await page.locator('#doc [data-el="r.smart-meters"] [data-c="since"]').isDisabled(),
+      await page
+        .locator(`#doc [data-el="r.${TECHNOLOGIES['smart-meters']}"] [data-c="${TECHNOLOGIES.since}"]`)
+        .isDisabled(),
       true,
       'whether a cell of a read-only table is locked',
     );
@@ -1041,7 +1104,7 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
     await rowsShow(page, 1);
     await page.keyboard.press('Escape');
     await rowsShow(page, 4);
-    await mark(page, 'p.since').click();
+    await mark(page, `p.${TECHNOLOGIES.since}`).click();
     await properties(page);
     equal(await field(page, 'Name').isDisabled(), true, 'whether the name of a property is locked');
     /* a press on a header picks its property and opens no menu, and no column is made narrower or added */
@@ -1070,22 +1133,28 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
       'how many controls that change a row a read-only table has',
     );
     /* they say that they are disabled, and are pressed all the same */
-    await page.locator('#doc [data-el="r.smart-meters"] [data-c="tags"]').click({ force: true });
+    await page
+      .locator(`#doc [data-el="r.${TECHNOLOGIES['smart-meters']}"] [data-c="${TECHNOLOGIES.tags}"]`)
+      .click({ force: true });
     /* beside the row a relation names, which leads to that row as ever */
-    const owner = page.locator('#doc [data-el="r.smart-meters"] td[data-col="owner"]');
+    const owner = page.locator(
+      `#doc [data-el="r.${TECHNOLOGIES['smart-meters']}"] td[data-col="${TECHNOLOGIES.owner}"]`,
+    );
     await owner.click({ force: true, position: { x: (await owner.boundingBox()).width - 3, y: 3 } });
-    await page.locator('#doc [data-el="r.smart-meters"] td[data-col="maturity"]').focus();
+    await page
+      .locator(`#doc [data-el="r.${TECHNOLOGIES['smart-meters']}"] td[data-col="${TECHNOLOGIES.maturity}"]`)
+      .focus();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Shift+Enter');
     await page.keyboard.press('Delete');
-    await page.locator('#doc tfoot td[data-sum="since"]').click();
+    await page.locator(`#doc tfoot td[data-sum="${TECHNOLOGIES.since}"]`).click();
     equal(
       [
         await page.locator('body > .km-choose').count(),
         await page.locator('body > .menu').count(),
         await countOf(page, 'tfoot td[role="button"]'),
         await countOf(page, '.km-ask'),
-        await sum(page, 'name'),
+        await sum(page, TECHNOLOGIES.name),
       ],
       [0, 0, 0, 0, 'Count 4'],
       'how many lists and menus a read-only table opens, and what its first column comes to',

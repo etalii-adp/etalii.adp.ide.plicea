@@ -101,8 +101,11 @@ async function shop(files: Record<string, string> = FILES) {
         fromId: now[0] ?? '',
         toId: now[1] ?? '',
       }),
-    addNote: (itemId: string, text: string, more: { colour?: string; box?: Record<string, number> } = {}) =>
-      call(Levels.method.addNote, { projectId, itemId, text, ...more }),
+    addNote: (
+      itemId: string,
+      text: string,
+      more: { colour?: string; box?: Record<string, number>; of?: string } = {},
+    ) => call(Levels.method.addNote, { projectId, itemId, text, ...more }),
     changeNote: (
       itemId: string,
       noteId: string,
@@ -344,6 +347,45 @@ test('a note is one line of the .adp of its level, added, changed and removed as
     lines('docs/.adp')[2],
     new RegExp(`^\\+  - \\{ note: ${second.noteId}, .*colour: green, .*text: "Here" \\}$`),
   );
+});
+
+test('a Markdown document shows as a note in the place of its card: its line keeps no text, typing changes its file, and taking it away shows the card where the note was', async () => {
+  const { git, onDisk, lines, level, history, undo, addNote, changeNote, removeNote } = await shop();
+  const shown = await addNote('root0000', '', {
+    of: 'note0000',
+    colour: 'blue',
+    box: { x: 70, y: 80, width: 320, height: 240 },
+  });
+  const line = `  - { note: ${shown.noteId}, of: note0000, by: "Dana Lee", at: "1970-01-01T00:16:40.000Z", colour: blue, box: { x: 70, y: 80, width: 320, height: 240 } }`;
+  assert.deepEqual(lines('.adp'), ['+' + line]);
+  assert.deepEqual((await history())[0], 'Show Notes as a note');
+  const kept = (await level('root0000'))!.notes.find(note => note.id === shown.noteId)!;
+  assert.deepEqual([kept.of, kept.text], ['note0000', '']);
+
+  /* its text is the file: one command writes it, and the line of the .adp stays as it is */
+  await changeNote('root0000', shown.noteId, { text: '# Notes\n\n- [ ] Ask Lee\n' });
+  assert.equal(await onDisk('notes.md'), '# Notes\n\n- [ ] Ask Lee\n');
+  assert.deepEqual(lines('.adp'), ['+' + line]);
+  assert.equal((await history())[0], 'Edit Notes');
+  /* its colour is the line's */
+  await changeNote('root0000', shown.noteId, { colour: 'green' });
+  assert.deepEqual(lines('.adp'), ['+' + line.replace('colour: blue', 'colour: green')]);
+  await undo();
+  await undo();
+  assert.equal(await onDisk('notes.md'), '# Notes\n');
+
+  /* a second note of the same document, a note of what is no Markdown document and a text of its own are refused */
+  assert.match((await refused(addNote('root0000', '', { of: 'note0000' }))).message, /shows as a note already/);
+  assert.match((await refused(addNote('root0000', '', { of: 'docs0000' }))).message, /cannot show as a note/);
+  assert.match((await refused(addNote('root0000', '', { of: 'guid0000' }))).message, /holds no item guid0000/);
+
+  /* taken away, the card is back where the note was */
+  await removeNote('root0000', shown.noteId);
+  assert.deepEqual(lines('.adp'), ['+  - { place: note0000, x: 70, y: 80 }']);
+  assert.equal((await history())[0], 'Show Notes as a card');
+  await undo();
+  await undo();
+  assert.equal(git('status', '--porcelain'), '');
 });
 
 test('a note is refused where it cannot be: on what has no canvas, in a colour notes do not have, longer than a note holds, and one that is gone', async () => {

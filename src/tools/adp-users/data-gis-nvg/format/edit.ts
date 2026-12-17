@@ -4,16 +4,15 @@
    element that is added gets a uri, which NVG needs of every element it draws. Nothing here draws or reads a disk. */
 import { readNvg, type NvgDocument, type NvgElement, type NvgType } from './read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from './write';
+import { newShortGuid } from '../../../../core/platform/ids';
 
 export type Place = readonly [number, number];
 /* what a person may set of an element in the Properties, as its attribute */
 export const SETTABLE = ['label', 'symbol', 'modifiers', 'style', 'uri'] as const;
 export type Settable = (typeof SETTABLE)[number];
 
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* a uri no element has yet: urn:plicea: and ten characters of 0-9 and a-z */
-export const newUri = (): string =>
-  `urn:plicea:${[...crypto.getRandomValues(new Uint8Array(10))].map(byte => DIGITS[byte % DIGITS.length]).join('')}`;
+/* a uri no element has yet: urn:plicea: and a ShortGuid, as every id (src/core/platform/ids.ts) */
+export const newUri = (): string => `urn:plicea:${newShortGuid()}`;
 /* a degree as NVG keeps it: seven places after the point at the most */
 export const degree = (value: number): string => String(Math.round(value * 1e7) / 1e7);
 const pointsOf = (places: readonly Place[]): string => places.map(([x, y]) => `${degree(x)},${degree(y)}`).join(' ');

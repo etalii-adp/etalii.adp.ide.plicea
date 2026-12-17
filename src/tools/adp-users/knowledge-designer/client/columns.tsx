@@ -11,13 +11,13 @@ import type {
   TablePropertyType,
   TableView,
 } from '../document';
+import { HIERARCHICAL_NAME, ITSELF, PROJECT } from '../document';
 import {
   addCondition,
   addOption,
   addProperty,
   addSort,
   changePropertyType,
-  createLink,
   createRelation,
   deleteOption,
   deleteProperty,
@@ -34,10 +34,9 @@ import {
   renameProperty,
   setColumn,
   setParentRelation,
-  setLinkLimit,
-  setLinkTarget,
   setRollup,
   setRelationLimit,
+  setRelationShows,
   setRelationTarget,
   setSortDirection,
   unfreeze,
@@ -68,7 +67,7 @@ type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
 type View = DeepReadonly<TableView>;
 
-/* the types a property is of: the nine of the Knowledge designer, and the link to an item */
+/* the types a property is of: the nine of the Knowledge designer, and the rollup */
 export const EVERY_TYPE: readonly TablePropertyType[] = [
   'text',
   'number',
@@ -79,7 +78,6 @@ export const EVERY_TYPE: readonly TablePropertyType[] = [
   'selection',
   'multipleSelection',
   'relation',
-  'link',
   'rollup',
 ];
 /* the types the menu of a column changes it to: a relation is made with the table it names rows of, and a rollup with
@@ -140,84 +138,85 @@ export function placeFrozen(sheet: HTMLElement | null): void {
 
 /* ---- a new property ---- */
 
-/* What a relation is asked: the knowledge table of the project whose rows it names, this table first, and whether a
-   cell holds one row or any number. Nothing is asked of the other table. */
-const RelationAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => (
-  <>
-    <label for="kp-table">Rows of</label>
-    <select class="in" id="kp-table">
-      <option value="" selected={!of?.target}>
-        This table
-      </option>
-      {shown.tables.map(table => (
-        <option value={table.id} selected={of?.target === table.id}>
-          {table.name}
-        </option>
-      ))}
-    </select>
-    <label for="kp-limit">A cell holds</label>
-    <select class="in" id="kp-limit">
-      <option value="" selected={of?.limit !== 'one'}>
-        Any number of rows
-      </option>
-      <option value="one" selected={of?.limit === 'one'}>
-        One row
-      </option>
-    </select>
-  </>
-);
-/* what a relation was asked, as the dialog holds it */
-const relationIn = (form: HTMLElement): { target: string | undefined; limit: 'one' | undefined } => ({
-  target: $<HTMLSelectElement>('#kp-table', form).value || undefined,
-  limit: $<HTMLSelectElement>('#kp-limit', form).value === 'one' ? 'one' : undefined,
-});
-/* What a link is asked: the document whose items it names, among those whose items can be linked but this table, or
-   the items of the project; and how many items a cell holds. The documents are read as the dialog opens. */
-const LinkAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
+/* What a relation is asked: what it names, the rows of this table first, then those of the other knowledge tables, the
+   items of another document whose items can be linked, or the items of the project; whether a cell holds one or any
+   number; and, of rows, the property they are shown and searched by. The documents are read as the dialog opens.
+   Nothing is asked of the other table or document. */
+const RelationAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
   const [documents, read] = useState<Linked>(shown.linked);
+  const [target, setTarget] = useState(of?.target ?? '');
   useEffect(() => {
     shown.host.links
       .documents()
       .then(read)
       .catch(() => undefined);
   }, []);
-  const offered = documents.filter(one => one.itemId !== shown.item.id);
+  const tables = new Set(shown.tables.map(one => one.id));
+  const offered = documents.filter(one => one.itemId !== shown.item.id && !tables.has(one.itemId));
+  const known = !target || target === PROJECT || tables.has(target) || offered.some(one => one.itemId === target);
+  /* the table whose rows it names, and so the properties a row can be shown by */
+  const named = shown.related({ ...(of ?? { id: '', name: '', type: 'relation' }), target: target || undefined });
+  const properties = named.kind === 'rows' ? (named.doc?.properties ?? []) : [];
   return (
     <>
-      <label for="kp-target">Items of</label>
-      <select class="in" id="kp-target">
-        <option value="" selected={!of?.target}>
-          The project
+      <label for="kp-table">Relates to</label>
+      <select class="in" id="kp-table" onChange={event => setTarget((event.currentTarget as HTMLSelectElement).value)}>
+        <option value="" selected={!target}>
+          Rows of this table
         </option>
-        {offered.map(one => (
-          <option value={one.itemId} selected={of?.target === one.itemId}>
-            {one.name}
+        {shown.tables.map(table => (
+          <option value={table.id} selected={target === table.id}>
+            {`Rows of ${table.name}`}
           </option>
         ))}
-        {of?.target && !offered.some(one => one.itemId === of.target) ? (
-          <option value={of.target} selected>
-            {shown.named(of.target)?.name ?? of.target}
+        {offered.map(one => (
+          <option value={one.itemId} selected={target === one.itemId}>
+            {`Items of ${one.name}`}
           </option>
-        ) : (
+        ))}
+        <option value={PROJECT} selected={target === PROJECT}>
+          Items of the project
+        </option>
+        {known ? (
           ''
+        ) : (
+          <option value={target} selected>
+            {shown.named(target)?.name ?? target}
+          </option>
         )}
       </select>
-      <label for="kp-holds">A cell holds</label>
-      <select class="in" id="kp-holds">
-        <option value="" selected={of?.limit !== 'any'}>
-          One item
+      <label for="kp-limit">A cell holds</label>
+      <select class="in" id="kp-limit">
+        <option value="" selected={of?.limit !== 'one'}>
+          Any number
         </option>
-        <option value="any" selected={of?.limit === 'any'}>
-          Any number of items
+        <option value="one" selected={of?.limit === 'one'}>
+          One
         </option>
+      </select>
+      <label for="kp-by">Shown by</label>
+      <select class="in" id="kp-by" disabled={named.kind !== 'rows'}>
+        <option value="" selected={!of?.shows}>
+          {named.kind === 'rows' ? 'Title' : 'Name'}
+        </option>
+        {properties
+          .filter(one => !one.title && one.type !== 'rollup')
+          .map(one => (
+            <option value={one.id} selected={of?.shows === one.id && (of?.target ?? '') === target}>
+              {one.name}
+            </option>
+          ))}
       </select>
     </>
   );
 };
-/* what a link was asked, as the dialog holds it */
-const linkIn = (form: HTMLElement): { target: string | undefined; limit: 'any' | undefined } => ({
-  target: $<HTMLSelectElement>('#kp-target', form).value || undefined,
-  limit: $<HTMLSelectElement>('#kp-holds', form).value === 'any' ? 'any' : undefined,
+/* what a relation was asked, as the dialog holds it */
+const relationIn = (
+  form: HTMLElement,
+): { target: string | undefined; limit: 'one' | undefined; shows: string | undefined } => ({
+  target: $<HTMLSelectElement>('#kp-table', form).value || undefined,
+  limit: $<HTMLSelectElement>('#kp-limit', form).value === 'one' ? 'one' : undefined,
+  shows: $<HTMLSelectElement>('#kp-by', form).value || undefined,
 });
 /* What a rollup is asked: what it fetches from, what it shows of each (a property of the table it fetches rows of,
    or of linked rows one by its name) and whether it shows each value or a calculation of them. */
@@ -238,8 +237,10 @@ const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode
         class="in"
         id="kp-via"
         onChange={event => {
-          setVia((event.currentTarget as HTMLSelectElement).value);
-          setShowing('');
+          const chosen = (event.currentTarget as HTMLSelectElement).value;
+          setVia(chosen);
+          /* of the row itself, its hierarchical name is what is most likely asked */
+          setShowing(chosen === ITSELF ? HIERARCHICAL_NAME : '');
         }}
       >
         {rollupSources(doc).map(([id, name]) => (
@@ -291,7 +292,7 @@ const rollupIn = (form: HTMLElement): { via: string; shows: string; calculate: T
   shows: $<HTMLInputElement | HTMLSelectElement>('#kp-shows', form).value.trim(),
   calculate: $<HTMLSelectElement>('#kp-calculate', form).value as TableCalculation | '',
 });
-/* what a new property is asked: its name, then its type, and for a relation, a link or a rollup what it is asked */
+/* what a new property is asked: its name, then its type, and for a relation or a rollup what it is asked */
 const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
   const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
   return (
@@ -309,7 +310,6 @@ const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
         ))}
       </select>
       {type === 'relation' && <RelationAsked shown={shown} />}
-      {type === 'link' && <LinkAsked shown={shown} />}
       {type === 'rollup' && <RollupAsked shown={shown} />}
     </>
   );
@@ -323,16 +323,17 @@ function insert(
   name: string,
   type: TablePropertyType,
   after: string | null | undefined,
-  relation?: { target: string | undefined; limit: 'one' | 'any' | undefined },
+  relation?: { target: string | undefined; limit: 'one' | undefined; shows: string | undefined },
   own?: string,
 ): Outcome {
-  const { target, limit } = relation ?? {};
-  const added =
-    relation && type === 'link'
-      ? createLink(table, name, { target, limit: limit === 'any' ? 'any' : undefined, after: after ?? undefined }, own)
-      : relation
-        ? createRelation(table, name, { target, limit: limit === 'one' ? 'one' : undefined, after: after ?? undefined })
-        : addProperty(table, name, type, after ?? undefined);
+  const added = relation
+    ? createRelation(table, name, {
+        target: relation.target === own ? undefined : relation.target,
+        limit: relation.limit,
+        shows: relation.shows,
+        after: after ?? undefined,
+      })
+    : addProperty(table, name, type, after ?? undefined);
   if (!added.made) return added;
   if (after === null) moveProperty(table, added.made);
   if (after !== undefined) moveColumn(table, view, added.made, after ?? undefined);
@@ -344,7 +345,7 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
   shown.host.shell.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
     const name = $<HTMLInputElement>('#kp-name', form).value;
     const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
-    const relation = type === 'relation' ? relationIn(form) : type === 'link' ? linkIn(form) : undefined;
+    const relation = type === 'relation' ? relationIn(form) : undefined;
     const rollup = type === 'rollup' ? rollupIn(form) : undefined;
     shown.act(
       table => {
@@ -359,11 +360,12 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
    confirmed. */
 function askRelation({ shown }: Of, property: Property): void {
   shown.host.shell.dialog('Edit Relation', <RelationAsked shown={shown} of={property} />, 'Save', form => {
-    const { target, limit } = relationIn(form);
+    const { target, limit, shows } = relationIn(form);
     shown.act(
       table => {
         const named = setRelationTarget(table, property.id, target, shown.item.id);
-        return named.refused ? named : setRelationLimit(table, property.id, limit);
+        const held = named.refused ? named : setRelationLimit(table, property.id, limit);
+        return held.refused ? held : setRelationShows(table, property.id, shows);
       },
       () => `p.${property.id}`,
     );
@@ -385,22 +387,6 @@ function askRollup({ shown }: Of, property: Property): void {
 }
 /* what was made, unless what is done after it is refused */
 const orAdded = (then: Outcome, added: Outcome): Outcome => (then.refused ? then : added);
-
-/* "Edit link": the document whose items a link names and how many items a cell holds, as one change once it is
-   confirmed. */
-function askLink({ shown }: Of, property: Property): void {
-  shown.host.shell.dialog('Edit Link', <LinkAsked shown={shown} of={property} />, 'Save', form => {
-    const { target, limit } = linkIn(form);
-    shown.act(
-      table => {
-        const named = setLinkTarget(table, property.id, target, shown.item.id);
-        return named.refused ? named : setLinkLimit(table, property.id, limit);
-      },
-      () => `p.${property.id}`,
-    );
-  });
-  $<HTMLSelectElement>('.dlg #kp-target').focus();
-}
 
 /* ---- the headers ---- */
 
@@ -448,7 +434,6 @@ function linesOf(
     },
     selects(property) && { label: 'Edit options', icon: 'list', action: () => open.options(id) },
     property.type === 'relation' && { label: 'Edit relation', icon: 'join', action: () => askRelation(of, property) },
-    property.type === 'link' && { label: 'Edit link', icon: 'link', action: () => askLink(of, property) },
     property.type === 'rollup' && { label: 'Edit rollup', icon: 'fetch', action: () => askRollup(of, property) },
     '-',
     property.type !== 'rollup' && {

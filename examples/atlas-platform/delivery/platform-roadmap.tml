@@ -2,7 +2,7 @@
   "timeline": 1,
   "elements": [
     {
-      "id": "outage-map-page",
+      "id": "0u7s0gzedsgqp4wogipavieag",
       "label": "Outage map page",
       "begin": "2026-09-01",
       "end": "2026-12-31",
@@ -10,7 +10,7 @@
       "link": "38949x0itgc1vihp3jkdw4jlt"
     },
     {
-      "id": "tariff-classes",
+      "id": "dpq7arwvef46xst6ymg2u2141",
       "label": "Tariff classes",
       "begin": "2026-10-01",
       "end": "2026-12-31",
@@ -18,7 +18,7 @@
       "link": "3hrboxpt181yl7wr39nh9hhbv"
     },
     {
-      "id": "forecast-backtest",
+      "id": "a5qlmrbqdwl9l1524balpu5b0",
       "label": "Load forecast backtest",
       "begin": "2026-09-01",
       "end": "2026-12-31",
@@ -26,14 +26,14 @@
       "link": "6akhq95mtlk7sb266c0ziufi6"
     },
     {
-      "id": "0-9-released",
+      "id": "dk3x3d0vgbop2s89e74k0x2lb",
       "label": "Release 0.9",
       "begin": "2026-12-01",
       "row": 0,
       "link": "9k9gy7rmnio59la2z1klawthc"
     },
     {
-      "id": "outage-reports",
+      "id": "8676h8ygr80rheasx5ycwtiyd",
       "label": "Outage reports",
       "begin": "2027-01-01",
       "end": "2027-03-31",
@@ -41,7 +41,7 @@
       "link": "eh1p7tna4nevp2wabvv51d853"
     },
     {
-      "id": "agent-sorts-reports",
+      "id": "2jqv7s176lwd61ngdzegljs8f",
       "label": "Agent sorts reports",
       "begin": "2027-01-01",
       "end": "2027-04-30",
@@ -49,14 +49,14 @@
       "link": "co8kxeyy17un4i68wstw5258f"
     },
     {
-      "id": "1-0-released",
+      "id": "ddsv2mhx22qxvt1ubonqp5bty",
       "label": "Release 1.0",
       "begin": "2027-04-01",
       "row": 0,
       "link": "9k9gy7rmnio59la2z1klawthc"
     },
     {
-      "id": "weather-in-the-forecast",
+      "id": "6fvx3y8zhip6asv1vo5myvsqb",
       "label": "Weather in the forecast",
       "begin": "2027-05-01",
       "end": "2027-09-30",
@@ -64,7 +64,7 @@
       "link": "0bi8o9am0axw43r5kmxiutm9x"
     },
     {
-      "id": "grid-topology-from-scada",
+      "id": "9caw541x63nxhhow7kjgllh06",
       "label": "Grid topology from SCADA",
       "begin": "2027-05-01",
       "end": "2027-10-31",
@@ -72,7 +72,7 @@
       "link": "08moklr1aja7mhonh23n7s0z4"
     },
     {
-      "id": "1-1-released",
+      "id": "39658dk4ymquhu1vb9k6o3cxs",
       "label": "1.1 released",
       "begin": "2027-10-01",
       "row": 0
@@ -80,60 +80,60 @@
   ],
   "connections": [
     {
-      "id": "c1",
-      "from": "outage-map-page",
-      "to": "0-9-released"
+      "id": "23upc4ftgrks6fijimzvj34b6",
+      "from": "0u7s0gzedsgqp4wogipavieag",
+      "to": "dk3x3d0vgbop2s89e74k0x2lb"
     },
     {
-      "id": "c2",
-      "from": "tariff-classes",
-      "to": "0-9-released"
+      "id": "6smxb6hqzas451lxvna909s49",
+      "from": "dpq7arwvef46xst6ymg2u2141",
+      "to": "dk3x3d0vgbop2s89e74k0x2lb"
     },
     {
-      "id": "c3",
-      "from": "forecast-backtest",
-      "to": "0-9-released"
+      "id": "9ay25snr3os0lx3xvuvjdhflc",
+      "from": "a5qlmrbqdwl9l1524balpu5b0",
+      "to": "dk3x3d0vgbop2s89e74k0x2lb"
     },
     {
-      "id": "c4",
-      "from": "0-9-released",
-      "to": "outage-reports"
+      "id": "cpe6jsor48d5t83n8o64ioqaz",
+      "from": "dk3x3d0vgbop2s89e74k0x2lb",
+      "to": "8676h8ygr80rheasx5ycwtiyd"
     },
     {
-      "id": "c5",
-      "from": "0-9-released",
-      "to": "agent-sorts-reports"
+      "id": "8za727se1ws5ifxf89w9ml5xl",
+      "from": "dk3x3d0vgbop2s89e74k0x2lb",
+      "to": "2jqv7s176lwd61ngdzegljs8f"
     },
     {
-      "id": "c6",
-      "from": "outage-reports",
-      "to": "1-0-released"
+      "id": "3br9e64s8bhuha1a40wftx6rg",
+      "from": "8676h8ygr80rheasx5ycwtiyd",
+      "to": "ddsv2mhx22qxvt1ubonqp5bty"
     },
     {
-      "id": "c7",
-      "from": "agent-sorts-reports",
-      "to": "1-0-released",
+      "id": "d8gy3bqz44b62ggtprqgs89sm",
+      "from": "2jqv7s176lwd61ngdzegljs8f",
+      "to": "ddsv2mhx22qxvt1ubonqp5bty",
       "label": "sorts"
     },
     {
-      "id": "c8",
-      "from": "1-0-released",
-      "to": "weather-in-the-forecast"
+      "id": "2itlngixqgu0ar2v5953oszj0",
+      "from": "ddsv2mhx22qxvt1ubonqp5bty",
+      "to": "6fvx3y8zhip6asv1vo5myvsqb"
     },
     {
-      "id": "c9",
-      "from": "1-0-released",
-      "to": "grid-topology-from-scada"
+      "id": "8sx2yoxrzm3ffwcj5tae5dy2a",
+      "from": "ddsv2mhx22qxvt1ubonqp5bty",
+      "to": "9caw541x63nxhhow7kjgllh06"
     },
     {
-      "id": "c10",
-      "from": "weather-in-the-forecast",
-      "to": "1-1-released"
+      "id": "an2pooqiu90tmc1lcrfzy5jqd",
+      "from": "6fvx3y8zhip6asv1vo5myvsqb",
+      "to": "39658dk4ymquhu1vb9k6o3cxs"
     },
     {
-      "id": "c11",
-      "from": "grid-topology-from-scada",
-      "to": "1-1-released"
+      "id": "4hgms0nqiwvzyvkuktayo1v3z",
+      "from": "9caw541x63nxhhow7kjgllh06",
+      "to": "39658dk4ymquhu1vb9k6o3cxs"
     }
   ]
 }

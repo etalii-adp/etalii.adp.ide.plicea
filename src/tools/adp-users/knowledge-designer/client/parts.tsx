@@ -35,7 +35,6 @@ export const TYPES: Record<TablePropertyType, { label: string; icon: string }> =
   dateTime: { label: 'Date and time', icon: 'calendar' },
   time: { label: 'Time', icon: 'clock' },
   relation: { label: 'Relation', icon: 'join' },
-  link: { label: 'Link', icon: 'link' },
   rollup: { label: 'Rollup', icon: 'fetch' },
 };
 /* the property that names the rows is a text, and is called and signed as what it is */
@@ -51,7 +50,6 @@ export const OFFERED: readonly TablePropertyType[] = [
   'checkbox',
   'date',
   'relation',
-  'link',
   'rollup',
 ];
 /* the colours the options of a selection get by turns when they are made */
@@ -84,10 +82,17 @@ export interface Together {
    names rows of and relates it in a cell of a row here, as one step over both tables, and answers the id of the row
    it made. remove deletes rows, and asks first where rows of other tables relate to them. together is what a
    collaboration on the table asks, where the page offers one. */
+/* What a relation names: the rows of a table (this one or another, with the item that holds it, and its document
+   once it is read), the items of another document (with the item that holds it), or the items of the project. */
+export interface Related {
+  kind: 'rows' | 'items' | 'project';
+  item: Item | undefined;
+  doc: Doc | null | undefined;
+}
 export interface TableShown extends Shown<KnowledgeTableDocument> {
   view: number;
   names: Named;
-  related: (property: Property) => { item: Item | undefined; doc: Doc | null | undefined };
+  related: (property: Property) => Related;
   tables: readonly Item[];
   linkable: readonly Item[];
   /* the documents whose items a link can name, with their items, once they are read (linked.ts) */

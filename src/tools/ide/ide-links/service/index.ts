@@ -15,7 +15,8 @@
    (StoreLinks, src/core/platform/service/store-host.ts), it answers what the files are to become, and the program writes
    them as one command. */
 import { Refused } from '../../../../core/storage/backend';
-import { newLinkId, type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../core/platform/service/items';
+import { type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../core/platform/service/items';
+import { asShortGuid, newShortGuid } from '../../../../core/platform/ids';
 import type {
   OpenedProject,
   StoreDocumentChange,
@@ -37,7 +38,13 @@ interface Kept {
   version: number;
   documents: Record<string, Indexed>;
 }
-const KEPT_VERSION = 1;
+const KEPT_VERSION = 2;
+
+/* The items of a document with their ids as they are compared: an id a file held before ids were ShortGuids is read
+   padded, or made from its text (asShortGuid, src/core/platform/ids.ts), so that an old id and the same id padded are
+   one id. The key stays the tool's own, which it reads back in update. */
+const compared = (items: readonly LinkableItem[]): LinkableItem[] =>
+  items.map(item => (item.id === undefined ? item : { ...item, id: asShortGuid(item.id) }));
 
 /** A message to the documents that hold an id: the item took another id, another name, or both. */
 export interface ItemEvent {
@@ -155,7 +162,7 @@ export class ItemIndex {
     try {
       const read = await this.host.read(this.project, node);
       if ('notText' in read || !read.text.trim()) return [];
-      return form.items(form.read(read.text));
+      return compared(form.items(form.read(read.text)));
     } catch {
       return [];
     }
@@ -220,7 +227,7 @@ export class ItemIndex {
       }
       const one = await this.opened(node);
       documents.set(node.id, one);
-      const item = one.form.items(one.document).find(it => it.key === ref.key);
+      const item = compared(one.form.items(one.document)).find(it => it.key === ref.key);
       if (!item) throw new Refused('gone', `${node.found.name} no longer holds that item.`);
       items.push({ item, node, itself: false });
     }
@@ -261,7 +268,7 @@ export class ItemIndex {
           throw new Refused('changed', `${one.node.found.name} no longer holds the item it held. Nothing was changed.`);
         document = updated;
       }
-      const ids = one.form.items(document).flatMap(item => (item.id ? [item.id] : []));
+      const ids = compared(one.form.items(document)).flatMap(item => (item.id ? [item.id] : []));
       const twice = ids.find((id, at) => ids.indexOf(id) !== at);
       if (twice)
         throw new Refused(
@@ -284,8 +291,13 @@ export class ItemIndex {
     for (const node of this.holdersOf(event.id)) {
       if (except.has(node.id)) continue;
       if (!documents.has(node.id)) documents.set(node.id, await this.opened(node));
+      const one = documents.get(node.id)!;
+      /* the item as its tool knows it: its key, which may be an id of an older shape */
+      const held = one.form
+        .items(one.document)
+        .find(item => item.id !== undefined && asShortGuid(item.id) === event.id);
       const update: ItemUpdate = {
-        key: event.id,
+        key: held?.key ?? event.id,
         ...(event.newId && event.newId !== event.id ? { newId: event.newId } : {}),
         ...(event.name !== undefined ? { name: event.name } : {}),
       };
@@ -303,8 +315,8 @@ export class ItemIndex {
     let before: readonly LinkableItem[];
     let after: readonly LinkableItem[];
     try {
-      before = (await this.opened(node).then(one => form.items(one.document))) ?? [];
-      after = form.items(form.read(written));
+      before = compared((await this.opened(node).then(one => form.items(one.document))) ?? []);
+      after = compared(form.items(form.read(written)));
     } catch {
       return [];
     }
@@ -358,8 +370,9 @@ export class ItemIndex {
     if (ofDocuments.length > 1)
       throw new Refused('invalid', 'Two documents cannot be linked with each other: each keeps its own id.');
     const targetId = items[target].item.id;
-    const id =
-      ofDocuments[0] ?? (targetId && linked.includes(targetId) ? targetId : (linked[0] ?? targetId ?? newLinkId()));
+    const chosen =
+      ofDocuments[0] ?? (targetId && linked.includes(targetId) ? targetId : (linked[0] ?? targetId ?? newShortGuid()));
+    const id = ofDocuments[0] ? chosen : this.fitting(chosen, items, documents);
     this.oneInEach(items, new Set([...linked, id]));
     for (const { node, itself } of items) {
       if (itself) continue;
@@ -387,6 +400,19 @@ export class ItemIndex {
         throw new Refused('invalid', `${one.node.found.name} cannot keep the id ${id}, which its file does not allow.`);
     }
     return { id, changes: [...this.follow(documents, messages), ...renames] };
+  }
+
+  /* The id that linked items take: the one chosen, or, where the file of one of them does not allow it, a new
+     ShortGuid, which the items and every
+     item linked with them take instead; the id of a document is never replaced. */
+  private fitting(chosen: string, items: readonly { node: Node }[], documents: ReadonlyMap<string, Opened>): string {
+    const fits = (id: string): boolean => items.every(({ node }) => documents.get(node.id)!.form.accepts(id));
+    if (fits(chosen)) return chosen;
+    for (let tries = 0; tries <= 20; tries++) {
+      const id = newShortGuid();
+      if (fits(id) && this.uses(id) === 0) return id;
+    }
+    return chosen;
   }
 
   /* An item is linked with at most one item of each document: refused where what is linked now, with every item that
@@ -437,10 +463,10 @@ export class ItemIndex {
     if (items.length >= this.uses(was))
       throw new Refused('invalid', 'Every document that holds the item would leave it: leave at least one linked.');
     const fits = (id: string): boolean => items.every(({ node }) => documents.get(node.id)!.form.accepts(id));
-    let id = newLinkId();
+    let id = newShortGuid();
     for (let tries = 0; !fits(id) || this.uses(id) > 0; tries++) {
       if (tries > 20) throw new Refused('invalid', 'No new id fits the files of the items. Nothing was changed.');
-      id = newLinkId();
+      id = newShortGuid();
     }
     const messages = new Map<string, ItemUpdate[]>(
       items.map(({ item, node }) => [node.id, [{ key: item.key, newId: id }]]),

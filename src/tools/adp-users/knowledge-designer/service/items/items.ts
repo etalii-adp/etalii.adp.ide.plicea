@@ -9,14 +9,12 @@ import {
   type LinkableItem,
 } from '../../../../../core/platform/service/items';
 import type { KnowledgeTableDocument, TableRow } from '../../document';
-import { keyOfRow, LINKED, titleIn, titleOf } from '../../client/query';
+import { isShortGuid } from '../../../../../core/platform/ids';
+import { keyOfRow, linkedId, titleIn, titleOf } from '../../client/query';
 import { agent } from '../agent/agent';
 
 type Doc = Parameters<typeof agent.write>[0];
 type Table = KnowledgeTableDocument;
-
-/* an id a row can have: one word without spaces, as the file writes an id */
-const ID = /^[A-Za-z0-9_.-]+$/;
 
 /* the relations of the table that name rows of the table itself */
 const ownRelations = (table: Table): Set<string> =>
@@ -58,7 +56,7 @@ export const items: ItemsForm<Doc> = {
   items: doc =>
     doc.table.rows.map((row): LinkableItem => ({
       key: keyOfRow(row),
-      ...(LINKED.test(row.id) ? { id: row.id } : {}),
+      ...(linkedId(row.id) ? { id: row.id } : {}),
       name: titleOf(doc.table, row),
       path: [],
     })),
@@ -74,5 +72,6 @@ export const items: ItemsForm<Doc> = {
     if (update.name !== undefined) retitle(copy.table, row, update.name);
     return copy;
   },
-  accepts: id => ID.test(id),
+  /* what Link gives a row: a ShortGuid, never an id a table was given by hand (linkedId) */
+  accepts: id => isShortGuid(id),
 };

@@ -82,7 +82,7 @@ test('a stroke gets an id of ten characters of 0-9 and a-z that no object of the
   let doc = EMPTY;
   for (let i = 0; i < 200; i++) doc = addStroke(doc, { points: [i, i, i + 5, i + 5] });
   const ids = doc.objects.map(object => object.id);
-  for (const id of ids) assert.match(id, /^[0-9a-z]{10}$/);
+  for (const id of ids) assert.match(id, /^[0-9a-z]{25}$/);
   assert.equal(new Set(ids).size, 200);
   /* an id the document has is not given again, however often it is made */
   const made = ['aaaaaaaaaa', 'aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc'];
@@ -92,7 +92,7 @@ test('a stroke gets an id of ten characters of 0-9 and a-z that no object of the
   assert.equal(next.objects[1].id, 'bbbbbbbbbb');
   assert.deepEqual(made, ['cccccccccc']);
   /* one that is made is the end of an item's id, where it differs most */
-  assert.match(objectId([]), /^[0-9a-z]{10}$/);
+  assert.match(objectId([]), /^[0-9a-z]{25}$/);
   assert.notEqual(objectId([]), objectId([]));
 });
 
@@ -473,7 +473,7 @@ test('a paste gives every copy an id no object of the document has, and nothing 
   );
   assert.deepEqual(ids, ['copy000001', 'copy000002']);
   assert.equal(new Set(doc.objects.map(object => object.id)).size, 7);
-  for (const id of paste(MIXED, lines, AS).ids) assert.match(id, /^[0-9a-z]{10}$/);
+  for (const id of paste(MIXED, lines, AS).ids) assert.match(id, /^[0-9a-z]{25}$/);
   /* nothing, and what is not what a file holds, change nothing */
   for (const none of [[], ['  - { id: short, type: stroke }'], ['hello'], [lines[0], 'objects:']]) {
     const pasted = paste(MIXED, none, AS);
@@ -711,7 +711,7 @@ test('a shape of a primitive is added with its middle at a place, at the size th
   /* a heart is dropped at 90 by 80, and a place is kept in tenths */
   assert.deepEqual([heart.x, heart.y, heart.width, heart.height], [-34.7, -19.8, 90, 80]);
   /* an id of its own where none is handed */
-  assert.match(addShape(EMPTY, 'basic/star', [0, 0]).ids[0], /^[0-9a-z]{10}$/);
+  assert.match(addShape(EMPTY, 'basic/star', [0, 0]).ids[0], /^[0-9a-z]{25}$/);
 });
 
 test('a shape is added at the size its primitive is dropped at divided by the zoom that shows, so it is as large on the screen at every zoom', () => {

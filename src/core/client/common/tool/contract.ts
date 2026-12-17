@@ -18,6 +18,7 @@ import type { Copied, personal, UpdateMethod } from '../../../storage/local';
 import type {
   Added,
   Done,
+  ItemInDocument,
   LinkableDocument,
   FileNamed,
   FileOf,
@@ -73,6 +74,7 @@ import type {
   MenuItem,
   notice,
   popupAt,
+  closePopup,
   toast,
 } from '../popups';
 import type { MenuLine } from '../popups.tsx';
@@ -397,6 +399,9 @@ export interface HostLinks {
   /* the documents of the project whose items can be linked, each with its items and how many documents hold each
      item's id, as they are now; none where the page offers no linking */
   documents(): Promise<readonly LinkableDocument[]>;
+  /* links items of several documents as one command, all called name, sharing the id of the one at target where none
+     of them is linked yet; whether it was done (a refusal is said in the Problems) */
+  link(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean>;
 }
 /* what the part of ide-links does for the page: the two dialogs */
 export interface PageLinks {
@@ -406,6 +411,8 @@ export interface PageLinks {
   editEntries(): MenuEntry[];
   /* the documents whose items can be linked, with their items (HostLinks.documents) */
   documents(): Promise<readonly LinkableDocument[]>;
+  /* links items as one command (HostLinks.link) */
+  link(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean>;
 }
 
 /* The administration (ide-administration, etalii.adp spec 116, FR-001, part F): what the administration portal has
@@ -618,6 +625,7 @@ export interface PageReach {
     menu: typeof menu;
     menuAt: typeof menuAt;
     popupAt: typeof popupAt;
+    closePopup: typeof closePopup;
     dialog: typeof dialog;
     notice: typeof notice;
     closeNotice: typeof closeNotice;

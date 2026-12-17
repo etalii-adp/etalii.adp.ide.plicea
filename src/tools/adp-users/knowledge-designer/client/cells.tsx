@@ -14,22 +14,24 @@ import {
   setChecked,
   setDate,
   setDateTime,
-  setLink,
   setNewOption,
   setNumber,
   setOption,
   setText,
   setTime,
 } from './operations';
-import { COLOURS, colourOf, typedIn, type TableShown } from './parts.tsx';
-import { holdsMany, listOf, optionName, textOf, titleOf, valueOf } from './query';
-import { itemsOf } from './linked';
+import { COLOURS, colourOf, typedIn, type Related, type TableShown } from './parts.tsx';
+import { holdsMany, keyOfRow, listOf, optionName, rowNamed, shownAs, textOf, valueOf } from './query';
+import { itemNamed, itemsOf } from './linked';
 import { rolledUp } from './rollup';
 import { ItemIcon, Leads, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
+import { ProjectPicker } from '../../../ide/ide-links/client/public';
 
 type Property = DeepReadonly<TableProperty>;
 type Row = DeepReadonly<TableRow>;
+/* the key Link gives a document as an item of its own, which a relation does not name */
+const ITSELF = '@';
 
 /* ---- the list under a cell ---- */
 
@@ -223,47 +225,90 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
     box.bottom + 2,
   );
 }
-/* The list of what a link can name, under its cell: the items of the document it names items of, each by its name
-   and, where it has them, the names above it; or, where it names none, the items of the project. A link that holds one
-   item is given the one that is chosen; any other ticks the items it holds. */
-function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
+/* The items of the other documents of the project, under the title of a new row where @ was typed first: what is typed
+   after it searches them, and the one that is chosen is what the row is, linked with it (ide-links) and called by its
+   name. An item that is linked with a row of this table already is not offered, since one document holds an item
+   once. */
+function pickExisting(shown: TableShown, row: Row, from: HTMLElement, query: string): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
-  const many = holdsMany(property);
-  shown.host.shell.popup(
-    () =>
-      h(Picker, {
-        lines: property.target
-          ? itemsOf(shown.linked, property.target).map(item => ({
-              id: item.key,
-              label: [...item.path, item.name].join(' › '),
-            }))
-          : shown.linkable.map(item => ({
-              id: item.id,
-              label: item.name,
-              icon: <ItemIcon host={shown.host} item={item} />,
-            })),
-        holds: listOf(valueOf(row, property)),
-        many,
-        asks: 'Search for an item',
-        none: many ? undefined : 'Nothing',
-        choose: (id, chosen) => {
-          shown.act(table =>
-            chosen || many
-              ? (chosen ? addItem : removeItem)(table, [row.id], property.id, id)
-              : setLink(table, [row.id], property.id, ''),
-          );
-        },
-        done: () => {
-          shown.host.shell.closePopup();
-          cell.focus();
-        },
-      }),
-    box.left,
-    box.bottom + 2,
+  const own = shown.item.id;
+  const taken = new Set(shown.doc?.rows.map(one => one.id));
+  void shown.host.links.documents().then(documents =>
+    shown.host.shell.popup(
+      () =>
+        h(ProjectPicker, {
+          documents,
+          offered: (document, item) => document.itemId !== own && (!item.id || !taken.has(item.id)),
+          start: query,
+          asks: 'Search for an item to add',
+          choose: picked =>
+            void shown.host.links.link(
+              [
+                { itemId: own, key: keyOfRow(row) },
+                { itemId: picked.itemId, key: picked.key },
+              ],
+              picked.name,
+              1,
+            ),
+          done: () => {
+            shown.host.shell.closePopup();
+            cell.focus();
+          },
+        }),
+      box.left,
+      box.bottom + 2,
+    ),
   );
 }
 
+/* The rows a relation names, each as the relation shows it, leading to that row: in this table it is marked, and in
+   another table that table opens with it marked. A row that is not there, or whose table is not, shows as what the
+   cell names with the mark that it is not found; nothing is marked while the other table is on its way. */
+const RelatedRows = ({
+  shown,
+  property,
+  related,
+  ids,
+}: {
+  shown: TableShown;
+  property: Property;
+  related: Related;
+  ids: readonly string[];
+}) => {
+  const { item, doc } = related;
+  const lost = item ? `Not found in ${item.name}` : 'The table of this row is not found';
+  return (
+    <>
+      {ids.map(id => {
+        const other = doc && rowNamed(doc, id);
+        if (other && doc && item)
+          return (
+            <button
+              class="lnk km-rel"
+              data-rel={other.id}
+              title={item === shown.item ? undefined : `Open ${item.name}`}
+              onClick={event => {
+                event.stopPropagation();
+                if (item === shown.item) shown.pick(`r.${other.id}`);
+                else shown.open(item, `r.${other.id}`);
+              }}
+            >
+              {shownAs(doc, property.shows, other)}
+            </button>
+          );
+        return item && doc === undefined ? (
+          ''
+        ) : (
+          <span class="km-rel km-lost c-muted" data-lost={id} title={lost}>
+            {ico('warning')}
+            {id}
+          </span>
+        );
+      })}
+    </>
+  );
+};
 /* What a link that names items of a document holds: each item by its name, which opens that document; one that is
    not in it shows as its key with the mark that it is not found, and nothing is marked while the document is not
    read yet. */
@@ -273,7 +318,7 @@ const Elements = ({ shown, property, keys }: { shown: TableShown; property: Prop
   return (
     <>
       {keys.map(key => {
-        const found = document?.items.find(one => one.key === key);
+        const found = itemNamed(shown.linked, property.target, key);
         if (found && item)
           return (
             <button
@@ -302,29 +347,52 @@ const Elements = ({ shown, property, keys }: { shown: TableShown; property: Prop
 };
 const LINK_LOST = 'The document of this item is not found';
 
-/* The list of the rows a relation can name, under its cell: those of the table it names rows of, each by its title.
-   A relation that holds one row is given the one that is chosen; any other ticks the rows it holds. A title that is
-   typed there and is no row makes that row in the table the relation names rows of, and relates it here. */
-function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
+/* What a relation offers in its list: the rows of the table it names rows of, each as the relation shows it
+   (TableProperty.shows); the items of the document it names items of, each by its name and the names above it, by
+   its id; or the items of the project. */
+function relatedLines(shown: TableShown, property: Property): Choice[] {
+  const related = shown.related(property);
+  if (related.kind === 'project')
+    return shown.linkable.map(item => ({
+      id: item.id,
+      label: item.name,
+      icon: <ItemIcon host={shown.host} item={item} />,
+    }));
+  if (related.kind === 'items')
+    return itemsOf(shown.linked, property.target)
+      .filter(item => item.key !== ITSELF)
+      .map(item => ({ id: item.id ?? item.key, label: [...item.path, item.name].join(' › ') }));
+  const doc = related.doc;
+  return (doc?.rows ?? []).map(other => ({
+    id: other.id,
+    label: doc ? shownAs(doc, property.shows, other) : other.id,
+  }));
+}
+/* The list of what a relation can name, under its cell, searched by what each shows as. A relation that holds one is
+   given the one that is chosen; any other ticks what it holds. A name that is typed where it names rows of a table
+   makes a row there. */
+function pickRelated(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
-  const { doc } = shown.related(property);
+  const rows = shown.related(property).kind === 'rows';
   const many = holdsMany(property);
   shown.host.shell.popup(
     () =>
       h(Picker, {
-        lines: (doc?.rows ?? []).map(other => ({ id: other.id, label: doc ? titleOf(doc, other) : other.id })),
+        lines: relatedLines(shown, property),
         holds: listOf(valueOf(row, property)),
         many,
-        asks: 'Search for a row, or type a new one',
+        asks: rows ? 'Search for a row, or type a new one' : 'Search for an item',
         none: many ? undefined : 'Nothing',
         choose: (id, chosen) => {
           shown.act(table => (chosen ? addItem : removeItem)(table, [row.id], property.id, id));
         },
-        make: name => {
-          const id = shown.makes(property, row.id, name);
-          return id ? { id, label: name } : undefined;
-        },
+        make: rows
+          ? name => {
+              const id = shown.makes(property, row.id, name);
+              return id ? { id, label: name } : undefined;
+            }
+          : undefined,
         done: () => {
           shown.host.shell.closePopup();
           cell.focus();
@@ -359,12 +427,15 @@ export const Cell = ({
   shown,
   property,
   row,
+  wraps,
 }: {
   shown: TableShown;
   property: Property;
   row: Row;
+  /* the view wraps the column: a text goes on in a next line where it is longer than the column is wide */
+  wraps?: boolean;
 }): VNode | string | readonly (VNode | string)[] => {
-  const { locked, named, open, pick } = shown;
+  const { locked, named, open } = shown;
   /* an operation that is done, or refused with the reason */
   const act = shown.does;
   const value = valueOf(row, property);
@@ -393,14 +464,32 @@ export const Cell = ({
     },
   });
   switch (property.type) {
-    case 'text':
+    case 'text': {
+      const Field = wraps ? 'textarea' : 'input';
       return (
-        <input
-          class={'in cell' + (property.title ? ' ttl' : '')}
+        <Field
+          class={'in cell' + (property.title ? ' ttl' : '') + (wraps ? ' km-wrapped' : '')}
+          rows={wraps ? 1 : undefined}
+          ref={wraps ? (field: HTMLTextAreaElement | HTMLInputElement | null) => fitHeight(field) : undefined}
           {...mark}
           {...typed(textOf(value), text => act(table => setText(table, on, property.id, text)))}
+          onInput={
+            property.title && !textOf(value) && !locked
+              ? event => {
+                  /* @ as the start of the title of a new row picks an item of another document to add it as */
+                  const field = event.currentTarget;
+                  if (!field.value.startsWith('@')) return;
+                  const query = field.value.slice(1);
+                  field.value = '';
+                  pickExisting(shown, row, field, query);
+                }
+              : wraps
+                ? event => fitHeight(event.currentTarget)
+                : undefined
+          }
         />
       );
+    }
     case 'number':
       return (
         <input
@@ -510,12 +599,8 @@ export const Cell = ({
         </div>
       );
     case 'relation': {
-      const { item, doc } = shown.related(property);
-      /* Each row it names leads to that row: in this table it is marked, and in another table that table opens
-         with it marked. A press beside them opens the list of the rows it can name. A row that is not there, or
-         whose table is not, shows as what the cell names with the mark that it is not found; nothing is marked while
-         the other table is on its way. */
-      const lost = item ? `Not found in ${item.name}` : 'The table of this row is not found';
+      const related = shown.related(property);
+      const pick = (from: HTMLElement): void => pickRelated(shown, property, row, from);
       return (
         <div
           class="km-many"
@@ -523,57 +608,19 @@ export const Cell = ({
           data-c={property.id}
           aria-label={property.name}
           aria-disabled={locked}
-          ref={locked ? undefined : opens(from => pickRow(shown, property, row, from))}
-          onClick={event => locked || pickRow(shown, property, row, event.currentTarget)}
+          ref={locked ? undefined : opens(pick)}
+          onClick={event => locked || pick(event.currentTarget)}
         >
-          {listOf(value).map(id => {
-            const other = doc?.rows.find(one => one.id === id);
-            if (other && doc && item)
-              return (
-                <button
-                  class="lnk km-rel"
-                  data-rel={id}
-                  title={item === shown.item ? undefined : `Open ${item.name}`}
-                  onClick={event => {
-                    event.stopPropagation();
-                    if (item === shown.item) pick(`r.${id}`);
-                    else open(item, `r.${id}`);
-                  }}
-                >
-                  {titleOf(doc, other)}
-                </button>
-              );
-            return item && doc === undefined ? (
-              ''
-            ) : (
-              <span class="km-rel km-lost c-muted" data-lost={id} title={lost}>
-                {ico('warning')}
-                {id}
-              </span>
-            );
-          })}
-        </div>
-      );
-    }
-    case 'link':
-      /* the item shows as what leads to it; a press beside it opens the list of the items */
-      return (
-        <div
-          class="km-many"
-          role="button"
-          data-c={property.id}
-          aria-label={property.name}
-          aria-disabled={locked}
-          ref={locked ? undefined : opens(from => pickItem(shown, property, row, from))}
-          onClick={event => locked || pickItem(shown, property, row, event.currentTarget)}
-        >
-          {property.target ? (
+          {related.kind === 'project' ? (
+            listOf(value).map(id => <Leads host={shown.host} to={named(id)} open={open} />)
+          ) : related.kind === 'items' ? (
             <Elements shown={shown} property={property} keys={listOf(value)} />
           ) : (
-            listOf(value).map(id => <Leads host={shown.host} to={named(id)} open={open} />)
+            <RelatedRows shown={shown} property={property} related={related} ids={listOf(value)} />
           )}
         </div>
       );
+    }
     case 'rollup':
       /* what is fetched shows, and is changed where it is held */
       return (
@@ -611,17 +658,24 @@ function cellBeside(cell: HTMLElement, line: HTMLElement, step: 1 | -1): HTMLEle
   const other = rowBeside(line, step);
   return other && cellsOf(other).at(step > 0 ? 0 : -1);
 }
+/* A text that wraps is as high as its lines, where the browser does not size a field to what it holds itself */
+function fitHeight(field: HTMLTextAreaElement | HTMLInputElement | null): void {
+  if (!(field instanceof HTMLTextAreaElement)) return;
+  field.style.height = 'auto';
+  field.style.height = `${field.scrollHeight}px`;
+}
 /* An edit of a cell is started: its field is typed in with what it holds selected, its box is ticked, its list
    opens. */
 export function start(cell: HTMLElement): void {
-  const field = cell.querySelector<HTMLElement>('input:not(.km-tick), select, .km-many');
+  const field = cell.querySelector<HTMLElement>('input:not(.km-tick), textarea, select, .km-many');
   if (!field || field.matches(':disabled, [aria-disabled="true"]')) return;
   const open = openers.get(field);
   if (open) open();
   else if (field instanceof HTMLInputElement && field.type === 'checkbox') field.click();
   else {
     field.focus();
-    if (field instanceof HTMLInputElement && field.type !== 'date') field.select?.();
+    if ((field instanceof HTMLInputElement && field.type !== 'date') || field instanceof HTMLTextAreaElement)
+      field.select();
   }
 }
 /* The keys of the sheet. On a cell: the arrows move to the cell beside, above and under it, Enter starts an edit,

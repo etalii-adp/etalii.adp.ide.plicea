@@ -58,6 +58,9 @@ export interface ToolKind {
   run?: 'started' | 'queued';
   /* true where a level that says nothing of what it takes takes items of the kind */
   everywhere?: boolean;
+  /* true where an item of the kind can show on its level's canvas as a note whose text is the text of its file, in the
+     place of its card; its document has to be that text (text) */
+  notes?: true;
   /* true for the one kind a new project's first document, which says what the New Project wizard was told, is of */
   brief?: boolean;
   /* the areas of a new project (the New Project wizard) that take items of the kind, beside the kinds an area names

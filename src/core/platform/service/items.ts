@@ -48,12 +48,6 @@ export const PLACED = '@';
 export const placedKey = (place: string): string => `${PLACED}${place}`;
 export const placeOfKey = (key: string): string | undefined => (key.startsWith(PLACED) ? key.slice(1) : undefined);
 
-/* the ids Link gives an item that has none: ten characters of 0-9 and a-z, which every diagram's file allows */
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-export const LINK_ID_LENGTH = 10;
-export const newLinkId = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(LINK_ID_LENGTH))].map(byte => DIGITS[byte % DIGITS.length]).join('');
-
 /** A list of a document whose entries are linked by their name alone, as the components of a Wardley map: where in the
     document it is, the letter of its places (c.0 for the first entry where it has no id), and the member that is its
     name. Nothing else in such a document names an entry by its id. */

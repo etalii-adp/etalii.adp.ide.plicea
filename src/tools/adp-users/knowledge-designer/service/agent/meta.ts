@@ -13,6 +13,15 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     ],
   },
   change_property: { title: 'Rename or retype a table property', effect: { does: 'changes' } },
+  set_relation: {
+    title: 'Set what a relation names',
+    effect: { does: 'changes' },
+    when: 'To change what a relation names, how many a cell holds, or the property its rows are shown and searched by.',
+    examples: [
+      { property: 'Team', shows: 'Role' },
+      { property: 'Owner', target: 'project', holds: 'one' },
+    ],
+  },
   set_rollup: {
     title: 'Set what a rollup shows',
     effect: { does: 'changes' },

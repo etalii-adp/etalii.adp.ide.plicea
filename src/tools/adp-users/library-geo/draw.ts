@@ -4,6 +4,7 @@
    pointer went whatever the latitude. Nothing here draws. */
 import type { GeoDocument, GeoFeature, Geometry, Position } from './geojson';
 import { toPlace, toPlane } from './geo';
+import { newShortGuidBeside } from '../../../core/platform/ids';
 
 /* the ways to draw: a point is one click, a line and an area a click for every place, and Delete takes away what is
    clicked */
@@ -37,20 +38,14 @@ export function drawn(way: DrawWay, places: readonly Position[]): Geometry | nul
 
 /* what a feature that is drawn is called at first */
 const CALLED: Record<Geometry['type'], string> = { Point: 'New point', LineString: 'New line', Polygon: 'New area' };
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-/* Adds a feature that was drawn to a collection, with an id no other feature has, and answers that id. While the data
-   is shared with others (spec 102) the id ends in a few letters at random, so that two who draw at once do not both
-   make the same id. */
-export function addDrawn(doc: GeoDocument, geometry: Geometry, shared = false): string {
-  const ids = new Set(doc.features.map(feature => feature.id));
-  const tail = shared
-    ? '-' + [...crypto.getRandomValues(new Uint8Array(5))].map(byte => DIGITS[byte % DIGITS.length]).join('')
-    : '';
-  let number = doc.features.length + 1;
-  while (ids.has(`f${number}${tail}`)) number++;
+/* Adds a feature that was drawn to a collection, with an id no other feature has, and answers that id: a ShortGuid, as
+   every id (src/core/platform/ids.ts), so that two who draw at once while the data is shared (spec 102) never make the
+   same one. */
+export function addDrawn(doc: GeoDocument, geometry: Geometry): string {
+  const id = newShortGuidBeside(doc.features.map(feature => feature.id));
   const feature: GeoFeature = {
     type: 'Feature',
-    id: `f${number}${tail}`,
+    id,
     geometry,
     properties: { name: CALLED[geometry.type] },
   };

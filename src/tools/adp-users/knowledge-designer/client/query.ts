@@ -12,6 +12,8 @@ import type {
   TableView,
 } from '../document';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { isShortGuid } from '../../../../core/platform/ids';
+import { PROJECT } from '../document';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -35,21 +37,18 @@ export const KEYS: Record<TablePropertyType, TableCellKey> = {
   selection: 'option',
   multipleSelection: 'options',
   relation: 'rows',
-  link: 'item',
   /* a rollup holds nothing: what it shows is fetched (rollup.ts) */
   rollup: 'text',
 };
 /* what a cell, or the condition of a filter, holds for a property of a type; a value under the key of another type
    is not one of this type, and shows as none */
-/* whether a cell of a relation or a link holds any number of rows or items, rather than one (TableProperty.limit) */
+/* whether a cell of a relation holds any number of rows or items, rather than one (TableProperty.limit) */
 export const holdsMany = (property: DeepReadonly<Pick<TableProperty, 'type' | 'limit'>>): boolean =>
-  property.type === 'link' ? property.limit === 'any' : property.limit !== 'one';
+  property.limit !== 'one';
 export const held = (cell: DeepReadonly<TableCell> | undefined, type: TablePropertyType): TableValue | undefined => {
   if (!cell || type === 'rollup') return undefined;
   if (type === 'multipleSelection') return cell.options?.map(one => one.option);
   if (type === 'relation') return cell.rows?.map(one => one.row);
-  /* a link holds one item under item, or any number under items */
-  if (type === 'link') return cell.items?.map(one => one.item) ?? (cell.item === undefined ? undefined : [cell.item]);
   return cell[KEYS[type]] as string | number | boolean | undefined;
 };
 /* what a row has for a property */
@@ -72,12 +71,15 @@ export const titleOf = (doc: Doc, row: Row): string => {
   const title = titleIn(doc);
   return (title && textOf(valueOf(row, title))) || 'Untitled';
 };
-/* A row is linked with items of other documents (ide-links) by its id only where that is an id Link gave it, ten of
-   0-9 and a-z (src/core/platform/service/items.ts): the ids a table gives its rows itself (row1, smart-charging) are the same
-   in many tables and documents without naming the same thing, so a row that was never linked is known to Link by its
-   place, @ and its id, and takes an id of Link once it is linked. */
-export const LINKED = /^[0-9a-z]{10}$/;
-export const keyOfRow = (row: { readonly id: string }): string => (LINKED.test(row.id) ? row.id : `@${row.id}`);
+/* A row is linked with items of other documents (ide-links) by its id where that is a ShortGuid, as every row is given
+   now (src/core/platform/ids.ts), or the id Link gave a row before ids were ShortGuids, ten of 0-9 and a-z, which Link
+   reads padded (asShortGuid). The ids tables gave their rows by hand before (row1, smart-charging) are the same in many
+   tables and documents without naming the same thing, so such a row is known to Link by its place, @ and its id, and
+   takes a ShortGuid once it is linked; the table accepts no other (service/items/items.ts), so Link gives what it is
+   linked with a new one where that holds an id of another shape. */
+const LINKED_BEFORE = /^[0-9a-z]{10}$/;
+export const linkedId = (id: string): boolean => isShortGuid(id) || LINKED_BEFORE.test(id);
+export const keyOfRow = (row: { readonly id: string }): string => (linkedId(row.id) ? row.id : `@${row.id}`);
 /* what an option of a property is called */
 export const optionName = (property: Property, id: string): string =>
   property.options?.find(option => option.id === id)?.name ?? id;
@@ -85,21 +87,34 @@ export const optionName = (property: Property, id: string): string =>
 /* What a table names outside itself, as it is called: a row of the table a relation names rows of, by its title, and
    an item of the project, by its name. Nothing for what is gone. */
 export interface Named {
+  /* a row of the table a relation names rows of, as the relation shows it (shownAs) */
   row: (property: Property, id: string) => string | undefined;
+  /* an item of the project, by its name */
   item: (id: string) => string | undefined;
-  /* an item of the document a link names items of, by its key there */
-  element?: (property: Property, key: string) => string | undefined;
+  /* an item of the document a relation names items of, by its id there, or the key Link knew it by */
+  element?: (property: Property, id: string) => string | undefined;
 }
 /* for a table that is looked at by itself: it names nothing outside it */
 export const UNNAMED: Named = { row: () => undefined, item: () => undefined };
-/* what an item a link names is called: an item of the project, or one of the document the link names items of */
-export const linkedName = (property: Property, key: string, named: Named): string | undefined =>
-  property.target ? named.element?.(property, key) : named.item(key);
-/* what a row a relation names is called: a row of this table by its title here, one of another table as named says */
-function relatedTitle(doc: Doc, property: Property, id: string, named: Named): string | undefined {
-  if (property.target) return named.row(property, id);
-  const row = doc.rows.find(one => one.id === id);
-  return row && titleOf(doc, row);
+/* a row of a table that a relation names, by its id, or by @ and its id as Link knew a row before it had an id */
+export const rowNamed = (doc: Doc, id: string): Row | undefined =>
+  doc.rows.find(one => one.id === id) ?? (id.startsWith('@') ? doc.rows.find(one => `@${one.id}` === id) : undefined);
+/* What a row is shown and searched by where a relation names it: the property the relation says (TableProperty.shows)
+   of the table the row is in, as it reads, or its title where it says none or that is empty. */
+export function shownAs(doc: Doc, shows: string | undefined, row: Row): string {
+  const property = shows === undefined ? undefined : doc.properties.find(one => one.id === shows);
+  const said = property && property.type !== 'rollup' ? saidOf(doc, property, valueOf(row, property), UNNAMED) : [];
+  return said.join(', ') || titleOf(doc, row);
+}
+/** What an id a relation names is called: a row of this table as the relation shows it, an item of the project by
+    its name, and a row of another table or an item of another document as named says; nothing for what is gone. */
+export function relatedName(doc: Doc, property: Property, id: string, named: Named): string | undefined {
+  if (!property.target) {
+    const row = rowNamed(doc, id);
+    return row && shownAs(doc, property.shows, row);
+  }
+  if (property.target === PROJECT) return named.item(id);
+  return named.row(property, id) ?? named.element?.(property, id);
 }
 /* a value as it reads: an option by its name, a related row by its title and an item by its name; a tick reads as
    nothing */
@@ -114,9 +129,7 @@ export function saidOf(
     case 'multipleSelection':
       return listOf(value).map(id => optionName(property, id));
     case 'relation':
-      return listOf(value).flatMap(id => relatedTitle(doc, property, id, named) ?? []);
-    case 'link':
-      return listOf(value).flatMap(id => linkedName(property, id, named) ?? []);
+      return listOf(value).flatMap(id => relatedName(doc, property, id, named) ?? []);
     case 'checkbox':
       return [];
     default:
@@ -197,8 +210,6 @@ const COMPARISONS: Record<TablePropertyType, readonly TableOperator[]> = {
   selection: ['is', 'is-not'],
   multipleSelection: SEVERAL,
   relation: SEVERAL,
-  /* a link to an item is there or not */
-  link: [],
   /* what a rollup shows is fetched as the table shows, and no view filters by it */
   rollup: [],
 };
@@ -279,8 +290,6 @@ function holds(row: Row, property: Property, condition: DeepReadonly<TableCondit
           return false;
       }
     }
-    case 'link':
-      return false;
     default: {
       /* a text, ignoring case, as a sort does */
       const [text, wanted] = [textOf(value).toLowerCase(), textOf(other).toLowerCase()];
@@ -415,7 +424,7 @@ export function groupsIn(
   else if (by.type === 'relation') {
     for (const row of rows)
       for (const id of listOf(valueOf(row, by))) {
-        const title = groups.has(id) ? undefined : relatedTitle(doc, by, id, named);
+        const title = groups.has(id) ? undefined : relatedName(doc, by, id, named);
         if (title !== undefined) groups.set(id, plain(title));
       }
   } else

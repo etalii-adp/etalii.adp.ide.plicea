@@ -46,6 +46,8 @@ const SOON = 2000;
 const LATEST = 5000;
 const USAGE = 'portal/pages/my-usage';
 const HOME = 'portal/pages/home';
+/* the hero section of the home page, by its id: a ShortGuid, as every id (src/core/platform/ids.ts) */
+const HERO = '<section id="e8cprahihibawgc0u4ve50gny">';
 
 /* A program of its own, with the example open in a repository that holds the components beside it. change is what a
    test does to the files before they are committed. */
@@ -300,7 +302,7 @@ await test('a section that is a component of the project says where the componen
   const { program, git, page } = await atlas(another, errors, async at => {
     const adp = 'portal/pages/outage-map/.adp';
     const was = await text(at, adp);
-    const line = '{ id: table, name: "Table", type: table, ';
+    const line = '{ id: 0pyaznfnuushce60mg42gvqq7, name: "Table", type: table, ';
     assert(was.includes(line), 'The outage map has no line for its table.');
     await writeFile(join(at, adp), was.replace(line, `${line}component: 2gvh1tijgj8nyt3338rb332xs, `));
   });
@@ -665,7 +667,7 @@ await test('a page whose page.html is cut short is an error within two seconds a
     const sections = await page.locator('#doc .bk').count();
     const whole = await text(folder, `${HOME}/page.html`);
     /* somebody leaves the file behind in the middle of a section */
-    const cut = whole.slice(0, whole.indexOf('<section id="hero">') + '<section id="hero"><div class="b-hero">'.length);
+    const cut = whole.slice(0, whole.indexOf(HERO) + `${HERO}<div class="b-hero">`.length);
     await problems(page);
     const broken = Date.now();
     await writeFile(join(folder, `${HOME}/page.html`), cut);
@@ -680,7 +682,7 @@ await test('a page whose page.html is cut short is an error within two seconds a
     /* the error opens the file as text, where it is put right as any text is */
     await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
     await page.locator('#tabs .on', { hasText: 'page.html' }).waitFor();
-    await page.locator('#doc .code.editing', { hasText: '<section id="hero">' }).waitFor();
+    await page.locator('#doc .code.editing', { hasText: HERO }).waitFor();
     await page.locator('#doc .code.editing').click();
     await page.keyboard.press('Control+a');
     const repaired = Date.now();

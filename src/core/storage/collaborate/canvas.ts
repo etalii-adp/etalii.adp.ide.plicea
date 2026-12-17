@@ -11,8 +11,11 @@ export interface CanvasDocument {
   flows: [from: string, to: string][];
   notes: CanvasNote[];
 }
+/* a note of an item (of) shows that item in the place of its card: its text is the item's file, which is shared as a
+   document of its own, and text is empty */
 export interface CanvasNote {
   id: string;
+  of?: string;
   x: number;
   y: number;
   width: number;

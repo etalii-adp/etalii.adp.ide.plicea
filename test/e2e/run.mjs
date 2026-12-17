@@ -16,6 +16,7 @@ import { selects } from './scribbles-select-walk.mjs';
 import { collaborates } from './scribbles-collaborate-walk.mjs';
 import { shapes } from './scribbles-shapes-walk.mjs';
 import { startService } from './service.mjs';
+import { MILESTONES, RISKS, TECHNOLOGIES } from './example-ids.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
@@ -5357,14 +5358,14 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
     'the table does not show its properties as columns, its rows and its views',
   );
   assert(
-    (await sum('name')) === 'Count 8' &&
-      (await sum('since')) === 'Range 12' &&
-      (await sum('chosen')) === 'Checked 4' &&
-      (await sum('maturity')) === 'Unique 5',
+    (await sum(TECHNOLOGIES.name)) === 'Count 8' &&
+      (await sum(TECHNOLOGIES.since)) === 'Range 12' &&
+      (await sum(TECHNOLOGIES.chosen)) === 'Checked 4' &&
+      (await sum(TECHNOLOGIES.maturity)) === 'Unique 5',
     `the columns do not say what they come to: ${await page.locator('#doc .km-sums td').allInnerTexts()}`,
   );
   /* every type of property shows as itself: a pill for what is chosen, pills for several, a tick, and names that lead on */
-  const first = page.locator('#doc [data-el="r.smart-charging"]');
+  const first = page.locator(`#doc [data-el="r.${TECHNOLOGIES['smart-charging']}"]`);
   assert(
     (await first.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent)) === 'On the slope' &&
       (await first.locator('select.km-pick').evaluate(pick => pick.classList.contains('c-orange'))) &&
@@ -5380,7 +5381,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
     (await shownRows()).join() === 'Smart meters,Smart charging,Dynamic tariffs,Flexibility markets' &&
       (await page.locator('#doc [data-says="filter"]').innerText()).trim() === 'In the strategy is checked' &&
       (await page.locator('#doc [data-says="sort"]').innerText()).trim() === 'Since' &&
-      (await sum('name')) === 'Count 4',
+      (await sum(TECHNOLOGIES.name)) === 'Count 4',
     `the view of what is in the strategy shows: ${await shownRows()}`,
   );
   await properties(page);
@@ -5399,18 +5400,21 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await page.locator('#doc tbody tr.on .ttl').press('Enter');
   await page.locator('.pg-head b:text-is("Heat pumps")').waitFor();
   /* a cell is changed in its place: a number that is none is not taken, and one that is, is counted */
-  const since = page.locator('#doc tbody tr.on [data-c="since"]');
+  const since = page.locator(`#doc tbody tr.on [data-c="${TECHNOLOGIES.since}"]`);
   await since.fill('soon');
   await since.press('Enter');
   assert((await since.inputValue()) === '', 'something that is no number was taken as one');
   await since.fill('2009');
   await since.press('Enter');
-  await page.waitForFunction(() => document.querySelector('#doc [data-sum="since"]').textContent === 'Range 12');
+  await page.waitForFunction(
+    since => document.querySelector(`#doc [data-sum="${since}"]`).textContent === 'Range 12',
+    TECHNOLOGIES.since,
+  );
   assert((await shownRows())[0] === 'Heat pumps', 'the rows of a sorted view are not in its order after a change');
   await page.locator('#doc tbody tr.on select.km-pick').selectOption('Proven');
   await page.locator('#doc tbody tr.on select.km-pick.c-green').waitFor();
   /* a row that no longer passes the filter leaves the view, and is still a row of the table */
-  await page.locator('#doc [data-el="r.dynamic-tariffs"] .t-checkbox input').click();
+  await page.locator(`#doc [data-el="r.${TECHNOLOGIES['dynamic-tariffs']}"] .t-checkbox input`).click();
   await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 4);
   /* a press on the tab of the view that shows marks the view, and opens its menu */
   await mark(page, 'v.1').click();
@@ -5425,20 +5429,28 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   assert((await shownRows()).join() === 'Smart meters', `a search for meter shows: ${await shownRows()}`);
   await searchTable(page, '');
   /* in the Properties a row gets several of what a property offers, and a relation to a row of another table */
-  await markRow(page, 'r.smart-meters');
-  await page.locator('[data-panel="properties"] [aria-label="Add to Tags"]').selectOption('market');
-  await page.locator('#doc [data-el="r.smart-meters"] .t-multipleSelection .pill:text-is("market")').waitFor();
+  await markRow(page, `r.${TECHNOLOGIES['smart-meters']}`);
+  await page.locator('[data-panel="properties"] [aria-label="Add to Tags"]').selectOption(TECHNOLOGIES.market);
+  await page
+    .locator(`#doc [data-el="r.${TECHNOLOGIES['smart-meters']}"] .t-multipleSelection .pill:text-is("market")`)
+    .waitFor();
   await page.locator('[data-panel="properties"] [aria-label="Add to Owner"]').selectOption({ label: 'The regulator' });
-  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el="r.smart-meters"] .km-rel').length === 2);
+  await page.waitForFunction(
+    row => document.querySelectorAll(`#doc [data-el="r.${row}"] .km-rel`).length === 2,
+    TECHNOLOGIES['smart-meters'],
+  );
   await field(page, 'Owner').locator('[title="Remove The grid operator"]').click();
-  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el="r.smart-meters"] .km-rel').length === 1);
+  await page.waitForFunction(
+    row => document.querySelectorAll(`#doc [data-el="r.${row}"] .km-rel`).length === 1,
+    TECHNOLOGIES['smart-meters'],
+  );
   assert(
-    (await page.locator('#doc [data-el="r.smart-meters"] .km-rel').innerText()) === 'The regulator',
+    (await page.locator(`#doc [data-el="r.${TECHNOLOGIES['smart-meters']}"] .km-rel`).innerText()) === 'The regulator',
     'a relation that was changed in the Properties does not show in its cell',
   );
   /* a property: renamed, of another type, hidden in a view, and what the view is sorted by */
   await showView(page, 0);
-  await mark(page, 'p.since').click();
+  await mark(page, `p.${TECHNOLOGIES.since}`).click();
   assert(
     (await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ') === 'Since Property · Number',
     'the Properties do not say of which type a property is',
@@ -5460,7 +5472,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await toolbox(page);
   assert(
     (await offeredFor(page)) === 'Technologies Designer' &&
-      (await offered(page)) === 'row text number selection multipleSelection checkbox date relation link rollup view',
+      (await offered(page)) === 'row text number selection multipleSelection checkbox date relation rollup view',
     `the Toolbox of a table offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   const wide = (await columns()).length;
@@ -5490,7 +5502,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await page.waitForFunction(() => document.querySelectorAll('#doc .km-view').length === 3);
   /* a relation leads to the table its rows are of, and one to a row of its own table marks that row */
   await showView(page, 0);
-  await page.locator('#doc [data-el="r.vehicle-to-grid"] .km-rel').click();
+  await page.locator(`#doc [data-el="r.${TECHNOLOGIES['vehicle-to-grid']}"] .km-rel`).click();
   await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
   assert(
     (await selectedRow(page)) === 'Stakeholders' && (await shownRows()).includes('Charge point operators'),
@@ -5498,21 +5510,24 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   );
   await openTool(page, 'Milestones');
   await page
-    .locator('#doc [data-el="r.pilot"] td', { has: page.locator('[data-rel="go"]') })
+    .locator(`#doc [data-el="r.${MILESTONES.pilot}"] td`, { has: page.locator(`[data-rel="${MILESTONES.go}"]`) })
     .locator('.km-rel')
     .click();
   assert(
-    (await page.locator('#doc tbody tr.on').getAttribute('data-el')) === 'r.go' &&
+    (await page.locator('#doc tbody tr.on').getAttribute('data-el')) === `r.${MILESTONES.go}` &&
       (await page.locator('.pg-head b').innerText()) === 'Decision to go',
     'a relation to a row of its own table does not mark that row',
   );
   /* a row is taken away in the Properties, and what related to it no longer does */
-  const related = await page.locator('#doc [data-rel="go"]').count();
+  const related = await page.locator(`#doc [data-rel="${MILESTONES.go}"]`).count();
   assert(related >= 1, 'no milestone comes after the first');
   await properties(page);
   await page.locator('[data-panel="properties"] [data-act="Remove row"]').click();
   await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 3);
-  assert((await page.locator('#doc [data-rel="go"]').count()) === 0, 'a row that is gone is still related to');
+  assert(
+    (await page.locator(`#doc [data-rel="${MILESTONES.go}"]`).count()) === 0,
+    'a row that is gone is still related to',
+  );
 
   /* what was changed is there when the page is loaded again */
   await page.waitForTimeout(600);
@@ -5587,19 +5602,25 @@ await test('editing: what is done to a table while the answers to what was done 
   };
   /* a box is ticked, that is taken back, and another box is ticked, without waiting for any of it: the first is as
      it was and the second is changed */
-  const ticked = () => Promise.all(['smart-charging', 'dynamic-tariffs'].map(id => cell(id, 'chosen').isChecked()));
+  const ticked = () =>
+    Promise.all(
+      [TECHNOLOGIES['smart-charging'], TECHNOLOGIES['dynamic-tariffs']].map(id =>
+        cell(id, TECHNOLOGIES.chosen).isChecked(),
+      ),
+    );
   const before = await ticked();
-  await cell('smart-charging', 'chosen').click();
+  await cell(TECHNOLOGIES['smart-charging'], TECHNOLOGIES.chosen).click();
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Control+z');
-  await cell('dynamic-tariffs', 'chosen').click();
+  await cell(TECHNOLOGIES['dynamic-tariffs'], TECHNOLOGIES.chosen).click();
   await settles('the boxes after a tick, an Undo and a tick of another', ticked, [before[0], !before[1]]);
   /* in the list of a cell an option is ticked, unticked again, and another is ticked: the cell has the other one */
-  const tags = cell('batteries', 'tags');
+  const tags = cell(TECHNOLOGIES.batteries, TECHNOLOGIES.tags);
   const list = page.locator('body > .km-choose');
   await tags.click();
   await list.waitFor();
-  for (const option of ['market', 'market', 'data']) await list.locator(`[data-pick="${option}"]`).click();
+  for (const option of [TECHNOLOGIES.market, TECHNOLOGIES.market, TECHNOLOGIES.data])
+    await list.locator(`[data-pick="${option}"]`).click();
   await page.keyboard.press('Escape');
   await settles(
     'the tags after one was ticked, unticked and another ticked',
@@ -5619,6 +5640,155 @@ await test('editing: the relations between knowledge tables are worked with, as 
 
 /* a rollup (Peter, 2026-12-16): a new property asks what it fetches, what it shows of each and a calculation, and
    its cells show what the rows its relation names hold, each value or calculated; "Edit rollup" changes it */
+/* @ in the question (Peter, 2026-12-16): the list of the documents and items of the project opens, what is typed
+   searches it, and the one chosen is named in the question and added to it, until it is sent */
+await test('agent: @ in the question lists the documents and items of the project, and the one chosen is added to the question', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await charging(page, '?backend=browser');
+  await page.locator('[data-tw="agent"]').click();
+  const field = page.locator('.ag-ask textarea');
+  await field.click();
+  await page.keyboard.type('What threatens @');
+  const list = page.locator('body > .lk-pick');
+  await list.waitFor();
+  assert(
+    await page.locator('#lk-pick-q').evaluate(one => one === document.activeElement),
+    'the search of @ has no focus',
+  );
+  await page.keyboard.type('pilot starts');
+  const line = list.locator('.mi', { hasText: 'Pilot starts' }).first();
+  await line.waitFor();
+  assert((await line.innerText()).includes('Milestones'), `where the item is said to be: ${await line.innerText()}`);
+  await page.keyboard.press('Enter');
+  await list.waitFor({ state: 'detached' });
+  assert((await field.inputValue()) === 'What threatens @Pilot starts ', `the question: ${await field.inputValue()}`);
+  assert(await field.evaluate(one => one === document.activeElement), 'the question has no focus after @');
+  await page.locator('.ag-mention', { hasText: 'Pilot starts' }).waitFor();
+  /* a document is offered as itself */
+  await page.keyboard.type('and @');
+  await list.waitFor();
+  await page.keyboard.type('risks');
+  assert(
+    (await list.locator('.mi').allInnerTexts()).some(words => words.trim().startsWith('Risks')),
+    'the document Risks is not offered',
+  );
+  /* Escape leaves the @ as it was typed */
+  await page.keyboard.press('Escape');
+  await list.waitFor({ state: 'detached' });
+  assert(
+    (await field.inputValue()) === 'What threatens @Pilot starts and @',
+    `the question after Escape: ${await field.inputValue()}`,
+  );
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('?');
+  await page.keyboard.press('Enter');
+  await page.locator('.ag-msg.mine .ag-text', { hasText: 'What threatens @Pilot starts and ?' }).waitFor();
+  assert((await page.locator('.ag-mention').count()) === 0, 'what @ added stays once the question was sent');
+});
+
+/* a row made as an item that exists (Peter, 2026-12-16): @ first in the title of a new row lists the items of the
+   other documents, what is typed after it searches them, and the one chosen is the row, linked with it and called by
+   its name */
+await test('editing: @ in the title of a new row of a knowledge table lists the items of other documents, and the one chosen is added as the row, linked with it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  const tool = page.locator('#doc');
+  const list = page.locator('body > .lk-pick');
+  /* the four rows of the table once it is read: counted before that, a table still on its way had none */
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr[data-el]').length === 4);
+  const before = await tool.locator('tbody tr[data-el]').count();
+  await tool.locator('#km-row').click();
+  await page.waitForFunction(n => document.querySelectorAll('#doc tbody tr[data-el]').length === n + 1, before, {
+    timeout: 15_000,
+  });
+  const title = page.locator('#doc tbody tr[data-el] .ttl:focus');
+  await title.waitFor();
+  await page.keyboard.type('@');
+  await list.waitFor();
+  assert(
+    await page.locator('#lk-pick-q').evaluate(field => field === document.activeElement),
+    'the search of the list has no focus',
+  );
+  await page.keyboard.type('Pilot');
+  const offered = (await list.locator('.mi').allInnerTexts()).map(words => words.replace(/\s+/g, ' ').trim());
+  assert(offered.includes('Pilot starts Milestones'), `what @Pilot offers: ${JSON.stringify(offered)}`);
+  assert(!offered.some(line => line.endsWith(' Risks')), 'a row of the table itself is offered');
+  await list.locator('.mi', { hasText: 'Pilot starts' }).first().click();
+  await list.waitFor({ state: 'detached' });
+  /* the new row is called by the item's name and has the id the two share now */
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('#doc tbody tr[data-item]')].some(
+        line => line.querySelector('.ttl')?.value === 'Pilot starts',
+      ),
+    undefined,
+    { timeout: 20_000 },
+  );
+  const shared = await tool
+    .locator('tbody tr[data-item]')
+    .evaluateAll(lines => lines.find(line => line.querySelector('.ttl')?.value === 'Pilot starts')?.dataset.item);
+  assert(/^[0-9a-z]{25}$/.test(shared ?? ''), `the id of the row: ${shared}`);
+  assert((await tool.locator('tbody tr[data-el]').count()) === before + 1, 'the rows after an item was added');
+  assert(
+    !(await tool.locator('tbody .ttl').evaluateAll(fields => fields.some(one => one.value.startsWith('@')))),
+    'a title kept the @',
+  );
+  /* the row's menu knows it is linked: Link lists the document it is linked in */
+  await tool.locator(`tbody tr[data-item="${shared}"] .ttl`).click({ button: 'right' });
+  await menuItem(page, 'Link').hover();
+  const under = page.locator('.menu .menu > .mi', { hasText: 'Milestones' });
+  await under.first().waitFor();
+  await page.keyboard.press('Escape');
+});
+
+await test('editing: Wrap text of a column wraps a text in its lines, and the options of a column that wraps keep the space between them', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Technologies');
+  const tool = page.locator('#doc');
+  const wrap = async id => {
+    await tool.locator(`thead th[data-el="p.${id}"]`).click();
+    await menuItem(page, 'Wrap text').click();
+    await tool.locator(`tbody td.wraps[data-col="${id}"]`).first().waitFor();
+  };
+  /* a text: its field goes on in a next line, as high as its lines, and keeps what is typed in it */
+  await wrap(TECHNOLOGIES.name);
+  const field = tool.locator(`tbody tr[data-el="r.${TECHNOLOGIES['smart-charging']}"] [data-c="${TECHNOLOGIES.name}"]`);
+  assert((await field.evaluate(one => one.tagName)) === 'TEXTAREA', 'a text that wraps is not in lines');
+  const high = () => field.evaluate(one => one.getBoundingClientRect().height);
+  const one = await high();
+  await field.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' with every charger of every street of the whole country');
+  assert((await high()) > one * 1.5, `a long text is ${await high()} high, one line was ${one}`);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(
+    ({ row, name }) =>
+      document.querySelector(`#doc tbody tr[data-el="r.${row}"] [data-c="${name}"]`)?.value ===
+      'Smart charging with every charger of every street of the whole country',
+    { row: TECHNOLOGIES['smart-charging'], name: TECHNOLOGIES.name },
+  );
+  /* the options of a cell that wraps are as far apart as those of one that does not */
+  const apart = () =>
+    tool
+      .locator(`tbody td[data-col="${TECHNOLOGIES.tags}"]`)
+      .evaluateAll(cells =>
+        cells.flatMap(cell =>
+          [...cell.querySelectorAll('.pill + .pill')].map(pill => getComputedStyle(pill).marginLeft),
+        ),
+      );
+  const before = await apart();
+  assert(before.length && before.every(gap => gap === '5px'), `the gaps between options: ${JSON.stringify(before)}`);
+  await wrap(TECHNOLOGIES.tags);
+  const after = await apart();
+  assert(
+    JSON.stringify(after) === JSON.stringify(before),
+    `the gaps between options that wrap: ${JSON.stringify(after)}`,
+  );
+});
+
 await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit rollup"', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
@@ -5629,7 +5799,7 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
   const dialog = page.locator('.dlg');
   const rolled = () =>
     tool
-      .locator('tbody tr[data-el="r.no-tariff"] .km-rollup .km-rolled')
+      .locator(`tbody tr[data-el="r.${RISKS['no-tariff']}"] .km-rollup .km-rolled`)
       .evaluateAll(list => list.map(one => one.textContent));
   await tool.locator('#km-property').click();
   await dialog.waitFor();
@@ -5637,12 +5807,12 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
   await dialog.locator('#kp-type').selectOption({ label: 'Rollup' });
   is(
     (await dialog.locator('#kp-via option').allInnerTexts()).map(name => name.trim()),
-    ['Threatens', 'About', 'Seen in', 'The rows it is linked with'],
+    ['Threatens', 'About', 'Seen in', 'The rows it is linked with', 'The row itself'],
   );
   await dialog.locator('#kp-via').selectOption({ label: 'Threatens' });
   is(
     (await dialog.locator('#kp-shows option').allInnerTexts()).map(name => name.trim()),
-    ['The name of each', 'Date', 'State', 'Needs', 'Owner', 'Comes after', 'Planned in'],
+    ['The name of each', 'Hierarchical Name', 'Date', 'State', 'Needs', 'Owner', 'Comes after', 'Planned in'],
   );
   await dialog.locator('#kp-shows').selectOption({ label: 'Date' });
   await dialog.locator('.btn.pri').click();
@@ -5661,13 +5831,36 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
   await dialog.locator('.btn.pri').click();
   await dialog.waitFor({ state: 'detached' });
   await page.waitForFunction(
-    () => document.querySelectorAll('#doc tbody tr[data-el="r.no-tariff"] .km-rolled').length === 1,
+    row => document.querySelectorAll(`#doc tbody tr[data-el="r.${row}"] .km-rolled`).length === 1,
+    RISKS['no-tariff'],
   );
   is(await rolled(), ['2027-04-01']);
+  /* of the row itself it shows the hierarchical name: here, of a row that is under none, its own name */
+  await tool.locator('#km-property').click();
+  await dialog.waitFor();
+  await dialog.locator('#kp-name').fill('Where');
+  await dialog.locator('#kp-type').selectOption({ label: 'Rollup' });
+  await dialog.locator('#kp-via').selectOption({ label: 'The row itself' });
+  is(
+    await dialog.locator('#kp-shows').evaluate(one => one.selectedOptions[0]?.textContent.trim()),
+    'Hierarchical Name',
+  );
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  await tool.locator('thead th[data-el]', { hasText: 'Where' }).waitFor();
+  is(
+    await tool
+      .locator(`tbody tr[data-el="r.${RISKS['no-tariff']}"] .km-rollup`)
+      .last()
+      .evaluate(cell => [...cell.querySelectorAll('.km-rolled')].map(one => one.textContent)),
+    ['The regulator does not approve a tariff by the hour'],
+  );
   /* a rollup is fetched: no field to type in and nothing to pick */
   is(
     await tool
-      .locator('tbody tr[data-el="r.no-tariff"] .km-rollup input, tbody tr[data-el="r.no-tariff"] .km-rollup button')
+      .locator(
+        `tbody tr[data-el="r.${RISKS['no-tariff']}"] .km-rollup input, tbody tr[data-el="r.${RISKS['no-tariff']}"] .km-rollup button`,
+      )
       .count(),
     0,
   );
@@ -5710,7 +5903,7 @@ await test('knowledge tables: "Releases", "Release work" and "Team" of the proje
   });
   await showView(page, 1);
   assert(
-    (await shownRows()).join() === '0.9.0,1.0.0' && (await sum('name')) === 'Count 2',
+    (await shownRows()).join() === '0.9.0,1.0.0' && (await sum('b9tdz585ueiuvicjq231nzp7u')) === 'Count 2',
     `the view of what is still to come shows: ${await shownRows()}`,
   );
   await openTool(page, 'Release work');
@@ -5729,25 +5922,27 @@ await test('knowledge tables: "Releases", "Release work" and "Team" of the proje
     views: 'All work,Still open,By state',
   });
   assert(
-    (await sum('name')) === 'Count 8' && (await sum('days')) === 'Sum 32' && (await sum('reviewed')) === 'Checked 2',
+    (await sum('eh57eulb0wvpa30k59fr3evvi')) === 'Count 8' &&
+      (await sum('1nfbgh25lx6qkb0do246yi8d0')) === 'Sum 32' &&
+      (await sum('8jkjopafeeazuhr00s6njg4c8')) === 'Checked 2',
     `the columns do not say what they come to: ${await page.locator('#doc .km-sums td').allInnerTexts()}`,
   );
   /* a row shows each value as the type of its property asks, and its relations name a row of a table in the same
      level and one of a table in another level */
-  const backtest = page.locator('#doc [data-el="r.backtest"]');
+  const backtest = page.locator('#doc [data-el="r.8c6oflkqs9n2djkgpe8wuyfbp"]');
   const related = (line, to) => line.locator('td', { has: page.locator(`[data-rel="${to}"]`) }).locator('.km-rel');
   assert(
     (await backtest.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent)) === 'Blocked' &&
       (await backtest.locator('select.km-pick').evaluate(pick => pick.classList.contains('c-red'))) &&
       (await backtest.locator('.t-multipleSelection .pill').allInnerTexts()).join() === 'AI,Data analysis' &&
       !(await backtest.locator('.t-checkbox input').isChecked()) &&
-      (await related(backtest, 'r-0-9').innerText()) === '0.9.0' &&
-      (await related(backtest, 'priya').innerText()) === 'Priya Nair' &&
+      (await related(backtest, '8b8tb3v0tvz8ijjz2o3wgxlis').innerText()) === '0.9.0' &&
+      (await related(backtest, '6q754675g1mul988skgh1zg46').innerText()) === 'Priya Nair' &&
       (await backtest.locator('.kl').getAttribute('title')) === 'Open Forecast backtest 2025',
     'a row of "Release work" does not show each of its values as the type of its property asks',
   );
   /* its owner leads to "Team", which is in "Documentation" */
-  await related(backtest, 'priya').click();
+  await related(backtest, '6q754675g1mul988skgh1zg46').click();
   await page.locator('#tabs .on', { hasText: 'Team' }).waitFor();
   await shows('Team', {
     columns: 'Name,Role,Works on,With the team since,Knows best',
@@ -5756,7 +5951,7 @@ await test('knowledge tables: "Releases", "Release work" and "Team" of the proje
   });
   assert((await selectedRow(page)) === 'Team', `the Explorer has ${await selectedRow(page)} selected`);
   /* and what a person knows best is an item of the project, which the link opens */
-  await page.locator('#doc [data-el="r.sam"] .kl').click();
+  await page.locator('#doc [data-el="r.dt439au41saoah322ja35l7el"] .kl').click();
   await page.locator('#tabs .on', { hasText: 'Outage map' }).waitFor();
   /* none of the three is an error in the Problems */
   if (await page.locator('[data-panel="problems"]').isHidden())
@@ -6205,7 +6400,7 @@ await test('views: one row at the top right of the document area says how an ite
   assert(
     html.startsWith('<!doctype html>') &&
       html.includes('<title>Home</title>') &&
-      html.includes('<section id="hero"><div class="b-hero">') &&
+      html.includes('<section id="e8cprahihibawgc0u4ve50gny"><div class="b-hero">') &&
       (await views(page)) === 'text*,designer' &&
       (await page.locator('#tabs .on').innerText()).trim() === 'Home',
     `the text of a web page is not its page.html: ${(await views(page)) + ' ' + html.slice(0, 200)}`,
@@ -6404,14 +6599,14 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   assert((await rows('#kg-nodes')) === 2, `a search for 630 leaves ${await rows('#kg-nodes')} transformers, not 2`);
   await page.locator('#crumb-side .find input').fill('');
   /* a node shows in the Properties, which change it and what it leads to */
-  await mark(page, 'n.t3').click();
+  await mark(page, 'n.a3oy7uvjexqajg3wkbfk1vwy1').click();
   const sheet = await properties(page);
   await sheet.locator('.pg-head b', { hasText: 'T-1003' }).waitFor();
   assert((await field(page, 'rating').inputValue()) === '250', 'the Properties do not show what a node says of itself');
   await typeIn(page, 'rating', '315');
-  await page.locator('#doc [data-el="n.t3"] td', { hasText: '315' }).waitFor();
+  await page.locator('#doc [data-el="n.a3oy7uvjexqajg3wkbfk1vwy1"] td', { hasText: '315' }).waitFor();
   await field(page, 'Leads to').locator('select').selectOption({ label: 'serves: Schoolstraat 9' });
-  await page.locator('#doc [data-el="n.t3"] td.num', { hasText: '2' }).first().waitFor();
+  await page.locator('#doc [data-el="n.a3oy7uvjexqajg3wkbfk1vwy1"] td.num', { hasText: '2' }).first().waitFor();
   /* a new node is of the type the table is kept to, and is marked */
   await page.locator('#doc #kg-node').click();
   await sheet.locator('.pg-head b', { hasText: 'New transformer' }).waitFor();
@@ -6419,7 +6614,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   await typeIn(page, 'Name', 'T-1004');
   await page.locator('#doc #kg-nodes td', { hasText: 'T-1004' }).waitFor();
   /* the Toolbox adds a node of the type of what is marked */
-  await mark(page, 'n.t1').click();
+  await mark(page, 'n.bueujqsvf8pzj5nzeyjx0i0vc').click();
   await toolbox(page);
   await page.locator('[data-panel="toolbox"] [data-entry="node"]').dblclick();
   await page.locator('#doc #kg-nodes tbody tr').nth(13).waitFor();
@@ -6467,16 +6662,17 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   /* in layers a node is under what leads to it; as a web it is elsewhere, and the choice is kept */
   const top = element => mark(page, element).evaluate(node => node.getBoundingClientRect().top);
   assert(
-    (await top('n.s1')) < (await top('n.f1')) && (await top('n.f1')) < (await top('n.t1')),
+    (await top('n.1lfdi2p74mc0z7w6rkmaz50f8')) < (await top('n.6elrt242pxs6pgz78iw0j9o8y')) &&
+      (await top('n.6elrt242pxs6pgz78iw0j9o8y')) < (await top('n.bueujqsvf8pzj5nzeyjx0i0vc')),
     'in layers, a node is not under what leads to it',
   );
-  const before = await mark(page, 'n.t1').boundingBox();
+  const before = await mark(page, 'n.bueujqsvf8pzj5nzeyjx0i0vc').boundingBox();
   await page.locator('#doc [data-layout="web"]').click();
   await page.locator('#doc [data-layout="web"].on').waitFor();
-  const after = await mark(page, 'n.t1').boundingBox();
+  const after = await mark(page, 'n.bueujqsvf8pzj5nzeyjx0i0vc').boundingBox();
   assert(before.x !== after.x || before.y !== after.y, 'another layout leaves the nodes where they were');
   /* a node shows in the Properties as the graph has it: with what was changed there, and nothing to change here */
-  await mark(page, 'n.t3').click();
+  await mark(page, 'n.a3oy7uvjexqajg3wkbfk1vwy1').click();
   await properties(page);
   await sheet.locator('.pg-head b', { hasText: 'T-1003' }).waitFor();
   assert(
@@ -6486,10 +6682,13 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   /* a node is dragged to where it is to be */
   await page.locator('#doc [data-layout="layers"]').click();
   await page.locator('#doc [data-layout="layers"].on').waitFor();
-  const from = await mark(page, 'n.f2').boundingBox();
-  await dragBy(page, mark(page, 'n.f2'), 60, 30);
+  const from = await mark(page, 'n.c8vbmd6omz06dfjbpe3ns1nwl').boundingBox();
+  await dragBy(page, mark(page, 'n.c8vbmd6omz06dfjbpe3ns1nwl'), 60, 30);
   await page.waitForFunction(
-    left => Math.abs(document.querySelector('#doc [data-el="n.f2"]').getBoundingClientRect().left - left - 60) < 2,
+    left =>
+      Math.abs(
+        document.querySelector('#doc [data-el="n.c8vbmd6omz06dfjbpe3ns1nwl"]').getBoundingClientRect().left - left - 60,
+      ) < 2,
     from.x,
   );
   /* another query, another drawing; one that is wrong says what is wrong with it, and one that finds nothing says so */
@@ -6554,7 +6753,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
     (await countOf(page, '.kg-node')) === 21,
     `as a graph, the query draws ${await countOf(page, '.kg-node')} nodes`,
   );
-  await mark(page, 'n.c1').click();
+  await mark(page, 'n.5ikah1bvtwb4m23o0rovzpsao').click();
   await sheet.locator('.pg-head b', { hasText: 'Vermeer Metaal' }).waitFor();
   /* it is all kept: the graph, the view and the query are after a reload as they were left. Which tool shows is the
      window's own state, which is kept a moment after it changed */
@@ -6627,12 +6826,12 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   assert((await rows('#gd-features')) === 2, `a search for 630 leaves ${await rows('#gd-features')} features, not 2`);
   await page.locator('#crumb-side .find input').fill('');
   /* a feature shows in the Properties, which change what it says and where it is */
-  await mark(page, 'f.t-1003').click();
+  await mark(page, 'f.1t0jf7ndiebusw59pgd55q6v7').click();
   await titled('T-1003');
   assert((await field(page, 'rating').inputValue()) === '250', 'the Properties do not show what a feature says');
   assert((await field(page, 'Longitude').inputValue()) === '5.045', 'the Properties do not show where a point is');
   await typeIn(page, 'rating', '315');
-  await page.locator('#doc [data-el="f.t-1003"] td', { hasText: '315' }).waitFor();
+  await page.locator('#doc [data-el="f.1t0jf7ndiebusw59pgd55q6v7"] td', { hasText: '315' }).waitFor();
   await typeIn(page, 'Latitude', '52.12');
   /* the button under the table adds a point; what is added is marked */
   await page.locator('#doc #gd-new').click();
@@ -6701,8 +6900,8 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
     (await countOf(page, '.gm-point')) === 13 && (await countOf(page, '.gm-area')) === 1,
     `the map draws ${await countOf(page, '.gm-point')} points and ${await countOf(page, '.gm-area')} areas`,
   );
-  const moved = await at('f.t-1003');
-  const beside = await at('f.t-1001');
+  const moved = await at('f.1t0jf7ndiebusw59pgd55q6v7');
+  const beside = await at('f.01vc25ebl4e4o94cz1l8j0okr');
   assert(moved.y < beside.y && moved.x < beside.x, 'a point is not drawn where its longitude and latitude now say');
   await page.waitForFunction(() => document.querySelectorAll('#doc .gm-tiles img').length > 0);
   assert(
@@ -6759,7 +6958,11 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
     `how a map view shows is not in the row of views, or its search is not beside the breadcrumbs: ${await views(page)}`,
   );
   /* north is up and east is right */
-  const [north, south, west] = [await at('f.3.sub-ov'), await at('f.3.sub-ng'), await at('f.3.sub-lw')];
+  const [north, south, west] = [
+    await at('f.3.9ael4p4soxkmgp7hjpiz07shf'),
+    await at('f.3.2gdm78kk3kmb3uxxlebmes8qt'),
+    await at('f.3.elmjn5welnn9xyety5ysff6k9'),
+  ];
   assert(north.y < south.y && west.x < north.x, 'the map does not have north up and east to the right');
   /* the filter over the map is that of the first layer; changed, the layer keeps something else */
   const filter = page.locator('#doc #gm-filter');
@@ -6805,7 +7008,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   await page.locator('#doc .gm-layer.off').waitFor();
   assert((await countOf(page, '[data-el^="f.3."]')) === 0, 'a hidden layer still shows on the map');
   await page.locator('#doc [data-eye="3"]').click();
-  await page.locator('#doc [data-el="f.3.sub-lu"]').waitFor();
+  await page.locator('#doc [data-el="f.3.ebq89ngh2h3v5p0vihflqtndg"]').waitFor();
   /* a layer is put higher, and stays marked; the Toolbox adds a layer of data the map does not show yet, over the
      others; the Properties remove one */
   await sheet.locator('[data-act="Move up"]').click();
@@ -6847,7 +7050,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   );
   await page.locator('#crumb-side .find input').fill('');
   /* a feature shows in the Properties as its data has it, with what was changed there and nothing to change here */
-  await mark(page, 'f.1.t-3003').click();
+  await mark(page, 'f.1.2ns3nnj59scm7f710g44h0eb9').click();
   await properties(page);
   await titled('T-3003');
   assert(
@@ -6855,7 +7058,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
     'a feature on a map view does not show as its data has it, to read only',
   );
   /* a line is clicked on the line itself: here in its middle, where the transformer it goes through is not shown */
-  const on = await mark(page, 'f.3.feeder-lu-02').evaluate(path => {
+  const on = await mark(page, 'f.3.aupum08qfsrbdmdpaooiz8lm9').evaluate(path => {
     const point = path.getPointAtLength(path.getTotalLength() / 2);
     const box = path.ownerSVGElement.getBoundingClientRect();
     return { x: box.left + point.x, y: box.top + point.y };
@@ -6864,35 +7067,35 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   await titled('LU-02');
 
   /* the map zooms with its buttons and with the wheel, around the pointer, and is dragged; Fit shows everything */
-  const far = await apart('f.4.sub-ov', 'f.4.sub-ng');
-  const was = await at('f.4.sub-ov');
+  const far = await apart('f.4.9ael4p4soxkmgp7hjpiz07shf', 'f.4.2gdm78kk3kmb3uxxlebmes8qt');
+  const was = await at('f.4.9ael4p4soxkmgp7hjpiz07shf');
   await page.locator('#gm-in').click();
-  const near = await apart('f.4.sub-ov', 'f.4.sub-ng');
+  const near = await apart('f.4.9ael4p4soxkmgp7hjpiz07shf', 'f.4.2gdm78kk3kmb3uxxlebmes8qt');
   assert(Math.abs(near / far - 2) < 0.02, `a step closer shows the map ${near / far} times as large, not twice`);
   await page.locator('#gm-out').click();
-  const under = await at('f.4.sub-lu');
+  const under = await at('f.4.ebq89ngh2h3v5p0vihflqtndg');
   await page.mouse.move(under.x, under.y);
   await page.mouse.wheel(0, -120);
   await page.waitForFunction(far => {
-    const [a, b] = ['sub-ov', 'sub-ng'].map(id =>
+    const [a, b] = ['9ael4p4soxkmgp7hjpiz07shf', '2gdm78kk3kmb3uxxlebmes8qt'].map(id =>
       document.querySelector(`#doc [data-el="f.4.${id}"]`).getBoundingClientRect(),
     );
     return Math.hypot(a.x - b.x, a.y - b.y) > far * 1.3;
   }, far);
-  const wheeled = await at('f.4.sub-lu');
+  const wheeled = await at('f.4.ebq89ngh2h3v5p0vihflqtndg');
   assert(
     Math.abs(wheeled.x - under.x) < 1.5 && Math.abs(wheeled.y - under.y) < 1.5,
     'the wheel does not zoom around the pointer',
   );
-  const before = await at('f.4.sub-lu');
+  const before = await at('f.4.ebq89ngh2h3v5p0vihflqtndg');
   await dragBy(page, page.locator('#doc .gm-move'), 90, -50);
-  const after = await at('f.4.sub-lu');
+  const after = await at('f.4.ebq89ngh2h3v5p0vihflqtndg');
   assert(
     Math.abs(after.x - before.x - 90) < 1.5 && Math.abs(after.y - before.y + 50) < 1.5,
     `dragged by 90 and -50, the map went ${after.x - before.x} and ${after.y - before.y}`,
   );
   await page.locator('#gm-fit').click();
-  const fitted = await at('f.4.sub-ov');
+  const fitted = await at('f.4.9ael4p4soxkmgp7hjpiz07shf');
   assert(Math.abs(fitted.x - was.x) < 1.5 && Math.abs(fitted.y - was.y) < 1.5, 'Fit does not show everything again');
 
   /* as a table the map shows what the layer of the filter keeps */
@@ -7697,7 +7900,7 @@ await test('scribbles: first stroke: a new person adds Scribbles from the Toolbo
   await page.locator('#doc .code', { hasText: 'type: stroke' }).waitFor();
   const text = await shownText(page);
   assert(
-    /\nobjects:\n {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 1, x: [\d.]+, y: [\d.]+, width: [\d.]+, height: [\d.]+, points: \[[\d., ]+\] \}\n?$/.test(
+    /\nobjects:\n {2}- \{ id: [0-9a-z]{25}, type: stroke, order: 1, x: [\d.]+, y: [\d.]+, width: [\d.]+, height: [\d.]+, points: \[[\d., ]+\] \}\n?$/.test(
       text,
     ),
     `the text of a document after a first stroke is: ${text}`,

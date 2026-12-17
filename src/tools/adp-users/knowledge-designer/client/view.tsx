@@ -80,8 +80,7 @@ import {
   type Named,
   type TableGroup,
   type TableValue,
-  LINKED,
-  holdsMany,
+  linkedId,
 } from './query';
 import {
   Tab,
@@ -145,9 +144,6 @@ export function setValue(
   const empty = value === '' || value === false || (typeof value === 'object' && !list.length);
   const cell: TableCell = { property: property.id };
   if (property.type === 'multipleSelection') cell.options = list.map(option => ({ option }));
-  else if (property.type === 'link' && typeof value === 'object')
-    if (!holdsMany(property)) cell.item = list[0] ?? '';
-    else cell.items = list.map(item => ({ item }));
   else if (property.type === 'relation') cell.rows = list.map(one => ({ row: one }));
   else if (property.type === 'checkbox') cell.checked = true;
   else if (property.type === 'number') cell.number = Number(value);
@@ -207,7 +203,6 @@ function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefi
     case 'number':
       return { number: Number(list[0]) };
     case 'checkbox':
-    case 'link':
       return {};
     default:
       return { [KEYS[property.type]]: list[0] };
@@ -1107,7 +1102,7 @@ export const Table = (shown: TableShown): VNode => {
         data-picked-by={other?.id}
         data-el={`r.${row.id}`}
         data-key={row.id}
-        data-item={LINKED.test(row.id) ? row.id : undefined}
+        data-item={linkedId(row.id) ? row.id : undefined}
         data-in={group}
         aria-level={under ? under.depth + 1 : undefined}
         aria-selected={chosen.has(row.id)}
@@ -1117,7 +1112,7 @@ export const Table = (shown: TableShown): VNode => {
       >
         {properties.map((property, at) => {
           const drawn = look(property);
-          const value = <Cell shown={shown} property={property} row={row} />;
+          const value = <Cell shown={shown} property={property} row={row} wraps={drawn.class.includes(' wraps')} />;
           const cell = under && property === foldIn ? nest(under, value) : value;
           return (
             <td
