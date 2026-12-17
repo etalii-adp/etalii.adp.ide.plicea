@@ -1,6 +1,6 @@
 /* What the buttons and keys of a note do to its Markdown while it is typed: each takes the text with what is selected
    in it, and gives both as they are afterwards. Nothing here knows of a page. */
-import { MARKER, STEP } from './markdown';
+import { MARKER, STEP } from './markdown.ts';
 
 /* a text, and the part of it that is selected: from a place up to another, the same place twice for a caret */
 export interface Typed {
