@@ -3,6 +3,7 @@
    makes; a mistake in what was asked is refused with why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { starter } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import { items } from '../service/items/items';
 
@@ -147,4 +148,33 @@ test("the agent names a staff, sets its clef, a bar's key and time, and places a
   });
   assert.match(placed.document!, /g4_\( a b\)/);
   assert.throws(() => run(SCORE, 'set_bar', { staff: '1', bar: 1 }), /Give key or time/);
+});
+
+test('the agent fills a new, empty score: notes without after go to the end of the staff, in place of its empty time', () => {
+  const blank = starter();
+  assert.throws(
+    () => run(blank, 'insert_notes', { staff: '1', after: { bar: 1, index: 1 }, notes: [{ duration: '4' }] }),
+    /no notes or rests yet: leave out after/,
+  );
+  const one = run(blank, 'insert_notes', {
+    staff: '1',
+    notes: [{ pitches: [{ step: 'c', octave: 4 }], duration: '4' }],
+  });
+  assert.match(one.said, /Added 1 at the end of/);
+  assert.match(one.document!, /c'4 s2\./);
+  const more = run(one.document!, 'insert_notes', {
+    staff: '1',
+    notes: [
+      {
+        pitches: [
+          { step: 'e', octave: 4 },
+          { step: 'g', octave: 4 },
+        ],
+        duration: '2',
+      },
+      { duration: '4' },
+      { pitches: [{ step: 'd', octave: 5 }], duration: '1' },
+    ],
+  });
+  assert.match(more.document!, /c'4 <e' g'>2 r4 d''1\n/);
 });

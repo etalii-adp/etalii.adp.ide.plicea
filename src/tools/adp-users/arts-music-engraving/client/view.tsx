@@ -22,7 +22,7 @@ import { engraving, UNIT, type Engraving } from '../../library-vexflow/client/pu
 import type { Engraved, EngravedPage } from './engrave/engrave';
 import { exportPdf, exportSvg } from './export';
 import { play, sounding as soundingNow, stop } from './play';
-import { beside } from '../format/edit';
+import { beside, startOfEmpty } from '../format/edit';
 import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
 import { bookName, engravedOf, includersOf, isPart, onAhead, onRepick, scoreOf, selectedFroms, signOf } from './shared';
 
@@ -235,9 +235,11 @@ export const MusicPages = ({
     }
     /* typing: a note name, r, a dot, + or - (research R7) */
     const typed = !control && !event.altKey ? typedCommand(event.key) : undefined;
-    if (typed && froms.length) {
+    /* on an empty score a note name or r typed with nothing selected fills its first bar */
+    const empty = typed && !froms.length && /^[a-gr]$/.test(event.key) ? startOfEmpty(read.texts) : undefined;
+    if (typed && (froms.length || empty)) {
       event.preventDefault();
-      act(typed);
+      act(typed, froms.length ? froms : [empty!]);
       return;
     }
     /* Left and Right move the selection to the note before or after it in its voice */
@@ -441,6 +443,10 @@ const Pages = ({
   /* which sheets are drawn, for the engraving they were drawn of: a page turned to again in a sheet of its own is
      drawn again */
   const drawn = useMemo(() => new WeakSet<Element>(), [engraved]);
+  /* what is selected when a page is drawn, which may be chosen after the engraving it is drawn of, as what the first
+     edit of a new score adds is */
+  const pickedNow = useRef(picked);
+  pickedNow.current = picked;
   useEffect(() => {
     const element = holder.current;
     if (!element) return;
@@ -453,7 +459,7 @@ const Pages = ({
           if (drawn.has(target)) continue;
           drawn.add(target);
           drawPage(target.querySelector<HTMLDivElement>('.me-ink')!, engraved.pages[number]!, engraved, engraver);
-          mark(target, picked);
+          mark(target, pickedNow.current);
           markSounding(target, soundingNow());
         }
       },

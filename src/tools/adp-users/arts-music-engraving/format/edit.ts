@@ -8,6 +8,7 @@
    A text that changes nothing else is what an edit leaves; what it cannot write so is refused, with why. */
 import { keyAlterations, fifthsOf } from '../model/keys';
 import { eventsOf, placeScore } from '../model/place';
+import { mul, rational, same, sub, type Rational } from '../model/rational';
 import type { Lyrics, MusicEvent, Pitch, Score, Staff, StaffGroup } from '../model/types';
 import { marksOf, nameOf } from './pitch';
 import { readScore } from './read';
@@ -157,6 +158,8 @@ interface Shape {
   /* kinds of events that are not matched at all, as an edit of a clef, a key or a time writes or takes them away;
      the places of removed, inserted, meant and targets are then those among the other events */
   readonly beside?: ReadonlySet<string>;
+  /* the places after the edit of what is picked, where not every event it adds */
+  readonly picks?: readonly number[];
 }
 /* for each event after an edit, the event it was before it, or what it is meant to be where the edit added it */
 type Planned = { readonly was: number } | { readonly added: Meant };
@@ -207,7 +210,7 @@ function settled(
         changed: [...now.keys()].filter(path => now.get(path) !== texts.get(path)),
         picked: (targets.length
           ? targets.map(target => plan.findIndex(one => 'was' in one && one.was === target))
-          : [...(shape.inserted?.keys() ?? [])]
+          : (shape.picks ?? [...(shape.inserted?.keys() ?? [])])
         )
           .map(index => after[index])
           .filter((event): event is MusicEvent => !!event)
@@ -464,13 +467,75 @@ export function addAfter(texts: Texts, from: string, pitch: Pitch | null, log: n
   if (!one || !MUSIC.has(one.event.kind)) return nothing('to add after');
   const { event, index } = one;
   const text = (pitch ? nameOf(pitch, score.language) : 'r') + durationText(log, dots);
+  const added: Meant = { pitches: pitch ? [pitch] : [], log, dots };
+  /* empty time, as the bar of a new score, is filled: the note takes the place of the spacer it is added on or before,
+     and what is left of the spacer's time stays a spacer after it */
+  const all = written(score);
+  const next = all[index + 1];
+  const file = texts.get(event.from.file) ?? '';
+  const spacer =
+    event.kind === 'spacer'
+      ? { event, index, start: event.from.start }
+      : next?.kind === 'spacer' &&
+          next.from.file === event.from.file &&
+          /^\s*$/.test(file.slice(event.from.end, next.from.start))
+        ? { event: next, index: index + 1, start: event.from.end }
+        : undefined;
+  if (!spacer) {
+    return settled(
+      texts,
+      [{ file: event.from.file, start: event.from.end, end: event.from.end, text: ' ' + text }],
+      new Map(),
+      [],
+      { inserted: new Map([[index + 1, added]]) },
+    );
+  }
+  const left = sub(lengthOfDuration(spacer.event.duration), lengthOfDuration({ log, dots, factor: rational(1) }));
+  const rest = left.n > 0 ? spacerOf(left) : undefined;
+  const inserted = new Map<number, Meant>([[spacer.index, added]]);
+  if (rest) inserted.set(spacer.index + 1, rest.meant);
+  const lead = spacer.event === event ? '' : ' ';
   return settled(
     texts,
-    [{ file: event.from.file, start: event.from.end, end: event.from.end, text: ' ' + text }],
+    [
+      {
+        file: event.from.file,
+        start: spacer.start,
+        end: spacer.event.from.end,
+        text: lead + text + (rest ? ' ' + rest.text : ''),
+      },
+    ],
     new Map(),
     [],
-    { inserted: new Map([[index + 1, { pitches: pitch ? [pitch] : [], log, dots }]]) },
+    { removed: new Set([spacer.index]), inserted, picks: [spacer.index] },
   );
+}
+/* where music is added when nothing is selected: the end of the first staff's music, while the score has no note,
+   chord or rest at all, as a new score has only empty time (a spacer) */
+export function startOfEmpty(texts: Texts): string | undefined {
+  const score = scoreOfTexts(texts);
+  if (written(score).some(event => MUSIC.has(event.kind) && event.kind !== 'spacer')) return undefined;
+  const first = score.books[0]?.scores[0];
+  if (!first) return undefined;
+  const staves = (group: StaffGroup): Staff[] =>
+    group.children.flatMap(child => (child.type === 'group' ? staves(child) : [child]));
+  const events = staves(first.music)[0]?.voices[0]?.events ?? [];
+  const last = events.filter(event => event.kind === 'spacer').at(-1);
+  return last && fromKey(last);
+}
+/* the length of a duration in whole notes; an implied one is a quarter */
+function lengthOfDuration(duration: MusicEvent['duration']): Rational {
+  if (!duration) return rational(1, 4);
+  const base = rational(2 ** duration.dots * 2 - 1, 2 ** (duration.log + duration.dots));
+  return mul(base, duration.factor);
+}
+/* a spacer of a length, as one value with dots where there is one, else as whole notes times a fraction */
+function spacerOf(length: Rational): { text: string; meant: Meant } {
+  for (let log = 0; log <= 7; log++)
+    for (let dots = 0; dots <= 3; dots++)
+      if (same(lengthOfDuration({ log, dots, factor: rational(1) }), length))
+        return { text: 's' + durationText(log, dots), meant: { log, dots } };
+  return { text: `s1*${length.n}/${length.d}`, meant: { log: 0, dots: 0 } };
 }
 
 /* the notes and chords named, in the order they are written, where they follow one another in one file with nothing
@@ -621,8 +686,9 @@ export function typedAfter(texts: Texts, from: string, step: number | null, log?
     texts,
     from,
     step === null ? null : nearest(step, last),
-    log ?? Math.max(0, event.duration?.log ?? 2),
-    dots ?? (log === undefined ? (event.duration?.dots ?? 0) : 0),
+    /* after empty time a typed note is a quarter, as it is where nothing was typed yet */
+    log ?? (event.kind === 'spacer' ? 2 : Math.max(0, event.duration?.log ?? 2)),
+    dots ?? (log === undefined && event.kind !== 'spacer' ? (event.duration?.dots ?? 0) : 0),
   );
 }
 
