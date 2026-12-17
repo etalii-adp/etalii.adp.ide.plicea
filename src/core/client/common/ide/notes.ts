@@ -6,12 +6,13 @@
 import { $maybe, clamp, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
 import { toast } from '../popups';
-import { read, tick } from './markdown';
+import { read, tick } from '../tool/shared/markdown';
 import { byId, fromLink, linkOf, lockedWhy, unwritable } from './model';
 import { layoutOf } from './card-places';
 import { editSeveral } from './tools/shared';
-import { enter, indent, list, wrap, type Typed } from './note-text';
-import type { Format, NoteActions, NoteView } from './notes.tsx';
+import type { Typed } from '../tool/shared/note-text';
+import { formatted, keyOnNote, putTyped, typedIn } from '../tool/shared/note.tsx';
+import type { NoteActions, NoteView } from './notes.tsx';
 import { settle, state } from './state';
 import { inTurn, project, refused, storage } from './storage';
 import type { Item, Note, NoteBox, NoteChange, Point, PropSheet, View } from './types';
@@ -263,25 +264,9 @@ function edit(id: string): void {
 /* puts a text with its selection in the field, as what was typed there */
 function put(id: string, field: HTMLTextAreaElement, to: Typed | null): void {
   if (!to || editing?.id !== id) return;
-  field.value = to.text;
-  field.setSelectionRange(to.from, to.to);
+  putTyped(field, to);
   editing.draft = to.text;
-  field.focus();
 }
-const typedIn = (field: HTMLTextAreaElement): Typed => ({
-  text: field.value,
-  from: field.selectionStart,
-  to: field.selectionEnd,
-});
-/* what a button of the bar, or its key, does to the text */
-function format(what: Format, typed: Typed): Typed {
-  if (what === 'bold') return wrap(typed, '**');
-  if (what === 'italic') return wrap(typed, '*');
-  if (what === 'underline') return wrap(typed, '<u>', '</u>');
-  if (what === 'bullet' || what === 'check') return list(typed, what);
-  return indent(typed, what === 'in' ? 1 : -1);
-}
-const KEYS: Record<string, Format> = { b: 'bold', i: 'italic', u: 'underline' };
 
 /* deletes a note; Undo puts it back while that is still what was done last */
 function remove(id: string): void {
@@ -323,26 +308,18 @@ export const noteActions: NoteActions = {
     if (editing?.id === id) editing.draft = text;
   },
   key: (id, event, field) => {
-    const main = (event.ctrlKey || event.metaKey) && !event.altKey;
-    const key = event.key.toLowerCase();
     if (event.key === 'Escape') {
       event.preventDefault();
       stage?.surface()?.focus();
-    } else if (event.key === 'Tab') {
+      return;
+    }
+    const to = keyOnNote(event, typedIn(field));
+    if (to) {
       event.preventDefault();
-      put(id, field, indent(typedIn(field), event.shiftKey ? -1 : 1));
-    } else if (event.key === 'Enter' && !event.shiftKey && !main) {
-      const to = enter(typedIn(field));
-      if (to) {
-        event.preventDefault();
-        put(id, field, to);
-      }
-    } else if (main && !event.shiftKey && KEYS[key]) {
-      event.preventDefault();
-      put(id, field, format(KEYS[key], typedIn(field)));
+      put(id, field, to);
     }
   },
-  format: (id, what, field) => put(id, field, format(what, typedIn(field))),
+  format: (id, what, field) => put(id, field, formatted(what, typedIn(field))),
   done: id => {
     if (editing?.id === id) commit();
   },

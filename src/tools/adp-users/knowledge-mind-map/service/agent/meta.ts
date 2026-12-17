@@ -39,4 +39,22 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     ],
   },
   remove_node: { title: 'Remove a mind map node', effect: { does: 'removes' } },
+  set_map_text_mode: {
+    title: 'Set the text mode of a mind map',
+    effect: { does: 'changes' },
+    when: 'Use it to change how every node without a text mode of its own shows its text; change_node sets one node.',
+    examples: [{ mode: 'multiline' }],
+  },
+  add_note: {
+    title: 'Add a note to a mind map',
+    effect: { does: 'adds' },
+    when: "Use it for a remark beside the nodes; a node's own note (add_node, change_node) shows only where the pointer rests on it.",
+    examples: [{ text: 'Ask the team about the **budget**', colour: 'blue', x: 200, y: -200 }],
+  },
+  change_note: {
+    title: 'Change a note of a mind map',
+    effect: { does: 'changes' },
+    examples: [{ note: 'abc123', text: '- [x] Budget agreed' }],
+  },
+  remove_note: { title: 'Remove a note of a mind map', effect: { does: 'removes' } },
 };

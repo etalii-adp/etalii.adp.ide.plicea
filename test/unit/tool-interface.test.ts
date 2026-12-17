@@ -192,6 +192,7 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.closePopup': 'the popups of the page, which any tool opens',
   'shell.popup': 'the popups of the page, which any tool opens',
   'shell.document': 'the item the document area shows, which any tool reads',
+  'shell.me': 'the name of the person signed in, which any tool that says who added something writes',
   'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
   'shell.setView': 'keeps how a plane was left, for any tool with a plane',
   'shell.viewOf': 'how a plane was left, for any tool with a plane',

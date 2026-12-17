@@ -179,6 +179,8 @@ export interface HostShell {
   redraw(what?: Redraw): void;
   /* the item the document area shows */
   document(): Item;
+  /* the name of the person signed in, as what they add says who added it (a note of a mind map) */
+  me(): string;
   /* how a plane of an item was left (pan and zoom), and keeping how it is left now */
   viewOf(id: string): View | undefined;
   setView(id: string, view: View): void;

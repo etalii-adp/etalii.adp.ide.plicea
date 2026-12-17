@@ -197,6 +197,9 @@ const OWN = [
   'public.ts',
   /* the pages of its own it serves, which a page frames (src/core/platform/client/statement.ts, ToolPages) */
   'pages.ts',
+  /* the notes of a diagram, drawn as a canvas draws its own, and how large an element is drawn (mind map) */
+  'notes.tsx',
+  'sizes.ts',
 ];
 /* the folders of the tools of the sets */
 const foldersOfAll = (): string[] =>

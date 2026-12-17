@@ -16,6 +16,7 @@ import {
   nodeOfLine,
   nodesOf,
   treeOf,
+  type MindObject,
   type MindShared,
   type MindTree,
   type MindTreeNode,
@@ -82,7 +83,7 @@ test('a node that is moved or added is the only node that changes', () => {
   added.root.children!.splice(2, 0, { text: 'New branch' });
   const add = changeOf(before, nodesOf(added, before), MIND_LINES);
   assert.equal(add.set.length, 1);
-  assert.equal(add.set[0].text, 'New branch');
+  assert.equal((add.set[0] as MindObject).text, 'New branch');
   assert.deepEqual(under(treeOf(applied(before, add, MIND_LINES))), ['A', 'B', 'New branch', 'C', 'D']);
 });
 
@@ -137,7 +138,7 @@ test('a node moved under another node is that one node changed, and goes there e
   moving.root.children![1].children = [a];
   const move = changeOf(start, nodesOf(moving, start), MIND_LINES);
   assert.deepEqual(
-    move.set.map(node => [node.id, node.parent]),
+    move.set.map(node => [node.id, (node as MindObject).parent]),
     [['a', 'c']],
   );
   const after = treeOf(applied(start, move, MIND_LINES));

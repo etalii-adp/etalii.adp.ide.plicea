@@ -2,7 +2,7 @@
    document and answers the node to mark afterwards, by its path (the places of the branches from the central topic
    down, with dots between them: "r", "r.0", "r.0.2"). Nothing here draws. */
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
-import type { MindMapDocument, MindNode } from '../document';
+import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { newShortGuid } from '../../../../core/platform/ids';
 
 /* A new id of a node: a ShortGuid, as every id (src/core/platform/ids.ts), as a new mind map's nodes get (disk/starter.ts). Every
@@ -16,6 +16,8 @@ export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>
   doc: T,
   path: string,
 ): (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined {
+  /* a note is marked as n: and its id (notes.tsx), and is no node */
+  if (path.startsWith('n:')) return undefined;
   let node: DeepReadonly<MindNode> | undefined = doc.root;
   for (const place of path.split('.').slice(1)) node = node?.children?.[Number(place)];
   return node as (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined;
@@ -196,4 +198,95 @@ export function inherited(doc: DeepReadonly<MindMapDocument>, path: string): str
     if (depth < places.length - 1 && node?.colour) colour = node.colour;
   }
   return colour;
+}
+
+/* ---- text modes ---------------------------------------------------------------------------------------------------- */
+
+/* the text modes, in the order a menu offers them, with what each is called */
+export const TEXT_MODES = ['compact', 'expanded', 'multiline'] as const satisfies readonly TextMode[];
+export const MODE_LABELS: Readonly<Record<TextMode, string>> = {
+  compact: 'Compact',
+  expanded: 'Expanded',
+  multiline: 'Multi-line',
+};
+export const isTextMode = (value: unknown): value is TextMode =>
+  typeof value === 'string' && (TEXT_MODES as readonly string[]).includes(value);
+/* the mode of the map, which a node without one of its own shows in */
+export const mapMode = (doc: DeepReadonly<MindMapDocument>): TextMode => doc.mode ?? 'compact';
+/* the mode a node shows in: its own, or the map's */
+export const modeOf = (doc: DeepReadonly<MindMapDocument>, path: string): TextMode =>
+  nodeAt(doc, path)?.mode ?? mapMode(doc);
+/* gives a node a mode of its own, or none, so that it shows in the map's; answers its path */
+export function setMode(doc: MindMapDocument, path: string, mode: TextMode | undefined): string {
+  const node = nodeAt(doc, path);
+  if (!node) return path;
+  if (mode) node.mode = mode;
+  else delete node.mode;
+  return path;
+}
+/* gives the map a mode, which its nodes without one of their own show in; compact is kept as none */
+export function setMapMode(doc: MindMapDocument, mode: TextMode): void {
+  if (mode === 'compact') delete doc.mode;
+  else doc.mode = mode;
+}
+
+/* ---- notes --------------------------------------------------------------------------------------------------------- */
+
+/* the colours a note can have, the first the one a new note gets, as a note on a canvas has them */
+export const NOTE_COLOURS = ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'] as const;
+/* how small and how large a note can be, how large a new one is, and how long its text, as a note on a canvas */
+export const NOTE_SIZE = { least: { width: 120, height: 72 }, most: 1200, fresh: { width: 220, height: 150 } } as const;
+export const NOTE_LONGEST = 20000;
+/* a note's size within what a note can have, in whole numbers */
+export const noteSized = (width: number, height: number): { width: number; height: number } => ({
+  width: Math.round(Math.min(NOTE_SIZE.most, Math.max(NOTE_SIZE.least.width, width))),
+  height: Math.round(Math.min(NOTE_SIZE.most, Math.max(NOTE_SIZE.least.height, height))),
+});
+/* the note of an id */
+export const noteOf = <T extends MindMapDocument | DeepReadonly<MindMapDocument>>(
+  doc: T,
+  id: string,
+): (T extends MindMapDocument ? MindNote : DeepReadonly<MindNote>) | undefined =>
+  doc.notes?.find(note => note.id === id) as
+    (T extends MindMapDocument ? MindNote : DeepReadonly<MindNote>) | undefined;
+/* Adds a note where its top left corner is, from the middle of the central topic, and answers its id. */
+export function addNote(
+  doc: MindMapDocument,
+  at: { x: number; y: number },
+  made: { text?: string; colour?: string; author?: string; width?: number; height?: number; addedAt?: Date } = {},
+): string {
+  const id = newShortGuid();
+  doc.notes ??= [];
+  doc.notes.push({
+    id,
+    text: made.text ?? '',
+    colour: made.colour ?? NOTE_COLOURS[0],
+    x: Math.round(at.x),
+    y: Math.round(at.y),
+    ...noteSized(made.width ?? NOTE_SIZE.fresh.width, made.height ?? NOTE_SIZE.fresh.height),
+    ...(made.author ? { author: made.author } : {}),
+    addedAt: (made.addedAt ?? new Date()).toISOString(),
+  });
+  return id;
+}
+/* changes what is given of a note: its text, colour, place or size */
+export function changeNote(
+  doc: MindMapDocument,
+  id: string,
+  what: { text?: string; colour?: string; x?: number; y?: number; width?: number; height?: number },
+): void {
+  const note = noteOf(doc, id);
+  if (!note) return;
+  if (what.text !== undefined) note.text = what.text.replace(/\r\n?/g, '\n');
+  if (what.colour !== undefined) note.colour = what.colour;
+  if (what.x !== undefined) note.x = Math.round(what.x);
+  if (what.y !== undefined) note.y = Math.round(what.y);
+  if (what.width !== undefined || what.height !== undefined)
+    Object.assign(note, noteSized(what.width ?? note.width, what.height ?? note.height));
+}
+/* takes a note away */
+export function removeNote(doc: MindMapDocument, id: string): void {
+  if (!doc.notes) return;
+  doc.notes = doc.notes.filter(note => note.id !== id);
+  if (!doc.notes.length) delete doc.notes;
 }

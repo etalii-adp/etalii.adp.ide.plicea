@@ -8,11 +8,19 @@
    aside while it is dragged, or onto another node, which it goes under, with everything under it, once let go. While the mind map is shared with others (spec 102),
    their pointers and the nodes they marked show on it, with the row of who takes part at the bottom, and a click on one
    of them follows where that one looks. */
-import type { VNode } from 'preact';
+import { h, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { MindMapDocument, MindNode } from '../document';
+import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
+import { sizeOf } from './sizes';
+import { noteMark, noteMarked, useNotes } from './notes.tsx';
 import {
   addChild,
+  addNote,
+  mapMode,
+  MODE_LABELS,
+  setMapMode,
+  setMode,
+  TEXT_MODES,
   addSibling,
   colourCss,
   COLOURS,
@@ -49,7 +57,6 @@ import {
   showMiddle,
   still,
   take,
-  widthOf,
   type DeepReadonly,
   type Doing,
   type MenuEntry,
@@ -67,17 +74,20 @@ export interface Together {
   follow(id: string | null): void;
 }
 
-/* how high a node is, the room between two under each other, the room between a node and its branches, and the margin
-   around the diagram */
-const NODE = { height: 28, gap: 8, reach: 46, margin: 28 } as const;
+/* the room between two nodes under each other, the room between a node and its branches, and the margin around the
+   diagram; how high a node is comes of its text mode (sizes.ts) */
+const NODE = { gap: 8, reach: 46, margin: 28 } as const;
 
-/* one node as it is drawn: where, how wide, in which colour, and on which side of the central topic */
+/* one node as it is drawn: where, how large, in which colour, in which text mode, and on which side of the central
+   topic */
 interface Placed {
   path: string;
   node: DeepReadonly<MindNode>;
   x: number;
   y: number;
   width: number;
+  height: number;
+  mode: TextMode;
   colour: string;
   /* 1 to the right, -1 to the left, 0 for the central topic */
   side: number;
@@ -85,14 +95,30 @@ interface Placed {
   /* how many branches it has that do not show, as it is folded */
   hidden: number;
 }
+/* a note as it is drawn: where on the plane, and how large */
+export interface PlacedNote {
+  note: DeepReadonly<MindNote>;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
-const widthFor = (node: DeepReadonly<MindNode>, root = false): number =>
-  widthOf(node.text, root ? 8 : 7.3, root ? 36 : 28, 260) + (node.link ? 26 : 0);
-/* how high a node is with everything under it */
+/* whether a compact node cuts what it says short */
+const cutShort = (node: DeepReadonly<MindNode>, side: number): boolean =>
+  sizeOf(node.text, 'expanded', { root: !side, link: !!node.link }).width >
+  sizeOf(node.text, 'compact', { root: !side, link: !!node.link }).width;
+/* how a node is drawn in the mode it shows in: the map's where it has none of its own */
+const sized = (node: DeepReadonly<MindNode>, mode: TextMode, root = false): { width: number; height: number } =>
+  sizeOf(node.text, mode, { root, link: !!node.link });
 const shownUnder = (node: DeepReadonly<MindNode>): readonly DeepReadonly<MindNode>[] =>
   node.folded ? [] : (node.children ?? []);
-const tall = (node: DeepReadonly<MindNode>): number =>
-  shownUnder(node).length ? shownUnder(node).reduce((sum, child) => sum + tall(child), 0) : NODE.height + NODE.gap;
+/* how high a node is with everything under it */
+const tall = (node: DeepReadonly<MindNode>, mode: TextMode): number => {
+  const own = sized(node, node.mode ?? mode).height + NODE.gap;
+  const under = shownUnder(node).reduce((sum, child) => sum + tall(child, mode), 0);
+  return Math.max(own, under);
+};
 
 /* places a node and what is under it: its middle at a height, its near edge at x */
 function place(
@@ -104,23 +130,28 @@ function place(
   colour: string,
   from: Placed,
   into: Placed[],
+  map: TextMode,
 ): void {
-  const width = widthFor(node);
+  const mode = node.mode ?? map;
+  const { width, height } = sized(node, mode);
   const placed: Placed = {
     path,
     node,
     x: side > 0 ? edge : edge - width,
-    y: middle - NODE.height / 2,
+    y: middle - height / 2,
     width,
+    height,
+    mode,
     colour: node.colour ?? colour,
     side,
     from,
     hidden: node.folded ? (node.children?.length ?? 0) : 0,
   };
   into.push(placed);
-  let top = middle - tall(node) / 2;
-  shownUnder(node).forEach((child, i) => {
-    const height = tall(child);
+  const under = shownUnder(node);
+  let top = middle - under.reduce((sum, child) => sum + tall(child, map), 0) / 2;
+  under.forEach((child, i) => {
+    const height = tall(child, map);
     place(
       child,
       `${path}.${i}`,
@@ -130,25 +161,37 @@ function place(
       placed.colour,
       placed,
       into,
+      map,
     );
     top += height;
   });
 }
 
-/* every node of a mind map, placed */
-export function laidOut(doc: DeepReadonly<MindMapDocument>): { nodes: Placed[]; width: number; height: number } {
+/* Every node of a mind map placed, and its notes, with the middle of its central topic (origin) that the places of the
+   notes are counted from. */
+export function laidOut(doc: DeepReadonly<MindMapDocument>): {
+  nodes: Placed[];
+  notes: PlacedNote[];
+  origin: { x: number; y: number };
+  width: number;
+  height: number;
+} {
+  const map = mapMode(doc);
   const branches = shownUnder(doc.root);
   const right = Math.ceil(branches.length / 2);
   const heightOf = (from: number, to: number): number =>
-    branches.slice(from, to).reduce((sum, branch) => sum + tall(branch), 0);
-  const height = Math.max(heightOf(0, right), heightOf(right, branches.length), NODE.height + 16);
-  const rootWidth = widthFor(doc.root, true);
+    branches.slice(from, to).reduce((sum, branch) => sum + tall(branch, map), 0);
+  const rootMode = doc.root.mode ?? map;
+  const rootSize = sized(doc.root, rootMode, true);
+  const height = Math.max(heightOf(0, right), heightOf(right, branches.length), rootSize.height + 8);
   const root: Placed = {
     path: 'r',
     node: doc.root,
-    x: -rootWidth / 2,
-    y: height / 2 - 18,
-    width: rootWidth,
+    x: -rootSize.width / 2,
+    y: height / 2 - rootSize.height / 2,
+    width: rootSize.width,
+    height: rootSize.height,
+    mode: rootMode,
     colour: '',
     side: 0,
     hidden: 0,
@@ -157,31 +200,44 @@ export function laidOut(doc: DeepReadonly<MindMapDocument>): { nodes: Placed[]; 
   const side = (from: number, to: number, sign: number): void => {
     let top = (height - heightOf(from, to)) / 2;
     for (let i = from; i < to; i++) {
-      const tallness = tall(branches[i]);
+      const tallness = tall(branches[i], map);
       place(
         branches[i],
         `r.${i}`,
-        (sign * rootWidth) / 2 + sign * NODE.reach,
+        (sign * rootSize.width) / 2 + sign * NODE.reach,
         top + tallness / 2,
         sign,
         COLOURS[i % COLOURS.length],
         root,
         nodes,
+        map,
       );
       top += tallness;
     }
   };
   side(0, right, 1);
   side(right, branches.length, -1);
-  const left = Math.min(...nodes.map(node => node.x));
-  for (const node of nodes) {
-    node.x += NODE.margin - left;
-    node.y += NODE.margin;
+  /* the notes, from the middle of the central topic */
+  const notes: PlacedNote[] = (doc.notes ?? []).map(note => ({
+    note,
+    x: note.x,
+    y: height / 2 + note.y,
+    width: note.width,
+    height: note.height,
+  }));
+  const boxes = [...nodes, ...notes];
+  const left = Math.min(...boxes.map(box => box.x));
+  const top = Math.min(0, ...notes.map(note => note.y));
+  for (const box of boxes) {
+    box.x += NODE.margin - left;
+    box.y += NODE.margin - top;
   }
   return {
     nodes,
-    width: Math.max(...nodes.map(node => node.x + node.width)) + NODE.margin,
-    height: height + NODE.margin * 2,
+    notes,
+    origin: { x: NODE.margin - left, y: height / 2 + NODE.margin - top },
+    width: Math.max(...boxes.map(box => box.x + box.width)) + NODE.margin,
+    height: Math.max(height + NODE.margin - top, ...notes.map(note => note.y + note.height)) + NODE.margin,
   };
 }
 
@@ -208,7 +264,7 @@ function dropOn(
   /* nothing where the pointer is over no node, and neither onto nor swap where it is over the dragged node's own */
   const own = nodes.find(one => one.path === dragged);
   for (const one of nodes) {
-    const high = one.side ? NODE.height : 36;
+    const high = one.height;
     if (at.x < one.x || at.x > one.x + one.width || at.y < one.y || at.y > one.y + high) continue;
     if (one.path === dragged || one.path.startsWith(`${dragged}.`)) return {};
     if (one.path === 'r' || parentOf(one.path) !== parentOf(dragged) || !own) return { onto: one.path };
@@ -270,7 +326,7 @@ export const MindMap = ({
   const plane = useRef<HTMLDivElement>(null);
   const laid = useRef<Placed[]>([]);
   useLayoutEffect(() => {
-    const field = renaming ? plane.current?.querySelector<HTMLInputElement>('.km-edit') : null;
+    const field = renaming ? plane.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>('.km-edit') : null;
     if (field && document.activeElement !== field) {
       field.focus();
       field.select();
@@ -280,8 +336,18 @@ export const MindMap = ({
     focusing.current = false;
     plane.current?.querySelector<HTMLElement>(`.kn[data-el="${picked}"]`)?.focus();
   });
-  /* what this page marked, told to the others while the mind map is shared */
-  const markedNow = doc?.root ? nodeAt(doc, picked)?.id : undefined;
+  /* the notes of the map: what draws them, and the keys of the one that is selected */
+  const notes = useNotes({
+    doc: doc?.root ? doc : { root: { text: '' } },
+    picked,
+    pick,
+    change,
+    locked,
+    plane,
+    menu: (entries, x, y) => host.shell.menu(entries, x, y),
+  });
+  /* what this page marked, told to the others while the mind map is shared: a node, or a note */
+  const markedNow = doc?.root ? (nodeAt(doc, picked)?.id ?? noteMarked(picked) ?? undefined) : undefined;
   useEffect(() => {
     if (shared) together?.report({ selection: markedNow ? [markedNow] : [] });
   }, [!!shared, markedNow]);
@@ -322,13 +388,13 @@ export const MindMap = ({
   const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
   const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
   const onto = dragging && dragging.of === doc ? (dragging.onto ?? '') : '';
-  const { nodes, width, height } = laidOut(drawn);
+  const { nodes, notes: placedNotes, origin, width, height } = laidOut(drawn);
   laid.current = nodes;
   /* the others' marked nodes, where they show */
   const others = shared?.others ?? [];
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
-    const one = nodes.find(placed => placed.node.id === id);
-    return one && { x: one.x, y: one.y, width: one.width, height: one.side ? NODE.height : 36 };
+    const one = nodes.find(placed => placed.node.id === id) ?? placedNotes.find(placed => placed.note.id === id);
+    return one && { x: one.x, y: one.y, width: one.width, height: one.height };
   };
   /* the entry Collaborate, where the page offers it */
   const offered = (): MenuEntry[] => {
@@ -390,6 +456,24 @@ export const MindMap = ({
         action: () => run(d => addSibling(d, path), true),
       },
       { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(path) },
+      /* how its text shows: in the map's mode, or in one of its own */
+      {
+        label: 'Text Mode',
+        disabled: no,
+        submenu: [
+          {
+            label: `As the Map (${MODE_LABELS[mapMode(doc)]})`,
+            checked: !one.mode,
+            action: () => run(d => setMode(d, path, undefined)),
+          },
+          '-',
+          ...TEXT_MODES.map(mode => ({
+            label: MODE_LABELS[mode],
+            checked: one.mode === mode,
+            action: () => run(d => setMode(d, path, mode)),
+          })),
+        ],
+      },
       /* linked with an item of another document (ide-links): by its id, or by its path where it has none yet */
       host.links.entry(item, one.id ?? `@${path}`, no),
       !!one.children?.length && {
@@ -447,10 +531,35 @@ export const MindMap = ({
     ];
   };
   /* what can be done to the whole map, for the context menu beside its nodes */
-  const everything = (): MenuEntry[] => {
+  const everything = (at: { x: number; y: number } | null): MenuEntry[] => {
     const no = locked ? 'The mind map cannot be changed.' : null;
     return [
       { label: 'Add Branch', icon: 'plus', disabled: no, action: () => run(d => addChild(d, 'r'), true) },
+      /* a note where the menu was opened, counted from the middle of the central topic */
+      {
+        label: 'Add Note',
+        icon: 'note',
+        disabled: no,
+        action: () =>
+          run(d =>
+            noteMark(
+              addNote(d, at ? { x: at.x - origin.x, y: at.y - origin.y } : { x: 40, y: 60 }, {
+                author: host.shell.me(),
+              }),
+            ),
+          ),
+      },
+      '-',
+      /* the mode the nodes without one of their own show their text in */
+      {
+        label: 'Text Mode',
+        disabled: no,
+        submenu: TEXT_MODES.map(mode => ({
+          label: MODE_LABELS[mode],
+          checked: mapMode(doc) === mode,
+          action: () => run(d => (setMapMode(d, mode), picked)),
+        })),
+      },
       '-',
       { label: 'Expand All', disabled: no, action: () => run(d => (foldAll(d, false), picked)) },
       {
@@ -463,6 +572,7 @@ export const MindMap = ({
   };
   const key = (event: KeyboardEvent): void => {
     if (renaming || (event.target as Element).closest('input,textarea,select')) return;
+    if (notes.key(event)) return;
     const path = node(picked) ? picked : '';
     const handled = (): void => {
       event.preventDefault();
@@ -536,10 +646,10 @@ export const MindMap = ({
         let best = Infinity;
         for (const one of laid.current) {
           if (one.path === 'r' || one.path === now || parentOf(one.path) !== parent) continue;
-          const far = Math.hypot(one.x + one.width / 2 - at.x, one.y + NODE.height / 2 - at.y);
+          const far = Math.hypot(one.x + one.width / 2 - at.x, one.y + one.height / 2 - at.y);
           if (far < best) [best, nearest] = [far, one];
         }
-        const middle = nearest && nearest.y + NODE.height / 2;
+        const middle = nearest && nearest.y + nearest.height / 2;
         if (own && nearest && middle !== undefined && (own.y < nearest.y ? at.y > middle : at.y < middle))
           to = placeOf(nearest.path);
       }
@@ -608,8 +718,9 @@ export const MindMap = ({
           unpick={() => pick('')}
           opens={centred}
           menu={event => {
-            if ((event.target as Element).closest('.kx,.km-fold')) return;
-            host.shell.menu(everything(), event.clientX, event.clientY);
+            if ((event.target as Element).closest('.kx,.km-fold,.km-note')) return;
+            const at = plane.current && onPlane(plane.current, { x: event.clientX, y: event.clientY });
+            host.shell.menu(everything(at), event.clientX, event.clientY);
           }}
         >
           <div
@@ -625,7 +736,7 @@ export const MindMap = ({
             }}
           >
             <svg>
-              {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path }) =>
+              {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path, height }) =>
                 from ? (
                   <path
                     key={path}
@@ -634,15 +745,15 @@ export const MindMap = ({
                       side > 0
                         ? curve(
                             from.side ? from.x + from.width : from.x + from.width / 2,
-                            from.y + (from.side ? NODE.height : 36) / 2,
+                            from.y + from.height / 2,
                             x,
-                            y + NODE.height / 2,
+                            y + height / 2,
                           )
                         : curveLeft(
                             from.side ? from.x : from.x + from.width / 2,
-                            from.y + (from.side ? NODE.height : 36) / 2,
+                            from.y + from.height / 2,
                             x + nodeWidth,
-                            y + NODE.height / 2,
+                            y + height / 2,
                           )
                     }
                   />
@@ -651,7 +762,7 @@ export const MindMap = ({
                 ),
               )}
             </svg>
-            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side }) => (
+            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, height, mode }) => (
               <div
                 key={path}
                 data-item={one.id}
@@ -662,22 +773,24 @@ export const MindMap = ({
                   (path === onto ? ' km-onto' : '')
                 }
                 style={
-                  `left:${x}px;top:${y}px;width:${nodeWidth}px;height:${side ? NODE.height : 36}px` +
+                  `left:${x}px;top:${y}px;width:${nodeWidth}px;height:${height}px` +
                   (side ? `;color:${colourCss(colour)}` : '')
                 }
               >
                 {renaming === path ? (
-                  <input
-                    class="km-edit"
+                  h(mode === 'multiline' || one.text.includes('\n') ? 'textarea' : 'input', {
+                    class: 'km-edit',
                     /* the text it starts with, not a value it is held to: the map is drawn again whenever another
                        person moves or changes something, and a value would put back the text being typed over */
-                    defaultValue={one.text}
-                    aria-label="Text"
-                    onKeyDown={event => {
-                      if (event.key === 'Enter') {
+                    defaultValue: one.text,
+                    'aria-label': 'Text',
+                    /* Enter keeps what was typed; in a node of several lines Shift+Enter starts another line */
+                    onKeyDown: (event: KeyboardEvent) => {
+                      const field = event.currentTarget as HTMLInputElement | HTMLTextAreaElement;
+                      if (event.key === 'Enter' && !(event.shiftKey && field instanceof HTMLTextAreaElement)) {
                         event.preventDefault();
                         event.stopPropagation();
-                        typed(path, event.currentTarget.value);
+                        typed(path, field.value);
                       } else if (event.key === 'Escape') {
                         event.preventDefault();
                         event.stopPropagation();
@@ -685,16 +798,19 @@ export const MindMap = ({
                         renamingNow.current = null;
                         rename(null);
                       }
-                    }}
-                    onBlur={event => {
-                      if (renamingNow.current === path) typed(path, event.currentTarget.value);
-                    }}
-                  />
+                    },
+                    onBlur: (event: FocusEvent) => {
+                      const field = event.currentTarget as HTMLInputElement | HTMLTextAreaElement;
+                      if (renamingNow.current === path) typed(path, field.value);
+                    },
+                  })
                 ) : (
                   <button
                     class={'kn' + (picked === path ? ' on' : '')}
                     data-el={path}
-                    title={one.note ?? undefined}
+                    data-mode={mode}
+                    /* what a compact node cuts short shows where the pointer rests on it */
+                    title={one.note ?? (mode === 'compact' && cutShort(one, side) ? one.text : undefined)}
                     onClick={() => pick(path)}
                     onDblClick={() => !locked && rename(path)}
                     onPointerDown={event => press(event, path)}
@@ -710,7 +826,7 @@ export const MindMap = ({
                 <Leads host={host} to={named(one.link)} open={open} short />
               </div>
             ))}
-            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, hidden }) =>
+            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, hidden, height }) =>
               side && one.children?.length ? (
                 <button
                   key={'f' + path}
@@ -719,7 +835,7 @@ export const MindMap = ({
                   title={hidden ? `Expand (${hidden} hidden)` : 'Collapse'}
                   aria-label={hidden ? 'Expand' : 'Collapse'}
                   disabled={locked}
-                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + NODE.height / 2 - 8}px;color:${colourCss(colour)}`}
+                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colourCss(colour)}`}
                   onClick={() => run(d => toggleFold(d, path))}
                 >
                   {hidden ? String(hidden) : '−'}
@@ -728,6 +844,7 @@ export const MindMap = ({
                 ''
               ),
             )}
+            {notes.draw(placedNotes)}
             {shared ? (
               <svg class="km-others" id="co-others">
                 {others.map(who => {

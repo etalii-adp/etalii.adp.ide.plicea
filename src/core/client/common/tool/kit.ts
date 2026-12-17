@@ -167,6 +167,18 @@ export { safeHtml, safeSheet } from './shared/safe-html';
 /* what the rich views of the text documents share (spec 107): a document drawn as its blocks, typed in where it is read */
 export { RichText, type Form, type RichFormat, type ShownNode } from './shared/rich.tsx';
 export { richLinks } from './shared/rich-links';
+/* a note, as the canvas draws one: its look, its bar and how its Markdown is typed, for a tool with notes of its own */
+export {
+  formatted,
+  keyOnNote,
+  putTyped,
+  StickyNote,
+  typedIn,
+  type StickyActions,
+} from './shared/note.tsx';
+export { read as readMarkdown, tick as tickMarkdown } from './shared/markdown';
+/* when something was added, in a few words and in full */
+export { inFull, whenOf } from '../../../storage/text';
 /* the widths a page is looked at in: a web page's and an HTML document's */
 export { Widths } from './shared/widths.tsx';
 
