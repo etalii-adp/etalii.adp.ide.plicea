@@ -26,7 +26,7 @@ import { itemNamed, itemsOf } from './linked';
 import { rolledUp } from './rollup';
 import { ItemIcon, Leads, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { ProjectPicker } from '../../../ide/ide-links/client/public';
+import { LinkIcon, ProjectPicker } from '../../../ide/ide-links/client/public';
 
 type Property = DeepReadonly<TableProperty>;
 type Row = DeepReadonly<TableRow>;
@@ -262,7 +262,7 @@ function pickExisting(shown: TableShown, row: Row, from: HTMLElement, query: str
   );
 }
 
-/* The rows a relation names, each as the relation shows it, leading to that row: in this table it is marked, and in
+/* The rows a relation names, each as the relation shows it, with the link icon (ide-links) that leads to that row: in this table it is marked, and in
    another table that table opens with it marked. A row that is not there, or whose table is not, shows as what the
    cell names with the mark that it is not found; nothing is marked while the other table is on its way. */
 const RelatedRows = ({
@@ -284,18 +284,16 @@ const RelatedRows = ({
         const other = doc && rowNamed(doc, id);
         if (other && doc && item)
           return (
-            <button
-              class="lnk km-rel"
-              data-rel={other.id}
-              title={item === shown.item ? undefined : `Open ${item.name}`}
-              onClick={event => {
-                event.stopPropagation();
-                if (item === shown.item) shown.pick(`r.${other.id}`);
-                else shown.open(item, `r.${other.id}`);
-              }}
-            >
-              {shown.names.row(property, other.id) ?? shownAs(doc, property.shows, other)}
-            </button>
+            <span class="km-rel" data-rel={other.id}>
+              <span>{shown.names.row(property, other.id) ?? shownAs(doc, property.shows, other)}</span>
+              <LinkIcon
+                title={item === shown.item ? 'Go to this row' : `Open ${item.name} at this row`}
+                go={() => {
+                  if (item === shown.item) shown.pick(`r.${other.id}`);
+                  else shown.open(item, `r.${other.id}`);
+                }}
+              />
+            </span>
           );
         return item && doc === undefined ? (
           ''
@@ -321,17 +319,10 @@ const Elements = ({ shown, property, keys }: { shown: TableShown; property: Prop
         const found = itemNamed(shown.linked, property.target, key);
         if (found && item)
           return (
-            <button
-              class="lnk km-rel"
-              data-linked={key}
-              title={`Open ${item.name}`}
-              onClick={event => {
-                event.stopPropagation();
-                shown.open(item);
-              }}
-            >
-              {found.name}
-            </button>
+            <span class="km-rel" data-linked={key}>
+              <span>{found.name}</span>
+              <LinkIcon title={`Open ${item.name}`} go={() => shown.open(item)} />
+            </span>
           );
         return document ? (
           <span class="km-rel km-lost c-muted" data-lost={key} title={item ? `Not found in ${item.name}` : LINK_LOST}>

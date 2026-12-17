@@ -219,7 +219,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
     );
     await showView(page, 0);
     await onDisk(clone, TABLE, now => now === technologies);
-    await page.locator(`#doc [data-el="r.${TECHNOLOGIES['vehicle-to-grid']}"] .km-rel`).click();
+    await page.locator(`#doc [data-el="r.${TECHNOLOGIES['vehicle-to-grid']}"] .km-rel .ilk`).click();
     await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
     assert(
       (await shownRows(page)).includes('Charge point operators'),

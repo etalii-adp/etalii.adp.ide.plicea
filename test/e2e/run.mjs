@@ -5502,7 +5502,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await page.waitForFunction(() => document.querySelectorAll('#doc .km-view').length === 3);
   /* a relation leads to the table its rows are of, and one to a row of its own table marks that row */
   await showView(page, 0);
-  await page.locator(`#doc [data-el="r.${TECHNOLOGIES['vehicle-to-grid']}"] .km-rel`).click();
+  await page.locator(`#doc [data-el="r.${TECHNOLOGIES['vehicle-to-grid']}"] .km-rel .ilk`).click();
   await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
   assert(
     (await selectedRow(page)) === 'Stakeholders' && (await shownRows()).includes('Charge point operators'),
@@ -5511,7 +5511,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await openTool(page, 'Milestones');
   await page
     .locator(`#doc [data-el="r.${MILESTONES.pilot}"] td`, { has: page.locator(`[data-rel="${MILESTONES.go}"]`) })
-    .locator('.km-rel')
+    .locator('.km-rel .ilk')
     .click();
   assert(
     (await page.locator('#doc tbody tr.on').getAttribute('data-el')) === `r.${MILESTONES.go}` &&
@@ -5959,7 +5959,7 @@ await test('knowledge tables: "Releases", "Release work" and "Team" of the proje
     'a row of "Release work" does not show each of its values as the type of its property asks',
   );
   /* its owner leads to "Team", which is in "Documentation" */
-  await related(backtest, '6q754675g1mul988skgh1zg46').click();
+  await related(backtest, '6q754675g1mul988skgh1zg46').locator('.ilk').click();
   await page.locator('#tabs .on', { hasText: 'Team' }).waitFor();
   await shows('Team', {
     columns: 'Name,Role,Works on,With the team since,Knows best',
