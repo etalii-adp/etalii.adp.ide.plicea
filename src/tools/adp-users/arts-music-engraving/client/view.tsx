@@ -24,7 +24,7 @@ import { exportPdf, exportSvg } from './export';
 import { play, sounding as soundingNow, stop } from './play';
 import { beside } from '../format/edit';
 import { COMMANDS, DURATION_KEYS, durationCommand, run, typedCommand, type Command } from './operations';
-import { bookName, engravedOf, includersOf, isPart, onAhead, scoreOf, selectedFroms, signOf } from './shared';
+import { bookName, engravedOf, includersOf, isPart, onAhead, onRepick, scoreOf, selectedFroms, signOf } from './shared';
 
 /* how the pages show: one at a time, two side by side, or all one under the other */
 export type PageMode = 'one' | 'side' | 'continuous';
@@ -90,6 +90,20 @@ export const MusicPages = ({
   useEffect(() => host.hierarchy.onArrive(() => arrived(count => count + 1)), []);
   /* an edit shows what it writes at once */
   useEffect(() => onAhead(() => arrived(count => count + 1)), []);
+  /* what an edit of the Properties changed stays selected, where it is written now; a selection that is already so is
+     left as it is, as selecting again draws the Properties again under the person typing in them */
+  const selected = useRef(picked);
+  selected.current = picked;
+  const picking = useRef(pick);
+  picking.current = pick;
+  useEffect(
+    () =>
+      onRepick((id, froms) => {
+        const now = froms.length ? pickedOf(froms.map(signOf)) : '';
+        if (id === item.id && now && now !== selected.current) picking.current(now);
+      }),
+    [item.id],
+  );
   const room = useRef<HTMLDivElement>(null);
   const following = useRef<{ engraved: Engraved | undefined; look: Look }>({ engraved: undefined, look });
   const [roomSize, setRoomSize] = useState({ width: 800, height: 600 });
