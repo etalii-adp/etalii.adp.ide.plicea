@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KnowledgeTableDocument } from '../document';
 import * as on from '../client/operations';
-import { UNNAMED } from '../client/query';
+import { shownAs, UNNAMED } from '../client/query';
 import { rolledUp, rollupShows, type Reach } from '../client/rollup';
 import { readTable, writeTable } from '../disk/disk';
 import { agent } from '../service/agent/agent';
@@ -273,6 +273,77 @@ test('a rollup of the row itself shows its hierarchical name: the names of the r
   const read = readTable(writeTable(base.identity, doc));
   assert.ok(!('error' in read));
   assert.deepEqual(read.table, doc);
+});
+
+test('a hierarchical name walks up every row above, also where no relation nests the rows (Peter, 2026-12-17)', () => {
+  /* the relation that says which row a row is under is not marked as the one that nests the rows */
+  const doc = places();
+  delete doc.properties[1]!.parent;
+  doc.properties.splice(2, 1);
+  const where = rollup(doc, { via: 'itself' });
+  assert.deepEqual(ofRow(doc, where, 0), ['Europe / Germany / Berlin']);
+  /* through that relation, the hierarchical name of the row above */
+  const above = rollup(doc, { via: 'in', shows: '/' });
+  assert.deepEqual(ofRow(doc, above, 0), ['Europe / Germany']);
+  /* a relation of this table that holds any number, the only one: it is walked too */
+  const loose = places();
+  loose.properties = loose.properties.filter(one => one.id !== 'near');
+  delete loose.properties[1]!.parent;
+  delete loose.properties[1]!.limit;
+  const named = rollup(loose, { via: 'itself' });
+  assert.deepEqual(ofRow(loose, named, 0), ['Europe / Germany / Berlin']);
+});
+
+test('a hierarchical name names each row by the property the rollup says: a text, a relation or a rollup', () => {
+  const doc = places();
+  doc.properties.push({ id: 'code', name: 'Code', type: 'text' });
+  for (const [row, code] of [
+    [0, 'BER'],
+    [1, 'DE'],
+    [2, 'EU'],
+  ] as const)
+    doc.rows[row]!.cells!.push({ property: 'code', text: code });
+  const where = rollup(doc, { via: 'itself', nameFrom: 'code' });
+  assert.equal(doc.properties.find(one => one.id === where)!.nameFrom, 'code');
+  assert.deepEqual(ofRow(doc, where, 0), ['EU / DE / BER']);
+  /* a row that holds nothing there is named by its title */
+  assert.deepEqual(ofRow(doc, where, 3), ['EU / DE / Potsdam']);
+  /* by a relation: the rows it names, as it shows them */
+  const near = rollup(doc, { via: 'itself', nameFrom: 'near' });
+  assert.deepEqual(ofRow(doc, near, 0), ['Europe / Germany / Potsdam']);
+  /* by a rollup, which may name by itself: then each is named by its title */
+  const codes = rollup(doc, { via: 'itself', shows: 'code' });
+  const path = rollup(doc, { via: 'itself', nameFrom: codes });
+  assert.deepEqual(ofRow(doc, path, 0), ['EU / DE / BER']);
+  on.setRollup(doc, path, { nameFrom: path });
+  assert.deepEqual(ofRow(doc, path, 0), ['Europe / Germany / Berlin']);
+  /* only a hierarchical name is named by a property, and another source forgets it */
+  on.setRollup(doc, where, { shows: 'code' });
+  assert.equal(doc.properties.find(one => one.id === where)!.nameFrom, undefined);
+  on.setRollup(doc, near, { via: 'in', shows: '/' });
+  assert.equal(doc.properties.find(one => one.id === near)!.nameFrom, undefined);
+  /* the file keeps it */
+  const base = readTable(
+    `id: ${OWN}\nname: "Places"\nkind: adp/knowledge-designer@0.0.1\nproperties:\n  - { id: name, name: "Name", type: text, title: true }\nviews:\n  - { id: all, name: "All" }\n`,
+  );
+  assert.ok(!('error' in base));
+  const text = writeTable(base.identity, doc);
+  assert.match(text, /shows: "\/", nameFrom: [0-9a-z]+ \}/);
+  const read = readTable(text);
+  assert.ok(!('error' in read));
+  assert.deepEqual(read.table, doc);
+});
+
+test('a relation is shown by a rollup of the table it names rows of', () => {
+  const doc = places();
+  const where = rollup(doc, { via: 'itself' });
+  const relation = doc.properties.find(one => one.id === 'near')!;
+  on.setRelationShows(doc, 'near', where);
+  const named = (property: Parameters<typeof rolledUp>[1], row: Parameters<typeof rolledUp>[2]) =>
+    rolledUp(doc, property, row, { ...placesReach, related: () => doc });
+  assert.equal(shownAs(doc, relation.shows, doc.rows[3]!, named), 'Europe / Germany / Potsdam');
+  /* without a way to work it out, its title */
+  assert.equal(shownAs(doc, relation.shows, doc.rows[3]!), 'Potsdam');
 });
 
 test('the agent makes a rollup of the row itself that shows its hierarchical name', () => {

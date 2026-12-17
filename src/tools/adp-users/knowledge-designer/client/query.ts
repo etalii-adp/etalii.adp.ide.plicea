@@ -100,10 +100,20 @@ export const UNNAMED: Named = { row: () => undefined, item: () => undefined };
 export const rowNamed = (doc: Doc, id: string): Row | undefined =>
   doc.rows.find(one => one.id === id) ?? (id.startsWith('@') ? doc.rows.find(one => `@${one.id}` === id) : undefined);
 /* What a row is shown and searched by where a relation names it: the property the relation says (TableProperty.shows)
-   of the table the row is in, as it reads, or its title where it says none or that is empty. */
-export function shownAs(doc: Doc, shows: string | undefined, row: Row): string {
+   of the table the row is in, as it reads, or its title where it says none or that is empty. A rollup reads as rolled
+   says, which works it out for a row of that table; without it, as nothing. */
+export function shownAs(
+  doc: Doc,
+  shows: string | undefined,
+  row: Row,
+  rolled?: (property: Property, row: Row) => readonly string[],
+): string {
   const property = shows === undefined ? undefined : doc.properties.find(one => one.id === shows);
-  const said = property && property.type !== 'rollup' ? saidOf(doc, property, valueOf(row, property), UNNAMED) : [];
+  const said = !property
+    ? []
+    : property.type === 'rollup'
+      ? (rolled?.(property, row) ?? [])
+      : saidOf(doc, property, valueOf(row, property), UNNAMED);
   return said.join(', ') || titleOf(doc, row);
 }
 /** What an id a relation names is called: a row of this table as the relation shows it, an item of the project by
@@ -111,7 +121,7 @@ export function shownAs(doc: Doc, shows: string | undefined, row: Row): string {
 export function relatedName(doc: Doc, property: Property, id: string, named: Named): string | undefined {
   if (!property.target) {
     const row = rowNamed(doc, id);
-    return row && shownAs(doc, property.shows, row);
+    return row && (named.row(property, id) ?? shownAs(doc, property.shows, row));
   }
   if (property.target === PROJECT) return named.item(id);
   return named.row(property, id) ?? named.element?.(property, id);

@@ -118,6 +118,7 @@ const PROPERTY = [
   'backlinkName',
   'via',
   'shows',
+  'nameFrom',
   'calculate',
 ];
 const VIEW = [

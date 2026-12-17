@@ -48,6 +48,9 @@ export interface TableProperty {
      without one, its title. Of a rollup, what it shows of each: a property, by its id in the table the relation
      names, and by its name in each table rows are linked with, or HIERARCHICAL_NAME; without one, the name of each. */
   shows?: string;
+  /* of a rollup that shows the hierarchical name of each, the property each row in it is named by, by its id in the
+     table it fetches from: any property, a relation and a rollup too; without one, its title */
+  nameFrom?: string;
   /* of a rollup, a calculation of what it shows, as under a column; without one, each value as it is */
   calculate?: TableCalculation;
 }

@@ -117,6 +117,7 @@ function propertyOf(keys: Keys, what: string): TableProperty {
     'backlinkName',
     'via',
     'shows',
+    'nameFrom',
     'calculate',
   ]);
   const property: TableProperty = {
@@ -138,6 +139,7 @@ function propertyOf(keys: Keys, what: string): TableProperty {
   if (found.has('backlinkName')) property.backlinkName = text(found.get('backlinkName'), `${what}, backlinkName`);
   if (found.has('via')) property.via = text(found.get('via'), `${what}, via`);
   if (found.has('shows')) property.shows = text(found.get('shows'), `${what}, shows`);
+  if (found.has('nameFrom')) property.nameFrom = text(found.get('nameFrom'), `${what}, nameFrom`);
   if (found.has('calculate')) property.calculate = oneOf(found.get('calculate'), `${what}, calculate`, CALCULATIONS);
   return property;
 }
@@ -370,6 +372,7 @@ const propertyLine = (property: TableProperty): string =>
     property.backlinkName !== undefined && `backlinkName: ${quoted(property.backlinkName)}`,
     property.via !== undefined && `via: ${word(property.via)}`,
     property.shows !== undefined && `shows: ${word(property.shows)}`,
+    property.nameFrom !== undefined && `nameFrom: ${word(property.nameFrom)}`,
     property.calculate !== undefined && `calculate: ${property.calculate}`,
   ]);
 const columnText = (column: TableColumn): string =>

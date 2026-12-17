@@ -282,7 +282,8 @@ One line of `properties`. Its keys, in the order they are written:
 | `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, colour }` with `colour` written when it is not `default` | When it has any |
 | `target` | For a relation: what it names. The id of the item that holds the knowledge table whose rows it names; the id of the item of another document whose items it names; or `project` for the items of the project | When it is not this table |
 | `limit` | For a relation: `one` where a cell holds one row or item | When `one` |
-| `shows` | For a relation to rows: the id of the property of the table it names rows of that a row is shown and searched by, in place of its title. For a rollup: what it shows of each row it fetches | When chosen |
+| `shows` | For a relation to rows: the id of the property of the table it names rows of that a row is shown and searched by, in place of its title (a rollup too). For a rollup: what it shows of each row it fetches | When chosen |
+| `nameFrom` | For a rollup that shows the hierarchical name (`shows: "/"`): the id of the property each row in it is named by, of any type, a relation and a rollup too; the title where it is not written | When chosen |
 | `parent` | For a relation to this table with `limit: one`: `true` where it says which row a row is under | When `true` |
 | `backlinkName` | The name a relation has on the other table. Kept as written; nothing sets or reads it | As it was read |
 
