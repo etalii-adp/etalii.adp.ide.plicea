@@ -2,11 +2,12 @@
    Node.js on a folder of the person's computer, and its pages in a window of their own in place of the browser. The
    program is the one `npm run service` starts, unchanged: it keeps its data where it always does, asks for its start
    code where it always does, and the app only reads what it says on its output to know where to open the window. */
-const { app, BrowserWindow, dialog, ipcMain, Menu, shell, clipboard } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, session, shell, clipboard } = require('electron');
 const { spawn } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { isAbsolute, join, resolve } = require('node:path');
 const updates = require('./updates.cjs');
+const { letBookmarksFrame } = require('./framing.cjs');
 
 /* where the program is: beside the app once it is installed, in the folder program/ beside this file in the npm package
    @etalii/adp-plicea-desktop (src/npm/), in the build of the folder above while it is developed */
@@ -15,6 +16,10 @@ const PROGRAM = app.isPackaged
   : existsSync(join(__dirname, 'program', 'adp-workspace.mjs'))
     ? join(__dirname, 'program', 'adp-workspace.mjs')
     : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
+/* Plicea's logo, for the window, the taskbar and the Dock where the app is not installed: run from a clone (npm run
+   application) or from the npm package, Electron would show its own. An installed app has the logo from its installer. */
+const ICON = join(__dirname, 'build', 'icon.png');
+const OWN_ICON = !app.isPackaged && existsSync(ICON);
 /* what the app remembers between starts: the folder it was last started on */
 const REMEMBERED = () => join(app.getPath('userData'), 'desktop.json');
 
@@ -155,6 +160,7 @@ function createWindow() {
     height: 900,
     title: 'Plicea',
     backgroundColor: '#14201b',
+    ...(OWN_ICON ? { icon: ICON } : {}),
     autoHideMenuBar: process.platform !== 'darwin',
     ...(OVERLAY
       ? {
@@ -365,7 +371,10 @@ else {
   });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(async () => {
+    if (OWN_ICON && process.platform === 'darwin') app.dock?.setIcon(ICON);
     buildMenu();
+    /* a website bookmark shows a website that refuses to be framed elsewhere (framing.cjs) */
+    letBookmarksFrame(session.defaultSession, () => window);
     if (!existsSync(PROGRAM)) {
       await dialog.showMessageBox({
         type: 'error',

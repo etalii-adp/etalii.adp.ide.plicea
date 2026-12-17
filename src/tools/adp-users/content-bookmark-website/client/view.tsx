@@ -1,34 +1,51 @@
-/* What a website bookmark draws: the website its file names, framed below a bar with its address, Reload and Open in
-   Browser. A bookmark that names none says where its address is entered; one whose address cannot be shown says why
-   it is not shown, and the Problems say what is wrong (service/checks/checks.ts). A website that refuses to be framed
-   by another page, as many do with X-Frame-Options or frame-ancestors, cannot be told apart from an empty one by the
-   page that frames it, so the bar says that Open in Browser shows such a website. The frame is sandboxed: the website
-   runs its own scripts at its own origin, and may open windows, which open in the person's browser, but never leads
-   Plicea's page away. */
+/* What a website bookmark draws: the website its file names, filling the document area, with Reload and Open in
+   Browser as symbol buttons beside the breadcrumbs (Side). A bookmark that names none says where its address is
+   entered; one whose address cannot be shown says why it is not shown, and the Problems say what is wrong
+   (service/checks/checks.ts). A website that refuses to be framed by another page, as many do with X-Frame-Options or
+   frame-ancestors, cannot be told apart from an empty one by the page that frames it, so in a browser the row says,
+   beside the buttons, that such a website cannot be shown and Open in Browser shows it. The desktop app shows such a
+   website all the same (src/desktop/framing.cjs), and says so (pliceaApp.framesAnyWebsite), so there the row says
+   nothing of it. The frame is sandboxed: the website runs its own scripts at its own origin, and may open windows,
+   which open in the person's browser, but never leads Plicea's page away. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
+import { Side } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { urlOf, useOf } from '../document';
 import { openInBrowser } from './links';
 
+/* whether the page runs in the desktop app, which shows websites that refuse to be framed elsewhere */
+const framesAnyWebsite = (): boolean =>
+  (globalThis as { pliceaApp?: { framesAnyWebsite?: boolean } }).pliceaApp?.framesAnyWebsite === true;
+
+/* what the row says in a browser, where a website may refuse to be shown */
+export const REFUSED = 'Unable to show the web page? The website probably does not allow it';
+
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 
-const Bar = ({ url, reload, hint }: { url: string; reload?: () => void; hint: string }): VNode => (
-  <div class="bm-bar">
-    <span class="bm-icon">{ico('globe')}</span>
-    <span class="bm-url" title={url}>
-      {url}
-    </span>
-    <span class="bm-hint">{hint}</span>
+/* the symbol buttons beside the breadcrumbs, and what is said before them */
+const Buttons = ({ url, reload, hint }: { url: string; reload?: () => void; hint: string }): VNode => (
+  <Side>
+    {hint ? (
+      <span class="bm-hint" title={hint}>
+        {hint}
+      </span>
+    ) : null}
     {reload ? (
-      <button class="btn" title="Load the website again" onClick={reload}>
-        Reload
+      <button class="ib" data-reload="" title="Reload" aria-label="Reload" onClick={reload}>
+        {ico('reload')}
       </button>
     ) : null}
-    <button class="btn primary" title="Open the website in your browser" onClick={() => openInBrowser(url)}>
-      Open in Browser
+    <button
+      class="ib"
+      data-open=""
+      title={`Open in Browser: ${url}`}
+      aria-label="Open in Browser"
+      onClick={() => openInBrowser(url)}
+    >
+      {ico('external')}
     </button>
-  </div>
+  </Side>
 );
 
 export const BookmarkView = ({ text }: { text: string }): VNode => {
@@ -50,7 +67,7 @@ export const BookmarkView = ({ text }: { text: string }): VNode => {
   if (use === 'browser')
     return (
       <div class="bm" data-browser="">
-        <Bar url={url} hint="Plicea shows https websites alone" />
+        <Buttons url={url} hint="" />
         <div class="bm-empty">
           <p class="bm-note">This website is not https, so Plicea does not show it. Open in Browser opens it.</p>
         </div>
@@ -58,7 +75,7 @@ export const BookmarkView = ({ text }: { text: string }): VNode => {
     );
   return (
     <div class="bm" data-shown="">
-      <Bar url={url} reload={() => setLoads(loads + 1)} hint="Stays empty? The website refuses to be shown here" />
+      <Buttons url={url} reload={() => setLoads(loads + 1)} hint={framesAnyWebsite() ? '' : REFUSED} />
       <iframe
         key={`${url}#${loads}`}
         class="bm-frame"
