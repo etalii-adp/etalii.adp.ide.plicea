@@ -81,6 +81,7 @@ import {
   type TableGroup,
   type TableValue,
   linkedId,
+  keyOfRow,
 } from './query';
 import {
   Tab,
@@ -90,6 +91,7 @@ import {
   type DeepReadonly,
   type MenuEntry,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
@@ -1112,7 +1114,16 @@ export const Table = (shown: TableShown): VNode => {
       >
         {properties.map((property, at) => {
           const drawn = look(property);
-          const value = <Cell shown={shown} property={property} row={row} wraps={drawn.class.includes(' wraps')} />;
+          const given = <Cell shown={shown} property={property} row={row} wraps={drawn.class.includes(' wraps')} />;
+          /* the title of a row that is linked with an item of another document is followed by the link icon
+             (ide-links) */
+          const value = property.title ? (
+            <span class="km-titled">
+              <ItemLabel host={shown.host} item={shown.item} linkKey={keyOfRow(row)} name={given} />
+            </span>
+          ) : (
+            given
+          );
           const cell = under && property === foldIn ? nest(under, value) : value;
           return (
             <td

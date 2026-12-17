@@ -69,6 +69,31 @@
   height: 12px;
   margin: 0;
 }
+/* The link icon after the name of an element that is linked (ide-links, client/label.tsx), and in a relation of a
+   table: small, in the colour of links, and pressed without starting a drag. Its class is said twice so that what a
+   tool says of the text in a name (.kn > span) does not reach it. */
+.ilk.ilk {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  border-radius: 3px;
+  color: var(--link);
+  cursor: pointer;
+  vertical-align: middle;
+  pointer-events: auto;
+}
+.ilk.ilk:hover {
+  background: color-mix(in srgb, var(--link) 18%, transparent);
+}
+.ilk.ilk .i {
+  width: 11px;
+  height: 11px;
+  margin: 0;
+}
 .km-dot {
   flex: none;
   width: 11px;

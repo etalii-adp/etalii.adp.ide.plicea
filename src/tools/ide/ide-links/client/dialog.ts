@@ -34,7 +34,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
 import { LinkPicker, Mount, type LinkGroup, type LinkRow } from './dialog.tsx';
-import { elsewhere, LISTED, pathOf, SEP, whyNotWith } from './elsewhere';
+import { elsewhere, LINKS_CHANGED, LISTED, pathOf, SEP, whyNotWith } from './elsewhere';
 
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);
@@ -261,7 +261,7 @@ function linked(shown: Shown): void {
         target,
       ),
     )
-    .finally(forget);
+    .finally(changed);
 }
 
 /* unlinks the item from the documents that are ticked: it takes a new id with those that are not, as one command */
@@ -274,7 +274,7 @@ function unlinked(shown: Shown): void {
       return item ? [{ itemId: document.itemId, key: item.key }] : [];
     });
   forget();
-  void reach.act(reach.project().content.unlinkItems([shown.source, ...staying])).finally(forget);
+  void reach.act(reach.project().content.unlinkItems([shown.source, ...staying])).finally(changed);
 }
 
 const PRESSED = { link: 'Link', duplicates: 'Link', open: 'Open', unlink: 'Unlink' } as const;
@@ -327,6 +327,11 @@ export function duplicates(): void {
 const KEPT_MS = 3000;
 let kept: { at: number; documents: Promise<readonly LinkableDocument[]> } | undefined;
 const forget = (): void => void (kept = undefined);
+/* once a link was made or taken away: what was read is forgotten, and what shows which elements are linked is told */
+const changed = (): void => {
+  forget();
+  document.dispatchEvent(new CustomEvent(LINKS_CHANGED));
+};
 /** The documents whose items can be linked, with their items, as a tool asks for them (HostLinks.documents). */
 /* links items as one command, as Link does: whether it was done. What was read of the items before is forgotten once
    it is done, so that a menu opened after it reads the link (and not, kept, what it read while the link was made). */
@@ -336,7 +341,7 @@ export async function linkNow(items: readonly ItemInDocument[], name: string, ta
   try {
     return !!(await reach.act(reach.project().content.linkItems(items, name, target)));
   } finally {
-    forget();
+    changed();
   }
 }
 export const documents = (): Promise<readonly LinkableDocument[]> => (reach ? linkables(reach) : Promise.resolve([]));
@@ -402,36 +407,9 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
   const found = elsewhere(await linkables(page), item.id, key);
   if (!found.documents.length) return [];
   const name = found.item?.name ?? '';
-  const listed: MenuEntry[] =
-    found.documents.length > LISTED
-      ? [
-          {
-            label: `Show ${found.documents.length} Documents`,
-            icon: 'search',
-            action: () =>
-              opened(
-                {
-                  mode: 'open',
-                  documents: found.documents,
-                  filtered: '',
-                  chosen: [],
-                  name: '',
-                  about: `"${name}" is linked in these documents. Pick one and open it.`,
-                  shows: found.item?.id,
-                },
-                'Linked In',
-              ),
-          },
-        ]
-      : found.documents.map(document => ({
-          label: document.name,
-          sub: placeIn(document) || undefined,
-          icon: page.kinds.of[document.kind]?.icon,
-          action: () => void openDocument(document.itemId, found.item?.id),
-        }));
   return [
     { heading: 'Linked in' },
-    ...listed,
+    ...listedIn(page, found),
     '-',
     { label: 'Link With Another Item', icon: 'link', action: () => link(item, key) },
     {
@@ -453,4 +431,45 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
         ),
     },
   ];
+}
+
+/* The other documents that hold an element, as entries that open each: each with the levels above it, or, where more
+   than seven do, the entry that lists them with a filter. */
+function listedIn(page: PageReach, found: ReturnType<typeof elsewhere>): MenuEntry[] {
+  return found.documents.length > LISTED
+    ? [{ label: `Show ${found.documents.length} Documents`, icon: 'search', action: () => openList(found) }]
+    : found.documents.map(document => ({
+        label: document.name,
+        sub: placeIn(document) || undefined,
+        icon: page.kinds.of[document.kind]?.icon,
+        action: () => void openDocument(document.itemId, found.item?.id),
+      }));
+}
+/* the dialog that lists the other documents that hold an element with a filter, and opens the one picked */
+function openList(found: ReturnType<typeof elsewhere>): void {
+  opened(
+    {
+      mode: 'open',
+      documents: found.documents,
+      filtered: '',
+      chosen: [],
+      name: '',
+      about: `"${found.item?.name ?? ''}" is linked in these documents. Pick one and open it.`,
+      shows: found.item?.id,
+    },
+    'Linked In',
+  );
+}
+
+/** Goes to where an element is linked, from the link icon after its name (label.tsx, HostLinks.go): the one other
+    document that holds it opens with the element in view; where up to seven do, a list of them opens under the icon to
+    pick one from; where more do, the dialog that lists them with a filter. Nothing where no other document holds it. */
+export async function go(item: Item, key: string, from: HTMLElement): Promise<void> {
+  const page = reach;
+  if (!page) return;
+  const found = elsewhere(await linkables(page), item.id, key);
+  if (found.documents.length === 1) void openDocument(found.documents[0].itemId, found.item?.id);
+  else if (found.documents.length > LISTED) openList(found);
+  else if (found.documents.length && from.isConnected)
+    page.popups.menuAt(from, [{ heading: 'Linked in' }, ...listedIn(page, found)]);
 }

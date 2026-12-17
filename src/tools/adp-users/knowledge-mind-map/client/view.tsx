@@ -56,6 +56,7 @@ import {
   type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel, LINK_ICON_WIDTH, useLinkedKeys } from '../../../ide/ide-links/client/public';
 
 /* what a mind map asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
@@ -86,8 +87,11 @@ interface Placed {
   hidden: number;
 }
 
-const widthFor = (node: DeepReadonly<MindNode>, root = false): number =>
-  widthOf(node.text, root ? 8 : 7.3, root ? 36 : 28, 260) + (node.link ? 26 : 0);
+/* the link icon after the name of a node that is linked (ide-links) makes it wider */
+const widthFor = (node: DeepReadonly<MindNode>, linked: ReadonlySet<string>, root = false): number =>
+  widthOf(node.text, root ? 8 : 7.3, root ? 36 : 28, 260) +
+  (node.link ? 26 : 0) +
+  (node.id && linked.has(node.id) ? LINK_ICON_WIDTH : 0);
 /* how high a node is with everything under it */
 const shownUnder = (node: DeepReadonly<MindNode>): readonly DeepReadonly<MindNode>[] =>
   node.folded ? [] : (node.children ?? []);
@@ -104,8 +108,9 @@ function place(
   colour: string,
   from: Placed,
   into: Placed[],
+  linked: ReadonlySet<string>,
 ): void {
-  const width = widthFor(node);
+  const width = widthFor(node, linked);
   const placed: Placed = {
     path,
     node,
@@ -130,19 +135,23 @@ function place(
       placed.colour,
       placed,
       into,
+      linked,
     );
     top += height;
   });
 }
 
 /* every node of a mind map, placed */
-export function laidOut(doc: DeepReadonly<MindMapDocument>): { nodes: Placed[]; width: number; height: number } {
+export function laidOut(
+  doc: DeepReadonly<MindMapDocument>,
+  linked: ReadonlySet<string> = new Set(),
+): { nodes: Placed[]; width: number; height: number } {
   const branches = shownUnder(doc.root);
   const right = Math.ceil(branches.length / 2);
   const heightOf = (from: number, to: number): number =>
     branches.slice(from, to).reduce((sum, branch) => sum + tall(branch), 0);
   const height = Math.max(heightOf(0, right), heightOf(right, branches.length), NODE.height + 16);
-  const rootWidth = widthFor(doc.root, true);
+  const rootWidth = widthFor(doc.root, linked, true);
   const root: Placed = {
     path: 'r',
     node: doc.root,
@@ -167,6 +176,7 @@ export function laidOut(doc: DeepReadonly<MindMapDocument>): { nodes: Placed[]; 
         COLOURS[i % COLOURS.length],
         root,
         nodes,
+        linked,
       );
       top += tallness;
     }
@@ -313,6 +323,8 @@ export const MindMap = ({
     });
   };
   useEffect(looked, [!!shared]);
+  /* the nodes that are linked with items of other documents, which show the link icon after their names (ide-links) */
+  const linked = useLinkedKeys(host, item);
   if (!doc?.root)
     return (
       <Nothing says="This mind map has no central topic yet.">
@@ -322,7 +334,7 @@ export const MindMap = ({
   const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
   const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
   const onto = dragging && dragging.of === doc ? (dragging.onto ?? '') : '';
-  const { nodes, width, height } = laidOut(drawn);
+  const { nodes, width, height } = laidOut(drawn, linked);
   laid.current = nodes;
   /* the others' marked nodes, where they show */
   const others = shared?.others ?? [];
@@ -704,7 +716,7 @@ export const MindMap = ({
                       host.shell.menu(actions(path), event.clientX, event.clientY);
                     }}
                   >
-                    <span>{one.text}</span>
+                    <ItemLabel host={host} item={item} linkKey={one.id} name={one.text} />
                   </button>
                 )}
                 <Leads host={host} to={named(one.link)} open={open} short />

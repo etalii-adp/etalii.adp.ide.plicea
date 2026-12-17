@@ -70,6 +70,7 @@ import {
   type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 
 /* what a dependency graph asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
@@ -587,7 +588,7 @@ export const Dependencies = ({
                       onDblClick={() => !locked && rename(`n.${i}`)}
                     >
                       <i class="km-state" aria-label={state.label}></i>
-                      <span>{node.label || node.id}</span>
+                      <ItemLabel host={host} item={item} linkKey={node.id} name={node.label || node.id} />
                     </button>
                   )}
                   {locked ? (

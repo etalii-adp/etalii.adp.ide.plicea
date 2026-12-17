@@ -68,6 +68,7 @@ import {
   type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 
 /* what a cascading dependency graph asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
@@ -554,7 +555,9 @@ export const Cascading = ({
                     {renaming === `e.${i}` ? (
                       field(`e.${i}`, element.name)
                     ) : (
-                      <span class="cdg-name">{element.name || element.id}</span>
+                      <span class="cdg-name">
+                        <ItemLabel host={host} item={item} linkKey={element.id} name={element.name || element.id} />
+                      </span>
                     )}
                   </div>
                   {locked ? (

@@ -711,6 +711,7 @@ const tool: Tool = toolBy(host =>
       adding = addsOf(host, shown);
       return Scribbles({
         ...shown,
+        host,
         left: host.shell.viewOf(shown.item.id),
         leave: to => {
           host.shell.setView(shown.item.id, to);

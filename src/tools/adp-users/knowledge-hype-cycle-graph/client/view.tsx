@@ -22,6 +22,7 @@ import {
   type Point,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 
 type Trend = HypeGraphDocument['trends'][number];
 type Trigger = HypeGraphDocument['triggers'][number];
@@ -250,7 +251,9 @@ export const HypeGraph = ({
                   data-item={trend.id}
                   onPointerDown={selecting.press(`t.${i}`)}
                 >
-                  <span class="km-before">{trend.name}</span>
+                  <span class="km-before">
+                    <ItemLabel host={host} item={item} linkKey={trend.id} name={trend.name} />
+                  </span>
                   <button
                     class={'km-banner' + (selecting.on(`t.${i}`) ? ' on' : '')}
                     data-el={`t.${i}`}
@@ -281,7 +284,12 @@ export const HypeGraph = ({
                 onPointerDown={selecting.press(`g.${i}`)}
               >
                 <button class={'kn' + (selecting.on(`g.${i}`) ? ' on' : '')} data-el={`g.${i}`}>
-                  <span>{`${trigger.name} · ${monthName(trigger.at)}`}</span>
+                  <ItemLabel
+                    host={host}
+                    item={item}
+                    linkKey={trigger.id}
+                    name={`${trigger.name} · ${monthName(trigger.at)}`}
+                  />
                 </button>
                 <i class="km-dot c-purple"></i>
                 <Leads host={host} to={named(trigger.link)} open={open} short />

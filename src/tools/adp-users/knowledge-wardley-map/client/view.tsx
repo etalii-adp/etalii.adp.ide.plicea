@@ -13,6 +13,7 @@ import {
   type Point,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
 /* the plane the map is drawn on */
@@ -158,7 +159,7 @@ export const Wardley = ({
               >
                 {component.user ? ico('user', 'c-blue') : <i class="km-dot"></i>}
                 <button class={'kn' + (selecting.on(String(i)) ? ' on' : '')} data-el={i}>
-                  <span>{component.name}</span>
+                  <ItemLabel host={host} item={item} linkKey={component.id} name={component.name} />
                 </button>
                 <Leads host={host} to={named(component.link)} open={open} short />
               </div>

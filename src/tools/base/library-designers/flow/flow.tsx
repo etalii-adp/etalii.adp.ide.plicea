@@ -9,6 +9,7 @@ import {
   Surface,
   type DeepReadonly,
   type Item,
+  type ToolHost,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { FlowDocument, StepType } from './document';
@@ -30,7 +31,13 @@ export const GRID = { stepWidth: 160, stepHeight: 48, columnWidth: 200, rowHeigh
 const { stepWidth, stepHeight, columnWidth, rowHeight, margin } = GRID;
 
 /* picked is the step that was clicked, by its place, and pick gets the one that is */
+/* how a tool draws the name of a step: as ide-links' item label, which this designer does not import, as a designer
+   imports no tool; the name alone where the tool gives none */
+export type NameLabel = (props: { host: ToolHost; item: Item; linkKey: string | undefined; name: string }) => VNode;
+
 export const Flow = ({
+  host,
+  label: Label,
   item,
   called,
   doc,
@@ -41,6 +48,8 @@ export const Flow = ({
   menu,
   up,
 }: {
+  host: ToolHost;
+  label?: NameLabel;
   item: Item;
   /* what an item of its kind is called */
   called: string;
@@ -105,7 +114,7 @@ export const Flow = ({
                     {node.t}
                     {node.f === 'err' ? ico('error', 'c-red') : ''}
                   </small>
-                  <span>{node.n}</span>
+                  {Label ? <Label host={host} item={item} linkKey={node.id} name={node.n} /> : <span>{node.n}</span>}
                 </button>
               ))}
             </div>

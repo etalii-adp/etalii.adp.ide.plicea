@@ -3,7 +3,8 @@
 import type { VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GeoDocument } from '../document';
-import { LevelHead, Search, Side, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
+import { LevelHead, Search, Side, wayOfKey, type Shown, type ToolHost } from '../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { GEOMETRY, nameOf, propertiesOf, says, addDrawn, erase, isDrawing, reshape } from '../../library-geo/public';
 import { MapPlane, type MapAt, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
@@ -28,7 +29,10 @@ export const GeoData = ({
   together,
   menu,
   up,
+  host,
+  item,
 }: Shown<GeoDocument> & {
+  host: ToolHost;
   colour: string;
   add: () => void;
   showMap: () => void;
@@ -85,7 +89,7 @@ export const GeoData = ({
                 >
                   <td class="ttl">
                     <span class={'sq c-' + colour}></span>
-                    {nameOf(feature)}
+                    <ItemLabel host={host} item={item} linkKey={String(feature.id)} name={nameOf(feature)} />
                   </td>
                   <td>{GEOMETRY[feature.geometry.type]}</td>
                   {properties.map(property => (
