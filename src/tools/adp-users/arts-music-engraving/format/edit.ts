@@ -26,7 +26,7 @@ export type Edited =
       readonly picked?: readonly string[];
       readonly refused?: undefined;
     }
-  | { readonly refused: string; readonly texts?: undefined; readonly changed?: undefined };
+  | { readonly refused: string; readonly texts?: undefined; readonly changed?: undefined; readonly picked?: undefined };
 
 /* where a sign of the drawing is written: file:start:end, as the drawing carries it (data-from) */
 export const fromKey = (event: { from: { file: string; start: number; end: number } }): string =>
