@@ -282,9 +282,23 @@ test('a hierarchical name walks up every row above, also where no relation nests
   doc.properties.splice(2, 1);
   const where = rollup(doc, { via: 'itself' });
   assert.deepEqual(ofRow(doc, where, 0), ['Europe / Germany / Berlin']);
-  /* through that relation, the hierarchical name of the row above */
+  /* through that relation, the row's own path still, its own name last (Peter, 2026-12-17 14:10) */
   const above = rollup(doc, { via: 'in', shows: '/' });
-  assert.deepEqual(ofRow(doc, above, 0), ['Europe / Germany']);
+  assert.deepEqual(ofRow(doc, above, 0), ['Europe / Germany / Berlin']);
+  assert.deepEqual(ofRow(doc, above, 2), ['Europe']);
+  /* and named by the column the rollup says, the row's own name too */
+  doc.properties.push({ id: 'code', name: 'Code', type: 'text' });
+  doc.rows[0]!.cells!.push({ property: 'code', text: 'BER' });
+  doc.rows[1]!.cells!.push({ property: 'code', text: 'DE' });
+  on.setRollup(doc, above, { nameFrom: 'code' });
+  assert.deepEqual(ofRow(doc, above, 0), ['Europe / DE / BER']);
+  /* through the relation that nests the rows, the same */
+  const nested = places();
+  const path = rollup(nested, { via: 'in', shows: '/' });
+  assert.deepEqual(ofRow(nested, path, 0), ['Europe / Germany / Berlin']);
+  /* through another relation of the table to itself, the path of each row it names */
+  const near = rollup(nested, { via: 'near', shows: '/' });
+  assert.deepEqual(ofRow(nested, near, 0), ['Europe / Germany / Potsdam']);
   /* a relation of this table that holds any number, the only one: it is walked too */
   const loose = places();
   loose.properties = loose.properties.filter(one => one.id !== 'near');
