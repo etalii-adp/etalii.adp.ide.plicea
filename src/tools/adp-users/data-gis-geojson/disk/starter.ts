@@ -4,7 +4,7 @@ import type { GeoDocument } from '../document';
 import { withShortGuids } from '../../../../core/platform/ids';
 
 /* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
-export const starter = (): GeoDocument =>
+export const newExampleFile = (): GeoDocument =>
   withShortGuids<GeoDocument>(
     {
       type: 'FeatureCollection',
@@ -49,3 +49,6 @@ export const starter = (): GeoDocument =>
     },
     ['f1', 'f2', 'f3'],
   );
+
+/* What a new one starts with where the agent adds it, to fill it itself: no feature. */
+export const newEmptyFile = (): GeoDocument => ({ type: 'FeatureCollection', features: [] });

@@ -6,11 +6,11 @@ import { test } from 'node:test';
 import { sharedFormOf } from '../../../../base/collaborate/service/public';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { withChosen } from '../../document';
-import { starter } from '../../disk/starter';
+import { newExampleFile } from '../../disk/starter';
 import { sourceFor } from '../../service/calls/source';
 import { fixtureIo } from '../fixture-io';
 
-const FILE = withChosen(starter('Planning viewer'), { id: 'proj_01', name: 'Roadmap' });
+const FILE = withChosen(newExampleFile('Planning viewer'), { id: 'proj_01', name: 'Roadmap' });
 
 test('the shared form of a Claude project item is its text, and the text comes back as it was', () => {
   const form = sharedFormOf('claudeproject');

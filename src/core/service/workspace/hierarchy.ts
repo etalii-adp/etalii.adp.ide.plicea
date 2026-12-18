@@ -218,7 +218,12 @@ const suffixOf = (disk: DiskProject, node: Node): string => {
 
 /* A new element of a kind as the last of a level: its file with what a new one starts with, or its folder with an
    .adp of its own and the files of its kind, and its entry. */
-export async function add(disk: DiskProject, parent: Node, kindName: string): Promise<Worked<{ itemId: string }>> {
+export async function add(
+  disk: DiskProject,
+  parent: Node,
+  kindName: string,
+  empty = false,
+): Promise<Worked<{ itemId: string }>> {
   const kind = disk.kindNamed(kindName);
   if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${kindName}.`);
   levelOf(disk, parent);
@@ -238,8 +243,8 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
   const disked = newDiskName(name, folder ? '' : kind.storedSuffix, await disk.names(parent.path));
   const path = join(parent.path, disked);
   const id = newShortGuid();
-  /* what its tool starts a new one with, as its file keeps it */
-  const starter = folder ? '' : keptAs(kind.name, starterOf(kind.name, name) ?? '');
+  /* what its tool starts a new one with, as its file keeps it: empty where the agent adds it, to fill it itself */
+  const starter = folder ? '' : keptAs(kind.name, starterOf(kind.name, name, empty) ?? '');
   const steps: Step[] = [];
   if (folder) {
     /* the document of a kind that is kept as the files of a folder is the first of them, and a web page is its three */
@@ -542,11 +547,14 @@ export async function addFile(
    with its new name: it was given the name it was made with only until it was named. */
 async function restarted(disk: DiskProject, node: Node, was: string, name: string, path: string): Promise<Step[]> {
   const kind = disk.kind(node);
-  const before = kind && starterOf(kind.name, was);
-  if (!kind || before === undefined) return [];
+  if (!kind || starterOf(kind.name, was) === undefined) return [];
   const bytes = await bytesAt(disk, node.path);
-  if (!bytes || Buffer.from(bytes).toString('utf8') !== keptAs(kind.name, before)) return [];
-  const after = keptAs(kind.name, starterOf(kind.name, name) ?? '');
+  if (!bytes) return [];
+  /* the example a person starts with, or the empty one the agent starts with */
+  const now = Buffer.from(bytes).toString('utf8');
+  const empty = [false, true].find(each => now === keptAs(kind.name, starterOf(kind.name, was, each) ?? ''));
+  if (empty === undefined) return [];
+  const after = keptAs(kind.name, starterOf(kind.name, name, empty) ?? '');
   return [{ do: 'write', path, bytes: text.saved(bytes, after, path), base: text.versionOf(bytes) }];
 }
 

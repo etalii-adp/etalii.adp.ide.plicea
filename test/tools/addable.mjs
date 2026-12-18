@@ -50,7 +50,9 @@ export const at = 990;
 
 export const tool = { kind, at } satisfies ToolShared;
 `,
-    'disk/starter.ts': `export const starter = (name: string): string => \`# \${name}\`;
+    'disk/starter.ts': `export const newExampleFile = (name: string): string => \`# \${name}\`;
+
+export const newEmptyFile = newExampleFile;
 `,
     'disk/wizard.ts': `import type { WizardPart } from '../../../../core/platform/kind';
 

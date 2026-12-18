@@ -5,7 +5,7 @@ import type { OrgDocument } from '../document';
 import { withShortGuids } from '../../../../core/platform/ids';
 
 /* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
-export const starter = (name: string): OrgDocument =>
+export const newExampleFile = (name: string): OrgDocument =>
   withShortGuids<OrgDocument>(
     {
       units: [
@@ -32,3 +32,7 @@ export const starter = (name: string): OrgDocument =>
     },
     ['org', 'product', 'operations', 'platform', 'lead', 'one', 'two', 'support', 'guild', 'l1', 'l2', 'l3'],
   );
+
+/* What a new one starts with where the agent adds it, to fill it itself: the organization itself, of its name, and nothing in it. */
+export const newEmptyFile = (name: string): OrgDocument =>
+  withShortGuids<OrgDocument>({ units: [{ id: 'org', name, type: 'organization' }], lines: [] }, ['org']);

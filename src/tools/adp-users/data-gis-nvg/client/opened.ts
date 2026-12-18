@@ -25,7 +25,7 @@ import {
 } from '../../../libraries/library-geo/client/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { toolboxGroups } from './toolbox.tsx';
 import { entryXml, GRAPHIC_PIXELS, entryShape, measuredXml, sizeShown } from './toolbox';
@@ -121,7 +121,7 @@ export const viewWith = ({
             );
           },
         }) as VNode,
-      empty: () => ({ text: starter() }),
+      empty: () => ({ text: newExampleFile() }),
       onto: 'the overlay',
       /* the Toolbox draws elements on the map, and moves, reshapes and erases what is there (library-geo's ways) */
       ways: DRAW_WAYS,
