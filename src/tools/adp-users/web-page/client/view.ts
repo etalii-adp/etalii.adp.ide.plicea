@@ -1,6 +1,4 @@
-/* Designer: portal pages, shown as they will look. */
-import { h } from 'preact';
-import { Page } from './view.tsx';
+import { type VNode, h } from 'preact';
 import { known, sectionIdOf, type PageDocument } from '../document';
 import { kind } from '../tool';
 import { starter } from '../disk/starter';
@@ -20,6 +18,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 
 type Section = PageDocument['sections'][number];
+
 /* a page without a section is one empty section */
 const EMPTY: Section = {
   type: 'drop',
@@ -192,46 +191,64 @@ function add(host: ToolHost, area: HTMLElement, item: Item, component: string, a
     );
 }
 
-export const view: Tool = (area, item, host) => {
-  /* The same page drawn again, as when it follows its files, keeps its width, and its marked section for as long as
+/* the tool, drawn with the components of its template (view.tsx), which hands them in */
+/* the template's component, which draws the page */
+type PageView = (props: {
+  sections: readonly ShownSection[];
+  css: string;
+  width: number | null;
+  picked: number;
+  setWidth: (width: number) => void;
+  pick: (section: number) => void;
+  open: (section: number) => void;
+}) => VNode;
+
+/* handed in by the template through viewWith, before anything is drawn */
+let Page: PageView;
+
+export const viewWith = (handed: { Page: PageView }): Tool => {
+  Page = handed.Page;
+  return (area, item, host) => {
+    /* The same page drawn again, as when it follows its files, keeps its width, and its marked section for as long as
      the Properties show it; a section that is gone by then is no longer marked. */
-  const state = views(area);
-  if (state.showing !== item.id) state.width = null;
-  if (
-    state.showing !== item.id ||
-    !state.shown ||
-    host.properties.inspected() !== state.shown ||
-    !sheetOf(host, item, state.picked)
-  ) {
-    if (state.showing === item.id) host.properties.uninspect(state.shown);
-    state.picked = -1;
-    state.shown = null;
-  }
-  state.showing = item.id;
-  const doc = host.hierarchy.doc<PageDocument>(item);
-  host.toolbox.offers(
-    item,
-    'the page',
-    [
-      {
-        title: 'Components',
-        entries: (doc?.components ?? []).map(component => ({
-          id: component,
-          label: component,
-          icon: 'puzzle',
-          colour: 'purple',
-        })),
-      },
-    ],
-    (entry, at) => add(host, area, item, entry, at),
-  );
-  paint(host, area, item);
+    const state = views(area);
+    if (state.showing !== item.id) state.width = null;
+    if (
+      state.showing !== item.id ||
+      !state.shown ||
+      host.properties.inspected() !== state.shown ||
+      !sheetOf(host, item, state.picked)
+    ) {
+      if (state.showing === item.id) host.properties.uninspect(state.shown);
+      state.picked = -1;
+      state.shown = null;
+    }
+    state.showing = item.id;
+    const doc = host.hierarchy.doc<PageDocument>(item);
+    host.toolbox.offers(
+      item,
+      'the page',
+      [
+        {
+          title: 'Components',
+          entries: (doc?.components ?? []).map(component => ({
+            id: component,
+            label: component,
+            icon: 'puzzle',
+            colour: 'purple',
+          })),
+        },
+      ],
+      (entry, at) => add(host, area, item, entry, at),
+    );
+    paint(host, area, item);
+  };
 };
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'designer'] as const;
+
 /* as text it is its page.html, the file its sections are in */
 export const textFile = kind.stored[0];
 
-/* the small picture on the card of an item of it on a canvas */
-export { Thumb as thumb } from './view.tsx';
+export type ShownSection = DeepReadonly<PageDocument['sections'][number]>;

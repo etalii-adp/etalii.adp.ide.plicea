@@ -1,7 +1,8 @@
 /* Menus with submenus, toasts and dialogs. */
 import { h, type ComponentChild } from 'preact';
 import { $$, $maybe, clamp, drop, hit, raise } from './dom';
-import { Dialog, Menu, Notice, Toast, type KeptSize } from './popups.tsx';
+import { Dialog, Menu, Notice, Toast } from './popups.tsx';
+import { type KeptSize } from './popups-shared';
 
 export type { MenuEntry, MenuItem } from './menus';
 import type { MenuEntry, MenuItem } from './menus';

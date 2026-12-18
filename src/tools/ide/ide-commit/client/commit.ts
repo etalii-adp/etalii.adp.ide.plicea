@@ -39,19 +39,8 @@ import {
   project,
 } from '../../ide-git/client/public';
 import { CHANGES } from '../../../../core/storage/changes';
-import {
-  ChangelistForm,
-  Commit,
-  CommitTabs,
-  DeleteNew,
-  fileKey,
-  MoveForm,
-  RollbackForm,
-  type CommitLine,
-  type CommitList,
-  type CommitRow,
-  type CommitTab,
-} from './commit.tsx';
+import { ChangelistForm, Commit, CommitTabs, DeleteNew, MoveForm, RollbackForm } from './commit.tsx';
+import { fileKey, type CommitLine, type CommitList, type CommitRow, type CommitTab } from './commit-shared';
 import { askShelve, shelfView, shelveSilently } from './shelf';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */

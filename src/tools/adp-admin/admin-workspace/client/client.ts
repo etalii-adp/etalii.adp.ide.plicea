@@ -1,7 +1,7 @@
 /* What the tool says of itself to the pages (src/core/platform/client/statement.ts, ToolClient): gathered by tools.mjs. */
 import type { ToolClient } from '../../../../core/platform/client/statement';
 import { calculate } from '../../admin-repository/client/public';
-import { view } from './view';
+import { view } from './view.tsx';
 import { properties } from './properties';
 
 /* a level names its table alone: it shows as that and as Text */

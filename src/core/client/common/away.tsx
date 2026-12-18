@@ -1,8 +1,6 @@
 /* The notice a page shows when the storage does not answer while the page starts. */
 import type { VNode } from 'preact';
-
-/* the form is the dialog itself; the typings of JSX give a form fewer roles than a page may use */
-const alertdialog = 'alertdialog' as never;
+import { alertdialog } from './away-shared';
 
 export const Away = ({ why, again }: { why: string; again: () => void }): VNode => (
   <div class="veil">

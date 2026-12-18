@@ -4,11 +4,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import type { KindInfo } from './types';
-
-export interface AcceptsActions {
-  filter(text: string): void;
-  toggle(kind: string): void;
-}
+import type { AcceptsActions } from './accepts-shared';
 
 export const AcceptsPicker = ({
   name,

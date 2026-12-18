@@ -3,17 +3,16 @@
    leaves. Enter does what the part that is open does, and never closes the dialog. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import type { GitRemote, HostingServiceInfo } from '../../../../core/client/common/tool/kit';
-import { RemoteSetup } from '../../../../core/client/common/tool/kit';
+import {
+  type GitRemote,
+  type HostingServiceInfo,
+  RemoteSetup,
+  Tab,
+  TabStrip,
+  Repository,
+} from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
-import { Tab, TabStrip } from '../../../../core/client/common/tool/kit';
-import { Repository } from '../../../../core/client/common/tool/kit';
-
-type Part =
-  | { is: 'list' }
-  | { is: 'add'; setup: RemoteSetup }
-  | { is: 'edit'; remote: GitRemote }
-  | { is: 'remove'; remote: GitRemote };
+import type { Part } from './remotes-shared';
 
 export const ManageRemotes = ({
   remotes,

@@ -34,13 +34,15 @@ import {
   UpdateForm,
   UpdateInfo,
   UpdateTab,
+} from './git.tsx';
+import {
   type CommitShown,
   type GitTab,
   type IncomingRow,
   type MoreTab,
   type OutgoingFolder,
   type RefRow,
-} from './git.tsx';
+} from './git-shared';
 import { commitKey, graphOf, labelsOf } from './git-graph';
 import { byId, linkedRepos } from './reach';
 import { openDoc } from './reach';

@@ -3,13 +3,9 @@
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { Tab } from '../tool/shared/tabs.tsx';
-import { iconColour, KINDS } from './kinds';
 import type { Item } from './types';
 import { VIEWS, type View } from './views';
-
-const tabIcon = (item: Item): string =>
-  item.pseudo ? (item.entries ? 'folder' : item.icon || 'file') : item.icon || KINDS[item.kind].icon;
-const tabColour = (item: Item): string => 'c-' + iconColour(item);
+import { tabIcon, tabColour } from './document-area-shared';
 
 /* the tabs, each the shared Tab (tool/shared/tabs.tsx) that every row of tabs is made of; show gets the item of the tab that was clicked, close the one whose cross was */
 export const Tabs = ({

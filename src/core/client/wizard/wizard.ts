@@ -18,7 +18,8 @@ import { answersOf, folderIn } from '../../storage/rules';
 import { plural } from '../../storage/text';
 import { RemoteSetup } from '../common/tool/shared/repository';
 import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
-import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
+import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard } from './wizard.tsx';
+import { type Level } from './wizard-shared';
 import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { log } from '../../log';
 

@@ -4,34 +4,10 @@
    Beside it, what "Unshelve" asks. */
 import type { VNode } from 'preact';
 import { ico } from '../../ide-symbols/client/public';
-import type { Shelved, ShelvedFile } from '../../../../core/client/common/tool/kit';
-import { files, onRow, tool } from './commit.tsx';
+import { tool } from './commit.tsx';
+import { files, onRow } from './commit-shared';
 import { KEYS, RowNote } from '../../../../core/client/common/tool/kit';
-
-/* A row of the tab: a shelved change, a file of one, or "Recently Deleted" where it is neither. key names the row for
-   as long as it is there; under says that it is under "Recently Deleted". */
-export interface ShelfLine {
-  readonly key: string;
-  readonly shelved?: Shelved;
-  readonly file?: ShelvedFile;
-  readonly open: boolean;
-  readonly under: boolean;
-}
-/* what the Shelf tab asks for */
-export interface ShelfActions {
-  select: (line: ShelfLine) => void;
-  toggle: (line: ShelfLine) => void;
-  menu: (line: ShelfLine, x: number, y: number) => void;
-  /* a double click on a row */
-  act: (line: ShelfLine) => void;
-  key: (event: KeyboardEvent) => void;
-  /* brings the selected row back, without asking */
-  silently: () => void;
-  unfold: (open: boolean) => void;
-}
-
-const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
-const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), 0));
+import { type ShelfLine, type ShelfActions, nameOf, folderOf } from './shelf-shared';
 
 /* lines are the rows that show and selected the key of the one that is selected; when words how long ago a shelved
    change was made */
@@ -132,6 +108,7 @@ export const UnshelveForm = ({ names, name }: { names: readonly string[]; name: 
     </label>
   </>
 );
+
 /* what deleting a shelved change for good asks */
 export const DeleteShelved = ({ name }: { name: string }): VNode => (
   <p>{`Delete ${name} from the shelf for good? It cannot be restored after that.`}</p>

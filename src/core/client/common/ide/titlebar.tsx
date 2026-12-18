@@ -2,6 +2,7 @@
    selected item, of validation, of git and of the storage. The widgets themselves are part of the page. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
+import type { StorageNote } from './titlebar-shared';
 
 /* the menus of the title bar; open gets the name of the one that was clicked, and its button */
 export const Menus = ({
@@ -27,6 +28,7 @@ export const ProjectLabel = ({ initials, name }: { initials: string; name: strin
     <span>{name}</span>
   </>
 );
+
 /* what the branch widget says: the branch that is checked out, and what the repository is in the middle of, where it
    is in the middle of something */
 export const BranchLabel = ({ branch, operation }: { branch: string; operation: string }): VNode => (
@@ -37,6 +39,7 @@ export const BranchLabel = ({ branch, operation }: { branch: string; operation: 
     {ico('dropdown', 'c-muted drop')}
   </>
 );
+
 /* what the run widget says: what the run button starts */
 export const RunLabel = ({ name }: { name: string }): VNode => (
   <>
@@ -44,13 +47,8 @@ export const RunLabel = ({ name }: { name: string }): VNode => (
     <span>{name}</span>
   </>
 );
-export const Avatar = ({ initials }: { initials: string }): VNode => <span class="avatar">{initials}</span>;
 
-/* what the status bar says of the storage, when it is not simply there */
-export interface StorageNote {
-  text: string;
-  offline: boolean;
-}
+export const Avatar = ({ initials }: { initials: string }): VNode => <span class="avatar">{initials}</span>;
 
 /* trail is where the selected item is in the hierarchy; view is how its level shows; code says that it is text with
    lines; toggle shows or hides a tool window */

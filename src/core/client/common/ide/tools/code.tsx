@@ -1,7 +1,7 @@
 /* What the plain text editor looks like: the text as highlighted lines. */
 import type { VNode } from 'preact';
-import type { DifferenceLine } from '../../../../git/diff/difference';
 import { SkeletonLines } from '../skeleton.tsx';
+import type { Blame, OnDisk } from './code-shared';
 
 /* The highlighted lines of a text. The highlighter (code.ts) marks a text up as the text of HTML, so the lines are
    handed to the element as that. */
@@ -9,19 +9,6 @@ export const CodeLines = ({ lines }: { lines: string }): VNode => (
   <div class="code" tabindex={0} dangerouslySetInnerHTML={{ __html: lines }} />
 );
 
-/* The commit that last changed a line, as it stands beside the line: its date and its author, with its message where
-   the pointer rests. A line no commit has yet has nothing beside it. */
-export interface BlameLine {
-  hash: string;
-  date: string;
-  author: string;
-  message: string;
-}
-/* the annotations of a text, a line of them to a line of the text; show is asked for the commit of a line */
-export interface Blame {
-  lines: readonly (BlameLine | null)[];
-  show: (hash: string) => void;
-}
 const BlameColumn = ({ blame }: { blame: Blame }): VNode => (
   <section class="blame" aria-label="Annotations">
     {blame.lines.map(line =>
@@ -37,16 +24,6 @@ const BlameColumn = ({ blame }: { blame: Blame }): VNode => (
   </section>
 );
 
-/* what a person is asked when the file they are editing changed on disk */
-export interface OnDisk {
-  /* what the file is called */
-  name: string;
-  /* the difference between the file as it is on disk and the text here, where it is being shown */
-  difference: readonly DifferenceLine[] | null;
-  show: () => void;
-  load: () => void;
-  keep: () => void;
-}
 /* The text of a file as it is typed in: the highlighted lines, and over them a field of the same size and the same
    letters whose own text does not show, so that what is typed is what is marked. Where the file changed on disk in
    the meantime, a line above says so and offers what can be done; nothing is written until one of them is chosen. */

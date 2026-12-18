@@ -3,14 +3,9 @@
    participants with their avatars. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { Link } from '../../../ide/ide-collaboration/client/public';
-import { MAX_NAME, type Participant } from '../../../ide/ide-collaboration/client/public';
+import { type Link, MAX_NAME, type Participant } from '../../../ide/ide-collaboration/client/public';
 import { Figure } from '../../../../core/client/common/tool/kit';
-
-/* what a time a link can be used for is called */
-export const timeName = (minutes: number): string =>
-  minutes < 60 ? `${minutes} minutes` : minutes === 60 ? '1 hour' : `${minutes / 60} hours`;
-export const ACCESS_NAMES = { edit: 'Can edit', look: 'Can look' } as const;
+import { timeName, ACCESS_NAMES, untilName, type HostControls } from './panel-shared';
 
 /* what is asked before a collaboration starts: the name the others see, and the first link's time and access */
 export const StartForm = ({
@@ -39,21 +34,6 @@ export const StartForm = ({
     </select>
   </>
 );
-
-/* the time a link can be used until, as a person reads it */
-const untilName = (link: Link, now: number): string =>
-  link.ended || link.until <= now
-    ? 'Can no longer be used to join'
-    : `Can be used to join until ${new Date(link.until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-
-/* what the host does in a collaboration that runs (FR-023, FR-030 to FR-033) */
-export interface HostControls {
-  copy(address: string): void;
-  setAccess(id: string, access: 'edit' | 'look'): void;
-  disconnect(id: string): void;
-  endLink(code: string): void;
-  addLink(access: 'edit' | 'look', minutes: number): void;
-}
 
 /* A collaboration that runs, as the host sees it: drawn again whenever it changes. Each link can be copied and ended,
    another added with its own time and access; each guest's access is changed here, and a guest disconnected. */

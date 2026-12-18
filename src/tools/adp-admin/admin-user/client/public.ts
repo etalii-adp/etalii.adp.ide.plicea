@@ -1,4 +1,5 @@
 /* What of the user tool another tool of the administration portal may draw with (etalii.adp spec 110, FR-027): the
    form of a person, and the facts of a person and how they are said. */
-export { UserForm, type Section } from './view.tsx';
+export { UserForm } from './view.tsx';
+export { type Section } from './view';
 export { factsOf, factsRead, stateOf, when } from './facts';

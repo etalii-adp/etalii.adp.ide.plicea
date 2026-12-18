@@ -5,87 +5,25 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
+import { RowNote, Sash, Tab, TabStrip, type ChangedFile, KEYS } from '../../../../core/client/common/tool/kit';
+import { iconColour, KINDS } from '../../ide-git/client/public';
 import {
-  RowNote,
-  Sash,
-  Tab,
-  TabStrip,
-  type ChangedFile,
-  type Item,
-  type Vcs,
-  KEYS,
-} from '../../../../core/client/common/tool/kit';
-import { iconColour, KINDS, crumbsOf } from '../../ide-git/client/public';
-
-/* the files of an item that are changed in one changelist */
-export interface CommitGroup {
-  readonly item: Item;
-  readonly files: readonly ChangedFile[];
-}
-
-/* a changelist as the tool window lists it, or the files git does not track */
-export interface CommitList {
-  readonly id: string;
-  readonly name: string;
-  readonly active: boolean;
-  readonly unversioned: boolean;
-  readonly groups: readonly CommitGroup[];
-}
-
-/* a row of the list: a changelist, an item in it, or a file of that item, each by its place */
-export interface CommitRow {
-  list: number;
-  group?: number;
-  file?: number;
-}
-
-/* A row as it shows: what it is of, whether a changelist or an item shows what is under it, and the ticks of its
-   files. key names the row for as long as it is there. */
-export interface CommitLine {
-  readonly key: string;
-  readonly row: CommitRow;
-  readonly list: CommitList;
-  readonly group?: CommitGroup;
-  readonly file?: ChangedFile;
-  readonly open: boolean;
-  readonly ticks: readonly boolean[];
-}
-
-/* a file of an item, in a word that is the same wherever the file is listed */
-export const fileKey = (itemId: string, file: string): string => itemId + '/' + file;
-
-/* what the Commit tool window asks for */
-export interface CommitActions {
-  select: (row: CommitRow) => void;
-  /* opens a changelist or an item, or closes it */
-  toggle: (row: CommitRow) => void;
-  tick: (row: CommitRow, on: boolean) => void;
-  /* the menu of a row, at a point */
-  menu: (row: CommitRow, x: number, y: number) => void;
-  /* a double click on a row */
-  act: (row: CommitRow) => void;
-  /* a key that is pressed while the list has the keyboard */
-  key: (event: KeyboardEvent) => void;
-  message: (text: string) => void;
-  /* the messages committed with before, under a button */
-  recent: (button: HTMLElement) => void;
-  amend: (on: boolean) => void;
-  commit: (push: boolean) => void;
-  rollback: () => void;
-  /* shows the difference of the file that is selected */
-  diff: () => void;
-  /* asks what becomes of the files in conflict */
-  resolve: () => void;
-  /* sets the changes of the selected row aside, without asking */
-  shelve: () => void;
-  refresh: () => void;
-  /* every row opened, or every row closed */
-  unfold: (open: boolean) => void;
-  /* the bar between the changes and the commit message is taken hold of */
-  resize: (event: PointerEvent) => void;
-}
-
-export const files = (count: number): string => (count === 1 ? '1 file' : `${count} files`);
+  type CommitGroup,
+  type CommitList,
+  type CommitRow,
+  type CommitLine,
+  fileKey,
+  type CommitActions,
+  files,
+  onRow,
+  type CommitTab,
+  whereOf,
+  movedFrom,
+  rowClass,
+  COUNTED,
+  keysOf,
+  useTicks,
+} from './commit-shared';
 
 /* a button of a toolbar: an icon that says what it does where the pointer rests on it */
 export const tool = (id: string, icon: string, label: string, action: () => void, disabled = false): VNode => (
@@ -93,13 +31,6 @@ export const tool = (id: string, icon: string, label: string, action: () => void
     {ico(icon)}
   </button>
 );
-
-/* a click on the tick or on the arrow of a row is not one on the row */
-export const onRow = (event: MouseEvent): boolean =>
-  !(event.target instanceof Element && event.target.closest('input, .tw'));
-
-/* the tabs of the tool window, which are there once something is shelved */
-export type CommitTab = 'commit' | 'shelf';
 
 export const CommitTabs = ({ tab, pick }: { tab: CommitTab; pick: (tab: CommitTab) => void }): VNode => (
   <TabStrip label="Commit or shelf">
@@ -141,22 +72,6 @@ const Tick = ({
   />
 );
 
-/* where an item is, as the levels over it */
-const whereOf = (item: Item): string =>
-  crumbsOf(item)
-    .slice(1, -1)
-    .map(crumb => crumb.name)
-    .join(' › ');
-
-/* Where a file that was renamed or moved was, after its name, as one change: a file that kept its name was moved from
-   a folder, one that has another name was renamed from what it was. `was` is from the project's root folder. */
-export function movedFrom(file: string, was: string): string {
-  const slash = was.lastIndexOf('/');
-  const name = was.slice(slash + 1);
-  if (name !== file.slice(file.lastIndexOf('/') + 1)) return `renamed from ${was}`;
-  return slash < 0 ? 'moved from the root folder' : `moved from ${was.slice(0, slash)}`;
-}
-
 /* what a row says after its tick: a changelist its name, an item its icon and name, each with how many files it
    holds, and a file its name in the colour of what git says of it */
 const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): VNode =>
@@ -183,9 +98,6 @@ const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; fi
       <RowNote>{files(list.groups.reduce((sum, one) => sum + one.files.length, 0))}</RowNote>
     </>
   );
-
-const rowClass = (line: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): string =>
-  line.file ? 'cm-f' : line.group ? 'cm-g' : 'cm-l' + (line.list.active ? ' on' : '');
 
 /* lines are the rows that show and selected the key of the one that is selected; picked is how many files go into
    the commit. unavailable says why git cannot be asked, where it cannot, operation what the repository is in the
@@ -381,16 +293,6 @@ export const DeleteNew = ({ files }: { files: readonly string[] }): VNode => (
   </>
 );
 
-/* how a count of files reads by what git says of them; one that got another name counts as modified */
-const COUNTED: readonly (readonly [string, readonly Vcs[]])[] = [
-  ['added', ['A']],
-  ['modified', ['M', 'R', 'C']],
-  ['deleted', ['D']],
-];
-
-const keysOf = (groups: readonly CommitGroup[]): string[] =>
-  groups.flatMap(group => group.files.map(file => fileKey(group.item.id, file.file)));
-
 /* Changes as the tree the Commit tool window has, in a dialog, with a tick each for whether what the dialog does is
    done to it; the tick of a changelist and of an item is that of its files. */
 const TickedChanges = ({
@@ -440,17 +342,6 @@ const TickedChanges = ({
     ))}
   </div>
 );
-
-/* the ticks of such a tree, of which the ones that were asked for are on, and what changes them */
-const useTicks = (
-  asked: ReadonlySet<string>,
-): [ReadonlySet<string>, (keys: readonly string[], on: boolean) => void] => {
-  const [ticked, setTicked] = useState(asked);
-  return [
-    ticked,
-    (keys, on) => setTicked(new Set([...[...ticked].filter(key => !keys.includes(key)), ...(on ? keys : [])])),
-  ];
-};
 
 /* What "Shelve Changes" asks: every change, of which the ones that were asked for are ticked, and the name they are
    set aside under, which a JetBrains IDE asks for as a commit message. */

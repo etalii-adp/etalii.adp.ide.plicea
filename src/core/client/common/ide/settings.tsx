@@ -3,16 +3,7 @@
    shows. The dialog itself, with its search, its pages and its levels, is drawn by src/core/client/common/settings/. */
 import type { VNode } from 'preact';
 import { InfoTip } from '../settings/info-tip.tsx';
-
-export interface CollaborationShown {
-  relays: string;
-  stun: string;
-  turnUrl: string;
-  turnName: string;
-  turnSecret: string;
-  /* what each field is where it is left empty */
-  defaults: { relays: string; stun: string; turn: string };
-}
+import type { CollaborationShown } from './settings-shared';
 
 export const CollaborationSettings = (shown: CollaborationShown): VNode => (
   <div class="set-section" id="set-collaborate">
