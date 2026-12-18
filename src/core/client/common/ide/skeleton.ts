@@ -40,10 +40,18 @@ function waitingLayout(): [Record<PanelId, PlaceId>, Record<PlaceId, PanelId | n
   return [docked, shown];
 }
 
+/* how long the page stays hidden while it waits before the skeleton and its waiting splash are shown: a project that
+   is there sooner draws itself without a skeleton flashing by, and one that takes longer, as one the online version
+   clones first, shows the splash while it comes (Peter, 2026-12-18), instead of a page hidden until it is drawn
+   (boot.ts) */
+const SHOWN_AFTER_MS = 300;
+let showing = 0;
+
 export function showSkeleton(): void {
   const ide = $maybe('#v-ide');
   if (!ide) return;
   ide.classList.add('skel-wait');
+  showing = window.setTimeout(() => document.documentElement.classList.add('waiting'), SHOWN_AFTER_MS);
   /* the skeleton shimmers, unless the person turned animation off or asks for less motion */
   const still = personal.get().anim === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
   ide.classList.toggle('skel-still', still);
@@ -97,4 +105,6 @@ export function dropSkeleton(): void {
   for (const part of $$('.skel-part', ide)) part.remove();
   ide.classList.remove('skel-wait', 'skel-still');
   ide.inert = false;
+  clearTimeout(showing);
+  document.documentElement.classList.remove('waiting');
 }
