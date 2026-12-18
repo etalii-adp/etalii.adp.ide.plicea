@@ -4596,8 +4596,13 @@ await test('typing: the next question stays in its field while the agent answers
   await page.keyboard.press('Enter');
   await page.locator('.ag-spark').waitFor();
   await page.keyboard.type('And what is wrong');
-  assert(await page.locator('#ag-send').isDisabled(), 'a second question can be sent while the first is on its way');
+  /* no second question can be sent while the first is on its way: the send button is the Stop button meanwhile */
+  assert(
+    (await page.locator('#ag-send').count()) === 0 && (await page.locator('#ag-stop').count()) === 1,
+    'a second question can be sent while the first is on its way',
+  );
   await answered(page, 1);
+  await page.locator('#ag-send').waitFor();
   assert(
     (await typingIn(page)) === 'textarea "And what is wrong" at 17',
     `the question that was typed meanwhile: ${await typingIn(page)}`,
