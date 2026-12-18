@@ -626,6 +626,7 @@ export const Table = (shown: TableShown): VNode => {
     sheet,
     wanted,
     adding,
+    seen,
     see,
     talls,
     part,
@@ -655,7 +656,6 @@ export const Table = (shown: TableShown): VNode => {
     rowMenu,
     keys,
     tall,
-    drawn,
     onContextMenu,
   } = presented;
 
@@ -875,6 +875,8 @@ export const Table = (shown: TableShown): VNode => {
       : rows.map(row => ({ tall, row: row.id, draw: () => line(row, row.id, rows) }));
   talls.current = lines.map(one => one.tall);
   lineOf.current = element => lines.findIndex(one => one.row !== undefined && `r.${one.row}` === element);
+  const drawn = drawnOf(talls.current, seen.top, seen.height);
+  part.current = drawn;
   /* what stands in the place of the lines that are not drawn, as tall as they are together */
   const gap = (where: string, height: number): VNode => (
     <tr key={`gap.${where}`} class="km-gap" aria-hidden="true">

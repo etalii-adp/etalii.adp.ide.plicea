@@ -24,7 +24,6 @@ import {
   columnsIn,
   groupsIn,
   nestedIn,
-  drawnOf,
 } from './query';
 import {
   moveGroup,
@@ -1616,8 +1615,6 @@ export function useTable(shown: TableShown) {
      of each group, its rows, its line for a new row and its line of calculations. Each is drawn when it is in
      sight, or near it. */
   const tall = rowTall.current;
-  const drawn = drawnOf(talls.current, seen.top, seen.height);
-  part.current = drawn;
   /* the context menu of the table: Collaborate, where the page offers it; in a field the browser's own */
   const onContextMenu = (event: MouseEvent): void => {
     const target = event.target as Element | null;
@@ -1653,6 +1650,7 @@ export function useTable(shown: TableShown) {
     sheet,
     wanted,
     adding,
+    seen,
     see,
     talls,
     part,
@@ -1682,7 +1680,6 @@ export function useTable(shown: TableShown) {
     rowMenu,
     keys,
     tall,
-    drawn,
     onContextMenu,
   };
 }
