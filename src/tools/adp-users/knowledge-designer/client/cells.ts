@@ -5,6 +5,7 @@ import type { TableProperty, TableRow } from '../document';
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { TableShown, Related } from './parts';
+import { valueOf } from './query';
 
 export type Property = DeepReadonly<TableProperty>;
 
@@ -242,4 +243,48 @@ export function useElements({
   const document = shown.linked.find(one => one.itemId === property.target);
   const item = property.target ? shown.named(property.target) : undefined;
   return { document, item, shown, property, keys };
+}
+
+/* what Cell shows and what its events do, worked out before it is drawn */
+export function useCell({
+  shown,
+  property,
+  row,
+  wraps,
+}: {
+  shown: TableShown;
+  property: Property;
+  row: Row;
+  /* the view wraps the column: a text goes on in a next line where it is longer than the column is wide */
+  wraps?: boolean;
+}) {
+  const { locked, named, open } = shown;
+  /* an operation that is done, or refused with the reason */
+  const act = shown.does;
+  const value = valueOf(row, property);
+  const on = [row.id];
+  const mark = { 'data-c': property.id, 'aria-label': property.name, disabled: locked };
+  /* a field that is typed in: what it shows, and what keeps what was typed */
+  const typed = (
+    shows: string,
+    keep: (typed: string) => boolean,
+  ): { value: string; onKeyDown: (event: KeyboardEvent) => void; onChange: (event: Event) => void } => ({
+    value: shows,
+    onKeyDown: (event: KeyboardEvent) => {
+      const field = event.currentTarget as HTMLInputElement;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        cellOf(field)?.focus();
+      } else if (event.key === 'Escape') {
+        event.stopPropagation();
+        field.value = shows;
+        cellOf(field)?.focus();
+      }
+    },
+    onChange: (event: Event) => {
+      const field = event.currentTarget as HTMLInputElement;
+      if (field.value.trim() !== shows && !keep(field.value.trim())) field.value = shows;
+    },
+  });
+  return { shown, property, row, wraps, locked, named, open, act, value, on, mark, typed };
 }

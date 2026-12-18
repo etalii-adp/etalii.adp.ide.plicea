@@ -39,6 +39,7 @@ import {
   usePicker,
   useRelatedRows,
   useElements,
+  useCell,
 } from './cells';
 
 /* The list a cell opens: a search that has the focus, the lines that hold what is typed, and, where the list makes
@@ -338,46 +339,15 @@ function pickRelated(shown: TableShown, property: Property, row: Row, from: HTML
 /* One cell, as the type of its property shows it and changes it. What is typed is kept when the field is left or
    Enter is pressed, which goes back to the cell; Escape goes back with the cell as it was. A value the property does
    not take is refused with the reason, and the field shows what the cell holds again. */
-export const Cell = ({
-  shown,
-  property,
-  row,
-  wraps,
-}: {
+export const Cell = (props: {
   shown: TableShown;
   property: Property;
   row: Row;
   /* the view wraps the column: a text goes on in a next line where it is longer than the column is wide */
   wraps?: boolean;
 }): VNode | string | readonly (VNode | string)[] => {
-  const { locked, named, open } = shown;
-  /* an operation that is done, or refused with the reason */
-  const act = shown.does;
-  const value = valueOf(row, property);
-  const on = [row.id];
-  const mark = { 'data-c': property.id, 'aria-label': property.name, disabled: locked };
-  /* a field that is typed in: what it shows, and what keeps what was typed */
-  const typed = (
-    shows: string,
-    keep: (typed: string) => boolean,
-  ): { value: string; onKeyDown: (event: KeyboardEvent) => void; onChange: (event: Event) => void } => ({
-    value: shows,
-    onKeyDown: (event: KeyboardEvent) => {
-      const field = event.currentTarget as HTMLInputElement;
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        cellOf(field)?.focus();
-      } else if (event.key === 'Escape') {
-        event.stopPropagation();
-        field.value = shows;
-        cellOf(field)?.focus();
-      }
-    },
-    onChange: (event: Event) => {
-      const field = event.currentTarget as HTMLInputElement;
-      if (field.value.trim() !== shows && !keep(field.value.trim())) field.value = shows;
-    },
-  });
+  const { shown, property, row, wraps, locked, named, open, act, value, on, mark, typed } = useCell(props);
+
   switch (property.type) {
     case 'text': {
       const Field = wraps ? 'textarea' : 'input';

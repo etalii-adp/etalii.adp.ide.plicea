@@ -1,7 +1,5 @@
-import type { Shown } from '../../../../core/client/common/tool/kit';
-import type { VNode } from 'preact';
-import type { WardleyDocument } from '../document';
 import {
+  type Shown,
   choice,
   placesOf,
   removes,
@@ -10,7 +8,11 @@ import {
   toolBy,
   type Tool,
   type Point,
+  useLive,
+  selectingOf,
 } from '../../../../core/client/common/tool/kit';
+import type { VNode } from 'preact';
+import type { WardleyDocument } from '../document';
 
 /* the stages of evolution, each a quarter of the way */
 export const STAGES = ['Genesis', 'Custom built', 'Product and rental', 'Commodity and utility'];
@@ -175,3 +177,42 @@ export const placeAt = (at: Point): { visibility: number; evolution: number } =>
   visibility: part(1 - (at.y - PLANE.top) / (PLANE.bottom - PLANE.top)),
   evolution: part((at.x - PLANE.left) / (PLANE.right - PLANE.left)),
 });
+
+/* what Wardley shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useWardley({
+  host,
+  item,
+  doc: kept,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+  up,
+}: Shown<WardleyDocument>) {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<WardleyDocument>(kept);
+  if (!doc?.components.length) return { stop: 0 as const, up };
+  const { components } = doc;
+  /* what is selected, as on every canvas: a component is dragged to how visible and how evolved it is, and what is
+     selected with it goes as far */
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    element => {
+      const component = components[Number(element)];
+      if (!component) return undefined;
+      const to = (dx: number, dy: number) =>
+        placeAt({ x: x(component.evolution) + dx, y: y(component.visibility) + dy });
+      return {
+        within: (dx, dy) => [
+          x(to(dx, dy).evolution) - x(component.evolution),
+          y(to(dx, dy).visibility) - y(component.visibility),
+        ],
+        by: (doc, dx, dy) => void Object.assign(doc.components[Number(element)], to(dx, dy)),
+      };
+    },
+    { live },
+  );
+  return { stop: 1 as const, host, item, pick, named, open, locked, up, doc, components, selecting };
+}

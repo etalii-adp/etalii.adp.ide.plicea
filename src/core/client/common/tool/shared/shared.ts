@@ -6,6 +6,7 @@ import { useContext, useRef, useState, useLayoutEffect } from 'preact/hooks';
 import { movesFromAnywhere, menuAfterPress } from './gestures';
 import { spaceHeld } from './select';
 import { isTaken, still } from '../../drag';
+import { render } from 'preact';
 
 /* Where the parts that stay where they are while the document area tweens are drawn: over the document area, and over
    the picture of what showed in a tween (.doc-over, in the shell). */
@@ -313,4 +314,34 @@ export function useRuler({
   /* where the years are too close to each be said, every second, fifth or tenth is */
   const every = [1, 2, 5, 10].find(years => years * 12 * wide >= RULED.year) ?? 20;
   return { zoom, named, every, first, count, at, width };
+}
+
+/* what Steady shows and what its events do, worked out before it is drawn */
+export function useSteady({ children }: { children: ComponentChildren }) {
+  const at = useRef<HTMLSpanElement>(null);
+  const box = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const over = document.getElementById(OVER);
+    const room = at.current;
+    if (!over || !room) return;
+    const held = document.createElement('div');
+    held.className = 'steady';
+    over.append(held);
+    box.current = held;
+    const place = (): void => {
+      const { left, top, width, height } = laidOut(room, over);
+      Object.assign(held.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(room);
+    watch.observe(over);
+    return () => {
+      watch.disconnect();
+      render(null, held);
+      held.remove();
+      box.current = null;
+    };
+  }, []);
+  return { children, at, box };
 }

@@ -1,7 +1,14 @@
-import type { Shown } from '../../../../core/client/common/tool/kit';
+import {
+  type Shown,
+  choice,
+  removes,
+  typed,
+  type DeepReadonly,
+  toolBy,
+  type Tool,
+} from '../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { Requirement, RequirementsDocument } from '../document';
-import { choice, removes, typed, type DeepReadonly, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 
 /* the requirement a path names: the places from the top down, with dots between them */
 export function requirementAt<T extends RequirementsDocument | DeepReadonly<RequirementsDocument>>(
@@ -145,3 +152,9 @@ export const rowsOf = (list: DeepReadonly<Requirement[]>, under = '', depth = 0)
     const path = under ? `${under}.${i}` : String(i);
     return [{ requirement, path, depth }, ...rowsOf(requirement.children ?? [], path, depth + 1)];
   });
+
+/* what Requirements shows and what its events do, worked out before it is drawn */
+export function useRequirements({ host, doc, picked, pick, named, open }: Shown<RequirementsDocument>) {
+  const rows = rowsOf(doc?.requirements ?? []);
+  return { host, picked, pick, named, open, rows };
+}

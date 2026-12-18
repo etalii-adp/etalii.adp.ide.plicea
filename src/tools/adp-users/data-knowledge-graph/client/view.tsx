@@ -2,12 +2,11 @@
    shows chosen beside the breadcrumbs, and over a table what it is kept to. A row that is clicked shows in the
    Properties, which change it. */
 import type { VNode } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
-import type { GraphValue, KnowledgeGraphDocument } from '../document';
+import type { KnowledgeGraphDocument } from '../document';
 import { Leads, Search, Side, Tab, TabStrip, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { colourOf } from '../../../libraries/library-graph-query/client/public';
-import { viewWith, type Doc, type Shows, TABS, addNode, said, useNamed } from './view';
+import { viewWith, type Doc, TABS, said, useNamed, useManage } from './view';
 
 /* a node as a table names it: the colour of its type, and its name */
 const Named = (props: { doc: Doc; id: string }): VNode => {
@@ -46,44 +45,30 @@ const Kept = ({
 );
 
 export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
-  const { host, doc, picked, pick, named, open, locked, change } = shown;
-  const [tab, show] = useState<Shows>('nodes');
-  const [type, onlyType] = useState('');
-  const [relation, onlyRelation] = useState('');
-  const [search, find] = useState('');
-  /* what was marked from elsewhere, as by the Toolbox, shows in the table it is in */
-  useEffect(() => {
-    if (picked.startsWith('n.')) show('nodes');
-    else if (picked.startsWith('e.')) show('relations');
-    else if (picked) show('types');
-  }, [picked]);
-  if (!doc) return <div class="tool"></div>;
-  /* adds a node of a type and marks it */
-  const add = (type: string | undefined): void => {
-    let made = '';
-    void change(
-      doc => {
-        made = addNode(doc, type);
-      },
-      () => made,
-    );
-  };
-  const looked = search.trim().toLowerCase();
-  const has = (...texts: (GraphValue | '')[]): boolean =>
-    !looked || texts.some(text => String(text).toLowerCase().includes(looked));
-  const nameOf = (id: string): string => doc.nodes.find(node => node.id === id)?.name ?? id;
-  const typeOf = doc.types.find(one => one.name === type);
-  const nodes = doc.nodes.filter(
-    node => (!typeOf || node.type === typeOf.name) && has(node.name, node.type, ...Object.values(node.values ?? {})),
-  );
-  const edges = doc.edges
-    .map((edge, i) => ({ edge, i }))
-    .filter(({ edge: [from, name, to] }) => (!relation || name === relation) && has(nameOf(from), name, nameOf(to)));
-  const row = (element: string): { class: string; 'data-el': string; onClick: () => void } => ({
-    class: 'clk' + (picked === element ? ' on' : ''),
-    'data-el': element,
-    onClick: () => pick(element),
-  });
+  const presented = useManage(shown);
+  if (presented.stop === 0) {
+    return <div class="tool"></div>;
+  }
+  const {
+    host,
+    doc,
+    named,
+    open,
+    locked,
+    tab,
+    show,
+    onlyType,
+    relation,
+    onlyRelation,
+    search,
+    find,
+    add,
+    typeOf,
+    nodes,
+    edges,
+    row,
+  } = presented;
+
   return (
     <div class="tool">
       <Side>

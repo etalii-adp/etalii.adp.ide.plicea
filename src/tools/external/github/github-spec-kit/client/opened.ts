@@ -9,10 +9,20 @@ import {
   type Doing,
 } from '../../../../../core/client/common/tool/kit';
 import { type SpecKitDocument, sharedOfText, sharedText, type SharedSpecKit } from '../document';
-import { ticked, type TaskFile, type Task } from './tasks';
+import { ticked, type TaskFile, type Task, readTasks, promptOf } from './tasks';
 import { highlight } from '../../../../base/library-designers/client/public';
-import type { Tab, Stage, Feature } from './project';
-import { useMemo } from 'preact/hooks';
+import {
+  type Tab,
+  type Stage,
+  type Feature,
+  rootOf,
+  type Project,
+  projectOf,
+  headOf,
+  companionOf,
+  stageOf,
+} from './project';
+import { useMemo, useState, useEffect } from 'preact/hooks';
 import { treeOf, headingsOf } from '../../../../base/library-markdown/client/public';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
@@ -287,4 +297,143 @@ export function useTaskRow(props: {
 }) {
   const { task } = props;
   return { task, props };
+}
+
+/* what SpecKitView shows and what its events do, worked out before it is drawn */
+export function useSpecKitView(props: { page: SpecKitPage }) {
+  const { page } = props;
+  const [look, setLookNow] = useState<Look>(page.kept);
+  const [selected, setSelected] = useState<{ path: string; lines: readonly number[]; anchor?: number }>({
+    path: '',
+    lines: [],
+  });
+  /* the others, where the item is shared: drawn again as they come and go */
+  const { together } = page;
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
+  const shared = together?.presence() ?? null;
+  /* the context menu of the designer outside what has one of its own: Collaborate, where the page offers it */
+  const menuOfDesigner = (event: MouseEvent): void => {
+    if ((event.target as Element | null)?.closest('input,textarea,select,.sk-task')) return;
+    const entry = together?.offer();
+    if (!entry) return;
+    event.preventDefault();
+    page.menu([entry], event.clientX, event.clientY);
+  };
+  const setLook = (next: Partial<Look>): void => {
+    const now = { ...look, ...next };
+    setLookNow(now);
+    page.keep(now);
+  };
+  const root = rootOf(page.text);
+  const project: Project = useMemo(() => projectOf(page.paths, root), [page.paths, root]);
+  const readText = (path: string | undefined): string | undefined =>
+    path ? (page.read(path)?.text ?? undefined) : undefined;
+  /* what is known of every feature from the files read so far */
+  const known: Known[] = project.features.map(feature => {
+    const spec = readText(feature.spec);
+    const head = spec === undefined ? {} : headOf(spec);
+    const tasksText = readText(feature.tasks);
+    const tasks = tasksText === undefined ? undefined : readTasks(tasksText);
+    const companion = feature.companion ? companionOf(readText(feature.companion) ?? '') : undefined;
+    const done = tasks?.tasks.filter(task => task.done).length ?? 0;
+    return {
+      feature,
+      title: head.title ?? feature.named,
+      ...(head.status ? { status: head.status } : {}),
+      ...(head.branch ? { branch: head.branch } : {}),
+      ...(companion ? { companion } : {}),
+      ...(tasks ? { tasks } : {}),
+      stage: stageOf(feature, tasks),
+      done,
+      all: tasks?.tasks.length ?? 0,
+    };
+  });
+  const byFolder = new Map(known.map(one => [one.feature.folder, one]));
+  const open = (folder: string, tab?: Tab, extra: Partial<Look> = {}): void =>
+    setLook({
+      view: 'features',
+      feature: folder,
+      tab: tab ?? 'Specification',
+      file: undefined,
+      source: false,
+      line: undefined,
+      ...extra,
+    });
+  /* a link of a document: to a document of a feature its tab, to a feature its specification, to another file of the
+     project its text; an address of the web opens in a window of its own */
+  const follow = (path: string | undefined, address: string): void => {
+    if (!path) {
+      if (/^https?:\/\//i.test(address)) window.open(address, '_blank', 'noopener');
+      return;
+    }
+    const owner = project.features.find(one => path === one.folder || path.startsWith(one.folder + '/'));
+    if (owner) {
+      const document = owner.documents.find(one => one.path === path);
+      open(owner.folder, document?.tab ?? 'Specification', document ? { file: document.path } : {});
+      return;
+    }
+    if (path === project.constitution || project.memory.includes(path)) {
+      setLook({ view: 'constitution', file: path });
+      return;
+    }
+    if (page.paths.includes(path))
+      page.toast(`${path} is a file of the project, not of a feature: open it in the File System view.`);
+  };
+  const copy = (feature: Feature, tasks: readonly Task[]): void => {
+    if (!tasks.length) return;
+    page.clipboard(promptOf(feature.folder, tasks)).then(
+      () =>
+        page.toast(tasks.length === 1 ? `Prompt for ${tasks[0].id} copied` : `Prompt for ${tasks.length} tasks copied`),
+      () => page.failed('The clipboard could not be written. Nothing was copied.'),
+    );
+  };
+  /* ---- the views ---- */
+
+  const totals = known.reduce((sum, one) => ({ done: sum.done + one.done, all: sum.all + one.all }), {
+    done: 0,
+    all: 0,
+  });
+  const doneFeatures = known.filter(one => one.stage === 'done').length;
+  const inProgress = known.filter(one => one.stage !== 'done').length;
+  const current = look.feature ? byFolder.get(look.feature) : undefined;
+  const keys = (event: KeyboardEvent): void => {
+    if ((event.target as HTMLElement).closest('input, select, textarea')) return;
+    if (event.key === 'Escape') setSelected({ path: '', lines: [] });
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c' && selected.lines.length) {
+      const one = known.find(k => k.feature.tasks === selected.path);
+      if (one?.tasks) {
+        event.preventDefault();
+        copy(
+          one.feature,
+          one.tasks.tasks.filter(t => selected.lines.includes(t.line)),
+        );
+      }
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a' && current?.tasks && look.tab === 'Tasks') {
+      event.preventDefault();
+      setSelected({ path: current.feature.tasks!, lines: current.tasks.tasks.map(t => t.line) });
+    }
+  };
+  return {
+    page,
+    look,
+    selected,
+    setSelected,
+    together,
+    shared,
+    menuOfDesigner,
+    setLook,
+    root,
+    project,
+    known,
+    open,
+    follow,
+    copy,
+    totals,
+    doneFeatures,
+    inProgress,
+    current,
+    keys,
+  };
 }

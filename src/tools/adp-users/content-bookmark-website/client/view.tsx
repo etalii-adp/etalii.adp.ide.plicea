@@ -8,12 +8,10 @@
    nothing of it. The frame is sandboxed: the website runs its own scripts at its own origin, and may open windows,
    which open in the person's browser, but never leads Plicea's page away. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { Side } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { urlOf, useOf } from '../document';
 import { openInBrowser } from './links';
-import { viewWith, framesAnyWebsite, REFUSED, SANDBOX } from './view';
+import { viewWith, framesAnyWebsite, REFUSED, SANDBOX, useBookmarkView } from './view';
 
 /* the symbol buttons beside the breadcrumbs, and what is said before them */
 const Buttons = ({ url, reload, hint }: { url: string; reload?: () => void; hint: string }): VNode => (
@@ -40,10 +38,9 @@ const Buttons = ({ url, reload, hint }: { url: string; reload?: () => void; hint
   </Side>
 );
 
-export const BookmarkView = ({ text }: { text: string }): VNode => {
-  const [loads, setLoads] = useState(0);
-  const url = urlOf(text);
-  const use = useOf(url);
+export const BookmarkView = (props: { text: string }): VNode => {
+  const { loads, setLoads, url, use } = useBookmarkView(props);
+
   if (!url)
     return (
       <div class="bm bm-empty" data-empty="">

@@ -20,6 +20,10 @@ import {
   comparesNothing,
   saidOf,
   held,
+  comparisonsOf,
+  columnsIn,
+  groupsIn,
+  nestedIn,
 } from './query';
 import {
   moveGroup,
@@ -45,10 +49,16 @@ import {
   switchView,
   type Outcome,
   type Compared,
+  duplicateView,
+  moveView,
+  renameView,
+  removeCondition,
+  setCondition,
+  conditionAt,
 } from './operations';
 import { h, type VNode } from 'preact';
-import { useEffect, useRef, useLayoutEffect } from 'preact/hooks';
-import { linkableFrom } from './cells';
+import { useEffect, useRef, useLayoutEffect, useState } from 'preact/hooks';
+import { linkableFrom, start, sheetKeys } from './cells';
 import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
 import { rolledUp, rollupCalculations, rollupNames, rollupShows, rollupSources, type Reach } from './rollup';
 import { keptIds } from '../../../../core/platform/ids';
@@ -81,7 +91,10 @@ import {
   type Tool,
   type ToolHost,
   type MenuEntry,
+  type Collaborator,
 } from '../../../../core/client/common/tool/kit';
+import { placeFrozen, looksOf } from './columns';
+import { rowLines } from './rows';
 
 export type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -1272,4 +1285,401 @@ export function useEditorPopup({ from, close, children }: { from: string; close:
     };
   }, [from]);
   return { box, children };
+}
+
+/* what Tabs shows and what its events do, worked out before it is drawn */
+export function useTabs({
+  shown,
+  doc,
+  naming,
+  name,
+}: {
+  shown: TableShown;
+  doc: Doc;
+  naming: string;
+  name: (view: string) => void;
+}) {
+  const { picked, pick, locked, act, show, add } = shown;
+  /* the element a view is, wherever its tab is afterwards */
+  const tabOf =
+    (id: string) =>
+    (after: Doc): string =>
+      `v.${after.views.findIndex(one => one.id === id)}`;
+  const lines = (one: View, i: number): MenuEntry[] => {
+    const [before, next] = [doc.views[i - 2]?.id, doc.views[i + 1]?.id];
+    return [
+      { label: 'Rename', icon: 'edit', action: () => name(one.id) },
+      { label: 'Duplicate', action: () => act(table => duplicateView(table, one.id)) },
+      '-',
+      {
+        label: 'Move left',
+        disabled: i === 0,
+        action: () => act(table => moveView(table, one.id, before), tabOf(one.id)),
+      },
+      {
+        label: 'Move right',
+        disabled: i === doc.views.length - 1,
+        action: () => act(table => moveView(table, one.id, next), tabOf(one.id)),
+      },
+      /* a table keeps one view at least */
+      doc.views.length > 1 && '-',
+      doc.views.length > 1 && {
+        label: 'Delete',
+        action: () =>
+          act(
+            table => deleteView(table, one.id),
+            () => '',
+          ),
+      },
+    ];
+  };
+  /* the name that was typed is the view's, unless it is left with Escape; it is asked once */
+  const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
+    if (field.dataset.done) return;
+    field.dataset.done = '1';
+    name('');
+    if (keep) act(table => renameView(table, id, field.value));
+  };
+  return { picked, pick, locked, act, show, add, tabOf, lines, named, shown, doc, naming };
+}
+
+/* what Items shows and what its events do, worked out before it is drawn */
+export function useItems({ shown, doc, view, edit }: Of & { edit: (editor: Editing, from: string) => void }) {
+  const { locked, act, names } = shown;
+  return { doc, view, edit, locked, act, names };
+}
+
+/* what Condition shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useCondition({
+  shown,
+  doc,
+  view,
+  at,
+  condition,
+}: Of & { at: readonly number[]; condition: DeepReadonly<TableCondition> }) {
+  const { act } = shown;
+  const key = at.join('.');
+  const property = doc.properties.find(one => one.id === condition.property);
+  const remove = (): void => void act(table => removeCondition(table, view.id, at));
+  if (!property) return { stop: 0 as const, key, remove };
+  const value = held(condition, property.type);
+  const first = listOf(value)[0] ?? '';
+  /* what a condition compares with is set with the comparison the table has for it, and its comparison with the value
+     the table has: what was drawn is a moment old when one follows the other fast */
+  const set = (to: TableValue): void =>
+    act(table =>
+      setCondition(
+        table,
+        view.id,
+        at,
+        conditionAt(table, view.id, at)?.operator ?? condition.operator,
+        comparedOf(property, to),
+      ),
+    );
+  const offered = comparisonsOf(property.type);
+  /* the rows a relation chooses from */
+  const related = property.type === 'relation' ? shown.related(property).doc : undefined;
+  const choices: readonly (readonly [string, string])[] | undefined =
+    property.type === 'selection' || property.type === 'multipleSelection'
+      ? (property.options ?? []).map(option => [option.id, option.name] as const)
+      : related
+        ? related.rows.map(row => [row.id, titleOf(related, row)] as const)
+        : undefined;
+  const label = `What ${property.name} is compared with`;
+  return {
+    stop: 1 as const,
+    doc,
+    view,
+    at,
+    condition,
+    act,
+    key,
+    property,
+    remove,
+    first,
+    set,
+    offered,
+    choices,
+    label,
+  };
+}
+
+/* what Conditions shows and what its events do, worked out before it is drawn */
+export function useConditions({
+  shown,
+  doc,
+  view,
+  path,
+  list,
+  match,
+}: Of & { path: readonly number[]; list: readonly DeepReadonly<TableFilter>[]; match: 'all' | 'any' }) {
+  const { act } = shown;
+  const key = path.join('.');
+  return { act, key, shown, doc, view, path, list, match };
+}
+
+/* what Sorts shows and what its events do, worked out before it is drawn */
+export function useSorts({ shown, doc, view }: Of) {
+  const { act } = shown;
+  const sorts = view.sorts ?? [];
+  const unsorted = doc.properties.filter(property => !sorts.some(sort => sort.property === property.id));
+  return { act, sorts, unsorted, shown, doc, view };
+}
+
+/* what Groups shows and what its events do, worked out before it is drawn */
+export function useGroups({ shown, doc, view, groups }: Of & { groups: readonly TableGroup[] | undefined }) {
+  const { act } = shown;
+  const of: Of = { shown, doc, view };
+  const by = doc.properties.find(property => property.id === view.groupBy);
+  const keys = (groups ?? []).map(group => group.key);
+  return { act, of, by, keys, shown, doc, view, groups };
+}
+
+/* what Table shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useTable(shown: TableShown) {
+  const { picked, pick, locked, add, act } = shown;
+  /* what is of the window alone, and gone with it: what is searched for and whether its field shows, the editor that
+     is open, the view that is being named, and the groups folded in a table that cannot be changed */
+  const [search, find] = useState('');
+  const [finding, seek] = useState(false);
+  const [editing, edit] = useState<Editing | ''>('');
+  const [naming, name] = useState('');
+  const [folds, fold] = useState<readonly string[]>([]);
+  /* and the property that is being named in its header, the one whose options are open under the bar, and the rows
+     that are selected */
+  const [renaming, rename] = useState('');
+  const [opted, opt] = useState('');
+  /* what the open editor's popup stands under: a selector in the table */
+  const [from, fromAt] = useState(SETTINGS);
+  const [ticked, tick] = useState<readonly string[]>([]);
+  /* a frozen column stays as far from the left as the frozen ones before it are wide, which is known once it is drawn;
+     the cell of a row that was added from the keys has the focus once the row is drawn; and a row that was added by
+     the line under the rows is named next, so its name is typed in once it is drawn */
+  const sheet = useRef<HTMLTableElement>(null);
+  const wanted = useRef<{ row: string; column: string; edit?: boolean } | null>(null);
+  const adding = useRef(false);
+  /* a sheet of many lines draws those in sight: how far it is scrolled and how high its place is, as of when the
+     lines that are drawn were last other ones; how tall its lines are, and how tall a row was found to be; and the
+     row that was last brought in sight because it was picked */
+  const [seen, see] = useState({ top: 0, height: innerHeight });
+  const talls = useRef<readonly number[]>([]);
+  const rowTall = useRef(ROW_TALL);
+  const part = useRef<{ first: number; last: number } | undefined>(undefined);
+  const shows = useRef('');
+  useLayoutEffect(() => {
+    placeFrozen(sheet.current);
+    const scroller = sheet.current?.parentElement;
+    const line = sheet.current?.querySelector<HTMLElement>('tbody > tr[data-el]');
+    if (line?.offsetHeight) rowTall.current = line.offsetHeight;
+    /* the row that is picked is brought in sight once, where it is not drawn: one that was added, or led to */
+    if (scroller && part.current && shown.picked !== shows.current) {
+      const at = lineOf.current(shown.picked ?? '');
+      if (at >= 0) {
+        const [from, to] = [sumOf(talls.current.slice(0, at)), sumOf(talls.current.slice(0, at + 1))];
+        const under = sheet.current?.tFoot?.offsetHeight ?? 0;
+        const over = sheet.current?.tHead?.offsetHeight ?? 0;
+        if (from < scroller.scrollTop) scroller.scrollTop = from;
+        else if (to + over + under > scroller.scrollTop + scroller.clientHeight)
+          scroller.scrollTop = to + over + under - scroller.clientHeight;
+      }
+    }
+    if (adding.current && shown.picked?.startsWith('r.') && shown.picked !== shows.current) {
+      adding.current = false;
+      if (foldIn) wanted.current = { row: shown.picked.slice(2), column: foldIn.id, edit: true };
+    }
+    shows.current = shown.picked ?? '';
+    const { row, column, edit } = wanted.current ?? {};
+    const cell =
+      row &&
+      column &&
+      sheet.current?.querySelector<HTMLElement>(
+        `tr[data-el="r.${CSS.escape(row)}"] > td[data-col="${CSS.escape(column)}"]`,
+      );
+    if (!cell) return;
+    wanted.current = null;
+    cell.focus();
+    if (edit) start(cell);
+  });
+  const lineOf = useRef<(element: string) => number>(() => -1);
+  /* A table shared with others (spec 102): this page draws again whenever what the others do changes, tells them what
+     it has picked and how far it is scrolled, and scrolls as far as the one it follows. A page that is scrolled by
+     its person follows no one. */
+  const { together } = shown;
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [shown.item.id]);
+  const shared = together?.presence() ?? null;
+  useEffect(() => {
+    if (shared) together?.report({ selection: picked ? [picked] : [] });
+  }, [picked, !!shared]);
+  const followed = shared?.following?.view;
+  useEffect(() => {
+    const scroller = sheet.current?.parentElement;
+    if (!followed || !scroller) return;
+    scroller.scrollLeft = followed.x;
+    scroller.scrollTop = followed.y;
+  }, [followed?.x, followed?.y]);
+  const doc = shown.doc;
+  const view = doc?.views[shown.view] as View | undefined;
+  if (!doc || !view) return { stop: 0 as const };
+  const of: Of = { shown, doc, view };
+  const properties = columnsIn(doc, view);
+  const found = rowsIn(doc, view, search, shown.names);
+  const groups = groupsIn(doc, view, found, shown.names);
+  const by = doc.properties.find(property => property.id === view.groupBy);
+  /* a view grouped by the parent relation nests its rows: what is folded is kept with the view, and in a table that
+     cannot be changed with the window */
+  const nested = nestedIn(
+    doc,
+    view,
+    found,
+    locked ? folds.filter(one => one.startsWith(`${view.id}/`)).map(one => one.slice(view.id.length + 1)) : undefined,
+  );
+  /* the rows that show: all that were found, those that are not under a folded row, or those of the groups that
+     show, each once */
+  const rows = nested
+    ? nested.map(one => one.row)
+    : groups
+      ? [...new Set(groups.filter(group => group.shows).flatMap(group => group.rows))]
+      : found;
+  /* the cell a row has its fold in: the one of its title, or the first where the view does not show the title */
+  const foldIn = properties.find(property => property.title) ?? properties[0];
+  /* the rows a nested row stands among: those under the same row, in the order they show */
+  const beside = (at: number): readonly Row[] => {
+    if (!nested) return [];
+    const depth = nested[at].depth;
+    let [from, to] = [at, at];
+    while (from > 0 && nested[from - 1].depth >= depth) from--;
+    while (to < nested.length - 1 && nested[to + 1].depth >= depth) to++;
+    return nested
+      .slice(from, to + 1)
+      .filter(one => one.depth === depth)
+      .map(one => one.row);
+  };
+  const look = looksOf(view, properties);
+  /* the rows the others have picked, each with the first who has */
+  const pickedBy = new Map<string, Collaborator>();
+  for (const other of shared?.others ?? [])
+    for (const one of other.selection) if (!pickedBy.has(one)) pickedBy.set(one, other);
+  /* one thing is open under the bar at a time: an editor of the view, or the options of a selection */
+  const options = locked ? undefined : doc.properties.find(property => property.id === opted && property.options);
+  const open = locked ? '' : options ? 'options' : editing;
+  const editWith = (editor: Editing | '', at = SETTINGS): void => {
+    opt('');
+    fromAt(at);
+    edit(editor);
+  };
+  const header = (property: string): string => `thead [data-col="${CSS.escape(property)}"]`;
+  /* the rows that are selected, of those that show; one that is gone or out of sight is not selected any more */
+  const ticks = new Set(ticked);
+  const selected = locked ? [] : rows.filter(row => ticks.has(row.id)).map(row => row.id);
+  const chosen = new Set(selected);
+  const select = (ids: readonly string[], on: boolean): void =>
+    tick(on ? [...new Set([...selected, ...ids])] : selected.filter(id => !ids.includes(id)));
+  /* a row that is added: the one the table did not have */
+  const madeIn = (after: Doc): string => after.rows.find(row => !doc.rows.some(was => was.id === row.id))?.id ?? '';
+  /* the context menu of a row, anywhere on it: the menu of its handle (rowLines), on the row picked; in a field that is
+     being typed in the browser's own */
+  const rowMenu = (event: MouseEvent, row: Row, among: readonly Row[]): void => {
+    if (typing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (picked !== `r.${row.id}`) pick(`r.${row.id}`);
+    shown.host.shell.menu(rowLines(of, row, among), event.clientX, event.clientY);
+  };
+  /* what the keys of the sheet do beside moving through it: a row under the one of a cell, where no sort places it,
+     and the rows that are selected deleted */
+  const keys = (event: KeyboardEvent): void =>
+    locked
+      ? undefined
+      : sheetKeys(event, {
+          addUnder: (row, column, group) =>
+            act(
+              /* in a group the row gets the value that puts it there, and where a sort gives the order no place */
+              table =>
+                newRow(table, {
+                  after: view.sorts?.length ? undefined : row,
+                  group: by && group !== undefined ? { property: by.id, key: group } : undefined,
+                }),
+              after => {
+                wanted.current = { row: madeIn(after), column };
+                return `r.${madeIn(after)}`;
+              },
+            ),
+          deleteSelected: () => {
+            if (!selected.length) return false;
+            shown.remove(selected);
+            return true;
+          },
+        });
+  /* The lines of the sheet between its headers and what is under it: the rows, and in a view with groups the heading
+     of each group, its rows, its line for a new row and its line of calculations. Each is drawn when it is in
+     sight, or near it. */
+  const tall = rowTall.current;
+  /* the context menu of the table: Collaborate, where the page offers it; in a field the browser's own */
+  const onContextMenu = (event: MouseEvent): void => {
+    const target = event.target as Element | null;
+    if (target?.closest('input,textarea,select,[contenteditable="true"]')) return;
+    const entry = together?.offer();
+    if (!entry) return;
+    event.preventDefault();
+    shown.host.shell.menu([entry], event.clientX, event.clientY);
+  };
+  return {
+    stop: 1 as const,
+    shown,
+    picked,
+    pick,
+    locked,
+    add,
+    act,
+    search,
+    find,
+    finding,
+    seek,
+    edit,
+    naming,
+    name,
+    folds,
+    fold,
+    renaming,
+    rename,
+    opt,
+    from,
+    fromAt,
+    tick,
+    sheet,
+    wanted,
+    adding,
+    seen,
+    see,
+    talls,
+    part,
+    lineOf,
+    together,
+    shared,
+    doc,
+    view,
+    of,
+    properties,
+    groups,
+    by,
+    nested,
+    rows,
+    foldIn,
+    beside,
+    look,
+    pickedBy,
+    options,
+    open,
+    editWith,
+    header,
+    selected,
+    chosen,
+    select,
+    madeIn,
+    rowMenu,
+    keys,
+    tall,
+    onContextMenu,
+  };
 }

@@ -4,7 +4,7 @@ import { chosenOf, type ClaudeProjectDocument, type ChosenProject } from '../doc
 import { keySet, sourceOf } from './tool-settings';
 import type { Window, Usage, NoUsage } from '../format/read';
 import { whenOf } from './rows';
-import { type Reading, readingOf, closeReading } from './live';
+import { type Reading, readingOf, closeReading, send } from './live';
 import { useRef, useEffect, useState } from 'preact/hooks';
 import { followOf } from './links';
 
@@ -110,4 +110,14 @@ export function useShown({
     });
   };
   return { reading, width, grab, host, item, chosen, source };
+}
+
+/* what Prompt shows and what its events do, worked out before it is drawn */
+export function usePrompt({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }) {
+  const [text, setText] = useState('');
+  const go = async (): Promise<void> => {
+    if (await send(host, item, reading, text)) setText('');
+  };
+  const usage = usageText(reading.usage);
+  return { host, reading, text, setText, go, usage };
 }

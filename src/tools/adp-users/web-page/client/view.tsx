@@ -4,10 +4,10 @@
    section shows is the page's, and is in a tree of its own that hangs on an element of the box (a shadow tree), with
    the style sheet of the page: a rule of the page reaches the sections of the page and nothing of the IDE, and no rule
    of the IDE reaches a section. What is in that tree is built by the kit's safeHtml, and no HTML is handed to the browser. */
-import { render, type VNode } from 'preact';
-import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { safeHtml, safeSheet, Widths } from '../../../../core/client/common/tool/kit';
+import { type VNode } from 'preact';
+import { safeSheet, Widths } from '../../../../core/client/common/tool/kit';
 import { viewWith, type ShownSection } from './view';
+import { useShown } from './view';
 
 /* What a section shows, in a tree of its own with the style sheet of its page. */
 const Shown = (props: { html: string; sheet: CSSStyleSheet }): VNode => {
@@ -15,28 +15,6 @@ const Shown = (props: { html: string; sheet: CSSStyleSheet }): VNode => {
 
   return <div class="bx" ref={host} />;
 };
-
-/* what Shown shows and what its events do, worked out before it is drawn */
-export function useShown({ html, sheet }: { html: string; sheet: CSSStyleSheet }) {
-  const host = useRef<HTMLDivElement>(null);
-  const built = useMemo(() => safeHtml(html), [html]);
-  useLayoutEffect(() => {
-    const on = host.current;
-    if (!on) return;
-    const tree = on.shadowRoot ?? on.attachShadow({ mode: 'open' });
-    if (tree.adoptedStyleSheets[0] !== sheet) tree.adoptedStyleSheets = [sheet];
-    render(built, tree);
-  }, [built, sheet]);
-  /* what was drawn in the tree goes with the section */
-  useLayoutEffect(
-    () => () => {
-      const tree = host.current?.shadowRoot;
-      if (tree) render(null, tree);
-    },
-    [],
-  );
-  return { host };
-}
 
 /* A section of the page: its box with its name on its mark, and in it what the section shows. */
 const SectionBox = ({

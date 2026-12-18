@@ -8,17 +8,7 @@
    IRI, imports, annotations, prefixes and how many entities of each sort it has. While the text is no Turtle, what
    was read last stays shown, marked as out of date, with where the text breaks. */
 import type { ComponentChildren, VNode } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import {
-  REVEAL,
-  Sash,
-  Search,
-  Side,
-  Tab,
-  TabStrip,
-  type Item,
-  type Shown,
-} from '../../../../core/client/common/tool/kit';
+import { Sash, Search, Side, Tab, TabStrip, type Item, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { iri, RDF_TYPE, type Term, type Triple, tripleKey } from '../format/turtle';
 import {
@@ -35,7 +25,6 @@ import {
   SORTS,
   SORT_NAMES,
   SUB_CLASS,
-  assertionsOf,
   entitiesOf,
   instancesOf,
   ownOf,
@@ -57,8 +46,7 @@ import {
 } from '../model/edit';
 import { EntityList } from './rows.tsx';
 import { OwlGraph } from './graph.tsx';
-import { COLOUR_OF, HEADER, entityOf, ontologyOfItem, type OwlBox, type OwlTab } from './shared';
-import { changed } from './operations';
+import { COLOUR_OF, HEADER, type OwlBox } from './shared';
 import {
   viewWith,
   disjointGroupsOf,
@@ -70,13 +58,15 @@ import {
   ANNOTATION_FIELDS,
   treeWidth,
   resized,
-  tabOf,
   useAdder,
   useSection,
   useAnnotations,
   useClassDescription,
   usePropertyDescription,
   useOntologyDescription,
+  useIndividualDescription,
+  useDescription,
+  useOwlDesigner,
 } from './opened';
 
 /* The row that adds to a section, under its title once its + is pressed: its fields, and Add, which hands their values
@@ -373,11 +363,9 @@ const PropertyDescription = (props: { describing: Describing }): VNode => {
 };
 
 /* the description of an individual */
-const IndividualDescription = ({ describing }: { describing: Describing }): VNode => {
-  const { ontology, value, edit, go } = describing;
-  const subject = iri(value);
-  const others = optionsOf(ontology, 'individual').filter(([one]) => one !== value);
-  const { object, data } = assertionsOf(ontology, value);
+const IndividualDescription = (props: { describing: Describing }): VNode => {
+  const { describing, ontology, value, edit, go, subject, others, object, data } = useIndividualDescription(props);
+
   const assertionLine = (one: Triple): VNode => (
     <Line key={tripleKey(one)} remove={edit ? () => edit(editing => removeTriple(editing, tripleKey(one))) : undefined}>
       <span class="owl-key">{shownName(ontology, one.p)}</span>{' '}
@@ -541,14 +529,17 @@ const OntologyDescription = (props: {
 };
 
 /* the description of the entity marked, or what to do where none is */
-const Description = ({ describing, item }: { describing: Describing | undefined; item: Item }): VNode => {
-  if (!describing)
+const Description = (props: { describing: Describing | undefined; item: Item }): VNode => {
+  const shown = useDescription(props);
+  if (shown.stop === 0) {
     return (
       <div class="owl-describe owl-nothing">
         <p>Pick an entity to see what the ontology says of it, or add one from the Toolbox.</p>
       </div>
     );
-  const { ontology, value, sort } = describing;
+  }
+  const { describing, item, ontology, value, sort } = shown;
+
   return (
     <div class="owl-describe scroll" data-of={item.id}>
       <h3>
@@ -575,64 +566,38 @@ export const OwlDesigner = (
     menu: (element: string, x: number, y: number) => boolean;
   },
 ): VNode => {
-  const { host, item, doc, picked, pick, locked, change, menu } = shown;
-  const [tab, show] = useState<OwlTab>(() => tabOf(picked) ?? 'class');
-  const [search, find] = useState('');
-  const [shut, setShut] = useState<ReadonlySet<string>>(new Set());
-  const root = useRef<HTMLDivElement>(null);
-  const picking = useRef(pick);
-  picking.current = pick;
-  /* an entity that Link brings into view (REVEAL) is marked, on whichever tab it is: one on another tab is found by its
-     hidden mark, and shows once its tab does */
-  useEffect(() => {
-    const at = root.current;
-    if (!at) return;
-    const reveal = (event: Event): void => {
-      const marked = (event.target as HTMLElement).closest<HTMLElement>('[data-el]');
-      const element = marked?.dataset.el;
-      if (!element) return;
-      if (marked.closest('.owl-linked')) event.preventDefault();
-      picking.current(element);
-    };
-    at.addEventListener(REVEAL, reveal);
-    return () => at.removeEventListener(REVEAL, reveal);
-  }, []);
-  /* what was marked from elsewhere, as by the Toolbox or Link, shows on the tab it is on */
-  useEffect(() => {
-    const on = tabOf(picked);
-    if (on && on !== tab) show(on);
-  }, [picked]);
-  useEffect(() => {
-    if (!picked) return;
-    root.current
-      ?.querySelector<HTMLElement>(`.owl-list [data-el="${CSS.escape(picked)}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
-  }, [picked, tab]);
-  if (!doc) return <div class="tool owl" ref={root}></div>;
-  /* the Diagram: the classes and individuals as a graph, changed on it as well (graph.tsx) */
-  if (shown.shows === 'diagram')
+  const presented = useOwlDesigner(shown);
+  if (presented.stop === 0) {
+    const { root } = presented;
+    return <div class="tool owl" ref={root}></div>;
+  }
+  if (presented.stop === 1) {
+    const { shown, root } = presented;
     return (
       <div class="tool owl" ref={root}>
         <OwlGraph {...shown} />
       </div>
     );
-  const { ontology, stale } = ontologyOfItem(item, doc.text);
-  const edit =
-    locked || stale ? undefined : (make: (editing: Editing) => void): void => void changed(host, item, change, make);
-  const entity = entityOf(picked);
-  const describing: Describing | undefined =
-    entity && tab !== HEADER && entity.sort === tab && ontology.entities.get(entity.value)?.sorts.has(entity.sort)
-      ? {
-          ontology,
-          value: entity.value,
-          sort: entity.sort,
-          ...(edit ? { edit } : {}),
-          go: value => {
-            const element = elementOfTerm(ontology, value);
-            if (element) pick(element);
-          },
-        }
-      : undefined;
+  }
+  const {
+    host,
+    item,
+    picked,
+    pick,
+    menu,
+    tab,
+    show,
+    search,
+    find,
+    shut,
+    setShut,
+    root,
+    ontology,
+    stale,
+    edit,
+    describing,
+  } = presented;
+
   return (
     <div class="tool owl" ref={root}>
       <Side>

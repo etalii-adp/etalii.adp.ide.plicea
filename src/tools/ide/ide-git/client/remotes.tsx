@@ -2,7 +2,6 @@
    branches that follow it; and, one at a time, the set-up of a new remote, the change of one, and what removing one
    leaves. Enter does what the part that is open does, and never closes the dialog. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import {
   type GitRemote,
   type HostingServiceInfo,
@@ -12,22 +11,9 @@ import {
   Repository,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
-import { type Part, useDefineRemote } from './remotes-shared';
+import { useDefineRemote, useManageRemotes } from './remotes-shared';
 
-export const ManageRemotes = ({
-  remotes,
-  repositories = [],
-  root: first = '',
-  linkedWhy = () => '',
-  services,
-  projectName,
-  adding,
-  readOnly = false,
-  add,
-  rename,
-  setAddress,
-  remove,
-}: {
+export const ManageRemotes = (props: {
   /* the remotes of a repository of the project, by its root: empty for the project's own */
   remotes: (root: string) => readonly GitRemote[];
   /* the repositories of the project where it has linked ones, each marked where it goes nowhere (FR-010) */
@@ -47,49 +33,28 @@ export const ManageRemotes = ({
   setAddress: (name: string, address: string) => Promise<boolean>;
   remove: (name: string) => Promise<boolean>;
 }): VNode => {
-  const newSetup = (): RemoteSetup => new RemoteSetup(services, projectName, services[0]?.id ?? 'other');
-  const [root, setRoot] = useState(first);
-  const why = linkedWhy(root);
-  const fixed = readOnly || !!why;
-  const [part, setPart] = useState<Part>(adding && !why ? { is: 'add', setup: newSetup() } : { is: 'list' });
-  const [, redraw] = useState(0);
-  const [name, setName] = useState(adding ? 'origin' : '');
-  const [address, setTyped] = useState('');
-  const [busy, setBusy] = useState(false);
-  const list = remotes(root);
-  const toList = (): void => setPart({ is: 'list' });
-  /* carries out what the open part asks, and goes back to the list once it was done */
-  const run = async (what: () => Promise<boolean>): Promise<void> => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (await what()) toList();
-    } finally {
-      setBusy(false);
-    }
-  };
-  const confirm = (): void => {
-    if (part.is === 'add') {
-      if (part.setup.check()) return void redraw(n => n + 1);
-      void run(() => add(name.trim(), part.setup.address()));
-    } else if (part.is === 'edit') {
-      const from = part.remote;
-      void run(async () => {
-        const to = name.trim();
-        if (to !== from.name && !(await rename(from.name, to))) return false;
-        return address.trim() === from.address || setAddress(to, address.trim());
-      });
-    } else if (part.is === 'remove') {
-      const named = part.remote.name;
-      void run(() => remove(named));
-    }
-  };
-  const keys = (event: KeyboardEvent): void => {
-    if (event.key !== 'Enter' || part.is === 'list' || !(event.target instanceof HTMLInputElement)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    confirm();
-  };
+  const {
+    repositories,
+    readOnly,
+    newSetup,
+    root,
+    setRoot,
+    why,
+    fixed,
+    part,
+    setPart,
+    redraw,
+    name,
+    setName,
+    address,
+    setTyped,
+    busy,
+    list,
+    toList,
+    confirm,
+    keys,
+  } = useManageRemotes(props);
+
   const buttons = (label: string): VNode => (
     <div class="rm-acts">
       <button type="button" class="btn" id="rm-back" onClick={toList}>

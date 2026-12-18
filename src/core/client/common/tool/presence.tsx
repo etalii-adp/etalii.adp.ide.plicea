@@ -7,7 +7,7 @@ import type { VNode } from 'preact';
 import type { Collaborator, Presence } from './contract';
 import { FIGURE_ICONS } from './figures';
 import { Steady } from './shared/shared.tsx';
-import { avatarColour, useSelectionFrame } from './presence';
+import { avatarColour, useSelectionFrame, usePresenceRow } from './presence';
 
 /* an avatar: its figure on a disc of its colour */
 export const Figure = ({ figure, colour, size = 22 }: { figure: string; colour: string; size?: number }): VNode => (
@@ -25,18 +25,13 @@ export const Figure = ({ figure, colour, size = 22 }: { figure: string; colour: 
    that one, a click on the one followed stops; who follows whom shows as a small avatar beside it. lift moves it up by
    so many pixels, over what the page shows at the bottom left itself. A page that cannot follow another's view, as the
    canvas of a level, gives no follow: its avatars only say who takes part. */
-export const PresenceRow = ({
-  presence,
-  follow,
-  lift = 0,
-}: {
+export const PresenceRow = (props: {
   presence: Presence;
   follow?: (id: string | null) => void;
   lift?: number;
 }): VNode => {
-  const all = [presence.me, ...presence.others];
-  const byId = new Map(all.map(one => [one.id, one]));
-  const followed = presence.following ? byId.get(presence.following.id) : undefined;
+  const { follow, lift, all, byId, followed } = usePresenceRow(props);
+
   const one = (who: Collaborator): VNode => {
     const leads = byId.get(who.follows ?? '');
     const about = `${who.name}${who.looks ? ', can look' : ''}${who.away ? ', away' : ''}`;

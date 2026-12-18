@@ -7,24 +7,25 @@ import { Nothing, Side, type DeepReadonly, type Item, type ToolHost } from '../.
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
 import { visualize } from './visualize';
-import { viewWith, frameAddress } from './opened';
+import { viewWith, useVisualized } from './opened';
 
-export const Visualized = ({
-  item,
-  host,
-  doc,
-}: {
+export const Visualized = (props: {
   item: Item;
   host: ToolHost;
   doc: DeepReadonly<CausalLoopDocument> | null;
 }): VNode => {
-  if (!doc)
+  const shown = useVisualized(props);
+  if (shown.stop === 0) {
+    const { item } = shown;
     return <Nothing says={`The causal loop diagram ${item.name} cannot be read, so it has no visualization.`} />;
-  if (!doc.variables.length)
+  }
+  if (shown.stop === 1) {
     return (
       <Nothing says="This causal loop diagram has no variables yet: add some, and the arrows between them, to visualize it." />
     );
-  const address = frameAddress(doc, item.name);
+  }
+  const { item, host, doc, address } = shown;
+
   return (
     <div class="tool kv-visualized">
       <Side>

@@ -1,38 +1,24 @@
 /* What the Branches popup looks like, and what its commands ask. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
 import type { MenuItem } from '../../../../core/client/common/tool/kit';
 import { MenuLine } from './reach';
-import type { BranchGroup } from './branches-shared';
+import { type BranchGroup, useBranches } from './branches-shared';
 
 /* The Branches popup: a field that keeps it to what holds its text, the commands, and the branches and tags under
    their headings. A folder opens and closes; one that is closed when the popup opens is named in closed. What is
    searched for shows whatever folder it is in. */
-export const Branches = ({
-  commands,
-  groups,
-  closed,
-  choose,
-}: {
+export const Branches = (props: {
   commands: readonly MenuItem[];
   groups: (query: string) => readonly BranchGroup[];
   closed: readonly string[];
   choose: (item: MenuItem) => void;
 }): VNode => {
-  const [query, setQuery] = useState('');
-  const [open, setOpen] = useState('');
-  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set(closed));
-  const asked = query.trim().toLowerCase();
+  const { choose, query, setQuery, open, setOpen, folded, setFolded, found, offered } = useBranches(props);
+
   const line = (key: string, item: MenuItem): VNode => (
     <MenuLine item={item} open={open === key} toggle={() => setOpen(open === key ? '' : key)} choose={choose} />
   );
-  /* a line shows where no folder above it is closed */
-  const hidden = (key: string): boolean => [...folded].some(folder => key.startsWith(folder + '/'));
-  const found = groups(asked)
-    .map(group => ({ ...group, lines: asked ? group.lines : group.lines.filter(one => !hidden(one.key)) }))
-    .filter(group => group.lines.length);
-  const offered = commands.filter(command => !asked || command.label.toLowerCase().includes(asked));
   return (
     <div class="menu branches" role="menu" aria-label="Git Branches">
       <div class="br-find">

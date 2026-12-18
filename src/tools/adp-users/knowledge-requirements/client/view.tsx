@@ -3,10 +3,11 @@
 import type { VNode } from 'preact';
 import type { RequirementsDocument } from '../document';
 import { Leads, Nothing, type Shown } from '../../../../core/client/common/tool/kit';
-import { viewWith, STATE, PRIORITY, rowsOf } from './view';
+import { viewWith, STATE, PRIORITY, useRequirements } from './view';
 
-export const Requirements = ({ host, doc, picked, pick, named, open }: Shown<RequirementsDocument>): VNode => {
-  const rows = rowsOf(doc?.requirements ?? []);
+export const Requirements = (props: Shown<RequirementsDocument>): VNode => {
+  const { host, picked, pick, named, open, rows } = useRequirements(props);
+
   if (!rows.length)
     return <Nothing says="No requirements yet. A goal is the first one to write down: the Toolbox adds one." />;
   return (

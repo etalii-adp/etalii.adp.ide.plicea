@@ -54,6 +54,7 @@ import {
   useRollupAsked,
   useNewProperty,
   useHeaders,
+  useOptions,
 } from './columns';
 
 /* ---- a new property ---- */
@@ -511,9 +512,9 @@ export const Headers = (
    another colour, with its name, which is changed in its place, how many rows have it, and what deletes it, which
    asks first where rows have it. An option is dragged to another place by its handle, or moved by its menu, and the
    last line adds one. */
-export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc; property: Property }): VNode => {
-  const { act } = shown;
-  const options = property.options ?? [];
+export const Options = (props: { shown: TableShown; doc: Doc; property: Property }): VNode => {
+  const { shown, doc, property, act, options } = useOptions(props);
+
   const remove = (id: string, name: string): void => {
     const uses = usesOf(doc, property.id, id);
     const gone = (): void => act(table => deleteOption(table, property.id, id));

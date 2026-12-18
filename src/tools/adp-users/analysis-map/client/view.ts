@@ -28,9 +28,10 @@ import {
   type MapEdit,
   type MapTogether,
 } from '../../../libraries/library-geo/client/public';
-import { hearSources, linkOf, type GeoEdit, type BaseLayer } from '../../../libraries/library-geo/public';
+import { hearSources, linkOf, type GeoEdit, type BaseLayer, propertiesOf } from '../../../libraries/library-geo/public';
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
 import { type ReadLayer, geoItems, readLayers } from './layers';
+import { useState, useEffect } from 'preact/hooks';
 
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   presence: () => host.collaboration.presence(item),
@@ -367,4 +368,76 @@ export interface MapShown extends Shown<MapDocument> {
   menu?: (x: number, y: number, element: string) => void;
   /* told the zoom the map shows (MapPlane) */
   zoomed?: (zoom: number) => void;
+}
+
+/* what MapView shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useMapView({
+  host,
+  doc,
+  shows,
+  layers,
+  picked,
+  pick,
+  open,
+  locked,
+  change,
+  up,
+  where,
+  remember,
+  edit,
+  choose,
+  item,
+  base,
+  baseWrong,
+  chooseBase,
+  together,
+  menu,
+  zoomed,
+}: MapShown) {
+  const [at, take] = useState<MapAt | null>(where);
+  const [search, find] = useState('');
+  /* a base layer the map cannot show is listed in the Problems while it shows, and picking it there shows the Properties of the map, where another is chosen */
+  useEffect(() =>
+    host.problems.report(item, baseWrong ? [{ severity: 'warning', message: baseWrong, select: () => pick('') }] : []),
+  );
+  useEffect(() => () => host.problems.report(item, []), [item.id]);
+  if (!doc || !layers.length) return { stop: 0 as const, up };
+  const move = (to: MapAt | null): void => {
+    remember(to);
+    take(to);
+  };
+  /* the layer the filter and the table are of: the one that is marked, the one of the feature that is marked, or the
+     first */
+  const marked = /^[lf]\.(\d+)/.exec(picked);
+  const of = layers[marked ? Number(marked[1]) : 0] ?? layers[0];
+  const mode = shows === 'table' ? 'table' : 'map';
+  const looked = search.trim().toLowerCase();
+  const properties = propertiesOf(of.all).filter(property => property !== 'name');
+  return {
+    stop: 1 as const,
+    host,
+    layers,
+    picked,
+    pick,
+    open,
+    locked,
+    change,
+    up,
+    edit,
+    choose,
+    item,
+    base,
+    chooseBase,
+    together,
+    menu,
+    zoomed,
+    at,
+    search,
+    find,
+    move,
+    of,
+    mode,
+    looked,
+    properties,
+  };
 }

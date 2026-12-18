@@ -269,3 +269,10 @@ export function useHeaders({
   };
   return { picked, pick, locked, act, of, look, named, shown, view, properties, naming, open, all };
 }
+
+/* what Options shows and what its events do, worked out before it is drawn */
+export function useOptions({ shown, doc, property }: { shown: TableShown; doc: Doc; property: Property }) {
+  const { act } = shown;
+  const options = property.options ?? [];
+  return { shown, doc, property, act, options };
+}

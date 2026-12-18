@@ -16,6 +16,11 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
+import { useRef } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
+import { safeHtml } from '../../../../core/client/common/tool/kit';
+import { useLayoutEffect } from 'preact/hooks';
+import { render } from 'preact';
 
 type Section = PageDocument['sections'][number];
 
@@ -252,3 +257,25 @@ export const shows = ['text', 'designer'] as const;
 export const textFile = kind.stored[0];
 
 export type ShownSection = DeepReadonly<PageDocument['sections'][number]>;
+
+/* what Shown shows and what its events do, worked out before it is drawn */
+export function useShown({ html, sheet }: { html: string; sheet: CSSStyleSheet }) {
+  const host = useRef<HTMLDivElement>(null);
+  const built = useMemo(() => safeHtml(html), [html]);
+  useLayoutEffect(() => {
+    const on = host.current;
+    if (!on) return;
+    const tree = on.shadowRoot ?? on.attachShadow({ mode: 'open' });
+    if (tree.adoptedStyleSheets[0] !== sheet) tree.adoptedStyleSheets = [sheet];
+    render(built, tree);
+  }, [built, sheet]);
+  /* what was drawn in the tree goes with the section */
+  useLayoutEffect(
+    () => () => {
+      const tree = host.current?.shadowRoot;
+      if (tree) render(null, tree);
+    },
+    [],
+  );
+  return { host };
+}
