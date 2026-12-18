@@ -22,7 +22,7 @@ examples:
     folder: field-service-app
     about: The mobile app field technicians work their day in, from the first idea to the stores.
     icon: phone
-    parts: [ Knowledge tables, Mind map, Causal loops, Scribbles, Technology radar, Wardley map, Requirements, Timeline, Dependency graph, Decision log, Prompt queue, Mobile app screens, Maps and map data, Cascading dependencies, Feature specs ]
+    parts: [ Knowledge tables, Mind map, Causal loops, Scribbles, Gartner Technology radar, Wardley map, Requirements, Timeline, Dependency graph, Decision log, Prompt queue, Mobile app screens, Maps and map data, Cascading dependencies, Feature specs ]
     summary: Application · 6 areas, 41 items · 2 linked repositories
     branch: main
   - id: orchestral

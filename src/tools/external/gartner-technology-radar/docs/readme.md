@@ -1,4 +1,4 @@
-# Technology radar
+# Gartner Technology radar
 
 A diagram of how far along the curve of the hype each technology is, each dot coloured by how long until its plateau.
 

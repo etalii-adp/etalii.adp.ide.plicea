@@ -1,14 +1,14 @@
 {
-  "name": "@etalii/adp-plicea-tool-knowledge-hype-cycle-graph",
+  "name": "@etalii/adp-plicea-tool-gartner-technology-radar",
   "version": "0.0.1",
-  "description": "A diagram of each technology as a bar over time, through the phases of its hype.",
+  "description": "A diagram of how far along the curve of the hype each technology is, each dot coloured by how long until its plateau.",
   "keywords": [
     "plicea",
     "plicea-tool",
     "adp",
-    "adp-users"
+    "external"
   ],
-  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/adp-users/knowledge-hype-cycle-graph/docs/readme.md",
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/external/gartner-technology-radar/docs/readme.md",
   "bugs": {
     "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
   },
@@ -17,7 +17,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
-    "directory": "src/tools/adp-users/knowledge-hype-cycle-graph"
+    "directory": "src/tools/external/gartner-technology-radar"
   },
   "type": "module",
   "files": [

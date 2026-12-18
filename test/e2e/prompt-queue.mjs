@@ -321,8 +321,9 @@ await test('the tabs and the search keep their rows, act on those alone, and sta
   await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'Prepared again');
   /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
      Text and Designer may bring the queue back as Text: what is checked here is the tab, in the Designer view */
+  /* drawn, not ready: the page shows itself as ready after 3 s even when it has not drawn the reopened document yet */
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
   if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
@@ -387,8 +388,9 @@ await test('the Type header sorts the rows by type, ascending, descending and as
   same(await page.locator('#doc .pq-grip').first().getAttribute('draggable'), 'false', 'sorted rows are not dragged');
   /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
      Text and Designer may bring the queue back as Text: what is checked here is the sort, in the Designer view */
+  /* drawn, not ready: the page shows itself as ready after 3 s even when it has not drawn the reopened document yet */
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
   if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
