@@ -4,7 +4,12 @@ import { h, type VNode } from 'preact';
 import type { GraphViewDocument } from '../document';
 import { type Shown, toolBy, type Tool, type DeepReadonly } from '../../../../core/client/common/tool/kit';
 import { graph } from '../../data-knowledge-graph/client/public';
-import { type GraphLayout, type KnowledgeGraphDocument, type Found, partOf } from '../../library-graph-query/public';
+import {
+  type GraphLayout,
+  type KnowledgeGraphDocument,
+  type Found,
+  partOf,
+} from '../../../libraries/library-graph-query/public';
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith = ({ GraphView }: { GraphView: (props: ViewShown) => VNode }): Tool =>

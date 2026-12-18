@@ -625,7 +625,7 @@
   color: var(--key);
 }
 
-/* What the tools that filter rows share (src/tools/adp-users/library-filter-bar/client/filter-bar.tsx), as the knowledge designer's table and the
+/* What the tools that filter rows share (src/tools/libraries/library-filter-bar/client/filter-bar.tsx), as the knowledge designer's table and the
    prompt queue have it: the items of their bar, which say what the rows are kept to, its search, and the editor of the
    filter under the bar, a panel with a line for each condition. */
 .fb-bar .chip {

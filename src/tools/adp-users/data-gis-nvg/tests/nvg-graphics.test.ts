@@ -5,8 +5,13 @@
    drawn with them. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { graphicFigure, scaleAt, symbolCatalogue, type CatalogueSymbol } from '../../library-mil-sym/client/public';
-import { graphicShape } from '../../library-mil-sym/client/public';
+import {
+  graphicFigure,
+  scaleAt,
+  symbolCatalogue,
+  type CatalogueSymbol,
+} from '../../../libraries/library-mil-sym/client/public';
+import { graphicShape } from '../../../libraries/library-mil-sym/client/public';
 import { readNvg } from '../format/read';
 import { figureInputs, nvgSource } from '../client/layers';
 import { entryXml } from '../client/toolbox';

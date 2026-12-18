@@ -11,7 +11,7 @@ import {
   type GeoFeature,
   type GeoSource,
   type Position,
-} from '../../library-geo/public';
+} from '../../../libraries/library-geo/public';
 import {
   graphicFigure,
   graphicShape,
@@ -19,7 +19,7 @@ import {
   symbolInfo,
   symbolPicture,
   type GraphicShape,
-} from '../../library-mil-sym/client/public';
+} from '../../../libraries/library-mil-sym/client/public';
 import { readable, withAdded, withRemoved } from '../format/edit';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
 import { starter } from '../disk/starter';

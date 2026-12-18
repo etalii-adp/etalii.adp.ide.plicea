@@ -16,7 +16,9 @@ lendLater(MODULES_LATER);
 /* the page's tools of each set (src/tools/<set>/) */
 const OF_SET: Readonly<Record<string, PageTools>> = {
   'adp-users': PAGE_TOOLS,
-  github: PAGE_TOOLS,
+  libraries: PAGE_TOOLS,
+  external: PAGE_TOOLS,
+  'external/github': PAGE_TOOLS,
   'adp-admin': ADMIN_TOOLS,
   base: BASE_TOOLS,
   ide: BASE_TOOLS,

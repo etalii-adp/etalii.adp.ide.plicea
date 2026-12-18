@@ -38,17 +38,23 @@ const out = 'test/out/unit';
    tests of that tool alone and goes with it when the tool is taken away. A test is named by its file, in whichever
    folder it is, so no two have one name. */
 const SETS = 'src/tools';
+/* the folders of the tools below a folder of tools: a folder with its tool.ts is a tool, and one without holds tools
+   (src/tools/external/github/) */
+const toolsIn = folder =>
+  readdirSync(folder, { withFileTypes: true })
+    .filter(one => one.isDirectory() && !one.name.startsWith('_'))
+    .flatMap(one =>
+      existsSync(`${folder}/${one.name}/tool.ts`) ? [`${folder}/${one.name}`] : toolsIn(`${folder}/${one.name}`),
+    );
 const folders = [
   'test/unit',
   ...(shared
     ? []
     : readdirSync(SETS, { withFileTypes: true })
         .filter(set => set.isDirectory())
-        .flatMap(set =>
-          readdirSync(`${SETS}/${set.name}`, { withFileTypes: true })
-            .filter(tool => tool.isDirectory() && existsSync(`${SETS}/${set.name}/${tool.name}/tests`))
-            .map(tool => `${SETS}/${set.name}/${tool.name}/tests`),
-        )
+        .flatMap(set => toolsIn(`${SETS}/${set.name}`))
+        .filter(tool => existsSync(`${tool}/tests`))
+        .map(tool => `${tool}/tests`)
         /* and the tests of a tool that need another tool it works without (tests/with-<tool>/), which go with that one */
         .flatMap(folder => [
           folder,

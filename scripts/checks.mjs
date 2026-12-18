@@ -23,7 +23,7 @@ const storage = 'src/core/storage/';
 const tools = 'src/tools/';
 /* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
 const BACKEND_TOOL =
-  /^src\/tools\/[\w-]+\/[\w-]+\/((disk|service)\/|kind\.ts$)|^src\/core\/(platform\/(service\/|disk(\.ts)?$)|loader\/(service\/|(readers|set)(\.ts)?$))/;
+  /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((disk|service)\/|kind\.ts$)|^src\/core\/(platform\/(service\/|disk(\.ts)?$)|loader\/(service\/|(readers|set)(\.ts)?$))/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT =
@@ -62,7 +62,7 @@ const written = [storage + 'gen/', example + 'gen/'];
 
 /* the tests of one tool, in the tests/ folder of its folder (src/tools/<set>/<tool>/tests/): they are no part of the
    pages, the storage or the program, and are held to none of their rules, as the tests of test/ are not */
-const TOOL_TESTS = /^src\/tools\/[\w-]+\/[\w-]+\/tests$/;
+const TOOL_TESTS = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/tests$/;
 
 async function files(dir) {
   const found = [];
@@ -217,11 +217,12 @@ const disk = 'src/core/disk/';
    (src/tools/<set>/<tool>/disk/), with the contract it implements (src/core/platform/disk.ts), and its kind beside it
    (src/tools/<set>/<tool>/kind.ts); the tool's statement (its tool.ts) names it: that is of the form too, and imports
    what the form's own modules import, and the modules of the form. */
-const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|[\w-]+\/(tool|kind)\.ts$)/;
+const TOOL_DISK = /^src\/tools\/(?:external\/github|[\w-]+)\/([\w-]+\/disk\/|[\w-]+\/(tool|kind)\.ts$)/;
 const DISK_CONTRACT = 'src/core/platform/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
 /* a module of the form, as an import names it: one of src/core/disk/, of a tool's disk/ folder, or its kind */
-const FORM_MODULE = /^(src\/core\/disk\/[\w-]+|src\/tools\/[\w-]+\/[\w-]+\/(disk\/[\w-]+|tool|kind))$/;
+const FORM_MODULE =
+  /^(src\/core\/disk\/[\w-]+|src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/(disk\/[\w-]+|tool|kind))$/;
 /* the packages a form may use: the reader of YAML, and @etalii/lark, which parses a grammar of a tool's file and knows
    neither Node nor a page either */
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
@@ -229,7 +230,7 @@ const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
    (src/core/platform/kind.ts, formerly.ts, starting.ts and client/), the sets and the system tools (src/core/loader/set.ts, system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
 const CATALOGUE =
-  /^(src\/core\/platform\/(kind|formerly|starting|client\/[\w-]+)|src\/core\/loader\/(system|set|client\/[\w-]+)|src\/tools\/(base\/library-designers\/[\w-]+\/document|[\w-]+\/[\w-]+\/document))$/;
+  /^(src\/core\/platform\/(kind|formerly|starting|client\/[\w-]+)|src\/core\/loader\/(system|set|client\/[\w-]+)|src\/tools\/(base\/library-designers\/[\w-]+\/document|(?:external\/github\/)?[\w-]+\/[\w-]+\/document))$/;
 const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 /* and what hands it on to the program */
 const HTML_READERS = [HTML_READER, 'src/core/loader/readers'];
@@ -361,14 +362,14 @@ const typesOnly = (text, at) => {
 };
 /* a tool's own tests (src/tools/<set>/<tool>/tests/) use the shared tests' helpers through test/support/ alone
    (etalii.adp spec 110, FR-030, contracts/checks.md "Tests"), so that a shared test can change without a tool's */
-const TOOL_TEST = /^src\/tools\/[\w-]+\/[\w-]+\/tests\//;
+const TOOL_TEST = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/tests\//;
 /* A tool's public face (etalii.adp spec 110, FR-027, contracts/checks.md "Public face"): another tool imports of it only
    its public.ts, what both sides may use, and its client/public.ts and service/public.ts, what only a page or only the
    service may use, and its disk/public.ts, what the form of a project on disk may use (a system tool's, etalii.adp
    spec 116, part D), so that what a tool keeps to itself can change without another tool's changing. What several tools
    share is a tool of its own, without a kind (library-geo, library-graph-query), which they need and use through its
    public face as any other; no folder of a set starts with _ (sharedFoldersIn). */
-const TOOL_OF = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
+const TOOL_OF = /^src\/tools\/(external\/github|[\w-]+)\/([\w-]+)\//;
 const toolOf = file => {
   const m = TOOL_OF.exec(file);
   return m && !m[1].startsWith('_') && !(m[1] === 'base' && m[2] === 'library-designers')
@@ -379,7 +380,7 @@ const toolOf = file => {
    every tool and the page's own text editor may import, and which reach the page through the tool contract alone and
    import no tool. */
 const DESIGNERS = 'src/tools/base/library-designers/';
-const PUBLIC_FACE = /^src\/tools\/[\w-]+\/[\w-]+\/((client|service|disk)\/)?public(\.ts)?$/;
+const PUBLIC_FACE = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((client|service|disk)\/)?public(\.ts)?$/;
 /* The protocol of a collaboration (spec 102): what the IDE's collaboration (src/tools/ide/ide-collaboration/) offers
    the tools, and collaborate's page side drives through it (etalii.adp spec 116, part C), but its connection
    (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
@@ -701,17 +702,26 @@ const ORDINARY = new Set([
 ]);
 /* the tools that are no one tool's own: the generic designers a kind opens in */
 const GENERIC = new Set(['form', 'flow', 'check', 'code']);
-const OWN_FOLDER = /^src\/tools\/[\w-]+\/[\w-]+\//;
+const OWN_FOLDER = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\//;
 export async function toolNames(root = '.') {
   const named = [];
   for (const set of await readdir(posix.join(root, tools), { withFileTypes: true })) {
     if (!set.isDirectory() || set.name.startsWith('_')) continue;
-    for (const tool of await readdir(posix.join(root, tools, set.name), { withFileTypes: true })) {
-      if (!tool.isDirectory() || tool.name === 'client' || tool.name === 'service' || tool.name.startsWith('_'))
-        continue;
+    /* the folders of the set, and those of a folder of tools in it (src/tools/external/github/), which has no tool.ts */
+    const folders = [];
+    for (const one of await readdir(posix.join(root, tools, set.name), { withFileTypes: true })) {
+      if (!one.isDirectory() || one.name === 'client' || one.name === 'service' || one.name.startsWith('_')) continue;
+      const at = posix.join(set.name, one.name);
+      folders.push({ name: one.name, at });
+      if (!existsSync(posix.join(root, tools, at, 'tool.ts')))
+        for (const inner of await readdir(posix.join(root, tools, at), { withFileTypes: true }))
+          if (inner.isDirectory() && !inner.name.startsWith('_'))
+            folders.push({ name: inner.name, at: posix.join(at, inner.name) });
+    }
+    for (const tool of folders) {
       /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
          whether it is a system tool */
-      const own = file => readFile(posix.join(root, tools, set.name, tool.name, file), 'utf8').catch(() => undefined);
+      const own = file => readFile(posix.join(root, tools, tool.at, file), 'utf8').catch(() => undefined);
       const text = await own('tool.ts');
       if (text === undefined) continue;
       if (/^\s*system: true,/m.test(text)) continue;
@@ -720,7 +730,7 @@ export async function toolNames(root = '.') {
       named.push({
         name,
         folder: tool.name,
-        type: `${set.name}/${tool.name}`,
+        type: `${posix.dirname(tool.at)}/${tool.name}`,
         opens: GENERIC.has(opens) ? undefined : opens,
       });
     }
@@ -765,7 +775,7 @@ export function kindNamesIn(texts, named, allowed = {}) {
       const path = m[1] ?? m[2];
       if (!path.startsWith('.')) continue;
       const to = posix.join(posix.dirname(file), path);
-      const tool = to.match(/^src\/tools\/[\w-]+\/([\w-]+)(\/|$)/)?.[1];
+      const tool = to.match(/^src\/tools\/(?:external\/github|[\w-]+)\/([\w-]+)(\/|$)/)?.[1];
       if (tool && folders.has(tool)) report(m.index, folders.get(tool).folder);
     }
   }
@@ -813,11 +823,11 @@ const LAYERS = [
   /* the Git store, which the git-storage tool serves, and what the tools serve the program */
   [
     'store-tools',
-    /^src\/tools\/([\w-]+\/[\w-]+\/service\/serve\.|base\/git-storage\/service\/|ide\/ide-(git|io)\/service\/)/,
+    /^src\/tools\/((?:external\/github|[\w-]+)\/[\w-]+\/service\/serve\.|base\/git-storage\/service\/|ide\/ide-(git|io)\/service\/)/,
     7,
   ],
   ['tools-framework', /^src\/core\/(platform|loader)\/|^src\/tools\/base\/library-designers\//, 3],
-  ['tool', /^src\/tools\/[\w-]+\/[\w-]+\//, 4],
+  ['tool', /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\//, 4],
   ['storage', /^src\/core\/storage\//, 5],
   ['git-adapters', /^src\/core\/git\/(browser|program)\//, 6],
   ['service', /^src\/core\/service\//, 8],
@@ -1054,11 +1064,11 @@ export function outsideToolsIn(texts) {
   const found = new Set();
   const toolFolders = new Set(
     Object.keys(texts).flatMap(file => {
-      const m = /^(src\/tools\/[^_/][^/]*\/[^_/][^/]*)\/tool\.ts$/.exec(file);
+      const m = /^(src\/tools\/(?:external\/github|[^_/][^/]*)\/[^_/][^/]*)\/tool\.ts$/.exec(file);
       return m ? [m[1]] : [];
     }),
   );
-  const ownerOf = file => /^(src\/tools\/[^_/][^/]*\/[^_/][^/]*)\//.exec(file)?.[1];
+  const ownerOf = file => /^(src\/tools\/(?:external\/github|[^_/][^/]*)\/[^_/][^/]*)\//.exec(file)?.[1];
   for (const [file, raw] of Object.entries(texts)) {
     if (!file.startsWith(tools) || !/\.tsx?$/.test(file)) continue;
     const owner = ownerOf(file);

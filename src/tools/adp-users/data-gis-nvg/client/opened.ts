@@ -3,7 +3,7 @@
    draws points, lines and areas on the map and adds a point with a common symbol, the button under the table adds a
    point, and the Properties change and remove the element that is marked (sheet.ts). The base layer of the map is the
    one its entry in the .adp says (the key base, which the Properties change), else the one the Settings of maps say. */
-import { type BaseLayer, boxOf, POINT, LINE, AREA, isDrawing } from '../../library-geo/public';
+import { type BaseLayer, boxOf, POINT, LINE, AREA, isDrawing } from '../../../libraries/library-geo/public';
 import { h, type VNode } from 'preact';
 import {
   toolBy,
@@ -16,7 +16,13 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { baseFor, basesMenu } from '../../data-gis-geojson/client/public';
 import { chooseBase } from './base';
-import { DRAW_WAYS, mapShown, mapUnder, type MapTogether, type MapEdit } from '../../library-geo/client/public';
+import {
+  DRAW_WAYS,
+  mapShown,
+  mapUnder,
+  type MapTogether,
+  type MapEdit,
+} from '../../../libraries/library-geo/client/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
 import { starter } from '../disk/starter';
@@ -29,7 +35,7 @@ import { featuresOf } from './geo';
 import { documentOf } from './rows';
 import { elementSheet } from './properties';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { anchorGuide, graphicFigure, scaleAt } from '../../library-mil-sym/client/public';
+import { anchorGuide, graphicFigure, scaleAt } from '../../../libraries/library-mil-sym/client/public';
 import { LABELS_LOOK } from './map';
 import { sizeSymbols, labelSymbols } from './layers';
 

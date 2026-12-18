@@ -15,6 +15,7 @@ test('every tool with a file format of its own has a check', () => {
   for (const kind of [
     'timeline',
     'depgraph',
+    'orgchart',
     'causalloop',
     'mindmap',
     'geodata',

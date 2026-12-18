@@ -3,7 +3,7 @@
    types that show. */
 import type { VNode } from 'preact';
 import { LevelHead, Side, Surface } from '../../../../core/client/common/tool/kit';
-import { Legend, Plane, typesIn } from '../../library-graph-query/client/public';
+import { Legend, Plane, typesIn } from '../../../libraries/library-graph-query/client/public';
 import { viewWith, LAYOUTS, type ViewShown, useGraphView } from './view';
 
 export const GraphView = (props: ViewShown): VNode => {

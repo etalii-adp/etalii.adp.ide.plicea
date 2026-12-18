@@ -1,7 +1,8 @@
 /* Finds the tools of every set in their folders, and gives what is made of them while a bundle is made: node
    scripts/tools.mjs (etalii.adp spec 110, FR-020 to FR-022; Peter, 2026-12-15). A set is a folder of src/tools/ whose
-   folders are tools: ADP's set, src/tools/adp-users/, which takes in the GitHub set, src/tools/github/, too (etalii.adp
-   spec 112), the administration portal's, src/tools/adp-admin/, and the base, src/tools/base/ with src/tools/ide/. A
+   folders are tools: ADP's set, src/tools/adp-users/, which takes in the libraries its tools share, src/tools/libraries/,
+   the tools of formats from outside ADP, src/tools/external/, and the GitHub set within it, src/tools/external/github/
+   (etalii.adp spec 112), the administration portal's, src/tools/adp-admin/, and the base, src/tools/base/ with src/tools/ide/. A
    tool is added by adding its folder and removed by removing it; no other file names it, and nothing is written into a
    tool's folder, nor anywhere else: no file of src/tools/ is generated (checks.mjs refuses one). A folder of a set
    whose name starts with _ is never a tool. Code several tools share is a tool of its own, without a kind, which they
@@ -47,7 +48,11 @@ import { diskPartsOf } from './tool-needs.mjs';
 export const SETS = [
   /* the tools that can be taken away: the code of their views is loaded when a page first needs it (etalii.adp spec 116,
      part I) */
-  { at: 'src/tools/adp-users', of: ['src/tools/adp-users', 'src/tools/github'], page: 'USER' },
+  {
+    at: 'src/tools/adp-users',
+    of: ['src/tools/adp-users', 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'],
+    page: 'USER',
+  },
   /* the administration portal's and the base's tools come with Plicea at its version, and are never taken away */
   { at: 'src/tools/adp-admin', of: ['src/tools/adp-admin'], page: 'ADMIN' },
   /* the tools other tools are made of, which every portal is given and none can place in the hierarchy (etalii.adp
@@ -96,6 +101,8 @@ function tools(root, set) {
     for (const folder of existsSync(join(root, of))
       ? readdirSync(join(root, of), { withFileTypes: true })
           .filter(one => one.isDirectory() && !SIDES.has(one.name) && !one.name.startsWith('_'))
+          /* a folder that is itself a folder of the set holds tools, and is none (src/tools/external/github/) */
+          .filter(one => !set.of.includes(`${of}/${one.name}`))
           .map(one => one.name)
           .sort()
       : []) {

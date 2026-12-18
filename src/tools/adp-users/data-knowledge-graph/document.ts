@@ -7,4 +7,4 @@ export type {
   GraphNode,
   GraphEdge,
   KnowledgeGraphDocument,
-} from '../library-graph-query/public';
+} from '../../libraries/library-graph-query/public';

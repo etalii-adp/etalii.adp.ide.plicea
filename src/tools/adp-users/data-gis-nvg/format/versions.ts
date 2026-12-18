@@ -1,6 +1,6 @@
 /* The versions of NVG the tool holds a schema of (etalii.adp spec 117, FR-009, FR-018): each with its namespace and the
    set of schema files its documents are checked against by library-xsd. Only 2.0.2 for now (Peter, 2026-12-14). */
-import type { SchemaSet } from '../../library-xsd/public';
+import type { SchemaSet } from '../../../libraries/library-xsd/public';
 import { FILES } from './schemas/2.0.2/files';
 import { VERSION_NAMES } from './version-names';
 

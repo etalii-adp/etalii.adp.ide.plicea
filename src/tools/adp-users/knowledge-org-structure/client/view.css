@@ -1,0 +1,165 @@
+/* What an organization structure draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css): a unit is a card framed in the colour of its sort, with a band of that colour on top, its
+   icon, its name and a second line; a logical unit's card is dashed. The lines of the hierarchy are thin and at right
+   angles; the lines beside it are soft curves in the colour of their type. */
+.org-chart .org-card {
+  border-color: currentColor;
+  border-top-width: 3px;
+  border-radius: 8px;
+  padding: 0 10px;
+  gap: 8px;
+  touch-action: none;
+}
+.org-chart .org-logical .org-card {
+  border-style: dashed;
+  border-top-style: solid;
+}
+.org-chart .org-card.on {
+  border-color: var(--accent);
+}
+.org-chart .org-card .i {
+  width: 18px;
+  height: 18px;
+}
+/* the name over the second line: who leads it, or a person's role */
+.org-chart .org-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+  line-height: 1.25;
+}
+.org-chart .org-words > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.org-chart .org-sub {
+  color: var(--muted);
+  font-size: 11px;
+}
+/* the lines of the hierarchy */
+.org-chart path.org-joint {
+  fill: none;
+  stroke: var(--ctl);
+  stroke-width: 1.4;
+}
+/* the lines beside it */
+.org-chart path.org-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.85;
+}
+.org-chart path.org-line.org-dotted {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.org-chart path.org-line.org-member {
+  stroke-dasharray: 7 4;
+}
+.org-chart path.org-line.on {
+  stroke: var(--accent);
+  opacity: 1;
+}
+.org-chart text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+/* the button under a unit that hides or shows what is under it, with how many are hidden */
+.org-fold {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  z-index: 2;
+  min-width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  background: var(--bg);
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.org-chart .kx:hover .org-fold,
+.org-fold:focus-visible,
+.org-fold.folded {
+  opacity: 1;
+}
+/* a unit that is dragged, the unit it goes under once it is let go, and what follows the pointer meanwhile */
+.org-chart .org-dragged {
+  opacity: 0.45;
+}
+.org-chart .org-onto .org-card {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.org-ghost {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  background: var(--editor);
+  color: var(--fg);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.org-chart.relating .org-unit {
+  cursor: crosshair;
+}
+/* the name of a unit, or the label of a line, typed in place */
+.org-chart .org-edit {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.org-line-label {
+  position: absolute;
+  z-index: 3;
+  width: 140px;
+  height: 24px;
+  display: flex;
+}
+/* what a drag that was let go was refused for */
+.org-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
+}
+/* what is wrong: a unit with no id or one held twice or in a loop, a line that names no unit */
+.org-chart .kx.org-warning .org-card {
+  border-color: var(--yellow);
+  border-style: dashed;
+}
+.org-chart path.org-line.org-warning {
+  stroke: var(--yellow);
+}
+/* what the others do while the chart is shared (spec 102): above the units, and in the way of no pointer */
+.org-chart > svg.org-others {
+  z-index: 4;
+}
+.org-chart .org-others path {
+  opacity: 1;
+}

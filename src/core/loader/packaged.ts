@@ -57,7 +57,9 @@ type Serve<Host = never> = (host: Host) => void;
 /* the sets each folder of src/tools/ is part of: the user portal's, the administration portal's and the base */
 const SET_OF: Readonly<Record<string, keyof Omit<GivenTools, 'readers'>>> = {
   'adp-users': 'user',
-  github: 'user',
+  libraries: 'user',
+  external: 'user',
+  'external/github': 'user',
   'adp-admin': 'admin',
   base: 'base',
   ide: 'base',

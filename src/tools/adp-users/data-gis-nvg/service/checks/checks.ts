@@ -7,8 +7,8 @@
    is a warning that says how to set it. A symbol of the other symbol set than the document's (format/symbol-set.ts) is a
    warning at its element. */
 import type { Finding } from '../../../../../core/platform/service/statement';
-import { checkXml } from '../../../library-xsd/public';
-import { drawnCode, isSymbolCode, schemeOf, SYMBOL_SETS } from '../../../library-mil-sym/public';
+import { checkXml } from '../../../../libraries/library-xsd/public';
+import { drawnCode, isSymbolCode, schemeOf, SYMBOL_SETS } from '../../../../libraries/library-mil-sym/public';
 import { setLabel, symbolSetFor } from '../../format/symbol-set';
 import { allOf, NVG_NAMESPACE, placeOf, readNvg, type NvgElement } from '../../format/read';
 import { VERSION_SETTING } from '../../format/version-names';

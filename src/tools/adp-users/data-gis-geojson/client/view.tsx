@@ -5,8 +5,16 @@ import type { GeoDocument } from '../document';
 import { LevelHead, Search, Side, wayOfKey, type Shown, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, nameOf, says, addDrawn, erase, reshape, type BaseLayer } from '../../library-geo/public';
-import { MapPlane, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
+import {
+  GEOMETRY,
+  nameOf,
+  says,
+  addDrawn,
+  erase,
+  reshape,
+  type BaseLayer,
+} from '../../../libraries/library-geo/public';
+import { MapPlane, type MapTogether, DRAW_WAYS } from '../../../libraries/library-geo/client/public';
 import { useGeoData } from './view-shared';
 
 /* add is what the button under the table does: it adds a point; showMap shows the data on the map, where a way to draw

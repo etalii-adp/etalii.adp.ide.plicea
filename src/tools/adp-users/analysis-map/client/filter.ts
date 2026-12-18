@@ -10,9 +10,9 @@
    than so many kilometres. Its grammar is written for Lark and read by @etalii/lark (lark.ts). */
 import type { Tree } from '@etalii/lark';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
-import type { GeoFeature, GeoValue } from '../../library-geo/public';
-import { isWithin, kmFrom } from '../../library-geo/public';
-import { compare, QueryError, reader, trees, word } from '../../library-graph-query/public';
+import type { GeoFeature, GeoValue } from '../../../libraries/library-geo/public';
+import { isWithin, kmFrom } from '../../../libraries/library-geo/public';
+import { compare, QueryError, reader, trees, word } from '../../../libraries/library-graph-query/public';
 
 export const GRAMMAR = String.raw`
 start: cond

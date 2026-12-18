@@ -3,8 +3,8 @@
    and reshape what is there and erase it; a way to draw chosen while the table shows shows the map, where it draws. */
 import type { VNode } from 'preact';
 import type { Shown } from '../../../../core/client/common/tool/kit';
-import type { MapTogether } from '../../library-geo/client/public';
-import type { BaseLayer } from '../../library-geo/public';
+import type { MapTogether } from '../../../libraries/library-geo/client/public';
+import type { BaseLayer } from '../../../libraries/library-geo/public';
 import type { NvgBox } from './shared';
 import { LABELS_LOOK } from './map';
 import { NvgMap } from './map.tsx';

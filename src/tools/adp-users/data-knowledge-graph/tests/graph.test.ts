@@ -2,7 +2,16 @@
    graph of the example with its views and its queries. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { place, ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../../library-graph-query/public';
+import {
+  place,
+  ask,
+  find,
+  loaded,
+  parse,
+  partOf,
+  QueryError,
+  type ReadGraph,
+} from '../../../libraries/library-graph-query/public';
 import { documentsOf, exampleProject } from '../../../../../test/support/for-tools';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */

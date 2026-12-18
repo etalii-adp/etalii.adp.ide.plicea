@@ -44,7 +44,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     why: 'a time typed in that is refused, an end typed in that is refused, a connection to itself',
   },
   'src/tools/base/collaborate/client/panel.ts': { calls: 1, why: 'a name typed in that is too long or empty' },
-  'src/tools/github/github-spec-kit/client/opened.ts': {
+  'src/tools/external/github/github-spec-kit/client/opened.ts': {
     calls: 3,
     why: 'a file not read yet: try again in a moment, where a file opens (hints), what was copied (confirmation)',
   },

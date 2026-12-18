@@ -32,7 +32,7 @@ import {
   ConditionLine,
   FilterItem,
   FindBox,
-} from '../../library-filter-bar/client/public';
+} from '../../../libraries/library-filter-bar/client/public';
 import { Cell } from './cells.tsx';
 import { Headers, Options } from './columns.tsx';
 import { RowLead, Selected, Sums } from './rows.tsx';

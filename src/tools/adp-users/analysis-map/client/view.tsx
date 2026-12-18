@@ -4,8 +4,8 @@ import type { VNode } from 'preact';
 import { Leads, LevelHead, Nothing, Search, Side, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, linkOf, nameOf, says } from '../../library-geo/public';
-import { MapPlane, DRAW_WAYS } from '../../library-geo/client/public';
+import { GEOMETRY, linkOf, nameOf, says } from '../../../libraries/library-geo/public';
+import { MapPlane, DRAW_WAYS } from '../../../libraries/library-geo/client/public';
 import { viewWith, LAYERS_WIDE, type MapShown, useMapView } from './view';
 
 export const MapView = (props: MapShown): VNode => {

@@ -2,10 +2,20 @@
    distances and areas, the language a layer is filtered in, and the GeoJSON data and the map views of the example. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { boxOf, fit, inside, kmBetween, standInsFor, tilesFor, TILE, toPlace, toPlane } from '../../library-geo/public';
-import { NAME_GAP, namePlace, POINT_SIZE } from '../../library-geo/client/label';
+import {
+  boxOf,
+  fit,
+  inside,
+  kmBetween,
+  standInsFor,
+  tilesFor,
+  TILE,
+  toPlace,
+  toPlane,
+} from '../../../libraries/library-geo/public';
+import { NAME_GAP, namePlace, POINT_SIZE } from '../../../libraries/library-geo/client/label';
 import { keep, loaded, parse } from '../client/filter';
-import type { GeoFeature, Position } from '../../library-geo/public';
+import type { GeoFeature, Position } from '../../../libraries/library-geo/public';
 import { documentsOf, exampleProject } from '../../../../../test/support/for-tools';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({

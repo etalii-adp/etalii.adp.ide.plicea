@@ -336,7 +336,9 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   const needsOf = (folder: string): string[] => needsIn(statementOf(folder)).map(need => need.tool);
   const byFolder = new Map<string, string[]>();
   for (const file of await toolSources()) {
-    const [, , set, tool] = file.split('/');
+    /* a folder of tools in a set's folder (src/tools/external/github/) is read as a set of its own */
+    const nested = /^src\/tools\/external\/github\//.test(file);
+    const [, , set, tool] = nested ? ['', '', 'external/github', file.split('/')[4]] : file.split('/');
     if (
       file.split('/').length < 5 ||
       set!.startsWith('_') ||
@@ -344,7 +346,10 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       /^(client|service|_|ide-)/.test(tool)
     )
       continue;
-    const folder = file.split('/').slice(0, 4).join('/');
+    const folder = file
+      .split('/')
+      .slice(0, nested ? 5 : 4)
+      .join('/');
     (byFolder.get(folder) ?? byFolder.set(folder, []).get(folder)!).push(file);
   }
   assert.ok(byFolder.size > 40, String(byFolder.size));
@@ -396,7 +401,15 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
 test('a tool needs the tools it imports and reaches, each in a range of versions, optional where it runs without them', async () => {
   const { IDE_TOOLS } = await import('../../src/core/loader/system');
   const { isRange } = await import('../../src/core/loader/loaded');
-  const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/adp-admin', 'src/tools/base', 'src/tools/ide'];
+  const SETS = [
+    'src/tools/adp-users',
+    'src/tools/libraries',
+    'src/tools/external/github',
+    'src/tools/external',
+    'src/tools/adp-admin',
+    'src/tools/base',
+    'src/tools/ide',
+  ];
   const folders = new Map<string, string>();
   for (const set of SETS)
     for (const entry of await readdir(set, { withFileTypes: true }))
@@ -412,7 +425,7 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
   assert.ok(folders.size > 60, String(folders.size));
   const OPTIONAL_IDE = new Set(['ide-agent', 'ide-collaboration']);
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
-  const TOOL = /^src\/tools\/([\w-]+)\/([\w-]+)\//;
+  const TOOL = /^src\/tools\/(external\/github|[\w-]+)\/([\w-]+)\//;
   const wrong: string[] = [];
   for (const [name, folder] of folders) {
     const needs = needsIn(statementOf(folder));

@@ -14,7 +14,17 @@ import {
   withMeta,
 } from '../../../../../core/platform/service/agent-kit';
 import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../../document';
-import { addDrawn, AREA, drawn, erase, LINE, POINT, reshape, rounded, type DrawWay } from '../../../library-geo/public';
+import {
+  addDrawn,
+  AREA,
+  drawn,
+  erase,
+  LINE,
+  POINT,
+  reshape,
+  rounded,
+  type DrawWay,
+} from '../../../../libraries/library-geo/public';
 import { meta } from './meta';
 
 type Doc = GeoDocument;

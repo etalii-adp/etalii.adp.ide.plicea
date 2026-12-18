@@ -8,7 +8,7 @@ import type { VNode, RefObject } from 'preact';
 import { Markdown } from '../../../base/library-markdown/client/public';
 import { PresenceRow, Tab, TabCount, TabStrip } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { FindBox } from '../../library-filter-bar/client/public';
+import { FindBox } from '../../../libraries/library-filter-bar/client/public';
 import { filtering, NEXT_SORT, STATE_NAMES, TAB_NAMES, TABS } from './filter';
 import {
   changedEntry,

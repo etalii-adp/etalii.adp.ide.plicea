@@ -2,8 +2,8 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 import type { Shown, ToolHost } from '../../../../core/client/common/tool/kit';
 import type { GeoDocument } from '../document';
-import { type BaseLayer, isDrawing, propertiesOf, says } from '../../library-geo/public';
-import type { MapTogether, MapAt } from '../../library-geo/client/public';
+import { type BaseLayer, isDrawing, propertiesOf, says } from '../../../libraries/library-geo/public';
+import type { MapTogether, MapAt } from '../../../libraries/library-geo/client/public';
 import { useState, useRef, useEffect } from 'preact/hooks';
 
 /* what GeoData shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */

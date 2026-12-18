@@ -3,7 +3,7 @@
 import { type NvgDocument, readNvg, type NvgElement, allOf } from '../format/read';
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import { symbolNameOf, drawSymbols } from './layers';
-import { schemeOf } from '../../library-mil-sym/public';
+import { schemeOf } from '../../../libraries/library-mil-sym/public';
 import { useState, useEffect } from 'preact/hooks';
 
 /* the last document of each item that could be read, by the item's id, and the text it was read from */

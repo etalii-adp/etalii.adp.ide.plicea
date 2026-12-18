@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import type { KnowledgeGraphDocument } from '../document';
 import { Leads, Search, Side, Tab, TabStrip, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { colourOf } from '../../library-graph-query/client/public';
+import { colourOf } from '../../../libraries/library-graph-query/client/public';
 import { viewWith, type Doc, TABS, said, useNamed, useManage } from './view';
 
 /* a node as a table names it: the colour of its type, and its name */
