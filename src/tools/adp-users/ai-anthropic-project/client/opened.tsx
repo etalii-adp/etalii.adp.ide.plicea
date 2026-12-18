@@ -9,49 +9,12 @@ import { follow, Sash, type Item, type ToolHost } from '../../../../core/client/
 import { Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { ChosenProject } from '../document';
-import type { Message, NoUsage, Part, Usage, Window } from '../format/read';
+import type { Message, Part } from '../format/read';
 import { followOf } from './links';
 import { closeReading, forgetKept, readingOf, send, type Reading } from './live';
 import { STATES, whenOf } from './rows';
 import { ThreadRows } from './rows.tsx';
-
-export interface ProjectProps {
-  readonly host: ToolHost;
-  readonly item: Item;
-  readonly chosen: ChosenProject | null;
-  readonly keySet: boolean;
-  readonly source: string;
-}
-
-const SOURCES: Readonly<Record<string, string>> = {
-  local: 'Local Claude Code projects',
-  compliance: 'Claude Compliance API',
-  managed: 'Managed Agents sessions',
-};
-/* how wide the list of threads may be, and the name its width is kept under for the person, in this browser */
-const LIST = { least: 160, most: 520, first: 260 };
-const WIDTH = 'claude-project-viewer.list';
-/** The width of the list a person left it at, held within its bounds. */
-export function listWidth(kept: unknown): number {
-  return typeof kept === 'number' && Number.isFinite(kept)
-    ? Math.round(Math.min(LIST.most, Math.max(LIST.least, kept)))
-    : LIST.first;
-}
-
-/** One window of the plan as the prompt says it: "5-hour limit 42%, resets 16:00". */
-export function windowText(label: string, window: Window | undefined): string {
-  if (!window) return '';
-  const resets = window.resets ? `, resets ${whenOf(window.resets)}` : '';
-  return `${label} ${Math.round(window.used * 100)}%${resets}`;
-}
-const usageText = (usage: Usage | NoUsage | undefined): string =>
-  !usage
-    ? ''
-    : 'unread' in usage
-      ? usage.unread
-      : [windowText('5-hour limit', usage.fiveHour), windowText('Weekly limit', usage.week)]
-          .filter(Boolean)
-          .join(' · ');
+import { viewWith, type ProjectProps, SOURCES, WIDTH, listWidth, usageText } from './opened';
 
 const PartView = ({ part, follow: followLink }: { part: Part; follow: (address: string) => void }): VNode =>
   part.kind === 'text' ? (
@@ -250,3 +213,6 @@ export const ProjectView = (props: ProjectProps) => {
     );
   return <Shown host={props.host} item={props.item} chosen={props.chosen} source={props.source} />;
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ ProjectView });

@@ -5,7 +5,7 @@ import { later, type Item, type PropGroup, type ToolHost } from '../../../../cor
 import { baseChoice } from '../../data-gis-geojson/client/public';
 import { chooseBase } from './base';
 
-export const view = later(() => import('./opened'));
+export const view = later(() => import('./opened.tsx'));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'table', 'map'] as const;

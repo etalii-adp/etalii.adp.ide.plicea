@@ -47,7 +47,6 @@ import {
   PointerMark,
   PresenceRow,
   RELATION,
-  relationWays,
   SelectionFrame,
   Surface,
   follow,
@@ -61,40 +60,12 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  type Doing,
   type MenuEntry,
   type Point,
-  type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
-
-/* what a cascading dependency graph asks of a collaboration, for the document it shows (spec 102) */
-export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
-}
-
-/* the ways to work on the graph: select and move, or draw the dependencies between its elements */
-export const WAYS = relationWays(
-  'Click an element or a dependency to select it, Shift-click to add to the selection, drag over the empty graph to select with a frame, and drag what is selected to move it',
-  'Drag from one element to another to make the second depend on the first; let go on the empty graph to make the element that depends on it there',
-);
-
-/* how far an arrow key moves an element */
-const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
-};
-
-const colourOf = (state: CascadingState): string => `var(--${STATES[state].colour})`;
-
-const GREEN: Cascaded = { state: 'green', inputs: 0, red: 0 };
+import { viewWith, type Together, WAYS, ARROWS, colourOf, GREEN } from './opened';
 
 /* the arrowheads of the dependencies, filled in the colour of their line */
 const Heads = (): VNode => (
@@ -592,3 +563,6 @@ export const Cascading = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Cascading });

@@ -2,4 +2,4 @@
    diagram is shown as Visualize (opened.ts), so that a page loads none of it until then. */
 import { later } from '../../../../core/client/common/tool/kit';
 
-export const view = later(() => import('./opened'));
+export const view = later(() => import('./opened.tsx'));

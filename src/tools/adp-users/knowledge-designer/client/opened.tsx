@@ -5,15 +5,7 @@
    row that adds one, and under each column what it comes to. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type {
-  KnowledgeTableDocument,
-  TableCondition,
-  TableFilter,
-  TableOperator,
-  TableProperty,
-  TableRow,
-  TableView,
-} from '../document';
+import type { KnowledgeTableDocument, TableCondition, TableFilter, TableOperator } from '../document';
 import {
   addCondition,
   addFilterGroup,
@@ -37,7 +29,6 @@ import {
   setSortDirection,
   ungroup,
   unsetGroup,
-  type Compared,
   type Outcome,
 } from './operations';
 import {
@@ -64,13 +55,10 @@ import {
   nestedIn,
   type NestedRow,
   held,
-  KEYS,
   listOf,
   NO_VALUE,
   rowsIn,
-  saidOf,
   titleOf,
-  type Named,
   type TableGroup,
   type TableValue,
   linkedId,
@@ -86,128 +74,30 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-type Doc = DeepReadonly<KnowledgeTableDocument>;
-
-type Property = DeepReadonly<TableProperty>;
-
-type Row = DeepReadonly<TableRow>;
-
-type View = DeepReadonly<TableView>;
-
-/* what a view filters by: the first condition of its filter, as the property and the value a row has to have for it.
-   A tick is "true" or nothing, and nothing is a row without a value. */
-export function filterIn(doc: Doc, view: View | undefined): { property: Property; is: string } | undefined {
-  const first = view?.filter?.[0];
-  if (!first || 'conditions' in first) return undefined;
-  const property = doc.properties.find(one => one.id === first.property);
-  if (!property) return undefined;
-  switch (first.operator) {
-    case 'is-checked':
-      return { property, is: 'true' };
-    case 'is-not-checked':
-    case 'is-empty':
-      return { property, is: '' };
-    case 'is':
-    case 'equals':
-    case 'contains':
-      return { property, is: listOf(held(first, property.type))[0] ?? '' };
-    default:
-      return undefined;
-  }
-}
-
-/* the condition that asks a property to have a value */
-export function conditionOf(property: Property, is: string): TableCondition {
-  const by = property.id;
-  if (property.type === 'checkbox') return { property: by, operator: is === 'true' ? 'is-checked' : 'is-not-checked' };
-  if (!is) return { property: by, operator: 'is-empty' };
-  if (property.type === 'multipleSelection') return { property: by, operator: 'contains', options: [{ option: is }] };
-  if (property.type === 'relation') return { property: by, operator: 'contains', rows: [{ row: is }] };
-  if (property.type === 'number')
-    return Number.isFinite(Number(is))
-      ? { property: by, operator: 'equals', number: Number(is) }
-      : { property: by, operator: 'is-empty' };
-  return { property: by, operator: 'is', [KEYS[property.type]]: is };
-}
-
-/* what a comparison is called, between a property and what it is compared with */
-export const COMPARES: Record<TableOperator, string> = {
-  is: 'is',
-  'is-not': 'is not',
-  contains: 'contains',
-  'does-not-contain': 'does not contain',
-  'starts-with': 'starts with',
-  'ends-with': 'ends with',
-  equals: '=',
-  'does-not-equal': '≠',
-  'greater-than': '>',
-  'less-than': '<',
-  'at-least': '≥',
-  'at-most': '≤',
-  'is-checked': 'is checked',
-  'is-not-checked': 'is not checked',
-  'is-before': 'is before',
-  'is-after': 'is after',
-  'is-on-or-before': 'is on or before',
-  'is-on-or-after': 'is on or after',
-  'is-empty': 'is empty',
-  'is-not-empty': 'is not empty',
-};
-
-/* What a condition of a filter says, in words: an option by its name, a related row by its title; a group of
-   conditions by how many it holds. Nothing for a condition by a property that is gone. */
-export function saysOf(doc: Doc, one: DeepReadonly<TableFilter>, names: Named): string {
-  if ('conditions' in one) {
-    const count = one.conditions.length;
-    return `${one.match === 'any' ? 'Any' : 'All'} of ${count} ${count === 1 ? 'condition' : 'conditions'}`;
-  }
-  const property = doc.properties.find(other => other.id === one.property);
-  if (!property) return '';
-  const value = comparesNothing(one.operator) ? [] : saidOf(doc, property, held(one, property.type), names);
-  return [property.name, COMPARES[one.operator], value.join(', ')].filter(Boolean).join(' ');
-}
-
-/* the value a condition compares with, under the key a cell of its property would use; no value is no key */
-function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefined): Compared {
-  const list = listOf(value);
-  if (!list.length) return {};
-  switch (property.type) {
-    case 'multipleSelection':
-      return { options: list.map(option => ({ option })) };
-    case 'relation':
-      return { rows: list.map(row => ({ row })) };
-    case 'number':
-      return { number: Number(list[0]) };
-    case 'checkbox':
-      return {};
-    default:
-      return { [KEYS[property.type]]: list[0] };
-  }
-}
-
-/* the editors of a view, which open one at a time in a popup under what opened them: what each is called, and its
-   sign */
-type Editing = 'columns' | 'filter' | 'sort' | 'group';
-
-const EDITORS: readonly (readonly [Editing, string, string])[] = [
-  ['columns', 'Property visibility', 'eye'],
-  ['filter', 'Filter', 'filter'],
-  ['sort', 'Sort', 'up'],
-  ['group', 'Group', 'list'],
-];
-
-const TITLE_STAYS = 'The column that names a row is always there.';
-
-const GONE_PROPERTY = 'A property that is no longer in the table';
-
-/* the properties of a table as the lines of a menu, each choosing itself */
-const propertiesAs = (properties: readonly Property[], choose: (property: Property) => void): MenuEntry[] =>
-  properties.map(property => ({
-    label: property.name,
-    icon: signOf(property).icon,
-    action: () => choose(property),
-  }));
+import {
+  viewWith,
+  type Doc,
+  type Property,
+  type Row,
+  type View,
+  COMPARES,
+  saysOf,
+  comparedOf,
+  type Editing,
+  EDITORS,
+  TITLE_STAYS,
+  GONE_PROPERTY,
+  propertiesAs,
+  type SheetLine,
+  ROW_TALL,
+  SUMS_TALL,
+  sumOf,
+  SETTINGS,
+  title,
+  typing,
+  pressedIn,
+  moveAmong,
+} from './opened';
 
 /* The tabs of the views, which end in the button that adds one. A press on the tab of another view shows that view,
    and a press on the tab of the view that shows opens its menu; a tab is dragged to another place among the tabs, and
@@ -702,21 +592,6 @@ const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined
     <span class="km-label">{group.label}</span>
   );
 
-/* a group goes a place up or down among the groups that show: after the one two before it, or after the next */
-const moveAmong = (
-  { shown, view }: Of,
-  groups: readonly TableGroup[],
-  group: TableGroup,
-  down: boolean,
-): (() => void) | undefined => {
-  const showing = groups.filter(one => one.shows || one === group);
-  const at = showing.indexOf(group);
-  if (down ? at === showing.length - 1 : at === 0) return undefined;
-  const after = down ? showing[at + 1].key : showing[at - 2]?.key;
-  const keys = groups.map(one => one.key);
-  return () => shown.act(table => moveGroup(table, view.id, group.key, keys, after));
-};
-
 /* The editor of the grouping of a view: the property it is grouped by, whether the groups without rows are hidden,
    the groups in their order, each with a tick that shows it, dragged to another place or moved by its menu, and what
    shows every hidden group again. */
@@ -811,27 +686,6 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
   );
 };
 
-/* a line of the sheet: how tall it is taken to be while it is not drawn, the row it is of, and what draws it */
-interface SheetLine {
-  tall: number;
-  row?: string;
-  draw: () => VNode;
-}
-
-/* how tall a row is until one was drawn, and the line of the calculations of a group */
-const ROW_TALL = 33;
-
-const SUMS_TALL = 27;
-
-const sumOf = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
-
-/* the button the editors are chosen with, which a popup that nothing else opened stands under */
-const SETTINGS = '#km-settings';
-
-/* what the popup of an editor is called */
-const title = (open: string, options: string | undefined): string =>
-  open === 'options' ? `Options of ${options ?? ''}` : (EDITORS.find(([editor]) => editor === open)?.[1] ?? '');
-
 /* The popup an editor of the view opens in, as Notion opens them: under what opened it (from, a selector in the
    table; the settings button where that is gone), kept inside the window and placed again as the window or the table
    scrolls. Escape closes it, and so does a click outside it that is not on a menu or a dialog it raised, once that click
@@ -886,16 +740,6 @@ const EditorPopup = ({ from, close, children }: { from: string; close: () => voi
       {children}
     </div>
   );
-};
-
-/* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
-   in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
-let typing = false;
-
-const pressedIn = (event: MouseEvent): void => {
-  const field = (event.target as Element | null)?.closest('input,textarea,[contenteditable="true"]');
-  typing =
-    !!field && field === document.activeElement && !(field instanceof HTMLInputElement && field.type === 'checkbox');
 };
 
 export const Table = (shown: TableShown): VNode => {
@@ -1435,3 +1279,6 @@ export const Table = (shown: TableShown): VNode => {
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Table });

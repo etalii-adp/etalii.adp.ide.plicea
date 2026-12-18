@@ -14,18 +14,14 @@ import {
   Sash,
   Search,
   Side,
-  clamp,
-  follow,
-  type ToolHost,
   Tab,
   TabStrip,
   type Item,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { iri, RDF_TYPE, type Term, type Triple, tripleKey, termKey } from '../format/turtle';
+import { iri, RDF_TYPE, type Term, type Triple, tripleKey } from '../format/turtle';
 import {
-  BUILT_IN_ANNOTATIONS,
   BUILT_IN_DATATYPES,
   CHARACTERISTICS,
   DIFFERENT_FROM,
@@ -49,60 +45,40 @@ import {
   shortName,
   shownName,
   typesOf,
-  type EntitySort,
   type Ontology,
 } from '../model/owl';
-import { listOf, said } from '../model/manchester';
-
-/* the classes a class is disjoint with by an owl:AllDisjointClasses of several, which its own section shows beside those
-   it names itself; they are taken away in the text, where the whole list is */
-function disjointGroupsOf(ontology: Ontology, value: string): string[] {
-  const found = new Set<string>();
-  for (const one of ontology.triples)
-    if (one.p === RDF_TYPE && one.o.t === 'iri' && one.o.v === `${OWL}AllDisjointClasses`) {
-      const members = ontology.triples.find(
-        other => termKey(other.s) === termKey(one.s) && other.p === `${OWL}members`,
-      );
-      const named = members ? listOf(ontology, members.o).flatMap(term => (term.t === 'iri' ? [term.v] : [])) : [];
-      if (named.includes(value)) for (const other of named) if (other !== value) found.add(other);
-    }
-  return [...found];
-}
+import { said } from '../model/manchester';
 import {
-  QUANTIFIERS,
   addAnnotation,
   addAssertion,
-  addRestriction,
   removeTriple,
   setCharacteristic,
   setHeader,
   setLinked,
-  valueFor,
   headerSubject,
   type Editing,
-  type Quantifier,
 } from '../model/edit';
 import { EntityList } from './rows.tsx';
 import { OwlGraph } from './graph.tsx';
-import { COLOUR_OF, HEADER, elementOf, entityOf, ontologyOfItem, type OwlBox, type OwlTab } from './shared';
+import { COLOUR_OF, HEADER, entityOf, ontologyOfItem, type OwlBox, type OwlTab } from './shared';
 import { changed } from './operations';
-
-const TABS: readonly (readonly [OwlTab, string])[] = [
-  [HEADER, 'Ontology'],
-  ...SORTS.map(sort => [sort, SORT_NAMES[sort][1]] as const),
-];
-
-/* a choice of a list: what is kept, and what it shows */
-type Option = readonly [value: string, label: string];
-/* a field of the row that adds to a section: a list to choose from, or a text, each of which may follow the values of
-   the fields before it */
-type Field =
-  | { readonly options: readonly Option[] | ((values: readonly string[]) => readonly Option[]); readonly label: string }
-  | { readonly text: string; readonly label: string; readonly when?: (values: readonly string[]) => boolean };
-
-/* the entities of sorts, as a list chooses them */
-const optionsOf = (ontology: Ontology, ...sorts: EntitySort[]): Option[] =>
-  sorts.flatMap(sort => entitiesOf(ontology, sort).map((one): Option => [one.iri, shownName(ontology, one.iri)]));
+import {
+  viewWith,
+  disjointGroupsOf,
+  TABS,
+  type Option,
+  type Field,
+  optionsOf,
+  type Describing,
+  elementOfTerm,
+  ANNOTATION_FIELDS,
+  isStructural,
+  restrictionFields,
+  addRestrictionOf,
+  treeWidth,
+  resized,
+  tabOf,
+} from './opened';
 
 /* The row that adds to a section, under its title once its + is pressed: its fields, and Add, which hands their values
    over and closes it; Escape closes it too. */
@@ -237,23 +213,6 @@ const Line = ({
   </li>
 );
 
-/* what the description of an entity is made with */
-interface Describing {
-  readonly ontology: Ontology;
-  readonly value: string;
-  readonly sort: EntitySort;
-  /* changes the ontology as one command, or nothing where it cannot be changed */
-  readonly edit?: (make: (editing: Editing) => void) => void;
-  readonly go: (value: string) => void;
-}
-
-/* the element of a named term: the entity of the first sort it is of */
-function elementOfTerm(ontology: Ontology, value: string): string | undefined {
-  const sorts = ontology.entities.get(value)?.sorts;
-  const sort = SORTS.find(one => sorts?.has(one));
-  return sort ? elementOf(sort, value) : undefined;
-}
-
 /* the lines of the triples of a subject by a predicate: a name leads to it, an expression is said in Manchester syntax */
 function linesOf(describing: Describing, subject: Term, predicate: string, keep?: (term: Term) => boolean): VNode[] {
   const { ontology, edit, go } = describing;
@@ -269,17 +228,6 @@ function linesOf(describing: Describing, subject: Term, predicate: string, keep?
       </Line>
     ));
 }
-
-/* the annotation properties offered: OWL's, RDFS's, SKOS's and Dublin Core's, and the ontology's own */
-const annotationOptions = (ontology: Ontology): Option[] => [
-  ...BUILT_IN_ANNOTATIONS.map((one): Option => [one, shortName(ontology, one)]),
-  ...optionsOf(ontology, 'annotationProperty').filter(([value]) => !BUILT_IN_ANNOTATIONS.includes(value)),
-];
-const ANNOTATION_FIELDS = (ontology: Ontology): Field[] => [
-  { options: annotationOptions(ontology), label: 'Annotation property' },
-  { text: 'Value', label: 'Value' },
-  { text: 'Language (en)', label: 'Language' },
-];
 
 /* the annotations of a subject, which every description starts with */
 const Annotations = ({ describing, subject }: { describing: Describing; subject: Term }): VNode => {
@@ -306,68 +254,6 @@ const Annotations = ({ describing, subject }: { describing: Describing; subject:
     </Section>
   );
 };
-
-/* whether a triple is of the structure of the ontology rather than an annotation of its subject */
-function isStructural(ontology: Ontology, triple: Triple): boolean {
-  const entity = ontology.entities.get(triple.s.t === 'iri' ? triple.s.v : '');
-  const annotations = entity?.annotations ?? ontology.header.annotations;
-  return !annotations.some(one => one.property === triple.p && termKey(one.value) === termKey(triple.o));
-}
-
-/* the restriction a class is given from the row that adds one: property, quantifier, what it is restricted to, count */
-function restrictionFields(ontology: Ontology): Field[] {
-  const isData = (value: string | undefined): boolean =>
-    !!value && (ontology.entities.get(value)?.sorts.has('dataProperty') ?? false);
-  return [
-    { options: optionsOf(ontology, 'objectProperty', 'dataProperty'), label: 'Property' },
-    { options: QUANTIFIERS.map((one): Option => [one, one]), label: 'Quantifier' },
-    {
-      options: ([property, quantifier]) =>
-        quantifier === 'value'
-          ? isData(property)
-            ? []
-            : optionsOf(ontology, 'individual')
-          : isData(property)
-            ? [
-                ...(quantifier && ['min', 'max', 'exactly'].includes(quantifier)
-                  ? [['', '(any value)'] as Option]
-                  : []),
-                ...BUILT_IN_DATATYPES.map((one): Option => [one, shortName(ontology, one)]),
-                ...optionsOf(ontology, 'datatype'),
-              ]
-            : [
-                ...(quantifier && ['min', 'max', 'exactly'].includes(quantifier)
-                  ? [['', '(any individual)'] as Option]
-                  : []),
-                ...optionsOf(ontology, 'class'),
-              ],
-      label: 'Restricted to',
-    },
-    {
-      text: 'Value or count',
-      label: 'Value or count',
-      when: ([property, quantifier]) =>
-        ['min', 'max', 'exactly'].includes(quantifier ?? '') || (quantifier === 'value' && isData(property)),
-    },
-  ];
-}
-function addRestrictionOf(editing: Editing, value: string, values: readonly string[], equivalent: boolean): void {
-  const [property, quantifier, filler, typed] = values;
-  if (!property) throw new Error('A restriction names a property: declare an object or a data property first.');
-  const ontology = editing.ontology;
-  const data = ontology.entities.get(property)?.sorts.has('dataProperty') ?? false;
-  const counted = ['min', 'max', 'exactly'].includes(quantifier ?? '');
-  const count = counted ? Number((typed ?? '').trim()) : undefined;
-  const term: Term | undefined =
-    quantifier === 'value' && data ? valueFor(ontology, property, typed ?? '') : filler ? iri(filler) : undefined;
-  addRestriction(editing, value, {
-    property,
-    quantifier: quantifier as Quantifier,
-    ...(term ? { filler: term } : {}),
-    ...(count !== undefined ? { count } : {}),
-    equivalent,
-  });
-}
 
 /* the description of a class */
 const ClassDescription = ({ describing }: { describing: Describing }): VNode => {
@@ -759,30 +645,6 @@ const Description = ({ describing, item }: { describing: Describing | undefined;
   );
 };
 
-/* how wide the list of entities is, as its sash was last dragged to in this browser, for every ontology */
-const TREE_WIDTH = 'owl-tree-width';
-const treeWidth = (host: ToolHost): number => {
-  const kept = host.shell.looked(TREE_WIDTH);
-  return typeof kept === 'number' ? kept : 320;
-};
-/* the sash between the list and the description is followed until it is let go, and the width it leaves is kept */
-function resized(event: PointerEvent, host: ToolHost): void {
-  const bar = event.currentTarget as HTMLElement;
-  const box = bar.parentElement!;
-  const from = (bar.previousElementSibling as HTMLElement).offsetWidth;
-  let width = from;
-  follow(event, bar, {
-    move: dx => {
-      width = clamp(from + dx, 180, Math.max(180, box.offsetWidth - 240));
-      box.style.setProperty('--owl-tree', `${width}px`);
-    },
-    up: () => host.shell.look(TREE_WIDTH, width),
-  });
-}
-
-/* the tab an element is on */
-const tabOf = (element: string): OwlTab | undefined => (element === HEADER ? HEADER : entityOf(element)?.sort);
-
 export const OwlDesigner = (
   shown: Shown<OwlBox> & {
     /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
@@ -915,3 +777,6 @@ export const OwlDesigner = (
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ OwlDesigner });

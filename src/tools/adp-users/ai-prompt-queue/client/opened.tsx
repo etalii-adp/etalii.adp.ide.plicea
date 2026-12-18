@@ -4,8 +4,7 @@
    prompt in as many lines as it has, a line between every two rows, and what adds one at the end. Rows are selected as
    a list is everywhere, and the context menu of a row copies the prompts, sets their state and adds, moves and deletes
    entries. Every change is a splice of the file's text (queue.ts), written as one step of Undo. */
-import type { VNode } from 'preact';
-import type { RefObject } from 'preact';
+import type { VNode, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import {
@@ -15,10 +14,8 @@ import {
   TabCount,
   TabStrip,
   type Collaborator,
-  type Doing,
   type Edits,
   type MenuEntry,
-  type Presence,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { FindBox } from '../../library-filter-bar/client/public';
@@ -53,74 +50,21 @@ import {
   type FieldName,
   type Queue,
 } from './queue';
-import { shortGuidOf } from '../../../../core/platform/ids';
-
-/* what the page hands the view: the text it shows, how it writes and keeps, and what it asks of the page */
-export interface QueuePage {
-  text: string;
-  /* why the queue cannot be changed, or nothing */
-  locked: string | null;
-  write: (text: string, label: string, from: string) => void;
-  /* takes the last change back, or makes it again, as Undo and Redo of the page do */
-  undo: (redo: boolean) => void;
-  menu: (items: MenuEntry[], x: number, y: number) => void;
-  toast: (message: string) => void;
-  /* what failed of what was done, listed in the Problems */
-  failed: (message: string) => void;
-  clipboard: (text: string) => Promise<void>;
-  /* the tab and the search as this browser kept them for the queue, and keeping them */
-  kept: QueueFilter;
-  keep: (filter: QueueFilter) => void;
-  /* the width of the Type column as this browser kept it for the queue, or nothing for the width it has at first, and
-     keeping it */
-  typeWidth: number | null;
-  keepTypeWidth: (width: number | null) => void;
-  /* says what the Edit menu and its keys do while the queue shows */
-  edits: (edits: () => Edits) => void;
-  /* the collaboration on the queue, where the page offers one (spec 102) */
-  together?: Together;
-}
-
-/* what the page offers of a collaboration on the queue: the entry "Collaborate" of its context menu, what the others
-   are doing, and telling them what this page does */
-export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
-}
-
-/* the icon, the colour and the name of each state */
-const LOOKS: Record<EntryState, { icon: string; colour: string }> = {
-  prepared: { icon: 'clock', colour: 'c-muted' },
-  processing: { icon: 'play', colour: 'c-orange' },
-  processed: { icon: 'check', colour: 'c-green' },
-};
-/* What names an entry to the others where the queue is shared: its key, which is read alike from alike texts, made
-   into a ShortGuid (src/core/platform/ids.ts). */
-const sharedId = (key: string): string => shortGuidOf(`prompt-queue/${key}`);
-const NOT_MOVED = 'The rows are sorted by type: press Type to put them in the order of the file, then move them';
-const SORTS = { none: '', asc: ' ↑', desc: ' ↓' } as const;
-const prompts = (count: number): string => `${count} ${count === 1 ? 'prompt' : 'prompts'}`;
-const entries = (count: number): string => `${count} ${count === 1 ? 'entry' : 'entries'}`;
-
-/* a text area as high as the lines it holds */
-const grown = (area: HTMLTextAreaElement | null): void => {
-  if (!area) return;
-  area.style.height = 'auto';
-  area.style.height = `${area.scrollHeight + 2}px`;
-};
-
-/* Undo or Redo asked in a field: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z, as the page has them, and the browser's own history
-   steps. The answer is whether it is Redo, or nothing where it is neither. */
-const historyKey = (event: KeyboardEvent): boolean | undefined => {
-  if (event.altKey || !(event.ctrlKey || event.metaKey)) return undefined;
-  const key = event.key.toLowerCase();
-  return key === 'y' || (key === 'z' && event.shiftKey) ? true : key === 'z' ? false : undefined;
-};
-const historyStep = (event: InputEvent): boolean | undefined =>
-  event.inputType === 'historyRedo' ? true : event.inputType === 'historyUndo' ? false : undefined;
+import {
+  viewWith,
+  type QueuePage,
+  LOOKS,
+  sharedId,
+  NOT_MOVED,
+  SORTS,
+  prompts,
+  entries,
+  grown,
+  historyKey,
+  historyStep,
+  typing,
+  under,
+} from './opened';
 
 /* A field typed in: what is typed is its own until it is left, so that the view drawn again meanwhile, as when another
    change arrives, keeps it; leaving it hands what it holds over once, where it changed, as one step of Undo. Enter
@@ -258,19 +202,6 @@ const Prompt = ({
       />
     </div>
   );
-};
-
-/* whether a key was pressed while text is typed, where it belongs to the typing */
-const typing = (target: EventTarget | null): boolean =>
-  target instanceof HTMLInputElement ||
-  target instanceof HTMLTextAreaElement ||
-  target instanceof HTMLSelectElement ||
-  (target instanceof HTMLElement && target.isContentEditable);
-
-/* the menu under a button */
-const under = (page: QueuePage, button: HTMLElement, items: MenuEntry[]): void => {
-  const box = button.getBoundingClientRect();
-  page.menu(items, box.left, box.bottom + 3);
 };
 
 /* A field of the header: one line, or several for the preamble; written when it is left. */
@@ -896,3 +827,6 @@ export const QueueView = (page: QueuePage): VNode => {
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ QueueView });
