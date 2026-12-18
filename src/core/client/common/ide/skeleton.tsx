@@ -2,6 +2,7 @@
    each part will show, so the window stands in its final layout from the first paint and nothing moves when the
    project arrives. They say nothing of a project; only what every window has, a tool window's title, is written. */
 import type { VNode } from 'preact';
+import { InfinitySpark } from '../tool/shared/infinity-spark.tsx';
 
 /* a grey bar of a width, in pixels or as a part of the width it is in */
 const Bar = ({ w, h = 10, round }: { w: number | string; h?: number; round?: boolean }): VNode => (
@@ -238,18 +239,11 @@ export const SkeletonCrumbs = (): VNode => (
   </span>
 );
 /* the document: a few cards and the lines between them, in the middle of the surface */
+/* the document area shows the waiting splash: the infinity spark, large, in a dark blue with a thin white border
+   (Peter, 2026-12-18). Its "please wait" text is left out for now. */
 export const SkeletonDocument = (): VNode => (
   <div class="skel-part skel-doc" aria-busy="true">
-    <div class="skel-cards">
-      {Array.from({ length: 9 }, (_, i) => (
-        <div key={i} class="skel-card">
-          <Bar w="55%" h={9} />
-          <Bar w="35%" h={7} />
-          <Bar w="75%" h={7} />
-          <Bar w="65%" h={7} />
-        </div>
-      ))}
-    </div>
+    <InfinitySpark class="skel-splash" size={128} edge="#ffffff" label="Opening the project" />
   </div>
 );
 export const SkeletonStatus = (): VNode => (

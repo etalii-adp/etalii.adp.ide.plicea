@@ -1577,6 +1577,7 @@ await test('ide: while the project is on its way every part shows its skeleton, 
     '[data-skeleton="git"]',
     '#tabs .skel-part',
     '#doc .skel-doc',
+    '#doc .skel-doc canvas.infinity-spark.skel-splash',
     '#status .skel-part',
   ])
     await page.locator(part).waitFor({ timeout: 3000 });
