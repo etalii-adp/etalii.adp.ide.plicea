@@ -98,3 +98,81 @@ test('a band is heard: drums at their keys of General MIDI, guitars and a bass g
   const choir = scoreOfTexts(new Map([['', String.raw`\new Staff \with { instrumentName = "Bass" } { c4 }`]]));
   assert.equal(tonesOf(choir.books[0]!, []).tones[0]!.program, 52);
 });
+
+/* the tones of a score as written in a file: when each starts in quarters, and its pitch */
+const played = (text: string) => {
+  const score = scoreOfTexts(new Map([['', text]]));
+  return tonesOf(score.books[0]!, []).tones;
+};
+
+test('repeats are played as often as they say, each time with its ending, and \\unfoldRepeats too (Peter, 2026-12-18)', () => {
+  assert.deepEqual(
+    played(String.raw`{ \repeat volta 2 { c'4 d' } \alternative { { e'2 } { f'2 } } g'1 }`).map(tone => tone.pitch),
+    [0, 2, 4, 0, 2, 5, 7],
+  );
+  assert.deepEqual(
+    played(String.raw`{ c'4 \repeat volta 3 { d'4 } e'4 }`).map(tone => tone.pitch),
+    [0, 2, 2, 2, 4],
+  );
+  assert.deepEqual(
+    played(String.raw`\unfoldRepeats { \repeat volta 2 { c'2 } }`).map(tone => [text(tone.at), tone.pitch]),
+    [
+      ['0', 0],
+      ['1/2', 0],
+    ],
+  );
+  /* a score only heard, as LilyPond's \midi of the same music written out, is neither drawn nor played twice */
+  const both = scoreOfTexts(
+    new Map([
+      [
+        '',
+        String.raw`\score { { \repeat volta 2 { c'1 } } \layout { } } \score { \unfoldRepeats { \repeat volta 2 { c'1 } } \midi { } }`,
+      ],
+    ]),
+  );
+  assert.equal(both.books[0]!.scores.length, 1);
+  assert.equal(tonesOf(both.books[0]!, []).tones.length, 2);
+});
+
+test('chord names play their chords softly, a tablature staff plays as a guitar, and a transposing instrument at the pitch it sounds (Peter, 2026-12-18)', () => {
+  const chords = played(String.raw`\new ChordNames \chordmode { c1 a:m7 g/b }`);
+  assert.deepEqual(
+    [0, 1, 2].map(bar => chords.filter(tone => text(tone.at) === String(bar)).map(tone => tone.pitch)),
+    [
+      [-12, -8, -5],
+      [-3, 0, 4, 7],
+      [-13, -5, 2],
+    ],
+  );
+  assert.ok(chords.every(tone => tone.velocity < 70));
+  const tab = played(String.raw`\new TabStaff { e,4 a, }`);
+  assert.deepEqual(
+    tab.map(tone => [tone.program, tone.pitch]),
+    [
+      [24, -20],
+      [24, -15],
+    ],
+  );
+  const clarinet = played(
+    String.raw`\new Staff \with { instrumentName = "Clarinet in B♭" } { \transposition bes d''4 }`,
+  );
+  assert.deepEqual(
+    clarinet.map(tone => tone.pitch),
+    [12],
+  );
+});
+
+test('the sustain pedal holds the notes of both staves of a piano until it comes up, and hairpins swell and fade (Peter, 2026-12-18)', () => {
+  const piano = played(
+    String.raw`\new PianoStaff << \new Staff { c'4\sustainOn d' e' f'\sustainOff g'1 } \new Staff { \clef bass c4 r2. r1 } >>`,
+  );
+  const lengths = Object.fromEntries(piano.map(tone => [tone.pitch, text(tone.length)]));
+  assert.deepEqual(lengths, { [-12]: '3/4', 0: '3/4', 2: '1/2', 4: '1/4', 5: '1/4', 7: '1' });
+  const swell = played(String.raw`{ c'4\p\< d' e' f' g'1\f a'4\> b' c'' d''\! e''1 }`).map(tone => tone.velocity);
+  assert.ok(
+    swell[0]! < swell[1]! && swell[1]! < swell[2]! && swell[2]! < swell[3]! && swell[3]! < swell[4]!,
+    `${swell}`,
+  );
+  assert.ok(swell[5]! > swell[6]! && swell[6]! > swell[7]! && swell[7]! > swell[8]!, `${swell}`);
+  assert.equal(swell[9], swell[8]);
+});

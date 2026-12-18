@@ -140,3 +140,19 @@ test('drums of \\drummode stand in a percussion clef, cymbals and hi-hats with c
     ],
   );
 });
+
+test('chord names are words above the music, on a staff of no lines, at the notes they sound with (Peter, 2026-12-18)', async () => {
+  const { pages } = await engraved(
+    String.raw`<< \new ChordNames \chordmode { c2 a:m7 | g1:7/b | f:maj7 | bes:dim | e:sus4 } \new Staff { c'1 b | a | bes | e' } >>`,
+  );
+  const [chords, music] = pages[0]!.systems[0]!.sign.staves;
+  assert.ok(chords!.bare);
+  assert.equal(chords!.clef, undefined);
+  assert.deepEqual(
+    notesOf(chords!.voices).map(note => note.word),
+    ['C', 'Am7', 'G7/B', 'Fmaj7', 'B♭dim', 'Esus4'],
+  );
+  const notes = notesOf(music!.voices);
+  assert.equal(notesOf(chords!.voices)[0]!.x, notes[0]!.x);
+  assert.equal(notesOf(chords!.voices)[2]!.x, notes[1]!.x);
+});

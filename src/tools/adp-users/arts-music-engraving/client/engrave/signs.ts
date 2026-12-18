@@ -2,6 +2,7 @@
    x their columns stand at, with the accidentals the key and the bar ask for, stems up or down by their voice or their
    place, beams by the time signature where none are written, tuplets, ties, slurs, dynamics, hairpins, articulations,
    words and syllables, as LilyPond places them by default. */
+import { chordText } from '../../format/chords';
 import { DRUMS } from '../../format/drums';
 import type { ChangeSign, NoteSign, SignPitch, SpanSign, StaffSign } from '../../../library-vexflow/client/public';
 import { compare, rational, same, sub, add, value, ZERO, type Rational } from '../../model/rational';
@@ -165,6 +166,22 @@ export function staffSign(
           });
           continue;
         }
+        /* the name of a chord is a word where it starts */
+        if (event.kind === 'chordName') {
+          const [root, bass] = event.notes ?? [];
+          if (root)
+            voices[entry.voice]?.push({
+              id,
+              from: fromText(event),
+              x,
+              pitches: [],
+              log: 0,
+              dots: 0,
+              rest: true,
+              word: chordText(root.pitch, event.value ?? '', bass?.pitch),
+            });
+          continue;
+        }
         const sign: Drawn['sign'] = {
           id,
           from: fromText(event),
@@ -258,6 +275,17 @@ export function staffSign(
       ),
     ),
   );
+  /* chord names stand on a staff of no lines, clef or bar lines */
+  if (staff.staff.kind === 'ChordNames')
+    return {
+      id: `staff-${staff.index}`,
+      from: fromText(staff.staff),
+      y,
+      name,
+      bars: lines.map(one => ({ ...one, line: 'none' as const })),
+      voices,
+      bare: true,
+    };
   return {
     id: `staff-${staff.index}`,
     from: fromText(staff.staff),

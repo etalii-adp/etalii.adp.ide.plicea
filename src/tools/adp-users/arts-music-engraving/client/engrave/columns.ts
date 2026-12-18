@@ -82,7 +82,7 @@ export interface Plan {
   readonly opening: readonly Opening[];
 }
 
-const DRAWN = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer']);
+const DRAWN = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer', 'chordName']);
 
 /* the staves of a group in order, and the braces and brackets that join them */
 export function stavesOf(
@@ -97,7 +97,8 @@ export function stavesOf(
       child.kind === 'Staff' ||
       child.kind === 'RhythmicStaff' ||
       child.kind === 'DrumStaff' ||
-      child.kind === 'TabStaff'
+      child.kind === 'TabStaff' ||
+      child.kind === 'ChordNames'
     )
       staves.push(child);
   }

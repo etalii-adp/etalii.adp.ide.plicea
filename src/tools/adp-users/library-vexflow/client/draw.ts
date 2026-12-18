@@ -71,6 +71,17 @@ const clefOf = (clef: Clef): [string, string | undefined] => {
   return [clef, undefined];
 };
 
+/* the clef notes are placed by, and VexFlow's octave shift for it (taken off the octave a note is drawn in): a clef
+   with 8 below (a guitar's, a tenor's) shows its notes an octave above their pitch */
+interface Drawn {
+  readonly clef: string;
+  readonly shift: number;
+}
+const drawnIn = (clef: Clef): Drawn => {
+  const [name, octave] = clefOf(clef);
+  return { clef: name, shift: octave === '8vb' ? -1 : octave === '8va' ? 1 : 0 };
+};
+
 const barType = (vf: VF, line: BarLine): number =>
   ({
     single: vf.BarlineType.SINGLE,
@@ -104,13 +115,13 @@ function stavesOf(
   staff: StaffSign,
   system: SystemSign,
   top: number,
-): { bars: Bar[]; clefAt: (x: number) => string; within: Within[] } {
+): { bars: Bar[]; clefAt: (x: number) => Drawn; within: Within[] } {
   const lines = staff.lines ?? 5;
   const ends = [system.left, ...staff.bars.map(bar => bar.x)];
   if (ends.at(-1)! < system.width - 0.01) ends.push(system.width);
   const changes = [...(staff.changes ?? [])].sort((a, b) => a.x - b.x);
-  const clefs: { x: number; clef: string }[] = [{ x: -Infinity, clef: clefOf(staff.clef ?? 'treble')[0] }];
-  for (const change of changes) if (change.clef) clefs.push({ x: change.x, clef: clefOf(change.clef)[0] });
+  const clefs: { x: number; clef: Drawn }[] = [{ x: -Infinity, clef: drawnIn(staff.clef ?? 'treble') }];
+  for (const change of changes) if (change.clef) clefs.push({ x: change.x, clef: drawnIn(change.clef) });
   const bars: Bar[] = [];
   for (let index = 0; index + 1 < ends.length; index++) {
     const from = ends[index]!;
@@ -134,7 +145,7 @@ function stavesOf(
   /* a change at a bar line: its clef before the line, its key and time after it, as LilyPond prints them */
   const within: Within[] = [];
   for (const change of changes) placeChange(bars, change, within);
-  const clefAt = (x: number): string => clefs.filter(clef => clef.x <= x + 0.01).at(-1)!.clef;
+  const clefAt = (x: number): Drawn => clefs.filter(clef => clef.x <= x + 0.01).at(-1)!.clef;
   return { bars, clefAt, within };
 }
 
@@ -162,7 +173,8 @@ function placeChange(bars: Bar[], change: ChangeSign, within: Within[]): void {
   if (change.time) bar.stave.addTimeSignature(change.time);
 }
 
-function noteOf(vf: VF, sign: NoteSign, clef: string): Note {
+function noteOf(vf: VF, sign: NoteSign, drawn: Drawn): Note {
+  const clef = drawn.clef;
   const duration = DURATIONS[sign.log] ?? 'q';
   if (sign.rest) {
     return new vf.StaveNote({ keys: ['b/4'], duration: duration + 'r', dots: sign.dots });
@@ -172,6 +184,7 @@ function noteOf(vf: VF, sign: NoteSign, clef: string): Note {
     duration,
     dots: sign.dots,
     clef,
+    octaveShift: drawn.shift,
     autoStem: !sign.stem,
     stemDirection: sign.stem === 'down' ? -1 : 1,
   };
@@ -271,6 +284,25 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
     staff.voices.forEach((voice, voiceIndex) => {
       for (const sign of voice) {
         const bar = barOf(sign.x);
+        if (sign.word !== undefined) {
+          const word = sign.word;
+          drawLater.push(() => {
+            const group = context.openGroup('word', sign.id);
+            group.setAttribute('data-sign', sign.id);
+            if (sign.from) group.setAttribute('data-from', sign.from);
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('class', 'vf-word');
+            text.setAttribute('x', String(sign.x * UNIT));
+            text.setAttribute('y', String(bar.stave.getYForLine(3)));
+            text.setAttribute('font-family', 'Academico, serif');
+            text.setAttribute('font-size', '18');
+            text.textContent = word;
+            group.appendChild(text);
+            context.closeGroup();
+            boxes.set(sign.id, { x: sign.x, y: staff.y + 1, width: Math.max(2, word.length * 1.1), height: 2.2 });
+          });
+          continue;
+        }
         if (sign.space) {
           const width = sign.space.width;
           drawLater.push(() => {

@@ -128,6 +128,34 @@ export function copyOf(music: Music): Music {
 }
 
 /* every event of music, in the order it is written */
+/* the music with every repeat written out, as \unfoldRepeats has LilyPond engrave and play it */
+export function unfolded(music: Music): Music {
+  switch (music.t) {
+    case 'seq':
+    case 'sim':
+      return { ...music, items: music.items.map(unfolded) };
+    case 'repeat':
+      return {
+        ...music,
+        type: music.type === 'volta' || music.type === 'segno' ? 'unfold' : music.type,
+        music: unfolded(music.music),
+        alternatives: music.alternatives.map(unfolded),
+      };
+    case 'addlyrics':
+      return { ...music, music: unfolded(music.music) };
+    case 'context':
+    case 'times':
+    case 'grace':
+    case 'relative':
+    case 'lyricsto':
+      return { ...music, music: unfolded(music.music) };
+    case 'gap':
+      return music.music ? { ...music, music: unfolded(music.music) } : music;
+    default:
+      return music;
+  }
+}
+
 export const eachEvent = (music: Music, visit: (event: EventDraft) => void): void => {
   switch (music.t) {
     case 'event':

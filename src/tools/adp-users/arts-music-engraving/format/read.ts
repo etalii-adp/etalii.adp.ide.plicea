@@ -26,12 +26,13 @@ import {
   makeFixed,
   makeRelative,
   transpose,
+  unfolded,
   type ContextWith,
   type EventDraft,
   type Music,
   type SyllableDraft,
 } from './music';
-import { knownLanguage, pitchOf } from './pitch';
+import { knownLanguage, pitchOf, semitones } from './pitch';
 import { DRUMS, pitchOfDrum } from './drums';
 import { readLily, unquote } from './syntax';
 
@@ -67,6 +68,8 @@ export interface ScoreDraft {
   /* whether its \layout takes staves out of a system where they are empty: \RemoveEmptyStaves (every system but
      the first) or \RemoveAllEmptyStaves (every one) */
   readonly hideEmpty?: 'later' | 'all';
+  /* a \midi and no \layout: LilyPond only makes it heard */
+  readonly heardOnly?: boolean;
 }
 export interface BookDraft {
   readonly kind: 'book' | 'bookpart' | 'score';
@@ -852,6 +855,9 @@ class Reader {
     let music: Music | undefined;
     const headers: Headers = {};
     let hideEmpty = this.hiding;
+    /* a \score with a \midi and no \layout is only heard, as LilyPond prints nothing of it */
+    let layout = false;
+    let midi = false;
     while (!cursor.done) {
       const node = cursor.peek()!;
       if (isToken(node, 'COMMAND', '\\header')) {
@@ -862,6 +868,8 @@ class Reader {
       }
       if (isToken(node, 'COMMAND') && (node.value === '\\layout' || node.value === '\\midi')) {
         cursor.next();
+        if (node.value === '\\layout') layout = true;
+        else midi = true;
         if (isTree(cursor.peek())) {
           const block = cursor.next();
           if (node.value === '\\layout') hideEmpty = hidingOf(block) ?? hideEmpty;
@@ -877,7 +885,13 @@ class Reader {
       if (!music || (music.t === 'seq' && !music.items.length)) music = read;
     }
     if (!music) return undefined;
-    return { music, headers, from: fromOf(block, file), ...(hideEmpty ? { hideEmpty } : {}) };
+    return {
+      music,
+      headers,
+      from: fromOf(block, file),
+      ...(hideEmpty ? { hideEmpty } : {}),
+      ...(midi && !layout ? { heardOnly: true } : {}),
+    };
   }
 
   /* a pitch where a command takes one (\relative c'', \key d, \transpose c d) */
@@ -1138,6 +1152,11 @@ class Reader {
   private lastChord: Note[] | undefined;
   /* where \afterGrace puts its grace notes, of the note before them */
   private afterGraceFraction = rational(3, 4);
+  /* the token read last, where it was one */
+  private lastToken(cursor: Cursor): Token | undefined {
+    const node = cursor.nodes[cursor.index - 1];
+    return isToken(node) ? node : undefined;
+  }
   private lastFrom(cursor: Cursor): From {
     const node = cursor.nodes[cursor.index - 1];
     return node ? fromOf(node, cursor.file) : { file: cursor.file, start: 0, end: 0, line: 1, column: 1 };
@@ -1820,7 +1839,11 @@ class Reader {
         /* \removeWithTag keeps what it is given, less what bears the tag: the designer draws it whole */
         return music;
       }
-      case 'unfoldRepeats':
+      case 'unfoldRepeats': {
+        cursor.next();
+        const music = take();
+        return music && unfolded(music);
+      }
       case 'compressMMRests':
       case 'articulate':
       case 'void':
@@ -1876,8 +1899,12 @@ class Reader {
       case 'markupMap': {
         cursor.next();
         if (name === 'tupletSpan') this.duration(cursor);
-        else if (name === 'transposition') this.pitch(cursor);
-        else if (name === 'shape') {
+        else if (name === 'transposition') {
+          /* \transposition bes: the written c' of the staff sounds as the pitch given */
+          const sounding = this.pitch(cursor);
+          if (sounding)
+            return { t: 'set', context: 'Staff', property: 'transposition', value: String(semitones(sounding)), from };
+        } else if (name === 'shape') {
           /* \shape #'(...) Slur: the offsets, then the grob, where it is not written after a note */
           if (isToken(cursor.peek(), 'SCHEME')) cursor.next();
           if (isToken(cursor.peek(), 'WORD') && /^[A-Z]/.test((cursor.peek() as Token).value)) {
@@ -2059,28 +2086,45 @@ class Reader {
         }
         const duration = this.duration(cursor) ?? this.lastDuration;
         this.lastDuration = duration;
-        /* :m7, /g and the like, read as the text of the name */
+        /* :m7, /g and the like, read as the text of the name: what is written straight after it, up to a space */
         let suffix = '';
+        let last = this.lastToken(cursor);
+        const touching = (): boolean => {
+          const next = cursor.peek();
+          return isToken(next) && !!last && next.startPos === last.endPos;
+        };
         while (
-          (isToken(cursor.peek(), 'SIGN') && [':', '/', '.', '+', '^'].includes((cursor.peek() as Token).value)) ||
-          isToken(cursor.peek(), 'DIR', '^')
+          touching() &&
+          ((isToken(cursor.peek(), 'SIGN') && [':', '/', '.', '+', '^'].includes((cursor.peek() as Token).value)) ||
+            isToken(cursor.peek(), 'DIR', '^'))
         ) {
-          suffix += (cursor.next() as Token).value;
+          last = cursor.next() as Token;
+          suffix += last.value;
           while (
-            isToken(cursor.peek(), 'WORD') ||
-            isToken(cursor.peek(), 'NUMBER') ||
-            isToken(cursor.peek(), 'SIGN', '.') ||
-            isToken(cursor.peek(), 'SIGN', "'") ||
-            isToken(cursor.peek(), 'SIGN', ',')
-          )
-            suffix += (cursor.next() as Token).value;
+            touching() &&
+            (isToken(cursor.peek(), 'WORD') ||
+              isToken(cursor.peek(), 'NUMBER') ||
+              isToken(cursor.peek(), 'SIGN', '.') ||
+              isToken(cursor.peek(), 'SIGN', '+') ||
+              isToken(cursor.peek(), 'SIGN', '-') ||
+              isToken(cursor.peek(), 'DIR', '-') ||
+              isToken(cursor.peek(), 'SIGN', "'") ||
+              isToken(cursor.peek(), 'SIGN', ','))
+          ) {
+            last = cursor.next() as Token;
+            suffix += last.value;
+          }
         }
+        /* a bass after a slash is a note of its own, so that \transpose moves it with the root; the name keeps / or /+ */
+        const slash = /\/(\+?)([a-z]+)$/.exec(suffix);
+        const bass = slash ? pitchOf(slash[2]!, 0, this.read.language) : undefined;
+        if (slash && bass) suffix = suffix.slice(0, slash.index) + '/' + slash[1];
         items.push({
           t: 'event',
           event: {
             kind: 'chordName',
             duration,
-            notes: [note],
+            notes: bass ? [note, { pitch: bass, tie: false, from: note.from }] : [note],
             value: suffix,
             marks: [],
             from: spanning(fromOf(start, file), this.lastFrom(cursor)),
