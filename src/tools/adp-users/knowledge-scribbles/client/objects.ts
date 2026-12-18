@@ -12,8 +12,9 @@ import {
   type ScribblesLineEnd,
   type ScribblesText,
   type ScribblesObject,
+  type ScribblesStroke,
 } from '../document';
-import { said, type Measure, dashesOf, type Among, routeOf, amongOf } from './geometry';
+import { said, type Measure, dashesOf, type Among, routeOf, amongOf, PEN_LOOKS } from './geometry';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import { type Stretched, type Form, primitiveOf, stretched, type Primitive } from './primitives';
 import { type Tip, markOf } from './routes';
@@ -313,4 +314,23 @@ export function useObjects({
 }) {
   const all = useMemo(() => among ?? amongOf(objects), [objects, among]);
   return { all, objects, typed };
+}
+
+/* what Stroke shows and what its events do, worked out before it is drawn */
+export function useStroke({ stroke }: { stroke: DeepReadonly<ScribblesStroke> }) {
+  const pen = stroke.pen ?? DEFAULTS.pen;
+  const look = PEN_LOOKS[pen];
+  const width = (stroke.size ?? DEFAULTS.size) * look.times;
+  const dash = stroke.dash ?? DEFAULTS.dash;
+  const dashes = dashesOf(dash, width, look.ends);
+  const colour = colourOf(stroke.colour);
+  const marks = { 'data-el': stroke.id, 'data-type': 'stroke', 'data-pen': pen, 'data-dash': dash };
+  return { stroke, look, width, dash, dashes, colour, marks };
+}
+
+/* what Shape shows and what its events do, worked out before it is drawn */
+export function useShape({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }) {
+  const look = shapeLook(shape);
+  const primitive = primitiveOf(shape.primitive);
+  return { shape, typed, look, primitive };
 }

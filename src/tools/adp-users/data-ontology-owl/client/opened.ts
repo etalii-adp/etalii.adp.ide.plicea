@@ -15,6 +15,7 @@ import {
   type ToolboxGroup,
   follow,
   clamp,
+  REVEAL,
 } from '../../../../core/client/common/tool/kit';
 import { starter } from '../disk/starter';
 import {
@@ -33,6 +34,7 @@ import {
   ownOf,
   CHARACTERISTICS,
   characteristicsOf,
+  assertionsOf,
 } from '../model/owl';
 import {
   addEntity,
@@ -46,7 +48,7 @@ import {
   type Quantifier,
   setLinked,
 } from '../model/edit';
-import { COLOUR_OF, HEADER, elementOf, entityOf, type OwlBox, type OwlTab } from './shared';
+import { COLOUR_OF, HEADER, elementOf, entityOf, type OwlBox, type OwlTab, ontologyOfItem } from './shared';
 import { changed, remade } from './operations';
 import { WAYS } from './graph';
 import { tripleOfEdge } from './layout';
@@ -493,4 +495,100 @@ export function useOntologyDescription({
   };
   const subject = header.subject ?? iri('');
   return { header, describing, subject, ontology, edit };
+}
+
+/* what IndividualDescription shows and what its events do, worked out before it is drawn */
+export function useIndividualDescription({ describing }: { describing: Describing }) {
+  const { ontology, value, edit, go } = describing;
+  const subject = iri(value);
+  const others = optionsOf(ontology, 'individual').filter(([one]) => one !== value);
+  const { object, data } = assertionsOf(ontology, value);
+  return { describing, ontology, value, edit, go, subject, others, object, data };
+}
+
+/* what Description shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useDescription({ describing, item }: { describing: Describing | undefined; item: Item }) {
+  if (!describing) return { stop: 0 as const };
+  const { ontology, value, sort } = describing;
+  return { stop: 1 as const, describing, item, ontology, value, sort };
+}
+
+/* what OwlDesigner shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useOwlDesigner(
+  shown: Shown<OwlBox> & {
+    /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
+    menu: (element: string, x: number, y: number) => boolean;
+  },
+) {
+  const { host, item, doc, picked, pick, locked, change, menu } = shown;
+  const [tab, show] = useState<OwlTab>(() => tabOf(picked) ?? 'class');
+  const [search, find] = useState('');
+  const [shut, setShut] = useState<ReadonlySet<string>>(new Set());
+  const root = useRef<HTMLDivElement>(null);
+  const picking = useRef(pick);
+  picking.current = pick;
+  /* an entity that Link brings into view (REVEAL) is marked, on whichever tab it is: one on another tab is found by its
+     hidden mark, and shows once its tab does */
+  useEffect(() => {
+    const at = root.current;
+    if (!at) return;
+    const reveal = (event: Event): void => {
+      const marked = (event.target as HTMLElement).closest<HTMLElement>('[data-el]');
+      const element = marked?.dataset.el;
+      if (!element) return;
+      if (marked.closest('.owl-linked')) event.preventDefault();
+      picking.current(element);
+    };
+    at.addEventListener(REVEAL, reveal);
+    return () => at.removeEventListener(REVEAL, reveal);
+  }, []);
+  /* what was marked from elsewhere, as by the Toolbox or Link, shows on the tab it is on */
+  useEffect(() => {
+    const on = tabOf(picked);
+    if (on && on !== tab) show(on);
+  }, [picked]);
+  useEffect(() => {
+    if (!picked) return;
+    root.current
+      ?.querySelector<HTMLElement>(`.owl-list [data-el="${CSS.escape(picked)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [picked, tab]);
+  if (!doc) return { stop: 0 as const, root };
+  if (shown.shows === 'diagram') return { stop: 1 as const, shown, root };
+  const { ontology, stale } = ontologyOfItem(item, doc.text);
+  const edit =
+    locked || stale ? undefined : (make: (editing: Editing) => void): void => void changed(host, item, change, make);
+  const entity = entityOf(picked);
+  const describing: Describing | undefined =
+    entity && tab !== HEADER && entity.sort === tab && ontology.entities.get(entity.value)?.sorts.has(entity.sort)
+      ? {
+          ontology,
+          value: entity.value,
+          sort: entity.sort,
+          ...(edit ? { edit } : {}),
+          go: value => {
+            const element = elementOfTerm(ontology, value);
+            if (element) pick(element);
+          },
+        }
+      : undefined;
+  return {
+    stop: 2 as const,
+    host,
+    item,
+    picked,
+    pick,
+    menu,
+    tab,
+    show,
+    search,
+    find,
+    shut,
+    setShut,
+    root,
+    ontology,
+    stale,
+    edit,
+    describing,
+  };
 }

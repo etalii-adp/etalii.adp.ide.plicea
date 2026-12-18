@@ -1,4 +1,21 @@
-import type { Shown } from '../../../../core/client/common/tool/kit';
+import {
+  type Shown,
+  inFull,
+  removes,
+  typed,
+  toolBy,
+  type Tool,
+  type MenuEntry,
+  type Presence,
+  type Doing,
+  type DeepReadonly,
+  middle,
+  showMiddle,
+  middleOf,
+  take,
+  still,
+  onPlane,
+} from '../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { MindMapDocument, MindNode, TextMode, MindNote } from '../document';
 import {
@@ -23,22 +40,24 @@ import {
   TEXT_MODES,
   parentOf,
   placeOf,
+  pathOf,
+  movedCopy,
+  addSibling,
+  toggleFold,
+  moveTo,
+  whyNotIn,
+  moveIn,
+  whyNotOut,
+  moveOut,
+  placesFor,
+  whyNotUnder,
+  moveUnder,
+  foldAll,
 } from './operations';
-import { noteMark, noteMarked } from './notes';
-import {
-  inFull,
-  removes,
-  typed,
-  toolBy,
-  type Tool,
-  type MenuEntry,
-  type Presence,
-  type Doing,
-  type DeepReadonly,
-  middle,
-} from '../../../../core/client/common/tool/kit';
-import { LINK_ICON_WIDTH } from '../../../ide/ide-links/client/public';
+import { noteMark, noteMarked, useNotes } from './notes';
+import { LINK_ICON_WIDTH, useLinkedKeys } from '../../../ide/ide-links/client/public';
 import { sizeOf } from './sizes';
+import { useState, useEffect, useRef, useLayoutEffect } from 'preact/hooks';
 
 const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
 
@@ -498,4 +517,446 @@ export function walk(nodes: readonly Placed[], from: Placed, key: string): Place
   const under = nodes.filter(node => parentOf(node.path) === from.path && node.side === (from.side || outward));
   under.sort((one, other) => Math.abs(one.y - from.y) - Math.abs(other.y - from.y));
   return under[0];
+}
+
+/* what MindMap shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useMindMap({
+  host,
+  item,
+  doc,
+  picked,
+  pick,
+  named,
+  open,
+  up,
+  locked,
+  change,
+  together,
+}: Shown<MindMapDocument> & { together?: Together }) {
+  /* drawn again whenever what the others are doing changed */
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  const shared = together?.presence() ?? null;
+  /* the node that is marked, by its id, and the document it was marked in */
+  const marked = useRef<{ id?: string; doc?: object }>({});
+  /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on, and the node
+     it goes under where it is let go now, by its path as the dragged map is drawn */
+  const [dragging, drag] = useState<{ path: string; to: number; of: object; onto?: string } | null>(null);
+  /* the node whose text is typed in place */
+  const [renaming, rename] = useState<string | null>(null);
+  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
+     field that follows then names nothing, so that a name is not given twice, nor given at all after Escape */
+  const renamingNow = useRef<string | null>(null);
+  renamingNow.current = renaming;
+  /* the marked node takes the focus once it is drawn, after a key or the menu changed what is marked */
+  const focusing = useRef(false);
+  const plane = useRef<HTMLDivElement>(null);
+  const laid = useRef<Placed[]>([]);
+  useLayoutEffect(() => {
+    const field = renaming ? plane.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>('.km-edit') : null;
+    if (field && document.activeElement !== field) {
+      field.focus();
+      field.select();
+      return;
+    }
+    if (!focusing.current || renaming) return;
+    focusing.current = false;
+    plane.current?.querySelector<HTMLElement>(`.kn[data-el="${picked}"]`)?.focus();
+  });
+  /* the notes of the map: what draws them, and the keys of the one that is selected */
+  const notes = useNotes({
+    doc: doc?.root ? doc : { root: { text: '' } },
+    picked,
+    pick,
+    change,
+    locked,
+    plane,
+    menu: (entries, x, y) => host.shell.menu(entries, x, y),
+  });
+  /* what this page marked, told to the others while the mind map is shared: a node, or a note */
+  const markedNow = doc?.root ? (nodeAt(doc, picked)?.id ?? noteMarked(picked) ?? undefined) : undefined;
+  useEffect(() => {
+    if (shared) together?.report({ selection: markedNow ? [markedNow] : [] });
+  }, [!!shared, markedNow]);
+  /* a node that is marked stays marked where another's change gave it another path, as a branch added above it */
+  useLayoutEffect(() => {
+    if (!shared || !doc?.root) return;
+    const kept = marked.current;
+    marked.current = { id: markedNow, doc };
+    if (!kept.id || kept.doc === doc || markedNow === kept.id) return;
+    const path = pathOf(doc, kept.id);
+    if (path && path !== picked) {
+      marked.current = { id: kept.id, doc };
+      pick(path);
+    }
+  });
+  /* following another: the place it looks at comes to the middle of this page's surface (FR-027) */
+  const followed = shared?.following?.view;
+  useLayoutEffect(() => {
+    const surface = plane.current?.closest<HTMLElement>('.surf');
+    if (followed && surface) showMiddle(surface, item.id, followed);
+  }, [followed?.x, followed?.y]);
+  /* where this page looks, told to the others once the surface was moved or zoomed */
+  const looked = (): void => {
+    if (!shared) return;
+    requestAnimationFrame(() => {
+      const surface = plane.current?.closest<HTMLElement>('.surf');
+      const view = surface && middleOf(surface);
+      if (view) together?.report({ view });
+    });
+  };
+  useEffect(looked, [!!shared]);
+  /* the nodes that are linked with items of other documents, which show the link icon after their names (ide-links) */
+  const linked = useLinkedKeys(host, item);
+  if (!doc?.root) return { stop: 0 as const, up };
+  const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
+  const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
+  const onto = dragging && dragging.of === doc ? (dragging.onto ?? '') : '';
+  const { nodes, notes: placedNotes, origin, width, height } = laidOut(drawn, linked);
+  laid.current = nodes;
+  /* the others' marked nodes, where they show */
+  const others = shared?.others ?? [];
+  const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
+    const one = nodes.find(placed => placed.node.id === id) ?? placedNotes.find(placed => placed.note.id === id);
+    return one && { x: one.x, y: one.y, width: one.width, height: one.height };
+  };
+  /* the entry Collaborate, where the page offers it */
+  const offered = (): MenuEntry[] => {
+    const entry = together?.offer();
+    return entry ? ['-', entry] : [];
+  };
+  /* marks a node and gives it the focus */
+  const mark = (path: string): void => {
+    focusing.current = true;
+    pick(path);
+  };
+  /* changes the document as an operation does, and marks the node it answers; typing starts in a node it added */
+  const run = (operation: (doc: MindMapDocument) => string, typing = false): void => {
+    if (locked) return;
+    let next = '';
+    focusing.current = true;
+    void change(
+      doc => void (next = operation(doc)),
+      () => next,
+    ).then(() => {
+      if (typing && next) rename(next);
+      /* the marked node takes the focus once more where it is now: a node that moved to another parent is drawn anew,
+         and the one that had the focus may be gone, with the keys that would have reached the map */
+      focusing.current = true;
+      again(times => times + 1);
+    });
+  };
+  const typed = (path: string, text: string): void => {
+    renamingNow.current = null;
+    rename(null);
+    focusing.current = true;
+    const was = nodeAt(doc, path)?.text;
+    if (locked || was === undefined || text.trim() === was) return;
+    void change(doc => void (nodeAt(doc, path)!.text = text.trim() || (path === 'r' ? 'Central topic' : 'Branch')));
+  };
+  const node = (path: string): DeepReadonly<MindNode> | undefined => (path ? nodeAt(doc, path) : undefined);
+  /* the side of the central topic a node is drawn on: 1 to the right, -1 to the left, 0 for the topic */
+  const sideOf = (path: string): number => laid.current.find(one => one.path === path)?.side ?? 1;
+  /* what can be done to a node, for its context menu */
+  const actions = (path: string): MenuEntry[] => {
+    const one = node(path);
+    if (!one) return [];
+    const root = path === 'r';
+    const siblings = root ? 0 : (node(parentOf(path))?.children?.length ?? 0);
+    const no = locked ? 'The mind map cannot be changed.' : null;
+    return [
+      {
+        label: 'Add Branch',
+        shortcut: 'Insert',
+        icon: 'plus',
+        disabled: no,
+        action: () => run(d => addChild(d, path), true),
+      },
+      !root && {
+        label: 'Add Sibling',
+        shortcut: 'Enter',
+        disabled: no,
+        action: () => run(d => addSibling(d, path), true),
+      },
+      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(path) },
+      /* how its text shows: in the map's mode, or in one of its own */
+      {
+        label: 'Text Mode',
+        disabled: no,
+        submenu: [
+          {
+            label: `As the Map (${MODE_LABELS[mapMode(doc)]})`,
+            checked: !one.mode,
+            action: () => run(d => setMode(d, path, undefined)),
+          },
+          '-',
+          ...TEXT_MODES.map(mode => ({
+            label: MODE_LABELS[mode],
+            checked: one.mode === mode,
+            action: () => run(d => setMode(d, path, mode)),
+          })),
+        ],
+      },
+      /* linked with an item of another document (ide-links): by its id, or by its path where it has none yet */
+      host.links.entry(item, one.id ?? `@${path}`, no),
+      !!one.children?.length && {
+        label: one.folded ? 'Expand' : 'Collapse',
+        shortcut: 'Space',
+        disabled: no,
+        action: () => run(d => toggleFold(d, path)),
+      },
+      !root && '-',
+      !root && {
+        label: 'Move Up',
+        shortcut: 'Ctrl+Up',
+        disabled: no || (placeOf(path) === 0 ? 'It is the first.' : null),
+        action: () => run(d => moveTo(d, path, placeOf(path) - 1)),
+      },
+      !root && {
+        label: 'Move Down',
+        shortcut: 'Ctrl+Down',
+        disabled: no || (placeOf(path) === siblings - 1 ? 'It is the last.' : null),
+        action: () => run(d => moveTo(d, path, placeOf(path) + 1)),
+      },
+      !root && {
+        label: 'Move In',
+        sub: 'Under the branch before it',
+        shortcut: sideOf(path) < 0 ? 'Ctrl+Left' : 'Ctrl+Right',
+        disabled: no || whyNotIn(doc, path),
+        action: () => run(d => moveIn(d, path)),
+      },
+      !root && {
+        label: 'Move Out',
+        sub: 'Next to the node it is under',
+        shortcut: sideOf(path) < 0 ? 'Ctrl+Right' : 'Ctrl+Left',
+        disabled: no || whyNotOut(doc, path),
+        action: () => run(d => moveOut(d, path)),
+      },
+      !root && {
+        label: 'Move To',
+        disabled: no,
+        submenu: placesFor(doc, path).map(place => ({
+          label: place.text || '(no text)',
+          depth: place.depth,
+          disabled: whyNotUnder(doc, path, place.path),
+          action: () => run(d => moveUnder(d, path, place.path)),
+        })),
+      },
+      !root && '-',
+      !root && {
+        label: 'Delete',
+        shortcut: 'Del',
+        icon: 'trash',
+        disabled: no,
+        action: () => run(d => remove(d, path)),
+      },
+      ...offered(),
+    ];
+  };
+  /* what can be done to the whole map, for the context menu beside its nodes */
+  const everything = (at: { x: number; y: number } | null): MenuEntry[] => {
+    const no = locked ? 'The mind map cannot be changed.' : null;
+    return [
+      { label: 'Add Branch', icon: 'plus', disabled: no, action: () => run(d => addChild(d, 'r'), true) },
+      /* a note where the menu was opened, counted from the middle of the central topic */
+      {
+        label: 'Add Note',
+        icon: 'note',
+        disabled: no,
+        action: () =>
+          run(d =>
+            noteMark(
+              addNote(d, at ? { x: at.x - origin.x, y: at.y - origin.y } : { x: 40, y: 60 }, {
+                author: host.shell.me(),
+              }),
+            ),
+          ),
+      },
+      '-',
+      /* the mode the nodes without one of their own show their text in */
+      {
+        label: 'Text Mode',
+        disabled: no,
+        submenu: TEXT_MODES.map(mode => ({
+          label: MODE_LABELS[mode],
+          checked: mapMode(doc) === mode,
+          action: () => run(d => (setMapMode(d, mode), picked)),
+        })),
+      },
+      '-',
+      { label: 'Expand All', disabled: no, action: () => run(d => (foldAll(d, false), picked)) },
+      {
+        label: 'Collapse All',
+        disabled: no,
+        action: () => run(d => (foldAll(d, true), nodeAt(d, picked) ? picked : '')),
+      },
+      ...offered(),
+    ];
+  };
+  const key = (event: KeyboardEvent): void => {
+    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
+    if (notes.key(event)) return;
+    const path = node(picked) ? picked : '';
+    const handled = (): void => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const control = event.ctrlKey || event.metaKey;
+    if (!path) {
+      if (event.key.startsWith('Arrow') && !control) {
+        handled();
+        mark('r');
+      }
+      return;
+    }
+    const root = path === 'r';
+    if (event.key.startsWith('Arrow') && !control && !event.altKey) {
+      handled();
+      const from = laid.current.find(one => one.path === path);
+      const to = from && walk(laid.current, from, event.key);
+      if (to) mark(to.path);
+    } else if (control && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      handled();
+      if (!root) run(d => moveTo(d, path, placeOf(path) + (event.key === 'ArrowUp' ? -1 : 1)));
+    } else if (control && !root && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      handled();
+      /* the arrow away from the central topic moves it in, under the branch before it; towards it, out */
+      const outward = (event.key === 'ArrowRight' ? 1 : -1) === (sideOf(path) < 0 ? -1 : 1);
+      run(d => (outward ? moveIn(d, path) : moveOut(d, path)));
+    } else if (event.key === 'Insert' || (event.key === 'Tab' && !event.shiftKey && !control)) {
+      handled();
+      run(d => addChild(d, path), true);
+    } else if (event.key === 'Enter' && !control && !event.altKey) {
+      handled();
+      run(d => addSibling(d, path), true);
+    } else if (event.key === 'F2') {
+      handled();
+      if (!locked) rename(path);
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && !root) {
+      handled();
+      run(d => remove(d, path));
+    } else if (event.key === ' ') {
+      handled();
+      if (node(path)?.children?.length) run(d => toggleFold(d, path));
+    }
+  };
+  /* a node that is pressed and moved goes up or down among its siblings, which make room for it at once, or onto
+     another node, which it goes under once it is let go there */
+  const press = (event: PointerEvent, path: string): void => {
+    if (event.button || path === 'r' || locked || renaming) return;
+    /* the node is moved among its siblings, and the plane stays where it is */
+    take(event);
+    const [x, y] = [event.clientX, event.clientY];
+    const parent = parentOf(path);
+    let to: number | null = null;
+    let target: string | undefined;
+    const move = (moved: PointerEvent): void => {
+      if (to === null && still(moved.clientX - x, moved.clientY - y)) return;
+      const at = plane.current && onPlane(plane.current, { x: moved.clientX, y: moved.clientY });
+      if (!at) return;
+      const was = to;
+      to ??= placeOf(path);
+      /* the node it is dragged over, as the map is drawn now, with the dragged node where it is now */
+      const now = `${parent}.${to}`;
+      const over = dropOn(laid.current, now, at);
+      if (over?.swap !== undefined) to = over.swap;
+      else if (!over) {
+        /* Over no node: the sibling nearest the pointer, where they are drawn now, is the place it goes to, once the
+           pointer is past its middle from where the dragged node is, so that a sibling is not moved aside before it
+           can be reached and let go onto. */
+        const own = laid.current.find(one => one.path === now);
+        let nearest: Placed | undefined;
+        let best = Infinity;
+        for (const one of laid.current) {
+          if (one.path === 'r' || one.path === now || parentOf(one.path) !== parent) continue;
+          const far = Math.hypot(one.x + one.width / 2 - at.x, one.y + one.height / 2 - at.y);
+          if (far < best) [best, nearest] = [far, one];
+        }
+        const middle = nearest && nearest.y + nearest.height / 2;
+        if (own && nearest && middle !== undefined && (own.y < nearest.y ? at.y > middle : at.y < middle))
+          to = placeOf(nearest.path);
+      }
+      const onto = over?.onto;
+      if (to !== was || onto !== target) {
+        target = onto;
+        drag({ path, to, of: doc, onto });
+      }
+    };
+    const end = (): void => {
+      removeEventListener('pointermove', move, true);
+      removeEventListener('pointerup', end, true);
+      removeEventListener('pointercancel', end, true);
+      if (to === null) return;
+      /* the click that letting go gives is not one on the node */
+      const swallow = (click: Event): void => click.stopPropagation();
+      addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', swallow, true), 0);
+      const place = to;
+      if (target !== undefined) {
+        /* the node goes under the one it was let go onto: in the map as it was drawn, the dragged node at its place */
+        const under = target;
+        let next = '';
+        focusing.current = true;
+        void change(
+          doc => {
+            moveTo(doc, path, place);
+            next = moveUnder(doc, `${parent}.${place}`, under);
+          },
+          () => next,
+        ).finally(() => {
+          focusing.current = true;
+          drag(null);
+        });
+        return;
+      }
+      if (place === placeOf(path)) {
+        drag(null);
+        return;
+      }
+      focusing.current = true;
+      void change(doc => void moveTo(doc, path, place), `${parent}.${place}`).finally(() => {
+        focusing.current = true;
+        drag(null);
+      });
+    };
+    addEventListener('pointermove', move, true);
+    addEventListener('pointerup', end, true);
+    addEventListener('pointercancel', end, true);
+  };
+  return {
+    stop: 1 as const,
+    host,
+    item,
+    picked,
+    pick,
+    named,
+    open,
+    up,
+    locked,
+    together,
+    shared,
+    dragging,
+    renaming,
+    rename,
+    renamingNow,
+    focusing,
+    plane,
+    notes,
+    looked,
+    linked,
+    moving,
+    onto,
+    nodes,
+    placedNotes,
+    width,
+    height,
+    others,
+    boxOf,
+    run,
+    typed,
+    actions,
+    everything,
+    key,
+    press,
+  };
 }

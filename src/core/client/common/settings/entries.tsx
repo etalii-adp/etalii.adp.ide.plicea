@@ -5,7 +5,7 @@
    and never put in the list: its field says only whether one is set. Its style is settings.css. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
-import { type EntriesRow, type EntriesActions, type Entry, entriesIn, newId, secretKey } from './entries';
+import { type EntriesRow, type EntriesActions, entriesIn, newId, secretKey, useEntries } from './entries';
 
 /** Adds an entry at the end of the list: the field of its row. */
 export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActions; off: boolean }): VNode => (
@@ -22,26 +22,9 @@ export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActio
 );
 
 /** The entries of the list, a row of fields each, under the setting's row. */
-export const Entries = ({ row, on, off }: { row: EntriesRow; on: EntriesActions; off: boolean }): VNode => {
-  const entries = entriesIn(row.value);
-  const columns = row.columns ?? [];
-  const locked = off || !!row.locked;
-  const keep = (next: readonly Entry[]) => on.change(row.key, JSON.stringify(next));
-  const move = (at: number, by: number) => {
-    const next = [...entries];
-    const [one] = next.splice(at, 1);
-    next.splice(at + by, 0, one!);
-    keep(next);
-  };
-  const remove = (at: number) => {
-    const gone = entries[at]!;
-    for (const column of columns)
-      if (column.kind === 'secret' && row.secretsSet?.includes(secretKey(row, column.key, gone.id)))
-        on.change(secretKey(row, column.key, gone.id), undefined);
-    keep(entries.filter((_, index) => index !== at));
-  };
-  /* the number, a field for each column, the first one the widest, and the three buttons */
-  const template = `18px ${columns.map((_, at) => (at === 0 ? 'minmax(0, 4fr)' : 'minmax(0, 1.6fr)')).join(' ')} 22px 22px 22px`;
+export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boolean }): VNode => {
+  const { row, on, entries, columns, locked, keep, move, remove, template } = useEntries(props);
+
   if (!entries.length)
     return (
       <div class="st-entries">

@@ -2,25 +2,13 @@
    searches what shows, the header of a level, the bar that zooms, the surface of a diagram, which is zoomed and fitted,
    the parts of a table of rows, and the arrowhead of a diagram. */
 import { render, type ComponentChildren, type VNode } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import { ico } from '../../symbols';
 import { isTaken } from '../../drag';
 import { besideEverything, drawBand, spaceHeld } from './select';
 import { framesOnEmpty, wheelTurn } from './gestures';
-import {
-  OVER,
-  laidOut,
-  ZOOM,
-  Zoomed,
-  shifts,
-  movedOf,
-  shifted,
-  place,
-  pan,
-  MONTHS,
-  useSurface,
-  useRuler,
-} from './shared';
+import { OVER, ZOOM, Zoomed, shifts, movedOf, shifted, place, pan, MONTHS, useSurface, useRuler } from './shared';
+import { useSteady } from './shared';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
    long as the tool shows, and is gone with it. Nothing in it is higher than the breadcrumbs are. */
@@ -67,32 +55,9 @@ export const Search = ({
    drawn where it belongs, at the place and the size of the room it would be drawn in, but over the document area and
    out of what a tween zooms, pans and fades, as the controls of the canvas of a level are. Where the page has no such
    place it is drawn where it is. */
-export const Steady = ({ children }: { children: ComponentChildren }): VNode => {
-  const at = useRef<HTMLSpanElement>(null);
-  const box = useRef<HTMLDivElement | null>(null);
-  useLayoutEffect(() => {
-    const over = document.getElementById(OVER);
-    const room = at.current;
-    if (!over || !room) return;
-    const held = document.createElement('div');
-    held.className = 'steady';
-    over.append(held);
-    box.current = held;
-    const place = (): void => {
-      const { left, top, width, height } = laidOut(room, over);
-      Object.assign(held.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
-    };
-    place();
-    const watch = new ResizeObserver(place);
-    watch.observe(room);
-    watch.observe(over);
-    return () => {
-      watch.disconnect();
-      render(null, held);
-      held.remove();
-      box.current = null;
-    };
-  }, []);
+export const Steady = (props: { children: ComponentChildren }): VNode => {
+  const { children, at, box } = useSteady(props);
+
   useLayoutEffect(() => {
     if (box.current) render(<>{children}</>, box.current);
   });

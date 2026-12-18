@@ -2,60 +2,23 @@
    as it is evolved, with a line to what it needs. */
 import type { VNode } from 'preact';
 import type { WardleyDocument } from '../document';
-import {
-  Arrow,
-  Leads,
-  LevelHead,
-  Nothing,
-  Surface,
-  selectingOf,
-  useLive,
-  type Shown,
-} from '../../../../core/client/common/tool/kit';
+import { Arrow, Leads, LevelHead, Nothing, Surface, type Shown } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { viewWith, PLANE, STAGES, x, y, placeAt } from './view';
+import { viewWith, PLANE, STAGES, x, y, useWardley } from './view';
 
-export const Wardley = ({
-  host,
-  item,
-  doc: kept,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-  up,
-}: Shown<WardleyDocument>): VNode => {
-  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
-  const [doc, live] = useLive<WardleyDocument>(kept);
-  if (!doc?.components.length)
+export const Wardley = (props: Shown<WardleyDocument>): VNode => {
+  const shown = useWardley(props);
+  if (shown.stop === 0) {
+    const { up } = shown;
     return (
       <Nothing says="This Wardley map has no components yet. The Toolbox adds one.">
         <LevelHead up={up} />
       </Nothing>
     );
-  const { components } = doc;
-  /* what is selected, as on every canvas: a component is dragged to how visible and how evolved it is, and what is
-     selected with it goes as far */
-  const selecting = selectingOf(
-    { picked, pick, change, locked },
-    element => {
-      const component = components[Number(element)];
-      if (!component) return undefined;
-      const to = (dx: number, dy: number) =>
-        placeAt({ x: x(component.evolution) + dx, y: y(component.visibility) + dy });
-      return {
-        within: (dx, dy) => [
-          x(to(dx, dy).evolution) - x(component.evolution),
-          y(to(dx, dy).visibility) - y(component.visibility),
-        ],
-        by: (doc, dx, dy) => void Object.assign(doc.components[Number(element)], to(dx, dy)),
-      };
-    },
-    { live },
-  );
+  }
+  const { host, item, pick, named, open, locked, up, doc, components, selecting } = shown;
+
   return (
     <div class="tool" onKeyDown={event => selecting.key(event)}>
       <div class="tbody">

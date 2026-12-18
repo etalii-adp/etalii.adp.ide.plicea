@@ -4,7 +4,15 @@
 import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { Across } from './across.tsx';
-import type { ConflictRow, ConflictsActions, MergeSide, MergeBlock, MergeShown, MergeActions } from './merge-shared';
+import {
+  type ConflictRow,
+  type ConflictsActions,
+  type MergeSide,
+  type MergeBlock,
+  type MergeShown,
+  type MergeActions,
+  usePane,
+} from './merge-shared';
 
 /* words says what the repository is in the middle of and how many files are in conflict; mergeable that the one file
    that is selected can be merged as text */
@@ -77,20 +85,15 @@ export const Conflicts = ({
 
 /* a side: its lines with their numbers toward the middle, and beside the first line of a change that waits what takes
    it into the result and what leaves it out */
-const Pane = ({
-  side,
-  title,
-  blocks,
-  at,
-  on,
-}: {
+const Pane = (props: {
   side: MergeSide;
   title: string;
   blocks: readonly MergeBlock[];
   at: number;
   on: MergeActions;
 }): VNode => {
-  const left = side === 'yours';
+  const { side, title, blocks, at, on, left } = usePane(props);
+
   const does = (block: MergeBlock): VNode => (
     <span class="do">
       <button

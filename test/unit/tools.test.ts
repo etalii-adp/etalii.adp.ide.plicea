@@ -126,6 +126,8 @@ const OWN = [
   'client.ts',
   'view.ts',
   'view.tsx',
+  /* what view.ts and view.tsx both read, where view.ts draws view.tsx */
+  'view-shared.ts',
   'view.css',
   'opened.ts',
   'opened.tsx',

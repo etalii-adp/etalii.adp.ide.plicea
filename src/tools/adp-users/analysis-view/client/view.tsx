@@ -1,31 +1,20 @@
 /* What the designer of analysis views looks like: three figures, a line chart over a day, and a bar chart. */
 import type { VNode } from 'preact';
 import type { DashboardDocument } from '../document';
-import { type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { useDashboard } from './view-shared';
 
-export const Dashboard = ({ doc }: { doc: DeepReadonly<DashboardDocument> | null }): VNode => {
-  if (!doc)
+export const Dashboard = (props: { doc: DeepReadonly<DashboardDocument> | null }): VNode => {
+  const shown = useDashboard(props);
+  if (shown.stop === 0) {
     return (
       <div class="tool">
         <div class="hint">This view shows nothing yet. Add a figure or a chart to start.</div>
       </div>
     );
-  /* the two lines of the chart, hour by hour: the actual one, and the one it is compared with */
-  const actual: number[] = [];
-  const compared: number[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const wave = Math.sin(((i - 9) / 24) * 2 * Math.PI);
-    actual.push(doc.base + doc.amp * wave * 0.62 + Math.sin(i * 2.3) * doc.amp * 0.09);
-    compared.push(doc.base + doc.amp * wave * 0.58);
   }
-  const lowest = Math.floor(Math.min(...actual, ...compared) / 50) * 50;
-  const highest = Math.ceil(Math.max(...actual, ...compared) / 50) * 50;
-  const hourX = (i: number) => 46 + i * (580 / 24);
-  const valueY = (value: number) => 190 - ((value - lowest) / (highest - lowest)) * 172;
-  const points = (values: number[]) =>
-    values.map((value, i) => `${hourX(i).toFixed(1)},${valueY(value).toFixed(1)}`).join(' ');
-  const ticks = [0, 1, 2, 3, 4].map(tick => lowest + ((highest - lowest) * tick) / 4);
-  const longestBar = Math.max(...doc.bars.map(bar => bar[1]));
+  const { doc, actual, compared, hourX, valueY, points, ticks, longestBar } = shown;
+
   return (
     <div class="tool">
       <div class="scroll">

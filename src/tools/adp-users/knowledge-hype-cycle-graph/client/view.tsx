@@ -2,7 +2,6 @@
    phase it goes through, with its name before it; a trigger as a dot at its moment; a bent arrow from what influences
    a trend to the peak of that trend; and the years on a ruler that stays at the bottom. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import type { HypeGraphDocument } from '../document';
 import {
   Arrow,
@@ -12,70 +11,49 @@ import {
   Ruler,
   Side,
   Surface,
-  selectingOf,
-  useLive,
   monthName,
   monthOf,
-  type DeepReadonly,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
-import { viewWith, type Trend, GRID, PHASES, phasesOf, laidOut, moveTrend, moveTrigger, bent } from './view';
+import { viewWith, GRID, PHASES, phasesOf, bent, useHypeGraph } from './view';
 
-export const HypeGraph = ({
-  host,
-  item,
-  doc: kept,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-  up,
-}: Shown<HypeGraphDocument>): VNode => {
-  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
-  const [doc, live] = useLive<HypeGraphDocument>(kept);
-  /* the tags the trends are filtered by, and whether a trend needs all of them or any */
-  const [chosen, choose] = useState<readonly string[]>([]);
-  const [all, setAll] = useState(false);
-  if (!doc || !(doc.trends.length + doc.triggers.length))
+export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
+  const shown = useHypeGraph(props);
+  if (shown.stop === 0) {
+    const { up } = shown;
     return (
       <Nothing says="This hype cycle graph has no trends yet. The Toolbox adds one.">
         <LevelHead up={up} />
       </Nothing>
     );
-  const { first, count, wide, rows } = laidOut(doc);
-  const x = (month: number): number => GRID.names + (month - first) * wide;
-  const y = (row: number): number => GRID.margin + row * GRID.row + (GRID.row - GRID.banner) / 2;
-  const width = GRID.names + count * wide + GRID.margin;
-  const height = GRID.margin * 2 + rows * GRID.row;
-  const tags = [...new Set(doc.trends.flatMap(trend => trend.tags ?? []))].sort();
-  const picks = chosen.filter(tag => tags.includes(tag));
-  const shows = (trend: DeepReadonly<Trend>): boolean =>
-    !picks.length || picks[all ? 'every' : 'some'](tag => !!trend.tags?.includes(tag));
-  const phases = doc.trends.map(phasesOf);
-  /* What is selected, as on every canvas: a banner, a dot and the name beside either are dragged to another time and
-     another row, a month and a row at a time, and what is selected with it goes as far. */
-  const selecting = selectingOf(
-    { picked, pick, change, locked },
-    element => {
-      const [what, place] = element.split('.');
-      const at = Number(place);
-      const row = what === 't' ? doc.trends[at]?.row : what === 'g' ? doc.triggers[at]?.row : undefined;
-      if (row === undefined) return undefined;
-      const to = (dx: number, dy: number): [months: number, rows: number] => [
-        Math.round(dx / wide),
-        Math.max(-row, Math.round(dy / GRID.row)),
-      ];
-      return {
-        within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
-        by: (doc, dx, dy) =>
-          what === 't' ? moveTrend(doc.trends[at], ...to(dx, dy)) : moveTrigger(doc.triggers[at], ...to(dx, dy)),
-      };
-    },
-    { live },
-  );
+  }
+  const {
+    host,
+    item,
+    pick,
+    named,
+    open,
+    locked,
+    up,
+    doc,
+    choose,
+    all,
+    setAll,
+    first,
+    count,
+    wide,
+    x,
+    y,
+    width,
+    height,
+    tags,
+    picks,
+    shows,
+    phases,
+    selecting,
+  } = shown;
+
   return (
     <div class="tool" onKeyDown={event => selecting.key(event)}>
       <Side>

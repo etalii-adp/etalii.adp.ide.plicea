@@ -1,61 +1,61 @@
 /* What the designer of GeoJSON data looks like: its features as a table or on a map, as the row of views says, with
    the search of them beside the breadcrumbs. A feature that is clicked shows in the Properties, which change it. */
 import type { VNode } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GeoDocument } from '../document';
 import { LevelHead, Search, Side, wayOfKey, type Shown, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, nameOf, propertiesOf, says, addDrawn, erase, isDrawing, reshape } from '../../library-geo/public';
-import { MapPlane, type MapAt, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
-import type { BaseLayer } from '../../library-geo/public';
+import { GEOMETRY, nameOf, says, addDrawn, erase, reshape, type BaseLayer } from '../../library-geo/public';
+import { MapPlane, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
+import { useGeoData } from './view-shared';
 
 /* add is what the button under the table does: it adds a point; showMap shows the data on the map, where a way to draw
    is chosen while its table shows */
-export const GeoData = ({
-  doc,
-  shows,
-  picked,
-  pick,
-  locked,
-  change,
-  way,
-  choose,
-  colour,
-  add,
-  showMap,
-  base,
-  chooseBase,
-  together,
-  menu,
-  up,
-  host,
-  item,
-}: Shown<GeoDocument> & {
-  host: ToolHost;
-  colour: string;
-  add: () => void;
-  showMap: () => void;
-  base: BaseLayer;
-  chooseBase: (x: number, y: number) => void;
-  together?: MapTogether;
-  /* opens the context menu of a feature ('f.' and its id) or of the map ('') at a point of the page; false where it has
+export const GeoData = (
+  props: Shown<GeoDocument> & {
+    host: ToolHost;
+    colour: string;
+    add: () => void;
+    showMap: () => void;
+    base: BaseLayer;
+    chooseBase: (x: number, y: number) => void;
+    together?: MapTogether;
+    /* opens the context menu of a feature ('f.' and its id) or of the map ('') at a point of the page; false where it has
      nothing to offer */
-  menu: (x: number, y: number, element: string) => boolean;
-}): VNode => {
-  const mode = shows === 'map' ? 'map' : 'table';
-  const [search, find] = useState('');
-  const [where, move] = useState<MapAt | null>(null);
-  /* a way to draw that is chosen while the table shows shows the map, where it draws */
-  const chosen = useRef(way);
-  useEffect(() => {
-    if (chosen.current !== way && isDrawing(way) && mode === 'table' && !locked) setTimeout(showMap, 0);
-    chosen.current = way;
-  }, [way]);
-  if (!doc) return <div class="tool"></div>;
-  const looked = search.trim().toLowerCase();
-  const properties = propertiesOf(doc.features).filter(property => property !== 'name');
-  const found = doc.features.filter(feature => says(feature, looked));
+    menu: (x: number, y: number, element: string) => boolean;
+  },
+): VNode => {
+  const shown = useGeoData(props);
+  if (shown.stop === 0) {
+    return <div class="tool"></div>;
+  }
+  const {
+    doc,
+    picked,
+    pick,
+    locked,
+    change,
+    way,
+    choose,
+    colour,
+    add,
+    base,
+    chooseBase,
+    together,
+    menu,
+    up,
+    host,
+    item,
+    mode,
+    search,
+    find,
+    where,
+    move,
+    looked,
+    properties,
+    found,
+  } = shown;
+
   return (
     <div class="tool">
       <Side>

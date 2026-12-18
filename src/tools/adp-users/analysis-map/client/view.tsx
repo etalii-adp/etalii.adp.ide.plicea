@@ -1,61 +1,50 @@
 /* What a map view looks like: beside the breadcrumbs the search of its features, over it the filter of one of its layers, and under that the map, with the box of its layers at the top
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { Leads, LevelHead, Nothing, Search, Side, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, linkOf, nameOf, propertiesOf, says } from '../../library-geo/public';
-import { MapPlane, type MapAt, DRAW_WAYS } from '../../library-geo/client/public';
-import { viewWith, LAYERS_WIDE, type MapShown } from './view';
+import { GEOMETRY, linkOf, nameOf, says } from '../../library-geo/public';
+import { MapPlane, DRAW_WAYS } from '../../library-geo/client/public';
+import { viewWith, LAYERS_WIDE, type MapShown, useMapView } from './view';
 
-export const MapView = ({
-  host,
-  doc,
-  shows,
-  layers,
-  picked,
-  pick,
-  open,
-  locked,
-  change,
-  up,
-  where,
-  remember,
-  edit,
-  choose,
-  item,
-  base,
-  baseWrong,
-  chooseBase,
-  together,
-  menu,
-  zoomed,
-}: MapShown): VNode => {
-  const [at, take] = useState<MapAt | null>(where);
-  const [search, find] = useState('');
-  /* a base layer the map cannot show is listed in the Problems while it shows, and picking it there shows the Properties of the map, where another is chosen */
-  useEffect(() =>
-    host.problems.report(item, baseWrong ? [{ severity: 'warning', message: baseWrong, select: () => pick('') }] : []),
-  );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
-  if (!doc || !layers.length)
+export const MapView = (props: MapShown): VNode => {
+  const shown = useMapView(props);
+  if (shown.stop === 0) {
+    const { up } = shown;
     return (
       <Nothing says="This map view has no layers yet. The Toolbox adds one.">
         <LevelHead up={up} />
       </Nothing>
     );
-  const move = (to: MapAt | null): void => {
-    remember(to);
-    take(to);
-  };
-  /* the layer the filter and the table are of: the one that is marked, the one of the feature that is marked, or the
-     first */
-  const marked = /^[lf]\.(\d+)/.exec(picked);
-  const of = layers[marked ? Number(marked[1]) : 0] ?? layers[0];
-  const mode = shows === 'table' ? 'table' : 'map';
-  const looked = search.trim().toLowerCase();
-  const properties = propertiesOf(of.all).filter(property => property !== 'name');
+  }
+  const {
+    host,
+    layers,
+    picked,
+    pick,
+    open,
+    locked,
+    change,
+    up,
+    edit,
+    choose,
+    item,
+    base,
+    chooseBase,
+    together,
+    menu,
+    zoomed,
+    at,
+    search,
+    find,
+    move,
+    of,
+    mode,
+    looked,
+    properties,
+  } = shown;
+
   return (
     <div class="tool">
       <Side>

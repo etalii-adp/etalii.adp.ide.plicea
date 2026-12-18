@@ -172,7 +172,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   const surface = readFileSync('src/core/client/common/tool/shared/shared.tsx', 'utf8');
   assert.match(surface, /\n  unpick: \(\) => void;/);
   /* Scribbles finds what is under the pointer itself, and a click where nothing is selects nothing */
-  const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/client/opened.tsx', 'utf8');
+  const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/client/opened.ts', 'utf8');
   assert.match(scribbles, /if \(on \|\| selected\.length\) select\(on \? \[on\] : \[\]\);/);
   assert.deepEqual(found, []);
 });

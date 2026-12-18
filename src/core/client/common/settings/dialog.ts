@@ -175,3 +175,63 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   const own = sections.length > 0 && !rows.length;
   return { level, seeking, rows, foldOf, toggle, sections, own, shown, on };
 }
+
+/* what SettingRowShown shows and what its events do, worked out before it is drawn */
+export function useSettingRowShown({
+  row,
+  on,
+  levelName,
+  order = [],
+  fold = 'none',
+  toggle,
+  off = false,
+  sought = '',
+  quiet = false,
+}: {
+  row: SettingRow;
+  on: SettingsActions;
+  levelName: string;
+  /* the names of the levels, from the least specific to the most */
+  order?: readonly string[];
+  fold?: Fold;
+  /* opens or folds the panel under the row */
+  toggle?: () => void;
+  /* whether its fields are not to be changed, as the settings of a tool that is switched off */
+  off?: boolean;
+  /* what the field that searches holds: the panel then shows the settings it finds, or all where the row itself is found */
+  sought?: string;
+  /* whether why it cannot be set here is said by the warning beside its tool's name instead of under the row */
+  quiet?: boolean;
+}) {
+  const beside = row.beside;
+  /* the settings of the row, and the level that says each; the row says the more specific of the levels where they
+     differ, and its title says both */
+  const all = beside ? [row, beside] : [row];
+  const from = all.map(one => one.from).reduce((most, one) => (order.indexOf(one) > order.indexOf(most) ? one : most));
+  const here = all.filter(one => one.setHere);
+  const panel = row.panel ?? [];
+  const shownInPanel = sought && !rowFound(sought, row) ? panel.filter(one => rowFound(sought, one)) : panel;
+  /* a tool that is switched off has neither a version nor settings to choose */
+  const switchedOff = row.kind === 'toggle' && row.value !== true;
+  /* why settings of the panel cannot be set at the level chosen: said once, as a warning beside the tool's name, and
+     not under each of them */
+  const panelLocked = [...new Set(panel.map(one => one.locked).filter((one): one is string => !!one))];
+  return {
+    row,
+    on,
+    levelName,
+    order,
+    fold,
+    toggle,
+    off,
+    quiet,
+    beside,
+    all,
+    from,
+    here,
+    panel,
+    shownInPanel,
+    switchedOff,
+    panelLocked,
+  };
+}

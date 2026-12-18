@@ -1,7 +1,5 @@
-import type { ToolHost } from '../../../../core/client/common/tool/kit';
-import type { Item } from '../../../../core/client/common/tool/kit';
+import { type ToolHost, type Item, draw, type Tool, type DeepReadonly } from '../../../../core/client/common/tool/kit';
 import { type VNode, h } from 'preact';
-import { draw, type Tool, type DeepReadonly } from '../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
 import { FRAME_PAGE, frameHash } from './flow-page/frame';
 import { flowData, flowLayout } from './flow-page/page';
@@ -29,4 +27,20 @@ const FRAMED = `../tools/pages/knowledge-causal-loop-visualization/${FRAME_PAGE}
 export function frameAddress(doc: DeepReadonly<CausalLoopDocument>, title: string): string {
   const data = flowData(doc, flowLayout(doc));
   return FRAMED + frameHash(data, title.replace(/\.cld$/i, ''));
+}
+
+/* what Visualized shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useVisualized({
+  item,
+  host,
+  doc,
+}: {
+  item: Item;
+  host: ToolHost;
+  doc: DeepReadonly<CausalLoopDocument> | null;
+}) {
+  if (!doc) return { stop: 0 as const, item };
+  if (!doc.variables.length) return { stop: 1 as const };
+  const address = frameAddress(doc, item.name);
+  return { stop: 2 as const, item, host, doc, address };
 }

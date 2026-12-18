@@ -4,16 +4,15 @@
    conversation the prompt: the model a message is answered with, Send, and the plan's usage and limits. The list is as
    wide as the person last left it, and in a narrow document area it folds above the conversation (view.css). */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { Sash, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { ChosenProject } from '../document';
 import type { Message, Part } from '../format/read';
-import { forgetKept, send, type Reading } from './live';
+import { forgetKept, type Reading } from './live';
 import { STATES, whenOf } from './rows';
 import { ThreadRows } from './rows.tsx';
-import { viewWith, type ProjectProps, SOURCES, usageText, useConversation, useShown } from './opened';
+import { viewWith, type ProjectProps, SOURCES, useConversation, useShown, usePrompt } from './opened';
 
 const PartView = ({ part, follow: followLink }: { part: Part; follow: (address: string) => void }): VNode =>
   part.kind === 'text' ? (
@@ -46,12 +45,9 @@ const MessageView = ({ message, follow }: { message: Message; follow: (address: 
   </div>
 );
 
-const Prompt = ({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }): VNode => {
-  const [text, setText] = useState('');
-  const go = async (): Promise<void> => {
-    if (await send(host, item, reading, text)) setText('');
-  };
-  const usage = usageText(reading.usage);
+const Prompt = (props: { host: ToolHost; item: Item; reading: Reading }): VNode => {
+  const { host, reading, text, setText, go, usage } = usePrompt(props);
+
   if (!reading.sends)
     return (
       <div class="cp-prompt" data-read-only="">

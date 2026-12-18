@@ -3,6 +3,7 @@
 
 /* a file of "Conflicts": what it is known by, its name, where the item it is of is, and what each side did to it, in a
    word */
+
 export interface ConflictRow {
   key: string;
   name: string;
@@ -59,4 +60,22 @@ export interface MergeActions {
   accept: (side: MergeSide) => void;
   cancel: () => void;
   apply: () => void;
+}
+
+/* what Pane shows and what its events do, worked out before it is drawn */
+export function usePane({
+  side,
+  title,
+  blocks,
+  at,
+  on,
+}: {
+  side: MergeSide;
+  title: string;
+  blocks: readonly MergeBlock[];
+  at: number;
+  on: MergeActions;
+}) {
+  const left = side === 'yours';
+  return { side, title, blocks, at, on, left };
 }

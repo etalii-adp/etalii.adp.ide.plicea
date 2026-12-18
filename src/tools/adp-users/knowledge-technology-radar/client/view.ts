@@ -1,7 +1,16 @@
-import type { Shown } from '../../../../core/client/common/tool/kit';
+import {
+  type Shown,
+  choice,
+  placesOf,
+  removes,
+  typed,
+  toolBy,
+  type Tool,
+  useLive,
+  selectingOf,
+} from '../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { HypeCycleDocument, Plateau } from '../document';
-import { choice, placesOf, removes, typed, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 
 /* how far along the curve a trend that is added by a double click starts: at the peak */
 const PEAK = 22;
@@ -125,3 +134,43 @@ export const alongAt = (across: number): number =>
   Math.min(100, Math.max(0, Math.round(((across - PLANE.left) / (PLANE.right - PLANE.left)) * 100)));
 
 export const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
+
+/* what HypeCycle shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useHypeCycle({
+  host,
+  item,
+  doc: kept,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+  up,
+}: Shown<HypeCycleDocument>) {
+  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
+  const [doc, live] = useLive<HypeCycleDocument>(kept);
+  if (!doc?.trends.length) return { stop: 0 as const, up };
+  /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
+  const flat = doc.trends
+    .map((trend, i) => ({ trend, i }))
+    .filter(one => one.trend.at >= 78)
+    .sort((a, b) => a.trend.at - b.trend.at)
+    .map(one => one.i);
+  /* what is selected, as on every canvas: a trend is dragged along the curve and stays on it, and what is selected
+     with it goes as far along */
+  const selecting = selectingOf(
+    { picked, pick, change, locked },
+    element => {
+      const trend = doc.trends[Number(element)];
+      if (!trend) return undefined;
+      const to = (dx: number): number => alongAt(x(trend.at) + dx);
+      return {
+        within: dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],
+        by: (doc, dx) => void (doc.trends[Number(element)].at = to(dx)),
+      };
+    },
+    { live },
+  );
+  return { stop: 1 as const, host, item, pick, named, open, locked, up, doc, flat, selecting };
+}

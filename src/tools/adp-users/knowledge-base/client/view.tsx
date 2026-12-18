@@ -4,13 +4,15 @@ import type { VNode } from 'preact';
 import type { KnowledgeDocument } from '../document';
 import { Leads, Nothing, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { viewWith, colourOf } from './view';
+import { viewWith, colourOf, useKnowledge } from './view';
 
-export const Knowledge = ({ host, doc, picked, pick, named, open }: Shown<KnowledgeDocument>): VNode => {
-  if (!doc?.properties.length) return <Nothing says="This knowledge base has no properties yet." />;
-  /* what an entry leads to is beside its title, or in a column of its own where no property is a title */
-  const titled = doc.properties.some(property => property.type === 'title');
-  const linked = !titled && doc.entries.some(entry => named(entry.link));
+export const Knowledge = (props: Shown<KnowledgeDocument>): VNode => {
+  const shown = useKnowledge(props);
+  if (shown.stop === 0) {
+    return <Nothing says="This knowledge base has no properties yet." />;
+  }
+  const { host, doc, picked, pick, named, open, linked } = shown;
+
   return (
     <div class="tool">
       <div class="scroll">

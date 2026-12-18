@@ -14,34 +14,13 @@
 
    Where the ontology's text is no Turtle it shows as it was last read, and nothing can be changed on it. */
 import type { VNode } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import {
-  addsToSelection,
-  Arrow,
-  follow,
-  onPlane,
-  RELATION,
-  selectingOf,
-  Side,
-  still,
-  Surface,
-  take,
-  thingAt,
-  useHeldSelect,
-  wayOfKey,
-  type MenuEntry,
-  type Shown,
-} from '../../../../core/client/common/tool/kit';
+import { Arrow, Side, Surface, type Shown } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { iri, RDF_TYPE } from '../format/turtle';
-import { entitiesOf, LABEL, objectsOf, shownName, SUB_CLASS, type EntitySort } from '../model/owl';
-import { addEntity, renameEntity, setAnnotation, setLinked, type Editing } from '../model/edit';
-import { changed } from './operations';
-import { renamedTo } from './properties';
-import { across, edgeOf, graphOf, NODE, type GraphNode } from './layout';
-import { COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
-import { WAYS, swallowClick, PEOPLE, HAS, HEAD, SAYS } from './graph';
+import type { EntitySort } from '../model/owl';
+import { NODE } from './layout';
+import { COLOUR_OF, elementOf, type OwlBox } from './shared';
+import { PEOPLE, HAS, HEAD, SAYS, useOwlGraph } from './graph';
 
 /* the arrowheads: hollow for subClassOf and a type, as UML draws what something is; filled for the object properties */
 const Heads = (): VNode => (
@@ -55,188 +34,48 @@ const Heads = (): VNode => (
   </defs>
 );
 
-export const OwlGraph = ({
-  host,
-  item,
-  doc,
-  picked,
-  pick,
-  locked,
-  change,
-  way,
-  choose,
-  menu,
-}: Shown<OwlBox> & {
-  menu: (element: string, x: number, y: number) => boolean;
-}): VNode => {
-  const plane = useRef<HTMLDivElement>(null);
-  const [people, showPeople] = useState(() => host.shell.looked(PEOPLE) !== false);
-  const [has, showHas] = useState(() => host.shell.looked(HAS) !== false);
-  /* whether moving between items is animated, as the canvas's button says: shown as it is when drawn, and at once when
-     it is pressed here */
-  const [animated, animate] = useState(() => host.shell.animated());
-  /* the node whose name is typed in place, and the same this moment (see the dependency graph) */
-  const [renaming, rename] = useState<string | null>(null);
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
-  /* the arrow being drawn, and what a drag that was let go was refused for */
-  const [band, drawBand] = useState<string | null>(null);
-  const [refused, refuse] = useState<string | null>(null);
-  const read = doc ? ontologyOfItem(item, doc.text) : null;
-  const frozen = locked || !read || !!read.stale;
-  const held = useHeldSelect(() => ({
-    way: way ?? '',
-    locked: frozen,
-    busy: !!renamingNow.current || band !== null,
-    choose: to => choose?.(to),
-  }));
-  /* nothing on the Diagram is moved: every place follows from the ontology */
-  const selecting = selectingOf({ picked, pick, change, locked: frozen }, () => undefined, { held });
-  useLayoutEffect(() => {
-    const field = renaming ? plane.current?.querySelector<HTMLInputElement>('.owl-g-edit') : null;
-    if (field && document.activeElement !== field) {
-      field.focus();
-      field.select();
-    }
-  });
-  if (!read) return <div class="tbody"></div>;
-  const { ontology, stale } = read;
-  const graph = graphOf(ontology, people, has);
-  const nodeOf = new Map(graph.nodes.map(one => [one.value, one]));
-  const relating = way === RELATION && !frozen;
-  const edit = (make: (editing: Editing) => void, then?: string | (() => string)): void => {
-    if (!frozen) void changed(host, item, change, make, then);
-  };
+export const OwlGraph = (
+  props: Shown<OwlBox> & {
+    menu: (element: string, x: number, y: number) => boolean;
+  },
+): VNode => {
+  const shown = useOwlGraph(props);
+  if (shown.stop === 0) {
+    return <div class="tbody"></div>;
+  }
+  const {
+    host,
+    item,
+    pick,
+    menu,
+    plane,
+    people,
+    showPeople,
+    has,
+    showHas,
+    animated,
+    animate,
+    renaming,
+    rename,
+    renamingNow,
+    band,
+    refused,
+    refuse,
+    frozen,
+    held,
+    selecting,
+    ontology,
+    stale,
+    graph,
+    nodeOf,
+    relating,
+    connect,
+    typed,
+    key,
+    press,
+    linked,
+  } = shown;
 
-  /* what an arrow drawn from one node to another says, as the sorts of the two make it */
-  const related = (from: GraphNode, to: GraphNode, x: number, y: number): void => {
-    if (from.sort === 'class' && to.sort === 'class') {
-      edit(
-        editing => setLinked(editing, from.value, SUB_CLASS, to.value, true),
-        edgeOf(from.value, SUB_CLASS, to.value),
-      );
-      return;
-    }
-    if (from.sort !== to.sort) {
-      const [individual, type] = from.sort === 'individual' ? [from, to] : [to, from];
-      edit(
-        editing => setLinked(editing, individual.value, RDF_TYPE, type.value, true),
-        edgeOf(individual.value, RDF_TYPE, type.value),
-      );
-      return;
-    }
-    /* from an individual to another: by which object property, or a new one, which the Properties then name */
-    const saying = (property: string): MenuEntry => ({
-      label: shownName(ontology, property),
-      icon: 'graph',
-      action: () =>
-        edit(
-          editing => setLinked(editing, from.value, property, to.value, true),
-          edgeOf(from.value, property, to.value),
-        ),
-    });
-    let made = '';
-    host.shell.menu(
-      [
-        ...entitiesOf(ontology, 'objectProperty').map(one => saying(one.iri)),
-        '-',
-        {
-          label: 'New Object Property',
-          icon: 'plus',
-          action: () =>
-            edit(
-              editing => {
-                made = addEntity(editing, 'objectProperty', 'newObjectProperty');
-                setLinked(editing, from.value, made, to.value, true);
-              },
-              () => (made ? elementOf('objectProperty', made) : ''),
-            ),
-        },
-      ],
-      x,
-      y,
-    );
-  };
-  /* draws an arrow from a node to the pointer, and once it is let go on another node, makes what it says */
-  const connect = (event: PointerEvent, node: GraphNode): void => {
-    const surface = plane.current;
-    if (!surface || frozen || event.button) return;
-    take(event);
-    event.stopPropagation();
-    event.preventDefault();
-    surface.closest<HTMLElement>('.surf')?.focus({ preventScroll: true });
-    const anchor = { x: node.x + NODE.width, y: node.y + NODE.height / 2 };
-    let moved = false;
-    follow(event, event.currentTarget as HTMLElement, {
-      move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
-        moved = true;
-        drawBand(across(anchor, onPlane(surface, { x: now.clientX, y: now.clientY })).d);
-      },
-      up: now => {
-        drawBand(null);
-        if (!moved) {
-          pick(node.element);
-          return;
-        }
-        swallowClick();
-        const target = thingAt(surface, now.clientX, now.clientY, 'data-node');
-        const other = target === null ? undefined : nodeOf.get(target);
-        if (!other) {
-          refuse('Let go on a class or an individual to draw an arrow to it.');
-          return;
-        }
-        if (other === node) {
-          refuse('An arrow joins two different nodes.');
-          return;
-        }
-        refuse(null);
-        related(node, other, now.clientX, now.clientY);
-      },
-      cancel: () => drawBand(null),
-    });
-  };
-  /* the name typed in place: the label where the entity has one, else what its IRI ends in */
-  const typed = (node: GraphNode, text: string): void => {
-    renamingNow.current = null;
-    rename(null);
-    const name = text.trim();
-    if (frozen || !name || name === node.name) return;
-    const subject = iri(node.value);
-    if (objectsOf(ontology, subject, LABEL).length) {
-      edit(editing => setAnnotation(editing, subject, LABEL, name, 'en'), node.element);
-      return;
-    }
-    let to = node.value;
-    edit(
-      editing => renameEntity(editing, node.value, (to = renamedTo(node.value, name))),
-      () => elementOf(node.sort, to),
-    );
-  };
-  const key = (event: KeyboardEvent): void => {
-    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const to = frozen ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    const entity = entityOf(picked);
-    if (event.key === 'F2' && entity && nodeOf.has(entity.value) && !frozen) {
-      event.preventDefault();
-      rename(picked);
-    }
-  };
-  const press = (node: GraphNode) => {
-    const pressed = selecting.press(node.element);
-    return (event: PointerEvent): void => {
-      if (renaming === node.element) return;
-      if (relating && !addsToSelection(event)) connect(event, node);
-      else pressed(event);
-    };
-  };
-  const linked = [...ontology.entities.values()].filter(one => one.id && !nodeOf.has(one.iri));
   return (
     <div
       class="tbody owl-graph"

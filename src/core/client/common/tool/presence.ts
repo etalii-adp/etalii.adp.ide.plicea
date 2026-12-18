@@ -2,7 +2,7 @@
    holds only what is drawn. */
 
 /* the colour of an avatar, as CSS takes it */
-import type { Collaborator } from './contract';
+import type { Collaborator, Presence } from './contract';
 
 export const avatarColour = (colour: string): string => `var(--${colour})`;
 
@@ -18,4 +18,20 @@ export function useSelectionFrame({
 }) {
   const gap = 4 / k;
   return { gap, who, box, k };
+}
+
+/* what PresenceRow shows and what its events do, worked out before it is drawn */
+export function usePresenceRow({
+  presence,
+  follow,
+  lift = 0,
+}: {
+  presence: Presence;
+  follow?: (id: string | null) => void;
+  lift?: number;
+}) {
+  const all = [presence.me, ...presence.others];
+  const byId = new Map(all.map(one => [one.id, one]));
+  const followed = presence.following ? byId.get(presence.following.id) : undefined;
+  return { follow, lift, all, byId, followed };
 }

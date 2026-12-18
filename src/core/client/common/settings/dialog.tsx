@@ -13,11 +13,11 @@ import {
   type LevelChoice,
   type SettingsShown,
   type SettingsActions,
-  rowFound,
   secretSet,
   type Fold,
   useLevelPicker,
   useSettingsDialog,
+  useSettingRowShown,
 } from './dialog';
 
 export const SearchField = ({ sought, seek }: { sought: string; seek: (text: string) => void }): VNode => (
@@ -205,17 +205,7 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
     />
   );
 
-export const SettingRowShown = ({
-  row,
-  on,
-  levelName,
-  order = [],
-  fold = 'none',
-  toggle,
-  off = false,
-  sought = '',
-  quiet = false,
-}: {
+export const SettingRowShown = (props: {
   row: SettingRow;
   on: SettingsActions;
   levelName: string;
@@ -231,19 +221,25 @@ export const SettingRowShown = ({
   /* whether why it cannot be set here is said by the warning beside its tool's name instead of under the row */
   quiet?: boolean;
 }): VNode => {
-  const beside = row.beside;
-  /* the settings of the row, and the level that says each; the row says the more specific of the levels where they
-     differ, and its title says both */
-  const all = beside ? [row, beside] : [row];
-  const from = all.map(one => one.from).reduce((most, one) => (order.indexOf(one) > order.indexOf(most) ? one : most));
-  const here = all.filter(one => one.setHere);
-  const panel = row.panel ?? [];
-  const shownInPanel = sought && !rowFound(sought, row) ? panel.filter(one => rowFound(sought, one)) : panel;
-  /* a tool that is switched off has neither a version nor settings to choose */
-  const switchedOff = row.kind === 'toggle' && row.value !== true;
-  /* why settings of the panel cannot be set at the level chosen: said once, as a warning beside the tool's name, and
-     not under each of them */
-  const panelLocked = [...new Set(panel.map(one => one.locked).filter((one): one is string => !!one))];
+  const {
+    row,
+    on,
+    levelName,
+    order,
+    fold,
+    toggle,
+    off,
+    quiet,
+    beside,
+    all,
+    from,
+    here,
+    panel,
+    shownInPanel,
+    switchedOff,
+    panelLocked,
+  } = useSettingRowShown(props);
+
   const shownRow = (
     <div class={'st-row' + (beside ? ' st-pair' : '') + (panel.length ? ' st-has-panel' : '')} data-key={row.key}>
       <span class="st-label">

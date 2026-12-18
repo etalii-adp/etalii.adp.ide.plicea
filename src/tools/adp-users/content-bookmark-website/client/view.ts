@@ -1,6 +1,7 @@
 import { type VNode, h } from 'preact';
 import { draw, type Tool } from '../../../../core/client/common/tool/kit';
-import type { BookmarkDocument } from '../document';
+import { type BookmarkDocument, urlOf, useOf } from '../document';
+import { useState } from 'preact/hooks';
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith =
@@ -25,3 +26,11 @@ export const framesAnyWebsite = (): boolean =>
 export const REFUSED = 'Unable to show the web page? The website probably does not allow it';
 
 export const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
+
+/* what BookmarkView shows and what its events do, worked out before it is drawn */
+export function useBookmarkView({ text }: { text: string }) {
+  const [loads, setLoads] = useState(0);
+  const url = urlOf(text);
+  const use = useOf(url);
+  return { loads, setLoads, url, use };
+}

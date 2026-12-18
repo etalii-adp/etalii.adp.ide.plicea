@@ -1,7 +1,6 @@
-import type { Shown } from '../../../../core/client/common/tool/kit';
+import { type Shown, removes, typed, type PropRow, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { KnowledgeDocument } from '../document';
-import { removes, typed, type PropRow, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith = ({ Knowledge }: { Knowledge: (props: Shown<KnowledgeDocument>) => VNode }): Tool =>
@@ -57,3 +56,12 @@ const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
 
 export const colourOf = (value: string): string =>
   COLOURS[[...value].reduce((sum, character) => sum + character.charCodeAt(0), 0) % COLOURS.length];
+
+/* what Knowledge shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
+export function useKnowledge({ host, doc, picked, pick, named, open }: Shown<KnowledgeDocument>) {
+  if (!doc?.properties.length) return { stop: 0 as const };
+  /* what an entry leads to is beside its title, or in a column of its own where no property is a title */
+  const titled = doc.properties.some(property => property.type === 'title');
+  const linked = !titled && doc.entries.some(entry => named(entry.link));
+  return { stop: 1 as const, host, doc, picked, pick, named, open, linked };
+}

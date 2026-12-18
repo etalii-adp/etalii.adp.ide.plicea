@@ -20,11 +20,10 @@ import {
   type ScribblesText,
   type ScribblesWords,
 } from '../document';
-import { brushOutline, dashesOf, PEN_LOOKS, said, smoothPath, stacked, type Among } from './geometry';
-import { type Primitive, primitiveOf, type Stretched, stretched } from './primitives';
+import { brushOutline, dashesOf, said, smoothPath, stacked, type Among } from './geometry';
+import { type Primitive, type Stretched, stretched } from './primitives';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import {
-  colourOf,
   placed,
   type Written,
   type Typed,
@@ -32,7 +31,6 @@ import {
   memoBack,
   NONE,
   filled,
-  shapeLook,
   SKETCH,
   type LineLook,
   useTyping,
@@ -41,6 +39,8 @@ import {
   useSketch,
   useLine,
   useObjects,
+  useStroke,
+  useShape,
 } from './objects';
 
 /* The text of an object while it is typed: the element it is drawn in, which the browser edits as plain text. What it
@@ -170,14 +170,9 @@ const LineText = ({
 
 /* A stroke: a line through its points, as its pen draws it. A brush is a filled outline; with a stroke type that is
    not solid it shows where the line through its points is drawn. */
-const Stroke = ({ stroke }: { stroke: DeepReadonly<ScribblesStroke> }): VNode => {
-  const pen = stroke.pen ?? DEFAULTS.pen;
-  const look = PEN_LOOKS[pen];
-  const width = (stroke.size ?? DEFAULTS.size) * look.times;
-  const dash = stroke.dash ?? DEFAULTS.dash;
-  const dashes = dashesOf(dash, width, look.ends);
-  const colour = colourOf(stroke.colour);
-  const marks = { 'data-el': stroke.id, 'data-type': 'stroke', 'data-pen': pen, 'data-dash': dash };
+const Stroke = (props: { stroke: DeepReadonly<ScribblesStroke> }): VNode => {
+  const { stroke, look, width, dash, dashes, colour, marks } = useStroke(props);
+
   if (!look.outline)
     return (
       <path
@@ -269,9 +264,9 @@ export const Sketch = (props: { primitive: Primitive }): VNode => {
 };
 
 /* A shape: the forms of its primitive, turned as the shape is, and over them what it says. */
-const Shape = ({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }): VNode | null => {
-  const look = shapeLook(shape);
-  const primitive = primitiveOf(shape.primitive);
+const Shape = (props: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }): VNode | null => {
+  const { shape, typed, look, primitive } = useShape(props);
+
   if (!look || !primitive) return null;
   return (
     <g
