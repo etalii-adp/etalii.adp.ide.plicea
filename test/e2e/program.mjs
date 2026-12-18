@@ -288,6 +288,8 @@ export async function connection(program, token = '', origin = undefined, storag
   const out = 'test/out/e2e/program-wire.mjs';
   if (!wire) {
     await build({
+      /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+      resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
       stdin: {
         contents: `import './test/unit/tools-given';
           export { Wire } from './src/core/service/backends/common/wire/client';
