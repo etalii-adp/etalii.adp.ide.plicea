@@ -10,6 +10,8 @@ export interface SignPitch {
   readonly accidental?: number;
   /* an accidental in brackets, as a reminder */
   readonly cautionary?: boolean;
+  /* a head other than the round one: a cross, as cymbals and hi-hats have */
+  readonly head?: 'cross';
 }
 
 export type Clef =

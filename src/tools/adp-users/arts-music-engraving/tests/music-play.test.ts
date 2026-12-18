@@ -77,3 +77,24 @@ test('each staff plays as the instrument its name says, a piano where it says no
   assert.equal(tones.filter(tone => tone.program === 73).length, 1, 'the flute');
   assert.equal(tones.filter(tone => tone.program === 0).length, 3, 'both staves of the piano, and the unnamed staff');
 });
+
+test('a band is heard: drums at their keys of General MIDI, guitars and a bass guitar as their names and midiInstrument say', () => {
+  const score = scoreOfTexts(
+    new Map([
+      [
+        '',
+        String.raw`\score { <<
+  \new Staff \with { instrumentName = "Lead" midiInstrument = "distorted guitar" } { \clef "treble_8" e4 }
+  \new Staff \with { instrumentName = "Electric Guitar" } { \clef "treble_8" a4 }
+  \new Staff \with { instrumentName = "Bass" } { \clef "bass_8" e,4 }
+  \new DrumStaff \with { instrumentName = "Drums" } \drummode { <bd hh>4 }
+>> }`,
+      ],
+    ]),
+  );
+  const { tones } = tonesOf(score.books[0]!, []);
+  assert.deepEqual(tones.map(tone => [tone.drum ?? tone.program]).sort(), [[27], [30], [33], [36], [42]].sort());
+  /* a staff named only Bass is a singer where no band plays */
+  const choir = scoreOfTexts(new Map([['', String.raw`\new Staff \with { instrumentName = "Bass" } { c4 }`]]));
+  assert.equal(tonesOf(choir.books[0]!, []).tones[0]!.program, 52);
+});

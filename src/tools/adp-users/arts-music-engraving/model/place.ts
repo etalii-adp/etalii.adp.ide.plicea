@@ -84,6 +84,7 @@ class Placer {
       kind,
       instrument: given.instrument,
       shortInstrument: given.shortInstrument,
+      ...(given.midi ? { midi: given.midi } : {}),
       voices: [],
       lyrics: [],
       from,
@@ -190,6 +191,7 @@ class Placer {
               : draft.value,
           bars: draft.bars,
           bar: 0,
+          ...(draft.drums ? { drums: true } : {}),
           from: draft.from,
         };
         voice.events.push(event);
@@ -203,6 +205,7 @@ class Placer {
             kind: type as GroupKind,
             instrument: music.with.instrument,
             shortInstrument: music.with.shortInstrument,
+            ...(music.with.midi ? { midi: music.with.midi } : {}),
             children: [],
             from: music.from,
           };
@@ -227,7 +230,7 @@ class Placer {
           const staff = known ?? this.staffIn(place.group, kind, music.from, music.id, music.with, ends);
           return this.place(music.music, at, { ...place, staff, voice: undefined });
         }
-        if (type === 'Voice' || type === 'CueVoice' || type === 'NullVoice') {
+        if (type === 'Voice' || type === 'CueVoice' || type === 'NullVoice' || type === 'DrumVoice') {
           /* as LilyPond finds a context by its name: a voice of that name on the staff in place, and only where no staff
              is in place, one anywhere; on another staff a voice of the same name is one of its own */
           const known = !music.id
@@ -284,6 +287,7 @@ class Placer {
         const target = GROUP_CONTEXTS.has(music.context) ? place.group : (place.staff ?? place.group);
         if (music.property === 'instrumentName') target.instrument = music.value;
         if (music.property === 'shortInstrumentName') target.shortInstrument = music.value;
+        if (music.property === 'midiInstrument') target.midi = music.value;
         return at;
       }
       case 'voice': {

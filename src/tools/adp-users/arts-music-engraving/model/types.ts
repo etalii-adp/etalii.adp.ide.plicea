@@ -79,6 +79,8 @@ export interface Note {
   readonly pitch: Pitch;
   readonly accidental?: 'forced' | 'cautionary';
   readonly tie: boolean;
+  /* the drum it is, as \drummode names it (bd, sn, hh), drawn at its place on a staff of drums */
+  readonly drum?: string;
   readonly from: From;
 }
 
@@ -98,6 +100,8 @@ export interface MusicEvent {
   bars?: number;
   /* the bar it starts in: 1 for the first whole bar, 0 for an upbeat before it */
   bar: number;
+  /* written in \drummode, where notes are drums */
+  readonly drums?: boolean;
   readonly from: From;
 }
 
@@ -140,6 +144,8 @@ export interface Staff {
   readonly kind: StaffKind;
   instrument?: string;
   shortInstrument?: string;
+  /* the instrument of General MIDI the score asks it to sound as (midiInstrument) */
+  midi?: string;
   readonly voices: Voice[];
   readonly lyrics: Lyrics[];
   readonly from: From;
@@ -152,6 +158,7 @@ export interface StaffGroup {
   readonly kind: GroupKind;
   instrument?: string;
   shortInstrument?: string;
+  midi?: string;
   readonly children: (StaffGroup | Staff)[];
   readonly from: From;
 }

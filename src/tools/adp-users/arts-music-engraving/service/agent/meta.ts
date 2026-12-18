@@ -45,6 +45,15 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
           { duration: '8' },
         ],
       },
+      {
+        staff: 'Drums',
+        notes: [
+          { drums: ['bd', 'hh'], duration: '8' },
+          { drums: ['hh'], duration: '8' },
+          { drums: ['sn', 'hh'], duration: '8' },
+          { drums: ['hh'], duration: '8' },
+        ],
+      },
     ],
   },
   set_note: {
@@ -83,6 +92,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     examples: [
       { instrument: 'Viola', clef: 'alto' },
       { instrument: 'Cello', clef: 'bass', after: '2' },
+      { instrument: 'Drums', clef: 'percussion' },
     ],
   },
   remove_staff: {

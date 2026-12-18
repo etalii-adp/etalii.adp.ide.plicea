@@ -179,6 +179,16 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
     ],
     ['an instrument added', () => addStaff(texts, at(4)[0]!, 'Cello "solo"', 'bass')],
     ['an instrument added to the upper staff', () => addStaff(texts, at(0)[0]!, 'Horn', 'treble')],
+    ['drums added', () => addStaff(texts, at(4)[0]!, 'Drums', 'percussion')],
+    ['a guitar added', () => addStaff(texts, at(4)[0]!, 'Electric Guitar', 'treble_8')],
+    [
+      'drums added and filled',
+      () => {
+        const drums = addStaff(texts, at(4)[0]!, 'Drums', 'percussion');
+        const kit = made(drums, 'drums');
+        return addAfter(kit, drums.picked![0]!, { step: 4, alter: 0, octave: 1 }, 3, 0);
+      },
+    ],
     [
       'an instrument taken out',
       () => {

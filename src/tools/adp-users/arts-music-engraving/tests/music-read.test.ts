@@ -148,3 +148,34 @@ test('a variable whose text did not change is read as it was, and again where wh
   assert.ok(problems().length > 0);
   assert.deepEqual(problems(), problems());
 });
+
+test('a clef with an octave mark is read written in quotes or not, as LilyPond reads both', () => {
+  const score = scoreOf(String.raw`\new Staff { \clef treble_8 c4 \clef "bass_8" d \clef tenor^15 e }`);
+  assert.deepEqual(score.problems, []);
+  const staff = score.books[0]!.scores[0]!.music.children[0]!;
+  assert.ok(staff.type === 'staff');
+  assert.deepEqual(
+    staff.voices[0]!.events.filter(event => event.kind === 'clef').map(event => event.value),
+    ['treble_8', 'bass_8', 'tenor^15'],
+  );
+});
+
+test('drums of \\drummode are read by their names, short and long, a chord of them too, and are no gap', () => {
+  const score = scoreOf(
+    String.raw`\new DrumStaff << \new DrumVoice \drummode { \voiceOne <cymc hh>8 hihat sn4 } \new DrumVoice \drummode { \voiceTwo bassdrum4 bd } >>`,
+  );
+  assert.deepEqual(score.problems, []);
+  assert.deepEqual(score.gaps, []);
+  const staff = score.books[0]!.scores[0]!.music.children[0]!;
+  assert.ok(staff.type === 'staff' && staff.kind === 'DrumStaff');
+  assert.deepEqual(
+    staff.voices.map(voice =>
+      voice.events.filter(event => event.notes).map(event => event.notes!.map(note => note.drum).join('+')),
+    ),
+    [
+      ['cymc+hh', 'hihat', 'sn'],
+      ['bassdrum', 'bd'],
+    ],
+  );
+  assert.ok(staff.voices.every(voice => voice.events.every(event => event.drums)));
+});

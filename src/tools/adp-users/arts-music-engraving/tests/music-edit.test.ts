@@ -329,3 +329,41 @@ test('an instrument is a staff of its own after the one selected, with empty bar
   assert.equal(removed.get(''), viola.get(''));
   assert.match(removeStaff(lone, nth(lone, 0)).refused ?? '', /keeps its last staff/);
 });
+
+test('drums are a staff of their own in \\drummode, filled with drums by name, the nearest drum where a pitch is given (Peter, 2026-12-18)', () => {
+  const lone = textsOf(String.raw`\score {
+  \new Staff \with { instrumentName = "Guitar" } { \clef "treble_8" \time 2/4 e4 g | a2 | }
+}`);
+  /* a clef with an octave mark is written in quotes, as LilyPond would read _8 as a fingering */
+  const guitar = done(addStaff(lone, undefined, 'Electric Guitar', 'treble_8'));
+  assert.match(guitar.get('')!, /\\clef "treble_8"\n/);
+  assert.deepEqual(scoreOfTexts(guitar).problems, []);
+  const drums = addStaff(lone, undefined, 'Drums', 'percussion');
+  const added = done(drums);
+  assert.match(
+    added.get('')!,
+    /\n {4}\\new DrumStaff \\with \{ instrumentName = "Drums" \} \\drummode \{\n {6}s2 \| s2 \|\n {4}\}\n {2}>>/,
+  );
+  /* a note added on its first empty bar is the drum drawn nearest the pitch: the place of the snare */
+  const snare = done(addAfter(added, drums.picked![0]!, { step: 0, alter: 0, octave: 1 }, 2, 0));
+  assert.match(snare.get('')!, /\\drummode \{\n {6}sn4 s4 \| s2 \|/);
+  const staff = scoreOfTexts(snare).books[0]!.scores[0]!.music.children.at(-1)!;
+  assert.ok(staff.type === 'staff' && staff.kind === 'DrumStaff');
+  const note = staff.voices[0]!.events.find(event => event.kind === 'note')!;
+  assert.equal(note.drums, true);
+  assert.equal(note.notes![0]!.drum, 'sn');
+  /* a chord of drums is written by their names, and a drum has no sharps or flats */
+  const both = done(
+    setPitches(snare, fromKey(note), [
+      { step: 3, alter: 0, octave: 0 },
+      { step: 4, alter: 0, octave: 1 },
+    ]),
+  );
+  assert.match(both.get('')!, /<bd hh>4 s4/);
+  const chord = scoreOfTexts(both).books[0]!.scores[0]!.music.children.at(-1)!;
+  assert.ok(chord.type === 'staff');
+  assert.match(
+    alterBy(both, [fromKey(chord.voices[0]!.events.find(event => event.kind === 'chord')!)], 1).refused ?? '',
+    /no sharps or flats/,
+  );
+});

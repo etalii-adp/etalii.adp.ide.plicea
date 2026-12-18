@@ -22,6 +22,7 @@ import type {
 } from '../model/types';
 import {
   copyOf,
+  eachEvent,
   makeFixed,
   makeRelative,
   transpose,
@@ -31,6 +32,7 @@ import {
   type SyllableDraft,
 } from './music';
 import { knownLanguage, pitchOf } from './pitch';
+import { DRUMS, pitchOfDrum } from './drums';
 import { readLily, unquote } from './syntax';
 
 type Node = Tree | Token;
@@ -351,6 +353,8 @@ class Reader {
   private readonly values = new Map<string, Value>();
   /* what the \layout at the top says of empty staves, for the scores after it */
   private hiding: 'later' | 'all' | undefined;
+  /* how deep in \drummode the reader is, where names of notes are drums */
+  private drumMode = 0;
 
   /* A file of parts that a score includes, with no \score of its own (etalii.adp spec 120, T024): each music its
      variables hold is a staff named by the variable, in the order they are defined, as one score, so the file shows
@@ -833,6 +837,7 @@ class Reader {
         if (text === undefined) continue;
         if (node.value === 'instrumentName') given.instrument = text;
         if (node.value === 'shortInstrumentName') given.shortInstrument = text;
+        if (node.value === 'midiInstrument') given.midi = text;
         continue;
       }
       /* \override and the rest of a \with change how it looks: their values are read past */
@@ -1146,6 +1151,12 @@ class Reader {
   /* a name of a note with its octave marks, ! or ?, and an octave check: its pitch */
   private pitched(cursor: Cursor): Note | undefined {
     const word = cursor.peek() as Token;
+    if (this.drumMode) {
+      const one = DRUMS.get(word.value);
+      if (!one) return undefined;
+      cursor.index += 1;
+      return { pitch: pitchOfDrum(one), tie: false, drum: word.value, from: fromOf(word, cursor.file) };
+    }
     const marks = this.marksAfter(cursor, 1);
     const pitch = pitchOf(word.value, marks.count, this.read.language);
     if (!pitch) return undefined;
@@ -1583,8 +1594,25 @@ class Reader {
       case 'clef': {
         cursor.next();
         const value = cursor.next();
-        const clef = isToken(value, 'STRING') ? unquote(value.value) : isToken(value) ? value.value : 'treble';
-        return event('clef', clef, value ? fromOf(value, cursor.file) : from);
+        let clef = isToken(value, 'STRING') ? unquote(value.value) : isToken(value) ? value.value : 'treble';
+        let where = value ? fromOf(value, cursor.file) : from;
+        /* an octave mark written straight after the name, as LilyPond reads \clef treble_8 too */
+        const mark = cursor.peek();
+        const octaves = cursor.peek(1);
+        if (
+          isToken(value, 'WORD') &&
+          isToken(mark, 'DIR') &&
+          /^[_^]$/.test(mark.value) &&
+          isToken(octaves, 'NUMBER') &&
+          mark.startPos === value.endPos &&
+          octaves.startPos === mark.endPos
+        ) {
+          cursor.next();
+          cursor.next();
+          clef += mark.value + octaves.value;
+          where = { ...where, end: fromOf(octaves, cursor.file).end };
+        }
+        return event('clef', clef, where);
       }
       case 'key': {
         cursor.next();
@@ -1740,11 +1768,20 @@ class Reader {
       }
       case 'drummode':
       case 'drums': {
+        /* drums, named as LilyPond names them (bd, sn, hh), each a note at its place on a staff of drums; \drums is
+           a staff of drums of its own */
         cursor.next();
-        const block = cursor.next();
-        const at = block ? fromOf(block, cursor.file) : from;
-        this.gap('Drum notation', at);
-        return { t: 'gap', construct: 'Drum notation', from: at };
+        this.drumMode++;
+        const music = (() => {
+          try {
+            return take();
+          } finally {
+            this.drumMode--;
+          }
+        })();
+        if (!music) return undefined;
+        eachEvent(music, event => (event.drums = true));
+        return name === 'drums' ? { t: 'context', type: 'DrumStaff', create: true, with: {}, music, from } : music;
       }
       case 'notemode': {
         cursor.next();

@@ -1,10 +1,11 @@
 /* A preview of how a score sounds (Peter's ask, 2026-12-16, beside etalii.adp spec 120): the notes of the shown book
    played at the tempo the score asks for, from the first note selected or from the start. Each staff sounds as the
-   instrument its name says, from the General MIDI bank of library-soundfont (Peter's card, 2026-12-17), a staff whose
-   name says none as a piano; its dynamics set how hard its notes are played, an accent harder, and a staccato note is
+   instrument its midiInstrument or its name says, from the General MIDI bank of library-soundfont (Peter's card,
+   2026-12-17), a staff whose name says none as a piano, and a staff of drums as General MIDI's drums (2026-12-18); its dynamics set how hard its notes are played, an accent harder, and a staccato note is
    played short. Where the bank cannot be loaded, every note is one soft tone of the browser's own. It is a sketch to
    hear the music by and no performance: repeats are played once, and hairpins, slurs and ornaments are not heard. */
-import { programOf, synthOf, velocityOf, type Synth } from '../../library-soundfont/client/public';
+import { programOf, programOfMidi, synthOf, velocityOf, type Synth } from '../../library-soundfont/client/public';
+import { DRUMS } from '../format/drums';
 import { semitones } from '../format/pitch';
 import { add, compare, sub, value, ZERO, type Rational } from '../model/rational';
 import type { Book, MusicEvent, Staff, StaffGroup } from '../model/types';
@@ -17,6 +18,8 @@ interface Tone {
   readonly length: Rational;
   readonly pitch: number;
   readonly program: number;
+  /* the key of General MIDI's drums it is played at, where it is a drum */
+  readonly drum?: number;
   readonly velocity: number;
   /* how much of its length it sounds: less for a staccato note */
   readonly held: number;
@@ -50,12 +53,25 @@ export function quartersOf(mark: string): number | undefined {
 
 /* the staves of a group, each with the name of its instrument, its own or that of the groups around it (a piano's two
    staves are named by their PianoStaff) */
-const stavesOf = (group: StaffGroup, named?: string): { staff: Staff; instrument?: string }[] =>
+const stavesOf = (
+  group: StaffGroup,
+  named?: string,
+  midi?: string,
+): { staff: Staff; instrument?: string; midi?: string }[] =>
   group.children.flatMap(child =>
     child.type === 'group'
-      ? stavesOf(child, child.instrument ?? named)
-      : [{ staff: child, instrument: child.instrument ?? named }],
+      ? stavesOf(child, child.instrument ?? named, child.midi ?? midi)
+      : [{ staff: child, instrument: child.instrument ?? named, midi: child.midi ?? midi }],
   );
+
+/* The program a staff plays: the instrument of General MIDI its midiInstrument names, else the one its name says, a
+   piano where it says none. A staff named only Bass in a score with drums or guitars is a bass guitar, not a singer. */
+function programFor(instrument: string | undefined, midi: string | undefined, band: boolean): number {
+  const asked = programOfMidi(midi);
+  if (asked !== undefined) return asked;
+  if (band && /^\s*(bass|basso)\.?\s*$/i.test(instrument ?? '')) return 33;
+  return programOf(instrument) ?? 0;
+}
 
 /* how hard notes are played before a dynamic says, mezzo forte */
 const PLAYED = 80;
@@ -84,10 +100,15 @@ export function tonesOf(
   let start: Rational | undefined;
   let offset = ZERO;
   for (const music of book.scores) {
-    for (const { staff, instrument } of stavesOf(music.music)) {
-      /* a staff of drums or of chord names has no pitches to play */
-      if (staff.kind !== 'Staff' && staff.kind !== 'RhythmicStaff') continue;
-      const program = programOf(instrument) ?? 0;
+    const staves = stavesOf(music.music);
+    const band = staves.some(
+      ({ staff, instrument, midi }) =>
+        staff.kind === 'DrumStaff' || /guitar|gitarre|guitare|drum/i.test(`${instrument ?? ''} ${midi ?? ''}`),
+    );
+    for (const { staff, instrument, midi } of staves) {
+      /* a staff of chord names, figures or dynamics has nothing to play; a staff of drums plays its drums */
+      if (staff.kind !== 'Staff' && staff.kind !== 'RhythmicStaff' && staff.kind !== 'DrumStaff') continue;
+      const program = programFor(instrument, midi, band);
       for (const voice of staff.voices) {
         if (voice.hidden) continue;
         /* a note tied to the one before it lengthens that one */
@@ -126,9 +147,18 @@ export function tonesOf(
           for (const note of event.notes ?? []) {
             const pitch = semitones(note.pitch);
             const before = tied.get(pitch);
+            const drum = note.drum ? DRUMS.get(note.drum)?.key : undefined;
             const tone = before
               ? { ...before, length: add(before.length, event.length), held }
-              : { at: add(offset, event.at), length: event.length, pitch, program, velocity, held };
+              : {
+                  at: add(offset, event.at),
+                  length: event.length,
+                  pitch,
+                  program,
+                  ...(drum !== undefined ? { drum } : {}),
+                  velocity,
+                  held,
+                };
             if (before) tones[tones.indexOf(before)] = tone;
             else tones.push(tone);
             if (note.tie) now.set(pitch, tone);
@@ -264,7 +294,7 @@ function played(
   synth.silence();
   const channels = new Map<number, number>();
   for (const tone of timed)
-    if (!channels.has(tone.program)) {
+    if (tone.drum === undefined && !channels.has(tone.program)) {
       const channel = channels.size % 15;
       channels.set(tone.program, channel < 9 ? channel : channel + 1);
     }
@@ -273,8 +303,9 @@ function played(
   /* every start and end of a note at its frame, the ends of a frame before its starts */
   const changes = timed
     .flatMap((tone, index) => {
-      const channel = channels.get(tone.program)!;
-      const key = 60 + tone.pitch;
+      /* a drum is played on the drums' channel of General MIDI, at its key */
+      const channel = tone.drum !== undefined ? 9 : channels.get(tone.program)!;
+      const key = tone.drum ?? 60 + tone.pitch;
       return [
         { frame: Math.round(tone.at * rate), on: true, channel, key, velocity: tone.velocity, index },
         { frame: Math.round(tone.end * rate), on: false, channel, key, velocity: 0, index },
