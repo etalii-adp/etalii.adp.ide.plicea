@@ -67,6 +67,27 @@ await test('the overlay opens on its map with its symbols as pictures, and as a 
         (await page.locator('#doc .gm-point.gm-marked[title^="Repair crew East"]').getAttribute('title')) ?? '',
       ),
     );
+    /* the button beside the search hides the labels of the symbols and shows them again, and the map keeps it */
+    const labels = page.locator('#crumb-side button[data-nvg-labels]');
+    equal(await labels.getAttribute('aria-pressed'), 'true', 'the labels show at first');
+    assert((await page.locator('#doc .gm-point .gm-name').count()) >= 6, 'the symbols have their labels');
+    await labels.click();
+    await until(page, 'the labels hidden', async () => (await page.locator('#doc .gm-point .gm-name').count()) === 0);
+    equal(await labels.getAttribute('aria-pressed'), 'false', 'the button says the labels are off');
+    /* nor are the texts of their modifiers drawn in the symbols: the unique designation of a repair crew is gone */
+    const texts = () =>
+      page
+        .locator('#doc img.gm-mark')
+        .evaluateAll(all => all.map(img => decodeURIComponent(img.getAttribute('src'))).join());
+    await until(page, 'no designation drawn in a symbol', async () => !(await texts()).includes('RC-E'));
+    await page.locator('#dm [data-dm="table"]').click();
+    await page.locator('#doc #nvg-elements').waitFor();
+    await page.locator('#dm [data-dm="map"]').click();
+    await page.locator('#doc .gm-point.gm-marked img.gm-mark').first().waitFor();
+    equal(await page.locator('#doc .gm-point .gm-name').count(), 0, 'the labels stay hidden when the map shows again');
+    await page.locator('#crumb-side button[data-nvg-labels]').click();
+    await until(page, 'the labels back', async () => (await page.locator('#doc .gm-point .gm-name').count()) >= 6);
+    await until(page, 'the designation drawn again', async () => (await texts()).includes('RC-E'));
     await page.locator('#dm [data-dm="table"]').click();
     await page.locator('#doc #nvg-elements').waitFor();
     equal(await page.locator('#doc #nvg-elements tbody tr').count(), 9, 'the elements of the table');

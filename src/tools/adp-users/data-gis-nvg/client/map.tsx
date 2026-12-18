@@ -4,11 +4,16 @@
 import type { VNode } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { DRAW_WAYS, MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
 import type { BaseLayer, GeoFeature } from '../../library-geo/public';
 import type { NvgDocument } from '../format/read';
 import { allOf } from '../format/read';
 import { drawSymbols, markedFeatures } from './layers';
+
+/* the name under which this browser keeps whether the maps of NVG data say the labels of their elements (host.shell.look):
+   they do unless it was turned off with the button beside the search (Peter, 2026-12-18) */
+export const LABELS_LOOK = 'nvg-labels';
 
 const says = (feature: GeoFeature, looked: string): boolean =>
   !looked ||
@@ -28,6 +33,8 @@ export const NvgMap = ({
   edit,
   choose,
   together,
+  labels,
+  showLabels,
 }: {
   document: NvgDocument;
   /* how large its symbols are drawn, in pixels (layers.ts, sizeSymbols): drawn again when it changes */
@@ -47,6 +54,9 @@ export const NvgMap = ({
   choose?: (way: string) => void;
   /* the others the data is shared with (spec 102) */
   together?: MapTogether;
+  /* whether the labels of the elements show beside them, and turning them on or off (the button beside the search) */
+  labels: boolean;
+  showLabels: (on: boolean) => void;
 }): VNode => {
   const [where, move] = useState<MapAt | null>(null);
   const [search, find] = useState('');
@@ -62,13 +72,22 @@ export const NvgMap = ({
     return () => {
       gone = true;
     };
-  }, [document, step, size]);
-  const features = useMemo(() => markedFeatures(document, step), [document, drawn, step, size]);
+  }, [document, step, size, labels]);
+  const features = useMemo(() => markedFeatures(document, step), [document, drawn, step, size, labels]);
   const looked = search.trim().toLowerCase();
   return (
     <div class="tool nvg">
       <Side>
         <Search value={search} find={find} label="Search these elements" />
+        <button
+          class={'ib' + (labels ? ' on' : '')}
+          data-nvg-labels=""
+          aria-pressed={labels}
+          title={labels ? 'Hide the labels of the symbols' : 'Show the labels of the symbols'}
+          onClick={() => showLabels(!labels)}
+        >
+          {ico('text-label')}
+        </button>
       </Side>
       <div
         class="tbody"
@@ -86,7 +105,7 @@ export const NvgMap = ({
             {
               key: 'n',
               colour,
-              labels: true,
+              labels,
               features,
               faded: looked ? new Set(features.filter(one => !says(one, looked)).map(one => one.id)) : undefined,
               /* an element is linked by its uri (service/items), shown on the first point of several */
