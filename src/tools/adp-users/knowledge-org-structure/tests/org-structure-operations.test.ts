@@ -24,7 +24,7 @@ import {
   whyNotUnder,
 } from '../client/operations';
 import { BOX, laidOut } from '../client/layout';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { walked } from '../client/opened';
 
 const chart = (): OrgDocument => ({
@@ -46,7 +46,7 @@ test('units make a hierarchy: what is at the top, under each and above each', ()
   assert.deepEqual(names(doc, childrenOf(doc, 0)), ['Engineering', 'Operations']);
   assert.deepEqual(names(doc, under(doc, 0)), ['Engineering', 'Web team', 'Ana', 'Operations']);
   assert.deepEqual(findingsOf(doc), []);
-  assert.deepEqual(findingsOf(starter('Acme')), []);
+  assert.deepEqual(findingsOf(newExampleFile('Acme')), []);
 });
 
 test('Tab adds a unit of the type below, Enter one of its own type beside it, right after it', () => {

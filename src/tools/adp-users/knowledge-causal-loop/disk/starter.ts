@@ -6,7 +6,7 @@ import { newShortGuid } from '../../../../core/platform/ids';
 /* a new id of a variable or a loop: a ShortGuid, as every id (src/core/platform/ids.ts) */
 const newLoopsId = newShortGuid;
 
-export const starter = (): CausalLoopDocument => ({
+export const newExampleFile = (): CausalLoopDocument => ({
   variables: [
     { id: newLoopsId(), name: 'Demand', x: 230, y: 0 },
     { id: newLoopsId(), name: 'Revenue', x: 500, y: 110 },
@@ -27,3 +27,6 @@ export const starter = (): CausalLoopDocument => ({
     { id: newLoopsId(), name: 'Limits to growth', type: 'B', x: 168, y: 182 },
   ],
 });
+
+/* What a new one starts with where the agent adds it, to fill it itself: no variable, link or loop. */
+export const newEmptyFile = (): CausalLoopDocument => ({ variables: [], links: [], loops: [] });

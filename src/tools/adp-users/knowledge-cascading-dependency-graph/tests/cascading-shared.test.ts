@@ -10,7 +10,7 @@ import {
   cascadingSharedOf,
   lineOfCascading,
 } from '../service/collaborate/objects';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import type { CascadingDocument } from '../document';
 
 /* the order of a list, as collaborate numbers it: what kept its id keeps its number, and what is new goes after */
@@ -20,7 +20,7 @@ const ordersOf = (ids: readonly string[], was: ReadonlyMap<string, number>): num
 };
 
 test('a graph is shared as its objects, each a line that reads back as itself, and made again of them', () => {
-  const doc = starter();
+  const doc = newExampleFile();
   const shared = cascadingSharedOf(ordersOf, doc);
   assert.equal(shared.objects.length, doc.elements.length + doc.dependencies.length);
   for (const object of shared.objects) assert.deepEqual(cascadingOfLine(lineOfCascading(object)), object);
@@ -55,5 +55,5 @@ test('a graph whose ids are held twice is given ids before it is shared', () => 
   assert.ok(cascadingNeedsIds(doc));
   const shared = cascadingDocOf(cascadingSharedOf(ordersOf, doc));
   assert.equal(new Set([...shared.elements, ...shared.dependencies].map(one => one.id)).size, 3);
-  assert.ok(!cascadingNeedsIds(starter()));
+  assert.ok(!cascadingNeedsIds(newExampleFile()));
 });

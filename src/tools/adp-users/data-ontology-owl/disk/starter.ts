@@ -7,7 +7,7 @@ const slugOf = (name: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'ontology';
 
-export const starter = (name = 'Ontology'): string => {
+export const newExampleFile = (name = 'Ontology'): string => {
   const base = `http://example.org/${slugOf(name)}`;
   const title = name.trim() || 'Ontology';
   return `@prefix : <${base}#> .
@@ -40,5 +40,19 @@ export const starter = (name = 'Ontology'): string => {
     rdfs:domain :Agent ;
     rdfs:range xsd:string ;
     rdfs:label "name"@en .
+`;
+};
+
+/* What a new one starts with where the agent adds it, to fill it itself: the ontology itself, and no entity. */
+export const newEmptyFile = (name = 'Ontology'): string => {
+  const base = `http://example.org/${slugOf(name)}`;
+  const title = name.trim() || 'Ontology';
+  return `@prefix : <${base}#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<${base}> a owl:Ontology ;
+    rdfs:label ${JSON.stringify(title)}@en .
 `;
 };

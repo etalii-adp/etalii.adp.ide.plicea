@@ -15,6 +15,7 @@ import {
   compareVersions,
   fits,
   isPreview,
+  needsMissing,
   packageRefused,
   settleNeeds,
   type ToolVersionThere,
@@ -158,6 +159,30 @@ test('a loaded version runs only where what it needs, and what needs it, fits; a
   );
   assert.deepEqual([...without.refused, ...without.errors], []);
   assert.match(without.warnings.join('\n'), /knowledge-causal-loop 0\.3\.0 runs without collaborate/);
+});
+
+test('what the tools lack of the tools they cannot run without is said, an optional one and one that fits are not', () => {
+  const tools = [
+    { tool: 'analysis-map', version: '0.0.1', needs: [need('data-gis-geojson'), need('ide-agent', undefined, true)] },
+    { tool: 'data-gis-nvg', version: '0.0.1', needs: [need('ide-shell', '>=0.2.0 <1.0.0')] },
+    { tool: 'ide-shell', version: '0.0.1' },
+  ];
+  assert.deepEqual(needsMissing(tools), [
+    'analysis-map 0.0.1 needs data-gis-geojson >=0.0.1 <1.0.0, and there is no data-gis-geojson.',
+    'data-gis-nvg 0.0.1 needs ide-shell >=0.2.0 <1.0.0, and ide-shell 0.0.1 is here.',
+  ]);
+  assert.deepEqual(needsMissing([...tools.slice(2), { tool: 'x', version: '0.0.1', needs: [need('ide-shell')] }]), []);
+  /* the tools Plicea comes with lack nothing */
+  assert.deepEqual(
+    needsMissing(
+      Object.entries(USER_STATEMENTS.named ?? {}).map(([tool, said]) => ({
+        tool,
+        version: '0.0.1',
+        needs: said.needs,
+      })),
+    ),
+    [],
+  );
 });
 
 test('every tool Plicea comes with needs what it is given', async () => {

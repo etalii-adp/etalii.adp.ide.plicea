@@ -12,7 +12,7 @@ const node = (text: string, children?: MindNode[]): MindNode => ({
   ...(children ? { children } : {}),
 });
 
-export const starter = (name: string): MindMapDocument => ({
+export const newExampleFile = (name: string): MindMapDocument => ({
   root: node(name, [
     node('Why', [node('The need'), node('Who it is for')]),
     node('What', [node('In scope'), node('Out of scope')]),
@@ -20,3 +20,6 @@ export const starter = (name: string): MindMapDocument => ({
     node('Open questions'),
   ]),
 });
+
+/* What a new one starts with where the agent adds it, to fill it itself: its root, of its name, and no branch. */
+export const newEmptyFile = (name: string): MindMapDocument => ({ root: node(name) });

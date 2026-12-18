@@ -529,8 +529,24 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   /* the languages come the first time a file is highlighted */
   await languagesReady();
   assert.equal(LANGUAGES.length, having('language.ts').length);
-  for (const [name, starter] of Object.entries(STARTERS))
-    assert.equal(typeof JSON.stringify(starter('One')), 'string', `${name} starts with nothing that can be kept`);
+  for (const [name, starter] of Object.entries(STARTERS)) {
+    assert.equal(
+      typeof JSON.stringify(starter.newExampleFile('One')),
+      'string',
+      `${name} starts with nothing that can be kept`,
+    );
+    assert.equal(
+      typeof JSON.stringify(starter.newEmptyFile('One')),
+      'string',
+      `${name} starts empty with nothing that can be kept`,
+    );
+  }
+  /* every starter.ts has both: the example a person starts with and the empty one the agent starts with */
+  for (const one of FROM_FOLDERS.filter(each => each.side.tool?.kind)) {
+    const said = one.side.tool!;
+    if (!said.newExampleFile && !said.newEmptyFile) continue;
+    assert.ok(said.newExampleFile && said.newEmptyFile, `${said.kind!.called}: newEmptyFile and newExampleFile`);
+  }
 });
 
 test('a settings schema is of the kind the catalogue names, and the common parts name what the catalogue has', () => {

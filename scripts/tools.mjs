@@ -41,7 +41,7 @@ import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:f
 import { join, sep } from 'node:path';
 import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { sideEntry } from './tool-package.mjs';
-import { diskPartsOf } from './tool-needs.mjs';
+import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
 
 /* the sets, each with the folders of its tools, and what a page calls its source of them (src/core/loader/
    client/page-tools.ts) */
@@ -161,6 +161,19 @@ export function toolsOf(root, sets) {
       where.set(one.folder, set.at);
       return { ...one, set: set.at, path: join(root, one.of, one.folder) };
     }),
+  );
+}
+
+/* What the tools of these sets lack of the tools they cannot run without (Peter, 2026-12-18): each need that is not
+   optional and names a tool none of the sets has a folder of, in words. A tool whose folder was taken away leaves the
+   tools that are made of it with an import nothing answers, so this is said before anything is built. */
+export function needsMissing(root, sets = SETS) {
+  const all = toolsOf(root, sets);
+  const there = new Set(all.map(one => one.folder));
+  return all.flatMap(one =>
+    needsIn(statementOf(one.path))
+      .filter(need => !need.optional && !there.has(need.tool))
+      .map(need => `${one.folder} needs ${need.tool} ${need.range}, and there is no ${need.tool}.`),
   );
 }
 
@@ -317,6 +330,8 @@ if (process.argv[1]?.endsWith('tools.mjs')) {
   const root = process.cwd();
   /* reading every set's folders is what checks them */
   toolsOf(root, [...SETS, TEST_SET]);
+  /* said before anything is built, and stops nothing: what cannot be built says so itself */
+  for (const words of needsMissing(root, [...SETS, TEST_SET])) console.error(`error: ${words}`);
   const { files, folders } = formerlyWritten(root);
   for (const file of files) rmSync(file);
   /* the deepest first, so that a set's _client/ is gone before the set is looked at */

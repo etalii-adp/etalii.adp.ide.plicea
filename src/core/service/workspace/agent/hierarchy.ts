@@ -174,7 +174,7 @@ export function hierarchyTools(
     title: 'Add an item to the hierarchy',
     effect: { does: 'adds' },
     description:
-      'Adds a new item to an area or group (or to the project itself): a diagram, a designer, a document, a group and so on, of a kind the place takes. It starts as its tool starts a new one; give it a name, then fill it with its own functions.',
+      'Adds a new item to an area or group (or to the project itself): a diagram, a designer, a document, a group and so on, of a kind the place takes. It starts empty: the structure of its kind’s document with no items in it, not the example a person starts with. Give it a name, then fill it with its own functions.',
     parameters: {
       type: 'object',
       properties: {
@@ -199,7 +199,7 @@ export function hierarchyTools(
         );
       const { itemId } = await server.run(
         Solution.method.add,
-        { projectId, parentId: parent.id, kind: kind.name },
+        { projectId, parentId: parent.id, kind: kind.name, empty: true },
         nextCall(),
       );
       const name = maybeWords(args, 'name');

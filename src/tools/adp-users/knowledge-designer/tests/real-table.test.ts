@@ -440,7 +440,7 @@ test('Add makes one new file that says what the table is and one new line of its
       ),
     );
   };
-  assert.deepEqual(shaped(read.table), shaped(STARTERS.knowledgetable!('New knowledge table')));
+  assert.deepEqual(shaped(read.table), shaped(STARTERS.knowledgetable!.newExampleFile('New knowledge table')));
   assert.equal(writeTable(read.identity, read.table), file);
   assert.deepEqual(lines('side/.adp'), [`+children:`, `+  - { id: ${added.id}, file: new-knowledge-table.adp }`]);
   assert.deepEqual(staged(), ['A  side/new-knowledge-table.adp', 'M  side/.adp']);

@@ -40,7 +40,7 @@ import {
 import { MARKS } from '../format/marks';
 import { eventsOf } from '../model/place';
 import type { MusicEvent, Staff, StaffGroup } from '../model/types';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 
 const LILYPOND = process.env.LILYPOND;
@@ -103,8 +103,8 @@ const made = (edited: Edited, what: string): Texts => {
 
 test('the score the edits start from is engraved by LilyPond', { skip }, () => {
   engraves(textsOf(), 'the score');
-  engraves(new Map([['', starter()]]), 'a new score');
-  const blank = new Map([['', starter()]]);
+  engraves(new Map([['', newExampleFile()]]), 'a new score');
+  const blank = new Map([['', newExampleFile()]]);
   const first = made(addAfter(blank, startOfEmpty(blank)!, { step: 0, alter: 0, octave: 0 }, 3, 1), 'a first note');
   engraves(first, 'a new score with its first note');
   const second = addStaff(first, undefined, 'Bass', 'bass');

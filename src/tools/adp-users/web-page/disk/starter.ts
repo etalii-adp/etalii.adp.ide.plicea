@@ -156,4 +156,7 @@ p {
 }
 `;
 
-export const starter = (): PageDocument => ({ sections: [], components: [], from: '', css: STYLE_SHEET });
+export const newExampleFile = (): PageDocument => ({ sections: [], components: [], from: '', css: STYLE_SHEET });
+
+/* what a new one starts with where the agent adds it: no section and no component either way */
+export const newEmptyFile = newExampleFile;

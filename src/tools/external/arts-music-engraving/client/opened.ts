@@ -14,7 +14,7 @@ import {
   toggled,
   type MenuEntry,
 } from '../../../../core/client/common/tool/kit';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { signSheet } from './properties';
 import {
   edit,
@@ -62,7 +62,7 @@ export const viewWith = ({
             host.shell.redraw();
           },
         }) as VNode,
-      empty: () => ({ text: starter() }),
+      empty: () => ({ text: newExampleFile() }),
       onto: 'the score',
       /* notes, rests and marks, on the note they are dropped on or on what is selected (toolbox.tsx) */
       offers: toolboxGroups(),

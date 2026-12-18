@@ -12,6 +12,7 @@ import {
   faceOwner,
   lendFaces,
   lendFor,
+  needsMissing,
   setOfPackages,
   type LoadedTool,
   type Statements,
@@ -65,6 +66,14 @@ const SET_OF: Readonly<Record<string, keyof Omit<GivenTools, 'readers'>>> = {
   ide: 'base',
 };
 
+/* Where what the tools lack of the tools they cannot run without (needsMissing) is said, each in words, before the
+   code of any of them runs (Peter, 2026-12-18): whoever loads the tools writes each down as an error
+   (src/core/log.ts), which nothing here reaches. */
+export type Lacking = (words: string) => void;
+function sayNeedsMissing(tools: Parameters<typeof needsMissing>[0], lacking: Lacking | undefined): void {
+  if (lacking) for (const words of needsMissing(tools)) lacking(words);
+}
+
 /* Runs a module of the packages by its path below PACKAGES: the program from the files it serves, a page and the
    online version's worker from the site. */
 export type PackageModule = (path: string) => Promise<unknown>;
@@ -76,7 +85,7 @@ export type PackageModule = (path: string) => Promise<unknown>;
    service side takes of Plicea are lent first (lendModules). */
 export async function packagedSet<Host = never>(
   module: PackageModule,
-  { serving = false }: { readonly serving?: boolean } = {},
+  { serving = false, lacking }: { readonly serving?: boolean; readonly lacking?: Lacking } = {},
 ): Promise<Composed<Host>> {
   const index = ((await module(PACKAGE_INDEX)) as { default: PackageIndex }).default;
   const schemaOf = (path: string): object => {
@@ -84,6 +93,14 @@ export async function packagedSet<Host = never>(
     if (!schema) throw new Error(`The packages have no ${path}`);
     return schema;
   };
+  sayNeedsMissing(
+    index.tools.map(one => ({
+      tool: one.tool,
+      version: index.said[one.package]?.version ?? COMES_WITH,
+      needs: index.said[one.package]?.needs,
+    })),
+    lacking,
+  );
   /* the service side of each package, loaded once: what it takes of what Plicea lends first (the shared view lends it
      only when a package needs it), and the public faces of other tools from their packages (lendFaces) */
   const sides = new Map<string, () => Promise<ServiceSide>>();
@@ -205,8 +222,14 @@ export interface SourceTool<Host = never> {
 export function sourcedSet<Host = never>(
   tools: readonly SourceTool<Host>[],
   common: readonly object[],
-  { as }: { readonly as?: 'user' | 'admin' | 'base' } = {},
+  { as, lacking }: { readonly as?: 'user' | 'admin' | 'base'; readonly lacking?: Lacking } = {},
 ): Composed<Host> {
+  /* every set at once: where one set alone is made (as), the tools of the others are not among these */
+  if (!as)
+    sayNeedsMissing(
+      tools.map(one => ({ tool: one.tool, version: COMES_WITH, needs: one.side.tool?.needs })),
+      lacking,
+    );
   const faces: Record<string, object> = Object.assign({}, ...tools.map(one => one.side.faces ?? {}));
   lendFaces(name => Promise.resolve(faces[name]));
   return composed(

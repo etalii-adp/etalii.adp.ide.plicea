@@ -264,7 +264,7 @@ test('Add makes one new file that says what the document is, with no objects, an
   assert.equal(file, `id: ${added.id}\nname: "New scribbles"\nkind: ${SCRIBBLES}\n`);
   const read = readScribbles(file);
   assert.ok('drawing' in read, 'error' in read ? read.error : '');
-  assert.deepEqual(read.drawing, STARTERS.scribbles!('New scribbles'));
+  assert.deepEqual(read.drawing, STARTERS.scribbles!.newExampleFile('New scribbles'));
   assert.deepEqual(await doc(added), { objects: [] });
   assert.deepEqual(lines('side/.adp'), [`+children:`, `+  - { id: ${added.id}, file: new-scribbles.adp }`]);
   assert.deepEqual(staged(), ['A  side/new-scribbles.adp', 'M  side/.adp']);

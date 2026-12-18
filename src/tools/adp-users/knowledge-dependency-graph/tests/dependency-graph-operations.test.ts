@@ -23,7 +23,7 @@ import {
 } from '../client/operations';
 import { dependencyCurve, laidOut } from '../client/layout';
 import { userTools } from '../../../../core/loader/set';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -191,6 +191,6 @@ test('a graph from before is read as one of now: what it needs to its right, on 
 });
 
 test('what a new graph starts with is read by its tool and has nothing wrong with it', () => {
-  assert.equal(READS.depgraph(starter()), undefined);
-  assert.deepEqual(findingsOf(starter()), []);
+  assert.equal(READS.depgraph(newExampleFile()), undefined);
+  assert.deepEqual(findingsOf(newExampleFile()), []);
 });

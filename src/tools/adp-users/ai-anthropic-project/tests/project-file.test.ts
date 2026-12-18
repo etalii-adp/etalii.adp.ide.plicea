@@ -4,12 +4,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chosenOf, withChosen } from '../document';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { checks } from '../service/checks/checks';
 import { functions } from '../service/agent/agent';
 import { isSecretKey, levelledSettingOf } from '../../../../core/storage/rules';
 
-const NEW = starter('A viewer');
+const NEW = newExampleFile('A viewer');
 const found = (text: string): readonly string[] =>
   checks({ text } as Parameters<typeof checks>[0]) as readonly string[];
 

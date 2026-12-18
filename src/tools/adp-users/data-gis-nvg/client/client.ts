@@ -3,7 +3,7 @@
    (layers.ts) is loaded the first time a map shows such a layer, which is drawn again once it came. */
 import type { ToolClient } from '../../../../core/platform/client/statement';
 import { offerSource, sourcesChanged, type GeoSource } from '../../../libraries/library-geo/public';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { kind } from '../tool';
 import { settings } from './tool-settings';
 import { properties, view, shows } from './view';
@@ -18,7 +18,7 @@ const load = (): Promise<void> =>
 offerSource({
   kind: kind.name,
   text: true,
-  empty: starter,
+  empty: newExampleFile,
   features: (doc, view) => {
     if (loaded) return loaded.features(doc, view);
     void load();
