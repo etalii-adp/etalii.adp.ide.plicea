@@ -10,19 +10,16 @@ import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { ToolChangesSchema, Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../loader/set';
-import {
-  keptNameRefused,
-  type ToolCallIo,
-  type ToolDeclaring,
-  type ToolOffer,
-  type ToolServiceHost,
-} from '../../platform/service/tool-service';
+import { keptNameRefused, type ToolServiceHost } from '../../platform/service/tool-service';
 import type { Call } from '../common/core';
 import { wrongArgs } from './agent/tools';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
 import { toolSettingsFor } from './stores/layers';
 import { accountOf, type Workspace } from './stores/shared';
 import { readKept, writeKept } from './system';
+import { toolIo, toolOffer } from './tool-io';
+
+export { offerToolCalls } from './tool-io';
 
 /* who tells the pages of a change a tool's service saw */
 const TOOLS: Call = { id: '', user: 'Tools' };
@@ -93,35 +90,12 @@ export function serveToolCalls(workspace: Workspace): void {
             events: [{ kind: type, topic, body: JSON.stringify(body ?? null) }],
           });
         },
-        offered: offer,
-        io: tool => (ioOf ?? noIo)(tool),
+        offered: toolOffer(),
+        io: tool => toolIo(tool),
       };
       const answer = await one.run(args as Record<string, unknown>, host);
       return { answer: JSON.stringify(answer ?? null) };
     },
     true,
   );
-}
-
-/* What the program offers its tools' calls where it runs, said once by its entry point as it starts: a program on a
-   person's own computer all of it, one that others reach no commands unless it says so, the online version nothing. A
-   program that says nothing, as in a test, is taken to run on a person's own computer. */
-let offer: ToolOffer = { ownComputer: true, online: false, processes: true, network: true };
-/* ide-io's faces for a tool, as the entry point that offers them hands them (src/service/main.ts) */
-let ioOf: ((tool: ToolDeclaring) => ToolCallIo) | undefined;
-export function offerToolCalls(offered: ToolOffer, io?: (tool: ToolDeclaring) => ToolCallIo): void {
-  offer = offered;
-  ioOf = io;
-}
-/* what a program that offers its tools no files, commands or network hands them: every face refuses */
-function noIo(tool: ToolDeclaring): ToolCallIo {
-  const refuse = (): never => {
-    throw new Error(`This Plicea offers ${tool.kind?.called ?? 'its tools'} no files, commands or network.`);
-  };
-  return {
-    home: '',
-    files: { read: refuse, readFrom: refuse, list: refuse, watch: refuse },
-    run: refuse,
-    ask: refuse,
-  };
 }

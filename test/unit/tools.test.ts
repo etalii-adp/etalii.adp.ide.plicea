@@ -217,10 +217,16 @@ const foldersOfAll = (): string[] =>
 /* a tool without a kind of its own: its tool.ts says no kind */
 const kindless = (folder: string): boolean =>
   !/^export const kind\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
+/* one that is called by a name of its own (ToolShared.named), as OSM Overpass: settings and agent functions of its
+   own, and nothing on a page beside its settings */
+const naming = (folder: string): boolean =>
+  kindless(folder) && /^export const named\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
 /* one that adds ways to show the kinds of others (ToolClient.adds), with code for the pages */
-const adding = (folder: string): boolean => kindless(folder) && existsSync(`${at(folder)}/client/client.ts`);
+const adding = (folder: string): boolean =>
+  kindless(folder) && !naming(folder) && existsSync(`${at(folder)}/client/client.ts`);
 /* one of code several tools share (library-geo, library-graph-query), which offers its public faces alone */
-const offering = (folder: string): boolean => kindless(folder) && !existsSync(`${at(folder)}/client/client.ts`);
+const offering = (folder: string): boolean =>
+  kindless(folder) && !naming(folder) && !existsSync(`${at(folder)}/client/client.ts`);
 /* the folders of the tools that are kinds of the catalogue */
 const foldersOfTools = (): string[] => foldersOfAll().filter(folder => !kindless(folder));
 const shown = (): string[] => foldersOfTools().filter(folder => readdirSync(at(folder)).includes('client'));
@@ -378,6 +384,28 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
         `${folder} adds a way to ${added.kind} and is not made of it`,
       );
     }
+  }
+});
+
+test('a tool without a kind that is called by a name of its own has settings, agent functions, or both, and no document', async () => {
+  const folders = foldersOfAll().filter(naming);
+  assert.ok(folders.includes('data-gis-osm-overpass'), String(folders));
+  for (const folder of folders) {
+    const files = readdirSync(at(folder));
+    for (const one of ['disk', 'settings-schema.json', 'document.ts', 'public.ts'])
+      assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
+    const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
+    assert.ok(shared.named && /^[a-z0-9]+$/.test(shared.named.name), `${folder} names itself in letters and digits`);
+    assert.ok(!byName.has(shared.named.name), `${folder} is called as a kind of the catalogue is`);
+    const { tool } = files.includes('client')
+      ? ((await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient })
+      : { tool: undefined };
+    if (tool) {
+      assert.deepEqual(Object.keys(tool).sort(), ['named', 'settings'], `${folder} shows nothing but its settings`);
+      assert.equal(tool.named, shared.named, `${folder} is called the same on both sides`);
+    }
+    const functions = userTools().functions?.find(one => one.tool === folder);
+    assert.ok(tool?.settings?.length || functions?.functions.length, `${folder} has neither settings nor functions`);
   }
 });
 

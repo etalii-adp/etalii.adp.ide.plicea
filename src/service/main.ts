@@ -221,7 +221,12 @@ export async function start(
       online: false,
     },
     /* ide-io's faces for the tool that declares what it reaches (etalii.adp spec 119) */
-    tool => ({ home: homedir(), files, run: processesOf(tool).run, ask: networkOf(tool).ask }),
+    (tool, configured) => ({
+      home: homedir(),
+      files,
+      run: processesOf(tool).run,
+      ask: networkOf(tool, configured).ask,
+    }),
   );
   const startCode = new StartCode();
   const folders = with_.folders ?? {

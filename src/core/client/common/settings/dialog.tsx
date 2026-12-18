@@ -8,6 +8,8 @@ import { useState } from 'preact/hooks';
 import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
 import { found } from './search';
+import { Entries, EntriesAdd } from './entries.tsx';
+import type { EntryColumn } from '../tool/types';
 
 /* a setting as a row of a page: what holds of it, the level that says so, what the level changes are kept at sets of
    it, and the other commands that have the same key, for a key */
@@ -16,10 +18,17 @@ export interface SettingRow {
   label: string;
   /* what the setting is for, said in a tooltip beside its name */
   about?: string;
-  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
+  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries';
   options?: readonly (readonly [string, string])[];
   /* what a text field shows where it is left empty */
   placeholder?: string;
+  /* of a list of entries (entries.tsx): the columns of each entry, what a secret of an entry is kept by before its
+     column and id, and the secrets of its entries that you or the host instance hold */
+  columns?: readonly EntryColumn[];
+  secretsAs?: string;
+  secretsSet?: readonly string[];
+  /* why the secrets of its entries cannot be kept here, where they cannot */
+  secretsLocked?: string;
   value: string | boolean;
   from: string;
   /* whether the level that is chosen sets it, so that it can be taken away there */
@@ -191,7 +200,9 @@ export const LevelPicker = ({
 const secretSet = (row: SettingRow): boolean => row.value === true || (typeof row.value === 'string' && !!row.value);
 
 const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
-  row.kind === 'secret' ? (
+  row.kind === 'entries' ? (
+    <EntriesAdd row={row} on={on} off={off} />
+  ) : row.kind === 'secret' ? (
     /* what a secret is is never shown, and never filled in again: a new one replaces it, and ✕ takes it away */
     <input
       class="in"
@@ -397,6 +408,7 @@ export const SettingRowShown = ({
       ) : (
         <span class="st-reset" />
       )}
+      {row.kind === 'entries' ? <Entries row={row} on={on} off={off} /> : ''}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
       {row.locked && !quiet ? <small class="st-note st-locked">{row.locked}</small> : ''}
       {row.note ? <small class="st-note">{row.note}</small> : ''}

@@ -303,7 +303,10 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.symbols!);
       if (new RegExp(String.raw`\blater\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.shell!);
       /* a tool that gives the agent functions is reached by the IDE's agent */
-      if (/\/service\/(tool|service)\.ts$/.test(file) && /\bconst tool = \{[^}]*\bagent\b[^}]*\}/.test(text))
+      if (
+        /\/service\/(tool|service)\.ts$/.test(file) &&
+        /\bconst tool = \{[^}]*\b(agent|functions)\b[^}]*\}/.test(text)
+      )
         used.add('ide-agent');
       /* the parts of library-designers it takes through its face, each as its folder */
       for (const folder of designersTakenIn(text, designers)) {
@@ -359,11 +362,20 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   for (const [folder, files] of byFolder) {
     const uses = [...(await reached(files))];
     /* and a system tool of the IDE its backend imports the face of (etalii.adp spec 116, part D) */
-    for (const file of (await sources(folder)).filter(one => /\/(service|disk)\//.test(one)))
-      for (const m of (await readFile(file, 'utf8')).matchAll(IMPORT)) {
+    for (const file of (await sources(folder)).filter(one => /\/(service|disk)\//.test(one))) {
+      const text = await readFile(file, 'utf8');
+      /* a function a tool without a kind offers the agent reads the tool's settings and secrets (ide-settings) and asks
+         the network (ide-io) through the host it is handed (src/core/platform/service/functions.ts) */
+      if (/\bToolFunctionHost\b/.test(text)) {
+        if (/\bhost\s*\.\s*(setting|secret)\b/.test(text) && !uses.includes(IDE_FACES.settings!))
+          uses.push(IDE_FACES.settings!);
+        if (/\bhost\s*\.\s*ask\b/.test(text) && !uses.includes(IDE_FACES.service!)) uses.push(IDE_FACES.service!);
+      }
+      for (const m of text.matchAll(IMPORT)) {
         const ide = /^src\/tools\/ide\/(ide-[\w-]+)\//.exec(join(file, '..', (m[1] ?? m[2])!))?.[1];
         if (ide && !uses.includes(ide)) uses.push(ide);
       }
+    }
     uses.sort();
     const named = needsOf(folder)
       .filter(one => IDE_TOOLS.includes(one))

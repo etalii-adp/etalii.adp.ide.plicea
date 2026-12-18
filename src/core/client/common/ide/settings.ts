@@ -13,6 +13,8 @@ import { visitsClone } from '../connect';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
+import { entryIdsIn } from '../settings/entries.tsx';
+import type { EntryColumn } from '../tool/types';
 import { keyOf } from '../keys';
 import { portal, type OwnSettings } from './portal';
 import {
@@ -96,6 +98,31 @@ function valueWith(staged: ReadonlyMap<string, Staged>, level: LevelName, key: s
   const setting = settingOf(key);
   return setting ? valueAt(level, setting) : undefined;
 }
+/* The secrets the entries of a list hold, as the secret columns keep them for each entry: what each is kept by, and
+   those you or the host instance hold, with the changes that wait for OK. */
+function entrySecrets(
+  setting: { readonly columns?: readonly EntryColumn[]; readonly secretsAs?: string },
+  value: string | boolean,
+): Pick<SettingRow, 'secretsAs' | 'secretsSet' | 'secretsLocked'> {
+  const prefix = setting.secretsAs ?? '';
+  const secret = (setting.columns ?? []).filter(column => column.kind === 'secret');
+  if (!prefix || !secret.length) return {};
+  const set = entryIdsIn(value).flatMap(id =>
+    secret
+      .map(column => `${prefix}${column.key}_${id}`)
+      .filter(key =>
+        (['user', 'host'] as const).some(level => {
+          const held = valueWith(stagedNow, level, key);
+          return held === true || (typeof held === 'string' && held !== '');
+        }),
+      ),
+  );
+  /* a storage that keeps no secret, as the online version's, says why: the tokens' fields are then not to be changed */
+  const locked = secretsLockedWhy();
+  return { secretsAs: prefix, secretsSet: set, ...(locked ? { secretsLocked: locked } : {}) };
+}
+/* the changes that wait for OK while the rows are made */
+let stagedNow: ReadonlyMap<string, Staged> = new Map();
 /* the rows of every page, as they hold with the changes that wait for OK */
 function rowsOf(
   staged: ReadonlyMap<string, Staged>,
@@ -103,6 +130,7 @@ function rowsOf(
   levels: readonly LevelName[],
   pages: readonly string[],
 ): (SettingRow & { page: string })[] {
+  stagedNow = staged;
   const holds = (key: string): { value: string | boolean; from: string } => {
     for (const one of [...levels].reverse()) {
       const value = valueWith(staged, one, key);
@@ -141,6 +169,7 @@ function rowsOf(
         kind: setting.kind,
         ...(setting.options ? { options: setting.options } : {}),
         ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
+        ...(setting.columns ? { columns: setting.columns, ...entrySecrets(setting, now.value) } : {}),
         value: now.value,
         from: now.from,
         setHere: valueWith(staged, level, setting.key) !== undefined,

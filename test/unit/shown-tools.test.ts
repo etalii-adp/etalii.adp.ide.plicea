@@ -66,5 +66,9 @@ test('the pages have the views of the tools that can be taken away only once a k
   assert.equal(ADDING.length, 0);
   assert.equal(await loadKinds(['mindmap']), true);
   assert.ok(SHOWN.get('mindmap')?.view);
-  assert.ok(ADDING.length && ADDING.every(tool => tool.adds?.length), 'the tools that add ways did not come');
+  /* each adds ways, or is called by a name of its own and brings only its settings, as OSM Overpass */
+  assert.ok(
+    ADDING.some(tool => tool.adds?.length) && ADDING.every(tool => tool.adds?.length || tool.named),
+    'the tools that add ways did not come',
+  );
 });

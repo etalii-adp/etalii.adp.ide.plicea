@@ -44,6 +44,7 @@ export interface ToolServiceHost {
 /** A tool as it says what it reaches: its kind and its io (src/core/platform/kind.ts). */
 export interface ToolDeclaring {
   readonly kind?: { readonly called: string };
+  readonly named?: { readonly label: string };
   readonly io?: ToolIo;
 }
 /** What a folder holds, one entry. */

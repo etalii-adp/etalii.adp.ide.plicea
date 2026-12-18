@@ -188,6 +188,18 @@ export interface WizardPart {
 export interface ToolIo {
   readonly commands?: readonly string[];
   readonly hosts?: readonly string[];
+  /* true where it also asks the hosts of the https addresses its own settings name that only a person or the host
+     instance sets (toolOwn.<name>.<key>, never a project's or a workspace's), as the Overpass endpoints a person lists:
+     ide-io allows those hosts too, for the person whose settings name them */
+  readonly configuredHosts?: true;
+}
+
+/* What a tool without a kind is called where it has settings of its own or offers the agent functions of its own
+   (src/core/platform/service/functions.ts): the name its settings are kept under (toolSettings.<name>.<key>) and its
+   functions begin with, letters and digits, and what Settings > Tools call its row. */
+export interface ToolNamed {
+  readonly name: string;
+  readonly label: string;
 }
 
 export interface ToolShared {
@@ -218,4 +230,6 @@ export interface ToolShared {
   readonly unnamed?: true;
   /* the commands it runs and the hosts it asks through ide-io; none where it says nothing */
   readonly io?: ToolIo;
+  /* what a tool without a kind is called, where it has settings or agent functions of its own (ToolNamed) */
+  readonly named?: ToolNamed;
 }
