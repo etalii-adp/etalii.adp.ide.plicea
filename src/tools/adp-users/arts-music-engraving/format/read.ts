@@ -1488,6 +1488,12 @@ class Reader {
         const music = take();
         return music && makeRelative(music, start);
       }
+      /* \absolute: its pitches as written, kept from a \relative around it */
+      case 'absolute': {
+        cursor.next();
+        const music = take();
+        return music && { t: 'relative', music, from };
+      }
       case 'fixed': {
         cursor.next();
         const by = this.pitch(cursor);
