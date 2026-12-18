@@ -804,7 +804,11 @@ const LAYERS = [
      kit, which draw with it; its icon picker is a tool's view like any other */
   ['symbols', /^src\/tools\/ide\/ide-symbols\/(client\/(icons|icon|menu-icons|public)\.|service\/|colours\.)/, 2],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
-  ['page-base', /^src\/core\/client\/common\/(dom|drag|popups|popups-shared|menus|mark|pages|keys|symbols|page-base\/index)\./, 3],
+  [
+    'page-base',
+    /^src\/core\/client\/common\/(dom|drag|popups|popups-shared|menus|mark|pages|keys|symbols|page-base\/index)\./,
+    3,
+  ],
   ['disk', /^src\/core\/disk\//, 3],
   /* the Git store, which the git-storage tool serves, and what the tools serve the program */
   [
