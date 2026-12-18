@@ -32,6 +32,7 @@ import {
   type Edited,
   type Texts,
 } from '../../format/edit';
+import { drumAt, DRUMS, pitchOfDrum } from '../../format/drums';
 import { MARKS } from '../../format/marks';
 import { readLily } from '../../format/syntax';
 import { text as rationalText, sub } from '../../model/rational';
@@ -94,6 +95,26 @@ const DURATION: AgentParameter = {
   enum: [...DURATIONS],
   description: 'The value of the note: 1 whole, 2 half, 4 quarter, 8 eighth, 16, 32, 64, 128.',
 };
+/* the drums of \drummode, by LilyPond's short and long names */
+const DRUM_LIST: AgentParameter = {
+  type: 'array',
+  maxItems: 8,
+  items: { type: 'string', enum: [...DRUMS.keys()] },
+  description:
+    'On a staff of drums, in place of pitches: the drums struck at once, by their LilyPond names (bd bass drum, sn snare, hh closed hi-hat, hho open hi-hat, hhp pedal hi-hat, cymc crash, cymr ride, tomh, tommh, tomml, toml, tomfh, tomfl toms, ss side stick, cb cowbell, tamb tambourine).',
+};
+/* the pitches drums are drawn at, on a staff that has drums; refused on another */
+function drumsOf(staff: Staff, names: unknown): Pitch[] {
+  if (!Array.isArray(names)) throw new Error('drums is a list of drum names.');
+  if (!names.length) return [];
+  if (staff.kind !== 'DrumStaff' && !staff.voices.some(voice => voice.events.some(event => event.drums)))
+    throw new Error(`${staffName(staff)} is no staff of drums: give pitches, or add a staff with clef percussion.`);
+  return names.map(name => {
+    const drum = typeof name === 'string' ? DRUMS.get(name) : undefined;
+    if (!drum) throw new Error(`${String(name)} is no drum LilyPond knows.`);
+    return pitchOfDrum(drum);
+  });
+}
 const DOTS: AgentParameter = { type: 'integer', minimum: 0, maximum: 2, description: 'Its dots, 0 to 2.' };
 
 /* ---- reading ---- */
@@ -191,7 +212,12 @@ function eventSaid(event: MusicEvent, index: number): string {
       ? 'rest'
       : event.kind === 'fullBarRest'
         ? `rest of ${event.bars ?? 1} bar${(event.bars ?? 1) === 1 ? '' : 's'}`
-        : (event.notes ?? []).map(note => pitchSaid(note.pitch) + (note.tie ? ' tied' : '')).join(' + ');
+        : (event.notes ?? [])
+            .map(
+              note =>
+                (event.drums ? (note.drum ?? drumAt(note.pitch)) : pitchSaid(note.pitch)) + (note.tie ? ' tied' : ''),
+            )
+            .join(' + ');
   const duration = event.duration
     ? ` ${DURATIONS[event.duration.log] ?? `1/${2 ** event.duration.log}`}${'.'.repeat(event.duration.dots)}`
     : '';
@@ -418,6 +444,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
           type: 'object',
           properties: {
             pitches: { type: 'array', maxItems: 12, items: PITCH, description: 'Its pitches; none makes a rest.' },
+            drums: DRUM_LIST,
             duration: DURATION,
             dots: DOTS,
           },
@@ -432,9 +459,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const staff = staffOf(music, textArg(args, 'staff'));
       let [from] = own([args.after === undefined ? lastMusicOf(staff) : eventAt(staff, args.after, 'after')]);
       let now: Texts = texts;
-      const notes = args.notes as readonly { pitches?: unknown[]; duration: string; dots?: number }[];
+      const notes = args.notes as readonly { pitches?: unknown[]; drums?: unknown; duration: string; dots?: number }[];
       for (const note of notes) {
-        const pitches = (note.pitches ?? []).map(pitchOf);
+        const pitches = note.drums !== undefined ? drumsOf(staff, note.drums) : (note.pitches ?? []).map(pitchOf);
         const added = addAfter(now, from!, pitches[0] ?? null, logOf(note.duration), note.dots ?? 0);
         if (added.refused !== undefined) throw new Error(added.refused);
         now = added.texts;
@@ -468,6 +495,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
         items: PITCH,
         description: 'For pitch: its pitches; none makes it a rest.',
       },
+      drums: { ...DRUM_LIST, description: `For pitch on a staff of drums: ${String(DRUM_LIST.description)}` },
       duration: DURATION,
       dots: DOTS,
       tie: { type: 'boolean', description: 'For tie: true ties it to the next note, false unties it.' },
@@ -481,12 +509,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const froms = own([event]);
       const field = textArg(args, 'field');
       if (field === 'pitch') {
-        if (!Array.isArray(args.pitches)) throw new Error('pitches is a list of pitches for the field pitch.');
-        const pitches = args.pitches.map(pitchOf);
+        if (args.drums === undefined && !Array.isArray(args.pitches))
+          throw new Error('pitches is a list of pitches for the field pitch (drums on a staff of drums).');
+        const pitches =
+          args.drums !== undefined ? drumsOf(staff, args.drums) : (args.pitches as unknown[]).map(pitchOf);
         return done(
           doc,
           pitches.length ? setPitches(texts, froms[0]!, pitches) : toRests(texts, froms),
-          pitches.length ? `Set it to ${pitches.map(pitchSaid).join(' + ')}.` : 'Made it a rest.',
+          pitches.length
+            ? `Set it to ${args.drums !== undefined ? (args.drums as string[]).join(' + ') : pitches.map(pitchSaid).join(' + ')}.`
+            : 'Made it a rest.',
           pitches.length ? 'Set Pitch' : 'Make Rest',
         );
       }
@@ -673,7 +705,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
   ),
   fn(
     'add_staff',
-    'Adds an instrument: a staff of its own with its name and clef, the key the score starts in and an empty bar for each bar of the score, below the staff named (below the group it is in) or below the last; fill it with insert_notes without after.',
+    'Adds an instrument: a staff of its own with its name and clef, the key the score starts in and an empty bar for each bar of the score, below the staff named (below the group it is in) or below the last; fill it with insert_notes without after. Clef percussion adds a staff of drums (a drum kit), filled with drums in place of pitches; guitars are written in treble_8, a bass guitar in bass_8. Its name chooses the sound it is played with (Electric Guitar, Distortion Guitar, Bass Guitar, Piano, Strings and the like).',
     {
       book: BOOK,
       instrument: { type: 'string', minLength: 1, maxLength: 80, description: 'The name before the new staff.' },

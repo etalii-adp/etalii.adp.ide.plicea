@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { BasicSoundBank, SoundBankLoader, SpessaSynthProcessor } from 'spessasynth_core';
-import { programOf, velocityOf } from '../public';
+import { programOf, programOfMidi, velocityOf } from '../public';
 
 const FOLDER = 'src/tools/adp-users/library-soundfont';
 const BANK = join(FOLDER, 'bank', 'GeneralUser-GS.sf3');
@@ -34,6 +34,15 @@ test('a name of a staff says its instrument, in the words scores are written in,
     ['Bass', 52],
     ['Singstimme.', 52],
     ['Timpani', 47],
+    ['Electric Guitar', 27],
+    ['Distortion Guitar', 30],
+    ['Rhythm Guitar', 30],
+    ['Acoustic Guitar', 25],
+    ['Guitar', 24],
+    ['Bass Guitar', 33],
+    ['Electric Bass', 33],
+    ['Lead Vocals', 53],
+    ['Backing Vocals', 52],
     ['Instrument', undefined],
     ['', undefined],
     [undefined, undefined],
@@ -73,4 +82,14 @@ test('the bank is the one PROVENANCE.md names, and plays every instrument the to
     assert.ok(peak > 0.01, `program ${program} sounds (peak ${peak})`);
     assert.ok(peak < 1, `program ${program} does not clip (peak ${peak})`);
   }
+});
+
+test("LilyPond's midiInstrument names are General MIDI's programs, in its order", () => {
+  assert.equal(programOfMidi('acoustic grand'), 0);
+  assert.equal(programOfMidi('distorted guitar'), 30);
+  assert.equal(programOfMidi('electric bass (pick)'), 34);
+  assert.equal(programOfMidi('"overdriven guitar"'), 29);
+  assert.equal(programOfMidi('gunshot'), 127);
+  assert.equal(programOfMidi('kazoo'), undefined);
+  assert.equal(programOfMidi(undefined), undefined);
 });

@@ -8928,6 +8928,81 @@ await test('music: a person adds instruments to a new score from the context men
   assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
 });
 
+await test('music: a person adds a guitar and drums to a new score from the context menu, types a beat on the drums and hears it played, with nothing wrong in Problems (Peter, 2026-12-18)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await row(page, 'Arts').click({ button: 'right' });
+  await menuItem(page, 'New').click();
+  await menuItem(page, 'New')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
+    .first()
+    .click();
+  await typed(page, 'Band');
+  await page.keyboard.press('Enter');
+  await row(page, 'Band').waitFor();
+  await page.locator('#doc .me-room [data-page="0"] [data-sign^="staff-"]').first().waitFor({ timeout: 20000 });
+  const instrument = async name => {
+    await page.locator('#doc .me-room').click({ button: 'right', position: { x: 40, y: 40 } });
+    await menuItem(page, 'Add Instrument').click();
+    await menuItem(page, 'Add Instrument')
+      .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) })
+      .first()
+      .click();
+  };
+  const stavesAre = count =>
+    page.waitForFunction(
+      count => document.querySelectorAll('#doc [data-page="0"] [data-sign^="staff-"]').length === count,
+      count,
+      { timeout: 10000 },
+    );
+  await instrument('Electric Guitar');
+  await stavesAre(2);
+  await instrument('Drums');
+  await stavesAre(3);
+  /* the empty bar of the drums is picked once they are added, and the notes typed there are drums */
+  const notes = '#doc [data-page="0"] [data-from]:not([data-sign^="staff-"]):not(:has(rect.vf-space))';
+  const empty = await page.locator('#doc [data-page="0"] rect.vf-space').last().boundingBox();
+  await page.mouse.click(empty.x + empty.width / 2, empty.y + empty.height / 2);
+  await page.locator('#doc .me-picked:has(> rect.vf-space)').waitFor({ timeout: 10000 });
+  for (let count = 1; count <= 4; count++) {
+    await page.keyboard.press('c');
+    await page.waitForFunction(
+      ([selector, count]) => document.querySelectorAll(selector).length === count,
+      [notes, count],
+      { timeout: 10000 },
+    );
+  }
+  await page.evaluate(() => {
+    window.sounds = { pieces: 0, loud: 0, tones: 0 };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...given) {
+      window.sounds.pieces++;
+      const left = this.buffer.getChannelData(0);
+      for (const one of left) window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
+      return start.apply(this, given);
+    };
+    const tone = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      window.sounds.tones++;
+      return tone.call(this);
+    };
+  });
+  await page.locator('#doc .me-room').click({ position: { x: 20, y: 20 } });
+  await page.locator('[data-play="play"]').click();
+  await page.locator('#doc .me-sounding').first().waitFor({ timeout: 30000 });
+  await page.waitForFunction(() => window.sounds.loud > 0.01, undefined, { timeout: 10000 });
+  const sounds = await page.evaluate(() => window.sounds);
+  assert(sounds.pieces > 0 && sounds.tones === 0, `the drums are not heard from the bank: ${JSON.stringify(sounds)}`);
+  await page.locator('[data-play="stop"]').click();
+  let problems = await problemsOf(page, 'Band');
+  for (let wait = 0; wait < 25 && problems.length; wait++) {
+    await page.waitForTimeout(200);
+    problems = await problemsOf(page, 'Band');
+  }
+  assert(!problems.length, `the score has problems: ${problems.join('; ')}`);
+});
+
 await test('owl: a person new to Plicea opens the grid ontology as a Diagram, draws a subclass from one class to another, sees it in the Properties and deletes it, hides its individuals, and widens the tree of the designer by its separator', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');

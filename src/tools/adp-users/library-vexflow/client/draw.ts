@@ -59,7 +59,8 @@ const DYNAMIC_LETTERS: Record<string, string> = {
   n: 'dynamicNiente',
 };
 
-const keyOf = (pitch: SignPitch): string => `${STEPS[pitch.step]}/${pitch.octave + 4}`;
+const keyOf = (pitch: SignPitch): string =>
+  `${STEPS[pitch.step]}/${pitch.octave + 4}${pitch.head === 'cross' ? '/x2' : ''}`;
 const keySpec = (fifths: number): string => KEYS[Math.max(-7, Math.min(7, fifths)) + 7]!;
 /* VexFlow's name of a clef, and the octave sign it carries */
 const clefOf = (clef: Clef): [string, string | undefined] => {

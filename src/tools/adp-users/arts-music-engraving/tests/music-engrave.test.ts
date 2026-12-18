@@ -119,3 +119,24 @@ test("a staff empty in a system is left out of it where the score asks, as LilyP
   const kept = (await engraved(`\\score { ${music} }`)).pages.flatMap(page => page.systems);
   assert.equal(kept.at(-1)!.sign.staves.length, 2, 'without it every staff stays');
 });
+
+test('drums of \\drummode stand in a percussion clef, cymbals and hi-hats with crossed heads (Peter, 2026-12-18)', async () => {
+  const { pages } = await engraved('\\new DrumStaff \\drummode { <bd hh>4 sn cymc hihat }');
+  const staff = pages[0]!.systems[0]!.sign.staves[0]!;
+  assert.equal(staff.clef, 'percussion');
+  const notes = notesOf(staff.voices);
+  assert.deepEqual(
+    notes.map(note =>
+      note.pitches.map(pitch => [pitch.step, pitch.octave, pitch.head ?? null, pitch.accidental ?? null]),
+    ),
+    [
+      [
+        [3, 0, null, null],
+        [4, 1, 'cross', null],
+      ],
+      [[0, 1, null, null]],
+      [[5, 1, 'cross', null]],
+      [[4, 1, 'cross', null]],
+    ],
+  );
+});

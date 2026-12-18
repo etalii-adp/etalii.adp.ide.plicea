@@ -2,6 +2,7 @@
    x their columns stand at, with the accidentals the key and the bar ask for, stems up or down by their voice or their
    place, beams by the time signature where none are written, tuplets, ties, slurs, dynamics, hairpins, articulations,
    words and syllables, as LilyPond places them by default. */
+import { DRUMS } from '../../format/drums';
 import type { ChangeSign, NoteSign, SignPitch, SpanSign, StaffSign } from '../../../library-vexflow/client/public';
 import { compare, rational, same, sub, add, value, ZERO, type Rational } from '../../model/rational';
 import type { Lyrics, Mark, MusicEvent, Voice } from '../../model/types';
@@ -191,6 +192,13 @@ export function staffSign(
               previous.marks.some(mark => mark.kind === 'tie' && mark.value === 'start'));
           const pitches: SignPitch[] = (event.notes ?? [])
             .map(note => {
+              /* a drum has no accidental, and a cymbal or hi-hat a cross for its head */
+              if (note.drum)
+                return {
+                  step: note.pitch.step,
+                  octave: note.pitch.octave,
+                  ...(DRUMS.get(note.drum)?.cross ? { head: 'cross' as const } : {}),
+                };
               const key = `${note.pitch.step}:${note.pitch.octave}`;
               const holds = memory.get(key) ?? keyed[note.pitch.step]!;
               const shown = !tiedFrom && (note.pitch.alter !== holds || !!note.accidental);

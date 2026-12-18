@@ -10,6 +10,7 @@ import { keyAlterations, fifthsOf } from '../model/keys';
 import { eventsOf, placeScore } from '../model/place';
 import { mul, rational, same, sub, type Rational } from '../model/rational';
 import type { Lyrics, MusicEvent, Pitch, Score, Staff, StaffGroup } from '../model/types';
+import { drumAt, DRUMS, pitchOfDrum } from './drums';
 import { marksOf, nameOf } from './pitch';
 import { readScore } from './read';
 import { readLily } from './syntax';
@@ -140,6 +141,12 @@ function partsOf(text: string): { name: string; marks: number; tail: string } | 
   const marks = [...found[2]!].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0);
   return { name: found[1]!, marks, tail: (found[3] ?? '') + found[4]! };
 }
+/* the drum nearest at or below a pitch, as it is drawn: what a note of a staff of drums becomes */
+const onDrum = (pitch: Pitch): Pitch => pitchOfDrum(DRUMS.get(drumAt(pitch))!);
+/* a pitch as it is written in a voice: by its name in the language of the score, or by the drum's name in \drummode,
+   which has no octave */
+const spelled = (pitch: Pitch, language: string, drums?: boolean): string =>
+  drums ? drumAt(pitch) : nameOf(pitch, language);
 const marksText = (marks: number): string => (marks >= 0 ? "'".repeat(marks) : ','.repeat(-marks));
 const samePitch = (a: Pitch, b: Pitch): boolean => a.step === b.step && a.alter === b.alter && a.octave === b.octave;
 
@@ -333,7 +340,8 @@ export function transpose(texts: Texts, froms: readonly string[], steps: number,
       const at = note.pitch.octave * 7 + note.pitch.step + steps;
       const octave = Math.floor(at / 7) + octaves;
       const step = at - Math.floor(at / 7) * 7;
-      return { step, octave, alter: steps ? alterations[step]! : note.pitch.alter };
+      const pitch = { step, octave, alter: steps ? alterations[step]! : note.pitch.alter };
+      return event.drums ? onDrum(pitch) : pitch;
     });
     meant.set(index, { pitches });
     event.notes!.forEach((note, at) => {
@@ -343,7 +351,9 @@ export function transpose(texts: Texts, froms: readonly string[], steps: number,
         file: event.from.file,
         start: note.from.start,
         end: note.from.end,
-        text: nameOf(pitches[at]!, language) + marksText(parts?.marks ?? 0) + (parts?.tail ?? ''),
+        text: event.drums
+          ? drumAt(pitches[at]!) + (parts?.tail ?? '')
+          : nameOf(pitches[at]!, language) + marksText(parts?.marks ?? 0) + (parts?.tail ?? ''),
       });
     });
   }
@@ -356,7 +366,8 @@ export function transpose(texts: Texts, froms: readonly string[], steps: number,
 }
 
 /* sets the pitches of a note or chord: one pitch makes it a note, several a chord, in the language of the score */
-export function setPitches(texts: Texts, from: string, pitches: readonly Pitch[]): Edited {
+export function setPitches(texts: Texts, from: string, given: readonly Pitch[]): Edited {
+  let pitches = given;
   const score = scoreOfTexts(texts);
   const [one] = named(score, [from]);
   if (!one || !MUSIC.has(one.event.kind) || one.event.kind === 'fullBarRest') return nothing('that a pitch is set on');
@@ -364,7 +375,8 @@ export function setPitches(texts: Texts, from: string, pitches: readonly Pitch[]
   const { event, index } = one;
   const text = texts.get(event.from.file) ?? '';
   const at = durationAt(text, event);
-  const names = pitches.map(pitch => nameOf(pitch, score.language));
+  if (event.drums) pitches = pitches.map(onDrum);
+  const names = pitches.map(pitch => spelled(pitch, score.language, event.drums));
   /* where the pitches are written, which they take the place of: the note, the chord, or the r of a rest */
   const start = event.from.start;
   const written = pitches.length > 1 ? `<${names.join(' ')}>` : names[0]!;
@@ -466,8 +478,10 @@ export function addAfter(texts: Texts, from: string, pitch: Pitch | null, log: n
   const [one] = named(score, [from]);
   if (!one || !MUSIC.has(one.event.kind)) return nothing('to add after');
   const { event, index } = one;
-  const text = (pitch ? nameOf(pitch, score.language) : 'r') + durationText(log, dots);
-  const added: Meant = { pitches: pitch ? [pitch] : [], log, dots };
+  /* in a voice of drums the note is the drum drawn nearest the pitch */
+  const sounding = pitch && event.drums ? onDrum(pitch) : pitch;
+  const text = (sounding ? spelled(sounding, score.language, event.drums) : 'r') + durationText(log, dots);
+  const added: Meant = { pitches: sounding ? [sounding] : [], log, dots };
   /* empty time, as the bar of a new score, is filled: the note takes the place of the spacer it is added on or before,
      and what is left of the spacer's time stays a spacer after it */
   const all = written(score);
@@ -561,7 +575,8 @@ function inARow(texts: Texts, score: Score, froms: readonly string[]): { event: 
 const height = (pitch: Pitch): number => pitch.octave * 7 + pitch.step;
 /* a pitch as the language names it, with its octave written as an absolute one; reading the score again corrects the
    marks where the place reads octaves another way */
-const pitchText = (pitch: Pitch, language: string): string => nameOf(pitch, language) + marksOf(pitch.octave);
+const pitchText = (pitch: Pitch, language: string, drums?: boolean): string =>
+  drums ? drumAt(pitch) : nameOf(pitch, language) + marksOf(pitch.octave);
 /* what follows the pitch of an event as it is written: its duration, written as it was or as it was implied, and its
    marks */
 function tailOf(text: string, event: MusicEvent): string {
@@ -584,7 +599,7 @@ export function makeChord(texts: Texts, froms: readonly string[]): Edited {
   const first = events[0]!.event;
   const last = events.at(-1)!.event;
   const text = texts.get(first.from.file) ?? '';
-  const chord = `<${pitches.map(pitch => pitchText(pitch, score.language)).join(' ')}>`;
+  const chord = `<${pitches.map(pitch => pitchText(pitch, score.language, first.drums)).join(' ')}>`;
   return settled(
     texts,
     [{ file: first.from.file, start: first.from.start, end: last.from.end, text: chord + tailOf(text, first) }],
@@ -612,9 +627,9 @@ export function splitVoices(texts: Texts, froms: readonly string[]): Edited {
     const tail = tailOf(text, event);
     const duration = durationText(event.duration?.log ?? 2, event.duration?.dots ?? 0);
     const tie = /~/.test(text.slice(durationAt(text, event).end, event.from.end)) ? '~' : '';
-    const lower = rest.map(pitch => pitchText(pitch, score.language));
+    const lower = rest.map(pitch => pitchText(pitch, score.language, event.drums));
     return {
-      upper: pitchText(top, score.language) + tail,
+      upper: pitchText(top, score.language, event.drums) + tail,
       lower: (lower.length > 1 ? `<${lower.join(' ')}>` : lower[0]!) + duration + tie,
       meantUpper: { pitches: [top], log: event.duration?.log, dots: event.duration?.dots },
       meantLower: { pitches: rest, log: event.duration?.log, dots: event.duration?.dots },
@@ -698,6 +713,7 @@ export function alterBy(texts: Texts, froms: readonly string[], by: 1 | -1): Edi
   const [one, ...more] = named(score, froms).filter(found => PITCHED.has(found.event.kind));
   if (!one) return nothing('with a pitch');
   if (more.length) return { refused: 'An accidental is typed on one note or chord at a time.' };
+  if (one.event.drums) return { refused: 'A drum has no sharps or flats.' };
   const pitches = one.event.notes!.map(note => ({ ...note.pitch, alter: note.pitch.alter + by / 2 }));
   if (pitches.some(pitch => Math.abs(pitch.alter) > 1))
     return { refused: 'LilyPond writes no more than a double sharp or flat.' };
@@ -892,6 +908,9 @@ function signatureSplice(at: { replace?: MusicEvent; before?: MusicEvent }, text
   return undefined;
 }
 
+/* a clef as LilyPond reads it: a name of letters alone as it is, one with an octave mark (treble_8) in quotes, as
+   LilyPond would read _8 as a fingering below */
+const clefText = (clef: string): string => (/^[A-Za-z]+$/.test(clef) ? `\\clef ${clef}` : `\\clef "${clef}"`);
 export const CLEFS = [
   'treble',
   'bass',
@@ -911,7 +930,7 @@ export function setClef(texts: Texts, from: string, clef: string): Edited {
   const score = scoreOfTexts(texts);
   const place = placeOfEvent(score, from);
   if (!place) return nothing('on a staff');
-  const splice = signatureSplice(signatureAt(place.voice, place.event, 'clef', false), `\\clef ${clef}`);
+  const splice = signatureSplice(signatureAt(place.voice, place.event, 'clef', false), clefText(clef));
   if (!splice) return nothing('on a staff');
   return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
 }
@@ -1079,10 +1098,14 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
     .map(length => (length.n > 0 ? spacerOf(length).text : 's1'));
   const line = text.lastIndexOf('\n', start - 1) + 1;
   const indent = /^[ \t]*/.exec(text.slice(line))![0];
-  const staffText =
-    `\\new Staff \\with { instrumentName = ${quoted(instrument)} } {\n` +
-    `${indent}  \\clef ${clef}${keyText ? ' ' + keyText : ''}\n` +
-    `${indent}  ${spacers.join(' | ')} |\n${indent}}`;
+  /* drums are a \new DrumStaff of \drummode, which has no key and draws its own clef */
+  const drums = clef === 'percussion';
+  const opening = `\\new ${drums ? 'DrumStaff' : 'Staff'} \\with { instrumentName`;
+  const staffText = drums
+    ? `${opening} = ${quoted(instrument)} } \\drummode {\n` + `${indent}  ${spacers.join(' | ')} |\n${indent}}`
+    : `${opening} = ${quoted(instrument)} } {\n` +
+      `${indent}  ${clefText(clef)}${keyText ? ' ' + keyText : ''}\n` +
+      `${indent}  ${spacers.join(' | ')} |\n${indent}}`;
   /* the staves are simultaneous: where the score's music is no << >> of its own, it is made one */
   const before = text.slice(0, start).replace(/\s+$/, '');
   const inside = one.music.children.length > 1 || before.endsWith('<<');
@@ -1095,7 +1118,7 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
         text: `<<\n${indent}  ${text.slice(start, end).replace(/\n/g, '\n  ')}\n${indent}  ${staffText.replace(/\n/g, '\n  ')}\n${indent}>>`,
       };
   /* the empty time added is matched by where it is written in the new text */
-  const added = splice.start + splice.text.lastIndexOf('\\new Staff \\with { instrumentName');
+  const added = splice.start + splice.text.lastIndexOf(opening);
   const upto = splice.start + splice.text.length;
   const after = written(scoreOfTexts(spliced(texts, [splice]))).filter(event => !SIGNATURES.has(event.kind));
   const inserted = new Map<number, Meant>();

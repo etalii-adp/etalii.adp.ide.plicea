@@ -136,7 +136,13 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
     repeatStart: false,
     above: [],
   }));
-  if (!bars.length) return { staves: plans, groups, bars, opening: plans.map((): Opening => ({ clef: 'treble' })) };
+  if (!bars.length)
+    return {
+      staves: plans,
+      groups,
+      bars,
+      opening: plans.map((plan): Opening => ({ clef: plan.staff.kind === 'DrumStaff' ? 'percussion' : 'treble' })),
+    };
   /* the last bar that starts at or before a moment, found by halving: a score has thousands of events and hundreds of
      bars */
   const barAt = (at: Rational): BarPlan => {
@@ -154,7 +160,9 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
     const index = bars.findIndex(bar => same(bar.at, at));
     return index > 0 ? bars[index - 1] : index < 0 && same(at, score.length) ? bars.at(-1) : undefined;
   };
-  const opening: Opening[] = plans.map((): Opening => ({ clef: 'treble' }));
+  const opening: Opening[] = plans.map((plan): Opening => ({
+    clef: plan.staff.kind === 'DrumStaff' ? 'percussion' : 'treble',
+  }));
   const columns = new Map<string, Column>();
   const compressedAt: { at: Rational; on: boolean }[] = [];
   for (const plan of plans)

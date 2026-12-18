@@ -126,7 +126,7 @@ test("the agent names a staff, sets its clef, a bar's key and time, and places a
   const staff = run(SCORE, 'set_staff', { staff: '1', instrument: 'Piccolo', short_name: 'Picc.', clef: 'treble_8' });
   assert.match(staff.document!, /instrumentName = "Piccolo"/);
   assert.match(staff.document!, /shortInstrumentName = "Picc."/);
-  assert.match(staff.document!, /\\clef treble_8 g4/);
+  assert.match(staff.document!, /\\clef "treble_8" g4/);
   const bar = run(SCORE, 'set_bar', {
     staff: 'Flute',
     bar: 2,
@@ -201,4 +201,36 @@ test('the agent adds instruments, names them, fills them and takes one out again
   assert.equal(removed.document, named.document);
   assert.throws(() => run(SCORE, 'remove_staff', { staff: '1' }), /keeps its last staff/);
   assert.throws(() => run(SCORE, 'add_staff', { instrument: 'Tuba', clef: 'nonsense' }), /clef is one of/);
+});
+
+test('the agent adds a guitar and drums, and fills the drums by their names (Peter, 2026-12-18)', () => {
+  const guitar = run(SCORE, 'add_staff', { instrument: 'Electric Guitar', clef: 'treble_8' });
+  const drums = run(guitar.document!, 'add_staff', { instrument: 'Drums', clef: 'percussion' });
+  assert.match(drums.document!, /\\new DrumStaff \\with \{ instrumentName = "Drums" \} \\drummode \{/);
+  const beat = run(drums.document!, 'insert_notes', {
+    staff: 'Drums',
+    notes: [
+      { drums: ['bd', 'hihat'], duration: '4' },
+      { drums: ['sn'], duration: '4' },
+      { drums: ['cymc'], duration: '4' },
+    ],
+  });
+  assert.match(beat.document!, /\\drummode \{\n {6}<bd hh>4 sn4 cymc4 \|/);
+  const bars = run(beat.document!, 'read_bars', { staff: 'Drums', from: 1, to: 1 }).said;
+  assert.match(bars, /1\. bd \+ hh 4 [^]*2\. sn 4 [^]*3\. cymc 4 /);
+  const changed = run(beat.document!, 'set_note', {
+    staff: 'Drums',
+    at: { bar: 1, index: 2 },
+    field: 'pitch',
+    drums: ['tomh'],
+  });
+  assert.match(changed.document!, /<bd hh>4 tomh4 cymc4/);
+  assert.throws(
+    () => run(beat.document!, 'insert_notes', { staff: 'Electric Guitar', notes: [{ drums: ['sn'], duration: '4' }] }),
+    /no staff of drums/,
+  );
+  assert.throws(
+    () => run(beat.document!, 'insert_notes', { staff: 'Drums', notes: [{ drums: ['kazoo'], duration: '4' }] }),
+    /kazoo is no drum/,
+  );
 });

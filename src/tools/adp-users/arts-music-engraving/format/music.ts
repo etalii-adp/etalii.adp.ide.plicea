@@ -18,6 +18,8 @@ export interface EventDraft {
   readonly bars?: number;
   /* q, which repeats the chord before it as it sounds */
   readonly repeated?: boolean;
+  /* written in \drummode */
+  drums?: boolean;
   readonly from: From;
 }
 
@@ -33,6 +35,8 @@ export interface SyllableDraft {
 export interface ContextWith {
   instrument?: string;
   shortInstrument?: string;
+  /* the instrument of General MIDI it sounds as (midiInstrument) */
+  midi?: string;
 }
 
 export type Music =
@@ -123,6 +127,32 @@ export function copyOf(music: Music): Music {
   }
 }
 
+/* every event of music, in the order it is written */
+export const eachEvent = (music: Music, visit: (event: EventDraft) => void): void => {
+  switch (music.t) {
+    case 'event':
+      visit(music.event);
+      return;
+    case 'seq':
+    case 'sim':
+      music.items.forEach(item => eachEvent(item, visit));
+      return;
+    case 'repeat':
+      eachEvent(music.music, visit);
+      music.alternatives.forEach(item => eachEvent(item, visit));
+      return;
+    case 'addlyrics':
+    case 'context':
+    case 'times':
+    case 'grace':
+    case 'relative':
+    case 'lyricsto':
+      eachEvent(music.music, visit);
+      return;
+    default:
+  }
+};
+
 const eachNote = (music: Music, visit: (note: Note, event: EventDraft, first: boolean) => void): void => {
   switch (music.t) {
     case 'event':
@@ -160,7 +190,8 @@ export function makeRelative(music: Music, start: Pitch): Music {
       case 'event': {
         const notes = part.event.notes;
         /* a key's pitch, a chord name and a figure are no notes: they leave the one before as it is */
-        if (!notes?.length || ['chordName', 'figure', 'key'].includes(part.event.kind)) return;
+        /* nor is a drum, which stands where it stands */
+        if (!notes?.length || ['chordName', 'figure', 'key'].includes(part.event.kind) || notes[0]!.drum) return;
         /* q is the chord before as it sounds, which LilyPond repeats after \relative made its pitches */
         if (part.event.repeated) {
           notes.forEach((note, index) => {
@@ -209,7 +240,7 @@ export function makeRelative(music: Music, start: Pitch): Music {
 /* \fixed: every pitch an octave mark more or less, as its pitch is above or below c */
 export function makeFixed(music: Music, by: Pitch): Music {
   eachNote(music, (note, event) => {
-    if (event.kind === 'key') return;
+    if (event.kind === 'key' || note.drum) return;
     (note as { pitch: Pitch }).pitch = { ...note.pitch, octave: note.pitch.octave + by.octave + 1 };
   });
   return { t: 'relative', music, from: 'from' in music ? music.from : music.event.from };
@@ -218,6 +249,7 @@ export function makeFixed(music: Music, by: Pitch): Music {
 /* \transpose: every pitch, and a key's, by the interval from one pitch to another */
 export function transpose(music: Music, from: Pitch, to: Pitch): Music {
   eachNote(music, note => {
+    if (note.drum) return;
     (note as { pitch: Pitch }).pitch = transposed(note.pitch, from, to);
   });
   return music;

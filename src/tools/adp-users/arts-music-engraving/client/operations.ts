@@ -187,6 +187,10 @@ export const INSTRUMENTS: readonly (readonly [name: string, clef: string])[] = [
   ['Alto', 'treble'],
   ['Tenor', 'treble_8'],
   ['Bass', 'bass'],
+  ['Acoustic Guitar', 'treble_8'],
+  ['Electric Guitar', 'treble_8'],
+  ['Bass Guitar', 'bass_8'],
+  ['Drums', 'percussion'],
   ['Instrument', 'treble'],
 ];
 /* a staff for an instrument, after the staff of what is selected or after the last; it may run with nothing selected */
