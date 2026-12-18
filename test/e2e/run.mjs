@@ -4710,6 +4710,7 @@ const KNOWLEDGE = [
   ['causalloop', 'Causal loops', 'Diagram', 6],
   ['requirements', 'Requirements', 'Table', 4],
   ['cascade', 'Failure cascade', 'Diagram', 4],
+  ['orgchart', 'Organization structure', 'Diagram', 9],
 ];
 /* opens an item of the Explorer and waits for its tool */
 const openTool = async (page, name) => {
@@ -4726,7 +4727,7 @@ const cutOff = page =>
     return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
   });
 
-await test('knowledge management: the wizard brings its eleven tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
+await test('knowledge management: the wizard brings its twelve tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
   const page = await newPage(context, errors);
   /* in the browser, where a project the wizard made is still there on the next page */
   await page.goto(site.url + 'projects/index.html?backend=browser');
@@ -4738,7 +4739,7 @@ await test('knowledge management: the wizard brings its eleven tools, each opens
   assert(
     (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
       KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),
-    'knowledge management does not offer its eleven tools',
+    'knowledge management does not offer its twelve tools',
   );
   assert(
     (await question.locator('.wz-opt.on').count()) === 0,

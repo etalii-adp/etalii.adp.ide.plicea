@@ -54,8 +54,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
     }
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
-     two dependency graphs and the two timelines, and the nine of the Field Service App */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 26);
+     two dependency graphs, the two timelines and the organization structure, and the nine of the Field Service App */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 27);
 });
 
 test('what a new document of such a kind starts with is read by its tool', () => {
@@ -117,6 +117,28 @@ test('a dependency graph is nodes placed on rows and the dependencies between th
       [doc => (doc.elements[0].state = 'late'), 'elements[0].state is not "done" or "doing" or "blocked" or "todo"'],
       [doc => delete doc.relations[0].to, 'relations[0].to is missing'],
       [doc => (doc.relations[0].label = {}), 'relations[0].label is not a text'],
+    ],
+  );
+});
+
+test('an organization structure is units, each maybe under another, and the lines between them, by their ids', () => {
+  refusals(
+    'orgchart',
+    {
+      units: [
+        { id: 'a', name: 'Acme', type: 'organization', lead: 'Ada', about: 'Makes things', link: 'an id' },
+        { id: 'b', name: 'Bea', type: 'person', parent: 'a', role: 'Engineer', folded: true },
+      ],
+      lines: [{ id: 'l', from: 'b', to: 'a', type: 'dotted', label: 'advises' }],
+    },
+    [
+      [doc => delete doc.units, 'units is missing'],
+      [doc => delete doc.lines, 'lines is missing'],
+      [doc => delete doc.units[0].id, 'units[0].id is missing'],
+      [doc => (doc.units[1].name = 2), 'units[1].name is not a text'],
+      [doc => (doc.units[1].folded = 'yes'), 'units[1].folded is not true or false'],
+      [doc => (doc.lines[0].type = 'boss'), 'lines[0].type is not "dotted" or "member" or "works-with"'],
+      [doc => delete doc.lines[0].to, 'lines[0].to is missing'],
     ],
   );
 });

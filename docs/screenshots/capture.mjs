@@ -254,6 +254,13 @@ const IMAGES = [
     fit: true,
   },
   {
+    file: 'organization-structure.png',
+    tools: ['knowledge-org-structure'],
+    example: 'Atlas Platform',
+    path: ['Delivery', 'Teams'],
+    fit: true,
+  },
+  {
     file: 'knowledge-table.png',
     tools: ['knowledge-designer', 'library-filter-bar'],
     example: 'Atlas Platform',
