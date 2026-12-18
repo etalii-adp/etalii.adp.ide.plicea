@@ -71,7 +71,7 @@ const IMAGES = [
   },
   {
     file: 'technology-radar.png',
-    tools: ['knowledge-technology-radar'],
+    tools: ['gartner-technology-radar'],
     example: 'Smart Charging Strategy',
     path: ['Explore', 'Global technology radar'],
   },
@@ -268,7 +268,7 @@ const IMAGES = [
   },
   {
     file: 'hype-cycle-graph.png',
-    tools: ['knowledge-hype-cycle-graph'],
+    tools: ['gartner-hype-cycle-graph'],
     example: 'Smart Charging Strategy',
     path: ['Explore', 'Technology hype cycle'],
   },

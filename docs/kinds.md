@@ -13,7 +13,7 @@ This file lists the 66 kinds of the catalogue (the `tool.ts` of each folder unde
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Solution | `adp/structure-solution@0.0.1` | A folder | Canvas |  |
-| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, GeoJSON data, Map view, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Cascading dependency graph, Organization structure, Knowledge base, Knowledge table, Scribbles, Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Markdown document |
+| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, GeoJSON data, Map view, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Cascading dependency graph, Organization structure, Knowledge base, Knowledge table, Scribbles, Gartner Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Markdown document |
 | Group | `adp/structure-group@0.0.1` | A folder | Canvas |  |
 | Link | `adp/structure-link@0.0.1` | A folder | Canvas |  |
 | File | `adp/structure-file@0.0.1` | Any file in the folder of an element | Editor |  |
@@ -114,12 +114,17 @@ This file lists the 66 kinds of the catalogue (the `tool.ts` of each folder unde
 | Knowledge base | `adp/knowledge-base@0.0.1` | One file, `*.kb.yaml` | Designer |  |
 | Knowledge table | `adp/knowledge-designer@0.0.1` | One file, `*.adp` | Designer |  |
 | Scribbles | `adp/knowledge-scribbles@0.0.1` | One file, `*.adp` | Diagram |  |
-| Technology radar | `adp/knowledge-technology-radar@0.0.1` | One file, `*.radar.yaml` | Diagram |  |
-| Gartner hype cycle graph | `adp/knowledge-hype-cycle-graph@0.0.1` | One file, `*.ghg` | Diagram |  |
 | Wardley map | `adp/knowledge-wardley-map@0.0.1` | One file, `*.owm` | Diagram |  |
 | Causal loop diagram | `adp/knowledge-causal-loop@0.0.1` | One file, `*.cld` | Diagram |  |
 | Hierarchical requirements | `adp/knowledge-requirements@0.0.1` | One file, `*.requirements.md` | Designer |  |
 | Organization structure | `adp/knowledge-org-structure@0.0.1` | One file, `*.org.json` | Diagram |  |
+
+## Gartner
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Gartner Technology radar | `adp/gartner-technology-radar@0.0.1` | One file, `*.radar.yaml` | Diagram |  |
+| Gartner hype cycle graph | `adp/gartner-hype-cycle-graph@0.0.1` | One file, `*.ghg` | Diagram |  |
 
 ## Arts
 
