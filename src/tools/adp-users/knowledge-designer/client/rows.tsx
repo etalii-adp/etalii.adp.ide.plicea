@@ -24,18 +24,12 @@ import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './parts';
 import { calculated, calculationsOf } from './query';
 import { $, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { type Property, type Row, beforeOf, rowLines, calledOf } from './rows';
+import { type Property, type Row, beforeOf, rowLines, calledOf, useRowLead, useSums } from './rows';
 
 /* What the first cell of a row has before its value: the handle of the row and the box that selects it. The handle
    is dragged to take the row to another place among the rows, and pressed for the menu of the row (rowLines). In a
    view with a sort the sort gives the order: the handle moves nothing. */
-export const RowLead = ({
-  of,
-  row,
-  among,
-  selected,
-  select,
-}: {
+export const RowLead = (props: {
   of: Of;
   row: Row;
   /* the rows the row stands among, in the order they show: those of the sheet, or those of its group */
@@ -43,10 +37,8 @@ export const RowLead = ({
   selected: boolean;
   select: (on: boolean) => void;
 }): VNode => {
-  const { shown, doc, view } = of;
-  const { act } = shown;
-  const sorted = !!view.sorts?.length;
-  const mine = (): string => `r.${row.id}`;
+  const { shown, doc, view, act, sorted, mine, of, row, among, selected, select } = useRowLead(props);
+
   return (
     <span class="km-lead">
       <button
@@ -222,13 +214,7 @@ export const Selected = ({
    what its calculation is called and comes to, where the view keeps one for it that suits its type. A press on it
    opens the menu that chooses one of the calculations of its type, or none. A table that cannot be changed has the
    line without the menu. */
-export const Sums = ({
-  of: { shown, view },
-  properties,
-  rows,
-  look,
-  group,
-}: {
+export const Sums = (props: {
   of: Of;
   properties: readonly Property[];
   rows: readonly Row[];
@@ -236,7 +222,8 @@ export const Sums = ({
   /* the key of the group the rows are of, where they are those of a group */
   group?: string;
 }): VNode => {
-  const { act, locked } = shown;
+  const { act, locked, shown, view, properties, rows, look, group } = useSums(props);
+
   return (
     <tr class="km-sums" data-sums={group}>
       {properties.map(property => {

@@ -1,4 +1,4 @@
-import { type VNode, h } from 'preact';
+import { type VNode, h, type RefObject } from 'preact';
 import {
   draw,
   type Edits,
@@ -13,6 +13,7 @@ import type { PromptQueueDocument } from '../document';
 import { filterOf, widthOf, type QueueFilter } from './filter';
 import type { EntryState } from './queue';
 import { shortGuidOf } from '../../../../core/platform/ids';
+import { useState } from 'preact/hooks';
 
 const takes = (host: ToolHost, what: () => Edits): void => {
   try {
@@ -155,3 +156,45 @@ export const under = (page: QueuePage, button: HTMLElement, items: MenuEntry[]):
   const box = button.getBoundingClientRect();
   page.menu(items, box.left, box.bottom + 3);
 };
+
+/* what Typed shows and what its events do, worked out before it is drawn */
+export function useTyped({
+  value,
+  many,
+  commit,
+  undo,
+  field,
+  ...rest
+}: {
+  value: string;
+  many?: boolean;
+  commit: (to: string) => void;
+  undo: (redo: boolean) => void;
+  /* where the field of several lines is kept, for who puts the caret in it */
+  field?: RefObject<HTMLTextAreaElement | null>;
+  class: string;
+  readOnly: boolean;
+  placeholder?: string;
+  'aria-label'?: string;
+  'data-field'?: string;
+  rows?: number;
+}) {
+  const [draft, typeIn] = useState<string | null>(null);
+  const done = (to: string): void => {
+    typeIn(null);
+    if (to !== value) commit(to);
+  };
+  const step = (event: Event, redo: boolean | undefined): void => {
+    if (redo === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (rest.readOnly) return;
+    done((event.currentTarget as HTMLInputElement | HTMLTextAreaElement).value);
+    undo(redo);
+  };
+  const steps = {
+    onKeyDown: (event: KeyboardEvent): void => step(event, historyKey(event)),
+    onBeforeInput: (event: InputEvent): void => step(event, historyStep(event)),
+  };
+  return { draft, typeIn, done, steps, value, many, field, rest };
+}

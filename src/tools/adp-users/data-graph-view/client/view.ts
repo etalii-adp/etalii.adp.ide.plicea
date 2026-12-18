@@ -4,7 +4,7 @@ import { h, type VNode } from 'preact';
 import type { GraphViewDocument } from '../document';
 import { type Shown, toolBy, type Tool, type DeepReadonly } from '../../../../core/client/common/tool/kit';
 import { graph } from '../../data-knowledge-graph/client/public';
-import type { GraphLayout, KnowledgeGraphDocument, Found } from '../../library-graph-query/public';
+import { type GraphLayout, type KnowledgeGraphDocument, type Found, partOf } from '../../library-graph-query/public';
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith = ({ GraphView }: { GraphView: (props: ViewShown) => VNode }): Tool =>
@@ -37,4 +37,20 @@ export const LAYOUTS: readonly (readonly [GraphLayout, string])[] = [
 export interface ViewShown extends Shown<GraphViewDocument> {
   graph: DeepReadonly<KnowledgeGraphDocument> | null;
   found: Found | { error: string } | null;
+}
+
+/* what GraphView shows and what its events do, worked out before it is drawn */
+export function useGraphView({ item, doc, graph, found, picked, pick, locked, change, up }: ViewShown) {
+  const layout = doc?.layout ?? 'layers';
+  const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;
+  const says = !graph
+    ? 'A graph view shows a part of a knowledge graph. This one is in none.'
+    : !found
+      ? 'This graph view asks nothing yet. Type a query over it, such as MATCH (a)-[]->(b).'
+      : 'error' in found
+        ? found.error
+        : found.nodes.length
+          ? ''
+          : 'The query finds nothing in the knowledge graph.';
+  return { layout, part, says, item, doc, graph, found, picked, pick, locked, change, up };
 }

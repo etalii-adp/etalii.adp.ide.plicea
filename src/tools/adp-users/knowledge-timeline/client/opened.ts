@@ -1,4 +1,21 @@
-import type { Shown } from '../../../../core/client/common/tool/kit';
+import {
+  type Shown,
+  removes,
+  typed,
+  toolBy,
+  type DeepReadonly,
+  type PropRow,
+  type PropSheet,
+  type Sheets,
+  type Tool,
+  type MenuEntry,
+  type Presence,
+  type Doing,
+  relationWays,
+  type Point,
+  useZoom,
+  placeOver,
+} from '../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { TimelineDocument, TimelineElement } from '../document';
 import {
@@ -16,23 +33,9 @@ import {
   whyNotEnd,
   type Finding,
 } from './operations';
-import { placeAt, type Placed } from './layout';
+import { placeAt, type Placed, type Laid, ticks } from './layout';
 import { DAY, lasting, readTime, today, timeName } from './times';
-import {
-  removes,
-  typed,
-  toolBy,
-  type DeepReadonly,
-  type PropRow,
-  type PropSheet,
-  type Sheets,
-  type Tool,
-  type MenuEntry,
-  type Presence,
-  type Doing,
-  relationWays,
-  type Point,
-} from '../../../../core/client/common/tool/kit';
+import { useRef, useLayoutEffect } from 'preact/hooks';
 
 /* every element and connection, as Select All selects them */
 const everything = (doc: DeepReadonly<TimelineDocument>): string[] => [
@@ -237,3 +240,56 @@ export const into = (box: Placed): Point => ({ x: box.left - (box.moment ? 2 : 0
 export const titleOf = (element: DeepReadonly<TimelineElement>, finding?: Finding): string =>
   finding?.message ??
   `${shownLabel(element)}: ${timeName(element.begin)}${element.end !== undefined ? ` to ${timeName(element.end)}` : ''}`;
+
+/* what TimeRuler shows and what its events do, worked out before it is drawn */
+export function useTimeRuler({ laid }: { laid: Laid }) {
+  const zoom = useZoom();
+  const place = useRef<HTMLDivElement>(null);
+  const clip = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const shown = ticks(laid.timeAt(0), laid.timeAt(laid.width), laid.per * zoom);
+  const width = laid.width * zoom;
+  useLayoutEffect(() => {
+    const kept = place.current;
+    const surface = kept?.closest<HTMLElement>('.surf');
+    if (!kept || !surface) return undefined;
+    const lay = (): void => {
+      const [room, ruler] = [clip.current, strip.current];
+      const held = room?.parentElement;
+      const at = placeOver(surface);
+      if (!room || !ruler) return;
+      /* without a layer over the document area the ruler is drawn in its place, which it takes */
+      if (!held?.classList.contains('steady') || !at) {
+        kept.style.display = 'none';
+        return;
+      }
+      const [box, on] = [surface.getBoundingClientRect(), kept.getBoundingClientRect()];
+      const scale = box.width / (surface.offsetWidth || 1) || 1;
+      Object.assign(room.style, {
+        left: `${at.left - parseFloat(held.style.left || '0')}px`,
+        top: `${at.top - parseFloat(held.style.top || '0')}px`,
+        width: `${surface.clientWidth}px`,
+        height: `${surface.clientHeight}px`,
+      });
+      Object.assign(ruler.style, {
+        left: `${(on.left - box.left) / scale}px`,
+        top: `${(on.top - box.top) / scale}px`,
+      });
+    };
+    lay();
+    /* the plane is moved by its style or by scrolling the surface, and the room and the place change size */
+    surface.addEventListener('scroll', lay);
+    const moved = new MutationObserver(lay);
+    const plane = surface.querySelector(':scope > .pl');
+    if (plane) moved.observe(plane, { attributes: true, attributeFilter: ['style'] });
+    const sized = new ResizeObserver(lay);
+    sized.observe(surface);
+    sized.observe(kept);
+    return () => {
+      surface.removeEventListener('scroll', lay);
+      moved.disconnect();
+      sized.disconnect();
+    };
+  });
+  return { zoom, place, clip, strip, shown, width, laid };
+}

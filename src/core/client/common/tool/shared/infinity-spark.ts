@@ -1,6 +1,7 @@
 /* What the template infinity-spark.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import { STEPS, TRAIL } from './infinity-spark-path';
+import { STEPS, TRAIL, sparkPath, freshSeed, SIDE } from './infinity-spark-path';
+import { useRef, useEffect } from 'preact/hooks';
 
 /* how long a step of the path is, in milliseconds */
 export const STEP_MS = 50;
@@ -133,4 +134,92 @@ export function sparkle(sparkles: Sparkle[], at: [number, number], step: number)
     });
   }
   return kept;
+}
+
+/* what InfinitySpark shows and what its events do, worked out before it is drawn */
+export function useInfinitySpark({
+  size = 32,
+  label,
+  edge,
+  class: className,
+  style,
+}: {
+  size?: number;
+  label?: string;
+  edge?: string;
+  class?: string;
+  style?: string;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const element = canvas.current;
+    const g = element?.getContext('2d');
+    if (!element || !g) return;
+    const path = sparkPath(freshSeed());
+    const still = reducedMotion();
+    let sparkles: Sparkle[] = [];
+    let ran = 0;
+    let lastStep = -1;
+    let started = 0;
+    let request = 0;
+    let shown = true;
+    const scale = (): number => {
+      const ratio = (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1;
+      const pixels = Math.max(1, Math.round(size * ratio));
+      if (element.width !== pixels) element.width = element.height = pixels;
+      g.setTransform(pixels / SIDE, 0, 0, pixels / SIDE, 0, 0);
+      return size / SIDE;
+    };
+    /* the border first, under it, then the frame itself in the colour of its text */
+    const draw = (step: number, still: boolean): void => {
+      const unit = scale();
+      g.clearRect(0, 0, SIDE, SIDE);
+      if (edge) {
+        g.fillStyle = g.strokeStyle = edge;
+        frame(g, path, step, still ? [] : sparkles, unit, still, EDGE);
+      }
+      g.fillStyle = g.strokeStyle = getComputedStyle(element).color;
+      frame(g, path, step, still ? [] : sparkles, unit, still);
+    };
+    const tick = (now: number): void => {
+      request = 0;
+      if (!started) started = now - ran * STEP_MS;
+      const step = (now - started) / STEP_MS;
+      ran = step;
+      if (Math.floor(step) !== lastStep) {
+        lastStep = Math.floor(step);
+        sparkles = sparkle(sparkles, path(step), lastStep);
+      }
+      draw(step, false);
+      if (shown) request = requestAnimationFrame(tick);
+    };
+    if (still) {
+      draw(0, true);
+      return;
+    }
+    /* draws only while it can be seen: off the screen, or in a part that is hidden, it waits, and goes on from where it
+       was */
+    const watch =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(entries => {
+            shown = entries.some(entry => entry.isIntersecting);
+            if (shown && !request) {
+              started = 0;
+              request = requestAnimationFrame(tick);
+            }
+            if (!shown && request) {
+              cancelAnimationFrame(request);
+              request = 0;
+            }
+          })
+        : null;
+    watch?.observe(element);
+    request = requestAnimationFrame(tick);
+    return () => {
+      shown = false;
+      watch?.disconnect();
+      if (request) cancelAnimationFrame(request);
+    };
+  }, [size, edge]);
+  return { canvas, size, label, className, style };
 }

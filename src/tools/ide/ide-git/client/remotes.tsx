@@ -12,7 +12,7 @@ import {
   Repository,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
-import type { Part } from './remotes-shared';
+import { type Part, useDefineRemote } from './remotes-shared';
 
 export const ManageRemotes = ({
   remotes,
@@ -251,8 +251,9 @@ export const ManageRemotes = ({
 
 /* What the push dialog asks of a repository that has no remote (FR-015): the remote's name and where it goes, with
    the quick set-up of the wizard. The push defines it, and the branch then follows it. */
-export const DefineRemote = ({ setup, name }: { setup: RemoteSetup; name: string }): VNode => {
-  const [, redraw] = useState(0);
+export const DefineRemote = (props: { setup: RemoteSetup; name: string }): VNode => {
+  const { redraw, setup, name } = useDefineRemote(props);
+
   return (
     <div class="rm-define" id="push-define">
       <p class="dlg-hint">This repository has no remote yet. Define one: the push sends the branch there.</p>

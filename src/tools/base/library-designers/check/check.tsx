@@ -3,18 +3,12 @@ import type { VNode } from 'preact';
 import { Side, type DeepReadonly } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { CheckDocument } from './document';
+import { useCheck } from './check';
 
 /* column is what a row is called for this kind of item; run starts every row */
-export const Check = ({
-  doc,
-  column,
-  run,
-}: {
-  doc: DeepReadonly<CheckDocument> | null;
-  column: string;
-  run: () => void;
-}): VNode => {
-  const rows = doc?.rows ?? [];
+export const Check = (props: { doc: DeepReadonly<CheckDocument> | null; column: string; run: () => void }): VNode => {
+  const { rows, column, run } = useCheck(props);
+
   return (
     <div class="tool">
       <Side>

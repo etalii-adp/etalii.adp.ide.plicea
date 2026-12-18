@@ -2,10 +2,9 @@
    starts, and the collaboration that runs: its links, each with "Copy link", until when and its access, and the
    participants with their avatars. */
 import type { VNode } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { type Link, MAX_NAME, type Participant } from '../../../ide/ide-collaboration/client/public';
 import { Figure } from '../../../../core/client/common/tool/kit';
-import { timeName, ACCESS_NAMES, untilName, type HostControls } from './panel-shared';
+import { timeName, ACCESS_NAMES, untilName, type HostControls, useRunning } from './panel-shared';
 
 /* what is asked before a collaboration starts: the name the others see, and the first link's time and access */
 export const StartForm = ({
@@ -37,14 +36,7 @@ export const StartForm = ({
 
 /* A collaboration that runs, as the host sees it: drawn again whenever it changes. Each link can be copied and ended,
    another added with its own time and access; each guest's access is changed here, and a guest disconnected. */
-export const Running = ({
-  watch,
-  links,
-  participants,
-  times,
-  minutes,
-  controls,
-}: {
+export const Running = (props: {
   watch: (changed: () => void) => () => void;
   links: () => readonly { link: Link; address: string }[];
   participants: () => readonly Participant[];
@@ -52,13 +44,8 @@ export const Running = ({
   minutes: number;
   controls: HostControls;
 }): VNode => {
-  const [, again] = useState(0);
-  useEffect(() => watch(() => again(times => times + 1)), []);
-  /* what the next link is to be, as chosen; kept here so that a change of the collaboration does not undo it */
-  const [addTime, setAddTime] = useState(minutes);
-  const [addAccess, setAddAccess] = useState<'edit' | 'look'>('edit');
-  const now = Date.now();
-  const all = participants();
+  const { addTime, setAddTime, addAccess, setAddAccess, now, all, links, times, controls } = useRunning(props);
+
   return (
     <div class="co-running" id="co-running">
       {links().map(({ link, address }) => (

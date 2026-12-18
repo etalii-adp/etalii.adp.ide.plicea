@@ -1,9 +1,10 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import { type NvgDocument, readNvg, type NvgElement } from '../format/read';
-import type { Item } from '../../../../core/client/common/tool/kit';
-import { symbolNameOf } from './layers';
+import { type NvgDocument, readNvg, type NvgElement, allOf } from '../format/read';
+import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
+import { symbolNameOf, drawSymbols } from './layers';
 import { schemeOf } from '../../library-mil-sym/public';
+import { useState, useEffect } from 'preact/hooks';
 
 /* the last document of each item that could be read, by the item's id, and the text it was read from */
 const readable = new Map<string, { text: string; document: NvgDocument }>();
@@ -36,3 +37,46 @@ export const said = (element: NvgElement): string =>
 
 export const standardOf = (element: NvgElement): string =>
   element.symbol ? (schemeOf(element.symbol.scheme)?.label ?? element.symbol.scheme) : '';
+
+/* what Elements shows and what its events do, worked out before it is drawn */
+export function useElements({
+  host,
+  item,
+  text,
+  up,
+  picked,
+  pick,
+  menu,
+  add,
+}: {
+  /* where the page gives none, no element shows whether it is linked */
+  host?: ToolHost;
+  item: Item;
+  text: string;
+  up: (() => void) | undefined;
+  /* the element marked, and marking one: n. and its key, as the map names it */
+  picked: string;
+  pick: (element: string) => void;
+  /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
+  menu: (key: string, x: number, y: number) => boolean;
+  /* adds a point, as the button under the table does; none where the data cannot be changed */
+  add?: () => void;
+}) {
+  const [search, find] = useState('');
+  const { document, stale } = documentOf(item, text);
+  /* what the symbols stand for comes once library-mil-sym is loaded, and the table is drawn again with it */
+  const [, named] = useState(0);
+  useEffect(() => {
+    let gone = false;
+    void drawSymbols(allOf(document.elements)).then(came => {
+      if (came && !gone) named(count => count + 1);
+    });
+    return () => {
+      gone = true;
+    };
+  }, [document]);
+  const looked = search.trim().toLowerCase();
+  const all = allOf(document.elements);
+  const found = looked ? all.filter(element => said(element).includes(looked)) : all;
+  return { search, find, stale, all, found, host, item, up, picked, pick, menu, add };
+}

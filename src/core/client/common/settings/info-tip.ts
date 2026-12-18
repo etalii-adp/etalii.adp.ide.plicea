@@ -2,6 +2,8 @@
    holds only what is drawn. */
 
 /* how far from the icon and from the edges of the window the tooltip is kept, and how wide it is at most */
+import { useId, useRef, useState } from 'preact/hooks';
+
 const GAP = 6;
 
 const EDGE = 8;
@@ -20,4 +22,17 @@ export function placeOf(icon: DOMRect): Place {
   const left = Math.max(EDGE, Math.min(icon.left, window.innerWidth - width - EDGE));
   const above = icon.bottom > window.innerHeight * 0.6;
   return { left, top: above ? window.innerHeight - icon.top + GAP : icon.bottom + GAP, above };
+}
+
+/* what InfoTip shows and what its events do, worked out before it is drawn */
+export function useInfoTip({ text, label, warn = false }: { text: string; label: string; warn?: boolean }) {
+  const id = useId();
+  const icon = useRef<HTMLButtonElement>(null);
+  const [place, setPlace] = useState<Place | undefined>(undefined);
+  const show = (): void => {
+    const at = icon.current?.getBoundingClientRect();
+    if (at) setPlace(placeOf(at));
+  };
+  const hide = (): void => setPlace(undefined);
+  return { id, icon, place, show, hide, text, label, warn };
 }

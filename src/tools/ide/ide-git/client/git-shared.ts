@@ -3,6 +3,7 @@
 import type { Commit, Item, Vcs } from '../../../../core/client/common/tool/kit';
 import type { VNode, ComponentChild } from 'preact';
 import { ico } from '../../ide-symbols/client/public';
+import { useState } from 'preact/hooks';
 
 /* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and
    whether the log is kept to it; note is what stands behind it, and behind and ahead how many commits a local branch
@@ -147,4 +148,29 @@ export interface OutgoingRow {
 export interface OutgoingFolder {
   folder: string;
   files: readonly { name: string; vcs: Vcs }[];
+}
+
+/* what PushForm shows and what its events do, worked out before it is drawn */
+export function usePushForm({
+  define,
+  branch,
+  remote,
+  remoteBranch,
+  isNew,
+  rows,
+  filesOf,
+  count,
+}: {
+  /* what is asked of a repository with no remote, or nothing */
+  define: ComponentChild;
+  branch: string;
+  remote: string;
+  remoteBranch: string;
+  isNew: boolean;
+  rows: readonly OutgoingRow[];
+  filesOf: (commit: number) => readonly OutgoingFolder[];
+  count: (files: number) => string;
+}) {
+  const [chosen, choose] = useState(-1);
+  return { chosen, choose, define, branch, remote, remoteBranch, isNew, rows, filesOf, count };
 }

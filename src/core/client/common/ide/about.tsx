@@ -1,15 +1,10 @@
 /* What the About dialog shows: the point cloud of the start page beside what is said of this Plicea (about.ts). */
 import type { VNode } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
-import { pictureCloud } from '../../splash/pictures';
-import { HOLD, POINTS, type AboutFacts } from './about-shared';
+import { type AboutFacts, useCloud } from './about-shared';
 
 const Cloud = (): VNode => {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const cloud = pictureCloud(canvas.current!, HOLD, POINTS);
-    return () => cloud.stop();
-  }, []);
+  const { canvas } = useCloud();
+
   return (
     <canvas
       ref={canvas}

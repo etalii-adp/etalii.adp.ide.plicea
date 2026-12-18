@@ -120,3 +120,83 @@ export const useTicks = (
     (keys, on) => setTicked(new Set([...[...ticked].filter(key => !keys.includes(key)), ...(on ? keys : [])])),
   ];
 };
+
+/* what Commit shows and what its events do, worked out before it is drawn */
+export function useCommit({
+  branch,
+  operation,
+  conflicts,
+  unavailable,
+  lines,
+  selected,
+  picked,
+  message,
+  amend,
+  recent,
+  box,
+  on,
+}: {
+  /* how high the commit message is, in pixels */
+  box: number;
+  branch: string;
+  operation: string;
+  conflicts: number;
+  unavailable: string;
+  lines: readonly CommitLine[];
+  selected: string;
+  picked: number;
+  message: string;
+  amend: boolean;
+  recent: number;
+  on: CommitActions;
+}) {
+  const tracked = lines.some(line => !line.list.unversioned && line.ticks.length);
+  const file = lines.some(line => line.key === selected && line.file);
+  return {
+    tracked,
+    file,
+    branch,
+    operation,
+    conflicts,
+    unavailable,
+    lines,
+    selected,
+    picked,
+    message,
+    amend,
+    recent,
+    box,
+    on,
+  };
+}
+
+/* what ShelveForm shows and what its events do, worked out before it is drawn */
+export function useShelveForm({
+  lists,
+  asked,
+  name,
+}: {
+  lists: readonly CommitList[];
+  asked: ReadonlySet<string>;
+  name: string;
+}) {
+  const [ticked, tick] = useTicks(asked);
+  return { ticked, tick, lists, name };
+}
+
+/* what RollbackForm shows and what its events do, worked out before it is drawn */
+export function useRollbackForm({ lists, asked }: { lists: readonly CommitList[]; asked: ReadonlySet<string> }) {
+  const [ticked, tick] = useTicks(asked);
+  const [deletes, setDeletes] = useState(false);
+  const every = lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => ({ group, file }))));
+  const counts = COUNTED.map(
+    ([word, states]) =>
+      [
+        every.filter(one => states.includes(one.file.vcs) && ticked.has(fileKey(one.group.item.id, one.file.file)))
+          .length,
+        word,
+      ] as const,
+  ).filter(([count]) => count);
+  const added = counts.some(([, word]) => word === 'added');
+  return { ticked, tick, deletes, setDeletes, counts, added, lists };
+}

@@ -1,6 +1,11 @@
 /* What the template toolbox.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import { type CatalogueSymbol, symbolCatalogue, type GraphicShape } from '../../library-mil-sym/client/public';
+import {
+  type CatalogueSymbol,
+  symbolCatalogue,
+  type GraphicShape,
+  symbolPicture,
+} from '../../library-mil-sym/client/public';
 import {
   type Place,
   circleXml,
@@ -12,6 +17,7 @@ import {
   pointXml,
 } from '../format/edit';
 import { mapShown } from '../../library-geo/client/public';
+import { useState, useEffect } from 'preact/hooks';
 
 /* the pictures of the entries drawn so far, by scheme and code: an SVG, or null where none can be drawn */
 export const glyphs = new Map<string, string | null>();
@@ -191,4 +197,23 @@ export function entryXml(entry: string, set: string, middle: Place, span: number
           (_, at) => [x - span / 2 + (span * at) / (count - 1), y + (at % 2 ? span / 10 : 0)] as Place,
         );
   return shapeXml(shape.geometry === 'area' ? 'polygon' : 'polyline', places, named);
+}
+
+/* what Glyph shows and what its events do, worked out before it is drawn */
+export function useGlyph({ scheme, code }: { scheme: string; code: string }) {
+  const key = `${scheme}:${code}`;
+  const [svg, drew] = useState(glyphs.get(key));
+  useEffect(() => {
+    if (glyphs.has(key)) return void drew(glyphs.get(key));
+    let gone = false;
+    void symbolPicture(scheme, code, {}, 18).then(
+      picture => {
+        glyphs.set(key, picture?.svg ?? null);
+        if (!gone) drew(picture?.svg ?? null);
+      },
+      () => glyphs.set(key, null),
+    );
+    return () => void (gone = true);
+  }, [key]);
+  return { svg };
 }

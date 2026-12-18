@@ -2,6 +2,7 @@
    holds only what is drawn. */
 import type { ToolHost, Item } from '../../../../core/client/common/tool/kit';
 import { useState, useEffect } from 'preact/hooks';
+import type { VNode } from 'preact';
 
 /* how long what was read of the links of a document is taken as it is */
 const STALE_MS = 10_000;
@@ -73,3 +74,20 @@ export const kept = (event: Event): void => event.stopPropagation();
 
 /* what the icon says of itself where the element is linked */
 export const GOES = 'Linked: go to where else it is';
+
+/* what ItemLabel shows and what its events do, worked out before it is drawn */
+export function useItemLabel({
+  host,
+  item,
+  linkKey,
+  name,
+}: {
+  host: ToolHost;
+  item: Item;
+  /* the key the element is linked by (HostLinks.entry): its id, or none where it has none, which is never linked */
+  linkKey: string | undefined;
+  name: string | VNode;
+}) {
+  const linked = useLinked(host, item, linkKey);
+  return { linked, host, item, linkKey, name };
+}

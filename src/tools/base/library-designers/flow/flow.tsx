@@ -13,21 +13,9 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { FlowDocument } from './document';
-import { TYPE_COLOURS, stepWidth, stepHeight, columnWidth, rowHeight, margin, type NameLabel } from './flow';
+import { TYPE_COLOURS, stepWidth, stepHeight, type NameLabel, useFlow } from './flow';
 
-export const Flow = ({
-  host,
-  label: Label,
-  item,
-  called,
-  doc,
-  picked,
-  run,
-  pick,
-  unpick,
-  menu,
-  up,
-}: {
+export const Flow = (props: {
   host: ToolHost;
   label?: NameLabel;
   item: Item;
@@ -43,11 +31,9 @@ export const Flow = ({
   menu?: (step: number, x: number, y: number) => void;
   up: (() => void) | undefined;
 }): VNode => {
-  const flow = doc ?? { nodes: [], edges: [] };
-  const placeX = (node: { x: number }) => margin + node.x * columnWidth;
-  const placeY = (node: { y: number }) => margin + node.y * rowHeight;
-  const width = margin * 2 + stepWidth + Math.max(0, ...flow.nodes.map(node => node.x)) * columnWidth;
-  const height = margin * 2 + stepHeight + Math.max(0, ...flow.nodes.map(node => node.y)) * rowHeight;
+  const { flow, placeX, placeY, width, height, host, Label, item, called, picked, run, pick, unpick, menu, up } =
+    useFlow(props);
+
   return (
     <div class="tool">
       <Side>

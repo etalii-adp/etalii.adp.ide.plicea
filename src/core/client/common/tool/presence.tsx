@@ -7,7 +7,7 @@ import type { VNode } from 'preact';
 import type { Collaborator, Presence } from './contract';
 import { FIGURE_ICONS } from './figures';
 import { Steady } from './shared/shared.tsx';
-import { avatarColour } from './presence';
+import { avatarColour, useSelectionFrame } from './presence';
 
 /* an avatar: its figure on a disc of its colour */
 export const Figure = ({ figure, colour, size = 22 }: { figure: string; colour: string; size?: number }): VNode => (
@@ -99,16 +99,13 @@ export const PointerMark = ({ who, k }: { who: Collaborator; k: number }): VNode
   ) : null;
 
 /* The frame of what another has selected: a box of the plane, a little wider, with the name above it. */
-export const SelectionFrame = ({
-  who,
-  box,
-  k,
-}: {
+export const SelectionFrame = (props: {
   who: Collaborator;
   box: { x: number; y: number; width: number; height: number };
   k: number;
 }): VNode => {
-  const gap = 4 / k;
+  const { gap, who, box, k } = useSelectionFrame(props);
+
   return (
     <g class="co-frame" data-id={who.id} style={`--av:${avatarColour(who.colour)}`}>
       <rect

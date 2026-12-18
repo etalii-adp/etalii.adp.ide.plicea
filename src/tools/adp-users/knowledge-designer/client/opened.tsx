@@ -97,63 +97,15 @@ import {
   typing,
   pressedIn,
   moveAmong,
+  useEditorPopup,
 } from './opened';
 
 /* The tabs of the views, which end in the button that adds one. A press on the tab of another view shows that view,
    and a press on the tab of the view that shows opens its menu; a tab is dragged to another place among the tabs, and
    its menu moves it too. A view is named in its tab. */
-const Tabs = ({
-  shown,
-  doc,
-  naming,
-  name,
-}: {
-  shown: TableShown;
-  doc: Doc;
-  naming: string;
-  name: (view: string) => void;
-}): VNode => {
-  const { picked, pick, locked, act, show, add } = shown;
-  /* the element a view is, wherever its tab is afterwards */
-  const tabOf =
-    (id: string) =>
-    (after: Doc): string =>
-      `v.${after.views.findIndex(one => one.id === id)}`;
-  const lines = (one: View, i: number): MenuEntry[] => {
-    const [before, next] = [doc.views[i - 2]?.id, doc.views[i + 1]?.id];
-    return [
-      { label: 'Rename', icon: 'edit', action: () => name(one.id) },
-      { label: 'Duplicate', action: () => act(table => duplicateView(table, one.id)) },
-      '-',
-      {
-        label: 'Move left',
-        disabled: i === 0,
-        action: () => act(table => moveView(table, one.id, before), tabOf(one.id)),
-      },
-      {
-        label: 'Move right',
-        disabled: i === doc.views.length - 1,
-        action: () => act(table => moveView(table, one.id, next), tabOf(one.id)),
-      },
-      /* a table keeps one view at least */
-      doc.views.length > 1 && '-',
-      doc.views.length > 1 && {
-        label: 'Delete',
-        action: () =>
-          act(
-            table => deleteView(table, one.id),
-            () => '',
-          ),
-      },
-    ];
-  };
-  /* the name that was typed is the view's, unless it is left with Escape; it is asked once */
-  const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
-    if (field.dataset.done) return;
-    field.dataset.done = '1';
-    name('');
-    if (keep) act(table => renameView(table, id, field.value));
-  };
+const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name: (view: string) => void }): VNode => {
+  const { picked, pick, locked, act, show, add, tabOf, lines, named, shown, doc, naming } = useTabs(props);
+
   return (
     <>
       <TabStrip label="Views" inline>
@@ -215,6 +167,62 @@ const Tabs = ({
     </>
   );
 };
+
+/* what Tabs shows and what its events do, worked out before it is drawn */
+export function useTabs({
+  shown,
+  doc,
+  naming,
+  name,
+}: {
+  shown: TableShown;
+  doc: Doc;
+  naming: string;
+  name: (view: string) => void;
+}) {
+  const { picked, pick, locked, act, show, add } = shown;
+  /* the element a view is, wherever its tab is afterwards */
+  const tabOf =
+    (id: string) =>
+    (after: Doc): string =>
+      `v.${after.views.findIndex(one => one.id === id)}`;
+  const lines = (one: View, i: number): MenuEntry[] => {
+    const [before, next] = [doc.views[i - 2]?.id, doc.views[i + 1]?.id];
+    return [
+      { label: 'Rename', icon: 'edit', action: () => name(one.id) },
+      { label: 'Duplicate', action: () => act(table => duplicateView(table, one.id)) },
+      '-',
+      {
+        label: 'Move left',
+        disabled: i === 0,
+        action: () => act(table => moveView(table, one.id, before), tabOf(one.id)),
+      },
+      {
+        label: 'Move right',
+        disabled: i === doc.views.length - 1,
+        action: () => act(table => moveView(table, one.id, next), tabOf(one.id)),
+      },
+      /* a table keeps one view at least */
+      doc.views.length > 1 && '-',
+      doc.views.length > 1 && {
+        label: 'Delete',
+        action: () =>
+          act(
+            table => deleteView(table, one.id),
+            () => '',
+          ),
+      },
+    ];
+  };
+  /* the name that was typed is the view's, unless it is left with Escape; it is asked once */
+  const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
+    if (field.dataset.done) return;
+    field.dataset.done = '1';
+    name('');
+    if (keep) act(table => renameView(table, id, field.value));
+  };
+  return { picked, pick, locked, act, show, add, tabOf, lines, named, shown, doc, naming };
+}
 
 /* The items of the bar: each sort of the view and each condition of its filter, in words. A press on one opens its
    editor, and its × removes it; a table that cannot be changed only says them. */
@@ -421,16 +429,11 @@ const Condition = ({
 
 /* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
    and each group in it, and what adds one. A group is in a group as deep as the table allows, and no deeper. */
-const Conditions = ({
-  shown,
-  doc,
-  view,
-  path,
-  list,
-  match,
-}: Of & { path: readonly number[]; list: readonly DeepReadonly<TableFilter>[]; match: 'all' | 'any' }): VNode => {
-  const { act } = shown;
-  const key = path.join('.');
+const Conditions = (
+  props: Of & { path: readonly number[]; list: readonly DeepReadonly<TableFilter>[]; match: 'all' | 'any' },
+): VNode => {
+  const { act, key, shown, doc, view, path, list, match } = useConditions(props);
+
   return (
     <SharedConditions
       at={key}
@@ -496,12 +499,25 @@ const Conditions = ({
   );
 };
 
+/* what Conditions shows and what its events do, worked out before it is drawn */
+export function useConditions({
+  shown,
+  doc,
+  view,
+  path,
+  list,
+  match,
+}: Of & { path: readonly number[]; list: readonly DeepReadonly<TableFilter>[]; match: 'all' | 'any' }) {
+  const { act } = shown;
+  const key = path.join('.');
+  return { act, key, shown, doc, view, path, list, match };
+}
+
 /* The editor of the sorts of a view, the first first: each with its direction, dragged to another place or moved by
    its menu, and what adds one. */
-const Sorts = ({ shown, doc, view }: Of): VNode => {
-  const { act } = shown;
-  const sorts = view.sorts ?? [];
-  const unsorted = doc.properties.filter(property => !sorts.some(sort => sort.property === property.id));
+const Sorts = (props: Of): VNode => {
+  const { act, sorts, unsorted, shown, doc, view } = useSorts(props);
+
   return (
     <div class="km-list">
       {sorts.map((sort, i) => {
@@ -580,6 +596,14 @@ const Sorts = ({ shown, doc, view }: Of): VNode => {
   );
 };
 
+/* what Sorts shows and what its events do, worked out before it is drawn */
+export function useSorts({ shown, doc, view }: Of) {
+  const { act } = shown;
+  const sorts = view.sorts ?? [];
+  const unsorted = doc.properties.filter(property => !sorts.some(sort => sort.property === property.id));
+  return { act, sorts, unsorted, shown, doc, view };
+}
+
 /* what a group is called: an option as its tag, the rows without a value by what they have none of */
 const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined }): VNode =>
   group.tag ? (
@@ -595,11 +619,9 @@ const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined
 /* The editor of the grouping of a view: the property it is grouped by, whether the groups without rows are hidden,
    the groups in their order, each with a tick that shows it, dragged to another place or moved by its menu, and what
    shows every hidden group again. */
-const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup[] | undefined }): VNode => {
-  const { act } = shown;
-  const of: Of = { shown, doc, view };
-  const by = doc.properties.find(property => property.id === view.groupBy);
-  const keys = (groups ?? []).map(group => group.key);
+const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }): VNode => {
+  const { act, of, by, keys, shown, doc, view, groups } = useGroups(props);
+
   return (
     <div class="km-list">
       <label class="fb-line">
@@ -686,55 +708,22 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
   );
 };
 
+/* what Groups shows and what its events do, worked out before it is drawn */
+export function useGroups({ shown, doc, view, groups }: Of & { groups: readonly TableGroup[] | undefined }) {
+  const { act } = shown;
+  const of: Of = { shown, doc, view };
+  const by = doc.properties.find(property => property.id === view.groupBy);
+  const keys = (groups ?? []).map(group => group.key);
+  return { act, of, by, keys, shown, doc, view, groups };
+}
+
 /* The popup an editor of the view opens in, as Notion opens them: under what opened it (from, a selector in the
    table; the settings button where that is gone), kept inside the window and placed again as the window or the table
    scrolls. Escape closes it, and so does a click outside it that is not on a menu or a dialog it raised, once that click
    has done what it does there. */
-const EditorPopup = ({ from, close, children }: { from: string; close: () => void; children: VNode }): VNode => {
-  const box = useRef<HTMLDivElement>(null);
-  const closing = useRef(close);
-  closing.current = close;
-  const placeIt = (): void => {
-    const popup = box.current?.firstElementChild as HTMLElement | null;
-    const table = box.current?.closest('.km-table');
-    if (!popup || !table) return;
-    const under = (table.querySelector(from) ?? table.querySelector(SETTINGS) ?? table.querySelector('.km-views'))!;
-    const at = under.getBoundingClientRect();
-    const size = popup.getBoundingClientRect();
-    /* it starts where what opened it starts, or, where it would run past the table, ends where that ends */
-    const left = at.left + size.width > table.getBoundingClientRect().right ? at.right - size.width : at.left;
-    popup.style.left = `${Math.max(6, Math.min(left, innerWidth - size.width - 6))}px`;
-    const below = at.bottom + 4;
-    popup.style.top = `${below + size.height > innerHeight - 6 ? Math.max(6, at.top - size.height - 4) : below}px`;
-  };
-  useLayoutEffect(placeIt);
-  useEffect(() => {
-    const again = (): void => placeIt();
-    const pressed = (event: MouseEvent): void => {
-      const target = event.target as Element | null;
-      if (!target?.isConnected || box.current?.contains(target)) return;
-      if (target.closest('body > .menu, .dlg, .toast, .notice')) return;
-      const table = box.current?.closest('.km-table');
-      if (table?.querySelector(from)?.contains(target)) return;
-      closing.current();
-    };
-    const key = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || document.querySelector('body > .menu, .dlg')) return;
-      if (!box.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
-      event.preventDefault();
-      closing.current();
-    };
-    addEventListener('resize', again);
-    addEventListener('scroll', again, true);
-    document.addEventListener('click', pressed);
-    document.addEventListener('keydown', key);
-    return () => {
-      removeEventListener('resize', again);
-      removeEventListener('scroll', again, true);
-      document.removeEventListener('click', pressed);
-      document.removeEventListener('keydown', key);
-    };
-  }, [from]);
+const EditorPopup = (props: { from: string; close: () => void; children: VNode }): VNode => {
+  const { box, children } = useEditorPopup(props);
+
   return (
     <div class="km-popup" ref={box}>
       {children}

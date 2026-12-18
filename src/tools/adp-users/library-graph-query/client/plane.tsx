@@ -3,10 +3,9 @@
    it, and the graph query what was found. */
 import type { VNode } from 'preact';
 import type { GraphLayout } from '../graph';
-import { place } from '../layout';
 import type { ReadGraph } from '../query';
 import { Arrow, drag } from '../../../../core/client/common/tool/kit';
-import { DOT, NAMED, type Types, colourOf } from './plane';
+import { DOT, type Types, colourOf, usePlane } from './plane';
 
 /* The types of what a drawing shows, each with its colour, for beside the breadcrumbs. */
 export const Legend = ({ types }: { types: Types }): VNode => (
@@ -22,15 +21,7 @@ export const Legend = ({ types }: { types: Types }): VNode => (
 
 /* picked is the node that is marked, by its id, and pick gets the one that was clicked. moved is where a person put
    nodes, and move is told where one was dragged to; without it the nodes stay where they are. */
-export const Plane = ({
-  graph,
-  types,
-  layout,
-  moved,
-  picked,
-  pick,
-  move,
-}: {
+export const Plane = (props: {
   graph: ReadGraph;
   types: Types;
   layout: GraphLayout;
@@ -39,13 +30,8 @@ export const Plane = ({
   pick: (id: string) => void;
   move?: (id: string, to: { x: number; y: number }) => void;
 }): VNode => {
-  const { at, width, height } = place(
-    graph.nodes.map(node => node.id),
-    graph.edges.map(([from, , to]) => [from, to]),
-    layout,
-    moved,
-  );
-  const named = graph.edges.length <= NAMED;
+  const { at, width, height, named, graph, types, picked, pick, move } = usePlane(props);
+
   return (
     <div class="dg kg-plane" style={`width:${width}px;height:${height}px`}>
       <svg>

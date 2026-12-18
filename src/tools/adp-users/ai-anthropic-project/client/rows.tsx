@@ -3,22 +3,32 @@
    state; and drawn in parts, rows of one height, so that a project of hundreds of threads scrolls at once. A thread's
    context menu opens it in Claude where its source has an address for it, and forgets what was kept. */
 import type { VNode } from 'preact';
-import { useMemo, useRef, useState } from 'preact/hooks';
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import { FindBox } from '../../library-filter-bar/client/public';
 import type { ThreadState } from '../format/read';
 import { chooseThread, type Reading } from './live';
-import { STATES, ROW, whenOf, threadsShown, rowsDrawn, threadMenu } from './rows';
+import { STATES, ROW, whenOf, threadMenu, useThreadRows } from './rows';
 
-export const ThreadRows = ({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }): VNode => {
-  const [search, setSearch] = useState('');
-  const [finding, setFinding] = useState(false);
-  const [state, setState] = useState<ThreadState | ''>('');
-  const [top, setTop] = useState(0);
-  const [height, setHeight] = useState(600);
-  const list = useRef<HTMLDivElement>(null);
-  const shown = useMemo(() => threadsShown(reading.threads, search, state), [reading.threads, search, state]);
-  const { first, last } = rowsDrawn(shown.length, top, height);
+export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading }): VNode => {
+  const {
+    search,
+    setSearch,
+    finding,
+    setFinding,
+    state,
+    setState,
+    setTop,
+    height,
+    setHeight,
+    list,
+    shown,
+    first,
+    last,
+    host,
+    item,
+    reading,
+  } = useThreadRows(props);
+
   return (
     <div class="cp-list">
       <div class="cp-list-bar">

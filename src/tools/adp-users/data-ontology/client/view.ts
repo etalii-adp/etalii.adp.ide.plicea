@@ -175,3 +175,51 @@ export const { width: boxWidth, margin } = BOX;
 
 /* how high the box of an entity type is: its name, and a line for each attribute */
 export const heightOf = (entity: Item): number => 38 + (entity.attributes?.length ?? 0) * 19;
+
+/* what Line shows and what its events do, worked out before it is drawn */
+export function useLine({ relation: [from, to, label], at }: { relation: Relation; at: (entity: Item) => Point }) {
+  const fromX = margin + at(from).x;
+  const fromY = margin + at(from).y;
+  const toX = margin + at(to).x;
+  const toY = margin + at(to).y;
+  const dx = toX - fromX;
+  const dy = toY - fromY;
+  let start: [number, number];
+  let end: [number, number];
+  if (Math.abs(dx) > Math.abs(dy)) {
+    start = [fromX + (dx > 0 ? boxWidth : 0), fromY + heightOf(from) / 2];
+    end = [toX + (dx > 0 ? -2 : boxWidth + 2), toY + heightOf(to) / 2];
+  } else {
+    start = [fromX + boxWidth / 2, fromY + (dy > 0 ? heightOf(from) : 0)];
+    end = [toX + boxWidth / 2, toY + (dy > 0 ? -2 : heightOf(to) + 2)];
+  }
+  return { start, end, label };
+}
+
+/* what Ontology shows and what its events do, worked out before it is drawn */
+export function useOntology({
+  item,
+  entities,
+  relations,
+  at,
+  marked,
+  pick,
+  unpick,
+  open,
+  up,
+}: {
+  item: Item;
+  entities: readonly Item[];
+  relations: readonly Relation[];
+  at: (entity: Item) => Point;
+  marked: string | null;
+  pick: (entity: Item) => void;
+  /* marks none: a click beside everything */
+  unpick: () => void;
+  open: (entity: Item) => void;
+  up: (() => void) | undefined;
+}) {
+  const width = margin * 2 + boxWidth + Math.max(0, ...entities.map(entity => at(entity).x));
+  const h = margin * 2 + Math.max(0, ...entities.map(entity => at(entity).y + heightOf(entity)));
+  return { width, h, item, entities, relations, at, marked, pick, unpick, open, up };
+}

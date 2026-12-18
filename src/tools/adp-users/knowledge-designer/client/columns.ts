@@ -1,12 +1,13 @@
 /* What the template columns.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import { type DeepReadonly, $, follow } from '../../../../core/client/common/tool/kit';
-import type {
-  KnowledgeTableDocument,
-  TableProperty,
-  TableView,
-  TablePropertyType,
-  TableCalculation,
+import {
+  type KnowledgeTableDocument,
+  type TableProperty,
+  type TableView,
+  type TablePropertyType,
+  type TableCalculation,
+  PROJECT,
 } from '../document';
 import {
   PLAIN,
@@ -17,8 +18,12 @@ import {
   moveProperty,
   moveColumn,
   setColumn,
+  renameProperty,
 } from './operations';
-import type { Of } from './parts';
+import type { Of, TableShown } from './parts';
+import { useState, useEffect } from 'preact/hooks';
+import type { Linked } from './linked';
+import { rollupSources, rollupShows, rollupCalculations } from './rollup';
 
 export type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -193,4 +198,74 @@ export function resize(event: PointerEvent, { shown, view }: Of, property: strin
     },
     cancel: back,
   });
+}
+
+/* what RelationAsked shows and what its events do, worked out before it is drawn */
+export function useRelationAsked({ shown, of }: { shown: TableShown; of?: Property }) {
+  const [documents, read] = useState<Linked>(shown.linked);
+  const [target, setTarget] = useState(of?.target ?? '');
+  useEffect(() => {
+    shown.host.links
+      .documents()
+      .then(read)
+      .catch(() => undefined);
+  }, []);
+  const tables = new Set(shown.tables.map(one => one.id));
+  const offered = documents.filter(one => one.itemId !== shown.item.id && !tables.has(one.itemId));
+  const known = !target || target === PROJECT || tables.has(target) || offered.some(one => one.itemId === target);
+  /* the table whose rows it names, and so the properties a row can be shown by */
+  const named = shown.related({ ...(of ?? { id: '', name: '', type: 'relation' }), target: target || undefined });
+  const properties = named.kind === 'rows' ? (named.doc?.properties ?? []) : [];
+  return { target, setTarget, offered, known, named, properties, shown, of };
+}
+
+/* what RollupAsked shows and what its events do, worked out before it is drawn */
+export function useRollupAsked({ shown, of }: { shown: TableShown; of?: Property }) {
+  const doc = shown.doc!;
+  const [via, setVia] = useState(of?.via ?? rollupSources(doc)[0]?.[0] ?? '');
+  const [showing, setShowing] = useState(of?.via === via ? (of?.shows ?? '') : '');
+  const shows = rollupShows(doc, { via }, shown.reach);
+  const calculations = rollupCalculations(
+    doc,
+    { ...(of ?? { id: '', name: '', type: 'rollup' }), via, shows: showing || undefined },
+    shown.reach,
+  );
+  return { doc, via, setVia, showing, setShowing, shows, calculations, shown, of };
+}
+
+/* what NewProperty shows and what its events do, worked out before it is drawn */
+export function useNewProperty({ shown }: { shown: TableShown }) {
+  const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
+  return { type, setType, shown };
+}
+
+/* what Headers shows and what its events do, worked out before it is drawn */
+export function useHeaders({
+  shown,
+  doc,
+  view,
+  properties,
+  naming,
+  open,
+  all,
+}: Of & {
+  properties: readonly Property[];
+  /* the property that is being named, if one is */
+  naming: string;
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void };
+  /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
+     changed */
+  all?: { on: boolean; select: (on: boolean) => void };
+}) {
+  const { picked, pick, locked, act } = shown;
+  const of: Of = { shown, doc, view };
+  const look = looksOf(view, properties);
+  /* the name that was typed is the property's, unless it is left with Escape; it is asked once */
+  const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
+    if (field.dataset.done) return;
+    field.dataset.done = '1';
+    open.rename('');
+    if (keep) act(table => renameProperty(table, id, field.value));
+  };
+  return { picked, pick, locked, act, of, look, named, shown, view, properties, naming, open, all };
 }

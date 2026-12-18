@@ -3,6 +3,8 @@
 import type { DeepReadonly, Item } from '../../../../core/client/common/tool/kit';
 import type { TableProperty, TableRow } from '../document';
 import type { VNode } from 'preact';
+import { useState } from 'preact/hooks';
+import type { TableShown, Related } from './parts';
 
 export type Property = DeepReadonly<TableProperty>;
 
@@ -148,3 +150,96 @@ export function sheetKeys(
 /* the items of the project a link of a table can name: every one that is in a level, but the table itself */
 export const linkableFrom = (items: readonly Item[], table: Item): Item[] =>
   items.filter(other => other !== table && !!other.parent);
+
+/* what Picker shows and what its events do, worked out before it is drawn */
+export function usePicker({
+  lines,
+  holds,
+  many,
+  asks,
+  none,
+  choose,
+  make,
+  done,
+}: {
+  lines: readonly Choice[];
+  /* what the cell holds */
+  holds: readonly string[];
+  many: boolean;
+  /* what the search says while it is empty */
+  asks: string;
+  /* what the line that leaves the cell empty is called, where the list has one */
+  none?: string;
+  choose: (id: string, on: boolean) => void;
+  /* makes what was typed, and answers what it made of it; without it, the list makes nothing */
+  make?: (name: string) => Choice | undefined;
+  done: () => void;
+}) {
+  const [query, ask] = useState('');
+  const [at, mark] = useState(0);
+  const [ticked, tick] = useState(holds);
+  const [made, add] = useState<readonly Choice[]>([]);
+  const asked = query.trim().toLowerCase();
+  const every = [...lines, ...made];
+  const found = every.filter(line => line.label.toLowerCase().includes(asked));
+  const exact = every.some(line => line.label.trim().toLowerCase() === asked);
+  /* the lines as they stand under the search: the one that empties the cell, those that were found, the one that makes */
+  const offered: readonly ({ kind: 'none' } | { kind: 'line'; line: Choice } | { kind: 'make' })[] = [
+    ...(none && !asked && ticked.length ? [{ kind: 'none' as const }] : []),
+    ...found.map(line => ({ kind: 'line' as const, line })),
+    ...(make && asked && !exact ? [{ kind: 'make' as const }] : []),
+  ];
+  const marked = Math.min(at, offered.length - 1);
+  const take = (one: (typeof offered)[number] | undefined): void => {
+    if (!one) return;
+    if (one.kind === 'none') {
+      for (const id of ticked) choose(id, false);
+      done();
+    } else if (one.kind === 'make') {
+      const line = make?.(query.trim());
+      if (!line) return;
+      if (!many) return done();
+      add([...made, line]);
+      tick([...ticked, line.id]);
+      ask('');
+    } else {
+      const on = !ticked.includes(one.line.id);
+      if (many || on) choose(one.line.id, on);
+      if (!many) return done();
+      tick(on ? [...ticked, one.line.id] : ticked.filter(id => id !== one.line.id));
+    }
+  };
+  return { query, ask, mark, ticked, offered, marked, take, many, asks, none, done };
+}
+
+/* what RelatedRows shows and what its events do, worked out before it is drawn */
+export function useRelatedRows({
+  shown,
+  property,
+  related,
+  ids,
+}: {
+  shown: TableShown;
+  property: Property;
+  related: Related;
+  ids: readonly string[];
+}) {
+  const { item, doc } = related;
+  const lost = item ? `Not found in ${item.name}` : 'The table of this row is not found';
+  return { item, doc, lost, shown, property, ids };
+}
+
+/* what Elements shows and what its events do, worked out before it is drawn */
+export function useElements({
+  shown,
+  property,
+  keys,
+}: {
+  shown: TableShown;
+  property: Property;
+  keys: readonly string[];
+}) {
+  const document = shown.linked.find(one => one.itemId === property.target);
+  const item = property.target ? shown.named(property.target) : undefined;
+  return { document, item, shown, property, keys };
+}

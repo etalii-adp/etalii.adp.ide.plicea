@@ -14,7 +14,7 @@ import {
   type MenuEntry,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { headingsOf, Markdown, treeOf } from '../../../base/library-markdown/client/public';
+import { Markdown } from '../../../base/library-markdown/client/public';
 import {
   companionOf,
   headOf,
@@ -31,10 +31,26 @@ import {
   type Tab,
 } from './project';
 import { promptOf, readTasks, type Task, type TaskFile } from './tasks';
-import { viewWith, type Look, type SpecKitPage, VIEWS, KEPT, counted, percent, type Known, MARKS } from './opened';
+import {
+  viewWith,
+  type Look,
+  type SpecKitPage,
+  VIEWS,
+  KEPT,
+  counted,
+  percent,
+  type Known,
+  MARKS,
+  useBar,
+  useMarks,
+  useCard,
+  useReading,
+  useTaskRow,
+} from './opened';
 
 function Bar(props: { done: number; all: number; small?: boolean }): VNode {
-  const share = percent(props.done, props.all);
+  const { share } = useBar(props);
+
   return (
     <span
       class={'sk-bar' + (props.small ? ' small' : '')}
@@ -56,7 +72,8 @@ const StageChip = (props: { stage: Stage }): VNode => (
 );
 
 function Marks(props: { feature: Feature }): VNode {
-  const has = new Set(props.feature.documents.map(one => one.tab));
+  const { has } = useMarks(props);
+
   return (
     <span class="sk-marks">
       {TABS.filter(tab => MARKS[tab]).map(tab => (
@@ -69,7 +86,8 @@ function Marks(props: { feature: Feature }): VNode {
 }
 
 function Card(props: { known: Known; open: () => void }): VNode {
-  const { known } = props;
+  const { known } = useCard(props);
+
   return (
     <button class="sk-card" data-feature={known.feature.folder} onClick={props.open}>
       <span class="sk-card-top">
@@ -111,8 +129,8 @@ function Reading(props: {
   path: string;
   follow: (path: string | undefined, address: string) => void;
 }): VNode {
-  const tree = useMemo(() => treeOf(props.text), [props.text]);
-  const headings = useMemo(() => headingsOf(tree), [tree]);
+  const { tree, headings } = useReading(props);
+
   return (
     <div class="sk-reading">
       {headings.length > 1 ? (
@@ -167,7 +185,8 @@ function TaskRow(props: {
   tick: (done: boolean) => void;
   menu: (event: MouseEvent) => void;
 }): VNode {
-  const { task } = props;
+  const { task } = useTaskRow(props);
+
   return (
     <div
       class={'sk-task' + (props.selected ? ' sel' : '') + (task.done ? ' done' : '')}

@@ -3,20 +3,13 @@
    hides it again when the pointer leaves, the focus moves on or Escape is pressed. The tooltip is placed on the page
    itself (fixed), beside the icon, so that no part of the dialog that scrolls cuts it off. Its style is settings.css. */
 import type { VNode } from 'preact';
-import { useId, useRef, useState } from 'preact/hooks';
 import { ico } from '../symbols';
-import { type Place, placeOf } from './info-tip';
+import { useInfoTip } from './info-tip';
 
 /* warn draws a warning sign in place of the info icon, for what cannot be done rather than what something is for */
-export const InfoTip = ({ text, label, warn = false }: { text: string; label: string; warn?: boolean }): VNode => {
-  const id = useId();
-  const icon = useRef<HTMLButtonElement>(null);
-  const [place, setPlace] = useState<Place | undefined>(undefined);
-  const show = (): void => {
-    const at = icon.current?.getBoundingClientRect();
-    if (at) setPlace(placeOf(at));
-  };
-  const hide = (): void => setPlace(undefined);
+export const InfoTip = (props: { text: string; label: string; warn?: boolean }): VNode => {
+  const { id, icon, place, show, hide, text, label, warn } = useInfoTip(props);
+
   return (
     <span class="st-info-at">
       <button

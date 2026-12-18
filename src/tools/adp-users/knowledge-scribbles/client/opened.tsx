@@ -58,7 +58,6 @@ import {
   inFrame,
   overlaid,
   PEN_LOOKS,
-  routeOf,
   rubbed,
   said,
   shapeAt,
@@ -126,8 +125,6 @@ import {
   type Selects,
   type Together,
   CLICK,
-  HANDLE,
-  TURNS_OVER,
   ANCHOR,
   SNAP,
   MEMO_BOX,
@@ -147,29 +144,16 @@ import {
   type Tied,
   changeOf,
   reachOf,
+  useFramed,
+  useEnds,
 } from './opened';
 
 /* The frame of what is selected (research R13): around its box, as far from it as the line of a single stroke reaches
    and a little more, turned as the frame is, and as thin at every zoom. With handles it has eight that scale it, at
    its corners and the middles of its sides, and one over it that turns it, each as large at every zoom. */
-const Framed = ({
-  frame,
-  ids,
-  reach,
-  zoom,
-  handles,
-}: {
-  frame: Frame;
-  ids: string;
-  reach: number;
-  zoom: number;
-  handles: boolean;
-}): VNode => {
-  const by = reach + 4 / zoom;
-  const box = { x: frame.x - by, y: frame.y - by, width: frame.width + 2 * by, height: frame.height + 2 * by };
-  const [midX, midY] = [frame.x + frame.width / 2, frame.y + frame.height / 2];
-  const side = HANDLE / zoom;
-  const over = box.y - TURNS_OVER / zoom;
+const Framed = (props: { frame: Frame; ids: string; reach: number; zoom: number; handles: boolean }): VNode => {
+  const { box, midX, midY, side, over, frame, ids, zoom, handles } = useFramed(props);
+
   return (
     <g
       id="sc-frame"
@@ -211,9 +195,9 @@ const Framed = ({
 
 /* The handles of a line that is selected alone (FR-021, FR-022): one at each end, where the end is now, and for a
    curve one on the middle of its line; each as large at every zoom. */
-const Ends = ({ line, among, zoom }: { line: ScribblesLine; among: Among; zoom: number }): VNode => {
-  const route = routeOf(line, among);
-  const r = said((HANDLE * 0.6) / zoom);
+const Ends = (props: { line: ScribblesLine; among: Among; zoom: number }): VNode => {
+  const { route, r, line } = useEnds(props);
+
   return (
     <g id="sc-ends" data-of={line.id}>
       {(line.route ?? DEFAULTS.route) === 'curve' ? (

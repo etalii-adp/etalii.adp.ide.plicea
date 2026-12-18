@@ -91,3 +91,56 @@ export const FIELDS: Record<string, string> = {
   workspace: 'Workspace',
   name: 'Repository',
 };
+
+/* what Repository shows and what its events do, worked out before it is drawn */
+export function useRepository({
+  setup,
+  notNow,
+  changed,
+}: {
+  setup: RemoteSetup;
+  /* whether "Not now" is offered */
+  notNow: boolean;
+  /* says that the set-up changed, so that it is drawn again; with the selector of what to keep the focus on */
+  changed: (focus?: string) => void;
+}) {
+  const service = setup.service();
+  const choice = setup.host;
+  const fields = setup.values();
+  const address = setup.address();
+  const newPage = setup.newPage();
+  const nameToType = setup.nameToType();
+  const refused = setup.refused;
+  const choose = (id: string): void => {
+    setup.choose(id);
+    changed(`[data-host="${id}"]`);
+  };
+  const field = (name: string, value: string): void => {
+    setup.field(name, value);
+    changed();
+  };
+  const typedAddress = (value: string): void => {
+    setup.type(value);
+    changed();
+  };
+  const choices = [
+    ...setup.services.map(one => ({ id: one.id, label: one.name, about: `A repository at ${one.name}` })),
+    { id: 'other', label: 'Another address', about: 'Any address git pushes to' },
+    ...(notNow
+      ? [{ id: 'none', label: 'Not now', about: 'Commits stay local until a remote is defined', warn: true }]
+      : []),
+  ];
+  return { service, choice, fields, address, newPage, nameToType, refused, choose, field, typedAddress, choices };
+}
+
+/* what KeptRemotes shows and what its events do, worked out before it is drawn */
+export function useKeptRemotes({
+  folder,
+  remotes,
+}: {
+  folder: string;
+  remotes: readonly { name: string; address: string }[];
+}) {
+  const used = remotes.find(remote => remote.name === 'origin') ?? remotes[0];
+  return { used, folder, remotes };
+}

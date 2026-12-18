@@ -5,7 +5,6 @@
    chooses it. And the keys of the sheet, which has the roles of a grid: the arrows move between the cells, Enter starts an
    edit, Tab goes to the next cell. What is typed and not kept yet is in the page alone. */
 import { h, type VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import {
   addItem,
   clearCell,
@@ -37,22 +36,16 @@ import {
   OFFSET,
   momentOf,
   fitHeight,
+  usePicker,
+  useRelatedRows,
+  useElements,
 } from './cells';
 
 /* The list a cell opens: a search that has the focus, the lines that hold what is typed, and, where the list makes
    what it does not have, a line that makes what is typed. A list of several stays open and ticks what the cell holds;
    a list of one closes when a line is chosen. The arrows move through the lines, Enter chooses the one that is marked
    and Escape closes the list. */
-const Picker = ({
-  lines,
-  holds,
-  many,
-  asks,
-  none,
-  choose,
-  make,
-  done,
-}: {
+const Picker = (props: {
   lines: readonly Choice[];
   /* what the cell holds */
   holds: readonly string[];
@@ -66,40 +59,8 @@ const Picker = ({
   make?: (name: string) => Choice | undefined;
   done: () => void;
 }): VNode => {
-  const [query, ask] = useState('');
-  const [at, mark] = useState(0);
-  const [ticked, tick] = useState(holds);
-  const [made, add] = useState<readonly Choice[]>([]);
-  const asked = query.trim().toLowerCase();
-  const every = [...lines, ...made];
-  const found = every.filter(line => line.label.toLowerCase().includes(asked));
-  const exact = every.some(line => line.label.trim().toLowerCase() === asked);
-  /* the lines as they stand under the search: the one that empties the cell, those that were found, the one that makes */
-  const offered: readonly ({ kind: 'none' } | { kind: 'line'; line: Choice } | { kind: 'make' })[] = [
-    ...(none && !asked && ticked.length ? [{ kind: 'none' as const }] : []),
-    ...found.map(line => ({ kind: 'line' as const, line })),
-    ...(make && asked && !exact ? [{ kind: 'make' as const }] : []),
-  ];
-  const marked = Math.min(at, offered.length - 1);
-  const take = (one: (typeof offered)[number] | undefined): void => {
-    if (!one) return;
-    if (one.kind === 'none') {
-      for (const id of ticked) choose(id, false);
-      done();
-    } else if (one.kind === 'make') {
-      const line = make?.(query.trim());
-      if (!line) return;
-      if (!many) return done();
-      add([...made, line]);
-      tick([...ticked, line.id]);
-      ask('');
-    } else {
-      const on = !ticked.includes(one.line.id);
-      if (many || on) choose(one.line.id, on);
-      if (!many) return done();
-      tick(on ? [...ticked, one.line.id] : ticked.filter(id => id !== one.line.id));
-    }
-  };
+  const { query, ask, mark, ticked, offered, marked, take, many, asks, none, done } = usePicker(props);
+
   return (
     <div class="menu km-choose" role="listbox" aria-multiselectable={many}>
       <div class="km-q">
@@ -252,19 +213,9 @@ function pickExisting(shown: TableShown, row: Row, from: HTMLElement, query: str
 /* The rows a relation names, each as the relation shows it, with the link icon (ide-links) that leads to that row: in this table it is marked, and in
    another table that table opens with it marked. A row that is not there, or whose table is not, shows as what the
    cell names with the mark that it is not found; nothing is marked while the other table is on its way. */
-const RelatedRows = ({
-  shown,
-  property,
-  related,
-  ids,
-}: {
-  shown: TableShown;
-  property: Property;
-  related: Related;
-  ids: readonly string[];
-}) => {
-  const { item, doc } = related;
-  const lost = item ? `Not found in ${item.name}` : 'The table of this row is not found';
+const RelatedRows = (props: { shown: TableShown; property: Property; related: Related; ids: readonly string[] }) => {
+  const { item, doc, lost, shown, property, ids } = useRelatedRows(props);
+
   return (
     <>
       {ids.map(id => {
@@ -298,9 +249,9 @@ const RelatedRows = ({
 /* What a link that names items of a document holds: each item by its name, which opens that document; one that is
    not in it shows as its key with the mark that it is not found, and nothing is marked while the document is not
    read yet. */
-const Elements = ({ shown, property, keys }: { shown: TableShown; property: Property; keys: readonly string[] }) => {
-  const document = shown.linked.find(one => one.itemId === property.target);
-  const item = property.target ? shown.named(property.target) : undefined;
+const Elements = (props: { shown: TableShown; property: Property; keys: readonly string[] }) => {
+  const { document, item, shown, property, keys } = useElements(props);
+
   return (
     <>
       {keys.map(key => {

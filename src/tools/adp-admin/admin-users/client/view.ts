@@ -1,6 +1,7 @@
 import { type VNode, h } from 'preact';
 import { factsOf, factsRead, stateOf as stateWord } from '../../admin-user/client/public';
 import { draw, type Tool } from '../../../../core/client/common/tool/kit';
+import { useState } from 'preact/hooks';
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith =
@@ -70,3 +71,22 @@ export const stateOf = (row: UserRow): string => stateWord(row.state, row.canSig
 
 export const holds = (row: UserRow, sought: string): boolean =>
   !sought || [row.name, row.email, stateOf(row)].some(text => text.toLowerCase().includes(sought));
+
+/* what Users shows and what its events do, worked out before it is drawn */
+export function useUsers({
+  rows,
+  selected,
+  states,
+  pick,
+  open,
+}: {
+  rows: readonly UserRow[];
+  selected: string;
+  states: boolean;
+  pick: (id: string) => void;
+  open: (id: string) => void;
+}) {
+  const [sought, find] = useState('');
+  const shown = rows.filter(row => holds(row, sought.trim().toLowerCase()));
+  return { sought, find, shown, rows, selected, states, pick, open };
+}

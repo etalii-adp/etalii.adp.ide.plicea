@@ -2,48 +2,21 @@
 import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { LOGOS } from './logos';
-import { type RemoteSetup, FIELDS } from './repository';
+import { type RemoteSetup, FIELDS, useRepository, useKeptRemotes } from './repository';
 
 /* Where the project's repository goes (spec 106): a hosting service with what its address needs, another address, or
    not now. The address that is written is shown and can be changed; a service's page for a new repository opens in a
    new tab, with the name to type there where its address takes none. */
-export const Repository = ({
-  setup,
-  notNow,
-  changed,
-}: {
+export const Repository = (props: {
   setup: RemoteSetup;
   /* whether "Not now" is offered */
   notNow: boolean;
   /* says that the set-up changed, so that it is drawn again; with the selector of what to keep the focus on */
   changed: (focus?: string) => void;
 }): VNode => {
-  const service = setup.service();
-  const choice = setup.host;
-  const fields = setup.values();
-  const address = setup.address();
-  const newPage = setup.newPage();
-  const nameToType = setup.nameToType();
-  const refused = setup.refused;
-  const choose = (id: string): void => {
-    setup.choose(id);
-    changed(`[data-host="${id}"]`);
-  };
-  const field = (name: string, value: string): void => {
-    setup.field(name, value);
-    changed();
-  };
-  const typedAddress = (value: string): void => {
-    setup.type(value);
-    changed();
-  };
-  const choices = [
-    ...setup.services.map(one => ({ id: one.id, label: one.name, about: `A repository at ${one.name}` })),
-    { id: 'other', label: 'Another address', about: 'Any address git pushes to' },
-    ...(notNow
-      ? [{ id: 'none', label: 'Not now', about: 'Commits stay local until a remote is defined', warn: true }]
-      : []),
-  ];
+  const { service, choice, fields, address, newPage, nameToType, refused, choose, field, typedAddress, choices } =
+    useRepository(props);
+
   return (
     <>
       <div class="rs-hosts" role="radiogroup" aria-label="Where the repository goes">
@@ -123,14 +96,12 @@ export const Repository = ({
 
 /* The repository a new project is made in where it is one that goes somewhere already (spec 106, FR-003): which one,
    and the remote its commits go to; nothing is asked, and no second origin is added. */
-export const KeptRemotes = ({
-  folder,
-  remotes,
-}: {
+export const KeptRemotes = (props: {
   folder: string;
   remotes: readonly { name: string; address: string }[];
 }): VNode => {
-  const used = remotes.find(remote => remote.name === 'origin') ?? remotes[0];
+  const { used, folder, remotes } = useKeptRemotes(props);
+
   return (
     <div class="rs-kept" id="wz-kept">
       <p>

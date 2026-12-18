@@ -13,7 +13,7 @@ import type { VNode } from 'preact';
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
 import { LINKS_CHANGED } from './elsewhere';
-import { read, redraw, useLinked, kept, GOES } from './label';
+import { read, redraw, kept, GOES, useItemLabel } from './label';
 
 if (typeof document !== 'undefined')
   document.addEventListener(LINKS_CHANGED, () => {
@@ -45,19 +45,15 @@ export const LinkIcon = ({ title = GOES, go }: { title?: string; go: (from: HTML
 /** The name of an element of the document of an item, by its key there, followed by the link icon where another
     document holds it too. text is drawn as it is given; a tool that draws the name in an element of its own passes
     that element. */
-export function ItemLabel({
-  host,
-  item,
-  linkKey,
-  name,
-}: {
+export function ItemLabel(props: {
   host: ToolHost;
   item: Item;
   /* the key the element is linked by (HostLinks.entry): its id, or none where it has none, which is never linked */
   linkKey: string | undefined;
   name: string | VNode;
 }): VNode {
-  const linked = useLinked(host, item, linkKey);
+  const { linked, host, item, linkKey, name } = useItemLabel(props);
+
   return (
     <>
       {typeof name === 'string' ? <span>{name}</span> : name}

@@ -1,7 +1,5 @@
-import type { Shown } from '../../../../core/client/common/tool/kit';
-import type { VNode } from 'preact';
-import type { KnowledgeGraphDocument, GraphNode, GraphValue } from '../document';
 import {
+  type Shown,
   choice,
   free,
   removes,
@@ -11,6 +9,8 @@ import {
   type Tool,
   type DeepReadonly,
 } from '../../../../core/client/common/tool/kit';
+import type { VNode } from 'preact';
+import type { KnowledgeGraphDocument, GraphNode, GraphValue } from '../document';
 import { nodeSheet } from './shared';
 import { newShortGuidBeside } from '../../../../core/platform/ids';
 
@@ -243,3 +243,9 @@ export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
 
 /* what a node says for a property, as a text */
 export const said = (node: DeepReadonly<GraphNode>, property: string): GraphValue | '' => node.values?.[property] ?? '';
+
+/* what Named shows and what its events do, worked out before it is drawn */
+export function useNamed({ doc, id }: { doc: Doc; id: string }) {
+  const node = doc.nodes.find(one => one.id === id);
+  return { node, doc, id };
+}

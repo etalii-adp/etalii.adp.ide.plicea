@@ -12,7 +12,8 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { graph } from '../../data-knowledge-graph/client/public';
 import { highlight } from '../../../base/library-designers/client/public';
-import type { KnowledgeGraphDocument, Found } from '../../library-graph-query/public';
+import { type KnowledgeGraphDocument, type Found, partOf } from '../../library-graph-query/public';
+import { useState } from 'preact/hooks';
 
 const lines = (text: string): string => highlight(text, language);
 
@@ -49,4 +50,39 @@ export interface QueryShown extends Shown<GraphQueryDocument> {
   graph: DeepReadonly<KnowledgeGraphDocument> | null;
   found: Found | { error: string } | null;
   lines: (text: string) => string;
+}
+
+/* what GraphQuery shows and what its events do, worked out before it is drawn */
+export function useGraphQuery({
+  item,
+  doc,
+  shows: way,
+  graph,
+  found,
+  lines,
+  picked,
+  pick,
+  locked,
+  change,
+  up,
+}: QueryShown) {
+  const ran = doc?.text ?? '';
+  /* what is typed and not run yet; nothing of that kind when it is what was run */
+  const [typed, type] = useState<string | null>(null);
+  const text = typed ?? ran;
+  const shows = way === 'graph' ? 'graph' : 'table';
+  const run = (): void => {
+    type(null);
+    if (text !== ran) void change(doc => void (doc.text = text), '');
+  };
+  const marked = picked.startsWith('n.') ? picked.slice(2) : '';
+  const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;
+  const says = !graph
+    ? 'A graph query asks a knowledge graph. This one is in none.'
+    : !found
+      ? 'This query asks nothing yet. A query starts with MATCH.'
+      : 'error' in found
+        ? found.error
+        : '';
+  return { type, text, shows, run, marked, part, says, item, graph, found, lines, pick, locked, up };
 }

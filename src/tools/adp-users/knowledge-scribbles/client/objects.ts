@@ -10,11 +10,14 @@ import {
   type ScribblesShape,
   type ScribblesLine,
   type ScribblesLineEnd,
+  type ScribblesText,
+  type ScribblesObject,
 } from '../document';
-import { said, type Measure, dashesOf, type Among, routeOf } from './geometry';
+import { said, type Measure, dashesOf, type Among, routeOf, amongOf } from './geometry';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
-import { type Stretched, type Form, primitiveOf, stretched } from './primitives';
+import { type Stretched, type Form, primitiveOf, stretched, type Primitive } from './primitives';
 import { type Tip, markOf } from './routes';
+import { useRef, useLayoutEffect, useMemo } from 'preact/hooks';
 
 /* the colours of the palette that are a colour the concept has under another name */
 const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };
@@ -220,4 +223,94 @@ export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineL
     middle: route.middle,
     marks,
   };
+}
+
+/* what Typing shows and what its events do, worked out before it is drawn */
+export function useTyping({
+  says,
+  written,
+  wraps,
+  typed,
+}: {
+  says: string;
+  written: Written;
+  wraps: boolean;
+  typed: Typed;
+}) {
+  const field = useRef<HTMLDivElement>(null);
+  const left = useRef(false);
+  const leave = (nowhere: boolean): void => {
+    if (left.current) return;
+    left.current = true;
+    typed.done(field.current?.innerText ?? says, nowhere);
+  };
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element) return undefined;
+    element.textContent = says;
+    try {
+      element.contentEditable = 'plaintext-only';
+    } catch {
+      /* a browser that edits no plain text edits what it has: what is pasted is put in as plain text below */
+      element.contentEditable = 'true';
+    }
+    element.focus({ preventScroll: true });
+    caretAt(element, typed.at);
+    return () => leave(false);
+  }, []);
+  return { field, leave, written, wraps };
+}
+
+/* what Words shows and what its events do, worked out before it is drawn */
+export function useWords({
+  words,
+  colour,
+  align,
+  wraps,
+  back,
+  typed,
+}: {
+  words: DeepReadonly<ScribblesWords>;
+  colour: string | undefined;
+  align: ScribblesAlign;
+  wraps: boolean;
+  back?: string;
+  typed?: Typed;
+}) {
+  const written = writtenAs(words, colour, align, back);
+  return { written, words, wraps, typed };
+}
+
+/* what Text shows and what its events do, worked out before it is drawn */
+export function useText({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Typed }) {
+  const memo = (text.form ?? DEFAULTS.form) === 'memo';
+  const [width, height] = [Math.max(1, text.width ?? 0), Math.max(1, text.height ?? 0)];
+  return { memo, width, height, text, typed };
+}
+
+/* what Sketch shows and what its events do, worked out before it is drawn */
+export function useSketch({ primitive }: { primitive: Primitive }) {
+  const by = Math.min(SKETCH[0] / primitive.width, SKETCH[1] / primitive.height);
+  const [width, height] = [primitive.width * by, primitive.height * by];
+  return { width, height, primitive };
+}
+
+/* what Line shows and what its events do, worked out before it is drawn */
+export function useLine({ line, among, typed }: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }) {
+  const look = lineLook(line, among);
+  return { look, line, typed };
+}
+
+/* what Objects shows and what its events do, worked out before it is drawn */
+export function useObjects({
+  objects,
+  among,
+  typed,
+}: {
+  objects: readonly DeepReadonly<ScribblesObject>[];
+  among?: Among;
+  typed?: Typed;
+}) {
+  const all = useMemo(() => among ?? amongOf(objects), [objects, among]);
+  return { all, objects, typed };
 }

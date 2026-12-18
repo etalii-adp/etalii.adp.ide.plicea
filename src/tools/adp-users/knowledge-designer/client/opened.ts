@@ -1,18 +1,28 @@
 /* Designer: knowledge tables. A table has properties, each of a type, rows with a value for each property, and views
    that each show it in their own way. A relation names rows of a table, this one or another of the project, and a
    link names an item. */
-import type { Of } from './parts';
-import type { TableGroup } from './query';
-import { moveGroup } from './operations';
-import { h, type VNode } from 'preact';
-import { useEffect } from 'preact/hooks';
-import { COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown } from './parts';
-import { linkableFrom } from './cells';
-import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
-import { rolledUp, rollupCalculations, rollupNames, rollupShows, rollupSources, type Reach } from './rollup';
-import { keptIds } from '../../../../core/platform/ids';
-import { calculationName } from './calculations';
+import { type Of, COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown } from './parts';
 import {
+  type TableGroup,
+  holdsMany,
+  listOf,
+  optionName,
+  rowsIn,
+  textOf,
+  titleOf,
+  rowNamed,
+  shownAs,
+  UNNAMED,
+  valueOf,
+  type Named,
+  type TableValue,
+  KEYS,
+  comparesNothing,
+  saidOf,
+  held,
+} from './query';
+import {
+  moveGroup,
   activeView,
   addItem,
   addRowNamed,
@@ -36,24 +46,13 @@ import {
   type Outcome,
   type Compared,
 } from './operations';
-import {
-  holdsMany,
-  listOf,
-  optionName,
-  rowsIn,
-  textOf,
-  titleOf,
-  rowNamed,
-  shownAs,
-  UNNAMED,
-  valueOf,
-  type Named,
-  type TableValue,
-  KEYS,
-  comparesNothing,
-  saidOf,
-  held,
-} from './query';
+import { h, type VNode } from 'preact';
+import { useEffect, useRef, useLayoutEffect } from 'preact/hooks';
+import { linkableFrom } from './cells';
+import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
+import { rolledUp, rollupCalculations, rollupNames, rollupShows, rollupSources, type Reach } from './rollup';
+import { keptIds } from '../../../../core/platform/ids';
+import { calculationName } from './calculations';
 import {
   type KnowledgeTableDocument,
   type TableCalculation,
@@ -1225,3 +1224,52 @@ export const moveAmong = (
   const keys = groups.map(one => one.key);
   return () => shown.act(table => moveGroup(table, view.id, group.key, keys, after));
 };
+
+/* what EditorPopup shows and what its events do, worked out before it is drawn */
+export function useEditorPopup({ from, close, children }: { from: string; close: () => void; children: VNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const closing = useRef(close);
+  closing.current = close;
+  const placeIt = (): void => {
+    const popup = box.current?.firstElementChild as HTMLElement | null;
+    const table = box.current?.closest('.km-table');
+    if (!popup || !table) return;
+    const under = (table.querySelector(from) ?? table.querySelector(SETTINGS) ?? table.querySelector('.km-views'))!;
+    const at = under.getBoundingClientRect();
+    const size = popup.getBoundingClientRect();
+    /* it starts where what opened it starts, or, where it would run past the table, ends where that ends */
+    const left = at.left + size.width > table.getBoundingClientRect().right ? at.right - size.width : at.left;
+    popup.style.left = `${Math.max(6, Math.min(left, innerWidth - size.width - 6))}px`;
+    const below = at.bottom + 4;
+    popup.style.top = `${below + size.height > innerHeight - 6 ? Math.max(6, at.top - size.height - 4) : below}px`;
+  };
+  useLayoutEffect(placeIt);
+  useEffect(() => {
+    const again = (): void => placeIt();
+    const pressed = (event: MouseEvent): void => {
+      const target = event.target as Element | null;
+      if (!target?.isConnected || box.current?.contains(target)) return;
+      if (target.closest('body > .menu, .dlg, .toast, .notice')) return;
+      const table = box.current?.closest('.km-table');
+      if (table?.querySelector(from)?.contains(target)) return;
+      closing.current();
+    };
+    const key = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || document.querySelector('body > .menu, .dlg')) return;
+      if (!box.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
+      event.preventDefault();
+      closing.current();
+    };
+    addEventListener('resize', again);
+    addEventListener('scroll', again, true);
+    document.addEventListener('click', pressed);
+    document.addEventListener('keydown', key);
+    return () => {
+      removeEventListener('resize', again);
+      removeEventListener('scroll', again, true);
+      document.removeEventListener('click', pressed);
+      document.removeEventListener('keydown', key);
+    };
+  }, [from]);
+  return { box, children };
+}

@@ -7,11 +7,12 @@ import type { GraphValue, KnowledgeGraphDocument } from '../document';
 import { Leads, Search, Side, Tab, TabStrip, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { colourOf } from '../../library-graph-query/client/public';
-import { viewWith, type Doc, type Shows, TABS, addNode, said } from './view';
+import { viewWith, type Doc, type Shows, TABS, addNode, said, useNamed } from './view';
 
 /* a node as a table names it: the colour of its type, and its name */
-const Named = ({ doc, id }: { doc: Doc; id: string }): VNode => {
-  const node = doc.nodes.find(one => one.id === id);
+const Named = (props: { doc: Doc; id: string }): VNode => {
+  const { node, doc, id } = useNamed(props);
+
   return (
     <>
       <span class={'sq c-' + colourOf(doc.types, node?.type ?? '')}></span>

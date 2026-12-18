@@ -4,17 +4,16 @@
    conversation the prompt: the model a message is answered with, Send, and the plan's usage and limits. The list is as
    wide as the person last left it, and in a narrow document area it folds above the conversation (view.css). */
 import type { VNode } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { follow, Sash, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
+import { useState } from 'preact/hooks';
+import { Sash, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { ChosenProject } from '../document';
 import type { Message, Part } from '../format/read';
-import { followOf } from './links';
-import { closeReading, forgetKept, readingOf, send, type Reading } from './live';
+import { forgetKept, send, type Reading } from './live';
 import { STATES, whenOf } from './rows';
 import { ThreadRows } from './rows.tsx';
-import { viewWith, type ProjectProps, SOURCES, WIDTH, listWidth, usageText } from './opened';
+import { viewWith, type ProjectProps, SOURCES, usageText, useConversation, useShown } from './opened';
 
 const PartView = ({ part, follow: followLink }: { part: Part; follow: (address: string) => void }): VNode =>
   part.kind === 'text' ? (
@@ -108,14 +107,9 @@ const Prompt = ({ host, item, reading }: { host: ToolHost; item: Item; reading: 
   );
 };
 
-const Conversation = ({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }): VNode => {
-  const thread = reading.threads.find(one => one.id === reading.chosen);
-  const said = reading.chosen ? reading.messages.get(reading.chosen) : undefined;
-  const end = useRef<HTMLDivElement>(null);
-  const count = said?.items.length ?? 0;
-  /* a conversation that grows shows its newest message, as a chat does */
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [reading.chosen, count]);
-  const followLink = followOf(host, item, reading);
+const Conversation = (props: { host: ToolHost; item: Item; reading: Reading }): VNode => {
+  const { thread, said, end, followLink, host, item, reading } = useConversation(props);
+
   return (
     <div class="cp-talk">
       {thread ? (
@@ -150,30 +144,9 @@ const Conversation = ({ host, item, reading }: { host: ToolHost; item: Item; rea
   );
 };
 
-const Shown = ({
-  host,
-  item,
-  chosen,
-  source,
-}: {
-  host: ToolHost;
-  item: Item;
-  chosen: ChosenProject;
-  source: string;
-}): VNode => {
-  const reading = readingOf(host, item, chosen.id);
-  useEffect(() => () => closeReading(host, item), [item.id]);
-  const [width, setWidth] = useState(() => listWidth(host.shell.looked(WIDTH)));
-  const grab = (event: PointerEvent): void => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    const from = width;
-    let now = from;
-    follow(event, event.currentTarget as HTMLElement, {
-      move: dx => setWidth((now = listWidth(from + dx))),
-      up: () => host.shell.look(WIDTH, now),
-    });
-  };
+const Shown = (props: { host: ToolHost; item: Item; chosen: ChosenProject; source: string }): VNode => {
+  const { reading, width, grab, host, item, chosen, source } = useShown(props);
+
   return (
     <div class="cp" style={{ '--cp-list': `${width}px` }}>
       <div class="cp-head">

@@ -4,7 +4,7 @@
    command (model/edit.ts). The Toolbox adds a class, an object, data or annotation property, an individual or a
    datatype: under the entity of its sort that is marked, and an individual of the class that is marked. An entity's
    context menu adds one under it, links it with an item of another document (Link) and removes it. */
-import { h, type VNode } from 'preact';
+import { h, type VNode, type ComponentChildren } from 'preact';
 import {
   toolBy,
   type Item,
@@ -30,6 +30,9 @@ import {
   BUILT_IN_ANNOTATIONS,
   shortName,
   BUILT_IN_DATATYPES,
+  ownOf,
+  CHARACTERISTICS,
+  characteristicsOf,
 } from '../model/owl';
 import {
   addEntity,
@@ -41,6 +44,7 @@ import {
   valueFor,
   addRestriction,
   type Quantifier,
+  setLinked,
 } from '../model/edit';
 import { COLOUR_OF, HEADER, elementOf, entityOf, type OwlBox, type OwlTab } from './shared';
 import { changed, remade } from './operations';
@@ -49,6 +53,7 @@ import { tripleOfEdge } from './layout';
 import { owlSheet } from './properties';
 import { RDF_TYPE, termKey, type Triple, type Term, iri } from '../format/turtle';
 import { listOf } from '../model/manchester';
+import { useState, useRef, useEffect } from 'preact/hooks';
 
 /* what the Toolbox offers: one entry for each sort of entity */
 const OFFERS: readonly ToolboxGroup[] = [
@@ -358,3 +363,134 @@ export function resized(event: PointerEvent, host: ToolHost): void {
 
 /* the tab an element is on */
 export const tabOf = (element: string): OwlTab | undefined => (element === HEADER ? HEADER : entityOf(element)?.sort);
+
+/* what Adder shows and what its events do, worked out before it is drawn */
+export function useAdder({
+  fields,
+  add,
+  close,
+}: {
+  fields: readonly Field[];
+  add: (values: readonly string[]) => void;
+  close: () => void;
+}) {
+  const [values, set] = useState<string[]>(() => fields.map(field => ('options' in field ? '' : '')));
+  const first = useRef<HTMLElement | null>(null);
+  useEffect(() => first.current?.focus(), []);
+  const listed = fields.map(field =>
+    'options' in field ? (typeof field.options === 'function' ? field.options(values) : field.options) : [],
+  );
+  /* a list shows its first choice until one is chosen */
+  const shown = values.map((value, index) => value || (listed[index]![0]?.[0] ?? ''));
+  const setAt = (index: number, value: string): void =>
+    set(values.map((one, at) => (at === index ? value : at > index && 'options' in fields[at]! ? '' : one)));
+  const done = (): void => {
+    add(shown);
+    close();
+  };
+  return { values, first, listed, shown, setAt, done, fields, close };
+}
+
+/* what Section shows and what its events do, worked out before it is drawn */
+export function useSection({
+  title,
+  fields,
+  add,
+  children,
+}: {
+  title: string;
+  fields?: readonly Field[];
+  add?: (values: readonly string[]) => void;
+  children?: ComponentChildren;
+}) {
+  const [adding, setAdding] = useState(false);
+  const empty = !children || (Array.isArray(children) && !children.flat().filter(Boolean).length);
+  return { adding, setAdding, empty, title, fields, add, children };
+}
+
+/* what Annotations shows and what its events do, worked out before it is drawn */
+export function useAnnotations({ describing, subject }: { describing: Describing; subject: Term }) {
+  const { ontology, edit } = describing;
+  const own = ownOf(ontology, subject).filter(one => !isStructural(ontology, one));
+  return { ontology, edit, own, subject };
+}
+
+/* what ClassDescription shows and what its events do, worked out before it is drawn */
+export function useClassDescription({ describing }: { describing: Describing }) {
+  const { ontology, value, edit, go } = describing;
+  const subject = iri(value);
+  const classes = optionsOf(ontology, 'class').filter(([one]) => one !== value);
+  const classOrRestriction: Field[] = [
+    {
+      options: [
+        ['class', 'A class'],
+        ['restriction', 'A restriction'],
+      ],
+      label: 'What',
+    },
+    ...restrictionFields(ontology).map((field, index): Field =>
+      'options' in field
+        ? {
+            ...field,
+            options: values =>
+              values[0] === 'class'
+                ? index === 0
+                  ? classes
+                  : []
+                : typeof field.options === 'function'
+                  ? field.options(values.slice(1))
+                  : field.options,
+          }
+        : { ...field, when: values => values[0] === 'restriction' && (field.when?.(values.slice(1)) ?? true) },
+    ),
+  ];
+  const adding =
+    (predicate: string, equivalent: boolean) =>
+    (values: readonly string[]): void =>
+      edit?.(editing =>
+        values[0] === 'class'
+          ? setLinked(editing, value, predicate, values[1]!, true)
+          : addRestrictionOf(editing, value, values.slice(1), equivalent),
+      );
+  return { ontology, value, edit, go, subject, classes, classOrRestriction, adding, describing };
+}
+
+/* what PropertyDescription shows and what its events do, worked out before it is drawn */
+export function usePropertyDescription({ describing }: { describing: Describing }) {
+  const { ontology, value, sort, edit } = describing;
+  const subject = iri(value);
+  const same = optionsOf(ontology, sort).filter(([one]) => one !== value);
+  const classes = optionsOf(ontology, 'class');
+  const ranges: Option[] =
+    sort === 'dataProperty'
+      ? [
+          ...BUILT_IN_DATATYPES.map((one): Option => [one, shortName(ontology, one)]),
+          ...optionsOf(ontology, 'datatype'),
+        ]
+      : classes;
+  const linking = (predicate: string) => (values: readonly string[]) =>
+    values[0] && edit?.(editing => setLinked(editing, value, predicate, values[0]!, true));
+  const characteristics = CHARACTERISTICS.filter(([, , sorts]) => sorts.includes(sort));
+  const has = new Set(characteristicsOf(ontology, value));
+  return { value, sort, edit, subject, same, classes, ranges, linking, characteristics, has, describing };
+}
+
+/* what OntologyDescription shows and what its events do, worked out before it is drawn */
+export function useOntologyDescription({
+  ontology,
+  edit,
+}: {
+  ontology: Ontology;
+  edit?: (make: (editing: Editing) => void) => void;
+}) {
+  const { header } = ontology;
+  const describing: Describing = {
+    ontology,
+    value: header.iri ?? '',
+    sort: 'class',
+    ...(edit ? { edit } : {}),
+    go: () => undefined,
+  };
+  const subject = header.subject ?? iri('');
+  return { header, describing, subject, ontology, edit };
+}

@@ -107,7 +107,7 @@ import {
   type PlaneView,
   zoomedAround,
 } from '../../../../core/client/common/tool/kit';
-import { type Frame, type Handle, tenth, said, handleAt, scaling, PEN_LOOKS } from './geometry';
+import { type Frame, type Handle, tenth, said, handleAt, scaling, PEN_LOOKS, type Among, routeOf } from './geometry';
 
 /* what the history calls what is done to a drawing: a stroke and a line that are drawn, and what is done to a
    selection, with what the selection is */
@@ -1145,3 +1145,32 @@ export const reachOf = (object: ScribblesObject): number =>
     : object.type === 'line'
       ? (object.size ?? DEFAULTS.size) / 2
       : 0;
+
+/* what Framed shows and what its events do, worked out before it is drawn */
+export function useFramed({
+  frame,
+  ids,
+  reach,
+  zoom,
+  handles,
+}: {
+  frame: Frame;
+  ids: string;
+  reach: number;
+  zoom: number;
+  handles: boolean;
+}) {
+  const by = reach + 4 / zoom;
+  const box = { x: frame.x - by, y: frame.y - by, width: frame.width + 2 * by, height: frame.height + 2 * by };
+  const [midX, midY] = [frame.x + frame.width / 2, frame.y + frame.height / 2];
+  const side = HANDLE / zoom;
+  const over = box.y - TURNS_OVER / zoom;
+  return { box, midX, midY, side, over, frame, ids, zoom, handles };
+}
+
+/* what Ends shows and what its events do, worked out before it is drawn */
+export function useEnds({ line, among, zoom }: { line: ScribblesLine; among: Among; zoom: number }) {
+  const route = routeOf(line, among);
+  const r = said((HANDLE * 0.6) / zoom);
+  return { route, r, line };
+}
