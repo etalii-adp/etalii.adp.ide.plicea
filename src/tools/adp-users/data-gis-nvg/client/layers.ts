@@ -22,7 +22,7 @@ import {
 } from '../../../libraries/library-mil-sym/client/public';
 import { readable, withAdded, withRemoved } from '../format/edit';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { kind } from '../tool';
 import { featuresOf } from './geo';
 import { DEFAULT_SYMBOL_SIZE } from './tool-settings';
@@ -271,7 +271,7 @@ function documentOf(text: string): NvgDocument {
 export const nvgSource: GeoSource = {
   kind: kind.name,
   text: true,
-  empty: () => starter(),
+  empty: () => newExampleFile(),
   features: (doc, view) => {
     if (typeof doc !== 'string') return [];
     const document = documentOf(doc);

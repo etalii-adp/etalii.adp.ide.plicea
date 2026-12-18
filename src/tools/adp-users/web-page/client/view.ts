@@ -1,7 +1,7 @@
 import { type VNode, h } from 'preact';
 import { known, sectionIdOf, type PageDocument } from '../document';
 import { kind } from '../tool';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import {
   $$,
   added,
@@ -64,7 +64,7 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
       key: item.id,
       sections: sectionsOf(doc),
       /* a page nothing was written of yet looks as a new one does */
-      css: doc?.css ?? starter().css,
+      css: doc?.css ?? newExampleFile().css,
       width: views(area).width,
       picked: views(area).picked,
       setWidth: chosen => {
@@ -169,7 +169,7 @@ function add(host: ToolHost, area: HTMLElement, item: Item, component: string, a
   let made = -1;
   const boxes = $$('.bk', area).map(block => block.getBoundingClientRect());
   return host.shell
-    .edit<PageDocument>(item, starter(), doc => {
+    .edit<PageDocument>(item, newExampleFile(), doc => {
       const under = at ? boxes.findIndex(box => at.y < box.top + box.height / 2) : -1;
       const last = doc.sections.length - 1;
       made = at

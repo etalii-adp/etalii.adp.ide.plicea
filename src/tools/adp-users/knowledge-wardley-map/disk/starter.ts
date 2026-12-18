@@ -2,7 +2,7 @@
    own. */
 import type { WardleyDocument } from '../document';
 
-export const starter = (): WardleyDocument => ({
+export const newExampleFile = (): WardleyDocument => ({
   components: [
     { name: 'User', visibility: 0.96, evolution: 0.5, user: true },
     { name: 'What the user needs', visibility: 0.8, evolution: 0.5 },
@@ -18,3 +18,6 @@ export const starter = (): WardleyDocument => ({
     [3, 4],
   ],
 });
+
+/* What a new one starts with where the agent adds it, to fill it itself: no component and no need. */
+export const newEmptyFile = (): WardleyDocument => ({ components: [], needs: [] });

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { companionOf, headOf, projectOf, resolved, rootOf, stageOf } from '../client/project';
 import { readTasks } from '../client/tasks';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 
 const PATHS = [
   'README.md',
@@ -27,7 +27,7 @@ const PATHS = [
 ];
 
 test('a new item names the folder it is in', () => {
-  assert.equal(rootOf(starter('x')), '');
+  assert.equal(rootOf(newExampleFile('x')), '');
   assert.equal(rootOf('root: ./docs/kit/ # the kit'), 'docs/kit');
   assert.equal(rootOf("root: 'a'"), 'a');
   assert.equal(rootOf('root: ../outside'), '');

@@ -5,7 +5,7 @@ import type { KnowledgeTableDocument } from '../document';
 import { withShortGuids } from '../../../../core/platform/ids';
 
 /* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
-export const starter = (): KnowledgeTableDocument =>
+export const newExampleFile = (): KnowledgeTableDocument =>
   withShortGuids<KnowledgeTableDocument>(
     {
       properties: [
@@ -81,4 +81,15 @@ export const starter = (): KnowledgeTableDocument =>
       'learned',
       'asked',
     ],
+  );
+
+/* What a new one starts with where the agent adds it, to fill it itself: its title column and the view of all rows, and no row. */
+export const newEmptyFile = (): KnowledgeTableDocument =>
+  withShortGuids<KnowledgeTableDocument>(
+    {
+      properties: [{ id: 'name', name: 'Name', type: 'text', title: true }],
+      views: [{ id: 'all', name: 'All' }],
+      rows: [],
+    },
+    ['name', 'all'],
   );

@@ -4,7 +4,7 @@ import type { DependencyDocument } from '../document';
 import { withShortGuids } from '../../../../core/platform/ids';
 
 /* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
-export const starter = (): DependencyDocument =>
+export const newExampleFile = (): DependencyDocument =>
   withShortGuids<DependencyDocument>(
     {
       elements: [
@@ -26,3 +26,6 @@ export const starter = (): DependencyDocument =>
     },
     ['release', 'test', 'build-one', 'build-two', 'design', 'goal', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'],
   );
+
+/* What a new one starts with where the agent adds it, to fill it itself: no element and no relation. */
+export const newEmptyFile = (): DependencyDocument => ({ elements: [], relations: [] });
