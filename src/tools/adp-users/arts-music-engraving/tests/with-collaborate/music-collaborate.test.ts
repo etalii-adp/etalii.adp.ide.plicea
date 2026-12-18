@@ -32,12 +32,12 @@ test('two people changing notes on different staves at once both keep what they 
   /* the host makes the violin's second note a quarter tone higher; a guest, from the score as it was, the cello's
      first bar's last note a half note */
   const hostText = edit(SCORE, {
-    staff: 'Violin',
+    staff: 1,
     at: { bar: 1, index: 2 },
     field: 'pitch',
     pitches: [{ step: 'b', alter: -1, octave: 4 }],
   });
-  const guestText = edit(SCORE, { staff: 'Cello', at: { bar: 1, index: 3 }, field: 'duration', duration: '2' });
+  const guestText = edit(SCORE, { staff: 2, at: { bar: 1, index: 3 }, field: 'duration', duration: 2 });
   const host = music.sharedOf(hostText, start);
   let held: Shared = applied(
     start,

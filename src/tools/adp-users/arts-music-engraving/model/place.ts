@@ -15,6 +15,7 @@ import type {
   Lyrics,
   MusicEvent,
   Problem,
+  Repeat,
   Score,
   ScoreMusic,
   Staff,
@@ -62,6 +63,8 @@ class Placer {
   /* the parts of voices that \change Staff moved to another staff, which are put on it once every staff is there */
   private readonly moved: { staff: string; voice: Voice }[] = [];
   private made = 0;
+  /* the repeats played, as each staff writes them */
+  readonly repeats: Repeat[] = [];
 
   constructor(
     from: From,
@@ -288,6 +291,7 @@ class Placer {
         if (music.property === 'instrumentName') target.instrument = music.value;
         if (music.property === 'shortInstrumentName') target.shortInstrument = music.value;
         if (music.property === 'midiInstrument') target.midi = music.value;
+        if (music.property === 'transposition') target.transpose = Number(music.value) || 0;
         return at;
       }
       case 'voice': {
@@ -329,6 +333,13 @@ class Placer {
         }
         if (music.type === 'volta' || music.type === 'segno') marker('repeat', 'start', at);
         let now = this.place(music.music, at, place);
+        const played = {
+          at,
+          end: now,
+          count: Math.max(1, music.count),
+          alternatives: [] as { at: Rational; end: Rational }[],
+        };
+        this.repeats.push(played);
         if (!music.alternatives.length) {
           marker('repeat', 'end', now);
           return now;
@@ -339,6 +350,7 @@ class Placer {
             index === 0 ? Array.from({ length: first }, (_, n) => n + 1).join(', ') : String(first + index);
           const start = now;
           const end = this.place(alternative, now, place);
+          played.alternatives.push({ at: start, end });
           marker('volta', `${numbers}.`, start, sub(end, start));
           if (index < music.alternatives.length - 1) marker('repeat', 'end', end);
           now = end;
@@ -639,7 +651,12 @@ function placeBook(
       values: { ...read.paper.values, ...draft.paper.values },
     },
     from: draft.from,
-    scores: draft.scores.map(score => {
+    /* a score only heard (\midi, no \layout) is left out where another one is drawn, as it mostly is the same music
+       written out for MIDI */
+    scores: (draft.scores.some(score => !score.heardOnly)
+      ? draft.scores.filter(score => !score.heardOnly)
+      : draft.scores
+    ).map(score => {
       const placer = new Placer(score.from, problems);
       const end = placer.place(score.music, ZERO, { group: placer.root, factor: rational(1), grace: false });
       placer.finish();
@@ -650,10 +667,24 @@ function placeBook(
         music: placer.root,
         bars: timing(placer, length, problems),
         length,
+        ...(placer.repeats.length ? { repeats: outermost(placer.repeats) } : {}),
         from: score.from,
       };
     }),
   };
+}
+
+/* the repeats of a score once each, as every staff writes them, leaving out those inside another one, in their order */
+function outermost(repeats: readonly Repeat[]): Repeat[] {
+  const endOf = (one: Repeat) => one.alternatives.at(-1)?.end ?? one.end;
+  const sorted = [...repeats].sort((a, b) => compare(a.at, b.at) || compare(endOf(b), endOf(a)));
+  const kept: Repeat[] = [];
+  for (const one of sorted) {
+    const last = kept.at(-1);
+    if (last && compare(one.at, endOf(last)) < 0) continue;
+    kept.push(one);
+  }
+  return kept;
 }
 
 /* The score of what was read: its books, each with its scores placed in staves and bars. */

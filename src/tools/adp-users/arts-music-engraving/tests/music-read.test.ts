@@ -179,3 +179,22 @@ test('drums of \\drummode are read by their names, short and long, a chord of th
   );
   assert.ok(staff.voices.every(voice => voice.events.every(event => event.drums)));
 });
+
+test('chord names are read one by one, each with what follows its colon and a bass after a slash as a note of its own', () => {
+  const score = scoreOf(
+    String.raw`\new ChordNames { \chordmode { c1 g:7 a2:m7.5- e/gis } \transpose c d \chordmode { c1:sus4/+g } }`,
+  );
+  assert.deepEqual(score.problems, []);
+  const staff = score.books[0]!.scores[0]!.music.children[0]!;
+  assert.ok(staff.type === 'staff' && staff.kind === 'ChordNames');
+  assert.deepEqual(
+    staff.voices[0]!.events.map(event => [event.value, event.notes!.map(note => nameOf(note.pitch, 'nederlands'))]),
+    [
+      ['', ['c']],
+      [':7', ['g']],
+      [':m7.5-', ['a']],
+      ['/', ['e', 'gis']],
+      [':sus4/+', ['d', 'a']],
+    ],
+  );
+});

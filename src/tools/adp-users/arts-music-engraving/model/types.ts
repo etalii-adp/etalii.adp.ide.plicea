@@ -146,6 +146,8 @@ export interface Staff {
   shortInstrument?: string;
   /* the instrument of General MIDI the score asks it to sound as (midiInstrument) */
   midi?: string;
+  /* the semitones its written music sounds away from where it is written (\transposition) */
+  transpose?: number;
   readonly voices: Voice[];
   readonly lyrics: Lyrics[];
   readonly from: From;
@@ -159,6 +161,7 @@ export interface StaffGroup {
   instrument?: string;
   shortInstrument?: string;
   midi?: string;
+  transpose?: number;
   readonly children: (StaffGroup | Staff)[];
   readonly from: From;
 }
@@ -196,7 +199,19 @@ export interface ScoreMusic {
     readonly number: number;
   }[];
   readonly length: import('./rational').Rational;
+  /* the repeats written once and played more often (\repeat volta and segno), the outermost ones, in their order */
+  readonly repeats?: readonly Repeat[];
   readonly from: From;
+}
+/* a repeat as it is played: the music from at to end count times, the alternative endings after it in turn */
+export interface Repeat {
+  readonly at: import('./rational').Rational;
+  readonly end: import('./rational').Rational;
+  readonly count: number;
+  readonly alternatives: readonly {
+    readonly at: import('./rational').Rational;
+    readonly end: import('./rational').Rational;
+  }[];
 }
 
 /* a construct the designer keeps in the file but does not draw (FR-017) */

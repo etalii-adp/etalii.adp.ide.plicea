@@ -1,8 +1,9 @@
 /* What a score of LilyPond offers the agent a person set (etalii.adp spec 120, FR-050, contracts/agent.md): its books,
    staves and bars, the events of bars, and the functions that change it as the Properties, the Toolbox and the context
    menu of the designer do, through the same edits (format/edit.ts). Every function takes things of their own kinds: a
-   pitch is a step, an alteration and an octave, a duration one of the values of a note, a place a bar and the number
-   of the note in it; none takes LilyPond to parse but a header's words. A function works on the file of one item: the
+   staff its number, a pitch a step, an alteration and an octave, a duration one of the values of a note, a place a bar
+   and the number of the note in it. Only read_music, write_music and add_part speak LilyPond: a part, a verse or a
+   chorus read and written whole, in absolute pitches, so that a song takes a few calls rather than one per bar. A function works on the file of one item: the
    music a score includes from another file is changed on that file's own item. Each change answers the problems it
    caused. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction, AgentParameter, AgentSchema } from '../../../../../core/platform/service/agent';
@@ -12,6 +13,9 @@ import {
   addMark,
   addSlur,
   fromKey,
+  lengthOfMusic,
+  musicOf,
+  writeMusic,
   makeChord,
   removeMarks,
   scoreOfTexts,
@@ -35,7 +39,7 @@ import {
 import { drumAt, DRUMS, pitchOfDrum } from '../../format/drums';
 import { MARKS } from '../../format/marks';
 import { readLily } from '../../format/syntax';
-import { text as rationalText, sub } from '../../model/rational';
+import { add, rational, text as rationalText, sub, type Rational } from '../../model/rational';
 import type { Book, MusicEvent, Pitch, Score, ScoreMusic, Staff, StaffGroup } from '../../model/types';
 import { meta } from './meta';
 
@@ -68,8 +72,9 @@ const BOOK: AgentParameter = {
   description: 'The book, from 1, as read_score numbers them; 1 where the score has one.',
 };
 const STAFF: AgentParameter = {
-  type: 'string',
-  description: 'The staff: its instrument name, or its number from 1 from the top, as read_score lists them.',
+  type: 'integer',
+  minimum: 1,
+  description: 'The staff: its number from 1 from the top, as read_score lists them (Staff 1, Staff 2).',
 };
 const PLACE: AgentParameter = {
   type: 'object',
@@ -91,9 +96,10 @@ const PITCH: AgentSchema = {
   required: ['step', 'octave'],
 };
 const DURATION: AgentParameter = {
-  type: 'string',
-  enum: [...DURATIONS],
-  description: 'The value of the note: 1 whole, 2 half, 4 quarter, 8 eighth, 16, 32, 64, 128.',
+  type: 'integer',
+  minimum: 1,
+  maximum: 128,
+  description: 'The value of the note: 1 whole, 2 half, 4 quarter, 8 eighth, 16, 32, 64 or 128.',
 };
 /* the drums of \drummode, by LilyPond's short and long names */
 const DRUM_LIST: AgentParameter = {
@@ -123,18 +129,20 @@ const DOTS: AgentParameter = { type: 'integer', minimum: 0, maximum: 2, descript
 const stavesOf = (group: StaffGroup): Staff[] =>
   group.children.flatMap(child => (child.type === 'group' ? stavesOf(child) : [child]));
 
-/* a staff of a score, by its name or number */
-function staffOf(music: ScoreMusic, named: string): Staff {
+/* a staff of a score, by its number from 1 */
+function staffOf(music: ScoreMusic, number: number): Staff {
   const staves = stavesOf(music.music);
-  const number = /^\d+$/.test(named.trim()) ? Number(named) : NaN;
-  const found =
-    staves[number - 1] ??
-    staves.find(staff => (staff.instrument ?? '').toLowerCase() === named.trim().toLowerCase()) ??
-    staves.find(staff => staff.id.toLowerCase() === named.trim().toLowerCase());
+  const found = staves[number - 1];
   if (found) return found;
   throw new Error(
-    `No staff is "${named}". The staves are: ${staves.map((staff, at) => `${at + 1} ${staffName(staff)}`).join(', ')}.`,
+    `There is no staff ${number}. The staves are: ${staves.map((staff, at) => `${at + 1} ${staffName(staff)}`).join(', ')}.`,
   );
+}
+/* the staff a parameter names by its number */
+function staffArg(music: ScoreMusic, args: Args, name = 'staff'): Staff {
+  const number = numberArg(args, name, true);
+  if (number === undefined) throw new Error(`${name} is the number of a staff, from 1.`);
+  return staffOf(music, number);
 }
 const staffName = (staff: Staff): string => staff.instrument || staff.id;
 
@@ -200,7 +208,7 @@ function pitchOf(given: unknown): Pitch {
   return { step: at, alter: alter / 2, octave: octave - 4 };
 }
 const logOf = (duration: unknown): number => {
-  const at = DURATIONS.indexOf(String(duration) as (typeof DURATIONS)[number]);
+  const at = typeof duration === 'number' ? DURATIONS.indexOf(String(duration) as (typeof DURATIONS)[number]) : -1;
   if (at < 0) throw new Error(`A duration is one of ${DURATIONS.join(', ')}.`);
   return at;
 };
@@ -322,6 +330,89 @@ const markWritten = (kind: string, value: string): string => {
   return found[0];
 };
 
+/* the voice of a staff a parameter names, from 1; the first where not given */
+const VOICE: AgentParameter = {
+  type: 'integer',
+  minimum: 1,
+  maximum: 8,
+  description: 'The voice of the staff, from 1, as read_score counts them; 1 where not given.',
+};
+function voiceArg(staff: Staff, args: Args): Staff['voices'][number] {
+  const number = numberArg(args, 'voice', true) ?? 1;
+  const voice = staff.voices[number - 1];
+  if (!voice)
+    throw new Error(
+      `${staffName(staff)} has ${staff.voices.length} voice${staff.voices.length === 1 ? '' : 's'}, not ${number}.`,
+    );
+  return voice;
+}
+/* the bars a voice has music in, or those from and to name */
+function barsArg(voice: Staff['voices'][number], args: Args): { from: number; to: number } {
+  const bars = voice.events.filter(event => WRITTEN.has(event.kind)).map(event => event.bar);
+  if (!bars.length) throw new Error('That voice has no music, not even empty time, to read or write over.');
+  const from = numberArg(args, 'from', true) ?? Math.min(...bars);
+  const to = Math.max(from, numberArg(args, 'to', true) ?? Math.max(...bars));
+  return { from, to };
+}
+/* the music of a part, verse or chorus as LilyPond text */
+const MUSIC_TEXT: AgentParameter = {
+  type: 'string',
+  minLength: 1,
+  maxLength: 20000,
+  description:
+    "The music as LilyPond: notes with absolute octaves (c' middle C, c'' above, c below, c, lower), each with its duration (4 quarter, 8 eighth, 2. dotted half), r for a rest, <c' e' g'>2 for a chord, ~ ties, ( ) slurs, \\f and \\p dynamics, \\< \\! hairpins, -. staccato, \\tuplet 3/2 { } triplets, | between bars; on a staff of drums the drums' names (bd8 hh sn hh), <bd hh>8 for drums struck at once. Signs as \\key d \\major or \\time 3/4 may stand between the notes.",
+};
+/* the notes, chords, rests and empty time of a voice a writing replaces */
+const WRITTEN = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer']);
+/* writes music in the place of the bars of a voice */
+function writeOver(
+  doc: Doc,
+  texts: Texts,
+  music: ScoreMusic,
+  staff: Staff,
+  voice: Staff['voices'][number],
+  from: number,
+  to: number,
+  lily: string,
+) {
+  const events = voice.events.filter(event => WRITTEN.has(event.kind) && event.bar >= from && event.bar <= to);
+  const first = events[0];
+  const last = events.at(-1);
+  if (!first || !last)
+    throw new Error(`Bars ${from} to ${to} of ${staffName(staff)} have no music, not even empty time, to write over.`);
+  own([first, last]);
+  /* nothing of another voice or staff may be written among them */
+  const mine = new Set(voice.events.map(fromKey));
+  const among = stavesOf(music.music)
+    .flatMap(one => one.voices)
+    .flatMap(one => one.events)
+    .find(
+      event =>
+        event.from.file === first.from.file &&
+        event.from.start >= first.from.start &&
+        event.from.end <= last.from.end &&
+        !mine.has(fromKey(event)),
+    );
+  if (among)
+    throw new Error(
+      `Another voice is written among bars ${from} to ${to} of ${staffName(staff)} (line ${among.from.line}): write each voice over the bars it has alone.`,
+    );
+  const length = (one: readonly MusicEvent[]): Rational =>
+    one.reduce((sum, event) => add(sum, event.length), rational(0));
+  const edited = writeMusic(texts, fromKey(first), fromKey(last), lily);
+  const result = done(doc, edited, `Wrote bars ${from} to ${to} of ${staffName(staff)}.`, 'Write Music');
+  if (!edited.texts) return result;
+  /* how much longer or shorter the music is than the bars it replaced */
+  const written = lengthOfMusic(lily, scoreOfTexts(texts).language, !!first.drums);
+  const differs = written ? sub(written, length(events.filter(event => !event.grace))) : rational(0);
+  return differs.n === 0
+    ? result
+    : {
+        ...result,
+        said: `${result.said} The music is ${rationalText(differs.n > 0 ? differs : sub(rational(0), differs))} whole notes ${differs.n > 0 ? 'longer' : 'shorter'} than the bars it took the place of, so the music after it moved; read the score to check.`,
+      };
+}
+
 export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'read_score',
@@ -345,7 +436,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const staff = staffOf(music, textArg(args, 'staff'));
+      const staff = staffArg(music, args);
       const from = numberArg(args, 'from', true)!;
       const to = Math.max(from, numberArg(args, 'to', true) ?? from);
       if (to - from > 64) throw new Error('Read at most 64 bars at once.');
@@ -361,6 +452,110 @@ export const functions: readonly AgentFunction<Doc>[] = [
     },
   ),
   fn(
+    'read_music',
+    "Reads the music of one voice of a staff as LilyPond, bar by bar: every pitch absolute (c' is middle C, c'' the octave above, c the octave below), or by its drum's name on a staff of drums, every duration written, with its marks; what write_music takes again.",
+    {
+      book: BOOK,
+      staff: STAFF,
+      voice: VOICE,
+      from: { type: 'integer', minimum: 0, description: 'The first bar; the first of the staff where not given.' },
+      to: { type: 'integer', minimum: 0, description: 'The last bar; the last of the staff where not given.' },
+    },
+    ['staff'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffArg(music, args);
+      const voice = voiceArg(staff, args);
+      const { from, to } = barsArg(voice, args);
+      const bars = musicOf(
+        texts,
+        voice.events.filter(event => event.bar >= from && event.bar <= to),
+        score.language,
+      );
+      const language = `pitch names in ${score.language}${score.language === 'nederlands' ? ' (cis sharp, bes flat)' : ''}`;
+      return {
+        said: [
+          `Staff ${stavesOf(music.music).indexOf(staff) + 1} ${staffName(staff)}, voice ${staff.voices.indexOf(voice) + 1} of ${staff.voices.length}, bars ${from} to ${to}; ${voice.events.some(event => event.drums) ? 'drums by their names' : language}:`,
+          ...bars.map(one => `% bar ${one.bar}\n${one.text} |`),
+        ].join('\n'),
+      };
+    },
+  ),
+  fn(
+    'write_music',
+    "Writes music as LilyPond in the place of bars of one voice of a staff: every note, chord and rest of those bars, and what is written between them, is replaced; the bars after keep their music. Pitches are absolute (c' is middle C) in the pitch names read_music says, or drum names on a staff of drums; write every duration. It is how a part, a verse or a chorus is written in one call.",
+    {
+      book: BOOK,
+      staff: STAFF,
+      voice: VOICE,
+      from: {
+        type: 'integer',
+        minimum: 0,
+        description: 'The first bar written over; the first of the staff where not given.',
+      },
+      to: {
+        type: 'integer',
+        minimum: 0,
+        description: 'The last bar written over; the last of the staff where not given.',
+      },
+      music: MUSIC_TEXT,
+    },
+    ['staff', 'music'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const { music } = bookOf(score, args);
+      const staff = staffArg(music, args);
+      const voice = voiceArg(staff, args);
+      const { from, to } = barsArg(voice, args);
+      return writeOver(doc, texts, music, staff, voice, from, to, textArg(args, 'music'));
+    },
+  ),
+  fn(
+    'add_part',
+    'Adds an instrument with its whole music at once: a staff of its own below the staff named (or the last), with its name, its clef and the music as LilyPond, as write_music takes it. Clef percussion makes a staff of drums written by drum names; guitars are written in treble_8, a bass guitar in bass_8. Its name chooses the sound it is played with.',
+    {
+      book: BOOK,
+      instrument: { type: 'string', minLength: 1, maxLength: 80, description: 'The name before the new staff.' },
+      clef: { type: 'string', enum: [...CLEFS], description: 'The clef it is written in; treble where not given.' },
+      after: { ...STAFF, description: 'The staff it comes below; the last where not given.' },
+      music: MUSIC_TEXT,
+    },
+    ['instrument', 'music'],
+    (doc, args) => {
+      const { score, texts } = scoreOf(doc);
+      const clef = args.clef === undefined ? 'treble' : textArg(args, 'clef');
+      if (!CLEFS.includes(clef)) throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+      const { music } = bookOf(score, args);
+      const staves = stavesOf(music.music);
+      const below = args.after === undefined ? staves.at(-1) : staffArg(music, args, 'after');
+      if (!below) throw new Error('The score has no staff to add an instrument below.');
+      const instrument = textArg(args, 'instrument');
+      const added = addStaff(texts, fromKey(firstOfStaff(below)), instrument, clef);
+      if (added.refused !== undefined) throw new Error(added.refused);
+      const now = bookOf(scoreOfTexts(added.texts), args).music;
+      /* the new staff: the last of its name with no notes, chords or rests yet */
+      const staff = stavesOf(now.music)
+        .filter(
+          one =>
+            one.instrument === instrument &&
+            one.voices.every(voice => voice.events.every(event => !MUSIC.has(event.kind))),
+        )
+        .at(-1);
+      if (!staff?.voices[0]) throw new Error('The new staff could not be found to write its music.');
+      const voice = staff.voices[0];
+      const bars = barsArg(voice, {});
+      const after = added.texts.get('') ?? doc;
+      const result = writeOver(after, added.texts, now, staff, voice, bars.from, bars.to, textArg(args, 'music'));
+      return {
+        ...result,
+        document: result.document ?? after,
+        said: `Added the staff ${instrument} below ${staffName(below)}. ${result.said}`,
+        label: 'Add Part',
+      };
+    },
+  ),
+  fn(
     'set_lyrics',
     'Sets the words of a verse sung to a staff: syllables apart, -- between the syllables of a word, __ where one is held, _ for a note without one; each is sung to the next note. The verse after the last adds one.',
     {
@@ -373,7 +568,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const staff = staffOf(music, textArg(args, 'staff'));
+      const staff = staffArg(music, args);
       const verse = numberArg(args, 'verse', true);
       if (verse === undefined || verse < 1) throw new Error('verse is a number from 1.');
       const first = staff.voices.flatMap(voice => voice.events).find(event => MUSIC.has(event.kind));
@@ -456,10 +651,10 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const staff = staffOf(music, textArg(args, 'staff'));
+      const staff = staffArg(music, args);
       let [from] = own([args.after === undefined ? lastMusicOf(staff) : eventAt(staff, args.after, 'after')]);
       let now: Texts = texts;
-      const notes = args.notes as readonly { pitches?: unknown[]; drums?: unknown; duration: string; dots?: number }[];
+      const notes = args.notes as readonly { pitches?: unknown[]; drums?: unknown; duration: number; dots?: number }[];
       for (const note of notes) {
         const pitches = note.drums !== undefined ? drumsOf(staff, note.drums) : (note.pitches ?? []).map(pitchOf);
         const added = addAfter(now, from!, pitches[0] ?? null, logOf(note.duration), note.dots ?? 0);
@@ -504,7 +699,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const staff = staffOf(music, textArg(args, 'staff'));
+      const staff = staffArg(music, args);
       const event = eventAt(staff, args.at, 'at');
       const froms = own([event]);
       const field = textArg(args, 'field');
@@ -570,7 +765,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const staff = staffOf(music, textArg(args, 'staff'));
+      const staff = staffArg(music, args);
       const first = eventAt(staff, args.from, 'from');
       const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
       const mark = textArg(args, 'mark');
@@ -586,7 +781,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const opened = addMark(texts, [start!], value === 'crescendo' ? '\\<' : '\\>');
         if (opened.refused !== undefined) throw new Error(opened.refused);
         const moved = scoreOfTexts(opened.texts);
-        const endEvent = eventsInBar(staffOf(bookOf(moved, args).music, textArg(args, 'staff')), last.bar)[
+        const endEvent = eventsInBar(staffArg(bookOf(moved, args).music, args), last.bar)[
           (args.to as { index: number }).index - 1
         ];
         return done(
@@ -620,8 +815,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const named = textArg(args, 'staff', true);
-      const staves = named ? [staffOf(music, named)] : stavesOf(music.music);
+      const staves = args.staff === undefined ? stavesOf(music.music) : [staffArg(music, args)];
       const from = numberArg(args, 'from', true)!;
       const to = Math.max(from, numberArg(args, 'to', true) ?? from);
       const steps = numberArg(args, 'steps', true) ?? 0;
@@ -658,7 +852,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const staff = staffOf(music, textArg(args, 'staff'));
+      const staff = staffArg(music, args);
       const first = eventAt(staff, args.from, 'from');
       const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
       const froms = own(eventsBetween(staff, first, last));
@@ -683,7 +877,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const said: string[] = [];
       const step = (make: (from: string) => Edited, done: string): void => {
         const score = scoreOfTexts(texts);
-        const staff = staffOf(bookOf(score, args).music, textArg(args, 'staff'));
+        const staff = staffArg(bookOf(score, args).music, args);
         const first = firstOfStaff(staff);
         const edited = make(fromKey(first));
         if (edited.refused !== undefined) throw new Error(edited.refused);
@@ -718,7 +912,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const clef = args.clef === undefined ? 'treble' : textArg(args, 'clef');
       if (!CLEFS.includes(clef)) throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
       const music = bookOf(score, args).music;
-      const below = args.after === undefined ? stavesOf(music.music).at(-1) : staffOf(music, textArg(args, 'after'));
+      const below = args.after === undefined ? stavesOf(music.music).at(-1) : staffArg(music, args, 'after');
       if (!below) throw new Error('The score has no staff to add an instrument below.');
       const instrument = textArg(args, 'instrument').trim();
       if (!instrument) throw new Error('Give the instrument a name.');
@@ -734,7 +928,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['staff'],
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
-      const staff = staffOf(bookOf(score, args).music, textArg(args, 'staff'));
+      const staff = staffArg(bookOf(score, args).music, args);
       const removed = removeStaff(texts, fromKey(firstOfStaff(staff)));
       if (removed.refused !== undefined) throw new Error(removed.refused);
       return done(doc, removed, `Removed ${staffName(staff)}.`, 'Remove Instrument');
@@ -779,7 +973,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
       if (bar === undefined) throw new Error('bar is the number of a bar.');
       const said: string[] = [];
       const step = (make: (from: string) => Edited, done: string): void => {
-        const staff = staffOf(bookOf(scoreOfTexts(texts), args).music, textArg(args, 'staff'));
+        const staff = staffArg(bookOf(scoreOfTexts(texts), args).music, args);
         const first = eventsInBar(staff, bar)[0];
         if (!first) throw new Error(`Bar ${bar} of ${staffName(staff)} has no notes or rests: read it.`);
         const edited = make(fromKey(first));
@@ -827,7 +1021,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['staff', 'at', 'mark', 'direction'],
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
-      const staff = staffOf(bookOf(score, args).music, textArg(args, 'staff'));
+      const staff = staffArg(bookOf(score, args).music, args);
       const event = eventAt(staff, args.at, 'at');
       const kind = textArg(args, 'mark');
       const direction = textArg(args, 'direction');
@@ -861,7 +1055,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
-      const staff = staffOf(music, textArg(args, 'staff'));
+      const staff = staffArg(music, args);
       const first = eventAt(staff, args.from, 'from');
       const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
       const froms = own(eventsBetween(staff, first, last));
@@ -894,7 +1088,7 @@ function closingBrace(text: string, start: number): number {
 export const agent: AgentForm<Doc> = {
   name: 'music',
   about:
-    'A score is music written in LilyPond, which the designer engraves as sheet music. Read it with read_score and read_bars before you change it: a note, chord or rest is named by its bar and its number in that bar on a staff. Pitches are steps with octaves in scientific pitch (C4 is middle C). Music a score includes from another file is changed on the item of that file.',
+    'A score is music written in LilyPond, which the designer engraves as sheet music. Read it with read_score first. Write whole parts, verses and choruses with write_music (or add_part for a new instrument) as LilyPond in absolute pitches, a few bars to a whole part per call; read_music gives a part back in the same form. For one note, read_bars names it by its bar and its number in that bar, which set_note, add_mark and the others take. Staves are named by their number from 1. Pitches are steps with octaves in scientific pitch (C4 is middle C). Music a score includes from another file is changed on the item of that file.',
   read: source => source,
   write: doc => doc,
   describe,
