@@ -4,14 +4,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checks } from '../service/checks/checks';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { readLily, unquote } from '../format/syntax';
 
 const run = async (text: string, files: Record<string, string> = {}) =>
   checks({ text, beside: async path => files[path] });
 
 test('a new score reads with nothing wrong', async () => {
-  assert.deepEqual(await run(starter()), []);
+  assert.deepEqual(await run(newExampleFile()), []);
 });
 
 test('a group never closed is an error where it opens, and a closing sign of no group where it is', async () => {

@@ -5,7 +5,7 @@
    tools-given.ts), so that a module that reads them as it is loaded finds them there. */
 import type { Sharing } from '../storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from '../platform/disk';
-import type { ToolIo, ToolKind, ToolNamed, WizardPart } from '../platform/kind';
+import type { Starter, ToolIo, ToolKind, ToolNamed, WizardPart } from '../platform/kind';
 import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
@@ -42,7 +42,8 @@ export interface ToolSet extends SharedTools {
   /* the kinds a team thinks with, in the order the New Project wizard offers them */
   readonly offered: readonly ToolKind[];
   readonly wizard: readonly WizardPart[];
-  readonly starters: Readonly<Record<string, (name: string) => unknown>>;
+  /* what a new item starts with, by the name of its kind: where a person adds it, and where the agent does */
+  readonly starters: Readonly<Record<string, Starter>>;
   /* the forms on disk of the kinds kept as the files of a folder, by the type of their kind */
   readonly folders: Readonly<Record<string, FolderForm<unknown>>>;
   /* what keeps a tool from reading a document, by the name of its kind */

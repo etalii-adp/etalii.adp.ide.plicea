@@ -1,6 +1,6 @@
 /* What a new score starts with (etalii.adp spec 120, FR-005): a title, one staff in the treble clef and 4/4, and one
    empty bar, which LilyPond 2.26 engraves as it is. */
-export const starter = (): string =>
+export const newExampleFile = (): string =>
   [
     '\\version "2.26.0"',
     '',
@@ -18,3 +18,6 @@ export const starter = (): string =>
     '}',
     '',
   ].join('\n');
+
+/* what a new one starts with where the agent adds it: one empty bar either way */
+export const newEmptyFile = newExampleFile;

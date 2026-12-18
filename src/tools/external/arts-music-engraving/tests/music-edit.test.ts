@@ -38,7 +38,7 @@ import {
 import { eventsOf } from '../model/place';
 import type { MusicEvent, Staff } from '../model/types';
 import { marksOf, nameOf } from '../format/pitch';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { entryEdit } from '../client/toolbox';
 
 const textsOf = (own: string, files: Record<string, string> = {}): Texts =>
@@ -242,7 +242,7 @@ test("a staff's names and clef, a bar's key and time and a slur's place are writ
 });
 
 test('a new score is filled from its empty bar: a note takes the place of empty time, and what is left of it stays', () => {
-  const texts = textsOf(starter());
+  const texts = textsOf(newExampleFile());
   const empty = startOfEmpty(texts)!;
   assert.ok(empty, 'a new score has a place to add to with nothing selected');
   const one = done(addAfter(texts, empty, { step: 0, alter: 0, octave: 0 }, 2, 0));
@@ -272,7 +272,7 @@ test('a new score is filled from its empty bar: a note takes the place of empty 
 
 test('the Toolbox fills an empty score with nothing selected, and still asks for a note to add after in one with music', () => {
   const adding = (entry: string) => ({ entry, picked: '' }) as unknown as Parameters<typeof entryEdit>[1];
-  const texts = textsOf(starter());
+  const texts = textsOf(newExampleFile());
   const added = done(entryEdit(texts, adding('note:2'), undefined));
   assert.match(added.get('')!, /c''4 s2\./);
   assert.match(entryEdit(added, adding('note:2'), undefined).refused ?? '', /Select a note first/);

@@ -4,7 +4,7 @@ import type { KnowledgeGraphDocument } from '../document';
 import { withShortGuids } from '../../../../core/platform/ids';
 
 /* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
-export const starter = (): KnowledgeGraphDocument =>
+export const newExampleFile = (): KnowledgeGraphDocument =>
   withShortGuids<KnowledgeGraphDocument>(
     {
       types: [
@@ -30,3 +30,6 @@ export const starter = (): KnowledgeGraphDocument =>
     },
     ['n1', 'n2', 'n3', 'n4'],
   );
+
+/* What a new one starts with where the agent adds it, to fill it itself: no type, relation, node or edge. */
+export const newEmptyFile = (): KnowledgeGraphDocument => ({ types: [], relations: [], nodes: [], edges: [] });

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { addedEntry, changedEntry, readQueue } from '../client/queue';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { adp, commit, onProject, tempFolder, until, write } from '../../../../../test/support/for-tools';
 
 const QUEUE = [
@@ -61,7 +61,7 @@ test('Add makes one .prompts.md file that starts the queue, and one line of its 
   const { git, project, item, onDisk, lines, staged } = await shop();
   const { item: added } = await project.solution.add(await item('prompts'), 'promptqueue');
   assert.equal(added.name, 'New prompt queue');
-  assert.equal(await onDisk('prompts/new-prompt-queue.prompts.md'), starter('New prompt queue') + '\n');
+  assert.equal(await onDisk('prompts/new-prompt-queue.prompts.md'), newExampleFile('New prompt queue') + '\n');
   assert.equal(lines('prompts/.adp').length, 1);
   assert.match(lines('prompts/.adp')[0]!, /^\+ {2}- \{ id: \w+, file: new-prompt-queue\.prompts\.md/);
   assert.deepEqual(staged(), ['A  prompts/new-prompt-queue.prompts.md', 'M  prompts/.adp']);

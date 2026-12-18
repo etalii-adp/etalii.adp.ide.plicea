@@ -92,7 +92,7 @@ test('a new mind map gets a file with what the online version gives a new one, w
     assert.equal(file.length, 1, `${kind}: ${file.join()}`);
     assert.ok(file[0]!.startsWith(`${level}/`) && file[0]!.endsWith(ending), file[0]);
     /* the file holds the starter of its kind, laid out as a tool writes it, and the level names it in one line */
-    assert.equal(idless(await onDisk(file[0]!)), idless(laidOut(STARTERS[kind]!(added.name))));
+    assert.equal(idless(await onDisk(file[0]!)), idless(laidOut(STARTERS[kind]!.newExampleFile(added.name))));
     const entry = (await onDisk(`${level}/.adp`)).split('\n').filter(line => line.includes(`id: ${added.id},`));
     assert.equal(entry.length, 1);
     assert.match(
@@ -102,7 +102,7 @@ test('a new mind map gets a file with what the online version gives a new one, w
     /* its tool reads it, and it is no error */
     assert.deepEqual(
       JSON.parse(idless(JSON.stringify(await doc<object>(added), null, 2))),
-      JSON.parse(idless(JSON.stringify(STARTERS[kind]!(added.name), null, 2))),
+      JSON.parse(idless(JSON.stringify(STARTERS[kind]!.newExampleFile(added.name), null, 2))),
     );
     assert.deepEqual(
       project.status.problems.filter(problem => problem.paths.includes(file[0]!)),

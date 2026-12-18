@@ -2,7 +2,7 @@
    a person makes their own. */
 import type { RequirementsDocument } from '../document';
 
-export const starter = (name: string): RequirementsDocument => ({
+export const newExampleFile = (name: string): RequirementsDocument => ({
   requirements: [
     {
       id: 'GOAL-1',
@@ -25,3 +25,6 @@ export const starter = (name: string): RequirementsDocument => ({
     },
   ],
 });
+
+/* What a new one starts with where the agent adds it, to fill it itself: no requirement. */
+export const newEmptyFile = (): RequirementsDocument => ({ requirements: [] });

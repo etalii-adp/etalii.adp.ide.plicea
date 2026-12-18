@@ -3,7 +3,7 @@
 import { month } from '../../../../core/platform/starting';
 import type { KnowledgeDocument } from '../document';
 
-export const starter = (): KnowledgeDocument => ({
+export const newExampleFile = (): KnowledgeDocument => ({
   properties: [
     { name: 'Title', type: 'title' },
     { name: 'Type', type: 'select' },
@@ -17,3 +17,6 @@ export const starter = (): KnowledgeDocument => ({
     { cells: ['What we still ask ourselves', 'Question', 'Open', '', month(0) + '-01'] },
   ],
 });
+
+/* What a new one starts with where the agent adds it, to fill it itself: its columns, and no entry. */
+export const newEmptyFile = (): KnowledgeDocument => ({ ...newExampleFile(), entries: [] });

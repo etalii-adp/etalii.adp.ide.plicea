@@ -3,7 +3,7 @@
 import { month } from '../../../../core/platform/starting';
 import type { HypeGraphDocument } from '../document';
 
-export const starter = (): HypeGraphDocument => ({
+export const newExampleFile = (): HypeGraphDocument => ({
   trends: [
     { name: 'Established practice', start: month(-96), stop: month(-12), row: 0, phases: 4, tags: ['practice'] },
     { name: 'Maturing technology', start: month(-48), stop: month(36), row: 1, phases: 4, tags: ['technology'] },
@@ -18,3 +18,6 @@ export const starter = (): HypeGraphDocument => ({
     { trend: 2, to: 3 },
   ],
 });
+
+/* What a new one starts with where the agent adds it, to fill it itself: no trend, trigger or influence. */
+export const newEmptyFile = (): HypeGraphDocument => ({ trends: [], triggers: [], influences: [] });

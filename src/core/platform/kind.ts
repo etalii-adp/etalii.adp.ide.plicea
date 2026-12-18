@@ -202,6 +202,22 @@ export interface ToolNamed {
   readonly label: string;
 }
 
+/* What a new item of a kind starts with (a tool's disk/starter.ts): newExampleFile where a person adds it, a small
+   document that shows what the tool is for, and newEmptyFile where the agent adds it, to fill it itself: the structure
+   of the document and no items in it. */
+export interface Starter {
+  readonly newExampleFile: (name: string) => unknown;
+  readonly newEmptyFile: (name: string) => unknown;
+}
+
+/* A tool's starter, from what it says of itself; nothing where it has neither. A tool that has one of the two starts
+   every new item with that one. */
+export const starterIn = (shared: ToolShared): Starter | undefined => {
+  const example = shared.newExampleFile ?? shared.newEmptyFile;
+  const empty = shared.newEmptyFile ?? shared.newExampleFile;
+  return example && empty ? { newExampleFile: example, newEmptyFile: empty } : undefined;
+};
+
 export interface ToolShared {
   /* the kind of item it is; a tool without one cannot be placed in the hierarchy (etalii.adp spec 113, FR-007): it
      offers code to other tools, the page or the service, and the catalogue, the wizard, the Toolbox, New, Accepted
@@ -218,8 +234,11 @@ export interface ToolShared {
      (ToolNeed): it is taken away with a tool it cannot run without, and it is loaded only where each of those runs at
      a version that fits (src/core/service/workspace/tool-loading.ts) */
   readonly needs?: readonly ToolNeed[];
-  /* what a new item of it starts with */
-  readonly starter?: (name: string) => unknown;
+  /* what a new item of it starts with where a person adds it: a small document that shows what the tool is for */
+  readonly newExampleFile?: (name: string) => unknown;
+  /* what a new item of it starts with where the agent adds it, to fill it itself: the structure of its document and no
+     items in it */
+  readonly newEmptyFile?: (name: string) => unknown;
   /* what it brings to the New Project wizard */
   readonly wizard?: WizardPart;
   /* how a document that is an .adp of its own is read and written (src/core/platform/disk.ts) */

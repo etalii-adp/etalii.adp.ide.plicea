@@ -8,6 +8,7 @@ import { TOOLS, COMMON } from 'plicea:tools';
 import { MODULES } from 'plicea:lent/service';
 import { provideTools } from '../../loader/set';
 import { provideStores } from './store-host';
+import { log } from '../../log';
 import { lendModules, type Statements } from '../../loader/loaded';
 import { sourcedSet } from '../../loader/packaged';
 import type { GivenTools } from '../../loader/set';
@@ -15,7 +16,9 @@ import type { StoreHost } from '../../platform/service/store-host';
 
 /* what a version of a tool that is loaded asks of Plicea's own (src/core/loader/loaded.ts), lent before any is loaded */
 lendModules(MODULES);
-const { sets, statements, readers, serves } = sourcedSet<StoreHost>(TOOLS, COMMON);
+const { sets, statements, readers, serves } = sourcedSet<StoreHost>(TOOLS, COMMON, {
+  lacking: words => log.error('tools', words),
+});
 
 /* the sets as the program comes with them, and what each tool of the user portal's says of itself, of which a project
    that runs a version of a tool of its own takes the other tools (tool-loading.ts), with what every tool it comes with

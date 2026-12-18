@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { packageTool, takenIn } from '../../scripts/tool-package.mjs';
 import { importsMissing, importsRefused, packageRefused, type ToolPackage } from '../../src/core/loader/loaded';
+import { PACKAGE_INDEX, packagedSet, type PackageIndex } from '../../src/core/loader/packaged';
 import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
 
 test('what bundled code takes of lent modules is read by name, a module taken whole as *', () => {
@@ -75,4 +76,35 @@ test('a lent package the code imports only when asked for gives its names from t
   } finally {
     await rm(out, { recursive: true, force: true });
   }
+});
+
+test('a tool that lacks a tool it cannot run without is said before the code of any tool runs', async () => {
+  const order: string[] = [];
+  const index: PackageIndex = {
+    tools: [{ tool: 'analysis-map', package: 'analysis-map@0.0.1/', set: 'adp-users' }],
+    said: {
+      'analysis-map@0.0.1/': {
+        tool: 'analysis-map',
+        version: '0.0.1',
+        plicea: 'dev',
+        service: 'service.js',
+        needs: [{ tool: 'data-gis-geojson', range: '>=0.0.1 <1.0.0' }],
+      },
+    },
+    schemas: {},
+  };
+  await assert.rejects(
+    packagedSet(
+      path => {
+        if (path === PACKAGE_INDEX) return Promise.resolve({ default: index });
+        order.push(`code: ${path}`);
+        return Promise.reject(new Error('its code does not run without what it needs'));
+      },
+      { lacking: words => order.push(`said: ${words}`) },
+    ),
+  );
+  assert.deepEqual(order, [
+    'said: analysis-map 0.0.1 needs data-gis-geojson >=0.0.1 <1.0.0, and there is no data-gis-geojson.',
+    'code: analysis-map@0.0.1/service.js',
+  ]);
 });
