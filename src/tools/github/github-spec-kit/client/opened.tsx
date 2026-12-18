@@ -11,9 +11,7 @@ import {
   Steady,
   Tab as TabButton,
   TabStrip,
-  type Doing,
   type MenuEntry,
-  type Presence,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../base/library-markdown/client/public';
@@ -33,103 +31,7 @@ import {
   type Tab,
 } from './project';
 import { promptOf, readTasks, type Task, type TaskFile } from './tasks';
-
-/* a file as the page has it: its text and the version it was read as, and whether it can be written */
-export interface Read {
-  readonly text: string;
-  readonly version: string;
-  readonly writable: boolean;
-}
-/* where the designer is: which view, which feature and tab, and the filters a person set */
-export interface Look {
-  view: 'overview' | 'features' | 'tasks' | 'constitution';
-  feature?: string;
-  tab?: Tab;
-  /* the file of a tab of several, or of the constitution's documents */
-  file?: string;
-  /* whether a tab shows its file as text, and the line marked in it */
-  source?: boolean;
-  line?: number;
-  search: string;
-  stage: Stage | '';
-  hideDone: boolean;
-  status: 'open' | 'done' | '';
-  phase: string;
-  story: string;
-  find: string;
-}
-export const NO_LOOK: Look = {
-  view: 'overview',
-  search: '',
-  stage: '',
-  hideDone: false,
-  status: '',
-  phase: '',
-  story: '',
-  find: '',
-};
-
-/* what the page hands the view */
-export interface SpecKitPage {
-  /* the item's own text, which names the project's folder */
-  text: string;
-  /* the paths of the files of the item's level, from its folder */
-  paths: readonly string[];
-  /* a file of the level: undefined while it is on its way, null where it cannot be read */
-  read: (path: string) => Read | null | undefined;
-  /* why nothing can be ticked, or nothing */
-  locked: string | null;
-  /* ticks or unticks the tasks on the lines of a tasks.md, one save of it */
-  tick: (path: string, lines: readonly number[], done: boolean) => void;
-  menu: (items: MenuEntry[], x: number, y: number) => void;
-  toast: (message: string) => void;
-  /* what failed of what was done, listed in the Problems */
-  failed: (message: string) => void;
-  clipboard: (text: string) => Promise<void>;
-  highlight: (text: string) => string;
-  /* the look this browser kept for the item, and keeping it */
-  kept: Look;
-  keep: (look: Look) => void;
-  /* the collaboration on the item, where the page offers one (spec 102) */
-  together?: Together;
-}
-
-/* what the page offers of a collaboration on the item: the entry "Collaborate" of its context menu, what the others
-   are doing, and telling them what this page does */
-export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
-}
-
-const VIEWS = [
-  ['overview', 'Overview', 'chart'],
-  ['features', 'Features', 'list'],
-  ['tasks', 'Tasks', 'check'],
-  ['constitution', 'Constitution', 'doc'],
-] as const;
-
-/* why a task of a file the storage keeps as it is cannot be ticked */
-const KEPT = 'The files of this project are kept as they are here: tick tasks in a project on your own computer.';
-
-/* "1 task", "2 tasks" */
-const counted = (n: number, one: string, many = one + 's'): string => `${n} ${n === 1 ? one : many}`;
-const percent = (done: number, all: number): number => (all ? Math.round((done / all) * 100) : 0);
-
-/* what is known of a feature once its files are read: its specification's head, its tasks, its stage */
-interface Known {
-  readonly feature: Feature;
-  readonly title: string;
-  readonly status?: string;
-  readonly branch?: string;
-  readonly companion?: { step: string; status: string };
-  readonly tasks?: TaskFile;
-  readonly stage: Stage;
-  readonly done: number;
-  readonly all: number;
-}
+import { viewWith, type Look, type SpecKitPage, VIEWS, KEPT, counted, percent, type Known, MARKS } from './opened';
 
 function Bar(props: { done: number; all: number; small?: boolean }): VNode {
   const share = percent(props.done, props.all);
@@ -153,18 +55,6 @@ const StageChip = (props: { stage: Stage }): VNode => (
   </span>
 );
 
-/* the marks of the documents a feature has, in the order of its tabs */
-const MARKS: Readonly<Record<Tab, string>> = {
-  Specification: 'S',
-  Plan: 'P',
-  Research: 'R',
-  'Data model': 'D',
-  Quickstart: 'Q',
-  Contracts: 'C',
-  Checklists: 'K',
-  Tasks: 'T',
-  Other: '',
-};
 function Marks(props: { feature: Feature }): VNode {
   const has = new Set(props.feature.documents.map(one => one.tab));
   return (
@@ -312,6 +202,7 @@ function TaskRow(props: {
     </div>
   );
 }
+
 /* a text with its back-quoted parts shown as code */
 const withCode = (text: string): ComponentChildren =>
   text
@@ -984,3 +875,6 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     </div>
   );
 }
+
+/* the tool, drawn with this template */
+export const view = viewWith({ SpecKitView });

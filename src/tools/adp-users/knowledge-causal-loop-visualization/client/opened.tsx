@@ -6,18 +6,8 @@ import type { VNode } from 'preact';
 import { Nothing, Side, type DeepReadonly, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { CausalLoopDocument } from '../../knowledge-causal-loop/public';
-import { FRAME_PAGE, frameHash } from './flow-page/frame';
-import { flowData, flowLayout } from './flow-page/page';
 import { visualize } from './visualize';
-
-/* where the page the tool serves is, from a page of the program (build.mjs, tools/pages/<tool>/) */
-const FRAMED = `../tools/pages/knowledge-causal-loop-visualization/${FRAME_PAGE}`;
-
-/* the address of the frame that shows a diagram */
-export function frameAddress(doc: DeepReadonly<CausalLoopDocument>, title: string): string {
-  const data = flowData(doc, flowLayout(doc));
-  return FRAMED + frameHash(data, title.replace(/\.cld$/i, ''));
-}
+import { viewWith, frameAddress } from './opened';
 
 export const Visualized = ({
   item,
@@ -52,3 +42,6 @@ export const Visualized = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Visualized });

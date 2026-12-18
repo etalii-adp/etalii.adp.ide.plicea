@@ -43,7 +43,6 @@ import {
   PointerMark,
   PresenceRow,
   RELATION,
-  relationWays,
   relate,
   SelectionFrame,
   Surface,
@@ -55,34 +54,12 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  type Doing,
   type MenuEntry,
   type Point,
-  type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel, useLinkedKeys } from '../../../ide/ide-links/client/public';
-
-/* what a causal loop diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
-}
-
-/* the ways to work on a causal loop diagram: select and move, or draw the arrows of the causes between its variables */
-export const WAYS = relationWays(
-  'Click a variable, a loop or an arrow to select it, Shift-click to add to the selection, drag over the empty diagram to select with a frame, and drag what is selected to move it',
-  'Drag from one variable to another to draw the arrow of a cause between them; drag an end of a selected arrow to another variable to change it',
-);
-
-/* What the diagram itself is selected as, when its empty surface is clicked: no variable or arrow is, and its sheet in
-   the Properties holds what the diagram as a whole has — the external pressure of its originating variables and its
-   scenarios. It is no element of the document: nothing moves it, and it is marked of no collaboration. */
-export const CANVAS = 'canvas';
+import { viewWith, type Together, WAYS, CANVAS } from './opened';
 
 export const CausalLoops = ({
   host,
@@ -713,3 +690,6 @@ export const CausalLoops = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ CausalLoops });

@@ -1,20 +1,25 @@
-/* The GitHub Spec Kit designer (etalii.adp spec 112): the item's file names the folder of a Spec Kit project, whose
-   files are files of the item's level; the designer (opened.tsx) reads them through the page, keeps the last text
-   of each while it is read again, and saves a tick of a task as one save of its tasks.md. Where a person was in it is
-   kept as the page keeps the look of a document. */
-import { h } from 'preact';
-import { draw, type Item, type Tool, type ToolHost } from '../../../../core/client/common/tool/kit';
-import type { SpecKitDocument } from '../document';
-import { ticked } from './tasks';
-import { sharedOfText, sharedText, type SharedSpecKit } from '../document';
-import { NO_LOOK, SpecKitView, type Look, type Read, type Together } from './opened.tsx';
+import { type VNode, h } from 'preact';
+import {
+  draw,
+  type Item,
+  type Tool,
+  type ToolHost,
+  type MenuEntry,
+  type Presence,
+  type Doing,
+} from '../../../../core/client/common/tool/kit';
+import { type SpecKitDocument, sharedOfText, sharedText, type SharedSpecKit } from '../document';
+import { ticked, type TaskFile } from './tasks';
 import { highlight } from '../../../base/library-designers/client/public';
+import type { Tab, Stage, Feature } from './project';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */
 const lastRead = new Map<string, Read>();
+
 /* where a person was in an item, kept as the page keeps the look of a document */
 const LOOK = (id: string): string => `spec-kit-look-${id}`;
+
 const lookOf = (kept: unknown): Look =>
   kept && typeof kept === 'object' ? { ...NO_LOOK, ...(kept as Partial<Look>) } : NO_LOOK;
 
@@ -86,39 +91,156 @@ function sharedPage(host: ToolHost, item: Item, shared: SharedSpecKit, locked: s
   };
 }
 
-export const view: Tool = (area, item, host) => {
-  const doc = host.hierarchy.doc<SpecKitDocument>(item);
-  if (doc === undefined) {
-    host.shell.waiting(area, item);
-    return;
-  }
-  const shared = typeof doc === 'string' ? sharedOfText(doc) : undefined;
-  const owner = item.parent;
-  if (!shared && !owner) return;
-  draw(
-    area,
-    h(SpecKitView, {
-      key: item.id,
-      page: {
-        ...(shared
-          ? sharedPage(host, item, shared, host.hierarchy.unwritable(item))
-          : {
-              text: typeof doc === 'string' ? doc : '',
-              paths: owner!.files ?? [],
-              read: (path: string) => readOf(host, owner!, path),
-              locked: host.hierarchy.lockedWhy(owner!) ?? host.hierarchy.unwritable(item),
-              tick: (path: string, lines: readonly number[], done: boolean) =>
-                void tick(host, owner!, path, lines, done),
-            }),
-        together: togetherOf(host, item),
-        menu: host.shell.menu,
-        toast: message => host.shell.toast(message),
-        failed: message => host.problems.failed(item, message),
-        clipboard: text => navigator.clipboard.writeText(text),
-        highlight: text => highlight(text),
-        kept: lookOf(host.shell.looked(LOOK(item.id))),
-        keep: look => host.shell.look(LOOK(item.id), look),
-      },
-    }),
-  );
+/* the tool, drawn with the components of its template (opened.tsx), which hands them in */
+export const viewWith =
+  ({ SpecKitView }: { SpecKitView: (props: { page: SpecKitPage }) => VNode }): Tool =>
+  (area, item, host) => {
+    const doc = host.hierarchy.doc<SpecKitDocument>(item);
+    if (doc === undefined) {
+      host.shell.waiting(area, item);
+      return;
+    }
+    const shared = typeof doc === 'string' ? sharedOfText(doc) : undefined;
+    const owner = item.parent;
+    if (!shared && !owner) return;
+    draw(
+      area,
+      h(SpecKitView, {
+        key: item.id,
+        page: {
+          ...(shared
+            ? sharedPage(host, item, shared, host.hierarchy.unwritable(item))
+            : {
+                text: typeof doc === 'string' ? doc : '',
+                paths: owner!.files ?? [],
+                read: (path: string) => readOf(host, owner!, path),
+                locked: host.hierarchy.lockedWhy(owner!) ?? host.hierarchy.unwritable(item),
+                tick: (path: string, lines: readonly number[], done: boolean) =>
+                  void tick(host, owner!, path, lines, done),
+              }),
+          together: togetherOf(host, item),
+          menu: host.shell.menu,
+          toast: message => host.shell.toast(message),
+          failed: message => host.problems.failed(item, message),
+          clipboard: text => navigator.clipboard.writeText(text),
+          highlight: text => highlight(text),
+          kept: lookOf(host.shell.looked(LOOK(item.id))),
+          keep: look => host.shell.look(LOOK(item.id), look),
+        },
+      }),
+    );
+  };
+
+/* a file as the page has it: its text and the version it was read as, and whether it can be written */
+export interface Read {
+  readonly text: string;
+  readonly version: string;
+  readonly writable: boolean;
+}
+
+/* where the designer is: which view, which feature and tab, and the filters a person set */
+export interface Look {
+  view: 'overview' | 'features' | 'tasks' | 'constitution';
+  feature?: string;
+  tab?: Tab;
+  /* the file of a tab of several, or of the constitution's documents */
+  file?: string;
+  /* whether a tab shows its file as text, and the line marked in it */
+  source?: boolean;
+  line?: number;
+  search: string;
+  stage: Stage | '';
+  hideDone: boolean;
+  status: 'open' | 'done' | '';
+  phase: string;
+  story: string;
+  find: string;
+}
+
+export const NO_LOOK: Look = {
+  view: 'overview',
+  search: '',
+  stage: '',
+  hideDone: false,
+  status: '',
+  phase: '',
+  story: '',
+  find: '',
+};
+
+/* what the page hands the view */
+export interface SpecKitPage {
+  /* the item's own text, which names the project's folder */
+  text: string;
+  /* the paths of the files of the item's level, from its folder */
+  paths: readonly string[];
+  /* a file of the level: undefined while it is on its way, null where it cannot be read */
+  read: (path: string) => Read | null | undefined;
+  /* why nothing can be ticked, or nothing */
+  locked: string | null;
+  /* ticks or unticks the tasks on the lines of a tasks.md, one save of it */
+  tick: (path: string, lines: readonly number[], done: boolean) => void;
+  menu: (items: MenuEntry[], x: number, y: number) => void;
+  toast: (message: string) => void;
+  /* what failed of what was done, listed in the Problems */
+  failed: (message: string) => void;
+  clipboard: (text: string) => Promise<void>;
+  highlight: (text: string) => string;
+  /* the look this browser kept for the item, and keeping it */
+  kept: Look;
+  keep: (look: Look) => void;
+  /* the collaboration on the item, where the page offers one (spec 102) */
+  together?: Together;
+}
+
+/* what the page offers of a collaboration on the item: the entry "Collaborate" of its context menu, what the others
+   are doing, and telling them what this page does */
+export interface Together {
+  offer(): MenuEntry | null;
+  presence(): Presence | null;
+  watch(changed: () => void): () => void;
+  report(what: Doing): void;
+  follow(id: string | null): void;
+}
+
+export const VIEWS = [
+  ['overview', 'Overview', 'chart'],
+  ['features', 'Features', 'list'],
+  ['tasks', 'Tasks', 'check'],
+  ['constitution', 'Constitution', 'doc'],
+] as const;
+
+/* why a task of a file the storage keeps as it is cannot be ticked */
+export const KEPT =
+  'The files of this project are kept as they are here: tick tasks in a project on your own computer.';
+
+/* "1 task", "2 tasks" */
+export const counted = (n: number, one: string, many = one + 's'): string => `${n} ${n === 1 ? one : many}`;
+
+export const percent = (done: number, all: number): number => (all ? Math.round((done / all) * 100) : 0);
+
+/* what is known of a feature once its files are read: its specification's head, its tasks, its stage */
+export interface Known {
+  readonly feature: Feature;
+  readonly title: string;
+  readonly status?: string;
+  readonly branch?: string;
+  readonly companion?: { step: string; status: string };
+  readonly tasks?: TaskFile;
+  readonly stage: Stage;
+  readonly done: number;
+  readonly all: number;
+}
+
+/* the marks of the documents a feature has, in the order of its tabs */
+export const MARKS: Readonly<Record<Tab, string>> = {
+  Specification: 'S',
+  Plan: 'P',
+  Research: 'R',
+  'Data model': 'D',
+  Quickstart: 'Q',
+  Contracts: 'C',
+  Checklists: 'K',
+  Tasks: 'T',
+  Other: '',
 };

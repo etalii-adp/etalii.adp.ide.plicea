@@ -35,8 +35,14 @@
    scaled and turned is the label with that size, which is in no file. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { DEFAULTS, type ScribblesDocument, type ScribblesEnd, type ScribblesLine } from '../document';
-import type { ScribblesObject, ScribblesShape, ScribblesText } from '../document';
+import {
+  DEFAULTS,
+  type ScribblesDocument,
+  type ScribblesLine,
+  type ScribblesObject,
+  type ScribblesShape,
+  type ScribblesText,
+} from '../document';
 import {
   amongOf,
   anchorsOf,
@@ -55,7 +61,6 @@ import {
   routeOf,
   rubbed,
   said,
-  scaling,
   shapeAt,
   sizedBy,
   smoothPath,
@@ -71,10 +76,21 @@ import {
 } from './geometry';
 import { Objects } from './objects.tsx';
 import { colourOf, measure, type Typed } from './objects';
-import { addLabel, addLine, addMemo, addStroke, eraseArea, eraseStrokes, move as moveBy } from './operations';
-import { scale, setBend, setEnd, setText, turn } from './operations';
-import type { Added, Drawn, LineLook, TextLook } from './operations';
-import { MEMO, SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './ways';
+import {
+  addLabel,
+  addLine,
+  addMemo,
+  addStroke,
+  eraseArea,
+  move as moveBy,
+  setBend,
+  setEnd,
+  setText,
+  type Added,
+  type Drawn,
+  type TextLook,
+} from './operations';
+import { MEMO, SELECT, WAY_KEYS, type Way } from './ways';
 import {
   addsToSelection,
   GESTURES,
@@ -92,208 +108,47 @@ import {
   type PlaneView,
   type Shown,
   type ToolHost,
-} from '../../../../core/client/common/tool/kit';
-import { LinkIcon, useLinkedKeys } from '../../../ide/ide-links/client/public';
-import { liveLine, liveOf } from './live';
-import {
   PointerMark,
   PresenceRow,
   REVEAL,
   SelectionFrame,
   type Collaborator,
-  type Presence,
 } from '../../../../core/client/common/tool/kit';
+import { LinkIcon, useLinkedKeys } from '../../../ide/ide-links/client/public';
+import { liveLine, liveOf } from './live';
+import {
+  viewWith,
+  type Left,
+  LIMITS,
+  NOTHING,
+  type Pens,
+  type Texts,
+  type Selects,
+  type Together,
+  CLICK,
+  HANDLE,
+  TURNS_OVER,
+  ANCHOR,
+  SNAP,
+  MEMO_BOX,
+  MEMO_LEAST,
+  NUDGE,
+  NUDGE_FAR,
+  ARROWS,
+  type Rubbing,
+  erasedBy,
+  type Pointers,
+  moved,
+  type Acting,
+  type Writing,
+  begins,
+  type Tying,
+  ties,
+  type Tied,
+  changeOf,
+  reachOf,
+} from './opened';
 
-/* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
-const LIMITS = { least: 0.1, most: 8 } as const;
-const NOTHING: ScribblesDocument['objects'] = [];
-
-/* where the surface of a document was left, if it was, and what keeps where it is left now */
-export interface Left {
-  left: PlaneView | undefined;
-  leave: (view: PlaneView) => void;
-}
-
-/* The way to work that is chosen, how its pen draws where it is one, how its line is drawn where it is a connection
-   line and how it erases where it is an eraser, and what is told: that a stroke was drawn, or a line between two
-   ends, with the id it is shown under until the document holds it, which answers whether it was written; that an
-   eraser was dragged, as what it makes of the document; that a key chose another way; and that a key asked for a size
-   wider or narrower. */
-export interface Pens {
-  way: Way;
-  look: PenLook | null;
-  line: Required<LineLook> | null;
-  eraser: Eraser | null;
-  drew: (drawn: Drawn, id: string) => Promise<boolean>;
-  joined: (from: ScribblesEnd, to: ScribblesEnd, look: LineLook, id: string) => Promise<boolean>;
-  erased: (by: (doc: ScribblesDocument) => ScribblesDocument) => Promise<boolean>;
-  choose: (way: Way) => void;
-  size: (by: 1 | -1) => void;
-}
-/* How a text is written where a label or a memo is the way, and what is told: that a label or a memo was typed, as
-   what adds it under the id it is shown with until the document holds it, and that what an object says was typed
-   anew, and whether it says nothing now, as what that makes of the document. Each answers whether it was written. */
-export interface Texts {
-  writes: TextLook | null;
-  wrote: (memo: boolean, id: string, by: (doc: ScribblesDocument, make: () => string) => Added) => Promise<boolean>;
-  reworded: (id: string, emptied: boolean, by: (doc: ScribblesDocument) => ScribblesDocument) => Promise<boolean>;
-}
-/* what is done to what is selected on the surface, as the history names it */
-export type Deed = 'move' | 'scale' | 'turn' | 'reconnect' | 'bend';
-/* What is selected, by the ids of its objects, and what is told: that other objects are selected, that something
-   was done to the selection, as what it makes of the document, which answers whether it was written, and that the
-   menu of the selection is asked for at a place of the page. What is selected is of the window. */
-export interface Selects {
-  selected: readonly string[];
-  select: (ids: readonly string[]) => void;
-  did: (what: Deed, ids: readonly string[], by: (doc: ScribblesDocument) => ScribblesDocument) => Promise<boolean>;
-  /* the menu at a place of the page, of the object the pointer is on where there is one */
-  asks: (x: number, y: number, on?: string) => void;
-}
-/* What the others are doing while the drawing is shared (spec 102): asked anew whenever it is drawn, and told when it
-   changed; what this page does is reported, and following one of the others takes that one's view. */
-export interface Together {
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: {
-    pointer?: { x: number; y: number } | null;
-    selection?: readonly string[];
-    view?: { x: number; y: number; zoom: number };
-    live?: string | null;
-  }) => void;
-  followOne: (id: string | null) => void;
-}
-/* how far the pointer may move, in pixels of the screen, for a press and a release to be a click */
-const CLICK = 4;
-/* how large a handle of the frame is, and how far over the frame the one that turns is, in pixels of the screen */
-const HANDLE = 9;
-const TURNS_OVER = 22;
-/* how large an anchor point shows, and how far beside a shape an end of a line still comes onto it, in pixels of the
-   screen */
-const ANCHOR = 4;
-const SNAP = 8;
-/* how large the box of a memo is that was clicked and not dragged, and how small a drag still is a click for it, in
-   pixels of the screen */
-const MEMO_BOX = [200, 120] as const;
-const MEMO_LEAST = 8;
-/* in what steps a turn goes while Shift is held, in degrees */
-const TURN_STEP = 15;
-/* how far an arrow key moves what is selected, and how far with Shift held */
-const NUDGE = 1;
-const NUDGE_FAR = 10;
-const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
-};
-
-/* An eraser that is dragged: its pointer and where it is on the page's surface; its path on the drawing, in
-   stretches that each have how far its circle reached there, which is another with another size and at another zoom;
-   and what it took so far: the drawing as it is without what the area eraser rubbed out, and the strokes the stroke
-   eraser came over. */
-interface Rubbing {
-  pointer: number;
-  at: { x: number; y: number };
-  runs: { path: number[]; radius: number }[];
-  left: ScribblesObject[];
-  marks: Set<string>;
-  took: boolean;
-}
-/* What a drag of an eraser makes of a drawing: each stretch of its path in turn (FR-025, FR-026). */
-const erasedBy =
-  (whole: boolean, runs: Rubbing['runs']) =>
-  (doc: ScribblesDocument): ScribblesDocument =>
-    runs.reduce((left, run) => (whole ? eraseStrokes : eraseArea)(left, run.path, run.radius), doc);
-
-/* a pointer that is down on the surface, by its id: where it is */
-type Pointers = Map<number, { x: number; y: number }>;
-/* what the pointers that are down do to the view they started on: one moves it, two zoom and move it */
-function moved(from: PlaneView, began: Pointers, now: Pointers): PlaneView {
-  const [first, second] = [...began.keys()];
-  const [a, b] = [began.get(first)!, now.get(first)!];
-  if (second === undefined || !now.has(second)) return { k: from.k, x: from.x + b.x - a.x, y: from.y + b.y - a.y };
-  const [c, d] = [began.get(second)!, now.get(second)!];
-  const [wasX, wasY, isX, isY] = [(a.x + c.x) / 2, (a.y + c.y) / 2, (b.x + d.x) / 2, (b.y + d.y) / 2];
-  const apart = Math.hypot(a.x - c.x, a.y - c.y) || 1;
-  const zoomed = zoomedAround(from, Math.hypot(b.x - d.x, b.y - d.y) / apart, wasX, wasY, LIMITS);
-  return { k: zoomed.k, x: zoomed.x + isX - wasX, y: zoomed.y + isY - wasY };
-}
-
-/* A gesture on what is selected: the pointer that makes it, where on the surface and on the page it went down, and
-   whether it went further than a click does. A move is of the selection, from an object of it or from within its
-   frame; a scaling is by a handle of the frame as it was, and a turn about its middle; a frame is drawn to select
-   what it touches, instead of what is selected or, with Shift held, beside it. A line is drawn from the end it started at; an end of a line that is selected is put elsewhere,
-   and the bend of a curve is. A label is clicked, and the box of a memo is drawn. */
-type Acting = { pointer: number; x: number; y: number; at: { x: number; y: number }; far: boolean } & (
-  | { kind: 'label' }
-  | { kind: 'memo' }
-  | { kind: 'move'; ids: readonly string[]; on: string }
-  | { kind: 'scale'; ids: readonly string[]; frame: Frame; handle: Handle }
-  | { kind: 'turn'; ids: readonly string[]; frame: Frame }
-  | { kind: 'band'; adds: boolean }
-  | { kind: 'join'; from: ScribblesEnd }
-  | { kind: 'end'; line: ScribblesLine; which: 'from' | 'to' }
-  | { kind: 'bend'; line: ScribblesLine }
-);
-/* the gestures that place the layer of the selection, and the ones that show a line as it would be */
-type Placing = Extract<Acting, { kind: 'move' | 'scale' | 'turn' }>;
-type Writing = Extract<Acting, { kind: 'label' | 'memo' }>;
-const begins = (doing: Acting): doing is Writing => doing.kind === 'label' || doing.kind === 'memo';
-type Tying = Extract<Acting, { kind: 'join' | 'end' | 'bend' }>;
-const ties = (doing: Acting): doing is Tying => doing.kind === 'join' || doing.kind === 'end' || doing.kind === 'bend';
-/* a line as it would be, and the shape and the anchor point of it that its dragged end is on */
-interface Tied {
-  line: ScribblesLine;
-  on?: string;
-  anchor?: string;
-}
-/* What a move, a scaling or a turn comes to with the pointer at a place of the surface: how the layer of the
-   selection is placed meanwhile, and what it is and makes of the document once the pointer is let go. A corner keeps
-   the proportions unless Shift lets them go, and a turn goes in steps of fifteen degrees while Shift is held. A
-   handle is dragged from where it was taken, wherever on it that was. */
-function changeOf(
-  doing: Placing,
-  x: number,
-  y: number,
-  shift: boolean,
-): { placed: string; what: Deed; by: (doc: ScribblesDocument) => ScribblesDocument } {
-  const { ids } = doing;
-  if (doing.kind === 'move') {
-    const [dx, dy] = [tenth(x - doing.x), tenth(y - doing.y)];
-    return { placed: `translate(${dx} ${dy})`, what: 'move', by: doc => moveBy(doc, ids, dx, dy) };
-  }
-  const { frame } = doing;
-  if (doing.kind === 'turn') {
-    const [midX, midY] = [frame.x + frame.width / 2, frame.y + frame.height / 2];
-    const towards = (toX: number, toY: number): number => (Math.atan2(toY - midY, toX - midX) * 180) / Math.PI;
-    const turned = towards(x, y) - towards(doing.x, doing.y);
-    const by = shift ? Math.round(turned / TURN_STEP) * TURN_STEP : tenth(turned);
-    return {
-      placed: `rotate(${by} ${said(midX)} ${said(midY)})`,
-      what: 'turn',
-      by: doc => turn(doc, ids, by, [midX, midY], shift, measure),
-    };
-  }
-  const [fromX, fromY] = handleAt(frame, doing.handle);
-  const to = scaling(frame, doing.handle, [fromX + x - doing.x, fromY + y - doing.y], shift);
-  const [aboutX, aboutY] = to.about;
-  return {
-    placed:
-      `translate(${aboutX} ${aboutY}) rotate(${to.turn}) scale(${to.across} ${to.down}) ` +
-      `rotate(${-to.turn}) translate(${-aboutX} ${-aboutY})`,
-    what: 'scale',
-    by: doc => scale(doc, ids, to, measure),
-  };
-}
-
-/* how far the line of an object reaches beyond its box: half of what a stroke or a connection line is drawn as wide */
-const reachOf = (object: ScribblesObject): number =>
-  object.type === 'stroke'
-    ? ((object.size ?? 2) * PEN_LOOKS[object.pen ?? 'pen'].times * Math.max(1, ...(object.widths ?? []))) / 2
-    : object.type === 'line'
-      ? (object.size ?? DEFAULTS.size) / 2
-      : 0;
 /* The frame of what is selected (research R13): around its box, as far from it as the line of a single stroke reaches
    and a little more, turned as the frame is, and as thin at every zoom. With handles it has eight that scale it, at
    its corners and the middles of its sides, and one over it that turns it, each as large at every zoom. */
@@ -369,6 +224,7 @@ const Ends = ({ line, among, zoom }: { line: ScribblesLine; among: Among; zoom: 
     </g>
   );
 };
+
 /* the anchor points of a shape, where they are now, each as large at every zoom: the one an end is on is marked */
 const Anchors = ({ shape, on, zoom }: { shape: ScribblesShape; on?: string; zoom: number }): VNode => (
   <g id="sc-anchors" data-of={shape.id}>
@@ -1527,3 +1383,6 @@ export const Scribbles = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Scribbles });

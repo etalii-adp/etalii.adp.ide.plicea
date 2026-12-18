@@ -2,7 +2,7 @@
    The designer itself (opened.ts), with the reader of Turtle, is loaded the first time a document of it is drawn. */
 import { later } from '../../../../core/client/common/tool/kit';
 
-export const view = later(() => import('./opened'));
+export const view = later(() => import('./opened.tsx'));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'designer', 'diagram'] as const;

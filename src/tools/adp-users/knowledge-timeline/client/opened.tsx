@@ -44,8 +44,8 @@ import {
   whyNotEnd,
   type Finding,
 } from './operations';
-import { GRID, laidOut, placed, stretch, ticks, type Laid, type Placed } from './layout';
-import { DAY, hasClock, readTime, textLike, timeName } from './times';
+import { GRID, laidOut, placed, stretch, ticks, type Laid } from './layout';
+import { DAY, hasClock, readTime, textLike } from './times';
 import {
   addsToSelection,
   $,
@@ -63,7 +63,6 @@ import {
   middleOf,
   onPlane,
   placeOver,
-  relationWays,
   selectingOf,
   showMiddle,
   still,
@@ -74,42 +73,12 @@ import {
   useZoom,
   wayOfKey,
   type DeepReadonly,
-  type Doing,
   type MenuEntry,
   type Point,
-  type Presence,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
-
-/* what a timeline asks of a collaboration, for the document it shows (spec 102) */
-export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
-}
-
-/* the ways to work on a timeline: select and move, or relate its elements */
-export const WAYS = relationWays(
-  'Click an element or a connection to select it, Shift-click to add to the selection, drag over the empty timeline to select with a frame, and drag what is selected to another time or row',
-  'Drag from one element to another to connect them; let go on the empty timeline to add an element there, connected',
-);
-
-/* a connection from the end of one element into the begin of another: level where it leaves and arrives, and looping
-   forward out of the one and back into the other where that begins before the first ends */
-export function connectionPath(from: Point, to: Point): string {
-  if (to.x - from.x >= 24) {
-    const bend = (to.x - from.x) / 2;
-    return `M${from.x} ${from.y}C${from.x + bend} ${from.y} ${to.x - bend} ${to.y} ${to.x} ${to.y}`;
-  }
-  const reach = Math.max(40, Math.abs(to.y - from.y) / 2);
-  return `M${from.x} ${from.y}C${from.x + reach} ${from.y} ${to.x - reach} ${to.y} ${to.x} ${to.y}`;
-}
-/* where a connection leaves an element and where it arrives at one: the middle of its right and of its left */
-const outOf = (box: Placed): Point => ({ x: box.right + (box.moment ? 2 : 0), y: box.middle });
-const into = (box: Placed): Point => ({ x: box.left - (box.moment ? 2 : 0), y: box.middle });
+import { viewWith, type Together, WAYS, connectionPath, outOf, into, titleOf } from './opened';
 
 /* The ruler at the bottom of the room: as wide as the diagram is zoomed, saying round times as often as there is room
    for each, a year more strongly. It is drawn on a layer of its own over the document area (Steady), out of what a
@@ -182,11 +151,6 @@ const TimeRuler = ({ laid }: { laid: Laid }): VNode => {
     </>
   );
 };
-
-/* what an element says of itself where the pointer rests on it */
-const titleOf = (element: DeepReadonly<TimelineElement>, finding?: Finding): string =>
-  finding?.message ??
-  `${shownLabel(element)}: ${timeName(element.begin)}${element.end !== undefined ? ` to ${timeName(element.end)}` : ''}`;
 
 export const Timeline = ({
   host,
@@ -767,3 +731,6 @@ export const Timeline = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Timeline });

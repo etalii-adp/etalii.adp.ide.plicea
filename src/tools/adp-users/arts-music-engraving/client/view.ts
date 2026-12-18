@@ -3,7 +3,7 @@
    engraver and VexFlow, the first time a score is drawn. */
 import { later } from '../../../../core/client/common/tool/kit';
 
-export const view = later(() => import('./opened'));
+export const view = later(() => import('./opened.tsx'));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'designer'] as const;

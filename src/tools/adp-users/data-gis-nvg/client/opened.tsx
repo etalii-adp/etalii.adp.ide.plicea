@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SELECT, type Shown } from '../../../../core/client/common/tool/kit';
 import type { MapEdit, MapTogether } from '../../library-geo/client/public';
-import { AREA, isDrawing, LINE, POINT, type BaseLayer } from '../../library-geo/public';
+import { isDrawing, type BaseLayer } from '../../library-geo/public';
 import { anchorGuide, graphicFigure, scaleAt } from '../../library-mil-sym/client/public';
 import { withRemoved } from '../format/edit';
 import { keyOf, type NvgBox } from './shared';
@@ -17,11 +17,7 @@ import { Elements } from './rows.tsx';
 import { entryShape, measuredXml, sizeShown } from './toolbox';
 import { DEFAULT_SYMBOL_SIZE, drawingHintsOf, symbolSetOf, symbolSizeOf } from './tool-settings';
 import { labelSymbols, sizeSymbols } from './layers';
-
-const WAY_OF = { point: POINT, line: LINE, area: AREA } as const;
-
-/* how long a click waits to be the first of a double click */
-const DOUBLE_CLICK = 400;
+import { viewWith, WAY_OF, DOUBLE_CLICK } from './opened';
 
 export const NvgData = ({
   host,
@@ -177,3 +173,6 @@ export const NvgData = ({
     />
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ NvgData });
