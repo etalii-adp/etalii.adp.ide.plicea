@@ -40,6 +40,7 @@ export const view: Tool = (area, item, host) => {
       text: typeof doc === 'string' ? doc : '',
       locked: host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item),
       write: (text, label, from) => void host.shell.editSeveral(() => [{ item, doc: text, from }], label),
+      undo: redo => host.shell.undo(redo),
       menu: host.shell.menu,
       toast: message => host.shell.toast(message),
       failed: message => host.problems.failed(item, message),

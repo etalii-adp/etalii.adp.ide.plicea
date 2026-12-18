@@ -61,6 +61,8 @@ export interface QueuePage {
   /* why the queue cannot be changed, or nothing */
   locked: string | null;
   write: (text: string, label: string, from: string) => void;
+  /* takes the last change back, or makes it again, as Undo and Redo of the page do */
+  undo: (redo: boolean) => void;
   menu: (items: MenuEntry[], x: number, y: number) => void;
   toast: (message: string) => void;
   /* what failed of what was done, listed in the Problems */
@@ -110,19 +112,34 @@ const grown = (area: HTMLTextAreaElement | null): void => {
   area.style.height = `${area.scrollHeight + 2}px`;
 };
 
+/* Undo or Redo asked in a field: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z, as the page has them, and the browser's own history
+   steps. The answer is whether it is Redo, or nothing where it is neither. */
+const historyKey = (event: KeyboardEvent): boolean | undefined => {
+  if (event.altKey || !(event.ctrlKey || event.metaKey)) return undefined;
+  const key = event.key.toLowerCase();
+  return key === 'y' || (key === 'z' && event.shiftKey) ? true : key === 'z' ? false : undefined;
+};
+const historyStep = (event: InputEvent): boolean | undefined =>
+  event.inputType === 'historyRedo' ? true : event.inputType === 'historyUndo' ? false : undefined;
+
 /* A field typed in: what is typed is its own until it is left, so that the view drawn again meanwhile, as when another
-   change arrives, keeps it; leaving it hands what it holds over once, where it changed. Enter leaves a field of one
-   line. */
+   change arrives, keeps it; leaving it hands what it holds over once, where it changed, as one step of Undo. Enter
+   leaves a field of one line. Undo and Redo in a field are the page's, never the browser's: the browser keeps one
+   history of the typing in every field of the page, and taking a step of it back would change another entry's field
+   behind the queue's back, where the file never hears of it. What was typed is handed over first, so that it is the
+   step Undo takes back, and the caret stays in the field. */
 const Typed = ({
   value,
   many,
   commit,
+  undo,
   field,
   ...rest
 }: {
   value: string;
   many?: boolean;
   commit: (to: string) => void;
+  undo: (redo: boolean) => void;
   /* where the field of several lines is kept, for who puts the caret in it */
   field?: RefObject<HTMLTextAreaElement | null>;
   class: string;
@@ -137,6 +154,18 @@ const Typed = ({
     typeIn(null);
     if (to !== value) commit(to);
   };
+  const step = (event: Event, redo: boolean | undefined): void => {
+    if (redo === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (rest.readOnly) return;
+    done((event.currentTarget as HTMLInputElement | HTMLTextAreaElement).value);
+    undo(redo);
+  };
+  const steps = {
+    onKeyDown: (event: KeyboardEvent): void => step(event, historyKey(event)),
+    onBeforeInput: (event: InputEvent): void => step(event, historyStep(event)),
+  };
   return many ? (
     <textarea
       {...rest}
@@ -150,6 +179,7 @@ const Typed = ({
         grown(event.currentTarget);
       }}
       onBlur={event => done(event.currentTarget.value)}
+      {...steps}
     />
   ) : (
     <input
@@ -157,7 +187,11 @@ const Typed = ({
       value={draft ?? value}
       onInput={event => typeIn(event.currentTarget.value)}
       onBlur={event => done(event.currentTarget.value)}
-      onKeyDown={event => event.key === 'Enter' && !event.ctrlKey && !event.metaKey && event.currentTarget.blur()}
+      onBeforeInput={steps.onBeforeInput}
+      onKeyDown={event => {
+        if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) event.currentTarget.blur();
+        else steps.onKeyDown(event);
+      }}
     />
   );
 };
@@ -170,10 +204,12 @@ const Prompt = ({
   value,
   readOnly,
   commit,
+  undo,
 }: {
   value: string;
   readOnly: boolean;
   commit: (to: string) => void;
+  undo: (redo: boolean) => void;
 }): VNode => {
   const [typing, type] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -198,6 +234,7 @@ const Prompt = ({
           readOnly={readOnly}
           value={value}
           commit={commit}
+          undo={undo}
           field={field}
         />
       </div>
@@ -243,6 +280,7 @@ const HeaderField = ({
   many,
   locked,
   set,
+  undo,
   name,
 }: {
   label: string;
@@ -250,6 +288,7 @@ const HeaderField = ({
   many?: boolean;
   locked: boolean;
   set: (to: string) => void;
+  undo: (redo: boolean) => void;
   name: string;
 }): VNode => (
   <label class="pq-field">
@@ -262,6 +301,7 @@ const HeaderField = ({
       readOnly={locked}
       value={value}
       commit={set}
+      undo={undo}
     />
   </label>
 );
@@ -325,6 +365,13 @@ export const QueueView = (page: QueuePage): VNode => {
         : { before: [page.text], text: next },
     );
     page.write(next, label, from);
+  };
+  /* Undo and Redo asked in a field: the page takes back what the field just handed over, or what was done before it.
+     What this view wrote is the page's again from now on, as the text the page hands next is the one Undo left, also
+     where it never handed the text this view wrote before it */
+  const undo = (redo: boolean): void => {
+    wrote(null);
+    page.undo(redo);
   };
   /* an entry changed in its place: what was selected or kept in sight at a place still is, by the entry there now */
   const writeInPlace = (next: string, label: string): void => {
@@ -664,12 +711,14 @@ export const QueueView = (page: QueuePage): VNode => {
           readOnly={locked}
           value={entry.type}
           commit={to => writeInPlace(changedEntry(now.current, entry.at, { type: to }), 'Change type')}
+          undo={undo}
         />
         <div class="pq-cell">
           <Prompt
             readOnly={locked}
             value={entry.prompt}
             commit={to => writeInPlace(changedEntry(now.current, entry.at, { prompt: to }), 'Change prompt')}
+            undo={undo}
           />
           {entry.extra ? <span class="pq-extra">{entry.extra}</span> : ''}
         </div>
@@ -714,6 +763,7 @@ export const QueueView = (page: QueuePage): VNode => {
               readOnly={locked}
               value={queue.title}
               commit={to => write(changedTitle(now.current, to), 'Rename queue')}
+              undo={undo}
             />
           </div>
           {unfolded &&
@@ -726,6 +776,7 @@ export const QueueView = (page: QueuePage): VNode => {
                 many={name === 'Preamble'}
                 locked={locked}
                 set={to => write(changedField(now.current, name, to), `Change ${name.toLowerCase()}`)}
+                undo={undo}
               />
             ))}
           {unfolded &&
