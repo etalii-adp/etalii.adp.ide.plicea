@@ -3,7 +3,7 @@
    there, and one added from the Toolbox. A change the text cannot take, as while it is not well-formed XML, is said in
    the Problems, and nothing is written. */
 import type { Item, Shown, ToolHost } from '../../../../core/client/common/tool/kit';
-import type { Geometry, Position } from '../../library-geo/public';
+import type { Geometry, Position } from '../../../libraries/library-geo/public';
 import {
   pointXml,
   readable,

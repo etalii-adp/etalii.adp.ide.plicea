@@ -3,7 +3,7 @@
    arc band) and by a line and a width (corridor, orbit, arrow) made into lines and areas on the sphere, in metres and in
    degrees clockwise from north. Text is a point that carries its text as its name; a group is its parts. Each feature
    carries the key of its element as its id, and what a layer of a map view may filter on as its properties. */
-import type { GeoFeature, GeoValue, Position } from '../../library-geo/public';
+import type { GeoFeature, GeoValue, Position } from '../../../libraries/library-geo/public';
 import type { NvgElement } from '../format/read';
 
 /* the mean radius of the earth, in metres */

@@ -2,7 +2,7 @@
    the query's tool reads it, by its Lark grammar (library-graph-query/query.ts), and how it shows what it finds. */
 import type { DocumentChecks } from '../../../../../core/platform/service/statement';
 import { checked, isObject, objectOf, oneOf, text } from '../../../../../core/platform/service/checking';
-import { loaded, parse } from '../../../library-graph-query/public';
+import { loaded, parse } from '../../../../libraries/library-graph-query/public';
 
 export const checks: DocumentChecks = async ({ document }) => {
   const query = isObject(document) && typeof document.text === 'string' && document.text.trim() ? document.text : '';

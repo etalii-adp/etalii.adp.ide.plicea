@@ -55,7 +55,8 @@ test('the page lends at once nothing of a tool: no module of a tool is among wha
   );
   /* nor later: the public faces of the user portal's tools, the tools of shared code among them, come from the packages
      of the tools that offer them (lendFaces) */
-  const user = (names: readonly string[]) => names.filter(one => /^src\/tools\/(adp-users|github)\//.test(one));
+  const user = (names: readonly string[]) =>
+    names.filter(one => /^src\/tools\/(adp-users|libraries|external)\//.test(one));
   assert.deepEqual(user(Object.keys(PAGE_MODULES_LATER)), [], 'Plicea lends a module of a tool of the user portal');
   assert.deepEqual(user(Object.keys(SERVICE_MODULES)), []);
 });

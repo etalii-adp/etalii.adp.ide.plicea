@@ -7,7 +7,12 @@ import { agentFunction as fn, randomId, textArg, withMeta } from '../../../../..
 import type { NvgText } from '../../document';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../../format/read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from '../../format/write';
-import { MODIFIER_FIELDS, modifierField, modifierRefused, namedSymbols } from '../../../library-mil-sym/public';
+import {
+  MODIFIER_FIELDS,
+  modifierField,
+  modifierRefused,
+  namedSymbols,
+} from '../../../../libraries/library-mil-sym/public';
 import { symbolRefused, symbolSetFor } from '../../format/symbol-set';
 import { meta } from './meta';
 

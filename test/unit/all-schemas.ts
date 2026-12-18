@@ -8,7 +8,7 @@ const KINDS = kindsOf();
 
 const BASE = 'https://plicea.net/tools/adp/';
 const SETTINGS = 'settings-schema.json';
-const SETS = ['src/tools/adp-users', 'src/tools/github'];
+const SETS = ['src/tools/adp-users', 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'];
 
 type Kind = (typeof KINDS)[number];
 const folderOf = (kind: Kind): string => kind.type!.slice('adp/'.length, kind.type!.indexOf('@'));

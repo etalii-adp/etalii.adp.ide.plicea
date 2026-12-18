@@ -10,7 +10,7 @@
      documents them (a hint at the bottom left of the map), which it does not unless it is asked to (Peter,
      2026-12-15). */
 import type { Item, ToolHost, ToolSetting } from '../../../../core/client/common/tool/kit';
-import { DEFAULT_SYMBOL_SET, SYMBOL_SETS } from '../../library-mil-sym/public';
+import { DEFAULT_SYMBOL_SET, SYMBOL_SETS } from '../../../libraries/library-mil-sym/public';
 import { SYMBOL_SET, symbolSetFor } from '../format/symbol-set';
 import { VERSION_NAMES, VERSION_SETTING } from '../format/version-names';
 import { kind } from '../tool';

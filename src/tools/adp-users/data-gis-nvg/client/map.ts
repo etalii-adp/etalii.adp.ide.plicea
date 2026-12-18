@@ -1,8 +1,8 @@
 /* What the template map.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { GeoFeature, BaseLayer } from '../../library-geo/public';
+import type { GeoFeature, BaseLayer } from '../../../libraries/library-geo/public';
 import { type NvgDocument, allOf } from '../format/read';
-import type { MapEdit, MapTogether, MapAt } from '../../library-geo/client/public';
+import type { MapEdit, MapTogether, MapAt } from '../../../libraries/library-geo/client/public';
 import { useState, useEffect, useMemo } from 'preact/hooks';
 import { drawSymbols, markedFeatures } from './layers';
 

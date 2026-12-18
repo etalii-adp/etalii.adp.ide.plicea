@@ -6,9 +6,18 @@ import type { GeoDocument } from '../document';
 import { LevelHead, Search, Side, wayOfKey, type Shown, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, nameOf, propertiesOf, says, addDrawn, erase, isDrawing, reshape } from '../../library-geo/public';
-import { MapPlane, type MapAt, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
-import type { BaseLayer } from '../../library-geo/public';
+import {
+  GEOMETRY,
+  nameOf,
+  propertiesOf,
+  says,
+  addDrawn,
+  erase,
+  isDrawing,
+  reshape,
+} from '../../../libraries/library-geo/public';
+import { MapPlane, type MapAt, type MapTogether, DRAW_WAYS } from '../../../libraries/library-geo/client/public';
+import type { BaseLayer } from '../../../libraries/library-geo/public';
 
 /* add is what the button under the table does: it adds a point; showMap shows the data on the map, where a way to draw
    is chosen while its table shows */

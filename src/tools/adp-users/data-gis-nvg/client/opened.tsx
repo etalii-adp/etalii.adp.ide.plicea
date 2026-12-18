@@ -4,9 +4,9 @@
 import type { VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SELECT, type Shown } from '../../../../core/client/common/tool/kit';
-import type { MapEdit, MapTogether } from '../../library-geo/client/public';
-import { isDrawing, type BaseLayer } from '../../library-geo/public';
-import { anchorGuide, graphicFigure, scaleAt } from '../../library-mil-sym/client/public';
+import type { MapEdit, MapTogether } from '../../../libraries/library-geo/client/public';
+import { isDrawing, type BaseLayer } from '../../../libraries/library-geo/public';
+import { anchorGuide, graphicFigure, scaleAt } from '../../../libraries/library-mil-sym/client/public';
 import { withRemoved } from '../format/edit';
 import { keyOf, type NvgBox } from './shared';
 import { added, drawnXml, placesOf, reshaped, rewrite } from './operations';

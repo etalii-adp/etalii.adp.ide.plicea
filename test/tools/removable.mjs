@@ -1,5 +1,5 @@
 /* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of the
-   user portal's sets (ADP's, src/tools/adp-users/, and the GitHub set, src/tools/github/), a copy of the sources without the tool's folder (src/tools/adp-users/<tool>/, with its client/ and service/ folders),
+   user portal's sets (ADP's, src/tools/adp-users/, and the GitHub set, src/tools/external/github/), a copy of the sources without the tool's folder (src/tools/adp-users/<tool>/, with its client/ and service/ folders),
    whose tools are found in the folders that are left (tools.mjs, which makes them into the program and the tests while they are bundled), passes the type check of the pages, the
    storage, the program and the tests. The tests of one tool alone are in its folder (src/tools/adp-users/<tool>/tests/) and
    go with it; a test of test/unit/ that still knows a tool fails here. A tool that fails names a file outside its folder that knows it.
@@ -32,7 +32,14 @@ const run = promisify(execFile);
 const ROOT = resolve('.');
 /* the sets of the user portal, and the tools other tools are made of, which every
    portal is given (etalii.adp spec 113) */
-const SETS = ['src/tools/adp-users', 'src/tools/github', 'src/tools/base', 'src/tools/ide'];
+const SETS = [
+  'src/tools/adp-users',
+  'src/tools/libraries',
+  'src/tools/external/github',
+  'src/tools/external',
+  'src/tools/base',
+  'src/tools/ide',
+];
 /* what is no tool in the folder of a set: the base's library of designers, a system tool (and every folder starting
    with _ is skipped) */
 const SIDES = new Set(['library-designers']);
@@ -68,6 +75,8 @@ const setOf = new Map(
     existsSync(set)
       ? readdirSync(set, { withFileTypes: true })
           .filter(one => one.isDirectory() && !SIDES.has(one.name) && !one.name.startsWith('_'))
+          /* a folder of tools inside a set's folder (src/tools/external/github/) is no tool */
+          .filter(one => existsSync(`${set}/${one.name}/tool.ts`))
           .map(one => [one.name, set])
       : [],
   ),

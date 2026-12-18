@@ -21,7 +21,7 @@ import {
   type CodePart,
   type ModifierField,
   type Option,
-} from '../../library-mil-sym/public';
+} from '../../../libraries/library-mil-sym/public';
 import {
   countryChoices,
   countryLetterChoices,
@@ -30,7 +30,7 @@ import {
   modifierChoices,
   symbolInfo,
   symbolKnown,
-} from '../../library-mil-sym/client/public';
+} from '../../../libraries/library-mil-sym/client/public';
 import { setLabel, symbolRefused } from '../format/symbol-set';
 
 /* what came of a lookup, by what was asked: undefined while it is on its way */

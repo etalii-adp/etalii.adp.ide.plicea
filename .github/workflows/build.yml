@@ -253,7 +253,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
-          made="src/tools/adp-users/arts-music-engraving examples/atlas-platform/arts examples/orchestral-scores .github/workflows/build.yml"
+          made="src/tools/external/arts-music-engraving examples/atlas-platform/arts examples/orchestral-scores .github/workflows/build.yml"
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif git diff --name-only "$BASE" HEAD -- $made | grep -q .; then
@@ -276,7 +276,7 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         env:
           LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
-        run: node src/tools/adp-users/arts-music-engraving/tests/reference/make.mjs --check
+        run: node src/tools/external/arts-music-engraving/tests/reference/make.mjs --check
       - if: steps.changed.outputs.run == 'true'
         run: npm ci && npm run generate
       - name: Engrave what every kind of edit leaves

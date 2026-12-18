@@ -684,7 +684,7 @@ test('the window state is kept by the one effect of state.ts: keep is imported n
   assert.equal(find('src/core/client/common/ide/tools/code.ts', "import { keep } from '../state';").length, 1);
   assert.equal(find('src/core/client/common/ide/state.ts', 'keep();').length, 0);
   /* a function of a tool that is called keep is its own */
-  assert.equal(find('src/tools/adp-users/library-geo/geo.ts', 'const keep = () => 1;\nkeep();').length, 0);
+  assert.equal(find('src/tools/libraries/library-geo/geo.ts', 'const keep = () => 1;\nkeep();').length, 0);
 });
 
 test('a part changes no state while it draws', () => {
@@ -767,7 +767,7 @@ test('a tool uses another through its public face, and what several share is a t
 });
 
 test("no code of one tool is in src/tools outside that tool's folder", () => {
-  const tool = 'src/tools/adp-users/library-geo/tool.ts';
+  const tool = 'src/tools/libraries/library-geo/tool.ts';
   /* code no tool owns that imports a tool, as the filter bar did from src/tools/_client/, is refused */
   assert.equal(
     outsideToolsIn({
@@ -789,7 +789,7 @@ test("no code of one tool is in src/tools outside that tool's folder", () => {
   assert.deepEqual(
     outsideToolsIn({
       [tool]: '',
-      'src/tools/adp-users/library-geo/geo.ts': "import { a } from '../../../core/platform/kind';",
+      'src/tools/libraries/library-geo/geo.ts': "import { a } from '../../../core/platform/kind';",
       'src/core/platform/service/items.ts': "import type { c } from '../kind';",
     }),
     [],

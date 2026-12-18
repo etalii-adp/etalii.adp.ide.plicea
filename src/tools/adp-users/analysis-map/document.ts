@@ -1,7 +1,7 @@
 /* Diagram of a map view: its layers, the first of which is drawn over the others, and where the map opens. A layer
    shows the features of GeoJSON data, an item of the project named by its id, in a colour, with or without their
    names, and keeps them to what its filter says. */
-import type { Position } from '../library-geo/public';
+import type { Position } from '../../libraries/library-geo/public';
 import { newShortGuid } from '../../../core/platform/ids';
 
 export interface MapLayer {

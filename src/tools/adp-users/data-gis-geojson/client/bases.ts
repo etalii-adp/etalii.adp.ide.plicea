@@ -3,7 +3,7 @@
    themselves are the tool library-geo's (library-geo/bases.ts). */
 import type { MenuEntry, PropField, ToolHost } from '../../../../core/client/common/tool/kit';
 import { choice } from '../../../../core/client/common/tool/kit';
-import { baseOf, BASES, DEFAULT_BASE, OWN_BASE, ownTiles, type BaseLayer } from '../../library-geo/public';
+import { baseOf, BASES, DEFAULT_BASE, OWN_BASE, ownTiles, type BaseLayer } from '../../../libraries/library-geo/public';
 import { kind as geodata } from '../tool';
 
 /* what the Settings say of maps, as the tool of GeoJSON data has them */

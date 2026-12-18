@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { SHOWN_WORDS } from '../../../../core/service/workspace/stores/catalogue';
 import type { Item, ProjectStorage, Writable } from '../../../../core/storage';
 import type { MapDocument } from '../document';
-import type { GeoDocument } from '../../library-geo/public';
+import type { GeoDocument } from '../../../libraries/library-geo/public';
 import { userTools } from '../../../../core/loader/set';
 import { realOpened as opened, realUntil as until, refused, soon } from '../../../../../test/support/for-tools';
 

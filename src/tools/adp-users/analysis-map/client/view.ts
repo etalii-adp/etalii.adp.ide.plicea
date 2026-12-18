@@ -21,8 +21,14 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
-import { featureSheet, DRAW_WAYS, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
-import { hearSources, linkOf, type GeoEdit, type BaseLayer } from '../../library-geo/public';
+import {
+  featureSheet,
+  DRAW_WAYS,
+  type MapAt,
+  type MapEdit,
+  type MapTogether,
+} from '../../../libraries/library-geo/client/public';
+import { hearSources, linkOf, type GeoEdit, type BaseLayer } from '../../../libraries/library-geo/public';
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
 import { type ReadLayer, geoItems, readLayers } from './layers';
 

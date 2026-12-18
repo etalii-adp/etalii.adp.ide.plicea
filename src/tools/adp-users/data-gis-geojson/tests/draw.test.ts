@@ -16,7 +16,7 @@ import {
   withNewCorner,
   withoutCorner,
   toPlane,
-} from '../../library-geo/public';
+} from '../../../libraries/library-geo/public';
 import type { GeoDocument, Geometry, Position } from '../document';
 
 const places: Position[] = [

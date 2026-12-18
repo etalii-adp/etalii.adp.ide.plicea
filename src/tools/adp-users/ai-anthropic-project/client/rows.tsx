@@ -4,7 +4,7 @@
    context menu opens it in Claude where its source has an address for it, and forgets what was kept. */
 import type { VNode } from 'preact';
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
-import { FindBox } from '../../library-filter-bar/client/public';
+import { FindBox } from '../../../libraries/library-filter-bar/client/public';
 import type { ThreadState } from '../format/read';
 import { chooseThread, type Reading } from './live';
 import { STATES, ROW, whenOf, threadMenu, useThreadRows } from './rows';

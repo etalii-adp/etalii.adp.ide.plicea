@@ -14,7 +14,7 @@ import {
   withMeta,
 } from '../../../../../core/platform/service/agent-kit';
 import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../../document';
-import { BASE_IDS } from '../../../library-geo/public';
+import { BASE_IDS } from '../../../../libraries/library-geo/public';
 import { loaded, parse, ready } from '../../client/filter';
 import { meta } from './meta';
 

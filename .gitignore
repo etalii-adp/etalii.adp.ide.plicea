@@ -27,4 +27,4 @@ out/
 preview.cache
 
 # LilyPond's own regression inputs, GPL, fetched for the tests of the Music Engraving Designer and never kept here
-src/tools/adp-users/arts-music-engraving/tests/reference/regression/
+src/tools/external/arts-music-engraving/tests/reference/regression/

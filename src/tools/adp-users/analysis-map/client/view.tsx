@@ -5,8 +5,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { Leads, LevelHead, Nothing, Search, Side, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, linkOf, nameOf, propertiesOf, says } from '../../library-geo/public';
-import { MapPlane, type MapAt, DRAW_WAYS } from '../../library-geo/client/public';
+import { GEOMETRY, linkOf, nameOf, propertiesOf, says } from '../../../libraries/library-geo/public';
+import { MapPlane, type MapAt, DRAW_WAYS } from '../../../libraries/library-geo/client/public';
 import { viewWith, LAYERS_WIDE, type MapShown } from './view';
 
 export const MapView = ({

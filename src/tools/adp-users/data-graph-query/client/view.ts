@@ -12,7 +12,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import { graph } from '../../data-knowledge-graph/client/public';
 import { highlight } from '../../../base/library-designers/client/public';
-import { type KnowledgeGraphDocument, type Found, partOf } from '../../library-graph-query/public';
+import { type KnowledgeGraphDocument, type Found, partOf } from '../../../libraries/library-graph-query/public';
 import { useState } from 'preact/hooks';
 
 const lines = (text: string): string => highlight(text, language);
