@@ -64,3 +64,12 @@ test('the agent draws the infinity spark while it works, in place of the dots an
   assert.match(sheet, /\.ag-spark\s*\{\s*color:\s*var\(--accent\)/);
   assert.equal(window.match(/<InfinitySpark\b/g)?.length, 2);
 });
+
+test('while the IDE waits for its project, the document area shows the spark as its splash, with a white border and no text', () => {
+  const skeleton = readFileSync('src/core/client/common/ide/skeleton.tsx', 'utf8');
+  assert.match(skeleton, /<InfinitySpark class="skel-splash" size=\{128\} edge="#ffffff"/);
+  const spark = readFileSync('src/core/client/common/tool/shared/infinity-spark.tsx', 'utf8');
+  assert.match(spark, /edge\?: string/);
+  const sheet = readFileSync('src/core/client/common/ide/css/shell.css', 'utf8');
+  assert.match(sheet, /\.skel-doc \.skel-splash \{\s*color: #1a6fc4;/);
+});

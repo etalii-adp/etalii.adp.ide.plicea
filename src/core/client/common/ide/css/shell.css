@@ -564,20 +564,10 @@ button.st:hover {
   place-items: center;
   overflow: hidden;
 }
-.skel-doc .skel-cards {
-  width: min(78%, 520px);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px 36px;
-}
-.skel-doc .skel-card {
-  height: 74px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+/* the waiting splash in the document area: the infinity spark in its dark blue, which its white border keeps clear on
+   either theme */
+.skel-doc .skel-splash {
+  color: #1a6fc4;
 }
 /* the lines of a text on its way, where the text will start; how many lines it has is not known, so they have no number */
 .skel-lines {
