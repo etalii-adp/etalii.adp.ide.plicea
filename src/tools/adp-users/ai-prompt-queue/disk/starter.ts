@@ -13,4 +13,7 @@ const escaped = (name: string): string =>
     .replace(/^(\s*)(\d+)([.)])/, '$1$2\\$3')
     .replace(/^(\s*)([-+#=])/, '$1\\$2');
 
-export const starter = (name: string): string => `${ENVELOPE}\n# ${escaped(name)}\n\n${LEGEND}\n\n## Prompts`;
+export const newExampleFile = (name: string): string => `${ENVELOPE}\n# ${escaped(name)}\n\n${LEGEND}\n\n## Prompts`;
+
+/* what a new one starts with where the agent adds it: the empty list either way */
+export const newEmptyFile = newExampleFile;

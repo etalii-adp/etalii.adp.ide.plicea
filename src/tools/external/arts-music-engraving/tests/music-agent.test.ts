@@ -3,7 +3,7 @@
    makes; a mistake in what was asked is refused with why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import { items } from '../service/items/items';
 
@@ -148,7 +148,7 @@ test("the agent names a staff, sets its clef, a bar's key and time, and places a
 });
 
 test('the agent fills a new, empty score: notes without after go to the end of the staff, in place of its empty time', () => {
-  const blank = starter();
+  const blank = newExampleFile();
   assert.throws(
     () => run(blank, 'insert_notes', { staff: 1, after: { bar: 1, index: 1 }, notes: [{ duration: 4 }] }),
     /no notes or rests yet: leave out after/,
@@ -306,7 +306,7 @@ test('a short band song is written from a new score in seven calls, well within 
       },
     ],
   ];
-  let doc = starter();
+  let doc = newExampleFile();
   for (const [name, args] of calls) doc = run(doc, name, args).document ?? doc;
   const read = run(doc, 'read_score', {}).said;
   assert.match(read, /4 bars/);

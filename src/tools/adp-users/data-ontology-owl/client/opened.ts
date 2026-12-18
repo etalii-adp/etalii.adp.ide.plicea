@@ -17,7 +17,7 @@ import {
   clamp,
   REVEAL,
 } from '../../../../core/client/common/tool/kit';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import {
   keyOfEntity,
   ontologyOfText,
@@ -181,7 +181,7 @@ export const viewWith = ({
     host.shell.editor<OwlBox>({
       text: true,
       View: (shown: Shown<OwlBox>): VNode => h(OwlDesigner, { ...shown, menu: menuOf(host, shown) }) as VNode,
-      empty: () => ({ text: starter('ontology') }),
+      empty: () => ({ text: newExampleFile('ontology') }),
       onto: 'the ontology',
       offers: OFFERS,
       /* on the Diagram: select, or draw the arrows between classes and individuals */

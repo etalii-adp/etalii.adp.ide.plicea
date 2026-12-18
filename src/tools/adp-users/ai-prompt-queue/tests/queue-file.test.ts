@@ -18,7 +18,7 @@ import {
   typesOf,
   writtenType,
 } from '../client/queue';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { EXAMPLE } from './queue-example';
 
 test('the header gives the title and the three fields', () => {
@@ -111,7 +111,7 @@ test('a queue without the list gets it with its first entry', () => {
 });
 
 test('a new queue starts empty, and takes its first entry under the list', () => {
-  const empty = starter('Next *up*');
+  const empty = newExampleFile('Next *up*');
   const queue = readQueue(empty);
   assert.equal(queue.title, 'Next \\*up\\*');
   assert.equal(queue.entries.length, 0);
@@ -148,7 +148,7 @@ test('a field is changed, written in several lines, taken out and added', () => 
   const gone = changedField(EXAMPLE, 'Target', '');
   assert.ok(!gone.includes('Target'));
   assert.equal(readQueue(gone).fields.length, 2);
-  const fresh = changedField(starter('Q') + '\n', 'Target', 'Claude');
+  const fresh = changedField(newExampleFile('Q') + '\n', 'Target', 'Claude');
   assert.ok(fresh.includes('-->\n\n- Target: Claude\n\n## Prompts\n'), fresh);
   assert.equal(fieldOf(readQueue(fresh), 'Target'), 'Claude');
   const second = changedField(fresh, 'Description', 'Why');

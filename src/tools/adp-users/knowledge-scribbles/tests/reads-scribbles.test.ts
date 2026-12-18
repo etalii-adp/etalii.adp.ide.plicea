@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addPrimitive, primitiveOf, primitives, removePrimitive, spelled } from '../client/primitives';
 import { reads } from '../client/reads';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 
 test('Scribbles reads a drawing of every type of object a file holds', () => {
   const stroke = { id: 'a000000001', type: 'stroke', order: 1, x: 0, y: 0, width: 4, height: 0, points: [0, 0, 4, 0] };
@@ -11,7 +11,7 @@ test('Scribbles reads a drawing of every type of object a file holds', () => {
   const line = { id: 'a000000004', type: 'line', order: 4, from: { x: 0, y: 0 }, to: { x: 9, y: 9 } };
   assert.equal(reads({ objects: [] }), undefined);
   assert.equal(reads({ objects: [stroke, { ...stroke, id: 'a000000003' }] }), undefined);
-  assert.equal(reads(starter()), undefined);
+  assert.equal(reads(newExampleFile()), undefined);
   assert.equal(reads({ objects: [stroke, shape, line] }), undefined);
   const text = { id: 'a000000005', type: 'text', order: 5, x: 0, y: 0, text: 'a' };
   const memo = { ...text, id: 'a000000006', form: 'memo', width: 80, height: 40 };

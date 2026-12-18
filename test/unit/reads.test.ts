@@ -58,8 +58,11 @@ test('every file of the examples that such a tool reads is read by it, and is la
   assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 27);
 });
 
-test('what a new document of such a kind starts with is read by its tool', () => {
-  for (const kind of REAL) assert.equal(READS[kind.name](STARTERS[kind.name]('One')), undefined, kind.name);
+test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {
+  for (const kind of REAL) {
+    assert.equal(READS[kind.name](STARTERS[kind.name].newExampleFile('One')), undefined, kind.name);
+    assert.equal(READS[kind.name](STARTERS[kind.name].newEmptyFile('One')), undefined, `${kind.name}, empty`);
+  }
 });
 
 /* a document that is right, and what each change to it is refused for */

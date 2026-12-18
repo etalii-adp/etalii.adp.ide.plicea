@@ -10,7 +10,7 @@ import { PAGE_CSS, PAGE_HTML, pageOf, sectionLinesOf, writePageHtml, type HtmlSe
 import { readPageHtml } from '../disk/html';
 import { readSettings, writeSettings, type SectionLine } from '../../../ide/ide-settings/disk/public';
 import { sectionIdOf } from '../document';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 
 const A = '0c5f1d3e8a9b47d2a6e0f1b2c';
 const HEADER = '<section id="header"><div class="b-nav"><b>Atlas Energy</b><span>Home</span></div></section>';
@@ -342,7 +342,7 @@ test('each web page of the examples is its three files: written again from what 
       assert.ok(section.id && section.name && section.type && section.binding && section.refresh, folder);
     lines += read.page.sections.length;
     /* the style sheet is the one a new page starts with, and the files hold the page and no word on a stored form */
-    assert.equal(css, starter().css, `${folder}/${PAGE_CSS}`);
+    assert.equal(css, newExampleFile().css, `${folder}/${PAGE_CSS}`);
     for (const text of [kept, css]) assert.ok(!/stored form/i.test(text), folder);
     assert.equal(examples[`${folder}/page.ded`], undefined, `${folder} still has a page.ded`);
     /* an inline style is there only where it is what the section shows: how high a bar is */

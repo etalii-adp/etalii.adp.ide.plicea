@@ -11,7 +11,7 @@ import { addEntity, addRestriction, edited, removeTriple, renameEntity, setItemI
 import { checks } from '../service/checks/checks';
 import { agent } from '../service/agent/agent';
 import { items } from '../service/items/items';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { renamedTo } from '../client/properties';
 import { edgeOf, graphOf, partsOfEdge, tripleOfEdge, NODE } from '../client/layout';
 import type { Finding } from '../../../../core/platform/service/statement';
@@ -105,16 +105,16 @@ test('the model reads OWL 2 entities, hierarchies and class expressions, said in
 });
 
 test('a new ontology reads without findings, and the checks say what does not hold where it is', async () => {
-  assert.deepEqual(await found(starter('Grid')), []);
+  assert.deepEqual(await found(newExampleFile('Grid')), []);
   const broken = await found('@prefix : <x#> .\n:a :b');
   assert.equal(broken[0]?.severity, 'error');
-  const wrong = await found(`${starter('Grid')}\n:ada :worksFor "Acme" .\n:x a :Undeclared .\n`);
+  const wrong = await found(`${newExampleFile('Grid')}\n:ada :worksFor "Acme" .\n:x a :Undeclared .\n`);
   assert.ok(wrong.some(one => /worksFor/.test(one.message) && one.severity === 'warning' && one.line! > 1));
   assert.ok(wrong.some(one => /Undeclared/.test(one.message) && one.severity === 'warning'));
 });
 
 test('the agent adds, relates, restricts, renames and removes entities, with its arguments checked', () => {
-  let text = starter('Grid model');
+  let text = newExampleFile('Grid model');
   const run = (name: string, args: Record<string, unknown>): string => {
     const one = agent.functions.find(fn => fn.name === name);
     assert.ok(one, name);
@@ -157,7 +157,7 @@ test('the agent adds, relates, restricts, renames and removes entities, with its
 });
 
 test('Link lists each entity once, and an update gives it the id and name as annotations of its own', () => {
-  const text = starter('Grid');
+  const text = newExampleFile('Grid');
   const listed = items.items(items.read(text));
   assert.ok(listed.some(one => one.name === 'Person' && one.key.startsWith('@')));
   const person = listed.find(one => one.name === 'Person')!;

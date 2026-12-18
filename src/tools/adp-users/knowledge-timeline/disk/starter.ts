@@ -13,7 +13,7 @@ const week = (ahead: number): string => {
 };
 
 /* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
-export const starter = (): TimelineDocument =>
+export const newExampleFile = (): TimelineDocument =>
   withShortGuids<TimelineDocument>(
     {
       timeline: 1,
@@ -38,3 +38,6 @@ export const starter = (): TimelineDocument =>
     },
     ['start', 'discover', 'first', 'pilot', 'prepare', 'live', 'everyone', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
   );
+
+/* What a new one starts with where the agent adds it, to fill it itself: no element and no connection. */
+export const newEmptyFile = (): TimelineDocument => ({ timeline: 1, elements: [], connections: [] });

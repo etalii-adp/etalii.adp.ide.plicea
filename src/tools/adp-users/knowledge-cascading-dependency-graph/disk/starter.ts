@@ -6,7 +6,7 @@ import { KNOCKOUT } from './values';
 import { withShortGuids } from '../../../../core/platform/ids';
 
 /* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
-export const starter = (): CascadingDocument =>
+export const newExampleFile = (): CascadingDocument =>
   withShortGuids<CascadingDocument>(
     {
       elements: [
@@ -24,3 +24,6 @@ export const starter = (): CascadingDocument =>
     },
     ['power', 'cooling', 'datacentre', 'service', 'd1', 'd2', 'd3', 'd4'],
   );
+
+/* What a new one starts with where the agent adds it, to fill it itself: no element and no dependency. */
+export const newEmptyFile = (): CascadingDocument => ({ elements: [], dependencies: [] });

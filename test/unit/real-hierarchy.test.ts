@@ -13,7 +13,7 @@ import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution, SolutionChangesSchema } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { shortGuidOf } from '../../src/core/storage/ids';
-import { starter as newFolderNote } from '../support/tools/test-folder-note/disk/starter';
+import { newExampleFile as newFolderNote } from '../support/tools/test-folder-note/disk/starter';
 import { adp, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';
@@ -207,8 +207,18 @@ test('Add makes the file of a new item and enters it as the last line of its lev
   ]);
 });
 
+test('an item the agent adds starts empty: its tool’s empty document, which takes its name when it is first named', async () => {
+  const { projectId, page, onDisk } = await shop();
+  const made = await page.wire.call(Solution.method.add, { projectId, parentId: 'side0000', kind: 'doc', empty: true });
+  assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n');
+  await page.wire.call(Solution.method.rename, { projectId, itemId: made.itemId, name: 'Findings', first: true });
+  assert.equal(await onDisk('side/findings.md'), '# Findings\n');
+});
+
 test('a new document named for the first time starts with its name, and one that was changed keeps its words', async () => {
-  const { onDisk, add, rename, undo } = await shop();
+  /* a memo with words of its own: a memo of its heading alone is what the agent starts a new one with */
+  const memo = '# Memo\n\nWhat was said.\n';
+  const { onDisk, add, rename, undo } = await shop({ ...FILES, 'side/memo.md': memo });
   const made = await add('side0000', 'doc');
   await rename(made.itemId, 'Meeting notes', true);
   assert.equal(await onDisk('side/meeting-notes.md'), '# Meeting notes\n\nStart writing here.\n');
@@ -222,7 +232,7 @@ test('a new document named for the first time starts with its name, and one that
   assert.ok(html.includes('<title>Status page</title>') && html.includes('<h1>Status page</h1>'), html);
   /* a document of the same kind that holds anything else is not touched */
   await rename('memo0000', 'Memo of today', true);
-  assert.equal(await onDisk('side/memo-of-today.md'), FILES['side/memo.md']);
+  assert.equal(await onDisk('side/memo-of-today.md'), memo);
   /* and one that is renamed later keeps its file and its words: only its entry says the new name */
   await rename(made.itemId, 'Minutes');
   assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n\nStart writing here.\n');

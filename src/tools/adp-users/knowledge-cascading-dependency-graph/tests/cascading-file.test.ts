@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { parse } from 'yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { form, readCascading, writeCascading } from '../disk/disk';
-import { starter } from '../disk/starter';
+import { newExampleFile } from '../disk/starter';
 import { checks } from '../service/checks/checks';
 
 const KIND = 'adp/knowledge-cascading-dependency-graph@0.0.1';
@@ -115,9 +115,9 @@ test('a list twice, as a union merge of git leaves it, is read as one', () => {
   );
 });
 
-test('a new graph starts with the starter, which is written and read again as itself', () => {
+test('a new graph starts with the example, which is written and read again as itself', () => {
   const identity = { header: [], id: '5v0e2a6k1m9q3s7u4w8y0b2d4', name: 'New', kind: KIND };
-  const graph = starter();
+  const graph = newExampleFile();
   const text = writeCascading(identity, graph);
   assert.deepEqual(readOk(text).graph, graph);
   assert.equal(writeCascading(identity, form.empty()), HEAD.replace('Power grid', 'New'));

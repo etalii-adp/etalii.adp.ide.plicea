@@ -176,7 +176,7 @@ export function serveSolution(workspace: Workspace): void {
           ? own(disk, convert)(disk, await nodeOf(disk, request.parentId), request.kind, request.folder)
           : request.file
             ? own(disk, adopt)(disk, await nodeOf(disk, request.parentId), request.kind, request.file)
-            : own(disk, add)(disk, await nodeOf(disk, request.parentId), request.kind),
+            : own(disk, add)(disk, await nodeOf(disk, request.parentId), request.kind, request.empty),
       { itemId: '' },
     ),
   );

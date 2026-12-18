@@ -6,7 +6,7 @@
    are. What is no one side's is here: what a package says of itself, how versions are compared, and how a set of tools
    holds a loaded version in place of the one it came with. */
 import semver from 'semver';
-import type { ToolKind, ToolNeed, ToolShared } from '../platform/kind';
+import { starterIn, type ToolKind, type ToolNeed, type ToolShared } from '../platform/kind';
 import type { SharedTools, ToolSet } from './set';
 import type { ToolService } from '../platform/service/statement';
 import type { FolderReader } from '../platform/disk';
@@ -361,7 +361,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
         : next.wizard.flatMap(part =>
             part === was.shared!.wizard ? (one.shared.wizard ? [one.shared.wizard] : []) : [part],
           ),
-      starters: withOwn(next.starters, name, one.shared.starter),
+      starters: withOwn(next.starters, name, starterIn(one.shared)),
       folders: withOwn(next.folders, typeOf(kind), one.shared.folder),
       reads: withOwn(next.reads, name, one.reads),
       agents: withOwn(next.agents ?? {}, typeOf(kind), one.service?.agent),
@@ -521,7 +521,7 @@ export function setOfPackages(
     kinds: kinded.map(({ kind }) => kind),
     offered,
     wizard: shared.flatMap(tool => (tool.wizard ? [tool.wizard] : [])),
-    starters: byName(one => one.shared.starter),
+    starters: byName(one => starterIn(one.shared)),
     forms: byType(one => one.shared.form),
     folders: byType(one => one.shared.folder),
     ...(unnamed[0] ? { unnamed: typeOf(unnamed[0].kind) } : {}),
