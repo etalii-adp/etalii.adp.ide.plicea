@@ -37,11 +37,22 @@ let symbolSize = DEFAULT_SYMBOL_SIZE;
 export const sizeSymbols = (size: number): void => {
   symbolSize = size;
 };
+/* whether a symbol is drawn with the texts of its modifiers (its unique designation, its higher formation and the
+   like), as the button beside the search of the map says (Peter, 2026-12-18); without them it keeps its course, which
+   is no text */
+let symbolLabels = true;
+/** Draws the symbols of one place with or without the texts of their modifiers from now on. */
+export const labelSymbols = (on: boolean): void => {
+  symbolLabels = on;
+};
+const UNLABELLED = new Set(['Q']);
+const drawnModifiers = (modifiers: Readonly<Record<string, string>>): Readonly<Record<string, string>> =>
+  symbolLabels ? modifiers : Object.fromEntries(Object.entries(modifiers).filter(([name]) => UNLABELLED.has(name)));
 /* the pictures of symbols drawn so far, by their code and modifiers; nothing for one that cannot be drawn */
 const pictures = new Map<string, FeatureMark | null>();
 const markKey = (element: NvgElement): string | undefined =>
   element.symbol
-    ? `${symbolSize}|${element.symbol.scheme}:${element.symbol.code}|${Object.entries(element.modifiers)
+    ? `${symbolSize}|${element.symbol.scheme}:${element.symbol.code}|${Object.entries(drawnModifiers(element.modifiers))
         .map(([name, value]) => `${name}=${value}`)
         .join(';')}`
     : undefined;
@@ -212,7 +223,12 @@ export async function drawSymbols(elements: readonly NvgElement[], zoom?: number
     const key = markKey(element);
     if (!key || pictures.has(key) || !element.symbol || element.places.length > 1) continue;
     try {
-      const picture = await symbolPicture(element.symbol.scheme, element.symbol.code, element.modifiers, symbolSize);
+      const picture = await symbolPicture(
+        element.symbol.scheme,
+        element.symbol.code,
+        drawnModifiers(element.modifiers),
+        symbolSize,
+      );
       pictures.set(key, picture ?? null);
     } catch {
       pictures.set(key, null);

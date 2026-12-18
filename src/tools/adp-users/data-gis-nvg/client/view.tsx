@@ -10,11 +10,11 @@ import { anchorGuide, graphicFigure, scaleAt } from '../../library-mil-sym/clien
 import { withRemoved } from '../format/edit';
 import { keyOf, type NvgBox } from './shared';
 import { added, drawnXml, placesOf, reshaped, rewrite } from './operations';
-import { NvgMap } from './map';
+import { LABELS_LOOK, NvgMap } from './map';
 import { documentOf, Elements } from './rows';
 import { entryShape, measuredXml, sizeShown } from './toolbox';
 import { DEFAULT_SYMBOL_SIZE, drawingHintsOf, symbolSetOf, symbolSizeOf } from './tool-settings';
-import { sizeSymbols } from './layers';
+import { labelSymbols, sizeSymbols } from './layers';
 
 const WAY_OF = { point: POINT, line: LINE, area: AREA } as const;
 
@@ -88,6 +88,8 @@ export const NvgData = ({
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   }, [!!armed]);
+  /* whether the map says the labels of its elements, as this browser keeps it (the button beside the search) */
+  const [labels, shownLabels] = useState(() => host?.shell.looked(LABELS_LOOK) !== false);
   if (!doc) return <div class="tool nvg"></div>;
   if (mode === 'table')
     return (
@@ -150,6 +152,7 @@ export const NvgData = ({
   /* the symbols are drawn as large as the settings of the tool say (Symbol size) */
   const size = host ? symbolSizeOf(host) : DEFAULT_SYMBOL_SIZE;
   sizeSymbols(size);
+  labelSymbols(labels);
   return (
     <NvgMap
       document={document}
@@ -164,6 +167,11 @@ export const NvgData = ({
       edit={edit}
       choose={choose}
       together={together}
+      labels={labels}
+      showLabels={on => {
+        shownLabels(on);
+        host?.shell.look(LABELS_LOOK, on);
+      }}
     />
   );
 };
