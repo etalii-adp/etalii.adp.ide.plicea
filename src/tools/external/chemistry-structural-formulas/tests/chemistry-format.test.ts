@@ -20,7 +20,7 @@ import {
 } from '../format/chemistry';
 import { readSmiles, smilesOf } from '../format/smiles';
 import { addSmilesMolecule, sprout } from '../format/edit';
-import { starter } from '../disk/starter';
+import { newEmptyFile, newExampleFile } from '../disk/starter';
 
 const FORMALDEHYDE = `<?xml version="1.0"?>
 <!-- written by hand -->
@@ -160,7 +160,10 @@ test('what is wrong in a file is said where it is written, as an error or a warn
 });
 
 test('a new structural formula and every example of the Atlas Platform are read with nothing wrong', () => {
-  assert.deepEqual(findingsOf(readCml(starter())), []);
+  assert.deepEqual(findingsOf(readCml(newEmptyFile())), []);
+  const example = structureOf(readCml(newExampleFile()));
+  assert.deepEqual(findingsOf(readCml(newExampleFile())), []);
+  assert.equal(example.molecules[0]?.title, 'Ethanol');
   const folder = join(process.cwd(), 'examples/atlas-platform/chemistry');
   const files = readdirSync(folder).filter(name => name.endsWith('.cml'));
   assert.equal(files.length, 5);

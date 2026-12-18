@@ -42,7 +42,7 @@ import {
   type ToolboxGroup,
 } from '../../../../core/client/common/tool/kit';
 import type { CmlBox } from '../document';
-import { starter } from '../disk/starter';
+import { newEmptyFile } from '../disk/starter';
 import {
   atomKey,
   atomOfKey,
@@ -104,7 +104,7 @@ export const viewWith = ({
             follow: id => host.collaboration.follow(given.item, id),
           },
         }) as VNode,
-      empty: () => ({ text: starter() }),
+      empty: () => ({ text: newEmptyFile() }),
       onto: 'the structural formula',
       ways: WAYS,
       offers: groups,

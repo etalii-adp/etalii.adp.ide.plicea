@@ -6,7 +6,7 @@ import { formOfSharing } from '../../../../base/collaborate/service/forms';
 import { applied, changeOf, mergedChange, sentChange, type Shared } from '../../../../ide/ide-collaboration/public';
 import { form } from '../../service/collaborate/collaborate';
 import { agent } from '../../service/agent/agent';
-import { starter } from '../../disk/starter';
+import { newEmptyFile } from '../../disk/starter';
 import { readCml } from '../../format/read';
 import { structureOf } from '../../format/model';
 import { formulaOf } from '../../format/chemistry';
@@ -17,7 +17,7 @@ const run = (text: string, name: string, args: Record<string, unknown>): string 
 test('two people changing different molecules at once both keep what they changed', () => {
   const chemistry = formOfSharing(form);
   assert.equal(chemistry.kind, 'structural-formula');
-  const two = run(run(starter(), 'add_molecule', { smiles: 'CCO', title: 'Ethanol' }), 'add_molecule', {
+  const two = run(run(newEmptyFile(), 'add_molecule', { smiles: 'CCO', title: 'Ethanol' }), 'add_molecule', {
     smiles: 'O',
     title: 'Water',
   });

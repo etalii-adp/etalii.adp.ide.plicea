@@ -3,7 +3,7 @@
    refused with why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { starter } from '../disk/starter';
+import { newEmptyFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import { formulaOf } from '../format/chemistry';
 import { structureOf } from '../format/model';
@@ -26,8 +26,8 @@ test('every function says what it does and asks for typed values, never a text o
 });
 
 test('the agent draws a molecule from its SMILES, builds on it, and reads it back', () => {
-  assert.match(run(starter(), 'read_structure', {}).said, /no molecules yet/);
-  const acid = run(starter(), 'add_molecule', { smiles: 'CC(=O)O', title: 'Acetic acid' }).document!;
+  assert.match(run(newEmptyFile(), 'read_structure', {}).said, /no molecules yet/);
+  const acid = run(newEmptyFile(), 'add_molecule', { smiles: 'CC(=O)O', title: 'Acetic acid' }).document!;
   const [molecule] = moleculesOf(acid);
   assert.equal(formulaOf(molecule!), 'C2H4O2');
   assert.equal(molecule!.title, 'Acetic acid');
@@ -47,7 +47,7 @@ test('the agent draws a molecule from its SMILES, builds on it, and reads it bac
 });
 
 test('rings, groups, removals, arranging and titles go through the same edits', () => {
-  const benzene = run(starter(), 'add_ring', { size: 6, aromatic: true }).document!;
+  const benzene = run(newEmptyFile(), 'add_ring', { size: 6, aromatic: true }).document!;
   const [ring] = moleculesOf(benzene);
   assert.equal(formulaOf(ring!), 'C6H6');
   const phenol = run(benzene, 'add_group', { smiles: 'O', atom: ring!.atoms[0]!.id }).document!;
@@ -61,10 +61,10 @@ test('rings, groups, removals, arranging and titles go through the same edits', 
 });
 
 test('what cannot be done is refused with why', () => {
-  const acid = run(starter(), 'add_molecule', { smiles: 'CC(=O)O' }).document!;
+  const acid = run(newEmptyFile(), 'add_molecule', { smiles: 'CC(=O)O' }).document!;
   assert.throws(() => run(acid, 'add_atom', { element: 'Xx' }));
   assert.throws(() => run(acid, 'add_atom', { element: 'C', bonded_to: 'nowhere' }));
-  assert.throws(() => run(starter(), 'add_molecule', { smiles: 'C1CC' }));
+  assert.throws(() => run(newEmptyFile(), 'add_molecule', { smiles: 'C1CC' }));
   assert.throws(() => run(acid, 'add_ring', { size: 40 }));
   assert.throws(() => run(acid, 'set_title', { molecule: 'Unknown', title: 'x' }));
 });

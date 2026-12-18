@@ -2,7 +2,7 @@
    service says it whenever the file changes. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { starter } from '../disk/starter';
+import { newEmptyFile } from '../disk/starter';
 import { items } from '../service/items/items';
 import { checks } from '../service/checks/checks';
 import { cmlOf } from '../format/write';
@@ -11,7 +11,7 @@ import { readCml } from '../format/read';
 import { addSmilesMolecule } from '../format/edit';
 
 const ethanol = (): string => {
-  const structure = structureOf(readCml(starter()));
+  const structure = structureOf(readCml(newEmptyFile()));
   addSmilesMolecule(structure, 'CCO', 'Ethanol');
   return cmlOf(structure);
 };
@@ -35,7 +35,7 @@ test('molecules and their atoms are listed, and a new id is written in its place
 });
 
 test('the service says what is wrong on the line it is written in', async () => {
-  assert.deepEqual(await checks({ text: starter(), beside: async () => undefined }), []);
+  assert.deepEqual(await checks({ text: newEmptyFile(), beside: async () => undefined }), []);
   const found = await checks({
     text: '<cml>\n<molecule id="m1">\n<atomArray>\n<atom id="a1" elementType="Qq" x2="0" y2="0"/>\n</atomArray>\n</molecule>\n</cml>\n',
     beside: async () => undefined,
