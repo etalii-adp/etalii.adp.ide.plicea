@@ -455,6 +455,115 @@ await test('a new user finds the example queue, adds an entry, copies it with Co
   same(await page.locator('#doc [data-hint]').count(), 0, 'the hint once there is an entry');
 });
 
+/* the types of the entries as the view shows them, and as the file has them */
+const types = page => page.locator('#doc .pq-row[data-at] .pq-type').evaluateAll(list => list.map(one => one.value));
+/* an entry with no type has no bold type in its line, so the file names the types that are there */
+const typesInFile = async page => [...(await textOf(page)).matchAll(/^- \[.\] \*\*(.*?)\*\*/gm)].map(match => match[1]);
+const typesAre = (page, expected, what) =>
+  settled(
+    page,
+    `JSON.stringify([...document.querySelectorAll('#doc .pq-row[data-at] .pq-type')].map(one => one.value)) === ${JSON.stringify(JSON.stringify(expected))}`,
+    what,
+  );
+const TYPES = ['Fix', 'Docs', 'Feature', 'Test', ''];
+
+await test('what a field held when it was left is one step of Undo, and Undo in another field takes it back', async page => {
+  await opened(page);
+  await entry(page, 2).locator('.pq-type').click();
+  await page.keyboard.type('X');
+  /* the caret moves to the next entry: the type of the first is handed over as it is left */
+  await entry(page, 3).locator('.pq-type').click();
+  await page.keyboard.press('Control+z');
+  await typesAre(page, TYPES, 'Undo in the next field');
+  assert(
+    await entry(page, 3)
+      .locator('.pq-type')
+      .evaluate(field => field === document.activeElement),
+    'the caret stays in the field Undo was asked in',
+  );
+  await page.keyboard.press('Control+y');
+  await typesAre(page, ['Fix', 'Docs', 'FeatureX', 'Test', ''], 'Redo in the next field');
+  same(
+    await typesInFile(page),
+    ['Fix', 'Docs', 'FeatureX', 'Test', ''].filter(Boolean),
+    'the types in the file after Redo',
+  );
+});
+
+await test('Undo and Redo in a field take back what it holds first, then what other fields handed over', async page => {
+  await opened(page);
+  await entry(page, 2).locator('.pq-type').click();
+  await page.keyboard.type('X');
+  await entry(page, 3).locator('.pq-type').click();
+  await page.keyboard.type('Y');
+  await page.keyboard.press('Control+z');
+  await typesAre(page, ['Fix', 'Docs', 'FeatureX', 'Test', ''], 'the first Undo');
+  await page.keyboard.press('Control+z');
+  await typesAre(page, TYPES, 'the second Undo');
+  /* nothing more to take back of this queue: the browser's own history of the typing is not taken back either */
+  await page.keyboard.press('Control+z');
+  await page.waitForTimeout(300);
+  same(await types(page), TYPES, 'the types after a third Undo');
+  same(await typesInFile(page), TYPES.filter(Boolean), 'the types in the file after Undo');
+  await entry(page, 3).locator('.pq-type').click();
+  await page.keyboard.press('Control+Shift+z');
+  await typesAre(page, ['Fix', 'Docs', 'FeatureX', 'Test', ''], 'the first Redo');
+  await page.keyboard.press('Control+y');
+  await typesAre(page, ['Fix', 'Docs', 'FeatureX', 'TestY', ''], 'the second Redo');
+  same(
+    await typesInFile(page),
+    ['Fix', 'Docs', 'FeatureX', 'TestY', ''].filter(Boolean),
+    'the types in the file after Redo',
+  );
+});
+
+await test('a prompt typed in is one step of Undo across entries, and so is the title', async page => {
+  await opened(page);
+  const prompt = at => entry(page, at).locator('.pq-md, textarea.pq-prompt').first();
+  const before = await page
+    .locator('#doc .pq-row[data-at] .pq-cell')
+    .evaluateAll(list => list.map(one => one.innerText));
+  await prompt(2).click();
+  await page.keyboard.type(' first');
+  await prompt(3).click();
+  await page.keyboard.type(' second');
+  await page.locator('#doc .pq-title').click();
+  await page.keyboard.type(' now');
+  await page.keyboard.press('Control+z');
+  await settled(page, () => document.querySelector('#doc .pq-title')?.value === 'Next for the agent', 'the title back');
+  await page.keyboard.press('Control+z');
+  await settled(
+    page,
+    () => !document.querySelector('#doc .pq-row[data-at="3"] .pq-cell')?.innerText.includes('second'),
+    'the second prompt back',
+  );
+  await page.keyboard.press('Control+z');
+  await settled(
+    page,
+    () => !document.querySelector('#doc .pq-row[data-at="2"] .pq-cell')?.innerText.includes('first'),
+    'the first prompt back',
+  );
+  same(
+    await page.locator('#doc .pq-row[data-at] .pq-cell').evaluateAll(list => list.map(one => one.innerText)),
+    before,
+    'the prompts after Undo',
+  );
+  const text = await textOf(page);
+  assert(!/ first| second|agent now/.test(text), `nothing typed is left in the file:\n${text}`);
+});
+
+await test('Undo of the Edit menu takes back what a field held when the menu was opened', async page => {
+  await opened(page);
+  await entry(page, 2).locator('.pq-type').click();
+  await page.keyboard.type('X');
+  await page.locator('#menus [data-m="Edit"]').click();
+  const undo = page.locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Undo")') }).first();
+  same(await undo.evaluate(line => line.classList.contains('dis')), false, 'Undo is in use');
+  await undo.click();
+  await typesAre(page, TYPES, 'Undo of the Edit menu');
+  same(await typesInFile(page), TYPES.filter(Boolean), 'the types in the file');
+});
+
 await browser.close();
 await site.close?.();
 if (failed) {

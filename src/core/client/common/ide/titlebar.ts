@@ -33,7 +33,7 @@ import { next } from './views';
 import { undo, undoLabels } from './undo';
 import { problemsPart } from './given-parts';
 import { own, state } from './state';
-import { act, project, refused, storage } from './storage';
+import { act, project, refused, storage, turnsWaiting } from './storage';
 import { goingEntries } from './tools/merge';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
@@ -143,7 +143,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     {
       label: 'Undo',
       shortcut: KEYS.undo,
-      disabled: undoLabels().undo ? null : 'Nothing to undo',
+      disabled: undoLabels().undo || turnsWaiting() ? null : 'Nothing to undo',
       action: () => undo(),
     },
     {

@@ -62,11 +62,17 @@ export function refused(error: unknown): void {
    what that one left, and none is written on what was held before an answer that is still on its way: a change made
    right after an Undo would be refused as written on what somebody else changed. */
 let turns: Promise<unknown> = Promise.resolve();
+/* how many of them have not had their turn to its end yet */
+let waiting = 0;
 export function inTurn<T>(run: () => Promise<T>): Promise<T> {
-  const done = turns.then(run);
+  waiting++;
+  const done = turns.then(run).finally(() => waiting--);
   turns = done.catch(ignored('client/common/ide/storage'));
   return done;
 }
+/* whether a change is on its way that the history does not hold yet, as what a field handed over as it was left for
+   the Edit menu: Undo is offered for it */
+export const turnsWaiting = (): boolean => waiting > 0;
 
 /* what the page does where a command left files in conflict: it asks what becomes of them */
 let conflicts: (() => void) | null = null;
