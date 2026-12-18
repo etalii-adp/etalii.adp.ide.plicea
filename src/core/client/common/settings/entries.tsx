@@ -4,6 +4,7 @@
    kept for each entry as a secret of its own (<secretsAs><column>_<id>), so what was typed in it is never shown again
    and never put in the list: its field says only whether one is set. Its style is settings.css. */
 import type { VNode } from 'preact';
+import { newShortGuid } from '../../../platform/ids';
 import { ico } from '../symbols';
 import type { EntryColumn } from '../tool/types';
 
@@ -48,11 +49,8 @@ export function entriesIn(value: string | boolean): Entry[] {
 /** The ids of the entries a kept text lists. */
 export const entryIdsIn = (value: string | boolean): string[] => entriesIn(value).map(one => one.id);
 
-/* a new id: letters and digits, as a secret's key takes them */
-function newId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(10));
-  return [...bytes].map(byte => (byte % 36).toString(36)).join('');
-}
+/* a new id: a ShortGuid, letters and digits as a secret's key takes them */
+const newId = (): string => newShortGuid();
 
 /* what a secret of an entry is kept by */
 const secretKey = (row: EntriesRow, column: string, id: string): string => `${row.secretsAs ?? ''}${column}_${id}`;

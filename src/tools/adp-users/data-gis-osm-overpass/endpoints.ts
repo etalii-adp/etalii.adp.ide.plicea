@@ -4,9 +4,11 @@
    a secret of its own (toolSecrets.overpass.token_<id>), kept by the program for the person or the host instance and
    never in the list, so the page learns only whether one is set. */
 
+import { shortGuidOf } from '../../../core/platform/ids';
+
 /** One endpoint of the list. */
 export interface Endpoint {
-  /* letters and digits: what its token is kept by */
+  /* a ShortGuid (those it comes with made from their names): what its token is kept by */
   readonly id: string;
   readonly url: string;
   /* added to its address as a query, as name=value pairs joined by & */
@@ -22,10 +24,10 @@ export const tokenKey = (id: string): string => `${TOKEN}_${id}`;
 /* The endpoints it comes with, in the order they are tried: the main instance of FOSSGIS, Private.coffee's, which has no
    rate limit, VK Maps', and the Russian community's, each of the whole planet, as the OpenStreetMap wiki lists them. */
 export const DEFAULT_ENDPOINTS: readonly Endpoint[] = [
-  { id: 'fossgis', url: 'https://overpass-api.de/api/interpreter' },
-  { id: 'privatecoffee', url: 'https://overpass.private.coffee/api/interpreter' },
-  { id: 'vkmaps', url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter' },
-  { id: 'osmru', url: 'https://overpass.openstreetmap.ru/api/interpreter' },
+  { id: shortGuidOf('overpass:fossgis'), url: 'https://overpass-api.de/api/interpreter' },
+  { id: shortGuidOf('overpass:privatecoffee'), url: 'https://overpass.private.coffee/api/interpreter' },
+  { id: shortGuidOf('overpass:vkmaps'), url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter' },
+  { id: shortGuidOf('overpass:osmru'), url: 'https://overpass.openstreetmap.ru/api/interpreter' },
 ];
 export const DEFAULT_ENDPOINTS_TEXT = JSON.stringify(DEFAULT_ENDPOINTS);
 
