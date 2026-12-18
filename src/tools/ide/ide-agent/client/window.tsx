@@ -121,6 +121,14 @@ const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
               <Markdown tree={treeOf(message.text)} follow={on.link} breaks />
             </div>
           )}
+          {/* while the answer comes in, the spark works under it */}
+          {talk.streaming && at === talk.said.length - 1 ? (
+            <div class="ag-spark" aria-label="The agent is answering">
+              <InfinitySpark size={40} />
+            </div>
+          ) : (
+            ''
+          )}
           {message.items.some(talk.alive) ? (
             <div class="ag-items">
               {message.items.filter(talk.alive).map(item => (
