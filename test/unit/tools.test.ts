@@ -44,7 +44,7 @@ const STARTERS = userTools().starters;
 /* what each tool of these sets says of itself, from its folder */
 const statementsOf = (...sets: readonly string[]): readonly ToolShared[] =>
   FROM_FOLDERS.filter(one => sets.includes(one.set)).map(one => one.side.tool!);
-const ADP_TOOLS = statementsOf('adp-users', 'github');
+const ADP_TOOLS = statementsOf('adp-users', 'libraries', 'external/github', 'external');
 const ADMIN_TOOLS = statementsOf('adp-admin');
 const OPTIONS = optionsOf();
 const WORDS = wordsOf();
@@ -52,7 +52,7 @@ const WORDS = wordsOf();
 /* the folder of the set, which has the folders of its tools */
 const BACK = 'src/tools/adp-users';
 /* the sets of the user portal's tools: adp's and the folders of tools beside it (etalii.adp spec 112) */
-const SETS = [BACK, 'src/tools/github'];
+const SETS = [BACK, 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'];
 /* the folder of the set a tool's folder is in */
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? BACK;
 /* the folder of one tool */
@@ -223,6 +223,8 @@ const foldersOfAll = (): string[] =>
         entry =>
           entry.isDirectory() && ![...SIDES, 'library-designers'].includes(entry.name) && !entry.name.startsWith('_'),
       )
+      /* a folder of tools inside a set's folder (src/tools/external/github/) is no tool */
+      .filter(entry => existsSync(`${set}/${entry.name}/tool.ts`))
       .map(entry => entry.name),
   );
 /* a tool without a kind of its own: its tool.ts says no kind */

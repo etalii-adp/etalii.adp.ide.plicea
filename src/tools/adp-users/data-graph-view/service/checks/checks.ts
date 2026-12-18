@@ -3,7 +3,7 @@
    were moved are. */
 import type { DocumentChecks } from '../../../../../core/platform/service/statement';
 import { checked, isObject, number, objectOf, oneOf, text } from '../../../../../core/platform/service/checking';
-import { loaded, parse } from '../../../library-graph-query/public';
+import { loaded, parse } from '../../../../libraries/library-graph-query/public';
 
 const place = objectOf({ x: number, y: number }, ['x', 'y']);
 

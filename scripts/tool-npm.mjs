@@ -31,16 +31,22 @@ export function comesWith(root = resolve('.')) {
 }
 
 /* every tool folder, as { set, tool, folder } from the root, in the order of their paths: a folder of a set with a
-   tool.ts, and none that starts with _ */
+   tool.ts, and none that starts with _; a folder of a set without one holds tools of its own (src/tools/external/github/),
+   which are of the set it names */
 export function toolFolders(root = resolve('.')) {
-  const sets = readdirSync(join(root, TOOLS), { withFileTypes: true }).filter(one => one.isDirectory());
-  return sets
-    .flatMap(set =>
-      readdirSync(join(root, TOOLS, set.name), { withFileTypes: true })
-        .filter(one => one.isDirectory() && !one.name.startsWith('_'))
-        .filter(one => existsSync(join(root, TOOLS, set.name, one.name, 'tool.ts')))
-        .map(one => ({ set: set.name, tool: one.name, folder: `${TOOLS}/${set.name}/${one.name}` })),
-    )
+  const within = (set, at) =>
+    readdirSync(join(root, TOOLS, at), { withFileTypes: true })
+      .filter(one => one.isDirectory() && !one.name.startsWith('_'))
+      .flatMap(one =>
+        existsSync(join(root, TOOLS, at, one.name, 'tool.ts'))
+          ? [{ set, tool: one.name, folder: `${TOOLS}/${at}/${one.name}` }]
+          : at === set
+            ? within(one.name, `${at}/${one.name}`)
+            : [],
+      );
+  return readdirSync(join(root, TOOLS), { withFileTypes: true })
+    .filter(one => one.isDirectory())
+    .flatMap(set => within(set.name, set.name))
     .sort((a, b) => a.folder.localeCompare(b.folder));
 }
 

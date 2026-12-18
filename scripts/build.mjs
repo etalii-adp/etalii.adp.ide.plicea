@@ -52,7 +52,7 @@ const colours = 'common/css/tokens.css';
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
    GitHub set (etalii.adp spec 112) */
 const toolSets = {
-  'tools/adp': ['src/tools/adp-users', 'src/tools/github'],
+  'tools/adp': ['src/tools/adp-users', 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'],
   'admin/tools': ['src/tools/adp-admin'],
 };
 
@@ -344,7 +344,7 @@ const loadedFirst = entry => {
   return [...seen].flatMap(file => Object.keys(result.metafile.outputs[file].inputs));
 };
 const TOOL_FOLDER =
-  /^src\/tools\/[\w-]+\/[\w-]+\/|^src\/tools\/[\w-]+\/(_client|_service)\/|^src\/tools\/[\w-]+\/tools-/;
+  /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/|^src\/tools\/[\w-]+\/(_client|_service)\/|^src\/tools\/[\w-]+\/tools-/;
 for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
   const loaded = loadedFirst(`${out}/${page}.js`).filter(
     f =>

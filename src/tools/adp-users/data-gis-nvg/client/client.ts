@@ -2,7 +2,7 @@
    items are layers of map views as soon as this tool is there: it offers library-geo a source of features, whose code
    (layers.ts) is loaded the first time a map shows such a layer, which is drawn again once it came. */
 import type { ToolClient } from '../../../../core/platform/client/statement';
-import { offerSource, sourcesChanged, type GeoSource } from '../../library-geo/public';
+import { offerSource, sourcesChanged, type GeoSource } from '../../../libraries/library-geo/public';
 import { starter } from '../disk/starter';
 import { kind } from '../tool';
 import { settings } from './tool-settings';

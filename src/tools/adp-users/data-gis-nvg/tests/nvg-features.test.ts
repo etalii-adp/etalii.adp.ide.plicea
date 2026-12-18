@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { kmBetween } from '../../library-geo/public';
+import { kmBetween } from '../../../libraries/library-geo/public';
 import { bearingOf, destination, featuresOf } from '../client/geo';
 import { readNvg } from '../format/read';
 

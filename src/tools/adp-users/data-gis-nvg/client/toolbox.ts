@@ -5,7 +5,7 @@ import {
   symbolCatalogue,
   type GraphicShape,
   symbolPicture,
-} from '../../library-mil-sym/client/public';
+} from '../../../libraries/library-mil-sym/client/public';
 import {
   type Place,
   circleXml,
@@ -16,7 +16,7 @@ import {
   shapeXml,
   pointXml,
 } from '../format/edit';
-import { mapShown } from '../../library-geo/client/public';
+import { mapShown } from '../../../libraries/library-geo/client/public';
 import { useState, useEffect } from 'preact/hooks';
 
 /* the pictures of the entries drawn so far, by scheme and code: an SVG, or null where none can be drawn */

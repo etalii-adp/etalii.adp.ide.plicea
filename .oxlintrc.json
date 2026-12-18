@@ -44,7 +44,8 @@
     },
     {
       "files": [
-        "src/tools/*/*/tests/**"
+        "src/tools/*/*/tests/**",
+        "src/tools/external/github/*/tests/**"
       ],
       "rules": {
         "typescript/no-floating-promises": "off",

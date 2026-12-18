@@ -18,7 +18,7 @@ import {
   type MenuEntry,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { FindBox } from '../../library-filter-bar/client/public';
+import { FindBox } from '../../../libraries/library-filter-bar/client/public';
 import {
   countsOf,
   filtering,

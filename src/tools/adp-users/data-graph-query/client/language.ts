@@ -1,6 +1,6 @@
 /* The language of a graph query: its words are those of its grammar. */
 import type { Language } from '../../../../core/platform/client/language';
-import { WORDS } from '../../library-graph-query/public';
+import { WORDS } from '../../../libraries/library-graph-query/public';
 
 export const language: Language = {
   endings: ['.gql'],

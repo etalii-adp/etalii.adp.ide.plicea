@@ -7,7 +7,15 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, posix, relative, sep } from 'node:path';
 
 /* the sets whose tools can be loaded in another version: the user portal's */
-export const LOADABLE = ['src/tools/adp-users', 'src/tools/github'];
+/* the sets whose tools can be loaded in another version: the user portal's, with the libraries its tools share and the
+   tools of formats from outside ADP; a folder of a set comes before the folder that holds it, so that faceOwner names
+   the tool in it and not the folder */
+export const LOADABLE = [
+  'src/tools/adp-users',
+  'src/tools/libraries',
+  'src/tools/external/github',
+  'src/tools/external',
+];
 /* The sets whose tools the build ships as packages, which the program, the online version's worker and the shared view
    load their service sides from (src/core/loader/packaged.ts): every set. Those of the administration portal and the base are
    loaded at the version Plicea comes with, and a project runs no other version of them (Peter, 2026-12-14). */

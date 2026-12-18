@@ -4,8 +4,8 @@
 import type { VNode } from 'preact';
 import { LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { DRAW_WAYS, MapPlane, type MapEdit, type MapTogether } from '../../library-geo/client/public';
-import type { BaseLayer } from '../../library-geo/public';
+import { DRAW_WAYS, MapPlane, type MapEdit, type MapTogether } from '../../../libraries/library-geo/client/public';
+import type { BaseLayer } from '../../../libraries/library-geo/public';
 import type { NvgDocument } from '../format/read';
 import { says, useNvgMap } from './map';
 

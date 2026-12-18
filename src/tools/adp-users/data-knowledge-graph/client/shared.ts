@@ -17,7 +17,7 @@ import {
 } from '../../../../core/client/common/tool/kit';
 import type { GraphValue, KnowledgeGraphDocument } from '../document';
 import { kind } from '../tool';
-import { ask, loaded, ready, type Found } from '../../library-graph-query/public';
+import { ask, loaded, ready, type Found } from '../../../libraries/library-graph-query/public';
 
 type Graph = DeepReadonly<KnowledgeGraphDocument>;
 type Doc = Graph;

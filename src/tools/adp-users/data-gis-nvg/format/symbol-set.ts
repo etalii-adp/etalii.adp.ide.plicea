@@ -3,7 +3,7 @@
    its level may say it (the key symbolSet, a row of its Properties); else the tool's setting Symbol set says it; else it
    is APP-6B. A symbol of the other set is not added to it: not from the Toolbox, the Properties or the agent, and one
    that is there already is a warning in the Problems (service/checks). Symbols of other schemes are read and drawn. */
-import { DEFAULT_SYMBOL_SET, isSymbolCode, schemeOf, SYMBOL_SETS } from '../../library-mil-sym/public';
+import { DEFAULT_SYMBOL_SET, isSymbolCode, schemeOf, SYMBOL_SETS } from '../../../libraries/library-mil-sym/public';
 
 /* the key of the tool's setting and of the entry of a file that say it */
 export const SYMBOL_SET = 'symbolSet';

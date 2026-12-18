@@ -4,7 +4,7 @@
 import type { VNode } from 'preact';
 import { LevelHead, Side, Surface } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { Plane } from '../../library-graph-query/client/public';
+import { Plane } from '../../../libraries/library-graph-query/client/public';
 import { viewWith, type QueryShown, useGraphQuery } from './view';
 
 export const GraphQuery = (props: QueryShown): VNode => {

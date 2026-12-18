@@ -3,7 +3,7 @@
    it is drawn, with the features its data has and the ones its filter keeps. How a map is drawn is in the tool library-geo's map.tsx, the earth in its
    geo.ts (library-geo/), and the language of a filter in filter.ts. */
 import type { DeepReadonly, Item, ToolHost } from '../../../../core/client/common/tool/kit';
-import type { GeoDocument, GeoFeature } from '../../library-geo/public';
+import type { GeoDocument, GeoFeature } from '../../../libraries/library-geo/public';
 import {
   addDrawn,
   emptyCollection,
@@ -13,8 +13,8 @@ import {
   reshape,
   sourceKinds,
   sourceOf,
-} from '../../library-geo/public';
-import type { GeoSource } from '../../library-geo/public';
+} from '../../../libraries/library-geo/public';
+import type { GeoSource } from '../../../libraries/library-geo/public';
 import { kind as geodata } from '../../data-gis-geojson/public';
 import type { MapDocument, MapLayer } from '../document';
 import { keep, loaded, ready } from './filter';

@@ -3,7 +3,7 @@
    updated elsewhere takes the new id and the new name here too. */
 import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../core/platform/service/items';
 import type { GeoDocument } from '../../document';
-import { GEOMETRY, nameOf } from '../../../library-geo/public';
+import { GEOMETRY, nameOf } from '../../../../libraries/library-geo/public';
 import { agent } from '../agent/agent';
 
 /* what an id of a feature may be, as a collaboration carries it: a text of up to 64 characters, without spaces */

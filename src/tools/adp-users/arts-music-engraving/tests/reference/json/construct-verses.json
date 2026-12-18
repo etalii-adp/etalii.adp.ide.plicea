@@ -1,9 +1,0 @@
-{"file":"src/tools/adp-users/arts-music-engraving/tests/constructs/verses.ly","lilypond":"2.26.0","books":[{"book":1,"pages":[{"number":1,"systems":[{"firstBar":1,"staves":[{"number":1,"name":""}]}]}],"events":[{"kind":"note","staff":1,"bar":1,"at":"0/1","pitch":"c''","duration":"4","x":18.4,"y":1},
-{"kind":"note","staff":1,"bar":1,"at":"1/4","pitch":"a'","duration":"4","x":22.36,"y":-1},
-{"kind":"note","staff":1,"bar":1,"at":"1/2","pitch":"f'","duration":"4","x":27.08,"y":-3},
-{"kind":"note","staff":1,"bar":2,"at":"0/1","pitch":"g'","duration":"2","x":32.05,"y":-2},
-{"kind":"note","staff":1,"bar":2,"at":"1/2","pitch":"a'","duration":"4","x":36.85,"y":-1},
-{"kind":"note","staff":1,"bar":3,"at":"0/1","pitch":"bes'","duration":"4","x":41.21,"y":0},
-{"kind":"note","staff":1,"bar":3,"at":"1/4","pitch":"a'","duration":"4","x":44.19,"y":-1},
-{"kind":"note","staff":1,"bar":3,"at":"1/2","pitch":"g'","duration":"4","x":47.59,"y":-2},
-{"kind":"note","staff":1,"bar":4,"at":"0/1","pitch":"f'","duration":"2.","x":52.89,"y":-3}]}]}
