@@ -2,14 +2,9 @@
 import type { ComponentChild, VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hit } from './dom';
-import { ico, menuIcon } from './symbols';
-
-/* the icon before a line of a menu: its own, or the one its label calls for (menu-icons.ts); a choice has none */
-const leadOf = (item: MenuItem) => {
-  const icon = item.icon ?? menuIcon(item.label, item.checked !== undefined);
-  return icon ? ico(icon) : '';
-};
+import { ico } from './symbols';
 import type { MenuEntry, MenuItem } from './menus';
+import { leadOf, type KeptSize } from './popups-shared';
 
 /* one line of a menu; a line with a submenu shows it while it is open */
 export const MenuLine = ({
@@ -150,12 +145,6 @@ export const Notice = ({
   </div>
 );
 
-/* a dialog with a form around its body */
-/* where a resizable dialog keeps the size its person chose */
-export interface KeptSize {
-  get(): { width: number; height: number } | null;
-  set(size: { width: number; height: number }): void;
-}
 export const Dialog = ({
   title,
   body,

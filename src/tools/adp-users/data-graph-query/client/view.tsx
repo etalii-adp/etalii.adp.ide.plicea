@@ -3,20 +3,11 @@
    beside the breadcrumbs. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import type { KnowledgeGraphDocument } from '../../library-graph-query/public';
-import type { GraphQueryDocument } from '../document';
-import { LevelHead, Side, Surface, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
+import { LevelHead, Side, Surface } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { Plane } from '../../library-graph-query/client/public';
-import { partOf, type Found } from '../../library-graph-query/public';
-
-/* graph is the knowledge graph the query is in, null when it is in none; found is what the text that was last run
-   finds there, or what is wrong with it; lines highlights a text as the lines of the editor */
-export interface QueryShown extends Shown<GraphQueryDocument> {
-  graph: DeepReadonly<KnowledgeGraphDocument> | null;
-  found: Found | { error: string } | null;
-  lines: (text: string) => string;
-}
+import { partOf } from '../../library-graph-query/public';
+import { viewWith, type QueryShown } from './view';
 
 export const GraphQuery = ({
   item,
@@ -127,3 +118,6 @@ export const GraphQuery = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ GraphQuery });

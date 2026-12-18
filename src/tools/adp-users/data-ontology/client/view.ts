@@ -1,7 +1,4 @@
-/* Diagram: ontology models. Each model carries its entity types as child items, so the hierarchy and the diagram show
-   the same things. */
-import { h } from 'preact';
-import { BOX, heightOf, Ontology } from './view.tsx';
+import { type VNode, h } from 'preact';
 import type { OntologyDocument } from '../document';
 import {
   $maybe,
@@ -134,21 +131,47 @@ async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string,
   }
 }
 
-export const view: Tool = (area, item, host) => {
-  views(area).marked = (item.children || []).find(child => host.hierarchy.selected() === child)?.id ?? null;
-  host.toolbox.offers(
-    item,
-    'the diagram',
-    /* a model takes what its .adp says it takes, and never what every level takes where it says nothing, as where its
+/* the tool, drawn with the components of its template (view.tsx), which hands them in */
+/* the template's component, which draws the diagram */
+type OntologyView = (props: {
+  item: Item;
+  entities: readonly Item[];
+  relations: readonly Relation[];
+  at: (entity: Item) => Point;
+  marked: string | null;
+  pick: (entity: Item) => void;
+  /* marks none: a click beside everything */
+  unpick: () => void;
+  open: (entity: Item) => void;
+  up: (() => void) | undefined;
+}) => VNode;
+
+/* handed in by the template through viewWith, before anything is drawn */
+let Ontology: OntologyView;
+
+export const viewWith = (handed: { Ontology: OntologyView }): Tool => {
+  Ontology = handed.Ontology;
+  return (area, item, host) => {
+    views(area).marked = (item.children || []).find(child => host.hierarchy.selected() === child)?.id ?? null;
+    host.toolbox.offers(
+      item,
+      'the diagram',
+      /* a model takes what its .adp says it takes, and never what every level takes where it says nothing, as where its
        entity types are no items that can be made */
-    [{ title: 'Model', entries: host.toolbox.kindEntries(item.accepts ?? []) }],
-    (entry, at) => add(host, area, item, entry, at),
-  );
-  paint(host, area, item);
+      [{ title: 'Model', entries: host.toolbox.kindEntries(item.accepts ?? []) }],
+      (entry, at) => add(host, area, item, entry, at),
+    );
+    paint(host, area, item);
+  };
 };
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'diagram'] as const;
 
-/* the small picture on the card of an item of it on a canvas */
-export { Thumb as thumb } from './view.tsx';
+/* how wide the box of an entity type is, and the margin around the diagram */
+export const BOX = { width: 170, margin: 24 } as const;
+
+export const { width: boxWidth, margin } = BOX;
+
+/* how high the box of an entity type is: its name, and a line for each attribute */
+export const heightOf = (entity: Item): number => 38 + (entity.attributes?.length ?? 0) * 19;

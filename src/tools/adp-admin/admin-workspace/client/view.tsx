@@ -2,19 +2,7 @@
    commit and what it takes on disk, and what counts that or stops the count. */
 import type { VNode } from 'preact';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-export interface RepositoryRow {
-  id: string;
-  name: string;
-  checkedOut: string;
-  /* the subject of the last commit and who made it when; empty where there is none */
-  commit: string;
-  by: string;
-  size: string;
-  counting: boolean;
-  /* why it has no size to count, where it has none: a clone outside the data folder */
-  noSize: string;
-}
+import { viewWith, type RepositoryRow } from './view';
 
 export const Repositories = ({
   rows,
@@ -90,3 +78,6 @@ export const Repositories = ({
     </div>
   </div>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Repositories });

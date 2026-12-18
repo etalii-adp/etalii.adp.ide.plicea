@@ -9,7 +9,8 @@ import { state } from '../state';
 import { project } from '../storage';
 import { plural } from '../../../../storage/text';
 import { compared } from '../../../../git/diff/difference';
-import { Difference, type DiffRow } from './diff.tsx';
+import { Difference } from './diff.tsx';
+import { type DiffRow } from './diff-shared';
 import type { PageTool } from './shared';
 
 /* what the file as it is on disk is called beside a commit */

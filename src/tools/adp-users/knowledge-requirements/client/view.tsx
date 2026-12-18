@@ -1,20 +1,9 @@
 /* What the designer of hierarchical requirements looks like: a table in which each requirement is under the one it
    belongs to. */
 import type { VNode } from 'preact';
-import type { Requirement, RequirementsDocument } from '../document';
-import { Leads, Nothing, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
-
-/* how a state and a priority show */
-const STATE = { Draft: 'wait', Approved: 'c-blue', Implemented: 'c-teal', Verified: 'ok' } as const;
-const PRIORITY = { Must: 'c-red', Should: 'c-orange', Could: 'c-muted' } as const;
-
-/* every requirement with where it is: its path, and how deep */
-type Row = { requirement: DeepReadonly<Requirement>; path: string; depth: number };
-const rowsOf = (list: DeepReadonly<Requirement[]>, under = '', depth = 0): Row[] =>
-  list.flatMap((requirement, i) => {
-    const path = under ? `${under}.${i}` : String(i);
-    return [{ requirement, path, depth }, ...rowsOf(requirement.children ?? [], path, depth + 1)];
-  });
+import type { RequirementsDocument } from '../document';
+import { Leads, Nothing, type Shown } from '../../../../core/client/common/tool/kit';
+import { viewWith, STATE, PRIORITY, rowsOf } from './view';
 
 export const Requirements = ({ host, doc, picked, pick, named, open }: Shown<RequirementsDocument>): VNode => {
   const rows = rowsOf(doc?.requirements ?? []);
@@ -68,3 +57,9 @@ export const Requirements = ({ host, doc, picked, pick, named, open }: Shown<Req
 
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
 export const Thumb = () => <path d="M4 5h70M20 14h120M36 23h100M36 32h80M20 40h60" />;
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Requirements });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

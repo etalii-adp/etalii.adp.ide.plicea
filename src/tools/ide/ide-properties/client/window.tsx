@@ -18,36 +18,8 @@ import type {
   PropSwatches,
   ViewMode,
 } from '../../../../core/client/common/tool/kit';
+import { DIFFERS, SHOWN, leafOf, pathOf, popAt } from './window-shared';
 
-/* what a field says where the things it is of do not have the same */
-const DIFFERS = 'Differs';
-/* the most options a searched list shows at once: the rest are found by typing more */
-const SHOWN = 100;
-/* A list of options that is searched (seek): a button that says what is chosen, which opens on a box that finds options
-   by what they are called, any word in any order, and the list of those found under it. Up and Down go through what is
-   found, Enter chooses it, Escape and leaving it close it without a change. */
-/* An option of a long list may say where it belongs, as "Military Combatant / Surface Combatant / Battleship (CLBB--)":
-   it is shown by its last part, with the parts before it smaller under it, and found by all of them. */
-const PATH = ' / ';
-const leafOf = (name: string): string =>
-  name.includes(PATH) ? name.slice(name.lastIndexOf(PATH) + PATH.length) : name;
-const pathOf = (name: string): string => (name.includes(PATH) ? name.slice(0, name.lastIndexOf(PATH)) : '');
-
-/* the most room a searched list takes: its box and the list under it */
-const POP_ROOM = 320;
-/* where a searched list stands: under its button, or over it where there is no room under it, as wide as the button
-   but never less than the list's least width */
-const popAt = (button: Element | null): string => {
-  if (!button) return '';
-  const r = button.getBoundingClientRect();
-  const width = Math.max(r.width, 220);
-  const left = Math.max(4, Math.min(r.left, innerWidth - width - 4));
-  const below = innerHeight - r.bottom;
-  const up = below < POP_ROOM && r.top > below;
-  return `left:${left}px;width:${width}px;max-height:${Math.max(120, (up ? r.top : below) - 8)}px;${
-    up ? `bottom:${innerHeight - r.top + 2}px` : `top:${r.bottom + 2}px`
-  }`;
-};
 const Seek = ({ control, label }: { control: PropField; label: string }): VNode => {
   const [open, setOpen] = useState(false);
   const [typed, type] = useState('');
@@ -182,6 +154,7 @@ const Seek = ({ control, label }: { control: PropField; label: string }): VNode 
     </span>
   );
 };
+
 /* a field of a part of a tool: what was typed or chosen is told once the field is left or Enter is pressed. One of
    several things that differ holds nothing and says so: a list names it as what is chosen, without offering it */
 const Field = ({ control, label }: { control: PropField; label: string }): VNode => (
@@ -235,6 +208,7 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
     )}
   </span>
 );
+
 /* a field typed into: a text, a number or a date and a time */
 const Input = ({ control, label }: { control: PropField; label: string }): VNode => (
   <input
@@ -252,6 +226,7 @@ const Input = ({ control, label }: { control: PropField; label: string }): VNode
     onChange={event => control.set(event.currentTarget.value.trim())}
   />
 );
+
 /* several things, each with a button that takes it away, and a list to add another from */
 const Many = ({ control, label }: { control: PropMany; label: string }): VNode => (
   <span class="pmany" data-f={label}>
@@ -286,6 +261,7 @@ const Many = ({ control, label }: { control: PropMany; label: string }): VNode =
     )}
   </span>
 );
+
 /* a palette: each colour a button in that colour, of which the one that is picked stays pressed; none is where the
    things it is of differ, which it says */
 const Swatches = ({ control, label }: { control: PropSwatches; label: string }): VNode => (
@@ -311,6 +287,7 @@ const Swatches = ({ control, label }: { control: PropSwatches; label: string }):
     ))}
   </span>
 );
+
 /* a number between two bounds: the slider shows what it holds while it is dragged, and tells it once it is let go */
 const Slider = ({ control, label }: { control: PropSlider; label: string }): VNode => {
   const [held, hold] = useState<number | null>(null);
@@ -339,6 +316,7 @@ const Slider = ({ control, label }: { control: PropSlider; label: string }): VNo
     </span>
   );
 };
+
 /* a value stepped through a list: − at the left of the value it holds and + at its right */
 const Stepper = ({ control, label }: { control: PropStepper; label: string }): VNode => {
   const at = control.among.indexOf(control.stepper);
@@ -371,6 +349,7 @@ const Stepper = ({ control, label }: { control: PropStepper; label: string }): V
     </span>
   );
 };
+
 const Action = ({ control }: { control: PropAction }): VNode => (
   <span>
     <button class="btn" data-act={control.action} onClick={control.run}>

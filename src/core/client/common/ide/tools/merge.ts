@@ -12,7 +12,8 @@ import { crumbsOf, ROOT, tabItem } from '../model';
 import { openDoc } from '../open';
 import { state, toolChanged, update } from '../state';
 import { act, onConflicts, project } from '../storage';
-import { Conflicts, Merge, type ConflictRow, type MergeBlock, type MergeSide } from './merge.tsx';
+import { Conflicts, Merge } from './merge.tsx';
+import { type ConflictRow, type MergeBlock, type MergeSide } from './merge-shared';
 import type { PageTool } from './shared';
 import * as three from '../../../../git/diff/three-way';
 

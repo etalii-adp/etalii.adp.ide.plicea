@@ -33,7 +33,8 @@ import {
   type PageReach,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
-import { LinkPicker, Mount, type LinkGroup, type LinkRow } from './dialog.tsx';
+import { LinkPicker, Mount } from './dialog.tsx';
+import { type LinkGroup, type LinkRow } from './dialog-shared';
 import { elsewhere, LINKS_CHANGED, LISTED, pathOf, SEP, whyNotWith } from './elsewhere';
 
 let reach: PageReach | undefined;

@@ -11,20 +11,7 @@ import type {
   WorkspaceInfo,
 } from '../../storage';
 import { plural } from '../../storage/text';
-
-/* one line of the hierarchy a project would start with */
-export interface Level {
-  name: string;
-  kind: string;
-  icon: string;
-  colour: string;
-  children: Level[];
-}
-/* an icon and the colour it is drawn in */
-interface Drawn {
-  icon: string;
-  colour: string;
-}
+import type { Level, Drawn } from './wizard-shared';
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.
    skipped says the project is made as a copy of an example, which the steps between the first and the last two (its

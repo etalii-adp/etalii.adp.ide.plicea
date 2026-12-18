@@ -1,6 +1,7 @@
 /* What the dialogs of the administrator's actions ask (actions.ts). */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
+import { many } from './actions-shared';
 
 /* a new user: who it is, the email it signs in with, and its first password */
 export const NewUser = (): VNode => (
@@ -24,7 +25,6 @@ export const NewPassword = ({ name }: { name: string }): VNode => (
   </>
 );
 
-const many = (count: number, one: string, more: string): string => `${count} ${count === 1 ? one : more}`;
 /* Deleting a user: who it is and what it has; its data is kept without a user unless the box is ticked, and what is
    deleted with the box ticked cannot be brought back, which is said where it is ticked. */
 export const DeleteUser = ({

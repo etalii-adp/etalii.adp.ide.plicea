@@ -3,11 +3,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { iconColour, KINDS } from '../kinds';
 import type { Item } from '../types';
-
-const icon = (item: Item): string =>
-  item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || KINDS[item.kind].icon;
-const git = (item: Item): string =>
-  item.vcs === 'M' ? 'Modified' : item.vcs === 'A' ? 'Added' : item.ignored ? 'Ignored' : '';
+import { icon, git } from './contents-shared';
 
 /* selected is the selected item, whose row is marked when it is among them; open gets the
    item of the row that was clicked */

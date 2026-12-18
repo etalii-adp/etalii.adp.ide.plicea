@@ -3,22 +3,7 @@
 import type { VNode } from 'preact';
 import { Add, Remove, Required, type Item, type Relation } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-/* an attribute as the designer shows it */
-export interface Attribute {
-  name: string;
-  type: string;
-  required: boolean;
-}
-/* what the designer asks for: an attribute is named by its place */
-export interface EntityActions {
-  name: (at: number, name: string) => void;
-  type: (at: number, type: string) => void;
-  required: (at: number, on: boolean) => void;
-  remove: (at: number) => void;
-  add: () => void;
-  open: (item: Item) => void;
-}
+import { viewWith, type Attribute, type EntityActions } from './view';
 
 /* types are the data types an attribute can have; locked says that nothing can be changed, and original is the entity
    type a reference stands for */
@@ -142,3 +127,6 @@ export const Entity = ({
     </div>
   </div>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Entity });

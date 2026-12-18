@@ -7,17 +7,8 @@ import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '..
 import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import { iconColours, IconPicker } from '../symbols';
 import { body, panelElements, show } from './docks';
-import {
-  Explorer,
-  ExplorerButtons,
-  FileName,
-  LinkRepository,
-  MoveItem,
-  type ExplorerActions,
-  type Naming,
-  type Place,
-  type TreeLine,
-} from './explorer.tsx';
+import { Explorer, ExplorerButtons, FileName, LinkRepository, MoveItem } from './explorer.tsx';
+import { type ExplorerActions, type Naming, type Place, type TreeLine } from './explorer-shared';
 import { acceptsPick } from './accepts';
 import { offersSaveAs, saveAs, unsavable } from './save-as';
 import { gitPart, linksPart } from './given-parts';

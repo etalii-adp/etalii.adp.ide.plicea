@@ -3,6 +3,7 @@
    project arrives. They say nothing of a project; only what every window has, a tool window's title, is written. */
 import type { VNode } from 'preact';
 import { InfinitySpark } from '../tool/shared/infinity-spark.tsx';
+import { TREE, LINES } from './skeleton-shared';
 
 /* a grey bar of a width, in pixels or as a part of the width it is in */
 const Bar = ({ w, h = 10, round }: { w: number | string; h?: number; round?: boolean }): VNode => (
@@ -19,22 +20,7 @@ const TreeRow = ({ depth, w }: { depth: number; w: number }): VNode => (
     <Bar w={w} />
   </div>
 );
-/* rows of a tree, by their depth and the width of their name */
-const TREE: readonly [number, number][] = [
-  [0, 120],
-  [1, 90],
-  [2, 70],
-  [3, 150],
-  [3, 130],
-  [2, 80],
-  [3, 110],
-  [3, 96],
-  [1, 74],
-  [1, 88],
-  [2, 104],
-  [2, 66],
-  [1, 92],
-];
+
 const Tree = ({ rows = TREE }: { rows?: readonly [number, number][] }): VNode => (
   <div class="skel-tree">
     {rows.map(([depth, w], i) => (
@@ -49,6 +35,7 @@ const Heading = ({ w }: { w: number }): VNode => (
     <Bar w={w} h={8} />
   </div>
 );
+
 /* the header of what a tool window is about: an icon, a name and a kind */
 const Subject = (): VNode => (
   <div class="skel-row skel-subject">
@@ -212,6 +199,7 @@ export const SkeletonMenus = (): VNode => (
     <Bar w={64} h={14} />
   </span>
 );
+
 export const SkeletonRight = (): VNode => (
   <span class="skel-part skel-inline">
     <Bar w={150} h={22} round />
@@ -220,6 +208,7 @@ export const SkeletonRight = (): VNode => (
     <Bar w={22} h={22} round />
   </span>
 );
+
 /* the tabs, the switch of the views beside them, and the breadcrumbs */
 export const SkeletonTabs = (): VNode => (
   <span class="skel-part skel-inline skel-opened">
@@ -231,13 +220,16 @@ export const SkeletonTabs = (): VNode => (
     ))}
   </span>
 );
+
 export const SkeletonModes = (): VNode => <Bar w={200} h={26} round />;
+
 export const SkeletonCrumbs = (): VNode => (
   <span class="skel-part skel-inline">
     <Bar w={14} h={14} />
     <Bar w={100} />
   </span>
 );
+
 /* the document: a few cards and the lines between them, in the middle of the surface */
 /* the document area shows the waiting splash: the infinity spark, large, in a dark blue with a thin white border
    (Peter, 2026-12-18). Its "please wait" text is left out for now. */
@@ -246,6 +238,7 @@ export const SkeletonDocument = (): VNode => (
     <InfinitySpark class="skel-splash" size={128} edge="#ffffff" label="Opening the project" />
   </div>
 );
+
 export const SkeletonStatus = (): VNode => (
   <span class="skel-part skel-inline skel-status">
     <Bar w={90} h={9} />
@@ -256,9 +249,6 @@ export const SkeletonStatus = (): VNode => (
   </span>
 );
 
-/* a text that is on its way: grey lines of the widths a text has, where its lines will be. It is no .code: what reads a
-   text, a person's walk among them, waits for the text itself */
-const LINES = [38, 62, 0, 24, 70, 54, 66, 0, 30, 58, 74, 46, 0, 34, 64, 50];
 export const SkeletonLines = (): VNode => (
   <div class="skel-lines" aria-busy="true">
     {LINES.map((w, i) => (

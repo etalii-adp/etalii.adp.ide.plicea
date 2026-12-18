@@ -4,30 +4,7 @@
    item takes. Drawn again by dialog.ts whenever something changed; nothing here holds state. */
 import type { VNode } from 'preact';
 import { ico } from '../../ide-symbols/client/public';
-
-/** One item of the list: what it is known by here, its name, what is said under it, whether it is linked already, and
-    whether it is chosen; one that cannot be chosen says why. */
-export interface LinkRow {
-  readonly id: string;
-  readonly name: string;
-  readonly under: string;
-  readonly linked: boolean;
-  readonly chosen: boolean;
-  readonly why?: string;
-}
-/** A group of the list: a document with its icon, or a name; and what is said beside it. */
-export interface LinkGroup {
-  readonly id: string;
-  readonly title: string;
-  readonly beside: string;
-  readonly icon?: VNode;
-  readonly rows: readonly LinkRow[];
-}
-export interface LinkActions {
-  filter(text: string): void;
-  choose(id: string): void;
-  name(name: string): void;
-}
+import type { LinkGroup, LinkActions } from './dialog-shared';
 
 /* hands the dialog the element it draws in, once it is in the page */
 export const Mount = ({ found }: { found: (element: HTMLElement) => void }): VNode => (

@@ -6,10 +6,9 @@
    of the IDE reaches a section. What is in that tree is built by the kit's safeHtml, and no HTML is handed to the browser. */
 import { render, type VNode } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import type { PageDocument } from '../document';
-import { safeHtml, safeSheet, Widths, type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { safeHtml, safeSheet, Widths } from '../../../../core/client/common/tool/kit';
+import { viewWith, type ShownSection } from './view';
 
-type ShownSection = DeepReadonly<PageDocument['sections'][number]>;
 /* What a section shows, in a tree of its own with the style sheet of its page. */
 const Shown = ({ html, sheet }: { html: string; sheet: CSSStyleSheet }): VNode => {
   const host = useRef<HTMLDivElement>(null);
@@ -120,3 +119,9 @@ export const Thumb = () => (
     <rect x="132" y="32" width="56" height="8" rx="2" />
   </>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Page });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

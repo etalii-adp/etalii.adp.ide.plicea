@@ -4,111 +4,32 @@
 import type { ComponentChild, VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
-import type { Commit, Vcs } from '../../../../core/client/common/tool/kit';
-import type { UpdateMethod } from '../../../../core/client/common/tool/kit';
+import {
+  type Vcs,
+  type UpdateMethod,
+  RowNote,
+  Sash,
+  Tab,
+  TabStrip,
+  SyncCount,
+  type SyncWay,
+  type Item,
+} from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from './reach';
-import { RowNote, Sash, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
-import { SyncCount, type SyncWay } from '../../../../core/client/common/tool/kit';
-import type { Item } from '../../../../core/client/common/tool/kit';
-
-/* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and
-   whether the log is kept to it; note is what stands behind it, and behind and ahead how many commits a local branch
-   has to take in and to push, drawn as the title bar draws them. depth is how many folders it is in, and a folder of
-   branches is a row that is only there to be read. as is what the row is found by where that is not its name. */
-export interface RefRow {
-  name: string;
-  label: string;
-  icon: string;
-  current: boolean;
-  selected: boolean;
-  note?: string;
-  behind?: number;
-  ahead?: number;
-  depth?: number;
-  folder?: boolean;
-  as?: string;
-  /* what it is among the refs of git: a local branch, one of a remote, or a tag; and of a folder, whether it shows
-     what is in it */
-  kind?: string;
-  open?: boolean;
-}
-/* a label on a commit: a branch or a tag that is at it */
-export interface RefLabel {
-  name: string;
-  colour: string;
-  head: boolean;
-}
-/* a row of the log: a commit by its place in the log, when it was made in a few words, the labels on it, and whether
-   it is the selected one */
-export interface LogRow {
-  at: number;
-  commit: Commit;
-  when: string;
-  labels: readonly RefLabel[];
-  selected: boolean;
-  /* the repository it is of, where the log has the commits of several: its name, its colour, and whether the name
-     shows beside the stripe in that colour, in a column as wide as the longest of the names, in letters */
-  root?: { name: string; colour: string; named: boolean; letters: number };
-}
-/* the graph beside the log: a line from a commit to each of its parents, and a dot per commit */
-export interface Graph {
-  lines: readonly { d: string; colour: string }[];
-  dots: readonly { x: number; y: number; colour: string }[];
-  width: number;
-  height: number;
-}
-/* The commit whose details show: the first line of its message and the rest of it, who made it when, in a few words
-   and in full, who committed it where that is somebody else, the branches that have it, in a line and all of them,
-   and its files under the item they are of. */
-export interface CommitShown {
-  subject: string;
-  body: string;
-  hash: string;
-  author: string;
-  committer: string;
-  when: { words: string; inFull: string };
-  branches: string;
-  allBranches: string;
-  groups: readonly {
-    item?: Item;
-    vcs: Vcs;
-    /* at is which of the files that were read it is */
-    files: readonly { at: number; name: string; folder: string; vcs: Vcs }[];
-  }[];
-  /* how many files more the commit has than are listed, in words, where it has more */
-  moreFiles: string;
-}
-
-/* what the Git tool window asks for; a filter gets its button, for the menu that goes under it */
-export interface GitActions {
-  search: (text: string) => void;
-  branches: (button: HTMLElement) => void;
-  users: (button: HTMLElement) => void;
-  dates: (button: HTMLElement) => void;
-  fetch: () => void;
-  /* the repositories whose log can show are offered, where the project has linked ones */
-  repositories: (button: HTMLElement) => void;
-  /* the stripe of a commit's repository was clicked: the names of the repositories show, or no longer */
-  nameRoots: () => void;
-  keepTo: (ref: string) => void;
-  /* a folder of branches is closed, or opened again */
-  fold: (folder: string) => void;
-  /* a branch or a tag is asked for what can be done with it */
-  refMenu: (row: RefRow, x: number, y: number) => void;
-  /* the bar between the branches and the log, or between the log and the commit, is taken hold of */
-  resize: (part: 'branches' | 'details', event: PointerEvent) => void;
-  /* a commit is selected, and asked for what can be done with it */
-  select: (commit: Commit) => void;
-  /* more of the files of the commit whose details show are listed */
-  moreFiles: () => void;
-  /* a file of that commit is asked for its difference, and for what can be done with it */
-  fileDiff: (at: number) => void;
-  fileMenu: (at: number, x: number, y: number) => void;
-  menu: (commit: Commit, x: number, y: number) => void;
-  /* the list of commits was scrolled */
-  scrolled: (rows: HTMLElement) => void;
-  open: (itemId: string) => void;
-}
+import {
+  type RefRow,
+  type LogRow,
+  type Graph,
+  type CommitShown,
+  type GitActions,
+  Drop,
+  type GitTab,
+  type MoreTab,
+  type IncomingRow,
+  type HistoryRow,
+  type OutgoingRow,
+  type OutgoingFolder,
+} from './git-shared';
 
 /* the commits a branch has to take in or to push, where it has any: the title bar's arrow in its colour, and how many */
 const syncMark = (way: SyncWay, count = 0): VNode | '' =>
@@ -156,9 +77,6 @@ const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
       )}
     </div>
   );
-
-/* the small arrow of a button that opens a list under itself */
-const Drop = (): VNode => ico('dropdown', 'c-muted drop');
 
 /* filters are what the three filter buttons say; head is the row of what is checked out, more says that the log goes
    on after what is read of it, and shown the commit whose details show; sizes is how wide the branches and the
@@ -374,16 +292,6 @@ export const Git = ({
   </div>
 );
 
-/* the tabs of the tool window, which are there once an update brought something in: the log, and what came in, with
-   when that was; close takes "Update Info" away */
-export type GitTab = 'log' | 'update' | 'compare' | 'history';
-/* a tab beside the log: what it says, what closing it is called, and what closes it */
-export interface MoreTab {
-  id: Exclude<GitTab, 'log'>;
-  label: ComponentChild;
-  closes: string;
-  close: () => void;
-}
 export const GitTabs = ({
   tab,
   more,
@@ -412,6 +320,7 @@ export const GitTabs = ({
     ))}
   </TabStrip>
 );
+
 /* what the tab of an update says: when it was */
 export const UpdateTab = ({ when }: { when: string }): VNode => (
   <>
@@ -419,14 +328,6 @@ export const UpdateTab = ({ when }: { when: string }): VNode => (
   </>
 );
 
-/* a commit that came in with an update, with when it was made in a few words and in full */
-export interface IncomingRow {
-  hash: string;
-  message: string;
-  author: string;
-  when: string;
-  inFull: string;
-}
 /* "Update Info": the commits that came in, the newest first, and the files that are another now, each as its coloured
    name followed in grey by its folder; summary says how many of each */
 export const UpdateInfo = ({
@@ -523,10 +424,6 @@ export const Compared = ({
   );
 };
 
-/* a commit of the history of a file, with when it was made in a few words and in full */
-export interface HistoryRow extends IncomingRow {
-  selected: boolean;
-}
 /* "History": the commits that changed a file, the newest first, and beside them the one that is selected: its message,
    its hash, who made it and when. words stands in the place of the commits where there are none to show. A commit is
    selected by its hash, and asked for its difference and for what can be done with it. */
@@ -612,6 +509,7 @@ export const UpdateForm = ({ how }: { how: UpdateMethod }): VNode => (
     </label>
   </>
 );
+
 /* What "Git Reset" asks before the branch is at a commit: what becomes of the files and of what is to be committed.
    Mixed is the one that is chosen when it opens. */
 export const ResetModes = ({ branch, to }: { branch: string; to: string }): VNode => (
@@ -637,6 +535,7 @@ export const ResetModes = ({ branch, to }: { branch: string; to: string }): VNod
     </label>
   </>
 );
+
 /* what "Reset to the Remote Branch" asks before it is done: ahead is how many commits were not pushed */
 export const ResetAsk = ({ branch, upstream, ahead }: { branch: string; upstream: string; ahead: number }): VNode => (
   <p>
@@ -648,17 +547,6 @@ export const ResetAsk = ({ branch, upstream, ahead }: { branch: string; upstream
   </p>
 );
 
-/* a commit that goes out with a push: its message, and who made it when, which shows when it is pointed at */
-export interface OutgoingRow {
-  hash: string;
-  message: string;
-  about: string;
-}
-/* a folder of the files a push sends, with the files of it by their names */
-export interface OutgoingFolder {
-  folder: string;
-  files: readonly { name: string; vcs: Vcs }[];
-}
 /* What "Push Commits" shows before anything goes: on the left the line of the branch, where it goes on the remote,
    and the commits that go out under it; on the right the files of what is selected there, folder by folder with how
    many files each holds. The line is selected at first, and shows the files of all of the commits. filesOf gives the
@@ -739,6 +627,7 @@ export const PushForm = ({
     </>
   );
 };
+
 /* what "Force Push" asks before it writes over what the remote has */
 export const ForceAsk = ({ branch, target }: { branch: string; target: string }): VNode => (
   <p>
@@ -746,6 +635,7 @@ export const ForceAsk = ({ branch, target }: { branch: string; target: string })
       'It is refused where somebody pushed there since the last fetch.'}
   </p>
 );
+
 /* What "Push Rejected" asks: the remote has commits that are not here, and they are taken in before the push goes
    again, merged or with the branch rebased on top of them; and whether to do so without asking from now on. */
 export const RejectedForm = ({ words }: { words: string }): VNode => (

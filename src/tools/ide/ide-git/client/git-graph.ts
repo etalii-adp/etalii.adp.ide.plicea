@@ -1,7 +1,7 @@
 /* The graph of the Git log and the labels on its commits, worked out from the commits that are read: nothing here
    reads the page or the storage, so what the log draws can be said and tested on its own. */
 import type { Commit, GitRef } from '../../../../core/client/common/tool/kit';
-import type { Graph, RefLabel } from './git.tsx';
+import type { Graph, RefLabel } from './git-shared';
 
 /* the colour of each lane of the graph */
 const LANE_COLOURS = ['blue', 'green', 'orange'];

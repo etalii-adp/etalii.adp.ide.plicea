@@ -43,7 +43,8 @@ import {
 } from './layered';
 import { SettingsDialog } from '../settings/dialog.tsx';
 import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
-import { CollaborationSettings, type CollaborationShown } from './settings.tsx';
+import { CollaborationSettings } from './settings.tsx';
+import { type CollaborationShown } from './settings-shared';
 import { failed } from './failed';
 import { storage } from './storage';
 

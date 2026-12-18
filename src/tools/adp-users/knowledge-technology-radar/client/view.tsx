@@ -1,7 +1,7 @@
 /* What the diagram of a Gartner hype cycle looks like: the curve of expectations over time with its five phases, and
    each trend where it is on the curve, in the colour of how long it has to go to the plateau. */
 import type { VNode } from 'preact';
-import type { HypeCycleDocument, Plateau } from '../document';
+import type { HypeCycleDocument } from '../document';
 import {
   Leads,
   LevelHead,
@@ -14,35 +14,7 @@ import {
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
-
-/* the plane the curve is drawn on */
-const PLANE = { width: 740, height: 430, left: 56, right: 690, top: 34, bottom: 340 } as const;
-/* the phases, each with where along the curve it ends */
-const PHASES: [name: string, to: number][] = [
-  ['Innovation trigger', 12],
-  ['Peak of inflated expectations', 32],
-  ['Trough of disillusionment', 54],
-  ['Slope of enlightenment', 78],
-  ['Plateau of productivity', 100],
-];
-export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? PHASES[4])[0];
-/* the colour of each time to the plateau */
-export const PLATEAUS: [plateau: Plateau, colour: string][] = [
-  ['under 2 years', 'green'],
-  ['2 to 5 years', 'blue'],
-  ['5 to 10 years', 'yellow'],
-  ['over 10 years', 'purple'],
-  ['obsolete before', 'red'],
-];
-
-/* how high expectations are at a place along the curve, from 0 to 1: the peak, and then the rise to the plateau */
-const expected = (at: number): number => Math.exp(-(((at - 22) / 11) ** 2)) + 0.55 / (1 + Math.exp(-(at - 54) / 8));
-const x = (at: number): number => PLANE.left + (at / 100) * (PLANE.right - PLANE.left);
-const y = (at: number): number => PLANE.bottom - expected(at) * (PLANE.bottom - PLANE.top - 10);
-/* how far along the curve a place across the plane is */
-export const alongAt = (across: number): number =>
-  Math.min(100, Math.max(0, Math.round(((across - PLANE.left) / (PLANE.right - PLANE.left)) * 100)));
-const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
+import { viewWith, PLANE, PHASES, PLATEAUS, x, y, alongAt, CURVE } from './view';
 
 export const HypeCycle = ({
   host,
@@ -194,3 +166,9 @@ export const Thumb = () => (
     <path d="M4 40h184" opacity=".5" />
   </>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ HypeCycle });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

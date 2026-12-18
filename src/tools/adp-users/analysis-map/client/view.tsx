@@ -2,35 +2,12 @@
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { MapDocument } from '../document';
-import { Leads, LevelHead, Nothing, Search, Side, wayOfKey, type Shown } from '../../../../core/client/common/tool/kit';
+import { Leads, LevelHead, Nothing, Search, Side, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { GEOMETRY, linkOf, nameOf, propertiesOf, says, type BaseLayer } from '../../library-geo/public';
-import { MapPlane, type MapAt, type MapEdit, type MapTogether, DRAW_WAYS } from '../../library-geo/client/public';
-import type { ReadLayer } from './layers';
-
-/* how wide the box of the layers is on the map, with the room at its sides */
-const LAYERS_WIDE = 284;
-
-/* layers is what the layers of the map hold and keep, where is where the map was left, null for a map that shows
-   everything it has, and remember is told where it is taken; edit changes the features in the data of the layers, where
-   it can */
-export interface MapShown extends Shown<MapDocument> {
-  layers: readonly ReadLayer[];
-  where: MapAt | null;
-  remember: (where: MapAt | null) => void;
-  edit?: MapEdit;
-  base: BaseLayer;
-  /* what is wrong with the base layer the map view chose, which the Problems list */
-  baseWrong?: string;
-  chooseBase: (x: number, y: number) => void;
-  /* what the map shows of the others while it is shared (spec 102), and its context menu */
-  together?: MapTogether;
-  menu?: (x: number, y: number, element: string) => void;
-  /* told the zoom the map shows (MapPlane) */
-  zoomed?: (zoom: number) => void;
-}
+import { GEOMETRY, linkOf, nameOf, propertiesOf, says } from '../../library-geo/public';
+import { MapPlane, type MapAt, DRAW_WAYS } from '../../library-geo/client/public';
+import { viewWith, LAYERS_WIDE, type MapShown } from './view';
 
 export const MapView = ({
   host,
@@ -246,3 +223,6 @@ export const MapView = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ MapView });

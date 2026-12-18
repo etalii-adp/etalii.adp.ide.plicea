@@ -4,11 +4,7 @@ import type { VNode } from 'preact';
 import type { KnowledgeDocument } from '../document';
 import { Leads, Nothing, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-/* the colour a value of a property that is chosen from a few gets: the same value the same colour, wherever it is */
-const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
-const colourOf = (value: string): string =>
-  COLOURS[[...value].reduce((sum, character) => sum + character.charCodeAt(0), 0) % COLOURS.length];
+import { viewWith, colourOf } from './view';
 
 export const Knowledge = ({ host, doc, picked, pick, named, open }: Shown<KnowledgeDocument>): VNode => {
   if (!doc?.properties.length) return <Nothing says="This knowledge base has no properties yet." />;
@@ -80,3 +76,9 @@ export const Knowledge = ({ host, doc, picked, pick, named, open }: Shown<Knowle
 
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
 export const Thumb = () => <path d="M4 3h184v36H4zM4 12h184M4 21h184M4 30h184M64 3v36M112 3v36M150 3v36" />;
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Knowledge });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

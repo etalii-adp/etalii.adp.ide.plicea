@@ -2,27 +2,9 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
-import type { MenuEntry, MenuItem } from '../../../../core/client/common/tool/kit';
+import type { MenuItem } from '../../../../core/client/common/tool/kit';
 import { MenuLine } from './reach';
-
-/* One line under a heading of the popup: a branch or a tag with what can be done with it, or a folder of the branches
-   whose names start as it is called. key says which it is, and under which folders it is. */
-export interface BranchLine {
-  key: string;
-  label: string;
-  depth: number;
-  folder?: boolean;
-  /* the branch that is checked out */
-  current?: boolean;
-  icon?: string;
-  /* how many commits it has to take in and to push */
-  hint?: string;
-  actions?: MenuEntry[];
-}
-export interface BranchGroup {
-  heading: string;
-  lines: readonly BranchLine[];
-}
+import type { BranchGroup } from './branches-shared';
 
 /* The Branches popup: a field that keeps it to what holds its text, the commands, and the branches and tags under
    their headings. A folder opens and closes; one that is closed when the popup opens is named in closed. What is
@@ -119,6 +101,7 @@ export const NewBranchForm = ({ from }: { from: string }): VNode => (
     </label>
   </>
 );
+
 /* what "Rename" asks */
 export const RenameBranchForm = ({ name }: { name: string }): VNode => (
   <>
@@ -126,6 +109,7 @@ export const RenameBranchForm = ({ name }: { name: string }): VNode => (
     <input class="in mono" id="rb-n" value={name} autocomplete="off" spellcheck={false} />
   </>
 );
+
 /* what "Checkout Tag or Revision" asks: a tag, a branch or the hash of a commit */
 export const RevisionForm = ({ names }: { names: readonly string[] }): VNode => (
   <>
@@ -138,6 +122,7 @@ export const RevisionForm = ({ names }: { names: readonly string[] }): VNode => 
     </datalist>
   </>
 );
+
 /* What a checkout asks where local changes are in its way: the files, and whether the local changes are set aside and
    put back, or given up. */
 export const InTheWay = ({ words, files }: { words: string; files: readonly string[] }): VNode => (

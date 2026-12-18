@@ -6,7 +6,8 @@
 import { h, type ComponentChild } from 'preact';
 import { lastLayout, personal } from '../../../storage';
 import { $, $$, $maybe, draw, elementOf } from '../dom';
-import { Stripe, type StripeGroup } from './docks.tsx';
+import { Stripe } from './docks.tsx';
+import { type StripeGroup } from './docks-shared';
 import { PANELS } from './docks';
 import { defaultLayout, layoutFrom, PLACE_NAMES, PLACES, PLACES_OF } from './places';
 import { portal } from './portal';

@@ -2,27 +2,10 @@
    it, searched by the field beside the breadcrumbs. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { stateOf as stateWord, when } from '../../admin-user/client/public';
+import { when } from '../../admin-user/client/public';
 import { Search, Side } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-/* a user as its row shows it; a time is as the storage has it, in UTC, and empty where there is none */
-export interface UserRow {
-  id: string;
-  name: string;
-  email: string;
-  /* 'active' or 'locked'; without it the table has no column for it: users that were deleted have no state */
-  state?: string;
-  canSignIn: boolean;
-  created: string;
-  lastSignIn: string;
-  workspaces: number;
-  repositories: number;
-}
-
-const stateOf = (row: UserRow): string => stateWord(row.state, row.canSignIn);
-const holds = (row: UserRow, sought: string): boolean =>
-  !sought || [row.name, row.email, stateOf(row)].some(text => text.toLowerCase().includes(sought));
+import { viewWith, type UserRow, stateOf, holds } from './view';
 
 /* selected is the id of the user that is selected; pick gets the user whose row was clicked, and open the one whose
    row was clicked twice */
@@ -91,3 +74,6 @@ export const Users = ({
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Users });

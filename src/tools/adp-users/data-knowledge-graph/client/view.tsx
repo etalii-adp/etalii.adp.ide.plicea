@@ -3,49 +3,11 @@
    Properties, which change it. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../document';
-import {
-  free,
-  Leads,
-  Search,
-  Side,
-  Tab,
-  TabStrip,
-  type DeepReadonly,
-  type Shown,
-} from '../../../../core/client/common/tool/kit';
+import type { GraphValue, KnowledgeGraphDocument } from '../document';
+import { Leads, Search, Side, Tab, TabStrip, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { colourOf } from '../../library-graph-query/client/public';
-import { newShortGuidBeside } from '../../../../core/platform/ids';
-
-type Doc = DeepReadonly<KnowledgeGraphDocument>;
-type Tab = 'nodes' | 'relations' | 'types';
-const TABS: readonly (readonly [Tab, string])[] = [
-  ['nodes', 'Nodes'],
-  ['relations', 'Relations'],
-  ['types', 'Types'],
-];
-/* the colours the types of a graph get by turns */
-export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
-
-/* Adds a node of a type to a graph and says what it is called as an element. A graph without types gets one first. */
-export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
-  if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
-  const of = doc.types.find(one => one.name === type) ?? doc.types[0];
-  /* a new id: a ShortGuid, as every id (src/core/platform/ids.ts) */
-  const id = newShortGuidBeside(doc.nodes.map(node => node.id));
-  doc.nodes.push({
-    id,
-    type: of.name,
-    name: free(
-      `New ${of.name.toLowerCase()}`,
-      doc.nodes.map(node => node.name),
-    ),
-  });
-  return `n.${id}`;
-}
-/* what a node says for a property, as a text */
-const said = (node: DeepReadonly<GraphNode>, property: string): GraphValue | '' => node.values?.[property] ?? '';
+import { viewWith, type Doc, type Shows, TABS, addNode, said } from './view';
 
 /* a node as a table names it: the colour of its type, and its name */
 const Named = ({ doc, id }: { doc: Doc; id: string }): VNode => {
@@ -57,6 +19,7 @@ const Named = ({ doc, id }: { doc: Doc; id: string }): VNode => {
     </>
   );
 };
+
 /* what a table is kept to, over it: everything, or one of a list */
 const Kept = ({
   all,
@@ -83,7 +46,7 @@ const Kept = ({
 
 export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
   const { host, doc, picked, pick, named, open, locked, change } = shown;
-  const [tab, show] = useState<Tab>('nodes');
+  const [tab, show] = useState<Shows>('nodes');
   const [type, onlyType] = useState('');
   const [relation, onlyRelation] = useState('');
   const [search, find] = useState('');
@@ -275,3 +238,6 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Manage });

@@ -1,9 +1,7 @@
 /* What the form of a user looks like: what its file and the program say of it, in sections, each a line per fact. It
    shows; what changes a user is in the Properties and in the menus. */
 import type { VNode } from 'preact';
-
-/* a section of the form: what it is called, and its lines, each a label and what it says */
-export type Section = readonly [title: string, lines: readonly (readonly [label: string, says: string, id?: string])[]];
+import { viewWith, type Section } from './view';
 
 export const UserForm = ({ sections }: { sections: readonly Section[] }): VNode => (
   <div class="tool">
@@ -27,3 +25,6 @@ export const UserForm = ({ sections }: { sections: readonly Section[] }): VNode 
     </div>
   </div>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ UserForm });

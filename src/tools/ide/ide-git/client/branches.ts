@@ -7,15 +7,8 @@ import { type MenuEntry, type MenuItem } from '../../../../core/client/common/to
 import { type CheckoutWay, type Done, type GitRef } from '../../../../core/client/common/tool/kit';
 import { Refused } from '../../../../core/storage/backend';
 import { IN_THE_WAY } from '../../../../core/storage/changes';
-import {
-  Branches,
-  InTheWay,
-  NewBranchForm,
-  RenameBranchForm,
-  RevisionForm,
-  type BranchGroup,
-  type BranchLine,
-} from './branches.tsx';
+import { Branches, InTheWay, NewBranchForm, RenameBranchForm, RevisionForm } from './branches.tsx';
+import { type BranchGroup, type BranchLine } from './branches-shared';
 import { askPush, offerOnBranch, showCompared, showLogOf, updateLinked, updateProject } from './git';
 import { inFolders, sync } from './refs';
 import { act, project, refused } from './reach';

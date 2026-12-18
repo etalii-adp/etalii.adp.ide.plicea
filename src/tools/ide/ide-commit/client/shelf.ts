@@ -5,10 +5,12 @@ import { dialog, menu } from '../../ide-git/client/public';
 import { type Changelist, type Done, type FileOf, type Shelved } from '../../../../core/client/common/tool/kit';
 import { CHANGES } from '../../../../core/storage/changes';
 import { agoOf } from '../../../../core/storage/text';
-import { fileKey, ShelveForm, type CommitList } from './commit.tsx';
+import { ShelveForm } from './commit.tsx';
+import { fileKey, type CommitList } from './commit-shared';
 import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
 import { own } from '../../ide-git/client/public';
-import { DeleteShelved, Shelf, UnshelveForm, type ShelfLine } from './shelf.tsx';
+import { DeleteShelved, Shelf, UnshelveForm } from './shelf.tsx';
+import { type ShelfLine } from './shelf-shared';
 import { act, project } from '../../ide-git/client/public';
 
 /* the rows that show what is under them, and the row that is selected, each by its key: a shelved change is closed
