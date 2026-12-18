@@ -1009,6 +1009,11 @@ await test('agent: an empty project is answered as well, and a slow storage show
   await slow.locator('.ag-ask textarea').fill('Who changed what lately?');
   await slow.keyboard.press('Enter');
   await slow.locator('.ag-msg.mine .ag-text', { hasText: 'Who changed what lately?' }).waitFor({ timeout: 400 });
+  /* while the agent works, the send button is the button that stops it */
+  assert(
+    (await slow.locator('#ag-stop').count()) === 1 && (await slow.locator('#ag-send').count()) === 0,
+    'the send button does not turn into Stop while the agent works',
+  );
   assert((await slow.locator('.ag-spark').count()) === 1, 'nothing shows that the agent is asked');
   /* the infinity spark draws, in the colour the agent gives it */
   await slow.waitForFunction(
@@ -1028,6 +1033,8 @@ await test('agent: an empty project is answered as well, and a slow storage show
     (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-spark').count()) === 0,
     'the question shows twice, or the agent still seems to answer',
   );
+  await slow.locator('#ag-send').waitFor({ timeout: 15_000 });
+  assert((await slow.locator('#ag-stop').count()) === 0, 'Stop stays once the agent is done');
   /* a storage that takes no changes refuses the question in words, and the question is still in the field; in a browser of its own, since the storage in the browser keeps the window and the conversation of the tab before */
   const closed = await newPage(await newContext(), errors);
   await closed.goto(site.url + 'ide/index.html?backend=slow:read-only');
@@ -4591,8 +4598,13 @@ await test('typing: the next question stays in its field while the agent answers
   await page.keyboard.press('Enter');
   await page.locator('.ag-spark').waitFor();
   await page.keyboard.type('And what is wrong');
-  assert(await page.locator('#ag-send').isDisabled(), 'a second question can be sent while the first is on its way');
+  /* no second question can be sent while the first is on its way: the send button is the Stop button meanwhile */
+  assert(
+    (await page.locator('#ag-send').count()) === 0 && (await page.locator('#ag-stop').count()) === 1,
+    'a second question can be sent while the first is on its way',
+  );
   await answered(page, 1);
+  await page.locator('#ag-send').waitFor();
   assert(
     (await typingIn(page)) === 'textarea "And what is wrong" at 17',
     `the question that was typed meanwhile: ${await typingIn(page)}`,

@@ -115,12 +115,21 @@ class Session {
 
   /** Asks the agent a question in its session, and gives what it said while it worked on it. What it is told of
       Plicea (context) goes before the question where it is not what it was told last. */
-  async ask(text: string, partial: Turn['partial'], timeoutMs = PROMPT_MS, context = ''): Promise<Answer> {
+  async ask(
+    text: string,
+    partial: Turn['partial'],
+    timeoutMs = PROMPT_MS,
+    context = '',
+    stop?: AbortSignal,
+  ): Promise<Answer> {
     await this.started;
+    /* the person stopped the answer: the agent is told to cancel the turn, and ends it as cancelled */
+    const cancel = (): void => this.notify('session/cancel', { sessionId: this.sessionId });
     const turn: Turn = { text: '', steps: [], partial };
     this.turn = turn;
     const told = context && context !== this.told ? [{ type: 'text', text: context }] : [];
     if (told.length) this.told = context;
+    stop?.addEventListener('abort', cancel);
     try {
       const done = (await this.request(
         'session/prompt',
@@ -132,6 +141,7 @@ class Session {
         done?.stopReason && done.stopReason !== 'end_turn' ? `\n\n(The agent stopped: ${done.stopReason}.)` : '';
       return { text: turn.text.trim() + stopped, itemIds: [], steps: turn.steps };
     } finally {
+      stop?.removeEventListener('abort', cancel);
       this.turn = null;
     }
   }
@@ -256,6 +266,7 @@ export class AcpSessions {
     text: string,
     partial: (text: string, steps: readonly string[]) => void = () => {},
     tools?: AgentTools,
+    stop?: AbortSignal,
   ): Promise<Answer> {
     const key = JSON.stringify([settings.command, argumentsOf(settings.arguments), folder]);
     let session = this.sessions.get(conversationId);
@@ -289,6 +300,7 @@ export class AcpSessions {
         (said, done) => partial(said, [...steps, ...done]),
         PROMPT_MS,
         offered ? tools!.context : '',
+        stop,
       );
       return { ...answer, itemIds: [...changed], steps: [...steps, ...answer.steps] };
     } catch (error) {

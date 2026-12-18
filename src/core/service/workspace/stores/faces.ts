@@ -103,6 +103,8 @@ export type Answering = (
   partial: SaidSoFar,
   /* what of the item was picked in its tool, as the Properties name it, or '' */
   part?: string,
+  /* aborted where the person stopped the answer: the agent stops working on it as soon as it can */
+  stop?: AbortSignal,
 ) => Promise<Answer>;
 
 /** An agent, as the conversations are answered by it. */

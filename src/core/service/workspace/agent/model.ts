@@ -841,7 +841,7 @@ async function askOnce(
   container = '',
   /* whether OpenAI's Responses API is still asked for the model's reasoning: a model that refuses it is asked again
      without, and so for the rest of the answer */
-  asks: { reasoning: boolean } = { reasoning: true },
+  asks: { reasoning: boolean; stop?: AbortSignal } = { reasoning: true },
 ): Promise<Asked> {
   const { url, headers, body } = requestOf(
     settings,
@@ -858,6 +858,10 @@ async function askOnce(
   /* the request ends where nothing came for a while: the time starts again with every part that comes */
   const quiet = new AbortController();
   let timer = setTimeout(() => quiet.abort(), timeoutMs);
+  /* the person stopped the answer: the request ends with it */
+  const stopped = (): void => quiet.abort();
+  if (asks.stop?.aborted) quiet.abort();
+  asks.stop?.addEventListener('abort', stopped);
   const heard = (): void => {
     clearTimeout(timer);
     timer = setTimeout(() => quiet.abort(), timeoutMs);
@@ -938,6 +942,7 @@ async function askOnce(
     return { gathered };
   } finally {
     clearTimeout(timer);
+    asks.stop?.removeEventListener('abort', stopped);
   }
 }
 
@@ -954,6 +959,8 @@ export async function askModel(
   partial: (text: string, steps: readonly string[]) => void = () => {},
   timeoutMs = MODEL_MS,
   tools?: ModelTools,
+  /* aborted where the person stopped the answer */
+  stop?: AbortSignal,
 ): Promise<Answer> {
   /* the conversation as it was when the question was asked, sent alike in every request of this answer: the answer
      grows in the conversation itself while it comes (conversations.ts tells partial so), and a request that sent it
@@ -968,7 +975,7 @@ export async function askModel(
   /* the sandbox Anthropic's server tools ran code in, which the next request of this answer goes on in, and the pages
      the answer cites */
   let container = '';
-  const asks = { reasoning: true };
+  const asks = { reasoning: true, stop };
   const sources = new Map<string, Source>();
   const cited = (text: string): string => withSources(text, [...sources.values()]);
   /* where the check of a download is offered (downloads.ts), what web fetch read and what was checked; a model that
@@ -978,6 +985,8 @@ export async function askModel(
   const checked: string[] = [];
   let reminded = false;
   for (let round = 1; ; round++) {
+    /* the person stopped the answer: no more requests, and what was said so far is what it said */
+    if (stop?.aborted) return { text: cited(words), itemIds: [...itemIds], steps };
     const answered = await askOnce(
       settings,
       system,

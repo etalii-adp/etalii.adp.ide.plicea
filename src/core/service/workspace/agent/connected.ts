@@ -90,7 +90,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
           /* other tools' functions found with tool search, with Anthropic Messages alone: on unless switched off */
           deferTools: api === 'anthropic' && value(AGENT_TOOL_SEARCH) !== 'false',
         };
-        return async (conversation, _asked, aboutId, partial, part) => {
+        return async (conversation, _asked, aboutId, partial, part, stop) => {
           const tools = await agentTools(
             workspace,
             project,
@@ -105,16 +105,16 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
             account.name,
             tools.context + mentionedIn(conversation),
           );
-          return askModel(settings, system, conversation, partial, undefined, tools);
+          return askModel(settings, system, conversation, partial, undefined, tools, stop);
         };
       }
       lacks([AGENT_COMMAND]);
       const settings = { command: value(AGENT_COMMAND), arguments: value(AGENT_ARGUMENTS) };
       const folder = project.disk.folder;
-      return async (conversation, asked, aboutId, partial, part) => {
+      return async (conversation, asked, aboutId, partial, part, stop) => {
         const tools = await agentTools(workspace, project, call, aboutId, part);
         const context = `${systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context + mentionedIn(conversation))}\n\nThe functions are those of the MCP server "plicea".`;
-        return sessions().ask(conversation.about!.id, settings, folder, asked, partial, { ...tools, context });
+        return sessions().ask(conversation.about!.id, settings, folder, asked, partial, { ...tools, context }, stop);
       };
     },
   };
