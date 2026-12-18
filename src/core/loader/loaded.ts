@@ -156,6 +156,24 @@ export const fits = (need: ToolNeed, version: string): boolean =>
 /* a need in words: the tool and the versions of it that fit */
 export const needSaid = (need: ToolNeed): string => `${need.tool} ${need.range}`;
 
+/* What the tools that are here lack of what they cannot run without (Peter, 2026-12-18): for each tool, each tool it
+   needs and not optionally that is not among them, or is at a version that does not fit, in words. Whoever loads the
+   tools writes each down as an error before the code of any tool runs (src/core/loader/packaged.ts), so that a tool
+   that then fails says why first. */
+export function needsMissing(
+  tools: readonly { readonly tool: string; readonly version: string; readonly needs?: readonly ToolNeed[] }[],
+): string[] {
+  const versions = new Map(tools.map(one => [one.tool, one.version]));
+  return tools.flatMap(one =>
+    (one.needs ?? []).flatMap(need => {
+      const version = versions.get(need.tool);
+      if (need.optional || (version !== undefined && fits(need, version))) return [];
+      const there = version === undefined ? `there is no ${need.tool}` : `${need.tool} ${version} is here`;
+      return [`${one.tool} ${one.version} needs ${needSaid(need)}, and ${there}.`];
+    }),
+  );
+}
+
 /* What is wrong with what the tools of a project need of each other, the versions it chose taken in: a version that
    was loaded and is not run, and why, as an error; a tool that runs without a tool it works with, as a warning. */
 export interface NeedsSettled {
