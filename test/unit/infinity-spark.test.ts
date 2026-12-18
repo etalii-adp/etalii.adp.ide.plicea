@@ -1,6 +1,6 @@
 /* The infinity spark of the tool kit (src/core/client/common/tool/shared/infinity-spark.tsx, Peter 2026-12-17): a
    spark draws an infinity sign whose shape keeps changing at a steady speed, differently for every seed, inside its
-   square. These tests hold its path to that, and the agent to drawing it in place of the three dots it had. */
+   square. These tests hold its path to that, and the agent to drawing it in place of the three dots and the blinking caret it had. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -53,9 +53,14 @@ test('every appearance takes a seed of its own', () => {
   for (const seed of seeds) assert(Number.isInteger(seed) && seed >= 1 && seed < 2147483647);
 });
 
-test('the agent draws the infinity spark while it works, in place of the dots', () => {
+test('the agent draws the infinity spark while it works, in place of the dots and the caret', () => {
   const window = readFileSync('src/tools/ide/ide-agent/client/window.tsx', 'utf8');
   assert.match(window, /<InfinitySpark\b/);
   assert.doesNotMatch(window, /ag-dots/);
-  assert.doesNotMatch(readFileSync('src/core/client/common/ide/css/agent.css', 'utf8'), /ag-dots/);
+  const sheet = readFileSync('src/core/client/common/ide/css/agent.css', 'utf8');
+  assert.doesNotMatch(sheet, /ag-dots/);
+  /* nor a blinking caret after the answer that comes in: the spark works under it, in the accent the caret had */
+  assert.doesNotMatch(sheet, /ag-caret/);
+  assert.match(sheet, /\.ag-spark\s*\{\s*color:\s*var\(--accent\)/);
+  assert.equal(window.match(/<InfinitySpark\b/g)?.length, 2);
 });

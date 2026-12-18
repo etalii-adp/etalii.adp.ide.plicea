@@ -91,27 +91,6 @@
   display: block;
   overflow-x: auto;
 }
-/* while an answer comes in, a caret follows its last word */
-.ag-live .ag-md > :last-child::after {
-  content: '';
-  display: inline-block;
-  width: 0.45em;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -0.15em;
-  background: var(--accent);
-  animation: ag-caret 1s steps(1) infinite;
-}
-@keyframes ag-caret {
-  50% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ag-live .ag-md > :last-child::after {
-    animation: none;
-  }
-}
 .ag-msg.mine .ag-text {
   background: var(--sel);
   border-radius: 10px 10px 2px 10px;
@@ -169,9 +148,13 @@
   height: 13px;
   flex: none;
 }
-/* the infinity spark (InfinitySpark of the tool kit) while the agent works, in the colour the three dots had */
+/* the infinity spark (InfinitySpark of the tool kit) while the agent works: before its answer, and under the answer
+   while it comes in, in the accent the blinking caret had there before */
 .ag-spark {
-  color: var(--muted);
+  color: var(--accent);
+}
+.ag-live .ag-spark {
+  margin-top: 4px;
 }
 
 /* before anything was asked */

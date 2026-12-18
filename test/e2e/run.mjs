@@ -1022,6 +1022,8 @@ await test('agent: an empty project is answered as well, and a slow storage show
     { timeout: 400 },
   );
   await answered(slow, 1);
+  /* the spark works under the answer while it comes in, and is gone once it is all there */
+  await slow.locator('.ag-spark').waitFor({ state: 'detached', timeout: 15_000 });
   assert(
     (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-spark').count()) === 0,
     'the question shows twice, or the agent still seems to answer',
