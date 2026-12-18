@@ -28,7 +28,8 @@ import { CannotJoin, Joining, JoinForm } from './forms.tsx';
 /* what the base adds to the page, from its packages (toolsGiven) */
 const PARTS = BASE_TOOLS.parts;
 /* the views of the user portal's tools: a guest's items have no menu */
-const { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf } = viewsOf(PAGE_TOOLS);
+const { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, namedTools } =
+  viewsOf(PAGE_TOOLS);
 import type { GuestPresenceOf } from '../common/tool/contract';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
@@ -159,7 +160,7 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     storage: () => storage!,
     collaborate: presence.collaborate,
     ...(presence.whereabouts ? { whereabouts: presence.whereabouts } : {}),
-    views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf },
+    views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, namedTools },
     properties: propertiesOf(PAGE_TOOLS),
     languages: PAGE_TOOLS.languages,
     languagesReady,

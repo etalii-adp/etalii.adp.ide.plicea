@@ -1,0 +1,25 @@
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. OSM Overpass
+   has no kind, no document and no view (Peter's ask, 2026-12-18): it offers the agent one function, overpass_query,
+   which asks the Overpass API of OpenStreetMap, trying the endpoints its settings list in their order until one
+   answers. Its settings panel (Settings > Tools, under its row) lists the endpoints, each with a token and parameters of
+   its own, and the User-Agent it is asked with. */
+import type { ToolIo, ToolNamed, ToolNeed, ToolShared } from '../../../core/platform/kind';
+
+/* what its settings are kept under and its functions begin with, and what Settings > Tools call it */
+export const named = { name: 'overpass', label: 'OSM Overpass' } as const satisfies ToolNamed;
+
+/* the system tools of the IDE it reaches (src/core/loader/system.ts) */
+export const needs = [
+  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];
+
+/* what its service reaches beyond the project (ide-io): the hosts of the endpoints it comes with (endpoints.ts,
+   DEFAULT_ENDPOINTS), and those a person or the host instance lists in its settings */
+export const io = {
+  hosts: ['overpass-api.de', 'overpass.private.coffee', 'maps.mail.ru', 'overpass.openstreetmap.ru'],
+  configuredHosts: true,
+} as const satisfies ToolIo;
+
+export const tool = { named, needs, io } satisfies ToolShared;

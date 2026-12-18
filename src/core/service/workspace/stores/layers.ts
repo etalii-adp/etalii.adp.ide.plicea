@@ -192,6 +192,36 @@ export async function toolSettingsFor(
     for (const [key, value] of Object.entries(level)) if (key.startsWith(owned)) held[key.slice(owned.length)] = value;
   return held;
 }
+/* What a tool without a kind is told of its levels for an account in a project, beside its settings (toolSettingsFor):
+   whether a level switched it off (tools.<name> on Settings > Tools, the most specific level that sets it), and what
+   its settings that only a person or the host instance sets hold (toolOwn.<name>.<key>), whose https addresses ide-io
+   lets it ask where it declares configuredHosts. */
+export async function toolLevelsFor(
+  workspace: Workspace,
+  account: Account,
+  project: Opened,
+  name: string,
+): Promise<{ readonly on: boolean; readonly own: readonly string[] }> {
+  const at = filesOf(workspace, project);
+  const [host, user, kept, own] = await Promise.all([
+    levelIn(at.host),
+    ownValues(workspace, account),
+    levelIn(at.workspace),
+    levelIn(at.project),
+  ]);
+  let on = true;
+  for (const level of [host, user, kept, own]) {
+    const text = level[`tools.${name}`];
+    if (text !== undefined) on = text !== 'false';
+  }
+  const owned = `toolOwn.${name}.`;
+  const values = [host, user].flatMap(level =>
+    Object.entries(level)
+      .filter(([key]) => key.startsWith(owned))
+      .map(([, value]) => value),
+  );
+  return { on, own: values };
+}
 /* the files the levels of a project are kept in */
 const filesOf = (workspace: Workspace, project: Opened) => ({
   host: join(workspace.folders.settings, HOST_SETTINGS),

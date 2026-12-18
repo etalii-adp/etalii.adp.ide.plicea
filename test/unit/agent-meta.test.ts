@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import type { AgentParameters } from '../../src/core/platform/service/agent';
 import { withMeta } from '../../src/core/platform/service/agent-kit';
 import { agentForms } from '../../src/core/loader/service/agents';
+import { userTools } from '../../src/core/loader/set';
 import { annotationsOf, toldOf, wrongArgs } from '../../src/core/service/workspace/agent/tools';
 
 const withItem = (parameters: AgentParameters): AgentParameters => ({
@@ -32,6 +33,23 @@ test('every function a tool offers the agent has a title, says what calling it d
           `${name}: ${JSON.stringify(example)}`,
         );
       }
+    }
+});
+
+test('every function a tool without a kind offers the agent has a title, an effect, and examples that are arguments it takes', () => {
+  const named = userTools().functions ?? [];
+  assert.ok(
+    named.some(one => one.named.name === 'overpass'),
+    'OSM Overpass offers its query',
+  );
+  for (const one of named)
+    for (const fn of one.functions) {
+      const name = `${one.named.name}_${fn.name}`;
+      assert.ok(/^[A-Za-z0-9_]+$/.test(name), `${name} is no name an API takes`);
+      assert.ok(fn.meta.title.trim(), `${name} has no title`);
+      assert.ok(['reads', 'adds', 'changes', 'removes'].includes(fn.meta.effect.does), `${name} says no effect`);
+      for (const example of fn.meta.examples ?? [])
+        assert.equal(wrongArgs(fn.parameters, example), undefined, `${name}: ${JSON.stringify(example)}`);
     }
 });
 

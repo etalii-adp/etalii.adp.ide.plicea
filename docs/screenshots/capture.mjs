@@ -464,6 +464,23 @@ const TOOL_IMAGES = [
     undo: page => page.keyboard.press('Escape'),
   },
   {
+    file: 'osm-overpass-settings.png',
+    tools: ['data-gis-osm-overpass'],
+    example: 'Atlas Platform',
+    act: async page => {
+      await page.keyboard.press('Control+Alt+S');
+      await page.locator('.dlg').first().waitFor();
+      await page.locator('.st-page[data-page="Tools"]').click();
+      await page.locator('[data-level="user"]').first().click();
+      const row = page.locator('.st-tool[data-key="tools.overpass"]');
+      await row.locator('.st-fold').click();
+      await row.locator('.st-entries').waitFor();
+      await row.scrollIntoViewIfNeeded();
+    },
+    clip: '.dlg',
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
     file: 'icon-picker.png',
     tools: ['ide-symbols'],
     example: 'Atlas Platform',

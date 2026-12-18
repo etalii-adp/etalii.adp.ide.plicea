@@ -836,8 +836,17 @@ export interface ToolViews {
   thumbOf: (kind: string) => (() => VNode) | undefined;
   /* the settings of the tool of a kind, where it has any; a page whose tools have none says nothing */
   settingsOf?: (kind: string) => readonly ToolSetting[];
+  /* the tools without a kind that have settings of their own, as OSM Overpass, each with what it is called and its
+     settings, as far as they came; a page whose tools have none says nothing */
+  namedTools?: () => readonly NamedSettings[];
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
+}
+/* a tool without a kind that has settings of its own: the name they are kept under, what its row is called, and them */
+export interface NamedSettings {
+  readonly name: string;
+  readonly label: string;
+  readonly settings: readonly ToolSetting[];
 }
 /* what the Properties say of an item of a kind beside what they say of every item (src/core/loader/client/page-views.ts) */
 export interface ToolProperties {

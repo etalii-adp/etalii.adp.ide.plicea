@@ -311,3 +311,45 @@
 .st-panel[hidden] {
   display: none;
 }
+/* a list of entries (entries.tsx), as the endpoints of OSM Overpass: under its row, a row of fields for each entry with
+   its number before them and the buttons that move it and take it away after them */
+.st-entries-add {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+}
+.st-entries {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 0 0 0 var(--st-fold);
+  list-style: none;
+}
+.st-entry {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+}
+.st-entry .in {
+  height: 24px;
+  min-width: 0;
+}
+.st-entry .in[aria-invalid] {
+  border-color: var(--red);
+}
+.st-entry-at {
+  color: var(--dim);
+  font-size: 11px;
+  text-align: right;
+}
+.st-entry .ib {
+  width: 22px;
+  height: 22px;
+}
+.st-entry-refused {
+  color: var(--red);
+}

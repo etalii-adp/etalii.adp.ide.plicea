@@ -41,7 +41,7 @@ import { switchOff, toolKinds } from './kinds';
 import { portal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
 import { project } from './storage';
-import type { ToolSetting } from '../tool/types';
+import type { EntryColumn, ToolSetting } from '../tool/types';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
 /* the levels, from the least specific to the most */
@@ -65,10 +65,14 @@ export interface Setting {
   /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
   readonly tip?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
-  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose';
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries';
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
   readonly fallback: string | boolean;
+  /* the columns of each entry of a list of entries (ToolSetting.columns), and the prefix of the secret each of its
+     secret columns is kept by for an entry (toolSecrets.<kind>.) */
+  readonly columns?: readonly EntryColumn[];
+  readonly secretsAs?: string;
   /* the person's own other settings it is kept as, where it was one before the dialog had levels */
   readonly own?: 'theme' | '--fs' | '--row' | 'anim';
   /* the key of the setting whose row it is drawn on, beside that setting's own field, where it has no row of its own */
@@ -366,27 +370,42 @@ export const settings = (): readonly Setting[] => [
   ...FIXED,
   ...AGENT,
   ...TOOL_PLACES,
-  ...toolKinds().flatMap((kind): Setting[] => [
-    {
-      key: TOOL_KEY + kind.name,
-      page: PAGES.tools,
-      label: kind.label,
-      kind: 'toggle',
-      fallback: true,
-      ...needsNote(kind.type ?? ''),
-    },
-    {
-      key: TOOL_VERSION_KEY + kind.name,
-      page: PAGES.tools,
-      label: `${kind.label} version`,
-      kind: 'choice',
-      options: versionOptions(kind.name, kind.type ?? ''),
-      fallback: TOOL_VERSIONS[0][0],
-      beside: TOOL_KEY + kind.name,
-    },
-  ]),
+  /* the tools, by their labels: of each kind that opens in a tool of its own whether it is used and at which version,
+     and of a tool without a kind that has settings of its own, as OSM Overpass, whether it is used, with its panel */
+  ...[
+    ...toolKinds().map((kind): [string, Setting[]] => [
+      kind.label,
+      [
+        {
+          key: TOOL_KEY + kind.name,
+          page: PAGES.tools,
+          label: kind.label,
+          kind: 'toggle',
+          fallback: true,
+          ...needsNote(kind.type ?? ''),
+        },
+        {
+          key: TOOL_VERSION_KEY + kind.name,
+          page: PAGES.tools,
+          label: `${kind.label} version`,
+          kind: 'choice',
+          options: versionOptions(kind.name, kind.type ?? ''),
+          fallback: TOOL_VERSIONS[0][0],
+          beside: TOOL_KEY + kind.name,
+        },
+      ],
+    ]),
+    ...namedTools().map((named): [string, Setting[]] => [
+      named.label,
+      [{ key: TOOL_KEY + named.name, page: PAGES.tools, label: named.label, kind: 'toggle', fallback: true }],
+    ]),
+  ]
+    .sort(([one], [other]) => one.localeCompare(other))
+    .flatMap(([, rows]) => rows),
   ...toolSettings(),
 ];
+/* the tools without a kind that have settings of their own */
+const namedTools = () => portal?.views.namedTools?.() ?? [];
 /* the places tools are found in, beside the ones Plicea comes with (src/core/storage/rules.ts) */
 const TOOL_PLACES: readonly Setting[] = [
   {
@@ -462,36 +481,57 @@ function versionOptions(kindName: string, type: string): readonly (readonly [str
 }
 /* the settings the tools have of their own, each on the page it names, or else in the tool's settings panel: under the
    tool's row of Tools, folded until that row is opened */
-const toolSettings = (): Setting[] =>
-  toolKinds().flatMap(kind =>
-    (portal?.views.settingsOf?.(kind.name) ?? []).map((one): Setting => ({
-      key: toolSettingKey(kind.name, one),
-      page: one.page ?? PAGES.tools,
-      ...((one.page ?? PAGES.tools) === PAGES.tools ? { under: TOOL_KEY + kind.name } : {}),
-      label: one.label,
-      ...(one.about ? { about: one.about } : {}),
-      kind: one.kind,
-      ...(one.options ? { options: one.options } : {}),
-      ...(one.placeholder ? { placeholder: one.placeholder } : {}),
-      fallback: one.fallback,
-      ...(one.shownWhen
-        ? {
-            shownWhen: {
-              key: toolSettingKey(
-                kind.name,
-                settingsOfKind(kind.name).find(other => other.key === one.shownWhen!.key),
-              ),
-              is: one.shownWhen.is,
-            },
-          }
-        : {}),
-    })),
-  );
+const toolSettings = (): Setting[] => [
+  ...toolKinds().flatMap(kind => settingsOfTool(kind.name, portal?.views.settingsOf?.(kind.name) ?? [])),
+  ...namedTools().flatMap(named => settingsOfTool(named.name, named.settings)),
+];
+/* the settings of the tool of a kind, or of a tool without a kind by its name, as the dialog shows them */
+const settingsOfTool = (kind: string, own: readonly ToolSetting[]): Setting[] =>
+  own.map((one): Setting => ({
+    key: toolSettingKey(kind, one),
+    page: one.page ?? PAGES.tools,
+    ...((one.page ?? PAGES.tools) === PAGES.tools ? { under: TOOL_KEY + kind } : {}),
+    label: one.label,
+    ...(one.about ? { about: one.about } : {}),
+    kind: one.kind,
+    ...(one.options ? { options: one.options } : {}),
+    ...(one.placeholder ? { placeholder: one.placeholder } : {}),
+    ...(one.columns ? { columns: one.columns, secretsAs: `${TOOL_SECRET_PREFIX}${kind}.` } : {}),
+    fallback: one.fallback,
+    ...(one.shownWhen
+      ? {
+          shownWhen: {
+            key: toolSettingKey(
+              kind,
+              own.find(other => other.key === one.shownWhen!.key),
+            ),
+            is: one.shownWhen.is,
+          },
+        }
+      : {}),
+  }));
+/* The secret a secret column of a list of entries keeps for one entry (toolSecrets.<kind>.<column>_<id>), as a setting
+   of its own, which the dialog writes and takes away as it does every secret; none where no list has such a column. */
+function entrySecretOf(key: string): Setting | undefined {
+  if (!key.startsWith(TOOL_SECRET_PREFIX)) return undefined;
+  for (const list of toolSettings())
+    for (const column of list.columns ?? [])
+      if (
+        column.kind === 'secret' &&
+        list.secretsAs &&
+        new RegExp(`^${escaped(list.secretsAs + column.key)}_[A-Za-z0-9]+$`).test(key)
+      )
+        return { key, page: list.page, label: `${list.label}: ${column.label}`, kind: 'secret', fallback: '' };
+  return undefined;
+}
+const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/* the keys of the secrets a level holds that begin so, as the secrets of the entries of a list (entrySecretOf) */
+export const secretsHeldAt = (level: LevelName, prefix: string): readonly string[] =>
+  secretsAt(level).filter(key => key.startsWith(prefix));
 /* what a tool's own setting is kept as: a secret with the program's secrets, one only a person or the host instance
    sets apart from those a project may set, the others as every tool setting */
 const toolSettingKey = (kind: string, one: Pick<ToolSetting, 'key' | 'kind' | 'own'> | undefined): string =>
   `${one?.kind === 'secret' ? TOOL_SECRET_PREFIX : one?.own ? TOOL_OWN_PREFIX : TOOL_SETTING_KEY}${kind}.${one?.key ?? ''}`;
-const settingsOfKind = (kind: string): readonly ToolSetting[] => portal?.views.settingsOf?.(kind) ?? [];
 /* the pages of the dialog the tools' own settings add, in the order of the tools */
 export const toolPages = (): string[] => [
   ...new Set(
@@ -510,7 +550,8 @@ export function toolSetting(kind: string, key: string): string | boolean | undef
 }
 /* what the tools' own settings held when they were last put in place, so that a tool is drawn again once one changed */
 let toolSettingsWere = '';
-export const settingOf = (key: string): Setting | undefined => settings().find(one => one.key === key);
+export const settingOf = (key: string): Setting | undefined =>
+  settings().find(one => one.key === key) ?? entrySecretOf(key);
 /* the version of the tool of a kind that holds: what the most specific level says, or Latest */
 export function toolVersion(kind: string): string {
   const setting = settingOf(TOOL_VERSION_KEY + kind);

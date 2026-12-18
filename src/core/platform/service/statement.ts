@@ -8,6 +8,7 @@ import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
 import type { ItemsForm } from './items';
 import type { ToolCalls } from './tool-service';
+import type { ToolFunction } from './functions';
 
 /* What is wrong in the file of a document of a tool beside what keeps its tool from reading it (its client/reads.ts):
    each a sentence for the person who keeps the file, by where in it, which the Problems list as warnings of the
@@ -67,4 +68,7 @@ export interface ToolService {
   readonly items?: ItemsForm<any>;
   /* what its pages ask its service (src/core/platform/service/tool-service.ts), by the names of the calls */
   readonly calls?: ToolCalls;
+  /* what a tool without a kind offers the agent on no document (src/core/platform/service/functions.ts); its tool.ts
+     names it (named) */
+  readonly functions?: readonly ToolFunction[];
 }

@@ -512,6 +512,18 @@ export function setOfPackages(
     insides: byType(one => one.service?.inside),
     agents: byType(one => one.service?.agent),
     calls: byType(one => one.service?.calls),
+    functions: tools.flatMap(one =>
+      !one.shared.kind && one.shared.named && one.service?.functions?.length
+        ? [
+            {
+              tool: one.package.tool,
+              named: one.shared.named,
+              ...(one.shared.io ? { io: one.shared.io } : {}),
+              functions: one.service.functions,
+            },
+          ]
+        : [],
+    ),
     checks: byName(one => one.service?.checks),
     items: byName(one => one.service?.items),
     settingsSchemas: [...schemas.common, ...schemas.of],

@@ -26,6 +26,7 @@ import { readKept } from '../system';
 import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from './downloads';
 import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
 import { LINKS_ABOUT, linkTools } from './links';
+import { namedFunctionTools } from '../tool-functions';
 import type { AgentTool, AgentToolAnswer } from './function';
 
 export type { AgentTool, AgentToolAnswer };
@@ -195,8 +196,11 @@ export function toldOf(
 
 /** MCP's tool annotations of what calling a function does: whether it only reads, whether it may take away or write
     over what is there, whether calling it again with the same arguments does nothing more, and that it reaches nothing
-    beyond the project. */
-export function annotationsOf(effect: AgentEffect): {
+    beyond the project, unless it does, as a query of a service on the network. */
+export function annotationsOf(
+  effect: AgentEffect,
+  openWorld = false,
+): {
   readOnlyHint: boolean;
   destructiveHint: boolean;
   idempotentHint: boolean;
@@ -206,7 +210,7 @@ export function annotationsOf(effect: AgentEffect): {
     readOnlyHint: effect.does === 'reads',
     destructiveHint: effect.does === 'removes',
     idempotentHint: effect.repeatable ?? effect.does !== 'adds',
-    openWorldHint: false,
+    openWorldHint: openWorld,
   };
 }
 
@@ -353,6 +357,8 @@ export async function agentTools(
   );
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
   const links = linkTools(workspace, opened.disk.id, nextCall);
+  /* the functions of the tools without a kind, on no document, as an Overpass query (../tool-functions.ts) */
+  const named = await namedFunctionTools(workspace, accountOf(workspace, call), opened);
   /* Plicea's own say what calling them does in their description, as a tool's functions do (toldOf) */
   const tools = [
     ...[...hierarchy, ...links, listDocuments, readDocument, ...(webFetch ? [downloadCheckTool()] : [])].map(
@@ -362,6 +368,7 @@ export async function agentTools(
       }),
     ),
     ...own,
+    ...named.map(({ meta, ...one }): AgentTool => ({ ...one, description: toldOf(one.description, meta) })),
   ];
 
   const about = aboutId ? opened.disk.node(aboutId) : undefined;

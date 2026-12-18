@@ -122,9 +122,10 @@ export const ioOffered = (): IoOffer => offer;
 /* what a tool declares it reaches, as its tool.ts says */
 interface Declaring {
   readonly kind?: { readonly called: string };
+  readonly named?: { readonly label: string };
   readonly io?: ToolIo;
 }
-const nameOf = (tool: Declaring): string => tool.kind?.called ?? 'a tool';
+const nameOf = (tool: Declaring): string => tool.kind?.called ?? tool.named?.label ?? 'a tool';
 
 /* what a command answered */
 export interface Ran {
@@ -168,8 +169,12 @@ export function processesOf(tool: Declaring) {
   };
 }
 
-/* the hosts a tool may ask: those it declares, over https alone */
-export function networkOf(tool: Declaring) {
+/* The hosts a tool may ask: those it declares, over https alone, and, where it declares configuredHosts, those of the
+   addresses its own settings name that only a person or the host instance sets (configured), as the program reads
+   them for the person it asks for. */
+export function networkOf(tool: Declaring, configured: readonly string[] = []) {
+  const allowed = (host: string): boolean =>
+    (tool.io?.hosts ?? []).includes(host) || (!!tool.io?.configuredHosts && configured.includes(host));
   return {
     async ask(address: string, init?: RequestInit): Promise<Response> {
       if (!offer.network)
@@ -181,8 +186,12 @@ export function networkOf(tool: Declaring) {
         throw new Error(`${address} is no address.`);
       }
       if (url.protocol !== 'https:') throw new Error(`${nameOf(tool)} asks ${address}, which is not https.`);
-      if (!(tool.io?.hosts ?? []).includes(url.hostname))
-        throw new Error(`${nameOf(tool)} asks ${url.hostname}, which it does not declare (io.hosts in its tool.ts).`);
+      if (!allowed(url.hostname))
+        throw new Error(
+          tool.io?.configuredHosts
+            ? `${nameOf(tool)} asks ${url.hostname}, which neither its tool.ts declares nor its settings name.`
+            : `${nameOf(tool)} asks ${url.hostname}, which it does not declare (io.hosts in its tool.ts).`,
+        );
       return fetch(url, { ...init, redirect: 'error' });
     },
   };

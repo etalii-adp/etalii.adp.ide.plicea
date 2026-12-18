@@ -206,7 +206,12 @@ export interface ToolSetting {
   readonly about?: string;
   /* a secret, as an API key, is kept by the program for the person or the host instance and never shown again: a
      page learns only whether it is set (true), and the tool's service reads it (toolSecrets.<kind>.<key>) */
-  readonly kind: 'choice' | 'toggle' | 'text' | 'secret';
+  readonly kind: 'choice' | 'toggle' | 'text' | 'secret' | 'entries';
+  /* the columns of each entry of a list of entries, a row of fields each, which a person adds to, takes from and puts
+     in another order, as the endpoints of OSM Overpass: kept as one text, the JSON of its entries (each an id and the
+     texts of its text columns). A secret column is kept for each entry as a secret of its own, by the column's key, _
+     and the entry's id (toolSecrets.<kind>.<column>_<id>), never in the list */
+  readonly columns?: readonly EntryColumn[];
   /* a setting only a person or the host instance sets, never a project or a workspace, as a folder or a command on the
      person's own computer: kept as toolOwn.<kind>.<key> (etalii.adp spec 119, FR-010c) */
   readonly own?: true;
@@ -216,6 +221,15 @@ export interface ToolSetting {
   readonly placeholder?: string;
   readonly fallback: string | boolean;
   readonly page?: string;
+}
+/* a column of a list of entries (ToolSetting.columns) */
+export interface EntryColumn {
+  readonly key: string;
+  readonly label: string;
+  readonly kind: 'text' | 'secret';
+  readonly placeholder?: string;
+  /* why what was typed in it is refused, where it is: the field says so and keeps what it held */
+  readonly refused?: (value: string) => string | undefined;
 }
 export interface ToolboxEntry {
   readonly id: string;

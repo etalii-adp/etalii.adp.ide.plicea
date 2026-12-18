@@ -16,6 +16,8 @@ export interface AgentTool {
   /* a function of a tool other than the one of the document in focus, which a model may be left to find with tool
      search rather than be shown (model.ts, defersTools); MCP lists every function as it is */
   readonly deferrable?: boolean;
+  /* true where it reaches beyond the project, as an Overpass query asks a service on the network: MCP's openWorldHint */
+  readonly openWorld?: true;
   /* runs it, and answers in words; a mistake is answered as words too, and marked so */
   readonly run: (args: Readonly<Record<string, unknown>>) => Promise<AgentToolAnswer>;
 }

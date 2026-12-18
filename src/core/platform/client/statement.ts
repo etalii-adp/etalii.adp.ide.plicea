@@ -13,6 +13,7 @@ import type {
   ToolSetting,
 } from '../../client/common/tool/kit';
 import type { Language } from './language';
+import type { ToolNamed } from '../kind';
 
 /* A way of showing an item of another tool's kind, which a tool without a kind of its own adds to that kind: its button
    stands right of the ways the kind's own tool shows, and the item opens in one of those all the same. */
@@ -47,6 +48,8 @@ export interface ToolClient {
   readonly thumb?: () => VNode;
   /* the settings of its own, which the Settings dialog shows */
   readonly settings?: readonly ToolSetting[];
+  /* what a tool without a kind is called, where it has settings of its own: its tool.ts named (ToolNamed) */
+  readonly named?: ToolNamed;
   /* the group of the Properties of an item of it */
   readonly properties?: (item: Item, host: ToolHost) => PropGroup | false;
   /* what a link says of itself, asked of an item of any kind: one tool of a set says it */

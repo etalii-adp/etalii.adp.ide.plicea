@@ -38,6 +38,13 @@ export function viewsOf(tools: PageTools) {
     thumbOf: (kind: string): (() => VNode) | undefined => of(kind)?.thumb,
     /* the settings the tool of a kind has of its own, where it has any */
     settingsOf: (kind: string): NonNullable<ToolClient['settings']> => of(kind)?.settings ?? [],
+    /* the tools without a kind that have settings of their own, as far as they came */
+    namedTools: () =>
+      shown.adding.flatMap(tool =>
+        tool.named && tool.settings?.length
+          ? [{ name: tool.named.name, label: tool.named.label, settings: tool.settings }]
+          : [],
+      ),
     /* what the context menu of an item of a kind offers beside what every item has */
     menuOf: (kind: string): NonNullable<ToolClient['menu']> => {
       const menus = [of(kind)?.menu, ...addedTo(kind).map(one => one.menu)].flatMap(menu => (menu ? [menu] : []));

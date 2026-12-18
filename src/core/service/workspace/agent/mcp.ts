@@ -124,7 +124,12 @@ export class McpServer {
             /* what calling it does, as MCP's tool annotations say it: a client may let a reading through unasked and
                ask before a removal */
             ...(tool.effect
-              ? { annotations: { ...(tool.title ? { title: tool.title } : {}), ...annotationsOf(tool.effect) } }
+              ? {
+                  annotations: {
+                    ...(tool.title ? { title: tool.title } : {}),
+                    ...annotationsOf(tool.effect, !!tool.openWorld),
+                  },
+                }
               : {}),
           })),
         });
