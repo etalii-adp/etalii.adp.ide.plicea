@@ -1,29 +1,30 @@
-/* A Gartner hype cycle graph, as the catalogue has it. */
+/* A technology radar, as the catalogue has it. */
 import type { ToolKind, ToolNeed, ToolShared } from '../../../core/platform/kind';
 
 export const kind = {
-  name: 'hypegraph',
-  called: 'knowledge-hype-cycle-graph',
-  label: 'Gartner hype cycle graph',
-  icon: 'hypegraph',
+  name: 'hypecycle',
+  called: 'gartner-technology-radar',
+  formerly: ['knowledge-technology-radar'],
+  label: 'Gartner Technology radar',
+  icon: 'hypecycle',
   colour: 'orange',
-  stored: '.ghg',
-  tool: 'hypegraph',
+  stored: '.radar.yaml',
+  tool: 'hype',
   word: 'Diagram',
   areas: ['Knowledge management'],
   offer: {
-    id: 'hypegraph',
-    option: 'Gartner hype cycle graph',
-    about: 'Each technology as a bar over time, in the phases of its hype',
-    item: 'Hype cycle graph',
-    itemAbout: 'The technologies that matter here, over time.',
+    id: 'hypecycle',
+    option: 'Gartner Technology radar',
+    about: 'How far along the curve of the hype each technology is',
+    item: 'Technology radar',
+    itemAbout: 'Where each technology is on the curve of the hype.',
   },
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */
-export const at = 420;
+export const at = 410;
 /* where it stands among the tools a team thinks with, as the New Project wizard offers them */
-export const offered = 6;
+export const offered = 7;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
